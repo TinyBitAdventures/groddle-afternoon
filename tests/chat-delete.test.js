@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { dropLid } from '../public/js/groups.js?v=a38b67b4';
-import { deletedSummary } from '../public/js/features/chat-threads-feature.js?v=66ed3b5f';
+import { deletedSummary } from '../public/js/features/chat-threads-feature.js?v=f9bf7f31';
 
 const src = (f) => readFileSync(sitePath(f), 'utf8');
 const game = (f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), 'utf8');

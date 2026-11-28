@@ -195,6 +195,29 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Opting out', 'homes/visitors', { method: 'DELETE' });
     },
 
+    /**
+     * Greeters (Austin 2026-11-28, groddle-afternoon-site src/Greeters.php): greeterState() answers
+     * the caller's State ({ opted, graduated, trainee, great, meh, eligible, why, text, level, need,
+     * barredUntil }); optInGreeter() / optOutGreeter() the same with { text } (a refusal throws with
+     * the site's reason); greet(token, rating) records a greet the realtime server signed and, with
+     * 'great' or 'meh', rates it once ({ status, greeter, graduated, removed }).
+     */
+    async greeterState() {
+      return buddyCall('Loading greeters', 'greeters/me');
+    },
+
+    async optInGreeter() {
+      return buddyCall('Becoming a greeter', 'greeters/me', { method: 'POST' });
+    },
+
+    async optOutGreeter() {
+      return buddyCall('Stopping being a greeter', 'greeters/me', { method: 'DELETE' });
+    },
+
+    async greet(token, rating = null) {
+      return buddyCall('Rating a greet', 'greeters/greets', { method: 'POST', body: { token: String(token || ''), rating: rating === 'great' || rating === 'meh' ? rating : null } });
+    },
+
     async houseKeys() {
       return buddyCall('Loading your keys', 'keys');
     },

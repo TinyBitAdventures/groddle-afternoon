@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
 import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=d87ebfaa';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=434e6d83';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=a5ffb3e5';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };

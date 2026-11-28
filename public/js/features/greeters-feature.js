@@ -1,0 +1,705 @@
+/**
+ * Greeters (Austin 2026-11-28, report #773): players at level 10 or more who finished the tutorial
+ * opt in, wear a Greeter Badge and are called to new players who wave their Greeter Twig. The words,
+ * verbs and rules are js/greeters.js (sources there); who is a greeter is the site's
+ * (groddle-afternoon-site src/Greeters.php, groddle/v1/greeters/*, through js/minn-account.js);
+ * who is free, the summons rounds and the move are the realtime server's
+ * (groddle-afternoon-server greeters.go, whose header lists the frames).
+ *
+ * - The Greeter Twig (greeter_twig.js): check availability asks the server; nobody free is the
+ *   occupied prompt, else "Would you like to summon one?" Yes / Nevermind. Yes uses the twig up and
+ *   the server asks free greeters, three at a time every 8 s. The new player hears who is coming,
+ *   then "Your greeter has arrived!" when they land; nobody coming is the familiar's apology (ours:
+ *   the twig comes back). remove asks first, then the twig is gone. It can't be dropped (soulbound,
+ *   takeable.js:120). Solo: check availability is greyed with why.
+ * - The Greeter Badge (bag_greeter_badge.js), a bag in the pack that can't be dropped, given or
+ *   traded: top up (what the source gave, and the welcome note; ours: once a real day), mute and
+ *   unmute (muted by default; a trainee's unmute is "You can't do that yet."), teleport out (back to
+ *   where the last call took you), request backup (in a greeting location).
+ * - A free greeter is asked "<name> is ready to be greeted in <street>. Can you help?" (or a backup
+ *   call), I am eager! / I am busy!; eager and first lands 150 px left of the new player. A greeter
+ *   who is dead or held somewhere answers busy unseen.
+ * - Ratings: the full greeter of a trainee is asked "How did <name> do on this greet with you?" and
+ *   the new player "Did <name> help?" (ours) when the greet ends, Great! / Meh., sent to the site with
+ *   the server's signed token.
+ * - Menu > Groups gains a Greeters section (opt in or out, or why not yet) and the Greeters channel.
+ *   On load the badge follows the site's state; greeter_changed (the site changed it: graduated,
+ *   removed, an administrator) asks again. Graduating says so and tells the greeters chat.
+ * - Summon <name> on another online greeter while you stand in a greeting location, free
+ *   (main.js 3661, 3879): summon-mp-feature asks greeterSummon here.
+ *
+ * QA: canvas data greeterState (<gr|none>:<muted|on>:<greeting|->), greeterLast (the last line or
+ * event); window.groddleGreeters (check, summon, answer, rate, optIn, optOut, load, state).
+ */
+
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import {
+  BACKUP_ASK_SECONDS,
+  BADGE,
+  BADGE_DESC,
+  GREETER_TEXT,
+  GREETING_SOUND,
+  SUMMON_ASK_SECONDS,
+  TWIG,
+  WELCOME_NOTE,
+  askedText,
+  badgeVerbs,
+  dayKey,
+  grOf,
+  normalizeGreeterState,
+  rateText,
+  sectionText,
+  stateChange,
+  topUpPlan,
+  twigVerbs,
+} from '../greeters.js?v=7f1571ee';
+import { createMinnAccount } from '../minn-account.js?v=22014c55';
+import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
+import { readHomeStreet } from '../neighbours-mp.js?v=34833945';
+import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
+import { giveCarriedNote } from './street-furniture-feature.js?v=165bf233';
+
+export const GREETERS_FEATURE_ID = 'greeters';
+
+// bag_greeter_badge.js 1-6, tags no_rube, greeter, no_trade (437-441); no takeable include, so no drop or give.
+ensureItem(BADGE, { label: 'Greeter Badge', desc: BADGE_DESC, baseCost: 0, sellable: false, donatable: false, tags: ['no_rube', 'greeter', 'no_trade'], namePlural: 'Greeter Badges' });
+
+const HERE_FOR_MS = 15000;
+
+/** What the save keeps: the badge's mute, where teleport out goes, the day of the last top up, a twig owed back. */
+let slice = { muted: true, back: null, topUpDay: '', twigOwed: false, gr: '' };
+let session = null;
+
+function isMp(engine) {
+  return engine?.mode === 'multiplayer' && Boolean(engine.query?.('realtimeClient'));
+}
+
+function streetLabel(engine, tsid) {
+  const feature = engine.query?.('labelFor', tsid, engine);
+  if (feature?.street) return feature.street;
+  const s = STREET_INDEX.streets || {};
+  const meta = s[tsid] || s[String(tsid).replace(/^G/, 'L')] || s[String(tsid).replace(/^L/, 'G')];
+  return meta?.label || '';
+}
+
+function normalizeSlice(raw) {
+  const back = raw?.back && typeof raw.back.street === 'string' && raw.back.street
+    ? { street: raw.back.street.slice(0, 64), x: Number(raw.back.x) || 0, y: Number(raw.back.y) || 0 }
+    : null;
+  return {
+    muted: raw?.muted !== false,
+    back,
+    topUpDay: typeof raw?.topUpDay === 'string' ? raw.topUpDay.slice(0, 10) : '',
+    twigOwed: raw?.twigOwed === true,
+    gr: ['f', 't'].includes(raw?.gr) ? raw.gr : '',
+  };
+}
+
+function createSession(engine, client, { account = null } = {}) {
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  const site = account || createMinnAccount({ baseUri: globalThis.document?.baseURI || '', nonce: boot.nonce || '' });
+  /** The site's state for me (normalizeGreeterState), null until it loads. */
+  let state = null;
+  /** The server's word: my gr and whether I stand in a greeting location. */
+  let gr = slice.gr;
+  let greeting = false;
+  /** Online greeters (greeter_roster), for the free summons verb. */
+  let roster = new Set();
+  /** The server said a greeter stands here, until this time. */
+  let hereUntil = 0;
+  /** 'check' while a check availability is out. */
+  let asking = '';
+  /** Prompts of calls to me: uid -> prompt uid. */
+  const asks = new Map();
+  let last = '';
+  let loading = null;
+  let busy = false;
+
+  function publish() {
+    engine.setData?.('greeterState', `${gr || 'none'}:${slice.muted ? 'muted' : 'on'}:${greeting ? 'greeting' : '-'}`);
+    engine.setData?.('greeterLast', last);
+  }
+
+  function note(text) {
+    last = String(text || '');
+    publish();
+  }
+
+  function line(text, toastMs = 0) {
+    if (!text) return;
+    engine.pushActivity?.(text);
+    if (toastMs) engine.toast?.(text, toastMs);
+    note(text);
+  }
+
+  function online() {
+    return client.state === 'online';
+  }
+
+  function modal(text, choices, onChoice, title = '') {
+    engine.prompt?.({ modal: true, title, text, choices, onChoice });
+  }
+
+  function familiar(title, text, ok) {
+    if (typeof engine.scriptedDialogue === 'function') {
+      engine.scriptedDialogue({ title, kicker: 'Magic Rock', look: 'conversation', beats: [{ text, response: ok }] });
+    } else modal(text, [{ label: ok, value: 'ok' }], null, title);
+  }
+
+  function save() {
+    engine.save?.();
+  }
+
+  function giveTwigBack() {
+    if (!slice.twigOwed) return;
+    slice.twigOwed = false;
+    addItem(engine.inv, TWIG, 1);
+    engine.refreshPack?.();
+    save();
+    line(GREETER_TEXT.twigBack);
+  }
+
+  // —— The twig (the new player's side) ——
+  function check() {
+    if (!online()) {
+      line(GREETER_TEXT.online, 3200);
+      return false;
+    }
+    if (Date.now() < hereUntil) {
+      line(GREETER_TEXT.here, 3200);
+      return false;
+    }
+    if (!client.send('greeter_check', {})) {
+      line(GREETER_TEXT.online, 3200);
+      return false;
+    }
+    asking = 'check';
+    // greeter_twig.js 139: "Ok, we're looking to see if anyone is available..." in the activity feed.
+    line(GREETER_TEXT.searching);
+    return true;
+  }
+
+  function summon() {
+    if (countItem(engine.inv, TWIG) < 1) return false;
+    if (!client.send('greeter_summon', {})) {
+      line(GREETER_TEXT.online, 3200);
+      return false;
+    }
+    // modal_callback 186-201: the summons goes out, the Fantastic! prompt, and the twig is used up.
+    removeItem(engine.inv, TWIG, 1);
+    slice.twigOwed = true;
+    engine.refreshPack?.();
+    save();
+    modal(GREETER_TEXT.summoned, [{ label: GREETER_TEXT.thanks, value: 'ok' }], null, GREETER_TEXT.availTitle);
+    note('summoned');
+    return true;
+  }
+
+  client.on('msg:greeter_available', (msg) => {
+    asking = '';
+    if (msg?.here === true) {
+      hereUntil = Date.now() + HERE_FOR_MS;
+      line(GREETER_TEXT.here, 3200);
+      return;
+    }
+    if (!(Number(msg?.free) > 0)) {
+      modal(GREETER_TEXT.occupied, [{ label: GREETER_TEXT.ok, value: 'ok' }], null, GREETER_TEXT.availTitle);
+      note('occupied');
+      return;
+    }
+    modal(GREETER_TEXT.offer, [{ label: GREETER_TEXT.yes, value: 'ok' }, { label: GREETER_TEXT.nevermind, value: 'cancel' }], (v) => {
+      if (v === 'ok') summon();
+      else modal(GREETER_TEXT.veryWell, [{ label: GREETER_TEXT.willDo, value: 'ignore' }], null, GREETER_TEXT.availTitle);
+    }, GREETER_TEXT.availTitle);
+    note('offer');
+  });
+  client.on('msg:greeter_summon_refused', (msg) => {
+    asking = '';
+    if (msg?.why === 'here') hereUntil = Date.now() + HERE_FOR_MS;
+    giveTwigBack();
+    if (msg?.text) line(String(msg.text), 3200);
+  });
+  client.on('msg:greeter_none', (msg) => {
+    familiar(GREETER_TEXT.apologyTitle, String(msg?.text || GREETER_TEXT.apology), GREETER_TEXT.okThanks);
+    note('none');
+    giveTwigBack();
+  });
+  client.on('msg:greeter_coming', (msg) => {
+    slice.twigOwed = false;
+    save();
+    line(GREETER_TEXT.coming(String(msg?.greeter?.name || UNNAMED_PLAYER)));
+  });
+  client.on('msg:greeter_arrived', (msg) => {
+    slice.twigOwed = false;
+    familiar(GREETER_TEXT.arrivedTitle, GREETER_TEXT.arrived, GREETER_TEXT.okThanks);
+    note(`arrived:${String(msg?.greeter?.name || '')}`);
+    // The greet on the site's record (a block or report of this greeter counts against them).
+    if (msg?.token) site.greet(msg.token).catch(() => {});
+  });
+
+  // —— Ratings ——
+  async function rate(token, rating) {
+    try {
+      const out = await site.greet(token, rating);
+      line(GREETER_TEXT.ratedThanks, 2600);
+      note(`rated:${rating}:${out?.status || ''}`);
+      return out;
+    } catch (err) {
+      line(String(err?.message || GREETER_TEXT.stateFailed), 3200);
+      return null;
+    }
+  }
+
+  client.on('msg:greeter_rate', (msg) => {
+    const token = String(msg?.token || '');
+    if (!token) return;
+    // location.js 586-611: prompts_add_delayed with no timeout, Great! / Meh. (no icon buttons).
+    engine.prompt?.({
+      text: rateText(msg),
+      choices: [{ label: GREETER_TEXT.great, value: 'great' }, { label: GREETER_TEXT.meh, value: 'meh' }],
+      onChoice: (v) => { if (v === 'great' || v === 'meh') rate(token, v); },
+    });
+    note(`rate:${msg?.kind === 'mentor' ? 'mentor' : 'newbie'}:${String(msg?.who?.name || '')}`);
+  });
+
+  // —— Calls to a greeter ——
+  function answer(uid, accept, why = '') {
+    const p = asks.get(uid);
+    asks.delete(uid);
+    if (!accept && p) engine.removePrompt?.(p);
+    client.send('greeter_answer', why ? { uid, accept, why } : { uid, accept });
+    note(`answered:${uid}:${accept ? 'eager' : 'busy'}`);
+  }
+
+  function heldHere() {
+    // isFreeGreeter 2781-2800: not dead, not in a game or an instance (the server sees the street; the game the rest).
+    return engine.query?.('isDead') === true || Boolean(engine.transientInstance?.());
+  }
+
+  client.on('msg:greeter_asked', (msg) => {
+    const uid = String(msg?.uid || '');
+    if (!uid) return;
+    if (heldHere()) {
+      answer(uid, false, 'busy');
+      return;
+    }
+    const backup = Boolean(msg.backup);
+    const seconds = Number(msg.timeout) || (backup ? BACKUP_ASK_SECONDS : SUMMON_ASK_SECONDS);
+    if (asks.has(uid)) engine.removePrompt?.(asks.get(uid));
+    const p = engine.prompt?.({
+      text: askedText(msg, streetLabel(engine, String(msg.street || ''))),
+      choices: [{ label: GREETER_TEXT.eager, value: 'yes' }, { label: GREETER_TEXT.busy, value: 'no' }],
+      iconButtons: true,
+      timeout: seconds,
+      timeoutValue: 'no',
+      sound: backup ? '' : GREETING_SOUND,
+      onChoice: (v) => answer(uid, v === 'yes'),
+      onTimeout: () => answer(uid, false),
+    });
+    asks.set(uid, p || '');
+    note(`asked:${uid}`);
+  });
+  client.on('msg:greeter_ask_gone', (msg) => {
+    const uid = String(msg?.uid || '');
+    if (!asks.has(uid)) return;
+    const p = asks.get(uid);
+    asks.delete(uid);
+    if (p) engine.removePrompt?.(p);
+  });
+  client.on('msg:greeter_late', (msg) => line(String(msg?.text || GREETER_TEXT.beaten), 3200));
+
+  /** Go to a place (summon_go's way): a home street is a visit, any other street a teleport. */
+  function goTo(street, x, y) {
+    const home = readHomeStreet(street);
+    if (home) return engine.query?.('neighboursSummoned', { ...home, at: x }, engine) === true;
+    return engine.query?.('teleportSummon', 'arrive', { street, x, y, label: streetLabel(engine, street) }, engine) === true;
+  }
+
+  client.on('msg:greeter_go', (msg) => {
+    const street = String(msg?.street || '');
+    if (!street) return;
+    const here = String(engine.streetTsid || '');
+    // inc_prompts.js 170: greeting_previous_location, where teleport out goes back to.
+    const back = here ? { street: here, x: Math.round(Number(engine.player?.x) || 0), y: Math.round(Number(engine.player?.y) || 0) } : null;
+    if (!goTo(street, Number(msg.x), Number(msg.y))) {
+      line(GREETER_TEXT.gone, 3200);
+      return;
+    }
+    slice.back = back;
+    save();
+    note(`go:${street}`);
+  });
+
+  // —— The server's word on me ——
+  client.on('msg:greeter_state', (msg) => {
+    gr = ['f', 't'].includes(msg?.gr) ? msg.gr : '';
+    if (typeof msg?.muted === 'boolean') slice.muted = msg.muted;
+    greeting = msg?.greeting === true;
+    publish();
+  });
+  client.on('msg:greeter_refused', (msg) => {
+    slice.muted = true;
+    line(String(msg?.text || GREETER_TEXT.notYet), 3200);
+  });
+  client.on('msg:greeter_roster', (msg) => {
+    roster = new Set((Array.isArray(msg?.ids) ? msg.ids : []).map(Number).filter((n) => n > 0));
+  });
+  client.on('msg:greeter_changed', () => { load(); });
+  client.on('state', ({ state: s }) => {
+    if (s === 'online') {
+      // The server keeps the badge's mute only for this socket: a graduate who had unmuted says so again.
+      if (!slice.muted && gr === 'f') client.send('greeter_mute', { muted: false });
+      return;
+    }
+    asking = '';
+    greeting = false;
+    for (const p of asks.values()) if (p) engine.removePrompt?.(p);
+    asks.clear();
+    publish();
+  });
+
+  // —— The badge ——
+  function syncBadge(next) {
+    const has = countItem(engine.inv, BADGE) > 0;
+    if (next?.opted && !has) {
+      addItem(engine.inv, BADGE, 1);
+      engine.refreshPack?.();
+      save();
+      return 'given';
+    }
+    if (!next?.opted && has) {
+      removeItem(engine.inv, BADGE, countItem(engine.inv, BADGE));
+      engine.refreshPack?.();
+      save();
+      return 'taken';
+    }
+    return '';
+  }
+
+  function setMuted(muted) {
+    if (!client.send('greeter_mute', { muted })) {
+      line(GREETER_TEXT.online, 3200);
+      return false;
+    }
+    slice.muted = muted;
+    save();
+    line(muted ? GREETER_TEXT.muted : GREETER_TEXT.unmuted);
+    return true;
+  }
+
+  function teleportOut() {
+    const back = slice.back;
+    if (!back) return false;
+    if (!goTo(back.street, back.x, back.y)) {
+      line(GREETER_TEXT.gone, 3200);
+      return false;
+    }
+    slice.back = null;
+    save();
+    note('teleport_out');
+    return true;
+  }
+
+  function backup() {
+    if (!client.send('greeter_backup', {})) {
+      line(GREETER_TEXT.online, 3200);
+      return false;
+    }
+    line(GREETER_TEXT.backupAsked);
+    return true;
+  }
+
+  // —— The site's state ——
+  async function load() {
+    if (loading) return loading;
+    loading = (async () => {
+      try {
+        const next = normalizeGreeterState(await site.greeterState());
+        if (!next) return state;
+        apply(next, { fromSite: true });
+        return state;
+      } catch (err) {
+        note(`load_failed:${err?.status ?? ''}`);
+        return state;
+      } finally {
+        loading = null;
+      }
+    })();
+    return loading;
+  }
+
+  function apply(next, { fromSite = false, mine = false } = {}) {
+    const prev = slice.gr ? { opted: true, graduated: slice.gr === 'f', trainee: slice.gr === 't' } : state;
+    state = next;
+    const change = mine ? '' : stateChange(prev, next);
+    slice.gr = grOf(next);
+    if (!next.graduated && !slice.muted) slice.muted = true;
+    const badge = syncBadge(next);
+    publish();
+    if (change === 'graduated') {
+      // player.js setGreeterGraduate 2814-2815: the prompt, and a line in the greeters chat.
+      modal(GREETER_TEXT.graduated, [{ label: GREETER_TEXT.ok, value: 'ok' }]);
+      engine.query?.('groupsRefresh', engine)?.then?.(() => engine.query?.('chatSayIn', 'greeters', GREETER_TEXT.graduatedLine, engine));
+      note('graduated');
+    } else if (change === 'removed' && fromSite) {
+      line(GREETER_TEXT.removedLine, 4000);
+      engine.query?.('groupsRefresh', engine);
+      note('removed');
+    } else if (badge === 'given' && !mine) note('badge');
+    save();
+  }
+
+  async function optIn() {
+    if (busy) return null;
+    busy = true;
+    try {
+      const out = await site.optInGreeter();
+      const next = normalizeGreeterState(out);
+      if (next) apply(next, { mine: true });
+      line(String(out?.text || GREETER_TEXT.badgeGiven), 5000);
+      // The server learns from the groups list the site signs (gr and the greeters room); then the chat opens.
+      await engine.query?.('groupsRefresh', engine);
+      engine.query?.('groupsOpenChat', 'greeters', engine);
+      return next;
+    } catch (err) {
+      line(String(err?.message || GREETER_TEXT.stateFailed), 4000);
+      return null;
+    } finally {
+      busy = false;
+      engine.query?.('groupsRender', engine);
+    }
+  }
+
+  async function optOut() {
+    if (busy) return null;
+    busy = true;
+    try {
+      const out = await site.optOutGreeter();
+      const next = normalizeGreeterState(out) || { ...(state || {}), opted: false, graduated: false, trainee: false };
+      slice.muted = true;
+      apply(next, { mine: true });
+      line(String(out?.text || ''), 4000);
+      await engine.query?.('groupsRefresh', engine);
+      return next;
+    } catch (err) {
+      line(String(err?.message || GREETER_TEXT.stateFailed), 4000);
+      return null;
+    } finally {
+      busy = false;
+      engine.query?.('groupsRender', engine);
+    }
+  }
+
+  /** The Greeters section of Menu > Groups. */
+  function section() {
+    const doc = globalThis.document;
+    if (!doc) return null;
+    const wrap = doc.createElement('section');
+    wrap.setAttribute('data-greeters', state ? (state.opted ? (state.graduated ? 'full' : 'trainee') : (state.eligible ? 'eligible' : `not:${state.why}`)) : 'loading');
+    const h = doc.createElement('h3');
+    h.textContent = GREETER_TEXT.sectionTitle;
+    const p = doc.createElement('p');
+    p.textContent = state ? sectionText(state) : 'Loading…';
+    wrap.append(h, p);
+    if (state && (state.opted || state.eligible)) {
+      const b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'grp-act';
+      b.setAttribute(state.opted ? 'data-greeters-out' : 'data-greeters-in', '');
+      b.textContent = state.opted ? GREETER_TEXT.optOut : GREETER_TEXT.optIn;
+      b.disabled = busy;
+      b.addEventListener('click', () => (state.opted ? optOut() : optIn()));
+      wrap.append(b);
+    }
+    if (!state && !loading) load().then(() => engine.query?.('groupsRender', engine));
+    return wrap;
+  }
+
+  publish();
+  load();
+
+  return {
+    client,
+    get state() { return state; },
+    get gr() { return gr; },
+    get greeting() { return greeting; },
+    get roster() { return [...roster]; },
+    get asking() { return asking; },
+    get asks() { return [...asks.keys()]; },
+    get last() { return last; },
+    get here() { return Date.now() < hereUntil; },
+    check,
+    summon,
+    answer,
+    rate,
+    optIn,
+    optOut,
+    load,
+    setMuted,
+    teleportOut,
+    backup,
+    section,
+    online,
+    /** main.js 3661: a free Summon <name> on another online greeter, standing in a greeting location. */
+    summonFree(id) {
+      return Boolean(gr) && greeting && roster.has(Number(id)) && Number(id) !== Number(client.me?.id || 0);
+    },
+  };
+}
+
+function ensure(engine) {
+  if (session) return session;
+  if (!isMp(engine)) return null;
+  session = createSession(engine, engine.query('realtimeClient'));
+  globalThis.groddleGreeters = session;
+  return session;
+}
+
+/** Top up (bag_greeter_badge.js 98-168): the stacks the badge holds made up, the note if it has none. */
+export function topUp(engine, { pick, now = Date.now() } = {}) {
+  if (countItem(engine.inv, BADGE) < 1) return { ok: false };
+  if (slice.topUpDay === dayKey(now)) {
+    engine.toast?.(GREETER_TEXT.toppedToday, 3200);
+    return { ok: false, why: 'today' };
+  }
+  const bag = engine.query?.('packBagCounts', BADGE, engine) || null;
+  const held = bag?.counts || {};
+  const plan = topUpPlan(held, pick ? { pick } : {});
+  const before = packClasses(engine);
+  for (const { cls, n } of plan) addItem(engine.inv, cls, n);
+  const added = plan.map((p) => p.cls);
+  if (!(held.note > 0)) {
+    giveCarriedNote(engine, { initialTitle: WELCOME_NOTE.title, initialText: WELCOME_NOTE.text });
+    added.push('note');
+  }
+  // What landed in the pack (not topped up into a stack already held) goes into the badge, as createItem did.
+  if (bag?.key) intoBadge(engine, bag.key, added.filter((cls) => !before.has(cls)));
+  slice.topUpDay = dayKey(now);
+  engine.refreshPack?.();
+  engine.save?.();
+  engine.pushActivity?.(GREETER_TEXT.toppedUp);
+  engine.setData?.('greeterLast', `topped_up:${added.join(',')}`);
+  return { ok: true, added: plan, note: added.includes('note') };
+}
+
+function packClasses(engine) {
+  const layout = engine.query?.('packLayout', engine);
+  return new Set((layout?.pack?.slots || []).filter((s) => s.kind === 'stack').map((s) => s.cls));
+}
+
+function intoBadge(engine, key, classes) {
+  for (const cls of classes) {
+    const layout = engine.query?.('packLayout', engine);
+    const index = (layout?.pack?.slots || []).findIndex((s) => s.kind === 'stack' && s.cls === cls);
+    if (index < 0) continue;
+    engine.query?.('packMove', { container: 'pack', index }, { bag: key }, engine);
+  }
+}
+
+/** greeter_twig.js verbs.remove and modal_callback 179-183: ask, then the twig is gone for good. */
+function confirmRemoveTwig(engine) {
+  if (countItem(engine.inv, TWIG) < 1) return true;
+  const gone = () => {
+    if (countItem(engine.inv, TWIG) < 1) return;
+    removeItem(engine.inv, TWIG, 1);
+    engine.refreshPack?.();
+    engine.save?.();
+    engine.setData?.('greeterLast', 'twig_removed');
+  };
+  engine.prompt?.({
+    modal: true,
+    title: GREETER_TEXT.confirmTitle,
+    text: GREETER_TEXT.confirmRemove,
+    choices: [{ label: GREETER_TEXT.sure, value: 'remove' }, { label: GREETER_TEXT.keep, value: 'no-remove' }],
+    onChoice: (v) => { if (v === 'remove') gone(); },
+  });
+  return true;
+}
+
+export const greetersFeature = {
+  id: GREETERS_FEATURE_ID,
+
+  onTick(dtMs, now, engine) {
+    if (engine.mode !== 'multiplayer' || !engine.started) return;
+    ensure(engine);
+  },
+
+  packVerbs(classTsid, engine) {
+    if (classTsid === TWIG) {
+      const s = session;
+      return twigVerbs({ count: countItem(engine.inv, TWIG), online: Boolean(s?.online()), here: Boolean(s?.here), asking: s?.asking === 'check' });
+    }
+    if (classTsid === BADGE) {
+      if (countItem(engine.inv, BADGE) < 1) return null;
+      const s = session;
+      return badgeVerbs({ gr: s ? s.gr || slice.gr : '', muted: slice.muted, greeting: Boolean(s?.greeting), back: slice.back, online: Boolean(s?.online()), toppedToday: slice.topUpDay === dayKey() });
+    }
+    return null;
+  },
+
+  runPackVerb(classTsid, verbId, engine) {
+    if (classTsid === TWIG) {
+      if (verbId === 'greeter_twig_remove') return confirmRemoveTwig(engine);
+      if (verbId === 'greeter_twig_check') {
+        if (!session) engine.toast?.(GREETER_TEXT.online, 3200);
+        else session.check();
+        return true;
+      }
+      return false;
+    }
+    if (classTsid !== BADGE) return false;
+    switch (verbId) {
+      case 'greeter_badge_top_up': topUp(engine); return true;
+      case 'greeter_badge_mute': session?.setMuted(true); return true;
+      case 'greeter_badge_unmute':
+        if ((session?.gr || slice.gr) !== 'f') engine.toast?.(GREETER_TEXT.notYet, 3200);
+        else session?.setMuted(false);
+        return true;
+      case 'greeter_badge_teleport_out': session?.teleportOut(); return true;
+      case 'greeter_badge_backup': session?.backup(); return true;
+      default: return false;
+    }
+  },
+
+  /** The twig is soulbound (greeter_twig.js 214-219; takeable.js:120); the badge has no drop at all. */
+  packDropBlockReason(classTsid) {
+    return classTsid === TWIG || classTsid === BADGE ? GREETER_TEXT.locked : null;
+  },
+
+  /** The badge's menu has no Drop row (no takeable include). */
+  packOwnDrop(classTsid) {
+    return classTsid === BADGE ? true : null;
+  },
+
+  /** Menu > Groups: the Greeters section (groups-feature asks while it draws). */
+  groupsGreeterSection(engine) {
+    return ensure(engine)?.section() || null;
+  },
+
+  /** summon-mp-feature: Summon <name> is free between greeters in a greeting location (main.js 3661). */
+  greeterSummon(targetId, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return session?.summonFree(targetId) ? { ok: true, free: true } : null;
+  },
+
+  save() {
+    return { ...slice, back: slice.back ? { ...slice.back } : null };
+  },
+
+  restore(saved) {
+    slice = normalizeSlice(saved || {});
+  },
+
+  /** Tests: a fresh session on a fake client and site. */
+  _session(engine, client, opts) {
+    session = createSession(engine, client, opts);
+    return session;
+  },
+  _reset() {
+    session = null;
+    slice = normalizeSlice({});
+  },
+  _slice() {
+    return slice;
+  },
+};
