@@ -1109,7 +1109,7 @@ function renderElevator(engine, q, body) {
   body.append(row);
   const costs = expandCosts(tower);
   body.append(el('p', { class: 'ht-note' }, costs.count
-    ? `${costs.count} more floor${costs.count === 1 ? '' : 's'} can be added. Start one from Decorate → Tower.`
+    ? `${costs.count} more floor${costs.count === 1 ? '' : 's'} can be added. Start one from Decorate: press Build a New Floor.`
     : 'Your Tower is as tall as it gets.'));
 }
 

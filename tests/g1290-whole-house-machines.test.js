@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=50edfceb';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=97b98d84';
+import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=d4b04dbd';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=367ff765';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { INTERIOR } from '../public/js/home-decor.js?v=6b384fd3';
 
