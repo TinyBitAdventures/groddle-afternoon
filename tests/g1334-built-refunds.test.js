@@ -23,9 +23,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { createHomeDecorState, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior } from '../public/js/home-decor.js?v=3bbed045';
-import { floorBuildCost, floorColumnShare } from '../public/js/home-costs.js?v=2cb5f406';
-import { createFloorsState, floorCount, expandHouseFloors, quoteHouseUnexpand, unexpandHouseFloors, wallExpandItems } from '../public/js/home-floors.js?v=a9da5830';
+import { createHomeDecorState, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior } from '../public/js/home-decor.js?v=8ff5090a';
+import { floorBuildCost, floorColumnShare } from '../public/js/home-costs.js?v=42218235';
+import { createFloorsState, floorCount, expandHouseFloors, quoteHouseUnexpand, unexpandHouseFloors, wallExpandItems } from '../public/js/home-floors.js?v=322b548d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -177,10 +177,21 @@ describe('G1334 site: what comes back from something built stands, never more th
     assert.equal(w('floorBuild', 4).budget, w('floorBuild', 3).budget, 'outside the budget (FAILED before: the budget paid for it)');
   });
 
-  it('#766: a long-time player\'s three-floor house (floors built for Planks) un-expands one segment and keeps 3 Wall Segments and 3 Urth Blocks, outside the budget', () => {
+  it('#766: a long-time player\'s three-floor house (floors built for Planks) un-expands one segment and keeps its Wall Segment and 20 Planks, outside the budget', () => {
     assert.equal(r.floorLegacy.seeded, 'migrated');
     none('floorLegacy', 1);
-    assert.equal(w('floorLegacy', 1).budget, w('floorLegacy', 0).budget, 'FAILED before: the Urth Blocks came from the budget');
+    assert.equal(w('floorLegacy', 1).budget, w('floorLegacy', 0).budget, 'FAILED before: the Planks came from the budget');
+  });
+
+  it('#766: the old house does not get Glitch\'s items free for a floor it paid Planks for (refund what was paid)', () => {
+    const a = w('floorLegacyGlitch', 0);
+    const b = w('floorLegacyGlitch', 1);
+    assert.ok(b.budget < a.budget || Object.keys(b.clamped.items).length > 0, JSON.stringify(b));
+  });
+
+  it('#766: a mixed house (a Planks floor and a Glitch-price floor) un-expands and keeps what each floor cost for that segment, outside the budget', () => {
+    for (let i = 1; i <= 3; i += 1) none('floorMixed', i);
+    assert.equal(w('floorMixed', 3).budget, w('floorMixed', 2).budget, 'outside the budget');
   });
 
   it('#766: a write claiming more than the house can give back does not get it free', () => {

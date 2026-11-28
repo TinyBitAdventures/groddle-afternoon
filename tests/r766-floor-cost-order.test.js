@@ -9,8 +9,9 @@
  * Tool work; the third floor two Urth Blocks a segment, floor(w/4) + floor(w/8) Girders and 15
  * units. Widening (2545-2563) costs per floor. Whichever order, the house costs the same.
  *
- * Austin 2026-11-28: Glitch's price; floors already built stay as they are; un-expanding gives back
- * what that segment really cost, its share of the upper floors included.
+ * Austin 2026-11-28: Glitch's price; floors already built stay as they are; refund what was paid:
+ * un-expanding gives back the segment's share of each upper floor at the price that floor was built
+ * at (Glitch's items, or the old 100 Planks for a floor from before).
  *
  * Run: node --test tests/r766-floor-cost-order.test.js
  */
@@ -19,8 +20,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=3bbed045';
-import * as floorsMod from '../public/js/home-floors.js?v=a9da5830';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=8ff5090a';
+import * as floorsMod from '../public/js/home-floors.js?v=322b548d';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=0367f90f';
 
 const { addFloor, createFloorsState, expandHouseFloors, floorCount, noteDoorPlaced, quoteHouseUnexpand, unexpandHouseFloors, wallExpandItems } = floorsMod;
@@ -160,23 +161,97 @@ describe('#766 un-expanding gives back what the segment really cost, the upper f
     }
   });
 
-  it('an existing three-floor house (floors paid in Planks): one segment, before and after', () => {
-    // Expanded on one floor to 12 segments (records of one Wall Segment each), then two floors built for Planks.
+  /** An existing house: expanded on one floor to `walls` (records of one Wall Segment each, or none), then two floors built for Planks before #766 (no price records). */
+  function oldHouse(walls, { records = true } = {}) {
+    const ground = createHomeDecorState({});
+    const one = createFloorsState();
+    while (ground.wallSegments < walls) expandHouseFloors(one, ground, { wall_segment: 1 });
+    if (!records) delete ground.paid;
+    const saved = { upper: [createHomeDecorState({ wallSegments: walls }), createHomeDecorState({ wallSegments: walls })], links: [] };
+    return { fs: createFloorsState(JSON.parse(JSON.stringify(saved)), ground), ground };
+  }
+
+  it('an old three-floor house (floors built for Planks): a segment gives back its share of the Planks, not Glitch\'s items', () => {
+    const { fs, ground } = oldHouse(12);
+    assert.deepEqual(fs.built, [{ price: 'planks', inner: 10 }, { price: 'planks', inner: 10 }], 'floors from before are Planks floors, as wide as the house');
+    // Column 10 of 10: its Wall Segment and a tenth of each floor's 100 Planks.
+    assert.deepEqual(quoteHouseUnexpand(fs, ground).items, { wall_segment: 1, plank: 20 });
+    // Down to six: 5 Wall Segments (segments 8 to 12) and 60 of each floor's 100 Planks (segments 5 to 10).
+    const back = {};
+    while (quoteHouseUnexpand(fs, ground).ok) unexpandHouseFloors(fs, ground, back);
+    assert.deepEqual(back, { wall_segment: 5, plank: 120 });
+    assert.deepEqual(fs.built, [{ price: 'planks', inner: 10 }, { price: 'planks', inner: 10 }], 'the record keeps the width it was built at');
+  });
+
+  it('a new-price floor gives back its Glitch share; the house that built it at seven segments and widened after', () => {
+    const { fs, ground, paid } = build('floors-first', 12);
+    assert.deepEqual(fs.built, [{ price: 'glitch', inner: 5 }, { price: 'glitch', inner: 5 }]);
+    const back = {};
+    while (quoteHouseUnexpand(fs, ground).ok) unexpandHouseFloors(fs, ground, back);
+    // Everything but the four segments that never come off: paid less their share of both floors.
+    const kept = {};
+    for (let c = 1; c <= 4; c += 1) add(kept, { wall_segment: 2, grade_aa_earth_block: 3, ...(c % 4 === 0 ? { girder: 2 } : {}) });
+    assert.deepEqual(add({ ...back }, kept), paid);
+  });
+
+  it('a mixed house: second floor for Planks, third for Glitch\'s price', () => {
     const fs = createFloorsState();
     const ground = createHomeDecorState({});
-    while (ground.wallSegments < 12) expandHouseFloors(fs, ground, { wall_segment: 1 });
-    fs.upper.push(createHomeDecorState({ wallSegments: 12 }), createHomeDecorState({ wallSegments: 12 }));
-    // Before #766: one Wall Segment. Now: the segment on three floors (column 10).
+    const paid = {};
+    // The second floor for 100 Planks at 7 segments (a project started on the old price).
+    let door = { id: ground.nextId++, classTsid: 'furniture_door', slot: 'floor', x: 600, y: 0, facingRight: true, z: 1, on: null };
+    ground.placed.push(door);
+    noteDoorPlaced(fs, 0, door.id);
+    addFloor(fs, ground, { price: 'planks' });
+    add(paid, { plank: 100 });
+    // Widened on two floors to 12, then the third floor for Glitch's price.
+    while (ground.wallSegments < 12) add(paid, expandHouseFloors(fs, ground, { wall_segment: 9, grade_aa_earth_block: 9, girder: 9 }).items);
+    door = { id: fs.upper[0].nextId++, classTsid: 'furniture_door', slot: 'floor', x: 300, y: 0, facingRight: true, z: 1, on: null };
+    fs.upper[0].placed.push(door);
+    noteDoorPlaced(fs, 1, door.id);
+    add(paid, floorProjectItems(fs, ground));
+    addFloor(fs, ground);
+    assert.deepEqual(fs.built, [{ price: 'planks', inner: 5 }, { price: 'glitch', inner: 10 }]);
+    // Segment 10: its two-floor expansion and its share of the third floor.
     assert.deepEqual(quoteHouseUnexpand(fs, ground).items, { wall_segment: 3, grade_aa_earth_block: 3 });
-    // A segment with no record (expanded before G1334): the same.
-    delete ground.paid;
-    assert.deepEqual(quoteHouseUnexpand(fs, ground).items, { wall_segment: 3, grade_aa_earth_block: 3 });
-    // Every eighth segment: three Girders too.
-    const wide = createHomeDecorState({ wallSegments: 10 });
-    assert.deepEqual(quoteHouseUnexpand(fs, wide).items, { wall_segment: 3, grade_aa_earth_block: 3, girder: 3 });
-    // The segment the house came with (7 -> 6): its share of the two upper floors, nothing for the ground.
-    const seven = createHomeDecorState({});
-    assert.deepEqual(quoteHouseUnexpand(fs, seven).items, { wall_segment: 2, grade_aa_earth_block: 3 });
+    const back = {};
+    while (quoteHouseUnexpand(fs, ground).ok) unexpandHouseFloors(fs, ground, back);
+    // Segment 5 (the house came with it) gives its fifth of the second floor's Planks and its third-floor share.
+    assert.equal(back.plank, 20);
+    const kept = { plank: 80 };
+    for (let c = 1; c <= 4; c += 1) add(kept, { wall_segment: 1, grade_aa_earth_block: 2, ...(c % 4 === 0 ? { girder: 1 } : {}) });
+    assert.deepEqual(add({ ...back }, kept), paid);
+  });
+
+  it('a full-width three-floor house un-expanded to six: old Planks floors vs Glitch-price floors', () => {
+    // Old, widened before G1334 (no records): 13 Wall Segments and 78 of each floor's 100 Planks.
+    const old = oldHouse(20, { records: false });
+    const a = {};
+    while (quoteHouseUnexpand(old.fs, old.ground).ok) unexpandHouseFloors(old.fs, old.ground, a);
+    assert.deepEqual(a, { wall_segment: 13, plank: 156 });
+    // Old floors built at seven segments, widened on three floors since G1334 (records): those segments' full price and segment 5's Planks.
+    const ground = createHomeDecorState({});
+    const saved = { upper: [createHomeDecorState({}), createHomeDecorState({})], links: [] };
+    let fs = createFloorsState(saved, ground);
+    while (ground.wallSegments < 20) expandHouseFloors(fs, ground, { wall_segment: 9, grade_aa_earth_block: 9, girder: 9 });
+    fs = createFloorsState({ upper: saved.upper, links: [] }, ground);
+    assert.deepEqual(fs.built, [{ price: 'planks', inner: 5 }, { price: 'planks', inner: 5 }]);
+    const b = {};
+    while (quoteHouseUnexpand(fs, ground).ok) unexpandHouseFloors(fs, ground, b);
+    assert.deepEqual(b, { wall_segment: 39, grade_aa_earth_block: 39, girder: 8, plank: 40 });
+    // Glitch-price floors, any order: 41 Wall Segments, 42 Urth Blocks, 8 Girders.
+    for (const order of ['floors-first', 'width-first']) {
+      const n = build(order);
+      const c = {};
+      while (quoteHouseUnexpand(n.fs, n.ground).ok) unexpandHouseFloors(n.fs, n.ground, c);
+      assert.deepEqual(c, { wall_segment: 41, grade_aa_earth_block: 42, girder: 8 }, order);
+    }
+  });
+
+  it('floor price records survive a save and reload', () => {
+    const { fs, ground } = build('width-first', 12);
+    const again = createFloorsState(JSON.parse(JSON.stringify(fs)), ground);
+    assert.deepEqual(again.built, [{ price: 'glitch', inner: 10 }, { price: 'glitch', inner: 10 }]);
   });
 
   it('a segment expanded on three floors gives back what it took, no more', () => {

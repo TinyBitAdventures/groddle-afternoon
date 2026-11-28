@@ -6847,7 +6847,7 @@
   },
   {
    "id": "unexpand-refund-what-was-spent",
-   "title": "Un-expanding a house gives back what that expansion took and that segment's share of the upper floors (Glitch gave a fixed parts set, from below the starting width too); taking a machine apart stands in the ledger as far as its parts were paid for",
+   "title": "Un-expanding a house gives back what that expansion took and that segment's share of the upper floors at the price each was built at (Glitch gave a fixed parts set, from below the starting width too); taking a machine apart stands in the ledger as far as its parts were paid for",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -6864,8 +6864,8 @@
      "symbol": "unexpandItems"
     }
    ],
-   "why": "Glitch's un-expand refund (inc_homes.js 2611-2630) was worth about 820 more than the Wall Segment an expansion took, and a never-expanded house could be un-expanded for it, so an expand / un-expand loop paid. The site ledger had no credit for it and took it back from newer characters. #766: with Glitch's floor price (a floor costs by the house's width), a segment's real cost includes its share of each upper floor, which the refund now gives back too (floors built for Planks before #766 included).",
-   "ruling": "Austin 2026-11-27 (G1334): refund only what the player spent; no free refund for a never-expanded house, no loop that pays out more than it cost. Austin 2026-11-28 (#766): Glitch's floor price; floors already built stay as they are; un-expand refunds include each column's floor share",
+   "why": "Glitch's un-expand refund (inc_homes.js 2611-2630) was worth about 820 more than the Wall Segment an expansion took, and a never-expanded house could be un-expanded for it, so an expand / un-expand loop paid. The site ledger had no credit for it and took it back from newer characters. #766: with Glitch's floor price (a floor costs by the house's width), a segment's cost includes its share of each upper floor, which the refund gives back at the price that floor was built at: Glitch's items, or its share of the 100 Planks for a floor from before (each floor's price and width kept in the save).",
+   "ruling": "Austin 2026-11-27 (G1334): refund only what the player spent; no free refund for a never-expanded house, no loop that pays out more than it cost. Austin 2026-11-28 (#766): Glitch's floor price; floors already built stay as they are; refund what was paid (a Planks floor gives back Planks, a Glitch-price floor its Glitch share)",
    "rows": [
     "G1334"
    ]

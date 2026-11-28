@@ -31,9 +31,9 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=071203fc';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=33bd7064';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=0dba5774';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a9da5830';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=322b548d';
 import { CULTIVATION_CLASSES } from '../../public/js/homes-catalog.js?v=0367f90f';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=3bbed045';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=8ff5090a';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=70169933';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=1bdfd77c';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -267,7 +267,7 @@ export const GUIDES = [
       ] },
       { h: 'Making the house wider', p: [
         'Expanding works on every floor at once, so each new wall segment takes one [[item:wall_segment]] per floor. On two floors it also takes an [[item:grade_aa_earth_block]]; on three floors, 3 of them. Every fourth segment on more than one floor also takes [[item:girder|Girders]].',
-        'Un-expanding gives back what that wall segment cost, its share of the upper floors too.',
+        'Un-expanding gives back what that wall segment cost, its share of the upper floors too. A floor built when floors cost 100 Planks gives back its share of those Planks.',
       ] },
     ],
     covers: () => ['item:furniture_door'],
@@ -283,11 +283,16 @@ export const GUIDES = [
         return 2 * 5 + a === b + 2 * 18 && floorReqs(1, 18).wall_segment === 18;
       } },
       { say: 'Un-expanding gives back what that wall segment cost, its share of the upper floors too', ok: () => {
-        const fs = createFloorsState();
-        fs.upper.push(createHomeDecorState({ wallSegments: 12 }), createHomeDecorState({ wallSegments: 12 }));
         const ground = createHomeDecorState({ wallSegments: 12 });
+        const fs = createFloorsState({ upper: [{}, {}], links: [], built: [{ price: 'glitch', inner: 10 }, { price: 'glitch', inner: 10 }] }, ground);
         const back = quoteHouseUnexpand(fs, ground).items;
         return back.wall_segment === 3 && back.grade_aa_earth_block === 3;
+      } },
+      { say: 'A floor built when floors cost 100 Planks gives back its share of those Planks', ok: () => {
+        const ground = createHomeDecorState({ wallSegments: 12 });
+        const fs = createFloorsState({ upper: [{}, {}], links: [] }, ground);
+        const back = quoteHouseUnexpand(fs, ground).items;
+        return back.plank === 20 && !back.grade_aa_earth_block;
       } },
       { say: 'No vendor sells one', ok: (d) => sellers(d, (id) => id === 'furniture_door').length === 0 },
       { say: 'from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]', ok: () => {

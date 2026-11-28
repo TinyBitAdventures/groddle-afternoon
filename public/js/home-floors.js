@@ -66,10 +66,10 @@
  */
 
 import { HOME_LIMITS } from './homes-catalog.js?v=0367f90f';
-import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=3bbed045';
-import { floorBuildCost, wallExpandItems } from './home-costs.js?v=2cb5f406';
+import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=8ff5090a';
+import { FLOOR_PRICE_GLITCH, FLOOR_PRICE_PLANKS, floorBuildCost, floorPrices, wallExpandItems } from './home-costs.js?v=42218235';
 
-export { floorBuildCost, wallExpandItems };
+export { FLOOR_PRICE_GLITCH, FLOOR_PRICE_PLANKS, floorBuildCost, wallExpandItems };
 
 export const DOOR_CLASS = 'furniture_door';
 export const DOOR_JOB = 'job_proto_door';
@@ -161,6 +161,9 @@ const whole = (v, d = 0) => (Number.isFinite(Number(v)) ? Math.floor(Number(v)) 
  *            to floor+1's Door `down` (at downX); each Door keeps its own x (inc_homes.js 741-788)
  *   pending  { floor, id } | null: a Door set down to build the next floor
  *   at       the floor the player is on (0 is the ground floor)
+ *   built    [{ price, inner }] per upper floor: how it was paid for ('glitch' or 'planks') and the
+ *            house's width then, for what un-expanding gives back (#766, js/home-costs.js
+ *            floorPrices: a floor from before has 'planks')
  */
 export function createFloorsState(seed = {}, ground = null) {
   const segments = ground?.wallSegments;
@@ -183,7 +186,8 @@ export function createFloorsState(seed = {}, ground = null) {
     pending = { floor: floors - 1, id: whole(seed.pending.id) };
   }
   const at = Math.max(0, Math.min(floors - 1, whole(seed?.at, 0)));
-  return { upper, links, pending, at };
+  const built = floorPrices(seed?.built, upper.length, ground?.wallSegments ?? HOME_LIMITS.START_WALL_SEGMENTS, ground?.paid || null);
+  return { upper, links, pending, at, built };
 }
 
 /** R5: a floor of the house as a place: "house" (0, the ground floor), "house:1", "house:2". */
@@ -329,10 +333,23 @@ export function doorJobId(fs) {
 }
 
 /**
+ * #766: every upper floor has its price record (`built`), a missing one filled once as a floor
+ * from before (home-costs.js floorPrices) and kept, so its share never moves as the house narrows.
+ */
+export function ensureFloorPrices(fs, ground, count = fs.upper.length) {
+  const have = Array.isArray(fs.built) ? fs.built.filter(Boolean) : [];
+  if (have.length === count && Array.isArray(fs.built) && fs.built.length === count) return fs.built;
+  fs.built = floorPrices(fs.built, count, ground.wallSegments, ground.paid || null);
+  return fs.built;
+}
+
+/**
  * onJobComplete -> homes_add_floor_at(x, door): the next floor, its 'down'
  * Door at the same x, and the link. `ground` is the ground floor's decor.
+ * `price`: how its project was paid for (#766: FLOOR_PRICE_PLANKS for a project
+ * started on the old 100 Planks), kept with the house's width for un-expanding.
  */
-export function addFloor(fs, ground) {
+export function addFloor(fs, ground, { price = FLOOR_PRICE_GLITCH } = {}) {
   if (!fs.pending) return { ok: false, reason: 'no_door' };
   const top = floorDecor(fs, ground, fs.pending.floor);
   const door = top?.placed.find((row) => row.id === fs.pending.id);
@@ -351,6 +368,8 @@ export function addFloor(fs, ground) {
   const down = { id: next.nextId++, classTsid: DOOR_CLASS, slot: 'floor', x: door.x, y: floorRestY(DOOR_CLASS), facingRight: true, z: 1, on: null };
   next.placed.push(down);
   fs.upper.push(next);
+  ensureFloorPrices(fs, ground, fs.upper.length - 1);
+  fs.built.push({ price: price === FLOOR_PRICE_PLANKS ? FLOOR_PRICE_PLANKS : FLOOR_PRICE_GLITCH, inner: ground.wallSegments - 2 });
   const link = { floor: fs.pending.floor, up: door.id, down: down.id, upX: door.x, downX: down.x };
   fs.links.push(link);
   fs.pending = null;
@@ -449,7 +468,7 @@ export function expandHouseFloors(fs, ground, inv = {}) {
  */
 export function quoteHouseUnexpand(fs, ground) {
   if (fs.pending) return { ok: false, reason: 'locked', items: {}, msg: DOOR_TEXT.locked };
-  const one = quoteInteriorUnexpand(ground, floorCount(fs));
+  const one = quoteInteriorUnexpand(ground, floorCount(fs), ensureFloorPrices(fs, ground));
   if (!one.ok) return one;
   return { ...one, floors: floorCount(fs) };
 }
@@ -464,7 +483,7 @@ export function unexpandHouseFloors(fs, ground, inv = {}) {
   let out = null;
   for (const state of [ground, ...fs.upper]) {
     // The refund is the ground floor's record and the floors' shares, paid once.
-    const res = unexpandInterior(state, state === ground ? inv : {}, state === ground ? floorCount(fs) : 1);
+    const res = unexpandInterior(state, state === ground ? inv : {}, state === ground ? floorCount(fs) : 1, state === ground ? ensureFloorPrices(fs, ground) : []);
     if (state === ground) out = res;
   }
   // Each end of a link follows its own Door (#634: the two Doors may stand at different x).

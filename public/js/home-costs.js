@@ -21,17 +21,28 @@
  *  of each upper floor's price (floorColumnShare), so a house costs the same whichever order it
  *  was built in.
  *
- * Un-expand (Austin 2026-11-28, #766): un-expanding gives back what that segment really cost on the
- * floors the house has, its share of the upper floors included. G1334 (Austin 2026-11-27: "refund
- * only what the player spent") keeps the ground part: what that expansion took (the house's `paid`
- * record, js/home-decor.js), one Wall Segment for a segment past the starting seven with no record,
- * nothing for a segment the house came with. Glitch refunded a fixed parts set instead (2600-2621).
+ * Un-expand (Austin 2026-11-28, #766: "refund what was paid", as G1334's "refund only what the
+ * player spent"): un-expanding gives back what that segment cost, its share of each upper floor
+ * included, at the price that floor was built at. The ground part is what that expansion took (the
+ * house's `paid` record, js/home-decor.js; a record from a house of m floors holds floors 2..m),
+ * one Wall Segment for a segment past the starting seven with no record, nothing for a segment the
+ * house came with. Each upper floor keeps the price it was built at and the house's width then
+ * (js/home-floors.js `built`): a floor built for Glitch's price gives back the segment's share of
+ * it (floorColumnShare), one built for the old 100 Planks the segment's share of those Planks
+ * (plankColumnShare). Floors built before #766 count as Planks floors (floorPrices). Glitch
+ * refunded a fixed parts set instead (2600-2621).
  */
 
 import { HOME_LIMITS } from './homes-catalog.js?v=0367f90f';
 
 /** The classes a house's walls and floors are paid in. */
 export const HOUSE_COST_CLASSES = Object.freeze(['wall_segment', 'grade_aa_earth_block', 'girder']);
+
+/** What a floor cost before #766: job_proto_door's own requirement (quests/job_proto_door.js). */
+export const LEGACY_FLOOR_PLANKS = 100;
+/** How a floor was paid for: Glitch's price (floorBuildCost) or the old 100 Planks. */
+export const FLOOR_PRICE_GLITCH = 'glitch';
+export const FLOOR_PRICE_PLANKS = 'planks';
 
 /** inc_homes.js 2527-2528: WORK_FOR_FLOOR_TWO, WORK_FOR_FLOOR_THREE (Construction Tool units). */
 export const FLOOR_WORK = Object.freeze({ 2: 10, 3: 15 });
@@ -102,11 +113,59 @@ export function floorColumnShare(floor, column) {
 }
 
 /**
+ * Segment `column`'s share of a floor built for the old 100 Planks on a house `inner` segments
+ * wide: the Planks split over those segments, whole, adding up to 100 (0 past them).
+ */
+export function plankColumnShare(column, inner) {
+  const w = whole(inner);
+  if (column < 1 || column > w) return 0;
+  return Math.floor((LEGACY_FLOOR_PLANKS * column) / w) - Math.floor((LEGACY_FLOOR_PLANKS * (column - 1)) / w);
+}
+
+/**
+ * What floor `floor` (2 or 3) gives back for segment `column`, by how it was paid for (`rec`:
+ * { price, inner }, the house's width when it was built): Glitch's price, that segment's share
+ * of it; the old Planks, that segment's share of them. A segment past the floor's width then came
+ * later, and its own expansion paid for this floor (its record), so the floor gives nothing for it.
+ */
+export function floorPaidShare(floor, column, rec) {
+  const inner = whole(rec?.inner);
+  if (column < 1 || column > inner) return {};
+  if (rec?.price === FLOOR_PRICE_GLITCH) return floorColumnShare(floor, column);
+  const n = plankColumnShare(column, inner);
+  return n > 0 ? { plank: n } : {};
+}
+
+/**
+ * The upper floors' price records (one per upper floor, floor 2 first): each { price, inner }.
+ * A floor with none was built before #766, for the old 100 Planks, on a house as wide as now
+ * less the segments at its right end whose expansion records hold that floor (they came after).
+ */
+export function floorPrices(raw, upperCount, wallSegments, paid = null) {
+  const out = [];
+  const list = Array.isArray(raw) ? raw : [];
+  const now = Math.max(0, whole(wallSegments) - 2);
+  for (let i = 0; i < upperCount; i += 1) {
+    const row = list[i];
+    if (row && typeof row === 'object' && (row.price === FLOOR_PRICE_GLITCH || row.price === FLOOR_PRICE_PLANKS) && Number.isFinite(Number(row.inner))) {
+      out.push({ price: row.price, inner: Math.min(HOME_LIMITS.MAX_WALL_SEGMENTS - 2, whole(row.inner)) });
+      continue;
+    }
+    const floor = i + 2;
+    let inner = now;
+    while (inner > 0 && whole(paid?.[inner + 2]?.wall_segment) >= floor) inner -= 1;
+    out.push({ price: FLOOR_PRICE_PLANKS, inner });
+  }
+  return out;
+}
+
+/**
  * Un-expanding a house of `wallSegments` (end caps included) on `floors` floors: what its last
  * segment gives back. `paid` is what its expansion took (the ground floor's record, or null): a
  * record from a house of m floors (its m Wall Segments) already holds the shares of floors 2..m.
+ * `built` is the upper floors' price records (floorPrices), for the floors the record does not hold.
  */
-export function unexpandItems(wallSegments, floors, paid = null) {
+export function unexpandItems(wallSegments, floors, paid = null, built = []) {
   const w = whole(wallSegments);
   const column = w - 2;
   const out = {};
@@ -119,7 +178,7 @@ export function unexpandItems(wallSegments, floors, paid = null) {
     out.wall_segment = 1;
   }
   const n = Math.max(1, Math.min(HOME_LIMITS.MAX_FLOORS, whole(floors) || 1));
-  for (let f = paidFloors + 1; f <= n; f += 1) addTo(out, floorColumnShare(f, column));
+  for (let f = paidFloors + 1; f <= n; f += 1) addTo(out, floorPaidShare(f, column, built?.[f - 2] || null));
   return out;
 }
 

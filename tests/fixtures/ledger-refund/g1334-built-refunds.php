@@ -43,7 +43,7 @@ function connect(string $host, string $user, string $pass, ?string $db = null): 
 /**
  * A save: $inv the pack; $o the rest: walls (the house's wall segments, every floor), upper (floors
  * above the ground), pending (#766: a Door's floor project open), paid (the ground floor's
- * expansion records), gnomes / icons / poles (how many set down), work (supply's machine work).
+ * expansion records), built (#766: the upper floors' price records), gnomes / icons / poles (how many set down), work (supply's machine work).
  */
 function state(array $inv, array $o = []): array
 {
@@ -51,7 +51,7 @@ function state(array $inv, array $o = []): array
     $floor = static fn (): array => ['wallSegments' => $walls, 'placed' => [], 'storage' => (object) []];
     $features = ['homes' => [
         'decor' => $floor() + (isset($o['paid']) ? ['paid' => $o['paid']] : []),
-        'floors' => ['upper' => array_map(static fn () => $floor(), range(1, $o['upper'] ?? 0) ?: []), 'links' => [], 'pending' => !empty($o['pending']) ? ['floor' => $o['upper'] ?? 0, 'id' => 9] : null],
+        'floors' => ['upper' => array_map(static fn () => $floor(), range(1, $o['upper'] ?? 0) ?: []), 'links' => [], 'pending' => !empty($o['pending']) ? ['floor' => $o['upper'] ?? 0, 'id' => 9] : null] + (isset($o['built']) ? ['built' => $o['built']] : []),
     ]];
     if (($o['upper'] ?? 0) === 0) {
         $features['homes']['floors']['upper'] = [];
@@ -151,10 +151,24 @@ try {
             state([$ws => 1, $urth => 1], ['walls' => 6, 'upper' => 1]),
         ]],
         // #766: a long-time player's three-floor house of twelve segments (floors built for Planks, no
-        // records) un-expands one: the segment on three floors, 3 Wall Segments and 3 Urth Blocks.
+        // records) un-expands one: its Wall Segment and a tenth of each floor's 100 Planks (20).
         'floorLegacy' => [state([], ['walls' => 12, 'upper' => 2]), 0, [
             state([], ['walls' => 12, 'upper' => 2]),
+            state([$ws => 1, 'plank' => 20], ['walls' => 11, 'upper' => 2]),
+        ]],
+        // #766: the same old house claiming Glitch's items for the segment instead (refund what was paid: they were not).
+        'floorLegacyGlitch' => [state([], ['walls' => 12, 'upper' => 2]), 0, [
+            state([], ['walls' => 12, 'upper' => 2]),
             state([$ws => 3, $urth => 3], ['walls' => 11, 'upper' => 2]),
+        ]],
+        // #766: a mixed house: a second floor from before (Planks) at seven segments, a third built for
+        // Glitch's price (5 Wall Segments, 10 Urth Blocks, a Girder), then 7 -> 6: the segment's fifth of
+        // the Planks and its share of the third floor (a Wall Segment and 2 Urth Blocks).
+        'floorMixed' => [state([], ['walls' => 7, 'upper' => 1]), 0, [
+            state([$ws => 5, $urth => 10, $girder => 1], ['walls' => 7, 'upper' => 1]),
+            state([], ['walls' => 7, 'upper' => 1, 'pending' => true]),
+            state([], ['walls' => 7, 'upper' => 2, 'built' => [['price' => 'planks', 'inner' => 5], ['price' => 'glitch', 'inner' => 5]]]),
+            state([$ws => 1, $urth => 2, 'plank' => 20], ['walls' => 6, 'upper' => 2, 'built' => [['price' => 'planks', 'inner' => 5], ['price' => 'glitch', 'inner' => 5]]]),
         ]],
         // #766: the same house with a record from one floor for its last segment, and a forged write
         // claiming far more than any un-expand gives: only what the house can give back stands free.
