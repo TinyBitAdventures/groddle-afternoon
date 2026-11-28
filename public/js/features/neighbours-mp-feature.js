@@ -396,6 +396,13 @@ function createSession(engine, client) {
       engine.homeTravel?.(room === 'interior' ? 'teleport-inside' : 'teleport');
       return true;
     }
+    // #770 review: no visiting someone else's home during the tutorial (newxp homeTripGate with
+    // visit; houses_visit 1027-1032 refused it), whichever way the visit began.
+    const held = engine.query?.('homeTripGate', engine, { visit: true });
+    if (held && held.ok === false) {
+      notice(held.msg || T.cantFromHere, 2600);
+      return false;
+    }
     busy = true;
     let view;
     try {

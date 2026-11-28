@@ -36,8 +36,10 @@ import {
 } from '../public/js/neighbours-mp.js?v=de82fd7d';
 import { createMinnAccount } from '../public/js/minn-account.js?v=7e3d7279';
 import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=cfa5d348';
-import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=b3ec3c42';
-import { FEATURES } from '../public/js/features/index.js?v=ea005e67';
+import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=431597cd';
+import { FEATURES } from '../public/js/features/index.js?v=887a9de5';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=eb4d8797';
+import { normalizeNewxpSave } from '../public/js/newxp.js?v=c4de1a3c';
 import { YARD_STYLE_BY_KEY, streetLook, yardLook, yardStyleFor } from '../public/js/home-styles.js?v=ec5d2f69';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
@@ -284,7 +286,8 @@ describe('neighbours feature (js/features/neighbours-mp-feature.js)', () => {
       started: true,
       streetTsid: 'GA5101HF7F429V5',
       player: { x: 100, y: 500 },
-      query: (hook) => (hook === 'realtimeClient' ? client : null),
+      // #770 review: the tutorial's gate is newxp's own (homeTripGate).
+      query: (hook, ...args) => (hook === 'realtimeClient' ? client : hook === 'homeTripGate' ? newxpFeature.homeTripGate(...args) : null),
       targetVerbs: (t) => (t.classId === 'magic_rock' ? [{ id: 'talk_to', label: 'Talk to' }] : [{ id: 'party_invite', label: 'Invite to Party' }]),
       homeContext: () => home,
       transientInstance: () => false,
@@ -352,6 +355,28 @@ describe('neighbours feature (js/features/neighbours-mp-feature.js)', () => {
     await wait(5);
     assert.ok(events.includes('toast:You are blocked by that player.'));
     assert.equal(client.take('home_pass').length, 0, 'no pass without a home');
+  });
+
+  it('#770 review: no visiting another home during the tutorial, at any step, whichever way it began', async () => {
+    const refused = "You can't do that until you finish the tutorial.";
+    const before = posted.length;
+    try {
+      for (const island of ['quest_given', 'go_home']) {
+        __newxpTest.save = normalizeNewxpSave({ status: 'active', stage: 'island', island });
+        events.length = 0;
+        // Visit Home Street on a player, a buddy's Visit, a random visit, a summons.
+        assert.equal(neighboursMpFeature.runVerbOverride({ classId: 'pc_remote', playerId: 9, label: 'Bo' }, VISIT_VERB.id), true);
+        neighboursMpFeature.visitHome(11, 'Cy', engine);
+        await neighboursMpApi.visitRandom(engine);
+        await wait(5);
+        assert.ok(events.filter((e) => e === `toast:${refused}`).length >= 3, island);
+        assert.deepEqual(posted.slice(before).filter((p) => /homes\/(9|11|random)/.test(p)), [], `${island}: the site is never asked`);
+      }
+      assert.equal(newxpFeature.homeTripGate(engine), null, 'your own home stays open on the go-home step');
+    } finally {
+      __newxpTest.save = normalizeNewxpSave({ status: 'off' });
+    }
+    assert.equal(newxpFeature.homeTripGate(engine, { visit: true }), null, 'after the tutorial: no hold');
   });
 
   it('G668: a summons into a home is a visit (your own goes home), and where a summons may come', async () => {

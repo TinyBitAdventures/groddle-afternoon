@@ -217,6 +217,8 @@ ensureItem('bag_generic', { label: 'Generic Bag', desc: 'An honest, unpretentiou
 
 let save = normalizeNewxpSave();
 let hadSave = false;
+/** inc_houses.js 952-953 houses_visit's newxp_us (and the site's Neighbours::TEXT_NEWXP_US). */
+const VISIT_REFUSED = "You can't do that until you finish the tutorial.";
 /** #770: the off-island pause was looked at for this load (pauseAway). */
 let pauseChecked = false;
 let engineRef = null;
@@ -4453,8 +4455,13 @@ export const newxpFeature = {
    * #770: a trip home (game.js teleportHome: the Home panel, the Map, /home, /house, /tower) waits
    * until the island's go-home step, as Glitch's /home did (js/newxp.js homeTripOpen).
    */
-  homeTripGate() {
+  homeTripGate(engine, meta = {}) {
     if (!pendingStage && !active()) return null;
+    // #770 review: a visit to someone else's home (neighbours-mp visitHome: Visit Home Street, a
+    // buddy's Visit, a random visit, a key, a summons) waits for the tutorial's end, whatever its
+    // step: inc_houses.js houses_visit 1027-1032 refused a non-owner visit while !has_done_intro or
+    // leave_gentle_island was todo, with error newxp_us (952-953, the site's own TEXT_NEWXP_US).
+    if (meta?.visit) return { ok: false, msg: VISIT_REFUSED };
     return pendingStage || !homeTripOpen(save) ? { ok: false, msg: HOME_TRIP_REFUSED } : null;
   },
 
