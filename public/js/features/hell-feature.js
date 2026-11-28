@@ -58,7 +58,7 @@ import {
   wineDrinkConditions,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=0dba5774';
+} from '../hell.js?v=e0c6dce0';
 import { getGameDayKey } from '../game-day.js?v=57fecfcb';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';

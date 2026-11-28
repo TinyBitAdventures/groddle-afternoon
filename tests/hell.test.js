@@ -61,9 +61,9 @@ import {
   shouldWarnLowEnergy,
   squishGrape,
   wineDrinkConditions,
-} from '../public/js/hell.js?v=0dba5774';
+} from '../public/js/hell.js?v=e0c6dce0';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=60e7adab';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=b70138bc';
 import { Display, fakePixi } from './fake-scene.js';
 import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=57fecfcb';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c85843fc';
@@ -189,7 +189,8 @@ describe('grapes', () => {
   // Report #548: a squish took what looked like two to four bunches. Each bunch is one item of
   // count 1 (bunch_of_grapes_hell.js stackmax 1), and Glitch drew a ground item in its count's state
   // (AbstractItemstackView.as 442), so each bunch draws the one-bunch frame. G1118 (Austin
-  // 2026-11-21): the spread stays the old random one, so bunches may overlap and read as piles.
+  // 2026-11-21): bunches may overlap and read as piles; since #548 reopened they clump round their
+  // spawners (tests/hell-grapes-clumps.test.js).
   it('#548 G1118: every Naraka bunch draws one bunch, stands on its floor, and may overlap another', () => {
     assert.equal(GRAPE_WORLD_FRAME, 0, 'frame 0 is the swf state "1"');
     let overlaps = 0;
@@ -212,7 +213,7 @@ describe('grapes', () => {
         }
       }
     }
-    assert.ok(overlaps >= 20, `the old random spread piles bunches (${overlaps} overlapping pairs)`);
+    assert.ok(overlaps >= 20, `the spawner clumps pile bunches (${overlaps} overlapping pairs)`);
   });
 
   it('G1118: a squish on overlapping bunches takes the one picked, and the bunch under it stays', () => {

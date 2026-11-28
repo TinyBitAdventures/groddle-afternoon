@@ -871,15 +871,51 @@ function platformYAtSource(p, x) {
 export const GRAPE_WORLD_FRAME = 0;
 
 /**
- * Deterministic grape layout. The archived location objects record each
- * street's exact grape count but not item x/y, so grapes are spread along the
- * walkable (pc_perm -1) floor in proportion to platform length, inset from
- * platform ends, with seeded jitter. Bunches may overlap and read as a pile
- * (Austin 2026-11-21, G1118): each is still its own item drawn in the one-bunch
- * frame (GRAPE_WORLD_FRAME), so a squish on a pile takes one bunch.
- * @param {{ tsid:string, bounds:{l:number,t:number}, platforms:object[] }} street
+ * Grape spawners per Naraka street: the `spawner` objrefs in each street's archived location objects
+ * (streets/mnt/stos/location_data/<sourceTsid>.xml; Hell One's LA5PPFP86NF2FOS.xml lines 33-74 list
+ * 51 grapes and 5 spawners). The objrefs carry no x/y and no instanceProps, so neither where each
+ * spawner stood nor its spawn_radius survived.
+ */
+export const NARAKA_GRAPE_SPAWNERS = Object.freeze({
+  GA5PPFP86NF2FOS: 5,
+  GA5PV4T79OE2AOA: 5,
+  GA5REO5I9OE2KLS: 4,
+  GA524M0OMOE2OGT: 14,
+  GA5Q57C99OE2GNU: 5,
+  GA5S44RM9OE2416: 4,
+  GA5RPAFK9OE28GN: 6,
+});
+
+/**
+ * Hell One's five spawner centres (source x), measured from the clumps in seven players' snaps of
+ * the street (research/wayback/raw/snaps-2026-11-22/LA5PPFP86NF2FOS/). Each snap was placed by a
+ * landmark on the middleground's own layer (the altar slab cl2_altar_01 at x -809, 329 px wide, or
+ * the hole cl2_door_asset_hole at 1173, 162 px wide) and its scale read from that landmark's width.
+ * The bunches seen fall in five groups: around -1290, -740, -420, -120 and 640. The other Naraka
+ * streets have no snaps that place their clumps, so their centres are spread evenly along the floor.
+ */
+export const HELL_ONE_GRAPE_CENTRES = Object.freeze([-1290, -740, -420, -120, 640]);
+
+/**
+ * spawn_radius: spawner.js 230-249 places each grape at a random x within this radius of its
+ * spawner. 100 is the GameServerJS default (spawner.js 28, `instanceProps.spawn_radius = "100"`);
+ * Hell One's own instance value is lost with the spawners' instanceProps.
+ */
+export const GRAPE_SPAWN_RADIUS = 100;
+
+/**
+ * Deterministic grape layout, the way Glitch's spawners laid grapes (items/spawner.js 230-249):
+ * each bunch lands at a random x within spawn_radius of its spawner, at least 100 px inside the
+ * street's ends, then drops to the closest platform line below the spawner. That makes clumps with
+ * bare ground between (report #548, reopened; snaps of Hell One show the clumps). A street's grapes
+ * are shared out among its archived spawner count (NARAKA_GRAPE_SPAWNERS). Spawner positions are
+ * lost: Hell One uses the centres measured from snaps (HELL_ONE_GRAPE_CENTRES), other streets spread
+ * theirs evenly along the walkable floor. Bunches may overlap and read as a pile (G1118): each is its
+ * own item drawn in the one-bunch frame (GRAPE_WORLD_FRAME), so a squish on a pile takes one bunch.
+ * @param {{ tsid:string, bounds:{l:number,r?:number,t:number}, platforms:object[] }} street
  * @param {number} [count]
- * @returns {{ id:string, x:number, y:number, sourceX:number, sourceY:number, variant:number, platformId:string }[]}
+ * @param {{ margin?:number, maxSlope?:number, radius?:number, spawners?:number, centres?:number[] }} [opts]
+ * @returns {{ id:string, x:number, y:number, sourceX:number, sourceY:number, variant:number, platformId:string, spawner:number }[]}
  */
 export function planHellGrapes(street, count = null, opts = {}) {
   const tsid = cleanTsid(street?.tsid);
@@ -890,6 +926,7 @@ export function planHellGrapes(street, count = null, opts = {}) {
   const bounds = street?.bounds || { l: 0, t: 0 };
   const margin = num(opts.margin, 36);
   const maxSlope = num(opts.maxSlope, 0.5);
+  const radius = num(opts.radius, GRAPE_SPAWN_RADIUS);
   const segments = (street?.platforms || [])
     .filter((p) => p && (p.pc_perm == null || p.pc_perm === -1))
     .map((p) => (p.x1 <= p.x2 ? p : { ...p, x1: p.x2, y1: p.y2, x2: p.x1, y2: p.y1 }))
@@ -901,45 +938,110 @@ export function planHellGrapes(street, count = null, opts = {}) {
     .sort((m, n) => m.a - n.a || m.p.y1 - n.p.y1);
   if (!total || !segments.length) return [];
 
-  const lengths = segments.map((seg) => seg.b - seg.a);
-  const sum = lengths.reduce((acc, v) => acc + v, 0);
-  const raw = lengths.map((len) => (len / sum) * total);
-  const alloc = raw.map(Math.floor);
-  let left = total - alloc.reduce((acc, v) => acc + v, 0);
-  raw
-    .map((value, index) => ({ index, frac: value - Math.floor(value) }))
-    .sort((m, n) => n.frac - m.frac || m.index - n.index)
-    .forEach(({ index }) => {
-      if (left > 0) {
-        alloc[index] += 1;
-        left -= 1;
+  // The spawner itself: a point on the floor. Known centres stand on the lowest floor under them
+  // (Hell One's are all on its ground line); otherwise centres are spread evenly along the floor.
+  const spawnerCount = Math.max(
+    1,
+    Math.min(total, Math.floor(num(opts.spawners, NARAKA_GRAPE_SPAWNERS[tsid] || 5)))
+  );
+  const known = Array.isArray(opts.centres)
+    ? opts.centres
+    : tsid === HELL_LOCATION.tsid ? HELL_ONE_GRAPE_CENTRES : null;
+  // Where a dropped bunch may land: any walkable, not-too-steep line, short ones included.
+  const floors = (street?.platforms || [])
+    .filter((p) => p && (p.pc_perm == null || p.pc_perm === -1))
+    .map((p) => (p.x1 <= p.x2 ? p : { ...p, x1: p.x2, y1: p.y2, x2: p.x1, y2: p.y1 }))
+    .filter((p) => {
+      const len = p.x2 - p.x1;
+      return len > 28 && Math.abs((p.y2 - p.y1) / len) <= maxSlope;
+    })
+    .map((p) => ({ p, a: p.x1 + 10, b: p.x2 - 10 }));
+  const spawners = [];
+  if (known?.length) {
+    for (const cx of known) {
+      const under = floors
+        .filter((seg) => cx >= seg.p.x1 && cx <= seg.p.x2)
+        .sort((m, n) => platformYAtSource(n.p, cx) - platformYAtSource(m.p, cx))[0];
+      const seg = under || nearestSegment(segments, cx);
+      const x = Math.min(seg.p.x2, Math.max(seg.p.x1, cx));
+      spawners.push({ x, y: platformYAtSource(seg.p, x) });
+    }
+  } else {
+    const lengths = segments.map((seg) => seg.b - seg.a);
+    const sum = lengths.reduce((acc, v) => acc + v, 0);
+    for (let i = 0; i < spawnerCount; i += 1) {
+      let at = ((i + 0.5) / spawnerCount) * sum;
+      let si = 0;
+      while (si < segments.length - 1 && at > lengths[si]) {
+        at -= lengths[si];
+        si += 1;
       }
-    });
+      const seg = segments[si];
+      const x = seg.a + Math.min(at, lengths[si]);
+      spawners.push({ x, y: platformYAtSource(seg.p, x) });
+    }
+  }
+
+  // spawner.js 231-238: never closer than 100 px to either end of the street.
+  const geoL = Number.isFinite(bounds.l) ? bounds.l : -Infinity;
+  const geoR = Number.isFinite(bounds.r) ? bounds.r : Infinity;
+  // spawner.js 241-249: the closest platform line below the spawner, else the closest above.
+  const landOn = (x, sy) => {
+    const under = floors.filter((seg) => x >= seg.a && x <= seg.b);
+    if (!under.length) return null;
+    const below = under.filter((seg) => platformYAtSource(seg.p, x) >= sy - 1);
+    const pool = below.length ? below : under;
+    return pool.sort(
+      (m, n) => Math.abs(platformYAtSource(m.p, x) - sy) - Math.abs(platformYAtSource(n.p, x) - sy)
+    )[0];
+  };
 
   const rand = mulberry32(hashSeed(`${tsid}:grapes`));
   const placed = [];
-  segments.forEach((seg, si) => {
-    const n = alloc[si];
-    if (!n) return;
-    const step = (seg.b - seg.a) / n;
-    for (let i = 0; i < n; i += 1) {
-      const jitter = (rand() - 0.5) * 0.4 * step;
-      const sx = Math.round(seg.a + (i + 0.5) * step + jitter);
-      const sy = Math.round(platformYAtSource(seg.p, sx));
-      placed.push({
-        sourceX: sx,
-        sourceY: sy,
-        x: sx - bounds.l,
-        y: sy - bounds.t,
-        // The count-1 frame (GRAPE_WORLD_FRAME); the seed still draws here, as it did for the old
-        // random frame, so every street keeps the spread it had before report #548.
-        variant: (rand(), GRAPE_WORLD_FRAME),
-        platformId: String(seg.p.id || ''),
-      });
+  for (let i = 0; i < total; i += 1) {
+    const si = i % spawners.length;
+    const spawner = spawners[si];
+    let sx = 0;
+    let seg = null;
+    // Over a gap (Hell One's hole, a pit) the source item fell out of the world. The remake keeps
+    // every bunch reachable: it rolls again within the radius, and after eight misses moves the
+    // bunch to the nearest floor end.
+    for (let roll = 0; roll < 8 && !seg; roll += 1) {
+      sx = Math.round(spawner.x + rand() * (radius + radius) - radius);
+      if (sx >= geoR - 100) sx = geoR - 100;
+      else if (sx <= geoL + 100) sx = geoL + 100;
+      seg = landOn(sx, spawner.y);
     }
-  });
+    if (!seg) {
+      seg = nearestSegment(segments, sx);
+      sx = Math.round(Math.min(seg.b, Math.max(seg.a, sx)));
+    }
+    const sy = Math.round(platformYAtSource(seg.p, sx));
+    placed.push({
+      sourceX: sx,
+      sourceY: sy,
+      x: sx - bounds.l,
+      y: sy - bounds.t,
+      variant: GRAPE_WORLD_FRAME,
+      platformId: String(seg.p.id || ''),
+      spawner: si,
+    });
+  }
   placed.sort((m, n) => m.sourceX - n.sourceX || m.sourceY - n.sourceY);
   return placed.map((row, index) => ({ id: `${tsid}:grape:${index}`, ...row }));
+}
+
+function nearestSegment(segments, x) {
+  let best = segments[0];
+  let bestD = Infinity;
+  for (const seg of segments) {
+    const d = x < seg.a ? seg.a - x : x > seg.b ? x - seg.b : 0;
+    if (d < bestD) {
+      bestD = d;
+      best = seg;
+    }
+  }
+  return best;
 }
 
 /** Hell One's 51 grapes, computed from the embedded floor geometry. */

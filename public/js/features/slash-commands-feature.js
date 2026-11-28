@@ -67,7 +67,7 @@
 
 import { BUTLER_STRINGS } from '../butler.js?v=bea39213';
 import { butlerApi } from './butler-feature.js?v=1def687b';
-import { hellFeature } from './hell-feature.js?v=60e7adab';
+import { hellFeature } from './hell-feature.js?v=b70138bc';
 import { locationEventsApi } from './location-events-feature.js?v=1c5b6340';
 import { towerApi } from './home-tower-feature.js?v=bc2fd7d5';
 import { platformYAt, platformsScreen } from '../street-model.js?v=a9a05f9d';
