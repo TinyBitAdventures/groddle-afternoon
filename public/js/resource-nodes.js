@@ -710,6 +710,8 @@ export const RESOURCE_NODE_CATALOG = Object.freeze({
       Object.freeze({
         id: 'harvest',
         label: 'Harvest',
+        // #765 (Austin 2026-11-28): Pet, Water, Harvest, as every other tree's menu (content.js trees).
+        sort: 30,
         tooltip: 'Collect some paper',
         tools: Object.freeze([]),
         skillGate: null,
@@ -723,6 +725,7 @@ export const RESOURCE_NODE_CATALOG = Object.freeze({
       Object.freeze({
         id: 'water',
         label: 'Water',
+        sort: 20,
         tooltip: 'Give water',
         tools: WATERING_CANS,
         skillPackage: 'paper_tree_water',
@@ -737,6 +740,7 @@ export const RESOURCE_NODE_CATALOG = Object.freeze({
       Object.freeze({
         id: 'pet',
         label: 'Pet',
+        sort: 10,
         tooltip: 'Give love',
         tools: Object.freeze([]),
         skillPackage: 'paper_tree_pet',
@@ -1452,7 +1456,12 @@ export function resourceNodeVerbs(node, inv, pc, ctx = {}) {
   const def = getResourceNodeDef(node?.classTsid);
   if (!def) return [];
   const out = [];
-  for (const verb of def.verbs) {
+  // #765: a verb's sort (50 when unset) orders the menu, as content.js getVerbsFor does; the first row is
+  // the default (Enter / key 1). Ties keep the def's order.
+  const verbs = def.verbs.map((verb, i) => ({ verb, i }))
+    .sort((a, b) => (a.verb.sort ?? 50) - (b.verb.sort ?? 50) || a.i - b.i)
+    .map(({ verb }) => verb);
+  for (const verb of verbs) {
     if (verb.auto && !ctx.includeAuto) continue;
     // G891: Knock stays on the Knocker while the Sloth is out, greyed with sloth_knocker.js's reason
     // ("The Sloth is already here", 41-43). #649: Feed shows on the Sloth up in its tree too, greyed
