@@ -125,7 +125,7 @@ describe('#764 Drop in the air goes in at the feet, and the menu holds the avata
 
 const LOCK_WAIT_MS = 30 * 60_000;
 
-describe('#764 in the game: a cubimal dropped mid-jump stays in the air (Chrome, 384x748)', { skip: (!playwright && 'no playwright') || (process.env.GRODDLE_TEST_PURE === '1' && 'GRODDLE_TEST_PURE') }, () => {
+describe('#764 in the game: a cubimal dropped mid-jump on Cebarkul stays in the air (Chrome, 384x748)', { skip: (!playwright && 'no playwright') || (process.env.GRODDLE_TEST_PURE === '1' && 'GRODDLE_TEST_PURE') }, () => {
   let server = null;
   let br = null;
   before(async () => {
@@ -148,7 +148,8 @@ describe('#764 in the game: a cubimal dropped mid-jump stays in the air (Chrome,
     tab.setDefaultTimeout(5000);
     const errors = [];
     tab.on('pageerror', (e) => errors.push(String(e.message || e)));
-    const url = `http://127.0.0.1:${server.port ?? server.address().port}/play/?autostart=1&questoffer=off&hstip=0`;
+    // Cebarkul, where a 2012 photo shows cubimals hanging in the sky.
+    const url = `http://127.0.0.1:${server.port ?? server.address().port}/play/?autostart=1&questoffer=off&hstip=0&streetdemo=GIF12PMQ5121D68`;
     const ready = () => tab.waitForFunction(() => !document.body.classList.contains('is-booting') && document.getElementById('overlay')?.classList.contains('hidden') && window.groddlePack?.grant && window.groddleQA?.snapshot, null, { timeout: 35_000 });
     // A put-down stack is a dropped_item named by its class's label (game.js spawnDroppedItemStack).
     const LABELS = { npc_cubimal_fox: /Fox Cubimal/, plank: /^Plank/ };
