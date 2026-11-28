@@ -100,6 +100,12 @@ export const CRAFTYBOT_COPY = Object.freeze({
   defaultStatus: 'Confabulating thingies',
   // Ours: Glitch gave no words where the bot could not be dropped (canDrop 729-735 hid the verb).
   dropOutside: 'You can only put your Crafty Bot down inside your house.',
+  // #753 (ours, Austin 2026-11-28): the job panel says where the bot looks, so its Missing lines make sense.
+  // Glitch's rule stays (npc_crafty_bot.js: set down it reads the house, in the pack the pack); Glitch never said so.
+  looksInHouse: 'Looking in your house',
+  looksInPack: 'Looking in your pack',
+  looksInHouseTip: 'It uses what is on the floor, in cabinets and in display boxes, not your pack.',
+  looksInPackTip: 'It uses what is in your pack.',
   tooltips: {
     install_crystal: 'Install a crystal to increase the queue size',
     kick: 'Am I standing there looking like a goof?',
@@ -1655,6 +1661,18 @@ function queueIndexStatus(bot, qi) {
     craftable: last?.data?.count || 0,
     total: row.count,
     done: row.crafted,
+  };
+}
+
+/**
+ * #753 (ours): the job panel's line saying where the bot looks for what a job needs: the pack while it
+ * rides in the pack, else the house (floor, cabinets, display boxes), as Glitch's bot read them.
+ */
+export function craftybotSourceLine(where) {
+  const pack = where === 'pack';
+  return {
+    text: pack ? CRAFTYBOT_COPY.looksInPack : CRAFTYBOT_COPY.looksInHouse,
+    title: pack ? CRAFTYBOT_COPY.looksInPackTip : CRAFTYBOT_COPY.looksInHouseTip,
   };
 }
 

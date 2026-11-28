@@ -282,9 +282,12 @@
   },
   "public/js/craftybot.js": {
     "glitch-had-none: // #753 (ours, Austin 2026-11-27): Glitch never said when the queue was done; one feed line when": "craftybot-queue-done-line",
+    "glitch-had-none: down it reads the house, in the pack the pack); Glitch never said": "craftybot-looks-where-line",
+    "ours: * #753 (ours): the job panel's line saying where the bot": "craftybot-looks-where-line",
     "ours: * across reloads. Ours: the step it was in runs again a second later": "craftybot-unstall",
     "ours: // #753 (ours): the last job of the queue just finished: one": "craftybot-queue-done-line",
     "ours: // #753 (ours, Austin 2026-11-27): Glitch never said when the": "craftybot-queue-done-line",
+    "ours: // #753 (ours, Austin 2026-11-28): the job panel says where": "craftybot-looks-where-line",
     "ours: // Ours (G1316 re-review): its steps are planned from": "craftybot-passes-finished-jobs",
     "ours: // Ours: Glitch gave no words where the bot could not be": "ours-craftybot",
     "ours: Plum, through new stacks, Kicks and Collect). Ours: it passes such a job": "craftybot-passes-finished-jobs",
@@ -401,7 +404,8 @@
   },
   "public/js/features/craftybot-feature.js": {
     "ours: * - #753 (ours, Austin 2026-11-27): when the last job of the": "craftybot-queue-done-line",
-    "ours: // #753 (ours): the queue's last job finished; one short line": "craftybot-queue-done-line"
+    "ours: // #753 (ours): the queue's last job finished; one short line": "craftybot-queue-done-line",
+    "ours: // #753 (ours): where the bot looks, over the queue and a": "craftybot-looks-where-line"
   },
   "public/js/features/crowns-feature.js": {
     "no-source: // The remake's own crown-time line (no source) goes to the activity log, not the": "ours-crowns",

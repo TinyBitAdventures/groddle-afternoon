@@ -6800,6 +6800,29 @@
    "rows": []
   },
   {
+   "id": "craftybot-looks-where-line",
+   "title": "The Crafty Bot's job panel says where it looks: \"Looking in your house\" set down, \"Looking in your pack\" in the pack",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "craftybotSourceLine"
+    },
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "CRAFTYBOT_COPY.looksInHouse"
+    },
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "renderPanel data-cb-where"
+    }
+   ],
+   "why": "Glitch's set-down bot read only its location (the house floor, cabinets and Storage Display Boxes) and the bot in the pack read only the pack (npc_crafty_bot.js), but never said so, so a player with the ingredients in their pack saw red Missing lines. Glitch's rule stays; ours: one plain line over the queue and a job's lines naming where it looks, with a tooltip listing the floor, cabinets and display boxes.",
+   "ruling": "Austin 2026-11-28 (Calls 28 Nov, crafty)",
+   "rows": []
+  },
+  {
    "id": "unexpand-refund-what-was-spent",
    "title": "Un-expanding a house gives back what that expansion took (Glitch gave a fixed parts set, from below the starting width too); taking a machine apart stands in the ledger as far as its parts were paid for",
    "kind": "behaviour",

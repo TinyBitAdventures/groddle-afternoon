@@ -71,6 +71,7 @@ import {
   canAutoRefuel,
   collectJob,
   costCheck,
+  craftybotSourceLine,
   craftybotSpec,
   craftybotView,
   createBot,
@@ -1124,6 +1125,7 @@ const CSS = `
 .cb-head h2{margin:0;font-size:var(--fs-xl);flex:1 1 auto;color:var(--c-grey-35)}
 .cb-head img{width:36px;height:36px;object-fit:contain}
 .cb-back{border:0;background:var(--surface-parchment);color:var(--c-sand-44);width:28px;height:28px;border-radius:var(--radius-round);font-size:var(--fs-lg);font-weight:800;cursor:pointer;line-height:var(--lh-none)}
+.cb-where{margin:0;padding:var(--sp-2) var(--sp-7);font-size:var(--fs-sm);font-weight:700;color:var(--c-grey-35);background:var(--surface-card);border-bottom:1px solid var(--border-grey)}
 .cb-active{background:var(--c-cream-99b);border-bottom:1px solid var(--c-gold-87b);padding:var(--sp-3) var(--sp-5)}
 .cb-body{max-height:min(343px,52vh);min-height:180px;overflow:auto;background:var(--surface-bright)}
 .cb-empty{text-align:center;color:var(--c-sand-51b);padding:1.6rem var(--sp-8) var(--sp-5);font-size:var(--fs-base)}
@@ -1236,6 +1238,7 @@ function ensurePanel(engine) {
   panel.innerHTML = `<div class="glitch-modal-card cb-card" role="dialog" aria-modal="true" aria-labelledby="cb-title">
     <div class="cb-head"><button type="button" class="cb-back" data-cb-back aria-label="Back" hidden>‹</button><span data-cb-icon></span><h2 id="cb-title" data-cb-title>Craftybot</h2>
     <button type="button" class="verb-menu-x" data-cb-close aria-label="Close">×</button></div>
+    <p class="cb-where" data-cb-where hidden></p>
     <div class="cb-active" data-cb-active hidden></div>
     <div class="cb-body" data-cb-body></div>
     <div data-cb-tail></div>
@@ -1319,7 +1322,7 @@ function menuRecipes(engine) {
 
 /** What the panel shows, for renderPanel's skip-if-unchanged check. */
 function panelKey(engine, v = craftybotView(bot, labelFor)) {
-  return JSON.stringify([panelState, v, bot.fuel, countItem(engine.inv, 'fuel_cell')]);
+  return JSON.stringify([panelState, v, bot.fuel, countItem(engine.inv, 'fuel_cell'), bot.where]);
 }
 
 function renderPanel(engine, force = false) {
@@ -1340,6 +1343,12 @@ function renderPanel(engine, force = false) {
   const activeBox = q('[data-cb-active]');
   activeBox.replaceChildren();
   activeBox.hidden = true;
+  // #753 (ours): where the bot looks, over the queue and a job's lines (their Missing counts read from there).
+  const whereLine = q('[data-cb-where]');
+  const looks = craftybotSourceLine(bot.where);
+  whereLine.textContent = looks.text;
+  whereLine.title = looks.title;
+  whereLine.hidden = Boolean(panelState.confirm) || !(panelState.view === 'jobs' || panelState.view === 'details');
   if (panelState.confirm) {
     renderConfirm(engine, body);
   } else if (panelState.view === 'tools') {
