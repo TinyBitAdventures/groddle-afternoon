@@ -1086,19 +1086,24 @@ export function housePlatforms(room, x0, width, state = null) {
  * (homes_rebuild_attic 1605-1611) is hard both ways: what the owner sets up there in Decoration Mode
  * rests on it. Glitch's one test for a verb on the attic's things was its 300 px reach (main.js doVerb
  * 2939-2967), so neither line stands between a player and them (js/reach.js `reachOpen`).
- * `shell`: a floor hole's fall cuts neither (home-floor-holes.js cutFloorLines). Both run the whole
- * room (the remake's room has no end walls, so the head is never past an end) and start 2 px left of
- * the house's outer wall: a head within 2 px of a line's end passes it (street-model.js headCeiling's
- * inset) and the wall holds a body 1 px off its face, where Glitch's 15 px head circle met the line.
- * Glitch's ceiling began at the frame post (x 8, ceiling_start, inc_homes.js 923) and its attic floor
- * capped the 8 px between post and outer wall; here the ceiling caps it too, so a jump pressed into
- * that corner stops at the ceiling like everywhere else in the room.
+ * `shell`: a floor hole's fall cuts neither (home-floor-holes.js cutFloorLines). Both run to the room's
+ * end (the remake's room has no end walls, so the head is never past an end). The ceiling starts 2 px
+ * left of the house's outer wall: a head within 2 px of a line's end passes it (street-model.js
+ * headCeiling's inset) and the wall holds a body 1 px off its face, where Glitch's 15 px head circle met
+ * the line. Glitch's ceiling began at the frame post (x 8, ceiling_start, inc_homes.js 923) and its
+ * attic floor capped the 8 px between post and outer wall; here the ceiling caps that corner too, and
+ * the attic floor starts at the post: feet land on a line up to 4 px past its end (street-model.js
+ * platformYAt), so from x 0 a player rising in the back yard beside the outer wall would have come down
+ * standing on the attic floor's end.
  */
+/** Where the attic's floor starts in the room (px): the frame post, past the 4 px a foot finds a line's end from. */
+const ATTIC_FLOOR_START = 8;
+
 export function shellLines(room, x0 = 0, width = 0) {
   const ceilingY = Number.isFinite(room?.ceilingY) ? room.ceilingY : INTERIOR.ceilingY;
   const out = [{ id: 'home-ceiling', x1: x0 - 2, y1: ceilingY, x2: width, y2: ceilingY, pc_perm: 1, pcPerm: 1, item_perm: 1, itemPerm: 1, shell: true, reachOpen: true }];
   if (Number.isFinite(room?.atticFloorY)) {
-    out.push({ id: 'home-attic-floor', x1: x0 - 2, y1: room.atticFloorY, x2: width, y2: room.atticFloorY, pc_perm: null, pcPerm: null, item_perm: null, itemPerm: null, shell: true, reachOpen: true });
+    out.push({ id: 'home-attic-floor', x1: x0 + ATTIC_FLOOR_START, y1: room.atticFloorY, x2: width, y2: room.atticFloorY, pc_perm: null, pcPerm: null, item_perm: null, itemPerm: null, shell: true, reachOpen: true });
   }
   return out;
 }

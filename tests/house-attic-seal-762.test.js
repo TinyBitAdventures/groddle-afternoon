@@ -104,7 +104,8 @@ describe('#762: the house has Glitch\'s ceiling, attic floor and walls', () => {
     assert.ok(attic, 'an attic floor');
     assert.equal(attic.pcPerm, null);
     assert.equal(attic.y1, room.atticFloorY);
-    assert.ok(attic.x1 < x0 && attic.x2 === width && ceiling.x1 < x0, 'from the outer wall to the room\'s end');
+    assert.ok(ceiling.x1 < x0 && ceiling.x2 === width, 'the ceiling from the outer wall to the room\'s end');
+    assert.ok(attic.x1 > x0 + 4 && attic.x2 === width, 'the attic floor from the frame post: no foot outside the wall finds it');
     assert.ok(attic.y1 < ceiling.y1, 'over the ceiling');
     assert.equal(houseBarriers(room, x0).length, 2, 'the outer wall and the frame post\'s');
   });
@@ -129,6 +130,16 @@ describe('#762: the house has Glitch\'s ceiling, attic floor and walls', () => {
     const { body, over } = levitate(at(place.x0 - 300, place.room.groundY), place, 900, (i) => (i < 300 ? 0 : 1));
     assert.deepEqual(over.slice(0, 3), [], 'got into the house over the ceiling');
     assert.ok(body.x < place.x0, `held at the outer wall (x ${body.x})`);
+  });
+
+  it('rising in the back yard beside the outer wall and letting go, you come down in the yard, not on the attic floor', () => {
+    const place = groundFloor();
+    const { body } = levitate(at(place.x0 - 60, place.room.groundY), place, 400, (i) => (i < 100 ? 0 : 1));
+    assert.ok(body.x < place.x0 && body.y < place.room.atticFloorY, `up beside the wall (x ${body.x}, feet ${body.y})`);
+    const ground = (x, y, vy) => avatarGround(place.lines, x, y, vy, { fallback: FLOOR });
+    for (let i = 0; i < 300; i += 1) stepAvatar(body, { platforms: place.lines, barriers: place.barriers, worldW: place.width, worldH: place.worldH, ground });
+    // The yard's ground or the foot of the ramp up into the house, never the attic's floor.
+    assert.ok(body.onGround && body.y >= FLOOR - 1, `landed down in the yard (feet ${body.y})`);
   });
 
   it('pressed into the corner between the outer wall and the frame post, the ceiling stops the head', () => {
