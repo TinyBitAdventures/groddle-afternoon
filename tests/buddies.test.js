@@ -530,6 +530,36 @@ describe('buddies feature (js/features/buddies-feature.js)', () => {
     }
   });
 
+  it('the drawer\'s row says "Here on" only for a buddy on your street now, as its header counts (the 30 s offline grace)', () => {
+    const MEADOW = 'GA5101HF7F429V5';
+    const hadStreet = STREET_INDEX.streets[MEADOW];
+    STREET_INDEX.streets[MEADOW] = hadStreet || { label: 'Groddle Meadow' };
+    const label = STREET_INDEX.streets[MEADOW].label;
+    engine.streetTsid = MEADOW;
+    const row = () => globalThis.groddleBuddies.drawerView().rows.find((r) => r.id === 2);
+    try {
+      // On the street with you: the street's roster has them (the header's "1 here").
+      client.players = [{ id: 2, name: 'Bo' }];
+      client.here = 2;
+      client.msg({ t: 'buddy_online', id: 2, name: 'Bo', street: MEADOW });
+      assert.deepEqual([row().online, row().where], [true, `Here on ${label}`]);
+      // Their socket dropped: the street lets them go at once ("0 here"), while the server keeps them
+      // online for its 30 s grace (buddies.go buddyGrace, the dot stays): the row no longer says here.
+      client.players = [];
+      client.here = 1;
+      assert.equal(row().online, true, 'the dot waits out the grace');
+      assert.doesNotMatch(row().where, /^Here on/);
+      assert.equal(row().where, `Online: ${label}`);
+    } finally {
+      delete client.players;
+      delete client.here;
+      delete engine.streetTsid;
+      if (!hadStreet) delete STREET_INDEX.streets[MEADOW];
+      client.msg({ t: 'buddy_offline', id: 2, name: 'Bo' });
+      events.length = 0;
+    }
+  });
+
   it('tells "added you" live, then refreshes the list', async () => {
     events.length = 0;
     posted.length = 0;

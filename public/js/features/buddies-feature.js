@@ -596,11 +596,15 @@ function createSession(engine, client) {
       const here = String(engine.streetTsid || '');
       const canVisit = Boolean(engine.query?.('canVisitHomes', engine));
       const canIm = Boolean(engine.query?.('imReady', engine));
+      // "Here on" the street's own roster, as the drawer's header counts who is here (js/ui/social-drawer.js
+      // presenceData): in the server's 30 s offline grace a dropped buddy stays online (the dot) but has
+      // left the street, so the row and the header's "0 here" agree.
+      const onStreet = new Set(Number(client.here) > 0 && Array.isArray(client.players) ? client.players.map((p) => Number(p?.id)) : []);
       const rows = sortBuddies(list.buddies, online, sortMode)
         .map((b) => {
           const p = online.get(b.id);
           const on = Boolean(p);
-          const where = !on ? BUDDY_TEXT.offlineWhere : p.street && p.street === here ? `Here on ${streetLabel(engine, here)}` : `Online: ${buddyWhere(p, (t) => streetLabel(engine, t))}`;
+          const where = !on ? BUDDY_TEXT.offlineWhere : p.street && p.street === here && onStreet.has(Number(b.id)) ? `Here on ${streetLabel(engine, here)}` : `Online: ${buddyWhere(p, (t) => streetLabel(engine, t))}`;
           const actions = [
             ...(canIm ? [{ label: 'IM', run: () => engine.query?.('imOpen', b.id, b.name, engine) }] : []),
             ...(canVisit ? [{ label: 'Visit', run: () => engine.query?.('visitHome', b.id, b.name, engine) }] : []),
