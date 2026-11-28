@@ -772,6 +772,7 @@ import {
 } from './js/street-model.js?v=a9a05f9d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=0192e447';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=4a1bd6bd';
+import { tripStartSpot } from './js/trip-save.js?v=32a8a2f2';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -4326,16 +4327,22 @@ async function enterStreetWithTransition(tsid, opts = {}) {
  * owned the move and a client whose load failed reconnected where it was (players/player.js 2707).
  */
 function enterStreetOrStay(tsid, opts, { label = '' } = {}) {
+  let before = null;
   return tripWithRetry({
     label,
     load: () => enterStreet(tsid, opts),
+    // #767: the trip was saved as it started (js/trip-save.js); a trip that failed puts the save back.
+    undo: () => {
+      if (before?.tsid && Number.isFinite(before.x) && Number.isFinite(before.y)) savePlayerLocation({ tsid: before.tsid, x: before.x, y: before.y });
+    },
     snapshot: () => {
       const back = engine.inScene() ? engine.sceneReturnTo : null;
-      return {
+      before = {
         street: currentStreet,
         bg: bgLayer,
         ...(back?.tsid ? { tsid: back.tsid, x: back.x, y: back.y } : { tsid: currentStreetTsid, x: player?.x, y: player?.y }),
       };
+      return before;
     },
     changed: (was) => currentStreet !== was.street || bgLayer !== was.bg,
     restore: (was) => was.tsid && enterStreet(was.tsid, {
@@ -27722,6 +27729,8 @@ async function showLocationTransition({
 async function arriveInHome(tsid, opts = {}) {
   homeState.inHome = true;
   homeState.room = tsid === HOME_INTERIOR_TSID ? 'interior' : 'street';
+  // #767: saved as the trip starts (the stay at home is in the player state).
+  savePlayerState();
   const at = Number.isFinite(opts.spawnX) ? { spawnX: opts.spawnX, arrive: 'exact' } : {};
   const load = () => renderHomeScene(homeState.room, at);
   if (opts.useTransition === false) return load();
@@ -27772,6 +27781,8 @@ async function teleportHome({ room = 'street' } = {}) {
   if (!result.ok) return result;
   // /house (inc_houses.js houses_go_to_new_house go_inside) lands straight inside the house.
   if (room === 'interior') homeState.room = 'interior';
+  // #767: saved as the trip starts, so a tab killed while the home loads comes back home.
+  savePlayerState();
   closeHomePanel();
   closeMap();
   closeVerbMenu();
@@ -28066,6 +28077,13 @@ function streetShrineGiant(tsid) {
   return t ? streetEcologyEntry({ tsid: t })?.giantId || '' : '';
 }
 
+/**
+ * #767: a street coming in whose avatar is not placed yet: currentStreetTsid already names it but
+ * the avatar still stands at the old street's spot, so the location autosave waits meanwhile (the
+ * trip saved its own start spot, js/trip-save.js, and saves the arrival when it lands).
+ */
+let streetArriving = false;
+
 async function enterStreet(tsid, opts = {}) {
   // Ticket 67: your home is no street file (it resolved to the arrival street, a stay still set).
   if (isHomePlaceTsid(tsid) && homeState.owned) return arriveInHome(tsid, { ...opts, useTransition: false });
@@ -28103,8 +28121,16 @@ async function enterStreet(tsid, opts = {}) {
     // (inc_data_maps_prod.js 16973-16978, 679); the old hub label had no source.
     data.hubName = 'Jethimadh Tower: Mid';
   }
+  // #767: the trip is saved as it starts, once the street file is in and before any of its art
+  // loads, so a tab the phone kills mid-load comes back on the destination (js/trip-save.js).
+  if (!(data.tsid === STOOT_MEMORIAL_STREET_ID && !Number.isFinite(opts.spawnX))) {
+    const startSpot = tripStartSpot(data, opts, { table: arrivalsTable ? await arrivalsTable : null, closed: features.query('closedRoads', engine) || [] });
+    if (load.stale()) return null;
+    if (startSpot) savePlayerLocation(startSpot);
+  }
   features.prepareStreet(data, engine);
   currentStreet = data;
+  streetArriving = true;
   currentStreetTsid = data.tsid;
   // Ticket 67: a world street ends a stay at home, however you got there, unless it is an
   // instance whose way back is your home.
@@ -28312,6 +28338,7 @@ async function enterStreet(tsid, opts = {}) {
     player.x = clamp(player.x, 40, Math.max(80, WORLD_W - 40));
     const streetH = bgLayer?.worldH || VIEW_H;
     player.y = clamp(player.y, 40, Math.max(80, streetH - 20));
+    streetArriving = false;
     // /stuck's spot (G575, Austin 2026-11-19): where you walked in by a signpost or a door; any
     // other entry (a load, a resurrection, a home return, a teleport point, a quest room's way
     // out) takes the street's own spot, which stuckReturn turns into the nearest way out. Every
@@ -28413,6 +28440,7 @@ async function enterStreet(tsid, opts = {}) {
   // Not under the start card or into the tutorial (newxp-feature arrivalQuiet, G339).
   if (!opts.quiet && features.query('arrivalQuiet', engine) !== true) toast(`Arrived: ${data.label}`, 2800);
   // Auto-save map location after every successful street enter
+  streetArriving = false;
   if (player) savePlayerLocation({ tsid: data.tsid, x: player.x, y: player.y });
   return data;
 }
@@ -36163,6 +36191,8 @@ async function main() {
   let lastLocSaveAt = 0;
   let lastLocSaveX = player?.x ?? 0;
   const saveResumableLocation = () => {
+    // #767: not halfway into a street (the new street's id with the old street's spot).
+    if (streetArriving) return false;
     const back = instanceWayBack();
     return back ? savePlayerLocation(back) : savePlayerLocation();
   };
