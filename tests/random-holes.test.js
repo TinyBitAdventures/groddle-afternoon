@@ -29,9 +29,9 @@ import {
   sweptTouch,
   touchesHole,
 } from '../public/js/random-holes.js?v=e979c4ae';
-import { randomHolesFeature } from '../public/js/features/random-holes-feature.js?v=d6c5769a';
+import { randomHolesFeature } from '../public/js/features/random-holes-feature.js?v=0affe6e8';
 import { teleportWithinStreet } from '../public/js/within-street.js?v=5ce33cdf';
-import { FEATURES } from '../public/js/features/index.js?v=25947ea9';
+import { FEATURES } from '../public/js/features/index.js?v=2a3b2e8b';
 import { createTrack, pushSample, sampleTrack, INTERP_DELAY_MS, MOVE_EVERY_MS } from '../public/js/realtime-client.js?v=7e402304';
 import { AVATAR_BODY_H, NORMAL_BUFF, stepAvatar } from '../public/js/avatar-step.js?v=8415ee96';
 

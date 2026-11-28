@@ -109,7 +109,8 @@ function lineYAt(p, x) {
 
 /**
  * The first platform line strictly between (ax, ay) and (bx, by), or null.
- * Lines switched off (pc_perm 0) never separate. "Strictly": the sight line
+ * Lines switched off (pc_perm 0) never separate, nor a line marked `reachOpen` (a house's ceiling
+ * and attic floor). "Strictly": the sight line
  * has to pass from one side of the line to the other by more than `margin`
  * px, so a point on a floor is not behind it.
  * `skip(p)` leaves a line out (behindFloor: the lines through the avatar's own body).
@@ -121,6 +122,9 @@ export function floorBetween(platforms, ax, ay, bx, by, margin = 1, skip = null)
   const segY = (x) => (vertical ? ay : ay + ((x - ax) / (bx - ax)) * (by - ay));
   for (const p of platforms) {
     if (!p || p.pcPerm === 0) continue;
+    // #762: a house's ceiling and attic floor (homes-feature.js shellLines): Glitch's only test for
+    // a verb on what lay in the attic was its 300 px reach (main.js doVerb 2939-2967).
+    if (p.reachOpen === true) continue;
     if (skip && skip(p)) continue;
     if (vertical) {
       const y = lineYAt(p, ax);

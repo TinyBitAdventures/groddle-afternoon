@@ -30,7 +30,7 @@ import {
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=e5263244';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9ab36ba7';
 
 const root = join(import.meta.dirname, '..');
 const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));

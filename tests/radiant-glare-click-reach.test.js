@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=456da8a8';
+import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=dd94cb75';
 import { avatarHeadReach } from '../public/js/street-model.js?v=a9a05f9d';
 import { inVerbReach, verbRange } from '../public/js/walk-over.js?v=277ab977';
 import { litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=d2a88785';

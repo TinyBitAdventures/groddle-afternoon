@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=38e4aea5';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=b97fc939';
+import { showWorldDropTip } from './world-drop-feature.js?v=f6bd194a';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=c7008276';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -123,6 +123,7 @@ import {
 } from '../homes-catalog.js?v=0367f90f';
 import {
   INTERIOR,
+  PLAT_UNDER_ALLOWANCE,
   arrangeStarterRoom,
   createHomeDecorState,
   displayDeposit,
@@ -164,9 +165,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=8ff5090a';
+} from '../home-decor.js?v=c286251d';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=649b111e';
-import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=4b244ef4';
+import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f563b304';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=0266831a';
 import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=33c63a1f';
@@ -187,7 +188,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=26dcf346';
+} from '../ui/home-builder.js?v=f0c72c65';
 import { RECIPE_CATALOG } from '../making.js?v=4d75f062';
 import {
   createBackYardState,
@@ -235,15 +236,15 @@ import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=5436aa09';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=4858876d';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
 import { fadeInNewNear } from '../poof-fade.js?v=4ab8e805';
-import { projectApi } from './street-jobs-feature.js?v=409e7563';
+import { projectApi } from './street-jobs-feature.js?v=edd73f57';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=fda80f2a';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=bb25bdcc';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=5d3594e4';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e6e0fc82';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=e32d2b97';
 import { renderHomeLocation } from '../home-shot-render.js?v=43fe6e26';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=34f36d77';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=7d615f20';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b13a8f60';
-import { patchesFeature, plotStill } from './patches-feature.js?v=f28cd08a';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=4ac8a8a7';
+import { patchesFeature, plotStill } from './patches-feature.js?v=4178466b';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=54430bb9';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
@@ -322,7 +323,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=322b548d';
+} from '../home-floors.js?v=829c4044';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=6319b91a';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -330,8 +331,8 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse } from '../home-house.js?v=3c88c47c';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=20aaba5c';
-import { YARD_WALL_DX } from '../yard-wander.js?v=ecf363f2';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=1c34c469';
+import { YARD_WALL_DX } from '../yard-wander.js?v=7d843228';
+import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=5be39a9c';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -1072,7 +1073,49 @@ export function housePlatforms(room, x0, width, state = null) {
       { id: 'home-floor', x1: x0 + room.floorStart, y1: GROUND_Y, x2: width, y2: GROUND_Y, pc_perm: -1 },
     ]
     : [{ id: 'home-floor', x1: 0, y1: GROUND_Y, x2: width, y2: GROUND_Y, pc_perm: -1 }];
+  lines.push(...shellLines(room, x0, width));
   return state ? lines.concat(furniturePlatforms(state, x0)) : lines;
+}
+
+/**
+ * #762: the room's ceiling and the attic's floor, as Glitch sealed the attic after players got into it
+ * in the May 2012 test houses. The ceiling plat (inc_homes.js homes_rebuild_floor 934-939; tower.js
+ * 283-288) is platform_pc_perm 1: a rising head stops under it, levitating or jumping, from the floor or
+ * from the top of the tallest shelf (furniture-plats-data.js lines stop FURNITURE_HEADROOM under it).
+ * Its item perm 1 lets a stack let go over it fall through to what is under it. The attic's floor
+ * (homes_rebuild_attic 1605-1611) is hard both ways: what the owner sets up there in Decoration Mode
+ * rests on it. Glitch's one test for a verb on the attic's things was its 300 px reach (main.js doVerb
+ * 2939-2967), so neither line stands between a player and them (js/reach.js `reachOpen`).
+ * `shell`: a floor hole's fall cuts neither (home-floor-holes.js cutFloorLines). Both run the whole
+ * room (the remake's room has no end walls, so the head is never past an end) and start 2 px left of
+ * the house's outer wall: a head within 2 px of a line's end passes it (street-model.js headCeiling's
+ * inset) and the wall holds a body 1 px off its face, where Glitch's 15 px head circle met the line.
+ * Glitch's ceiling began at the frame post (x 8, ceiling_start, inc_homes.js 923) and its attic floor
+ * capped the 8 px between post and outer wall; here the ceiling caps it too, so a jump pressed into
+ * that corner stops at the ceiling like everywhere else in the room.
+ */
+export function shellLines(room, x0 = 0, width = 0) {
+  const ceilingY = Number.isFinite(room?.ceilingY) ? room.ceilingY : INTERIOR.ceilingY;
+  const out = [{ id: 'home-ceiling', x1: x0 - 2, y1: ceilingY, x2: width, y2: ceilingY, pc_perm: 1, pcPerm: 1, item_perm: 1, itemPerm: 1, shell: true, reachOpen: true }];
+  if (Number.isFinite(room?.atticFloorY)) {
+    out.push({ id: 'home-attic-floor', x1: x0 - 2, y1: room.atticFloorY, x2: width, y2: room.atticFloorY, pc_perm: null, pcPerm: null, item_perm: null, itemPerm: null, shell: true, reachOpen: true });
+  }
+  return out;
+}
+
+/**
+ * #762: the house's walls on its left-open end (screen space = world here: the scene's bounds start at
+ * 0, 0), for barriersScreen: the outer wall at the house's left edge from over the way out up past the
+ * attic (inc_homes.js 627-633), so nobody in the back yard goes over the house into its attic, and the
+ * frame post's wall 8 px in up to the ceiling (1409-1415). Hard both ways (pc_perm null).
+ */
+export function houseBarriers(room, x0 = 0) {
+  if (!room?.leftOpen || !Number.isFinite(room.wallFoot) || !Number.isFinite(room.wallTop)) return [];
+  const ceilingY = Number.isFinite(room.ceilingY) ? room.ceilingY : INTERIOR.ceilingY;
+  return [
+    { id: 'home-outer-wall', x: x0, y: room.wallTop, h: room.wallFoot - room.wallTop, pc_perm: null, item_perm: null },
+    { id: 'home-frame-wall', x: x0 + (Number(room.postX) || 0), y: ceilingY, h: room.wallFoot - ceilingY, pc_perm: null, item_perm: null },
+  ];
 }
 
 /**
@@ -1206,6 +1249,8 @@ function interiorBackground(engine, opts = {}) {
   // line 60 px under the room's floor, and that floor then lay between the avatar and everything set
   // on a shelf or a table, so a click on it said "Could not get close enough :(" (Austin 2026-11-01).
   root.platformsScreen = housePlatforms(room, x0, width, decor);
+  // #762: the walls that keep the back yard out of the attic (game.js puts them on the scene's street).
+  root.barriers = houseBarriers(room, x0);
   root.redraw = (preview = null) => {
     root.room = drawRoomShell(engine, shell, preview ? { ...opts, preview } : opts);
     drawStampMarks(engine);
@@ -6469,9 +6514,33 @@ function packDropTarget(engine, e, what = packDrag) {
   return stackSpotAt(p);
 }
 
-/** Where a stack set down at room point `p` rests: the back yard's ground under it (yardDropSpot), else a shelf, table or the floor. */
+/**
+ * Where a stack set down at room point `p` rests: the back yard's ground under it (yardDropSpot), the
+ * attic's floor (atticDropSpot, a house floor), else a shelf, table or the floor.
+ */
 function stackSpotAt(p) {
-  return (inHouse() ? yardDropSpot(p.x, roomX0()) : null) || stackSurfaceAt(decor, p.x, p.y);
+  return (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
+    (houseFloorHere() != null ? atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
+    stackSurfaceAt(decor, p.x, p.y);
+}
+
+/**
+ * #762: where a stack let go over the attic lands in Decoration Mode, or null when the point is under
+ * its floor. Glitch sealed the attic from players but not from the decorator: "You can drag and drop
+ * items into the attic straight from your inventory" (forum, May 2012). A stack let go falls to the
+ * first plat that holds items under the pointer, a plat up to PLAT_UNDER_ALLOWANCE over it counting
+ * (HandOfDecorator.as 102, calculateTargetPlatformLineForRegStackFromPt): the attic's floor
+ * (homes_rebuild_attic 1605-1611, item perm null) when the pointer is over it; under it, the ceiling
+ * (item perm 1) lets the stack through to the room. Kept inside the end walls (76 px). Room x and y,
+ * `room` the room's pieces (home-wallpaper.js roomPieces: atticFloorY on a house floor). PURE.
+ */
+export function atticDropSpot(roomX, roomY, room, roomW) {
+  const y = Number(room?.atticFloorY);
+  const x = Number(roomX);
+  const w = Number(roomW);
+  if (!Number.isFinite(y) || !Number.isFinite(x) || !Number.isFinite(Number(roomY)) || !(w > 2 * INTERIOR.endCapW)) return null;
+  if (Number(roomY) > y + PLAT_UNDER_ALLOWANCE || x < 0 || x > w) return null;
+  return { x: Math.round(Math.max(INTERIOR.endCapW, Math.min(w - INTERIOR.endCapW, x))), y, on: null, attic: true };
 }
 
 /** How far from the yard's far end and from the foot of the house's ramp a stack set down in the yard keeps. */
@@ -7767,6 +7836,13 @@ function roomAnchor(engine) {
   return yCamOffsetAnchor(Number.isFinite(offset) ? offset : 150);
 }
 
+/** #762: on a house floor, the attic's top as the house showed it (the decorate camera scrolls up to it), else null. */
+function decorAtticTop() {
+  if (houseFloorHere() == null) return null;
+  const y = Number(scene?.background?.room?.atticTop);
+  return Number.isFinite(y) ? y : null;
+}
+
 /** A ceiling piece or the ceiling swatch is in hand or selected. */
 function ceilingInHand() {
   if (stamping?.kind === 'ceiling') return true;
@@ -7906,7 +7982,7 @@ function interiorCameraLook(engine, dtMs) {
     }
   } else {
     const ins = decorInsets(engine);
-    const range = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine) });
+    const range = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
     tickDecorPan(engine, range, dtMs);
     const auto = ceilingInHand() ? range.ceiling : range.floor;
     wantY = decorPan != null ? Math.max(range.lo, Math.min(range.hi, decorPan)) : auto;
@@ -7937,7 +8013,7 @@ function panDecorCamera(engine, deltaX, deltaY, sideways = false) {
   if (dy) {
     const playerY = engine.player?.y ?? INTERIOR.floorY;
     const ins = decorInsets(engine);
-    const range = decorLook({ playerY, anchor: roomAnchor(engine), view: engine.camera?.h || LOOK_VIEW_H, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine) });
+    const range = decorLook({ playerY, anchor: roomAnchor(engine), view: engine.camera?.h || LOOK_VIEW_H, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
     const from = decorPan ?? (ceilingInHand() ? range.ceiling : range.floor);
     decorPan = Math.max(range.lo, Math.min(range.hi, Math.round(from + Math.sign(dy) * Math.min(60, Math.max(10, Math.abs(dy))))));
   }
@@ -7964,7 +8040,7 @@ function dragDecorCamera(engine, press, e) {
   decorCamX = clampRoomX(want.x, { left: span.left, right: span.right, view: engine.camera?.w || 960 });
   if (want.y != null) {
     const ins = decorInsets(engine);
-    const range = decorLook({ playerY: engine.player?.y ?? INTERIOR.floorY, anchor: roomAnchor(engine), view: engine.camera?.h || LOOK_VIEW_H, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine) });
+    const range = decorLook({ playerY: engine.player?.y ?? INTERIOR.floorY, anchor: roomAnchor(engine), view: engine.camera?.h || LOOK_VIEW_H, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
     const from = press.from.y ?? (ceilingInHand() ? range.ceiling : range.floor);
     decorPan = Math.max(range.lo, Math.min(range.hi, Math.round(from + want.y)));
   }

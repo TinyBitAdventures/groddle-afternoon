@@ -75,7 +75,7 @@ import { rollSlothBonusSnails } from '../imagination-effects.js?v=70169933';
 import { SLOTH_ART_DIR, SLOTH_KNOCKER_ART, SLOTH_LOOPERS, SLOTH_SHEETS } from '../sloth-art.js?v=a2768e2f';
 import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt, slothIdleTick, slothTimeline } from '../sloth-encounter.js?v=d78eba08';
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
-import { avatarHitBox, boxesTouch } from '../reach.js?v=456da8a8';
+import { avatarHitBox, boxesTouch } from '../reach.js?v=dd94cb75';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -113,7 +113,7 @@ import { playItemOverlay } from '../item-overlay.js?v=8c4b9601';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=c3ae04bf';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { salmonSwimAt } from '../street-creatures.js?v=c6a1b0b7';
+import { salmonSwimAt } from '../street-creatures.js?v=7113d855';
 import { GAME_EPOCH_MS } from '../game-day.js?v=57fecfcb';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';

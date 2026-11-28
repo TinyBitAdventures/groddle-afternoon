@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { AVATAR_HIT_BOX, playerClickBox } from '../public/js/reach.js?v=456da8a8';
+import { AVATAR_HIT_BOX, playerClickBox } from '../public/js/reach.js?v=dd94cb75';
 import { orderChoices, buildEnterChoices } from '../public/js/enter-chooser.js?v=b37c63e0';
 import { pickTarget, spriteWorldHitBox } from '../public/js/pick.js?v=a43f94f8';
 

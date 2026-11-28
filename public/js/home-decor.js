@@ -306,8 +306,11 @@ export const FURNITURE_LINE_PREFIX = 'home-furniture-';
  * The avatar's head reach (street-model.js avatarHeadReach at scale 1). In Glitch a rising head
  * stopped under the room's ceiling plat, 413 px over the walk line (inc_homes.js homes_rebuild_floor
  * 934-939, platform_pc_perm 1), so feet never rose past this far under it and a piece's plat nearer
- * the ceiling (a shelf hung at the top of the wall) was out of reach. The remake's house has no
- * ceiling line, so such a line is left out rather than stood on with the head through the ceiling.
+ * the ceiling (a shelf hung at the top of the wall) was out of reach. #762: the remake's room has
+ * that ceiling line now (homes-feature.js shellLines), and such a line is still left out: the floor
+ * resolve lifts feet onto a line up to 12 px over them (street-model.js resolveGround's snap), which
+ * Glitch's swept collider never did, so a line just under the head's limit would set the head into
+ * the ceiling band, and lines stepped up that way would carry it past the ceiling toward the attic.
  */
 export const FURNITURE_HEADROOM = 111;
 

@@ -102,14 +102,15 @@ export function fallCheck({ floor, editing = false, busy = false, onGround = fal
 
 /**
  * The floor lines with the walk line cut under a fall: nothing between x1 and x2 (screen x) on
- * any standable line there. Returns new line objects; the rest are kept as they are.
+ * any standable line there. Returns new line objects; the rest are kept as they are, the room's
+ * ceiling and attic floor too (`shell`, homes-feature.js shellLines, #762).
  */
 export function cutFloorLines(lines, x1, x2) {
   const out = [];
   for (const p of Array.isArray(lines) ? lines : []) {
     const lo = Math.min(p.x1, p.x2);
     const hi = Math.max(p.x1, p.x2);
-    if (hi <= x1 || lo >= x2 || p.y1 !== p.y2) {
+    if (hi <= x1 || lo >= x2 || p.y1 !== p.y2 || p.shell === true) {
       out.push(p);
       continue;
     }

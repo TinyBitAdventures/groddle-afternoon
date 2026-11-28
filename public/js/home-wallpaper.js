@@ -33,6 +33,10 @@ export const GRODDLE_FRAME = Object.freeze({
   atticMid: 'attic_tile',
   atticRight: 'attic_end_right',
   atticH: 208,
+  // inc_data_homes.js groddle attic_h_visible / attic_platform: the attic shows 65 px over the top
+  // frame (the house's height counts that much of it), and its floor is 35 px over that frame.
+  atticVisible: 65,
+  atticPlatform: 35,
   basementLeft: 'crosssection_ground_end_left_groddle1',
   basementMid: 'crosssection_ground_tile_groddle1',
   basementRight: 'crosssection_ground_end_right_groddle1',
@@ -45,6 +49,8 @@ export const GRODDLE_FRAME = Object.freeze({
   openEndW: 17,
   openEndH: 245,
   openEndY: 230,
+  // frame_div_y: the left-open end's walls start this far over the frame bottom (inc_homes.js 627-633, 1409-1415).
+  divY: 231,
 });
 /** tower.js tower_get_geo_config. */
 export const TOWER_FRAME = Object.freeze({
@@ -257,9 +263,24 @@ function housePieces(state, W, leftOpen = false) {
     pitch: 458 + F.frameHeight,
     innerLeft: SEG - 74,
     innerRight: width - 76,
+    // #762: the room's shell lines (homes-feature.js housePlatforms): the ceiling plat 413 px over the
+    // walk line (inc_homes.js homes_rebuild_floor 934-939, platform_pc_perm 1) and the attic's floor,
+    // hard both ways, 35 px over the top frame (homes_rebuild_attic 1605-1611).
+    ceilingY: W - 413,
+    atticFloorY: atticBottom - F.atticPlatform,
+    // The attic as far up as the house showed it (house_h counts attic_h_visible, inc_homes.js 514).
+    atticTop: atticBottom - F.atticVisible,
     // homes_rebuild_floor left-open: the floor starts at 56 and a ramp runs down to the yard
     // (x -20 at the frame bottom); the post's foot, which the way out passes under.
-    ...(leftOpen ? { leftOpen: true, floorStart: 56, rampX: -20, groundY: B, openTop: B - (F.frameHeight + F.openEndY) } : {}),
+    // #762: the left-open end's two walls start wallFoot up, over the way out: the frame post's at x 8
+    // (postX) up to the ceiling (inc_homes.js 1409-1415), and the house's outer wall at x 0 up past the
+    // attic, house_h + attic_h over the ground (627-633).
+    ...(leftOpen ? {
+      leftOpen: true, floorStart: 56, rampX: -20, groundY: B, openTop: B - (F.frameHeight + F.openEndY),
+      postX: 8,
+      wallFoot: B - (F.frameHeight + F.divY + 1),
+      wallTop: B + F.basementH - (458 + 2 * F.frameHeight + F.basementH + F.atticVisible + F.atticH),
+    } : {}),
   };
 }
 
@@ -338,6 +359,9 @@ function towerPieces(state, W, construction) {
     pitch: 458 + fh,
     innerLeft: 130,
     innerRight: width - 76,
+    // #762: tower.js tower_build_floor 283-288: the ceiling plat 413 px over the walk line (the floor
+    // being built, tower_build_expansion 1006-1011: 415). No attic over a Tower floor (tower.js 524).
+    ceilingY: construction ? W - 415 : W - 413,
     // #508: the floor and ceiling tiles run to 1200 and the right side wall (with its shadows) to
     // 1195, past the room's 1178. Glitch's tower floor ended at the location's edge, so nothing
     // past it ever showed; here the camera looks past it onto the timber wall, where that overhang

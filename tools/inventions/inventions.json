@@ -7156,6 +7156,25 @@
    ],
    "why": "Glitch's takeable_drop (items/include/takeable.js 157-206) put a dropped stack in at the avatar's feet (pc.x, pc.y - 20). The remake has long put a ground drop 72 px ahead the way the avatar faces, so it does not sit under the avatar; a drop in the air (#764) goes in at the feet as in Glitch. No ruling recorded in the register yet.",
    "rows": []
+  },
+  {
+   "id": "attic-every-house-floor",
+   "title": "Things set in the attic of any house floor, not only over the top floor",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "atticDropSpot"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "shellLines"
+    }
+   ],
+   "why": "#762 (2026-11-28). Glitch had one attic, over the top floor of the house (inc_homes.js homes_rebuild_floors 588-590 builds it once, over the last floor's bounds). The remake shows each house floor as a place of its own with the attic drawn over it (home-wallpaper.js housePieces), so each floor's attic floor holds what the owner sets there in Decoration Mode. The seal is Glitch's on every floor (the ceiling plat; no player reaches any attic).",
+   "ruling": "",
+   "rows": []
   }
  ]
 }

@@ -24,10 +24,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STACK_SINK_PX, underFloorRestY } from '../public/js/walk-surface.js?v=ba5ef893';
-import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=888fcb73';
-import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=8ff5090a';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=5d3594e4';
-import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=456da8a8';
+import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=31204a03';
+import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=c286251d';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=e32d2b97';
+import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=dd94cb75';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public', 'game.js'), 'utf8');
@@ -45,9 +45,11 @@ const drawnY = (x, y) => underFloorRestY(lines, x, y) ?? y;
 const cubeBox = (x, y) => ({ left: x - 16, right: x + 16, top: y - 32, bottom: y });
 
 describe('#728: a stack under the house floor', () => {
-  it('the yard is 60 px under the floor, and the floor is the only line in the room', () => {
+  it('the yard is 60 px under the floor, and the floor is the only line in the room under its ceiling', () => {
     assert.equal(BACK_YARD_GROUND_Y, INTERIOR.floorY + 60);
-    assert.deepEqual(lines.map((p) => p.id), ['home-yard', 'home-yard-ramp', 'home-floor']);
+    // #762: over it, the room's shell: the ceiling and the attic's floor.
+    assert.deepEqual(lines.map((p) => p.id), ['home-yard', 'home-yard-ramp', 'home-floor', 'home-ceiling', 'home-attic-floor']);
+    assert.ok(lines.filter((p) => p.shell).every((p) => p.y1 < INTERIOR.floorY - 400));
   });
 
   it('the player\'s Play Cube: drawn on the floor, and in reach of the avatar standing beside it', () => {

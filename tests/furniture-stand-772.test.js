@@ -31,11 +31,11 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=888fcb73');
+const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=31204a03');
 const {
   INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, flipFurniture, furniturePlatforms, isFurnitureLine, moveFurniture,
   pickUpFurniture, placeFurniture, surfaceHeight, wallTopY, furnitureSize,
-} = await import('../public/js/home-decor.js?v=8ff5090a');
+} = await import('../public/js/home-decor.js?v=c286251d');
 const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=f563b304');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=2842bcc0');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=8415ee96');
@@ -91,7 +91,8 @@ describe('#772: placed furniture is a line players stand on, as Glitch', () => {
     assert.ok(Math.abs(Math.min(l.y1, l.y2) - (table.y - surfaceHeight(table.classTsid))) <= 1);
     // The floor stays, and without a room's decor the house is as before.
     assert.ok(lines.some((p) => p.id === 'home-floor'));
-    assert.deepEqual(housePlatforms(ROOM, 0, 1200).map((p) => p.id), ['home-floor']);
+    // #762: and its shell, the ceiling (and the attic's floor on a house floor), which no foot stands on from under.
+    assert.deepEqual(housePlatforms(ROOM, 0, 1200).filter((p) => !p.shell).map((p) => p.id), ['home-floor']);
   });
 
   it('a jump from under the table lands on it; walking off its end drops back to the floor', () => {

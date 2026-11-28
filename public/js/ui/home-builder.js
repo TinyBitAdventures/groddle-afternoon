@@ -199,17 +199,20 @@ export function clampRoomX(x, { left, right, view, margin = 40 }) {
  * `top` is how much of the view the banner covers and `bottom` how much the tray covers (world px).
  * ceiling: the look that shows the ceiling band's top just under the banner; floor: the look that
  * shows the floor's front edge just over the tray. When the view holds both, both are the middle.
+ * #762: with `atticTop` (a house floor: the top of the attic as the house showed it) the camera may
+ * scroll on up to it, so the owner sees the attic to set things there (lo); ceiling stays the band's look.
  * @returns {{ ceiling: number, floor: number, lo: number, hi: number }}
  */
-export function decorLook({ playerY, anchor = 0.75, view, top = 0, bottom = 0, ceilingTop, floorFront, margin = 10 }) {
+export function decorLook({ playerY, anchor = 0.75, view, top = 0, bottom = 0, ceilingTop, floorFront, margin = 10, atticTop = null }) {
   const lookFor = (camY) => Math.round(camY - playerY + view * anchor);
   const ceiling = lookFor(ceilingTop - top - margin);
   const floor = lookFor(floorFront + bottom + margin - view);
+  const attic = Number.isFinite(atticTop) ? lookFor(atticTop - top - margin) : Infinity;
   if (floor <= ceiling) {
     const mid = Math.round((ceiling + floor) / 2);
-    return { ceiling: mid, floor: mid, lo: mid, hi: mid };
+    return { ceiling: mid, floor: mid, lo: Math.min(mid, attic), hi: mid };
   }
-  return { ceiling, floor, lo: ceiling, hi: floor };
+  return { ceiling, floor, lo: Math.min(ceiling, attic), hi: floor };
 }
 
 /**
