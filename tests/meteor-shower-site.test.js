@@ -56,7 +56,7 @@ describe('the site\'s admin routes (src/AdminSky.php)', { skip: skipPhp }, () =>
       ev: { id: 'mt-0123456789abcdef', kind: 'shower', seed: 9, start: 1, dur: 200000, hint: true, extra: 'x' },
     });
     assert.deepEqual(out[0], ['live', 'live', 'busy', 'none', 'down', 'down']);
-    assert.deepEqual(out[1], { id: 'mt-0123456789abcdef', kind: 'shower', seed: 9, start: 1, dur: 200000, hint: true });
+    assert.deepEqual(out[1], { id: 'mt-0123456789abcdef', kind: 'shower', seed: 9, start: 1, dur: 200000, hint: true, nightly: false });
     assert.equal(out[2], null);
   });
 
@@ -72,6 +72,20 @@ describe('the site\'s admin routes (src/AdminSky.php)', { skip: skipPhp }, () =>
       if (out[i].sky === 'night') assert.ok(w.night >= 0.99, JSON.stringify(w));
       if (out[i].sky === 'day') assert.ok(w.day >= 0.99, JSON.stringify(w));
     });
+  });
+
+  it('passes on tonight\'s own shower from the server, with its start and warning on Ur\'s clock', () => {
+    assert.match(src, /'tonight' => \$up \? self::tonightOf\(\$answer\['tonight'\] \?\? null\) : null,/);
+    const start = Date.UTC(2026, 10, 28, 3, 0, 0);
+    const out = php(`echo json_encode(array_map(fn ($t) => AdminSky::tonightOf($t), $in['t']));`, {
+      t: [{ night: 1, start, dur: 200000, warn: start - 600000, state: 'due' }, { start, dur: 200000, warn: start - 600000, state: 'later' }, { start: 'x' }, null],
+    });
+    const p = dametimeParts(start);
+    const w = dametimeParts(start - 600000);
+    assert.deepEqual(out[0], { start, dur: 200000, warn: start - 600000, state: 'due', time: `${p.time} ${p.ampm}`, warnTime: `${w.time} ${w.ampm}` });
+    assert.deepEqual(out.slice(1), [null, null, null]);
+    const ev = php(`echo json_encode(AdminSky::eventOf($in['e']));`, { e: { id: 'mt-0123456789abcdef', kind: 'shower', seed: 9, start: 1, dur: 200000, hint: false, nightly: true } });
+    assert.equal(ev.nightly, true);
   });
 
   it('the console\'s words are plain, with no dashes', () => {
@@ -96,7 +110,7 @@ describe('the console\'s Night sky panel (console/sky.js) and its log line', { s
     assert.deepEqual(sky.PRESSES.map((p) => Boolean(p.confirm)), [true, true, false, false]);
     const page = readFileSync(sitePath('src/AdminConsolePage.php'), 'utf8');
     assert.match(page, /sky\.js\?v=" \. self::SKY_ASSET_KEY/);
-    assert.match(page, /SKY_ASSET_KEY = 'sky-2'/, 'moved on with the panel\'s words');
+    assert.match(page, /SKY_ASSET_KEY = 'sky-3'/, 'moved on with the panel\'s words (tonight\'s own shower, 2026-11-28)');
     const js = readFileSync(sitePath('console/sky.js'), 'utf8');
     assert.doesNotMatch(js, /6 to 12/, 'the shower is a streak every few seconds now (the game\'s METEOR.gapMinMs..gapMaxMs)');
     assert.ok(METEOR.gapMaxMs <= 5000);
@@ -114,6 +128,23 @@ describe('the console\'s Night sky panel (console/sky.js) and its log line', { s
     assert.deepEqual(sky.urClockAfter({ hour: 23, minute: 58, time: '11:58 PM', sky: 'night' }, 30000), { hour: 0, minute: 1, time: '12:01 AM', sky: 'night' });
     assert.equal(sky.urClockAfter({ hour: 12, minute: 0 }, 0).sky, 'day');
     assert.match(sky.skyWords('night'), /^Night/);
+  });
+
+  it('says when tonight\'s own shower is due, or that it happened (Austin 2026-11-28)', async () => {
+    const sky = await import(pathToFileURL(sitePath('console/sky.js')).href);
+    const t = { start: 10_000_000, dur: 200000, warn: 10_000_000 - 600000, time: '1:23 AM', warnTime: '12:23 AM' };
+    const at = (state, now) => sky.tonightWords({ ...t, state }, now);
+    assert.equal(at('due', t.start - (3 * 60 + 5) * 60000), 'Tonight\'s meteor shower is due at 1:23 AM Ur time, in 3 hours 5 minutes. Players are warned at 12:23 AM Ur time, 10 real minutes before.');
+    assert.equal(at('warned', t.start - 7 * 60000), 'Tonight\'s meteor shower starts at 1:23 AM Ur time, in 7 minutes. Players have been warned.');
+    assert.equal(at('on', t.start + 1000), 'Tonight\'s meteor shower is on now (it started at 1:23 AM Ur time).');
+    assert.equal(at('over', t.start + 1e6), 'Tonight\'s meteor shower happened at 1:23 AM Ur time.');
+    assert.match(at('replaced', 0), /is off: a shower was started by hand tonight/);
+    assert.match(at('stopped', 0), /was stopped from here/);
+    assert.equal(sky.tonightWords(null, 0), '', 'a server from before the nightly shower: nothing shown');
+    for (const st of ['due', 'warned', 'on', 'over', 'replaced', 'stopped']) assert.doesNotMatch(at(st, 0), /\u2014|\u2013/);
+    assert.equal(sky.eventWords({ kind: 'shower', nightly: true, start: 100000, dur: 200000 }, 40000).text, 'Tonight\'s meteor shower starts in 1:00.');
+    assert.deepEqual(['under a minute', '1 minute', '59 minutes', '1 hour', '2 hours 1 minute'], [30e3, 60e3, 3599e3, 3600e3, 7260e3].map(sky.realSpan));
+    assert.ok(sky.PRESSES.slice(0, 2).every((p) => /takes the place of tonight's own shower/.test(p.confirm)));
   });
 
   it('the Activity log names each press', async () => {
