@@ -16,6 +16,8 @@
  * (js/ui/featured-project.js).
  */
 
+import { projectReachable } from './open-roads.js?v=d41120cf';
+
 export const FEATURED_TEXT = Object.freeze({
   tag: 'Featured',
   heading: 'Featured street project',
@@ -80,6 +82,26 @@ export function featuredFromServer(msg, offset = 0) {
       : null,
     row: msg.row && typeof msg.row === 'object' ? msg.row : null,
   };
+}
+
+/**
+ * Report #780: may the featured card show `f`? Only when its board (the server's `board`, or any
+ * street offering the job, `offer`; an upgrade's own street) stands in `reach`, the open world as
+ * this page works it out (with the subway when the server said "by subway"). Since #780 the server
+ * features no project out of reach (an administrator's choice gives way to the first step on its
+ * road); this keeps the page from showing one that ever arrives. `reach` null (the roads still
+ * loading) trusts the server.
+ * @param {object|null} f featuredFromServer's answer
+ * @param {object|null} job the catalog's job (kind, street)
+ * @param {string[]} offer the streets whose board offers it
+ * @param {Set<string>|null} reach G tsids
+ */
+export function featuredInReach(f, job, offer = [], reach = null) {
+  if (!f) return false;
+  if (!reach) return true;
+  const kind = job?.kind || f.kind;
+  if (kind === 'upgrade') return projectReachable({ kind, street: job?.street || f.street }, [], reach);
+  return projectReachable({ kind: 'street' }, [f.board, ...offer].filter(Boolean), reach);
 }
 
 /** Did the featured project itself change (not only its progress)? */

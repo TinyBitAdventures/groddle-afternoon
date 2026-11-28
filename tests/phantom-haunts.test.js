@@ -32,7 +32,7 @@ import { TELEPORTERS } from '../public/js/hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { placeIndex, questHold, questStoryNeeds } from '../public/js/quest-reach.js?v=611f9bf7';
 import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=92206051';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=30c389ee';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=03c118e0';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');

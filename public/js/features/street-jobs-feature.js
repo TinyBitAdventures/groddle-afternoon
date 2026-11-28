@@ -156,7 +156,7 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { normalizeGroups } from '../groups.js?v=a38b67b4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=8bea518d';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=25c5e70f';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
 import { hallStreetOf } from '../group-hall-street.js?v=fa1921ad';
 import { enterHall, enterVerb } from './group-hall-street-feature.js?v=59e2a499';
@@ -166,11 +166,11 @@ import { SIGN_ARMS } from '../map-routes.js?v=084dc311';
 import { TELEPORTERS } from '../hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=27b6ea1e';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=01f182ba';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=b0f6bb2d';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=5efb38c6';
 import { trophyGotText } from '../home-trophies.js?v=649b111e';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=5b2ee7c1';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=ed9eded9';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=710ee9b9';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=b4f96788';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=4b65f7ac';
 import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=32adbe89';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=32f2a093';
@@ -2397,11 +2397,15 @@ function createMp(engine, client) {
     const next = featuredFromServer(msg, offset);
     if (next) next.jobId = localOf(next.jobId);
     if (next?.back) next.back.jobId = localOf(next.back.jobId);
+    // #780: one whose board no open road reaches is not shown as featured (featuredShown).
+    featuredSent = next;
+    const shown = featuredShown(engine, next);
+    if (next && !waysReady) ways?.then(() => recheckFeatured(engine));
     const first = !s.featuredSeen;
     s.featuredSeen = true;
-    const changed = featuredChanged(featured, next);
+    const changed = featuredChanged(featured, shown);
     const prev = featured;
-    featured = next;
+    featured = shown;
     // A new one while you play is said once (the first sync only shows it); G1140: a stand-in for one
     // waiting between phases, and that one coming back, say so (featuredToast).
     if (changed && !first && featured) {
@@ -2938,6 +2942,52 @@ function publish(engine) {
 const mineRows = new Map();
 /** G656: the featured street project (js/featured-project.js featuredFromServer), online only; null in solo. */
 let featured = null;
+/** #780: the featured project as the server last sent it; `featured` holds it only while it is in reach. */
+let featuredSent = null;
+
+/** The streets whose board offers a job (catalog.byStreet), G tsids. */
+function offersOf(jobId) {
+  const out = [];
+  for (const [tsid, ids] of Object.entries(catalog?.byStreet || {})) if ((ids || []).includes(jobId)) out.push(String(tsid).replace(/^L/, 'G'));
+  return out;
+}
+
+/** The open world for a rider with papers (openForEveryone plus the subway): the server's "by subway" pick. */
+let subwayCache = { key: '', reach: null };
+function openBySubway() {
+  const base = openForEveryone();
+  if (!base) return null;
+  if (subwayCache.key !== everyoneCache.key) {
+    const closed = closedStreets(state, catalog, { ...opts(), mine: false });
+    subwayCache = { key: everyoneCache.key, reach: openWorld(waysReady.roads, { closed, starter: streetIndex.default, free: waysReady.free }) };
+  }
+  return subwayCache.reach;
+}
+
+/**
+ * Report #780: the featured project the page shows, null when its board stands out of reach
+ * (js/featured-project.js featuredInReach; the server should never send one since #780). Canvas
+ * featuredOutOfReach names one held back.
+ */
+function featuredShown(engine, f) {
+  if (!f || !catalog) return f || null;
+  // Before project_world the built streets are unknown here (the server sends it first on every sync).
+  const reach = waitingWorld() ? null : f.subway ? openBySubway() : openForEveryone();
+  const ok = featuredInReach(f, jobDef(catalog, f.jobId), offersOf(f.jobId), reach);
+  engine?.setData?.('featuredOutOfReach', ok ? '' : f.jobId);
+  return ok ? f : null;
+}
+
+/** #780: the roads finished loading after project_featured came: check it again. */
+function recheckFeatured(engine) {
+  const next = featuredShown(engine, featuredSent);
+  if ((next?.jobId || '') === (featured?.jobId || '')) return;
+  featured = next;
+  writeFeaturedMemo(featuredStore(), featured);
+  drawFeatured(engine);
+  drawPlate(engine);
+  projectsChanged(engine);
+}
 let featuredTick = 0;
 /** G1206: the start card's "See the project" came before project_featured did; the next one opens it. */
 let featuredOpenAsked = false;
