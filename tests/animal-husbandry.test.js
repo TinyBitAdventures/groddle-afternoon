@@ -12,6 +12,7 @@ import {
   INCUBATION,
   REMOTE_MACHINES,
   STICK_DISTANCE,
+  STICK_PLACE_ONLY,
   advanceYard,
   applyKinshipDrop,
   batterflyCountForStreet,
@@ -50,11 +51,11 @@ import {
   stepHogtie,
   stickPlaceState,
   takePlop,
-} from '../public/js/animal-husbandry.js?v=9397c317';
-import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=171e862c';
-import { getVerbsFor, runVerb } from '../public/content.js?v=5c87277f';
+} from '../public/js/animal-husbandry.js?v=e9f7eea5';
+import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=b249fb8d';
+import { getVerbsFor, runVerb } from '../public/content.js?v=5e7066cd';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=e5263244';
-import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=82e7ab28';
+import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=e62abe95';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');
@@ -450,16 +451,17 @@ describe('Herdkeeping (npc_piggy capture, hogtied_piggy.js)', () => {
     assert.equal(STICK_DISTANCE, 250);
   });
 
-  it('#299 (G697): the refusals name the home street, never a back yard', () => {
-    // The house's yard is called the back yard (home-cultivation.js), and it refuses these.
+  it('the refusals name every home location they work in (Austin 2026-11-28, reversing G697 / #299)', () => {
     const reasons = [
       stickPlaceState('magic_pig_stick', { learned: [HERDKEEPING.skill], ownYard: false }).reason,
       ...Object.values(REMOTE_MACHINES).map((d) => d.inoperable),
     ];
     for (const r of reasons) {
-      assert.match(r, /home street/, r);
-      assert.doesNotMatch(r, /back yard|inoperable|location you own/i, r);
+      assert.match(r, /your yard, your house, your Tower or (on )?your home street\.$/, r);
+      assert.doesNotMatch(r, /back yard|—/, r);
     }
+    assert.match(REMOTE_MACHINES.butterfly_milker.inoperable, /^This Butterfly Milker is inoperable here\./, 'butterfly_milker.js 87');
+    assert.match(STICK_PLACE_ONLY, /^You can only place this in a location you own/, 'magic_pig_stick.js 90');
     const feature = readFileSync(join(publicDir, 'js/features/animal-husbandry-feature.js'), 'utf8');
     assert.match(feature, /reason: REMOTE_MACHINES\[classTsid\]\.inoperable/, 'the greyed Place verb shows the same words');
     assert.match(feature, /engine\.toast\(def\.inoperable/, 'the refusal toast shows the same words');
@@ -603,7 +605,7 @@ describe('the incubating Chicken\'s halfway line (npc_chicken.js onIncubationHal
 
 describe('#336 (G753): no piggy capture limit anywhere the player owns', () => {
   it('ownsPlace: the house, both yards and the Tower (home instance, owned); not a visit, not a street', async () => {
-    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=18ec7154');
+    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=59f63b4f');
     const at = (streetTsid, home) => ({ streetTsid, ...(home ? { homeContext: () => home } : {}) });
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'house' })), true, 'house and back yard');
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'tower' })), true, 'Tower');

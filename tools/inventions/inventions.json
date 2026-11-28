@@ -7066,6 +7066,25 @@
    ],
    "why": "Austin 2026-11-28: players who skipped the tutorial should be able to complete it, as a quest, once. Glitch had no skip a player could choose (players/player.js onCreate 1193-1218: skip_entire_intro and skip_newux were testing flags) and never ran the tutorial twice (inc_newxp.js newxpComplete sets has_done_intro); a finished player back on Gentle Island only heard newxpReturnToGentleIsland. Ours: the Magic Rock offers Back to Gentle Island to a save whose tutorial record is skipped (solo's Skip to Ur and Skip tutorial; multiplayer has no skip), it starts the island from its first step (the rock's skill pick for a save that knows no first skill) with the tutorial's holds, gives only what the player never got (bags quest given finished when two bags are held, no second Greeter Twig, home only when none, On to the Big Time only if never done, cards only if not owned), completes once (record done and quest not repeatable), and Leave puts the player back where they took it with the quest back in the log (Try it). Our words, in the rock's voice.",
    "rows": []
+  },
+  {
+   "id": "home-herd-each-floor",
+   "title": "Each floor of the house and of the Tower keeps its own herd for the Magic Sticks and Remote Herdkeeping's machines, and a Magic Stick dropped at home is placed",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/animal-husbandry.js",
+     "symbol": "herdHomeKey isHerdHomeKey convertHomeStacks"
+    },
+    {
+     "file": "public/js/features/animal-husbandry-feature.js",
+     "symbol": "here slot herdPlaces packDrop"
+    }
+   ],
+   "why": "Glitch's collectors, milkers, feeders and sticks worked in any owned home location (inc_pols.js 726-734 pols_is_pol), each on the animals of its location (butterfly_milker.js 352-380); the house was one location with every floor in it (inc_homes.js homes_add_floor_at 189-219), and so was the Tower, so a collector on an upper floor reached the back yard's animals. Ours: the home street, the house's ground floor with its back yard, each upper house floor and each Tower floor keep their own herd (as each keeps its own dropped stacks here, G226, G153), so a machine works on the animals beside it. Glitch's stick drop was takeable's (the stick lay unplaced until Place, magic_pig_stick.js 40-100); ours places a dropped stick when Place would.",
+   "ruling": "Austin 2026-11-28: \"If the backyard collectors worked in Glitch, let's do the same\" (every home location the player owns; each works on the animals in its own location). The per-floor split and the stick drop are the lane's, for review.",
+   "rows": []
   }
  ]
 }

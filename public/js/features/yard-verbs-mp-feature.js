@@ -46,7 +46,8 @@
  *
  * - The owner's placed Magic Sticks, Meat Collectors, Butterfly Milkers and
  *   Piggy Feeders (rules and sources in js/yard-fixtures-mp.js) stand where
- *   the owner set them, to look at, from the site's view ("sticks",
+ *   the owner set them, on the home street and (Austin 2026-11-28) in the
+ *   house and its back yard, to look at, from the site's view ("sticks",
  *   "machines"). A stick's Pick up is disabled with the source's line; a
  *   machine has no verb for a visitor, as in the source for anyone without
  *   the owner's key.
@@ -83,14 +84,14 @@ import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } f
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { woodTreeStatusLabel } from '../woodcutting.js?v=9e9af511';
-import { animalStatusLabel } from '../animals.js?v=171e862c';
+import { animalStatusLabel } from '../animals.js?v=b249fb8d';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=ce2ffe5f';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=de82fd7d';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=8b9acf42';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=82e7ab28';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=4925e1f5';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=8770fab2';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=e62abe95';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=766be500';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -113,18 +114,18 @@ import {
   visitorRewardDelta,
   visitorRewardSnapshot,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=e91ac377';
-import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=dd022fe8';
+} from '../yard-verbs-mp.js?v=da91c19a';
+import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=e6154394';
+import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=21960ce8';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=04a46d92';
 import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=7ecaa572';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=54b94bd4';
 import { getGameDayKey } from '../game-day.js?v=57fecfcb';
-import { rockReady } from '../street-objects.js?v=751e38e6';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=cd7af2cf';
+import { rockReady } from '../street-objects.js?v=4ef1f16a';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=891b7899';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -135,6 +136,7 @@ import {
   visitorRock,
 } from '../yard-stock-mp.js?v=a620a56d';
 import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
+import { nearestSurfaceY } from '../walk-surface.js?v=76def2f6';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 
 export { YARD_VERBS_MP_ID };
@@ -269,7 +271,8 @@ function createSession(engine, client) {
       sprite.scale.set(row.scale);
       sprite.zIndex = itemZ(row.classTsid, { background: 7, normal: 3 });
       sprite.x = row.x;
-      sprite.y = groundY();
+      // In the house a machine may stand in the back yard or on the room's floor: on the line under it, as the owner's game draws it.
+      sprite.y = visit.place === 'yard' ? (nearestSurfaceY(engine.platforms, row.x, groundY()) ?? groundY()) + 2 : groundY();
       sprite._worldHitW = row.hitW;
       sprite._worldHitH = row.hitH;
       engine.entityLayer.addChild(sprite);

@@ -69,7 +69,7 @@ export const SKILL_REMAKE_NOTES = Object.freeze({
   },
   'Remote Herdkeeping': {
     status: 'live',
-    note: 'Meat Collectors, Butterfly Milkers and Piggy Feeders work in your back yard while you are away, on the original 24-minute collection rounds.',
+    note: 'Meat Collectors, Butterfly Milkers and Piggy Feeders work anywhere at home (your yard, your house, your Tower or your home street) on the animals beside them, also while you are away, on the original 24-minute collection rounds.',
   },
 
   // Growing

@@ -60,7 +60,7 @@ import { signArmWidth } from '../street-render.js?v=c1ac1f42';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=b0f96eae';
 import { listRecipesProducing } from '../making.js?v=4d75f062';
-import { GIANTS } from '../shrines.js?v=e70fccba';
+import { GIANTS } from '../shrines.js?v=a2d24d2b';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { teleportationFeature } from './teleportation-feature.js?v=87a5abf3';
 import {

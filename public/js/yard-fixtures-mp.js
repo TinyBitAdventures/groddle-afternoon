@@ -1,6 +1,7 @@
 /**
- * What an owner set down on their home street for their animals, as a visitor sees it in
- * multiplayer: the Magic Sticks and Remote Herdkeeping's machines. Pure (no Pixi, no DOM);
+ * What an owner set down at home for their animals (the home street, and since 2026-11-28 the house
+ * and its back yard, where they work too, as Glitch), as a visitor sees it in multiplayer: the Magic
+ * Sticks and Remote Herdkeeping's machines. Pure (no Pixi, no DOM);
  * features/yard-verbs-mp-feature.js draws them on a visit, from the site's view of the owner's
  * stored save (groddle-afternoon-site src/HomeYard.php: "sticks", "machines").
  *

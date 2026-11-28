@@ -28,8 +28,8 @@
  *   hogtied_piggy.js (escape timer, release), catalog_buffs.js hog_tie (1 XP
  *   every 30 s) and piggy_capture_cooldown (600 s).
  * - items/magic_*_stick.js (place in a location you own, distance 250).
- * - items/meat_collector.js, butterfly_milker.js, piggy_feeder.js (home street
- *   only here, 24/22/20-minute collection, 20-minute feeding, capacities 60/80/80).
+ * - items/meat_collector.js, butterfly_milker.js, piggy_feeder.js (any home location
+ *   you own, 24/22/20-minute collection, 20-minute feeding, capacities 60/80/80).
  * - items/catalog_drop_tables.js ak_chicken_squeeze, ..._seasoned_eggs, bacon
  *   (rolled with the shared js/drop-tables.js runDropTable).
  */
@@ -974,12 +974,42 @@ export const STICK_RADIUS_CHOICES = Object.freeze([
 ]);
 
 /**
- * #299 (G697): Glitch said "in a location you own" (magic_*_stick.js) and "in a back yard"
- * (meat_collector.js 87), and let them work in either home location (inc_pols.js 726-734
- * pols_is_pol). Here only the home street's herd ticks, so the house and its back yard
- * refuse them; the words name the place that works.
+ * Where these work (Austin 2026-11-28, reversing G697 / #299 of 2026-11-13: "If the backyard
+ * collectors worked in Glitch, let's do the same"): in every home location the player owns. In
+ * Glitch a Magic Stick placed "in a location you own" (magic_pig_stick.js 58, 90) and a collector
+ * worked wherever pc.location.pols_is_pol() (meat_collector.js / butterfly_milker.js verbs.drop
+ * 74-91), true for any owned home location (locations/inc_pols.js 726-734: is_home || home_id):
+ * the home street, the house with its back yard, and the Tower (locations/tower.js 3-8: is_home,
+ * home_id 'tower', isOwnable). Each item's description: "This tool only works in your yard or on
+ * your home street." (butterfly_milker.js 488). Here a home location is one of the keys below
+ * (herdHomeKey): the home street, the house's ground floor with its back yard, an upper floor of
+ * the house and each Tower floor, each with its own herd. Ours: each floor keeps its own herd, as
+ * each floor keeps its own dropped stacks here; in Glitch the house was one location with its floors
+ * in it (inc_homes.js homes_add_floor_at 189-219) and so was the Tower, so a collector on any floor
+ * worked on every animal in the building.
  */
-export const STICK_PLACE_ONLY = 'You can only place this on your home street, where your animals live.';
+export const STICK_PLACE_ONLY = 'You can only place this in a location you own: your yard, your house, your Tower or your home street.';
+
+/** A key of a home location's herd: the home street, the house (ground floor and back yard), an upper house floor, a Tower floor. */
+const HERD_HOME_KEY = /^RH_HOME_(EXT|INT|FLOOR_\d+|TOWER_\d+)$/;
+
+export function isHerdHomeKey(key) {
+  return HERD_HOME_KEY.test(String(key || ''));
+}
+
+/**
+ * The home location the player stands in and owns, as its herd's key ('' anywhere else): the place's
+ * dropped-stack key (engine.dropTsid: RH_HOME_EXT, RH_HOME_INT, RH_HOME_FLOOR_<n>, RH_HOME_TOWER_<n>).
+ * A visit to someone else's home is not yours (homeContext). Without a home context (tests), any home key.
+ */
+export function herdHomeKey(engine) {
+  const tsid = String(engine?.streetTsid || '');
+  if (!tsid.startsWith('RH_HOME_')) return '';
+  const home = typeof engine?.homeContext === 'function' ? engine.homeContext() : null;
+  if (home && !(home.inHome && home.owned)) return '';
+  const key = String(engine?.dropTsid || tsid);
+  return isHerdHomeKey(key) ? key : '';
+}
 
 export function stickPlaceState(classTsid, { learned = [], ownYard = false, placed = [] } = {}) {
   const def = MAGIC_STICKS[classTsid];
@@ -993,9 +1023,12 @@ export function stickPlaceState(classTsid, { learned = [], ownYard = false, plac
 // ---------------------------------------------------------------------------
 // Remote Herdkeeping: Meat Collector, Butterfly Milker, Piggy Feeder
 // ---------------------------------------------------------------------------
-// `inoperable`: #299 (G697), see STICK_PLACE_ONLY; the source's own words said "back yard".
+// `inoperable`: the source's refusal (butterfly_milker.js 87, meat_collector.js 87: "is inoperable. You can
+// use only a ... in a back yard."), naming every place it works, after the description (see STICK_PLACE_ONLY).
 
 export const REMOTE_SKILL = 'remoteherdkeeping_1';
+
+const WORKS_AT_HOME = 'It only works in your yard, your house, your Tower or on your home street.';
 
 export const REMOTE_MACHINES = Object.freeze({
   meat_collector: Object.freeze({
@@ -1009,7 +1042,7 @@ export const REMOTE_MACHINES = Object.freeze({
     fullPrompt: 'Your Meat Collector is full! Come back to your house to collect from it.',
     collectTooltip: 'Retrieve any meat inside',
     placeTooltip: 'Place this Meat Collector here',
-    inoperable: "This Meat Collector won't work here. It only works on your home street, where your piggies live.",
+    inoperable: `This Meat Collector is inoperable here. ${WORKS_AT_HOME}`,
   }),
   butterfly_milker: Object.freeze({
     label: 'Butterfly Milker',
@@ -1022,7 +1055,7 @@ export const REMOTE_MACHINES = Object.freeze({
     fullPrompt: 'Your Butterfly Milker is full! Come back to your house to collect from it.',
     collectTooltip: 'Retrieve any milk inside',
     placeTooltip: 'Place this Butterfly Milker here',
-    inoperable: "This Butterfly Milker won't work here. It only works on your home street, where your butterflies live.",
+    inoperable: `This Butterfly Milker is inoperable here. ${WORKS_AT_HOME}`,
   }),
   piggy_feeder: Object.freeze({
     label: 'Piggy Feeder',
@@ -1032,9 +1065,22 @@ export const REMOTE_MACHINES = Object.freeze({
     intervalMin: 20,
     depositTooltip: 'Stock with food for the piggies',
     placeTooltip: 'Place this Piggy Feeder here',
-    inoperable: "This Piggy Feeder won't work here. It only feeds the piggies on your home street, where they live.",
+    inoperable: `This Piggy Feeder is inoperable here. ${WORKS_AT_HOME}`,
   }),
 });
+
+/**
+ * The warning a new collector or milker gives when there are many in its location (meat_collector.js /
+ * butterfly_milker.js verbs.drop 74-85: find_items in this.container, the location): at 5 and at 10.
+ * `count` counts the new one. The Piggy Feeder never warns (piggy_feeder.js has a plain drop).
+ */
+export function machineCrowdWarning(classTsid, count) {
+  const many = classTsid === 'butterfly_milker' ? 'milkers' : classTsid === 'meat_collector' ? 'collectors' : '';
+  if (!many) return '';
+  if (count >= 10) return `WARNING: You have so many ${many} now that you are freaking the animals out a bit. You shouldn't add any more, for sure!`;
+  if (count >= 5) return `Warning: Too many ${many} can confuse the animals and make collection less efficient.`;
+  return '';
+}
 
 export const BUTTERFLY_LIFE_POINTS = 400;
 export const HALF_DAY_MS = GAME_DAY_MS / 2;
@@ -1246,6 +1292,51 @@ export function collectMachine(machine, inv, learned = []) {
     questCounter: def.questCounter,
     msg: def.output === 'meat' ? `You collected ${n} meat.` : `You collected ${n} ${itemLabel(def.output, n)}.`,
   };
+}
+
+/**
+ * Saves from before 2026-11-28 (the rule was home street only, G697): a Magic Stick, Meat Collector,
+ * Butterfly Milker or Piggy Feeder dropped as a ground stack in a home location you own lay there
+ * inert. In Glitch that drop was the place (butterfly_milker.js / meat_collector.js verbs.drop 51-93;
+ * piggy_feeder.js: a plain drop that works in a POL), so on load each becomes the placed, working
+ * one where it lies: `rows` are the place's own ground rows (each converted stack's count goes to
+ * 0 or down; the caller prunes and saves), `slot` its herd (machines and sticks pushed). A machine
+ * works from when it was dropped (its droppedAt, never later than `now`), as it did in Glitch; a
+ * stack of several stands side by side, MACHINE_STACK_GAP apart. A stick needs what Place needs
+ * (stickPlaceState: Herdkeeping, one of each class here); one that cannot be placed stays a stack.
+ * Ours for a stick: Glitch's stick drop was takeable's, the stick lying unplaced until its Place
+ * verb (magic_pig_stick.js verbs.place 40-100, ok_states in_location); here it is placed for you.
+ * Nothing else is touched. Returns what was placed ({ kind, classTsid, x }).
+ */
+export const MACHINE_STACK_GAP = 40;
+
+export function convertHomeStacks(rows, slot, { now = Date.now(), learned = [] } = {}) {
+  const out = [];
+  if (!Array.isArray(rows) || !slot) return out;
+  slot.machines ||= [];
+  slot.sticks ||= [];
+  for (const row of rows) {
+    const cls = row?.classTsid;
+    const count = Math.max(0, Math.floor(Number(row?.count) || 0));
+    if (!count || !(REMOTE_MACHINES[cls] || MAGIC_STICKS[cls])) continue;
+    const x = Math.round(Number(row.x) || 0);
+    if (REMOTE_MACHINES[cls]) {
+      const dropped = Number(row.droppedAt);
+      const from = Number.isFinite(dropped) && dropped > 0 ? Math.min(dropped, now) : now;
+      for (let i = 0; i < count; i += 1) {
+        const m = createMachine(cls, x + i * MACHINE_STACK_GAP, from);
+        slot.machines.push(m);
+        out.push({ kind: 'machine', classTsid: cls, x: m.x });
+      }
+      row.count = 0;
+      continue;
+    }
+    if (!stickPlaceState(cls, { learned, ownYard: true, placed: slot.sticks }).enabled) continue;
+    slot.sticks.push({ classTsid: cls, x, distance: STICK_DISTANCE });
+    out.push({ kind: 'stick', classTsid: cls, x });
+    row.count = count - 1;
+  }
+  return out;
 }
 
 /** Piggy Feeder deposit: any food, up to its 80 capacity. */

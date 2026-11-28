@@ -111,7 +111,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=38e4aea5';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=94d6b79e';
+import { showWorldDropTip } from './world-drop-feature.js?v=cc24c7bf';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=c7008276';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -233,15 +233,15 @@ import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=5436aa09';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=4858876d';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
 import { fadeInNewNear } from '../poof-fade.js?v=4ab8e805';
-import { projectApi } from './street-jobs-feature.js?v=1fc4577a';
+import { projectApi } from './street-jobs-feature.js?v=15f3826b';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=fda80f2a';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=d600c8c9';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=5d3594e4';
 import { renderHomeLocation } from '../home-shot-render.js?v=43fe6e26';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=34f36d77';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=7d615f20';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=cd7af2cf';
-import { patchesFeature, plotStill } from './patches-feature.js?v=4925e1f5';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=891b7899';
+import { patchesFeature, plotStill } from './patches-feature.js?v=766be500';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=54430bb9';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
@@ -323,7 +323,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse } from '../home-house.js?v=3c88c47c';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=20aaba5c';
-import { YARD_WALL_DX } from '../yard-wander.js?v=e6154394';
+import { YARD_WALL_DX } from '../yard-wander.js?v=21960ce8';
 import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=327237e3';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -1223,7 +1223,7 @@ function syncHouseShift(engine) {
 
 /**
  * G226: everything kept in a home room's world x moves by `dx`: the stacks
- * dropped there, Animal Husbandry's piles and animals on the home street, and
+ * dropped there, Animal Husbandry's piles, animals, sticks and machines there, and
  * (through the `homeRoomShifted` query) a Craftybot standing there. In the
  * source the house sits at x 0 of both locations and a yard expansion only
  * moves the left edge (inc_homes.js homes_yard_rebuild 2309-2335 sets
@@ -1234,7 +1234,9 @@ function shiftShownRoom(engine, room, dx) {
   if (!dx) return 0;
   const tsid = room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
   let moved = shiftInteriorRows(ownGroundRows(engine, tsid), dx);
-  if (room === 'street') moved += shiftHusbandryRows(engine.streetSlot?.('animal-husbandry', HOME_STREET_TSID), dx);
+  // The house's herd too (its back yard's animals, sticks and machines: Remote Herdkeeping works there, Austin
+  // 2026-11-28); shiftHusbandryRows moves only the ground floor's rows, the upper floors' (`floors`) start at 0.
+  moved += shiftHusbandryRows(engine.streetSlot?.('animal-husbandry', tsid), dx);
   // Features answer null so every one of them hears it.
   engine.query?.('homeRoomShifted', room, dx, engine);
   engine.save?.();

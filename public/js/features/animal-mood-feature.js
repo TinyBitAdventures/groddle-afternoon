@@ -111,13 +111,13 @@ import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overla
 import { isInHell } from '../hell.js?v=0dba5774';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { animalStatusLabel } from '../animals.js?v=171e862c';
+import { animalStatusLabel } from '../animals.js?v=b249fb8d';
 import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=eaa3a6f2';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
-import { captureVerbState, isFoodItem, itemLabel } from '../animal-husbandry.js?v=9397c317';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=8070d800';
+import { captureVerbState, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=e9f7eea5';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=e8678f85';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=e5263244';
 import {
   CHECK_ON_REMOVE,
@@ -164,7 +164,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=e6154394';
+import { wallBetween } from '../yard-wander.js?v=21960ce8';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';
@@ -1320,8 +1320,9 @@ function adoptNew(engine) {
     ensurePiggyMood(t.state);
     recordFor(t);
   }
-  // Ticks that fell due while you were away land at once (the back yard runs its own).
-  if (engine.streetTsid !== YARD_TSID) {
+  // Ticks that fell due while you were away land at once. A home location you own runs its own
+  // (the husbandry feature's advanceYard, every 5 s whether you are there or not), so its herd never ticks twice.
+  if (!herdHomeKey(engine)) {
     const rows = piggyRows(engine, { replay: true });
     handleTickEvents(engine, advancePiggies(rows, now(), {
       ctxFor: ctxFor(engine, depressing),
@@ -1343,7 +1344,8 @@ function adoptNew(engine) {
 }
 
 function liveTicks(engine) {
-  if (engine.streetTsid === YARD_TSID) return;
+  // A home location's herd is advanceYard's (see adoptNew).
+  if (herdHomeKey(engine)) return;
   const rows = piggyRows(engine);
   if (!rows.some((row) => Number(row.state.hungerAt) <= now())) return;
   const depressing = animalPlaceIsDepressing(engine);
