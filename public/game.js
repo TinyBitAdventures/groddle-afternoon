@@ -3,7 +3,7 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f6d54666';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
 import { FEATURES, questFlagsFeature } from './js/features/index.js?v=92843687';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
@@ -722,6 +722,7 @@ import {
   plantSeedChoices,
   PLANT_PICK_TITLE,
 } from './js/garden.js?v=b482214b';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=17936f1e';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenStyle, plotPieces } from './js/garden-view.js?v=04fe8467';
 import { nearestPlotIndex } from './js/garden-view.js?v=04fe8467';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats } from './js/pick.js?v=a43f94f8';
@@ -12093,6 +12094,121 @@ function updateGardenTend() {
     return;
   }
   if (!currentAction && !menuTarget && !hoverTarget) showGardenTendFocus();
+}
+
+/**
+ * #793: the plot card (js/garden-plot-card.js, Glitch's GardenPlotDetails.as): over the plot the mouse
+ * is on (GardenView.as onPlotMouseOver 393-398, only after the mouse moved in the last second), else
+ * the plot lit while tending (highlightPlot from the keys, or a phone's stick), else for a moment the
+ * plot a finger tapped (phones have no hover; the tap still acts, G1305). Only for a plot whose menu has
+ * rows (the client's is_owner 387-396: a visitor with no key has none), never under a menu, a window,
+ * Cultivation or Decoration Mode or a street change. Faded in and out as the client's.
+ * QA: canvas data plotCard (plot key:action, empty when hidden) and plotCardTitle.
+ */
+let plotCard = null;
+let plotCardPlot = null;
+/** The plot a finger tapped and until when its card stays (performance.now ms). */
+let plotCardTap = null;
+let plotCardTapUntil = 0;
+/** The last pointer's kind, and when a mouse last moved over the street (performance.now ms). */
+let plotCardPointer = 'mouse';
+let plotCardMouseAt = -Infinity;
+/** Whether the player may work a plot (its menu has rows), asked once a second per plot. */
+const plotCardAllowed = new WeakMap();
+function plotCardMayWork(target, now) {
+  const seen = plotCardAllowed.get(target);
+  if (seen && now - seen.at < 1000) return seen.ok;
+  let ok = false;
+  try {
+    ok = menuVerbsFor(target).length > 0;
+  } catch {
+    ok = false;
+  }
+  plotCardAllowed.set(target, { ok, at: now });
+  return ok;
+}
+function plotCardPointerMoved(e) {
+  plotCardPointer = e?.pointerType || 'mouse';
+  if (plotCardPointer === 'mouse') plotCardMouseAt = performance.now();
+}
+/** A tap on a plot (a phone's finger): its card for a moment (TAP_MS, as a tap shows a name tip). */
+function flashPlotCard(target) {
+  if (target?.classId !== 'garden_plot') return;
+  plotCardTap = target;
+  plotCardTapUntil = performance.now() + PLOT_CARD_TAP_MS;
+}
+function plotCardLive(t) {
+  return t?.classId === 'garden_plot' && t.sprite && !t.sprite.destroyed && interactables.includes(t);
+}
+function plotCardWanted(now) {
+  if (!state.started || menuTarget || streetMoving() || features.query('homeEditMode', engine)) return null;
+  let want = null;
+  if (plotCardLive(hoverTarget) && (!hoverByPointer || plotCardPointer !== 'touch')) {
+    // A plot that slid under a still mouse shows nothing new (GardenView.as 396).
+    if (!hoverByPointer || hoverTarget === plotCardPlot || now - plotCardMouseAt <= PLOT_CARD_MOUSE_IDLE_MS) want = hoverTarget;
+  }
+  if (!want && gardenTend) want = gardenTendPlot();
+  if (!want && plotCardTap && now < plotCardTapUntil && plotCardLive(plotCardTap)) want = plotCardTap;
+  if (!want || panelOnScreen() || !plotCardMayWork(want, now)) return null;
+  return want;
+}
+function syncPlotCard() {
+  const now = performance.now();
+  const want = plotCardWanted(now);
+  if (!want) {
+    if (plotCardPlot) {
+      plotCardPlot = null;
+      plotCard?.hide();
+      setCanvasData('plotCard', '');
+    }
+    return;
+  }
+  plotCard ||= createPlotCard(document);
+  const garden = want.state?.garden;
+  const info = plotCardInfo(getPlot(garden, want.state?.plotKey), inv, { garden });
+  if (want !== plotCardPlot) {
+    plotCardPlot = want;
+    plotCard.show(info);
+  } else {
+    plotCard.update(info);
+  }
+  const root = document.getElementById('game-root');
+  const rr = root?.getBoundingClientRect();
+  const plotRect = rr ? targetPageRect(want, rr) : null;
+  // The bed with everything growing in it: its frame's foot, and the tallest crop's top (above it, when below has no room).
+  let bedRect = rr ? targetPageRect(want.state?.gardenEntity || want, rr) || plotRect : null;
+  if (bedRect) {
+    for (const t of want.state?.gardenEntity?.state?.plotTargets || []) {
+      const r = targetPageRect(t, rr);
+      if (r) bedRect = { ...bedRect, top: Math.min(bedRect.top, r.top), bottom: Math.max(bedRect.bottom, r.bottom) };
+    }
+  }
+  if (plotRect && bedRect) {
+    const cs = getComputedStyle(root);
+    const px = (name, fallback) => {
+      const v = parseFloat(cs.getPropertyValue(name));
+      return Number.isFinite(v) ? v : fallback;
+    };
+    const pack = document.getElementById('pack-row')?.getBoundingClientRect();
+    const canvasW = app?.canvas?.getBoundingClientRect().width || VIEW_W;
+    plotCard.place(plotCardPlace({
+      plot: plotRect,
+      bed: bedRect,
+      size: plotCard.size(),
+      room: {
+        w: rr.width,
+        top: px('--hud-h', 44) + 8,
+        floor: Math.min(rr.height, pack && pack.height ? pack.top - rr.top - 4 : rr.height),
+        left: Math.max(8, px('--inset-l', 0)),
+        right: Math.max(8, px('--inset-r', 0)),
+      },
+      scale: canvasW / VIEW_W,
+      avoid: player && !player.destroyed ? targetPageRect({ sprite: player }, rr) : null,
+    }));
+  }
+  if (plotRect && bedRect) setCanvasData('plotCardAt', [plotRect.left, plotRect.top, plotRect.right, plotRect.bottom, bedRect.top, bedRect.bottom].map(Math.round).join(','));
+  setCanvasData('plotCard', `${want.state?.plotKey || ''}:${info.action}`);
+  setCanvasData('plotCardTitle', info.title);
 }
 
 /** Distance to an interactable; airborne (flying butterflies) get vertical slack. */
@@ -36814,6 +36930,7 @@ async function main() {
 
   // World pointer moves — hover pick by true sprite bounds (not foot-anchor distance)
   app.canvas.addEventListener('pointermove', (e) => {
+    plotCardPointerMoved(e);
     if (!state.started || menuTarget || isMapOpen() || isScreenFxBlocking()) return;
     recentInteractionTarget = null;
     recentInteractionUntil = 0;
@@ -36931,6 +37048,9 @@ async function main() {
       // click when it is enabled, else the menu opens (TSFrontController.as 3736-3758); never while
       // decorating (3736). Enter, a right-click and a long press still open the full menu.
       // #385: a door's click goes through it (GLITCH_ONE_CLICK_DOORS, TSFrontController.as 3600-3607).
+      // #793: a finger has no hover, so its tap on a plot shows the plot's card for a moment too.
+      plotCardPointerMoved(e);
+      if (best.classId === 'garden_plot' && e.pointerType === 'touch') flashPlotCard(best);
       // G1305: a plot's click runs its best action (clickGardenPlot), never while decorating.
       if (best.classId === 'garden_plot' && !features.query('homeEditMode', engine)) {
         clickGardenPlot(best);
@@ -38004,6 +38124,7 @@ async function main() {
     }
 
     run('garden tend', updateGardenTend);
+    run('plot card', syncPlotCard);
     // Keep selection outline locked to animated sprite frames (pigs, chickens, …)
     if (hoverTarget?._hoverGlow?.length) {
       run('hover outline', () => { for (const rim of hoverTarget._hoverGlow) if (!rim.destroyed) rim.syncOutlineTexture(); });

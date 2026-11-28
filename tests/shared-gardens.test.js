@@ -230,7 +230,7 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=f6d54666');
+    const { getVerbsFor } = await import('../public/content.js?v=d204f69a');
     const { gardenActionProfile } = await import('../public/js/garden.js?v=b482214b');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);

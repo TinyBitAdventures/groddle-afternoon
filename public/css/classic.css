@@ -4413,3 +4413,37 @@
   font-family: var(--font-classic-title);
 }
 :root[data-ui="classic"] .house-picker .hp-style[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--c-classic-wear); }
+
+/* #793: the plot card in GardenPlotDetails.as's own dress: a white card 140 wide with 10 of padding and an 8 px
+   corner (show 179-182), the black 2 px drop shadow at .6 (StaticFilters black2px90Degrees), two 10 px ProgressBars
+   2 apart (the frame's dark top 2 px, the bar's vertical gradient with its 2 px tip; water blue, growth green). */
+:root[data-ui="classic"] #game-root .plot-card {
+  width: calc(140 * var(--cu));
+  padding: calc(6 * var(--cu)) calc(10 * var(--cu)) calc(8 * var(--cu));
+  border-radius: calc(4 * var(--cu));
+  background: var(--c-classic-panel);
+  color: var(--c-classic-text);
+  box-shadow: 0 calc(2 * var(--cu)) calc(1 * var(--cu)) color-mix(in srgb, var(--c-classic-ink) 60%, transparent);
+}
+:root[data-ui="classic"] #game-root .plot-card-title { font: 800 var(--fs-classic-row)/var(--lh-tight) var(--font-classic-title); color: var(--c-classic-title); }
+:root[data-ui="classic"] #game-root .plot-card-tip { margin-bottom: calc(4 * var(--cu)) !important; font: var(--fs-classic-body)/var(--lh-tight) var(--font-classic-body); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root .plot-card-tip.is-error { color: var(--c-classic-plot-error); font-weight: 700; }
+:root[data-ui="classic"] #game-root .plot-card-bar {
+  height: calc(10 * var(--cu));
+  margin-top: calc(2 * var(--cu));
+  border-radius: calc(3 * var(--cu));
+  background: linear-gradient(var(--c-classic-bar-frame-top) 0 calc(2 * var(--cu)), var(--c-classic-bar-frame) 0);
+}
+:root[data-ui="classic"] #game-root .plot-card-bar i {
+  min-width: calc(5 * var(--cu));
+  border-radius: 0;
+  background:
+    linear-gradient(var(--c-classic-bar-tip-top), var(--c-classic-bar-tip-bottom)) right / calc(2 * var(--cu)) 100% no-repeat,
+    linear-gradient(var(--c-classic-bar-top), var(--c-classic-bar-bottom));
+}
+:root[data-ui="classic"] #game-root .plot-card-bar.is-water i {
+  background:
+    linear-gradient(var(--c-classic-plot-water-tip-top), var(--c-classic-plot-water-tip-bottom)) right / calc(2 * var(--cu)) 100% no-repeat,
+    linear-gradient(var(--c-classic-plot-water-top), var(--c-classic-plot-water-bottom));
+}
+:root[data-ui="classic"] #game-root .plot-card-label { margin-top: calc(2 * var(--cu)) !important; font: 700 var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body); color: var(--c-classic-text); }

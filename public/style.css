@@ -751,6 +751,9 @@
   --energy-hud: var(--energy);
   --mood: var(--c-green-64);
   --xp: var(--c-blue-61);
+  /* #793: the plot card's water and growth bars (js/garden-plot-card.js) */
+  --plot-water: var(--c-sky-61);
+  --plot-growth: var(--mood);
   /* #699: the energy and mood rings take their colour from how full they are, as Glitch's gauges did.
      Energy: energy_mood_gradient.png sampled at pixels 0, 20 ... 180, 199 (EnergyGauge.as 122-127);
      mood: the face's states (PlayerFaceUI.as 37-45). Glitch's hue, darkened where needed to 3:1 on
@@ -974,6 +977,22 @@
   --fs-classic-row: var(--fs-base);       /* 14px, FROM FRAME ref/video-2011-make-result.jpg, ref/video-2011-quest-complete.jpg: window rows and body */
   --fs-classic-row-title: var(--fs-lg);   /* 16px, FROM FRAME ref/video-2011-make-result.jpg: "You made 5 Oranges!" */
   --fs-classic-button: var(--fs-md);      /* 13px, FROM FRAME ref/video-2011-quest-complete.jpg: "Back to recipes", cap 8.8 px */
+
+  /* #793: the plot card (js/garden-plot-card.js, GardenPlotDetails.as). Its bars are the client's
+     ProgressBar (ProgressBar.as 20-29: the frame and the default green bar with its 2 px tip), the water
+     bar recoloured by GardenPlotDetails.as 55. The card's text styles (garden_plot_title, _tip, _tip_error,
+     _label) were in the lost server style sheet. */
+  --c-classic-bar-frame-top: #656b6b;
+  --c-classic-bar-frame: #9ca3a3;
+  --c-classic-bar-top: #afca2f;
+  --c-classic-bar-bottom: #95b101;
+  --c-classic-bar-tip-top: #9db52e;
+  --c-classic-bar-tip-bottom: #879f08;
+  --c-classic-plot-water-top: #47a7bd;
+  --c-classic-plot-water-bottom: #218ea6;
+  --c-classic-plot-water-tip-top: #4195a9;
+  --c-classic-plot-water-tip-bottom: #248397;
+  --c-classic-plot-error: var(--c-classic-close); /* PROPOSED: the red of the client's other error lines */
 
   /* MINIMAP (G370, js/ui/street-minimap.js): the street map's marks, the 2012 client's colours
      (MiniMapView.as: addYou 610-623, OTHER_DOT_*, ITEM_DOT_COLOR, the fog wash; StaticFilters.as
@@ -12161,6 +12180,25 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 .world-drop-tip[hidden] { display: none; }
 .world-drop-tip.is-left { transform: translate(calc(-100% - 14px), 10px); }
 .world-drop-tip.is-no { color: var(--c-red-53d); }
+/* #793: the plot card (js/garden-plot-card.js, Glitch's GardenPlotDetails.as): what a click on the plot does,
+   its water and growth bars and its name, under the bed. Fades in over .1 s, out over .3 s after .5 s (GardenView.as 424, 448). */
+.plot-card {
+  position: absolute; z-index: calc(var(--z-world) + 1); width: 168px; box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-3) var(--sp-3); border-radius: var(--radius-md);
+  background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2);
+  pointer-events: none; opacity: 0; transition: opacity 300ms linear 500ms;
+}
+.plot-card.is-shown { opacity: 1; transition: opacity 100ms linear; }
+.plot-card[hidden] { display: none; }
+.plot-card p { margin: 0; }
+.plot-card-title { font: var(--fw-heavy) var(--fs-md)/var(--lh-tight) var(--font-ui); color: var(--text-heading); }
+.plot-card-tip { margin-bottom: var(--sp-2) !important; font: var(--fs-sm)/var(--lh-snug) var(--font-ui); color: var(--text-muted); }
+.plot-card-tip.is-error { color: var(--text-danger); font-weight: var(--fw-bold); }
+.plot-card-bar { display: block; height: 8px; margin-top: var(--sp-1); border-radius: var(--radius-pill); background: var(--track); overflow: hidden; }
+.plot-card-bar i { display: block; height: 100%; min-width: 5px; border-radius: inherit; background: var(--plot-growth); }
+.plot-card-bar.is-water i { background: var(--plot-water); }
+.plot-card-bar.is-empty i { visibility: hidden; }
+.plot-card-label { margin-top: var(--sp-1) !important; font: var(--fw-bold) var(--fs-xs)/var(--lh-snug) var(--font-ui); color: var(--text-subtle); }
 /* A thing with no menu shows its name by the pointer on hover, or for a moment on a tap (js/world-name-tip.js, #320). */
 .world-name-tip {
   position: fixed; z-index: calc(var(--z-dialog) + 6); pointer-events: none; transform: translate(14px, 10px);

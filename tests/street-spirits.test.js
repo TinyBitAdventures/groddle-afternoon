@@ -45,7 +45,7 @@ import {
   offeredFor,
   talkBeats,
 } from '../public/js/street-spirit-talks.js?v=080cb1a2';
-import { runVerb } from '../public/content.js?v=f6d54666';
+import { runVerb } from '../public/content.js?v=d204f69a';
 import { CONVERSATIONS } from '../public/js/conversations-data.js?v=f11b7e02';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

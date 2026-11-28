@@ -901,9 +901,11 @@ export function getVerbsFor(target, ctx) {
           : seeds.length
             ? `Plant ${seeds[0].label}`
             : 'Buy seeds from the street spirit',
-        // #197: more than one kind of seed asks which (the original's "What would you like to
-        // plant?", InteractionMenuController.as 1531-1556); the choice runs plant:<seed>.
-        ...(seeds.length && seedChoices.length > 1 ? { picker: 'plant' } : {}),
+        // #197: Plant asks which seed (the original's "What would you like to plant?",
+        // InteractionMenuController.as 1531-1559); the choice runs plant:<seed>. #793: even one kind
+        // asks, as Glitch's seed menu (and a click here, G1305) did: a plain plant from this row sowed
+        // the first seed at once, on a shared street bed too (shared-gardens-feature planVerb).
+        ...(seeds.length ? { picker: 'plant' } : {}),
       });
     }
     // G537: a dry empty plot takes water too (GardenView: a click on a dry plot with nothing in

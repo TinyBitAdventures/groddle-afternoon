@@ -17,7 +17,7 @@ import {
   plantSeedChoices,
   seedDropCheck,
 } from '../public/js/garden.js?v=b482214b';
-import { getVerbsFor, runVerb } from '../public/content.js?v=f6d54666';
+import { getVerbsFor, runVerb } from '../public/content.js?v=d204f69a';
 import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=4ad67981';
 import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=13f744f7';
 
@@ -33,16 +33,17 @@ function plotTarget(gardenType = 'default', state = 'clean') {
 const plantVerb = (t, inv, pc = PC()) => getVerbsFor(t, { inv, pc }).find((v) => v.id === 'plant');
 
 describe('#197 the Plant verb asks which seed', () => {
-  it('two kinds for the bed: Plant opens the seed choice; one kind plants at once, as before', () => {
+  it('Plant opens the seed choice, for two kinds and (#793, as Glitch) for one', () => {
     const two = plantVerb(plotTarget(), { seed_spinach: 2, seed_onion: 1 });
     assert.equal(two.picker, 'plant');
     assert.equal(two.enabled, true);
     const one = plantVerb(plotTarget(), { seed_spinach: 2 });
-    assert.equal(one.picker, undefined);
+    assert.equal(one.picker, 'plant');
     assert.equal(one.tooltip, 'Plant Spinach Seed');
-    // Herb seeds do not count for a crop bed, nor crop seeds for an herb bed.
-    assert.equal(plantVerb(plotTarget(), { seed_spinach: 1, herb_seed_rubeweed: 3 }).picker, undefined);
-    assert.equal(plantVerb(plotTarget('herb'), { seed_spinach: 1, herb_seed_rubeweed: 3 }).picker, undefined);
+    // Herb seeds do not count for a crop bed, nor crop seeds for an herb bed: no seeds, no choice.
+    assert.equal(plantVerb(plotTarget(), { herb_seed_rubeweed: 3 }).picker, undefined);
+    assert.equal(plantVerb(plotTarget(), { herb_seed_rubeweed: 3 }).enabled, false);
+    assert.equal(plantVerb(plotTarget('herb'), { seed_spinach: 1 }).picker, undefined);
     assert.equal(plantVerb(plotTarget('herb'), { herb_seed_rookswort: 1, herb_seed_rubeweed: 3 }).picker, 'plant');
   });
 
