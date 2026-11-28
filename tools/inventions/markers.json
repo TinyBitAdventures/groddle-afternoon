@@ -434,6 +434,11 @@
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
   },
+  "public/js/features/greeters-feature.js": {
+    "ours: * the new player \"Did <name> help?\" (ours) when the greet ends, Great! / Meh., sent to the": "self-sufficient-greeters",
+    "ours: land; nobody coming is the familiar's apology (ours:": "self-sufficient-greeters",
+    "ours: up (what the source gave, and the welcome note; ours: once a real day), mute": "self-sufficient-greeters"
+  },
   "public/js/features/groups-feature.js": {
     "ours: // G1300: a group of ours renamed by its administrator (the site's call,": "not-an-invention",
     "remake-own: thread reply is chat-threads-feature's. The remake's own:": "chat-threads"
@@ -728,6 +733,14 @@
     "ours: 'There is nobody here to give it to.', // ours": "remake-copy",
     "ours: boxFull: 'A Gift Box holds three stacks.', // ours (capacity": "remake-copy",
     "ours: hold this class (canContain)? Notes stay out (ours: a note's writing is given on its own).": "ours-gifts"
+  },
+  "public/js/greeters.js": {
+    "invented: * Ours (the Inventions entry self-sufficient-greeters, Austin": "self-sufficient-greeters",
+    "ours: * Ours (the Inventions entry self-sufficient-greeters,": "self-sufficient-greeters",
+    "ours: // Ours.": "self-sufficient-greeters",
+    "ours: Ours: one top up a real day, by the player's local": "self-sufficient-greeters",
+    "ours: mentor's (location.js 590) or the new player's (ours).": "self-sufficient-greeters",
+    "ours: read \"You requested backup a Greeter Badge.\"; ours drops the": "self-sufficient-greeters"
   },
   "public/js/group-hall-lot.js": {
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"

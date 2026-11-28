@@ -7156,6 +7156,33 @@
    ],
    "why": "Glitch's takeable_drop (items/include/takeable.js 157-206) put a dropped stack in at the avatar's feet (pc.x, pc.y - 20). The remake has long put a ground drop 72 px ahead the way the avatar faces, so it does not sit under the avatar; a drop in the air (#764) goes in at the feet as in Glitch. No ruling recorded in the register yet.",
    "rows": []
+  },
+  {
+   "id": "self-sufficient-greeters",
+   "title": "Greeters without staff: any player at level 10 or more who finished the tutorial opts in, graduates by ratings, and loses the badge by blocks, reports or poor ratings",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-11-28 (in chat): self-sufficient greeters, level 10+ and tutorial finished",
+   "where": [
+    {
+     "file": "public/js/greeters.js",
+     "symbol": "GREETER_TEXT"
+    },
+    {
+     "file": "public/js/features/greeters-feature.js",
+     "symbol": "greetersFeature"
+    },
+    {
+     "file": "public/js/summon-mp.js",
+     "symbol": "greeterSummonVerb"
+    },
+    {
+     "file": "public/js/groups.js",
+     "symbol": "CHANNELS"
+    }
+   ],
+   "why": "Glitch's greeters were picked by staff (the forum's Join the Greeter Program, level 10 minimum) and trained by full greeters' Great! / Meh. ratings (players/player.js isGreeter, isFreeGreeter, setGreeterGraduate, greeter_training_callback 2776-2834; locations/location.js 580-631, 3937-4003; items/greeter_twig.js, items/bag_greeter_badge.js). Ours: a player opts in or out in Menu > Groups when the site finds them level 10 or more with the tutorial finished (it says why not otherwise); the new player can rate the greeter who came (Did <name> help? Great! / Meh.), counting toward graduation alongside full greeters' ratings; a greeter loses the badge for 30 days when a new player they greeted blocks or reports them, or after 3 Meh. with fewer Great! than Meh.; the console can graduate or revoke; the twig comes back when nobody came; top up once a real day; check availability needs one free greeter, not three (greeter_twig.js 142); reset this location is not built.",
+   "rows": []
   }
  ]
 }
