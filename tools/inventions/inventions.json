@@ -388,6 +388,23 @@
    ]
   },
   {
+   "id": "spice-stack-spots",
+   "title": "Spice stacks on East Spice and Flipside lie by the street's plants and come back one game day after a pickup (ours)",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "tools/build-spice-stacks.mjs"
+    },
+    {
+     "file": "public/js/spice-stacks.js",
+     "symbol": "SPICE_RESPAWN_MS"
+    }
+   ],
+   "why": "The 2012-12 location files list the stacks (7 on two streets with a spawner) but not where they lay, and the spawners' intervals were lost (G44b): each stack lies at the foot of one of its street's plant decos, spread evenly, and returns after one game day (4 real hours), the brief's slow guess.",
+   "rows": []
+  },
+  {
    "id": "funpickle-tuning",
    "title": "Funpickle odds: from level 30, one street in 40",
    "kind": "data",

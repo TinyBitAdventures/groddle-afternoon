@@ -169,6 +169,7 @@ import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=64a1d683'; FEATURES
 import { dropsMpFeature } from './drops-mp-feature.js?v=5eda1ddd'; FEATURES.push(dropsMpFeature);
 import { gravesMpFeature } from './graves-mp-feature.js?v=021ff07a'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=1aaac29f'; FEATURES.push(doorKeysFeature);
+import { spiceStacksFeature } from './spice-stacks-feature.js?v=c2724639'; FEATURES.push(spiceStacksFeature);
 import { boardsMpFeature } from './boards-mp-feature.js?v=1c27451f'; FEATURES.push(boardsMpFeature);
 import { bugReportFeature } from './bug-report-feature.js?v=43f29691'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=94131578'; FEATURES.push(playerVerbsMpFeature);

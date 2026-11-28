@@ -1391,6 +1391,11 @@
   "public/js/speech-slugs.js": {
     "ours: fill except mood and energy); text colours are ours.": "remake-copy"
   },
+  "public/js/spice-stacks.js": {
+    "invented: * the game day is ours (inventions spice-stack-spots), and so are the spots:": "spice-stack-spots",
+    "ours: * the game day is ours (inventions spice-stack-spots), and so are the": "spice-stack-spots",
+    "ours: One game day (ours: the spawners' intervals were lost, register": "spice-stack-spots"
+  },
   "public/js/spirit-loneliness.js": {
     "remake-adds: joins the two sentences with no space; the remake adds one.": "ours-spirit-loneliness"
   },
@@ -1747,6 +1752,10 @@
     "no-source: 12 had no source). tools/job-obtainable.mjs is the remake's own": "ours-tools-build-signpost-graph",
     "our-design: too (js/resource-nodes.js dust_trap_rare_keys, our design).": "dust-trap-rare-keys",
     "remake-own: had no source). tools/job-obtainable.mjs is the remake's own list of what a player can get,": "ours-tools-build-signpost-graph"
+  },
+  "tools/build-spice-stacks.mjs": {
+    "invented: with their settings. The placement rule (ours, inventions": "spice-stack-spots",
+    "ours: went with their settings. The placement rule (ours, inventions": "spice-stack-spots"
   },
   "tools/build-word-filter.mjs": {
     "glitch-had-none: * own addition, Austin 2026-11-02; the original Glitch had no swear": "word-filter"
