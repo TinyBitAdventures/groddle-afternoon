@@ -27,11 +27,11 @@ import {
 } from '../public/js/elemental-pouch.js?v=ca401704';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=a18bf6e3';
 import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=2422f5e4';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=a199ba2e';
-import { FEATURES } from '../public/js/features/index.js?v=dca4e441';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=fe207c12';
+import { FEATURES } from '../public/js/features/index.js?v=1b765bd3';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=c6ebb2bd';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=bd1cd369';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=ab001413';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=1bdfd77c';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=ef623982';
