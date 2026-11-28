@@ -53,7 +53,7 @@ import {
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=2121e6e8';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
-import { FURNITURE_PLATS } from './furniture-plats-data.js?v=78ef0d08';
+import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, normalizeContents, storagePickupLock } from './home-storage.js?v=17bf7f79';
 import { stackMaxOf } from './pack-slots.js?v=a2f83fee';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=9da8e9f3';

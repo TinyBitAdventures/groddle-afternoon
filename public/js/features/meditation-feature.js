@@ -101,7 +101,7 @@ import {
   radiatorLine,
 } from '../radiance-mp.js?v=b3137af4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
-import { readVisitScene } from '../neighbours-mp.js?v=9d61aa2d';
+import { readVisitScene } from '../neighbours-mp.js?v=3751f601';
 
 export const MEDITATION_FEATURE_ID = 'meditation';
 /** metabolics_get_max_energy: the energy tank (100 plus Energy Tank cards). */

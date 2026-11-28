@@ -165,7 +165,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=70672b48';
+} from '../home-decor.js?v=572f2eb7';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=649b111e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f7725d29';
@@ -237,7 +237,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=4858876d';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
 import { fadeInNewNear } from '../poof-fade.js?v=4ab8e805';
-import { projectApi } from './street-jobs-feature.js?v=65705ba9';
+import { projectApi } from './street-jobs-feature.js?v=d3ed7de3';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=7940abfd';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=fcc690d6';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=bbc76c13';
@@ -287,7 +287,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=57fecfcb';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7cca14ce';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=137264b2';
 import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=f4be1a05';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2f2d7cb3';
@@ -324,16 +324,16 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=81abd9cd';
+} from '../home-floors.js?v=bebc17bd';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=6319b91a';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
-import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=23520dbe';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=fb0723fb';
+import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=bb25d579';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=8f22edd7';
 import { YARD_WALL_DX } from '../yard-wander.js?v=ba32a278';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=ead31f64';
+import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=61fddb04';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -2701,7 +2701,8 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage') {
   // house shows over the walk line (js/location-view.js stageFor `fitViewH`), the owner's house
   // for a visitor too; other streets carry none, so their camera is untouched.
   root.fitViewH = houseFitViewH(h.chassis, h.config, h.facingRight, { groundY: STREET_GROUND_Y, worldH: STREET_WORLD_H });
-  // #790: the walk line, and the porches, steps and branches the house's style adds (home-house.js houseLines).
+  // #790: the walk line, and the porches, steps and branches the house's style adds (home-house.js houseLines),
+  // for players and, where the source's line holds items, for stacks let go over them.
   root.platformsScreen = [
     { id: 'home-ground', x1: 0, y1: STREET_GROUND_Y, x2: width, y2: STREET_GROUND_Y, pc_perm: -1 },
     ...houseLines(h, layout.houseX, STREET_GROUND_Y),

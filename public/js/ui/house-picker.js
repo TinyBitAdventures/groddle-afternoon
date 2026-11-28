@@ -28,7 +28,7 @@ import {
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../home-house.js?v=23520dbe';
+} from '../home-house.js?v=bb25d579';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 
 export const HOUSE_PICKER_TEXT = Object.freeze({

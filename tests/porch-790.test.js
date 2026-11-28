@@ -30,9 +30,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=543f4457');
-const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=78ef0d08');
-const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=23520dbe');
+const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=49b42e52');
+const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=fffc2498');
+const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=bb25d579');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=8415ee96');
 
 const G = STREET_GROUND_Y;
@@ -61,7 +61,7 @@ describe('#790 the house\'s porches and steps are lines on the home street', () 
   it('the plats data keeps the six house styles\' standing lines, source-exact (Firebog: step -60, porch -135, branches)', () => {
     const ups = FURNITURE_PLATS.furniture_chassis?.upgrades || {};
     assert.ok(ups['220']?.length, 'no chassis lines');
-    assert.deepEqual(ups['220'], [[32, -60, 97, -59], [-43, -136, 17, -134], [-109, -230, -24, -205], [-24, -205, 74, -205], [74, -205, 133, -229]]);
+    assert.deepEqual(ups['220'].map((r) => r.slice(0, 4)), [[32, -60, 97, -59], [-43, -136, 17, -134], [-109, -230, -24, -205], [-24, -205, 74, -205], [74, -205, 133, -229]]);
     assert.deepEqual(Object.keys(ups).sort(), ['201', '213', '220', '249', '709', '711']);
     // The Cottage (no base plats), Tiny Hominid, House of Orient and Tipi Tent add none.
     for (const id of ['cottage', 'hominid', 'orient', 'tipi']) assert.deepEqual(houseLines(id, 0, G), [], id);
@@ -69,7 +69,7 @@ describe('#790 the house\'s porches and steps are lines on the home street', () 
 
   it('houseLines stands them from the house\'s foot, mirrored for a house facing left', () => {
     const left = houseLines({ chassis: 'firebog', facingRight: false }, 1000, G);
-    assert.deepEqual(left[0], { id: `${HOUSE_LINE_PREFIX}0`, x1: 903, y1: G - 59, x2: 968, y2: G - 60, pc_perm: -1, item_perm: 0 });
+    assert.deepEqual(left[0], { id: `${HOUSE_LINE_PREFIX}0`, x1: 903, y1: G - 59, x2: 968, y2: G - 60, pc_perm: -1, item_perm: -1 });
     const right = houseLines({ chassis: 'firebog', facingRight: true }, 1000, G);
     assert.deepEqual([right[0].x1, right[0].x2, right[0].y1], [1032, 1097, G - 60]);
     assert.equal(HOUSE_STYLES.firebog.upgradeId, '220');

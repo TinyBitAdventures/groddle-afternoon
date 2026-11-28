@@ -12,10 +12,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { QUARTER_TSID } from '../public/js/quarter.js?v=1f3a7f5a';
-import { houseLines } from '../public/js/home-house.js?v=23520dbe';
+import { houseLines } from '../public/js/home-house.js?v=bb25d579';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } from '../public/js/avatar-step.js?v=8415ee96';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8f9fc3a9';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c6486c44';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

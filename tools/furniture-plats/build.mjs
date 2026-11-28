@@ -123,7 +123,9 @@ export async function build() {
     if (!drawn.has(id)) continue;
     const plats = u.plats || u.walls ? u.plats : basePlats(CHASSIS, GSJS);
     counts.passThrough += Object.values(plats || {}).filter((p) => p?.start && !standable(p)).length;
-    const got = lines(plats, 0, 0);
+    // Each house line keeps its platform_item_perm as a fifth number (porch items, round 2 of #790): -1
+    // holds things let go over it, 0 holds players only (the Frog House's tongue stairs).
+    const got = Object.values(plats || {}).filter(standable).map((p) => [...line(p, 0, 0), Number(p.platform_item_perm) === -1 ? -1 : 0]);
     if (!got.length) continue;
     chassis[id] = got;
     counts.houses += 1;
@@ -150,7 +152,8 @@ function render({ plats, counts, unmeasured }) {
  *
  * FURNITURE_PLATS[class] = { base: lines, upgrades: { [upgrade_id]: lines } }: the plats a placed
  * piece adds to the room for players to stand on (#772), platform_pc_perm -1 only; furniture_chassis
- * holds the house styles' lines on the home street (#790, from the house's foot). A line is
+ * holds the house styles' lines on the home street (#790, from the house's foot), each with its
+ * platform_item_perm as a fifth number (-1 holds things, 0 players only). A line is
  * [x1, y1, x2, y2] in px from the drawn art's bottom centre, facing right; an upgrade the remake
  * draws with no lines here has none.
  */
