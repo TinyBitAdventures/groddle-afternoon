@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { PACK_CAPACITY, layoutPack, moveStack, stackMaxOf } from '../public/js/pack-slots.js?v=f5e3b953';
+import { PACK_CAPACITY, layoutPack, moveStack, stackMaxOf } from '../public/js/pack-slots.js?v=a2f83fee';
 
 const root = join(import.meta.dirname, '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
@@ -28,7 +28,7 @@ const gsjs = join(root, '../glitch-GameServerJS/main.js');
 /** Every slot as text: the pack (bags as @key, an empty slot as '') and each bag. */
 function picture(layout) {
   const out = { pack: layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`)) };
-  for (const [key, box] of Object.entries(layout.bags)) out[key] = box.slots.map((s) => `${s.cls}:${s.count}`);
+  for (const [key, box] of Object.entries(layout.bags)) out[key] = box.slots.map((s) => (s.kind === 'empty' ? '' : `${s.cls}:${s.count}`));
   return out;
 }
 
@@ -71,13 +71,14 @@ describe('37: a stack dropped on a stack of its own class joins it', () => {
     assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['meat:60', 'meat:5']);
   });
 
-  it('another class is no target either (711); an empty slot is: the stack goes there and its own slot stays empty', () => {
+  it('another class swaps places with it (pack-slot-swap, Austin 2026-11-28); an empty slot takes it and its own slot stays empty', () => {
     const inv = { meat: 5, cherry: 3 };
     const layout = layoutPack(inv, { bags: [], place: { pack: ['meat', 'cherry'] }, n: { pack: [5, 3] } }, OPTS);
     const r = moveStack(inv, layout.prefs, { container: 'pack', index: 1 }, { container: 'pack', index: 0 }, OPTS);
-    assert.equal(r.ok, false);
+    assert.equal(r.ok, true);
     assert.equal(r.merged, undefined);
-    assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['meat:5', 'cherry:3']);
+    assert.equal(r.swapped, true);
+    assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['cherry:3', 'meat:5']);
     const empty = moveStack(inv, layout.prefs, { container: 'pack', index: 0 }, { container: 'pack', index: 5 }, OPTS);
     assert.equal(empty.ok, true);
     assert.deepEqual(picture(layoutPack(inv, empty.prefs, OPTS)).pack, ['', 'cherry:3', '', '', '', 'meat:5']);
@@ -91,7 +92,7 @@ describe('37: a stack dropped on a stack of its own class joins it', () => {
     const inBag = moveStack(inv, layout.prefs, { container: 'b1', index: 1 }, { container: 'b1', index: 0 }, OPTS);
     assert.deepEqual(picture(layoutPack(inv, inBag.prefs, OPTS)), { pack: ['@b1', 'meat:50'], b1: ['meat:13'] });
     const toPack = moveStack(inv, layout.prefs, { container: 'b1', index: 0 }, { container: 'pack', index: 1 }, OPTS);
-    assert.deepEqual(picture(layoutPack(inv, toPack.prefs, OPTS)), { pack: ['@b1', 'meat:58'], b1: ['meat:5'] });
+    assert.deepEqual(picture(layoutPack(inv, toPack.prefs, OPTS)), { pack: ['@b1', 'meat:58'], b1: ['', 'meat:5'] }, 'its slot in the bag stays empty (#786)');
     const toBag = moveStack(inv, layout.prefs, { container: 'pack', index: 1 }, { container: 'b1', index: 1 }, OPTS);
     assert.equal(toBag.merged, 50);
     assert.deepEqual(picture(layoutPack(inv, toBag.prefs, OPTS)), { pack: ['@b1'], b1: ['meat:8', 'meat:55'] });

@@ -55,9 +55,11 @@
  * packGiveBag; player report 2026-11-01); a
  * bag that arrives (bought, a reward, a gift, mail, picked up, made) takes the
  * first empty pack slot, as a new stack does (report #786: the pack's slots
- * are fixed, as Glitch's, bag.js firstEmptySlot 37-50; a bag or stack that
- * leaves leaves its slot empty and nothing slides along; until then a new bag
- * went beside the bags at the front, Austin 2026-10-31). In a full pack it
+ * and every bag's are fixed, as Glitch's, bag.js firstEmptySlot 37-50; a bag
+ * or stack that leaves leaves its slot empty and nothing slides along; until
+ * then a new bag went beside the bags at the front, Austin 2026-10-31). A stack
+ * dropped on a slot holding another item swaps places with it (pack-slots.js
+ * moveStack, the remake's own: Austin 2026-11-28, pack-slot-swap). In a full pack it
  * takes the leftmost stack it can hold into itself, in that stack's slot, so a
  * full pack still takes one (the remake's own: the source refused a full pack,
  * inc_stores.js:170-173). Bags held and what they hold never move.
@@ -131,7 +133,7 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=f5e3b953';
+} from '../pack-slots.js?v=a2f83fee';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=4156bba8';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -246,7 +248,7 @@ export function rockChanges(before, after, slottedBefore = {}, slottedAfter = {}
 function publish(engine, layout) {
   if (!engine?.setData || !layout) return;
   engine.setData('packSlots', `${layout.used}/${layout.capacity}`);
-  engine.setData('packBags', Object.values(layout.bags).map((b) => `${b.cls}:${b.slots.length}/${b.capacity}`).join(','));
+  engine.setData('packBags', Object.values(layout.bags).map((b) => `${b.cls}:${b.used}/${b.capacity}`).join(','));
   engine.setData('packBagOpen', slice.open && layout.bags[slice.open] ? `${slice.open}:${layout.bags[slice.open].cls}` : '');
   engine.setData('packRock', Object.entries(layout.rock).map(([c, n]) => `${c}:${n}`).join(','));
   engine.setData('packBagNames', Object.values(layout.bags).filter((b) => b.name).map((b) => `${b.key}:${b.cls}:${b.name}`).join(','));
@@ -519,11 +521,12 @@ function movedToolRanks(engine, before, from, to, prefs) {
   const destKey = to?.bag ? to.bag : to?.container || 'pack';
   const dest = destKey === 'pack' ? after.pack : after.bags[destKey];
   if (!dest) return null;
-  // moveStack puts it at to.index in its container's list (after taking it out), else last; in the
-  // pack (fixed slots, #786) the empty slot it was dropped on, else the first empty one.
+  // moveStack puts it in the slot it was dropped on (fixed slots, #786: an empty one, or a swap), else
+  // in its container's first empty slot.
   const last = dest.slots.length - 1;
   let at = Number.isFinite(Number(to?.index)) ? Math.max(0, Math.min(last, Math.floor(Number(to.index)))) : last;
-  if (dest.slots[at]?.cls !== slot.cls && destKey === 'pack') at = dest.slots.findIndex((x, i) => x.cls === slot.cls && before.pack.slots[i]?.cls !== slot.cls);
+  const beforeDest = destKey === 'pack' ? before.pack : before.bags[destKey];
+  if (dest.slots[at]?.cls !== slot.cls) at = dest.slots.findIndex((x, i) => x.cls === slot.cls && beforeDest?.slots?.[i]?.cls !== slot.cls);
   if (dest.slots[at]?.cls !== slot.cls) at = dest.slots.findLastIndex((x) => x.cls === slot.cls);
   const now = at >= 0 ? unitRankAt(after, slot.cls, destKey, at) : -1;
   return was >= 0 && now >= 0 ? { cls: slot.cls, was, now } : null;
@@ -1097,10 +1100,10 @@ export const bagsFeature = {
     if (inPack) {
       // Each bag's button names its fill, so two Bigger Bags read apart, and bags with room come first.
       const boxes = Object.values(layout.bags).filter((box) => bagAccepts(BAG_DEFS[box.cls], cls, opts()));
-      boxes.sort((a, b) => Number(a.slots.length >= a.capacity) - Number(b.slots.length >= b.capacity));
+      boxes.sort((a, b) => Number(a.used >= a.capacity) - Number(b.used >= b.capacity));
       for (const box of boxes) {
-        const full = box.slots.length >= box.capacity;
-        const fill = `${box.slots.length}/${box.capacity}`;
+        const full = box.used >= box.capacity;
+        const fill = `${box.used}/${box.capacity}`;
         out.push({ id: `bags_put:${box.key}`, label: `Put in ${box.label} (${fill})`, enabled: !full, reason: full ? PACK_COPY.noRoom(box.label) : '', tooltip: PACK_COPY.moveTo(box.label) });
         if (out.length >= 3) break;
       }

@@ -7316,14 +7316,14 @@
     }
    ],
    "why": "Austin's 2026-10-31 rule: new bags grouped at the front so nothing left the pack, and the row drew bags, then items, then tools, then a single ghost for the free slots. A stack or bag that left closed the row up. Glitch's pack slots were fixed (items/bag.js 6 \"Hash keys are the slot numbers\", firstEmptySlot 37-50; glitch-client PackContainerView.as 75-78, 193-199): a gap stayed where something left and something new took the first empty slot.",
-   "ruling": "Austin 2026-11-28 (report #786): back to Glitch's fixed slots; a gap stays, nothing slides left, a new item or bag fills the first empty slot, and the row shows each empty slot where it is",
+   "ruling": "Austin 2026-11-28 (report #786): back to Glitch's fixed slots, in the pack row and inside bags; a gap stays, nothing slides left, a new item or bag fills the first empty slot, and the row and an open bag show each empty slot where it is",
    "rows": []
   },
   {
    "id": "pack-full-bag-arrival",
    "title": "A bag that arrives in a full pack goes in the slot of the leftmost stack it can hold and takes that stack in, so a full pack still takes a bag",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/pack-slots.js",
@@ -7335,10 +7335,26 @@
    ],
    "why": "Kept from Austin's 2026-10-31 rule when report #786 brought back Glitch's fixed slots (pack-new-bag-front): with a free slot a new bag takes the first empty one, as Glitch's did; with none, Glitch refused the bag (inc_stores.js 170-173: no room, no sale; bag.js 89-238, a bag never goes in a bag) and a reward went to the magic rock. Ours keeps taking it in the slot of the leftmost stack it can hold, that stack inside it.",
    "rows": [],
-   "rulingHints": [
-    "Austin 2026-10-31 (in a code comment)",
-    "Austin 2026-11-28 (report #786)"
-   ]
+   "ruling": "Austin 2026-11-28 (report #786 calls): keep ours; a bag arriving into a full pack takes the leftmost stack it can hold, in that stack's slot"
+  },
+  {
+   "id": "pack-slot-swap",
+   "title": "A stack dropped on a slot holding a different item swaps places with it, in the pack row, inside a bag, and between a bag and the row",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "moveStack"
+    },
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "movedToolRanks"
+    }
+   ],
+   "why": "With fixed slots (report #786) a drag onto a slot that holds something else had nowhere to go: Glitch's client offered no such slot as a drop target (PackDisplayManager.as _findItemDragTargetSlot 684-712: another class, a full stack of its own, or a bag dragged onto a bag are skipped), so the stack went back. Ours swaps the two when each may sit where the other was (a bag only in the row, a toolbox only tools, a pouch one stack of each element); a stack of the same item with room still joins it, and a full one is still no target.",
+   "ruling": "Austin 2026-11-28 (report #786 calls): dropping a stack onto a slot holding a different item swaps the two, in the pack row, inside bags and between a bag and the row",
+   "rows": []
   }
  ]
 }

@@ -1,8 +1,9 @@
 /**
- * Report #786 (Austin's pick): the pack row goes back to Glitch's fixed slots. Dropping a bag from
- * slot 3 of 16 leaves slot 3 empty and slot 4's bag in slot 4; nothing slides left. A new stack or bag
- * takes the first empty slot. This undid the 2026-10-31 rule that new bags went to the front, beside
- * the other bags.
+ * Report #786 (Austin's picks, 2026-11-28): the pack row and every bag go back to Glitch's fixed
+ * slots. Dropping a bag from slot 3 of 16 leaves slot 3 empty and slot 4's bag in slot 4; nothing
+ * slides left, in the row or inside a bag. A new stack or bag takes the first empty slot. This undid
+ * the 2026-10-31 rule that new bags went to the front, beside the other bags. Ours (pack-slot-swap):
+ * a stack dropped on a slot holding a different item swaps places with it.
  *
  * Glitch (CC0): glitch-GameServerJS items/bag.js 6 "Hash keys are the slot numbers", firstEmptySlot
  * 37-50; glitch-client PackContainerView.as 75-78 builds the 16 slots once, 193-199 places each stack
@@ -11,7 +12,8 @@
  *
  * The browser check plays it at the reporter's 1669x953 in Modern and Classic: sixteen bags, the
  * third dropped from its own menu, the gap drawn where it is, a new item filling it, a stack dragged
- * onto an empty slot landing there.
+ * onto an empty slot landing there, then the same inside an open bag (a tool out of its slot onto the
+ * row, two tools swapped).
  * Run: node --test tests/pack-slot-holes.test.js
  */
 import { after, before, describe, it } from 'node:test';
@@ -19,7 +21,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { bagLeavesLast, giveBag, layoutPack, moveStack, normalizePrefs, takeBag } from '../public/js/pack-slots.js?v=f5e3b953';
+import { bagLeavesLast, giveBag, layoutPack, moveStack, normalizePrefs, takeBag, magicSort, stackUp } from '../public/js/pack-slots.js?v=a2f83fee';
 
 const root = join(import.meta.dirname, '..');
 const GSJS_BAG = join(root, '../glitch-GameServerJS/items/bag.js');
@@ -59,7 +61,9 @@ function full16({ emptyThird = false } = {}) {
 }
 const keyAt = (layout, i) => layout.pack.slots[i]?.key ?? null;
 /** The pack slot by slot: '@key', 'cls:count', or '' for an empty slot. */
-const row = (layout) => layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`));
+const text = (s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`);
+const row = (layout) => layout.pack.slots.map(text);
+const inBag = (layout, key) => layout.bags[key].slots.map(text);
 
 describe('#786 pack slots keep their places when a bag leaves', () => {
   it('a bag with things in it dropped from slot 3: slot 3 stays empty, slot 4 stays at 4', () => {
@@ -140,6 +144,69 @@ describe('#786 something new takes the first empty slot (bag.js firstEmptySlot 3
   });
 });
 
+describe('#786 a bag\'s slots are fixed too (Austin 2026-11-28)', () => {
+  const bagKit = () => ({
+    inv: { bag_bigger: 1, apple: 1, meat: 2, cherry: 3, plank: 4 },
+    prefs: { bags: [{ key: 'b1', cls: 'bag_bigger' }], place: { pack: ['@b1', 'plank'], b1: ['apple', 'meat', 'cherry'] }, n: { pack: [0, 4], b1: [1, 2, 3] } },
+  });
+
+  it('a stack that leaves a bag leaves its slot empty; the stacks after it stay where they are', () => {
+    const { inv, prefs } = bagKit();
+    const out = layoutPack({ ...inv, meat: 0 }, prefs);
+    assert.deepEqual(inBag(out, 'b1'), ['apple:1', '', 'cherry:3']);
+    assert.equal(out.bags.b1.used, 2);
+    assert.deepEqual(out.prefs.place.b1, ['apple', '', 'cherry']);
+    // Moved out to the row: the same.
+    const moved = moveStack(inv, prefs, { container: 'b1', index: 0 }, { container: 'pack' });
+    assert.deepEqual(inBag(layoutPack(inv, moved.prefs), 'b1'), ['', 'meat:2', 'cherry:3']);
+  });
+
+  it('a new item fills the bag\'s first empty slot', () => {
+    const { inv, prefs } = bagKit();
+    const gap = layoutPack({ ...inv, meat: 0 }, prefs);
+    // Put in (no slot named): the first empty slot.
+    const put = moveStack({ ...inv, meat: 0 }, gap.prefs, { container: 'pack', index: 1 }, { bag: 'b1' });
+    assert.deepEqual(inBag(layoutPack({ ...inv, meat: 0 }, put.prefs), 'b1'), ['apple:1', 'plank:4', 'cherry:3']);
+    // Something new that the pack has no room for goes into the bag's gap too (bag.js addItemStack 208-232).
+    const full = { ...inv, meat: 0 };
+    const place = ['@b1', 'plank'];
+    for (let i = 0; i < 14; i += 1) {
+      full[`zz_hole_fill_${i}`] = 1;
+      place.push(`zz_hole_fill_${i}`);
+    }
+    const packed = layoutPack(full, { ...gap.prefs, place: { ...gap.prefs.place, pack: place }, n: { ...gap.prefs.n, pack: place.map((e) => (e.startsWith('@') ? 0 : e === 'plank' ? 4 : 1)) } });
+    assert.equal(packed.free, 0);
+    const more = layoutPack({ ...full, grain: 5 }, packed.prefs);
+    assert.deepEqual(inBag(more, 'b1'), ['apple:1', 'grain:5', 'cherry:3']);
+  });
+
+  it('an old bag save loads as it is, and Stack Up and Magic Sort leave gaps where stacks went', () => {
+    const { inv, prefs } = bagKit();
+    assert.deepEqual(inBag(layoutPack(inv, prefs), 'b1'), ['apple:1', 'meat:2', 'cherry:3']);
+    const two = { bag_bigger: 1, meat: 5 };
+    const up = stackUp(two, { bags: [{ key: 'b1', cls: 'bag_bigger' }], place: { pack: ['@b1'], b1: ['meat', 'apple', 'meat'] }, n: { pack: [0], b1: [2, 0, 3] } });
+    assert.deepEqual(inBag(layoutPack(two, up.prefs), 'b1'), ['meat:5']);
+    const tools = { bag_toolbox_red: 1, bag_bigger: 1, hoe: 1, apple: 1, meat: 1 };
+    const sorted = magicSort(tools, {
+      bags: [{ key: 'b1', cls: 'bag_toolbox_red' }, { key: 'b2', cls: 'bag_bigger' }],
+      place: { pack: ['@b1', '@b2'], b1: [], b2: ['apple', 'hoe', 'meat'] },
+      n: { pack: [0, 0], b1: [], b2: [1, 1, 1] },
+    }, 'b1');
+    const after = layoutPack(tools, sorted.prefs);
+    assert.deepEqual(inBag(after, 'b1'), ['hoe:1']);
+    assert.deepEqual(inBag(after, 'b2'), ['apple:1', '', 'meat:1']);
+  });
+
+  it('inside a bag: onto an empty slot it goes there, onto another item they swap', () => {
+    const { inv, prefs } = bagKit();
+    const empty = moveStack(inv, prefs, { container: 'b1', index: 0 }, { container: 'b1', index: 6 });
+    assert.deepEqual(inBag(layoutPack(inv, empty.prefs), 'b1'), ['', 'meat:2', 'cherry:3', '', '', '', 'apple:1']);
+    const swap = moveStack(inv, prefs, { container: 'b1', index: 0 }, { container: 'b1', index: 2 });
+    assert.equal(swap.swapped, true);
+    assert.deepEqual(inBag(layoutPack(inv, swap.prefs), 'b1'), ['cherry:3', 'meat:2', 'apple:1']);
+  });
+});
+
 describe('#786 an old save and a drag', () => {
   it('a gapless save from before loads as it is: its order becomes the fixed slots, nothing lost', () => {
     const old = { bags: [{ key: 'b1', cls: 'bag_bigger' }], place: { pack: ['@b1', 'apple', 'meat', 'cherry'], b1: ['plank'] }, n: { pack: [0, 3, 2, 5], b1: [10] } };
@@ -160,10 +227,43 @@ describe('#786 an old save and a drag', () => {
     assert.equal(moved.ok, true);
     const out = layoutPack(inv, moved.prefs);
     assert.deepEqual(row(out), ['', 'meat:2', 'cherry:3', '', '', '', '', '', '', 'apple:1']);
-    // Onto a slot holding another class: no target (PackDisplayManager.as 711), nothing moves.
-    const refused = moveStack(inv, moved.prefs, { container: 'pack', index: 1 }, { container: 'pack', index: 2 });
-    assert.equal(refused.ok, false);
-    assert.deepEqual(row(layoutPack(inv, refused.prefs)), row(out));
+  });
+
+  it('dropped on a slot holding a different item, the two swap places (pack-slot-swap, Austin 2026-11-28)', () => {
+    const inv = { apple: 1, meat: 2, cherry: 3 };
+    const before = layoutPack(inv, { place: { pack: ['apple', 'meat', 'cherry'] }, n: { pack: [1, 2, 3] } });
+    const r = moveStack(inv, before.prefs, { container: 'pack', index: 0 }, { container: 'pack', index: 2 });
+    assert.equal(r.ok, true);
+    assert.equal(r.swapped, true);
+    assert.deepEqual(row(layoutPack(inv, r.prefs)), ['cherry:3', 'meat:2', 'apple:1']);
+    // The same item with room still joins it; a full one of the same item is still no target.
+    const two = { meat: 65 };
+    const m = layoutPack(two, null);
+    assert.equal(moveStack(two, m.prefs, { container: 'pack', index: 1 }, { container: 'pack', index: 0 }).ok, false);
+  });
+
+  it('a swap between a bag and the row, both ways; refused when the bag would not hold what comes back', () => {
+    const inv = { bag_bigger: 1, bag_toolbox_red: 1, apple: 1, meat: 2, hoe: 1, pick: 1 };
+    const prefs = {
+      bags: [{ key: 'b1', cls: 'bag_bigger' }, { key: 'b2', cls: 'bag_toolbox_red' }],
+      place: { pack: ['@b1', '@b2', 'apple', 'pick'], b1: ['meat'], b2: ['hoe'] },
+      n: { pack: [0, 0, 1, 1], b1: [2], b2: [1] },
+    };
+    const r = moveStack(inv, prefs, { container: 'b1', index: 0 }, { container: 'pack', index: 2 });
+    assert.equal(r.ok, true);
+    let out = layoutPack(inv, r.prefs);
+    assert.deepEqual(row(out), ['@b1', '@b2', 'meat:2', 'pick:1']);
+    assert.deepEqual(inBag(out, 'b1'), ['apple:1']);
+    // A tool from the row onto the toolbox's hoe: they swap.
+    const t = moveStack(inv, r.prefs, { container: 'pack', index: 3 }, { container: 'b2', index: 0 });
+    assert.equal(t.ok, true);
+    out = layoutPack(inv, t.prefs);
+    assert.deepEqual(row(out), ['@b1', '@b2', 'meat:2', 'hoe:1']);
+    assert.deepEqual(inBag(out, 'b2'), ['pick:1']);
+    // The toolbox's pick onto the row's meat: the toolbox can't hold meat, so nothing moves.
+    const no = moveStack(inv, t.prefs, { container: 'b2', index: 0 }, { container: 'pack', index: 2 });
+    assert.equal(no.ok, false);
+    assert.deepEqual(row(layoutPack(inv, no.prefs)), row(out));
   });
 
   it('a stack taken out of the pack into a bag leaves its slot empty', () => {
@@ -270,6 +370,24 @@ describe('#786 in Chrome at 1669x953', { skip: !chromium && 'no playwright' }, (
         const dragged = await drawn(page);
         assert.equal(dragged[at], `_${at}`, 'its own slot is empty');
         assert.equal(dragged[15].split('@')[0], filled[at].split('@')[0], 'it is in slot 16, where it was dropped');
+        // Inside a bag too (Austin 2026-11-28): the toolbox's first tool dragged onto the row's empty slot 3
+        // leaves its slot in the open bag empty; two tools in the bag dropped one on the other swap.
+        const box = full[0].split('@')[0];
+        await page.evaluate((k) => window.groddlePack.toggle(k), box);
+        const tray = `#pack-bag .pack-slot[data-pack-container="${box}"]`;
+        await page.waitForFunction((sel) => document.querySelectorAll(sel).length === 16, tray, { timeout: 10_000 });
+        const trayRow = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => (e.classList.contains('pack-empty') ? '' : e.dataset.tsid)), tray);
+        const tools = await trayRow();
+        assert.ok(tools.every(Boolean), 'the toolbox is full');
+        await page.locator(`${tray}[data-pack-index="0"]`).dragTo(page.locator('#pack-items .pack-slot[data-pack-index="2"]'));
+        await page.waitForFunction((sel) => document.querySelector(`${sel}[data-pack-index="0"]`)?.classList.contains('pack-empty'), tray, { timeout: 10_000 });
+        const out1 = await trayRow();
+        assert.deepEqual(out1, ['', ...tools.slice(1)], 'its slot in the bag stays empty, nothing slides');
+        assert.equal((await drawn(page))[2], `${tools[0]}@2`, 'the tool is in the row\'s slot 3');
+        await page.locator(`${tray}[data-pack-index="1"]`).dragTo(page.locator(`${tray}[data-pack-index="2"]`));
+        await page.waitForFunction(([sel, t]) => document.querySelector(`${sel}[data-pack-index="1"]`)?.dataset.tsid === t, [tray, tools[2]], { timeout: 10_000 });
+        const out2 = await trayRow();
+        assert.deepEqual(out2, ['', tools[2], tools[1], ...tools.slice(3)], 'the two tools swapped');
         assert.deepEqual(errors, []);
         await page.screenshot({ path: join(root, 'test-results', `pack-slot-holes-${ui}.png`) }).catch(() => {});
       } finally {

@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=f5e3b953';
-import { getVerbsFor } from '../public/content.js?v=1d5713f3';
+import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=a2f83fee';
+import { getVerbsFor } from '../public/content.js?v=7b683d5b';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c85843fc';
 import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=2422f5e4';
 
@@ -41,7 +41,7 @@ describe('the source', { skip: !existsSync(GS) && 'glitch-GameServerJS is not be
 describe('#139 Drop', () => {
   it('every way down refuses an element (packDropBlockReason), a pouch still goes down whole', () => {
     assert.match(game, /if \(!inBag && isElementClass\(classTsid\)\) return PACK_COPY\.elementNoDrop;/);
-    assert.match(game, /box\.slots\.some\(\(s\) => packDropBlockReason\(s\.cls, \{ inBag: true \}\)\)/);
+    assert.match(game, /box\.slots\.some\(\(s\) => s\.kind === 'stack' && packDropBlockReason\(s\.cls, \{ inBag: true \}\)\)/);
     // Drop, the drop chooser and Decoration Mode all ask packDropBlockReason first.
     assert.match(game, /function dropPackItem\(classTsid, requested = 1\) \{\s*if \([^)]*\) return;\s*const blocked = packDropBlockReason\(classTsid\);/);
     assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null \} = \{\}\) \{[\s\S]{0,140}const blocked = packDropBlockReason\(classTsid\);/);

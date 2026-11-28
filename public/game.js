@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=1d5713f3';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=7b683d5b';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5636f690';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ff99cda6';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -542,7 +542,7 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=59731e7f';
 import { stockUseVerb } from './js/stock-use.js?v=fa192888';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=649b111e';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=f5e3b953';
+import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=a2f83fee';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
@@ -564,8 +564,8 @@ import {
   placeDroppedBag,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=f4efbdb3';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=1723aeaf';
+} from './js/world-items.js?v=683b0c2a';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=56f4ec5e';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -683,7 +683,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4d75f062';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=7b28129f';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=5d07c4f5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=2a0af9f7';
@@ -751,7 +751,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=27ab20b2';
-import { bootHouseFile } from './js/house-file-loader.js?v=28666310';
+import { bootHouseFile } from './js/house-file-loader.js?v=b4fef145';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -1176,7 +1176,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=00e2eb03';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=a2d5020b';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=f4655a72';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=71c5d2dc';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -4787,7 +4787,7 @@ function packTipFor(el) {
     const layout = features.query('packLayout', engine);
     const box = layout?.bags?.[el.dataset.packBag];
     if (!box) return null;
-    return packSlotTip({ bag: { label: box.label, used: box.slots.length, capacity: box.capacity, open: features.query('packOpenBag') === box.key, sortLine: bagSortText(box.sort)?.line || '', sortIcon: sortIconHref(bagSortIcon(box.sort)) } });
+    return packSlotTip({ bag: { label: box.label, used: box.used, capacity: box.capacity, open: features.query('packOpenBag') === box.key, sortLine: bagSortText(box.sort)?.line || '', sortIcon: sortIconHref(bagSortIcon(box.sort)) } });
   }
   const isTool = el.classList.contains('pack-tool');
   const use = isTool ? null : getPackUseInfo(cls);
@@ -6627,7 +6627,7 @@ function packLayoutEntry(slot, container, index, layout, openKey) {
   if (slot.kind === 'bag') {
     const box = layout.bags[slot.key];
     entry.isTool = false;
-    entry.bag = { key: slot.key, used: box?.slots.length || 0, capacity: box?.capacity || 0, open: openKey === slot.key, label: box?.label || entry.label, holds: box?.holds || 'any', sort: box?.sort || '' };
+    entry.bag = { key: slot.key, used: box?.used || 0, capacity: box?.capacity || 0, open: openKey === slot.key, label: box?.label || entry.label, holds: box?.holds || 'any', sort: box?.sort || '' };
   }
   return entry;
 }
@@ -6640,11 +6640,16 @@ function packLayoutEntry(slot, container, index, layout, openKey) {
 function renderOpenBagRow(layout, openKey) {
   const box = openKey ? layout?.bags?.[openKey] : null;
   const bagEl = box ? document.querySelector(`.pack-slot[data-pack-bag="${box.key}"]`) : null;
-  const shown = box ? box.slots.filter((slot) => !slot.held).length : 0;
-  const free = box ? Math.max(0, box.capacity - shown) : 0;
-  // A stack out of the pack's view (layoutHeld: a drop shown before its answer) is drawn as free.
-  const entries = box ? box.slots.map((slot, i) => (slot.held ? null : packLayoutEntry(slot, box.key, i, layout, openKey))).filter(Boolean) : [];
-  const rowOpts = { emptyCount: shown ? free : 0, fillEmpty: true, ghost: true, container: box?.key || '' };
+  const shown = box ? box.slots.filter((slot) => slot.kind === 'stack' && !slot.held).length : 0;
+  // #786 (Austin 2026-11-28): a bag's slots are fixed too, so the tray draws every slot in slot order,
+  // each empty one where it is (PackContainerView.as 75-78, 193-199). A stack out of the pack's view
+  // (layoutHeld: a drop shown before its answer) is drawn as empty, in its place.
+  const entries = [];
+  for (let i = 0; box && i < box.capacity; i += 1) {
+    const slot = box.slots[i];
+    entries.push(slot?.kind === 'stack' && !slot.held ? packLayoutEntry(slot, box.key, i, layout, openKey) : { empty: true, container: box.key, index: i });
+  }
+  const rowOpts = { emptyCount: 0, container: box?.key || '' };
   const sortIcon = bagSortIcon(box?.sort);
   const tray = packRow.drawTray(box && {
     key: box.key,
@@ -6658,7 +6663,7 @@ function renderOpenBagRow(layout, openKey) {
     // Its stacks' part is the row's own signature (packRowSignature): a tool's wear, a break or a repair,
     // a name, a bag inside it redraw it too (Austin 2026-11-01: a repair showed only after a close and open).
     sig: JSON.stringify([box.key, box.label, box.capacity, box.sort || '', packRowSignature(entries, rowOpts)]),
-    cells: shown + (free && shown ? 1 : 0),
+    cells: box.capacity,
     // PackSlot.as:310-313: the opener strip's Options, here a button in the tray's head.
     optionsLabel: PACK_COPY.options,
     onOptions: () => {
@@ -6929,7 +6934,7 @@ function renderPackBar() {
     const found = [...itemRow, ...toolRow];
     for (const box of Object.values(packLayout.bags)) {
       box.slots.forEach((slot, i) => {
-        if (slot.kind === 'bag' || slot.held) return;
+        if (slot.kind !== 'stack' || slot.held) return;
         found.push({ ...packLayoutEntry(slot, box.key, i, packLayout, openKey), inBag: { cls: box.cls, label: box.label } });
       });
     }
@@ -6952,7 +6957,7 @@ function renderPackBar() {
     used: packLayout.used - heldSlots,
     capacity,
     bags: bagBoxes.length,
-    bagFree: bagBoxes.reduce((n, box) => n + Math.max(0, box.capacity - box.slots.length), 0),
+    bagFree: bagBoxes.reduce((n, box) => n + Math.max(0, box.capacity - box.used), 0),
   });
   const countEl = document.getElementById('pack-count');
   if (countEl) {
@@ -17139,12 +17144,12 @@ function dropPackBag(classTsid, key) {
     dropPackItem(classTsid, 1);
     return;
   }
-  if (!box.slots.length && !box.name && !box.sort) {
+  if (!box.used && !box.name && !box.sort) {
     features.query('packBagLeaves', bagKey, engine);
     dropPackItem(classTsid, 1);
     return;
   }
-  if (box.slots.some((s) => packDropBlockReason(s.cls, { inBag: true }))) {
+  if (box.slots.some((s) => s.kind === 'stack' && packDropBlockReason(s.cls, { inBag: true }))) {
     toast("This contains items locked to you and can't be dropped.");
     return;
   }

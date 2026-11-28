@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bagKeep, giveBag, layoutPack, ownBagLabel, takeBag } from '../public/js/pack-slots.js?v=f5e3b953';
-import { createDroppedItemState, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=f4efbdb3';
+import { bagKeep, giveBag, layoutPack, ownBagLabel, takeBag } from '../public/js/pack-slots.js?v=a2f83fee';
+import { createDroppedItemState, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=683b0c2a';
 import { cabinetPut, cabinetTake, normalizeContents, slotHoldsBag } from '../public/js/home-storage.js?v=17bf7f79';
 
 const root = join(import.meta.dirname, '..');
@@ -79,7 +79,7 @@ describe('the name and the sort travel with the bag', () => {
     assert.equal(ownBagLabel(record.classTsid, record, 'Blue Bag'), 'Crops, etc.');
     const src = read('public/game.js');
     assert.match(src, /packGiveBag', record\.classTsid, record\.contents \|\| \[\], engine, record\.name \|\| '', \{ sort: record\.sort, sortNamed: record\.sortNamed \}/);
-    assert.match(src, /!box\.slots\.length && !box\.name && !box\.sort/);
+    assert.match(src, /!box\.used && !box\.name && !box\.sort/);
   });
 
   it('in a cabinet: its own slot keeps them, and they come back out', () => {

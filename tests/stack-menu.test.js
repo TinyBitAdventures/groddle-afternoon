@@ -18,8 +18,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=f5e3b953';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=e255f110';
+import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=a2f83fee';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=a18bf6e3';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
@@ -35,9 +35,11 @@ function kit() {
   return { inv, prefs };
 }
 
+// An empty slot is '' (#786: the pack's and every bag's slots are fixed).
+const text = (s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`);
 const counts = (layout) => ({
-  pack: layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : `${s.cls}:${s.count}`)),
-  b1: layout.bags.b1.slots.map((s) => `${s.cls}:${s.count}`),
+  pack: layout.pack.slots.map(text),
+  b1: layout.bags.b1.slots.map(text),
 });
 
 describe('pack-slots.js layoutPack takeFirst: the stack a verb was used on gives first', () => {
@@ -67,7 +69,7 @@ describe('pack-slots.js layoutPack takeFirst: the stack a verb was used on gives
   it('Small Shiny Objects too: the second stack goes, the first stays', () => {
     const { inv, prefs } = kit();
     const layout = layoutPack({ ...inv, small_worthless: 1 }, prefs, { ...OPTS, takeFirst: [{ container: 'b1', index: 3 }] });
-    assert.deepEqual(counts(layout).b1, ['dullite:50', 'small_worthless:1', 'dullite:50', 'dullite:12']);
+    assert.deepEqual(counts(layout).b1, ['dullite:50', 'small_worthless:1', 'dullite:50', '', 'dullite:12'], 'its slot stays empty (#786)');
   });
 
   it('a place that holds another item is ignored', () => {
@@ -128,7 +130,7 @@ describe('features/bags-feature.js: the menu\'s stack (packFocus) and its takes 
     bagsFeature.packLayout(e);
     bagsFeature.packLayout(e);
     removeItem(e.inv, 'small_worthless', 1);
-    assert.deepEqual(counts(bagsFeature.packLayout(e)).b1, ['dullite:50', 'small_worthless:1', 'dullite:50', 'dullite:12']);
+    assert.deepEqual(counts(bagsFeature.packLayout(e)).b1, ['dullite:50', 'small_worthless:1', 'dullite:50', '', 'dullite:12']);
   });
 
   it('a give opened from the menu takes from the stack it was opened on, even if another menu opens before it settles', () => {
@@ -150,7 +152,7 @@ describe('features/bags-feature.js: the menu\'s stack (packFocus) and its takes 
     assert.deepEqual(verbs, ['bags_take:b1'], 'a stack in the bag offers Take out, not the pack stack\'s Put in');
     bagsFeature.runPackVerb('dullite', 'bags_take:b1', e);
     const after = counts(bagsFeature.packLayout(e));
-    assert.deepEqual(after.b1, ['dullite:50', 'small_worthless:1', 'small_worthless:1', 'dullite:12']);
+    assert.deepEqual(after.b1, ['dullite:50', 'small_worthless:1', '', 'small_worthless:1', 'dullite:12'], 'its slot in the bag stays empty (#786)');
     assert.ok(after.pack.includes('dullite:50'));
   });
 });

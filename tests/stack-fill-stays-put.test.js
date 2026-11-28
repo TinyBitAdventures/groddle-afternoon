@@ -26,9 +26,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, addItem, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=f5e3b953';
+import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=a2f83fee';
 import { vendorBuy } from '../public/js/vendor.js?v=bd1cd369';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=e255f110';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=a18bf6e3';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -38,7 +38,7 @@ const MAX = stackMaxOf('plank', ITEM_CATALOG);
 /** Every slot as text: the pack (bags as @key) and each bag, in slot order. */
 function picture(layout) {
   const out = { pack: layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`)) };
-  for (const box of Object.values(layout.bags)) out[box.key] = box.slots.map((s) => `${s.cls}:${s.count}`);
+  for (const box of Object.values(layout.bags)) out[box.key] = box.slots.map((s) => (s.kind === 'empty' ? '' : `${s.cls}:${s.count}`));
   return out;
 }
 
@@ -157,15 +157,15 @@ describe('a stack that fills in a bag stays put', () => {
     assert.equal(r.ok, true);
     l = layoutPack(inv, r.prefs, OPTS);
     assert.deepEqual(picture(l), { pack: ['@b1', 'apple:3', 'grain:2'], b1: ['cherry:5', `plank:${MAX}`, 'plank:3'] });
-    // Take the full one out: it moves whole, the 3 stay.
+    // Take the full one out: it moves whole, the 3 stay, and its slot in the bag stays empty (#786).
     r = moveStack(inv, l.prefs, { container: 'b1', index: 1 }, { container: 'pack' }, OPTS);
     assert.equal(r.ok, true);
     l = layoutPack(inv, r.prefs, OPTS);
-    assert.deepEqual(picture(l), { pack: ['@b1', 'apple:3', 'grain:2', `plank:${MAX}`], b1: ['cherry:5', 'plank:3'] });
-    // Put it back: it tops up the 3 to a full stack, and the rest takes a slot.
+    assert.deepEqual(picture(l), { pack: ['@b1', 'apple:3', 'grain:2', `plank:${MAX}`], b1: ['cherry:5', '', 'plank:3'] });
+    // Put it back: it tops up the 3 to a full stack, and the rest takes the bag's first empty slot.
     r = moveStack(inv, l.prefs, { container: 'pack', index: 3 }, { bag: 'b1' }, OPTS);
     l = layoutPack(inv, r.prefs, OPTS);
-    assert.deepEqual(picture(l), { pack: ['@b1', 'apple:3', 'grain:2'], b1: ['cherry:5', `plank:${MAX}`, 'plank:3'] });
+    assert.deepEqual(picture(l), { pack: ['@b1', 'apple:3', 'grain:2'], b1: ['cherry:5', 'plank:3', `plank:${MAX}`] });
   });
 
   it('room counts the space left in the stacks held (bag.js:516-546 canFitHowMany)', () => {
