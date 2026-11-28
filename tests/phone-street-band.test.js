@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAP, phoneRegions, streetBandOf } from '../public/js/ui/phone-layout.js?v=7ebe8992';
+import { GAP, phoneRegions, streetBandOf } from '../public/js/ui/phone-layout.js?v=3082f64a';
 import { MIN_PACK_HEIGHT, stageFor, stageRoomBeside, stageRoomInBand, streetBandStage } from '../public/js/location-view.js?v=c308420d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
