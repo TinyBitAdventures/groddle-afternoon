@@ -155,4 +155,9 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
     assert.equal(r.complained.seed, 1, 'Austin\'s characters are never removed automatically');
     assert.equal(r.complained.kitState, 'barred');
   });
+  it('Menu > Groups: a greeter has the Greeters channel, "gr" in the watch and one more group (group.js 268)', () => {
+    assert.deepEqual(r.groups.seed, { max: 21, greeters: true, c: 'global,newbie,greeters', gr: 'f' }, 'no save: the newbie Live Help');
+    assert.deepEqual(r.groups.mo, { max: 21, greeters: true, c: 'global,help,greeters', gr: 't' }, 'a trainee');
+    assert.deepEqual(r.groups.bea, { max: 20, greeters: false, c: 'global,newbie', gr: null });
+  });
 });

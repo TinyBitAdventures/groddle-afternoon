@@ -30,6 +30,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 use Groddle\Minn\Buddies;
 use Groddle\Minn\Characters;
 use Groddle\Minn\Greeters;
+use Groddle\Minn\Groups;
 use Groddle\Minn\Ledger;
 use Groddle\Minn\Logins;
 use Groddle\Minn\MultiplayerSave;
@@ -228,6 +229,17 @@ try {
         'seed' => $block(EVE, SEED)['status'],
     ];
     $out['complained'] = ['kit' => $row(KIT), 'lee' => $row(LEE), 'mo' => $row(MO), 'seed' => $row(SEED)['opted'] ?? null, 'kitState' => $state(KIT)['body']['why'] ?? null];
+
+    // == Menu > Groups: an opted-in greeter has the Greeters channel, "gr" in the watch and one more group ==
+    $groupsOf = static function (int $who) use ($request, $answer, $seams): array {
+        $r = $request(Method::Get, '/groddle/v1/groups');
+        $a = $answer(static fn () => (new Groups($seams($who, $r)))->mine($r));
+        $body = $a['body'] ?? [];
+        $part = explode('.', (string) ($body['watch']['token'] ?? ''))[0];
+        $watch = json_decode((string) base64_decode(strtr($part, '-_', '+/')), true) ?: [];
+        return ['max' => $body['max'] ?? null, 'greeters' => $body['channels']['greeters'] ?? null, 'c' => $watch['c'] ?? null, 'gr' => $watch['gr'] ?? null];
+    };
+    $out['groups'] = ['seed' => $groupsOf(SEED), 'mo' => $groupsOf(MO), 'bea' => $groupsOf(BEA)];
 
     // __MORE__
 } finally {
