@@ -30,7 +30,7 @@ import {
   countItem,
   ITEM_CATALOG,
 } from '../public/js/inventory.js?v=3be7988a';
-import { getVerbsFor, runVerb } from '../public/content.js?v=f5aad97c';
+import { getVerbsFor, runVerb } from '../public/content.js?v=fa254e4f';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3bbee0e3';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

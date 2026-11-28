@@ -7,8 +7,8 @@
  * coupling it to Pixi or DOM state.
  */
 import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=3be7988a';
-import { canRenameBag, cleanBagName } from './bag-names.js?v=bba085e1';
-import { bagKeep, stackMaxOf } from './pack-slots.js?v=38e4aea5';
+import { canRenameBag, cleanBagName } from './bag-names.js?v=a93d53c4';
+import { bagKeep, stackMaxOf } from './pack-slots.js?v=d87ebfaa';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=4156bba8';
 

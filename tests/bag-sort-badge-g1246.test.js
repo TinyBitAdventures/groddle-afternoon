@@ -26,9 +26,9 @@ import {
   layoutPack,
   sortTakes,
   sortWords,
-} from '../public/js/pack-slots.js?v=38e4aea5';
+} from '../public/js/pack-slots.js?v=d87ebfaa';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=426f342b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=434e6d83';
 import { packSlotTip } from '../public/js/ui/pack-row.js?v=f5ef5f6c';
 import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=1ad4f969';
 
@@ -106,7 +106,7 @@ describe('which bags carry one (the layout\'s box.sort)', () => {
   });
 
   it('the one-kind bags never carry one, even with a sort in an old save', () => {
-    assert.deepEqual(ONE_KIND.sort(), ['bag_alchemistry_kit', 'bag_cubimal_case', 'bag_elemental_pouch', 'bag_spicerack', 'bag_toolbox_chrome', 'bag_toolbox_green', 'bag_toolbox_red']);
+    assert.deepEqual(ONE_KIND.sort(), ['bag_alchemistry_kit', 'bag_cubimal_case', 'bag_elemental_pouch', 'bag_greeter_badge', 'bag_spicerack', 'bag_toolbox_chrome', 'bag_toolbox_green', 'bag_toolbox_red']);
     for (const cls of ONE_KIND) {
       const layout = layoutPack({ [cls]: 1 }, { bags: [{ key: 'b1', cls, sort: 'sort_keys' }], place: { pack: ['@b1'] } }, OPTS);
       assert.equal(bagSortIcon(layout.bags.b1.sort), '', cls);

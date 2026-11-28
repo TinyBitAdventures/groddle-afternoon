@@ -34,8 +34,8 @@
  *    bag_escrow, bag_moving_box, bag_notice_board, bag_private,
  *    bag_greeter_badge and the base bag.js have no Rename.
  *
- * Remake: every bag in the pack's BAG_DEFS (js/pack-slots.js) is on that list
- * and has Rename. The Gift Box is a pack item here, not a bag the pack opens
+ * Remake: every bag in the pack's BAG_DEFS (js/pack-slots.js) but the Greeter
+ * Badge (no Rename in its file) is on that list and has Rename. The Gift Box is a pack item here, not a bag the pack opens
  * (features/gifts-feature.js), and the test bag is not in the game, so those
  * two keep no name. On the ground only the player's own dropped bags (js/world-items.js
  * records) can be renamed: a stack shared on a public street online carries

@@ -55,7 +55,7 @@
  */
 
 import { cleanCopyTag } from './tools.js?v=4156bba8';
-import { pileMaxOf } from './world-items.js?v=93313aad';
+import { pileMaxOf } from './world-items.js?v=725a0794';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
 export const DROP_OP = /^drop-[0-9a-f]{16}$/;

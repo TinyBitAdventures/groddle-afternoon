@@ -85,7 +85,7 @@ import {
   STACKMAX,
   TOOL_CLASSES,
 } from './pack-slots-data.js?v=800f664c';
-import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?v=bba085e1';
+import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?v=a93d53c4';
 
 /** PC.as:48 pack_slots; items/bag.js:1. */
 export const PACK_CAPACITY = 16;
@@ -114,6 +114,8 @@ export const BAG_DEFS = Object.freeze({
   bag_cubimal_case: bag(16, 'cubimal', true, 'bag_cubimal_case.js:588-591, onCreate 597-605'),
   // canContain 651-659: one stack of each element, up to its stackmax; onCreate 694-699 capacity 4.
   bag_elemental_pouch: bag(4, 'element', true, 'bag_elemental_pouch.js:651-659, onCreate 694-699', { onePerClass: true }),
+  // canContain 374-376: not a bag, an element or a no_bag item; no onCreate, so bag.js:1's 16 (Greeters, 2026-11-28).
+  bag_greeter_badge: bag(16, 'any', false, 'bag_greeter_badge.js canContain 374-376 (bag.js:1 capacity)'),
 });
 
 /** can_specialize 'true' (bag_generic.js and bag_bigger.js classProps, line 23 in each colour's file). */

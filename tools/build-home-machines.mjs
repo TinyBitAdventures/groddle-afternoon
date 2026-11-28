@@ -40,10 +40,10 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'home-machines.json');
 
 export async function homeMachinesJson() {
-  const hm = await import('../public/js/home-machines.js?v=5be39a9c');
+  const hm = await import('../public/js/home-machines.js?v=f8ed2785');
   const { MACHINE_SKILLS } = await import('../public/js/machine-rooms.js?v=df4ab767');
   const { FRESH_FUEL, MACHINE_IDS, MACHINE_ASSEMBLIES, MACHINE_STAND } = await import('../public/js/machines.js?v=93a736f2');
-  const decor = await import('../public/js/home-decor.js?v=c286251d');
+  const decor = await import('../public/js/home-decor.js?v=d4fa34d6');
   const { HOME_LIMITS } = await import('../public/js/homes-catalog.js?v=0367f90f');
   const { houseCostTable } = await import('../public/js/home-costs.js?v=42218235');
   const tower = decor.interiorBounds({ layout: 'tower' });

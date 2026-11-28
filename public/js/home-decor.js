@@ -54,7 +54,7 @@ import {
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f563b304';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=2842bcc0';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, normalizeContents, storagePickupLock } from './home-storage.js?v=17bf7f79';
-import { stackMaxOf } from './pack-slots.js?v=38e4aea5';
+import { stackMaxOf } from './pack-slots.js?v=d87ebfaa';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=42218235';
 
 export const SEGMENT_W = 150;

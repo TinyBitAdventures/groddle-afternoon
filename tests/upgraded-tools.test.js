@@ -41,7 +41,7 @@ import {
   setToolRemaining,
 } from '../public/js/tools.js?v=4156bba8';
 import { crushOre } from '../public/js/mining.js?v=7ecaa572';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=93313aad';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=725a0794';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=fefa7bcd';
 import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=63846e5e';

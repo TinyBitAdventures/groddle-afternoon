@@ -87,7 +87,7 @@ import {
 } from '../teleportation.js?v=cbbc673f';
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { HOME_STREET_TSID } from '../homes.js?v=9484b948';
-import { readVisitScene } from '../neighbours-mp.js?v=eae26430';
+import { readVisitScene } from '../neighbours-mp.js?v=34833945';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';
 /** inc_teleportation.js 920-937: the cost is a share of your own energy tank (metabolics_get_max_energy). */

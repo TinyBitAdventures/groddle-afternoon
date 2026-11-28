@@ -27,13 +27,13 @@ import {
   cleanBagName,
   renamedTo,
   BAG_RENAME_HINT,
-} from '../public/js/bag-names.js?v=bba085e1';
-import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=38e4aea5';
+} from '../public/js/bag-names.js?v=a93d53c4';
+import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=d87ebfaa';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=93313aad';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=426f342b';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=32c27e2a';
-import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=42702eda';
+import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=725a0794';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=434e6d83';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=c8139d54';
+import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=ca401704';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -131,11 +131,14 @@ describe('which bags have Rename (grep -ln "verbs.rename" items/bag*.js)', () =>
   });
 
   it('every bag the pack opens is on it and has Rename; the rest have none', () => {
-    for (const cls of Object.keys(BAG_DEFS)) {
+    // The Greeter Badge is a bag the pack opens with no Rename (bag_greeter_badge.js has no verbs.rename).
+    const opens = Object.keys(BAG_DEFS).filter((cls) => cls !== 'bag_greeter_badge');
+    for (const cls of opens) {
       assert.ok(SOURCE_RENAMABLE_BAGS.includes(cls), cls);
       assert.equal(canRenameBag(cls), true, cls);
     }
-    assert.deepEqual([...RENAMABLE_BAGS].sort(), Object.keys(BAG_DEFS).sort());
+    assert.equal(canRenameBag('bag_greeter_badge'), false);
+    assert.deepEqual([...RENAMABLE_BAGS].sort(), opens.sort());
     for (const cls of ['bag_gift_box', 'bag_test_item', 'bag_furniture_cabinet', 'apple']) assert.equal(canRenameBag(cls), false, cls);
   });
 });

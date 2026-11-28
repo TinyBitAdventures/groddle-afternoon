@@ -20,9 +20,9 @@ import {
   roomFor,
   splitStacks,
   stackMaxOf,
-} from '../public/js/pack-slots.js?v=38e4aea5';
+} from '../public/js/pack-slots.js?v=d87ebfaa';
 import { STACKMAX } from '../public/js/pack-slots-data.js?v=800f664c';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=426f342b';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=434e6d83';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -45,8 +45,12 @@ describe('source constants', () => {
     for (const [cls, def] of Object.entries(BAG_DEFS)) {
       const src = readFileSync(join(GSJS, 'items', `${cls}.js`), 'utf8');
       const own = /function onCreate\(\)\{[^}]*?this\.capacity = (\d+);/.exec(src);
-      assert.ok(own, `${cls} onCreate`);
-      assert.equal(def.capacity, Number(own[1]), cls);
+      // The Greeter Badge has no onCreate: bag.js:1's capacity 16 stands.
+      if (cls === 'bag_greeter_badge') assert.ok(!own && def.capacity === 16, cls);
+      else {
+        assert.ok(own, `${cls} onCreate`);
+        assert.equal(def.capacity, Number(own[1]), cls);
+      }
       const limited = /function onCreate\(\)\{[^}]*?this\.is_limited = true;/.test(src) || /^var is_limited = true;/m.test(src);
       assert.equal(def.limited, limited, `${cls} is_limited`);
     }
