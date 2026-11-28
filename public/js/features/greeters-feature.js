@@ -438,7 +438,8 @@ function createSession(engine, client, { account = null } = {}) {
     publish();
     if (change === 'graduated') {
       // player.js setGreeterGraduate 2814-2815: the prompt, and a line in the greeters chat.
-      modal(GREETER_TEXT.graduated, [{ label: GREETER_TEXT.ok, value: 'ok' }]);
+      // prompts_add_simple (inc_prompts.js 37-49): a plain prompt with OK, not a modal.
+      engine.prompt?.({ text: GREETER_TEXT.graduated, choices: [{ label: GREETER_TEXT.ok, value: 'ok' }] });
       engine.query?.('groupsRefresh', engine)?.then?.(() => engine.query?.('chatSayIn', 'greeters', GREETER_TEXT.graduatedLine, engine));
       note('graduated');
     } else if (change === 'removed' && fromSite) {

@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=c4de1a3c';
 import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
-import { FEATURES } from '../public/js/features/index.js?v=2e7e61d0';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=9b4e4512';
+import { FEATURES } from '../public/js/features/index.js?v=430fdfab';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=be1f71cf';
 import {
   BADGE,
   GREETER_TEXT,
@@ -402,7 +402,9 @@ describe('opting in and out (ours), and the site\'s changes', () => {
     client.frame({ t: 'greeter_changed', gr: 'f' });
     await s.load();
     await tick();
-    assert.ok(engine.calls.prompts.some((p) => p.text === 'You did it! You can now unmute your Greeter Badge and fly solo. Thank you for all you do!'));
+    const did = engine.calls.prompts.find((p) => p.text === 'You did it! You can now unmute your Greeter Badge and fly solo. Thank you for all you do!');
+    assert.ok(did);
+    assert.ok(!did.modal, 'prompts_add_simple: a plain prompt, not a modal with a Quest heading');
     assert.deepEqual(said, [['greeters', 'I just graduated from the greeter training program!']]);
     site.set({ opted: false, graduated: true, why: 'barred', eligible: false });
     client.frame({ t: 'greeter_changed', gr: '' });
