@@ -42,8 +42,13 @@
  *   location can disassemble this ..."), with Engineering (59, 316), never
  *   while it ran (canUse 1011-1021), and with a warning when other players'
  *   things were still in it (verifyDisassemble 1568-1581: they are
- *   destroyed). Here taking it apart is "Pick up": it goes back in the pack
- *   whole, its tank with it, as the remake's machines are pack tools.
+ *   destroyed). Here "Pick up" puts it back in the pack whole, its tank with
+ *   it, as the remake's machines are pack tools; and (#781, Austin 2026-11-28)
+ *   Disassemble and Fully disassemble take it apart where it stands, the parts
+ *   and the stand landing in the pack (disassembleVerbs below). Glitch left the
+ *   stand standing, assembled, to be taken down and picked up on its own
+ *   (onUninstallPart replaceWith('machine_stand') 907-913, machine_stand.js
+ *   disassemble 425-505); here the stand comes with the parts.
  * - One job at a time: while it runs nobody else can use it ("Someone else
  *   is using this. N remaining.", use 655-660); the ingredients go in when
  *   the job starts (inc_making.js 306-308), the job takes count * wait_ms +
@@ -258,6 +263,12 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   collectFirst: 'Collect what is in the machine first.', // ours (use is hidden while yours waits, 664-668)
   othersInside: 'Are you sure you want to pick this up? The machine contains items belonging to other players that will be destroyed.', // fuelmaker.js:1573
   pickedUp: (label) => `You picked up the ${label}.`, // ours
+  // #781: machine_base disassemble / fully_disassemble on a placed machine (fuelmaker.js 46-105, 296-349).
+  disassembleVerb: 'Disassemble', // fuelmaker.js:297 "disassemble"
+  disassembleTip: (energy) => `Uninstall every part, back to a Machine Stand. Takes ${energy} energy; the fuel is lost.`, // ours, as the pack's (supply-feature)
+  fullVerb: 'Fully disassemble', // fuelmaker.js:47 "fully disassemble"
+  fullTip: 'Fully disassemble the machine. Takes 15 energy.', // fuelmaker.js:56, and the energy (75)
+  othersInsideApart: 'Are you sure you want to disassemble this? The machine contains items belonging to other players that will be destroyed.', // fuelmaker.js:1573
   ingredients: 'You need more ingredients.',
   offline: 'You need to be online to do that.',
   failed: 'That didn\'t work. Try again in a moment.',
@@ -452,9 +463,10 @@ export const tankOf = (m) => machineTank({ condition: { [m.classTsid]: { remaini
 
 /**
  * The verbs a placed machine offers `me`: use / collect / refuel (and Metal
- * Music) as a room machine's (machine-rooms roomMachineVerbs), plus Pick up
- * for the owner or a key-holder (fuelmaker.js disassemble 296-349).
- * ctx: { me, mayTake, learned, fuelCells, skillName, now, musicUpgrade, making (#247: a hand tool's job runs) }
+ * Music) as a room machine's (machine-rooms roomMachineVerbs), plus Pick up,
+ * Disassemble and Fully disassemble for the owner or a key-holder
+ * (fuelmaker.js 46-105, 296-349; disassembleVerbs).
+ * ctx: { me, mayTake, learned, fuelCells, skillName, now, musicUpgrade, making (#247: a hand tool's job runs), apart }
  */
 export function placedMachineVerbs(m, ctx = {}) {
   const me = String(ctx.me ?? 'you');
@@ -474,7 +486,42 @@ export function placedMachineVerbs(m, ctx = {}) {
     making: ctx.making === true,
   });
   if (ctx.mayTake) verbs.push(pickupVerb(m, { ...ctx, me, now, mine }));
+  if (ctx.mayTake) verbs.push(...disassembleVerbs(m, { ...ctx, me, now, mine }));
   return verbs;
+}
+
+/**
+ * #781 (Austin 2026-11-28: "Placed machines get Glitch's Disassemble, and Fully disassemble when you
+ * have the perk, where they stand"): machine_base disassemble (fuelmaker.js 296-349) and
+ * fully_disassemble (46-105) on a placed machine, offered to the owner or a key-holder only (the
+ * caller's mayTake: a visitor gets neither; Glitch showed them disabled, "Only the owner or a
+ * keyholder of this location can disassemble this ...", 322). In the source's order:
+ * - none in a machine room (isInCraftingAltar, 64 and 310);
+ * - none while your own output waits in it (getContentsForPlayer, 61-63 and 313-315);
+ * - Fully disassemble only with Master Exploder (engineering_disassemble_machine, 55);
+ * - Engineering (59, 316), then not while it runs (canUse 67-73, 324-330), then the energy (75, 332).
+ * `ctx.apart` is the pack's own check on the machine (supply-feature machineDisassemblyCheck:
+ * { one, full }, full null without the card): its energy, and a take-apart already under way.
+ * The machine comes off the floor into the pack and is taken apart there, as the pack's Disassemble
+ * does: one Disassemble uninstalls every part (15 energy each), Fully disassemble all at once for 15,
+ * and the parts land in the pack (onUninstallPart createItemFromSource, 894-933).
+ */
+export function disassembleVerbs(m, ctx = {}) {
+  if (isRoomPlace(m.place)) return [];
+  if (ctx.mine) return [];
+  const learned = Array.isArray(ctx.learned) ? ctx.learned : [];
+  const running = jobRunning(m.job, ctx.now);
+  const row = (id, label, tooltip, check) => {
+    let reason = '';
+    if (!learned.includes(ASSEMBLY_SKILL)) reason = HOME_MACHINE_TEXT.engineering;
+    else if (running) reason = m.job.user === String(ctx.me) ? HOME_MACHINE_TEXT.stillRunning : HOME_MACHINE_TEXT.someoneElse;
+    else if (check && !check.ok) reason = check.msg || HOME_MACHINE_TEXT.failed;
+    return { id, label, sort: id === 'machine_disassemble' ? 52 : 50, tooltip, enabled: !reason, reason, durationMs: 0 };
+  };
+  const one = ctx.apart?.one || null;
+  const out = [row('machine_disassemble', HOME_MACHINE_TEXT.disassembleVerb, HOME_MACHINE_TEXT.disassembleTip(one?.energy ?? 45), one)];
+  if (ctx.apart?.full) out.push(row('machine_disassemble_full', HOME_MACHINE_TEXT.fullVerb, HOME_MACHINE_TEXT.fullTip, ctx.apart.full));
+  return out;
 }
 
 function pickupVerb(m, ctx) {

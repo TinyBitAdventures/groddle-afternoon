@@ -806,6 +806,7 @@
     "ours: // #774: ours, the words a cultivation gets for the same": "machine-back-yard-clearances",
     "ours: => `You put your ${label} down here.`, // ours": "remake-copy",
     "ours: Ours: machines one home street keeps (the site keeps": "ours-home-machines",
+    "ours: Takes ${energy} energy; the fuel is lost.`, // ours, as the pack's": "placed-machine-disassemble-whole",
     "ours: `${name} made something at your ${label}.`, // ours": "remake-copy",
     "ours: not let go on a cultivation in the back yard (ours).": "machine-back-yard-clearances",
     "ours: set down on a cultivation in the back yard (ours: see": "machine-back-yard-clearances",
@@ -1176,6 +1177,10 @@
     "ours: none: \"You don't have a lot in the Quarter.\", // ours": "shared-quarter-lots",
     "ours: yours! Its front leads to your home street.`, // ours": "shared-quarter-lots",
     "remake-own: * The remake's own (inventions:": "shared-quarter-lots"
+  },
+  "public/js/quest-armed.js": {
+    "ours: * Here the row says the first half is done (ours: Glitch's log had no such line) and its bar": "order-gated-quest-rows",
+    "ours: What a row says once its first half is done (ours, plain player words).": "order-gated-quest-rows"
   },
   "public/js/quest-instance.js": {
     "remake-own: you stuck?\" wait stop while you are away (the remake's choice: Glitch's ran on,": "ours-quest-instance"

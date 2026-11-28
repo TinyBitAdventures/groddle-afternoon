@@ -6868,7 +6868,7 @@
   },
   {
    "id": "pit-stop-machine-room-hint",
-   "title": "Machine Shop Pit Stop: one help line in the quest log and on the Machine Stand page, \"Use a machine you've built and set down yourself; machine room machines can't be taken apart.\"",
+   "title": "Machine Shop Pit Stop: one help line in the quest log and on the Machine Stand page, \"Assemble a machine first, then take it apart, all inside the 2 minutes. A machine you've set down can be taken apart where it stands; machine room machines can't.\"",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -7085,6 +7085,51 @@
    "why": "Glitch's collector and milker drop was their place (butterfly_milker.js / meat_collector.js verbs.drop 51-93), but a Magic Stick's drop was takeable's: the stick lay unplaced until its own Place verb (magic_pig_stick.js verbs.place 40-100, ok_states in_location). Ours: Drop places a stick when Place would (Herdkeeping, one of its kind in the location), and an old stick stack at home is placed on load the same way; one that cannot be placed stays a stack.",
    "ruling": "Austin 2026-11-28: sticks keep as built (dropping one at home places it).",
    "rows": []
+  },
+  {
+   "id": "order-gated-quest-rows",
+   "title": "An order-gated quest row says its first half is done (\"Machine assembled: now take it apart\", \"Munched in Aranna: it counts when the purple wears off\"), its bar at half",
+   "kind": "UI",
+   "status": "kept",
+   "ruling": "Austin 2026-11-28 (#781 trace calls): the quest row shows the assembled half; Purple Journey's order the same",
+   "where": [
+    {
+     "file": "public/js/quest-armed.js",
+     "symbol": "ARMED_STEPS"
+    },
+    {
+     "file": "public/js/quests.js",
+     "symbol": "getQuestProgress"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "drawQuestLogCard"
+    }
+   ],
+   "why": "Report #781: Machine Shop Pit Stop counts a take-apart only after an assembly (engineering_assemble_machine.js 65-89) and A Purple Journey North counts the purple wearing off only after a munch in Aranna (catalog_buffs.js 1942). Glitch kept the first half in the quest instance and the log never showed it; a player who did the halves the other way round saw 0/1 and no reason. The words are ours.",
+   "rows": [
+    "G443"
+   ]
+  },
+  {
+   "id": "placed-machine-disassemble-whole",
+   "title": "Disassemble on a placed machine takes every part off in one go and puts the parts and the Machine Stand in the pack",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-machines.js",
+     "symbol": "disassembleVerbs"
+    },
+    {
+     "file": "public/js/features/home-machines-feature.js",
+     "symbol": "takeApart"
+    }
+   ],
+   "why": "Report #781 (Austin 2026-11-28: placed machines get Glitch's Disassemble and Fully disassemble where they stand). Glitch's Disassemble uninstalled one part (15 energy, then Pick up for 5 to take it), and left the assembled Machine Stand standing where the machine was, to be taken down and picked up on its own (fuelmaker.js 296-420, onUninstallPart 894-933, machine_stand.js 425-505). The remake has no standing stand and its pack Disassemble already takes every part at 15 energy each, so a placed machine does the same: the parts land in the pack as Glitch's did, and the stand comes with them.",
+   "rows": [
+    "G443"
+   ]
   }
  ]
 }
