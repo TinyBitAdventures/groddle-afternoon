@@ -41,6 +41,7 @@ use Minn\Content\Reader;
 use Minn\Content\Site;
 use Minn\Db;
 use Minn\Extension\Seams;
+use Minn\Http\Fake;
 use Minn\Http\Method;
 use Minn\Http\Request;
 use Minn\RestError;
@@ -115,7 +116,22 @@ try {
 
     $caps = Capabilities::fromDb($db);
     $request = static fn (Method $method, string $path, mixed $body = null): Request => new Request($method, $path, [], [], [], $body === null ? '' : (string) json_encode($body), true, 'groddle.test');
-    $seams = static fn (int $who, Request $r): Seams => new Seams($db, $site, $r, Reader::forUser($who, $caps, '', 'token-' . $who));
+    // The realtime server, faked: every signed call is kept (RealtimeCall greeter on each change made for someone else).
+    $server = new Fake(['*' => ['status' => 'sent']]);
+    $seams = static fn (int $who, Request $r): Seams => new Seams($db, $site, $r, Reader::forUser($who, $caps, '', 'token-' . $who), $server->http());
+    $calls = static function () use ($server): array {
+        $out = [];
+        foreach ($server->sent() as $o) {
+            parse_str((string) parse_url($o->url, PHP_URL_QUERY), $q);
+            $signed = false;
+            foreach ($o->headers as $k => $v) {
+                $line = is_int($k) ? $v : "{$k}: {$v}";
+                $signed = $signed || stripos($line, 'x-groddle-service:') === 0;
+            }
+            $out[] = ['call' => $q['call'] ?? null, 'body' => json_decode((string) $o->body, true), 'signed' => $signed];
+        }
+        return $out;
+    };
     $answer = static function (Closure $call): array {
         try {
             $r = $call();
@@ -240,6 +256,9 @@ try {
         return ['max' => $body['max'] ?? null, 'greeters' => $body['channels']['greeters'] ?? null, 'c' => $watch['c'] ?? null, 'gr' => $watch['gr'] ?? null];
     };
     $out['groups'] = ['seed' => $groupsOf(SEED), 'mo' => $groupsOf(MO), 'bea' => $groupsOf(BEA)];
+
+    // == What the realtime server was told: each graduation and removal, as it happened ==
+    $out['told'] = $calls();
 
     // __MORE__
 } finally {

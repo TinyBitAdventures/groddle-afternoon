@@ -160,4 +160,12 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
     assert.deepEqual(r.groups.mo, { max: 21, greeters: true, c: 'global,help,greeters', gr: 't' }, 'a trainee');
     assert.deepEqual(r.groups.bea, { max: 20, greeters: false, c: 'global,newbie', gr: null });
   });
+  it('the realtime server is told, signed, each time the site changes someone else\'s greeting', () => {
+    assert.deepEqual(r.told.filter((c) => c.call === 'greeter'), [
+      { call: 'greeter', body: { player: 940, gr: 'f' }, signed: true }, // graduated
+      { call: 'greeter', body: { player: 947, gr: '' }, signed: true }, // three Meh.s
+      { call: 'greeter', body: { player: 950, gr: '' }, signed: true }, // blocked
+      { call: 'greeter', body: { player: 951, gr: '' }, signed: true }, // reported
+    ]);
+  });
 });
