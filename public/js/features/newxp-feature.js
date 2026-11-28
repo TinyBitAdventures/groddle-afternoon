@@ -4352,6 +4352,19 @@ export const newxpFeature = {
   },
 
   /**
+   * Feat cards wait for the tutorial's end (features/solo-feats-feature.js holds them, never drops
+   * them). players/inc_feats.js feats_increment 42-43 counted nothing before has_blown_conch, the
+   * Conch blown after The Last Pilgrimage of Esquibeth (items/conch.js 439, 529), so no Feat line
+   * or Feat badge (Feat First, Quick on Your Feat) ever came during the intro. The remake opens the
+   * Feats to every save (js/solo-feats.js ACTIVE FEATS), so what is earned now is shown later.
+   * Same window as holdQuestOffers.
+   */
+  holdFeatCards(engine) {
+    if (pendingStage || active()) return true;
+    return isNewxpSceneTsid(engine?.streetTsid) ? true : null;
+  },
+
+  /**
    * G938: the street the tutorial set this player down on when they left Gentle Island (player.js
    * teleportHome's newxp exit, or the one a G401 rescue moved them to), or null before that. It is
    * a start street for features/musicblocks-feature.js, as Glitch's greeting locations were.

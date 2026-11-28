@@ -115,6 +115,7 @@ import {
   featEventIncrements,
   featRows,
   featSummary,
+  holdFeatNotice,
   incrementFeat,
   isFeatComplete,
   normalizeSoloFeatState,
@@ -123,6 +124,7 @@ import {
   reopensAt,
   resetPending,
   streakCheck,
+  takeHeldNotices,
   takePending,
 } from '../solo-feats.js?v=2224a7a6';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
@@ -263,11 +265,41 @@ function reopenDue(engine, now = Date.now()) {
 
 // —— Increments ———————————————————————————————————————————————————————————
 
-/** Announce one incrementFeat result: badges, vog_text, the rock. */
+/**
+ * Announce one incrementFeat result: badges, vog_text, the rock. While Feat cards are held (the
+ * tutorial: newxp holdFeatCards; js/solo-feats.js HELD FEAT CARDS) the contribution is counted and
+ * its announcement waits in state.held for releaseHeld.
+ */
 function settle(engine, res) {
   if (!res.counted) return 0;
-  const f = FEAT_BY_ID[res.featId];
   last = `${res.featId}:+${res.amount}:${res.value}/${res.goal}${res.completed ? ':complete' : ''}`;
+  if (engine.featCardsHeld?.()) {
+    holdFeatNotice(state, res);
+    last += ':held';
+  } else {
+    announce(engine, res);
+  }
+  render();
+  engine.save?.();
+  publish(engine);
+  return res.amount;
+}
+
+/** The held announcements, oldest first, once nothing holds Feat cards. */
+function releaseHeld(engine) {
+  if (!state.held?.length || engine.featCardsHeld?.()) return 0;
+  const list = takeHeldNotices(state);
+  for (const n of list) announce(engine, n);
+  last = `released:${list.length}`;
+  render();
+  engine.save?.();
+  publish(engine);
+  return list.length;
+}
+
+function announce(engine, res) {
+  const f = FEAT_BY_ID[res.featId];
+  if (!f) return;
   if (res.vogText) {
     engine.pushActivity?.(res.vogText);
     // The Last Feat chain already toasts its own first contribution (game.js handleFeatResult).
@@ -294,10 +326,6 @@ function settle(engine, res) {
   // Badges after the Feat's own screen, so the award queue shows it first.
   for (const { counter, amount } of res.counters) engine.achievement?.(counter, amount);
   for (const id of res.grants) engine.grantAchievement?.(id);
-  render();
-  engine.save?.();
-  publish(engine);
-  return res.amount;
 }
 
 function increment(engine, featId, amount, opts = {}) {
@@ -740,7 +768,8 @@ function startedRun(run) {
 function createMp(engine, client) {
   let offset = 0;
   // synced: this connection has heard today's Feat (feat_state); owed reports wait for it (G968).
-  const s = { client, run: null, last: null, sent: 0, lastReason: '', applying: new Set(), synced: false, get offset() { return offset; } };
+  // held: feat_first / feat_reward waiting while Feat cards are held (unacked, so a reload is sent them again).
+  const s = { client, run: null, last: null, sent: 0, lastReason: '', applying: new Set(), held: new Map(), synced: false, get offset() { return offset; } };
   const clock = (msg) => {
     if (Number(msg?.now) > 0) offset = Number(msg.now) - Date.now();
   };
@@ -833,10 +862,31 @@ function createMp(engine, client) {
   return s;
 }
 
+/**
+ * Feat cards held (the tutorial): a feat_first / feat_reward not yet applied waits, unacked (the
+ * server sends it again on every sync), and is applied when the hold lifts (releaseHeldMp).
+ */
+function holdMp(engine, s, id, msg, apply) {
+  if (!engine.featCardsHeld?.() || (apply === applyFirst ? mpLists.applied : mpLists.rewarded).includes(id)) return false;
+  s.held?.set(id, { msg, apply });
+  engine.setData?.('mpFeatHeld', s.held?.size || 0);
+  return true;
+}
+
+function releaseHeldMp(engine) {
+  if (!mp?.held?.size || engine.featCardsHeld?.()) return 0;
+  const list = [...mp.held.values()];
+  mp.held.clear();
+  engine.setData?.('mpFeatHeld', 0);
+  for (const { msg, apply } of list) apply(engine, mp, msg).catch?.((err) => console.warn('feat held', err));
+  return list.length;
+}
+
 /** feat_first (inc_feats.js 53-84): the first contribution's badges and the vog_text, applied once. */
 async function applyFirst(engine, s, msg) {
   const id = String(msg.id || '');
   if (!/^feat-f-[a-z0-9-]{1,32}$/.test(id) || s.applying.has(id)) return;
+  if (holdMp(engine, s, id, msg, applyFirst)) return;
   if (mpLists.applied.includes(id)) {
     if (await persist(engine)) s.client.send('feat_ack', { id });
     return;
@@ -882,6 +932,7 @@ function payout(engine, r) {
 async function applyReward(engine, s, msg) {
   const id = String(msg.id || '');
   if (!/^feat-r-[a-z0-9-]{1,32}$/.test(id) || s.applying.has(id)) return;
+  if (holdMp(engine, s, id, msg, applyReward)) return;
   if (mpLists.rewarded.includes(id)) {
     if (await persist(engine)) s.client.send('feat_ack', { id });
     return;
@@ -1131,6 +1182,9 @@ export const soloFeatsFeature = {
       publish(engine);
     }
     runFeedAutoplay(engine, now);
+    // Feat cards held through the tutorial come once it has ended (newxp holdFeatCards).
+    if (state.held?.length) releaseHeld(engine);
+    if (mp?.held?.size) releaseHeldMp(engine);
     if (now < pollAt) return;
     pollAt = now + POLL_MS;
     poll(engine);

@@ -15083,6 +15083,8 @@ const engine = {
   /** True while a feature holds the Magic Rock quiet (rook attack, Naraka, meditation). */
   // R58 (#771): every feature's hold counts (features.held asks them all; the first answer alone missed newxp's).
   questOffersHeld: () => startHeld() || features.held('holdQuestOffers', engine),
+  /** Feat cards (a contribution's line, its badges, Feat Completed!) wait while a feature holds them (the tutorial, newxp holdFeatCards). */
+  featCardsHeld: () => features.held('holdFeatCards', engine),
   /** STARTCARD: resolves once the player has left the start card (familiar-dialog-feature waits on it). */
   afterStart: () => afterStart(),
   /** A quest offer: the recovered beats, then accept / decline. `inLog` opens it inside the Quests dialog (G225). */

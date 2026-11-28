@@ -433,6 +433,50 @@ const int = (v) => {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 };
 
+/**
+ * HELD FEAT CARDS. players/inc_feats.js feats_increment 42-43 counted nothing until the player had
+ * blown the Conch (has_blown_conch, after The Last Pilgrimage of Esquibeth), so no Feat line or Feat
+ * badge came during the intro. Here the Feats are open to every save (ACTIVE FEATS), so a
+ * contribution made while a feature holds Feat cards (the tutorial: newxp holdFeatCards) is counted
+ * at once and its announcement (the vog_text, Feat Completed! with its rock, the badges) waits in
+ * state.held, saved with the slice, until the hold lifts. HELD_MAX keeps the list small.
+ */
+export const HELD_MAX = 60;
+
+/** PURE: what a counted contribution announces, kept to be shown later (state.held). */
+export function heldNotice(res) {
+  return {
+    featId: String(res?.featId || ''),
+    amount: int(res?.amount),
+    value: int(res?.value),
+    goal: int(res?.goal),
+    completed: res?.completed === true,
+    vogText: typeof res?.vogText === 'string' ? res.vogText.slice(0, 400) : '',
+    counters: (Array.isArray(res?.counters) ? res.counters : [])
+      .filter((c) => c && typeof c.counter === 'string' && c.counter.length <= 80 && int(c.amount))
+      .map((c) => ({ counter: c.counter, amount: int(c.amount) })),
+    grants: (Array.isArray(res?.grants) ? res.grants : []).filter((g) => typeof g === 'string' && g.length <= 60),
+  };
+}
+
+/** PURE: hold one contribution's announcement (oldest first; past HELD_MAX the oldest line goes, never a rock or badge). */
+export function holdFeatNotice(state, res) {
+  if (!res?.counted || !FEAT_BY_ID[res.featId]) return state;
+  state.held = [...(state.held || []), heldNotice(res)];
+  while (state.held.length > HELD_MAX) {
+    const i = state.held.findIndex((n) => !n.completed && !n.counters.length && !n.grants.length);
+    state.held.splice(i < 0 ? 0 : i, 1);
+  }
+  return state;
+}
+
+/** PURE: take every held announcement out of state, oldest first. */
+export function takeHeldNotices(state) {
+  const list = Array.isArray(state?.held) ? state.held : [];
+  state.held = [];
+  return list;
+}
+
 export function createSoloFeatState() {
   return normalizeSoloFeatState({});
 }
@@ -477,6 +521,10 @@ export function normalizeSoloFeatState(seed = {}) {
     rocks: int(seed?.rocks),
     questBase: base(seed?.questBase),
     qurazyBase: base(seed?.qurazyBase),
+    held: (Array.isArray(seed?.held) ? seed.held : [])
+      .filter((n) => n && typeof n === 'object' && FEAT_BY_ID[n.featId])
+      .map((n) => heldNotice({ ...n, completed: n.completed === true }))
+      .slice(-HELD_MAX),
   };
 }
 
