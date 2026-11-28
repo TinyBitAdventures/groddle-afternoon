@@ -42,13 +42,14 @@
  *   location can disassemble this ..."), with Engineering (59, 316), never
  *   while it ran (canUse 1011-1021), and with a warning when other players'
  *   things were still in it (verifyDisassemble 1568-1581: they are
- *   destroyed). Here "Pick up" puts it back in the pack whole, its tank with
- *   it, as the remake's machines are pack tools; and (#781, Austin 2026-11-28)
- *   Disassemble and Fully disassemble take it apart where it stands, the parts
- *   and the stand landing in the pack (disassembleVerbs below). Glitch left the
- *   stand standing, assembled, to be taken down and picked up on its own
- *   (onUninstallPart replaceWith('machine_stand') 907-913, machine_stand.js
- *   disassemble 425-505); here the stand comes with the parts.
+ *   destroyed). Here "Pick up" puts an assembled one back in the pack whole,
+ *   its tank with it, as the remake's machines are pack tools; and
+ *   (#781, Austin 2026-11-28: "as Glitch did") it comes apart where it
+ *   stands, as Glitch's did (APART below): Disassemble loosens one part,
+ *   Pick up takes that part to the pack, and when the last one is off the
+ *   assembled Machine Stand stands there, to be taken down (Disassemble) and
+ *   picked up on its own; Fully disassemble (Master Exploder) takes every
+ *   part off at once.
  * - One job at a time: while it runs nobody else can use it ("Someone else
  *   is using this. N remaining.", use 655-660); the ingredients go in when
  *   the job starts (inc_making.js 306-308), the job takes count * wait_ms +
@@ -111,7 +112,8 @@ import {
   secondsToString,
   tankFuel,
 } from './machine-rooms.js?v=df4ab767';
-import { ASSEMBLY_SKILL, FUEL_PER_CELL, MAX_FUEL, isMachine } from './machines.js?v=93a736f2';
+import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine } from './machines.js?v=93a736f2';
+import { hasMasterExploder, machinePartInstallMs } from './imagination-effects.js?v=70169933';
 import { INTERIOR, interiorBounds } from './home-decor.js?v=3a84d959';
 import { machineRoomLayout } from './machine-rooms.js?v=df4ab767';
 import { housePlace, isHousePlace } from './home-floors.js?v=73a434ce';
@@ -263,11 +265,18 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   collectFirst: 'Collect what is in the machine first.', // ours (use is hidden while yours waits, 664-668)
   othersInside: 'Are you sure you want to pick this up? The machine contains items belonging to other players that will be destroyed.', // fuelmaker.js:1573
   pickedUp: (label) => `You picked up the ${label}.`, // ours
-  // #781: machine_base disassemble / fully_disassemble on a placed machine (fuelmaker.js 46-105, 296-349).
+  // #781: machine_base disassemble / fully_disassemble / pick up on a placed machine (fuelmaker.js 46-420)
+  // and machine_part_base disassemble / pick up on the Machine Stand left standing (machine_stand.js 114-505).
   disassembleVerb: 'Disassemble', // fuelmaker.js:297 "disassemble"
-  disassembleTip: (energy) => `Uninstall every part, back to a Machine Stand. Takes ${energy} energy; the fuel is lost.`, // ours, as the pack's (supply-feature)
+  disassembleTip: 'Uninstall the next part. Takes 15 energy', // fuelmaker.js:306
   fullVerb: 'Fully disassemble', // fuelmaker.js:47 "fully disassemble"
-  fullTip: 'Fully disassemble the machine. Takes 15 energy.', // fuelmaker.js:56, and the energy (75)
+  fullTip: 'Fully disassemble the machine', // fuelmaker.js:56
+  partVerb: 'Pick up', // fuelmaker.js:352 "pick up"
+  partTip: 'Pick up the last part. Takes 5 energy', // fuelmaker.js:360
+  partPicked: (label) => `You picked up ${/^[AEIOU]/i.test(label) ? 'an' : 'a'} ${label}`, // fuelmaker.js:934 (the part's name with its article)
+  standDisassembleTip: 'Uninstall the Machine Stand. Takes 15 energy', // machine_stand.js:434
+  standPickupTip: 'Put it in your pack', // machine_stand.js:124
+  energy: "You don't have enough energy to do that!", // fuelmaker.js:75, :332
   othersInsideApart: 'Are you sure you want to disassemble this? The machine contains items belonging to other players that will be destroyed.', // fuelmaker.js:1573
   ingredients: 'You need more ingredients.',
   offline: 'You need to be online to do that.',
@@ -433,7 +442,7 @@ export function normalizeMachine(raw, offset = 0) {
   if (!raw || typeof raw !== 'object') return null;
   const id = String(raw.id || '');
   const classTsid = String(raw.class ?? raw.classTsid ?? '');
-  if (!/^hm-[0-9a-f]{16}$/.test(id) || !isHomeMachineClass(classTsid)) return null;
+  if (!/^hm-[0-9a-f]{16}$/.test(id) || !(isHomeMachineClass(classTsid) || classTsid === MACHINE_STAND)) return null;
   const job = raw.job && typeof raw.job === 'object' && Number.isFinite(Number(raw.job.ready ?? raw.job.readyAt))
     ? {
       user: String(raw.job.user ?? ''),
@@ -455,6 +464,10 @@ export function normalizeMachine(raw, offset = 0) {
     music: raw.music !== false,
     job,
     waiting: Array.isArray(raw.waiting) ? raw.waiting.map((u) => String(u)) : [],
+    // #781: how far it is built (current_step_id: 4 assembled, 3 and 2 a part or two off; the
+    // stand 1 standing, 0 folded) and whether its top part sits loose (placing_part_step).
+    step: apartStep(classTsid, raw.step),
+    loose: classTsid !== MACHINE_STAND && (raw.loose === true || raw.loose === 1),
   };
 }
 
@@ -463,14 +476,16 @@ export const tankOf = (m) => machineTank({ condition: { [m.classTsid]: { remaini
 
 /**
  * The verbs a placed machine offers `me`: use / collect / refuel (and Metal
- * Music) as a room machine's (machine-rooms roomMachineVerbs), plus Pick up,
- * Disassemble and Fully disassemble for the owner or a key-holder
- * (fuelmaker.js 46-105, 296-349; disassembleVerbs).
- * ctx: { me, mayTake, learned, fuelCells, skillName, now, musicUpgrade, making (#247: a hand tool's job runs), apart }
+ * Music) as a room machine's (machine-rooms roomMachineVerbs), plus Pick up
+ * and the taking-apart verbs for the owner or a key-holder (apartVerbs).
+ * ctx: { me, mayTake, learned, fuelCells, skillName, now, musicUpgrade, making (#247: a hand tool's job runs),
+ *        upgrades, energy, busy (#781) }
  */
 export function placedMachineVerbs(m, ctx = {}) {
   const me = String(ctx.me ?? 'you');
   const now = Number.isFinite(ctx.now) ? ctx.now : Date.now();
+  // #781: a machine part way apart, or the stand left standing, has only the taking-apart verbs.
+  if (!isAssembled(m)) return ctx.mayTake ? apartVerbs(m, { ...ctx, me, now }) : [];
   const job = m.job ? { ...m.job, user: m.job.user } : null;
   const mine = m.waiting.includes(me);
   const verbs = roomMachineVerbs(m.classTsid, tankOf(m), {
@@ -486,43 +501,147 @@ export function placedMachineVerbs(m, ctx = {}) {
     making: ctx.making === true,
   });
   if (ctx.mayTake) verbs.push(pickupVerb(m, { ...ctx, me, now, mine }));
-  if (ctx.mayTake) verbs.push(...disassembleVerbs(m, { ...ctx, me, now, mine }));
+  if (ctx.mayTake) verbs.push(...apartVerbs(m, { ...ctx, me, now, mine }));
   return verbs;
 }
 
+/* ------------------------------------------------------------------ */
+/* #781: taken apart where it stands, as Glitch did                      */
+/* ------------------------------------------------------------------ */
+
 /**
- * #781 (Austin 2026-11-28: "Placed machines get Glitch's Disassemble, and Fully disassemble when you
- * have the perk, where they stand"): machine_base disassemble (fuelmaker.js 296-349) and
- * fully_disassemble (46-105) on a placed machine, offered to the owner or a key-holder only (the
- * caller's mayTake: a visitor gets neither; Glitch showed them disabled, "Only the owner or a
- * keyholder of this location can disassemble this ...", 322). In the source's order:
- * - none in a machine room (isInCraftingAltar, 64 and 310);
- * - none while your own output waits in it (getContentsForPlayer, 61-63 and 313-315);
- * - Fully disassemble only with Master Exploder (engineering_disassemble_machine, 55);
- * - Engineering (59, 316), then not while it runs (canUse 67-73, 324-330), then the energy (75, 332).
- * `ctx.apart` is the pack's own check on the machine (supply-feature machineDisassemblyCheck:
- * { one, full }, full null without the card): its energy, and a take-apart already under way.
- * The machine comes off the floor into the pack and is taken apart there, as the pack's Disassemble
- * does: one Disassemble uninstalls every part (15 energy each), Fully disassemble all at once for 15,
- * and the parts land in the pack (onUninstallPart createItemFromSource, 894-933).
+ * Austin 2026-11-28 ("Placed machines get Glitch's Disassemble, and Fully disassemble when you have the
+ * perk, where they stand", then "as Glitch did"). The source, machine_base (fuelmaker.js; blockmaker,
+ * metalmaker and woodworker.js alike) and machine_part_base (machine_stand.js):
+ * - disassemble (296-349): 15 energy, an uninstalling overlay of 2000 ms (1000 with
+ *   engineering_reduce_time, onDisassemble 1305-1355), then the top part sits loose on the machine
+ *   (onDisassemblePart 814-841: placing_part_step 2, state <part>1Hold, its sound). Taking the engine-end
+ *   part off ends `is_assembled`; what was in the machine is gone (delete this.contents, 1306).
+ * - pick up (351-420): only while a part sits loose; 5 energy; the part goes to the pack
+ *   (onUninstallPart 894-933: createItemFromSource, "You picked up a ..."), and the machine is a step
+ *   less built (state <part>2Hold). The last one off (step 2) leaves the Machine Stand standing,
+ *   assembled, where the machine was (replaceWith('machine_stand'), stand.is_assembled, stand2Hold), and
+ *   counts machines_disassembled for the machine (achievements_increment, 914-916).
+ * - fully_disassemble (46-105): an assembled machine only, with Master Exploder; 15 energy; an overlay of
+ *   6600 ms (onFullyDisassemble 1357-1401) through which every part comes off and goes to the pack
+ *   (checkAutoDisassemble 1039-1053), down to the standing stand.
+ * - The standing stand (machine_stand.js): disassemble (425-505: 15 energy, 2000 ms, onDisassembleStand
+ *   916-921: folded, state start, STAND1) and only then pick up (114-134, canPickup 836-848: "It is
+ *   assembled." while it stands; 5 energy, onPickup 929-932).
+ * Each in the source's order of conditions: none in a machine room (isInCraftingAltar, 64 and 310: a
+ * machine there is never taken apart), none while your own output waits in it (61-63, 313-315),
+ * Engineering (59, 316), not while it runs (canUse 67-73, 324-330), the energy (75, 332, 377, 448). Only
+ * the owner or a key-holder of the home (322, 373, 444): a visitor gets none of them here (Glitch showed
+ * them disabled). Not here: putting parts back on where it stands (place, add component, assemble_*):
+ * a part picked up is assembled again from the pack, as the remake assembles machines.
  */
-export function disassembleVerbs(m, ctx = {}) {
+export const APART_ENERGY = 15; // fuelmaker.js:75, :332; machine_stand.js:448
+export const PART_PICKUP_ENERGY = 5; // fuelmaker.js:377; machine_stand.js canPickup 845
+export const FULL_APART_MS = 6600; // fuelmaker.js onFullyDisassemble 1380
+export const STAND_APART_MS = 2000; // machine_stand.js:493
+
+/** current_step_id within its range: a machine 2..4 (4 assembled), the stand 0..1 (1 standing). */
+export function apartStep(classTsid, step) {
+  const n = Math.floor(Number(step));
+  if (classTsid === MACHINE_STAND) return n === 0 ? 0 : 1;
+  return Number.isFinite(n) && n >= 2 && n <= 4 ? n : 4;
+}
+
+export const isStandRow = (m) => m?.classTsid === MACHINE_STAND;
+/** A machine whole and working: every part on, none loose (is_assembled). */
+export const isAssembled = (m) => Boolean(m) && isHomeMachineClass(m.classTsid) && apartStep(m.classTsid, m.step) === 4 && !m.loose;
+
+/** The part that comes off next (or sits loose): the one current_step_id installed last (getPreviousPartClass). */
+export function partOff(m) {
+  const parts = MACHINE_ASSEMBLIES[m?.classTsid]?.parts;
+  return parts ? parts[apartStep(m.classTsid, m.step) - 2] : null;
+}
+
+/** That part's coming-off sound (onDisassemblePart's announce_sound_to_all), or ''. */
+export function partOffSound(m) {
+  const at = apartStep(m?.classTsid, m?.step) - 2;
+  return MACHINE_PART_SOUNDS[m?.classTsid]?.[at]?.[2] || '';
+}
+
+/**
+ * The still a placed row shows when it is not whole (machine-art-sheets MACHINE_APART_SHEETS: a machine's
+ * part loose at step 4, step 3, loose at 3, step 2, loose at 2; the stand standing, folded), or -1.
+ */
+export function apartFrame(m) {
+  if (!m || isAssembled(m)) return -1;
+  const step = apartStep(m.classTsid, m.step);
+  if (isStandRow(m)) return step === 1 ? 0 : 1;
+  if (!isHomeMachineClass(m.classTsid)) return -1;
+  return (4 - step) * 2 + (m.loose ? 0 : -1);
+}
+
+export function apartLabel(m) {
+  return isStandRow(m) ? 'Machine Stand' : machineLabel(m?.classTsid);
+}
+
+const verbRow = (id, label, tooltip, reason, durationMs, sort) => ({ id, label, sort, tooltip, enabled: !reason, reason, durationMs });
+
+/**
+ * The taking-apart verbs a placed row offers the owner or a key-holder (see APART above).
+ * ctx: { me, now, mine, learned, upgrades, energy, busy }: busy, another act of yours on it under way.
+ */
+export function apartVerbs(m, ctx = {}) {
   if (isRoomPlace(m.place)) return [];
-  if (ctx.mine) return [];
   const learned = Array.isArray(ctx.learned) ? ctx.learned : [];
-  const running = jobRunning(m.job, ctx.now);
-  const row = (id, label, tooltip, check) => {
-    let reason = '';
-    if (!learned.includes(ASSEMBLY_SKILL)) reason = HOME_MACHINE_TEXT.engineering;
-    else if (running) reason = m.job.user === String(ctx.me) ? HOME_MACHINE_TEXT.stillRunning : HOME_MACHINE_TEXT.someoneElse;
-    else if (check && !check.ok) reason = check.msg || HOME_MACHINE_TEXT.failed;
-    return { id, label, sort: id === 'machine_disassemble' ? 52 : 50, tooltip, enabled: !reason, reason, durationMs: 0 };
+  const energy = Number(ctx.energy) || 0;
+  const reasonFor = (cost) => {
+    if (!learned.includes(ASSEMBLY_SKILL)) return HOME_MACHINE_TEXT.engineering;
+    if (ctx.busy) return HOME_MACHINE_TEXT.stillRunning;
+    if (jobRunning(m.job, ctx.now)) return m.job.user === String(ctx.me) ? HOME_MACHINE_TEXT.stillRunning : HOME_MACHINE_TEXT.someoneElse;
+    return energy <= cost ? HOME_MACHINE_TEXT.energy : '';
   };
-  const one = ctx.apart?.one || null;
-  const out = [row('machine_disassemble', HOME_MACHINE_TEXT.disassembleVerb, HOME_MACHINE_TEXT.disassembleTip(one?.energy ?? 45), one)];
-  if (ctx.apart?.full) out.push(row('machine_disassemble_full', HOME_MACHINE_TEXT.fullVerb, HOME_MACHINE_TEXT.fullTip, ctx.apart.full));
+  if (isStandRow(m)) {
+    if (apartStep(m.classTsid, m.step) === 1) return [verbRow('machine_disassemble', HOME_MACHINE_TEXT.disassembleVerb, HOME_MACHINE_TEXT.standDisassembleTip, reasonFor(APART_ENERGY), STAND_APART_MS, 53)];
+    return [verbRow('machine_part_pickup', HOME_MACHINE_TEXT.partVerb, HOME_MACHINE_TEXT.standPickupTip, reasonFor(PART_PICKUP_ENERGY), 0, 50)];
+  }
+  if (!isHomeMachineClass(m.classTsid)) return [];
+  if (m.loose) return [verbRow('machine_part_pickup', HOME_MACHINE_TEXT.partVerb, HOME_MACHINE_TEXT.partTip, reasonFor(PART_PICKUP_ENERGY), 0, 53)];
+  if (ctx.mine) return [];
+  const upgrades = Array.isArray(ctx.upgrades) ? ctx.upgrades : [];
+  const out = [verbRow('machine_disassemble', HOME_MACHINE_TEXT.disassembleVerb, HOME_MACHINE_TEXT.disassembleTip, reasonFor(APART_ENERGY), machinePartInstallMs(upgrades), 52)];
+  if (isAssembled(m) && hasMasterExploder(upgrades)) out.push(verbRow('machine_disassemble_full', HOME_MACHINE_TEXT.fullVerb, HOME_MACHINE_TEXT.fullTip, reasonFor(APART_ENERGY), FULL_APART_MS, 50));
   return out;
 }
+
+/**
+ * One taking-apart act on a row, as the source does it (the site's HomeMachines::apart the same):
+ * verb 'disassemble' | 'disassemble_full' | 'pickup'. Returns { ok, row (the row after, or null when the
+ * folded stand is picked up), items ({ class: n } to the pack), energy, sound, done (the machine class
+ * when its last part came off: machines_disassembled), part } or { ok: false, why }.
+ */
+export function apartAct(m, verb) {
+  const row = { ...m, step: apartStep(m.classTsid, m.step), contents: { ...(m.contents || {}) } };
+  const step = row.step;
+  const toStand = () => ({ ...row, classTsid: MACHINE_STAND, step: 1, loose: false, fuel: 0, job: null, contents: {}, waiting: [] });
+  if (isStandRow(row)) {
+    if (verb === 'disassemble' && step === 1) return { ok: true, row: { ...row, step: 0 }, items: {}, energy: APART_ENERGY, sound: 'STAND1', done: '' };
+    if (verb === 'pickup' && step === 0) return { ok: true, row: null, items: { [MACHINE_STAND]: 1 }, energy: PART_PICKUP_ENERGY, sound: '', done: '', part: MACHINE_STAND };
+    return { ok: false, why: 'state' };
+  }
+  if (!isHomeMachineClass(row.classTsid)) return { ok: false, why: 'state' };
+  if (verb === 'disassemble' && !row.loose) {
+    return { ok: true, row: { ...row, loose: true, job: null, contents: {}, waiting: [] }, items: {}, energy: APART_ENERGY, sound: partOffSound(row), done: '' };
+  }
+  if (verb === 'pickup' && row.loose) {
+    const part = partOff(row);
+    const next = step <= 2 ? toStand() : { ...row, step: step - 1, loose: false };
+    return { ok: true, row: next, items: { [part]: 1 }, energy: PART_PICKUP_ENERGY, sound: '', done: step <= 2 ? row.classTsid : '', part };
+  }
+  if (verb === 'disassemble_full' && isAssembled(row)) {
+    const items = {};
+    for (const p of MACHINE_ASSEMBLIES[row.classTsid].parts) items[p] = (items[p] || 0) + 1;
+    return { ok: true, row: toStand(), items, energy: APART_ENERGY, sound: partOffSound(row), done: row.classTsid };
+  }
+  return { ok: false, why: 'state' };
+}
+
+/** A part's (or the stand's) name. */
+export const partLabel = (cls) => (cls === MACHINE_STAND ? 'Machine Stand' : MACHINE_PART_ITEMS[cls]?.label || String(cls || '').replace(/_/g, ' '));
 
 function pickupVerb(m, ctx) {
   const label = machineLabel(m.classTsid);
@@ -537,6 +656,9 @@ function pickupVerb(m, ctx) {
 
 /** The subtitle under a placed machine. */
 export function machineSubtitle(m, { me = 'you', now = Date.now(), ownerName = '' } = {}) {
+  // #781: a stand left standing, or a machine part way apart.
+  if (isStandRow(m)) return apartStep(m.classTsid, m.step) === 1 ? 'Assembled' : 'Folded';
+  if (!isAssembled(m)) return m.loose ? 'A part is loose' : 'Part way apart';
   if (jobRunning(m.job, now)) {
     const left = secondsToString(jobSecondsLeft(m.job, now));
     return m.job.user === String(me) ? `Working · ${left} left` : `In use · ${left} left`;

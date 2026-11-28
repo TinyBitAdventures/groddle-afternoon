@@ -806,7 +806,6 @@
     "ours: // #774: ours, the words a cultivation gets for the same": "machine-back-yard-clearances",
     "ours: => `You put your ${label} down here.`, // ours": "remake-copy",
     "ours: Ours: machines one home street keeps (the site keeps": "ours-home-machines",
-    "ours: Takes ${energy} energy; the fuel is lost.`, // ours, as the pack's": "placed-machine-disassemble-whole",
     "ours: `${name} made something at your ${label}.`, // ours": "remake-copy",
     "ours: not let go on a cultivation in the back yard (ours).": "machine-back-yard-clearances",
     "ours: set down on a cultivation in the back yard (ours: see": "machine-back-yard-clearances",

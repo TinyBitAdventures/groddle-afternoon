@@ -104,7 +104,7 @@ import {
   machineFrame,
   machineSheetDef,
   roomMachineState,
-} from '../machine-art.js?v=ab6db345';
+} from '../machine-art.js?v=ce0c43b3';
 import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';

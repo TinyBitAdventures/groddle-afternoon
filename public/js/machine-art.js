@@ -36,10 +36,19 @@
  * and again every 30 s while the tank stays that low.
  */
 
-import { MACHINE_ART_LOOPERS, MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=0fd6183b';
+import { MACHINE_ART_LOOPERS, MACHINE_ART_SHEETS, MACHINE_APART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
 import { SPLIT_SPRITES } from './sprite-hires.js?v=c1bcff21';
 
-export { MACHINE_ART_SHEETS };
+export { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS };
+
+/**
+ * #781: createSheetLoader def for the stills of a placed machine taken apart where it stands (or the
+ * Machine Stand left standing): one row, a frame per state (home-machines.js apartFrame picks it).
+ */
+export function apartSheetDef(classTsid) {
+  const s = MACHINE_APART_SHEETS[classTsid];
+  return s ? { path: s.url, fw: s.fw, fh: s.fh, cols: s.states.length, frames: s.states.length } : null;
+}
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);

@@ -7110,26 +7110,6 @@
    "rows": [
     "G443"
    ]
-  },
-  {
-   "id": "placed-machine-disassemble-whole",
-   "title": "Disassemble on a placed machine takes every part off in one go and puts the parts and the Machine Stand in the pack",
-   "kind": "behaviour",
-   "status": "proposed",
-   "where": [
-    {
-     "file": "public/js/home-machines.js",
-     "symbol": "disassembleVerbs"
-    },
-    {
-     "file": "public/js/features/home-machines-feature.js",
-     "symbol": "takeApart"
-    }
-   ],
-   "why": "Report #781 (Austin 2026-11-28: placed machines get Glitch's Disassemble and Fully disassemble where they stand). Glitch's Disassemble uninstalled one part (15 energy, then Pick up for 5 to take it), and left the assembled Machine Stand standing where the machine was, to be taken down and picked up on its own (fuelmaker.js 296-420, onUninstallPart 894-933, machine_stand.js 425-505). The remake has no standing stand and its pack Disassemble already takes every part at 15 energy each, so a placed machine does the same: the parts land in the pack as Glitch's did, and the stand comes with them.",
-   "rows": [
-    "G443"
-   ]
   }
  ]
 }

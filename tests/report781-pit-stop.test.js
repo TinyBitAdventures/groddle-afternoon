@@ -7,8 +7,9 @@
  *
  * Austin 2026-11-28, all three:
  *  1. a placed machine has Disassemble, and Fully disassemble with Master Exploder, where it stands,
- *     with the source's names and conditions; the parts land in the pack (onUninstallPart
- *     createItemFromSource); only its owner or a key-holder gets them, never a visitor;
+ *     as Glitch did: one Disassemble loosens one part, Pick up takes it to the pack (onUninstallPart
+ *     createItemFromSource), and the last part off leaves the Machine Stand standing, which is taken
+ *     down and then picked up; only its owner or a key-holder gets them, never a visitor;
  *  2. the row shows the assembled half and the hint names the order; A Purple Journey North's munch
  *     (hidden the same way) shows too;
  *  3. the quest audit also feeds an order-gated row in a player's order and flags one that shows
@@ -25,10 +26,14 @@ import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=5b9f0aa4';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=26a25738';
 import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=df4ab767';
-import { HOME_MACHINE_TEXT, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=8c460f21';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=bfccf969';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a449d2bd';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=790ef596';
+import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=6910cf08';
+import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=ce0c43b3';
+import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
+import { HAS_PHP, PHP } from './php.js';
+import { execFileSync } from 'node:child_process';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=0ddac408';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=3603dbe5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=5897efd4';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -87,40 +92,92 @@ describe('#781 (2): the row shows the assembled half; the hint names the order',
   });
 });
 
-describe('#781 (1): Disassemble on a placed machine (fuelmaker.js 46-105, 296-349)', () => {
+describe('#781 (1): taken apart where it stands, as Glitch did (fuelmaker.js 46-420, machine_stand.js 114-505)', () => {
   const m = normalizeMachine({ id: ID, class: 'fuelmaker', place: 'house', rx: 400, fuel: 80 });
-  const apart = { one: { ok: true, energy: 45 }, full: { ok: true, energy: 15 } };
   const ids = (verbs) => verbs.map((v) => `${v.id}${v.enabled === false ? '!' : ''}`);
-  const base = { me: 'you', learned: ['engineering_1', 'fuelmaking_1'], now: 1000 };
+  const base = { me: 'you', learned: ['engineering_1', 'fuelmaking_1'], now: 1000, energy: 100, upgrades: ['engineering_disassemble_machine'] };
+  const verb = (verbs, id) => verbs.find((v) => v.id === id);
 
-  it('the owner or a key-holder gets Disassemble, and Fully disassemble with Master Exploder, by the source\'s names', () => {
-    const verbs = placedMachineVerbs(m, { ...base, mayTake: true, apart });
-    assert.ok(ids(verbs).includes('machine_disassemble'));
-    assert.ok(ids(verbs).includes('machine_disassemble_full'));
-    assert.equal(verbs.find((v) => v.id === 'machine_disassemble').label, 'Disassemble');
-    assert.equal(verbs.find((v) => v.id === 'machine_disassemble_full').label, 'Fully disassemble');
-    assert.ok(!ids(placedMachineVerbs(m, { ...base, mayTake: true, apart: { one: apart.one, full: null } })).some((v) => v.startsWith('machine_disassemble_full')), 'no card, no Fully disassemble (fuelmaker.js:55)');
+  it('the owner or a key-holder: Disassemble (2 s, 1 s with Speedy Assembler) and, with Master Exploder, Fully disassemble (6.6 s)', () => {
+    const verbs = placedMachineVerbs(m, { ...base, mayTake: true });
+    assert.equal(verb(verbs, 'machine_disassemble').label, 'Disassemble');
+    assert.equal(verb(verbs, 'machine_disassemble').tooltip, 'Uninstall the next part. Takes 15 energy');
+    assert.equal(verb(verbs, 'machine_disassemble').durationMs, 2000);
+    assert.equal(verb(verbs, 'machine_disassemble_full').label, 'Fully disassemble');
+    assert.equal(verb(verbs, 'machine_disassemble_full').durationMs, 6600);
+    assert.equal(verb(placedMachineVerbs(m, { ...base, mayTake: true, upgrades: ['engineering_reduce_time'] }), 'machine_disassemble').durationMs, 1000);
+    assert.equal(verb(placedMachineVerbs(m, { ...base, mayTake: true, upgrades: [] }), 'machine_disassemble_full'), undefined, 'no card, no Fully disassemble (fuelmaker.js:55)');
   });
 
-  it('a visitor gets neither (only the owner or a key-holder, fuelmaker.js:322)', () => {
-    const verbs = ids(placedMachineVerbs(m, { ...base, mayTake: false, apart }));
-    assert.ok(!verbs.some((v) => v.startsWith('machine_disassemble')), verbs.join(','));
+  it('a visitor gets none of it, whole, part way apart or a stand (fuelmaker.js:322)', () => {
+    assert.ok(!ids(placedMachineVerbs(m, { ...base, mayTake: false })).some((v) => /disassemble|pickup/.test(v)));
+    assert.deepEqual(placedMachineVerbs({ ...m, step: 3 }, { ...base, mayTake: false }), []);
+    assert.deepEqual(placedMachineVerbs({ ...m, loose: true }, { ...base, mayTake: false }), []);
+    assert.deepEqual(placedMachineVerbs({ ...m, classTsid: 'machine_stand', step: 1 }, { ...base, mayTake: false }), []);
   });
 
   it('none in a machine room (isInCraftingAltar 64, 310), none while your own output waits (61-63)', () => {
     const room = normalizeMachine({ id: ID, class: 'fuelmaker', place: 'mr:meadow', rx: 0, fuel: 80 });
-    assert.ok(!ids(placedMachineVerbs(room, { ...base, mayTake: true, apart })).some((v) => v.startsWith('machine_disassemble')));
-    const waiting = { ...m, waiting: ['you'] };
-    assert.ok(!ids(placedMachineVerbs(waiting, { ...base, mayTake: true, apart })).some((v) => v.startsWith('machine_disassemble')));
+    assert.ok(!ids(placedMachineVerbs(room, { ...base, mayTake: true })).some((v) => v.startsWith('machine_disassemble')));
+    assert.ok(!ids(placedMachineVerbs({ ...m, waiting: ['you'] }, { ...base, mayTake: true })).some((v) => v.startsWith('machine_disassemble')));
   });
 
-  it('refused without Engineering, while it runs, without the energy', () => {
-    const find = (verbs) => verbs.find((v) => v.id === 'machine_disassemble');
-    assert.equal(find(placedMachineVerbs(m, { ...base, learned: [], mayTake: true, apart })).reason, HOME_MACHINE_TEXT.engineering);
-    const running = { ...m, job: { user: 'someone', qty: 1, startedAt: 0, readyAt: 5000 } };
-    assert.equal(find(placedMachineVerbs(running, { ...base, mayTake: true, apart })).reason, HOME_MACHINE_TEXT.someoneElse);
-    const tired = { one: { ok: false, msg: "You don't have enough energy to do that!" }, full: null };
-    assert.equal(find(placedMachineVerbs(m, { ...base, mayTake: true, apart: tired })).reason, "You don't have enough energy to do that!");
+  it('refused without Engineering, while it runs, without more than 15 energy (5 for a pick up)', () => {
+    const d = (ctx, row = m) => verb(placedMachineVerbs(row, { ...base, mayTake: true, ...ctx }), 'machine_disassemble');
+    assert.equal(d({ learned: [] }).reason, HOME_MACHINE_TEXT.engineering);
+    assert.equal(d({}, { ...m, job: { user: 'someone', qty: 1, startedAt: 0, readyAt: 5000 } }).reason, HOME_MACHINE_TEXT.someoneElse);
+    assert.equal(d({ energy: 15 }).reason, "You don't have enough energy to do that!");
+    assert.equal(d({ energy: 16 }).enabled, true);
+    const pick = verb(placedMachineVerbs({ ...m, loose: true }, { ...base, mayTake: true, energy: 5 }), 'machine_part_pickup');
+    assert.equal(pick.reason, "You don't have enough energy to do that!");
+  });
+
+  it('part way apart it has only those verbs: a loose part only Pick up; no Use, Refuel or whole Pick up', () => {
+    assert.deepEqual(ids(placedMachineVerbs({ ...m, loose: true }, { ...base, mayTake: true })), ['machine_part_pickup']);
+    assert.deepEqual(ids(placedMachineVerbs({ ...m, step: 3 }, { ...base, mayTake: true })), ['machine_disassemble'], 'no Fully disassemble once not assembled (fuelmaker.js:55)');
+    assert.equal(verb(placedMachineVerbs({ ...m, loose: true }, { ...base, mayTake: true }), 'machine_part_pickup').tooltip, 'Pick up the last part. Takes 5 energy');
+  });
+
+  it('one part at a time, the stand left standing, then taken down and picked up; each state drawn from its own still', () => {
+    const states = MACHINE_APART_SHEETS.fuelmaker.states;
+    let row = { ...m, contents: {} };
+    const seen = [];
+    const got = [];
+    let done = '';
+    const step = (v) => {
+      const r = apartAct(row, v);
+      assert.equal(r.ok, true, `${v} on ${row.classTsid}@${row.step}${row.loose ? 'L' : ''}`);
+      got.push(...Object.keys(r.items));
+      if (r.done) done = r.done;
+      row = r.row;
+      if (row) seen.push(row.classTsid === 'machine_stand' ? MACHINE_APART_SHEETS.machine_stand.states[apartFrame(row)] : states[apartFrame(row)]);
+      return r;
+    };
+    assert.equal(step('disassemble').energy, 15);
+    assert.equal(step('pickup').energy, 5);
+    step('disassemble');
+    step('pickup');
+    step('disassemble');
+    assert.equal(done, '', 'counted only when the last part comes off');
+    step('pickup');
+    assert.equal(done, 'fuelmaker');
+    assert.deepEqual(got, ['blockmaker_engine', 'fuelmaker_core', 'fuelmaker_case'], 'the engine end first (getPreviousPartClass)');
+    assert.deepEqual({ cls: row.classTsid, step: row.step, fuel: row.fuel }, { cls: 'machine_stand', step: 1, fuel: 0 }, 'the stand stands, assembled; the tank went with the machine');
+    assert.equal(apartAct(row, 'pickup').ok, false, '"It is assembled." (machine_stand.js canPickup 837-839)');
+    assert.equal(step('disassemble').sound, 'STAND1');
+    step('pickup');
+    assert.equal(row, null);
+    assert.deepEqual(got.at(-1), 'machine_stand');
+    assert.deepEqual(seen, ['engine1Hold', 'core2Hold', 'core1Hold', 'case2Hold', 'case1Hold', 'stand2Hold', 'start']);
+  });
+
+  it('Fully disassemble: every part at once, the stand left standing', () => {
+    const r = apartAct({ ...m, contents: {} }, 'disassemble_full');
+    assert.deepEqual(r.items, { fuelmaker_case: 1, fuelmaker_core: 1, blockmaker_engine: 1 });
+    assert.equal(r.done, 'fuelmaker');
+    assert.equal(r.energy, 15);
+    assert.deepEqual([r.row.classTsid, r.row.step], ['machine_stand', 1]);
+    assert.equal(apartAct({ ...m, step: 3 }, 'disassemble_full').ok, false, 'an assembled machine only');
   });
 });
 
@@ -148,7 +205,6 @@ describe('#781: through the real features, solo, in the house', () => {
       pc: { energy: 500, level: 20, imaginationUpgrades: ['engineering_disassemble_machine'] },
       learnedSkills: ['engineering_1', 'fuelmaking_1'],
       player: { x: 0, y: 570 },
-      // engine.query: features.query, here the supply feature's hooks.
       query: (hook, ...args) => (typeof supplyFeature[hook] === 'function' ? supplyFeature[hook](...args) : null),
       param: () => null, transientInstance: () => false, acting: () => false,
       homeContext: () => ({ inHome: true, owned: true }), setData() {}, toast() {}, save() {}, refreshPack() {}, pushActivity() {}, updateHud() {}, playSound() {},
@@ -176,34 +232,51 @@ describe('#781: through the real features, solo, in the house', () => {
   });
 
   const settle = () => supplyFeature.onTick(16, Infinity, engine);
+  const here = () => s.state().machines[0];
 
-  it('a placed Fuelmaker: Disassemble where it stands puts the parts (and the stand) in the pack, and the take-apart counts', () => {
+  it('a placed Fuelmaker comes apart part by part; the stand stands where it was, then is taken down and picked up', () => {
     addItem(engine.inv, 'fuelmaker', 1);
     assert.equal(s.placeAt('fuelmaker', 500), true);
-    assert.equal(countItem(engine.inv, 'fuelmaker'), 0);
     const verbs = s.act(0);
-    assert.ok(verbs.includes('machine_pickup'), verbs.join(','));
-    assert.ok(verbs.includes('machine_disassemble'), `a placed machine offered ${verbs.join(',')}`);
-    assert.ok(verbs.includes('machine_disassemble_full'), verbs.join(','));
+    assert.ok(verbs.includes('machine_pickup') && verbs.includes('machine_disassemble') && verbs.includes('machine_disassemble_full'), verbs.join(','));
+    const order = [];
+    for (let i = 0; i < 3; i++) {
+      assert.equal(s.act(0, 'machine_disassemble'), true);
+      assert.equal(here().classTsid, 'fuelmaker');
+      assert.deepEqual(s.act(0), ['machine_part_pickup'], 'a loose part: only its Pick up');
+      assert.equal(s.act(0, 'machine_part_pickup'), true);
+      order.push(Object.keys(engine.inv).filter((c) => /_case|_core|_engine/.test(c)).length);
+    }
+    for (const part of ['fuelmaker_case', 'fuelmaker_core', 'blockmaker_engine']) assert.equal(countItem(engine.inv, part), 1, part);
+    assert.deepEqual(order, [1, 2, 3], 'one part each Pick up');
+    assert.deepEqual(events, ['machines_disassembled:fuelmaker'], 'counted once, as the last part came off');
+    assert.equal(here().classTsid, 'machine_stand', 'the Machine Stand stands where the machine was');
+    assert.equal(here().rx, 500);
+    assert.equal(countItem(engine.inv, 'machine_stand'), 0);
+    assert.equal(engine.pc.energy, 500 - 3 * 15 - 3 * 5, '15 to loosen each part, 5 to pick it up');
+    assert.deepEqual(s.act(0), ['machine_disassemble'], 'standing, it is only taken down ("It is assembled.")');
     assert.equal(s.act(0, 'machine_disassemble'), true);
-    assert.equal(s.state().machines.length, 0, 'off the floor');
-    assert.equal(supplyFeature._state().work?.kind, 'disassemble', 'taking it apart');
-    settle();
-    for (const part of ['machine_stand', 'fuelmaker_case', 'fuelmaker_core', 'blockmaker_engine']) assert.equal(countItem(engine.inv, part), 1, part);
-    assert.equal(countItem(engine.inv, 'fuelmaker'), 0);
-    assert.deepEqual(events, ['machines_disassembled:fuelmaker']);
-    assert.equal(engine.pc.energy, 500 - 45, '15 energy for each part (fuelmaker.js:332)');
+    assert.deepEqual(s.act(0), ['machine_part_pickup']);
+    assert.equal(s.act(0, 'machine_part_pickup'), true);
+    assert.equal(countItem(engine.inv, 'machine_stand'), 1);
+    assert.equal(s.state().machines.length, 0);
   });
 
-  it('then the player assembles it: the row shows the assembled half; Fully disassemble on the placed machine finishes it', () => {
+  it('assembled again from the pack, then Fully disassemble on the placed machine: the quest counts', () => {
     supplyFeature.runPackVerb('machine_stand', 'assemble:fuelmaker', engine);
     settle();
     assert.equal(row(engine.questState, PIT, FLAG).armed, ARMED_STEPS[FLAG]);
     assert.equal(s.placeAt('fuelmaker', 500), true);
     assert.equal(s.act(0, 'machine_disassemble_full'), true);
-    settle();
     assert.equal(row(engine.questState, PIT, FLAG).current, 1, 'assembled, then taken apart where it stood: done');
     assert.equal(countItem(engine.inv, 'blockmaker_engine'), 1);
+    assert.equal(here().classTsid, 'machine_stand', 'the stand stays standing');
+    assert.equal(countItem(engine.inv, 'machine_stand'), 0);
+  });
+
+  it('the save keeps a row part way apart and the standing stand', () => {
+    const out = homeMachinesFeature.save();
+    assert.deepEqual(out.machines.map((r) => [r.classTsid, r.step]), [['machine_stand', 1]]);
   });
 });
 
@@ -214,6 +287,8 @@ describe('#781 online: a visitor\'s and a key-holder\'s view of someone\'s place
   let handlers;
   let sent;
   let mayTake = false;
+  let row = { id: ID, class: 'fuelmaker', place: 'house', rx: 400, fuel: 80 };
+  const events = [];
   const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 
   before(() => {
@@ -224,7 +299,7 @@ describe('#781 online: a visitor\'s and a key-holder\'s view of someone\'s place
     globalThis.fetch = (url) => {
       const path = String(url).replace('https://groddle.localhost/wp-json/groddle/v1/', '');
       const body = path.startsWith(`homes/${OWNER}/machines`)
-        ? { now: Date.now(), name: 'Owner', mayTake, machines: [{ id: ID, class: 'fuelmaker', place: 'house', rx: 400, fuel: 80 }] }
+        ? { now: Date.now(), name: 'Owner', mayTake, machines: [row] }
         : { placed: [], taken: [] };
       return Promise.resolve({ status: 200, ok: true, headers: { get: () => null }, json: async () => body });
     };
@@ -237,56 +312,89 @@ describe('#781 online: a visitor\'s and a key-holder\'s view of someone\'s place
       inv: {}, toolState: createToolConditionState(), questState: createQuestState(),
       pc: { energy: 500, level: 20, imaginationUpgrades: [] },
       learnedSkills: ['engineering_1', 'fuelmaking_1'],
-      query: (hook, ...args) => (hook === 'realtimeClient' ? client : typeof supplyFeature[hook] === 'function' ? supplyFeature[hook](...args) : null),
+      query: (hook) => (hook === 'realtimeClient' ? client : null),
       param: () => null, transientInstance: () => false, acting: () => false,
       homeContext: () => ({ inHome: false }), setData() {}, toast() {}, save() {}, refreshPack() {}, pushActivity() {}, updateHud() {}, playSound() {},
-      register: (t) => t, unregister() {}, achievement() {},
+      register: (t) => t, unregister() {}, achievement(c) { events.push(c); },
     };
-    supplyFeature._reset();
-    supplyFeature.init(engine);
     homeMachinesFeature._reset();
   });
 
   after(() => {
     homeMachinesFeature._reset();
-    supplyFeature._reset();
     for (const [k, v] of Object.entries(saved)) {
       if (v === undefined) delete globalThis[k];
       else globalThis[k] = v;
     }
   });
 
-  it('placed machines are seen by visitors; a visitor gets Use and Refuel, never Pick up or Disassemble', async () => {
-    homeMachinesFeature.onTick(16, Date.now(), engine);
-    await wait();
-    homeMachinesFeature.onTick(16, Date.now(), engine);
-    const s = globalThis.groddleHomeMachines;
-    assert.equal(s.state().where?.kind, 'visit');
-    assert.equal(s.state().machines.length, 1, 'the owner\'s machine is drawn for the visitor');
-    const verbs = s.act(0);
-    assert.ok(verbs.some((v) => v.startsWith('use')), verbs.join(','));
-    assert.ok(!verbs.some((v) => /machine_pickup|machine_disassemble/.test(v)), `a visitor got ${verbs.join(',')}`);
-  });
-
-  it('a key-holder takes it apart: the site\'s take, then the parts in their own pack', async () => {
-    mayTake = true;
+  const enter = async () => {
     homeMachinesFeature.onStreetClear(engine);
     homeMachinesFeature._reset();
     homeMachinesFeature.onTick(16, Date.now(), engine);
     await wait();
     homeMachinesFeature.onTick(16, Date.now(), engine);
-    const s = globalThis.groddleHomeMachines;
-    assert.ok(s.act(0).includes('machine_disassemble'));
+    return globalThis.groddleHomeMachines;
+  };
+
+  it('placed machines are seen by visitors; a visitor uses it, never takes it apart, nor touches a stand', async () => {
+    let s = await enter();
+    assert.equal(s.state().where?.kind, 'visit');
+    assert.equal(s.state().machines.length, 1, 'the owner\'s machine is drawn for the visitor');
+    const verbs = s.act(0);
+    assert.ok(verbs.some((v) => v.startsWith('use')), verbs.join(','));
+    assert.ok(!verbs.some((v) => /machine_pickup|machine_disassemble|machine_part_pickup/.test(v)), `a visitor got ${verbs.join(',')}`);
+    row = { id: ID, class: 'machine_stand', place: 'house', rx: 400, fuel: 0, step: 1 };
+    s = await enter();
+    assert.equal(s.state().machines[0].classTsid, 'machine_stand', 'the standing stand is seen');
+    assert.deepEqual(s.act(0), []);
+  });
+
+  it('a key-holder: the site loosens a part, then its Pick up brings it by the ledger; the last part leaves the stand and counts', async () => {
+    mayTake = true;
+    row = { id: ID, class: 'fuelmaker', place: 'house', rx: 400, fuel: 80 };
+    let s = await enter();
     assert.equal(s.act(0, 'machine_disassemble'), true);
-    const ask = sent.find((m) => m.kind === 'home_machine' && m.verb === 'take');
-    assert.ok(ask, 'the take goes to the realtime server');
-    assert.equal(ask.id, ID);
-    assert.equal(ask.apart, undefined, 'the server is asked for a take as Pick up asks');
-    handlers['msg:home_machine_done']({ req: ask.req, status: 'settled', verb: 'take', owner: OWNER, now: Date.now(), gone: ID, taken: { op: 'hm-00000000000000e1', class: 'fuelmaker', fuel: 80 } });
-    await wait();
-    assert.equal(supplyFeature._state().work?.kind, 'disassemble', 'taken apart once it came back');
-    supplyFeature.onTick(16, Infinity, engine);
-    for (const part of ['machine_stand', 'fuelmaker_case', 'fuelmaker_core', 'blockmaker_engine']) assert.equal(countItem(engine.inv, part), 1, part);
-    assert.equal(countItem(engine.inv, 'fuelmaker'), 0);
+    let ask = sent.at(-1);
+    assert.deepEqual([ask.kind, ask.verb, ask.id], ['home_machine', 'disassemble', ID]);
+    handlers['msg:home_machine_done']({ req: ask.req, status: 'settled', verb: 'disassemble', owner: OWNER, now: Date.now(), machine: { ...row, loose: true } });
+    assert.equal(s.state().machines[0].classTsid, 'fuelmaker');
+    assert.equal(engine.pc.energy, 485);
+    assert.deepEqual(s.act(0), ['machine_part_pickup']);
+    // Down to the case, loose: its Pick up.
+    row = { id: ID, class: 'fuelmaker', place: 'house', rx: 400, fuel: 80, step: 2, loose: true };
+    s = await enter();
+    assert.equal(s.act(0, 'machine_part_pickup'), true);
+    ask = sent.at(-1);
+    assert.equal(ask.verb, 'pickup');
+    handlers['msg:home_machine_done']({ req: ask.req, status: 'settled', verb: 'pickup', owner: OWNER, now: Date.now(),
+      machine: { id: ID, class: 'machine_stand', place: 'house', rx: 400, fuel: 0, step: 1 },
+      receipt: { op: 'hm-00000000000000e2', got: { items: [{ c: 'fuelmaker_case', n: 1 }], currants: 0 } } });
+    assert.equal(countItem(engine.inv, 'fuelmaker_case'), 1, 'the part, by the site\'s receipt');
+    assert.equal(s.state().machines[0].classTsid, 'machine_stand', 'the stand stands for everyone');
+    assert.deepEqual(events, ['machines_disassembled:fuelmaker']);
+    assert.equal(engine.pc.energy, 480);
+  });
+});
+
+const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;
+describe('#781: the site takes it apart the same way (src/HomeMachines.php)', { skip: skipSite }, () => {
+  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`], { encoding: 'utf8' }));
+  const r0 = `["id"=>"${ID}","owner"=>7,"class"=>"fuelmaker","rx"=>0,"fuel"=>50,"music"=>true,"job"=>null,"contents"=>[],"status"=>"placed","taken_op"=>null,"taker"=>null,"step"=>4,"loose"=>false]`;
+
+  it('apartStep walks the same states as the game\'s apartAct', () => {
+    const out = php(`$r = ${r0}; $got = []; $seen = []; foreach (["disassemble","pickup","disassemble","pickup","disassemble","pickup","disassemble","pickup"] as $v) { $s = H::apartStep($R, $r, $v); if ($s === null) { $seen[] = "refused:$v"; break; } [$r, $items] = $s; $got = array_merge($got, array_keys($items)); $seen[] = $r === null ? "gone" : $r["class"] . "@" . $r["step"] . ($r["loose"] ? "L" : ""); } echo json_encode([$got, $seen]);`);
+    assert.deepEqual(out[0], ['blockmaker_engine', 'fuelmaker_core', 'fuelmaker_case', 'machine_stand']);
+    assert.deepEqual(out[1], ['fuelmaker@4L', 'fuelmaker@3', 'fuelmaker@3L', 'fuelmaker@2', 'fuelmaker@2L', 'machine_stand@1', 'machine_stand@0', 'gone']);
+    const full = php(`$s = H::apartStep($R, ${r0}, "disassemble_full"); echo json_encode([$s[0]["class"], $s[0]["step"], $s[1]]);`);
+    assert.deepEqual(full, ['machine_stand', 1, { fuelmaker_case: 1, fuelmaker_core: 1, blockmaker_engine: 1 }]);
+    assert.equal(php(`$r = ${r0}; $r["class"] = "machine_stand"; $r["step"] = 1; echo json_encode(H::apartStep($R, $r, "pickup"));`), null, 'a standing stand is not picked up');
+  });
+
+  it('a row part way apart is not whole: no use, refuel, collect or whole pick up; the view says how far', () => {
+    assert.equal(php(`echo json_encode(H::assembled(${r0}));`), true);
+    assert.equal(php(`$r = ${r0}; $r["loose"] = true; echo json_encode(H::assembled($r));`), false);
+    const v = php(`$r = ${r0}; $r["step"] = 3; echo json_encode(H::view($r));`);
+    assert.deepEqual([v.step, v.loose], [3, false]);
   });
 });

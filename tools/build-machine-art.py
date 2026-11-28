@@ -24,6 +24,8 @@ What this writes
 - public/js/machine-art-sheets.js: per machine the sheet, cell size, columns, frame count, each state's
   [first, count], the anchor (the GSJS getAssetInfo registration x, the art's bottom) and the Make panel
   scale.
+- #781: public/assets/sprites/machines/<machine>-apart.webp and machine_stand-states.webp, the stills of a
+  placed machine taken apart where it stands and of the Machine Stand left standing (APART, MACHINE_APART_SHEETS).
 
 Usage (python3.11 has Pillow):
   python3.11 -I tools/build-machine-art.py            build the sheets and the table
@@ -90,6 +92,93 @@ FRAMES = {
 
 def out_name(machine):
     return f'{machine}-states.webp'
+
+
+# #781: a placed machine taken apart where it stands (fuelmaker.js disassemble 296-349). Its stills, each
+# state one frame, in the order the parts come off: the engine-end part loose on top at step 4, the
+# machine at step 3, that step's part loose, step 2, its part loose (onDisassemblePart and onUninstallPart
+# setAndBroadcastState in items/<machine>.js). Then the Machine Stand stands, assembled (stand2Hold,
+# onUninstallPart replaceWith('machine_stand')), and folds (start, machine_stand.js onDisassembleStand 916-921).
+APART = {
+    'blockmaker': ['plates1Hold', 'engine2Hold', 'engine1Hold', 'chassis2Hold', 'chassis1Hold'],
+    'fuelmaker': ['engine1Hold', 'core2Hold', 'core1Hold', 'case2Hold', 'case1Hold'],
+    'metalmaker': ['engine1Hold', 'tooler2Hold', 'tooler1Hold', 'mechanism2Hold', 'mechanism1Hold'],
+    'woodworker': ['engine1Hold', 'chasis2Hold', 'chasis1Hold', 'fuser2Hold', 'fuser1Hold'],
+}
+# Each machine's crop of its OGA cell (the union of the art over APART; checked against the dump).
+APART_CROP = {
+    'blockmaker': (7, 127, 143, 262),
+    'fuelmaker': (35, 175, 153, 330),
+    'metalmaker': (1, 204, 129, 361),
+    'woodworker': (4, 216, 145, 352),
+}
+# The Machine Stand: OGA extracted_supply/machine_stand (148x86 cells); anchor x from GSJS
+# items/machine_stand.js:996 getAssetInfo (position x -71: stand2Hold's left edge 11 + 71), the
+# registration at its foot (position y -75, h 76).
+STAND_DIR, STAND_CELL, STAND_STATES = 'extracted_supply', (148, 86), ['stand2Hold', 'start']
+STAND_CROP = (6, 7, 146, 83)
+STAND_AX, STAND_AY = 82, 76
+
+
+def apart_name(cls):
+    return f'{cls}-apart.webp' if cls != 'machine_stand' else 'machine_stand-states.webp'
+
+
+def apart_cells(cls):
+    """The one-frame OGA cells, in sheet order, for a machine's APART states or the stand's."""
+    from PIL import Image
+    if cls == 'machine_stand':
+        folder, (cw, ch), states = STAND_DIR, STAND_CELL, STAND_STATES
+    else:
+        folder, (cw, ch), states = PLAN[cls][0], PLAN[cls][1], APART[cls]
+    out = []
+    for state in states:
+        hits = sorted(glob.glob(os.path.join(AUDIT, 'opengameart', folder, 'glitch-assets', cls, f'{cls}__x1_{state}_png_*.png')))
+        if len(hits) != 1:
+            raise SystemExit(f'{cls} {state}: want one OGA sheet, found {len(hits)}')
+        im = Image.open(hits[0]).convert('RGBA')
+        if im.size != (cw, ch):
+            raise SystemExit(f'{cls} {state}: {im.size} is not one {cw}x{ch} cell')
+        out.append(im)
+    return out
+
+
+def apart_crop(cls):
+    return STAND_CROP if cls == 'machine_stand' else APART_CROP[cls]
+
+
+def apart_measure(cls):
+    union = None
+    for c in apart_cells(cls):
+        bb = c.getchannel('A').getbbox()
+        union = bb if union is None else (min(union[0], bb[0]), min(union[1], bb[1]), max(union[2], bb[2]), max(union[3], bb[3]))
+    return union
+
+
+def apart_pack(cls):
+    from PIL import Image
+    x0, y0, x1, y1 = apart_crop(cls)
+    cells = apart_cells(cls)
+    out = Image.new('RGBA', ((x1 - x0) * len(cells), y1 - y0), (0, 0, 0, 0))
+    for k, c in enumerate(cells):
+        out.paste(c.crop((x0, y0, x1, y1)), (k * (x1 - x0), 0))
+    return clear_transparent(out)
+
+
+def apart_table():
+    rows = {}
+    for cls in [*sorted(APART), 'machine_stand']:
+        x0, y0, x1, y1 = apart_crop(cls)
+        if cls == 'machine_stand':
+            states, ax, ay = STAND_STATES, STAND_AX - x0, STAND_AY - y0
+            src = f'OGA {STAND_DIR}/machine_stand__x1_<state> ({STAND_CELL[0]}x{STAND_CELL[1]} cells, crop {apart_crop(cls)}); anchor from GSJS items/machine_stand.js:996'
+        else:
+            states = APART[cls]
+            ax, ay = PLAN[cls][3] - x0, BOTTOM[cls] - y0
+            src = f'OGA {PLAN[cls][0]}/{cls}__x1_<state> ({PLAN[cls][1][0]}x{PLAN[cls][1][1]} cells, crop {apart_crop(cls)}); the order items/{cls}.js onDisassemblePart / onUninstallPart set them'
+        rows[cls] = {'url': f'assets/sprites/machines/{apart_name(cls)}', 'fw': x1 - x0, 'fh': y1 - y0, 'ax': ax, 'ay': ay,
+                     'states': states, 'source': src}
+    return rows
 
 
 def geometry(machine):
@@ -272,6 +361,15 @@ def write_js(rows):
         lines.append(f"  {machine}: Object.freeze({{ url: '{r['url']}', fw: {r['fw']}, fh: {r['fh']}, cols: {r['cols']}, "
                      f"frames: {r['frames']}, fps: {r['fps']}, ax: {r['ax']}, ay: {r['ay']}, scale: {r['scale']},")
         lines.append(f'    states: Object.freeze({{ {states} }}) }}),')
+    lines += ['});', '',
+              '// #781: a placed machine taken apart where it stands, one frame per state in a row: a machine\'s',
+              '// `states` in the order its parts come off (the engine-end part loose at step 4, step 3, its part',
+              '// loose, step 2, its part loose), and the Machine Stand\'s (stand2Hold assembled, start folded).',
+              'export const MACHINE_APART_SHEETS = Object.freeze({']
+    for cls, r in apart_table().items():
+        lines.append(f"  // {r['source']}")
+        states = ', '.join(repr(x) for x in r['states'])
+        lines.append(f"  {cls}: Object.freeze({{ url: '{r['url']}', fw: {r['fw']}, fh: {r['fh']}, ax: {r['ax']}, ay: {r['ay']}, states: Object.freeze([{states}]) }}),")
     lines += ['});', '']
     return '\n'.join(lines)
 
@@ -291,6 +389,14 @@ def cmd_build():
         img.save(path, 'WEBP', lossless=True, quality=100, method=6)
         total += os.path.getsize(path)
         print(f'{machine:11} {img.size[0]}x{img.size[1]}  {os.path.getsize(path):>7} bytes')
+    for cls in [*sorted(APART), 'machine_stand']:
+        if tuple(apart_measure(cls)) != apart_crop(cls):
+            raise SystemExit(f'{cls}: apart crop {apart_measure(cls)} differs from the plan; update APART_CROP / STAND_CROP')
+        img = apart_pack(cls)
+        path = os.path.join(OUT, apart_name(cls))
+        img.save(path, 'WEBP', lossless=True, quality=100, method=6)
+        total += os.path.getsize(path)
+        print(f'{cls:13} {img.size[0]}x{img.size[1]}  {os.path.getsize(path):>7} bytes')
     with open(OUT_JS, 'w') as f:
         f.write(write_js(table()))
     print('total bytes', total)
@@ -339,6 +445,18 @@ def cmd_check():
             have = clear_transparent(Image.open(path).convert('RGBA'))
             if ImageChops.difference(want, have).getbbox():
                 print(f'{machine}: {out_name(machine)} differs from a fresh pack'); bad += 1
+    for cls, r in apart_table().items():
+        path = os.path.join(OUT, apart_name(cls))
+        if not os.path.exists(path):
+            print(f'{cls}: {apart_name(cls)} missing'); bad += 1; continue
+        if webp_size(path) != (r['fw'] * len(r['states']), r['fh']):
+            print(f'{cls}: {apart_name(cls)} is {webp_size(path)}'); bad += 1; continue
+        if pixels:
+            if tuple(apart_measure(cls)) != apart_crop(cls):
+                print(f'{cls}: apart art bbox {apart_measure(cls)}, plan {apart_crop(cls)}'); bad += 1
+            have = clear_transparent(Image.open(path).convert('RGBA'))
+            if ImageChops.difference(apart_pack(cls), have).getbbox():
+                print(f'{cls}: {apart_name(cls)} differs from a fresh pack'); bad += 1
     print(('ok' if not bad else f'{bad} problems') + ('' if pixels else ' (OGA dump missing: pixels not compared)'))
     return 1 if bad else 0
 

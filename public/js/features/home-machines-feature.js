@@ -100,9 +100,14 @@ import {
   expireSolo,
   tankOf,
   TAKEN_KEEP,
-} from '../home-machines.js?v=8c460f21';
+  apartAct,
+  apartFrame,
+  apartLabel,
+  isAssembled,
+  partLabel,
+} from '../home-machines.js?v=6910cf08';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=df4ab767';
-import { MACHINE_ART_SHEETS, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ab6db345';
+import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ce0c43b3';
 import { FUEL_CELL, FUEL_PER_CELL, MAX_FUEL } from '../machines.js?v=93a736f2';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=4156bba8';
@@ -112,11 +117,12 @@ import { getSkillCatalog } from '../content-catalogs.js?v=b0f96eae';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=ce2ffe5f';
 import { lookOf, poseOf } from './realtime-feature.js?v=baea612f';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=de82fd7d';
+import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { createSheetLoader } from '../sprite-sheets.js?v=4636e02b';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=790ef596';
-import { payAltarBonus } from './machine-rooms-feature.js?v=b8d82ed1';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=5897efd4';
+import { payAltarBonus } from './machine-rooms-feature.js?v=a67efd22';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=76def2f6';
 import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
@@ -345,6 +351,17 @@ function createSession(engine, client) {
   }
 
   function loadArt(e) {
+    // #781: the stills of a machine part way apart (and of the Machine Stand left standing).
+    const apartDef = apartSheetDef(e.m.classTsid);
+    if (apartDef && engine.PIXI?.Rectangle) {
+      sheetLoader ||= createSheetLoader(engine.PIXI);
+      sheetLoader.load(apartDef).then(() => {
+        if (drawn.get(e.m.id) !== e || e.sprite.destroyed) return;
+        const frames = sheetLoader.frames(apartDef);
+        if (frames.length) e.apartFrames = frames;
+        e.frame = -1;
+      });
+    }
     const def = machineSheetDef(e.m.classTsid);
     if (!def || !engine.PIXI?.Rectangle) return;
     sheetLoader ||= createSheetLoader(engine.PIXI);
@@ -393,7 +410,7 @@ function createSession(engine, client) {
     const target = engine.register?.({
       classId: m.classTsid,
       featureId: HOME_MACHINES_ID,
-      label: machineLabel(m.classTsid),
+      label: apartLabel(m),
       subtitle: machineSubtitle(m, { me: me(), ownerName: ownerName(m) }),
       sprite,
       homeMachine: m.id,
@@ -417,9 +434,18 @@ function createSession(engine, client) {
       return;
     }
     machines.set(m.id, m);
-    const e = drawn.get(m.id);
+    let e = drawn.get(m.id);
+    // #781: the last part off: the machine is the Machine Stand now (replaceWith), drawn afresh.
+    if (e && e.m.classTsid !== m.classTsid) {
+      if (e.target) engine.unregister?.(e.target);
+      else if (e.sprite && !e.sprite.destroyed) e.sprite.destroy();
+      if (e.bar && !e.bar.destroyed) e.bar.destroy();
+      drawn.delete(m.id);
+      e = null;
+    }
     if (e && !e.sprite.destroyed) {
       e.m = m;
+      if (e.target) e.target.subtitle = machineSubtitle(m, { me: me(), ownerName: ownerName(m) });
       // #730: one being slid stays under the pointer until it is let go.
       if (slide?.dragging && slide.id === m.id) return publish();
       standAt(e.sprite, m.rx);
@@ -446,6 +472,22 @@ function createSession(engine, client) {
 
   function drawFrame(e, t) {
     if (!e.sprite || e.sprite.destroyed) return;
+    // #781: part way apart, or the stand left standing: its still (onDisassemblePart / onUninstallPart states).
+    const still = apartFrame(e.m);
+    if (still >= 0) {
+      const s = MACHINE_APART_SHEETS[e.m.classTsid];
+      e.art = e.apartFrames && s ? s.states[still] : '';
+      if (e.apartFrames?.[still] && e.frame !== `a${still}`) {
+        e.frame = `a${still}`;
+        e.sprite.texture = e.apartFrames[still];
+        e.sprite.anchor.set(s.ax / s.fw, s.ay / s.fh);
+      }
+      if (e.drawnBar !== 'idle' && e.bar && !e.bar.destroyed) {
+        e.drawnBar = 'idle';
+        e.bar.clear();
+      }
+      return;
+    }
     const m = seen(e.m, t);
     const running = jobRunning(m.job, t);
     const mine = m.waiting.includes(me());
@@ -456,6 +498,8 @@ function createSession(engine, client) {
       if (k >= 0 && k !== e.frame && e.frames[k]) {
         e.frame = k;
         e.sprite.texture = e.frames[k];
+        const sheet = MACHINE_ART_SHEETS[m.classTsid];
+        if (sheet) e.sprite.anchor.set(sheet.ax / sheet.fw, sheet.ay / sheet.fh);
       }
     }
     const pct = running ? Math.max(0, Math.min(1, (t - m.job.startedAt) / Math.max(1, m.job.readyAt - m.job.startedAt))) : 0;
@@ -525,7 +569,8 @@ function createSession(engine, client) {
   function applyPlaced(id, classTsid) {
     if (slice.placed.includes(id)) return false;
     slice.placed.push(id);
-    if (countItem(engine.inv, classTsid) > 0) {
+    // #781: a row taken down to its Machine Stand is no machine out of the pack.
+    if (isHomeMachineClass(classTsid) && countItem(engine.inv, classTsid) > 0) {
       // R18 (G974): the one chosen in the pack is the one set down (machine_base place took that itemstack).
       const chosen = placing?.classTsid === classTsid ? placing.pick : null;
       placing = null;
@@ -629,6 +674,7 @@ function createSession(engine, client) {
   }
 
   function act(verb, m, extra = {}) {
+    if (mp && m && (verb === 'disassemble' || verb === 'disassemble_full' || verb === 'pickup')) apartAsks.set(m.id, { classTsid: m.classTsid, step: m.step, loose: m.loose === true });
     if (mp) return send(verb, m, extra);
     return solo(verb, m, extra);
   }
@@ -691,61 +737,39 @@ function createSession(engine, client) {
   }
 
   /**
-   * #781: the pack's own take-apart check on this machine (supply-feature machineDisassemblyCheck):
-   * { one, full }, full null without Master Exploder (fuelmaker.js:55). Null: no supply feature.
+   * #781: Disassemble, Fully disassemble and the part's (or folded stand's) Pick up on a placed row, as
+   * Glitch did it where it stood (home-machines.js APART, apartAct). Taking apart a machine with other
+   * players' output in it destroys that, after verifyDisassemble's question (fuelmaker.js 1570-1585).
+   * Online the site does each act (HomeMachines::apart); solo, the slice.
    */
-  function apartChecks(classTsid) {
-    const one = engine.query?.('machineDisassemblyCheck', classTsid, { full: false }, engine);
-    if (!one) return null;
-    const full = upgrades().includes('engineering_disassemble_machine') ? engine.query?.('machineDisassemblyCheck', classTsid, { full: true }, engine) : null;
-    return { one, full };
+  function apart(m, verb) {
+    const force = (verb === 'disassemble' || verb === 'disassemble_full') && isAssembled(m) && othersInside(m, me());
+    if (force && engine.prompt) {
+      engine.prompt({ modal: true, text: T.othersInsideApart, choices: [{ label: 'Yes', value: true }, { label: 'No', value: false }], onChoice: (v) => { if (v === true) act(verb, m, { force: true }); } });
+      return;
+    }
+    act(verb, m, force ? { force: true } : {});
   }
 
-  /** Machines being taken apart where they stand (#781): id -> { full }, until the take comes back. */
+  /** What was asked of each row being taken apart online, by its id: the class it was (its last part off counts it). */
   const apartAsks = new Map();
 
-  /**
-   * #781: Disassemble / Fully disassemble on a placed machine (fuelmaker.js 46-105, 296-349). It
-   * comes off the floor as Pick up takes it (the site's take online), then is taken apart in the
-   * pack (startApart), so its parts land there. Other players' output in it is lost, after
-   * verifyDisassemble's question (1570-1585).
-   */
-  function takeApart(m, full) {
-    const check = apartChecks(m.classTsid);
-    const c = full ? check?.full : check?.one;
-    if (!c?.ok) {
-      say(c?.msg || T.failed);
-      return;
+  /** An act settled (solo, or the site's answer): the energy, the sound, the line, and the quest's count. */
+  function apartDone(verb, before, res) {
+    if (res.energy) loseEnergy(engine.pc, res.energy);
+    if (res.sound) engine.playSound?.(res.sound);
+    if (res.part) {
+      const line = T.partPicked(partLabel(res.part));
+      say(line);
+      engine.pushActivity?.(line);
+    } else if (verb === 'disassemble_full') {
+      engine.pushActivity?.(`You took the ${machineLabel(before)} apart.`);
     }
-    const go = (force) => {
-      apartAsks.set(m.id, { full });
-      if (!act('take', m, force ? { force: true } : {})) apartAsks.delete(m.id);
-    };
-    if (othersInside(m, me()) && engine.prompt) {
-      engine.prompt({ modal: true, text: T.othersInsideApart, choices: [{ label: 'Yes', value: true }, { label: 'No', value: false }], onChoice: (v) => { if (v === true) go(true); } });
-      return;
-    }
-    go(othersInside(m, me()));
-  }
-
-  /**
-   * #781: the machine taken for Disassemble is in the pack: take it apart there. Online the save is
-   * written first, so the ledger sees the machine come back before its parts do (LedgerMath BUILT).
-   * Returns whether it was one taken for that.
-   */
-  function startApart(id, classTsid) {
-    const ask = apartAsks.get(String(id));
-    if (!ask) return false;
-    apartAsks.delete(String(id));
-    const go = () => {
-      const res = engine.query?.('startMachineDisassembly', classTsid, { full: ask.full }, engine);
-      last = res?.ok ? `apart:${id}` : `apart-no:${id}`;
-      publish();
-    };
-    const f = mp ? saveStore?.flush?.() : null;
-    if (f?.then) f.then(go, go);
-    else go();
-    return true;
+    // onUninstallPart 911-916: the last part off counts machines_disassembled (Machine Shop Pit Stop's half).
+    if (res.done) engine.achievement?.(`machines_disassembled:${res.done}`, 1);
+    engine.updateHud?.();
+    engine.refreshPack?.();
+    last = `apart:${verb}:${res.row ? `${res.row.classTsid}@${res.row.step}${res.row.loose ? 'L' : ''}` : 'gone'}`;
   }
 
   /**
@@ -1040,6 +1064,24 @@ function createSession(engine, client) {
       soloSaved();
       return true;
     }
+    if (verb === 'disassemble' || verb === 'disassemble_full' || verb === 'pickup') {
+      settleSolo(row, jobOutputs(RECIPE_CATALOG[row.job?.key], row.job?.qty), t);
+      if (jobRunning(row.job, t)) return say(row.job.user === ME_SOLO ? T.stillRunning : T.someoneElse);
+      const res = apartAct(row, verb);
+      if (!res.ok) return say(T.failed);
+      if ((engine.pc?.energy || 0) <= res.energy) return say(T.energy);
+      for (const [cls, n] of Object.entries(res.items)) {
+        ensureItem(cls);
+        addItem(engine.inv, cls, n);
+      }
+      if (res.row) {
+        delete slice.jobs[row.id];
+        setMachine({ ...res.row, contents: res.row.contents || {}, waiting: Object.keys(res.row.contents || {}) });
+      } else dropMachine(row.id);
+      apartDone(verb, row.classTsid, res);
+      soloSaved();
+      return true;
+    }
     if (verb === 'take') {
       settleSolo(row, jobOutputs(RECIPE_CATALOG[row.job?.key], row.job?.qty), t);
       if (jobRunning(row.job, t)) return say(T.stillRunning);
@@ -1048,13 +1090,10 @@ function createSession(engine, client) {
       if (engine.toolState) receiveToolCopy(engine.toolState, row.classTsid, row.fuel);
       engine.refreshPack?.();
       dropMachine(row.id);
+      say(T.pickedUp(machineLabel(row.classTsid)));
+      engine.pushActivity?.(T.pickedUp(machineLabel(row.classTsid)));
       last = `taken:${row.id}`;
       soloSaved();
-      // #781: taken for Disassemble: apart in the pack, which says so; else Pick up's line.
-      if (!startApart(row.id, row.classTsid)) {
-        say(T.pickedUp(machineLabel(row.classTsid)));
-        engine.pushActivity?.(T.pickedUp(machineLabel(row.classTsid)));
-      }
       return true;
     }
     if (verb === 'music') {
@@ -1157,8 +1196,7 @@ function createSession(engine, client) {
       if (msg.verb === 'refuel') refuelMore = null;
       // #730: a slide refused goes back where it stands.
       if (msg.verb === 'move' && ask?.id) placeDrawn(ask.id);
-      // #781: a Disassemble whose take was refused is no longer under way.
-      if (msg.verb === 'take' && ask?.id) apartAsks.delete(ask.id);
+      if (ask?.id) apartAsks.delete(ask.id);
       last = `no:${msg.verb}:${msg.why || ''}`;
       say(String(msg.text || T.failed), 3000);
       engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
@@ -1174,16 +1212,22 @@ function createSession(engine, client) {
       engine.pushActivity?.(T.placed(machineLabel(m.classTsid)));
       last = `placed:${m.id}`;
     } else if (verb === 'take' && msg.taken) {
-      const applied = applyTaken(String(msg.taken.op || msg.op || ''), String(msg.taken.class || ''), msg.taken.fuel);
+      applyTaken(String(msg.taken.op || msg.op || ''), String(msg.taken.class || ''), msg.taken.fuel);
       if (msg.gone) dropMachine(String(msg.gone));
+      say(T.pickedUp(machineLabel(String(msg.taken.class || ''))));
+      engine.pushActivity?.(T.pickedUp(machineLabel(String(msg.taken.class || ''))));
       last = `taken:${msg.gone}`;
-      // #781: taken for Disassemble (once, as the machine came back once): apart in the pack.
-      const apart = applied && startApart(String(msg.gone || ask?.id || ''), String(msg.taken.class || ''));
-      if (!apart) {
-        apartAsks.delete(String(msg.gone || ask?.id || ''));
-        say(T.pickedUp(machineLabel(String(msg.taken.class || ''))));
-        engine.pushActivity?.(T.pickedUp(machineLabel(String(msg.taken.class || ''))));
-      }
+    } else if (verb === 'disassemble' || verb === 'disassemble_full' || verb === 'pickup') {
+      // #781: the site did the act (HomeMachines::apart); the parts come by its receipt, once.
+      const was = apartAsks.get(String(ask?.id || '')) || null;
+      apartAsks.delete(String(ask?.id || ''));
+      const before = was || { classTsid: m?.classTsid || '', step: 4, loose: false };
+      const res = apartAct(before, verb);
+      const fresh = receipt(msg.receipt, 1);
+      if (m && here) setMachine(m);
+      if (msg.gone) dropMachine(String(msg.gone));
+      // Settled once: a retried answer brings the receipt again, which the ledger slice refuses.
+      if (was && res.ok && (fresh || !msg.receipt)) apartDone(verb, before.classTsid, { ...res, row: m || null });
     } else if (verb === 'use' && m) {
       // The ingredients leave the pack once; the job is mine to be credited when it is done.
       receipt(msg.receipt, -1);
@@ -1373,7 +1417,8 @@ function createSession(engine, client) {
         now: t,
         musicUpgrade: upgrades().includes('metalmaking_music'),
         making: engine.makingNow?.() === true,
-        apart: mayTake(e.m) ? apartChecks(e.m.classTsid) : null,
+        upgrades: upgrades(),
+        energy: engine.pc?.energy ?? 0,
       });
     },
     runVerb(target, verbId) {
@@ -1385,8 +1430,9 @@ function createSession(engine, client) {
       // #557: refuel:<n> from Refuel's How many? (plain refuel is one).
       else if (refuelCount(verbId)) refuel(m, refuelCount(verbId));
       else if (verbId === 'machine_pickup') pickUp(m);
-      else if (verbId === 'machine_disassemble') takeApart(m, false);
-      else if (verbId === 'machine_disassemble_full') takeApart(m, true);
+      else if (verbId === 'machine_disassemble') apart(m, 'disassemble');
+      else if (verbId === 'machine_disassemble_full') apart(m, 'disassemble_full');
+      else if (verbId === 'machine_part_pickup') apart(m, 'pickup');
       else if (verbId === 'music_off') act('music', m, { on: false });
       else if (verbId === 'music_on') act('music', m, { on: true });
       else return false;
@@ -1613,7 +1659,7 @@ export const homeMachinesFeature = {
     if (s.placed.length) out.placed = s.placed;
     if (s.taken.length) out.taken = s.taken;
     if (Object.keys(s.jobs).length) out.jobs = s.jobs;
-    if (s.machines.length) out.machines = s.machines.map((m) => ({ id: m.id, classTsid: m.classTsid, place: m.place, rx: m.rx, fuel: m.fuel, music: m.music, job: m.job ? { ...m.job } : null, contents: m.contents || {} }));
+    if (s.machines.length) out.machines = s.machines.map((m) => ({ id: m.id, classTsid: m.classTsid, place: m.place, rx: m.rx, fuel: m.fuel, music: m.music, job: m.job ? { ...m.job } : null, contents: m.contents || {}, ...(isAssembled(m) ? {} : { step: m.step, loose: m.loose === true }) }));
     return Object.keys(out).length ? out : undefined;
   },
 

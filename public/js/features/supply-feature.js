@@ -627,18 +627,6 @@ function machineVerbs(classTsid, engine) {
   return null;
 }
 
-/** Take a machine in the pack apart (machine_base disassemble / fully_disassemble): the parts come back when the overlays end. */
-function beginDisassembly(engine, classTsid, { full = false, busy = false } = {}) {
-  const res = startDisassembly(engine.inv, engine.pc, classTsid, learned(engine), upgrades(engine), { full, busy });
-  if (res.ok) {
-    work = res.pending;
-    cueWorkSounds(work);
-    engine.updateHud?.();
-  }
-  say(engine, res.ok ? `${res.msg} (${(res.durationMs / 1000).toFixed(1).replace(/\.0$/, '')} s)` : res.msg, res.ok);
-  return res;
-}
-
 function runMachineVerb(classTsid, verbId, engine) {
   const inv = engine.inv;
   const [verb, arg] = String(verbId).split(':');
@@ -664,7 +652,14 @@ function runMachineVerb(classTsid, verbId, engine) {
   }
   if (isMachine(classTsid) && verb === 'disassemble') {
     if (work) return true;
-    beginDisassembly(engine, classTsid, { full: arg === 'full', busy: Boolean(engine.acting?.()) });
+    const busy = Boolean(engine.acting?.());
+    const res = startDisassembly(inv, engine.pc, classTsid, learned(engine), upgrades(engine), { full: arg === 'full', busy });
+    if (res.ok) {
+      work = res.pending;
+      cueWorkSounds(work);
+      engine.updateHud?.();
+    }
+    say(engine, res.ok ? `${res.msg} (${(res.durationMs / 1000).toFixed(1).replace(/\.0$/, '')} s)` : res.msg, res.ok);
     return true;
   }
   if (isMachine(classTsid) && verb === 'refuel') {
@@ -881,25 +876,6 @@ export const supplyFeature = {
     }
     if (runMachineVerb(classTsid, verbId, engine)) return true;
     return runTransformVerb(classTsid, verbId, engine);
-  },
-
-  /**
-   * #781: a placed machine's Disassemble and Fully disassemble (features/home-machines-feature.js;
-   * fuelmaker.js disassemble 296-349, fully_disassemble 46-105, Glitch let you take a placed machine
-   * apart where it stood). Whether one can start now: the pack's own check on that machine, as if
-   * it were in the pack, and refused while another assembly or take-apart runs.
-   */
-  machineDisassemblyCheck(classTsid, opts, engine) {
-    if (!isMachine(classTsid)) return null;
-    if (work) return { ok: false, reason: 'busy', msg: workReason() };
-    return disassemblyCheck({ [classTsid]: 1 }, engine.pc, classTsid, learned(engine), upgrades(engine), { full: opts?.full === true });
-  },
-
-  /** #781: the placed machine is in the pack now (picked up for this): take it apart, as the pack's Disassemble does. */
-  startMachineDisassembly(classTsid, opts, engine) {
-    if (!isMachine(classTsid)) return null;
-    if (work) return { ok: false, reason: 'busy', msg: workReason() };
-    return beginDisassembly(engine, classTsid, { full: opts?.full === true });
   },
 
   /**

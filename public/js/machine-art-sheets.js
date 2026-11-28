@@ -22,3 +22,19 @@ export const MACHINE_ART_SHEETS = Object.freeze({
   woodworker: Object.freeze({ url: 'assets/sprites/machines/woodworker-states.webp', fw: 133, fh: 146, cols: 15, frames: 95, fps: 30, ax: 68, ay: 146, scale: 0.64,
     states: Object.freeze({ assembled: Object.freeze([0, 1]), loadOpen: Object.freeze([1, 10]), loadOpenHold: Object.freeze([11, 1]), loadClose: Object.freeze([12, 10]), active: Object.freeze([22, 40]), ready: Object.freeze([62, 14]), collectOpen: Object.freeze([76, 8]), collectOpenHold: Object.freeze([84, 1]), collectClose: Object.freeze([85, 10]) }) }),
 });
+
+// #781: a placed machine taken apart where it stands, one frame per state in a row: a machine's
+// `states` in the order its parts come off (the engine-end part loose at step 4, step 3, its part
+// loose, step 2, its part loose), and the Machine Stand's (stand2Hold assembled, start folded).
+export const MACHINE_APART_SHEETS = Object.freeze({
+  // OGA extracted_supply/blockmaker__x1_<state> (149x263 cells, crop (7, 127, 143, 262)); the order items/blockmaker.js onDisassemblePart / onUninstallPart set them
+  blockmaker: Object.freeze({ url: 'assets/sprites/machines/blockmaker-apart.webp', fw: 136, fh: 135, ax: 72, ay: 135, states: Object.freeze(['plates1Hold', 'engine2Hold', 'engine1Hold', 'chassis2Hold', 'chassis1Hold']) }),
+  // OGA extracted_recipes/fuelmaker__x1_<state> (154x333 cells, crop (35, 175, 153, 330)); the order items/fuelmaker.js onDisassemblePart / onUninstallPart set them
+  fuelmaker: Object.freeze({ url: 'assets/sprites/machines/fuelmaker-apart.webp', fw: 118, fh: 155, ax: 60, ay: 155, states: Object.freeze(['engine1Hold', 'core2Hold', 'core1Hold', 'case2Hold', 'case1Hold']) }),
+  // OGA extracted_mining/metalmaker__x1_<state> (130x363 cells, crop (1, 204, 129, 361)); the order items/metalmaker.js onDisassemblePart / onUninstallPart set them
+  metalmaker: Object.freeze({ url: 'assets/sprites/machines/metalmaker-apart.webp', fw: 128, fh: 157, ax: 62, ay: 157, states: Object.freeze(['engine1Hold', 'tooler2Hold', 'tooler1Hold', 'mechanism2Hold', 'mechanism1Hold']) }),
+  // OGA extracted_recipes/woodworker__x1_<state> (146x354 cells, crop (4, 216, 145, 352)); the order items/woodworker.js onDisassemblePart / onUninstallPart set them
+  woodworker: Object.freeze({ url: 'assets/sprites/machines/woodworker-apart.webp', fw: 141, fh: 136, ax: 76, ay: 136, states: Object.freeze(['engine1Hold', 'chasis2Hold', 'chasis1Hold', 'fuser2Hold', 'fuser1Hold']) }),
+  // OGA extracted_supply/machine_stand__x1_<state> (148x86 cells, crop (6, 7, 146, 83)); anchor from GSJS items/machine_stand.js:996
+  machine_stand: Object.freeze({ url: 'assets/sprites/machines/machine_stand-states.webp', fw: 140, fh: 76, ax: 76, ay: 69, states: Object.freeze(['stand2Hold', 'start']) }),
+});

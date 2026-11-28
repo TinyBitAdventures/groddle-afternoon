@@ -17,7 +17,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { MACHINE_ART_LOOPERS, MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=0fd6183b';
+import { MACHINE_ART_LOOPERS, MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,
@@ -38,13 +38,13 @@ import {
   packMakeState,
   roomMachineState,
   setMachineArtFrame,
-} from '../public/js/machine-art.js?v=ab6db345';
+} from '../public/js/machine-art.js?v=ce0c43b3';
 import { MACHINE_IDS } from '../public/js/machines.js?v=93a736f2';
 import { MACHINE_EXTRA_WAIT_MS, machineTank, tankFuel } from '../public/js/machine-rooms.js?v=df4ab767';
 import { craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=4d75f062';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=b8d82ed1';
-import { machineArtFeature } from '../public/js/features/machine-art-feature.js?v=4738e975';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=a67efd22';
+import { machineArtFeature } from '../public/js/features/machine-art-feature.js?v=e2bfc9cc';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
