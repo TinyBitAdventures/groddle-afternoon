@@ -104,7 +104,7 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=c2eb46b1';
+} from '../resource-nodes.js?v=54b94bd4';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=dfecc1b4';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=18dfb26a';

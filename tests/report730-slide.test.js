@@ -30,8 +30,8 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import * as HM from '../public/js/home-machines.js?v=1fc98bd9';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=db53ac1f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=db691cd7';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=3aa17e63';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=385cb69c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
