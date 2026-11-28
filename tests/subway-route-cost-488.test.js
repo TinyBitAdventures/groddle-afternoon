@@ -1,7 +1,7 @@
 /**
- * #488 (G1002, Austin 2026-11-18): a route rides the subway when walking would take more than
- * SUBWAY_RIDE_STREETS (5, a tunable guess) streets longer than the walk the ride leaves; a short
- * walk still beats a ride. Replaces the 2026-11-03 rule (the subway only when no road gets there),
+ * #488 (G1002, Austin 2026-11-18): a route rides the subway when the ride costs less than the walk;
+ * a short walk still beats a ride. A ride cost a flat 5 streets until #785 (Austin's pick): now
+ * SUBWAY_BOARD_STREETS (2) plus one street a stop (tests/subway-route-stops-785.test.js). Replaces the 2026-11-03 rule (the subway only when no road gets there),
  * which sent a route from Chakra Phool to Torpan Cleft (Alakol) 19 streets round by Groddle Meadow
  * once Chakra Phool's roads were built. Smuggling routes still never ride (#480, routeRides); the
  * gate still asks for Your Papers (js/subway.js gateRefusal).
@@ -11,11 +11,11 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SUBWAY_RIDE_STREETS, findRoute, loadStreetGraph, roadsFor, streetGraph, worldRoads } from '../public/js/street-graph.js?v=92206051';
-import { createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=084dc311';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=e175c7e5';
+import { SUBWAY_BOARD_STREETS, findRoute, loadStreetGraph, roadsFor, streetGraph, worldRoads } from '../public/js/street-graph.js?v=bd6b69c1';
+import { createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=c57c0378';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=e7f5eaf9';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=83509a40';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=716e83c4';
 import { gateRefusal } from '../public/js/subway.js?v=ea6921ff';
 
 const PUB = join(import.meta.dirname, '..', 'public');
@@ -29,14 +29,14 @@ function toy(n) {
   return { roads, ends: [s[0], s[n - 1]], rides: subwayRides([s[0], s[n - 1]]) };
 }
 
-describe('#488 a ride costs SUBWAY_RIDE_STREETS streets', () => {
-  it('is one named guess of 5, marked as ours', () => {
-    assert.equal(SUBWAY_RIDE_STREETS, 5);
-    assert.match(read('js/street-graph.js'), /A tunable guess, ours: Glitch found its paths in the\s*\n \* game server \(apiFindGlobalPathX\), whose weights are lost\.\s*\n \*\/\s*\nexport const SUBWAY_RIDE_STREETS = 5;/);
+describe('#488 a ride has a cost in streets (#785: 2 plus 1 a stop)', () => {
+  it('is one named cost, marked as ours', () => {
+    assert.equal(SUBWAY_BOARD_STREETS, 2);
+    assert.match(read('js/street-graph.js'), /Ours:\s*\n \* Glitch found its paths in the game server \(apiFindGlobalPathX\), whose weights are lost\.\s*\n \*\/\s*\nexport const SUBWAY_BOARD_STREETS = 2;/);
   });
 
-  it('walks up to 5 streets (a tie walks), rides past that', () => {
-    for (const [walk, rides] of [[3, false], [5, false], [6, true], [12, true]]) {
+  it('a one-stop ride costs 3: walks up to 3 streets (a tie walks), rides past that', () => {
+    for (const [walk, rides] of [[2, false], [3, false], [4, true], [12, true]]) {
       const { roads, ends, rides: r } = toy(walk + 1);
       const path = findRoute(roads, ends[0], ends[1], { rides: r });
       assert.equal(path.length === 2, rides, `walk ${walk}: ${path.join('>')}`);
@@ -48,8 +48,9 @@ describe('#488 a ride costs SUBWAY_RIDE_STREETS streets', () => {
     const s = line(10);
     const roads = Object.fromEntries(s.map((t, i) => [t, [s[i - 1], s[i + 1]].filter(Boolean)]));
     const rides = subwayRides(['GA', 'GG']);
-    assert.deepEqual(findRoute(roads, 'GA', 'GJ', { rides }), ['GA', 'GG', 'GH', 'GI', 'GJ']); // 9 walked vs 5 + 3
-    assert.deepEqual(findRoute(roads, 'GA', 'GF', { rides }), ['GA', 'GB', 'GC', 'GD', 'GE', 'GF']); // 5 walked vs 5 + 1
+    assert.deepEqual(findRoute(roads, 'GA', 'GJ', { rides }), ['GA', 'GG', 'GH', 'GI', 'GJ']); // 9 walked vs 3 + 3
+    assert.deepEqual(findRoute(roads, 'GA', 'GF', { rides }), ['GA', 'GG', 'GF']); // 5 walked vs 3 + 1
+    assert.deepEqual(findRoute(roads, 'GA', 'GE', { rides }), ['GA', 'GB', 'GC', 'GD', 'GE']); // 4 walked vs 3 + 2
   });
 
   it('no rides: the shortest walk, as before; a smuggling route has none', () => {
@@ -130,7 +131,7 @@ describe('#488 the reported route (Chakra Phool to Torpan Cleft, Alakol)', () =>
     assert.deepEqual(smug.route.path, walk);
   });
 
-  it('a short walk still beats a ride: Groddle Forest Junction to Eastern Approach (3) and Gregarious Grange (5, a tie)', () => {
+  it('a short walk still beats a ride: Groddle Forest Junction to Eastern Approach (3 walked, 4 stops) and Gregarious Grange (5 walked, 5 stops)', () => {
     const idx = JSON.parse(read('assets/streets/index.json')).streets;
     const at = (label) => SUBWAY_STREETS.find((t) => idx[t]?.label === label);
     for (const [to, n] of [['Eastern Approach', 3], ['Gregarious Grange', 5]]) {

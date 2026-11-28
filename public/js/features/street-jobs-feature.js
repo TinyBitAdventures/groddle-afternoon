@@ -118,13 +118,13 @@ import {
   phaseBaseCost,
   percentCompleteText,
   jobRewardsText,
-} from '../street-jobs.js?v=e175c7e5';
+} from '../street-jobs.js?v=e7f5eaf9';
 import { gateTerms } from '../subway.js?v=ea6921ff';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=70e84a02';
-import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=92206051';
+import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=bd6b69c1';
 import { doorKeysHeld } from '../doors.js?v=f815e7c8';
-import { openWorld } from '../open-roads.js?v=d41120cf';
+import { openWorld } from '../open-roads.js?v=b0f821c6';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=c85843fc';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
 import {
@@ -151,29 +151,29 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=ed23d5b4';
+} from '../street-jobs-mp.js?v=98d83f86';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { normalizeGroups } from '../groups.js?v=a38b67b4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=25c5e70f';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=d2c4989c';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
 import { hallStreetOf } from '../group-hall-street.js?v=fa1921ad';
 import { enterHall, enterVerb } from './group-hall-street-feature.js?v=59e2a499';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=a2dc6a5a';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { SIGN_ARMS } from '../map-routes.js?v=084dc311';
+import { SIGN_ARMS } from '../map-routes.js?v=c57c0378';
 import { TELEPORTERS } from '../hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=27b6ea1e';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=b0f6bb2d';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=03ff4ea2';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=771a149e';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=5efb38c6';
 import { trophyGotText } from '../home-trophies.js?v=649b111e';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=710ee9b9';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=b4f96788';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=1faeda63';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=b43a35c1';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=4b65f7ac';
 import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=32adbe89';
-import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=32f2a093';
+import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=46b3072f';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 

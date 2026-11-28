@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { createStuckAsker } from '../public/js/stuck-prompt.js?v=f36901d7';
+import { createStuckAsker } from '../public/js/stuck-prompt.js?v=59731e7f';
 import { FOUR_LETTER_EXIT_PROMPT_MS } from '../public/js/four-letter-quest.js?v=9540cc6f';
 import { LEGALIZE_ALLEY_EXIT_PROMPT_MS } from '../public/js/legalize-it.js?v=9baffd9d';
 

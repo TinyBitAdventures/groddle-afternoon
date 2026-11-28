@@ -60,7 +60,7 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { SUBWAY_STREETS } from '../street-jobs.js?v=e175c7e5';
+import { SUBWAY_STREETS } from '../street-jobs.js?v=e7f5eaf9';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=ea6921ff';
 import { countItem } from '../inventory.js?v=3be7988a';
 import { hellFeature } from './hell-feature.js?v=60e7adab';
@@ -92,8 +92,8 @@ import {
   startCut,
   subwayRides,
   tsidAliases,
-} from '../map-routes.js?v=084dc311';
-import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=92206051';
+} from '../map-routes.js?v=c57c0378';
+import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=bd6b69c1';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
 /** One-way roads (player report 82, tools/routes/build-one-way.mjs); js/data-urls.js keys the URL. */
@@ -106,7 +106,7 @@ let state = createRouteState();
  * locked door only when it must (G192).
  */
 const roads = (engine) => roadsFor(engine);
-/** The subway between its surface streets (map-routes.js subwayRides): a route rides it when that saves walking (street-graph.js SUBWAY_RIDE_STREETS). */
+/** The subway between its surface streets (map-routes.js subwayRides): a route rides it when the ride, at street-graph.js SUBWAY_BOARD_STREETS plus a street a stop, beats the walk (#785). */
 const rides = subwayRides(SUBWAY_STREETS);
 /**
  * R24: the rides a route from `source` may take: only when the gate would let this player through

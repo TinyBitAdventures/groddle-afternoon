@@ -1445,8 +1445,7 @@
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): written with a bad": "word-filter"
   },
   "public/js/street-graph.js": {
-    "guess: subway only when no road gets there). A tunable guess, ours: Glitch found its paths in": "subway-ride-cost",
-    "ours: only when no road gets there). A tunable guess, ours: Glitch found its paths in": "subway-ride-cost"
+    "ours: the search met first, blind to the stops. Ours:": "subway-ride-cost"
   },
   "public/js/street-jobs-mp.js": {
     "ours: 'Its street will open in a later update.', // ours": "group-hall-owned",

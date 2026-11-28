@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROUTE_TEXT, createRouteState, findRoute, planRoute } from '../public/js/map-routes.js?v=084dc311';
-import { streetGraph } from '../public/js/street-graph.js?v=92206051';
+import { ROUTE_TEXT, createRouteState, findRoute, planRoute } from '../public/js/map-routes.js?v=c57c0378';
+import { streetGraph } from '../public/js/street-graph.js?v=bd6b69c1';
 import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorRowWhere } from '../public/js/vendor-finder.js?v=845a40b2';
 
 const root = join(import.meta.dirname, '..');

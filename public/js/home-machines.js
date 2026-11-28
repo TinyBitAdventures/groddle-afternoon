@@ -117,7 +117,7 @@ import { hasMasterExploder, machinePartInstallMs } from './imagination-effects.j
 import { INTERIOR, interiorBounds } from './home-decor.js?v=4018b30e';
 import { machineRoomLayout } from './machine-rooms.js?v=df4ab767';
 import { housePlace, isHousePlace } from './home-floors.js?v=25a668e1';
-import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=d20d8a4c';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=e90ea8c7';
 
 export const HOME_MACHINES_ID = 'home-machines';
 

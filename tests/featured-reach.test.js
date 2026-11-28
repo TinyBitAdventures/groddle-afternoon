@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { featuredFromServer, featuredInReach } from '../public/js/featured-project.js?v=710ee9b9';
-import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=d41120cf';
+import { featuredFromServer, featuredInReach } from '../public/js/featured-project.js?v=1faeda63';
+import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=b0f821c6';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 

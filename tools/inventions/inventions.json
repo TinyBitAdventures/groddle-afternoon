@@ -4896,17 +4896,17 @@
   },
   {
    "id": "subway-ride-cost",
-   "title": "Routes count a subway ride as 5 streets: a route rides when walking would be more than 5 streets longer",
+   "title": "Routes count a subway ride as 2 streets plus 1 a stop, on the line with fewer stops: a route rides when that beats the walk (#785)",
    "kind": "behaviour",
    "status": "kept",
    "where": [
     {
      "file": "public/js/street-graph.js",
-     "symbol": "SUBWAY_RIDE_STREETS / cheapest / routeOver"
+     "symbol": "SUBWAY_BOARD_STREETS / rideStops / betterTie / cheapest / routeOver"
     }
    ],
-   "why": "#488: Glitch's routing was server-native (apiFindGlobalPathX) and its weights are lost. The 2026-11-03 rule rode only when no road existed, so once a region's roads were built a route walked 19 streets from Chakra Phool to Torpan Cleft instead of riding from Jutuan Central. 5 is a guess to tune. Smuggling routes still never ride (#480); the gate still wants Your Papers.",
-   "ruling": "Austin 2026-11-18 (G1002, calls P9iN1Q8WPs8rYTDVPGLfXp): a subway ride costs about 5 streets in routing, replacing the 2026-11-03 roads-first rule; 5 is a guess to tune",
+   "why": "#488: Glitch's routing was server-native (apiFindGlobalPathX) and its weights are lost. The 2026-11-03 rule rode only when no road existed, so once a region's roads were built a route walked 19 streets from Chakra Phool to Torpan Cleft instead of riding from Jutuan Central. #488 set a flat 5 a ride (a guess to tune), which rode to whichever station the search met first, blind to the stops (#785: Kongu Hop to Cebarkul rode the Blue Line 5 stops to Groddle Forest Junction, not the Red Line 3 to Eastern Approach). Now 2 plus 1 a stop on the shorter line (map-routes.js subwayRides stops, the count rideLine names, so the line the card says is the line the cost came from); a tie goes to fewer streets plus stops, then fewer streets on foot. Smuggling routes still never ride (#480); the gate still wants Your Papers.",
+   "ruling": "Austin (report #785): a subway ride costs 2 plus 1 per stop, in street units, replacing the flat 5 of 2026-11-18 (G1002, calls P9iN1Q8WPs8rYTDVPGLfXp), which had replaced the 2026-11-03 roads-first rule",
    "rows": [
     "G1002"
    ]

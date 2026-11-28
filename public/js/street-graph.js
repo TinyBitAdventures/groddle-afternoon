@@ -295,34 +295,61 @@ function bfs(roads, start, targets, closed, locked, rides = null, { oneWay = nul
 }
 
 /**
- * #488 (G1002, Austin 2026-11-18): what a subway ride costs a route, in streets walked. A route
- * rides when walking would take more than this many streets longer than the walk the ride leaves
- * (to the station and from it); a short walk still beats a ride. This replaces the 2026-11-03 rule
- * (the subway only when no road gets there). A tunable guess, ours: Glitch found its paths in the
- * game server (apiFindGlobalPathX), whose weights are lost.
+ * #785 (Austin's pick, G1002 before it): what a subway ride costs a route, in streets walked: this
+ * many for going down to the platform and up the far stairs, plus one street a stop on the line
+ * that gets there in fewer stops (map-routes.js subwayRides `stops`, the line rideLine names). A
+ * route rides when that beats the walk; a tie walks. It replaces #488's flat 5 a ride (Austin
+ * 2026-11-18), which rode to whichever station the search met first, blind to the stops. Ours:
+ * Glitch found its paths in the game server (apiFindGlobalPathX), whose weights are lost.
  */
-export const SUBWAY_RIDE_STREETS = 5;
+export const SUBWAY_BOARD_STREETS = 2;
+
+/** A ride's stops (subwayRides `stops`; 1 for links that carry no count). */
+function rideStops(rides, a, b) {
+  const n = typeof rides?.stops === 'function' ? rides.stops(a, b) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+/**
+ * Of two ways to one state at one cost, whether `a` is the better: fewer streets plus stops (the
+ * trip itself, with no boarding counted), then fewer streets on foot (the train rides its stops by
+ * itself), then the lower state it came from, so a tie never goes to the order the stations are
+ * listed in (#785).
+ */
+function betterTie(a, b) {
+  if (a.trip !== b.trip) return a.trip < b.trip;
+  if (a.stops !== b.stops) return a.stops > b.stops;
+  return String(a.back) < String(b.back);
+}
 
 /**
  * The cheapest route over the roads and the rides, a road costing one street and a ride
- * SUBWAY_RIDE_STREETS: bfs with weights (a bucket queue). Returns { path, cost } or null.
+ * SUBWAY_BOARD_STREETS plus its stops: bfs with weights (a bucket queue), ties by betterTie.
+ * Returns { path, cost } or null.
  */
 function cheapest(roads, start, targets, closed, locked, rides, { oneWay = null, startCut = null } = {}) {
   const stateOf = (street, from) => (oneWay?.[street] ? `${street}<${from}` : street);
   const first = stateOf(start, '');
-  const best = new Map([[first, { street: start, from: '', back: null, cost: 0 }]]);
+  const best = new Map([[first, { street: start, from: '', back: null, cost: 0, trip: 0, stops: 0 }]]);
   const buckets = [[first]];
   const done = new Set();
   for (let c = 0; c < buckets.length; c++) {
+    // Every way into this bucket is known by now (each hop costs at least one): the best target in it.
+    let end = null;
+    for (const cur of buckets[c] || []) {
+      const node = best.get(cur);
+      if (cur === first || node.cost !== c || !targets.has(node.street)) continue;
+      if (!end || betterTie(node, best.get(end)) || (!betterTie(best.get(end), node) && cur < end)) end = cur;
+    }
+    if (end) {
+      const path = [];
+      for (let at = end; at != null; at = best.get(at).back) path.unshift(best.get(at).street);
+      return { path, cost: c };
+    }
     for (const cur of buckets[c] || []) {
       const node = best.get(cur);
       if (done.has(cur) || node.cost !== c) continue;
       done.add(cur);
-      if (cur !== first && targets.has(node.street)) {
-        const path = [];
-        for (let at = cur; at != null; at = best.get(at).back) path.unshift(best.get(at).street);
-        return { path, cost: c };
-      }
       const { street, from } = node;
       const cut = cur === first ? startCut : oneWay?.[street]?.cut?.[from] ? new Set(oneWay[street].cut[from]) : null;
       const here = roads[street] || [];
@@ -335,11 +362,19 @@ function cheapest(roads, start, targets, closed, locked, rides, { oneWay = null,
         const state = stateOf(next, road ? street : '');
         if (done.has(state)) continue;
         if (oneWay?.[next] && onChain(best, cur, next)) continue;
-        const cost = c + (road ? 1 : SUBWAY_RIDE_STREETS);
+        const stops = road ? 0 : rideStops(rides, street, next);
+        const cand = {
+          street: next,
+          from: road ? street : '',
+          back: cur,
+          cost: c + (road ? 1 : SUBWAY_BOARD_STREETS + stops),
+          trip: node.trip + (road ? 1 : stops),
+          stops: node.stops + stops,
+        };
         const prev = best.get(state);
-        if (prev && prev.cost <= cost) continue;
-        best.set(state, { street: next, from: road ? street : '', back: cur, cost });
-        (buckets[cost] ||= []).push(state);
+        if (prev && (prev.cost < cand.cost || (prev.cost === cand.cost && !betterTie(cand, prev)))) continue;
+        best.set(state, cand);
+        (buckets[cand.cost] ||= []).push(state);
       }
     }
   }
@@ -361,8 +396,8 @@ function routeOver(graph, from, to, closed, { locked = undefined, rides = null, 
   const keyed = keyOf.size ? new Set(keyOf.keys()) : null;
   const shut = keyed ? new Set([...keyOf].filter(([, id]) => held === ALL_KEYS || !held.has(id)).map(([e]) => e)) : null;
   const ways = { oneWay: oneWay && Object.keys(oneWay).length ? oneWay : null, startCut: startCut ? new Set(startCut) : null };
-  // The walk, or a ride when it saves more than SUBWAY_RIDE_STREETS streets of walking (#488); a
-  // tie walks, and a walk is the same shortest walk as before.
+  // The walk, or a ride when the ride (SUBWAY_BOARD_STREETS plus its stops, #785) and the walk it
+  // leaves come to less; a tie walks, and a walk is the same shortest walk as before.
   const pick = (doors) => {
     const walk = bfs(roads, start, targets, closed, doors, null, ways);
     const ride = rides ? cheapest(roads, start, targets, closed, doors, rides, ways) : null;
@@ -388,8 +423,8 @@ const ALL_KEYS = Symbol('every key');
  * (location.js 2915-2935). Of several destinations (the nearest shrine, the nearest vendor) the
  * nearest open one wins; only closed ones is no route (Austin 2026-11-15: a route to Middle Arbor
  * ran through its crossed signpost arm). A locked door (graph.locked, or `locked`) is taken only
- * when nothing else gets there (G192); `rides` (the subway) when a ride saves more than
- * SUBWAY_RIDE_STREETS streets of walking (#488). `oneWay` and
+ * when nothing else gets there (G192); `rides` (the subway) when a ride, at SUBWAY_BOARD_STREETS
+ * plus one street a stop (#785), beats the walk. `oneWay` and
  * `startCut` (map-routes.js oneWayRoads, startCut) keep a route off the roads a one-way street does
  * not lead to from where you came in, or from where you stand (player report 82).
  * @param {object} graph  a street graph (an adjacency map is one with no closed roads)
