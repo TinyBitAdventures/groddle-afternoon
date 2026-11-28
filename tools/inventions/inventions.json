@@ -6992,9 +6992,9 @@
   },
   {
    "id": "meteor-shower",
-   "title": "Meteor showers and lone shooting stars in the night sky, started by an administrator from the console, seen by everyone online at once, and a \"Shooting star\" tag on a Snap that caught one",
+   "title": "One meteor shower each Glitch night at a random time for everyone online (solo pages pick the same one) with a warning a game hour ahead, lone shooting stars and extra showers from the console, and a \"Shooting star\" tag on a Snap that caught one",
    "kind": "visual",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/meteor-shower.js",
@@ -7017,8 +7017,9 @@
      "symbol": "snapNow"
     }
    ],
-   "why": "Austin 2026-11-27. Glitch had neither (no code, art or snaps of a meteor or shooting star in the client, GSJS or the archived snaps). Ours: a shower of 3 to 4 real minutes (50 to 90 quick streaks, one every 2.5 to 5 s with bursts of two or three, all radiating from one radiant point picked from the seed, mostly faint with a few bright) or one lone star (a slow 4 s crossing with a long trail, a bigger sparkling head and a train that lingers 2.5 s; Austin 2026-11-27: the two must look clearly different), drawn in code like #749's stars (a tapered trail, a glowing head) in the clock's night sky only (faint at dusk and dawn, none indoors, on own-sky streets or with NIGHT TINT off; slower and dimmer under prefers-reduced-motion); never in rotation, only the console's Night sky panel starts one (the site's AdminSky, the realtime server's meteor.go: one event with a seed, so every page draws the same streaks at the same moment; a late joiner joins in progress; an optional activity-feed hint two minutes before); a Snap taken while a streak shows keeps it and its page shows a Shooting star tag. No achievement.",
-   "ruling": "",
+   "why": "Austin 2026-11-27, and 2026-11-28 in chat: \"once randomly per Glitch night\". Glitch had neither (no code, art or snaps of a meteor or shooting star in the client, GSJS or the archived snaps). Ours: one shower each Glitch night, picked from the game day alone (a hash of the night gives a start on a whole game minute from 21:30 to 4:00 on Ur's clock, never in full night's first or last quarter hour, a length of 3 to 4 minutes and a seed), the same on the realtime server (meteor.go meteorNightly) and on a solo page (nightlyMeteor), so a restart neither skips nor doubles a night; a game hour (10 real minutes) before it starts everyone online gets the event and the activity feed says \"Look up tonight: a meteor shower is on its way.\" with about how long is left, once a night. A shower is 50 to 90 quick streaks, one every 2.5 to 5 s with bursts of two or three, all radiating from one radiant point picked from the seed, mostly faint with a few bright; a lone star is a slow 4 s crossing with a long trail, a bigger sparkling head and a train that lingers 2.5 s (Austin 2026-11-27: the two must look clearly different). Drawn in code like #749's stars (a tapered trail, a glowing head) in the clock's night sky only (faint at dusk and dawn, none indoors, on own-sky streets or with NIGHT TINT off; slower and dimmer under prefers-reduced-motion). The console's Night sky panel (the site's AdminSky) shows when tonight's is due or that it happened, and can still start a shower or a lone star by hand (one event with a seed, so every page draws the same streaks at the same moment; a late joiner joins in progress; an optional activity-feed hint two minutes before); a hand-started shower in a night's sky before that night's own takes its place, and Stop turns the night's own off (kept across a restart). Lone shooting stars come only from the console. A Snap taken while a streak shows keeps it and its page shows a Shooting star tag. No achievement.",
+   "noCompare": "Streaks drawn in code as they fly, not a picture; Glitch had no meteor or shooting star art to set beside it.",
+   "ruling": "Austin 2026-11-27 (build, console only); 2026-11-28 (in chat): once at a random time each Glitch night",
    "rows": []
   },
   {

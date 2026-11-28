@@ -13,8 +13,17 @@
  *   sky, a brighter, bigger head that flickers with a little four-point sparkle, and a faint glowing
  *   train left along its path that lingers about 2.5 s after the head has gone.
  *
- * Not in any rotation: an administrator starts one from the console (the site's AdminSky, the
- * realtime server's meteor.go), now or in two minutes with a hint in the activity feed first.
+ * One shower each Glitch night, at a random time (Austin 2026-11-28, in chat: "once randomly per
+ * Glitch night"; nightlyMeteor): night n, the one that starts on game day n's evening, picks its
+ * start, length and seed from n alone (a hash, the same as the realtime server's meteor.go
+ * meteorNightly), on a whole game minute from 21:30 to 4:00 on Ur's clock (NIGHTLY: never in full
+ * night's first or last quarter hour, 21:15 to 4:45, and a 4 minute shower is over by 4:24). One game
+ * hour (10 real minutes) before it starts, everyone online gets the event from the server and the
+ * activity feed says METEOR_TEXT.warning (meteorWarningText), once a night. A solo page needs no
+ * server: it picks the same shower for the same night from its own clock and warns the same way.
+ * An administrator can also start one from the console (the site's AdminSky, the realtime server's
+ * meteor.go), now or in two minutes with a hint in the activity feed first; one started in a night's
+ * sky before that night's own takes its place online. Lone shooting stars come only from the console.
  *
  * Everyone sees the same streaks at the same moment: the server sends one event, { id, kind, seed,
  * start, dur }, to every game online and to each that connects while it runs, and every streak
@@ -83,15 +92,92 @@ export const METEOR_KINDS = Object.freeze(['shower', 'star']);
 /** Our words (plain, no dashes). */
 export const METEOR_TEXT = Object.freeze({
   hint: 'The sky feels restless tonight. Look up in a couple of minutes.',
+  /** The night's own shower, a game hour ahead (meteorWarningText adds when). */
+  warning: 'Look up tonight: a meteor shower is on its way.',
   tag: 'Shooting star',
 });
+
+/**
+ * The night's own shower (meteor.go meteorNightFrom, meteorNightSpan, meteorWarnLead, meteorNightSalt):
+ * Ur's clock (js/game-day.js GAME_EPOCH_MS, GAME_DAY_MS, GAME_MINUTE_MS), the earliest start after the
+ * game day's start (21:30), how many game minutes later it may start (to 4:00 the next day), the
+ * warning's lead (one game hour, 10 real minutes) and the hash's salt.
+ */
+export const NIGHTLY = Object.freeze({
+  epochMs: 1_238_562_000_000,
+  dayMs: 14_400_000,
+  minuteMs: 10_000,
+  fromMs: (21 * 60 + 30) * 10_000,
+  spanMinutes: 390,
+  warnMs: 60 * 10_000,
+  salt: 0x6d657465,
+});
+
+/** PURE: murmur3's 32-bit finaliser (meteor.go meteorMix). */
+export function mix32(x) {
+  let h = x >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** PURE: night n's k-th pick (0 the start, 1 the length, 2 the seed, 3 the id; meteor.go meteorNightDraw). */
+const nightDraw = (n, k) => mix32(((n * 4 + k) ^ NIGHTLY.salt) >>> 0);
+const hex8 = (v) => (v >>> 0).toString(16).padStart(8, '0');
+
+/** PURE: the game day `ms` falls on (0 at Glitch's epoch). */
+export const gameDayOf = (ms) => Math.floor((Number(ms) - NIGHTLY.epochMs) / NIGHTLY.dayMs);
+
+/**
+ * PURE: night n's own shower, from n alone, the same on every page and on the server (meteor.go
+ * meteorNightly): { id, kind: 'shower', seed, start, dur, hint: false, nightly: true, night, warn }.
+ */
+export function nightlyMeteor(n) {
+  const night = Math.floor(Number(n));
+  if (!Number.isFinite(night) || night < 0) return null;
+  const start = NIGHTLY.epochMs + night * NIGHTLY.dayMs + NIGHTLY.fromMs + (nightDraw(night, 0) % (NIGHTLY.spanMinutes + 1)) * NIGHTLY.minuteMs;
+  const span = (METEOR.showerMaxMs - METEOR.showerMinMs) / 1000;
+  return {
+    id: 'mt-' + hex8(night) + hex8(nightDraw(night, 3)),
+    kind: 'shower',
+    seed: (nightDraw(night, 2) % SEED_MAX) + 1,
+    start,
+    dur: METEOR.showerMinMs + (nightDraw(night, 1) % (span + 1)) * 1000,
+    hint: false,
+    nightly: true,
+    night,
+    warn: start - NIGHTLY.warnMs,
+  };
+}
+
+/**
+ * PURE: the night's own shower at `now`, from its warning (a game hour before it starts) to the end
+ * of its last fade (METEOR.tailMs), else null: tonight's, or last evening's in the small hours.
+ */
+export function nightlyMeteorAt(now) {
+  const day = gameDayOf(now);
+  for (const n of [day - 1, day]) {
+    const ev = nightlyMeteor(n);
+    if (ev && now >= ev.warn && now < ev.start + ev.dur + METEOR.tailMs) return ev;
+  }
+  return null;
+}
+
+/** PURE: the warning for the night's own shower at `now`, with about how many real minutes are left. */
+export function meteorWarningText(ev, now) {
+  const mins = Math.max(1, Math.round(((ev?.start ?? now) - now) / 60000));
+  return `${METEOR_TEXT.warning} It starts in about ${mins === 1 ? 'a minute' : `${mins} minutes`}.`;
+}
 
 const ID_RE = /^mt-[0-9a-f]{16}$/;
 const SEED_MAX = 2147483646;
 
 /**
  * PURE: the server's meteor frame as an event, or null when it is not a good one.
- * { t:'meteor', id:'mt-<16 hex>', kind:'shower'|'star', seed:1..2^31-2, start:ms, dur:ms, hint? }.
+ * { t:'meteor', id:'mt-<16 hex>', kind:'shower'|'star', seed:1..2^31-2, start:ms, dur:ms, hint?, nightly? }
+ * (nightly: the night's own shower, which the page warns of itself).
  * A shower runs METEOR.showerMinMs..showerMaxMs, a lone star METEOR.starDurMs.
  */
 export function meteorEventOf(frame) {
@@ -104,7 +190,7 @@ export function meteorEventOf(frame) {
   if (!Number.isInteger(dur)) return null;
   if (kind === 'shower' && (dur < METEOR.showerMinMs || dur > METEOR.showerMaxMs)) return null;
   if (kind === 'star' && dur !== METEOR.starDurMs) return null;
-  return { id, kind, seed, start, dur, hint: frame.hint === true };
+  return { id, kind, seed, start, dur, hint: frame.hint === true, ...(frame.nightly === true && kind === 'shower' ? { nightly: true } : {}) };
 }
 
 const round4 = (v) => Math.round(v * 10000) / 10000;

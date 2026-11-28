@@ -2,8 +2,14 @@
  * Meteor showers and lone shooting stars in the night sky (ours, Austin 2026-11-27; the rules and
  * the drawing are js/meteor-shower.js, inventions register meteor-shower).
  *
- * Online the realtime server owns the event (meteor.go): an administrator starts one from the
- * console, and every game online gets {"t":"meteor","id","kind","seed","start","dur","hint","now"};
+ * One shower each Glitch night (Austin 2026-11-28; js/meteor-shower.js nightlyMeteor). Online the
+ * server sends it a game hour before it starts ("nightly":true); solo, the page picks the same one
+ * for the same night from its own clock (nightlyMeteorAt), no server needed. Either way the activity
+ * feed says meteorWarningText once a night as it comes (remembered on this device, so a reload in
+ * those 10 minutes does not say it again).
+ *
+ * Online the realtime server owns the event (meteor.go): the night's own, or one an administrator
+ * starts from the console, and every game online gets {"t":"meteor","id","kind","seed","start","dur","hint","now"};
  * this page keeps the server's clock (now minus its own) and draws the streaks the seed gives at
  * that moment, so every player sees the same ones. It asks for the running event as it comes
  * online (meteor_sync), so a page that connects mid-shower joins it. {"t":"meteor","kind":"stop"}
@@ -29,11 +35,13 @@ import {
   drawMeteorStreaks,
   meteorEventOf,
   meteorOnScreen,
+  meteorWarningText,
+  nightlyMeteorAt,
   meteorPhase,
   meteorSchedule,
   meteorStrength,
   meteorStreaksAt,
-} from '../meteor-shower.js?v=2eb3c0ed';
+} from '../meteor-shower.js?v=018f0dc1';
 
 export const METEOR_FEATURE_ID = 'meteor-shower';
 
@@ -44,6 +52,8 @@ const run = {
   clock: 'local',
   hinted: new Set(),
   pendingHint: '',
+  pendingWarn: false,
+  nightlySec: NaN,
   startedAt: -Infinity,
   layer: null,
   drawn: 0,
@@ -64,11 +74,52 @@ function setEvent(ev, engine, now = clockNow()) {
   run.event = ev;
   run.schedule = ev ? meteorSchedule(ev) : [];
   if (!ev) clearLayer();
-  if (ev?.hint && now < ev.start && !run.hinted.has(ev.id)) {
+  const warn = Boolean(ev?.nightly);
+  if ((ev?.hint || warn) && now < ev.start && !run.hinted.has(ev.id) && !(warn && warnedHere(ev.id))) {
     run.hinted.add(ev.id);
+    if (warn) rememberWarned(ev.id);
     // On a page just loaded, after its own first notices (the featured street project's 4.2 s toast).
-    if (Date.now() - run.startedAt >= HINT_SETTLE_MS) engine?.pushActivity?.(METEOR_TEXT.hint);
-    else run.pendingHint = ev.id;
+    if (Date.now() - run.startedAt >= HINT_SETTLE_MS) engine?.pushActivity?.(warn ? meteorWarningText(ev, now) : METEOR_TEXT.hint);
+    else {
+      run.pendingHint = ev.id;
+      run.pendingWarn = warn;
+    }
+  }
+}
+
+/** This device's last warned night (localStorage): the warning is said once a night, a reload too. */
+const WARNED_KEY = 'groddle.meteorWarned';
+
+function storage() {
+  try {
+    return globalThis.localStorage || null;
+  } catch {
+    return null;
+  }
+}
+
+function warnedHere(id) {
+  try { return storage()?.getItem(WARNED_KEY) === id; } catch { return false; }
+}
+
+function rememberWarned(id) {
+  try { storage()?.setItem(WARNED_KEY, id); } catch { /* private mode: this page only */ }
+}
+
+/**
+ * Solo: the night's own shower from the page's clock, looked for once a clock second (online the
+ * server sends it; the console's previews run their own).
+ */
+function soloNightly(engine, now) {
+  if (engine?.mode === 'multiplayer' || run.demo) return;
+  const sec = Math.floor(now / 1000);
+  if (sec === run.nightlySec) return;
+  run.nightlySec = sec;
+  if (run.event && !run.event.nightly && meteorPhase(run.event, now) !== 'over') return;
+  const ev = nightlyMeteorAt(now);
+  if (ev && ev.id !== run.event?.id) {
+    run.clock = 'local';
+    setEvent(ev, engine, now);
   }
 }
 
@@ -77,8 +128,9 @@ const HINT_SETTLE_MS = 5000;
 
 function settleHint(engine) {
   if (!run.pendingHint || Date.now() - run.startedAt < HINT_SETTLE_MS) return;
-  if (run.event?.id === run.pendingHint && clockNow() < run.event.start) engine.pushActivity?.(METEOR_TEXT.hint);
+  if (run.event?.id === run.pendingHint && clockNow() < run.event.start) engine.pushActivity?.(run.pendingWarn ? meteorWarningText(run.event, clockNow()) : METEOR_TEXT.hint);
   run.pendingHint = '';
+  run.pendingWarn = false;
 }
 
 function clearLayer() {
@@ -207,8 +259,9 @@ export const meteorShowerFeature = {
     if (!engine.started) return;
     if (run.startedAt === -Infinity) run.startedAt = Date.now();
     watchServer(engine);
-    settleHint(engine);
     applyDemo(engine);
+    soloNightly(engine, clockNow());
+    settleHint(engine);
     const now = clockNow();
     let phase = meteorPhase(run.event, now);
     if (phase === 'over') {
@@ -256,7 +309,7 @@ export const meteorShowerFeature = {
 /** Tests: the run state back to a fresh page. */
 export function resetMeteorRun() {
   viewCache = { at: -1e9, key: '', view: null };
-  Object.assign(run, { event: null, schedule: [], offset: 0, clock: 'local', hinted: new Set(), pendingHint: '', startedAt: -Infinity, layer: null, drawn: 0, strength: 0, demo: null, demoN: 0, client: null, last: '' });
+  Object.assign(run, { event: null, schedule: [], offset: 0, clock: 'local', hinted: new Set(), pendingHint: '', pendingWarn: false, nightlySec: NaN, startedAt: -Infinity, layer: null, drawn: 0, strength: 0, demo: null, demoN: 0, client: null, last: '' });
 }
 
 /** Tests: the run state. */

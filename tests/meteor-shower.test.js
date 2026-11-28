@@ -26,8 +26,8 @@ import {
   meteorStreaksAt,
   meteorStrength,
   streakShape,
-} from '../public/js/meteor-shower.js?v=2eb3c0ed';
-import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=100d8c5e';
+} from '../public/js/meteor-shower.js?v=018f0dc1';
+import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=e70db38c';
 import { buildStreetView } from '../public/js/street-render.js?v=c1ac1f42';
 import { ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=dbd21266';
 
@@ -580,6 +580,6 @@ describe('the Snap keeps it', () => {
   it('is registered as a feature and an invention', () => {
     assert.match(read('public/js/features/index.js'), /FEATURES\.push\(meteorShowerFeature\)/);
     const inv = JSON.parse(read('tools/inventions/inventions.json')).entries.find((e) => e.id === 'meteor-shower');
-    assert.ok(inv && inv.kind && inv.status === 'proposed', 'inventions.json meteor-shower');
+    assert.ok(inv && inv.kind && inv.status === 'kept' && /once at a random time each Glitch night/.test(inv.ruling), 'inventions.json meteor-shower');
   });
 });
