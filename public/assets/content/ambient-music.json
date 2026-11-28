@@ -404,6 +404,12 @@
       "note": "1341949924-Musical_Party_Space_Uralia_1.3_plus_3db.mp3 from Sounds.zip (music_map HOME_STREET_URALIA).",
       "tracks": ["assets/audio/sfx/HOME_STREET_URALIA.mp3"]
     },
+    "musical_party_uralia": {
+      "label": "Musical Party Space, Uralia",
+      "gsjsKeys": ["MUSICAL_PARTY_SPACE_URALIA"],
+      "note": "Symphonious Maximus (report #787). music_map names the same file as HOME_STREET_URALIA, 1341949924-Musical_Party_Space_Uralia_1.3_plus_3db.mp3 from Sounds.zip; video 7SzDOzodeDQ's sound track on the street is that file from t0035.",
+      "tracks": ["assets/audio/sfx/HOME_STREET_URALIA.mp3"]
+    },
     "home_firebogs": {
       "label": "Firebogs home street",
       "gsjsKeys": ["HOME_STREET_FIREBOGS"],
@@ -464,6 +470,7 @@
     "AMBIENT_SAVANNA1": "street_savanna1",
     "SNAPPY_LOOP": "snappy",
     "HOME_STREET_URALIA": "home_uralia",
+    "MUSICAL_PARTY_SPACE_URALIA": "musical_party_uralia",
     "HOME_STREET_FIREBOGS": "home_firebogs",
     "CLOUD_DROP_2": "sky_plunge",
     "SUBWAY_CAR_HUM": "silence",

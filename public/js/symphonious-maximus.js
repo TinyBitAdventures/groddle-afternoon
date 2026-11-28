@@ -42,8 +42,13 @@
  * purple soil with its music-note burrow (zutto1.swf ground_large_2,
  * SOIL_NOTES) and striped caterpillar (ground_caterpillar), and the hooked
  * vines under the islands (liana_2); the template puts each where it is.
- * Not rebuilt: the music (none is listed for the street in
- * inc_data_sounds.js).
+ * Music (report #787): MUSICAL_PARTY_SPACE_URALIA (inc_data_sounds.js 138,
+ * 1341949924-Musical_Party_Space_Uralia_1.3_plus_3db.mp3). No location file
+ * survives to name it, but the video's own sound track plays that file
+ * (7SzDOzodeDQ from t0035, cross-correlated: every 2 s piece of the file
+ * lines up at video t = 34.95 + offset, 0.8-0.95, and it loops at t0156), and
+ * it was uploaded five minutes after Uralia_Big_Star_1 (1341949648), the
+ * street's large-star sound. Not rebuilt: the drums (below, STAR_NOTES).
  *
  * Art: CC0 Uralia (zutto1.swf street bundle) decos already in assets/decos,
  * and the Star-Jingler frames rendered from toy_star_1.swf
@@ -112,6 +117,9 @@ export const STAR_JINGLER = Object.freeze({
   glowArt: 'assets/sprites/symphonious/toy_star_1_glow@3x.webp',
 });
 
+/** The street's music_file (see the header): the music_map key; its file is HOME_STREET_URALIA's. */
+export const SYMPHONIOUS_MUSIC = 'MUSICAL_PARTY_SPACE_URALIA';
+
 /** The remake avatar's body box for a star touch (feet x, y; ~130 px tall). */
 export const AVATAR_BODY = Object.freeze({ w: 56, h: 124 });
 
@@ -124,9 +132,65 @@ const grid = [
 ];
 
 /**
- * Star-Jinglers: world centre x, y, read off the template one by one. `where` names the cluster.
+ * Star notes (report #787). The toy_star items fix one note per star: the
+ * note is the item's (toy_star_1 BIG_STAR_3 "mid", toy_star_2 BIG_STAR_1
+ * "low"), never a roll or a turn. The street's own star list is lost, and
+ * its video (7SzDOzodeDQ, matched against the note files) never plays
+ * BIG_STAR_1 or 3: its stars play the chords BIG_STAR_4, 5, 6 and 11 and the
+ * single notes LITTLE_STAR_1, 3, 4, 5, 7, 8, 12, 13 and 17, the same star
+ * the same chord each time (BIG_STAR_11 at the shelf tree at t0064 and
+ * t0088, BIG_STAR_4 at the mushroom trees at t0054 and t0098), the grid
+ * climbing in pitch as the avatar bounces up through it (LITTLE_STAR_7 at
+ * t0044, 13 at t0045, 17 at the top at t0048) and the island stars low
+ * (LITTLE_STAR_1, 3, 4). Which star had which note is not recoverable, so
+ * the notes below are ours, laid out from that: one fixed note a star, so
+ * the street plays like an instrument. The grid's seven heights run the
+ * C-E-A arpeggio LITTLE_STAR_7..19 bottom to top; the eight tree stars are
+ * the chords BIG_STAR_4..11 left to right; each island row climbs the
+ * LITTLE_STAR scale left to right from its own first note.
+ *
+ * Drums (not built, waiting for Austin): the same video plays drum one-shots
+ * that are not in the music file, all of them Sounds.zip files of 2012-07-09
+ * and 07-12 (low_drum_1.2 at t0067, t0069, t0078, t0081; low_drum_2.2 t0084,
+ * t0146; conga_low_1.2 t0070, t0081, t0086; bongo_low_1.3 t0079;
+ * conga_high_1.2 t0150), while the avatar bounces out of the craters by the
+ * blue and red mushroom trees among the glow orbs. 8 fps frames cannot say
+ * which thing was hit.
  */
-export const STARS = Object.freeze([
+const GRID_NOTES = [7, 9, 11, 13, 15, 17, 19];
+const TREE_CHORD_FIRST = 4;
+const ROW_FIRST_NOTE = Object.freeze({
+  'teal island': 1,
+  'first yellow island': 1,
+  'first yellow island, high': 4,
+  'lilac island': 2,
+  'ladder island': 3,
+  'ladder island, high': 6,
+});
+
+/** Each star's sound key (see STAR_NOTES above). */
+function withNotes(stars) {
+  const gridYs = [...new Set(stars.filter((s) => s.where === 'grid').map((s) => s.y))].sort((a, b) => b - a);
+  if (gridYs.length > GRID_NOTES.length) throw new Error('more grid heights than notes');
+  const rank = new Map();
+  for (const where of new Set(stars.map((s) => s.where))) {
+    stars.filter((s) => s.where === where).sort((a, b) => a.x - b.x).forEach((s, i) => rank.set(s, i));
+  }
+  return stars.map((s) => {
+    let sound;
+    if (s.where === 'grid') sound = `LITTLE_STAR_${GRID_NOTES[gridYs.indexOf(s.y)]}`;
+    else if (s.where === 'mushroom trees') sound = `BIG_STAR_${TREE_CHORD_FIRST + rank.get(s)}`;
+    else if (ROW_FIRST_NOTE[s.where]) sound = `LITTLE_STAR_${ROW_FIRST_NOTE[s.where] + rank.get(s)}`;
+    else throw new Error(`no note for the ${s.where} stars`);
+    return { ...s, sound };
+  });
+}
+
+/**
+ * Star-Jinglers: world centre x, y, read off the template one by one. `where` names the cluster;
+ * `sound` is the star's note (withNotes).
+ */
+export const STARS = Object.freeze(withNotes([
   ...grid.map(([x, y]) => ({ x, y, where: 'grid' })),
   ...[[789, 995], [1007, 975], [1221, 993], [1435, 979], [1650, 991], [1858, 976], [2087, 989], [2281, 983]].map(([x, y]) => ({ x: tx(x), y: ty(y), where: 'mushroom trees' })),
   ...trow([1178, 1294, 1408, 1522], 208).map(([x, y]) => ({ x, y, where: 'teal island' })),
@@ -135,21 +199,32 @@ export const STARS = Object.freeze([
   ...trow([2510, 2626, 2740, 2854], 215).map(([x, y]) => ({ x, y, where: 'lilac island' })),
   ...trow([3172, 3286, 3400], 175).map(([x, y]) => ({ x, y, where: 'ladder island, high' })),
   ...trow([3113, 3229, 3343, 3457], 274).map(([x, y]) => ({ x, y, where: 'ladder island' })),
-].map((s, i) => Object.freeze({ id: `star_${String(i + 1).padStart(2, '0')}`, ...s })));
+]).map((s, i) => Object.freeze({ id: `star_${String(i + 1).padStart(2, '0')}`, ...s })));
 
-/** The three big stars in the island gaps (template ~110 px across): decoration only (items had one size). */
+/**
+ * The three big stars in the island gaps (template ~110 px across). The
+ * forum's list of the server's sound files (general/29544, final update
+ * 2012-12-11, eleven days after the street opened) names "Symphonious
+ * Maximus large star variations 1, 2, 3": Sounds.zip's
+ * Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12), long A minor
+ * swells, 2 the low one, 1 the middle, 3 the high. That they sound on a
+ * touch, and which star plays which (low to high, left to right), are ours:
+ * the video never touches a big star. Their keys are lost; URALIA_BIG_STAR_1-3
+ * are ours too.
+ */
 export const BIG_STARS = Object.freeze([
-  Object.freeze({ x: tx(1707), y: ty(472), scale: 2.4 }),
-  Object.freeze({ x: tx(2330), y: ty(495), scale: 2.4 }),
-  Object.freeze({ x: tx(3044), y: ty(493), scale: 2.4 }),
+  Object.freeze({ id: 'big_star_1', x: tx(1707), y: ty(472), scale: 2.4, sound: 'URALIA_BIG_STAR_2' }),
+  Object.freeze({ id: 'big_star_2', x: tx(2330), y: ty(495), scale: 2.4, sound: 'URALIA_BIG_STAR_1' }),
+  Object.freeze({ id: 'big_star_3', x: tx(3044), y: ty(493), scale: 2.4, sound: 'URALIA_BIG_STAR_3' }),
 ]);
 
-/** Did an avatar with feet at (px, py) touch the star (both screen space)? */
+/** Did an avatar with feet at (px, py) touch the star (both screen space)? A big star's box is its drawn size (`scale`). */
 export function touchesStar(star, px, py, body = AVATAR_BODY) {
-  const sx0 = star.x - STAR_JINGLER.w / 2;
-  const sx1 = star.x + STAR_JINGLER.w / 2;
-  const sy0 = star.y - STAR_JINGLER.h / 2;
-  const sy1 = star.y + STAR_JINGLER.h / 2;
+  const k = star.scale || 1;
+  const sx0 = star.x - (STAR_JINGLER.w * k) / 2;
+  const sx1 = star.x + (STAR_JINGLER.w * k) / 2;
+  const sy0 = star.y - (STAR_JINGLER.h * k) / 2;
+  const sy1 = star.y + (STAR_JINGLER.h * k) / 2;
   return px + body.w / 2 >= sx0 && px - body.w / 2 <= sx1 && py >= sy0 && py - body.h <= sy1;
 }
 
@@ -700,8 +775,8 @@ export function symphoniousStreet({ cebarkulArrive = null } = {}) {
   const signY = Math.round(islandYAt(signIsland, SIGNPOST.x));
   const ls = layers();
   const decoCount = ls.reduce((n, l) => n + l.decos.length, 0);
-  const stars = STARS.map((s) => ({ id: s.id, ...screen(s.x, s.y) }));
-  const bigStars = BIG_STARS.map((s) => ({ ...screen(s.x, s.y), scale: s.scale }));
+  const stars = STARS.map((s) => ({ id: s.id, ...screen(s.x, s.y), where: s.where, sound: s.sound }));
+  const bigStars = BIG_STARS.map((s) => ({ id: s.id, ...screen(s.x, s.y), scale: s.scale, sound: s.sound }));
   return {
     source: SYMPHONIOUS_SOURCE,
     reconstructed: true,
@@ -710,6 +785,7 @@ export function symphoniousStreet({ cebarkulArrive = null } = {}) {
     hubId: SYMPHONIOUS_HUB.hubId,
     hubName: SYMPHONIOUS_HUB.hubName,
     swf_file: 'zutto1.swf',
+    musicFile: SYMPHONIOUS_MUSIC,
     bounds: { ...SYMPHONIOUS_BOUNDS },
     platforms,
     layers: ls,
@@ -740,7 +816,8 @@ export function symphoniousStreet({ cebarkulArrive = null } = {}) {
     why: {
       street: 'inc_data_maps_prod.js 16034 (hub 51); no location XML. Cebarkul door_1354232290656 (2012-11-30) arrives at -1925,-312.',
       layout: 'The stitched 2012 full-street template (FullStreetTemplates/Uralia/Symphonious Maximus.png, 4000 x 1500 at 1:1): every star, crater, island, tree, orb and peak, and the lower tier of ground chunks.',
-      stars: 'items/toy_star_1.js Star-Jingler-mid: touch plays BIG_STAR_3 and sets state glow (the SWF\'s 29-frame cycle); the 48 placements off the template.',
+      stars: 'items/toy_star_1.js Star-Jingler-mid: a touch plays the star\'s one note and sets state glow (the SWF\'s 29-frame cycle); the 48 placements off the template. Each star\'s note is ours (lost), from the note sets video 7SzDOzodeDQ plays: grid by height, tree stars chords, island rows climbing. The big stars play Uralia_Big_Star_1-3 (forum general/29544 "large star variations 1, 2, 3"; on touch, ours).',
+      music: 'MUSICAL_PARTY_SPACE_URALIA (inc_data_sounds.js 138): no location file names it; video 7SzDOzodeDQ\'s sound track is that file from t0035 (looping at t0156), uploaded 5 minutes after the large-star sound Uralia_Big_Star_1.',
       craters: 'Inferred from the video: walking into a crater throws the avatar into the sky. Rebuilt as event boxes with the fungal bounce recipe.',
       orbs: 'Snaps 248938/248947/248953 (Dec 2012): white discs with a pale ring halo; clean vectors (no CC0 art), drawn by the feature; the 18 placements off the template.',
       soil: 'Snap 248938: purple hexagon soil under the mint floor with a music-note burrow (zutto1 ground_large_2) and a striped caterpillar (ground_caterpillar).',

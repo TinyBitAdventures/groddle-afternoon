@@ -5,11 +5,18 @@
  *
  * - Ecology: the video shows no animals, trees, vendor or shrine, so the
  *   street gets an empty population (no fallback piggies).
- * - Star-Jinglers (items/toy_star_1.js): touching one plays BIG_STAR_3 for
+ * - Star-Jinglers (items/toy_star_1.js): touching one plays its note for
  *   everyone on the street (announce_sound_to_all) and sets its state to
  *   "glow", which nothing resets, so a touched star keeps cycling its
- *   29-frame glow. Glowing stars are remembered in the street's slot. The
- *   three big stars in the island gaps are decoration.
+ *   29-frame glow. Glowing stars are remembered in the street's slot. Each
+ *   star's note is the street data's `sound` (js/symphonious-maximus.js
+ *   STAR_NOTES: one fixed note a star, as the toy_star items fixed theirs);
+ *   the three big stars in the island gaps play Uralia_Big_Star_1-3 the
+ *   same way (BIG_STARS).
+ * - Online: other players' positions are already on the street (realtime
+ *   feature minimapPlayers), so each page plays the note of a star another
+ *   player walks or bounces into and sets its glow, as announce_sound_to_all
+ *   and setAndBroadcastState did; nothing new goes over the wire.
  * - The craters' bounce is street event data (location-events feature).
  * - Glow orbs and soil notes (G104, from four player Snaps): the street's
  *   `glowOrbs` are clean vector discs (white disc, dark gap, pale ring; no
@@ -20,11 +27,12 @@
  * QA: ?autostart=1&questoffer=off&streetdemo=GUVR3SGQ6EF3400 (or through
  * Cebarkul's door: doordemo=GIF12PMQ5121D68&doorautoplay=1). Add
  * &symphoniousreset=1 to clear the glowing stars. Data: symphoniousStars,
- * symphoniousGlowing, symphoniousTouches, symphoniousLast.
+ * symphoniousGlowing, symphoniousTouches, symphoniousLast (star id),
+ * symphoniousLastSound (its key), symphoniousRemoteTouches.
  */
 
 import { textureFromUrl } from '../textures.js?v=71c5d2dc';
-import { STAR_JINGLER, SYMPHONIOUS_LABEL, SYMPHONIOUS_SOURCE_TSID, glowAlpha, isSymphoniousTsid, touchesStar } from '../symphonious-maximus.js?v=91af7672';
+import { STAR_JINGLER, SYMPHONIOUS_LABEL, SYMPHONIOUS_SOURCE_TSID, glowAlpha, isSymphoniousTsid, touchesStar } from '../symphonious-maximus.js?v=5eea4236';
 
 export const SYMPHONIOUS_FEATURE_ID = 'symphonious-maximus';
 const STAR_Z = 12;
@@ -37,7 +45,10 @@ let orbDrift = { amp: 0, periodMs: 1 };
 let slot = null;
 let active = false;
 let touches = 0;
+let remoteTouches = 0;
 let last = '';
+let lastSound = '';
+let starSound = STAR_JINGLER.sound;
 let lastData = 0;
 
 export const isSymphonious = isSymphoniousTsid;
@@ -61,6 +72,8 @@ function publish(engine, now = Date.now(), force = false) {
   engine.setData('symphoniousGlowing', active ? Object.keys(slot?.glowing || {}).length : 0);
   engine.setData('symphoniousTouches', touches);
   engine.setData('symphoniousLast', last);
+  engine.setData('symphoniousLastSound', lastSound);
+  engine.setData('symphoniousRemoteTouches', remoteTouches);
   engine.setData('symphoniousOrbs', active ? orbs.length : 0);
 }
 
@@ -120,6 +133,29 @@ function drawExtras(street, engine) {
   }
 }
 
+/** Other players on the street (online), as feet x, y; [] in solo. */
+function remotePlayers(engine) {
+  const list = engine.query?.('minimapPlayers');
+  return Array.isArray(list) ? list : [];
+}
+
+/** Ids of the other players touching a star. */
+function remotesIn(star, engine) {
+  return remotePlayers(engine).filter((r) => touchesStar(star, r.x, r.y)).map((r) => r.id);
+}
+
+/** onPlayerCollision: announce_sound_to_all(<the star's note>), setAndBroadcastState('glow'). */
+function ring(v, engine, t, remote) {
+  const sound = v.star.sound || starSound;
+  engine.playSound(sound, { volume: remote ? 0.45 : 0.6, allowMultiple: true });
+  // Setting the state again restarts the glow from its first frame.
+  slot.glowing[v.star.id] = t;
+  if (remote) remoteTouches += 1;
+  else touches += 1;
+  last = v.star.id;
+  lastSound = sound;
+}
+
 export const symphoniousMaximusFeature = {
   id: SYMPHONIOUS_FEATURE_ID,
 
@@ -140,16 +176,17 @@ export const symphoniousMaximusFeature = {
     slot = engine.streetSlot(SYMPHONIOUS_FEATURE_ID);
     if (engine.param('symphoniousreset') === '1' || !slot.glowing || typeof slot.glowing !== 'object') slot.glowing = {};
     const p = engine.player;
-    for (const star of data.stars || []) {
-      const base = starSprite(engine, STAR_JINGLER.art, star.x, star.y, 1);
-      const glow = starSprite(engine, STAR_JINGLER.glowArt, star.x, star.y, 1);
+    starSound = data.sound || STAR_JINGLER.sound;
+    const bigs = (data.bigStars || []).map((b, i) => ({ id: `big_star_${i + 1}`, ...b, scale: b.scale || 2 }));
+    for (const star of [...(data.stars || []), ...bigs]) {
+      const k = star.scale || 1;
+      const base = starSprite(engine, STAR_JINGLER.art, star.x, star.y, k);
+      const glow = starSprite(engine, STAR_JINGLER.glowArt, star.x, star.y, k);
       glow.zIndex = STAR_Z + 1;
       glow.visible = Boolean(slot.glowing[star.id]);
-      // Arriving inside a star is not a touch.
-      views.push({ star, base, glow, touching: Boolean(p && touchesStar(star, p.x, p.y)) });
-    }
-    for (const big of data.bigStars || []) {
-      views.push({ star: big, big: true, base: starSprite(engine, STAR_JINGLER.art, big.x, big.y, big.scale || 2), glow: null });
+      // Arriving inside a star is not a touch; nor is another player standing in one when you arrive.
+      const inside = new Set(remotesIn(star, engine));
+      views.push({ star, big: k > 1, base, glow, touching: Boolean(p && touchesStar(star, p.x, p.y)), remote: inside });
     }
     drawExtras(street, engine);
     publish(engine, Date.now(), true);
@@ -168,18 +205,18 @@ export const symphoniousMaximusFeature = {
       o.g.y = o.y + Math.sin(a) * orbDrift.amp;
       o.g.x = o.x + Math.sin(a * 0.5) * orbDrift.amp * 0.6;
     }
+    const others = remotePlayers(engine);
     for (const v of views) {
-      if (v.big) continue;
       const inside = Boolean(p && touchesStar(v.star, p.x, p.y));
-      if (inside && !v.touching) {
-        // onPlayerCollision: announce_sound_to_all(BIG_STAR_3), setAndBroadcastState('glow').
-        engine.playSound(STAR_JINGLER.sound, { volume: 0.6, allowMultiple: true });
-        // Setting the state again restarts the glow from its first frame.
-        slot.glowing[v.star.id] = t;
-        touches += 1;
-        last = v.star.id;
-      }
+      if (inside && !v.touching) ring(v, engine, t, false);
       v.touching = inside;
+      const now = new Set();
+      for (const r of others) {
+        if (!touchesStar(v.star, r.x, r.y)) continue;
+        now.add(r.id);
+        if (!v.remote.has(r.id)) ring(v, engine, t, true);
+      }
+      v.remote = now;
       const since = slot.glowing[v.star.id];
       if (v.glow && !v.glow.destroyed) {
         v.glow.visible = Boolean(since);

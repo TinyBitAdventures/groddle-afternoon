@@ -7239,6 +7239,33 @@
    ],
    "why": "Glitch's greeters were picked by staff (the forum's Join the Greeter Program, level 10 minimum) and trained by full greeters' Great! / Meh. ratings (players/player.js isGreeter, isFreeGreeter, setGreeterGraduate, greeter_training_callback 2776-2834; locations/location.js 580-631, 3937-4003; items/greeter_twig.js, items/bag_greeter_badge.js). Ours: a player opts in or out in Menu > Groups when the site finds them level 10 or more with the tutorial finished, played to its end (Austin 2026-11-28: skipping it does not count; a skipper finishes it through Back to Gentle Island, the Magic Rock's quest; a character from before the tutorial, newxp status 'off', counts as finished), and it says why not otherwise; the new player can rate the greeter who came (Did <name> help? Great! / Meh.), counting toward graduation alongside full greeters' ratings; a greeter loses the badge for 30 days when a new player they greeted blocks or reports them, or after 3 Meh. with fewer Great! than Meh.; the console can graduate or revoke; the twig comes back when nobody came; top up once a real day; check availability needs one free greeter, not three (greeter_twig.js 142); reset this location is not built.",
    "rows": []
+  },
+  {
+   "id": "symphonious-star-notes",
+   "title": "Symphonious Maximus: each Star-Jingler's own note laid out like an instrument, the big stars' variations on a touch, and the keys for them",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "withNotes"
+    },
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "BIG_STARS"
+    },
+    {
+     "file": "public/js/features/symphonious-maximus-feature.js",
+     "symbol": "ring"
+    },
+    {
+     "file": "build-sound-keys.mjs",
+     "symbol": "LOST_KEYS"
+    }
+   ],
+   "why": "Report #787 (Austin's pick). Glitch's Star-Jinglers fixed one note per star by item class (toy_star_1.js BIG_STAR_3 mid, toy_star_2.js BIG_STAR_1 low), but the street's star list is lost and its video (7SzDOzodeDQ, matched against the note files) plays other notes: chords BIG_STAR_4, 5, 6 and 11 and single notes LITTLE_STAR_1, 3, 4, 5, 7, 8, 12, 13 and 17, the same star the same chord each time, the grid rising in pitch with height and the island stars low. Ours: which star plays which note (the grid's seven heights run LITTLE_STAR_7, 9, 11, 13, 15, 17, 19 bottom to top, the eight tree stars BIG_STAR_4 to 11 left to right, each island row a LITTLE_STAR run left to right from its own first note). The three big stars play Sounds.zip's Uralia_Big_Star_1-3, which forum general/29544 names \"Symphonious Maximus large star variations 1, 2, 3\"; ours: that a touch plays them (the video never touches one), which star plays which (low, middle, high from left to right), and the key names URALIA_BIG_STAR_1-3 (the original keys are lost).",
+   "noCompare": "a sound behaviour: nothing to draw beside an original",
+   "rows": []
   }
  ]
 }

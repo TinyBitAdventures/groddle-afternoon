@@ -2,21 +2,21 @@
  "generatedBy": "build-sound-keys.mjs",
  "soundsXml": "http://c2.glitch.bz/sounds/2012-12/sounds_1354665929.xml (not archived)",
  "counts": {
-  "keys": 638,
-  "original": 602,
+  "keys": 641,
+  "original": 605,
   "music": 208,
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
   "downloadsBestFit": 27,
   "archiveorgSfx": 214,
-  "soundsZip": 193,
+  "soundsZip": 196,
   "overlayFla": 3,
-  "withFile": 476,
+  "withFile": 479,
   "aliases": 88,
-  "playable": 564,
+  "playable": 567,
   "dead": 3,
-  "live": 635
+  "live": 638
  },
  "keys": {
   "11_SECRET_LOCATIONS_BEACON_LOOP": {
@@ -9735,6 +9735,60 @@
    "zipFile": "1338428582-Abandoned_Building_Puzzles_1.4.mp3",
    "zipMd5": "76b830c1afbbf3587a58a438ecff2ea5",
    "zipMatch": "music_map"
+  },
+  "URALIA_BIG_STAR_1": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on the middle big star (Uralia_Big_Star_1.3)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Symphonious Maximus large star variations 1, 2, 3)"
+   ],
+   "file": "assets/audio/sfx/URALIA_BIG_STAR_1.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip, final update 2012-12-11) lists \"Symphonious Maximus large star variations 1, 2, 3\"; the zip's Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12) are the only files of that name, this one the middle one (A minor, A3 to C5). Not BIG_STAR_1-3: Radial Heights plays the CM1/Dm1/Em1 chords for those three weeks later (Varaeth Glitch, 2012-08-02). The street's big stars play them on a touch (js/symphonious-maximus.js BIG_STARS, report #787)",
+   "doubt": "The key is ours: the street's location file and the sounds XML are lost, so the original key and the moment it played are not known (video 7SzDOzodeDQ never touches a big star). Ours too: that a touch plays it, and which big star plays which",
+   "zipFile": "1341949648-Uralia_Big_Star_1.3.mp3",
+   "zipMd5": "ebaf840ab30f2f6e1861e1add4556e2f",
+   "zipMatch": "forum"
+  },
+  "URALIA_BIG_STAR_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on the left big star (Uralia_Big_Star_2.2, the low one)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Symphonious Maximus large star variations 1, 2, 3)"
+   ],
+   "file": "assets/audio/sfx/URALIA_BIG_STAR_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip, final update 2012-12-11) lists \"Symphonious Maximus large star variations 1, 2, 3\"; the zip's Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12) are the only files of that name, this one the low one (A2, C3, E3). Not BIG_STAR_1-3: Radial Heights plays the CM1/Dm1/Em1 chords for those three weeks later (Varaeth Glitch, 2012-08-02). The street's big stars play them on a touch (js/symphonious-maximus.js BIG_STARS, report #787)",
+   "doubt": "The key is ours: the street's location file and the sounds XML are lost, so the original key and the moment it played are not known (video 7SzDOzodeDQ never touches a big star). Ours too: that a touch plays it, and which big star plays which",
+   "zipFile": "1342110498-Uralia_Big_Star_2.2.mp3",
+   "zipMd5": "eeb0d7b9f1772f237efd7f9aad6eef7d",
+   "zipMatch": "forum"
+  },
+  "URALIA_BIG_STAR_3": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on the right big star (Uralia_Big_Star_3.1, the high one)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Symphonious Maximus large star variations 1, 2, 3)"
+   ],
+   "file": "assets/audio/sfx/URALIA_BIG_STAR_3.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip, final update 2012-12-11) lists \"Symphonious Maximus large star variations 1, 2, 3\"; the zip's Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12) are the only files of that name, this one the high one (A5 to A7). Not BIG_STAR_1-3: Radial Heights plays the CM1/Dm1/Em1 chords for those three weeks later (Varaeth Glitch, 2012-08-02). The street's big stars play them on a touch (js/symphonious-maximus.js BIG_STARS, report #787)",
+   "doubt": "The key is ours: the street's location file and the sounds XML are lost, so the original key and the moment it played are not known (video 7SzDOzodeDQ never touches a big star). Ours too: that a touch plays it, and which big star plays which",
+   "zipFile": "1342036246-Uralia_Big_Star_3.1.mp3",
+   "zipMd5": "c94c4d83465c2dd87dabf6a4cd49fa9e",
+   "zipMatch": "forum"
   },
   "VENDOR_SELL": {
    "category": "remake",

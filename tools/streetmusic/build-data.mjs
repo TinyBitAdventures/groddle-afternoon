@@ -77,6 +77,7 @@ export const PLACES = {
   puzzles_whistle: 'Le Miserable',
   ice_cream_truck: 'Wintry Place',
   home_uralia: 'the Uralia home street',
+  musical_party_uralia: 'Symphonious Maximus',
   home_firebogs: 'the Firebogs home street',
   asslandia: 'Shim Shiri',
   autumn_day: 'An Autumn Day',

@@ -1246,6 +1246,30 @@
    "md5": "a9fd0525d07c1411f4a71ff7af8847a7",
    "match": "filename",
    "why": "Lotha Harte (LHV88RQU60B3Q0G.xml) third_note: a click on one of the street's three hanging icicles plays its note (register G679, js/street-toys.js). Pitch matches the name."
+  },
+  {
+   "key": "URALIA_BIG_STAR_1",
+   "zip": "1341949648-Uralia_Big_Star_1.3.mp3",
+   "md5": "ebaf840ab30f2f6e1861e1add4556e2f",
+   "match": "forum",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip, final update 2012-12-11) lists \"Symphonious Maximus large star variations 1, 2, 3\"; the zip's Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12) are the only files of that name, this one the middle one (A minor, A3 to C5). Not BIG_STAR_1-3: Radial Heights plays the CM1/Dm1/Em1 chords for those three weeks later (Varaeth Glitch, 2012-08-02). The street's big stars play them on a touch (js/symphonious-maximus.js BIG_STARS, report #787)",
+   "doubt": "The key is ours: the street's location file and the sounds XML are lost, so the original key and the moment it played are not known (video 7SzDOzodeDQ never touches a big star). Ours too: that a touch plays it, and which big star plays which"
+  },
+  {
+   "key": "URALIA_BIG_STAR_2",
+   "zip": "1342110498-Uralia_Big_Star_2.2.mp3",
+   "md5": "eeb0d7b9f1772f237efd7f9aad6eef7d",
+   "match": "forum",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip, final update 2012-12-11) lists \"Symphonious Maximus large star variations 1, 2, 3\"; the zip's Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12) are the only files of that name, this one the low one (A2, C3, E3). Not BIG_STAR_1-3: Radial Heights plays the CM1/Dm1/Em1 chords for those three weeks later (Varaeth Glitch, 2012-08-02). The street's big stars play them on a touch (js/symphonious-maximus.js BIG_STARS, report #787)",
+   "doubt": "The key is ours: the street's location file and the sounds XML are lost, so the original key and the moment it played are not known (video 7SzDOzodeDQ never touches a big star). Ours too: that a touch plays it, and which big star plays which"
+  },
+  {
+   "key": "URALIA_BIG_STAR_3",
+   "zip": "1342036246-Uralia_Big_Star_3.1.mp3",
+   "md5": "c94c4d83465c2dd87dabf6a4cd49fa9e",
+   "match": "forum",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip, final update 2012-12-11) lists \"Symphonious Maximus large star variations 1, 2, 3\"; the zip's Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12) are the only files of that name, this one the high one (A5 to A7). Not BIG_STAR_1-3: Radial Heights plays the CM1/Dm1/Em1 chords for those three weeks later (Varaeth Glitch, 2012-08-02). The street's big stars play them on a touch (js/symphonious-maximus.js BIG_STARS, report #787)",
+   "doubt": "The key is ours: the street's location file and the sounds XML are lost, so the original key and the moment it played are not known (video 7SzDOzodeDQ never touches a big star). Ours too: that a touch plays it, and which big star plays which"
   }
  ],
  "aliases": {
@@ -1326,24 +1350,6 @@
    "zip": "1320940407-Triple_Jump_1.4.mp3",
    "md5": "f178f80e0d6e471bb1a57cb4ac2a3519",
    "why": "TRIPLE_JUMP already plays the downloads page's triple_jump.mp3, the same recording (cos 0.93, 1.06 vs 1.12 s); the client's url for the key is unknown, so the shipped take stays"
-  },
-  {
-   "key": "URALIA_BIG_STAR_1",
-   "zip": "1341949648-Uralia_Big_Star_1.3.mp3",
-   "md5": "ebaf840ab30f2f6e1861e1add4556e2f",
-   "why": "not BIG_STAR_1: Radial Heights plays the C major / D minor / E minor chords for BIG_STAR_1-3 three weeks after these uploads (Varaeth Glitch, 2012-08-02). Forum 29544 calls them \"Symphonious Maximus large star variations 1, 2, 3\": sounds of that street (added 2012-11-30), whose location file and keys are lost, so nothing in the remake can name them"
-  },
-  {
-   "key": "URALIA_BIG_STAR_2",
-   "zip": "1342110498-Uralia_Big_Star_2.2.mp3",
-   "md5": "eeb0d7b9f1772f237efd7f9aad6eef7d",
-   "why": "not BIG_STAR_2: Radial Heights plays the C major / D minor / E minor chords for BIG_STAR_1-3 three weeks after these uploads (Varaeth Glitch, 2012-08-02). Forum 29544 calls them \"Symphonious Maximus large star variations 1, 2, 3\": sounds of that street (added 2012-11-30), whose location file and keys are lost, so nothing in the remake can name them"
-  },
-  {
-   "key": "URALIA_BIG_STAR_3",
-   "zip": "1342036246-Uralia_Big_Star_3.1.mp3",
-   "md5": "c94c4d83465c2dd87dabf6a4cd49fa9e",
-   "why": "not BIG_STAR_3: Radial Heights plays the C major / D minor / E minor chords for BIG_STAR_1-3 three weeks after these uploads (Varaeth Glitch, 2012-08-02). Forum 29544 calls them \"Symphonious Maximus large star variations 1, 2, 3\": sounds of that street (added 2012-11-30), whose location file and keys are lost, so nothing in the remake can name them"
   },
   {
    "key": "WM_A1",

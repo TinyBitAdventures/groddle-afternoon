@@ -547,6 +547,18 @@ for (const [key, moment] of Object.entries(REMAKE)) {
   keys.get(key).moment = moment;
 }
 
+// —— Tiny Speck files whose keys are lost with their street (no location file, no sounds XML) ——
+// The key names are ours; the files are the server's own (tools/sound/sounds-zip-map.json says why each is the one).
+const LOST_KEYS = {
+  URALIA_BIG_STAR_1: 'Symphonious Maximus: a touch on the middle big star (Uralia_Big_Star_1.3)',
+  URALIA_BIG_STAR_2: 'Symphonious Maximus: a touch on the left big star (Uralia_Big_Star_2.2, the low one)',
+  URALIA_BIG_STAR_3: 'Symphonious Maximus: a touch on the right big star (Uralia_Big_Star_3.1, the high one)',
+};
+for (const [key, moment] of Object.entries(LOST_KEYS)) {
+  note(key, { category: 'event', where: 'forum:general/29544', context: 'Symphonious Maximus large star variations 1, 2, 3', via: 'lost key' });
+  keys.get(key).moment = moment;
+}
+
 // —— Recovered files ——
 for (const [key, row] of Object.entries(RECOVERED)) {
   if (!keys.has(key)) {

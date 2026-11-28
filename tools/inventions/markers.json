@@ -9,6 +9,7 @@
     "stand-in: is lost and the file has no conditions; the stand-in is the remake's": "ours-quests"
   },
   "build-sound-keys.mjs": {
+    "ours: The key names are ours; the files are the server's own": "symphonious-star-notes",
     "remake-only: from overlay sources, ${counts.remake} remake-only),": "remake-sound-keys",
     "remake-only: —— Remake-only keys (moments the remake has that never had": "remake-sound-keys",
     "stand-in: // NEWDAY's old stand-in, new_day_fanfare.mp3, was the client's licensed": "remake-sound-keys",
@@ -1496,6 +1497,11 @@
   },
   "public/js/swoonerflies.js": {
     "stand-in: vendors. The art is the Swoonerfly's own, not a stand-in:": "not-an-invention"
+  },
+  "public/js/symphonious-maximus.js": {
+    "ours: * are ours": "symphonious-star-notes",
+    "ours: * the notes below are ours, laid out from that: one fixed note a star,": "symphonious-star-notes",
+    "ours: plays which (low to high, left to right), are ours:": "symphonious-star-notes"
   },
   "public/js/synth-sfx.js": {
     "stand-in: * return null: a synthesized stand-in for a song or a person would": "synth-stand-in-sounds",

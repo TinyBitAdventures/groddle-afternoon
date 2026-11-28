@@ -34,9 +34,9 @@ import {
   islandYAt,
   ladderGeometry,
   touchesStar,
-} from '../public/js/symphonious-maximus.js?v=91af7672';
-import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=b9946a95';
-import { FEATURES } from '../public/js/features/index.js?v=b73c4010';
+} from '../public/js/symphonious-maximus.js?v=5eea4236';
+import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=2c60e03e';
+import { FEATURES } from '../public/js/features/index.js?v=923b31ed';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=25ed292f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
