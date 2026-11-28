@@ -31,7 +31,7 @@ import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1286
 import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=b5be8bff';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=99997003';
 import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=72a5a6bf';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=e32d2b97';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=bbc76c13';
 import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=c286251d';
 
 const here = dirname(fileURLToPath(import.meta.url));

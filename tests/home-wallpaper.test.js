@@ -18,7 +18,7 @@ import {
   swatchPiece,
   towerWallField,
   wallTargetAt,
-} from '../public/js/home-wallpaper.js?v=e32d2b97';
+} from '../public/js/home-wallpaper.js?v=bbc76c13';
 import {
   INTERIOR,
   TOWER_ROOM,

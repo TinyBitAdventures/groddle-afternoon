@@ -163,19 +163,22 @@ function add(out, layer, piece, x, bottom, w, h, extra = {}) {
 /**
  * Every piece of one room, back to front.
  * @param {{ layout?: 'house'|'tower', wallSegments?: number, walls: string[], floor: string, ceiling: string }} state
- * @param {{ floorY?: number, construction?: boolean, leftOpen?: boolean }} [opts]
+ * @param {{ floorY?: number, construction?: boolean, leftOpen?: boolean, above?: object|null }} [opts]
  *   leftOpen: the ground floor of a "house-right" home (inc_homes.js homes_get_floor_config 446),
  *   whose left end opens onto the back yard.
+ *   above: (a house floor) the decor of the floor over this one, or null on the top floor. #762:
+ *   Glitch built one attic, over the top floor (inc_homes.js homes_rebuild_rooms 588-590); over a
+ *   lower floor stood the next floor, so its floor tiles are drawn there instead.
  * @returns {{ width: number, pieces: object[], walls: object[], floor: object, ceiling: object,
  *             door: object|null, elevator: object|null, top: number, bottom: number }}
  */
-export function roomPieces(state, { floorY = 620, construction = false, leftOpen = false } = {}) {
+export function roomPieces(state, { floorY = 620, construction = false, leftOpen = false, above = null } = {}) {
   return state?.layout === 'tower'
     ? towerPieces(state, floorY, construction)
-    : housePieces(state, floorY, leftOpen);
+    : housePieces(state, floorY, leftOpen, above);
 }
 
-function housePieces(state, W, leftOpen = false) {
+function housePieces(state, W, leftOpen = false, above = null) {
   const F = GRODDLE_FRAME;
   const walls = state.walls?.length ? state.walls : Array(state.wallSegments || 7).fill(state.wall);
   const n = walls.length;
@@ -235,12 +238,28 @@ function housePieces(state, W, leftOpen = false) {
   // frame_h: the cross-section under the floor and over the ceiling (one floor = the top floor)
   add(out, 'frame_h', F.hz, 0, B, width, F.frameHeight, { tile: F.hzW });
   add(out, 'frame_h', F.hz, 0, B - 458 - F.frameHeight, width, F.frameHeight, { tile: F.hzW });
-  // attic over the top frame, basement under the floor (homes_rebuild_attic / _basement)
+  // The attic over the top frame of the top floor only (homes_rebuild_attic, called once over
+  // bounds[bounds.length-1], inc_homes.js 588-590); the basement under the floor (_basement).
+  // #762: over a lower floor, the floor above as the stacked house showed it (homes_get_floor_bounds:
+  // the next floor's bound is one storey up, its floor tiles ending on the frame between the two):
+  // its pieces from its floor up, without its attic, without the frame both floors share and its
+  // basement (which would fall in this room); its end frames stand on that shared frame.
   const atticBottom = B - 458 - 2 * F.frameHeight;
+  const attic = !above;
+  const pitch = 458 + F.frameHeight;
+  if (above) {
+    const upper = housePieces({ ...above, walls: above.walls?.length ? above.walls : Array(n).fill(above.wall) }, W - pitch, false, null);
+    for (const row of upper.pieces) {
+      if (/^attic_/.test(row.piece)) continue;
+      if (row.layer !== 'frame_v' && row.y + row.h > atticBottom) continue;
+      const { segment, target, ...piece } = row;
+      out.push({ ...piece, outside: true, above: true });
+    }
+  }
   for (let i = 0; i < n; i += 1) {
     const atticPiece = i === 0 ? F.atticLeft : i === n - 1 ? F.atticRight : F.atticMid;
     const basePiece = i === 0 ? F.basementLeft : i === n - 1 ? F.basementRight : F.basementMid;
-    add(out, 'wall', atticPiece, SEG * i, atticBottom, SEG, F.atticH, { outside: true });
+    if (attic) add(out, 'wall', atticPiece, SEG * i, atticBottom, SEG, F.atticH, { outside: true });
     add(out, 'wall', basePiece, SEG * i, B + F.basementH, SEG, F.basementH, { outside: true });
   }
   const order = new Map(LAYERS.map((name, i) => [name, i]));
@@ -254,7 +273,7 @@ function housePieces(state, W, leftOpen = false) {
     // door_pos: [r - 84, b - (frame_height + 25)], drawn bottom-centre.
     door: { piece: F.door, x: width - 84, y: B - (F.frameHeight + 25), w: F.doorW, h: F.doorH },
     elevator: null,
-    top: atticBottom - F.atticH,
+    top: attic ? atticBottom - F.atticH : atticBottom - pitch,
     bottom: B + F.basementH,
     // G1289: the top frame's top (the attic stands on it), where the whole-house picture starts.
     frameTop: atticBottom,
@@ -264,12 +283,11 @@ function housePieces(state, W, leftOpen = false) {
     innerLeft: SEG - 74,
     innerRight: width - 76,
     // #762: the room's shell lines (homes-feature.js housePlatforms): the ceiling plat 413 px over the
-    // walk line (inc_homes.js homes_rebuild_floor 934-939, platform_pc_perm 1) and the attic's floor,
-    // hard both ways, 35 px over the top frame (homes_rebuild_attic 1605-1611).
+    // walk line (inc_homes.js homes_rebuild_floor 934-939, platform_pc_perm 1) and, on the top floor,
+    // the attic's floor, hard both ways, 35 px over the top frame (homes_rebuild_attic 1605-1611).
     ceilingY: W - 413,
-    atticFloorY: atticBottom - F.atticPlatform,
     // The attic as far up as the house showed it (house_h counts attic_h_visible, inc_homes.js 514).
-    atticTop: atticBottom - F.atticVisible,
+    ...(attic ? { atticFloorY: atticBottom - F.atticPlatform, atticTop: atticBottom - F.atticVisible } : {}),
     // homes_rebuild_floor left-open: the floor starts at 56 and a ramp runs down to the yard
     // (x -20 at the frame bottom); the post's foot, which the way out passes under.
     // #762: the left-open end's two walls start wallFoot up, over the way out: the frame post's at x 8

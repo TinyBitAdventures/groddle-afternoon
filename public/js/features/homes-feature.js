@@ -238,8 +238,8 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
 import { fadeInNewNear } from '../poof-fade.js?v=4ab8e805';
 import { projectApi } from './street-jobs-feature.js?v=edd73f57';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=fda80f2a';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e6e0fc82';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=e32d2b97';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=cfbf2cca';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=bbc76c13';
 import { renderHomeLocation } from '../home-shot-render.js?v=43fe6e26';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=34f36d77';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=7d615f20';
@@ -968,7 +968,8 @@ function pieceSprite(engine, row, hires) {
 /**
  * The room from Tiny Speck's pieces (js/home-wallpaper.js roomPieces): floor and ceiling
  * tiles, wallpaper per segment with its end caps, wall / floor / ceiling shadows, the groddle
- * (or tower) cross-section frame, attic and basement. Outside the house, a dark timber wall
+ * (or tower) cross-section frame, the attic over the top floor (#762: over a lower floor, the floor
+ * above's floor tiles) and the basement. Outside the house, a dark timber wall
  * covers what the camera can see past the end frames.
  */
 /** The dark timber wall outside the house (drawRoomShell) and its boards. */
@@ -981,11 +982,25 @@ const HOME_OUTSIDE_BOARD = 0x221a14;
  */
 export const HOME_OUTSIDE_SKY = `#${HOME_OUTSIDE_FILL.toString(16).padStart(6, '0')}`;
 
+/**
+ * #762: the decor of the house floor over `state` (`fs` the floors, `ground` the ground floor's decor),
+ * or null when `state` is the top floor (or not a house floor): Glitch built one attic, over the top
+ * floor (inc_homes.js homes_rebuild_rooms 588-590: homes_rebuild_attic over bounds[bounds.length-1]),
+ * and adding a floor (homes_add_floor_at 189-217) put the new floor where the attic was. PURE.
+ */
+export function floorAbove(fs, ground, state) {
+  if (!fs || !state || state.layout === 'tower') return null;
+  const index = state === ground ? 0 : (Array.isArray(fs.upper) ? fs.upper.indexOf(state) + 1 : 0);
+  if (!index && state !== ground) return null;
+  return floorDecor(fs, ground, index + 1) || null;
+}
+
 function drawRoomShell(engine, container, opts = {}) {
   const { PIXI } = engine;
   container.removeChildren().forEach((child) => child.destroy({ children: true }));
   // BUILDER: a swatch preview draws the room as it would look (HandOfDecorator startPreviewingSwatch).
-  const room = roomPieces(opts.preview || decor, { floorY: INTERIOR.floorY, construction: Boolean(opts.construction), leftOpen: Boolean(opts.yard) });
+  // #762: the attic only over the top floor (floorAbove, by the floor shown: a preview is a copy of it).
+  const room = roomPieces(opts.preview || decor, { floorY: INTERIOR.floorY, construction: Boolean(opts.construction), leftOpen: Boolean(opts.yard), above: floorAbove(floors, houseDecor, decor) });
   const width = room.width;
   const top = room.top - 200;
   const bottom = room.bottom + 200;
@@ -9610,7 +9625,7 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
 
 /** The view a whole-house picture's ground floor is seen through (its room's width and height), for the yard's parallax. */
 function room0Top(state) {
-  const room = roomPieces(state, { floorY: INTERIOR.floorY, leftOpen: true });
+  const room = roomPieces(state, { floorY: INTERIOR.floorY, leftOpen: true, above: floorAbove(floors, houseDecor, state) });
   return { y: room.top, w: room.width, h: room.bottom - room.top };
 }
 
@@ -9629,7 +9644,7 @@ function towerShotDecor(index) {
 
 /** A floor's band in the stacked picture: its room's top, foot, bound and storey (home-wallpaper.js roomPieces). */
 function floorBand(index, state, opts = {}) {
-  const room = roomPieces(state, { floorY: INTERIOR.floorY, construction: Boolean(opts.construction), leftOpen: Boolean(opts.yard) });
+  const room = roomPieces(state, { floorY: INTERIOR.floorY, construction: Boolean(opts.construction), leftOpen: Boolean(opts.yard), above: floorAbove(floors, houseDecor, state) });
   return { index, top: room.top, bottom: room.bottom, frameTop: room.frameTop, bound: room.bound, pitch: room.pitch, width: room.width };
 }
 

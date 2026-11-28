@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=e32d2b97';
+import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=bbc76c13';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=33c63a1f';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=f0c72c65';
