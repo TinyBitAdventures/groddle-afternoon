@@ -26,9 +26,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, addItem, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=d87ebfaa';
+import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=f5e3b953';
 import { vendorBuy } from '../public/js/vendor.js?v=bd1cd369';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a5ffb3e5';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=e255f110';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -37,7 +37,7 @@ const MAX = stackMaxOf('plank', ITEM_CATALOG);
 
 /** Every slot as text: the pack (bags as @key) and each bag, in slot order. */
 function picture(layout) {
-  const out = { pack: layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : `${s.cls}:${s.count}`)) };
+  const out = { pack: layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`)) };
   for (const box of Object.values(layout.bags)) out[box.key] = box.slots.map((s) => `${s.cls}:${s.count}`);
   return out;
 }
@@ -122,13 +122,13 @@ describe('a stack that fills in a bag stays put', () => {
     removeItem(inv, 'plank', 4);
     const l = layoutPack(inv, full.prefs, OPTS);
     assert.deepEqual(picture(l), { pack: ['@b1', 'apple:3', 'grain:2', 'plank:3'], b1: ['cherry:5', `plank:${MAX - 4}`] });
-    // Eat an apple; the apple stack keeps its slot; eat them all and only that slot frees.
+    // Eat an apple; the apple stack keeps its slot; eat them all and only that slot frees, left empty (#786).
     removeItem(inv, 'apple', 1);
     let m = layoutPack(inv, l.prefs, OPTS);
     assert.deepEqual(picture(m).pack, ['@b1', 'apple:2', 'grain:2', 'plank:3']);
     removeItem(inv, 'apple', 2);
     m = layoutPack(inv, m.prefs, OPTS);
-    assert.deepEqual(picture(m), { pack: ['@b1', 'grain:2', 'plank:3'], b1: ['cherry:5', `plank:${MAX - 4}`] });
+    assert.deepEqual(picture(m), { pack: ['@b1', '', 'grain:2', 'plank:3'], b1: ['cherry:5', `plank:${MAX - 4}`] });
   });
 
   it('a save from before stack counts lays out as it did, once, then holds', () => {

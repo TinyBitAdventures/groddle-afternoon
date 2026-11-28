@@ -3,7 +3,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { aggressiveHoeingFeature, hoeModeNote } from '../public/js/features/aggressive-hoeing-feature.js?v=146ead82';
-import { packSlotTip } from '../public/js/ui/pack-row.js?v=f5ef5f6c';
+import { packSlotTip } from '../public/js/ui/pack-row.js?v=30262df8';
 
 const CARD = ['hoeing_more_img_more_wear'];
 

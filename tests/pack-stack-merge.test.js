@@ -18,16 +18,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { PACK_CAPACITY, layoutPack, moveStack, stackMaxOf } from '../public/js/pack-slots.js?v=d87ebfaa';
+import { PACK_CAPACITY, layoutPack, moveStack, stackMaxOf } from '../public/js/pack-slots.js?v=f5e3b953';
 
 const root = join(import.meta.dirname, '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
 const client = join(root, '../glitch-client/com/tinyspeck/engine/pack/PackDisplayManager.as');
 const gsjs = join(root, '../glitch-GameServerJS/main.js');
 
-/** Every slot as text: the pack (bags as @key) and each bag. */
+/** Every slot as text: the pack (bags as @key, an empty slot as '') and each bag. */
 function picture(layout) {
-  const out = { pack: layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : `${s.cls}:${s.count}`)) };
+  const out = { pack: layout.pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`)) };
   for (const [key, box] of Object.entries(layout.bags)) out[key] = box.slots.map((s) => `${s.cls}:${s.count}`);
   return out;
 }
@@ -46,9 +46,10 @@ describe('37: a stack dropped on a stack of its own class joins it', () => {
     assert.equal(r.merged, 5);
     assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['meat:55']);
     assert.deepEqual(inv, { meat: 55 }, 'the inventory count is untouched');
-    // The other way round, 50 onto 5, makes one stack of 55 too.
+    // The other way round, 50 onto 5, makes one stack of 55 too, in the second slot: the first stays
+    // empty (#786, Glitch's fixed slots: items/bag.js 6).
     const back = moveStack(inv, layout.prefs, { container: 'pack', index: 0 }, { container: 'pack', index: 1 }, OPTS);
-    assert.deepEqual(picture(layoutPack(inv, back.prefs, OPTS)).pack, ['meat:55']);
+    assert.deepEqual(picture(layoutPack(inv, back.prefs, OPTS)).pack, ['', 'meat:55']);
   });
 
   it('up to the stack max: what does not fit stays where it was', () => {
@@ -61,21 +62,25 @@ describe('37: a stack dropped on a stack of its own class joins it', () => {
     assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['meat:60', 'meat:3']);
   });
 
-  it('a full stack is no target: the drop moves the stack there as before', () => {
+  it('a full stack is no target: the drop changes nothing (PackDisplayManager.as 713, #786)', () => {
     const inv = { meat: 65 };
     const layout = layoutPack(inv, null, OPTS);
     const r = moveStack(inv, layout.prefs, { container: 'pack', index: 1 }, { container: 'pack', index: 0 }, OPTS);
-    assert.equal(r.ok, true);
+    assert.equal(r.ok, false);
     assert.equal(r.merged, undefined);
-    assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['meat:5', 'meat:60']);
+    assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['meat:60', 'meat:5']);
   });
 
-  it('another class is no merge: the drop moves the stack there as before', () => {
+  it('another class is no target either (711); an empty slot is: the stack goes there and its own slot stays empty', () => {
     const inv = { meat: 5, cherry: 3 };
     const layout = layoutPack(inv, { bags: [], place: { pack: ['meat', 'cherry'] }, n: { pack: [5, 3] } }, OPTS);
     const r = moveStack(inv, layout.prefs, { container: 'pack', index: 1 }, { container: 'pack', index: 0 }, OPTS);
+    assert.equal(r.ok, false);
     assert.equal(r.merged, undefined);
-    assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['cherry:3', 'meat:5']);
+    assert.deepEqual(picture(layoutPack(inv, r.prefs, OPTS)).pack, ['meat:5', 'cherry:3']);
+    const empty = moveStack(inv, layout.prefs, { container: 'pack', index: 0 }, { container: 'pack', index: 5 }, OPTS);
+    assert.equal(empty.ok, true);
+    assert.deepEqual(picture(layoutPack(inv, empty.prefs, OPTS)).pack, ['', 'cherry:3', '', '', '', 'meat:5']);
   });
 
   it('inside a bag, from a bag to the pack and from the pack to a bag', () => {

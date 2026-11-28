@@ -20,10 +20,19 @@
  * the record of everything held, because hundreds of call sites and several
  * side tables read it. The layout is computed from those counts and a saved
  * arrangement (prefs): saved positions are honoured first, so stacks stay where
- * the player put them and new arrivals are what doesn't fit (a new bag goes in
- * place of the leftmost slot that is not a bag: arrivalSlot). What doesn't fit
+ * the player put them and new arrivals are what doesn't fit. What doesn't fit
  * is held by the magic rock (the source's familiar overflow) and comes back by
  * itself when room frees.
+ *
+ * The pack's 16 slots are fixed places, as Glitch's (report #786, Austin's pick: items/bag.js 6 "Hash
+ * keys are the slot numbers", firstEmptySlot 37-50; glitch-client PackContainerView.as 75-78 builds
+ * the 16 slots once, 193-199 puts each stack in its own slot). A stack or bag that leaves the pack
+ * leaves its slot empty and nothing slides along; a new stack or bag takes the first empty slot
+ * (this undid Austin's 2026-10-31 rule that a new bag went to the front, beside the other bags).
+ * prefs.place.pack keeps an empty slot as '' and layout.pack.slots as { kind: 'empty' }, both cut
+ * after the last slot used; a save from before keeps its order, which becomes its slots.
+ * A bag that arrives in a full pack still takes the leftmost stack it can hold into itself, in that
+ * stack's slot (arrivalSlot; the remake's own, kept from 2026-10-31: Glitch refused it).
  *
  * Each saved stack keeps its own count (prefs.n), so a change of count never
  * moves a stack (player report on v0.7.0: a plank stack in a bag filled up and
@@ -70,7 +79,7 @@
  *  source's bag itemstack did, and comes back with both.
  *
  * prefs = { bags: [{ key, cls, name?, sort?, sortNamed? }], place: { pack: [entry], <bagKey>: [cls] }, n: { pack: [count], <bagKey>: [count] } }
- *   pack entries are a class (one stack) or '@<bagKey>' (a bag in that slot);
+ *   pack entries are a class (one stack), '@<bagKey>' (a bag in that slot) or '' (an empty slot), by slot number;
  *   n runs beside place, the count of the stack in each slot (0 for a bag, or unknown).
  */
 
@@ -89,6 +98,56 @@ import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?
 
 /** PC.as:48 pack_slots; items/bag.js:1. */
 export const PACK_CAPACITY = 16;
+
+/** An empty pack slot in a layout (report #786: the pack's slots are fixed, items/bag.js 6). */
+const emptySlot = () => ({ kind: 'empty' });
+/** True for an empty pack slot (or none at all). */
+export function isEmptySlot(slot) {
+  return !slot || slot.kind === 'empty';
+}
+/** How many slots of a list hold something (a stack or a bag). */
+export function slotsUsed(slots) {
+  return (Array.isArray(slots) ? slots : []).reduce((n, s) => n + (isEmptySlot(s) ? 0 : 1), 0);
+}
+/** The first empty slot of a layout's slots (items/bag.js firstEmptySlot 37-50): an empty one, else the next one. */
+function firstEmpty(slots) {
+  const at = slots.findIndex(isEmptySlot);
+  return at >= 0 ? at : slots.length;
+}
+/** The first empty slot of prefs.place.pack (''), else the next one. */
+function firstEmptyEntry(list) {
+  const at = list.indexOf('');
+  return at >= 0 ? at : list.length;
+}
+/** Put an entry in prefs slot `at` of the pack, padding the slots before it with empty ones. */
+function setPackEntry(prefs, at, entry, count = 0) {
+  const list = (prefs.place.pack ||= []);
+  const nums = (prefs.n.pack ||= list.map(() => 0));
+  while (list.length < at) {
+    list.push('');
+    nums.push(0);
+  }
+  list[at] = entry;
+  nums[at] = entry && !entry.startsWith('@') ? count : 0;
+}
+/** Take entry `at` out of a container's prefs: the pack's slot is left empty, a bag's list closes up. */
+function vacate(prefs, key, at) {
+  if (key === 'pack') setPackEntry(prefs, at, '');
+  else {
+    prefs.place[key].splice(at, 1);
+    prefs.n[key].splice(at, 1);
+  }
+}
+/** prefs.place.pack and n.pack with the empty slots after the last one used cut. */
+function trimPack(prefs) {
+  const list = prefs?.place?.pack;
+  if (!Array.isArray(list)) return prefs;
+  while (list.length && !list[list.length - 1]) {
+    list.pop();
+    prefs.n?.pack?.pop?.();
+  }
+  return prefs;
+}
 /** PackDisplayManager.as:114: the root container's label. */
 export const PACK_LABEL = 'Backpack';
 
@@ -415,15 +474,23 @@ export function normalizePrefs(seed) {
     const entries = [];
     const nums = [];
     list.forEach((raw, i) => {
+      if (entries.length >= 64) return;
       const entry = typeof raw === 'string' && raw.startsWith('@') ? `@${cleanKey(raw.slice(1))}` : cleanKey(raw);
-      if (!entry || entry === '@' || entries.length >= 64) return;
+      if (!entry || entry === '@') {
+        // The pack's slots are fixed (#786): a blank keeps its slot empty; a bag's list closes up.
+        if (key === 'pack') {
+          entries.push('');
+          nums.push(0);
+        }
+        return;
+      }
       entries.push(entry);
       nums.push(entry.startsWith('@') ? 0 : cleanCount(ns[i]));
     });
     out.place[key] = entries;
     out.n[key] = nums;
   }
-  return out;
+  return trimPack(out);
 }
 
 function nextBagKey(used) {
@@ -502,11 +569,13 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     boxes.set(inst.key, box);
     return box;
   };
-  const putBag = (inst) => {
+  // A bag in pack slot `at` (an empty one), else in the next slot.
+  const putBag = (inst, at = pack.slots.length) => {
     inst.placed = true;
-    pack.slots.push({ kind: 'bag', key: inst.key, cls: inst.cls, count: 1, ...(inst.name ? { name: inst.name } : {}) });
+    pack.slots[at] = { kind: 'bag', key: inst.key, cls: inst.cls, count: 1, ...(inst.name ? { name: inst.name } : {}) };
     openBox(inst);
   };
+  const packUsed = () => slotsUsed(pack.slots);
   const boxTakes = (box, cls) => {
     if (box.slots.length >= box.capacity) return false;
     if (!bagAccepts(BAG_DEFS[box.cls], cls, opts)) return false;
@@ -525,7 +594,10 @@ export function layoutPack(inv, prefs = null, opts = {}) {
   };
   const putStack = (container, cls) => {
     const queue = left.get(cls);
-    container.slots.push({ kind: 'stack', cls, count: queue.shift() });
+    const slot = { kind: 'stack', cls, count: queue.shift() };
+    // A new stack takes the pack's first empty slot (items/bag.js firstEmptySlot 37-50).
+    if (container === pack) pack.slots[firstEmpty(pack.slots)] = slot;
+    else container.slots.push(slot);
   };
   const has = (cls) => (left.get(cls)?.length || 0) > 0;
 
@@ -554,15 +626,17 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     held.get(cls).push({ container, slot, saved: savedCount, key, at });
   };
 
-  // Phase 1: the saved pack, then each placed bag's saved contents.
+  // Phase 1: the saved pack, slot by slot (a slot whose bag or stack is gone stays empty: #786),
+  // then each placed bag's saved contents.
   (saved.place.pack || []).forEach((entry, i) => {
-    if (pack.slots.length >= capacity) return;
+    if (i >= capacity) return;
     if (entry.startsWith('@')) {
       const inst = byKey.get(entry.slice(1));
-      if (inst && !inst.placed) putBag(inst);
-    } else if (packKeeps(entry)) {
+      if (inst && !inst.placed && !inst.fresh) putBag(inst);
+    } else if (entry && packKeeps(entry)) {
       keepStack(pack, entry, saved.n.pack?.[i] || 0, 'pack', i);
     }
+    if (pack.slots.length === i) pack.slots.push(emptySlot());
   });
   for (const slot of pack.slots) {
     if (slot.kind !== 'bag') continue;
@@ -630,25 +704,31 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     }
   }
   if (emptied.size) {
-    pack.slots = pack.slots.filter((s) => !emptied.has(s));
+    // An emptied pack stack leaves its slot empty (#786); a bag's list closes up.
+    pack.slots = pack.slots.map((s) => (emptied.has(s) ? emptySlot() : s));
     for (const box of boxes.values()) box.slots = box.slots.filter((s) => !emptied.has(s));
   }
   // Phase 2a: a bag with no saved place (one that just arrived, or one the magic rock gives
-  // back) goes in place of the leftmost pack slot that is not a bag, and the stack in that
-  // slot goes into it, so nothing leaves the pack (Austin 2026-10-31; the source put it in
-  // the first free slot instead: bag.js:89-238). See arrivalSlot.
+  // back) takes the first empty pack slot (bag.js firstEmptySlot 37-50, addItemStack 208-232).
+  // In a full pack it goes in the slot of the leftmost stack it can hold, which goes into it
+  // (arrivalSlot: the remake's own, so a full pack still takes a bag; Glitch refused it).
+  // A pouch that arrives takes in an element stack an old save left in a pack slot (packKeeps), in that
+  // stack's slot: the pack never held elements (bag.js canContain 434-441).
   for (const inst of instances) {
     if (inst.placed) continue;
     const box = { cls: inst.cls, capacity: BAG_DEFS[inst.cls].capacity, onePerClass: Boolean(BAG_DEFS[inst.cls].onePerClass), slots: [] };
-    const at = arrivalSlot(pack.slots, capacity, (cls) => boxTakes(box, cls), opts);
-    if (at === null) continue;
-    const swallowed = at >= 0 ? pack.slots.splice(at, 1)[0] : null;
-    putBag(inst);
-    // Bags sit together at the front of the row, in arrival order after the bags held.
-    const slot = pack.slots.pop();
-    const lastBag = pack.slots.reduce((last, s, i) => (s.kind === 'bag' ? i : last), -1);
-    pack.slots.splice(lastBag + 1, 0, slot);
-    if (swallowed) boxes.get(inst.key).slots.push(swallowed);
+    const stray = BAG_DEFS[inst.cls].holds === 'element'
+      ? pack.slots.findIndex((s) => s.kind === 'stack' && !packAccepts(s.cls) && boxTakes(box, s.cls))
+      : -1;
+    if (packUsed() < capacity && stray < 0) {
+      putBag(inst, firstEmpty(pack.slots));
+      continue;
+    }
+    const at = stray >= 0 ? stray : arrivalSlot(pack.slots, capacity, (cls) => boxTakes(box, cls));
+    if (at === null || at < 0) continue;
+    const swallowed = pack.slots[at];
+    putBag(inst, at);
+    boxes.get(inst.key).slots.push(swallowed);
   }
   // Phase 2b: every other stack, the source's order: limited bags, then the pack, then the other bags
   // (with Internal Sortitude: the bags sorted for it, the pack, the bags not sorted, the rest).
@@ -657,7 +737,7 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     while (has(cls)) {
       const all = bagSlots();
       const options = [...all.filter((b) => boxTakes(b, cls))];
-      if (pack.slots.length < capacity && packAccepts(cls)) options.push(pack);
+      if (packUsed() < capacity && packAccepts(cls)) options.push(pack);
       options.sort((a, b) => routeRank(a, cls) - routeRank(b, cls));
       const target = options[0];
       if (!target) break;
@@ -684,6 +764,8 @@ export function layoutPack(inv, prefs = null, opts = {}) {
       slot.capacity = box.capacity;
     }
   }
+  // The empty slots after the last one used are not kept (an empty one before it is: #786).
+  while (pack.slots.length && isEmptySlot(pack.slots[pack.slots.length - 1])) pack.slots.pop();
   const nextPrefs = {
     bags: instances.map((b) => {
       const row = { key: b.key, cls: b.cls };
@@ -692,8 +774,8 @@ export function layoutPack(inv, prefs = null, opts = {}) {
       if (b.sort && b.sortNamed && !b.name) row.sortNamed = true;
       return row;
     }),
-    place: { pack: pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : s.cls)) },
-    n: { pack: pack.slots.map((s) => (s.kind === 'bag' ? 0 : s.count)) },
+    place: { pack: pack.slots.map((s) => (s.kind === 'bag' ? `@${s.key}` : isEmptySlot(s) ? '' : s.cls)) },
+    n: { pack: pack.slots.map((s) => (s.kind === 'stack' ? s.count : 0)) },
   };
   for (const [key, box] of boxes) {
     nextPrefs.place[key] = box.slots.map((s) => s.cls);
@@ -712,8 +794,8 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     rockStacks,
     rockBags,
     slotted,
-    used: pack.slots.length,
-    free: capacity - pack.slots.length,
+    used: packUsed(),
+    free: capacity - packUsed(),
     prefs: nextPrefs,
   };
 }
@@ -744,23 +826,18 @@ export function unitRankAt(layout, cls, container, index) {
 }
 
 /**
- * Where a bag that arrives goes (Austin 2026-10-31): in place of the leftmost
- * pack slot that is not a bag, as the pack row shows it (bags, then items,
- * then tools, then the empty slots; game.js renderPack). Returns the index in
- * slots of the stack it takes in (that stack moves into the bag), -1 for an
- * empty slot, or null when there is none (the magic rock holds the bag, and a
- * vendor refuses the sale: inc_stores.js:170-173).
- * A bag that can't hold the leftmost stack (a Spice Rack and an apple) takes
- * the leftmost one it can hold, else the first empty slot; a stack is never
- * put in a bag that would refuse it.
+ * Where a bag that arrives goes: the first empty pack slot (items/bag.js firstEmptySlot 37-50;
+ * report #786), returned as -1. In a full pack it goes in the slot of the leftmost stack it can hold
+ * (slot order, as the row shows it), and that stack goes into it: the index of that stack. This
+ * is the remake's own, kept from Austin's 2026-10-31 rule so a full pack still takes a bag
+ * (Glitch refused it: bag.js:89-238, inc_stores.js:170-173). null when there is neither (the magic
+ * rock holds the bag, and a vendor refuses the sale). A stack is never put in a bag that would
+ * refuse it (a Spice Rack and an apple).
  */
-export function arrivalSlot(slots, capacity, takes, opts = {}) {
-  const rowTool = (cls) => Boolean(opts.isTool?.(cls));
-  const order = [];
-  slots.forEach((s, i) => { if (s.kind === 'stack' && !rowTool(s.cls)) order.push(i); });
-  slots.forEach((s, i) => { if (s.kind === 'stack' && rowTool(s.cls)) order.push(i); });
-  for (const i of order) if (takes(slots[i].cls)) return i;
-  return slots.length < capacity ? -1 : null;
+export function arrivalSlot(slots, capacity, takes) {
+  if (slotsUsed(slots) < capacity) return -1;
+  for (let i = 0; i < slots.length; i += 1) if (slots[i]?.kind === 'stack' && takes(slots[i].cls)) return i;
+  return null;
 }
 
 /** Units of overflow (stacks the rock holds), the measure room is judged by. */
@@ -799,13 +876,16 @@ export function roomFor(inv, prefs, cls, want = 1, opts = {}) {
  * Move one stack (or a bag) to another container, as a drag does
  * (PackDisplayManager.as _findItemDragTargetSlot 660-760, the inventory move 1000+).
  * from = { container: 'pack'|bagKey, index }; to = { container: 'pack'|bagKey, index? } or { bag: bagKey }.
+ * The pack's slots are fixed (#786): a stack or bag dropped on an empty pack slot goes there and
+ * leaves its own slot empty; a pack slot that holds something else is no target (the client skipped
+ * it: 684-712), so the drag changes nothing. Into the pack with no slot named, the first empty one.
  * Returns { ok, prefs, reason }.
  */
 export function moveStack(inv, prefs, from, to, opts = {}) {
   const layout = layoutPack(inv, prefs, opts);
   const src = from?.container === 'pack' ? layout.pack : layout.bags[from?.container];
   const slot = src?.slots?.[Math.floor(Number(from?.index))];
-  if (!slot) return { ok: false, reason: 'missing', prefs: layout.prefs };
+  if (!slot || isEmptySlot(slot)) return { ok: false, reason: 'missing', prefs: layout.prefs };
   const destKey = to?.bag ? to.bag : to?.container || 'pack';
   const dest = destKey === 'pack' ? layout.pack : layout.bags[destKey];
   if (!dest) return { ok: false, reason: 'missing', prefs: layout.prefs };
@@ -837,11 +917,8 @@ export function moveStack(inv, prefs, from, to, opts = {}) {
       const moved = Math.min(have, max - onto.count);
       next.n[destKey][toAt] = onto.count + moved;
       if (have - moved > 0) next.n[srcKey][at] = have - moved;
-      else {
-        next.place[srcKey].splice(at, 1);
-        next.n[srcKey].splice(at, 1);
-      }
-      return { ok: true, prefs: next, merged: moved };
+      else vacate(next, srcKey, at);
+      return { ok: true, prefs: trimPack(next), merged: moved };
     }
   }
   const entry = slot.kind === 'bag' ? `@${slot.key}` : slot.cls;
@@ -851,14 +928,28 @@ export function moveStack(inv, prefs, from, to, opts = {}) {
   if (list[at] !== entry) at = list.indexOf(entry);
   // Each stack carries its own count (prefs.n), so the one dragged is the one that moves.
   const count = slot.kind === 'bag' ? 0 : nums[at] || slot.count;
-  list.splice(at, 1);
-  nums.splice(at, 1);
+  // The pack slot it goes to: the empty one it was dropped on, else (from a bag, onto no slot or a
+  // full one) the first empty one; -1 when a drop inside the pack named no empty slot.
+  const packSlot = () => {
+    if (toAt >= 0 && toAt < layout.capacity && isEmptySlot(onto)) return toAt;
+    return srcKey === 'pack' ? -1 : firstEmptyEntry(next.place.pack);
+  };
   if (srcKey === destKey) {
+    if (destKey === 'pack') {
+      const idx = packSlot();
+      if (idx < 0) return { ok: false, reason: '', prefs: layout.prefs };
+      vacate(next, 'pack', at);
+      setPackEntry(next, idx, entry, count);
+      return { ok: true, prefs: trimPack(next) };
+    }
+    list.splice(at, 1);
+    nums.splice(at, 1);
     const idx = Number.isFinite(Number(to?.index)) ? Math.max(0, Math.min(list.length, Math.floor(Number(to.index)))) : list.length;
     list.splice(idx, 0, entry);
     nums.splice(idx, 0, count);
     return { ok: true, prefs: next };
   }
+  vacate(next, srcKey, at);
   const destList = (next.place[destKey] ||= []);
   const destNums = (next.n[destKey] ||= destList.map(() => 0));
   // Into another container, a stack first tops up that container's stacks of its
@@ -874,16 +965,24 @@ export function moveStack(inv, prefs, from, to, opts = {}) {
       rest -= add;
     });
   }
-  if (rest > 0 && dest.slots.length >= dest.capacity) {
+  const destUsed = dest === layout.pack ? layout.used : dest.slots.length;
+  if (rest > 0 && destUsed >= dest.capacity) {
     if (rest === count) return { ok: false, reason: PACK_COPY.noRoom(dest.label || PACK_LABEL), prefs: layout.prefs };
-    list.splice(at, 0, entry);
-    nums.splice(at, 0, rest);
+    // What did not fit goes back where it was.
+    if (srcKey === 'pack') setPackEntry(next, at, entry, rest);
+    else {
+      list.splice(at, 0, entry);
+      nums.splice(at, 0, rest);
+    }
     rest = 0;
   }
   if (rest > 0) {
-    const idx = Number.isFinite(Number(to?.index)) ? Math.max(0, Math.min(destList.length, Math.floor(Number(to.index)))) : destList.length;
-    destList.splice(idx, 0, entry);
-    destNums.splice(idx, 0, rest);
+    if (destKey === 'pack') setPackEntry(next, packSlot(), entry, rest);
+    else {
+      const idx = Number.isFinite(Number(to?.index)) ? Math.max(0, Math.min(destList.length, Math.floor(Number(to.index)))) : destList.length;
+      destList.splice(idx, 0, entry);
+      destNums.splice(idx, 0, rest);
+    }
   }
   const after = layoutPack(inv, next, opts);
   const landed = destKey === 'pack'
@@ -953,12 +1052,12 @@ export function starterKit(inv, opts = {}) {
 /**
  * The arrangement packIntoBags makes, for bags that just arrived (the solo
  * migration's, or a multiplayer character's starter bags from the site's
- * ledger): the new bags first in the pack, a toolbox filled with tool stacks,
+ * ledger): the new bags in the first empty pack slots, a toolbox filled with tool stacks,
  * then each other bag with the stacks left, in auto-place order. Anything left
  * over is placed by layoutPack as usual (free pack slots, then the magic rock).
  * keep: the arrangement of the bags held before these arrived (prefs shape):
- * they keep their keys, their pack places (ahead of the new bags) and
- * everything in them; only the stacks outside them are laid into the new bags
+ * they keep their keys, their pack slots and everything in them; only the
+ * stacks outside them are laid into the new bags
  * (the source never moves a held stack when a bag arrives, bag.js:89-238).
  * Returns prefs (normalizePrefs shape).
  */
@@ -968,14 +1067,13 @@ export function arrangeIntoBags(inv, mint, opts = {}, keep = null) {
   const prefs = { bags: [], place: { pack: [] }, n: { pack: [] } };
   const kept = normalizePrefs(keep);
   const used = new Set();
-  for (const entry of kept.place.pack || []) {
+  (kept.place.pack || []).forEach((entry, slotAt) => {
     const key = entry.startsWith('@') ? entry.slice(1) : '';
     const row = key && kept.bags.find((b) => b.key === key);
-    if (!row || used.has(key)) continue;
+    if (!row || used.has(key)) return;
     used.add(key);
     prefs.bags.push(row);
-    prefs.place.pack.push(entry);
-    prefs.n.pack.push(0);
+    setPackEntry(prefs, slotAt, entry);
     prefs.place[key] = [...(kept.place[key] || [])];
     prefs.n[key] = [...(kept.n[key] || [])];
     // What this bag holds stays in it, with its counts: those stacks are not laid out again.
@@ -987,7 +1085,7 @@ export function arrangeIntoBags(inv, mint, opts = {}, keep = null) {
         if (at >= 0) { stacks.splice(at, 1); break; }
       }
     });
-  }
+  });
   const keyOf = list.map((cls) => {
     const key = nextBagKey(used);
     used.add(key);
@@ -995,8 +1093,7 @@ export function arrangeIntoBags(inv, mint, opts = {}, keep = null) {
   });
   for (const { cls, key } of keyOf) {
     prefs.bags.push({ key, cls });
-    prefs.place.pack.push(`@${key}`);
-    prefs.n.pack.push(0);
+    setPackEntry(prefs, firstEmptyEntry(prefs.place.pack), `@${key}`);
     prefs.place[key] = [];
     prefs.n[key] = [];
   }
@@ -1035,14 +1132,12 @@ export function takeBag(inv, prefs, key, opts = {}) {
   const contents = box.slots.map((s) => ({ cls: s.cls, count: s.count }));
   const next = JSON.parse(JSON.stringify(layout.prefs));
   next.bags = next.bags.filter((b) => b.key !== box.key);
+  // Its slot stays empty (#786): nothing slides along.
   const at = next.place.pack.indexOf(`@${box.key}`);
-  if (at >= 0) {
-    next.place.pack.splice(at, 1);
-    next.n.pack.splice(at, 1);
-  }
+  if (at >= 0) vacate(next, 'pack', at);
   delete next.place[box.key];
   delete next.n[box.key];
-  return { ok: true, cls: box.cls, contents, prefs: next, ...(box.name ? { name: box.name } : {}), ...bagKeep(box.cls, box) };
+  return { ok: true, cls: box.cls, contents, prefs: trimPack(next), ...(box.name ? { name: box.name } : {}), ...bagKeep(box.cls, box) };
 }
 
 /**
@@ -1098,9 +1193,9 @@ export function saleBags(inv, prefs, cls, opts = {}, chosen = '') {
 /**
  * A bag comes back into the pack with what it held (a pick up): in the source a
  * bag only ever sits in the pack's own row (bag_generic.js canContain 588-590;
- * PackDisplayManager.as:675), so it takes a free pack slot, next to the other
- * bags; with none free it goes in place of the leftmost stack it can hold, which
- * goes in with it (the arrival rule, arrivalSlot). contents: [{ cls, count }] as
+ * PackDisplayManager.as:675), so it takes the first empty pack slot (items/bag.js
+ * firstEmptySlot 37-50; #786); with none free it goes in the slot of the leftmost
+ * stack it can hold, which goes in with it (arrivalSlot). contents: [{ cls, count }] as
  * takeBag gave them. inv is the inventory before the bag and its contents are
  * added. name: the bag's own (takeBag gave it), which it keeps; keep: its sort
  * ({ sort, sortNamed }, takeBag gave it too). Returns { ok, key,
@@ -1122,22 +1217,17 @@ export function giveBag(inv, prefs, cls, contents = [], opts = {}, name = '', ke
   next.bags.push({ key, cls, ...(own ? { name: own } : {}), ...bagKeep(cls, { ...keep, name: own }) });
   next.place[key] = list.map((c) => c.cls);
   next.n[key] = list.map((c) => c.count);
-  const lastBag = next.place.pack.reduce((last, e, i) => (e.startsWith('@') ? i : last), -1);
-  if (layout.pack.slots.length < capacity) {
-    next.place.pack.splice(lastBag + 1, 0, `@${key}`);
-    next.n.pack.splice(lastBag + 1, 0, 0);
+  if (layout.used < capacity) {
+    setPackEntry(next, firstEmptyEntry(next.place.pack), `@${key}`);
   } else {
     const holds = list.length;
     const takes = (c) => holds < def.capacity && bagAccepts(def, c, opts) && !(def.onePerClass && list.some((x) => x.cls === c));
-    const at = arrivalSlot(layout.pack.slots, capacity, takes, opts);
+    const at = arrivalSlot(layout.pack.slots, capacity, takes);
     if (at == null || at < 0) return { ok: false, reason: 'full' };
     const swallowed = layout.pack.slots[at];
-    next.place.pack.splice(at, 1);
-    next.n.pack.splice(at, 1);
+    setPackEntry(next, at, `@${key}`);
     next.place[key].push(swallowed.cls);
     next.n[key].push(swallowed.count);
-    next.place.pack.splice(lastBag + 1, 0, `@${key}`);
-    next.n.pack.splice(lastBag + 1, 0, 0);
   }
   const after = { ...inv };
   after[cls] = (Number(after[cls]) || 0) + 1;
@@ -1252,10 +1342,16 @@ export function magicSort(inv, prefs, key, opts = {}) {
       const other = layout.bags[s.key];
       if (!other || other.key === box.key || other.limited) return;
       other.slots.forEach((t) => { if (!boxIsFor(other, t.cls, opts)) sources.push({ container: other, cls: t.cls }); });
-    } else {
+    } else if (s.kind === 'stack') {
       sources.push({ container: layout.pack, cls: s.cls });
     }
   });
+  // A stack that leaves the pack leaves its slot empty (#786), and its trace with it.
+  const takeOut = (srcKey, at) => {
+    vacate(next, srcKey, at);
+    if (srcKey === 'pack') return ids.pack.splice(at, 1, null)[0];
+    return ids[srcKey].splice(at, 1)[0];
+  };
   for (const src of sources) {
     if (!boxIsFor(box, src.cls, opts)) continue;
     const srcKey = keyOf(src.container);
@@ -1273,9 +1369,7 @@ export function magicSort(inv, prefs, key, opts = {}) {
       count -= add;
     });
     if (count <= 0) {
-      list.splice(at, 1);
-      nums.splice(at, 1);
-      ids[srcKey].splice(at, 1);
+      takeOut(srcKey, at);
       moved += 1;
       continue;
     }
@@ -1284,9 +1378,7 @@ export function magicSort(inv, prefs, key, opts = {}) {
       continue;
     }
     if (here().length < box.capacity) {
-      list.splice(at, 1);
-      nums.splice(at, 1);
-      const [id] = ids[srcKey].splice(at, 1);
+      const id = takeOut(srcKey, at);
       here().push(src.cls);
       hereN().push(count);
       hereId().push(id);
@@ -1323,6 +1415,7 @@ export function magicSort(inv, prefs, key, opts = {}) {
   }
   const after = layoutPack(inv, next, opts);
   if (overflowOf(after) > overflowOf(layout)) return { ok: true, prefs: layout.prefs, moved: 0, trace: null };
+  if (ids.pack) while (ids.pack.length > after.prefs.place.pack.length) ids.pack.pop();
   return { ok: true, prefs: after.prefs, moved, trace: ids };
 }
 
@@ -1361,7 +1454,7 @@ export function stackUp(inv, prefs, opts = {}) {
   };
   next.place.pack.forEach((e, i) => {
     if (e.startsWith('@')) (next.place[e.slice(1)] || []).forEach((cls, j) => add(e.slice(1), cls, j));
-    else add('pack', e, i);
+    else if (e) add('pack', e, i);
   });
   const drop = new Map(); // key -> Set of indexes
   let merged = 0;
@@ -1383,8 +1476,12 @@ export function stackUp(inv, prefs, opts = {}) {
     }
   }
   for (const [key, idx] of drop) {
-    next.place[key] = next.place[key].filter((_, i) => !idx.has(i));
-    next.n[key] = next.n[key].filter((_, i) => !idx.has(i));
+    // An emptied pack stack leaves its slot empty (#786); a bag's list closes up.
+    if (key === 'pack') for (const i of idx) setPackEntry(next, i, '');
+    else {
+      next.place[key] = next.place[key].filter((_, i) => !idx.has(i));
+      next.n[key] = next.n[key].filter((_, i) => !idx.has(i));
+    }
   }
   const after = layoutPack(inv, next, opts);
   return { ok: true, prefs: after.prefs, merged };

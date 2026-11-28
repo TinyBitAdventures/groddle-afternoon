@@ -1,7 +1,8 @@
 /**
  * Phase 2 (lane PACK): the modern pack is the HUD mock's one-row pack (js/ui/pack-row.js, game.js
  * renderPackBar). One centred floating row: the bags with fill bars, a divider, the stacks (items, then
- * tools), one ghost slot "+N" for the free slots, a pager only when it overflows, the slot count and
+ * tools), one ghost slot "+N" for the free slots (since #786 the 16 slots in slot order, each empty one
+ * where it is), a pager only when it overflows, the slot count and
  * search (the client's Inventory Search: Shift+F and backquote, TSMainView.as 654-655). The open bag is
  * a tray over the row by its bag, with the same click, Shift-click and drags as the row.
  */
@@ -22,7 +23,7 @@ import {
   packSearchMatch,
   packSlotTip,
   trayColumns,
-} from '../public/js/ui/pack-row.js?v=f5ef5f6c';
+} from '../public/js/ui/pack-row.js?v=30262df8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -150,10 +151,15 @@ describe('pack row: game.js wiring', () => {
   const game = read('public/game.js');
   const bar = game.slice(game.indexOf('function renderPackBar() {'), game.indexOf('/** G255: the quest log markup'));
 
-  it('updateHud draws the pack through renderPackBar: bags apart, items then tools, one ghost', () => {
+  it('updateHud draws the pack through renderPackBar: the 16 slots in slot order, each empty one where it is (#786)', () => {
     assert.match(game, /\n  renderPackBar\(\);\n(?:  \/\/[^\n]*\n)*  if \(packSelected && !focusedCountField\(document\.getElementById\('pack-popover'\)\)\) renderPackPopover\(packSelected\);/);
-    assert.match(bar, /if \(slot\.kind === 'bag'\) bagRow\.push\(entry\);\s+else \(entry\.isTool \? toolRow : itemRow\)\.push\(entry\);/);
-    assert.match(bar, /emptyCount: packLayout\.free \+ heldSlots, fillEmpty: true, ghost: true, container: 'pack'/);
+    assert.match(bar, /if \(i < capacity\) slotRow\.push\(\{ empty: true, container: 'pack', index: i \}\);/);
+    assert.match(bar, /renderPackRow\(itemsBox, slotRow, \{/);
+    assert.doesNotMatch(bar, /ghost: true/, 'no "+N" ghost for the pack row');
+    // Searching, the bags stand apart beside the matches.
+    assert.match(bar, /renderPackRow\(bagsBox, query \? bagRow : \[\], \{ emptyCount: 0, container: 'pack' \}\);/);
+    // An empty slot is a drop target for its own slot.
+    assert.match(game, /empty\.dataset\.packIndex = String\(s\.index\);/);
   });
 
   it('search finds stacks inside every bag, marked with the bag', () => {

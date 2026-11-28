@@ -9,12 +9,15 @@
  * come in catalog order (vendor.js ensureVendorItems adds them in store
  * order), then inventory order, so most buys hit it, solo and online alike.
  *
- * Where the new bag goes (Austin 2026-10-31): in place of the leftmost pack
- * slot that is not a bag, as the row shows it (bags, items, tools, empty
- * slots); a stack in that slot moves into the new bag, so nothing leaves the
- * pack. Bags held, and everything in them, never move. A bag that can't hold
- * that stack takes the leftmost one it can, else an empty slot; with neither
- * the magic rock holds it and a vendor won't sell it (pack-slots.js arrivalSlot).
+ * Where the new bag goes (report #786, Austin's pick: Glitch's fixed slots): the
+ * first empty pack slot (items/bag.js firstEmptySlot 37-50), a gap left by
+ * something that went included; nothing else moves. (Until #786 it went beside
+ * the bags at the front and took the leftmost stack in with it: Austin
+ * 2026-10-31.) In a full pack it still takes the leftmost stack it can hold
+ * into itself, in that stack's slot (the remake's own, so a full pack takes a
+ * bag); with nothing it can hold the magic rock holds it and a vendor won't
+ * sell it (pack-slots.js arrivalSlot). Bags held, and everything in them,
+ * never move.
  *
  * The source (glitch-GameServerJS, CC0), for comparison: a vendor buy is
  * inc_stores.js:169 createItemFromSource, which is inc_items.js:521-562
@@ -30,10 +33,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, addItem, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { BAG_DEFS, PACK_CAPACITY, PACK_COPY, arrangeIntoBags, bagAccepts, layoutPack, moveStack, roomFor } from '../public/js/pack-slots.js?v=d87ebfaa';
+import { BAG_DEFS, PACK_CAPACITY, PACK_COPY, arrangeIntoBags, bagAccepts, layoutPack, moveStack, roomFor } from '../public/js/pack-slots.js?v=f5e3b953';
 import { TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { vendorBuy } from '../public/js/vendor.js?v=bd1cd369';
-import { applyStarter, bagsFeature } from '../public/js/features/bags-feature.js?v=a5ffb3e5';
+import { applyStarter, bagsFeature } from '../public/js/features/bags-feature.js?v=e255f110';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -47,17 +50,18 @@ const singles = (n, prefix = 'zz_bagbuy_') => Array.from({ length: n }, (_, i) =
 function contents(layout) {
   return Object.fromEntries(Object.values(layout.bags).map((b) => [b.key, { cls: b.cls, slots: b.slots.map((s) => `${s.cls}:${s.count}`) }]));
 }
-/** The pack row as the page draws it (game.js renderPack): the bags, then items, then tools. */
-const bagRow = (layout) => layout.pack.slots.filter((s) => s.kind === 'bag').map((s) => `@${s.key}:${s.cls}`);
-function stackRow(layout) {
-  const stacks = layout.pack.slots.filter((s) => s.kind === 'stack');
-  return [...stacks.filter((s) => !isToolItem(s.cls)), ...stacks.filter((s) => isToolItem(s.cls))].map((s) => `${s.cls}:${s.count}`);
-}
+/** The pack slot by slot (game.js renderPackBar draws it so): '@key:cls', 'cls:count', or '' for an empty slot. */
+const slotRow = (layout) => Array.from({ length: PACK_CAPACITY }, (_, i) => {
+  const s = layout.pack.slots[i];
+  if (!s || s.kind === 'empty') return '';
+  return s.kind === 'bag' ? `@${s.key}:${s.cls}` : `${s.cls}:${s.count}`;
+});
+const bagRow = (layout) => slotRow(layout).filter((e) => e.startsWith('@'));
 
 /**
  * A pack laid out by hand (as drags leave it): a Bigger Bag, a Red Toolbox and
  * a Generic Bag, each holding its own stacks, and stacks loose: a tool saved
- * first in the pack (the row still shows it after the items), then items.
+ * in the pack's second slot, then items.
  * full: the Bigger Bag and the toolbox are full to the last slot.
  */
 function fixture(full) {
@@ -83,33 +87,33 @@ function fixture(full) {
   return { inv, prefs: layout.prefs, layout, looseTool };
 }
 
-/** The stack (row text) a new bag of this class takes in: the leftmost it can hold, or null for an empty slot. */
+/** The slot of the stack a new bag of this class takes in, in a full pack: the leftmost it can hold, else -1. */
 function expectedSwallow(before, cls) {
   const def = BAG_DEFS[cls];
-  return stackRow(before).find((e) => bagAccepts(def, e.split(':')[0], OPTS)) || null;
+  return slotRow(before).findIndex((e) => e && !e.startsWith('@') && bagAccepts(def, e.split(':')[0], OPTS));
 }
 
-/** Austin 2026-10-31: the new bag after the bags held, the stack it took inside it, the rest unmoved. */
+/** #786: the new bag in the first empty slot (or, the pack full, the slot of the stack it took in), every other slot as it was. */
 function assertArrived(before, after, cls) {
   const was = contents(before);
   const now = contents(after);
   for (const [key, bag] of Object.entries(was)) assert.deepEqual(now[key], bag, `${key} (${bag.cls}) keeps its stacks in their slots`);
-  const bags = bagRow(after);
-  assert.deepEqual(bags.slice(0, -1), bagRow(before), 'the bags held keep their places, the new one comes after them');
-  const [key, landedCls] = bags.at(-1).slice(1).split(':');
+  const row = slotRow(before);
+  const rowNow = slotRow(after);
+  const changed = rowNow.map((e, i) => (e !== row[i] ? i : -1)).filter((i) => i >= 0);
+  assert.equal(changed.length, 1, 'one slot changes, the new bag\'s; nothing else moves');
+  const at = changed[0];
+  const [key, landedCls] = rowNow[at].slice(1).split(':');
   assert.equal(landedCls, cls);
   assert.ok(!was[key], 'with a key of its own');
-  const took = expectedSwallow(before, cls);
-  if (took) {
-    assert.deepEqual(now[key].slots, [took], `the leftmost stack it can hold (${took}) moves into it`);
-    const rest = [...stackRow(before)];
-    rest.splice(rest.indexOf(took), 1);
-    assert.deepEqual(stackRow(after), rest, 'every other stack stays in the pack, in order');
-    assert.equal(after.used, before.used, 'it takes that stack\'s slot');
-  } else {
-    assert.deepEqual(now[key].slots, [], 'nothing it can hold: it takes an empty slot');
-    assert.deepEqual(stackRow(after), stackRow(before));
+  if (before.used < PACK_CAPACITY) {
+    assert.equal(at, row.indexOf(''), 'the first empty slot (bag.js firstEmptySlot 37-50)');
+    assert.deepEqual(now[key].slots, [], 'it arrives empty');
     assert.equal(after.used, before.used + 1);
+  } else {
+    assert.equal(at, expectedSwallow(before, cls), 'a full pack: the slot of the leftmost stack it can hold');
+    assert.deepEqual(now[key].slots, [row[at]], `that stack (${row[at]}) moves into it`);
+    assert.equal(after.used, before.used, 'it takes that stack\'s slot');
   }
   assert.equal(after.rockStacks, before.rockStacks, 'nothing goes to the magic rock');
 }
@@ -133,33 +137,45 @@ describe('buying a bag keeps every bag\'s contents', () => {
     }
   }
 
-  it('an item leftmost: it ends up inside the new bag', () => {
+  it('a free slot: the new bag takes the first empty one, after the stacks, and the orange stays loose', () => {
     const { inv, prefs, layout } = fixture(false);
-    assert.equal(stackRow(layout)[0], 'orange:1');
+    assert.equal(layout.used, 7);
     addItem(inv, 'bag_generic_blue', 1);
     const after = layoutPack(inv, prefs, OPTS);
     const fresh = Object.values(after.bags).find((b) => b.cls === 'bag_generic_blue');
-    assert.deepEqual(fresh.slots.map((s) => s.cls), ['orange']);
-    assert.ok(!after.pack.slots.some((s) => s.cls === 'orange'));
+    assert.deepEqual(fresh.slots, []);
+    assert.equal(after.pack.slots[7].key, fresh.key);
+    assert.ok(after.pack.slots.some((s) => s.cls === 'orange'));
     assertArrived(layout, after, 'bag_generic_blue');
   });
 
-  it('a tool saved first in the pack is not the leftmost: the row shows items before tools', () => {
-    const { inv, prefs, layout, looseTool } = fixture(false);
-    assert.equal(layout.pack.slots[1].cls, looseTool);
+  it('a gap left by a stack that went is the first empty slot: the bag fills it (#786)', () => {
+    const { inv, prefs, layout } = fixture(false);
+    const orangeAt = layout.pack.slots.findIndex((s) => s.cls === 'orange');
+    inv.orange = 0;
+    const gap = layoutPack(inv, prefs, OPTS);
+    assert.equal(gap.pack.slots[orangeAt].kind, 'empty', 'the orange\'s slot stays empty');
+    assert.equal(gap.pack.slots[orangeAt + 1].key, 'b3', 'and nothing slides into it');
     addItem(inv, 'bag_bigger', 1);
-    const after = layoutPack(inv, prefs, OPTS);
-    assert.ok(after.pack.slots.some((s) => s.cls === looseTool), 'the tool stays in the pack');
-    assertArrived(layout, after, 'bag_bigger');
+    const after = layoutPack(inv, gap.prefs, OPTS);
+    assert.equal(after.pack.slots[orangeAt].cls, 'bag_bigger');
+    assertArrived(gap, after, 'bag_bigger');
   });
 
-  it('a toolbox takes the leftmost tool, past the items it can\'t hold', () => {
-    const { inv, prefs, layout, looseTool } = fixture(false);
+  it('a full pack: a toolbox takes the leftmost tool, past the items it can\'t hold, in the tool\'s slot', () => {
+    const inv = {};
+    const fill = singles(15, 'zz_full_');
+    for (const c of fill) addItem(inv, c, 1);
+    addItem(inv, TOOLS[0], 1);
+    const order = [...fill.slice(0, 10), TOOLS[0], ...fill.slice(10)];
+    const before = layoutPack(inv, { place: { pack: order } }, OPTS);
+    assert.equal(before.free, 0);
     addItem(inv, 'bag_toolbox_green', 1);
-    const after = layoutPack(inv, prefs, OPTS);
+    const after = layoutPack(inv, before.prefs, OPTS);
     const fresh = Object.values(after.bags).find((b) => b.cls === 'bag_toolbox_green');
-    assert.deepEqual(fresh.slots.map((s) => s.cls), [looseTool]);
-    assertArrived(layout, after, 'bag_toolbox_green');
+    assert.deepEqual(fresh.slots.map((s) => s.cls), [TOOLS[0]]);
+    assert.equal(after.pack.slots[10].key, fresh.key);
+    assertArrived(before, after, 'bag_toolbox_green');
   });
 
   it('an empty slot leftmost (no stack loose): the bag takes it and arrives empty', () => {
@@ -173,13 +189,12 @@ describe('buying a bag keeps every bag\'s contents', () => {
     assert.deepEqual(bagRow(after).map((e) => e.split(':')[1]), ['bag_bigger', 'bag_generic']);
   });
 
-  it('bags first, then items: the new bag joins the bags, ahead of every item', () => {
+  it('a new bag is not put beside the bags held (#786 undid the 2026-10-31 rule): it takes the first empty slot', () => {
     const { inv, prefs, layout } = fixture(false);
     addItem(inv, 'bag_bigger_pink', 1);
     const after = layoutPack(inv, prefs, OPTS);
     assert.deepEqual(bagRow(after).map((e) => e.split(':')[1]), ['bag_bigger', 'bag_toolbox_red', 'bag_generic', 'bag_bigger_pink']);
-    const lastBag = after.pack.slots.findLastIndex((x) => x.kind === 'bag');
-    assert.ok(after.pack.slots.slice(lastBag + 1).every((x) => x.kind === 'stack') && after.pack.slots[lastBag].cls === 'bag_bigger_pink', 'saved right after the last bag');
+    assert.equal(after.pack.slots.findLastIndex((x) => x.kind === 'bag'), layout.used, 'in the slot after the last one used');
     assertArrived(layout, after, 'bag_bigger_pink');
   });
 
@@ -228,13 +243,15 @@ describe('buying a bag keeps every bag\'s contents', () => {
     }
   });
 
-  it('two bags at once, then a third: each takes the next leftmost slot', () => {
+  it('two bags at once, then a third: each takes the next empty slot', () => {
     const { inv, prefs, layout } = fixture(false);
     addItem(inv, 'bag_bigger', 2);
     const two = layoutPack(inv, prefs, OPTS);
     for (const [key, bag] of Object.entries(contents(layout))) assert.deepEqual(contents(two)[key], bag);
     const fresh = Object.values(two.bags).filter((b) => !contents(layout)[b.key]);
-    assert.deepEqual(fresh.map((b) => b.slots.map((s) => s.cls)), [['orange'], ['zz_loose_0']]);
+    assert.deepEqual(fresh.map((b) => b.slots.map((s) => s.cls)), [[], []]);
+    assert.deepEqual(fresh.map((b) => two.pack.slots.findIndex((s) => s.key === b.key)), [layout.used, layout.used + 1]);
+    assert.deepEqual(slotRow(two).slice(0, layout.used), slotRow(layout).slice(0, layout.used), 'the slots held are as they were');
     addItem(inv, 'bag_toolbox_red', 1);
     const three = layoutPack(inv, two.prefs, OPTS);
     assertArrived(two, three, 'bag_toolbox_red');

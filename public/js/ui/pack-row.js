@@ -1,9 +1,11 @@
 /**
  * The modern pack (phase 2, Warm paper; the HUD mock's one-row pack): one
- * centred floating row instead of the two full-width rows. In order: the bag
- * buttons, each with a fill bar; a divider; the stacks (items, then tools);
- * one ghost slot "+N" for the free slots; a pager that shows only when the
- * row overflows; the slot count; search.
+ * centred floating row instead of the two full-width rows. In order: the 16
+ * pack slots in slot order, each bag (with its fill bar), stack and empty slot
+ * where it sits (report #786: Glitch's fixed slots, PackContainerView.as
+ * 75-78, 193-199; until then the bags stood first, then the stacks and one
+ * ghost "+N" for the free slots); a pager that shows only when the row
+ * overflows; the slot count; search (while searching, the bags stand apart).
  *
  * game.js still draws every slot (renderPackRow: click for actions,
  * Shift-click to quick use, the drags to bags, vendors, players and the
@@ -843,7 +845,7 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
       if (!tray || tray.hidden) return;
       const key = tray.querySelector('.pack-bag-slots')?.dataset.packContainer;
       const esc = globalThis.CSS?.escape || ((v) => v);
-      placeTray(tray, key ? doc.querySelector(`#pack-bags [data-pack-bag="${esc(key)}"]`) : null);
+      placeTray(tray, key ? doc.querySelector(`#pack-row .pack-slot[data-pack-bag="${esc(key)}"]`) : null);
     });
     $('pack-search-btn')?.addEventListener('click', () => openSearch());
     $('pack-search-close')?.addEventListener('click', () => closeSearch());

@@ -364,14 +364,14 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
     });
     const open = {
       street: () => {},
-      bag: () => document.querySelector('#pack-bags .pack-bag')?.click(),
+      bag: () => document.querySelector('#pack-row .pack-bag')?.click(),
       map: () => document.getElementById('menu-map-btn').click(),
       quests: () => document.getElementById('menu-quest-btn').click(),
       social: () => document.getElementById('social-btn').click(),
       menu: () => document.getElementById('more-btn').click(),
     };
     const shut = {
-      bag: () => document.querySelector('#pack-bags .pack-bag')?.click(),
+      bag: () => document.querySelector('#pack-row .pack-bag')?.click(),
       map: () => document.getElementById('map-close').click(),
       quests: () => document.getElementById('quest-close').click(),
       social: () => window.groddleSocial.close(),
@@ -642,15 +642,15 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
     await tab.goto(`${base}/play/?autostart=1&questoffer=off&hstip=0`);
     await tab.waitForFunction(() => !document.body.classList.contains('is-booting') && document.getElementById('overlay')?.classList.contains('hidden') && document.documentElement.classList.contains('phone-layout'), null, { timeout: 60_000 });
     // The starter pack's bags arrive a moment after the street (the 16-slot notice).
-    await tab.waitForFunction(() => document.querySelectorAll('#pack-bags .pack-bag').length > 0, null, { timeout: 20_000 }).catch(() => {});
+    await tab.waitForFunction(() => document.querySelectorAll('#pack-row .pack-bag').length > 0, null, { timeout: 20_000 }).catch(() => {});
     const bad = [];
     for (const [w, h] of [[360, 629], [375, 667], [812, 402]]) {
       await tab.setViewportSize({ width: w, height: h });
       await tab.waitForTimeout(500);
-      const bags = await tab.evaluate(() => document.querySelectorAll('#pack-bags .pack-bag').length);
+      const bags = await tab.evaluate(() => document.querySelectorAll('#pack-row .pack-bag').length);
       if (!bags) bad.push(`${w}x${h}: no bag to open`);
       for (let i = 0; i < bags; i++) {
-        await tab.evaluate((n) => document.querySelectorAll('#pack-bags .pack-bag')[n].click(), i);
+        await tab.evaluate((n) => document.querySelectorAll('#pack-row .pack-bag')[n].click(), i);
         await tab.waitForTimeout(500);
         const got = await tab.evaluate(() => {
           const tray = document.querySelector('#pack-bar .pack-bag-row:not([hidden])');
@@ -675,7 +675,7 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
           if (got.out.length) bad.push(`${w}x${h} bag ${i + 1} (${got.slots} slots): past the tray ${got.tray}: ${got.out.join(' ')}`);
           if (got.tray[0] < 0 || got.tray[1] > got.screen) bad.push(`${w}x${h} bag ${i + 1}: the tray runs off the screen ${got.tray}`);
         }
-        await tab.evaluate((n) => document.querySelectorAll('#pack-bags .pack-bag')[n].click(), i);
+        await tab.evaluate((n) => document.querySelectorAll('#pack-row .pack-bag')[n].click(), i);
         await tab.waitForTimeout(250);
       }
     }
@@ -735,14 +735,14 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
       quests: () => document.getElementById('menu-quest-btn').click(),
       social: () => document.getElementById('social-btn').click(),
       menu: () => document.getElementById('more-btn').click(),
-      bag: () => document.querySelector('#pack-bags .pack-bag')?.click(),
+      bag: () => document.querySelector('#pack-row .pack-bag')?.click(),
     };
     const shut = {
       skills: () => document.getElementById('skills-close').click(),
       quests: () => document.getElementById('quest-close').click(),
       social: () => window.groddleSocial.close(),
       menu: () => document.getElementById('more-btn').click(),
-      bag: () => document.querySelector('#pack-bags .pack-bag')?.click(),
+      bag: () => document.querySelector('#pack-row .pack-bag')?.click(),
     };
     const bad = [];
     const before = await feetAndControls(tab);
@@ -886,11 +886,11 @@ describe('G1307 (#653): the pinned quest under the stick on the real game (Chrom
         await tab.waitForTimeout(400);
       }
       // A bag open: the card waits (Friendly: "it temporarily collapses while a bag is opened").
-      await tab.evaluate(() => document.querySelector('#pack-bags .pack-bag')?.click());
+      await tab.evaluate(() => document.querySelector('#pack-row .pack-bag')?.click());
       await tab.waitForTimeout(600);
       const bag = await measure();
       if (bag.pin) bad.push(`${place}: the card shows over an open bag`);
-      await tab.evaluate(() => document.querySelector('#pack-bags .pack-bag')?.click());
+      await tab.evaluate(() => document.querySelector('#pack-row .pack-bag')?.click());
       await tab.waitForTimeout(600);
       const back = await measure();
       if (JSON.stringify(back.pin) !== JSON.stringify(street.pin) || JSON.stringify(back.stick) !== JSON.stringify(street.stick)) bad.push(`${place}: the card or the stick moved after the bag closed`);

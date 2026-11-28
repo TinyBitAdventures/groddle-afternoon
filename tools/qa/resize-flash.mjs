@@ -158,13 +158,13 @@ async function main() {
     const tab = await ctx.newPage();
     await tab.goto(`http://127.0.0.1:${port}/play/?autostart=1&questoffer=off&hstip=0&seasonnotice=off${args.query ? `&${args.query}` : ''}`);
     await tab.waitForFunction(() => document.getElementById('overlay')?.classList.contains('hidden'), null, { timeout: 60_000 });
-    if (scenario === 'bag') await tab.waitForFunction(() => document.querySelectorAll('#pack-bags .pack-bag').length > 0, null, { timeout: 20_000 });
+    if (scenario === 'bag') await tab.waitForFunction(() => document.querySelectorAll('#pack-row .pack-bag').length > 0, null, { timeout: 20_000 });
     await tab.waitForTimeout(2500);
     const canvasRect = () => tab.evaluate(() => {
       const r = document.querySelector('#game-root canvas[role="application"]').getBoundingClientRect();
       return { x: r.x, y: r.y, w: r.width, h: r.height };
     });
-    const clickBag = () => tab.evaluate(() => setTimeout(() => document.querySelector('#pack-bags .pack-bag')?.click(), 30));
+    const clickBag = () => tab.evaluate(() => setTimeout(() => document.querySelector('#pack-row .pack-bag')?.click(), 30));
     const shoot = async (label) => {
       const shots = [];
       const until = Date.now() + 900;

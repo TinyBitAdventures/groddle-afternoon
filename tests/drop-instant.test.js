@@ -22,8 +22,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=d87ebfaa';
-import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=725a0794';
+import { layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=f5e3b953';
+import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=f4efbdb3';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { GAME_DIR } from '../tools/repos.mjs';
 
@@ -310,7 +310,8 @@ describe('the pack view: the stack the drop came from shows the fewer, an emptie
     const game = readFileSync(join(GAME_DIR, 'public/game.js'), 'utf8');
     const bar = game.slice(game.indexOf('function renderPackBar() {'), game.indexOf('/** G255: the quest log markup'));
     assert.match(bar, /layoutHeld\(features\.query\('packLayout', engine\), features\.query\('packHeld', engine\), features\.query\('packTakes', engine\)\)/);
-    assert.match(bar, /if \(slot\.held\) \{\s+heldSlots \+= 1;\s+return;\s+\}/);
+    // A held slot is drawn as an empty one, in its own place (#786: every empty slot where it is).
+    assert.match(bar, /if \(slot\?\.held\) heldSlots \+= 1;\s+if \(!slot \|\| slot\.kind === 'empty' \|\| slot\.held\) \{\s+if \(i < capacity\) slotRow\.push\(\{ empty: true, container: 'pack', index: i \}\);/);
   });
 });
 

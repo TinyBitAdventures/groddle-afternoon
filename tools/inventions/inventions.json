@@ -7297,6 +7297,48 @@
    "why": "Austin approved building the street's drums from the evidence (2026-11-28). The street's reference video (7SzDOzodeDQ) plays drum one-shots that are not in its music, matched to Sounds.zip's July 2012 percussion set, which forum general/29544 lists beside the street's stars: low_drum_1.2, low_drum_4.2, low_drum_2.2, conga_low_1.2, conga_high_1.2 and bongo_low_1.3, while the avatar bounces out of craters c6 and c7 among the glow orbs (t0067-t0086) and climbs the ladder (t0135). The street's location file and the sounds XML are lost and 8 fps frames cannot say what was hit, so ours: that the 18 glow orbs are drum pads played by a touch (the orb's own size, through the Star-Jinglers' touch path, heard by everyone on the street, no change on screen), which orb plays which (the six heard drums on orbs around c6, c7 and the ladder, a conga on the orb by the ladder, the rest of the set on the others, bigger orbs deeper drums), the key names (the file names, LOW_DRUM_1_2 for low_drum_1.2), and a 0.4 s cooldown per orb so standing or bobbing in one does not machine-gun.",
    "noCompare": "a sound behaviour: nothing to draw beside an original",
    "rows": []
+  },
+  {
+   "id": "pack-new-bag-front",
+   "title": "A bag that arrives goes to the front of the pack row, beside the other bags, and takes the leftmost stack in with it; bags first, then items, then tools, then one \"+N\" for the free slots",
+   "kind": "behaviour",
+   "status": "dropped",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "arrivalSlot layoutPack giveBag",
+     "gone": true
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderPackBar",
+     "gone": true
+    }
+   ],
+   "why": "Austin's 2026-10-31 rule: new bags grouped at the front so nothing left the pack, and the row drew bags, then items, then tools, then a single ghost for the free slots. A stack or bag that left closed the row up. Glitch's pack slots were fixed (items/bag.js 6 \"Hash keys are the slot numbers\", firstEmptySlot 37-50; glitch-client PackContainerView.as 75-78, 193-199): a gap stayed where something left and something new took the first empty slot.",
+   "ruling": "Austin 2026-11-28 (report #786): back to Glitch's fixed slots; a gap stays, nothing slides left, a new item or bag fills the first empty slot, and the row shows each empty slot where it is",
+   "rows": []
+  },
+  {
+   "id": "pack-full-bag-arrival",
+   "title": "A bag that arrives in a full pack goes in the slot of the leftmost stack it can hold and takes that stack in, so a full pack still takes a bag",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "arrivalSlot"
+    },
+    {
+     "file": "public/js/features/bags-feature.js"
+    }
+   ],
+   "why": "Kept from Austin's 2026-10-31 rule when report #786 brought back Glitch's fixed slots (pack-new-bag-front): with a free slot a new bag takes the first empty one, as Glitch's did; with none, Glitch refused the bag (inc_stores.js 170-173: no room, no sale; bag.js 89-238, a bag never goes in a bag) and a reward went to the magic rock. Ours keeps taking it in the slot of the leftmost stack it can hold, that stack inside it.",
+   "rows": [],
+   "rulingHints": [
+    "Austin 2026-10-31 (in a code comment)",
+    "Austin 2026-11-28 (report #786)"
+   ]
   }
  ]
 }

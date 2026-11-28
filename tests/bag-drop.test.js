@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bagLeavesLast, giveBag, layoutPack, takeBag, unitPlaces } from '../public/js/pack-slots.js?v=d87ebfaa';
+import { bagLeavesLast, giveBag, layoutPack, takeBag, unitPlaces } from '../public/js/pack-slots.js?v=f5e3b953';
 import {
   createDroppedItemState,
   dropInventoryStack,
@@ -20,7 +20,7 @@ import {
   placeDroppedBag,
   serializeDroppedItemState,
   takeDroppedRecord,
-} from '../public/js/world-items.js?v=725a0794';
+} from '../public/js/world-items.js?v=f4efbdb3';
 import { bindToolInventory, createToolConditionState, pickToolCopies, placeToolCopies, toolCopies } from '../public/js/tools.js?v=4156bba8';
 
 const root = join(import.meta.dirname, '..');
@@ -46,7 +46,8 @@ describe('takeBag: the chosen bag leaves with what it holds', () => {
     const layout = layoutPack(after, first.prefs);
     assert.deepEqual(Object.keys(layout.bags), ['b2']);
     assert.deepEqual(layout.bags.b2.slots.map((s) => [s.cls, s.count]), [['plank', 30], ['apple', 5]]);
-    assert.deepEqual(layout.pack.slots.map((s) => s.cls || s.key), ['bag_generic_blue', 'cherry']);
+    // #786: its slot stays empty and nothing slides into it (Glitch's fixed slots, items/bag.js 6).
+    assert.deepEqual(layout.pack.slots.map((s) => (s.kind === 'empty' ? '' : s.cls)), ['', 'bag_generic_blue', 'cherry']);
     assert.equal(layout.rockStacks, 0);
   });
 
@@ -71,7 +72,7 @@ describe('takeBag: the chosen bag leaves with what it holds', () => {
 });
 
 describe('giveBag: it comes back with everything inside', () => {
-  it('into a free pack slot beside the other bags, its stacks in their order and counts', () => {
+  it('into the first empty pack slot (here the one it left, #786), its stacks in their order and counts', () => {
     const { inv, prefs } = twoBags();
     const res = takeBag(inv, prefs, 'b2');
     const left = { ...inv, bag_generic_blue: 1, plank: 0, apple: 0 };
@@ -80,10 +81,12 @@ describe('giveBag: it comes back with everything inside', () => {
     const layout = layoutPack({ ...left, bag_generic_blue: 2, plank: 30, apple: 5 }, back.prefs);
     assert.deepEqual(layout.bags[back.key].slots.map((s) => [s.cls, s.count]), [['plank', 30], ['apple', 5]]);
     assert.deepEqual(layout.pack.slots.slice(0, 2).map((s) => s.kind), ['bag', 'bag']);
+    assert.equal(layout.pack.slots[1].key, back.key, 'back in slot 2, where it was');
+    assert.equal(layout.pack.slots[2].cls, 'cherry', 'the cherries never moved');
     assert.equal(layout.rockStacks, 0);
   });
 
-  it('a full pack takes it in place of the leftmost stack it can hold, which goes in with it; a full bag in a full pack is refused', () => {
+  it('a full pack takes it in the slot of the leftmost stack it can hold, which goes in with it; a full bag in a full pack is refused', () => {
     const inv = { bag_generic: 1 };
     const fill = ['apple', 'cherry', 'grain', 'meat', 'orange', 'lemon', 'spinach', 'plain_bubble', 'general_vapour', 'all_spice', 'seed_spinach', 'seed_onion', 'seed_carrot', 'fuel_cell', 'pinch_of_salt'];
     for (const c of fill) inv[c] = 1;
@@ -93,6 +96,7 @@ describe('giveBag: it comes back with everything inside', () => {
     assert.equal(some.ok, true);
     const out = layoutPack({ ...inv, bag_generic_blue: 1, plank: 4 }, some.prefs);
     assert.deepEqual(out.bags[some.key].slots.map((s) => s.cls), ['plank', 'apple']);
+    assert.equal(out.pack.slots.findIndex((s) => s.key === some.key), prefs.place.pack.indexOf('apple'), 'in the apple\'s slot');
     assert.equal(out.rockStacks, 0);
     const full = Array.from({ length: 10 }, (_, i) => ({ cls: ['flour', 'bun', 'sammich', 'egg_plain', 'bean_plain', 'milk_butterfly', 'seed_tomato', 'seed_corn', 'seed_potato', 'herb_seed_purple_flower'][i], count: 1 }));
     assert.deepEqual(giveBag(inv, prefs, 'bag_generic_blue', full), { ok: false, reason: 'full' });

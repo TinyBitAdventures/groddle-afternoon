@@ -73,7 +73,7 @@ describe('#743 the Decoration Mode tray keeps its width beside a sheet that ends
   });
 
   it('the reach rule on a tray: a store ending above the tray leaves it whole, one reaching past its top moves it', async () => {
-    const { mountPackClearance } = await import('../public/js/ui/pack-row.js?v=f5ef5f6c');
+    const { mountPackClearance } = await import('../public/js/ui/pack-row.js?v=30262df8');
     const props = {};
     const style = { setProperty: (k, v) => { props[k] = v; }, getPropertyValue: (k) => props[k] || '' };
     let sheetBottom = 338;

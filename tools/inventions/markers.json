@@ -377,7 +377,8 @@
     "reimagined: * ours (reimagined: the pages themselves were never": "ours-auctions"
   },
   "public/js/features/bags-feature.js": {
-    "remake-own: * Remake choice (Austin 2026-11-03, \"too many sort options on": "bag-sort"
+    "remake-own: * Remake choice (Austin 2026-11-03, \"too many sort options on": "bag-sort",
+    "remake-own: * full pack still takes one (the remake's own: the source refused a full": "pack-full-bag-arrival"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
@@ -1078,7 +1079,10 @@
     "not-source: for the house too (js/home-trophies.js), made, not in the GSJS": "pot-luck-cornucopia",
     "ours: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
-    "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy"
+    "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
+    "remake-own: * is the remake's own, kept from Austin's 2026-10-31 rule so a full": "pack-full-bag-arrival",
+    "remake-own: * stack's slot (arrivalSlot; the remake's own, kept from 2026-10-31: Glitch refused": "pack-full-bag-arrival",
+    "remake-own: // (arrivalSlot: the remake's own, so a full pack still takes a bag; Glitch": "pack-full-bag-arrival"
   },
   "public/js/pack-tool-verbs.js": {
     "remake-own: * The node's verb state comes from the remake's own menu for it (engine.targetVerbs), so the": "ours-pack-tool-verbs"

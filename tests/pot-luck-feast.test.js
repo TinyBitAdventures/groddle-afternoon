@@ -44,7 +44,7 @@ import {
 import { SEED_CATALOG } from '../public/js/garden.js?v=fefa7bcd';
 import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=4d75f062';
 import { TROPHY_DECOR, isTrophyDecor, trophyOfBadge } from '../public/js/home-trophies.js?v=649b111e';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=d87ebfaa';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=f5e3b953';
 import { dropFor } from '../public/js/world-drop.js?v=a8956ae5';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=db60aa4e';
 import { setContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';

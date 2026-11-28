@@ -9,10 +9,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=716724f4';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=2eee89db';
+import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=3d1f6c41';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=ec22f9f6';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
-import { INTERIOR } from '../public/js/home-decor.js?v=4018b30e';
+import { INTERIOR } from '../public/js/home-decor.js?v=38da0b82';
 
 class Obj {
   constructor(texture) {

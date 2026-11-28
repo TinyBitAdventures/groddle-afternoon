@@ -24,7 +24,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=ce7c102e';
+import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=5d2776d7';
 
 import { createBackYardState, placementCheck } from '../public/js/home-cultivation.js?v=e90ea8c7';
 
@@ -327,7 +327,8 @@ describe('review 2026-11-27 in Chrome (1352x802, solo, Modern)', { skip: !chromi
     const key = await page.evaluate(() => window.groddlePack.layout().pack.slots.find((s) => s.kind === 'bag')?.key);
     assert.ok(key, 'a bag in the pack');
     await page.evaluate((k) => window.groddlePack.toggle(k), key);
-    await page.waitForTimeout(500);
+    // The toggle draws at the HUD's next pass (about once a second): wait for the tray, not a fixed time.
+    await page.waitForFunction(() => document.getElementById('pack-bag')?.hidden === false, null, { timeout: 5000 }).catch(() => {});
     const slot = await page.evaluate(() => {
       const el = [...document.querySelectorAll('#pack-bag .pack-slot, .pack-bag-window .pack-slot, [id^="pack-bag"] .pack-slot')].find((e) => e.offsetParent);
       if (!el) return null;

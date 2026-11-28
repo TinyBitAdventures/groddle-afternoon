@@ -53,10 +53,13 @@
  * traded) leaves its contents behind (a vendor buys only an empty bag: packSaleBags, report #79), but a dropped bag takes them with it and
  * brings them back when it is picked up, as the source's did (packTakeBag,
  * packGiveBag; player report 2026-11-01); a
- * bag that arrives (bought, a reward, a gift, mail, picked up, made) goes in
- * place of the leftmost pack slot that is not a bag and takes the stack there
- * in with it, so a full pack still takes one (Austin 2026-10-31; the source
- * put it in the first free slot and refused a full pack, bag.js:89-238,
+ * bag that arrives (bought, a reward, a gift, mail, picked up, made) takes the
+ * first empty pack slot, as a new stack does (report #786: the pack's slots
+ * are fixed, as Glitch's, bag.js firstEmptySlot 37-50; a bag or stack that
+ * leaves leaves its slot empty and nothing slides along; until then a new bag
+ * went beside the bags at the front, Austin 2026-10-31). In a full pack it
+ * takes the leftmost stack it can hold into itself, in that stack's slot, so a
+ * full pack still takes one (the remake's own: the source refused a full pack,
  * inc_stores.js:170-173). Bags held and what they hold never move.
  *
  * Rename (items/bag_bigger.js verbs.rename 475-520, onInputBoxResponse 605-611;
@@ -128,7 +131,7 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=d87ebfaa';
+} from '../pack-slots.js?v=f5e3b953';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=4156bba8';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -516,9 +519,11 @@ function movedToolRanks(engine, before, from, to, prefs) {
   const destKey = to?.bag ? to.bag : to?.container || 'pack';
   const dest = destKey === 'pack' ? after.pack : after.bags[destKey];
   if (!dest) return null;
-  // moveStack puts it at to.index in its container's list (after taking it out), else last.
+  // moveStack puts it at to.index in its container's list (after taking it out), else last; in the
+  // pack (fixed slots, #786) the empty slot it was dropped on, else the first empty one.
   const last = dest.slots.length - 1;
   let at = Number.isFinite(Number(to?.index)) ? Math.max(0, Math.min(last, Math.floor(Number(to.index)))) : last;
+  if (dest.slots[at]?.cls !== slot.cls && destKey === 'pack') at = dest.slots.findIndex((x, i) => x.cls === slot.cls && before.pack.slots[i]?.cls !== slot.cls);
   if (dest.slots[at]?.cls !== slot.cls) at = dest.slots.findLastIndex((x) => x.cls === slot.cls);
   const now = at >= 0 ? unitRankAt(after, slot.cls, destKey, at) : -1;
   return was >= 0 && now >= 0 ? { cls: slot.cls, was, now } : null;

@@ -28,10 +28,10 @@ import {
   renamedTo,
   BAG_RENAME_HINT,
 } from '../public/js/bag-names.js?v=a93d53c4';
-import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=d87ebfaa';
+import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=f5e3b953';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=725a0794';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=a5ffb3e5';
+import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=f4efbdb3';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=e255f110';
 import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=a199ba2e';
 import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=ca401704';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -188,10 +188,12 @@ describe('each bag has its own name (pack-slots.js)', () => {
   it('moving a bag along the pack row keeps its name', () => {
     const { inv, prefs } = kit();
     const named = renameBag(prefs, 'b1', 'Fruit').prefs;
-    const moved = moveStack(inv, named, { container: 'pack', index: 0 }, { container: 'pack', index: 2 }, OPTS);
+    // #786: onto an empty slot (the pack's slots are fixed; one holding something is no target).
+    const moved = moveStack(inv, named, { container: 'pack', index: 0 }, { container: 'pack', index: 5 }, OPTS);
     assert.equal(moved.ok, true);
     const layout = layoutPack(inv, moved.prefs, OPTS);
     assert.deepEqual(layout.pack.slots.filter((s) => s.kind === 'bag').map((s) => s.key), ['b2', 'b3', 'b1']);
+    assert.equal(layout.pack.slots[5].key, 'b1');
     assert.equal(layout.bags.b1.label, 'Fruit');
   });
 

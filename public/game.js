@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c4491375';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=1d5713f3';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b4ca50ad';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5636f690';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -542,13 +542,13 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=59731e7f';
 import { stockUseVerb } from './js/stock-use.js?v=fa192888';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=649b111e';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=d87ebfaa';
+import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=f5e3b953';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
-import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=f5ef5f6c';
+import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=30262df8';
 import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=353c78dd';
 import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=353c78dd';
 import {
@@ -564,8 +564,8 @@ import {
   placeDroppedBag,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=725a0794';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=558a0f1b';
+} from './js/world-items.js?v=f4efbdb3';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=1723aeaf';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -683,7 +683,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4d75f062';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=8e087878';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=7b28129f';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=2a0af9f7';
@@ -751,7 +751,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=27ab20b2';
-import { bootHouseFile } from './js/house-file-loader.js?v=53f3c39c';
+import { bootHouseFile } from './js/house-file-loader.js?v=28666310';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -1176,7 +1176,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=00e2eb03';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=6f6df4b8';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=a2d5020b';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=71c5d2dc';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -6325,6 +6325,18 @@ function renderPackRow(box, slots, opts = {}) {
     return;
   }
   for (const s of slots) {
+    // #786: an empty pack slot drawn where it is (Glitch's fixed slots, PackContainerView.as 75-78),
+    // a drop target for that slot.
+    if (s.empty) {
+      const empty = document.createElement('div');
+      empty.className = 'pack-slot pack-empty';
+      empty.setAttribute('role', 'listitem');
+      empty.setAttribute('aria-label', 'Empty slot');
+      empty.dataset.packContainer = s.container;
+      empty.dataset.packIndex = String(s.index);
+      box.appendChild(empty);
+      continue;
+    }
     // A tool slot shows its own tool's wear (its place among the class's tools in pack order).
     const trackedCondition = getToolCondition(toolState, s.classTsid, s.copy != null ? { copy: s.copy } : {});
     const toolCondition = trackedCondition.tracked
@@ -6558,6 +6570,7 @@ function packRowSignature(slots, opts) {
     // The selected stack is not part of it: renderPackPopover marks it (active, aria-expanded) on the same buttons.
     opts.emptyCount ?? 4, Boolean(opts.ghost), Boolean(opts.fillEmpty), Boolean(opts.toolRow), opts.container || '', opts.rock || null, opts.query || '',
     slots.map((s) => {
+      if (s.empty) return ['', s.index];
       const c = getToolCondition(toolState, s.classTsid, s.copy != null ? { copy: s.copy } : {});
       return [s.classTsid, s.count, s.container ?? '', s.index ?? '', s.icon || '', s.bag ? [s.bag.used, s.bag.capacity, s.bag.open, s.bag.label, s.bag.sort || ''] : 0,
         s.inBag?.label || '', packNamed(s.classTsid, s.copy)?.label || '', c.tracked ? [c.remaining, c.broken] : 0];
@@ -6859,10 +6872,12 @@ function setupPackDrops() {
 }
 
 /**
- * The pack (modern, js/ui/pack-row.js): one row of the bags, then the stacks (items, then tools), one
- * ghost slot for the free slots, the count and search; the open bag's tray over it. G152's 16 slots
- * (features/bags-feature.js packLayout): bags take pack slots, the magic rock holds what does not fit.
- * A search lists the matching stacks from the pack and from inside every bag.
+ * The pack (js/ui/pack-row.js): one row of G152's 16 slots in slot order, bags and stacks where they
+ * sit and each empty slot where it is (report #786: Glitch's fixed slots, glitch-client
+ * PackContainerView.as 75-78 builds the 16 slots, 193-199 puts each stack in its own), then the
+ * count and search; the open bag's tray over it (features/bags-feature.js packLayout: bags take pack
+ * slots, the magic rock holds what does not fit). A search shows the bags apart and lists the
+ * matching stacks from the pack and from inside every bag.
  */
 function renderPackBar() {
   // A stack being dragged keeps its button (a redraw would end the drag): the drop or the drag's end draws.
@@ -6892,17 +6907,24 @@ function renderPackBar() {
   const bagRow = [];
   const itemRow = [];
   const toolRow = [];
+  // Every slot in slot order (#786): what it holds, or an empty slot (a held one, layoutHeld, too).
+  const slotRow = [];
   let heldSlots = 0;
-  packLayout.pack.slots.forEach((slot, i) => {
-    if (slot.held) {
-      heldSlots += 1;
-      return;
+  const capacity = packLayout.pack.capacity || packLayout.capacity || 16;
+  for (let i = 0; i < Math.max(capacity, packLayout.pack.slots.length); i += 1) {
+    const slot = packLayout.pack.slots[i];
+    if (slot?.held) heldSlots += 1;
+    if (!slot || slot.kind === 'empty' || slot.held) {
+      if (i < capacity) slotRow.push({ empty: true, container: 'pack', index: i });
+      continue;
     }
     const entry = packLayoutEntry(slot, 'pack', i, packLayout, openKey);
+    slotRow.push(entry);
     if (slot.kind === 'bag') bagRow.push(entry);
     else (entry.isTool ? toolRow : itemRow).push(entry);
-  });
-  renderPackRow(bagsBox, bagRow, { emptyCount: 0, container: 'pack' });
+  }
+  // Searching, the bags stand apart beside the matches; else the row holds them in their slots.
+  renderPackRow(bagsBox, query ? bagRow : [], { emptyCount: 0, container: 'pack' });
   if (query) {
     const found = [...itemRow, ...toolRow];
     for (const box of Object.values(packLayout.bags)) {
@@ -6920,15 +6942,15 @@ function renderPackBar() {
     // G881 (#413): the results list over the row: every match with its icon, count and bag, and the bags.
     packRow.drawResults(packSearchResults([...bagRow, ...found], query, labelOf), query);
   } else {
-    renderPackRow(itemsBox, [...itemRow, ...toolRow], {
-      emptyCount: packLayout.free + heldSlots, fillEmpty: true, ghost: true, container: 'pack',
+    renderPackRow(itemsBox, slotRow, {
+      emptyCount: 0, container: 'pack',
       rock: packLayout.rockStacks ? packLayout.rock : null,
     });
   }
   const bagBoxes = Object.values(packLayout.bags);
   const count = packCountText({
-    used: packLayout.pack.slots.length - heldSlots,
-    capacity: packLayout.pack.capacity || packLayout.pack.slots.length + packLayout.free,
+    used: packLayout.used - heldSlots,
+    capacity,
     bags: bagBoxes.length,
     bagFree: bagBoxes.reduce((n, box) => n + Math.max(0, box.capacity - box.slots.length), 0),
   });
