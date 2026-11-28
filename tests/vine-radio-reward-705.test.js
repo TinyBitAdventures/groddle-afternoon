@@ -15,10 +15,10 @@ import { join } from 'node:path';
 
 import { CRAB_TUNES_COUNTER, RADIO_ART, RADIO_QUEST, RADIO_QUEST_ID, RADIO_QUEST_TUNES, radioOwned } from '../public/js/vine-radio.js?v=5436aa09';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b0f96eae';
-import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=4c8f3a10';
-import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=dfecc1b4';
+import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=ffdab7d9';
+import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=f4906188';
 import { rewardChips } from '../public/js/ui/moment-card.js?v=b383144f';
-import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=7409d5d8';
+import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=26a25738';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

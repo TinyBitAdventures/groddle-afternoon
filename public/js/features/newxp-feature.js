@@ -147,8 +147,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=92206051';
 import { soundForQuoin } from '../sound-moments.js?v=3e66996f';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=4c8f3a10';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=dfecc1b4';
+import { assignQuest, completeQuest } from '../quests.js?v=ffdab7d9';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f4906188';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,

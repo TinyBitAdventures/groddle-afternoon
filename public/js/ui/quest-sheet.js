@@ -111,7 +111,9 @@ export function questProgress(requirements = []) {
     if (!r) continue;
     const num = Math.max(0, Number(r.num) || 0);
     need += num;
-    got += Math.max(0, Math.min(num, Number(r.current) || 0));
+    const have = Math.max(0, Math.min(num, Number(r.current) || 0));
+    // #781: an order-gated row with its first half done (js/quest-armed.js) is half way.
+    got += r.armed && have < num ? Math.max(have, num / 2) : have;
   }
   return need ? got / need : 0;
 }
@@ -209,7 +211,8 @@ export function questRewardChips(rewards = {}) {
 
 /**
  * Where a quest is: the step you are on (the first one not done, else the last), its count and
- * how far along it is. `requirements`: [{ desc, current, num }].
+ * how far along it is. `requirements`: [{ desc, current, num, armed? }] (armed: #781, the words
+ * of an order-gated row whose first half is done, shown as its step with the bar at half).
  *
  * #397: a quest of several steps counts its steps (Eggs 'n' Basics with two of three made reads
  * 2/3, not the 0/1 of the step it is on) and its bar sums every step's counts (questProgress).
@@ -224,10 +227,13 @@ export function questStep(requirements = []) {
   const steps = reqs.map((r) => {
     const num = Math.max(0, Number(r.num) || 0);
     const got = Math.max(0, Math.min(num, Number(r.current) || 0));
-    return { desc: String(r.desc || ''), num, got, done: got >= num, count: num ? `${got}/${num}` : '', percent: num ? Math.round((got / num) * 100) : 100 };
+    // #781: an order-gated row whose first half is done says so, its bar at half (js/quest-armed.js).
+    const armed = got < num && r.armed ? String(r.armed) : '';
+    const percent = num ? Math.round(((armed ? Math.max(got, num / 2) : got) / num) * 100) : 100;
+    return { desc: armed || String(r.desc || ''), num, got, done: got >= num, count: num ? `${got}/${num}` : '', percent, ...(armed ? { armed } : {}) };
   });
   const cur = steps.find((s) => !s.done) || steps[steps.length - 1];
-  if (steps.length === 1) return { step: cur.desc, count: cur.count, percent: cur.percent };
+  if (steps.length === 1) return { step: cur.desc, count: cur.count, percent: cur.percent, ...(cur.armed ? { armed: cur.armed } : {}) };
   const done = steps.filter((s) => s.done).length;
   return {
     step: cur.desc,

@@ -75,6 +75,7 @@ import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=b0f96ea
 import { levelInfoForXp } from './progression.js?v=05ff0260';
 import { brokenToolCopies } from './tools.js?v=4156bba8';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=e697cec3';
+import { armedKey } from './quest-armed.js?v=5b9f0aa4';
 import {
   assignQuest,
   completeQuest,
@@ -82,7 +83,7 @@ import {
   parseQuestConversation,
   cleanQuestMarkup,
   eventToCounter,
-} from './quests.js?v=4c8f3a10';
+} from './quests.js?v=ffdab7d9';
 
 /** Original: only one offer every 5 minutes (quests_offer delay = 60 * 5). */
 export const OFFER_INTERVAL_MS = 5 * 60 * 1000;
@@ -1724,7 +1725,7 @@ export function routeQuestEvent(questState, event, amount = 1, ctx = {}) {
           const route = hit.route;
           if (route?.minAmount && delta < route.minAmount) continue;
           if (route?.whileQuests && !route.whileQuests.some((q) => questState.active?.[q] && !offers.failed[q])) continue;
-          if (route?.after && !(offers.distinct[id]?.[`after:${req.name}`] || []).length) continue;
+          if (route?.after && !(offers.distinct[id]?.[armedKey(req.name)] || []).length) continue;
           if (route?.whenProgress && !Object.entries(route.whenProgress).every(([name, n]) => (Number(quest.progress?.[name]) || 0) >= n)) continue;
           const label = route?.distinct === 'animal' ? String(ctx.detail?.animal || '') : hit.label;
           if (route?.threshold) {
@@ -1757,7 +1758,8 @@ export function routeQuestEvent(questState, event, amount = 1, ctx = {}) {
 /**
  * `after` routes: an event matching a route's `after` template, during a quest
  * run that needs that route's counter, arms it (offers.distinct[id]['after:<counter>'],
- * cleared with the run's other distinct labels on accept, restart and turn-in).
+ * cleared with the run's other distinct labels on accept, restart and turn-in). #781: the row
+ * says the first half is done (js/quest-armed.js).
  */
 function armAfterRoutes(offers, rows, event, ctx) {
   for (const route of COUNTER_ROUTES) {
@@ -1767,8 +1769,7 @@ function armAfterRoutes(offers, rows, event, ctx) {
       for (const req of def.requirements || []) {
         if (!matchTemplate(route.counter, req.name)) continue;
         if ((Number(quest.progress?.[req.name]) || 0) >= (req.type === 'flag' ? 1 : Number(req.num) || 1)) continue;
-        const key = `after:${req.name}`;
-        const list = ((offers.distinct[id] ||= {})[key] ||= []);
+        const list = ((offers.distinct[id] ||= {})[armedKey(req.name)] ||= []);
         if (!list.length) list.push('1');
       }
     }

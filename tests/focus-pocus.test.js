@@ -18,8 +18,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b0f96eae';
-import { createQuestState } from '../public/js/quests.js?v=4c8f3a10';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=dfecc1b4';
+import { createQuestState } from '../public/js/quests.js?v=ffdab7d9';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f4906188';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';

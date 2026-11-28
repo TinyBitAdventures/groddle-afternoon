@@ -21,7 +21,7 @@ import {
   completeQuest,
   getQuestProgress,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=4c8f3a10';
+} from '../public/js/quests.js?v=ffdab7d9';
 import {
   createInventory,
   addItem,

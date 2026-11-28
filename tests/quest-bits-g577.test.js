@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PIN_STEPS_SHOWN, createQuestTracker, pinStepsHtml, questStepHtml } from '../public/js/ui/quest-tracker.js?v=f5f9ee07';
-import { questStep, orderQuestCards } from '../public/js/ui/quest-sheet.js?v=7409d5d8';
+import { questStep, orderQuestCards } from '../public/js/ui/quest-sheet.js?v=26a25738';
 import { QUEST_MOVES_HERE, questTakesYouAway } from '../tools/encyclopedia/data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

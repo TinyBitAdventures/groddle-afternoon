@@ -65,9 +65,11 @@ export const PIT_STOP_QUEST = 'engineering_assemble_machine';
 /**
  * Ours (Austin 2026-11-27): the quest log's help line for it, and the Machine Stand page's
  * (tools/catalog/uses.json). A room machine can't be taken apart (above), so the quest can't be
- * done on one; Glitch never said so. Tiny Speck's quest text stays as written.
+ * done on one; Glitch never said so. Tiny Speck's quest text stays as written. #781 (Austin
+ * 2026-11-28): it names the order too, as the quest counts a take-apart only after an assembly
+ * (engineering_assemble_machine.js 65-89); a placed machine has Disassemble where it stands.
  */
-export const PIT_STOP_HINT = "Use a machine you've built and set down yourself; machine room machines can't be taken apart.";
+export const PIT_STOP_HINT = "Assemble a machine first, then take it apart, all inside the 2 minutes. A machine you've set down can be taken apart where it stands; machine room machines can't.";
 export const isMachineRoomTsid = (tsid) => MACHINE_ROOMS.has(String(tsid || '').replace(/^L/, 'G'));
 
 /** fuelmaker.js:863. */

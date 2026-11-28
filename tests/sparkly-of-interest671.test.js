@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=b0f96eae';
-import { createQuestState, listQuestLog, listQuestTracker } from '../public/js/quests.js?v=4c8f3a10';
-import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=dfecc1b4';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=31be1f7d';
+import { createQuestState, listQuestLog, listQuestTracker } from '../public/js/quests.js?v=ffdab7d9';
+import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=f4906188';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=c7dc0baa';
 import { questRequirementText } from '../public/js/quest-text.js?v=92213536';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -105,10 +105,10 @@ import {
   roomMachineVerbs,
   secondsToString,
   tankFuel,
-} from './machine-rooms.js?v=4b6ade29';
+} from './machine-rooms.js?v=df4ab767';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MAX_FUEL, isMachine } from './machines.js?v=93a736f2';
 import { INTERIOR, interiorBounds } from './home-decor.js?v=3a84d959';
-import { machineRoomLayout } from './machine-rooms.js?v=4b6ade29';
+import { machineRoomLayout } from './machine-rooms.js?v=df4ab767';
 import { housePlace, isHousePlace } from './home-floors.js?v=73a434ce';
 import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=ce2ffe5f';
 

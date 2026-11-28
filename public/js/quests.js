@@ -16,6 +16,7 @@ import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { decodeEntities } from './html-text.js?v=6bbf4d1f';
 import { currentPcLabel } from './pc-label.js?v=d54da634';
+import { armedStep } from './quest-armed.js?v=5b9f0aa4';
 
 /**
  * @typedef {{
@@ -456,14 +457,16 @@ export function getQuestProgress(state, classTsid) {
     completed: state.completed.includes(classTsid),
     progress: active ? { ...active.progress } : {},
     // #585: a saved quest without its progress (or a def without a list of steps) is still listed.
-    requirements: (Array.isArray(def.requirements) ? def.requirements : []).filter(Boolean).map((r) => ({
-      ...r,
-      current: active
+    requirements: (Array.isArray(def.requirements) ? def.requirements : []).filter(Boolean).map((r) => {
+      const current = active
         ? active.progress?.[r.name] || 0
         : state.completed.includes(classTsid)
           ? r.num
-          : 0,
-    })),
+          : 0;
+      // #781: an order-gated row whose first half is done says so (js/quest-armed.js).
+      const armed = active && current < (Number(r.num) || 1) ? armedStep(state, classTsid, r.name) : '';
+      return { ...r, current, ...(armed ? { armed } : {}) };
+    }),
   };
 }
 
@@ -542,12 +545,15 @@ export function listQuestTracker(state, limit = 2) {
       requirements: row.requirements.map((req) => {
         const total = Math.max(0, Number(req.num) || 0);
         const current = Math.max(0, Math.min(total, Number(req.current) || 0));
+        // #781: an order-gated row whose first half is done is half way, and says so.
+        const shown = req.armed ? Math.max(current, total / 2) : current;
         return {
           name: req.name,
           desc: req.desc || req.name,
           current,
           total,
-          percent: total > 0 ? Math.round((current / total) * 100) : 100,
+          percent: total > 0 ? Math.round((shown / total) * 100) : 100,
+          ...(req.armed ? { armed: req.armed } : {}),
         };
       }),
     }));

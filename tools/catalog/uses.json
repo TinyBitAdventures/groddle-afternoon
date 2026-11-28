@@ -1343,11 +1343,11 @@
  },
  "machine_stand": {
   "lines": [
-   "Use a machine you've built and set down yourself; machine room machines can't be taken apart."
+   "Assemble a machine first, then take it apart, all inside the 2 minutes. A machine you've set down can be taken apart where it stands; machine room machines can't."
   ],
   "evidence": [
    "public/js/machine-rooms.js:11-16 a Community Machine Room machine has no disassemble (machine_base isInCraftingAltar, fuelmaker.js:64, :310)",
-   "public/js/machine-rooms.js:63-70 PIT_STOP_QUEST, PIT_STOP_HINT (Machine Shop Pit Stop: assemble and disassemble in 2 minutes)"
+   "public/js/machine-rooms.js:63-72 PIT_STOP_QUEST, PIT_STOP_HINT (Machine Shop Pit Stop: assemble and disassemble in 2 minutes)"
   ]
  },
  "magic_butterfly_stick": {

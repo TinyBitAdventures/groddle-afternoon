@@ -5,6 +5,7 @@
  * isInCraftingAltar hides disassemble there: fuelmaker.js:64, :310; js/machine-rooms.js 11-16), and
  * Glitch never said so. Austin 2026-11-27 (trace calls, "quest"): one plain line of ours on the
  * Machine Stand encyclopedia page and in the quest log help; Tiny Speck's quest text stays as written.
+ * #781 (Austin 2026-11-28): the line names the order (assemble, then take apart).
  * Run: node --test tests/pit-stop-hint.test.js
  */
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ import { PIT_STOP_HINT, PIT_STOP_QUEST } from '../public/js/machine-rooms.js?fre
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const LINE = "Use a machine you've built and set down yourself; machine room machines can't be taken apart.";
+const LINE = "Assemble a machine first, then take it apart, all inside the 2 minutes. A machine you've set down can be taken apart where it stands; machine room machines can't.";
 
 describe('Machine Shop Pit Stop says a machine room machine will not do', () => {
   it('the line, plain and ours', () => {

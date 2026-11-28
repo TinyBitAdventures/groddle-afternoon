@@ -51,7 +51,7 @@
 import { playOverlay } from '../overlays.js?v=18dfb26a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4156bba8';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=dfecc1b4';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=f4906188';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b0f96eae';
 import { listRecipesProducing } from '../making.js?v=4d75f062';
 import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=32adbe89';

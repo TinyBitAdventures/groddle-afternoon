@@ -31,7 +31,7 @@ import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=ee438ab0';
+} from '../public/js/achievements.js?v=be36926d';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b0f96eae';
 
 const here = dirname(fileURLToPath(import.meta.url));

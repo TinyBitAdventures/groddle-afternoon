@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cf871b56';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6e36b877';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=51f588c2';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -35,12 +35,12 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=4c8f3a10';
+} from './js/quests.js?v=ffdab7d9';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=cd16947f';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=dfecc1b4';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=cd305f54';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=f4906188';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -141,7 +141,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=0d08db71';
+} from './js/legalize-it.js?v=1ea5deb7';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=ea6921ff';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=84b5f3d3';
@@ -450,7 +450,7 @@ import {
   resetAchievementCounter,
   purchaseAchievementUpdates,
   getAchievementProgress,
-} from './js/achievements.js?v=ee438ab0';
+} from './js/achievements.js?v=be36926d';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -571,7 +571,7 @@ import {
   inspectPlayerSave,
   serializePlayerSave,
   restorePlayerSave,
-} from './js/player-save.js?v=31be1f7d';
+} from './js/player-save.js?v=c7dc0baa';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -683,7 +683,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4d75f062';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=327237e3';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=420edd6a';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=2a0af9f7';
@@ -751,7 +751,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=a8d1e5c1';
-import { bootHouseFile } from './js/house-file-loader.js?v=0b4a7f1c';
+import { bootHouseFile } from './js/house-file-loader.js?v=eb3eefaa';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -1132,7 +1132,7 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=60e2474b';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=4b6ade29';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=df4ab767';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=34f36d77';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
@@ -1157,7 +1157,7 @@ import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/pho
 import { bindChatLinks } from './js/chat-links.js?v=b717fac7';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=5efb38c6';
-import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=7409d5d8';
+import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=26a25738';
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
 import { createQuestTracker } from './js/ui/quest-tracker.js?v=f5f9ee07';
 import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=0266831a';
@@ -4578,6 +4578,13 @@ function renderQuestTracker() {
       count.textContent = `${req.current}/${req.total}`;
       label.append(desc, count);
       card.appendChild(label);
+      // #781: an order-gated row whose first half is done says so (js/quest-armed.js).
+      if (req.armed) {
+        const half = document.createElement('div');
+        half.className = 'quest-tracker-req quest-tracker-armed';
+        half.textContent = req.armed;
+        card.appendChild(half);
+      }
       const bar = document.createElement('div');
       bar.className = 'quest-tracker-bar';
       const fill = document.createElement('i');
@@ -7076,9 +7083,18 @@ function drawQuestLogCard(p) {
     const bar = document.createElement('div');
     bar.className = 'q-bar';
     const fill = document.createElement('i');
-    fill.style.width = `${Math.min(100, (r.num ? (r.current / r.num) * 100 : 0))}%`;
+    // #781: an order-gated row whose first half is done stands at half (js/quest-armed.js).
+    const got = r.armed ? Math.max(r.current, r.num / 2) : r.current;
+    fill.style.width = `${Math.min(100, (r.num ? (got / r.num) * 100 : 0))}%`;
     bar.appendChild(fill);
     card.appendChild(bar);
+    if (r.armed) {
+      const half = document.createElement('div');
+      half.className = 'q-req q-hint q-armed';
+      half.dataset.questArmed = r.name;
+      half.textContent = r.armed;
+      card.appendChild(half);
+    }
   }
   // G757: It Takes Two's step keeps Tiny Speck's words; our hint says who clicks Help dig (dirt_pile.js 481-483).
   if (p.active && p.def.classTsid === IT_TAKES_TWO_QUEST) {

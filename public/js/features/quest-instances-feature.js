@@ -138,8 +138,8 @@ import {
   putOffOffer,
   questMoveNote,
   turnInQuest,
-} from '../quest-offers.js?v=dfecc1b4';
-import { parseQuestConversation } from '../quests.js?v=4c8f3a10';
+} from '../quest-offers.js?v=f4906188';
+import { parseQuestConversation } from '../quests.js?v=ffdab7d9';
 import { getQuestCatalog } from '../content-catalogs.js?v=b0f96eae';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { runStreetTransition } from '../screen-fx.js?v=7cd62cca';
@@ -215,7 +215,7 @@ const ROOM_MODULES = {
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=833c89e5'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=b4b42bfc'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=dc81eeb7'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=e47c187c'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=904cebae'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=5cd04c68'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=a270fdac'),
@@ -224,11 +224,11 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=6430b0b8'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=0150ce98'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=9d197e12'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=d6eab001'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=72e57831'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=be762b15'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=b135a7ae'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=26518d96'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=59c0d195'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=d93ce6a0'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=01e6ce69'),
   penalty: () => import('../quest-rooms/penalty.js?v=0e2ca711'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=678346d1'),
