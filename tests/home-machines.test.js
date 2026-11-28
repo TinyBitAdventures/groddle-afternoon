@@ -41,8 +41,8 @@ import {
   isHousePlace,
   settleSolo,
   soloRow,
-} from '../public/js/home-machines.js?v=1fc98bd9';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=3aa17e63';
+} from '../public/js/home-machines.js?v=327237e3';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=71c27370';
 import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=4d75f062';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -362,7 +362,8 @@ describe('the site decides (src/HomeMachines.php)', { skip: skipSite }, () => {
     const tower = (floors, place) => php(`$s = json_decode('{"systems":{"features":{"home-tower":{"built":true,"floors":${floors}},"homes":{"decor":{"wallSegments":9}}}}}'); echo json_encode(H::span($R, "${place}", $s));`);
     assert.deepEqual(tower(3, 'tower:2'), [130, 1102]);
     assert.equal(tower(3, 'tower:3'), false, 'a floor it does not have');
-    assert.deepEqual(tower(3, 'house'), [76, 9 * 150 - 76]);
+    // #774: the ground floor runs on into its back yard (a 5-segment yard when the save names none).
+    assert.deepEqual(tower(3, 'house'), [-750, 9 * 150 - 76, [[-750, -75], [76, 9 * 150 - 76]]]);
     assert.equal(tower(3, 'street'), null);
     assert.deepEqual(php('echo json_encode([H::placeId("tower:8"), H::placeId("tower:9"), H::placeId("house"), H::placeId("yard")]);'), [true, false, true, false]);
     // G1249: an upper floor of the house while the save has it, as wide as the ground floor.
@@ -370,7 +371,7 @@ describe('the site decides (src/HomeMachines.php)', { skip: skipSite }, () => {
     assert.deepEqual(floors(1, 'house:1'), [76, 9 * 150 - 76]);
     assert.equal(floors(1, 'house:2'), false, 'a floor the house does not have');
     assert.deepEqual(floors(2, 'house:2'), [76, 9 * 150 - 76]);
-    assert.deepEqual(floors(0, 'house'), [76, 9 * 150 - 76], 'the ground floor as before');
+    assert.deepEqual(floors(0, 'house'), [-750, 9 * 150 - 76, [[-750, -75], [76, 9 * 150 - 76]]], 'the ground floor with its back yard (#774)');
     assert.deepEqual(php('echo json_encode([H::placeId("house:1"), H::placeId("house:2"), H::placeId("house:3"), H::placeId("house:0")]);'), [true, true, false, false]);
     const job = '["user"=>9,"key"=>"fuel_cell","qty"=>1,"need"=>1,"name"=>"Fuel Cell","at"=>0,"ready"=>1000]';
     const [, inHouse] = php(`$r = ${row}; $r["place"] = "house"; $r["job"] = ${job}; echo json_encode(H::settle($R, $r, 7, 1000));`);

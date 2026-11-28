@@ -15,7 +15,10 @@
  *   sources are named there).
  * - rooms: the house's and a Tower floor's inner walls (js/home-decor.js
  *   interiorBounds, SEGMENT_W, INTERIOR.endCapW, TOWER_ROOM; homes-catalog
- *   HOME_LIMITS wall segments), for a machine set down in a room (HOMES2).
+ *   HOME_LIMITS wall segments), for a machine set down in a room (HOMES2);
+ *   #774: the ground floor's back yard, yardStart to yardMax segments
+ *   (HOME_LIMITS START/MAX_BACKYARD_SEGMENTS, segmentW each), its end at the
+ *   way into the house yardWayIn (js/home-machines.js YARD_WAY_IN).
  * - machineRooms: per Community Machine Room (meadow, besara, forest) its
  *   ends l..r and its own machines' x (js/home-machines.js
  *   MACHINE_ROOM_BOUNDS, roomFixedXs from js/machine-rooms.js), for a
@@ -33,14 +36,14 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'home-machines.json');
 
 export async function homeMachinesJson() {
-  const hm = await import('../public/js/home-machines.js?v=1fc98bd9');
+  const hm = await import('../public/js/home-machines.js?v=327237e3');
   const { MACHINE_SKILLS } = await import('../public/js/machine-rooms.js?v=4b6ade29');
   const { FRESH_FUEL, MACHINE_IDS, MACHINE_ASSEMBLIES, MACHINE_STAND } = await import('../public/js/machines.js?v=93a736f2');
   const decor = await import('../public/js/home-decor.js?v=3a84d959');
   const { HOME_LIMITS } = await import('../public/js/homes-catalog.js?v=0367f90f');
   const tower = decor.interiorBounds({ layout: 'tower' });
   const machineRooms = Object.fromEntries(Object.values(hm.MACHINE_ROOM_PLACES).map((place) => [hm.roomName(place), { l: hm.MACHINE_ROOM_BOUNDS.l, r: hm.MACHINE_ROOM_BOUNDS.r, fixed: hm.roomFixedXs(place) }]));
-  const rooms = { segmentW: decor.SEGMENT_W, minSegments: HOME_LIMITS.MIN_WALL_SEGMENTS, startSegments: HOME_LIMITS.START_WALL_SEGMENTS, maxSegments: HOME_LIMITS.MAX_WALL_SEGMENTS, endCap: decor.INTERIOR.endCapW, towerLeft: tower.left, towerRight: tower.right };
+  const rooms = { segmentW: decor.SEGMENT_W, minSegments: HOME_LIMITS.MIN_WALL_SEGMENTS, startSegments: HOME_LIMITS.START_WALL_SEGMENTS, maxSegments: HOME_LIMITS.MAX_WALL_SEGMENTS, endCap: decor.INTERIOR.endCapW, towerLeft: tower.left, towerRight: tower.right, yardStart: HOME_LIMITS.START_BACKYARD_SEGMENTS, yardMax: HOME_LIMITS.MAX_BACKYARD_SEGMENTS, yardWayIn: hm.YARD_WAY_IN };
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const all = JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8'));
   const recipes = all.recipes || all;
@@ -54,7 +57,7 @@ export async function homeMachinesJson() {
     for (const p of MACHINE_ASSEMBLIES[cls].parts) parts[p] = (parts[p] || 0) + 1;
     return `${JSON.stringify(cls)}:{"label":${JSON.stringify(hm.machineLabel(cls))},"skill":${JSON.stringify(MACHINE_SKILLS[cls])},"parts":${JSON.stringify(parts)},"recipes":{\n${rows.join(',\n')}}}`;
   });
-  const doc = 'Written by groddle-afternoon game tools/build-home-machines.mjs from js/home-machines.js, js/machines.js, js/machine-rooms.js and assets/content/recipes.json: machines each machine\'s label, the skill its use needs, the parts assembling it takes (the Machine Stand and three, js/machines.js MACHINE_ASSEMBLIES; what taking it apart gives back, the site LedgerMath built) and its recipes (waitMs a unit, fuel the tank a unit burns, limit the task limit, in and out per unit); pool the Magic Rock iMG a finished job by someone not the owner adds (inc_making.js:836); maxFuel, perCell and fresh the tank; extraMs a job\'s added time; dayMs a game day; storeDays how long output waits for anyone but the owner; spacing and edge where one may stand; max machines one place in a home keeps; saveFuel and taskCards the cards that change fuel and the task limit; rooms the house\'s wall segments (width segmentW each, minSegments to maxSegments, startSegments when unset) and side walls endCap inside each end, and a Tower floor\'s inner walls towerLeft to towerRight (js/home-decor.js interiorBounds); machineRooms each Community Machine Room\'s ends l to r and its own machines\' x (fixed), for a player\'s machine set down there (js/home-machines.js, js/machine-rooms.js).';
+  const doc = 'Written by groddle-afternoon game tools/build-home-machines.mjs from js/home-machines.js, js/machines.js, js/machine-rooms.js and assets/content/recipes.json: machines each machine\'s label, the skill its use needs, the parts assembling it takes (the Machine Stand and three, js/machines.js MACHINE_ASSEMBLIES; what taking it apart gives back, the site LedgerMath built) and its recipes (waitMs a unit, fuel the tank a unit burns, limit the task limit, in and out per unit); pool the Magic Rock iMG a finished job by someone not the owner adds (inc_making.js:836); maxFuel, perCell and fresh the tank; extraMs a job\'s added time; dayMs a game day; storeDays how long output waits for anyone but the owner; spacing and edge where one may stand; max machines one place in a home keeps; saveFuel and taskCards the cards that change fuel and the task limit; rooms the house\'s wall segments (width segmentW each, minSegments to maxSegments, startSegments when unset) and side walls endCap inside each end, a Tower floor\'s inner walls towerLeft to towerRight (js/home-decor.js interiorBounds), and the ground floor\'s back yard (#774): yardStart to yardMax segments when unset or grown (back yard yardLeft expansions), its end at the way into the house yardWayIn (js/home-machines.js roomSpan); machineRooms each Community Machine Room\'s ends l to r and its own machines\' x (fixed), for a player\'s machine set down there (js/home-machines.js, js/machine-rooms.js).';
   return `{"_doc":${JSON.stringify(doc)},\n"pool":${hm.HOME_MACHINE_POOL},"maxFuel":${hm.MAX_FUEL},"perCell":${hm.FUEL_PER_CELL},"fresh":${FRESH_FUEL},"extraMs":${hm.MACHINE_EXTRA_WAIT_MS},"dayMs":${hm.GAME_DAY_MS},"storeDays":${hm.DAYS_TO_STORE_CONTENTS},"spacing":${hm.MACHINE_SPACING},"edge":${hm.MACHINE_EDGE},"max":${hm.HOME_MACHINES_MAX},\n"saveFuel":${JSON.stringify(hm.SAVE_FUEL)},"taskCards":${JSON.stringify(hm.TASK_LIMIT_CARDS)},\n"rooms":${JSON.stringify(rooms)},\n"machineRooms":${JSON.stringify(machineRooms)},\n"machines":{\n${machines.join(',\n')}}}\n`;
 }
 

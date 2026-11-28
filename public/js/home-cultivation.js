@@ -396,9 +396,13 @@ export function groundFixtures(layout, state = null, { moved = true } = {}) {
 
 /**
  * Whether a cultivation fits at `rx`: inside the yard, clear of the doorway,
- * and not overlapping another cultivation's footprint.
+ * and not overlapping another cultivation's footprint. #774: in the back yard
+ * also clear of the machines standing there (`machines`, { rx, half, label }
+ * from features/home-machines-feature homeYardMachines; ours: Glitch kept a
+ * cultivation clear only of things with a placement width, which a machine has
+ * not, ContiguousPlatformLineSet.as 125).
  */
-export function placementCheck(state, protoClass, rx, excludeId = null, { dispatcher = true } = {}) {
+export function placementCheck(state, protoClass, rx, excludeId = null, { dispatcher = true, machines = [] } = {}) {
   const def = cultivationDef(protoClass);
   if (!def) return { ok: false, reason: 'unknown' };
   const layout = homeStreetLayout(state);
@@ -436,6 +440,9 @@ export function placementCheck(state, protoClass, rx, excludeId = null, { dispat
     if (Math.abs(other.rx - x) < half + footprint(other.protoClass)) {
       return { ok: false, reason: 'overlap', msg: `Too close to your ${cultivationDef(other.protoClass).label}.` };
     }
+  }
+  for (const m of back && Array.isArray(machines) ? machines : []) {
+    if (Math.abs(finite(m?.rx, NaN) - x) < half + finite(m?.half, 0)) return { ok: false, reason: 'machine', msg: `Keep it clear of your ${m.label || 'machine'}.` };
   }
   return { ok: true };
 }
@@ -606,7 +613,7 @@ export function cultivate(state, pc, protoClass, rx, opts = {}) {
   }
   if (countCultivations(state) >= MAX_ITEMS) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
   if (def.kind === 'tower' && (towerItem(state) || isBackYard(state))) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
-  const fit = placementCheck(state, protoClass, rx);
+  const fit = placementCheck(state, protoClass, rx, null, { machines: opts.machines });
   if (!fit.ok) return fit;
   const rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
   // cultivation_purchase: the Tower places its proto; everything else picks an end item.
@@ -637,13 +644,13 @@ export function removeCultivation(state, id) {
 }
 
 /** Nudge (move) a cultivation: cultivation_start can_nudge_cultivations needs Nudgery 1. */
-export function nudgeCultivation(state, id, rx, learnedSkills = []) {
+export function nudgeCultivation(state, id, rx, learnedSkills = [], { machines = [] } = {}) {
   const item = state.items.find((row) => row.id === Number(id));
   if (!item) return { ok: false, reason: 'missing' };
   if (!learnedSkills.includes(NUDGE_SKILL)) {
     return { ok: false, reason: 'skill', msg: 'Nudging cultivated things takes the Nudgery skill.' };
   }
-  const fit = placementCheck(state, item.protoClass, rx, item.id);
+  const fit = placementCheck(state, item.protoClass, rx, item.id, { machines });
   if (!fit.ok) return fit;
   item.rx = Math.round(finite(rx, item.rx));
   return { ok: true, item };

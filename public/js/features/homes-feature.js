@@ -226,7 +226,7 @@ import {
   setRadioState,
   removeCultivation,
   towerItem,
-} from '../home-cultivation.js?v=8c3a5cb8';
+} from '../home-cultivation.js?v=ce2ffe5f';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=d4e5b56a';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=5436aa09';
@@ -324,7 +324,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse } from '../home-house.js?v=3c88c47c';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=20aaba5c';
 import { YARD_WALL_DX } from '../yard-wander.js?v=e6154394';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=1fc98bd9';
+import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=327237e3';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -729,6 +729,13 @@ function inHouse() {
 function houseFloorHere() {
   if (scene?.room !== 'interior' || scene.tower != null) return null;
   return scene.houseFloor || 0;
+}
+
+/** #774: the machines in the back yard a cultivation there keeps clear of (features/home-machines-feature homeYardMachines). */
+function yardMachinesFor(engine, state = activeCult()) {
+  if (!isBackYard(state)) return [];
+  const rows = engine?.query?.('homeYardMachines', engine);
+  return Array.isArray(rows) ? rows : [];
 }
 
 /** The yard Cultivate works on here: the back yard in the house, else the home street. */
@@ -5805,9 +5812,9 @@ function placeAtPointer(engine, at) {
   const rx = Math.round(at.x - homeStreetLayout(st).houseX);
   let result;
   if (placing.moveId) {
-    result = nudgeCultivation(st, placing.moveId, rx, engine.learnedSkills);
+    result = nudgeCultivation(st, placing.moveId, rx, engine.learnedSkills, { machines: yardMachinesFor(engine, st) });
   } else {
-    result = cultivate(st, engine.pc, placing.protoClass, rx);
+    result = cultivate(st, engine.pc, placing.protoClass, rx, { machines: yardMachinesFor(engine, st) });
     if (result.ok) {
       engine.pushActivity(`You imagined a ${result.label} into your yard for ${result.cost.toLocaleString()} iMG.`);
       if (cultivationDef(result.item.protoClass)?.kind === 'tower') towerApi.onCultivated(engine, result.item);
@@ -5974,7 +5981,7 @@ function updateGhost(engine) {
   }
   const st = activeCult();
   const rx = Math.round(at.x - homeStreetLayout(st).houseX);
-  const ok = placementCheck(st, placing.protoClass, rx, placing.moveId || null).ok;
+  const ok = placementCheck(st, placing.protoClass, rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) }).ok;
   g.ok = ok;
   g.x = at.x;
   g.y = yardGroundY(st);
@@ -6115,7 +6122,7 @@ function moveDrag(engine, e) {
   if (drag.over === 'room') pointer = { ...worldPoint(engine, e), inside: true };
   updateGhost(engine);
   syncFloating(engine);
-  dragFitTip(e);
+  dragFitTip(e, engine);
   engine.setData('homeDrag', `${drag.source}:${placing?.classTsid || placing?.protoClass || ''}:${drag.over || ''}`);
 }
 
@@ -6125,10 +6132,10 @@ function moveDrag(engine, e) {
  * (world-drop-feature.js showWorldDropTip); the ghost turns red there. Glitch carried it at your feet and
  * showed only the red carry UI (CultCarryUI.as bad()). Hidden over the tray, on good ground and after the drag.
  */
-function dragFitTip(e) {
+function dragFitTip(e, engine) {
   if (!drag || !e || placing?.kind !== 'cultivation' || drag.over !== 'room') return showWorldDropTip('');
   const st = activeCult();
-  const fit = placementCheck(st, placing.protoClass, Math.round(pointer.x - homeStreetLayout(st).houseX), placing.moveId || null);
+  const fit = placementCheck(st, placing.protoClass, Math.round(pointer.x - homeStreetLayout(st).houseX), placing.moveId || null, { machines: yardMachinesFor(engine, st) });
   showWorldDropTip(fit.ok ? '' : fit.msg || '', true, e.clientX, e.clientY);
 }
 

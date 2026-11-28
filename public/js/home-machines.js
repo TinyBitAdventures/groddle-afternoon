@@ -110,6 +110,7 @@ import { ASSEMBLY_SKILL, FUEL_PER_CELL, MAX_FUEL, isMachine } from './machines.j
 import { INTERIOR, interiorBounds } from './home-decor.js?v=3a84d959';
 import { machineRoomLayout } from './machine-rooms.js?v=4b6ade29';
 import { housePlace, isHousePlace } from './home-floors.js?v=73a434ce';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=ce2ffe5f';
 
 export const HOME_MACHINES_ID = 'home-machines';
 
@@ -160,16 +161,64 @@ export const placePays = (p) => (p || PLACE_STREET) === PLACE_STREET;
 export const ROOM_GROUND_Y = INTERIOR.floorY;
 
 /**
- * A room's span for placing, in room x (0 at the room's left end): the inner
- * walls of the house (decor wallSegments) or of a Tower floor.
+ * #774 (Austin 2026-11-28: "allow machines in the back yard, as Glitch"): the back yard is part of the
+ * house's location. Glitch's house was a house-right location whose left edge is minus the yard's width
+ * (locations/inc_homes.js homes_rebuild_rooms 521-526: new_dims.l = 0 - home_get_yard_size()), and the
+ * stand's only edge rule is 70 px from each end of the location (machine_stand.js canDrop 786), so a
+ * machine went down anywhere in the yard but within 70 px of its far end. Here a machine in the yard is
+ * a ground-floor ("house") machine at a negative room x, standing on the yard's ground.
  */
-export function roomSpan(place, decor = null) {
+/** The back yard's ground: the house's frame bottom, 43 + 17 px under the floor (homes-feature BACK_YARD_GROUND_Y). */
+export const YARD_GROUND_Y = INTERIOR.floorY + 43 + 17;
+/**
+ * Ours: the yard's end at the way into the house, room x -75, the edge of the opening a cultivation
+ * keeps clear of too (home-cultivation BACK_YARD_OPENING, 150 px about the house's left end). Glitch's
+ * ground floor ran straight on into the yard; a machine there keeps the indoor rule, 70 px from this end
+ * (as from an inner wall), so the ramp, the way in and the yard's Magic Rock (-29) stay clear.
+ */
+export const YARD_WAY_IN = -BACK_YARD_OPENING / 2;
+/**
+ * Ours: half a machine's width on the ground, for keeping clear of what stands in the back yard (the
+ * widest art, the Blockmaker's, is 79 px left of its registration: machine-art-sheets.js). Glitch's
+ * canDrop never looked at cultivations, and a cultivation kept clear only of things with a placement
+ * width (ContiguousPlatformLineSet.as 125), which a machine has not.
+ */
+export const MACHINE_HALF = 80;
+
+/** Where a machine of `place` stands at room x `rx`: a back yard machine on the yard's ground, else the room's floor. */
+export const machineGroundY = (place, rx) => (place === PLACE_HOUSE && Number(rx) < 0 ? YARD_GROUND_Y : INTERIOR.floorY);
+
+/**
+ * A room's span for placing, in room x (0 at the room's left end): the inner
+ * walls of the house (decor wallSegments) or of a Tower floor. #774: the
+ * house's ground floor with its back yard (`backYard`, the yard's cultivation
+ * state or its { yardLeft }) runs from the yard's far end; `parts` are the
+ * stretches a machine stands in, each with its own two ends: the yard (its
+ * far end to the way in) and the room (its inner walls).
+ */
+export function roomSpan(place, decor = null, backYard = null) {
   if (String(place).startsWith('tower:')) {
     const b = interiorBounds({ layout: 'tower' });
     return { lo: b.left, hi: b.right };
   }
   const b = interiorBounds({ wallSegments: decor?.wallSegments });
+  if (place === PLACE_HOUSE && backYard) {
+    const lo = -homeStreetLayout(createBackYardState(backYard)).width;
+    return { lo, hi: b.right, parts: [{ lo, hi: YARD_WAY_IN }, { lo: b.left, hi: b.right }] };
+  }
   return { lo: b.left, hi: b.right };
+}
+
+/** The stretches of a span ({ lo, hi } each): its parts, or the whole span. */
+export function spanParts(span) {
+  if (!span || !Number.isFinite(span.lo) || !Number.isFinite(span.hi)) return null;
+  return Array.isArray(span.parts) && span.parts.length ? span.parts : [{ lo: span.lo, hi: span.hi }];
+}
+
+/** #774: what a machine at rx would stand on of `blocks` ({ x1, x2, label } in the same x), or null. */
+export function machineOverlap(rx, blocks = []) {
+  const x = Number(rx);
+  return (blocks || []).find((b) => x - MACHINE_HALF < b.x2 && x + MACHINE_HALF > b.x1) || null;
 }
 
 /** inc_making.js:836 cultivation_add_img_rewards(this, 7.0). */
@@ -195,6 +244,9 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   // #730 (G1333, Austin 2026-11-26): ours. Glitch said only placeHere for this too, and the 200 px is
   // measured from where you stand, which Decoration Mode hides (homes-feature setAvatarHidden).
   placeNear: 'Stand further from the other machines to set this one down.',
+  // #774: ours, the words a cultivation gets for the same ground (home-cultivation placementCheck).
+  placeWayIn: 'Keep the way into your house clear.',
+  placeClear: (label) => `Keep it clear of your ${label}.`,
   placeMany: 'You have a lot of machines out already.', // ours
   placed: (label) => `You put your ${label} down here.`, // ours
   pickupVerb: 'Pick up',
@@ -244,18 +296,24 @@ export const machineLabel = (classTsid) => MACHINE_LABELS[classTsid] || String(c
  * anywhere on the floor's plat line, HandOfDecorator.as checkXIsInBounds).
  * #730: too near says so (placeNear, ours); the edge and a bad x keep placeHere.
  */
-export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed = [], from = null } = {}) {
+export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed = [], from = null, blocks = [] } = {}) {
   const label = machineLabel(classTsid);
   if (!isHomeMachineClass(classTsid)) return { ok: false, why: 'class', msg: 'That is not a machine.' };
   if (machines.length >= HOME_MACHINES_MAX) return { ok: false, why: 'many', msg: HOME_MACHINE_TEXT.placeMany };
   const x = Math.round(finite(rx, NaN));
   if (!Number.isFinite(x)) return { ok: false, why: 'here', msg: HOME_MACHINE_TEXT.placeHere(label) };
-  if (span && Number.isFinite(span.lo) && Number.isFinite(span.hi)) {
+  const parts = spanParts(span);
+  if (parts) {
     if (x <= span.lo + MACHINE_EDGE || x >= span.hi - MACHINE_EDGE) return { ok: false, why: 'edge', msg: HOME_MACHINE_TEXT.placeHere(label) };
+    // #774: between the yard and the room, the way in (each stretch keeps 70 px from its ends).
+    if (!parts.some((p) => x > p.lo + MACHINE_EDGE && x < p.hi - MACHINE_EDGE)) return { ok: false, why: 'door', msg: HOME_MACHINE_TEXT.placeWayIn };
   } else if (layout && Number.isFinite(layout.houseX) && Number.isFinite(layout.width)) {
     const wx = layout.houseX + x;
     if (wx <= MACHINE_EDGE || wx >= layout.width - MACHINE_EDGE) return { ok: false, why: 'edge', msg: HOME_MACHINE_TEXT.placeHere(label) };
   }
+  // #774: nothing set down on a cultivation in the back yard (ours: see MACHINE_HALF).
+  const under = machineOverlap(x, blocks);
+  if (under) return { ok: false, why: 'overlap', msg: HOME_MACHINE_TEXT.placeClear(under.label) };
   const px = Number.isFinite(Number(from?.rx)) ? Number(from.rx) : x;
   const dy = Number.isFinite(Number(from?.dy)) ? Number(from.dy) : 0;
   const near = (mx) => Math.hypot(finite(mx) - px, dy) < MACHINE_SPACING;
@@ -278,11 +336,21 @@ export const slidePlace = (p) => isHousePlace(p) || /^tower:[0-8]$/.test(String(
  * 1445, 1600-1607, only checkXIsInBounds; main.js doModifyItem 4852-4867, no canDrop): so no 200 px and no
  * 70 px edge, the machine kept on its floor between the room's inner walls (`span`, roomSpan).
  */
-export function moveCheck({ rx, span, place } = {}) {
-  if (!slidePlace(place) || !span || !Number.isFinite(span.lo) || !Number.isFinite(span.hi)) return { ok: false, why: 'place' };
+export function moveCheck({ rx, span, place, blocks = [] } = {}) {
+  const parts = spanParts(span);
+  if (!slidePlace(place) || !parts) return { ok: false, why: 'place' };
   const x = Math.round(finite(rx, NaN));
   if (!Number.isFinite(x)) return { ok: false, why: 'here' };
-  return { ok: true, rx: Math.max(span.lo, Math.min(span.hi, x)) };
+  // #774: on the ground floor the yard and the room are two stretches: the nearest one takes it.
+  let to = null;
+  for (const p of parts) {
+    const c = Math.max(p.lo, Math.min(p.hi, x));
+    if (to === null || Math.abs(c - x) < Math.abs(to - x)) to = c;
+  }
+  // #774: not let go on a cultivation in the back yard (ours).
+  const under = machineOverlap(to, blocks);
+  if (under) return { ok: false, why: 'overlap', msg: HOME_MACHINE_TEXT.placeClear(under.label) };
+  return { ok: true, rx: to };
 }
 
 /** Fuel a job burns (inc_making.js 760-777): the recipe's per-unit fuel times the count, less the Blockmaker cards' share. */

@@ -62,21 +62,21 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=3a84d959';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=17bf7f79';
 import { pieceLabel } from '../furniture-upgrades.js?v=f563b304';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=8c3a5cb8';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ce2ffe5f';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=d4e5b56a';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=fbda2f8a';
 import { textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c1ac1f42';
-import { addQuarterArm } from './quarter-feature.js?v=1106eedd';
+import { addQuarterArm } from './quarter-feature.js?v=7f0f8a12';
 import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=1f3a7f5a';
 import { openNotePicker, openNoteView } from '../note-view.js?v=c512b345';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=de82fd7d';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=385cb69c';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=8b9acf42';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=d600c8c9';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=fda80f2a';
 import { projectApi } from './street-jobs-feature.js?v=1fc4577a';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c2a93223';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=4b3e7a7c';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
 import {
   GOOD_NEIGHBOUR_AT,

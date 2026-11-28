@@ -24,9 +24,9 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../public/js/yard-stock-mp.js?v=ddf21e6d';
-import { normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=7b026b98';
-import { nodeKeyMap, rockItems } from '../public/js/features/homes-feature.js?v=385cb69c';
+} from '../public/js/yard-stock-mp.js?v=a620a56d';
+import { normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=e91ac377';
+import { nodeKeyMap, rockItems } from '../public/js/features/homes-feature.js?v=8b9acf42';
 import { homeStreetFor, readVisitScene, sharedHomeStreet, visitSceneTsid } from '../public/js/neighbours-mp.js?v=de82fd7d';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d538e0fa';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';

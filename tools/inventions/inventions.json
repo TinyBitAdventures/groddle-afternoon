@@ -6618,6 +6618,29 @@
    ]
   },
   {
+   "id": "machine-back-yard-clearances",
+   "title": "A machine in the back yard keeps the way into the house clear and never stands on a cultivation; a cultivation there keeps clear of a machine",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-machines.js",
+     "symbol": "YARD_WAY_IN MACHINE_HALF machineOverlap placeCheck moveCheck HOME_MACHINE_TEXT.placeWayIn HOME_MACHINE_TEXT.placeClear"
+    },
+    {
+     "file": "public/js/home-cultivation.js",
+     "symbol": "placementCheck machines"
+    },
+    {
+     "file": "public/js/features/home-machines-feature.js",
+     "symbol": "yardBlocks homeYardMachines"
+    }
+   ],
+   "why": "Glitch let a machine stand anywhere in the back yard but within 70 px of the location's ends (machine_stand.js canDrop 770-794; the house began at minus the yard's width, inc_homes.js 520-526), never looked at cultivations, and a cultivation kept clear only of things with a placement width (ContiguousPlatformLineSet.as 125), which a machine has not. Ours: the yard's end at the way into the house is room x -75 (the opening a cultivation keeps clear of, BACK_YARD_OPENING) and a machine keeps 70 px from it as from an inner wall; a machine and a cultivation in the yard do not overlap (MACHINE_HALF, the widest machine art's half, against the cultivation's spacing footprint), with a cultivation's words: \"Keep the way into your house clear.\" / \"Keep it clear of your Patch.\". The site checks the way in (HomeMachines::span parts, TEXT_DOOR); the overlap is the game's.",
+   "ruling": "Austin 2026-11-28 (#774): allow machines in the back yard, as Glitch; garden plots and yard fixtures not overlapped (follow Glitch where it had a rule, else the indoor rule); the way out kept clear",
+   "rows": []
+  },
+  {
    "id": "zoomed-out-browser-hint",
    "title": "A one-time notice when the browser is zoomed far out: the zoom it reads and the key that resets it",
    "kind": "UI",

@@ -75,6 +75,9 @@ import {
   roomPlaceOf,
   PLACE_STREET,
   ROOM_GROUND_Y,
+  MACHINE_EDGE,
+  MACHINE_HALF,
+  machineGroundY,
   roomSpan,
   towerPlace,
   isHomeMachineClass,
@@ -97,7 +100,7 @@ import {
   expireSolo,
   tankOf,
   TAKEN_KEEP,
-} from '../home-machines.js?v=1fc98bd9';
+} from '../home-machines.js?v=327237e3';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=4b6ade29';
 import { MACHINE_ART_SHEETS, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ab6db345';
 import { FUEL_CELL, FUEL_PER_CELL, MAX_FUEL } from '../machines.js?v=93a736f2';
@@ -106,13 +109,13 @@ import { receiveToolCopy, takeToolCopy } from '../tools.js?v=4156bba8';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=b368fd49';
 import { RECIPE_CATALOG } from '../making.js?v=4d75f062';
 import { getSkillCatalog } from '../content-catalogs.js?v=b0f96eae';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=8c3a5cb8';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=ce2ffe5f';
 import { lookOf, poseOf } from './realtime-feature.js?v=baea612f';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=de82fd7d';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { createSheetLoader } from '../sprite-sheets.js?v=4636e02b';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=385cb69c';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=8b9acf42';
 import { payAltarBonus } from './machine-rooms-feature.js?v=59507d53';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=76def2f6';
@@ -266,7 +269,8 @@ function createSession(engine, client) {
       const layout = homeStreetLayout(cult);
       return { x0: layout.houseX, groundY: STREET_GROUND_Y, layout, span: null };
     }
-    const span = roomSpan(place, decor);
+    // #774: the ground floor runs on into its back yard (the yard's far end to the room's right wall).
+    const span = roomSpan(place, decor, place === PLACE_HOUSE ? backYard || {} : null);
     // The house's left end sits past its back yard (homes-feature houseX0: homeStreetLayout(backCult).houseX); an upper house floor and a Tower floor start at 0.
     const x0 = place === PLACE_HOUSE ? homeStreetLayout(createBackYardState(backYard || {})).houseX : 0;
     return { x0, groundY: ROOM_GROUND_Y, layout: null, span };
@@ -283,10 +287,50 @@ function createSession(engine, client) {
 
   function ownGeometry(place) {
     const st = homesFeature._state?.() || {};
-    const g = geometry(place, { cult: st.cult, decor: st.decor });
+    const g = geometry(place, { cult: st.cult, decor: st.decor, backYard: st.backCult });
     // Your own house: the room's left end as the scene drew it.
     if (place === PLACE_HOUSE && Number.isFinite(st.scene?.background?.houseX)) g.x0 = st.scene.background.houseX;
     return g;
+  }
+
+  /** #774: the line a machine at rx stands on here: the back yard's ground left of the house, else the place's. */
+  function groundAt(rx) {
+    if (!home) return ROOM_GROUND_Y;
+    return home.span?.parts ? machineGroundY(home.place, rx) : home.groundY;
+  }
+
+  /**
+   * #774: where a machine is drawn, in world x. One left past the back yard's far end (a yard grown
+   * smaller since, as a practice copy's house file can make it) stands at that end; its own rx is kept.
+   */
+  function drawX(rx) {
+    const lo = home?.span?.parts ? home.span.lo : -Infinity;
+    return Math.round(home.x0 + (rx < lo ? lo + MACHINE_EDGE : rx));
+  }
+
+  /** A machine's sprite where it stands (x and the line under it). */
+  function standAt(sprite, rx) {
+    sprite.x = drawX(rx);
+    sprite.y = groundAt(rx);
+  }
+
+  /**
+   * #774: what a machine keeps clear of in the back yard: the yard's cultivations (their spacing
+   * footprint, home-cultivation footprint), in room x. Only the owner's own house sets one down.
+   */
+  function yardBlocks() {
+    if (home?.kind !== 'own' || home.place !== PLACE_HOUSE || !home.span?.parts) return [];
+    const back = homesFeature._state?.()?.backCult;
+    return (back?.items || []).map((row) => {
+      const half = footprint(row.protoClass);
+      return { x1: row.rx - half, x2: row.rx + half, label: cultivationDef(row.protoClass)?.label || 'garden' };
+    });
+  }
+
+  /** #774: the machines standing in the back yard ({ rx, half, label }), which a cultivation there keeps clear of. */
+  function yardMachines() {
+    const rows = mp ? (home?.place === PLACE_HOUSE ? [...machines.values()] : []) : slice.machines.filter((m) => m.place === PLACE_HOUSE);
+    return rows.filter((m) => m.rx < 0).map((m) => ({ rx: m.rx, half: MACHINE_HALF, label: machineLabel(m.classTsid) }));
   }
 
   // —— Drawing ——
@@ -340,8 +384,7 @@ function createSession(engine, client) {
     if (!PIXI || !engine.entityLayer || !home) return;
     const sprite = new PIXI.Sprite(textureFromUrl(`assets/sprites/icons/${m.classTsid}.webp`));
     standOnFeet(sprite);
-    sprite.x = Math.round(home.x0 + m.rx);
-    sprite.y = home.groundY;
+    standAt(sprite, m.rx);
     sprite.zIndex = 14;
     engine.entityLayer.addChild(sprite);
     const bar = new PIXI.Graphics();
@@ -379,7 +422,7 @@ function createSession(engine, client) {
       e.m = m;
       // #730: one being slid stays under the pointer until it is let go.
       if (slide?.dragging && slide.id === m.id) return publish();
-      e.sprite.x = Math.round(home.x0 + m.rx);
+      standAt(e.sprite, m.rx);
     } else if (home) drawOne(m);
     publish();
   }
@@ -689,14 +732,16 @@ function createSession(engine, client) {
     const p = engine.player;
     const feet = Math.round((p?.x || 0) - home.x0);
     const rx = Number.isFinite(dropX) ? Math.round(dropX - home.x0) : feet;
-    const from = { rx: feet, dy: Number.isFinite(p?.y) ? p.y - home.groundY : 0 };
-    const check = placeCheck({ machines: [...machines.values()], rx, layout: home.layout, span: home.span, classTsid, fixed: home.fixed || [], from });
+    // #774: measured from the line you stand on (the back yard's ground in the yard, the floor indoors).
+    const line = groundAt(feet);
+    const from = { rx: feet, dy: Number.isFinite(p?.y) ? p.y - line : 0 };
+    const check = placeCheck({ machines: [...machines.values()], rx, layout: home.layout, span: home.span, classTsid, fixed: home.fixed || [], from, blocks: yardBlocks() });
     if (!check.ok) return say(check.msg, 2600);
     const one = Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, classTsid) ? copy : null;
     const fuel = engine.toolState ? takeToolCopy(engine.toolState, classTsid, { copy: one ?? undefined, take: false }) : null;
     if (mp) {
       placing = one != null && Number.isFinite(fuel) ? { classTsid, pick: { copy: one, copies: [one], r: fuel, t: null } } : null;
-      const origin = Number.isFinite(home.x0) && Number.isFinite(home.groundY) ? { ox: home.x0, oy: home.groundY } : {};
+      const origin = Number.isFinite(home.x0) && Number.isFinite(line) ? { ox: home.x0, oy: line } : {};
       return send('place', null, { class: classTsid, rx: check.rx, ...origin, ...(Number.isFinite(fuel) ? { fuel: Math.max(0, Math.min(MAX_FUEL, Math.round(fuel))) } : {}) });
     }
     return solo('place', null, { classTsid, rx: check.rx, copy: one });
@@ -723,8 +768,11 @@ function createSession(engine, client) {
   function move(id, rx) {
     const m = machines.get(String(id || ''));
     if (!m || !canSlide(m.id)) return false;
-    const check = moveCheck({ rx, span: home.span, place: home.place });
-    if (!check.ok) return false;
+    const check = moveCheck({ rx, span: home.span, place: home.place, blocks: yardBlocks() });
+    if (!check.ok) {
+      say(check.msg, 2600);
+      return false;
+    }
     if (check.rx === m.rx) {
       placeDrawn(m.id);
       return true;
@@ -732,7 +780,7 @@ function createSession(engine, client) {
     if (mp) {
       // Drawn where it was let go until the site answers (onDone puts it back on a refusal).
       const e = drawn.get(m.id);
-      if (e && !e.sprite.destroyed) e.sprite.x = Math.round(home.x0 + check.rx);
+      if (e && !e.sprite.destroyed) standAt(e.sprite, check.rx);
       return send('move', m, { rx: check.rx });
     }
     return solo('move', m, { rx: check.rx });
@@ -742,7 +790,7 @@ function createSession(engine, client) {
   function placeDrawn(id) {
     const e = drawn.get(id);
     const m = machines.get(id);
-    if (e && m && home && !e.sprite.destroyed) e.sprite.x = Math.round(home.x0 + m.rx);
+    if (e && m && home && !e.sprite.destroyed) standAt(e.sprite, m.rx);
   }
 
   /** The game canvas's client point in the world the machines are drawn in (homes-feature worldPoint). */
@@ -816,7 +864,7 @@ function createSession(engine, client) {
     const check = moveCheck({ rx: p.x + slide.grabDx - home.x0, span: home.span, place: home.place });
     if (!check.ok) return;
     slide.rx = check.rx;
-    e.sprite.x = Math.round(home.x0 + check.rx);
+    standAt(e.sprite, check.rx);
   }
 
   function onSlideUp(ev) {
@@ -1282,6 +1330,7 @@ function createSession(engine, client) {
     placeFromPack,
     canSlide,
     move,
+    yardMachines,
     /** Tests: the page's listeners off (a fresh session after _reset). */
     dispose() {
       endSlide();
@@ -1292,6 +1341,8 @@ function createSession(engine, client) {
     },
     /** QA: where a machine is drawn (world x), or null. */
     drawnX: (id) => drawn.get(String(id || ''))?.sprite?.x ?? null,
+    /** QA (#774): the line a machine is drawn standing on (world y), or null. */
+    drawnY: (id) => drawn.get(String(id || ''))?.sprite?.y ?? null,
     /** QA: a machine's feet as a client point on the game canvas, and client px per world px (k). */
     clientOf(id) {
       const e = drawn.get(String(id || ''));
@@ -1388,7 +1439,8 @@ export function homeShotMachineSprite(PIXI, m, x0 = 0, t = Date.now()) {
     standOnFeet(sprite);
   }
   sprite.x = Math.round(x0 + (Number(m.rx) || 0));
-  sprite.y = ROOM_GROUND_Y;
+  // #774: a back yard machine stands on the yard's ground.
+  sprite.y = machineGroundY(m.place, Number(m.rx) || 0);
   sprite.zIndex = 14;
   sprite.label = 'shot-machine';
   return sprite;
@@ -1470,6 +1522,17 @@ export const homeMachinesFeature = {
       n += 1;
     }
     return n;
+  },
+
+  /**
+   * #774: the machines standing in the owner's back yard ({ rx, half, label }, room x), which a
+   * cultivation there keeps clear of (homes-feature, home-cultivation placementCheck `machines`).
+   */
+  homeYardMachines(engine) {
+    const s = ensure(engine);
+    if (s) return s.yardMachines();
+    const saved = savedSlice ? normalizeSlice(savedSlice) : null;
+    return (saved?.machines || []).filter((m) => m.place === PLACE_HOUSE && m.rx < 0).map((m) => ({ rx: m.rx, half: MACHINE_HALF, label: machineLabel(m.classTsid) }));
   },
 
   save() {
