@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROUTE_TEXT, createRouteState, findRoute, planRoute } from '../public/js/map-routes.js?v=084dc311';
 import { streetGraph } from '../public/js/street-graph.js?v=92206051';
-import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorRowWhere } from '../public/js/vendor-finder.js?v=7fbfc51d';
+import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorRowWhere } from '../public/js/vendor-finder.js?v=845a40b2';
 
 const root = join(import.meta.dirname, '..');
 const graph = JSON.parse(readFileSync(join(root, 'public/assets/content/signpost-graph.json'), 'utf8')).streets;

@@ -7,18 +7,16 @@
  * one wins, G780).
  *
  * The remake's own: Glitch's currants opened nothing (glitch-client YouDisplayManager.as 131-132).
- * Where vendors stand is Glitch's: a Street Spirit sells its street's store (production map data,
- * assets/streets/index.json `store`, the map's store icons; vendor.js selectVendorProfile) on
- * every street whose archived objects hold one (street-ecology.json counts.street_spirit), and the
- * vendor NPCs stand where the archive put them (street-ecology.json `vendors`, vendor-npcs.js:
- * the Tool Vendor, the scarecrow, Uncle Friendly, Helga, the Meal Vendor, the Sno Cone machine).
- * Their names are catalog_stores.js's (store-catalog.js). Each row shows its store's icon, an item
+ * Where vendors stand is Glitch's, from js/street-vendors.js (#784: the one answer the map's
+ * vendor icons read too): a Street Spirit sells its street's store on every street whose archived
+ * objects hold one, and the vendor NPCs (the Tool Vendor, the scarecrow, Uncle Friendly, Helga,
+ * the Meal Vendor, the Sno Cone machine) stand where the archive put them. Their names are catalog_stores.js's (store-catalog.js). Each row shows its store's icon, an item
  * it sells (js/store-icons.js, G1074, report #564), as the favor panel shows each Giant's symbol.
  *
  * Pure; the panel is js/ui/topbar.js installCurrants, the game side features/vendor-finder-feature.js.
  */
 import { STORE_CATALOG } from './store-catalog.js?v=c6ebb2bd';
-import { VENDOR_NPCS } from './vendor-npcs.js?v=90b0c123';
+import { STORE_OVERRIDES, streetVendors } from './street-vendors.js?v=dd6cbcb2';
 import { storeIconUrl } from './store-icons.js?v=94487095';
 
 /** The panel's words (the remake's own). */
@@ -40,8 +38,7 @@ export const VENDOR_FINDER_TEXT = Object.freeze({
 
 const G = (t) => String(t || '').replace(/^L/, 'G');
 
-/** A street whose vendor the game picks itself (vendor.js selectVendorProfile: Hechey Track stays the groceries stop). */
-export const STORE_OVERRIDES = Object.freeze({ GLI2V0UN7RD1T2J: 'groceries' });
+export { STORE_OVERRIDES };
 export const sameStreet = (a, b) => Boolean(a) && Boolean(b) && G(a) === G(b);
 
 /**
@@ -52,16 +49,10 @@ export const sameStreet = (a, b) => Boolean(a) && Boolean(b) && G(a) === G(b);
 export function vendorKinds(ecology, streetIndex, stores = STORE_CATALOG) {
   const byKey = new Map(stores.map((s) => [s.key, new Set()]));
   const byStoreId = new Map(stores.map((s) => [s.storeId, s.key]));
-  const index = streetIndex?.streets || {};
-  for (const [tsid, row] of Object.entries(ecology?.streets || {})) {
-    if (!(Number(row?.counts?.street_spirit) > 0)) continue;
-    const key = STORE_OVERRIDES[G(tsid)] || (index[G(tsid)] || index[tsid])?.store;
-    if (byKey.has(key)) byKey.get(key).add(G(tsid));
-  }
-  for (const [tsid, row] of Object.entries(ecology?.vendors || {})) {
-    for (const [cls, n] of Object.entries(row || {})) {
-      const key = byStoreId.get(VENDOR_NPCS[cls]?.storeId);
-      if (key && Number(n) > 0) byKey.get(key).add(G(tsid));
+  for (const [tsid, here] of streetVendors(ecology, streetIndex)) {
+    for (const v of here) {
+      const key = v.who === 'street_spirit' ? v.storeKey : byStoreId.get(v.storeId);
+      if (byKey.has(key)) byKey.get(key).add(tsid);
     }
   }
   return stores

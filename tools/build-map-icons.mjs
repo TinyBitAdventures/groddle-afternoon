@@ -18,10 +18,14 @@
  *               js/street-ecology.js populationForStreet spawns). It agrees with map_shrines on
  *               all 859 of its streets and adds two map_shrines leaves out (Chad Gallows and
  *               Ajaya Bliss, both Zille).
- *   store       the map_stores name, on a street where the remake has a street spirit vendor
- *               (street-ecology.json counts.street_spirit). The few map_stores streets whose
- *               archived file has no street spirit get no icon. Hechey Track's vendor sells
- *               Groceries in the remake (js/vendor.js selectVendorProfile), so its icon says so.
+ *   store       the map_stores name, on a street where the remake has a vendor: a street spirit
+ *               or a vendor NPC (the Tool Vendor, the Meal Vendor, Helga, the scarecrow...), as
+ *               js/street-vendors.js says, the one answer the vendor finder reads too (#784: the
+ *               map counted only street spirits, so Level 4 East's Tool Vendor had no icon). The
+ *               few map_stores streets the archive puts no vendor on get no icon, and a vendor on
+ *               a street map_stores doesn't name (Community Gardens' scarecrow, Wintry Place's
+ *               Sno Cone machine) gets none either, as on Glitch's map. Hechey Track's vendor
+ *               sells Groceries in the remake (js/vendor.js selectVendorProfile), so its icon says so.
  *   has_subway  public/js/subway-line.js (tools/build-subway.mjs): the 12 stations' connects_to.
  * Published zones' own hubs (tools/builder/build-zone-maps.mjs) are left alone.
  *
@@ -32,12 +36,14 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { streetVendors } from '../public/js/street-vendors.js?v=dd6cbcb2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = process.env.GSJS_ROOT || join(root, '..', 'glitch-GameServerJS');
 const HUB_DIR = join(root, 'public/assets/maps/hubs');
 const LEGACY = join(root, 'public/assets/maps/hub-56-groddle-forest.json');
 const ECOLOGY = join(root, 'public/assets/content/street-ecology.json');
+const STREET_INDEX = join(root, 'public/assets/streets/index.json');
 const FIELDS = ['store', 'shrine', 'has_subway'];
 
 /** map_stores and map_shrines from inc_data_mapextras_prod.js (data only: two var literals). */
@@ -59,13 +65,15 @@ const g = (tsid) => `G${String(tsid).slice(1)}`;
 /**
  * The icon fields for one map street (pure).
  * @param {string} tsid  the map's L-tsid
- * @param {{ stores: object, ecology: object, subway: Set<string> }} src
+ * @param {{ stores: object, ecology: object, subway: Set<string>, vendors?: Map<string, object[]> }} src
+ *   `ecology` is street-ecology.json's `streets`; `vendors` is js/street-vendors.js streetVendors
+ *   (by default the street spirits of `ecology` alone).
  */
-export function iconFields(tsid, { stores, ecology, subway }) {
+export function iconFields(tsid, { stores, ecology, subway, vendors = streetVendors({ streets: ecology }) }) {
   const row = ecology[g(tsid)] || null;
   const out = {};
   const store = VENDOR_OVERRIDES[tsid] || stores[tsid];
-  if (store && Number(row?.counts?.street_spirit) > 0) out.store = store;
+  if (store && vendors.has(g(tsid))) out.store = store;
   if (row?.giantId) out.shrine = row.giantId;
   if (subway.has(tsid)) out.has_subway = true;
   return out;
@@ -86,10 +94,11 @@ export function patchHubText(text, src) {
 
 export async function sources() {
   const { stores, shrines } = readMapExtras();
-  const ecology = JSON.parse(readFileSync(ECOLOGY, 'utf8')).streets;
+  const eco = JSON.parse(readFileSync(ECOLOGY, 'utf8'));
+  const vendors = streetVendors(eco, JSON.parse(readFileSync(STREET_INDEX, 'utf8')));
   const { SUBWAY_LINE } = await import(pathToFileURL(join(root, 'public/js/subway-line.js')).href);
   const subway = new Set(SUBWAY_LINE.stations.map((s) => s.connects_to).filter(Boolean));
-  return { stores, shrines, ecology, subway };
+  return { stores, shrines, ecology: eco.streets, subway, vendors };
 }
 
 export function hubFiles() {

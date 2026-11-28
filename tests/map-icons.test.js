@@ -48,10 +48,11 @@ describe('map icon data (tools/build-map-icons.mjs)', () => {
     execFileSync(process.execPath, [join(root, 'tools/build-map-icons.mjs'), '--check'], { stdio: 'pipe' });
   });
 
-  it('every hub with the data has its icons: 883 vendors, 861 shrines, 12 subway stations', () => {
+  it('every hub with the data has its icons: 891 vendors, 861 shrines, 12 subway stations', () => {
     const n = { store: 0, shrine: 0, has_subway: 0 };
     for (const h of HUBS) for (const s of h.streets || []) for (const k of Object.keys(n)) if (s[k]) n[k] += 1;
-    assert.deepEqual(n, { store: 883, shrine: 861, has_subway: 12 });
+    // #784: 891 since the vendor NPCs' streets count (the Tool Vendor, Meal Vendor, Helga, scarecrows).
+    assert.deepEqual(n, { store: 891, shrine: 861, has_subway: 12 });
     const withIcons = HUBS.filter((h) => (h.streets || []).some((s) => s.store || s.shrine || s.has_subway));
     assert.ok(withIcons.length >= 39, `${withIcons.length} hubs`);
     // The legacy Groddle Forest copy matches its hub file.
@@ -72,7 +73,7 @@ describe('map icon data (tools/build-map-icons.mjs)', () => {
     assert.equal(find(78, 'Ajaya Bliss').shrine, 'zille');
   });
 
-  it('what the remake has decides: its shrine Giant, a vendor only where a street spirit stands', () => {
+  it('what the remake has decides: its shrine Giant, a vendor only where one stands', () => {
     const subway = new Set(['LSUB']);
     const ecology = {
       GAAA: { counts: { street_spirit: 1 }, giantId: 'cosma' },
