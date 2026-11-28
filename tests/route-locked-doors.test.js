@@ -14,12 +14,12 @@ import { describe, it, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROUTE_TEXT, isRide, regionWayIn, routeNeeds, subwayRides } from '../public/js/map-routes.js?v=c57c0378';
-import { _useStreetGraph, findRoute, keysNow, lockedOnTheWay, reachableStreets, roadsFor, streetGraph } from '../public/js/street-graph.js?v=bd6b69c1';
-import { DOOR_KEYS, DOOR_TEXT, doorKeysHeld } from '../public/js/doors.js?v=f815e7c8';
-import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e7f5eaf9';
+import { ROUTE_TEXT, isRide, regionWayIn, routeNeeds, subwayRides } from '../public/js/map-routes.js?v=1d3a9f36';
+import { _useStreetGraph, findRoute, keysNow, lockedOnTheWay, reachableStreets, roadsFor, streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
+import { DOOR_KEYS, DOOR_TEXT, doorKeysHeld } from '../public/js/doors.js?v=c5d2fa14';
+import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { PAPERS_BADGE } from '../public/js/subway.js?v=ea6921ff';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=7b5bf0c7';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=5ffae68e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 

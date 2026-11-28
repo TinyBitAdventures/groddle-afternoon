@@ -38,8 +38,8 @@
  * #projects-ahead-list, cards [data-project] with [data-step].
  */
 
-import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=03ff4ea2';
-import { featuredTag } from './featured-project.js?v=b43a35c1';
+import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=d13046ef';
+import { featuredTag } from './featured-project.js?v=10433957';
 
 export const PROJECTS_PANEL_ID = 'projects-panel';
 /** G1116: the chip a viewer last picked, kept in this browser only. */

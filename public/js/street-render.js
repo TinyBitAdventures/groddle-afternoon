@@ -23,8 +23,8 @@ import { anchorBottomCentre } from './sprite-feet.js?v=6319b91a';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=e98e50f9';
 import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
-import { buildDoorSprite } from './door-view.js?v=e3e6a489';
-import { visibleDoors } from './doors.js?v=f815e7c8';
+import { buildDoorSprite } from './door-view.js?v=668e9834';
+import { visibleDoors } from './doors.js?v=c5d2fa14';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
 
 const DECO_BASE = 'assets/decos/groddle/';

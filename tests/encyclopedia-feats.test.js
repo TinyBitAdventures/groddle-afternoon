@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { SOLO_FEATS } from '../public/js/solo-feats.js?v=b76b1283';
 import { mpGoals } from '../public/js/feats-mp.js?v=7e321527';
-import { soloNeed } from '../public/js/street-jobs.js?v=e7f5eaf9';
+import { soloNeed } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { denied, pageText } from './player-copy-dev-refs.js';
 import { servedByMinn } from './minn-served.js';
 

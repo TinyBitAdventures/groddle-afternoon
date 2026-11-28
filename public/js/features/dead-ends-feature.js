@@ -25,10 +25,10 @@
  * space of its foot, '' without it), deadEndLast ('left:<tsid>' after using it).
  */
 
-import { DEAD_END_EXIT, DEAD_END_TEXT, deadEndExitSpot, isDeadEndTsid, urReach } from '../dead-ends.js?v=608f6d17';
+import { DEAD_END_EXIT, DEAD_END_TEXT, deadEndExitSpot, isDeadEndTsid, urReach } from '../dead-ends.js?v=43091f00';
 import { STREET_INDEX, isDraftStreet, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
-import { strayWayOut } from '../quest-instance.js?v=061dee3b';
-import { loadStreetGraph, worldRoads } from '../street-graph.js?v=bd6b69c1';
+import { strayWayOut } from '../quest-instance.js?v=dc74ba84';
+import { loadStreetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';

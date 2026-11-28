@@ -73,14 +73,32 @@ export function visibleDoors(street) {
 }
 
 /**
- * Where a door leads, among imported streets.
+ * A door whose connect point was never set: the location XML's x 0, y 0 (report #794's class scan).
+ * Glitch moved you to exactly that point (main.js doStartDoorMove, no default), the target street's
+ * bottom centre, under its floor: the three tower basements' second door up (Hauki Seeks Manor,
+ * Gregarious Towers, Egret Taun Towers) left you 98-102 px under the lobby floor between its end
+ * walls, higher than a new character's 69 px jump.
+ */
+export function doorPointUnset(door) {
+  const c = door?.connect;
+  return Boolean(c) && Number(c.x) === 0 && Number(c.y) === 0;
+}
+
+/**
+ * Where a door leads, among imported streets. A door whose point was never set (doorPointUnset)
+ * arrives where a sibling door to the same street does, when the street has one with its point set.
  * @param {object} door
- * @param {{ current?: string, rng?: () => number }} [opts]
+ * @param {{ current?: string, rng?: () => number, siblings?: object[] }} [opts] siblings: the street's doors
  * @returns {{ street: string, label: string, arrive: {x:number,y:number}|null, random?: boolean }|null}
  */
-export function doorDestination(door, { current = '', rng = Math.random } = {}) {
+export function doorDestination(door, { current = '', rng = Math.random, siblings = [] } = {}) {
   if (door?.connect?.street) {
-    return { street: door.connect.street, label: door.connect.label || door.connect.street, arrive: door.connect.arrive || null };
+    let arrive = door.connect.arrive || null;
+    if (doorPointUnset(door)) {
+      const twin = (siblings || []).find((d) => d && d !== door && d.connect?.street === door.connect.street && d.connect.arrive && !doorPointUnset(d));
+      if (twin) arrive = twin.connect.arrive;
+    }
+    return { street: door.connect.street, label: door.connect.label || door.connect.street, arrive };
   }
   const options = (door?.destinations || []).filter((d) => d.street && d.street !== current);
   if (options.length) {

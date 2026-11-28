@@ -113,7 +113,7 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=a6e5cc07';
+} from '../home-tower.js?v=7940abfd';
 import { textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=bbc76c13';

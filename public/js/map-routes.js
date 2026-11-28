@@ -59,8 +59,8 @@
  * restore a stale one after a later croak).
  */
 
-import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=bd6b69c1';
-import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=f815e7c8';
+import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=d9b504f9';
+import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=c5d2fa14';
 
 /**
  * R11 (G969): the graph and its walks live in js/street-graph.js, closed roads included; these

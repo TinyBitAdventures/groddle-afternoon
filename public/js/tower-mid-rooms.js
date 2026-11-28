@@ -301,7 +301,10 @@ function buildStairs() {
         x: arrival.x,
         y: arrival.y,
         ...DOOR,
-        connect: { tsid: 'LIF5UU8FO3029OK', label: 'Tower St West', x: -37, y: -197, hub_id: '71' },
+        // Report #794: the street door's own point (-37,-197) is 91 px under the tower steps' top
+        // (plat_1303463224268, y -287 to -288 over x -108..-13), with no floor below it, so players
+        // fell into the gutter. The way out stands them on the steps in front of the door.
+        connect: { tsid: 'LIF5UU8FO3029OK', label: 'Tower St West', x: -37, y: -288, hub_id: '71' },
         why: doorWhy,
       },
       {

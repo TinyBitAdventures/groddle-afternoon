@@ -53,7 +53,7 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'yard-verbs.json');
 
 export async function yardVerbsJson() {
-  const { YARD_POOL, YARD_AK_ITEMS } = await import('../public/js/yard-verbs-mp.js?v=dd3bfd21');
+  const { YARD_POOL, YARD_AK_ITEMS } = await import('../public/js/yard-verbs-mp.js?v=0c5a40a9');
   const { ANIMAL_KINSHIP_PACKAGES } = await import('../public/js/animal-kinship.js?v=eaa3a6f2');
   const { ARBOROLOGY_HARVEST, TRANT_META } = await import('../public/js/trants.js?v=cf0fe1a3');
   const { SEASONED_BEANS, SEEDLING_GROW_UPGRADES, SOIL_SKILL_PACKAGES, SOIL_TIMERS } = await import('../public/js/patches.js?v=b0a0e014');
@@ -65,11 +65,11 @@ export async function yardVerbsJson() {
   const arbor = Object.values(ARBOROLOGY_HARVEST).map((r) => `{"skill":${JSON.stringify(r.skillId)},"l":${r.intervalLimit},"b":${r.bonusAmount}}`);
   const dig = Object.entries(SOIL_SKILL_PACKAGES.dig_patch).map(([id, r]) => `{"skill":${JSON.stringify(id === 'no_skill' ? null : id)},"b":${r.bonus_amount}}`);
   const fruit = Object.keys(TRANT_META).sort().map((id) => `${JSON.stringify(id)}:${JSON.stringify(TRANT_META[id].fruitClass)}`);
-  const { STOCK_POOL, STOCK_NODE_CLASSES, STOCK_NODE_VERBS, STOCK_NODE_YIELD, ROCK_RESPAWN_MS } = await import('../public/js/yard-stock-mp.js?v=6e50a1a5');
+  const { STOCK_POOL, STOCK_NODE_CLASSES, STOCK_NODE_VERBS, STOCK_NODE_YIELD, ROCK_RESPAWN_MS } = await import('../public/js/yard-stock-mp.js?v=60d1f78b');
   const { ROCK_CATALOG } = await import('../public/js/mining.js?v=7ecaa572');
   const { RESOURCE_NODE_CATALOG } = await import('../public/js/resource-nodes.js?v=54b94bd4');
   const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=0367f90f');
-  const { LIFESPAN_STEP, MAX_LIFE_STEPS } = await import('../public/js/home-cultivation.js?v=e90ea8c7');
+  const { LIFESPAN_STEP, MAX_LIFE_STEPS } = await import('../public/js/home-cultivation.js?v=ef6775c8');
   const allPool = { ...YARD_POOL, ...STOCK_POOL };
   const pool = Object.keys(allPool).sort().map((key) => `${JSON.stringify(key)}:${allPool[key]}`);
   const rocks = Object.keys(ROCK_CATALOG).sort().map((id) => {
@@ -84,8 +84,8 @@ export async function yardVerbsJson() {
     const regrow = d.regrow ? [d.regrow.minMs, d.regrow.maxMs, d.regrow.stepMs || 1000] : [d.respawnMs, d.respawnMs, 1000];
     return `${JSON.stringify(id)}:{"verb":${JSON.stringify(STOCK_NODE_VERBS[id])},"min":${st.min},"max":${st.max},"initial":${st.initial},"ready":${st.harvestableAt},"after":${st.afterHarvest ?? 'null'},"consume":${st.consume ?? 1},"regrow":[${regrow.join(',')}],"yield":${JSON.stringify(STOCK_NODE_YIELD[id])},"daily":${lim}}`;
   });
-  const { FIREFLY_HIVE } = await import('../public/js/home-cultivation.js?v=e90ea8c7');
-  const { FIREFLY_JAR_FULL } = await import('../public/js/yard-stock-mp.js?v=6e50a1a5');
+  const { FIREFLY_HIVE } = await import('../public/js/home-cultivation.js?v=ef6775c8');
+  const { FIREFLY_JAR_FULL } = await import('../public/js/yard-stock-mp.js?v=60d1f78b');
   const cult = Object.keys(CULTIVATION_CLASSES).sort().filter((id) => ['rock', 'node', 'hive'].includes(CULTIVATION_CLASSES[id].kind)).map((id) => {
     const d = CULTIVATION_CLASSES[id];
     const ns = (d.nodes || []).map((n) => [String(n.classTsid).startsWith('peat_') ? 'peat_1' : n.classTsid, n.dx, n.dy]);
@@ -95,7 +95,7 @@ export async function yardVerbsJson() {
   });
   const { POPULATION_CONTROLS, CROWD_CARDS, YARD_CAP_OURS, YARD_CAP_SCAN } = await import('../public/js/animal-crowding.js?v=50ebbe5d');
   const { HOME_LIMITS } = await import('../public/js/homes-catalog.js?v=0367f90f');
-  const { YARD_SEGMENT_W, HOUSE_LOT_W } = await import('../public/js/home-cultivation.js?v=e90ea8c7');
+  const { YARD_SEGMENT_W, HOUSE_LOT_W } = await import('../public/js/home-cultivation.js?v=ef6775c8');
   const controls = Object.keys(POPULATION_CONTROLS).sort().map((id) => `${JSON.stringify(id)}:[${POPULATION_CONTROLS[id].perWidth},${POPULATION_CONTROLS[id].minMax},${POPULATION_CONTROLS[id].maxMax}]`);
   const cards = CROWD_CARDS.map((c) => `[${JSON.stringify(c.id)},${c.share}]`);
   const crowd = `{"controls":{${controls.join(',')}},"cards":[${cards.join(',')}],"ours":${YARD_CAP_OURS},"scan":${YARD_CAP_SCAN},"street":{"segment":${YARD_SEGMENT_W},"lot":${HOUSE_LOT_W},"left":[${HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS},${HOME_LIMITS.MAX_FRONTYARD_LEFT_SEGMENTS}],"right":[${HOME_LIMITS.START_FRONTYARD_RIGHT_SEGMENTS},${HOME_LIMITS.MAX_FRONTYARD_RIGHT_SEGMENTS}]}}`;

@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FRAME_DT_CAP, assertStreetGeometry, platformYAt, resolveGround } from '../public/js/street-model.js?v=a9a05f9d';
-import { insideBottomRect } from '../public/js/doors.js?v=f815e7c8';
+import { insideBottomRect } from '../public/js/doors.js?v=c5d2fa14';
 import {
   GREETERBOT,
   HALL_TSID,
@@ -30,9 +30,9 @@ import {
   boxToScreen,
   midTowerRoomByTsid,
   midTowerRoomStreet,
-} from '../public/js/tower-mid-rooms.js?v=2dd1122c';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=e84321cb';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=c293ab67';
+} from '../public/js/tower-mid-rooms.js?v=139ffa87';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=eb7d13df';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=004d2cc8';
 import { populationForStreet } from '../public/js/street-ecology.js?v=9ab36ba7';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=687006d3';
 
@@ -191,7 +191,14 @@ describe('Jethimadh Tower: Mid rooms: doors', () => {
     const out = st.doors.find((d) => d.connect.label === 'Tower St West');
     assert.equal(out.connect.street, TOWER_ST_WEST_TSID);
     const tsw = street(TOWER_ST_WEST_TSID).doors[0];
-    assert.ok(Math.abs(out.connect.arrive.x - tsw.x) <= 2 && Math.abs(out.connect.arrive.y - tsw.y) <= 4, 'arrives at the tower door');
+    // #794: in front of the tower door, standing on the steps' top (y -288, 91 px over the door's own
+    // point, which has no floor under it).
+    const tswStreet = street(TOWER_ST_WEST_TSID);
+    const wx = out.connect.arrive.x + tswStreet.bounds.l;
+    const steps = tswStreet.platforms.find((p) => p.id === 'plat_1303463224268');
+    const stepsY = steps.y1 + ((wx - steps.x1) / (steps.x2 - steps.x1)) * (steps.y2 - steps.y1);
+    assert.ok(Math.abs(out.connect.arrive.x - tsw.x) <= 2, 'arrives at the tower door');
+    assert.ok(Math.abs(out.connect.arrive.y + tswStreet.bounds.t - stepsY) <= 1, 'stands on the tower steps');
     const up = st.doors.find((d) => d.connect.label === 'Mezzanine');
     assert.equal(up.connect.street, MEZZANINE_TSID);
     const mz = street(MEZZANINE_TSID);

@@ -44,7 +44,7 @@
  * hallWallTint (hex, once the wall tiles are tinted).
  */
 
-import { insideBottomRect } from '../doors.js?v=f815e7c8';
+import { insideBottomRect } from '../doors.js?v=c5d2fa14';
 import { assignQuest } from '../quests.js?v=bcf79a7d';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
@@ -55,7 +55,7 @@ import {
   STOOT_RETURN,
   boxToScreen,
   midTowerRoomByTsid,
-} from '../tower-mid-rooms.js?v=2dd1122c';
+} from '../tower-mid-rooms.js?v=139ffa87';
 import { touchWords } from '../touch-controls.js?v=8bc690ac';
 import { CLICK_ANYWHERE, HALL, HALL_ART, HALL_ART_ROOT, HALL_BUTTON_CLASS, HALL_WIDGET, WALL_BUTTON } from '../hall-rejected-concepts.js?v=d2d29ad6';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';

@@ -29,7 +29,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=57fecfcb';
-import { loadDecoManifest } from '../street-render.js?v=25ed292f';
+import { loadDecoManifest } from '../street-render.js?v=ab5625ed';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,
@@ -44,8 +44,8 @@ import {
   keyDropDue,
   normalizeDoorState,
   visibleDoors,
-} from '../doors.js?v=f815e7c8';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=e3e6a489';
+} from '../doors.js?v=c5d2fa14';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=668e9834';
 import { anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -147,7 +147,7 @@ function refuse(engine, target, code, msg) {
 function enterDoor(engine, target) {
   const door = target?.door;
   if (!door || pending) return true;
-  const dest = doorDestination(door, { current: engine.streetTsid });
+  const dest = doorDestination(door, { current: engine.streetTsid, siblings: engine.street?.doors });
   // Same-street doors only move the avatar, so they keep working inside a
   // feature instance (Mazza'la Gala's five rooms in a party space).
   const sameStreet = dest?.street && dest.street === engine.streetTsid;

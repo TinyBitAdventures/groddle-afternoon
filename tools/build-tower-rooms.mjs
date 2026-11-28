@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { arrivalInTarget, streetAliases } from '../public/js/location-navigation.js?v=e9221d85';
 import { TOWER_ROOM_DOOR_LINKS } from '../public/js/tower-rooms.js?v=4f1f6af7';
 import { ALL_TOWER_ROOMS, CHALLENGE_ROOM_DOOR_LINKS, anyTowerRoomIndexEntry, anyTowerRoomStreet } from '../public/js/tower-challenge-rooms.js?v=01f1c620';
-import { MID_TOWER_DOOR_LINKS, MID_TOWER_ROOMS, midTowerIndexEntry, midTowerRoomStreet } from '../public/js/tower-mid-rooms.js?v=2dd1122c';
+import { MID_TOWER_DOOR_LINKS, MID_TOWER_ROOMS, midTowerIndexEntry, midTowerRoomStreet } from '../public/js/tower-mid-rooms.js?v=139ffa87';
 import { GWENDOLYN_DOOR_LINKS, GWENDOLYN_ROOMS, room23IndexEntry, room23Street } from '../public/js/gwendolyn-room-23.js?v=918c0f6b';
 
 const ROOMS = [...ALL_TOWER_ROOMS, ...MID_TOWER_ROOMS, ...GWENDOLYN_ROOMS];
@@ -73,6 +73,8 @@ for (const street of rooms.values()) {
     const key = resolveKey(door.connect.tsid);
     door.connect.street = key;
     const arrive = key ? arrivalInTarget(streetFor(key), door.connect.x, door.connect.y) : null;
+    // Report #794: an arrival with no floor under it drops the player out of the world.
+    if (key && !arrive?.snapped) throw new Error(`${street.tsid} ${door.id}: no floor at ${door.connect.x},${door.connect.y} in ${door.connect.tsid}`);
     if (arrive) door.connect.arrive = { x: arrive.x, y: arrive.y };
     else delete door.connect.arrive;
   }
