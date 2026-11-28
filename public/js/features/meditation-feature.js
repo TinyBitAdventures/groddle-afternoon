@@ -101,6 +101,7 @@ import {
   radiatorLine,
 } from '../radiance-mp.js?v=b3137af4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
+import { readVisitScene } from '../neighbours-mp.js?v=292d522f';
 
 export const MEDITATION_FEATURE_ID = 'meditation';
 /** metabolics_get_max_energy: the energy tank (100 plus Energy Tank cards). */
@@ -158,6 +159,16 @@ function levitationPhysics(engine) {
   return { gravity: m.gravity, jump: m.jump };
 }
 
+/**
+ * #762: someone else's home you visit (their street, house floors and Tower floors: a visit scene,
+ * neighbours-mp.js readVisitScene). It is entered as a scene, which the engine counts as a transient
+ * instance, but Glitch's Levitate refused only its puzzle rooms (items/focusing_orb.js 290-306); a
+ * house or a home street was not one of them, for its owner or a visitor.
+ */
+function inHomeVisit(engine) {
+  return Boolean(readVisitScene(engine?.streetTsid));
+}
+
 function verbCtx(engine) {
   return {
     learned: learned(engine),
@@ -167,7 +178,7 @@ function verbCtx(engine) {
     energy: engine.pc.energy,
     tank: tankOf(engine),
     meditating: Boolean(session),
-    unfairPlace: engine.transientInstance(),
+    unfairPlace: engine.transientInstance() && !inHomeVisit(engine),
     nearbyPlayers: mpNearby(engine),
   };
 }
@@ -463,7 +474,9 @@ export function levitateHint(phone = false) {
 function liftInAir() {
   const engine = engineRef;
   if (!engine?.started) return;
-  if (!isLevitating(state, Date.now()) || engine.busy()) return;
+  // #762: at your own home (busy counts home for verbs and panels) and on a visit (a scene) the lift
+  // works as anywhere else: Glitch let you levitate in houses; the room's ceiling keeps you out of the attic.
+  if (!isLevitating(state, Date.now()) || engine.busy({ ignoreHome: true, ignoreInstance: inHomeVisit(engine) })) return;
   const player = engine.player;
   if (!player || player.onGround) return;
   player.vy = Math.min(player.vy, -7.4 * levitationPhysics(engine).jump);
