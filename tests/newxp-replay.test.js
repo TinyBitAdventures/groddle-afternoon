@@ -10,14 +10,14 @@ import { describe, it, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { ISLAND_ARRIVAL, normalizeNewxpSave } from '../public/js/newxp.js?v=eedf8fe3';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=7994b43c';
+import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=c4de1a3c';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=0202173d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
-import { FEATURES } from '../public/js/features/index.js?v=feaa01dc';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b0f96eae';
-import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=f4906188';
+import { FEATURES } from '../public/js/features/index.js?v=ea005e67';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3bbee0e3';
+import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=aa438c70';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { createQuestState } from '../public/js/quests.js?v=ffdab7d9';
+import { createQuestState } from '../public/js/quests.js?v=99a57071';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -28,7 +28,7 @@ import {
   replayGrants,
   replayOwnedCards,
   replayStage,
-} from '../public/js/newxp-replay.js?v=9acaab3e';
+} from '../public/js/newxp-replay.js?v=aca7781f';
 
 const root = join(import.meta.dirname, '..');
 const HECHEY = 'GLI2V0UN7RD1T2J';
@@ -138,10 +138,15 @@ describe('Back to Gentle Island (a skipped tutorial played later, once)', () => 
     }
   });
 
-  it('a skipper is offered it; a finisher, a player in the tutorial and a save that never started are not', () => {
+  it('a skipper and a save with no tutorial record are offered it; a finisher and a player in the tutorial are not', () => {
     const engine = stubEngine();
     assert.equal(offered(engine), true, 'skipped');
-    for (const status of ['done', 'active', 'off']) {
+    // #770 (Austin 2026-11-28, "folks which skipped"): saves made before the tutorial existed.
+    __newxpTest.save = normalizeNewxpSave({ status: 'off' });
+    assert.equal(offered(engine), true, 'off');
+    assert.equal(replayEligible(undefined, engine.questState), true, 'no record at all');
+    assert.equal(replayEligible({}, engine.questState), true, 'no status');
+    for (const status of ['done', 'active']) {
       __newxpTest.save = normalizeNewxpSave({ status, stage: status === 'done' ? 'done' : 'island' });
       assert.equal(offered(engine), false, status);
       assert.equal(host.query('questCustomGate', REPLAY_GATE, REPLAY_QUEST_ID, engine), false, status);
@@ -258,12 +263,153 @@ describe('Back to Gentle Island (a skipped tutorial played later, once)', () => 
     assert.deepEqual(kept.replay, { was: 'skipped', from: { tsid: HECHEY, x: 10, y: 20 }, at: 5 });
     assert.equal(normalizeNewxpSave({}).replay, null);
     assert.deepEqual(normalizeNewxpSave({ replay: { was: 'done', from: { tsid: 5 } } }).replay, { was: 'skipped', from: null, at: 0 });
+    assert.equal(normalizeNewxpSave({ status: 'paused' }).status, 'paused');
+    assert.equal(normalizeNewxpSave({ replay: { was: 'paused' } }).replay.was, 'paused');
+  });
+});
+
+/**
+ * #770 (Austin 2026-11-28: "Turn it into a quest they can resume."): a save loaded with the island
+ * stage under way but off Gentle Island used to be pulled back to the island arrival on every load
+ * (runIsland). It now waits there, paused at its step, and Back to Gentle Island takes it back to
+ * that step when the player chooses.
+ */
+describe('#770: an island stage left off the island is a quest to resume', () => {
+  // A live-shaped save: the rock's bag quest given, the first hand dealt.
+  const MID = {
+    status: 'active', stage: 'island', island: 'quest_given', skill: 'animalkinship_1', homeStyle: 'firebog',
+    upgrades: ['walk_speed_1', 'jump_1', 'walk_speed_2', 'jump_2', 'mappery'], flags: ['currants_revealed', 'island_currants'],
+    stageAt: { clouds: 1, training1: 2, training2: 3, house: 4, skill: 5 },
+  };
+  before(async () => {
+    await loadContentCatalogsFromDir(join(root, 'public/assets/content'));
+  });
+  beforeEach(() => {
+    __newxpTest.resetLeave();
+    __newxpTest.resetPause();
+  });
+  afterEach(() => {
+    __newxpTest.save = normalizeNewxpSave({ status: 'off' });
+  });
+
+  /** A reload: the save restored, then the first street (the saved spot) entered before the game starts. */
+  function load(slice, engineExtra = {}, tsid = HECHEY) {
+    const engine = stubEngine({ started: false, streetTsid: tsid, ...engineExtra });
+    newxpFeature.restore(JSON.parse(JSON.stringify(slice)));
+    newxpFeature.onStreetEnter({ tsid }, engine);
+    engine.started = true;
+    return engine;
+  }
+
+  it('a reload off the island pauses the tutorial where it is, keeping its step, cards and flags (no pull back)', () => {
+    const engine = load(MID);
+    const save = __newxpTest.save;
+    assert.equal(save.status, 'paused');
+    assert.equal(save.stage, 'island');
+    assert.equal(save.island, 'quest_given', 'the step it reached');
+    assert.deepEqual(save.upgrades, MID.upgrades);
+    assert.deepEqual(save.flags, MID.flags);
+    assert.ok(save.stageAt.island > 0, 'the site\'s stage:island gate still reads it');
+    // Not resumed: nothing moves the player, no tutorial holds.
+    newxpFeature.onTick(16, Date.now(), engine);
+    assert.deepEqual(engine.entered, [], 'no trip back to the island');
+    assert.equal(newxpFeature.holdQuestOffers(engine), null);
+    assert.equal(newxpFeature.homeTripGate(), null);
+    assert.equal(newxpFeature.holdFeatCards(engine), null);
+    assert.equal(engine.data.newxpPaused, 'tutorial:quest_given');
+  });
+
+  it('on the island, at home on the go-home step, or past the Exit, a reload carries on as before', () => {
+    load(MID, {}, GENTLE_ISLAND.progress_way);
+    assert.equal(__newxpTest.save.status, 'active', 'on the island');
+    __newxpTest.resetPause();
+    load({ ...MID, island: 'go_home' }, { homeContext: () => ({ inHome: true }) }, 'RH_HOME_EXT');
+    assert.equal(__newxpTest.save.status, 'active', 'at home where the island sent them');
+    __newxpTest.resetPause();
+    load({ ...MID, island: 'exited', exit: { tsid: HECHEY, x: 0 } });
+    assert.equal(__newxpTest.save.status, 'active', 'exited: its 15 s on a street ends it');
+    // At home before the go-home step (a trip home from before #770's gate): paused.
+    __newxpTest.resetPause();
+    load(MID, { homeContext: () => ({ inHome: true }) }, 'RH_HOME_EXT');
+    assert.equal(__newxpTest.save.status, 'paused');
+    assert.equal(islandPauseDue(normalizeNewxpSave(MID), { tsid: '' }), false, 'no street known yet');
+  });
+
+  it('the paused save is offered Back to Gentle Island, which lands it on the island at its step, not the start', () => {
+    const engine = load(MID);
+    assert.equal(offered(engine), true);
+    const res = take(engine);
+    assert.equal(res.refused, '');
+    const save = __newxpTest.save;
+    assert.equal(save.status, 'active');
+    assert.equal(save.island, 'quest_given', 'resumed at its step');
+    assert.deepEqual(save.upgrades, MID.upgrades, 'cards kept');
+    assert.deepEqual(save.flags, MID.flags, 'finds and the 978 flag kept: nothing pays twice');
+    assert.equal(save.skill, 'animalkinship_1');
+    assert.deepEqual(save.replay, { was: 'paused', from: { tsid: HECHEY, x: 1234, y: 568 }, at: save.replay.at });
+    assert.deepEqual(engine.entered.at(-1), { tsid: ISLAND_ARRIVAL.tsid, spawnX: ISLAND_ARRIVAL.x, spawnY: ISLAND_ARRIVAL.y, quiet: true, bypassFeatureGates: true });
+    assert.equal(engine.data.newxpReplay, 'resume:quest_given');
+    assert.equal(newxpFeature.holdQuestOffers(engine), true, 'the tutorial\'s holds again');
+  });
+
+  it('Leave pauses it again at the step it reached; Try it resumes there; a reload off the island does the same', async () => {
+    const engine = load(MID);
+    take(engine);
+    __newxpTest.save = { ...__newxpTest.save, island: 'bags_done' };
+    assert.equal(await __newxpTest.leaveReplay(engine), true);
+    assert.equal(__newxpTest.save.status, 'paused');
+    assert.equal(__newxpTest.save.island, 'bags_done');
+    assert.ok(listDeclinedOffers(engine.questState).some((r) => r.classTsid === REPLAY_QUEST_ID), 'in the log with Try it');
+    take(engine);
+    assert.equal(__newxpTest.save.status, 'active');
+    assert.equal(__newxpTest.save.island, 'bags_done');
+    // A reload mid-try, standing off the island: the try ends as Leave ends it, without the trip.
+    const slice = newxpFeature.save();
+    __newxpTest.resetPause();
+    const again = stubEngine({ started: false, questState: engine.questState });
+    newxpFeature.restore(slice);
+    newxpFeature.onStreetEnter({ tsid: HECHEY }, again);
+    assert.equal(__newxpTest.save.status, 'paused');
+    assert.equal(__newxpTest.save.replay, null);
+    assert.equal(__newxpTest.save.island, 'bags_done');
+    assert.equal(__newxpTest.reconcileReplay(again), true, 'the quest goes back to Try it');
+    assert.equal(again.entered.length, 0);
+  });
+
+  it('finishing a resumed tutorial pays On to the Big Time and the twig once, and completes the quest once', async () => {
+    const engine = load(MID);
+    take(engine);
+    const before = engine.pc.currants;
+    await __newxpTest.finishLeaveQuest(engine);
+    assert.equal(engine.pc.currants, before + 500);
+    assert.equal(countItem(engine.inv, 'greeter_twig'), 1);
+    assert.equal(__newxpTest.save.status, 'done');
+    assert.deepEqual(engine.counters.at(-1), [REPLAY_DONE_COUNTER, 1]);
+    routeQuestEvent(engine.questState, REPLAY_DONE_COUNTER, 1, offerCtx(engine));
+    assert.equal(turnInQuest(engine.questState, REPLAY_QUEST_ID, engine.pc, offerCtx(engine)).ok, true);
+    assert.equal(offered(engine), false);
+    await __newxpTest.finishLeaveQuest(engine);
+    assert.equal(engine.pc.currants, before + 500, 'nothing twice');
+    assert.equal(countItem(engine.inv, 'greeter_twig'), 1);
+  });
+
+  it('paused with On to the Big Time already in the log: not offered; 15 s on a street ends the tutorial', async () => {
+    const engine = load({ ...MID, island: 'leaving' });
+    acceptOffer(engine.questState, 'leave_gentle_island', offerCtx(engine));
+    assert.equal(__newxpTest.save.status, 'paused');
+    assert.equal(offered(engine), false);
+    const t0 = Date.now();
+    __newxpTest.leaveFlagTick(engine, t0);
+    __newxpTest.leaveFlagTick(engine, t0 + 16000);
+    for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0));
+    assert.equal(__newxpTest.save.status, 'done');
+    assert.ok(engine.questState.completed.includes('leave_gentle_island'));
   });
 });
 
 it('Back to Gentle Island is offered before the other waiting offers (review rtutq: 16 offers ahead)', async () => {
-  const { pendingQuestOffers } = await import('../public/js/quest-offers.js?v=f4906188');
-  const { REPLAY_QUEST } = await import('../public/js/newxp-replay.js?v=9acaab3e');
+  const { pendingQuestOffers } = await import('../public/js/quest-offers.js?v=aa438c70');
+  const { REPLAY_QUEST } = await import('../public/js/newxp-replay.js?v=aca7781f');
   assert.equal(REPLAY_QUEST.offerFirst, true);
   const src = (await import('node:fs')).readFileSync(new URL('../public/js/quest-offers.js', import.meta.url), 'utf8');
   assert.match(src, /Number\(b\.emergency\) - Number\(a\.emergency\) \|\|\n\s*Number\(!!b\.def\.offerFirst\) - Number\(!!a\.def\.offerFirst\)/);

@@ -699,6 +699,43 @@ export function homeTripOpen(save) {
   return save.stage === 'island' && ISLAND_STEPS.indexOf(save.island) >= ISLAND_STEPS.indexOf('go_home');
 }
 
+/**
+ * #770 (Austin 2026-11-28: "Turn it into a quest they can resume."): a save loaded with the island
+ * stage under way but standing off Gentle Island (not in a scene, not at home on the island's
+ * go-home or later steps) is paused there instead of pulled back to the island. A reload used to
+ * send it back (runIsland's arrival); now the tutorial waits as status 'paused', keeping its step,
+ * cards and flags, and Back to Gentle Island (js/newxp-replay.js) takes the player back to that
+ * step when they choose. Glitch had no such case: a player left the island only through its Exit
+ * (newbie_island.js 9-22 held the rest), so this is ours. `exited` is never paused: its 15 s on any
+ * street ends the tutorial (leaveFlagTick).
+ */
+export function islandPauseDue(save, { tsid = '', inHome = false } = {}) {
+  if (save?.status !== 'active' || save.stage !== 'island' || save.island === 'exited') return false;
+  const here = String(tsid || '');
+  if (!here || GENTLE_ISLAND_TSIDS.includes(here) || isNewxpSceneTsid(here)) return false;
+  // At home on the go-home step or after it: where the island sent them (homeWrapUp, offerLeave).
+  if (inHome && homeTripOpen(save)) return false;
+  return true;
+}
+
+/**
+ * PURE: the record paused off the island (islandPauseDue). A try of Back to Gentle Island ends back
+ * on the status it began from, as Leave does (its quest goes back to Try it: reconcileReplay); the
+ * tutorial's own run becomes 'paused'. Either way the step and everything found so far stay, and
+ * stageAt keeps the island (the site's stage:island gate, LedgerMath tutorialGate).
+ */
+export function pauseOffIsland(save, now = Date.now()) {
+  const next = normalizeNewxpSave(save);
+  markStage(next, 'island', now);
+  if (next.replay) {
+    next.status = next.replay.was;
+    next.replay = null;
+  } else {
+    next.status = 'paused';
+  }
+  return next;
+}
+
 /** #770: the line for a trip home the tutorial refuses (plain, short). */
 export const HOME_TRIP_REFUSED = "You can't go home yet. Follow the tutorial for now.";
 
@@ -716,7 +753,8 @@ export function tutorialNameDefault(boot = globalThis.GRODDLE_MP_BOOT) {
 
 export function normalizeNewxpSave(seed = {}) {
   const s = seed && typeof seed === 'object' ? seed : {};
-  const status = ['off', 'active', 'done', 'skipped'].includes(s.status) ? s.status : 'off';
+  // 'paused': the island stage left off the island (#770, islandPauseDue), finished from Back to Gentle Island.
+  const status = ['off', 'active', 'done', 'skipped', 'paused'].includes(s.status) ? s.status : 'off';
   const stage = STAGES.includes(s.stage) ? s.stage : 'clouds';
   return {
     v: NEWXP_SAVE_VERSION,
@@ -753,7 +791,7 @@ function normalizeReplay(raw) {
     ? { tsid: raw.from.tsid.replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), x: Number.isFinite(raw.from.x) ? raw.from.x : null, y: Number.isFinite(raw.from.y) ? raw.from.y : null }
     : null;
   return {
-    was: ['skipped', 'off'].includes(raw.was) ? raw.was : 'skipped',
+    was: ['skipped', 'off', 'paused'].includes(raw.was) ? raw.was : 'skipped',
     from,
     at: Number.isFinite(raw.at) ? raw.at : 0,
   };

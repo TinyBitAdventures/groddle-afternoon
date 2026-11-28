@@ -139,7 +139,9 @@ import {
   TUTORIAL_NAME_MAX,
   homeTripOpen,
   HOME_TRIP_REFUSED,
-} from '../newxp.js?v=eedf8fe3';
+  islandPauseDue,
+  pauseOffIsland,
+} from '../newxp.js?v=c4de1a3c';
 import { countWords } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=4d75aec0';
@@ -147,8 +149,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=92206051';
 import { soundForQuoin } from '../sound-moments.js?v=3e66996f';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=ffdab7d9';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f4906188';
+import { assignQuest, completeQuest } from '../quests.js?v=99a57071';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=aa438c70';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -159,15 +161,15 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=9acaab3e';
-import { getQuestCatalog } from '../content-catalogs.js?v=b0f96eae';
+} from '../newxp-replay.js?v=aca7781f';
+import { getQuestCatalog } from '../content-catalogs.js?v=3bbee0e3';
 import { locationEventsApi } from './location-events-feature.js?v=1c5b6340';
 import * as kit from '../quest-rooms/kit.js?v=3f5f3b56';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=71c5d2dc';
 import { upgradeSource } from '../sprite-hires.js?v=c1bcff21';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=4858876d';
-import { HOME_MACHINE } from '../home-ticket.js?v=47d10c75';
+import { HOME_MACHINE } from '../home-ticket.js?v=ba56037b';
 import { createAnimalState } from '../animals.js?v=bdc22637';
 import {
   AK_ANIMALS,
@@ -215,6 +217,8 @@ ensureItem('bag_generic', { label: 'Generic Bag', desc: 'An honest, unpretentiou
 
 let save = normalizeNewxpSave();
 let hadSave = false;
+/** #770: the off-island pause was looked at for this load (pauseAway). */
+let pauseChecked = false;
 let engineRef = null;
 let token = 0;
 let run = null; // per-stage runtime: { stage, layout, views, quoins, pickups, npcs, data }
@@ -3242,7 +3246,8 @@ async function finishLeaveQuest(engine) {
     addItem(engine.inv, 'greeter_twig', 1);
     engine.pushActivity(LINES.relic.replace(/<[^>]+>/g, ''));
   }
-  if (active()) {
+  // #770: a tutorial paused off the island with On to the Big Time in its log ends here too.
+  if (active() || save.status === 'paused') {
     save.status = 'done';
     save.stage = 'done';
     save.doneAt = Date.now();
@@ -3939,6 +3944,21 @@ function startReplay(engine) {
   const from = tsid && !isNewxpSceneTsid(tsid) && !engine.homeContext?.().inHome
     ? { tsid, x: Number.isFinite(p?.x) ? Math.round(p.x) : null, y: Number.isFinite(p?.y) ? Math.round(p.y) : null }
     : null;
+  // #770: a tutorial paused off the island picks up at the step it reached, with its cards, flags,
+  // skill and quests as they were; the island's own steps pay what they pay, once (their flags and
+  // the quest log), and replayPlan keeps the bags and the twig from coming twice.
+  if (save.status === 'paused' && save.stage === 'island') {
+    save.status = 'active';
+    save.replay = { was: 'paused', from, at: Date.now() };
+    save.exit = null;
+    save.doneAt = 0;
+    engine.stopFollowing?.();
+    engine.closeMap?.();
+    engine.setData('newxpReplay', `resume:${save.island}`);
+    engine.save();
+    beginStage(engine, 'island');
+    return;
+  }
   const was = save.status === 'off' ? 'off' : 'skipped';
   const skills = engine.learnedSkills || [];
   const stage = replayStage(skills);
@@ -4013,6 +4033,27 @@ async function leaveReplay(engine) {
   engine.toast(REPLAY_TEXT.left, 5000);
   engine.pushActivity(REPLAY_TEXT.left);
   engine.updateHud?.();
+  return true;
+}
+
+/**
+ * #770: a save loaded off Gentle Island with the island stage under way is paused there
+ * (js/newxp.js islandPauseDue / pauseOffIsland), not pulled back: Back to Gentle Island is the way
+ * back, at the step it reached. A try of the quest ends as Leave ends it, without the trip.
+ * Once per load, before the tutorial would resume.
+ */
+function pauseAway(engine, tsid = engine?.streetTsid) {
+  if (pauseChecked || pendingStage) return false;
+  if (engine?.param?.('fresh') != null || engine?.param?.('resetgame') != null) return false;
+  if (!tsid) return false;
+  pauseChecked = true;
+  if (!islandPauseDue(save, { tsid, inHome: tsid === HOME_STREET_TSID || Boolean(engine.homeContext?.()?.inHome) })) return false;
+  const was = save.replay ? 'replay' : 'tutorial';
+  save = pauseOffIsland(save);
+  // On to the Big Time is the rock's to offer again on the try (leaveReplay does the same).
+  if (was === 'replay' && engine.questState?.active) delete engine.questState.active.leave_gentle_island;
+  engine.setData?.('newxpPaused', `${was}:${save.island}`);
+  engine.save?.();
   return true;
 }
 
@@ -4174,6 +4215,8 @@ export const newxpFeature = {
 
   onStreetEnter(street, engine) {
     if (!engine.started && !hadSave && !engine.param('autostart') && !engine.param('newxp')) showStartCard(engine);
+    // #770: a save loaded off the island mid-island-stage waits there (pauseAway), so it is not resumed.
+    if (!engine.started && hadSave && !engine.param('newxp')) pauseAway(engine, street?.tsid);
     if (!engine.started && hadSave && !engine.param('autostart') && !engine.param('newxp')
       && shouldResume(save, { fresh: engine.param('fresh') != null, resetgame: engine.param('resetgame') != null })) resumeOnReload(engine);
     if (active() && save.stage === 'island' && run && !isNewxpSceneTsid(street?.tsid)) islandEnter(engine);
@@ -4228,6 +4271,7 @@ export const newxpFeature = {
     if (!engine.started) return;
     if (!resumeChecked) {
       resumeChecked = true;
+      pauseAway(engine);
       reconcileReplay(engine);
       if (pendingStage) {
         const stage = pendingStage;
@@ -4625,4 +4669,6 @@ export const __newxpTest = {
   leaveReplay,
   reconcileReplay,
   finishLeaveQuest,
+  pauseAway,
+  resetPause() { pauseChecked = false; },
 };

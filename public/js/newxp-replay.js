@@ -14,11 +14,15 @@
  * Who is offered it: a save whose tutorial record says skipped (newxp status 'skipped'). Only solo
  * can skip: the start card's "Skip to Ur" and the Tutorial card's "Skip tutorial"
  * (features/newxp-feature.js); multiplayer has had no skip since 2026-10-26 (G334), before the
- * public launch. A save that finished (status 'done') or is still in it ('active') never is, and
- * 'off' (a save from before the tutorial, or a QA or autostart route that never saw the start
- * card) is left out too.
+ * public launch. Also (Austin 2026-11-28, #770): a save with no tutorial record ('off': made before
+ * the tutorial existed, or a QA or autostart route that never saw the start card), and a tutorial
+ * paused off the island ('paused', js/newxp.js islandPauseDue), which the quest resumes at the step
+ * it reached (unless On to the Big Time is already in its log: its 15 s on a street ends it). A save
+ * that finished (status 'done') or is in it now ('active') never is.
  *
- * Where it starts: Gentle Island, from its first step (the Magic Rock on Surveyor's Stroll). The
+ * Where it starts: a paused tutorial at the step it reached (features/newxp-feature.js startReplay:
+ * its cards, flags and quests as they were). Otherwise Gentle Island, from its first step (the
+ * Magic Rock on Surveyor's Stroll). The
  * scenes before it (the clouds and the two training rooms) teach walking and jumping and sell the
  * walk and jump cards, which a skipper was given on skipping (newxp.js SKIP_TUTORIAL_CARDS); a
  * solo save already owns the other tutorial cards (imagination.js STARTER_UPGRADES). A skipper who
@@ -47,15 +51,18 @@
  *
  * A way out: Leave (on the Tutorial card or the quest's log card) ends the try, puts the player
  * back where they took the quest and puts the quest back in the log, not started, with Try it;
- * the record goes back to skipped. What was found or earned on the way is kept, and the flags
- * keep it from coming twice.
+ * the record goes back to what it was (skipped, off or paused; a paused one keeps the step it got
+ * to). What was found or earned on the way is kept, and the flags keep it from coming twice. A
+ * reload off the island ends a try the same way, without moving the player (js/newxp.js
+ * pauseOffIsland).
  *
  * Counting skippers online (read-only, for the lead): a character's save on the site
  * (groddle/v1/save, the playerState JSON) holds systems.features.newxp.status: 'skipped' is a
- * skipper, 'off' never started it, 'active' is in it now, 'done' finished.
+ * skipper, 'off' never started it, 'active' is in it now, 'paused' left the island partway
+ * (#770), 'done' finished.
  */
 
-import { FIRST_SKILLS, NEWXP_UPGRADES } from './newxp.js?v=eedf8fe3';
+import { FIRST_SKILLS, NEWXP_UPGRADES } from './newxp.js?v=c4de1a3c';
 
 export const REPLAY_QUEST_ID = 'newxp_back_to_gentle_island';
 /** The custom_code prerequisite the newxp feature answers (features/newxp-feature.js). */
@@ -68,8 +75,8 @@ export const REPLAY_BAGS = 2;
 /** Every word the quest says (plain, short, no em dashes; the Magic Rock's voice: "Kid, ..."). */
 export const REPLAY_TEXT = Object.freeze({
   title: 'Back to Gentle Island',
-  desc: 'Go back to Gentle Island and finish the tutorial you skipped.',
-  offer: 'Psst. Kid. You skipped Gentle Island, didn\'t you?<split butt_txt="Maybe I did" />No shame in it. But the island has a few things worth seeing, and it is not too late.<split butt_txt="Such as?" />A trip home, a little something from the rock, and the proper way off the island. Go back and finish it. You can leave partway and pick it up again later.',
+  desc: 'Go back to Gentle Island and finish the tutorial.',
+  offer: 'Psst. Kid. You never finished Gentle Island, did you?<split butt_txt="Not quite" />No shame in it. But the island has a few things worth seeing, and it is not too late.<split butt_txt="Such as?" />A trip home, a little something from the rock, and the proper way off the island. Go back and finish it. If you got partway, you pick up where you left off. You can leave and come back to it later.',
   accept: 'Take me back',
   completion: 'That is the whole island done, kid. Now you have really seen it.',
   requirement: 'Finish the tutorial on Gentle Island',
@@ -118,7 +125,7 @@ export const REPLAY_QUEST = Object.freeze({
   movesOnStart: true,
   hasCanOffer: true,
   offerTriggers: Object.freeze([Object.freeze({ type: 'prerequisites' })]),
-  offerNote: 'ours (Austin 2026-11-28): the Magic Rock offers it to a player who skipped the tutorial',
+  offerNote: 'ours (Austin 2026-11-28): the Magic Rock offers it to a player who skipped the tutorial, never had it, or left it partway off the island (#770)',
   solo: true,
   ours: true,
 });
@@ -131,9 +138,18 @@ export function withReplayQuest(catalog) {
 
 const completed = (questState, id) => Array.isArray(questState?.completed) && questState.completed.includes(id);
 
-/** PURE: is this save offered the quest now? Only a skipper who has not done it (status 'skipped'). */
+/** The statuses offered the quest: a skipper, a save with no tutorial record, a tutorial paused off the island. */
+export const REPLAY_STATUSES = Object.freeze(['skipped', 'off', 'paused']);
+
+/**
+ * PURE: is this save offered the quest now? A skipper, a save with no tutorial record or one paused
+ * off the island (#770), who has not done it. A paused save with On to the Big Time in its log is
+ * not: 15 s on any street ends its tutorial (features/newxp-feature.js leaveFlagTick).
+ */
 export function replayEligible(save, questState) {
-  return save?.status === 'skipped' && !completed(questState, REPLAY_QUEST_ID);
+  const status = save?.status || 'off';
+  if (!REPLAY_STATUSES.includes(status) || completed(questState, REPLAY_QUEST_ID)) return false;
+  return !(status === 'paused' && questState?.active?.leave_gentle_island);
 }
 
 /** PURE: where the try starts: the island, or the rock's skill pick for a save that knows no first skill. */

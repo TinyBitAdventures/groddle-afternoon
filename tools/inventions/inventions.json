@@ -7042,10 +7042,10 @@
   },
   {
    "id": "ours-back-to-gentle-island",
-   "title": "Back to Gentle Island: a quest that lets a player who skipped the tutorial play it later, once",
+   "title": "Back to Gentle Island: a quest that lets a player who skipped, never had or left the tutorial partway finish it, once",
    "kind": "content",
    "status": "kept",
-   "ruling": "Austin 2026-11-28 (in chat): players who skipped the tutorial can complete it once, as a quest",
+   "ruling": "Austin 2026-11-28 (in chat): players who skipped the tutorial can complete it once, as a quest; #770 (Groddle Calls 28 Nov): \"Turn it into a quest they can resume.\" for a tutorial left off the island, and saves with no tutorial record are offered it too",
    "where": [
     {
      "file": "public/js/newxp-replay.js",
@@ -7062,9 +7062,21 @@
     {
      "file": "public/js/content-catalogs.js",
      "symbol": "withReplayQuest"
+    },
+    {
+     "file": "public/js/newxp.js",
+     "symbol": "islandPauseDue"
+    },
+    {
+     "file": "public/js/newxp.js",
+     "symbol": "pauseOffIsland"
+    },
+    {
+     "file": "public/js/features/newxp-feature.js",
+     "symbol": "pauseAway"
     }
    ],
-   "why": "Austin 2026-11-28: players who skipped the tutorial should be able to complete it, as a quest, once. Glitch had no skip a player could choose (players/player.js onCreate 1193-1218: skip_entire_intro and skip_newux were testing flags) and never ran the tutorial twice (inc_newxp.js newxpComplete sets has_done_intro); a finished player back on Gentle Island only heard newxpReturnToGentleIsland. Ours: the Magic Rock offers Back to Gentle Island to a save whose tutorial record is skipped (solo's Skip to Ur and Skip tutorial; multiplayer has no skip), it starts the island from its first step (the rock's skill pick for a save that knows no first skill) with the tutorial's holds, gives only what the player never got (bags quest given finished when two bags are held, no second Greeter Twig, home only when none, On to the Big Time only if never done, cards only if not owned), completes once (record done and quest not repeatable), and Leave puts the player back where they took it with the quest back in the log (Try it). Our words, in the rock's voice.",
+   "why": "Austin 2026-11-28: players who skipped the tutorial should be able to complete it, as a quest, once. Glitch had no skip a player could choose (players/player.js onCreate 1193-1218: skip_entire_intro and skip_newux were testing flags) and never ran the tutorial twice (inc_newxp.js newxpComplete sets has_done_intro); a finished player back on Gentle Island only heard newxpReturnToGentleIsland. Ours: the Magic Rock offers Back to Gentle Island to a save whose tutorial record is skipped (solo's Skip to Ur and Skip tutorial; multiplayer has no skip), it starts the island from its first step (the rock's skill pick for a save that knows no first skill) with the tutorial's holds, gives only what the player never got (bags quest given finished when two bags are held, no second Greeter Twig, home only when none, On to the Big Time only if never done, cards only if not owned), completes once (record done and quest not repeatable), and Leave puts the player back where they took it with the quest back in the log (Try it). Our words, in the rock's voice. #770 (Austin 2026-11-28, \"Turn it into a quest they can resume.\"): a save loaded with the island stage under way but off Gentle Island (not at home on the go-home step or later, not past the Exit) is no longer pulled back to the island on load; its record becomes 'paused' at the step it reached, and the same quest takes it back to that step with its cards, flags and quests as they were (rewards once: the island's flags, the quest log and the replay plan). Leave pauses it again at its step; a reload off the island ends a try as Leave does, without the trip. A paused save with On to the Big Time in its log is not offered it: its 15 s on any street ends the tutorial. Saves with no tutorial record ('off', made before the tutorial) are offered it too. Glitch had no such case: a player left the island only through its Exit (newbie_island.js 9-22).",
    "rows": []
   },
   {

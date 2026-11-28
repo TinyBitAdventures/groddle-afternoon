@@ -126,7 +126,7 @@ import {
   streakCheck,
   takeHeldNotices,
   takePending,
-} from '../solo-feats.js?v=2224a7a6';
+} from '../solo-feats.js?v=b76b1283';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
 import {
   capHeld,
@@ -142,10 +142,10 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=ac100a70';
+} from '../feat-owed.js?v=40cc4d8c';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { GIANTS } from '../shrines.js?v=a2d24d2b';
+import { GIANTS } from '../shrines.js?v=378cb742';
 import {
   MP_DONATIONS,
   MP_TEXT,
@@ -163,7 +163,7 @@ import {
   runFromServer,
   vogFor,
   youLine,
-} from '../feats-mp.js?v=e1fc8239';
+} from '../feats-mp.js?v=7e321527';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */
