@@ -468,7 +468,7 @@ describe('Groddle extension: accounts (groddle-afternoon-site)', { skip: skipWit
 
   it('reads and writes only the signed-in caller\'s rows, with the version check in the write itself', () => {
     const save = src('MultiplayerSave.php');
-    assert.match(save, /UPDATE \{\$table\} SET data = \?, version = version \+ 1, updated_at = \?, writer = \?, seq = \? WHERE user_id = \? AND version = \?/);
+    assert.match(save, /UPDATE \{\$table\} SET data = \?, level = \?, version = version \+ 1, updated_at = \?, writer = \?, seq = \? WHERE user_id = \? AND version = \?/);
     assert.match(save, /'groddle_save_elsewhere'[^;]*409/);
     assert.match(save, /INSERT IGNORE INTO \{\$table\}/);
     assert.match(save, /'groddle_save_conflict'[^;]*409/);

@@ -400,7 +400,8 @@ describe('only characters from level 5 are public (Austin 2026-10-26)', () => {
     const prof = readFileSync(join(SITE_DIR, 'src/Profiles.php'), 'utf8');
     const pages = readFileSync(join(SITE_DIR, 'src/PlayerPages.php'), 'utf8');
     assert.match(prof, /public const LISTED_LEVEL = 5;/);
-    assert.match(pages, /AND " \. Profiles::levelSql\('s'\) \. ' >= ' \. Profiles::LISTED_LEVEL;/);
+    // By the level stored beside each save (perfk: never parsed out of every save per view).
+    assert.match(pages, /JOIN \{\$saves\} s ON s\.user_id = c\.user_id AND s\.level >= " \. Profiles::LISTED_LEVEL;/);
     assert.match(pages, /if \(\$facts\['level'\] < Profiles::LISTED_LEVEL && \$reader !== \$id\) \{\n\s+return null;/, 'shown(), the profile\'s rule (G1326)');
     assert.match(pages, /if \(!\$listed && \$this->minn->reader->userId !== \(int\) \$id\) \{\n\s+throw new RouteMiss\(\);/);
     assert.match(pages, /!\$listed \? 'private, no-store'/);
@@ -423,7 +424,8 @@ describe('a profile\'s pages: skills, badges and buddies (G338, Glitch\'s /profi
   it('lists only buddies who are public, and never one who ignores the player or whom they ignore', () => {
     const src = pages();
     const fn = src.slice(src.indexOf('private function buddies('), src.indexOf('private function skillCatalog('));
-    assert.match(fn, /JOIN ' \. \$db->table\(MultiplayerSave::TABLE\) \. ' s ON s\.user_id = b\.buddy_id AND ' \. Profiles::levelSql\('s'\) \. ' >= ' \. Profiles::LISTED_LEVEL/);
+    assert.match(fn, /JOIN ' \. \$db->table\(MultiplayerSave::TABLE\) \. ' s ON s\.user_id = b\.buddy_id AND s\.level >= ' \. Profiles::LISTED_LEVEL/);
+    assert.match(fn, /MultiplayerSave::fillLevels\(\$db\);/, 'saves from before the stored level get theirs first');
     assert.match(fn, /JOIN " \. \$db->table\(Characters::TABLE\) \. ' c ON c\.user_id = b\.buddy_id/);
     assert.match(fn, /NOT EXISTS \(SELECT 1 FROM \{\$ignores\} i WHERE \(i\.user_id = b\.buddy_id AND i\.ignored_id = b\.user_id\) OR \(i\.user_id = b\.user_id AND i\.ignored_id = b\.buddy_id\)\)/);
     assert.match(fn, /WHERE b\.user_id = \?/);
