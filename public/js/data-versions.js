@@ -11000,6 +11000,7 @@
       "assets/streets/GIFBLG555G434J3.json": "3d555a40",
       "assets/streets/GIFD7QU2DF432MC.json": "162c4753",
       "assets/streets/GIFDQ6HSHJ33QQB.json": "ef598207",
+      "assets/streets/GIFFUV4ATQ72I6D.json": "ef5635e9",
       "assets/streets/GIFG0VETDF43E95.json": "0716a44b",
       "assets/streets/GIFGJ2246R72LJL.json": "0ba2e9d4",
       "assets/streets/GIFGKHHCIE33LTF.json": "4fa36d26",
