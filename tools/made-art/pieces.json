@@ -2,6 +2,35 @@
   "note": "The words players read in the Made for Groddle section of /restoration/ (tools/made-art/build-data.mjs): one piece per entry of tools/provenance/made-sprites.json, and the curated pieces from repainted-maps.json (map:<hub>, maps:<hub>,<hub>), subway-map-paper.json (subway:paper), world-map-2x.json (world:2x) and made-decos.json (decos:<group>[:<view>]). image.file and original.file under public/assets/made-art/ are pictures composed by tools/made-art/compose.py (tools/made-art/showcase.json). In facts and labels, {tool} is the provenance's model or tool, {overlap} the outline overlap its cut records, {w} and {h} the original's size in pixels, {regions} how many region maps were painted again. A gallery (maps:<hub>,<hub>) has parts: the words for each region's thumbnail and painting in the page's compare popup, where {name} is the region and {w} and {h} its thumbnail's size.",
   "pieces": [
     {
+      "id": "house_radio_cutting",
+      "name": "House Radio",
+      "caption": "A cutting of the Vine Radio that took root indoors, so a house can play its street's music. Glitch had no music for homes, so the piece is new, but nothing in it is newly drawn: Tiny Speck's own Vine Radio stands in the leafy crown of Tiny Speck's own Forest Vines Side Table, its tabletop taken away and the stand made smaller.",
+      "display": {
+        "w": 168,
+        "h": 256
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A small pink wooden radio with a round speaker and a red-tipped antenna, pale green stems curling round it, standing in a leafy crown on dark root legs."
+      },
+      "original": {
+        "file": "public/assets/decos/groddle/vine_radio@1.5x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's Vine Radio, the decoration it is cut from",
+        "alt": "Tiny Speck's pink wooden radio held up on tall pale green stems."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by {tool}, under Austin's direction: the two drawings are vector, so they were put together as one picture and drawn once at each size, with nothing pasted on top of anything."
+        },
+        {
+          "label": "In the game",
+          "text": "The House Radio, bought from the Vine Radio and placed in your house. It plays on every floor and in the back yard."
+        }
+      ]
+    },
+    {
       "id": "pld_badge_feast_bringer",
       "name": "Feast Bringer badge picture",
       "caption": "The picture in the middle of the Feast Bringer badge, for Pot Luck Day. Glitch never had a harvest feast, so there was no Tiny Speck badge to bring back: the medallion around it is drawn the way Tiny Speck drew theirs.",

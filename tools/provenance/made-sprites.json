@@ -209,6 +209,27 @@
         "cut": "trimmed to the dish by its alpha (917 x 505 of 1024), resized to 138 px wide at 3x (Hot Potatoes' width), set on a 138 x 78 canvas (three times the 46 x 26 1x), and 46 px at 1x, lossless WebP",
         "pack": "research/art-briefs/pot-luck-items-2026-11-17/D-harvest-stuffing (outside git): prompt.txt, attach/, drop/model.txt"
       }
+    },
+    "house_radio_cutting": {
+      "file": "public/assets/sprites/furniture/furniture_house_radio@3x.webp",
+      "sha256": "8768106a397fbd0782cadc698c573db8e24f799b1a04525702140abf5bde4680",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (composed the parts as code)",
+      "tool": "Claude, standing Tiny Speck's own Vine Radio on a smaller vine stand cut from Tiny Speck's own Forest Vines Side Table",
+      "made": "2026-11-28",
+      "uses": [
+        "The House Radio (#782): the piece placed in Decorate, and its tray and pack icon (js/house-radio.js HOUSE_RADIO_ART, HOUSE_RADIO_ICON)"
+      ],
+      "inputs": [
+        "deco:vine_radio (Tiny Speck, glitch-locations Ix set, CC0): public/assets/decos/groddle/vine_radio.svg, its box, dial, antenna and stems",
+        "sprite:furniture/furniture_sidetable/furniture_sidetable_forest_vines_pedestal.swf (Tiny Speck, glitch-items, CC0): its leafy crown, the slab's dark rim as soil, and its root legs, the round tabletop and the shadow left out"
+      ],
+      "source": {
+        "tool": "tools/house-radio-art/build.mjs",
+        "files": "5 files (the piece at 1x, 1.5x and 3x, the icon at 1x and 3x), each hashed in tools/house-radio-art/built.json",
+        "cut": "both are vector, composed as one SVG and rasterised once per size, so nothing is pasted on anything; the radio's stems end under the crown's front leaves; the stand at 0.72, so it does not read as the Side Table"
+      },
+      "prompt": "Austin 2026-11-28 (#782 picks): the art is the Vine Radio cutting, CC0 Tiny Speck art and art made from it, redrawn as one clean piece about 74 x 130 world px from the Vine Radio's box and tendrils on a smaller vine stand from the Forest Vines Side Table, its feet on the floor line."
     }
   }
 }

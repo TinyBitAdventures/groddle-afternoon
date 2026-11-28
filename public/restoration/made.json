@@ -2,6 +2,47 @@
   "note": "Written by tools/made-art/build-data.mjs from the provenance lists in tools/provenance/, tools/made-art/showcase.json, tools/made-art/pieces.json and (ours) tools/made-art/compare.json. Edit those, never this file.",
   "pieces": [
     {
+      "id": "house_radio_cutting",
+      "anchor": "made-house-radio",
+      "name": "House Radio",
+      "made": "2026-11-28",
+      "madeLabel": "28 November 2026",
+      "caption": "A cutting of the Vine Radio that took root indoors, so a house can play its street's music. Glitch had no music for homes, so the piece is new, but nothing in it is newly drawn: Tiny Speck's own Vine Radio stands in the leafy crown of Tiny Speck's own Forest Vines Side Table, its tabletop taken away and the stand made smaller.",
+      "display": {
+        "w": 168,
+        "h": 256
+      },
+      "image": {
+        "src": "/assets/sprites/furniture/furniture_house_radio@3x.webp",
+        "w": 252,
+        "h": 384,
+        "label": "Made for Groddle",
+        "alt": "A small pink wooden radio with a round speaker and a red-tipped antenna, pale green stems curling round it, standing in a leafy crown on dark root legs."
+      },
+      "original": {
+        "src": "/assets/decos/groddle/vine_radio@1.5x.webp",
+        "w": 240,
+        "h": 312,
+        "kind": "original",
+        "alt": "Tiny Speck's pink wooden radio held up on tall pale green stems.",
+        "label": "Tiny Speck's Vine Radio, the decoration it is cut from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, standing Tiny Speck's own Vine Radio on a smaller vine stand cut from Tiny Speck's own Forest Vines Side Table, under Austin's direction: the two drawings are vector, so they were put together as one picture and drawn once at each size, with nothing pasted on top of anything."
+        },
+        {
+          "label": "In the game",
+          "text": "The House Radio, bought from the Vine Radio and placed in your house. It plays on every floor and in the back yard."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
       "id": "chicken_party_hat",
       "anchor": "made-chicken-in-a-party-hat",
       "name": "Chicken in a party hat",

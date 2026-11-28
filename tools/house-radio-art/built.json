@@ -1,0 +1,46 @@
+{
+ "_doc": "Written by tools/house-radio-art/build.mjs (do not edit): the House Radio piece and icon, each file's 1x-relative size and sha256, the art box the fit used (composition px) and the composed SVG's sha256.",
+ "sources": [
+  "deco:vine_radio (Tiny Speck, glitch-locations Ix set, CC0): public/assets/decos/groddle/vine_radio.svg, the box, antenna and stems",
+  "sprite:furniture/furniture_sidetable/furniture_sidetable_forest_vines_pedestal.swf (Tiny Speck, glitch-items, CC0): the Forest Vines Side Table's crown, soil and root legs, tabletop and shadow left out, at 0.72"
+ ],
+ "size": {
+  "w": 84,
+  "h": 128,
+  "foot": 0,
+  "feetGap3x": 0
+ },
+ "box": {
+  "x0": 6.375,
+  "x1": 78.125,
+  "y0": 15.75
+ },
+ "svg": "a755950eb6f6b253f9efaef99e9c02ba4a9924d85bc459ce46e468205c5b7af7",
+ "files": {
+  "assets/sprites/furniture/furniture_house_radio.webp": {
+   "w": 84,
+   "h": 128,
+   "sha256": "53d01b46b9244f2280f739357f54c2230cb87ff5d761cba79a6adf7f80d43820"
+  },
+  "assets/sprites/furniture/furniture_house_radio@1.5x.webp": {
+   "w": 126,
+   "h": 192,
+   "sha256": "4d0cc1af4c765f52089185812f967c89d10ff8acdd7ead94c8e3881ba3ad4115"
+  },
+  "assets/sprites/furniture/furniture_house_radio@3x.webp": {
+   "w": 252,
+   "h": 384,
+   "sha256": "8768106a397fbd0782cadc698c573db8e24f799b1a04525702140abf5bde4680"
+  },
+  "assets/sprites/icons/furniture_house_radio.webp": {
+   "w": 34,
+   "h": 52,
+   "sha256": "808468b5c1fa98b1726326d09be4cf41e242a211cb0972533e164c74be47e2cd"
+  },
+  "assets/sprites/icons/furniture_house_radio@3x.webp": {
+   "w": 102,
+   "h": 156,
+   "sha256": "74424d27523f65f60e00725c9f8191362b286dbae346ea9c99599ceb8c7f61bf"
+  }
+ }
+}
