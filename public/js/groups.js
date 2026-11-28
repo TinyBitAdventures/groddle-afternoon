@@ -34,6 +34,9 @@ export const CHANNELS = Object.freeze([
   Object.freeze({ id: 'help', label: 'Live Help' }),
   Object.freeze({ id: 'global', label: 'Global Chat' }),
   Object.freeze({ id: 'trade', label: 'Trade Channel' }),
+  // Greeters (Austin 2026-11-28): the greeters' chat, Glitch's Greeters group (config_prod.js 1273 greeter_group,
+  // main.js 5794 channel 'greeters'); here a channel the site opens to greeters only (channels.greeters).
+  Object.freeze({ id: 'greeters', label: 'Greeters' }),
 ]);
 const CHANNEL_IDS = new Set(CHANNELS.map((c) => c.id));
 
@@ -135,6 +138,7 @@ export function normalizeGroups(answer) {
       global: ch.global !== false,
       help: ch.help === 'help' ? 'help' : 'newbie',
       trade: ch.trade === true,
+      greeters: ch.greeters === true,
       silenced: Array.isArray(ch.silenced) ? ch.silenced.filter((s) => s === 'chat' || s === 'help') : [],
     },
     token: typeof answer?.watch?.token === 'string' ? answer.watch.token : '',
@@ -173,6 +177,7 @@ export function mayOpen(channel, list) {
   if (channel === 'global') return list.channels.global;
   if (channel === 'help') return true;
   if (channel === 'trade') return list.channels.trade;
+  if (channel === 'greeters') return list.channels.greeters === true;
   const id = groupIdOf(channel);
   return id > 0 && list.groups.some((g) => g.id === id);
 }

@@ -88,7 +88,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=c5e35964';
+} from '../groups.js?v=a38b67b4';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
 import { appendLinkedText } from '../chat-links.js?v=b717fac7';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
@@ -823,6 +823,8 @@ function createSession(engine, client) {
     panel.append(el('h3', {}, 'Channels'));
     const chans = el('ul', { 'data-groups-channels': '' });
     for (const c of CHANNELS) {
+      // Greeters (Austin 2026-11-28): the greeters' channel shows to greeters only (the site's channels.greeters).
+      if (c.id === 'greeters' && !list?.channels.greeters) continue;
       const open = chats.has(c.id);
       const li = el('li', { 'data-channel': c.id });
       const what = el('span', { class: 'grp-what' }, c.label);
@@ -835,6 +837,9 @@ function createSession(engine, client) {
       chans.append(li);
     }
     panel.append(chans);
+    // Greeters (features/greeters-feature.js): opt in or out, or why not yet.
+    const greeters = engine.query?.('groupsGreeterSection', engine);
+    if (greeters) panel.append(greeters);
 
     if (!list) {
       panel.append(el('p', {}, loading ? 'Loading…' : GROUP_TEXT.failed));
@@ -1088,6 +1093,7 @@ function createSession(engine, client) {
     decline,
     openPanel,
     closePanel,
+    render,
     /**
      * R5: a line said in a channel from elsewhere (chat-threads-feature's "Send in Global instead"):
      * the channel opened first when it is not (no first-time dialog), then shown in the drawer.
@@ -1150,6 +1156,28 @@ export const groupsFeature = {
   myGroupIds(engine) {
     if (engine?.mode !== 'multiplayer') return null;
     return session?.groupIds?.() ?? null;
+  },
+
+  /** Greeters (greeters-feature): ask the site for the list again (a new watch token: the server learns gr). */
+  groupsRefresh(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.refresh() || null;
+  },
+
+  /** Greeters: open a channel without the first-time dialog or taking the tab; true when asked. */
+  groupsOpenChat(channel, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    const s = ensure(engine);
+    if (!s) return null;
+    s.openChat(channel, { focus: false, intro: false });
+    return true;
+  },
+
+  /** Greeters: draw the Groups panel again when it is open. */
+  groupsRender(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    session?.render?.();
+    return true;
   },
 
   /** R5: chat-threads-feature's "Send in Global instead": the words said in that channel; true when sent. */

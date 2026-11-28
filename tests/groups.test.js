@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=c5e35964';
+} from '../public/js/groups.js?v=a38b67b4';
 import { createMinnAccount } from '../public/js/minn-account.js?v=7e3d7279';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=d9f66484';
-import { FEATURES } from '../public/js/features/index.js?v=d35a6dcf';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=f352e69d';
+import { FEATURES } from '../public/js/features/index.js?v=adb9bfa3';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -68,7 +68,7 @@ describe('groups rules (js/groups.js)', () => {
     assert.equal(list.max, GROUPS_MAX);
     assert.deepEqual(list.groups.map((g) => [g.id, g.mode, g.role]), [[12, 'public', 'member'], [7, 'private', 'admin']]);
     assert.deepEqual(list.invites.map((g) => [g.id, g.invitedBy.name]), [[9, 'Di']]);
-    assert.deepEqual(list.channels, { global: true, help: 'newbie', trade: false, silenced: [] });
+    assert.deepEqual(list.channels, { global: true, help: 'newbie', trade: false, greeters: false, silenced: [] });
     assert.equal(list.token, 'gtok.sig');
     const odd = normalizeGroups({ groups: [{ id: 'x' }, { id: 3, mode: 'secret', role: 'king' }], invites: [{ id: 3 }], channels: { help: 'regular', silenced: ['chat', 'nope'] } });
     assert.deepEqual(odd.groups.map((g) => [g.id, g.mode, g.role]), [[3, 'public', 'member']]);
@@ -84,7 +84,8 @@ describe('groups rules (js/groups.js)', () => {
     assert.equal(groupIdOf('group:12'), 12);
     for (const bad of ['group:0', 'group:012', 'group:', 'global', 'g12']) assert.equal(groupIdOf(bad), 0, bad);
     assert.ok(knownChat('help') && knownChat('group:3') && !knownChat('newbie') && !knownChat('street'));
-    assert.deepEqual(CHANNELS.map((c) => c.label), ['Live Help', 'Global Chat', 'Trade Channel']);
+    // Greeters (Austin 2026-11-28): the greeters' channel last, shown to greeters only.
+    assert.deepEqual(CHANNELS.map((c) => c.label), ['Live Help', 'Global Chat', 'Trade Channel', 'Greeters']);
     assert.equal(chatLabel('group:7', list), 'apple pickers');
     assert.equal(chatLabel('global', list), 'Global Chat');
     // BaseContacts.as:163-177: Live Help, Global, Trade, then groups by name, case aside.
