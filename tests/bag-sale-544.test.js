@@ -17,8 +17,8 @@ import { join } from 'node:path';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
 import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=d87ebfaa';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=a5ffb3e5';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=7a07f478';
-import { TRADE_TEXT } from '../public/js/trade.js?v=5fb43d2f';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=bd1cd369';
+import { TRADE_TEXT } from '../public/js/trade.js?v=d0392dcb';
 
 const root = join(import.meta.dirname, '..');
 const HELD = ['plank', 'apple', 'cherry'];

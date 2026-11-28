@@ -42,7 +42,7 @@ import { unitRankAt } from '../pack-slots.js?v=d87ebfaa';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { createItemPicker } from '../ui/item-picker.js?v=97073a07';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=96de65da';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=83eb9cba';
 import {
   BOX_KEEP,
   BOX_SLOTS,
@@ -63,7 +63,7 @@ import {
   unwrapGrowl,
   unwrapPack,
   wrapBox,
-} from '../gifts.js?v=37ce7d76';
+} from '../gifts.js?v=23c44a6d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=c6e1e58e';

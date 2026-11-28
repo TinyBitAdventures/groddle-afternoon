@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=ba531f3e';
+} from '../public/js/phone/companion-data.js?v=b3cd4bb9';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -275,10 +275,12 @@ describe('play/phone/ (the companion page)', () => {
   // 280 KB from 275 (2026-11-25, #669 follow-up): links in a report's messages, the link and ask styles in phone.css
   // and the loader (about 2.4 KB; v0.72.0 stood 16 bytes under 275); js/chat-links.js itself loads with the first
   // thread that has an address, so it is not counted.
-  it('stays small: everything it loads before a panel opens is under 280 KB', () => {
+  // 282 KB from 280 (2026-11-28, #782): js/mailbox.js refuses the House Radio, through the small js/house-radio-rule.js
+  // every trade path shares (about 1.1 KB; the page stood 108 bytes under 280).
+  it('stays small: everything it loads before a panel opens is under 282 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 280 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 282 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {

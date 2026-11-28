@@ -56,6 +56,7 @@ import { copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
+  auctionable,
   ENDED_GROUPS,
   ago,
   arrivedWhileOutText,
@@ -77,7 +78,7 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=2b806ad4';
+} from '../auctions.js?v=cae0f94b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
@@ -647,7 +648,7 @@ function createSession(engine) {
       if (have <= 0 || out.some((x) => x.c === c)) continue;
       const site = mine.listable[c];
       if (haveMine && !site) continue;
-      if (!haveMine && table && !table.items?.[c]) continue;
+      if (!auctionable(c, haveMine ? null : table)) continue;
       out.push({ c, have: site ? Math.min(have, Number(site.n) || 0) : have, v: site ? Number(site.v) || 0 : 0 });
     }
     return out.filter((x) => x.have > 0);

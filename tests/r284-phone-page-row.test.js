@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MENU_ROWS, PHONE_PAGE_LABEL, menuRowFor, phonePageHref } from '../public/js/ui/topbar.js?v=820dd86c';
-import { fullGameHref } from '../public/js/phone/companion-data.js?v=ba531f3e';
+import { fullGameHref } from '../public/js/phone/companion-data.js?v=b3cd4bb9';
 
 const root = join(import.meta.dirname, '..');
 const topbar = readFileSync(join(root, 'public/js/ui/topbar.js'), 'utf8');

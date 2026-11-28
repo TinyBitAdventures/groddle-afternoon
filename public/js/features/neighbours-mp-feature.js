@@ -112,13 +112,14 @@ import { runStreetTransition } from '../screen-fx.js?v=4b384615';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=b368fd49';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ce2ffe5f';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d20d8a4c';
 import { getPlot, tickGarden } from '../garden.js?v=fefa7bcd';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=bea39213';
-import { butlerApi } from './butler-feature.js?v=e19cca82';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d80e36d3';
-import { visitRadio } from '../vine-radio.js?v=5436aa09';
+import { butlerApi } from './butler-feature.js?v=3fe14607';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=226f117a';
+import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
+import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=9484b948';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=9c7abae7';
@@ -181,9 +182,9 @@ import {
   forgetInside,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=34833945';
+} from '../neighbours-mp.js?v=b9559263';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=371d66f7';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f4ffcb4d';
 import { takeDragged } from '../drag-stack.js?v=c6e1e58e';
 import { worldPoint } from './world-drop-feature.js?v=001cf5ac';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=fda80f2a';
@@ -475,6 +476,8 @@ function createSession(engine, client) {
       musicFile: homeMusicFile(streetStyleFor(visitorHomeState(visit.view).streetStyle, visitorHomeState(visit.view).style)),
       // G1245: the owner's Vine Radio, out on their street: its music plays here instead (street only).
       homeRadio: room === 'street' ? visitRadio(visitorHomeState(visit.view).cult, { owner: visit.name, ownerId: visit.owner }) : null,
+      // #782: the owner's House Radio, on every floor of the house (and its back yard), never the Tower.
+      houseRadio: room === 'interior' ? visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner }) : null,
       // G944: rebuilt in place for the owner's change: the windows open here stay.
       keepWindows: quiet,
     };
@@ -498,7 +501,9 @@ function createSession(engine, client) {
       // HOMES3 (features/home-street-mp-feature.js): the signpost, Note Poles, furniture for sale and restorations here.
       if (room !== 'tower') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, key: visit.key, view: visit.view, built, spots }, engine);
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
-      engine.query?.('homeRadioVisit', { owner: visit.owner, name: visit.name, room, radio: room === 'street' ? spots?.radio || null : null, quiet: quiet === true }, engine);
+      // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
+      const housePiece = room === 'interior' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;
+      engine.query?.('homeRadioVisit', { owner: visit.owner, name: visit.name, room, radio: room === 'street' ? spots?.radio || null : null, housePiece: housePiece ? { box: housePiece.box, x: housePiece.box.x + (Number(spots?.roomX) || 0), y: housePiece.box.y } : null, quiet: quiet === true }, engine);
       if (room === 'street') {
         spawnVisitorButler(built.groundY);
         // location.js:160-168: another player's home street (not their house), one label per street.

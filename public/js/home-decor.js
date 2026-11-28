@@ -45,6 +45,7 @@
  */
 
 import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=649b111e';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d30ab1ee';
 import {
   FURNITURE_CATALOG,
   FURNITURE_STARTER_KIT,
@@ -198,8 +199,9 @@ const TEXTURE_CONFIG_KEY = { wall: 'walls', floor: 'floors', ceiling: 'ceilings'
 // floors, walls and the yard, and inc_homes.js counts no furniture (Austin 2026-11-25, chat 11-24).
 const MAX_STORAGE_STACK = 999;
 
-/** A placeable class's row: furniture, or a trophy (js/home-trophies.js). */
+/** A placeable class's row: furniture, a trophy (js/home-trophies.js) or the House Radio (#782, js/house-radio.js). */
 export function furnitureDef(classTsid) {
+  if (classTsid === HOUSE_RADIO_CLASS) return HOUSE_RADIO_DECOR;
   return FURNITURE_CATALOG[classTsid] || (isTrophyDecor(classTsid) ? TROPHY_DECOR[classTsid] : null);
 }
 
@@ -500,6 +502,8 @@ export function normalizeHomeDecorState(seed = {}) {
     nextId: Math.max(maxId + 1, Math.floor(finite(seed?.nextId, 1))),
     wallSegments,
   };
+  // #782: the House Radio's state, kept with the house's ground floor (homes-feature).
+  if (seed?.houseRadio && out.layout === 'house') out.houseRadio = normalizeHouseRadio(seed.houseRadio);
   const paid = normalizePaid(seed?.paid, wallSegments);
   if (Object.keys(paid).length) out.paid = paid;
   const styles = normalizeStyles(seed?.styles, storage);
@@ -613,7 +617,7 @@ export function grantStarterKit(state) {
  */
 export function listPlaceable(state, inv = {}) {
   const out = [];
-  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR)]) {
+  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), HOUSE_RADIO_DECOR]) {
     const styles = storedStyles(state, def.classTsid);
     const stored = Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);
     const packed = Math.max(0, Math.floor(finite(inv?.[def.classTsid], 0)));

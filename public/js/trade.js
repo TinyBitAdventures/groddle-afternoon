@@ -21,6 +21,7 @@
 
 import { cleanCopyTag } from './tools.js?v=4156bba8';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
+import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 /** TradeDialog.as:50 MAX_TRADE_SLOTS. */
 export const TRADE_SLOTS = 6;
@@ -140,6 +141,9 @@ export function goodsWithHeldTags(goods, hold) {
  * assets/content/trade-items.json (tools/build-realtime-trade.mjs).
  */
 export function untradeableReason(classTsid, table) {
+  // #782: the House Radio never trades (a hard rule, js/house-radio.js), whatever a table says.
+  const kept = houseRadioRefusal(classTsid);
+  if (kept) return kept;
   if (table?.items?.[classTsid]) return '';
   return table?.untradeable?.[classTsid] === 'soulbound' ? TRADE_TEXT.soulbound : TRADE_TEXT.cantTrade;
 }

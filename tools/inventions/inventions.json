@@ -991,7 +991,7 @@
   },
   {
    "id": "made-sprites",
-   "title": "Made sprites (the Fire Dragon walk, the quest book award, the Pot Luck Day chicken costumes, its badge pictures Harvest Stuffing's icon and the New Ur chicken party hat)",
+   "title": "Made sprites (the Fire Dragon walk, the quest book award, the Pot Luck Day chicken costumes, its badge pictures Harvest Stuffing's icon the New Ur chicken party hat and the House Radio, the Vine Radio cutting)",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -1014,6 +1014,7 @@
     "chicken_rooster_plume",
     "chicken_turkey_tailfan",
     "harvest_stuffing",
+    "house_radio_cutting",
     "npc_fire_dragon_walk",
     "pld_badge_feast_bringer",
     "pld_badge_good_neighbor",
@@ -6149,6 +6150,44 @@
    "rows": [
     "G1245"
    ]
+  },
+  {
+   "id": "ours-house-radio",
+   "title": "House Radio: a cutting of the Vine Radio, bought from it, placed in Decorate, that plays the street radio's music (or its own pick) on every house floor and in the back yard",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/house-radio.js",
+     "symbol": "houseRadioPick"
+    },
+    {
+     "file": "public/js/features/vine-radio-feature.js",
+     "symbol": "houseHere"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "buyHouseRadio"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "furnitureDef"
+    },
+    {
+     "file": "public/js/ui/home-builder.js",
+     "symbol": "OURS_PANES"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "visitHouseRadio"
+    },
+    {
+     "file": "tools/house-radio-art/build.mjs"
+    }
+   ],
+   "why": "A player asked to hear the street music inside the house, or for a second radio for inside (#782). Glitch had no music item for homes (glitch-GameServerJS items: none). Ours: 2,000 currants from a row in the Vine Radio's Choose music, only with the Vine Radio, paid as a furniture style is (the purse in the save, which the site's ledger accepts as a loss); one per house, into furniture storage, placed in Decorate on any house floor (never the Tower); by default the same as the street radio, live, so the door keeps the same radio:<key> and never restarts the music (#474), or its own pick from the Vine Radio's unlocks; an on/off switch; the house's own music when off or when the street radio is stopped, put away or on street style music. Visitors let in or holding a key hear it on every floor, and their Hear street music instead covers the whole visit. Never sold, auctioned, mailed, given, traded or dropped (houseRadioRefusal on every path). Art: the Vine Radio cutting (made-sprites house_radio_cutting), Tiny Speck's Vine Radio in a smaller crown of the Forest Vines Side Table, with the street radio's code-drawn notes and a leaf sway while it plays.",
+   "ruling": "Austin 2026-11-28 (#782): build it: 2,000 currants from the Vine Radio's sheet once you own the Vine Radio, one per house in Decorate, every house floor and the back yard not the Tower, Same as my street radio by default with its own pick, an on/off switch, visitors hear it, art the Vine Radio cutting; never sold, auctioned or mailed (a hard rule).",
+   "rows": []
   },
   {
    "id": "street-flyer-wrap",

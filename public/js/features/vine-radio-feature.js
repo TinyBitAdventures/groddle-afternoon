@@ -35,8 +35,8 @@ import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
 import { textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=5efb38c6';
-import { homeStreetName, possessive, visitSceneTsid } from '../neighbours-mp.js?v=34833945';
-import { visitorHomeScene } from './homes-feature.js?v=d80e36d3';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=b9559263';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=226f117a';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -54,9 +54,26 @@ import {
   radioPlaylist,
   radioSubtitle,
   radioUnlocks,
-} from '../vine-radio.js?v=5436aa09';
+} from '../vine-radio.js?v=7ff1f95f';
+import { statIconUrl } from '../stat-icons.js?v=36d17f30';
+import {
+  HOUSE_RADIO_ART,
+  HOUSE_RADIO_CLASS,
+  HOUSE_RADIO_ICON,
+  HOUSE_RADIO_PRICE,
+  HOUSE_RADIO_TEXT,
+  SAME_AS_STREET,
+  houseRadioBuyCheck,
+  houseRadioPick,
+  houseRadioRowState,
+  visitHouseRadio,
+} from '../house-radio.js?v=d30ab1ee';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
+/** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
+const HOME_INTERIOR_TSID = 'RH_HOME_INT';
+/** #782: the House Radio's leaf sway while it plays (radians of skew, and the period). */
+const SWAY = Object.freeze({ skew: 0.03, periodMs: 2400 });
 const SCAN_MS = 400;
 const NOTE_EVERY_MS = 700;
 const NOTE_LIFE_MS = 2600;
@@ -84,8 +101,28 @@ let sheet = null;
 let sheetTab = 'regions';
 let sheetPick = '';
 let listCache = null;
+/** #782: the House Radio standing here: { mode: 'house'|'housevisit', target, box, fx, notes, view, x, y }. */
+let houseFx = null;
+/** #782: a visited house's House Radio piece on this floor (neighbours-mp-feature): { tsid, box, x, y }. */
+let visitHouse = null;
+/** #782: what the sheet is for ('street' the Vine Radio, 'house' the House Radio), and the house's choice row. */
+let sheetMode = 'street';
+let houseChoice = SAME_AS_STREET;
+let lastHouseNote = 0;
 
 const now = () => Date.now();
+const isOwner = (here) => here?.mode === 'own' || here?.mode === 'house';
+const isVisitor = (here) => here?.mode === 'visit' || here?.mode === 'housevisit';
+const isHouse = (here) => here?.mode === 'house' || here?.mode === 'housevisit';
+/** A visit's home: its street scene's tsid (its house floors and Tower floors add _IN<n> / _T<n>). */
+export function visitHomeKey(tsid) {
+  return String(tsid || '').replace(/_(IN|T)\d*$/, '');
+}
+/** #782: this visitor chose street music for this visit (the whole visit: street, house, Tower). */
+function visitOptedOut(engine) {
+  return Boolean(optedOut) && optedOut === visitHomeKey(engine?.streetTsid);
+}
+const reducedMotion = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const param = (engine, k) => String(engine?.param?.(k) || '');
 
 /* ------------------------------------------------------------------ what plays */
@@ -100,10 +137,14 @@ function ownedBlocks(engine) {
 
 const blockAudio = (classTsid) => MUSICBLOCK_CATALOG[classTsid]?.audio || '';
 
-/** On your own home street, outside (not the house, a Tower floor or a back yard). */
+/**
+ * On your own home street, outside (not the house, a Tower floor or a back yard). #782: by the scene
+ * shown, not the room asked for: the way into the house names the room before the street is gone, and
+ * the street's radio must play on until the house's music takes over without a restart.
+ */
 function onOwnStreet(engine) {
   const home = engine?.homeContext?.();
-  return Boolean(home?.inHome) && home.room === 'street' && engine.streetTsid === HOME_STREET_TSID;
+  return Boolean(home?.inHome) && engine.streetTsid === HOME_STREET_TSID;
 }
 
 /** The radio standing where you are: { mode, state, x?, owner? } or null. */
@@ -111,33 +152,60 @@ function radioHere(engine, street = engine?.street) {
   if (street?.tsid === HOME_STREET_TSID || (!street && onOwnStreet(engine))) {
     if (!onOwnStreet(engine)) return null;
     const home = engine.query?.('homeRadio', engine);
-    return home ? { mode: 'own', state: normalizeRadioState(home.state), x: home.x, y: home.y } : null;
+    if (home) return { mode: 'own', state: normalizeRadioState(home.state), x: home.x, y: home.y };
+    // #782: asked while the street is still being built (the way out of the house): its music, not yet its spot.
+    const kept = engine.query?.('homeRadioStreetState', engine);
+    return kept?.out ? { mode: 'own', state: normalizeRadioState(kept.state) } : null;
   }
   if (street?.homeRadio) {
     const at = visit && visit.tsid === street.tsid ? visit : null;
     return { mode: 'visit', state: normalizeRadioState(street.homeRadio.state), owner: street.homeRadio.owner, x: at?.x, y: at?.y };
   }
+  // #782: the House Radio, in your own house or in a house you visit.
+  if ((street?.tsid || engine?.streetTsid) === HOME_INTERIOR_TSID) return houseHere(engine);
+  if (street?.houseRadio) return houseVisitHere(engine, street);
   return null;
+}
+
+/** #782: what the radio state of a house reads as (on, pick, blocks) once its fallbacks are applied. */
+function houseState(res) {
+  return { on: Boolean(res), pick: res?.pick || '', blocks: res?.blocks || [] };
+}
+
+/** #782: your own House Radio where you stand (a house floor or the back yard), or null. */
+function houseHere(engine) {
+  const h = engine?.query?.('homeHouseRadio', engine);
+  if (!h || !h.owned || !h.here) return null;
+  const res = houseRadioPick({ house: h.state, placed: h.placed, street: h.street, streetOut: h.streetOut });
+  return { mode: 'house', house: h.state, placed: h.placed, res, state: houseState(res), piece: h.piece, streetQuiet: !houseRadioPick({ house: { ...h.state, on: true, pick: SAME_AS_STREET }, placed: true, street: h.street, streetOut: h.streetOut }) };
+}
+
+/** #782: a visited house's House Radio (the scene carries it, js/house-radio.js visitHouseRadio), or null. */
+function houseVisitHere(engine, street) {
+  const v = street.houseRadio;
+  const res = houseRadioPick({ house: v.house, placed: true, street: v.street, streetOut: v.streetOut });
+  const at = visitHouse && visitHouse.tsid === street.tsid ? visitHouse : null;
+  return { mode: 'housevisit', house: v.house, res, state: houseState(res), owner: v.owner, piece: at };
 }
 
 /** The playlist the radio plays here now (null: the street's own music). */
 function playlistFor(engine, here) {
   if (!here) return null;
-  if (here.mode === 'own' && preview && preview.until > now()) {
+  if (isOwner(here) && preview && preview.until > now()) {
     return radioPlaylist(preview.pick, { config: config(), blocks: ownedBlocks(engine), blockAudio });
   }
   if (!here.state.on || !here.state.pick) return null;
-  if (here.mode === 'visit' && optedOut && optedOut === engine.streetTsid) return null;
-  const blocks = here.mode === 'own' ? ownedBlocks(engine) : here.state.blocks || [];
+  if (isVisitor(here) && visitOptedOut(engine)) return null;
+  const blocks = isOwner(here) ? ownedBlocks(engine) : here.state.blocks || [];
   return radioPlaylist(here.state.pick, { config: config(), blocks, blockAudio });
 }
 
 /** The radio's own playlist as its label shows it, whether or not this visitor opted out. */
 function radioList(engine, here) {
   if (!here) return null;
-  if (here.mode === 'own' && preview && preview.until > now()) return radioPlaylist(preview.pick, { config: config(), blocks: ownedBlocks(engine), blockAudio });
+  if (isOwner(here) && preview && preview.until > now()) return radioPlaylist(preview.pick, { config: config(), blocks: ownedBlocks(engine), blockAudio });
   if (!here.state.on || !here.state.pick) return null;
-  const blocks = here.mode === 'own' ? ownedBlocks(engine) : here.state.blocks || [];
+  const blocks = isOwner(here) ? ownedBlocks(engine) : here.state.blocks || [];
   return radioPlaylist(here.state.pick, { config: config(), blocks, blockAudio });
 }
 
@@ -240,6 +308,130 @@ function tickNotes(engine, playing) {
   });
 }
 
+/* ------------------------------------------------------------------ the House Radio standing here (#782) */
+
+let announcedHouse = '';
+
+/** The words under the House Radio's name in its menu. */
+function houseSubtitle(here, list, index) {
+  if (!list) return here.mode === 'house' && !here.house.on ? HOUSE_RADIO_TEXT.stopped : HOUSE_RADIO_TEXT.houseMusic;
+  const where = list.tracks.length > 1 ? `, track ${index + 1} of ${list.tracks.length}` : '';
+  if (here.mode === 'house' && here.res?.same && !(preview && preview.until > now())) return HOUSE_RADIO_TEXT.playingSame(list.label);
+  return HOUSE_RADIO_TEXT.playing(`${list.label}${where}`);
+}
+
+function hitBox(PIXI, x, y, w, h) {
+  const g = new PIXI.Graphics();
+  g.rect(x, y, w, h).fill({ color: 0xffffff, alpha: 0.001 });
+  return g;
+}
+
+function spawnHouse(engine, here, piece) {
+  const { PIXI } = engine;
+  const { w, h } = HOUSE_RADIO_ART;
+  const box = new PIXI.Container();
+  box.addChild(hitBox(PIXI, -w / 2, -h, w, h));
+  box._worldHitW = w;
+  box._worldHitH = h;
+  box.x = Math.round(piece.x);
+  box.y = Math.round(piece.y);
+  box.zIndex = 13;
+  engine.entityLayer.addChild(box);
+  const fx = new PIXI.Container();
+  fx.zIndex = 45;
+  engine.entityLayer.addChild(fx);
+  const owner = here.mode === 'house';
+  const target = engine.register({
+    classId: HOUSE_RADIO_CLASS,
+    featureId: RADIO_FEATURE_ID,
+    label: owner ? HOUSE_RADIO_TEXT.name : HOUSE_RADIO_TEXT.visitorTitle(possessive(here.owner)),
+    subtitle: HOUSE_RADIO_TEXT.stopped,
+    sprite: box,
+    // The Act/Enter chooser shows the piece's art (the box is an invisible hit box).
+    chooserIcon: HOUSE_RADIO_ICON,
+    state: { owner, house: true },
+  });
+  return { mode: here.mode, target, box, fx, notes: [], view: piece.view || piece.box || null, x: piece.x, y: piece.y, playing: false };
+}
+
+function clearHouse(engine) {
+  if (!houseFx) return;
+  if (houseFx.view?.art && !houseFx.view.art.destroyed) houseFx.view.art.skew.x = 0;
+  if (houseFx.target) engine.unregister?.(houseFx.target);
+  if (houseFx.box && !houseFx.box.destroyed) {
+    houseFx.box.parent?.removeChild(houseFx.box);
+    houseFx.box.destroy({ children: true });
+  }
+  if (houseFx.fx && !houseFx.fx.destroyed) {
+    houseFx.fx.parent?.removeChild(houseFx.fx);
+    houseFx.fx.destroy({ children: true });
+  }
+  houseFx = null;
+}
+
+/** Keeps the House Radio's target, hit box and notes on the piece standing on this floor. */
+function syncHouse(engine, here, list, index) {
+  const piece = isHouse(here) ? here.piece : null;
+  const view = piece ? piece.view || piece.box || null : null;
+  // Decoration Mode moves and picks up the piece: no menu over it while it is open.
+  const editing = engine.query?.('homeEditMode', engine);
+  if (!piece || !view || view.destroyed || editing) {
+    clearHouse(engine);
+    return;
+  }
+  if (houseFx && (houseFx.mode !== here.mode || houseFx.view !== view || houseFx.box.destroyed)) clearHouse(engine);
+  if (!houseFx) houseFx = spawnHouse(engine, here, piece);
+  houseFx.x = piece.x;
+  houseFx.y = piece.y;
+  houseFx.box.x = Math.round(piece.x);
+  houseFx.box.y = Math.round(piece.y);
+  houseFx.playing = Boolean(list);
+  houseFx.target.subtitle = houseSubtitle(here, list, index);
+  // A visitor hears its line once a visit, as the street radio's.
+  if (here.mode === 'housevisit' && list) {
+    const key = visitHomeKey(engine.streetTsid);
+    if (announcedHouse !== key) {
+      announcedHouse = key;
+      engine.pushActivity?.(HOUSE_RADIO_TEXT.visitorLine(possessive(here.owner), list.label));
+    }
+  }
+}
+
+/** Notes drift up from the House Radio while it plays, and its leaves sway (still, for reduced motion). */
+function tickHouse(engine) {
+  if (!houseFx || houseFx.fx.destroyed) return;
+  const t = now();
+  const art = houseFx.view?.art && !houseFx.view.art.destroyed ? houseFx.view.art : null;
+  const still = reducedMotion();
+  if (art) art.skew.x = houseFx.playing && !still ? Math.sin((t / SWAY.periodMs) * Math.PI * 2) * SWAY.skew : 0;
+  const top = houseFx.y - HOUSE_RADIO_ART.h;
+  if (houseFx.playing && t - lastHouseNote > NOTE_EVERY_MS * (still ? 2 : 1)) {
+    lastHouseNote = t;
+    const glyph = NOTE_GLYPHS[Math.floor(Math.random() * NOTE_GLYPHS.length)];
+    const note = new engine.PIXI.Text({ text: glyph, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 20, fontWeight: '700', fill: NOTE_COLOURS[houseFx.notes.length % NOTE_COLOURS.length], padding: 4 } });
+    note.resolution = 2;
+    note.anchor.set(0.5);
+    note.born = t;
+    note.dx = (Math.random() - 0.5) * 40;
+    note.x0 = houseFx.x + (Math.random() - 0.5) * 24;
+    note.y0 = top + 30;
+    houseFx.fx.addChild(note);
+    houseFx.notes.push(note);
+  }
+  houseFx.notes = houseFx.notes.filter((n) => {
+    const age = (t - n.born) / NOTE_LIFE_MS;
+    if (age >= 1 || n.destroyed) {
+      if (!n.destroyed) n.destroy();
+      return false;
+    }
+    // Reduced motion: each note fades in and out where it appears, without rising.
+    n.x = still ? n.x0 : n.x0 + Math.sin(age * Math.PI * 2) * 8 + n.dx * age;
+    n.y = still ? n.y0 : n.y0 - 70 * age;
+    n.alpha = age < 0.15 ? age / 0.15 : 1 - Math.max(0, age - 0.5) / 0.5;
+    return true;
+  });
+}
+
 /* ------------------------------------------------------------------ the 400 ms look */
 
 function sync(engine, force = false) {
@@ -256,7 +448,7 @@ function sync(engine, force = false) {
   const tsid = String(engine.streetTsid || '');
   const sameHome = (v) => tsid === v || tsid.startsWith(`${v}_`);
   if (optedOut && !sameHome(optedOut)) optedOut = '';
-  if (announced && !sameHome(announced)) announced = '';
+  if (announced && !sameHome(visitHomeKey(announced))) announced = '';
   const here = radioHere(engine);
   const placed = here && Number.isFinite(here.x) && Number.isFinite(here.y);
   if (radio && (!placed || radio.mode !== here.mode || radio.sprite.destroyed)) clear(engine);
@@ -266,11 +458,15 @@ function sync(engine, force = false) {
     radio.y = here.y;
     radio.sprite.x = here.x;
   }
-  if (!here && sheet && !sheet.hidden) closeSheet(engine);
+  if (sheet && !sheet.hidden && (sheetMode === 'house' ? here?.mode !== 'house' : here?.mode !== 'own')) closeSheet(engine);
   // The owner's medley follows the blocks in the pack, saved so a visitor hears the same tunes.
   if (here?.mode === 'own' && here.state.pick === 'blocks') {
     const blocks = ownedBlocks(engine);
     if (blocks.join(',') !== (here.state.blocks || []).join(',')) engine.query?.('homeRadioSet', { ...here.state, blocks }, engine);
+  }
+  if (here?.mode === 'house' && here.house.pick === 'blocks') {
+    const blocks = ownedBlocks(engine);
+    if (blocks.join(',') !== (here.house.blocks || []).join(',')) engine.query?.('homeHouseRadioSet', { blocks }, engine);
   }
   // The street music is the radio's (or the street's own again).
   const want = playlistFor(engine, here);
@@ -283,10 +479,11 @@ function sync(engine, force = false) {
   listCache = list;
   const index = nowPlaying && list && nowPlaying.theme === `radio:${list.key}` ? nowPlaying.index : 0;
   if (radio) {
-    const mine = radio.mode === 'visit' && optedOut === engine.streetTsid;
+    const mine = radio.mode === 'visit' && visitOptedOut(engine);
     radio.target.subtitle = radioSubtitle(list, index, { optedOut: mine });
     drawLabel(list ? radioLabel(list, index) : '');
   }
+  syncHouse(engine, here, list, index);
   // Louder near it (street only: the house and other streets have no radio).
   let near = 1;
   if (want && radio && engine.player) near = radioNearLevel(engine.player.x - radio.x);
@@ -300,7 +497,7 @@ function publish(engine, { here, list, near } = {}) {
   engine.setData?.('radioLabel', radio?.shown || '');
   engine.setData?.('radioNear', String(Math.round((near ?? 1) * 100) / 100));
   engine.setData?.('radioX', radio ? String(Math.round(radio.x)) : '');
-  engine.setData?.('radioOptOut', optedOut && optedOut === engine.streetTsid ? '1' : '0');
+  engine.setData?.('radioOptOut', visitOptedOut(engine) ? '1' : '0');
   engine.setData?.('radioSheet', sheet && !sheet.hidden ? sheetTab : '');
   engine.setData?.('radioPick', sheet && !sheet.hidden ? sheetPick || 'street' : '');
   engine.setData?.('radioPreview', preview ? preview.pick : '');
@@ -308,6 +505,12 @@ function publish(engine, { here, list, near } = {}) {
   engine.setData?.('radioHeard', String(memory.heard.length));
   engine.setData?.('radioLast', last);
   engine.setData?.('radioState', here ? `${here.state.on ? 'on' : 'off'}:${here.state.pick || 'street'}` : '');
+  // #782: the House Radio here ('house' yours, 'housevisit' a visited one, '' none), its saved choice, the sheet's mode.
+  engine.setData?.('houseRadio', isHouse(here) ? here.mode : '');
+  engine.setData?.('houseRadioState', isHouse(here) ? `${here.house.on ? 'on' : 'off'}:${here.house.pick}` : '');
+  engine.setData?.('houseRadioPiece', houseFx ? String(Math.round(houseFx.x)) : '');
+  engine.setData?.('houseRadioSway', houseFx?.view?.art && !houseFx.view.art.destroyed ? String(Math.round(houseFx.view.art.skew.x * 1000) / 1000) : '');
+  engine.setData?.('radioSheetMode', sheet && !sheet.hidden ? sheetMode : '');
 }
 
 /* ------------------------------------------------------------------ unlocks */
@@ -336,12 +539,12 @@ function ownerVerbs(engine) {
   return verbs;
 }
 
-function visitorVerbs(engine) {
-  const out = optedOut && optedOut === engine.streetTsid;
+function visitorVerbs(engine, { house = false } = {}) {
+  const out = visitOptedOut(engine);
   return [
     out
       ? { id: 'radio_optin', label: RADIO_TEXT.hearRadio, enabled: true, reason: '', tooltip: RADIO_TEXT.hearRadioTip, durationMs: 0 }
-      : { id: 'radio_optout', label: RADIO_TEXT.streetInstead, enabled: true, reason: '', tooltip: RADIO_TEXT.streetInsteadTip, durationMs: 0 },
+      : { id: 'radio_optout', label: RADIO_TEXT.streetInstead, enabled: true, reason: '', tooltip: house ? HOUSE_RADIO_TEXT.streetInsteadTip : RADIO_TEXT.streetInsteadTip, durationMs: 0 },
     { id: 'radio_examine', label: RADIO_TEXT.examineVerb, enabled: true, reason: '', tooltip: '', durationMs: 0 },
   ];
 }
@@ -349,12 +552,14 @@ function visitorVerbs(engine) {
 function runRadioVerb(engine, verbId) {
   const here = radioHere(engine);
   if (!here) return false;
+  if (isHouse(here)) return runHouseVerb(engine, here, verbId);
   if (verbId === 'radio_examine') {
     engine.say?.(radio?.target, RADIO_TEXT.examine, 6000);
     last = 'examine';
   } else if (here.mode === 'visit') {
     if (verbId === 'radio_optout') {
-      optedOut = engine.streetTsid;
+      // The whole visit (street, house, Tower), as the House Radio's own switch (#782).
+      optedOut = visitHomeKey(engine.streetTsid);
       engine.pushActivity?.(RADIO_TEXT.optedOut);
       last = 'optout';
     } else if (verbId === 'radio_optin') {
@@ -381,6 +586,58 @@ function runRadioVerb(engine, verbId) {
   return true;
 }
 
+/** #782: the House Radio's own menu for its owner: Stop (Play when off), Choose music, Examine. */
+function houseOwnerVerbs(engine) {
+  const here = radioHere(engine);
+  const on = here?.mode === 'house' && here.house.on;
+  return [
+    on
+      ? { id: 'radio_stop', label: RADIO_TEXT.stop, enabled: true, reason: '', tooltip: 'Your house plays its own music again', durationMs: 0 }
+      : { id: 'radio_play', label: RADIO_TEXT.play, enabled: true, reason: '', tooltip: 'Play your House Radio', durationMs: 0 },
+    { id: 'radio_choose', label: RADIO_TEXT.choose, enabled: true, reason: '', tooltip: 'Pick what your house plays. Your visitors hear it too.', durationMs: 0 },
+    { id: 'radio_examine', label: RADIO_TEXT.examineVerb, enabled: true, reason: '', tooltip: '', durationMs: 0 },
+  ];
+}
+
+/** #782: keep a House Radio change with the house, say so, and play what it plays now. */
+function setHouse(engine, next, line = '') {
+  const out = engine.query?.('homeHouseRadioSet', next, engine);
+  if (!out) return null;
+  if (line) engine.pushActivity?.(line);
+  engine.refreshStreetMusic?.();
+  sync(engine, true);
+  renderSheet(engine);
+  return out;
+}
+
+function runHouseVerb(engine, here, verbId) {
+  if (verbId === 'radio_examine') {
+    engine.say?.(houseFx?.target, here.mode === 'house' ? HOUSE_RADIO_TEXT.examine : HOUSE_RADIO_TEXT.visitorExamine, 6000);
+    last = 'house:examine';
+  } else if (here.mode === 'housevisit') {
+    if (verbId === 'radio_optout') {
+      optedOut = visitHomeKey(engine.streetTsid);
+      engine.pushActivity?.(RADIO_TEXT.optedOut);
+      last = 'house:optout';
+    } else if (verbId === 'radio_optin') {
+      optedOut = '';
+      engine.pushActivity?.(RADIO_TEXT.optedIn);
+      last = 'house:optin';
+    }
+    engine.refreshStreetMusic?.();
+  } else if (verbId === 'radio_stop') {
+    setHouse(engine, { on: false }, HOUSE_RADIO_TEXT.stopLine);
+    last = 'house:stop';
+  } else if (verbId === 'radio_play') {
+    setHouse(engine, { on: true }, HOUSE_RADIO_TEXT.playLine);
+    last = 'house:play';
+  } else if (verbId === 'radio_choose') {
+    openSheet(engine, 'house');
+  }
+  sync(engine, true);
+  return true;
+}
+
 /* ------------------------------------------------------------------ Choose music */
 
 function el(tag, attrs = {}, text = '') {
@@ -402,16 +659,19 @@ function mountSheet(engine) {
   const card = el('div', { class: 'side-card ui-sheet-card' });
   const head = el('div', { class: 'side-head ui-sheet-head' });
   head.append(
-    el('img', { class: 'ui-sheet-icon', src: RADIO_ART.url, alt: '', width: 22, height: 28 }),
+    el('img', { class: 'ui-sheet-icon', src: RADIO_ART.url, alt: '', width: 22, height: 28, dataset: { vrIcon: '' } }),
     el('h2', { id: 'vine-radio-title', class: 'ui-sheet-title', tabindex: '-1' }, RADIO_TEXT.choose),
   );
   const close = el('button', { type: 'button', id: 'vine-radio-close', class: 'verb-menu-x ui-sheet-x', 'aria-label': 'Close Choose music (Esc)' }, '×');
   close.addEventListener('click', () => closeSheet(engine));
   head.append(close);
   const body = el('div', { class: 'ui-sheet-body vr-body' });
-  body.append(el('p', { class: 'vr-lead' }, RADIO_TEXT.sheetLead));
+  body.append(el('p', { class: 'vr-lead', dataset: { vrLead: '' } }, RADIO_TEXT.sheetLead));
   const nowBox = el('div', { class: 'vr-now', dataset: { vrNow: '' } });
   body.append(nowBox);
+  // #782: the House Radio's offer (the Vine Radio's sheet), and the House Radio's own controls.
+  body.append(el('div', { class: 'vr-buy', dataset: { vrBuy: '' }, hidden: true }));
+  body.append(el('div', { class: 'vr-house', dataset: { vrHouse: '' }, hidden: true }));
   const tabs = el('div', { class: 'ui-sheet-tabs vr-tabs', role: 'tablist', 'aria-label': RADIO_TEXT.choose });
   for (const id of ['regions', 'themes', 'blocks']) {
     tabs.append(el('button', { type: 'button', role: 'tab', class: 'vr-tab', dataset: { tab: id, vrTab: id }, 'aria-selected': id === sheetTab ? 'true' : 'false' }, RADIO_TEXT.tabs[id]));
@@ -448,19 +708,24 @@ function mountSheet(engine) {
   return sheet;
 }
 
-function openSheet(engine) {
+/** Opens Choose music: the Vine Radio's ('street', on your home street) or the House Radio's ('house', in your house). */
+function openSheet(engine, mode = 'street') {
   const here = radioHere(engine);
-  if (!here || here.mode !== 'own' || !mountSheet(engine)) return false;
-  sheetPick = here.state.pick;
+  const want = mode === 'house' ? 'house' : 'own';
+  if (!here || here.mode !== want || !mountSheet(engine)) return false;
+  sheetMode = mode === 'house' ? 'house' : 'street';
+  const pick = sheetMode === 'house' ? (here.house.pick === SAME_AS_STREET ? '' : here.house.pick) : here.state.pick;
+  if (sheetMode === 'house') houseChoice = here.house.pick === SAME_AS_STREET ? SAME_AS_STREET : 'own';
+  sheetPick = pick;
   const asked = param(engine, 'radiotab');
   if (['regions', 'themes', 'blocks'].includes(asked)) sheetTab = asked;
-  else if (here.state.pick.startsWith('track:')) sheetTab = 'themes';
-  else if (here.state.pick === 'blocks') sheetTab = 'blocks';
+  else if (pick.startsWith('track:')) sheetTab = 'themes';
+  else if (pick === 'blocks') sheetTab = 'blocks';
   // Modern: one side sheet at a time (the panel shell closes the others as this one opens).
   sheet.hidden = false;
   renderSheet(engine);
   sheet.querySelector('.ui-sheet-title')?.focus?.({ preventScroll: true });
-  last = 'sheet';
+  last = sheetMode === 'house' ? 'house:sheet' : 'sheet';
   publish(engine);
   return true;
 }
@@ -477,6 +742,7 @@ function closeSheet(engine) {
 }
 
 function applyPick(engine, pick) {
+  if (sheetMode === 'house') return applyHousePick(engine, pick);
   const here = radioHere(engine);
   if (!here || here.mode !== 'own') return;
   const p = cleanPick(pick);
@@ -489,6 +755,27 @@ function applyPick(engine, pick) {
   engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
   sheetPick = p;
   last = `pick:${p || 'street'}`;
+  renderSheet(engine);
+  publish(engine);
+}
+
+/** #782: the House Radio plays this (an own pick, or SAME_AS_STREET), switched on. */
+function applyHousePick(engine, pick) {
+  const here = radioHere(engine);
+  if (!here || here.mode !== 'house') return;
+  const same = pick === SAME_AS_STREET || (houseChoice === SAME_AS_STREET && !pick);
+  const p = same ? '' : cleanPick(pick);
+  if (!same && (!p || !pickOpen(p, unlocks(engine)))) return;
+  preview = null;
+  const next = same ? { on: true, pick: SAME_AS_STREET } : { on: true, pick: p, blocks: p === 'blocks' ? ownedBlocks(engine) : [] };
+  const out = setHouse(engine, next);
+  if (!out) return;
+  const list = radioList(engine, radioHere(engine));
+  engine.pushActivity?.(same ? HOUSE_RADIO_TEXT.sameLine : HOUSE_RADIO_TEXT.ownLine(list?.label || ''));
+  engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
+  houseChoice = same ? SAME_AS_STREET : 'own';
+  if (!same) sheetPick = p;
+  last = `house:pick:${same ? SAME_AS_STREET : p}`;
   renderSheet(engine);
   publish(engine);
 }
@@ -533,25 +820,136 @@ function heading(words) {
   return el('h3', { class: 'vr-heading' }, words);
 }
 
+/** A currant coin (the top bar's own, js/stat-icons.js) and an amount. */
+function currantsEl(n, cls = '') {
+  const span = el('span', { class: `vr-currants ${cls}`.trim() });
+  span.append(el('img', { src: statIconUrl('currants'), alt: '', width: 14, height: 14, class: 'vr-coin' }), document.createTextNode(Number(n || 0).toLocaleString('en-US')));
+  return span;
+}
+
+/** #782: the House Radio's row in the Vine Radio's sheet: the offer, then where it waits, then owned. */
+function renderBuy(engine) {
+  const box = sheet.querySelector('[data-vr-buy]');
+  if (!box) return;
+  const info = sheetMode === 'street' ? engine.query?.('homeHouseRadioState', engine) : null;
+  box.hidden = !info;
+  box.textContent = '';
+  if (!info) return;
+  const state = houseRadioRowState({ owned: info.state.owned, placed: info.placed });
+  box.dataset.state = state;
+  const purse = Number(engine.pc?.currants) || 0;
+  const icon = el('img', { class: 'vr-buy-icon', src: HOUSE_RADIO_ICON, alt: '', width: 31, height: 48 });
+  const text = el('div', { class: 'vr-buy-text' });
+  const title = el('div', { class: 'vr-buy-title' });
+  if (state === 'offer') title.append(el('span', { class: 'vr-buy-new' }, HOUSE_RADIO_TEXT.rowNew));
+  title.append(el('strong', {}, HOUSE_RADIO_TEXT.name));
+  if (state === 'offer') title.append(currantsEl(HOUSE_RADIO_PRICE, 'vr-buy-price'));
+  text.append(title, el('span', { class: 'vr-buy-lead' }, state === 'offer' ? HOUSE_RADIO_TEXT.rowLead : state === 'bought' ? HOUSE_RADIO_TEXT.bought : HOUSE_RADIO_TEXT.owned));
+  const act = el('div', { class: 'vr-buy-act' });
+  if (state === 'offer') {
+    const check = houseRadioBuyCheck({ vineOwned: true, owned: false, currants: purse });
+    const buy = el('button', { type: 'button', class: 'content-action-btn vr-buy-go', dataset: { vrBuyGo: '' }, disabled: !check.ok, title: check.ok ? '' : check.text }, HOUSE_RADIO_TEXT.buy);
+    buy.addEventListener('click', () => {
+      const out = engine.query?.('homeHouseRadioBuy', engine);
+      last = out?.ok ? 'house:bought' : `house:buy:${out?.reason || 'no'}`;
+      renderSheet(engine);
+      publish(engine);
+    });
+    const have = el('span', { class: 'vr-buy-have' });
+    have.append(document.createTextNode(check.ok ? `${HOUSE_RADIO_TEXT.youHave} ` : `${check.text}. ${HOUSE_RADIO_TEXT.youHave} `), currantsEl(purse));
+    act.append(buy, have);
+  } else if (state === 'bought') {
+    const go = el('button', { type: 'button', class: 'content-action-btn vr-buy-go', dataset: { vrBuyDecorate: '' } }, HOUSE_RADIO_TEXT.goDecorate);
+    go.addEventListener('click', () => {
+      closeSheet(engine);
+      last = 'house:decorate';
+      Promise.resolve(engine.query?.('homeHouseRadioDecorate', engine)).then(() => publish(engine));
+    });
+    act.append(go);
+  }
+  box.append(icon, text, act);
+}
+
+/** #782: the House Radio's sheet: where it plays, its switch, and Same as my street radio or Its own music. */
+function renderHouse(engine, here) {
+  const box = sheet.querySelector('[data-vr-house]');
+  if (!box) return;
+  box.hidden = sheetMode !== 'house';
+  box.textContent = '';
+  if (sheetMode !== 'house' || here?.mode !== 'house') return;
+  const chips = el('div', { class: 'vr-chips', dataset: { vrChips: '' } });
+  HOUSE_RADIO_TEXT.chips.forEach((words, i) => chips.append(el('span', { class: `vr-chip${i === 2 ? ' vr-chip-no' : ''}` }, words)));
+  const list = radioList(engine, here);
+  const on = here.house.on;
+  const sw = el('div', { class: 'vr-switch-row' });
+  const label = el('div', { class: 'vr-switch-text' });
+  label.append(el('strong', { id: 'vr-house-on-label' }, HOUSE_RADIO_TEXT.on), el('span', {}, on ? HOUSE_RADIO_TEXT.onSub(list?.label || '') : HOUSE_RADIO_TEXT.offSub));
+  const toggle = el('button', { type: 'button', role: 'switch', class: 'vr-switch', 'aria-checked': on ? 'true' : 'false', 'aria-labelledby': 'vr-house-on-label', dataset: { vrHouseOn: '' } });
+  toggle.append(el('span', { class: 'vr-switch-knob', 'aria-hidden': 'true' }));
+  toggle.addEventListener('click', () => {
+    const next = !radioHere(engine)?.house?.on;
+    setHouse(engine, { on: next }, next ? HOUSE_RADIO_TEXT.playLine : HOUSE_RADIO_TEXT.stopLine);
+    last = next ? 'house:on' : 'house:off';
+    publish(engine);
+  });
+  sw.append(label, toggle);
+  const choice = el('div', { class: 'vr-choice', role: 'radiogroup', 'aria-label': HOUSE_RADIO_TEXT.name, dataset: { vrChoice: '' } });
+  const streetPick = houseRadioPick({ house: { owned: true, on: true, pick: SAME_AS_STREET }, placed: true, street: engine.query?.('homeHouseRadio', engine)?.street, streetOut: engine.query?.('homeHouseRadio', engine)?.streetOut });
+  const streetList = streetPick ? radioPlaylist(streetPick.pick, { config: config(), blocks: ownedBlocks(engine), blockAudio }) : null;
+  const opt = (mode, name, sub) => {
+    const pressed = houseChoice === mode;
+    const b = el('button', { type: 'button', role: 'radio', class: `vr-choice-row${pressed ? ' vr-selected' : ''}`, 'aria-checked': pressed ? 'true' : 'false', dataset: { vrChoiceMode: mode } });
+    b.append(el('span', { class: 'vr-choice-dot', 'aria-hidden': 'true' }), el('span', { class: 'vr-name' }, name), el('span', { class: 'vr-sub' }, sub));
+    b.addEventListener('click', () => {
+      if (mode === SAME_AS_STREET) applyHousePick(engine, SAME_AS_STREET);
+      else {
+        houseChoice = 'own';
+        renderSheet(engine);
+        publish(engine);
+      }
+    });
+    return b;
+  };
+  choice.append(opt(SAME_AS_STREET, HOUSE_RADIO_TEXT.same, HOUSE_RADIO_TEXT.sameSub(streetList?.label || '')), opt('own', HOUSE_RADIO_TEXT.own, HOUSE_RADIO_TEXT.ownSub));
+  box.append(chips, sw, choice);
+}
+
 function renderSheet(engine) {
   if (!sheet || sheet.hidden) return;
   const here = radioHere(engine);
+  const house = sheetMode === 'house';
   const u = unlocks(engine);
+  const title = sheet.querySelector('.ui-sheet-title');
+  if (title) title.textContent = house ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose;
+  const icon = sheet.querySelector('[data-vr-icon]');
+  if (icon) icon.src = house ? HOUSE_RADIO_ICON : RADIO_ART.url;
+  sheet.querySelector('#vine-radio-close')?.setAttribute('aria-label', `Close ${house ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose} (Esc)`);
+  sheet.querySelector('[data-vr-lead]').textContent = house ? HOUSE_RADIO_TEXT.sheetLead : RADIO_TEXT.sheetLead;
+  sheet.dataset.mode = sheetMode;
   const nowBox = sheet.querySelector('[data-vr-now]');
   const list = radioList(engine, here);
   const playing = engine.streetMusicNow?.();
   const index = list && playing?.theme === `radio:${list.key}` ? playing.index : 0;
   nowBox.textContent = '';
-  if (list) {
+  nowBox.hidden = house;
+  if (!house && list) {
     nowBox.append(el('strong', {}, list.label), el('span', {}, list.tracks.length > 1 ? `Track ${index + 1} of ${list.tracks.length} · ${list.gapSec ? 'each tune once, then the next' : 'each track once, then the next'}` : 'one track, on repeat'));
     if (!preview) {
       const stop = el('button', { type: 'button', class: 'vr-stop', dataset: { vrStop: '' } }, RADIO_TEXT.stop);
       stop.addEventListener('click', () => runRadioVerb(engine, 'radio_stop'));
       nowBox.append(stop);
     }
-  } else {
+  } else if (!house) {
     nowBox.append(el('strong', {}, RADIO_TEXT.streetStyle), el('span', {}, RADIO_TEXT.streetStyleSub));
   }
+  renderBuy(engine);
+  renderHouse(engine, here);
+  // The House Radio lists the Vine Radio's music only for Its own music.
+  const showLists = !house || houseChoice === 'own';
+  const tabsEl = sheet.querySelector('[role="tablist"]');
+  const box = sheet.querySelector('[data-vr-list]');
+  tabsEl.hidden = !showLists;
+  box.hidden = !showLists;
   const openRegions = u.regions.filter((r) => r.open);
   const openTracks = u.tracks.filter((t) => t.open);
   const counts = { regions: `${openRegions.length}/${u.regions.length}`, themes: `${openTracks.length}/${u.tracks.length}`, blocks: `${u.blocks.length}/${Object.keys(MUSICBLOCK_CATALOG).length}` };
@@ -559,51 +957,56 @@ function renderSheet(engine) {
     tab.textContent = '';
     tab.append(document.createTextNode(RADIO_TEXT.tabs[tab.dataset.tab]), el('span', { class: 'vr-count' }, counts[tab.dataset.tab]));
   }
-  selectTab(sheet.querySelector('[role="tablist"]'), sheetTab);
-  const box = sheet.querySelector('[data-vr-list]');
+  selectTab(tabsEl, sheetTab);
   box.textContent = '';
-  box.append(row(engine, { pick: '', name: RADIO_TEXT.streetStyle, sub: 'Your street style, the default' }));
-  if (sheetTab === 'regions') {
-    box.append(heading(RADIO_TEXT.heard));
-    for (const r of openRegions) box.append(row(engine, { pick: `region:${r.hubId}`, name: r.name, sub: `${r.tracks} ${r.tracks === 1 ? 'track' : 'tracks'}` }));
-    const locked = u.regions.filter((r) => !r.open);
-    if (locked.length) {
-      box.append(heading(RADIO_TEXT.notHeard));
-      for (const r of locked) box.append(row(engine, { pick: `region:${r.hubId}`, name: r.name, sub: `Visit ${r.name} to hear it`, open: false }));
-    }
-  } else if (sheetTab === 'themes') {
-    const heard = u.tracks.filter((t) => t.open && !t.withRadio);
-    const withRadio = u.tracks.filter((t) => t.withRadio);
-    const locked = u.tracks.filter((t) => !t.open);
-    if (heard.length) {
+  if (showLists) {
+    if (!house) box.append(row(engine, { pick: '', name: RADIO_TEXT.streetStyle, sub: 'Your street style, the default' }));
+    if (sheetTab === 'regions') {
       box.append(heading(RADIO_TEXT.heard));
-      for (const t of heard) box.append(row(engine, { pick: `track:${t.id}`, name: t.title, sub: t.where }));
+      for (const r of openRegions) box.append(row(engine, { pick: `region:${r.hubId}`, name: r.name, sub: `${r.tracks} ${r.tracks === 1 ? 'track' : 'tracks'}` }));
+      const locked = u.regions.filter((r) => !r.open);
+      if (locked.length) {
+        box.append(heading(RADIO_TEXT.notHeard));
+        for (const r of locked) box.append(row(engine, { pick: `region:${r.hubId}`, name: r.name, sub: `Visit ${r.name} to hear it`, open: false }));
+      }
+    } else if (sheetTab === 'themes') {
+      const heard = u.tracks.filter((t) => t.open && !t.withRadio);
+      const withRadio = u.tracks.filter((t) => t.withRadio);
+      const locked = u.tracks.filter((t) => !t.open);
+      if (heard.length) {
+        box.append(heading(RADIO_TEXT.heard));
+        for (const t of heard) box.append(row(engine, { pick: `track:${t.id}`, name: t.title, sub: t.where }));
+      }
+      box.append(heading(RADIO_TEXT.comesWith));
+      for (const t of withRadio) box.append(row(engine, { pick: `track:${t.id}`, name: t.title, sub: 'Theme track' }));
+      if (locked.length) {
+        box.append(heading(RADIO_TEXT.notHeard));
+        for (const t of locked) box.append(row(engine, { pick: `track:${t.id}`, name: t.title, sub: t.where, open: false }));
+      }
+    } else {
+      const n = u.blocks.length;
+      box.append(row(engine, { pick: 'blocks', name: RADIO_TEXT.medley, sub: n ? `A medley of the ${n} ${n === 1 ? 'tune' : 'tunes'} you own, each once` : RADIO_TEXT.noBlocks, open: n > 0 }));
+      const grid = el('div', { class: 'vr-blocks', dataset: { vrBlocks: '' } });
+      const owned = new Set(u.blocks);
+      for (const def of Object.values(MUSICBLOCK_CATALOG)) {
+        const has = owned.has(def.classTsid);
+        const tile = el('span', { class: `vr-block${has ? '' : ' vr-locked'}`, title: has ? def.label : `${def.label}: not in your pack`, dataset: { vrBlock: def.classTsid } });
+        tile.append(el('img', { src: def.icon, alt: '', width: 36, height: 36 }), el('span', {}, String(def.label || '').replace(/^Musicblock /, '')));
+        grid.append(tile);
+      }
+      box.append(grid);
     }
-    box.append(heading(RADIO_TEXT.comesWith));
-    for (const t of withRadio) box.append(row(engine, { pick: `track:${t.id}`, name: t.title, sub: 'Theme track' }));
-    if (locked.length) {
-      box.append(heading(RADIO_TEXT.notHeard));
-      for (const t of locked) box.append(row(engine, { pick: `track:${t.id}`, name: t.title, sub: t.where, open: false }));
-    }
-  } else {
-    const n = u.blocks.length;
-    box.append(row(engine, { pick: 'blocks', name: RADIO_TEXT.medley, sub: n ? `A medley of the ${n} ${n === 1 ? 'tune' : 'tunes'} you own, each once` : RADIO_TEXT.noBlocks, open: n > 0 }));
-    const grid = el('div', { class: 'vr-blocks', dataset: { vrBlocks: '' } });
-    const owned = new Set(u.blocks);
-    for (const def of Object.values(MUSICBLOCK_CATALOG)) {
-      const has = owned.has(def.classTsid);
-      const tile = el('span', { class: `vr-block${has ? '' : ' vr-locked'}`, title: has ? def.label : `${def.label}: not in your pack`, dataset: { vrBlock: def.classTsid } });
-      tile.append(el('img', { src: def.icon, alt: '', width: 36, height: 36 }), el('span', {}, String(def.label || '').replace(/^Musicblock /, '')));
-      grid.append(tile);
-    }
-    box.append(grid);
   }
   const playBtn = sheet.querySelector('[data-vr-play]');
   const can = sheetPick && pickOpen(sheetPick, u);
+  playBtn.textContent = house ? HOUSE_RADIO_TEXT.playInHouse : RADIO_TEXT.playOnStreet;
   playBtn.disabled = !can;
-  playBtn.hidden = !sheetPick;
-  sheet.querySelector('[data-vr-style]').disabled = !here?.state.pick;
+  playBtn.hidden = house ? houseChoice !== 'own' || !sheetPick : !sheetPick;
+  const styleBtn = sheet.querySelector('[data-vr-style]');
+  styleBtn.hidden = house;
+  styleBtn.disabled = !here?.state.pick;
 }
+
 
 /* ------------------------------------------------------------------ QA demos */
 
@@ -613,6 +1016,11 @@ function demo(engine) {
   if (mode === 'visit') {
     demoStep = '';
     visitDemo(engine);
+    return;
+  }
+  if (mode.startsWith('housevisit')) {
+    demoStep = '';
+    houseVisitDemo(engine, mode.slice('housevisit'.length).replace(/^:/, ''));
     return;
   }
   if (!onOwnStreet(engine)) return;
@@ -659,6 +1067,51 @@ function visitDemo(engine) {
   last = 'demo:visit';
 }
 
+/**
+ * #782 QA: &radiodemo=housevisit[:<pick>] is a visitor's view of another player's house (from a
+ * made-up save, as the site sends it to a visitor let in): its House Radio stands in the room, set
+ * to the same as the street (or `pick`), and the owner's Vine Radio plays Alakol.
+ */
+function houseVisitDemo(engine, pick = '') {
+  const owner = { id: 4242, name: 'Pip' };
+  const view = {
+    owner,
+    inside: true,
+    home: { style: 'meadow' },
+    homes: {
+      cult: { radioOut: true, radioRx: 520, radio: { on: true, pick: 'region:76' } },
+      streetStyle: 'meadow',
+      decor: {
+        starterKit: true,
+        storage: {},
+        placed: [{ id: 1, classTsid: HOUSE_RADIO_CLASS, slot: 'floor', x: 520, y: 590, plat: 'chair', facingRight: true, z: 1 }],
+        nextId: 2,
+        houseRadio: { owned: true, on: true, pick: cleanPick(pick) || 'street' },
+      },
+    },
+  };
+  const built = visitorHomeScene(engine, view, 'interior', { returnLabel: engine.street?.label || '' });
+  const tsid = visitSceneTsid(owner.id, 'interior', 0);
+  engine.enterScene({
+    tsid,
+    label: houseName(owner.name),
+    hubName: 'Homes',
+    width: built.width,
+    height: built.height,
+    background: built.background,
+    platforms: built.platforms,
+    walls: [],
+    spawn: { x: built.spawnX, y: built.groundY },
+    returnTo: { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) },
+    musicFile: 'HOME_STREET_GRODDLE_WHISTLE',
+    houseRadio: visitHouseRadio(visitorHomeState(view), { owner: owner.name, ownerId: owner.id }),
+  });
+  const spots = built.populate(engine);
+  const piece = (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null;
+  radioFeature.homeRadioVisit({ owner: owner.id, name: owner.name, room: 'interior', radio: null, housePiece: piece ? { box: piece.box, x: piece.box.x + (Number(spots?.roomX) || 0), y: piece.box.y } : null }, engine);
+  last = 'demo:housevisit';
+}
+
 /* ------------------------------------------------------------------ feature */
 
 export const radioFeature = {
@@ -672,6 +1125,8 @@ export const radioFeature = {
 
   onStreetClear(engine) {
     clear(engine);
+    clearHouse(engine);
+    visitHouse = null;
     preview = null;
     if (sheet && !sheet.hidden) closeSheet(engine);
   },
@@ -681,6 +1136,7 @@ export const radioFeature = {
     demo(engine);
     sync(engine);
     tickNotes(engine, Boolean(radio?.shown));
+    tickHouse(engine);
   },
 
   /** game.js setAmbientForStreet: the radio's playlist on its home street, else null. */
@@ -710,9 +1166,12 @@ export const radioFeature = {
   /** neighbours-mp-feature: a visited home street was set up (its radio's spot, or null). */
   homeRadioVisit(info, engine) {
     const tsid = engine.streetTsid;
-    if (optedOut && optedOut !== tsid) optedOut = '';
+    if (optedOut && optedOut !== visitHomeKey(tsid)) optedOut = '';
     visit = info?.radio ? { tsid, owner: info.owner, name: info.name, x: Math.round(info.radio.x), y: Math.round(info.radio.y) } : null;
+    // #782: the House Radio standing on this floor of a visited house (its furniture box).
+    visitHouse = info?.housePiece?.box ? { tsid, box: info.housePiece.box, x: Math.round(info.housePiece.x), y: Math.round(info.housePiece.y) } : null;
     clear(engine);
+    clearHouse(engine);
     sync(engine, true);
     const list = visit ? radioList(engine, radioHere(engine)) : null;
     if (list && !info.quiet && announced !== tsid) {
@@ -735,11 +1194,13 @@ export const radioFeature = {
   },
 
   verbsFor(target, engine) {
+    if (houseFx && houseFx.target === target) return houseFx.mode === 'house' ? houseOwnerVerbs(engine) : visitorVerbs(engine, { house: true });
     if (!radio || radio.target !== target) return null;
     return radio.mode === 'own' ? ownerVerbs(engine) : visitorVerbs(engine);
   },
 
   runVerb(target, verbId, engine) {
+    if (houseFx && houseFx.target === target) return runRadioVerb(engine, verbId);
     if (!radio || radio.target !== target) return false;
     return runRadioVerb(engine, verbId);
   },

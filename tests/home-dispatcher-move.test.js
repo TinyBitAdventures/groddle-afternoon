@@ -15,7 +15,7 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=ce2ffe5f';
+} from '../public/js/home-cultivation.js?v=d20d8a4c';
 import {
   DISPATCHER_HALF,
   DISPATCHER_TEXT,
@@ -25,8 +25,8 @@ import {
   savedDispatcherRx,
   signpostX,
   streetFixtures,
-} from '../public/js/home-street-fixtures.js?v=d4e5b56a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=d80e36d3';
+} from '../public/js/home-street-fixtures.js?v=e0d3e493';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=226f117a';
 
 const root = join(import.meta.dirname, '..', 'public', 'js');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

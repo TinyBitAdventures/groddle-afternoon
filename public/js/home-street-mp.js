@@ -20,7 +20,8 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=34833945';
+import { possessive } from './neighbours-mp.js?v=b9559263';
+import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';
 
@@ -311,7 +312,8 @@ export function poleLayout(cfg, hasNote, art) {
 // —— Furniture for sale ——
 
 export function canSellClass(cls) {
-  return typeof cls === 'string' && /^(furniture_|bag_furniture_)/.test(cls) && !UNSELLABLE.includes(cls);
+  // #782: never the House Radio (a hard rule, js/house-radio.js).
+  return typeof cls === 'string' && /^(furniture_|bag_furniture_)/.test(cls) && !UNSELLABLE.includes(cls) && !houseRadioRefusal(cls);
 }
 
 /**

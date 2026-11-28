@@ -23,7 +23,8 @@
  *   by hearing it where the game plays it, and the ones the game never plays come with the radio;
  *   musicblocks by owning them, played as a medley of the owned tunes, each once with a short gap.
  * - Street only: it plays on its owner's home street; the house and the Tower floors keep the home's
- *   own music (js/homes.js homeMusicFile).
+ *   own music (js/homes.js homeMusicFile), unless the house has a House Radio (#782, js/house-radio.js),
+ *   which plays the same as this radio by default on every house floor and in the back yard.
  * - Louder near it: on the home street its music fades up as you walk towards it and down as you walk
  *   away (radioNearLevel), never below RADIO_FALLOFF.floor. It is street music on the Music channel,
  *   so each player's Music slider and Mute apply; it has no volume of its own.

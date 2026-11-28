@@ -9,15 +9,15 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=3bbee0e3';
-import { createQuestState } from '../public/js/quests.js?v=99a57071';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=c85843fc';
+import { createQuestState } from '../public/js/quests.js?v=bcf79a7d';
 import {
   acceptOffer,
   classifyQuests,
   ensureQuestOfferState,
   pendingQuestOffers,
   routeQuestEvent,
-} from '../public/js/quest-offers.js?v=aa438c70';
+} from '../public/js/quest-offers.js?v=62a9f02b';
 import {
   MP_FACTS,
   MP_RACE_QUESTS,
@@ -30,8 +30,8 @@ import {
   offerableMultiplayerQuest,
   tradeHoochCount,
 } from '../public/js/quests-mp.js?v=e697cec3';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=4d5018be';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=2fb5fc0f';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ddda1083';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=6ddb4e51';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

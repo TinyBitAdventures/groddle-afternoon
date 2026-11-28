@@ -27,8 +27,9 @@
  *    while you were away are announced once (800-806).
  */
 
-import { formatStack } from './gifts.js?v=37ce7d76';
+import { formatStack } from './gifts.js?v=23c44a6d';
 import { cleanCopyTag } from './tools.js?v=4156bba8';
+import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const AUCTION_SENDER = 'Auction Fulfillment and Logistics Corporation';
 /** Our save slice keeps this many announced sales. */
@@ -147,6 +148,15 @@ export function unitPrice(cost, count) {
 }
 
 /** "3x Tomatoes" (inc_auctions.js:450). */
+/**
+ * Whether a class may go on the Auction House (pure): the trade table carries it (or no table to
+ * ask yet), and never the House Radio (#782, a hard rule, js/house-radio.js).
+ */
+export function auctionable(classTsid, table) {
+  if (houseRadioRefusal(classTsid)) return false;
+  return !table || Boolean(table.items?.[classTsid]);
+}
+
 export function countName(c, n, table, label = (x) => x) {
   const row = table?.items?.[c];
   const count = Math.max(1, n0(n));

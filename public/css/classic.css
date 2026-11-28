@@ -2111,6 +2111,15 @@
 :root[data-ui="classic"] #game-root :is(#quest-panel, #projects-panel, #make-panel) .ui-sheet-body { flex: 1 1 auto; min-height: calc(200 * var(--cu)); overflow-y: auto; padding-top: calc(10 * var(--cu)); padding-bottom: calc(10 * var(--cu)); }
 /* G1245: the Vine Radio's Choose music window scrolls its body the same way (a rule of its own: Make's low-window rule follows the shared one). */
 :root[data-ui="classic"] #game-root #vine-radio-panel .ui-sheet-body { flex: 1 1 auto; min-height: calc(200 * var(--cu)); overflow-y: auto; padding-top: calc(10 * var(--cu)); padding-bottom: calc(10 * var(--cu)); }
+/* #782: the House Radio's row in Choose music is a plain line here, as the 2012 windows had no tiles: no box, no icon. */
+:root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(4 * var(--cu)) calc(8 * var(--cu)); padding: calc(4 * var(--cu)) 0; border: 0; border-bottom: 1px solid var(--c-classic-rule); border-radius: 0; background: none; }
+:root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy[hidden] { display: none; }
+:root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy-icon { display: none; }
+:root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy-text { display: inline; }
+:root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy-title { display: inline-flex; margin-right: calc(6 * var(--cu)); }
+:root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy-new { padding: 0; border-radius: 0; background: none; color: var(--c-classic-offline); }
+:root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy-act { display: inline-flex; }
+:root[data-ui="classic"] #game-root #vine-radio-panel :is(.vr-switch-row, .vr-choice-row, .vr-chip) { border-radius: 0; background: none; }
 /* Make's tool screens put the Tools row and the search (about 89) between the head and the body. In a
    low window (1280 x 720) the head, those rows, the body's 200 and the foot came to more than the game's
    height holds, and the foot was pushed out of the window's bottom edge (24 px of its 75 cut, its line

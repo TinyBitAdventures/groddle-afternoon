@@ -56,6 +56,7 @@
 
 import { cleanCopyTag } from './tools.js?v=4156bba8';
 import { pileMaxOf } from './world-items.js?v=725a0794';
+import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
 export const DROP_OP = /^drop-[0-9a-f]{16}$/;
@@ -223,6 +224,8 @@ export const KEPT_OWN = Object.freeze({ note: 'note', still: 'works' });
  */
 export function shareReason(classTsid, table, { street = '', ownHome = false, herdFood = false } = {}) {
   const c = String(classTsid || '');
+  // #782: the House Radio never lies where another player could take it (a hard rule, js/house-radio.js).
+  if (houseRadioRefusal(c)) return 'kept';
   if (!isSharedStreet(street)) return 'private';
   if (!table?.items) return 'table';
   if (!table.items[c]) return 'type';

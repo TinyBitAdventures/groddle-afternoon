@@ -16,6 +16,7 @@ import { gardenVendorOffers } from './garden.js?v=fefa7bcd';
 import { miningVendorOffers } from './mining.js?v=7ecaa572';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=c6ebb2bd';
+import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 /** @typedef {{ classTsid: string, label: string, buyPrice: number, sellPrice: number, stock?: number }} VendorOffer */
 
@@ -230,7 +231,8 @@ export function itemBaseCost(classTsid) {
  * @param {{ buyMultiplier?: number, upgrades?: string[], baseCost?: number }} [opts]
  */
 export function vendorSellValue(classTsid, qty = 1, opts = {}) {
-  if (ITEM_CATALOG[classTsid]?.sellable === false || NO_VENDOR_ITEMS.has(classTsid)) return { unit: 0, total: 0 };
+  // #782: the House Radio is never sold (a hard rule, js/house-radio.js).
+  if (ITEM_CATALOG[classTsid]?.sellable === false || NO_VENDOR_ITEMS.has(classTsid) || houseRadioRefusal(classTsid)) return { unit: 0, total: 0 };
   const multiplier = Number(opts.buyMultiplier ?? BUYBACK_MULTIPLIER);
   const base = opts.baseCost != null && Number.isFinite(Number(opts.baseCost)) ? Number(opts.baseCost) : itemBaseCost(classTsid);
   const unit = Math.round(base * multiplier);
@@ -288,7 +290,7 @@ export function vendorBuy(pc, inv, offers, classTsid, qty = 1) {
  * @param {number} [qty=1]
  */
 export function vendorSell(pc, inv, offers, classTsid, qty = 1, opts = {}) {
-  if (ITEM_CATALOG[classTsid]?.sellable === false || NO_VENDOR_ITEMS.has(classTsid)) {
+  if (ITEM_CATALOG[classTsid]?.sellable === false || NO_VENDOR_ITEMS.has(classTsid) || houseRadioRefusal(classTsid)) {
     return { ok: false, reason: 'not_sellable', msgs: ["You can't sell that kind of thing."] };
   }
   const offer = findOffer(offers, classTsid);

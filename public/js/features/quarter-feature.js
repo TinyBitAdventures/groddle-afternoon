@@ -30,10 +30,10 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=71c5d2dc';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=d80e36d3';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=226f117a';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c1ac1f42';
-import { homeStreetLayout } from '../home-cultivation.js?v=ce2ffe5f';
-import { signpostX } from '../home-street-fixtures.js?v=d4e5b56a';
+import { homeStreetLayout } from '../home-cultivation.js?v=d20d8a4c';
+import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import {
   QUARTER_TEXT,

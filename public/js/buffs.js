@@ -7,7 +7,7 @@
  * - items/*flower.js and herb_base (munch, optional delayed application)
  */
 
-import { getBuffCatalog } from './content-catalogs.js?v=3bbee0e3';
+import { getBuffCatalog } from './content-catalogs.js?v=c85843fc';
 import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { BUFF_ICONS } from './buff-triggers.js?v=9fd877c4';

@@ -79,11 +79,11 @@ function takePumpkin(engine, cls, copy) {
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
 import { isBatterflyHabitat } from '../animal-husbandry.js?v=2f7761c0';
-import { emblemCostFor } from '../shrines.js?v=378cb742';
+import { emblemCostFor } from '../shrines.js?v=d48a0b7c';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
-import { payDrop } from './drops-feature.js?v=d208a2cf';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=4ac8a8a7';
+import { payDrop } from './drops-feature.js?v=c759e5f8';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=51cef945';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -142,7 +142,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { playOverlay } from '../overlays.js?v=18dfb26a';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=d50d0d05';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { trophyGotText } from '../home-trophies.js?v=649b111e';
 

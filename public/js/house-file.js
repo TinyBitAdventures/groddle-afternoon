@@ -75,7 +75,8 @@
  */
 
 import { HOME_LIMITS } from './homes-catalog.js?v=0367f90f';
-import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=ce2ffe5f';
+import { HOUSE_RADIO_CLASS } from './house-radio.js?v=d30ab1ee';
+import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=d20d8a4c';
 import {
   INTERIOR,
   furnitureDef,
@@ -87,7 +88,7 @@ import {
   surfaceHeight,
   textureConfig,
   wallSlots,
-} from './home-decor.js?v=d4fa34d6';
+} from './home-decor.js?v=4018b30e';
 import { cleanUpgradeId } from './furniture-upgrades.js?v=f563b304';
 import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=17bf7f79';
 import { MACHINE_LABELS } from './machine-rooms.js?v=df4ab767';
@@ -288,6 +289,11 @@ export function validateHouseFile(raw, { isItem = () => true } = {}) {
       const cls = cleanClass(p.class);
       if (!cls || !isFurniture(cls)) {
         problems.push({ level: 'error', where: at, msg: `Unknown furniture class "${String(p.class ?? '')}": left out.` });
+        continue;
+      }
+      // #782: the House Radio is bought from the Vine Radio, one per house; a file cannot make one.
+      if (cls === HOUSE_RADIO_CLASS) {
+        problems.push({ level: 'error', where: at, msg: 'The House Radio is bought from your Vine Radio, not laid from a file: left out.' });
         continue;
       }
       if (!finite(p.x)) {

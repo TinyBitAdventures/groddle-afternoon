@@ -12,6 +12,7 @@
  */
 
 import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const MAIL_BASE_COST = 2;
 export const MAIL_TEXT_LIMIT = 500;
@@ -260,7 +261,8 @@ export const MAIL_REFUSED = Object.freeze({
  * ones (a Teleportation Script comes about 390th of some 800).
  */
 export function mailAttachSlots(slots = []) {
-  return (Array.isArray(slots) ? slots : []).filter((slot) => slot && Number(slot.count) > 0 && !Object.hasOwn(MAIL_REFUSED, slot.classTsid));
+  // #782: never the House Radio (a hard rule, js/house-radio-rule.js; the site refuses a class its ledger does not carry).
+  return (Array.isArray(slots) ? slots : []).filter((slot) => slot && Number(slot.count) > 0 && !Object.hasOwn(MAIL_REFUSED, slot.classTsid) && !houseRadioRefusal(slot.classTsid));
 }
 
 /**
@@ -293,6 +295,7 @@ export function sendMail(
 
   const item = normalizeAttachment(attachment);
   if (attachment && !item) return { ok: false, reason: 'attachment' };
+  if (item && (houseRadioRefusal(item.classTsid) || Object.hasOwn(MAIL_REFUSED, item.classTsid))) return { ok: false, reason: 'refused', item };
   if (item && finiteInt(inventory?.[item.classTsid]) < item.count) {
     return { ok: false, reason: 'missing_item', item };
   }

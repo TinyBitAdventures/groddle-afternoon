@@ -17,8 +17,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=3a2bd62a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=d80e36d3';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=d068778e';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=226f117a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 /** The house's ground floor, no back yard (the room from world x 0), as homes-feature's _state names it. */

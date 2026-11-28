@@ -474,6 +474,7 @@
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
+    "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
@@ -686,6 +687,7 @@
   },
   "public/js/features/vine-radio-feature.js": {
     "glitch-had-none: * Ours: Glitch had no radio a player could": "ours-vine-radio",
+    "made-up: * made-up save, as the site sends it to a visitor let in):": "ours-house-radio",
     "made-up: * player's home street, built from a made-up save, with its radio playing Alakol), sheet": "ours-vine-radio",
     "made-up: another player's home street from a made-up save, its radio playing Alakol.": "ours-vine-radio",
     "ours: * Ours: Glitch had no radio a player could": "ours-vine-radio"
@@ -873,6 +875,10 @@
   },
   "public/js/home-wallpaper.js": {
     "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main"
+  },
+  "public/js/house-radio.js": {
+    "glitch-had-none: * inside\"; Austin's rulings 2026-11-28). Ours: Glitch had no music item for homes, as it had": "ours-house-radio",
+    "ours: * inside\"; Austin's rulings 2026-11-28). Ours: Glitch had no music item for homes, as it had": "ours-house-radio"
   },
   "public/js/imagination.js": {
     "remake-own: * Remake choices (documented in the skill doc): the tutorial is": "ours-imagination"
@@ -1532,6 +1538,8 @@
     "ours: (Tiny Speck chose which streets opened); it is ours.": "featured-project"
   },
   "public/js/ui/home-builder.js": {
+    "no-source: * Panes for pieces of our own that no source pane fits, after the source's: the House Radio": "ours-house-radio",
+    "ours: * Panes for pieces of our own that no source pane fits, after the source's:": "ours-house-radio",
     "ours: moved onto the floor in Decoration Mode (ours; the floor is anyone's, as": "home-stack-marks"
   },
   "public/js/ui/map-icon-tips.js": {
@@ -1662,6 +1670,7 @@
   },
   "public/style.css": {
     "ours: #745 fast boot fallback (Austin 2026-11-28, ours; js/whats-new.js offerWhatsNewFallback): a": "whats-new-fast-boot-link",
+    "ours: #782 the House Radio (ours; js/house-radio.js,": "ours-house-radio",
     "ours: G1245 Vine Radio (#661, ours; js/features/vine-radio-feature.js): Choose": "ours-vine-radio",
     "ours: G1246 (ours, Austin 2026-11-24): a sorted bag's badge, its": "ours-bag-sort-badge",
     "reimagined: .avatar-reimagined-tag": "ours-style-css",

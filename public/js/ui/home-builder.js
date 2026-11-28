@@ -47,6 +47,16 @@ export const FURNITURE_PANES = Object.freeze([
   { id: 'trophies', label: 'trophy', plural: 'trophies', items: [], prefixes: ['trophy_'] },
 ]);
 
+/**
+ * Panes for pieces of our own that no source pane fits, after the source's: the House Radio (#782,
+ * js/house-radio.js; Austin 2026-11-28, the mockup's "1 radio" filter).
+ */
+export const OURS_PANES = Object.freeze([
+  { id: 'radios', label: 'radio', plural: 'radios', items: ['furniture_house_radio'] },
+]);
+
+const ALL_PANES = Object.freeze([...FURNITURE_PANES, ...OURS_PANES]);
+
 /** The remake's classes the source list does not name, by family (see FURNITURE_PANES). */
 const FAMILY = Object.freeze([
   [/^furniture_\w*window$/, 'windows'],
@@ -61,7 +71,7 @@ export const ALL_PANE = Object.freeze({ id: 'all', label: 'furniture item', plur
 /** PURE: the filter category a furniture class belongs to, or null (shown under All only). */
 export function furniturePane(classTsid) {
   const cls = String(classTsid || '');
-  for (const pane of FURNITURE_PANES) {
+  for (const pane of ALL_PANES) {
     if (pane.items.includes(cls) || (pane.prefixes || []).some((p) => cls.startsWith(p))) return pane.id;
   }
   for (const [re, id] of FAMILY) if (re.test(cls)) return id;
@@ -87,7 +97,7 @@ export function trayFilters(rows = []) {
   const out = [{ id: ALL_PANE.id, count: all, label: label(ALL_PANE, all) }];
   const ids = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
   for (const id of ids) {
-    const pane = FURNITURE_PANES.find((p) => p.id === id);
+    const pane = ALL_PANES.find((p) => p.id === id);
     out.push({ id, count: counts.get(id), label: label(pane, counts.get(id)) });
   }
   return out;

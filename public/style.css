@@ -13339,6 +13339,44 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 :root.touch-phone #vine-radio-panel .vr-foot { flex-wrap: nowrap; }
 :root.touch-phone #vine-radio-panel .vr-foot button { min-height: 3rem; }
 :root.touch-phone #vine-radio-panel .vr-foot .vr-play { flex: 1 1 auto; }
+/* #782 the House Radio (ours; js/house-radio.js, features/vine-radio-feature.js): its Buy row in the Vine Radio's Choose
+   music (a raised tile, the top bar's currant coin, the sheet's accent button), and its own sheet (where it plays, the
+   Radio on switch, Same as my street radio or Its own music). Classic draws the row as a plain line (css/classic.css). */
+/* The body scrolls; its rows keep their height (a short Classic window squashed the tab row, a scroll box, to nothing). */
+#vine-radio-panel .vr-body > * { flex-shrink: 0; }
+#vine-radio-panel .vr-buy { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-2); align-items: center; }
+#vine-radio-panel .vr-buy[hidden], #vine-radio-panel .vr-house[hidden], #vine-radio-panel .vr-now[hidden], #vine-radio-panel .vr-tabs[hidden], #vine-radio-panel .vr-list[hidden] { display: none; }
+#vine-radio-panel .vr-buy-icon { grid-row: 1 / span 2; width: auto; height: 3rem; }
+#vine-radio-panel .vr-buy-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#vine-radio-panel .vr-buy-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+#vine-radio-panel .vr-buy-new { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); }
+#vine-radio-panel .vr-buy-lead { color: var(--text-muted); font-size: var(--fs-s); }
+#vine-radio-panel .vr-buy-act { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+#vine-radio-panel .vr-buy-have { color: var(--text-muted); font-size: var(--fs-s); }
+#vine-radio-panel .vr-currants { display: inline-flex; align-items: center; gap: 3px; font-weight: var(--fw-heavy); white-space: nowrap; }
+#vine-radio-panel .vr-currants .vr-coin { width: 14px; height: 14px; }
+#vine-radio-panel .vr-buy-go[disabled] { opacity: 0.5; cursor: default; }
+[data-ui="modern"] #vine-radio-panel .vr-buy { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-raised); }
+[data-ui="modern"] #vine-radio-panel .vr-buy-go { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+[data-ui="modern"] #vine-radio-panel .vr-buy[data-state="owned"] { background: var(--surface-moss); }
+#vine-radio-panel .vr-house { display: flex; flex-direction: column; gap: var(--space-2); }
+#vine-radio-panel .vr-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+#vine-radio-panel .vr-chip { padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-moss); font-size: var(--fs-s); }
+#vine-radio-panel .vr-chip-no { background: var(--surface-parchment); color: var(--text-muted); }
+#vine-radio-panel .vr-switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-raised); }
+#vine-radio-panel .vr-switch-text { display: flex; flex-direction: column; }
+#vine-radio-panel .vr-switch-text span { color: var(--text-muted); font-size: var(--fs-s); }
+#vine-radio-panel .vr-switch { position: relative; flex: none; width: 42px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-parchment); cursor: pointer; }
+#vine-radio-panel .vr-switch-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-1); transition: left 0.15s ease; }
+#vine-radio-panel .vr-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+#vine-radio-panel .vr-switch[aria-checked="true"] .vr-switch-knob { left: 20px; }
+#vine-radio-panel .vr-switch:focus-visible, #vine-radio-panel .vr-choice-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#vine-radio-panel .vr-choice { display: flex; flex-direction: column; gap: var(--space-1); }
+#vine-radio-panel .vr-choice-row { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-items: center; padding: var(--space-1) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--text); text-align: left; cursor: pointer; }
+#vine-radio-panel .vr-choice-row .vr-choice-dot { grid-row: 1 / span 2; width: 14px; height: 14px; border: 2px solid var(--border); border-radius: var(--radius-pill); }
+#vine-radio-panel .vr-choice-row.vr-selected { border-color: var(--accent); background: var(--accent-soft); }
+#vine-radio-panel .vr-choice-row.vr-selected .vr-choice-dot { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
+@media (prefers-reduced-motion: reduce) { #vine-radio-panel .vr-switch-knob { transition: none; } }
 [data-ui="modern"] #projects-list .pj-card.is-new { border-color: var(--accent); }
 [data-ui="modern"] #projects-list .pj-title { margin: 0; color: var(--text); font-size: var(--fs-l); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 [data-ui="modern"] #projects-list .pj-new { display: inline-flex; align-items: center; height: 18px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-xs); font-weight: var(--fw-heavy); vertical-align: middle; }

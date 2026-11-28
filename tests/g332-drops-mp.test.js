@@ -22,9 +22,9 @@ import {
   normalizeGroundStack,
   normalizeMine,
   shareReason,
-} from '../public/js/drops-mp.js?v=c399e7de';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=5eda1ddd';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=51811c6e';
+} from '../public/js/drops-mp.js?v=d81c73cb';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=66d06ac7';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=cce84f2b';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
