@@ -2005,7 +2005,9 @@ export function waterAllPlan(garden, pc, opts = {}) {
 export const GARDEN_WATER_ALL_TIRED_LINE = "You don't have enough energy to do that!";
 
 /**
- * Water every dry plot in the bed (potion_garden_water style, simplified with the can).
+ * Water every dry plot in the bed with the can: the remake's own Water all (Glitch's beds had only
+ * tend, remove and upgrade, garden_new.js 54-143, and the can watered one plot at a time; bulk
+ * tending was Master Gardener's potions). Modelled on potion_garden_water; kept by Austin 2026-11-28.
  * G537: empty and picked plots too, as master_garden.js potionTendGarden waters every plot;
  * with nothing dry it refuses before any energy is spent (onPour's line).
  * @param {ReturnType<typeof createGarden>} garden

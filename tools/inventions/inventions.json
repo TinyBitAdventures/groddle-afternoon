@@ -7355,6 +7355,25 @@
    "why": "With fixed slots (report #786) a drag onto a slot that holds something else had nowhere to go: Glitch's client offered no such slot as a drop target (PackDisplayManager.as _findItemDragTargetSlot 684-712: another class, a full stack of its own, or a bag dragged onto a bag are skipped), so the stack went back. Ours swaps the two when each may sit where the other was (a bag only in the row, a toolbox only tools, a pouch one stack of each element); a stack of the same item with room still joins it, and a full one is still no target.",
    "ruling": "Austin 2026-11-28 (report #786 calls): dropping a stack onto a slot holding a different item swaps the two, in the pack row, inside bags and between a bag and the row",
    "rows": []
+  },
+  {
+   "id": "ours-garden-water-all",
+   "title": "Water all: a garden bed's verb that waters every dry plot with the can",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-11-28 (in chat): keep Water all, recorded as ours",
+   "where": [
+    {
+     "file": "public/js/garden.js",
+     "symbol": "waterAllPlots"
+    },
+    {
+     "file": "public/js/garden.js",
+     "symbol": "waterAllPlan"
+    }
+   ],
+   "why": "Glitch's garden beds had only Tend, Remove and Upgrade (items/garden_new.js 54-143); the Watering Can (and the longer-lived Irrigator 9000) watered one plot per action (include/garden.js 123-150). Watering a whole bed at once was Master Gardener's Soak-All Solution (potion_garden_water.js, include/master_garden.js 100-130), alongside four more potions for clearing, planting, fertilizing and harvesting, which the remake also has. Ours: any player with a working can may water every dry plot of a bed in one action, charged the water package's energy per plot as the potion's loop charges, stopping when energy runs out (G1282). Present since before version control; kept for convenience. The other four bulk actions stay with Master Gardener, as in Glitch.",
+   "rows": []
   }
  ]
 }
