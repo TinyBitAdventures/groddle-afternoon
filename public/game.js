@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=678ad521';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c4491375';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=923b31ed';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b4ca50ad';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -549,8 +549,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=f5ef5f6c';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=3fe60207';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=3fe60207';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=353c78dd';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=353c78dd';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -571,7 +571,7 @@ import {
   inspectPlayerSave,
   serializePlayerSave,
   restorePlayerSave,
-} from './js/player-save.js?v=bdfa89ed';
+} from './js/player-save.js?v=29a331f1';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -868,7 +868,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=c57ac5c0';
-import { growStreetTrant } from './js/patches.js?v=3ed186b0';
+import { growStreetTrant } from './js/patches.js?v=b0a0e014';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -945,7 +945,7 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=29caa99b';
+} from './js/musicblocks.js?v=26896872';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -962,7 +962,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=3fe60207';
+} from './js/animals.js?v=353c78dd';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1004,7 +1004,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=3b252dd9';
+} from './js/shrines.js?v=252936ba';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=adf2ba15';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=b1bafb71';
@@ -1019,7 +1019,7 @@ import {
   spinMeResponse,
   spinningWheelPhase,
   startSpinningWheel,
-} from './js/spinning-wheel.js?v=cc5f5ffb';
+} from './js/spinning-wheel.js?v=13f8ae2e';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1107,12 +1107,12 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=9ab36ba7';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=ec910715';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=5b0ef643';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=04a46d92';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=8c4b9601';
 import { isCrowdSad } from './js/animal-crowding.js?v=50ebbe5d';
-import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=ec8d7c2c';
+import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=fae29544';
 import {
   actionLoopFor,
   createToolLoopLedger,
@@ -37725,7 +37725,7 @@ async function main() {
   };
   window.groddleQA = qaHandlesAllowed() ? fullQA : pickReadOnly(fullQA, READ_ONLY_QA);
   if (new URLSearchParams(location.search).has('soundtest')) {
-    import('./js/sound-test.js?v=e668035c').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
+    import('./js/sound-test.js?v=f1c0d454').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
       state.muted = false;
       if (contextNeedsResume(audio.ctx?.state)) {
         try { await audio.ctx.resume(); } catch (_) { /* opt-in */ }

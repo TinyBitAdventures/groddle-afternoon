@@ -40,7 +40,7 @@ import {
   chooseStartStreetMusicblock,
   endgameGiftDue,
   startStreetMusicblockDue,
-} from '../musicblocks.js?v=29caa99b';
+} from '../musicblocks.js?v=26896872';
 import { groundStacks } from '../ground-stacks.js?v=22792362';
 
 const SYNC_MS = 1_000;

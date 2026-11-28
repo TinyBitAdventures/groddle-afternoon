@@ -2,21 +2,21 @@
  "generatedBy": "build-sound-keys.mjs",
  "soundsXml": "http://c2.glitch.bz/sounds/2012-12/sounds_1354665929.xml (not archived)",
  "counts": {
-  "keys": 641,
-  "original": 605,
+  "keys": 652,
+  "original": 616,
   "music": 208,
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
   "downloadsBestFit": 27,
   "archiveorgSfx": 214,
-  "soundsZip": 196,
+  "soundsZip": 207,
   "overlayFla": 3,
-  "withFile": 479,
+  "withFile": 490,
   "aliases": 88,
-  "playable": 567,
+  "playable": 578,
   "dead": 3,
-  "live": 638
+  "live": 649
  },
  "keys": {
   "11_SECRET_LOCATIONS_BEACON_LOOP": {
@@ -1949,6 +1949,78 @@
    "zipMd5": "80d1344e680a1fc098e6e3142181ac61",
    "zipMatch": "music_map"
   },
+  "BONGO_HIGH_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays bongo_high_1.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/BONGO_HIGH_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is not heard in video 7SzDOzodeDQ; one of the set's \"Bongo sounds (4 total)\". Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866441-bongo_high_1.2.mp3",
+   "zipMd5": "baf5b73ddaa6e3b0c807d8b40c61d311",
+   "zipMatch": "forum"
+  },
+  "BONGO_HIGH_1_3": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays bongo_high_1.3",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/BONGO_HIGH_1_3.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is not heard in video 7SzDOzodeDQ; one of the set's \"Bongo sounds (4 total)\". Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1342024038-bongo_high_1.3.mp3",
+   "zipMd5": "91d2792be0da902c39084727dbc5bf6b",
+   "zipMatch": "forum"
+  },
+  "BONGO_LOW_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays bongo_low_1.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/BONGO_LOW_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is a near twin of bongo_low_1.3 (same length and peak); the match also picks it at t0071 and t0080 of video 7SzDOzodeDQ, beside 1.3. Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866442-bongo_low_1.2.mp3",
+   "zipMd5": "1411d963cc8c2acc4e91d64c7620b828",
+   "zipMatch": "forum"
+  },
+  "BONGO_LOW_1_3": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays bongo_low_1.3",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/BONGO_LOW_1_3.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is heard in video 7SzDOzodeDQ at t0079 and t0080 (0.89, 0.96). Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1342024004-bongo_low_1.3.mp3",
+   "zipMd5": "9b1be48f0c7968de21780b4613ac32fe",
+   "zipMatch": "forum"
+  },
   "BUBBLE_TREE": {
    "category": "nature",
    "moment": "items/include/trants.js:330 (onHarvestingComplete)",
@@ -2846,6 +2918,60 @@
    "source": "https://archive.org/download/glitch-mmo-sfx-tiny-speck/confirm%20delivery.mp3",
    "archiveItem": "glitch-mmo-sfx-tiny-speck",
    "archiveFile": "confirm delivery.mp3"
+  },
+  "CONGA_HIGH_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays conga_high_1.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/CONGA_HIGH_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is heard in video 7SzDOzodeDQ at t0069 and t0150 (0.88, 0.92). Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866442-conga_high_1.2.mp3",
+   "zipMd5": "51506ba27c6cb18f87f2a44bb06a9881",
+   "zipMatch": "forum"
+  },
+  "CONGA_LOW_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays conga_low_1.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/CONGA_LOW_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is heard in video 7SzDOzodeDQ at t0068, t0070, t0075, t0081, t0086 and t0135, the last while climbing the ladder (0.79-0.97). Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866443-conga_low_1.2.mp3",
+   "zipMd5": "b79c68b1befc193a44cfaf914651bd8f",
+   "zipMatch": "forum"
+  },
+  "CONGA_SLAP_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays conga_slap_1.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/CONGA_SLAP_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is not heard in video 7SzDOzodeDQ; the third of the set's \"Conga (3 total)\". Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866442-conga_slap_1.2.mp3",
+   "zipMd5": "04b1a0a7313c8de7a1df3a8ca1c7a381",
+   "zipMatch": "forum"
   },
   "CONSTRUCTION_TOOL": {
    "category": "tool",
@@ -5819,6 +5945,78 @@
    "source": "https://archive.org/download/glitch-mmo-sfx-tiny-speck/loomer.mp3",
    "archiveItem": "glitch-mmo-sfx-tiny-speck",
    "archiveFile": "loomer.mp3"
+  },
+  "LOW_DRUM_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays low_drum_1.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/LOW_DRUM_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is heard in video 7SzDOzodeDQ at t0067, t0069, t0072, t0078 and t0081 (matched against the file, normalised cross-correlation 0.79-0.93). Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866011-low_drum_1.2.mp3",
+   "zipMd5": "25a48f1210efb461cfefa7967f5dbf9a",
+   "zipMatch": "forum"
+  },
+  "LOW_DRUM_2_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays low_drum_2.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/LOW_DRUM_2_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is heard in video 7SzDOzodeDQ at t0084 and t0146 (0.63, 0.73). Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866011-low_drum_2.2.mp3",
+   "zipMd5": "a6f61188e5848ef98eac840eee2024f1",
+   "zipMatch": "forum"
+  },
+  "LOW_DRUM_3_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays low_drum_3.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/LOW_DRUM_3_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is not heard in video 7SzDOzodeDQ; the fourth of the set's \"Low Drum (4 total)\". Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1341866020-low_drum_3.2.mp3",
+   "zipMd5": "97d92a43fbfd115b47d5fe1a5ccd74c8",
+   "zipMatch": "forum"
+  },
+  "LOW_DRUM_4_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb that plays low_drum_4.2",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "forum:general/29544 (Bongo sounds (4 total), Conga (3 total), Low Drum (4 total))"
+   ],
+   "file": "assets/audio/sfx/LOW_DRUM_4_2.mp3",
+   "origin": "sounds-zip",
+   "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is heard in video 7SzDOzodeDQ at t0076 and t0084 (0.65, 0.81). Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which",
+   "zipFile": "1342046911-low_drum_4.2.mp3",
+   "zipMd5": "b6824c64de200d82f8f2e6106c6cd232",
+   "zipMatch": "forum"
   },
   "MAILBOX_ALL_DONE": {
    "category": "event",

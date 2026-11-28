@@ -22,7 +22,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelPrizeTier,
-} from '../public/js/spinning-wheel.js?v=cc5f5ffb';
+} from '../public/js/spinning-wheel.js?v=13f8ae2e';
 import {
   ITEM_CATALOG,
   createInventory,
@@ -31,8 +31,8 @@ import {
 import {
   createShrineState,
   donateToShrine,
-} from '../public/js/shrines.js?v=3b252dd9';
-import { getVerbsFor } from '../public/content.js?v=678ad521';
+} from '../public/js/shrines.js?v=252936ba';
+import { getVerbsFor } from '../public/content.js?v=c4491375';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -679,6 +679,9 @@
   "public/js/features/swf-feature.js": {
     "stand-in: // the play_glitch overlay sprite (or the icon stand-in)": "not-an-invention"
   },
+  "public/js/features/symphonious-maximus-feature.js": {
+    "ours: * An orb drum (ours, ORB_DRUMS) plays the same way but sets no glow,": "symphonious-orb-drums"
+  },
   "public/js/features/teleportation-feature.js": {
     "glitch-had-none: * arrival, which Glitch never": "ours-teleportation",
     "ours: // Ours: a script is handed to others, and RH_HOME_EXT": "ours-teleportation"
@@ -1500,7 +1503,10 @@
   },
   "public/js/symphonious-maximus.js": {
     "ours: * are ours": "symphonious-star-notes",
+    "ours: * deeper drums. The keys are ours (the file names: LOW_DRUM_1_2": "symphonious-orb-drums",
     "ours: * the notes below are ours, laid out from that: one fixed note a star,": "symphonious-star-notes",
+    "ours: * which is ours too: the six heard sounds sit on orbs around c6,": "symphonious-orb-drums",
+    "ours: cannot say which thing was hit, so the drums are ours: every": "symphonious-orb-drums",
     "ours: plays which (low to high, left to right), are ours:": "symphonious-star-notes"
   },
   "public/js/synth-sfx.js": {

@@ -7266,6 +7266,37 @@
    "why": "Report #787 (Austin's pick). Glitch's Star-Jinglers fixed one note per star by item class (toy_star_1.js BIG_STAR_3 mid, toy_star_2.js BIG_STAR_1 low), but the street's star list is lost and its video (7SzDOzodeDQ, matched against the note files) plays other notes: chords BIG_STAR_4, 5, 6 and 11 and single notes LITTLE_STAR_1, 3, 4, 5, 7, 8, 12, 13 and 17, the same star the same chord each time, the grid rising in pitch with height and the island stars low. Ours: which star plays which note (the grid's seven heights run LITTLE_STAR_7, 9, 11, 13, 15, 17, 19 bottom to top, the eight tree stars BIG_STAR_4 to 11 left to right, each island row a LITTLE_STAR run left to right from its own first note). The three big stars play Sounds.zip's Uralia_Big_Star_1-3, which forum general/29544 names \"Symphonious Maximus large star variations 1, 2, 3\"; ours: that a touch plays them (the video never touches one), which star plays which (low, middle, high from left to right), and the key names URALIA_BIG_STAR_1-3 (the original keys are lost).",
    "noCompare": "a sound behaviour: nothing to draw beside an original",
    "rows": []
+  },
+  {
+   "id": "symphonious-orb-drums",
+   "title": "Symphonious Maximus: the glow orbs are drum pads, which orb plays which drum, the drum keys, and a 0.4 s cooldown per orb",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "ORB_DRUMS"
+    },
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "ORB_ROWS"
+    },
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "ORB_DRUM_COOLDOWN_MS"
+    },
+    {
+     "file": "public/js/features/symphonious-maximus-feature.js",
+     "symbol": "ring"
+    },
+    {
+     "file": "build-sound-keys.mjs",
+     "symbol": "ORB_DRUM_KEYS"
+    }
+   ],
+   "why": "Austin approved building the street's drums from the evidence (2026-11-28). The street's reference video (7SzDOzodeDQ) plays drum one-shots that are not in its music, matched to Sounds.zip's July 2012 percussion set, which forum general/29544 lists beside the street's stars: low_drum_1.2, low_drum_4.2, low_drum_2.2, conga_low_1.2, conga_high_1.2 and bongo_low_1.3, while the avatar bounces out of craters c6 and c7 among the glow orbs (t0067-t0086) and climbs the ladder (t0135). The street's location file and the sounds XML are lost and 8 fps frames cannot say what was hit, so ours: that the 18 glow orbs are drum pads played by a touch (the orb's own size, through the Star-Jinglers' touch path, heard by everyone on the street, no change on screen), which orb plays which (the six heard drums on orbs around c6, c7 and the ladder, a conga on the orb by the ladder, the rest of the set on the others, bigger orbs deeper drums), the key names (the file names, LOW_DRUM_1_2 for low_drum_1.2), and a 0.4 s cooldown per orb so standing or bobbing in one does not machine-gun.",
+   "noCompare": "a sound behaviour: nothing to draw beside an original",
+   "rows": []
   }
  ]
 }

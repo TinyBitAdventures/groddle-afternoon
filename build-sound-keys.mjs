@@ -558,6 +558,24 @@ for (const [key, moment] of Object.entries(LOST_KEYS)) {
   note(key, { category: 'event', where: 'forum:general/29544', context: 'Symphonious Maximus large star variations 1, 2, 3', via: 'lost key' });
   keys.get(key).moment = moment;
 }
+// The July 2012 percussion set the street's glow orbs play (js/symphonious-maximus.js ORB_DRUMS); keys from the file names.
+const ORB_DRUM_KEYS = {
+  LOW_DRUM_1_2: 'low_drum_1.2',
+  LOW_DRUM_2_2: 'low_drum_2.2',
+  LOW_DRUM_3_2: 'low_drum_3.2',
+  LOW_DRUM_4_2: 'low_drum_4.2',
+  CONGA_LOW_1_2: 'conga_low_1.2',
+  CONGA_HIGH_1_2: 'conga_high_1.2',
+  CONGA_SLAP_1_2: 'conga_slap_1.2',
+  BONGO_LOW_1_2: 'bongo_low_1.2',
+  BONGO_LOW_1_3: 'bongo_low_1.3',
+  BONGO_HIGH_1_2: 'bongo_high_1.2',
+  BONGO_HIGH_1_3: 'bongo_high_1.3',
+};
+for (const [key, file] of Object.entries(ORB_DRUM_KEYS)) {
+  note(key, { category: 'event', where: 'forum:general/29544', context: 'Bongo sounds (4 total), Conga (3 total), Low Drum (4 total)', via: 'lost key' });
+  keys.get(key).moment = `Symphonious Maximus: a touch on a glow orb that plays ${file}`;
+}
 
 // —— Recovered files ——
 for (const [key, row] of Object.entries(RECOVERED)) {

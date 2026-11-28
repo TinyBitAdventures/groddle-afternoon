@@ -23,6 +23,11 @@
  *   CC0 art has them) drawn into the middleground behind the trees and
  *   islands, drifting slowly; `soilArt` places the music-note burrow
  *   (zutto1.swf ground_large_2's top) in the soil band. Data: symphoniousOrbs.
+ * - Orb drums (js/symphonious-maximus.js ORB_DRUMS): each orb is a drum pad
+ *   on the stars' own touch path (ring): a touch, yours or another
+ *   player's, plays the orb's drum one-shot, at most once per
+ *   `drumCooldownMs`; nothing on screen changes (no glow). The touch box
+ *   follows the orb's drift. Data: symphoniousDrums, symphoniousDrumHits.
  *
  * QA: ?autostart=1&questoffer=off&streetdemo=GUVR3SGQ6EF3400 (or through
  * Cebarkul's door: doordemo=GIF12PMQ5121D68&doorautoplay=1). Add
@@ -32,13 +37,13 @@
  */
 
 import { textureFromUrl } from '../textures.js?v=71c5d2dc';
-import { STAR_JINGLER, SYMPHONIOUS_LABEL, SYMPHONIOUS_SOURCE_TSID, glowAlpha, isSymphoniousTsid, touchesStar } from '../symphonious-maximus.js?v=5eea4236';
+import { ORB_DRUM_COOLDOWN_MS, STAR_JINGLER, SYMPHONIOUS_LABEL, SYMPHONIOUS_SOURCE_TSID, glowAlpha, isSymphoniousTsid, touchesStar } from '../symphonious-maximus.js?v=448a493d';
 
 export const SYMPHONIOUS_FEATURE_ID = 'symphonious-maximus';
 const STAR_Z = 12;
 const DATA_MS = 250;
 
-let views = []; // { star, base, glow, touching }
+let views = []; // { star, base, glow, touching, remote; orbs: drum, orb, rungAt }
 let orbs = []; // { g, x, y, phase }
 let extras = []; // soil sprites
 let orbDrift = { amp: 0, periodMs: 1 };
@@ -49,6 +54,8 @@ let remoteTouches = 0;
 let last = '';
 let lastSound = '';
 let starSound = STAR_JINGLER.sound;
+let drumCooldownMs = ORB_DRUM_COOLDOWN_MS;
+let drumHits = 0;
 let lastData = 0;
 
 export const isSymphonious = isSymphoniousTsid;
@@ -68,7 +75,9 @@ function clear() {
 function publish(engine, now = Date.now(), force = false) {
   if (!force && now - lastData < DATA_MS) return;
   lastData = now;
-  engine.setData('symphoniousStars', active ? views.filter((v) => !v.big).length : 0);
+  engine.setData('symphoniousStars', active ? views.filter((v) => !v.big && !v.drum).length : 0);
+  engine.setData('symphoniousDrums', active ? views.filter((v) => v.drum).length : 0);
+  engine.setData('symphoniousDrumHits', drumHits);
   engine.setData('symphoniousGlowing', active ? Object.keys(slot?.glowing || {}).length : 0);
   engine.setData('symphoniousTouches', touches);
   engine.setData('symphoniousLast', last);
@@ -117,7 +126,7 @@ function drawExtras(street, engine) {
       g.y = o.y;
       g.zIndex = parent ? 5 : 1;
       host.addChild(g);
-      orbs.push({ g, x: o.x, y: o.y, phase: (i * 0.37) % 1 });
+      orbs.push({ g, x: o.x, y: o.y, phase: (i * 0.37) % 1, data: o });
     });
   }
   for (const a of street.soilArt || []) {
@@ -144,12 +153,20 @@ function remotesIn(star, engine) {
   return remotePlayers(engine).filter((r) => touchesStar(star, r.x, r.y)).map((r) => r.id);
 }
 
-/** onPlayerCollision: announce_sound_to_all(<the star's note>), setAndBroadcastState('glow'). */
+/**
+ * onPlayerCollision: announce_sound_to_all(<the star's note>), setAndBroadcastState('glow').
+ * An orb drum (ours, ORB_DRUMS) plays the same way but sets no glow, and not again inside its cooldown.
+ */
 function ring(v, engine, t, remote) {
+  if (v.drum) {
+    if (t - v.rungAt < drumCooldownMs) return;
+    v.rungAt = t;
+  }
   const sound = v.star.sound || starSound;
   engine.playSound(sound, { volume: remote ? 0.45 : 0.6, allowMultiple: true });
   // Setting the state again restarts the glow from its first frame.
-  slot.glowing[v.star.id] = t;
+  if (v.drum) drumHits += 1;
+  else slot.glowing[v.star.id] = t;
   if (remote) remoteTouches += 1;
   else touches += 1;
   last = v.star.id;
@@ -189,6 +206,14 @@ export const symphoniousMaximusFeature = {
       views.push({ star, big: k > 1, base, glow, touching: Boolean(p && touchesStar(star, p.x, p.y)), remote: inside });
     }
     drawExtras(street, engine);
+    // Orb drums: the orbs join the stars' touch path, their box following the drawn (drifting) orb.
+    drumCooldownMs = street.glowOrbs?.drumCooldownMs ?? ORB_DRUM_COOLDOWN_MS;
+    for (const o of orbs) {
+      if (!o.data?.sound) continue;
+      const star = { id: o.data.id, x: o.x, y: o.y, r: o.data.r, sound: o.data.sound };
+      views.push({ star, drum: true, orb: o, base: null, glow: null, rungAt: -Infinity,
+        touching: Boolean(p && touchesStar(star, p.x, p.y)), remote: new Set(remotesIn(star, engine)) });
+    }
     publish(engine, Date.now(), true);
   },
 
@@ -207,6 +232,10 @@ export const symphoniousMaximusFeature = {
     }
     const others = remotePlayers(engine);
     for (const v of views) {
+      if (v.orb) {
+        v.star.x = v.orb.g.x;
+        v.star.y = v.orb.g.y;
+      }
       const inside = Boolean(p && touchesStar(v.star, p.x, p.y));
       if (inside && !v.touching) ring(v, engine, t, false);
       v.touching = inside;

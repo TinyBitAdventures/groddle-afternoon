@@ -48,7 +48,7 @@
  * (7SzDOzodeDQ from t0035, cross-correlated: every 2 s piece of the file
  * lines up at video t = 34.95 + offset, 0.8-0.95, and it loops at t0156), and
  * it was uploaded five minutes after Uralia_Big_Star_1 (1341949648), the
- * street's large-star sound. Not rebuilt: the drums (below, STAR_NOTES).
+ * street's large-star sound. Drums: the glow orbs are drum pads (ORB_DRUMS).
  *
  * Art: CC0 Uralia (zutto1.swf street bundle) decos already in assets/decos,
  * and the Star-Jingler frames rendered from toy_star_1.swf
@@ -149,13 +149,8 @@ const grid = [
  * the chords BIG_STAR_4..11 left to right; each island row climbs the
  * LITTLE_STAR scale left to right from its own first note.
  *
- * Drums (not built, waiting for Austin): the same video plays drum one-shots
- * that are not in the music file, all of them Sounds.zip files of 2012-07-09
- * and 07-12 (low_drum_1.2 at t0067, t0069, t0078, t0081; low_drum_2.2 t0084,
- * t0146; conga_low_1.2 t0070, t0081, t0086; bongo_low_1.3 t0079;
- * conga_high_1.2 t0150), while the avatar bounces out of the craters by the
- * blue and red mushroom trees among the glow orbs. 8 fps frames cannot say
- * which thing was hit.
+ * Drums: the same video also plays drum one-shots that are not in the music;
+ * the glow orbs play them (ORB_DRUMS, below).
  */
 const GRID_NOTES = [7, 9, 11, 13, 15, 17, 19];
 const TREE_CHORD_FIRST = 4;
@@ -218,13 +213,18 @@ export const BIG_STARS = Object.freeze([
   Object.freeze({ id: 'big_star_3', x: tx(3044), y: ty(493), scale: 2.4, sound: 'URALIA_BIG_STAR_3' }),
 ]);
 
-/** Did an avatar with feet at (px, py) touch the star (both screen space)? A big star's box is its drawn size (`scale`). */
+/**
+ * Did an avatar with feet at (px, py) touch the star (both screen space)? A big star's box is its drawn size
+ * (`scale`); a glow orb (`r`, ORB_DRUMS) is touched the same way, its box the orb's own ring.
+ */
 export function touchesStar(star, px, py, body = AVATAR_BODY) {
   const k = star.scale || 1;
-  const sx0 = star.x - (STAR_JINGLER.w * k) / 2;
-  const sx1 = star.x + (STAR_JINGLER.w * k) / 2;
-  const sy0 = star.y - (STAR_JINGLER.h * k) / 2;
-  const sy1 = star.y + (STAR_JINGLER.h * k) / 2;
+  const hw = star.r > 0 ? star.r : (STAR_JINGLER.w * k) / 2;
+  const hh = star.r > 0 ? star.r : (STAR_JINGLER.h * k) / 2;
+  const sx0 = star.x - hw;
+  const sx1 = star.x + hw;
+  const sy0 = star.y - hh;
+  const sy1 = star.y + hh;
   return px + body.w / 2 >= sx0 && px - body.w / 2 <= sx1 && py >= sy0 && py - body.h <= sy1;
 }
 
@@ -679,12 +679,73 @@ export const ORB_DRIFT = Object.freeze({ amp: 10, periodMs: 7000 });
  * Orbs where the template has them: template centre x, y and the white
  * disc's diameter (the outer ring R is the disc / 1.36). Two over the left
  * end, the rest among the treetops and under the islands to the right.
+ * The fourth value is the orb's drum (ORB_DRUMS).
  */
-export const GLOW_ORBS = Object.freeze([
-  [739, 381, 15], [939, 262, 21], [2436, 985, 32], [2513, 842, 15], [2599, 949, 38], [2687, 843, 21],
-  [2968, 693, 32], [3038, 950, 15], [3121, 599, 21], [3128, 783, 26], [3234, 946, 38], [3279, 686, 26],
-  [3685, 755, 38], [3726, 938, 32], [3810, 638, 21], [3816, 850, 43], [3921, 942, 26], [3946, 760, 15],
-].map(([x, y, d]) => Object.freeze({ x: tx(x), y: ty(y), r: Math.round(d / (2 * ORB_SHAPE.disc)) })));
+const ORB_ROWS = [
+  [739, 381, 15, 'BONGO_HIGH_1_2'], [939, 262, 21, 'BONGO_LOW_1_2'],
+  // Crater c6, under the lilac island (template x 2415-2800).
+  [2436, 985, 32, 'LOW_DRUM_2_2'], [2513, 842, 15, 'BONGO_HIGH_1_3'], [2599, 949, 38, 'LOW_DRUM_1_2'], [2687, 843, 21, 'BONGO_LOW_1_3'],
+  // Between c6 and c7, and crater c7 by the arch (template x 3000-3370).
+  [2968, 693, 32, 'LOW_DRUM_3_2'], [3038, 950, 15, 'BONGO_HIGH_1_2'], [3121, 599, 21, 'BONGO_LOW_1_2'], [3128, 783, 26, 'CONGA_HIGH_1_2'],
+  [3234, 946, 38, 'LOW_DRUM_4_2'], [3279, 686, 26, 'CONGA_SLAP_1_2'],
+  // By the ladder (template x 3520-3585), then crater c8 under the signpost island.
+  [3685, 755, 38, 'CONGA_LOW_1_2'], [3726, 938, 32, 'LOW_DRUM_3_2'], [3810, 638, 21, 'BONGO_LOW_1_2'], [3816, 850, 43, 'LOW_DRUM_3_2'],
+  [3921, 942, 26, 'CONGA_SLAP_1_2'], [3946, 760, 15, 'BONGO_HIGH_1_3'],
+];
+
+/**
+ * Orb drums. The reference video (7SzDOzodeDQ) plays drum one-shots that
+ * are not in the street's music while the avatar bounces out of craters c6
+ * and c7 among the orbs (t0067-t0086) and climbs the ladder (t0135), each
+ * matched against Sounds.zip's July 2012 percussion set (2012-07-09 to
+ * 07-12; forum general/29544 lists it beside the street's stars: "Bongo
+ * sounds (4 total)", "Conga (3 total)", "Low Drum (4 total)"):
+ * low_drum_1.2 (t0067, t0069, t0072, t0078, t0081), low_drum_4.2 (t0076,
+ * t0084), low_drum_2.2 (t0084, t0146), conga_low_1.2 (t0068, t0070, t0075,
+ * t0081, t0086, and t0135 on the ladder), conga_high_1.2 (t0069, t0150) and
+ * bongo_low_1.3 (t0079, t0080). Nothing in the video lights up when one
+ * sounds, so a hit changes nothing on screen; the 707 kit, the cowbells and
+ * the bells in the same set never play.
+ *
+ * What the street had is lost (no location file, no sounds XML), and 8 fps
+ * frames cannot say which thing was hit, so the drums are ours: every orb
+ * a drum pad that plays its one-shot when an avatar touches it (the orb's
+ * own size), for everyone on the street, as the stars do. Which orb plays
+ * which is ours too: the six heard sounds sit on orbs around c6, c7 and
+ * the ladder (a conga on the orb by the ladder, as at t0135), the other
+ * orbs take the rest of the set (bongo_low_1.2, a near twin of 1.3,
+ * low_drum_3.2, conga_slap_1.2, bongo_high_1.2 and 1.3), bigger orbs
+ * deeper drums. The keys are ours (the file names: LOW_DRUM_1_2 is
+ * low_drum_1.2), and so is the cooldown: an orb plays at most once in
+ * ORB_DRUM_COOLDOWN_MS, so bobbing in and out of one does not machine-gun.
+ */
+export const ORB_DRUM_COOLDOWN_MS = 400;
+/** The drum area: the right part of the street, from crater c6 on (template x 2400), where 16 of the 18 orbs sit. */
+export const DRUM_AREA_X = tx(2400);
+/** The six drums the video plays. */
+export const HEARD_DRUMS = Object.freeze(['LOW_DRUM_1_2', 'LOW_DRUM_4_2', 'LOW_DRUM_2_2', 'CONGA_LOW_1_2', 'CONGA_HIGH_1_2', 'BONGO_LOW_1_3']);
+/** Sounds.zip file of each drum key (tools/sound/sounds-zip-map.json ships them). */
+export const ORB_DRUMS = Object.freeze({
+  LOW_DRUM_1_2: '1341866011-low_drum_1.2.mp3',
+  LOW_DRUM_2_2: '1341866011-low_drum_2.2.mp3',
+  LOW_DRUM_3_2: '1341866020-low_drum_3.2.mp3',
+  LOW_DRUM_4_2: '1342046911-low_drum_4.2.mp3',
+  CONGA_LOW_1_2: '1341866443-conga_low_1.2.mp3',
+  CONGA_HIGH_1_2: '1341866442-conga_high_1.2.mp3',
+  CONGA_SLAP_1_2: '1341866442-conga_slap_1.2.mp3',
+  BONGO_LOW_1_2: '1341866442-bongo_low_1.2.mp3',
+  BONGO_LOW_1_3: '1342024004-bongo_low_1.3.mp3',
+  BONGO_HIGH_1_2: '1341866441-bongo_high_1.2.mp3',
+  BONGO_HIGH_1_3: '1342024038-bongo_high_1.3.mp3',
+});
+
+export const GLOW_ORBS = Object.freeze(ORB_ROWS.map(([x, y, d, sound], i) => Object.freeze({
+  id: `orb_${i + 1}`,
+  x: tx(x),
+  y: ty(y),
+  r: Math.round(d / (2 * ORB_SHAPE.disc)),
+  sound,
+})));
 
 /** Floor base: one opaque white block tinted the video's floor mint, so no sky shows between the surface shapes. */
 function floorBaseDecos() {
@@ -811,7 +872,7 @@ export function symphoniousStreet({ cebarkulArrive = null } = {}) {
     events: symphoniousEvents(),
     eventBoxes: craterEventBoxes(),
     starJinglers: { classTsid: STAR_JINGLER.classTsid, sound: STAR_JINGLER.sound, stars, bigStars },
-    glowOrbs: { shape: { ...ORB_SHAPE }, drift: { ...ORB_DRIFT }, orbs: GLOW_ORBS.map((o, i) => ({ id: `orb_${i + 1}`, ...screen(o.x, o.y), r: o.r })) },
+    glowOrbs: { shape: { ...ORB_SHAPE }, drift: { ...ORB_DRIFT }, drumCooldownMs: ORB_DRUM_COOLDOWN_MS, orbs: GLOW_ORBS.map((o) => ({ id: o.id, ...screen(o.x, o.y), r: o.r, sound: o.sound })) },
     soilArt: SOIL_NOTES.map((n) => ({ file: SOIL_NOTE_ART.file, ...screen(n.x, SOIL_TOP_Y + SOIL_NOTE_ART.dy), w: SOIL_NOTE_ART.w, h: SOIL_NOTE_ART.h })),
     why: {
       street: 'inc_data_maps_prod.js 16034 (hub 51); no location XML. Cebarkul door_1354232290656 (2012-11-30) arrives at -1925,-312.',
@@ -820,6 +881,7 @@ export function symphoniousStreet({ cebarkulArrive = null } = {}) {
       music: 'MUSICAL_PARTY_SPACE_URALIA (inc_data_sounds.js 138): no location file names it; video 7SzDOzodeDQ\'s sound track is that file from t0035 (looping at t0156), uploaded 5 minutes after the large-star sound Uralia_Big_Star_1.',
       craters: 'Inferred from the video: walking into a crater throws the avatar into the sky. Rebuilt as event boxes with the fungal bounce recipe.',
       orbs: 'Snaps 248938/248947/248953 (Dec 2012): white discs with a pale ring halo; clean vectors (no CC0 art), drawn by the feature; the 18 placements off the template.',
+      drums: 'Each orb is a drum pad: a touch plays its one-shot for everyone on the street, at most once in 0.4 s, with no change on screen. The drums are Sounds.zip\'s July 2012 low drums, congas and bongos (forum general/29544), six of them heard in video 7SzDOzodeDQ around craters c6 and c7 and the ladder; that orbs play them, which orb plays which and the cooldown are ours.',
       soil: 'Snap 248938: purple hexagon soil under the mint floor with a music-note burrow (zutto1 ground_large_2) and a striped caterpillar (ground_caterpillar).',
       ladder: LADDER.why,
       signpost: SIGNPOST.why,

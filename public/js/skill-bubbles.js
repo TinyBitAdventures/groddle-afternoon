@@ -39,11 +39,11 @@ import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } f
 import { loadTexture, textureFromUrl } from './textures.js?v=71c5d2dc';
 import { SPEECH_BUBBLE_Z } from './fx-z.js?v=18dda7e3';
 import { playItemOverlay } from './item-overlay.js?v=8c4b9601';
-import { jobWorkToolSheet } from './job-work-fx.js?v=132e41f2';
+import { jobWorkToolSheet } from './job-work-fx.js?v=83e0185b';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
 import { ROCK_CATALOG } from './mining.js?v=7ecaa572';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';
-import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=29caa99b';
+import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=26896872';
 import { PACKED_SHEETS } from './packed-sheets-data.js?v=192c6f15';
 import { potionBottleClasses, potionBottleSheet } from './potion-bottles.js?v=17925871';
 import { powderShakerSheet } from './powder-shakers.js?v=fcd18855';

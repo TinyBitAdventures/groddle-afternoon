@@ -34,9 +34,9 @@ import {
   islandYAt,
   ladderGeometry,
   touchesStar,
-} from '../public/js/symphonious-maximus.js?v=5eea4236';
-import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=2c60e03e';
-import { FEATURES } from '../public/js/features/index.js?v=923b31ed';
+} from '../public/js/symphonious-maximus.js?v=448a493d';
+import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=4d53a890';
+import { FEATURES } from '../public/js/features/index.js?v=b4ca50ad';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=25ed292f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -240,7 +240,7 @@ describe('Star-Jinglers (items/toy_star_1.js)', () => {
     }
     // Written into the street for the feature (screen space, same order).
     assert.equal(sym.glowOrbs.orbs.length, GLOW_ORBS.length);
-    assert.deepEqual(sym.glowOrbs.orbs[0], { id: 'orb_1', x: GLOW_ORBS[0].x - L, y: GLOW_ORBS[0].y - T, r: GLOW_ORBS[0].r });
+    assert.deepEqual(sym.glowOrbs.orbs[0], { id: 'orb_1', x: GLOW_ORBS[0].x - L, y: GLOW_ORBS[0].y - T, r: GLOW_ORBS[0].r, sound: GLOW_ORBS[0].sound });
     assert.deepEqual(sym.glowOrbs.shape, { ...ORB_SHAPE });
   });
 
