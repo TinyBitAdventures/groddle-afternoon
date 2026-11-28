@@ -150,7 +150,13 @@ describe('jars and bottles on shared trees are the ledger\'s (LedgerUse)', { ski
       potion_trantsformation_fluid: [3, 'potions', 'uses'],
       // G605: a Potion of Animal Youth on a street Piggy everyone shares (tests/piggies-gone-mp.test.js).
       potion_animal_youth: [3, 'potions', 'uses'],
+      // #758: the clouds, the rainbow and the sauce poured onto the street (tests/potions-street-shared-758.test.js).
+      potion_avatar_large: [5, 'potions', 'uses'],
+      potion_avatar_small: [5, 'potions', 'uses'],
+      potion_rainbow_juice: [1, 'potions', 'uses'],
+      potion_alphabet_sauce: [1, 'potions', 'uses'],
     });
+    assert.deepEqual(php('step', [1, null, null, 1]), { ok: true, left: 0, spent: true }, 'a one-pour bottle is spent by its pour');
     assert.equal(php('savedLeft', [save({}, { 'master-garden': { uses: { potion_garden_harvest: 3 } } }), 'potion_garden_harvest']), 3, 'an older save keeps a bottle\'s pours in master-garden\'s slice');
     assert.equal(php('savedLeft', [save({}, { powders: { charges: { fertilidust: 3 } } }), 'fertilidust']), 3);
     assert.equal(php('savedLeft', [save({}, { 'tree-death': { uses: { potion_tree_poison: 2 } } }), 'potion_tree_poison']), 2);

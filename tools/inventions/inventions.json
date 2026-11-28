@@ -7110,6 +7110,21 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "street-potions-online-limits",
+   "title": "Poured clouds, rainbows and Alphabet Sauce online: a cap of 20 a street, one pour a player per 2 s, letters kept while the server runs",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/potions-feature.js",
+     "symbol": "STREET_POURS"
+    }
+   ],
+   "why": "Glitch put each poured item on the location for everyone (potion_rainbow_juice.js onPour 554-557, potion_avatar_large.js / potion_avatar_small.js onPour, potion_alphabet_sauce.js 551-559) with no cap. Ours, in the realtime server (groddle-afternoon-server street_potions.go, #758): at most 20 poured items on a street at once, one pour a player per 2 s, a touch taken once a player per item per 250 ms and only near the item, a player's Alphabet Sauce letter kept while the server runs (the source kept it on the player for good), and the items in memory only (a restart takes them off early; they last at most 5 minutes).",
+   "ruling": "Austin 2026-11-28 (#758): share all four pours, as Glitch; the limits are the lane's, for review",
+   "rows": []
   }
  ]
 }

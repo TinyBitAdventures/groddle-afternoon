@@ -29,6 +29,16 @@
  *   sound the source queued 5 s later is not in the sound catalog.
  * - Rainbow Juice: a rainbow at your feet for five minutes; touching it
  *   reverses gravity five-fold for 2 s.
+ * - Online (#758, Austin 2026-11-28: share all four, as Glitch), the cloud,
+ *   the rainbow and the Alphabet Sauce are the street's: the pour asks the
+ *   realtime server (street_potions.go potion_pour), which uses the pour
+ *   through the site's ledger and puts the item where it last saw you for
+ *   everyone there and everyone who arrives while it lasts (potion_item,
+ *   potion_state); it ends for everyone together (potion_gone). A touch is
+ *   still yours to feel at once, and goes to the server (potion_touch) so the
+ *   others see you big or small (potion_touched, remoteAvatarScale) and the
+ *   sauce's letters are rolled there and seen by all (potion_letter). Solo,
+ *   and a site with no realtime, keep the pours here as before.
  * - Trantsformation Fluid: the closest grown tree within 200 px (an Egg Plant
  *   only on your home street) becomes a different random tree at health 4,
  *   maturity max(4, maturity - 3). A street tree's spot goes to the patches
@@ -102,6 +112,7 @@ import {
   rollSauceLetter,
   sauceInputOk,
   sauceLabel,
+  sauceStreetLine,
   sauceLetterOverlay,
   sauceWord,
   wisdomCheck,
@@ -144,6 +155,7 @@ import { itemZ } from '../item-bands.js?v=ec366be3';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=357d4cbb';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4156bba8';
 import { anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
+import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const POTIONS_FEATURE_ID = 'potions';
 const LOVE = 'feeling_called_love';
@@ -189,6 +201,257 @@ const sauceViews = new Map(); // puddle id -> Pixi view
 const views = new Map(); // item id -> sprite
 
 const now = () => Date.now();
+
+/* ------------------------------------------------------------------ */
+/* Online: pours that are the street's (#758)                           */
+/* ------------------------------------------------------------------ */
+
+/** The pours whose item is the street's online (street_potions.go streetPotionKinds). */
+export const STREET_POURS = Object.freeze(new Set(['potion_rainbow_juice', 'potion_avatar_large', 'potion_avatar_small', 'potion_alphabet_sauce']));
+/** A pour the server never answers is let go after this long (the bottle stays; ledger.go's worst case is under it). */
+const POUR_ASK_MS = 30_000;
+
+let mpc = null; // the realtime client, once multiplayer
+let pourAsk = null; // { classTsid, copy, at, tsid }: a pour the server was asked about
+const remoteScales = new Map(); // player id -> { scale, until }: a cloud another player touched
+const remoteLetters = new Map(); // player id -> { letter, view }
+
+function ensureMp(engine) {
+  if (mpc) return mpc;
+  if (engine?.mode !== 'multiplayer') return null;
+  const c = engine.query?.('realtimeClient');
+  if (c) attachMp(engine, c);
+  return mpc;
+}
+
+function attachMp(engine, c) {
+  mpc = c;
+  c.on?.('msg:potion_poured', (m) => onPoured(engine, m));
+  c.on?.('msg:potion_item', (m) => {
+    // A frame from the street just left (it names its street) is not this one's.
+    if (!m?.street || m.street === engine.streetTsid) onStreetItem(engine, m?.item, false);
+  });
+  c.on?.('msg:potion_state', (m) => onPotionState(engine, m));
+  c.on?.('msg:potion_gone', (m) => onPotionGone(engine, m));
+  c.on?.('msg:potion_touched', (m) => onRemoteTouch(m));
+  c.on?.('msg:potion_letter', (m) => onLetter(engine, m));
+  c.on?.('left', (p) => dropRemoteLetter(Number(p?.id)));
+  c.on?.('state', ({ state } = {}) => {
+    if (state !== 'online') pourAsk = null;
+  });
+}
+
+const myId = () => Number(mpc?.me?.id) || 0;
+
+/**
+ * The pour of a street potion online: asks the server and returns { ok, asked } (the bottle is spent
+ * on its go-ahead, onPoured); { ok: false, msg } while the street cannot be reached; null where the
+ * pour is this page's own (solo, no realtime on the site).
+ */
+function askStreetPour(engine, classTsid, extra = {}) {
+  const c = ensureMp(engine);
+  if (!c) return null;
+  if (c.state !== 'online') return sharedOffline(c) ? { ok: false, msg: offlineLine(c) } : null;
+  const copy = keepsCopies(engine, classTsid) ? verbCopy(engine, classTsid, picked) : null;
+  const k = copy != null && copy >= 0 ? copy : null;
+  pourAsk = { classTsid, copy: k, at: now(), tsid: engine.streetTsid };
+  c.send('potion_pour', { cls: classTsid, street: engine.streetTsid, ...(k != null ? { k } : {}), ...extra });
+  return { ok: true, asked: true };
+}
+
+/** The bottle the server's ledger used (msg.use), spent here once: its copy, its emptying, the counters. */
+function spendServerUse(engine, classTsid, copy, use) {
+  const def = POTIONS[classTsid];
+  if (use?.spent) engine.query?.('ledgerReceipt', String(use.op || ''), engine);
+  if (keepsCopies(engine, classTsid)) {
+    if (use) copyFromLedger(engine, classTsid, copy, use);
+    spendCopyCharge(engine, classTsid, copy != null && copy < countItem(engine.inv, classTsid) ? copy : null);
+  } else {
+    if (use) uses[classTsid] = use.spent ? 1 : Math.min(def.capacity - 1, Math.max(0, Math.floor(Number(use.left) || 0))) + 1;
+    const used = usePotion(classTsid, uses[classTsid]);
+    if (used.emptied) {
+      removeItem(engine.inv, classTsid, 1);
+      delete uses[classTsid];
+      if (classTsid === 'potion_favor') favorGiant = '';
+    } else {
+      uses[classTsid] = used.uses;
+    }
+  }
+  engine.achievement(`potions_used:${classTsid}`, 1);
+  for (const row of itemVerbAchievementCounters(classTsid, def.verb)) engine.achievement(row.counter, row.amount);
+}
+
+/** The server's answer to a pour: the item on the street and the bottle spent, or the refusal. */
+function onPoured(engine, m) {
+  const classTsid = String(m?.cls || '');
+  if (!engine || !STREET_POURS.has(classTsid) || pourAsk?.classTsid !== classTsid) return;
+  const ask = pourAsk;
+  pourAsk = null;
+  if (!m.ok) {
+    // The ledger's line (no bottle, no answer), the street full, or nothing to say (the word).
+    if (m.message) say(engine, String(m.message), false);
+    last = `${classTsid}:refused:${m.why || ''}`;
+    publish(engine);
+    return;
+  }
+  // The item is the street's now, whatever happened to the bottle meanwhile.
+  const placed = onStreetItem(engine, m.item, true);
+  if (countItem(engine.inv, classTsid) < 1) {
+    publish(engine);
+    return;
+  }
+  spendServerUse(engine, classTsid, ask.copy, m.use && typeof m.use === 'object' ? m.use : null);
+  say(engine, potionMessage(classTsid, [], false), true);
+  last = `${classTsid}:${placed ? placed.classTsid || 'alphabet_sauce' : 'ok'}:shared`;
+  engine.refreshPack?.();
+  engine.save?.();
+  publish(engine);
+}
+
+/**
+ * A poured item the server put on this street (the pourer's own with `mine`). Returns the row
+ * kept, or null. Someone standing in it as it lands is not touched until they walk in again, as
+ * the pourer is (createItemStackWithPoof).
+ */
+function onStreetItem(engine, it, mine) {
+  if (!engine || !it || typeof it !== 'object') return null;
+  const sid = Number(it.id);
+  if (!(sid > 0)) return null;
+  const tsid = engine.streetTsid;
+  const x = Math.round(Number(it.x) || 0);
+  const y = Math.round(Number(it.y) || 0);
+  const expiresAt = now() + Math.max(0, Number(it.ms) || 0);
+  const p = engine.player;
+  if (it.item === 'alphabet_sauce') {
+    if (sauces.some((i) => i.sid === sid)) return null;
+    const word = String(it.word || '');
+    const item = { id: `ss${sid}`, sid, tsid, x, y, word, expiresAt };
+    sauces.push(item);
+    drawSauce(engine, item);
+    poof(engine, x, y, 20);
+    if (p && inSauce(item, p.x, p.y)) sauceTouching.add(item.id);
+    // onPour's sendLocationActivity: everyone else here hears the phrase.
+    if (!mine) engine.pushActivity?.(sauceStreetLine(String(it.name || ''), word));
+    return item;
+  }
+  if (!PHYSICS_ITEMS[it.item] || items.some((i) => i.sid === sid)) return null;
+  const item = { id: `sp${sid}`, sid, classTsid: it.item, tsid, x, y, expiresAt };
+  items.push(item);
+  drawItem(engine, item);
+  if (mine || (p && touchesPhysicsItem(item, p.x, p.y))) touching.add(item.id);
+  return item;
+}
+
+/** Arriving on a street: what is poured there now, who has a letter, who is big or small. */
+function onPotionState(engine, m) {
+  if (!engine || !m || m.street !== engine.streetTsid) return;
+  const keep = new Set((Array.isArray(m.items) ? m.items : []).map((it) => Number(it?.id)));
+  for (const i of items.filter((i) => i.sid && !keep.has(i.sid))) dropShared(i.sid);
+  for (const it of Array.isArray(m.items) ? m.items : []) onStreetItem(engine, it, false);
+  for (const row of Array.isArray(m.letters) ? m.letters : []) onLetter(engine, row);
+  for (const row of Array.isArray(m.scaled) ? m.scaled : []) onRemoteTouch(row);
+  publish(engine);
+}
+
+function dropShared(sid) {
+  const was = items.find((i) => i.sid === sid);
+  if (was) {
+    items = items.filter((i) => i !== was);
+    dropView(was.id);
+    touching.delete(was.id);
+  }
+  const sauce = sauces.find((i) => i.sid === sid);
+  if (sauce) {
+    // destroy(): the letters stay (alphabet_sauce.js's TODO).
+    sauces = sauces.filter((i) => i !== sauce);
+    dropSauceView(sauce.id);
+    sauceTouching.delete(sauce.id);
+  }
+}
+
+/** apiDelete / destroy on the server: off the street for everyone at once. */
+function onPotionGone(engine, m) {
+  if (!engine || (m?.street && m.street !== engine.streetTsid)) return;
+  dropShared(Number(m?.id));
+  publish(engine);
+}
+
+/** pc_physics_changes: another player touched a cloud (their scale, for its 10 s) or the rainbow. */
+function onRemoteTouch(m) {
+  const id = Number(m?.id);
+  const def = PHYSICS_ITEMS[m?.cls];
+  if (!(id > 0) || !def || def.pcScale === 1) return;
+  remoteScales.set(id, { scale: def.pcScale, until: now() + Math.max(0, Number(m.ms) || def.durationSec * 1000) });
+}
+
+/** A player's letter over their head (announce_add_indicator to the location); yours too. */
+function onLetter(engine, m) {
+  const id = Number(m?.id);
+  if (!(id > 0)) return;
+  const next = typeof m.letter === 'string' && /^([A-Z]|heart|1)$/.test(m.letter) ? m.letter : null;
+  if (id === myId()) {
+    if (next) setLetter(engine, next);
+    else {
+      letter = null;
+      stopLetter();
+    }
+    publish(engine);
+    return;
+  }
+  dropRemoteLetter(id);
+  if (next) remoteLetters.set(id, { letter: next, view: null });
+}
+
+function dropRemoteLetter(id) {
+  const row = remoteLetters.get(id);
+  row?.view?.stop?.();
+  remoteLetters.delete(id);
+}
+
+function clearRemote() {
+  for (const id of [...remoteLetters.keys()]) dropRemoteLetter(id);
+  remoteScales.clear();
+}
+
+function remoteRoot(id) {
+  const r = lastEngine?.query?.('remoteAvatar', Number(id));
+  return r && !r.destroyed ? r : null;
+}
+
+/** Each remote letter over its Glitch while they are drawn here. */
+function tickRemoteLetters(engine) {
+  for (const [id, row] of remoteLetters) {
+    const root = remoteRoot(id);
+    if (!root) {
+      row.view?.stop?.();
+      row.view = null;
+      continue;
+    }
+    if (!row.view && row.letter !== '1') {
+      row.view = overlayOrStandIn(engine, sauceLetterOverlay(row.letter), {
+        at: () => {
+          const r = remoteRoot(id);
+          const k = remoteScaleOf(id) || 1;
+          return r ? { x: r.x, y: r.y - 130 * k } : { x: 0, y: 0 };
+        },
+        wh: ALPHABET_SAUCE.letterH,
+        durationMs: Infinity,
+        label: row.letter === 'heart' ? '\u2665' : row.letter,
+      });
+    }
+    row.view?.tick?.();
+  }
+}
+
+function remoteScaleOf(id) {
+  const s = remoteScales.get(Number(id));
+  if (!s) return null;
+  if (!(s.until > now())) {
+    remoteScales.delete(Number(id));
+    return null;
+  }
+  return s.scale;
+}
 
 function publish(engine) {
   if (engine) lastEngine = engine;
@@ -443,6 +706,15 @@ export function usePotionNow(engine, classTsid, extra = {}) {
     publish(engine);
     return null;
   }
+  // G1306: a street pour online is not poured on this page's own rules while the street cannot be reached.
+  if (STREET_POURS.has(classTsid) && sharedOffline(ensureMp(engine))) {
+    engine.toast?.(offlineLine(mpc), 2600);
+    last = `${classTsid}:offline`;
+    publish(engine);
+    return null;
+  }
+  // One street pour waits on the server at a time.
+  if (STREET_POURS.has(classTsid) && pourAsk && now() - pourAsk.at < POUR_ASK_MS) return null;
   const check = checkFor(classTsid, engine);
   const target = check.target || null;
   // potion_base: announce_sound('POTION_GENERIC'); the client's tool sound is POTION_<CLASS>.
@@ -545,6 +817,9 @@ const EFFECTS = {
     const word = String(extra?.word || '');
     const p = engine.player;
     if (!word || !p) return { ok: false };
+    // #758: online the puddle, its phrase and the letters are the street's.
+    const shared = askStreetPour(engine, 'potion_alphabet_sauce', { word });
+    if (shared) return shared;
     seq += 1;
     const item = { id: `as${seq}`, tsid: engine.streetTsid, x: Math.round(p.x), y: Math.round(p.y), word, expiresAt: now() + ALPHABET_SAUCE.lifeSec * 1000 };
     sauces.push(item);
@@ -630,9 +905,10 @@ const EFFECTS = {
     return { ok: true, tag: `${target.classId}>${baby}` };
   },
 
-  potion_avatar_large: (engine) => spawnPhysicsItem(engine, 'avatar_embiggenifier'),
-  potion_avatar_small: (engine) => spawnPhysicsItem(engine, 'avatar_smallifier'),
-  potion_rainbow_juice: (engine) => spawnPhysicsItem(engine, 'anti_gravitys_rainbow'),
+  // #758: online the item is the street's (askStreetPour); solo it is this page's.
+  potion_avatar_large: (engine) => askStreetPour(engine, 'potion_avatar_large') || spawnPhysicsItem(engine, 'avatar_embiggenifier'),
+  potion_avatar_small: (engine) => askStreetPour(engine, 'potion_avatar_small') || spawnPhysicsItem(engine, 'avatar_smallifier'),
+  potion_rainbow_juice: (engine) => askStreetPour(engine, 'potion_rainbow_juice') || spawnPhysicsItem(engine, 'anti_gravitys_rainbow'),
   // Player verbs, multiplayer: onQuaff asks for the secret word (potion_charades.js 541-552); the potion
   // goes once the realtime server takes it (player-verbs-mp-feature). Solo never gets here.
   potion_charades: (engine) => engine.query?.('charadesQuaff', engine) || { ok: false },
@@ -813,6 +1089,8 @@ function tickPhysicsItems(engine, t) {
     const inside = touchesPhysicsItem(item, p.x, p.y);
     if (inside && !touching.has(item.id)) {
       touching.add(item.id);
+      // #758: a street item's touch goes to the server too, so the others see it.
+      if (item.sid) mpc?.send?.('potion_touch', { id: item.sid });
       const out = touchPhysicsItem(effects, item, t);
       effects = out.effects;
       if (out.sound) engine.playSound?.(out.sound, { volume: 0.7 });
@@ -1036,12 +1314,15 @@ function tickSauces(engine, t) {
       const inside = inSauce(item, p.x, p.y);
       if (inside && !sauceTouching.has(item.id)) {
         sauceTouching.add(item.id);
+        // #758: the street's sauce rolls your letter on the server, for everyone to see (potion_letter).
+        if (item.sid) mpc?.send?.('potion_touch', { id: item.sid });
         // onPlayerCollision: a fresh roll replaces the letter you had.
-        setLetter(engine, rollSauceLetter());
+        else setLetter(engine, rollSauceLetter());
       } else if (!inside) sauceTouching.delete(item.id);
     }
   }
   letterView?.tick?.();
+  tickRemoteLetters(engine);
 }
 
 /** askPlayer 'alphabet_sauce': input_label, 3 to 140 characters, a-z and space. */
@@ -1245,10 +1526,14 @@ export const potionsFeature = {
       pending = null;
     }
     clearViews();
+    // #758: the street's items are the server's; it sends the next street's (potion_state).
+    items = items.filter((i) => !i.sid);
+    clearRemote();
     // alphabet_sauce.js onPlayerExit: a sauce still on the street you leave takes your letter away.
     if (letter && sauces.some((i) => i.tsid === engine.streetTsid)) letter = null;
     stopLetter();
     clearSauceViews();
+    sauces = sauces.filter((i) => !i.sid);
     sauceTouching = new Set();
     endEffects(engine);
     // A tree handed over as you left: the plot is saved; it grows on your next visit.
@@ -1260,6 +1545,9 @@ export const potionsFeature = {
   },
 
   onTick(dtMs, t, engine) {
+    // #758: listen for the street's pours from the start (someone else's may come first).
+    if (!mpc && engine.mode === 'multiplayer') ensureMp(engine);
+    if (pourAsk && now() - pourAsk.at >= POUR_ASK_MS) pourAsk = null;
     if (pending) {
       pending.fx?.follow?.();
       if (t >= pending.at) complete(engine);
@@ -1279,6 +1567,14 @@ export const potionsFeature = {
       autoplayAt = 0;
       runAutoplay(engine);
     }
+  },
+
+  /**
+   * #758: another player's scale from a cloud they touched (pc_physics_changes), for
+   * realtime-feature's drawing of their Glitch; null when none.
+   */
+  remoteAvatarScale(id) {
+    return remoteScaleOf(id);
   },
 
   physics(engine) {
@@ -1329,25 +1625,7 @@ export const potionsFeature = {
     const ask = sharedYouth;
     sharedYouth = null;
     if (!engine || !msg || countItem(engine.inv, classTsid) < 1) return null;
-    const def = POTIONS[classTsid];
-    const use = msg.use && typeof msg.use === 'object' ? msg.use : null;
-    const copy = ask?.copy ?? null;
-    if (use?.spent) engine.query?.('ledgerReceipt', String(use.op || ''), engine);
-    if (keepsCopies(engine, classTsid)) {
-      if (use) copyFromLedger(engine, classTsid, copy, use);
-      spendCopyCharge(engine, classTsid, copy != null && copy < countItem(engine.inv, classTsid) ? copy : null);
-    } else {
-      if (use) uses[classTsid] = use.spent ? 1 : Math.min(def.capacity - 1, Math.max(0, Math.floor(Number(use.left) || 0))) + 1;
-      const used = usePotion(classTsid, uses[classTsid]);
-      if (used.emptied) {
-        removeItem(engine.inv, classTsid, 1);
-        delete uses[classTsid];
-      } else {
-        uses[classTsid] = used.uses;
-      }
-    }
-    engine.achievement(`potions_used:${classTsid}`, 1);
-    for (const row of itemVerbAchievementCounters(classTsid, def.verb)) engine.achievement(row.counter, row.amount);
+    spendServerUse(engine, classTsid, ask?.copy ?? null, msg.use && typeof msg.use === 'object' ? msg.use : null);
     const x = Number.isFinite(Number(msg.x)) ? Number(msg.x) : ask?.x;
     const y = ask?.y ?? target?.sprite?.y;
     if (Number.isFinite(x) && Number.isFinite(y)) poof(engine, x, y - 1, BABY_STACK_H);
@@ -1385,25 +1663,7 @@ export const potionsFeature = {
     const ask = sharedAsk;
     sharedAsk = null;
     if (!engine || !msg || countItem(engine.inv, classTsid) < 1) return null;
-    const def = POTIONS[classTsid];
-    const use = msg.use && typeof msg.use === 'object' ? msg.use : null;
-    const copy = ask?.copy ?? null;
-    if (use?.spent) engine.query?.('ledgerReceipt', String(use.op || ''), engine);
-    if (keepsCopies(engine, classTsid)) {
-      if (use) copyFromLedger(engine, classTsid, copy, use);
-      spendCopyCharge(engine, classTsid, copy != null && copy < countItem(engine.inv, classTsid) ? copy : null);
-    } else {
-      if (use) uses[classTsid] = use.spent ? 1 : Math.min(def.capacity - 1, Math.max(0, Math.floor(Number(use.left) || 0))) + 1;
-      const used = usePotion(classTsid, uses[classTsid]);
-      if (used.emptied) {
-        removeItem(engine.inv, classTsid, 1);
-        delete uses[classTsid];
-      } else {
-        uses[classTsid] = used.uses;
-      }
-    }
-    engine.achievement(`potions_used:${classTsid}`, 1);
-    for (const row of itemVerbAchievementCounters(classTsid, def.verb)) engine.achievement(row.counter, row.amount);
+    spendServerUse(engine, classTsid, ask?.copy ?? null, msg.use && typeof msg.use === 'object' ? msg.use : null);
     const sprite = target?.sprite && !target.sprite.destroyed ? target.sprite : null;
     const x = sprite ? sprite.x : ask?.x;
     const y = sprite ? sprite.y : ask?.y;
@@ -1421,7 +1681,7 @@ export const potionsFeature = {
   save() {
     // version 2: each bottle's uses and Giant are saved with the pack's tools (js/tools.js); uses and
     // favorGiant stay only for an engine with no tool state.
-    return { version: 2, ...(Object.keys(uses).length ? { uses: { ...uses } } : {}), ...(favorGiant ? { favorGiant } : {}), daily: { ...daily, quaffed: { ...daily.quaffed } }, items: items.map((i) => ({ ...i })), seq, sauces: sauces.map((i) => ({ ...i })), letter };
+    return { version: 2, ...(Object.keys(uses).length ? { uses: { ...uses } } : {}), ...(favorGiant ? { favorGiant } : {}), daily: { ...daily, quaffed: { ...daily.quaffed } }, items: items.filter((i) => !i.sid).map((i) => ({ ...i })), seq, sauces: sauces.filter((i) => !i.sid).map((i) => ({ ...i })), letter };
   },
 
   restore(slice, engine) {
@@ -1475,6 +1735,9 @@ export const potionsFeature = {
     pending = null;
     adopting = [];
     sharedAsk = null;
+    pourAsk = null;
+    mpc = null;
+    clearRemote();
     sauces = [];
     letter = null;
     stopLetter();
