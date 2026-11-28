@@ -1725,7 +1725,8 @@ function installPhoneLayout() {
     engine,
     sheets: {
       map: { kind: 'map', isOpen: () => isMapOpen(), close: () => closeMap() },
-      quests: { kind: 'half', isOpen: () => Boolean(isQuestOpen()), close: () => closeQuestPanel() },
+      // A task window (phone-layout.js TASK_SHEETS: Quests, Make, a vendor) opens taller than Social and the Menu.
+      quests: { kind: 'half', panel: 'quest-panel', isOpen: () => Boolean(isQuestOpen()), close: () => closeQuestPanel() },
       social: { kind: 'half', isOpen: () => Boolean(socialDrawer?.isOpen()), close: () => socialDrawer?.close() },
       menu: { kind: 'half', isOpen: () => Boolean(moreList && !moreList.hidden), close: () => { if (moreList && !moreList.hidden) click('more-btn'); } },
     },

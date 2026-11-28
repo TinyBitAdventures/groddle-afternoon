@@ -35,7 +35,8 @@
  * - sheet: the room one open sheet takes. The Map takes the whole height (sideways the whole
  *   screen, its header floating over it); Quests, Social, the Menu and the other side sheets dock
  *   above the pack row upright and in a column at the left sideways (inside the left safe-area inset,
- *   #738); an open bag's tray is a sheet
+ *   #738); upright the task windows (Quests, Make, a vendor: TASK_SHEETS) take more of that room than
+ *   the others (TASK_SHARE, HALF_SHARE); an open bag's tray is a sheet
  *   too. Only one is open at a time: one that opens closes the others.
  *
  * While a sheet or an open bag covers the bottom of the street, the street fits the room it leaves
@@ -46,7 +47,7 @@
  * QA hook keeps working); this module only watches them. A new idea, not Glitch's: Glitch had no
  * phone layout.
  *
- * QA: html.phone-layout, data-phone-sheet (map | half | bag | ""), canvas data phoneRegions (the
+ * QA: html.phone-layout, data-phone-sheet (map | half | bag | ""), data-phone-sheet-size ("task" for a task window, TASK_SHEETS), canvas data phoneRegions (the
  * regions as JSON) and phoneDock.
  */
 
@@ -63,6 +64,17 @@ export const GAP = 6;
 export const EDGE = 8;
 /** An upright half sheet takes this share of the room between the caption and the pack row. */
 export const HALF_SHARE = 0.6;
+/**
+ * Austin's pick (2026-11-28): upright, a task window takes this share of the same room, so its lists and
+ * buttons have space and a strip of street still shows above it. Chat, the Social drawer, the Menu and
+ * the side sheets opened from it keep HALF_SHARE.
+ */
+export const TASK_SHARE = 0.85;
+/**
+ * The task windows (by element id), the one list: Quests, Make, and a vendor's store (the Furniture
+ * Store too, which is the vendor panel). mountPhoneLayout reads it for the sheets and the others.
+ */
+export const TASK_SHEETS = Object.freeze(['quest-panel', 'make-panel', 'vendor-panel']);
 /** A sideways column's width, leaving the street at least STREET_MIN_W beside it. */
 export const COLUMN_W = 360;
 export const STREET_MIN_W = 240;
@@ -114,8 +126,10 @@ const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
  * Decoration or Cultivation Mode's tray (js/ui/home-builder.js) while it shows: upright a half sheet
  * (the Furniture Store, Make) ends above it and starts under the home's row (Decoration Mode's banner),
  * so the tray's Furniture Store button and the banner's Expand and Un-expand keep their taps (#743).
+ * `task` (a half sheet that is a task window, TASK_SHEETS): upright it takes TASK_SHARE of the room,
+ * not HALF_SHARE; sideways the column is the same.
  */
-export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null, packShown = true, bagTop = NaN, caption = null, captionUnder = null, pin = null, controls = null, buffs = null, homes = null, play = [], snap = null, tray = null } = {}) {
+export function phoneRegions({ width, height, safe = {}, sheet = '', task = false, pack = null, packShown = true, bagTop = NaN, caption = null, captionUnder = null, pin = null, controls = null, buffs = null, homes = null, play = [], snap = null, tray = null } = {}) {
   const W = Math.max(0, num(width));
   const H = Math.max(0, num(height));
   const st = Math.max(0, num(safe.t));
@@ -208,7 +222,7 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null
     if (upright) {
       // #743: above the builder's tray and under the home's row (Decoration Mode's banner), not over them.
       const foot = real(tray) && tray.top > under + GAP ? Math.min(floor, tray.top) : floor;
-      let sheetTop = foot - GAP - Math.round((foot - GAP - under - GAP) * HALF_SHARE);
+      let sheetTop = foot - GAP - Math.round((foot - GAP - under - GAP) * (task ? TASK_SHARE : HALF_SHARE));
       if (homesBox) sheetTop = Math.max(sheetTop, homesBox.bottom + GAP);
       sheetBox = box(0, sheetTop, W, foot - GAP);
     }
@@ -540,12 +554,12 @@ export function installPhonePill(doc, { standalone = false, canTip = true, showT
 
 /**
  * Mount the layout pass. `sheets` maps a sheet id (map, quests, social, menu) to { isOpen(), close() }
- * with its kind ('map' or 'half'); `others()` lists any other open side sheet (Skills, Make, Mail...)
+ * with its kind ('map' or 'half') and its element id `panel` (a task window when it is in TASK_SHEETS); `others()` lists any other open side sheet (Skills, Make, Mail...)
  * as { id, close() }. `engine` takes the dock (setStageDock(dock, 'phone')) and, upright, the street's
  * band (setStageFrame({ top, bottom }), #654). `onBand(px)` hears the
  * bottom band the controls stand on. Returns { frame(), layout(), regions(), noticeRegion(),
  * isActive(), destroy() }.
- * @param {{ doc?: Document, root: HTMLElement, sheets?: Record<string, { kind: 'map'|'half', isOpen: () => boolean, close: () => void }>,
+ * @param {{ doc?: Document, root: HTMLElement, sheets?: Record<string, { kind: 'map'|'half', panel?: string, isOpen: () => boolean, close: () => void }>,
  *   others?: () => { id: string, close: () => void }[], engine?: any, setData?: (k: string, v: string) => void,
  *   active?: () => boolean, onFrame?: () => void }} opts
  */
@@ -607,9 +621,20 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
 
   function sheetNow() {
     let kind = '';
-    for (const id of ids) if (sheets[id].isOpen()) kind = kind === 'map' ? 'map' : sheets[id].kind;
-    if (!kind && others().length) kind = 'half';
-    if (kind) return { kind };
+    let task = false;
+    for (const id of ids) {
+      if (!sheets[id].isOpen()) continue;
+      kind = kind === 'map' ? 'map' : sheets[id].kind;
+      if (TASK_SHEETS.includes(sheets[id].panel)) task = true;
+    }
+    if (!kind) {
+      const open = others();
+      if (open.length) {
+        kind = 'half';
+        task = open.some((o) => TASK_SHEETS.includes(o.id));
+      }
+    }
+    if (kind) return { kind, task: kind === 'half' && task };
     const tray = doc.querySelector('#pack-bar .pack-bag-row:not([hidden])');
     if (shown(tray)) return { kind: 'bag', top: tray.getBoundingClientRect().top };
     return { kind: '' };
@@ -636,6 +661,7 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     seatFavor(false);
     html.classList.remove('phone-layout');
     delete html.dataset.phoneSheet;
+    delete html.dataset.phoneSheetSize;
     engine?.setStageDock?.(null, 'phone');
     engine?.setStageFrame?.(null);
     html.style.removeProperty('--pr-stick-up');
@@ -696,6 +722,7 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
       height: rr.height,
       safe: safeInsets(),
       sheet: s.kind,
+      task: Boolean(s.task),
       pack: packShown ? shift(rectOf(packEl)) : null,
       packShown,
       bagTop: Number.isFinite(s.top) ? s.top - rr.top : NaN,
@@ -729,6 +756,9 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     last = key;
     current = regions;
     html.dataset.phoneSheet = s.kind;
+    // QA: a task window's taller sheet (TASK_SHEETS).
+    if (s.task) html.dataset.phoneSheetSize = 'task';
+    else delete html.dataset.phoneSheetSize;
     // The pinned quest waits (hidden) where it has no room clear of the controls.
     if (pins && !pins.hidden) html.dataset.phonePin = regions.pin ? 'on' : 'off';
     else delete html.dataset.phonePin;
