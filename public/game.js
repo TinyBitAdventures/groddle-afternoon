@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fa254e4f';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=50f198d7';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5bdd6976';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -750,7 +750,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=edc534c9';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=27ab20b2';
 import { bootHouseFile } from './js/house-file-loader.js?v=d317c0ea';
 import {
   ladderTopDeck,
@@ -785,7 +785,7 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=c1ac1f42';
+} from './js/street-render.js?v=25ed292f';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -37270,7 +37270,9 @@ async function main() {
           const s = Math.sin(Number(b.rotation) || 0);
           const x = view.x + (Number(b.x) + lx * c - ly * s) * sc - camTarget;
           const y = view.y + (Number(b.y) + lx * s + ly * c) * sc - (camY || 0);
-          out.push({ key: b.key, label: signBoardLabel(b), scene: Boolean(b.scene), x, y, postX: view.x - camTarget, postY: view.y - (camY || 0), viewW: VIEW_W, viewH: VIEW_H });
+          // #783: artH is the arm picture's drawn height in world px (the art's 30 at the 0.8 holder scale).
+          const artH = b.arm && !b.arm.destroyed ? Math.round(Math.abs(b.arm.height) * sc * 10) / 10 : null;
+          out.push({ key: b.key, label: signBoardLabel(b), scene: Boolean(b.scene), x, y, postX: view.x - camTarget, postY: view.y - (camY || 0), viewW: VIEW_W, viewH: VIEW_H, artH });
         }
       }
       return out;

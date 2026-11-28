@@ -117,8 +117,14 @@ export function signArmWidth(PIXI, labelText) {
   return Math.ceil(metrics.width + 2 * SIGN_ARM_PAD_X);
 }
 
-/** signpost_post.png is 246 tall: where buildSignpostSprite puts its first arm once the post has loaded. */
+/**
+ * signpost_post.png is 246 tall (SignpostView.as 185-187 lays the arms out from post.height). #783:
+ * buildSignpostSprite lays out from this known size, never from the loaded sprite, so a post image
+ * that arrives after loadSignpostTextures stopped waiting (a 1x1 placeholder until then) misplaces nothing.
+ */
 export const SIGN_POST_H = 246;
+/** signpost_arm.png is 30 tall: each arm's picture is drawn at this height (#783, as SIGN_POST_H). */
+export const SIGN_ARM_H = 30;
 /** The post's ground width (signpost_post.png 43 wide at the 0.8 holder scale), in world px. */
 export const SIGN_POST_W = Math.round(43 * SIGNPOST.scale);
 /** The holder scale every signpost is drawn at (SignpostView.as holder.scale = 0.8). */
@@ -159,7 +165,7 @@ export function oneArmSignpost(PIXI, text, { left = true, fill = SIGN_TEXT_FILL 
   const board = new PIXI.Sprite(textureFromUrl(SIGNPOST.arm));
   board.anchor.set(0, 0.5);
   board.width = w;
-  board.height = 30;
+  board.height = SIGN_ARM_H;
   if (left) board.scale.x *= -1;
   board.label = 'sign-arm';
   const label = signLabel(PIXI, text, fill);
@@ -284,7 +290,9 @@ function buildSignpostSprite(PIXI, signpost, pos) {
     shadow.label = 'sign-shadow';
     holder.addChild(shadow);
   }
-  // Post (not brightened on hover — only arms + text)
+  // Post (not brightened on hover — only arms + text). #783: the arms, the quarter board and the
+  // empty label go by the art's known height, not the sprite's: a late image is a 1x1 placeholder
+  // until it arrives, which put every arm at the post's foot.
   let postH = 200;
   if (tex.post && !tex.post.source?.destroyed) {
     const post = new PIXI.Sprite(tex.post);
@@ -292,7 +300,7 @@ function buildSignpostSprite(PIXI, signpost, pos) {
     post.y = 0;
     post.label = 'sign-post';
     holder.addChild(post);
-    postH = post.height || 200;
+    postH = SIGN_POST_H;
   } else {
     const post = new PIXI.Graphics();
     post.roundRect(-8, -200, 16, 200, 3).fill(0x5a3a22);
@@ -343,7 +351,7 @@ function buildSignpostSprite(PIXI, signpost, pos) {
     let glow = null;
     holder.addChild(armHolder);
     if (tex.arm && !tex.arm.source?.destroyed) {
-      const armH = Math.max(22, tex.arm.height || 30);
+      const armH = SIGN_ARM_H;
       const makeArm = () => {
         const arm = new PIXI.Sprite(tex.arm);
         arm.anchor.set(0, 0.5);
