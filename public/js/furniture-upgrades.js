@@ -39,7 +39,7 @@
  *   recovered frame.
  */
 
-import { FURNITURE_UPGRADES } from './furniture-upgrades-data.js?v=0b2cf3cc';
+import { FURNITURE_UPGRADES } from './furniture-upgrades-data.js?v=c9dd8e06';
 
 export { FURNITURE_UPGRADES };
 

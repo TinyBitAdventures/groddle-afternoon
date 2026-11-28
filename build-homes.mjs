@@ -34,7 +34,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { liveRecipe, loadItem, retiredRecipe } from './build-recipes.mjs';
 import { encodeLosslessWebp } from './tools/webp-lossless.mjs';
-import { basePlats, surfaceFrom } from './tools/furniture-upgrades/build.mjs';
+import { basePlats, itemLines, surfaceTop } from './tools/furniture-upgrades/build.mjs';
 import { stageFoot } from './tools/swf-stage.mjs';
 import { finishShown } from './tools/home-wallpaper/configs.mjs';
 
@@ -175,6 +175,7 @@ const BASE_ART = join(root, 'tools/furniture-upgrades/base.json');
 
 /**
  * Where a plain piece with a surface rests things, from the source: { platY,
+ * itemLines (with more than one plat to set things on, furniture-upgrades/build.mjs itemLines),
  * art: { foot, top } } in its art's px, or { art: { top } } when its art is not
  * the base SWF's frame (height within 2 px, width 8: bag_furniture_largecabinet has no
  * base SWF), so its hand-set surface stands.
@@ -190,8 +191,12 @@ function baseSurface(classTsid, artW, artH, slot = 'floor') {
   if (!base?.h || !Number.isFinite(base.foot) || Math.abs(base.w - artW) > 8 || Math.abs(base.h - artH) > 2) return out;
   out.art.foot = base.foot;
   if (!LAYOUT[classTsid]?.surface) return out;
-  const platY = surfaceFrom(basePlats(classTsid, GSJS));
+  const plats = basePlats(classTsid, GSJS);
+  const platY = surfaceTop(plats);
   if (platY != null) out.platY = platY;
+  // #792: a piece with more than one plat to set things on (the Fireplace's mantel and hearth) keeps them all.
+  const lines = itemLines(plats, base.cx);
+  if (lines) out.itemLines = lines;
   return out;
 }
 
@@ -273,6 +278,7 @@ function buildFurniture() {
       art: { path: `assets/sprites/furniture/${classTsid}.webp`, w, h, ...rest.art },
       ...(LAYOUT[classTsid] || {}),
       ...(rest.platY != null ? { platY: rest.platY } : {}),
+      ...(rest.itemLines ? { itemLines: rest.itemLines } : {}),
       ...(classTsid === 'furniture_door'
         ? { doorArt: Object.fromEntries(DOOR_ART.map((v) => [v, `assets/sprites/furniture/furniture_door_${v}.webp`])) }
         : {}),

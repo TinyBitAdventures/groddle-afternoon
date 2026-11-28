@@ -442,6 +442,18 @@ export const FURNITURE_CATALOG = Object.freeze({
     },
     "surface": 121,
     "platY": 97,
+    "itemLines": [
+      [
+        -66,
+        64,
+        97
+      ],
+      [
+        -12,
+        13,
+        5
+      ]
+    ],
     "upgrades": 11,
     "recipe": {
       "id": "321",

@@ -51,12 +51,12 @@ import {
   FURNITURE_STARTER_KIT,
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
-} from './homes-catalog.js?v=0367f90f';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f563b304';
+} from './homes-catalog.js?v=2121e6e8';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=2842bcc0';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, normalizeContents, storagePickupLock } from './home-storage.js?v=17bf7f79';
 import { stackMaxOf } from './pack-slots.js?v=a2f83fee';
-import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=42218235';
+import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=9da8e9f3';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -291,6 +291,54 @@ function restOnArt(art, platY, s) {
   if (plat > 0 && plat <= (top ?? Math.round((art.h + 4) * s))) return plat;
   if (top != null) return Math.max(1, top - REST_INSET);
   return null;
+}
+
+/**
+ * #792: the piece's other lines things are set on, past its top surface: [{ h, x1, x2 }] in px,
+ * h above the foot and x1 <= x2 from the piece's x facing right, at its drawn scale. A Fireplace held
+ * things on its mantel and its hearth (items/furniture_fireplace.js 387: the firebox floor at y -5,
+ * platform_item_perm -1 but platform_pc_perm 0, so players walk through it and only things rest on
+ * it); the Fire Pit and the Oven on two lines each (items/catalog_furniture.js). The top surface
+ * (surfaceHeight) keeps the piece's width; these keep the source plat's ends (itemLines,
+ * tools/furniture-upgrades/build.mjs), each its plat less the art's foot and none above the art's
+ * visible top. A line at the top surface's height adds nothing and is left out.
+ */
+export function extraSurfaceLines(classTsid, upgradeId = '') {
+  const def = furnitureDef(classTsid);
+  if (!def?.surface) return [];
+  const up = upgradeArt(classTsid, upgradeId);
+  const rows = up ? upgradeRow(classTsid, upgradeId)?.itemLines : def.itemLines;
+  if (!Array.isArray(rows) || rows.length < 2) return [];
+  const art = up || def.art || {};
+  const s = up ? 1 : furnitureScale(classTsid);
+  const foot = Number.isFinite(Number(art.foot)) ? Number(art.foot) : 0;
+  const cap = Math.round((finite(art.h) - (Number.isFinite(Number(art.top)) ? Number(art.top) : 0)) * s);
+  const top = surfaceHeight(classTsid, upgradeId);
+  const out = [];
+  for (const [x1, x2, y] of rows) {
+    const h = Math.round((finite(y) - foot) * s);
+    if (h <= 0 || h > cap || h === top) continue;
+    out.push({ h, x1: Math.round(finite(x1) * s), x2: Math.round(finite(x2) * s) });
+  }
+  return out;
+}
+
+/**
+ * Every line a placed piece holds things on: [{ top, left, right }] in room px (top a world y), its
+ * top surface first (the piece's width less 6 px a side, as before #792), then extraSurfaceLines,
+ * mirrored for a piece facing left (include/furniture.js flipPlats). [] when it holds nothing.
+ */
+export function restLines(row) {
+  const first = restLine(row);
+  if (!first) return [];
+  const dir = row.facingRight === false ? -1 : 1;
+  const out = [first];
+  for (const l of extraSurfaceLines(row.classTsid, row.upgradeId)) {
+    const a = row.x + dir * l.x1;
+    const b = row.x + dir * l.x2;
+    out.push({ top: Math.round(row.y - l.h), left: Math.min(a, b), right: Math.max(a, b) });
+  }
+  return out;
 }
 
 /**
@@ -694,7 +742,9 @@ export function surfaceUnder(state, x, excludeId = null) {
  * calculateTargetPlatformLineForRegStackFromPt: the closest item platform under
  * the point). Any placed piece with a surface (a shelf, table, desk, counter,
  * bookcase, cabinet or mantel) whose top is under the point (`give` px above it
- * still counts) and whose width covers x, the nearest first; else the floor.
+ * still counts) and whose width covers x, the nearest first; a piece's other
+ * lines (restLines, #792: a Fireplace's hearth under its mantel) by their own
+ * ends; else the floor.
  * x stays inside the room's placement span. Positions are room x and world y.
  * @returns {{ x: number, y: number, on: number|null }}
  */
@@ -706,14 +756,13 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null } = {}) 
   const skip = exclude != null ? new Set([Number(exclude), ...riders(state, exclude).map((row) => row.id)]) : null;
   let best = null;
   for (const row of state.placed) {
-    if (row.slot === 'ceiling' || row.slot === 'rug' || skip?.has(row.id)) continue;
-    const h = surfaceHeight(row.classTsid, row.upgradeId);
-    if (!h) continue;
-    const half = furnitureSize(row.classTsid, row.upgradeId).w / 2 - 6;
-    if (Math.abs(px - row.x) > half) continue;
-    const top = Math.round(row.y - h);
-    if (top < py - give) continue;
-    if (!best || top < best.y || (top === best.y && row.z > best.z)) best = { x: px, y: top, on: row.id, z: row.z };
+    if (skip?.has(row.id)) continue;
+    // #792: each line the piece holds things on (a Fireplace's mantel and its hearth), the one under the point.
+    for (const line of restLines(row)) {
+      if (px < line.left || px > line.right) continue;
+      if (line.top < py - give) continue;
+      if (!best || line.top < best.y || (line.top === best.y && row.z > best.z)) best = { x: px, y: line.top, on: row.id, z: row.z };
+    }
   }
   if (best) return { x: best.x, y: best.y, on: best.on };
   return { x: px, y: INTERIOR.floorY, on: null };
@@ -754,8 +803,8 @@ export function settleStacks(state, rows, x0 = 0) {
   let moved = 0;
   const lines = new Map();
   for (const row of state.placed || []) {
-    const line = restLine(row);
-    if (line) lines.set(row.id, line);
+    const got = restLines(row);
+    if (got.length) lines.set(row.id, got);
   }
   for (const stack of rows) {
     if (!stack || stack.contents) continue;
@@ -767,17 +816,19 @@ export function settleStacks(state, rows, x0 = 0) {
       // A stack from before `on`: the piece under it, nearest its surface.
       let best = null;
       for (const row of state.placed || []) {
-        const line = lines.get(row.id);
-        if (!line || rx < line.left || rx > line.right) continue;
-        if (y < line.top - STALE_REST_GIVE || y > row.y - 2) continue;
-        const d = Math.abs(y - line.top);
-        if (!best || d < best.d) best = { id: row.id, d };
+        for (const line of lines.get(row.id) || []) {
+          if (rx < line.left || rx > line.right) continue;
+          if (y < line.top - STALE_REST_GIVE || y > row.y - 2) continue;
+          const d = Math.abs(y - line.top);
+          if (!best || d < best.d) best = { id: row.id, d };
+        }
       }
       on = best?.id ?? null;
     }
     let next;
     if (on != null) {
-      const line = lines.get(on);
+      // #792: on the piece's line under it nearest where it lies (the hearth, not the mantel over it).
+      const line = nearestLine(lines.get(on), rx, y);
       next = { x: Math.round(Math.max(line.left, Math.min(line.right, rx))), y: line.top, on };
     } else if (stack.on != null) {
       // Its piece is gone: it falls to whatever is under it.
@@ -794,6 +845,17 @@ export function settleStacks(state, rows, x0 = 0) {
     }
   }
   return moved;
+}
+
+/** Of a piece's lines (restLines), the one a stack at (rx, y) is on: those spanning rx first, then the nearest in height. */
+function nearestLine(list, rx, y) {
+  let best = null;
+  for (const line of list) {
+    const over = rx >= line.left && rx <= line.right ? 0 : 1;
+    const d = Math.abs(y - line.top);
+    if (!best || over < best.over || (over === best.over && d < best.d)) best = { line, over, d };
+  }
+  return best.line;
 }
 
 /**

@@ -90,9 +90,9 @@ import {
   aboutCounter, profilePagePath, profilePageVerb, avatarKeyOf, base64Bytes, homeKeyOf, homeSizes, imageBase64, pngBase64, shouldUpload, staleRefreshDue, stillTransform,
   towerKeyOf, towerShotDue,
 } from '../profiles.js?v=1daccbb9';
-import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=07eff199';
-import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=f7f4088b';
-import { renderHomeLocation } from '../home-shot-render.js?v=feccf0e5';
+import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=160130b0';
+import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=6b2fe750';
+import { renderHomeLocation } from '../home-shot-render.js?v=55a5dfd2';
 import { withPublicView } from '../public-picture.js?v=1a0b03fa';
 import { openSitePage } from '../site-pages.js?v=9b3049cf';
 

@@ -33,11 +33,11 @@ import {
   receivedLine,
   sharedHomeStreet,
   visitSceneTsid,
-} from '../public/js/neighbours-mp.js?v=6892dbbb';
+} from '../public/js/neighbours-mp.js?v=0191c7dd';
 import { createMinnAccount } from '../public/js/minn-account.js?v=22014c55';
-import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=73f46af9';
-import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=bb92d621';
-import { FEATURES } from '../public/js/features/index.js?v=1b765bd3';
+import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=7f9de707';
+import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=de02bcc7';
+import { FEATURES } from '../public/js/features/index.js?v=0294b9a4';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=9e4273e2';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=c4de1a3c';
 import { YARD_STYLE_BY_KEY, streetLook, yardLook, yardStyleFor } from '../public/js/home-styles.js?v=ec5d2f69';

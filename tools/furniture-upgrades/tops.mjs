@@ -164,8 +164,8 @@ async function sourceRest(piece, m, base) {
     if (row?.platY == null || !row.art) return null;
     plat = Math.round(row.platY - (Number(row.art.foot) || 0));
   } else {
-    const { basePlats, surfaceFrom } = await import('./build.mjs');
-    const y = surfaceFrom(basePlats(piece.cls));
+    const { basePlats, surfaceTop } = await import('./build.mjs');
+    const y = surfaceTop(basePlats(piece.cls));
     const b = base[piece.cls];
     // Only where the art is the base SWF's frame (build-homes.mjs baseSurface).
     if (y == null || !b?.h || !Number.isFinite(b.foot) || Math.abs(b.w - piece.def.art.w) > 8 || Math.abs(b.h - piece.artH) > 2) return null;

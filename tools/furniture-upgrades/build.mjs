@@ -94,13 +94,13 @@ function swfName(url) {
 
 /**
  * Height above the foot where tabletop decor rests on an upgraded piece: the
- * highest catalog plat that spans the piece's middle (x 0), else the longest.
+ * highest catalog plat that spans the piece's middle (x 0), else the highest.
  * Plats are relative to the piece's foot (applyUpgrade adds item x / y), the
  * SWF stage's bottom centre; a plat under it (a hearth: the Foresty Fireplace's
  * at y 10) is kept as a negative height, since the art reaches below that point
  * (js/home-decor.js surfaceHeight takes art.foot off).
  */
-export function surfaceFrom(plats) {
+export function surfaceTop(plats) {
   const rows = Object.values(plats || {}).filter((p) => p?.start && p?.end);
   if (!rows.length) return null;
   const mid = rows.filter((p) => Math.min(p.start.x, p.end.x) <= 0 && Math.max(p.start.x, p.end.x) >= 0);
@@ -109,6 +109,38 @@ export function surfaceFrom(plats) {
     return !best || y > best.y ? { y, len: Math.abs(p.end.x - p.start.x) } : best;
   }, null);
   return pick ? Math.round(pick.y) : null;
+}
+
+/** A plat things can be set on: platform_item_perm -1 (solid from the top for items, PlatformLine.as), or none given. */
+const holdsItems = (p) => p?.start && p?.end && (p.platform_item_perm == null || Number(p.platform_item_perm) === -1);
+
+/**
+ * #792: every plat a piece holds things on, highest first: [{ x1, x2, y }] with x1 <= x2 the plat's
+ * ends and y its height (the higher end), in px from the SWF stage's bottom centre (y up is
+ * positive), or null with none. In Glitch a piece put all its plats in the room (include/furniture.js
+ * 50-68) and a stack set down landed on the item plat under the pointer (HandOfDecorator.as
+ * calculateTargetPlatformLineForRegStackFromPt), so a Fireplace held things on its mantel and on its
+ * hearth, the firebox floor players walk through (platform_pc_perm 0, items/furniture_fireplace.js
+ * 387: y -5); one height per piece kept only the mantel.
+ */
+export function surfaceFrom(plats) {
+  const rows = Object.values(plats || {}).filter(holdsItems);
+  if (!rows.length) return null;
+  return rows
+    .map((p) => ({ x1: Math.min(p.start.x, p.end.x), x2: Math.max(p.start.x, p.end.x), y: Math.round(-Math.min(p.start.y, p.end.y)) }))
+    .sort((a, b) => b.y - a.y || a.x1 - b.x1);
+}
+
+/**
+ * The lines a piece with more than one holds things on, as data rows [x1, x2, y]: x from the drawn
+ * art's centre (less the art's cx, as tools/furniture-plats/build.mjs moves its lines), y over the
+ * SWF stage's bottom centre (js/home-decor.js takes the art's foot off). null for one line or none:
+ * that piece rests things on its platY alone.
+ */
+export function itemLines(plats, cx) {
+  const rows = surfaceFrom(plats);
+  if (!rows || rows.length < 2 || !Number.isFinite(cx)) return null;
+  return rows.map((l) => [Math.round(l.x1 - cx), Math.round(l.x2 - cx), l.y]);
 }
 
 /**
@@ -158,6 +190,7 @@ export async function build() {
     const item = loadItem(cls, GSJS);
     const canRevert = String(item?.classProps?.can_revert_to_base ?? '0') === '1';
     const rows = {};
+    const plainPlats = basePlats(cls, GSJS);
     for (const id of Object.keys(ups).sort((a, b) => Number(a) - Number(b))) {
       const u = ups[id];
       const key = `${cls}/${id}`;
@@ -177,8 +210,11 @@ export async function build() {
       };
       if (u.subscriber_only) row.subscriberOnly = true;
       if (u.is_new) row.isNew = true;
-      const surface = surfaceFrom(u.plats);
+      const surface = surfaceTop(u.plats);
       if (surface != null) row.platY = surface;
+      // include/furniture.js getPlatsAndWalls: an upgrade with plats or walls uses its own, else the plain piece's.
+      const lines = a && swf ? itemLines(u.plats || u.walls ? u.plats : plainPlats, a.cx) : null;
+      if (lines) row.itemLines = lines;
       if (a && swf) {
         // G448: rendered at 3x (tools/furniture-upgrades/render.py ZOOM).
         row.art = { path: `${ART_DIR}/${cls}/${id}@3x.webp`, w: a.w, h: a.h, ...(Number.isFinite(a.foot) ? { foot: a.foot } : {}), ...(Number.isFinite(a.top) ? { top: a.top } : {}) };
@@ -218,7 +254,10 @@ function render({ classes, counts, missingArt, leftOut }) {
  *   row.name / credits (0 = free) / visible / subscriberOnly / isNew are the
  *   catalog's name, credits_cost, is_visible, subscriber_only, is_new;
  *   row.platY is the highest catalog plat over the piece's middle (where
- *   tabletop decor rests, measured from the SWF stage's bottom centre), row.art
+ *   tabletop decor rests, measured from the SWF stage's bottom centre);
+ *   row.itemLines, on a piece with more than one plat things are set on (#792:
+ *   a Fireplace's mantel and hearth), every such plat as [x1, x2, y], x from
+ *   the drawn art's centre and y over the stage's bottom centre; row.art
  *   the rendered frame ({ path, w, h } at 1x, and foot: how far the art's bottom
  *   sits above that point, tools/furniture-upgrades/render.py --feet; top, on a
  *   piece things rest on: its visible top over the middle, px from the art's top

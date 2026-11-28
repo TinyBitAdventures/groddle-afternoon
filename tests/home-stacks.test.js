@@ -21,14 +21,14 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=0367f90f';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=0b2cf3cc';
-import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=6b384fd3';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=2121e6e8';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9dd8e06';
+import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=1684726e';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=683b0c2a';
 import { isStandable } from '../public/js/street-model.js?v=a9a05f9d';
 import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=e786748b';
 import { hasMagick, itemBottoms } from '../tools/furniture-upgrades/tops.mjs';
-import { basePlats, surfaceFrom } from '../tools/furniture-upgrades/build.mjs';
+import { basePlats, surfaceTop } from '../tools/furniture-upgrades/build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -196,12 +196,12 @@ describe('the plain pieces rest things on their own plats (DECOPOLISH, Austin 20
   });
 
   it('reads each plat from the source and each foot from the base SWF (base.json)', { skip: !haveGsjs && 'GSJS missing' }, () => {
-    assert.equal(surfaceFrom(basePlats('furniture_table')), 43, 'furniture_table.js getFurnitureBaseGeo: y -42 .. -43');
+    assert.equal(surfaceTop(basePlats('furniture_table')), 43, 'furniture_table.js getFurnitureBaseGeo: y -42 .. -43');
     assert.equal(base.furniture_table.foot, -25);
-    assert.equal(surfaceFrom(basePlats('bag_furniture_smallcabinet')), 41);
+    assert.equal(surfaceTop(basePlats('bag_furniture_smallcabinet')), 41);
     for (const [cls, def] of Object.entries(FURNITURE_CATALOG)) {
       if (def.platY == null) continue;
-      assert.equal(def.platY, surfaceFrom(basePlats(cls)), cls);
+      assert.equal(def.platY, surfaceTop(basePlats(cls)), cls);
       assert.equal(def.art.foot, base[cls].foot, cls);
     }
     // No plat, no change: the bookcase and cabinets held nothing in the original; the SDB has plats null.

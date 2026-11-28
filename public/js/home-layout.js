@@ -39,7 +39,7 @@
  */
 import { HIRES_SPRITES, SPLIT_SPRITES } from './sprite-hires.js?v=c1bcff21';
 import { HIRES_ICONS } from './icon-hires.js?v=60e2474b';
-import { CULTIVATION_CLASSES } from './homes-catalog.js?v=0367f90f';
+import { CULTIVATION_CLASSES } from './homes-catalog.js?v=2121e6e8';
 import { TOWER_CHASSIS, TOWER_PROTO } from './home-tower.js?v=7940abfd';
 import { GROWN_TREE_LABELS } from './patches.js?v=b0a0e014';
 import { shortHash } from './profiles.js?v=1daccbb9';
