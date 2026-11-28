@@ -10077,6 +10077,16 @@ header.top-bar + .sub { display: none; }
   position: absolute; left: var(--fam-log-x, 10px); top: var(--fam-log-y, 80px);
   max-width: calc(100% - var(--fam-log-x, 10px) - 8px);
 }
+/* #778: on a phone the card keeps to the Quests sheet (game.js fitLogCard sets --fam-log-max-h): the
+   words scroll, the heading and the buttons stay on the screen. */
+.quest-dialogue[data-look="familiar"][data-in-log="true"][data-log-fit="phone"] .quest-dialogue-card { max-height: var(--fam-log-max-h, calc(100% - 8px)); }
+.quest-dialogue[data-look="familiar"][data-in-log="true"][data-log-fit="phone"] .quest-dialogue-bubble {
+  display: flex; flex-direction: column; max-height: var(--fam-log-max-h, calc(100% - 8px));
+}
+.quest-dialogue[data-look="familiar"][data-in-log="true"][data-log-fit="phone"] .quest-dialogue-bubble > * { flex: none; }
+.quest-dialogue[data-look="familiar"][data-in-log="true"][data-log-fit="phone"] .quest-dialogue-copy {
+  flex: 0 1 auto; min-height: 3em; overflow-y: auto; overscroll-behavior: contain;
+}
 
 /* G225: FamiliarDialog CONVERSATION, the Magic Rock's other lines (ChoicesDialog.as
    FAM_CONVERSATION 249-344, 614-634, 674-677; FamiliarDialog.as 85-95, 453-475,

@@ -43,7 +43,7 @@ import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa'
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { canUseTool, useToolCondition } from '../tools.js?v=4156bba8';
 import { getGameDayKey } from '../game-day.js?v=57fecfcb';
-import { runStreetTransition } from '../screen-fx.js?v=7cd62cca';
+import { runStreetTransition } from '../screen-fx.js?v=4b384615';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=8f19e25d';
 import {
   BOARD_ART,
@@ -127,7 +127,7 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ba766683';
 import { textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { butlerApi } from './butler-feature.js?v=e19cca82';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=8662ecbb';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=286fcfc5';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d50d0d05';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';

@@ -23,7 +23,7 @@ import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spen
 import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=aa438c70';
 import { createQuestState } from '../public/js/quests.js?v=99a57071';
 import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=e175c7e5';
-import { skillArtFor } from '../public/js/familiar.js?v=b9597cd3';
+import { skillArtFor } from '../public/js/familiar.js?v=5ef4240b';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=4a85e7fe';
 
 const root = join(import.meta.dirname, '..');

@@ -10,12 +10,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { START_CARD_SELECTOR, SCREEN_SELECTOR, WINDOW_SELECTOR, stackZ } from '../public/js/window-stack.js?v=0c4a6356';
-import { createPromptStack } from '../public/js/prompt-stack.js?v=c4e1f87d';
+import { createPromptStack } from '../public/js/prompt-stack.js?v=6210067d';
 import {
   _resetFamiliarDialog,
   familiarDialogFeature,
   familiarDialogOpen,
-} from '../public/js/features/familiar-dialog-feature.js?v=bf5413ed';
+} from '../public/js/features/familiar-dialog-feature.js?v=91eb3421';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

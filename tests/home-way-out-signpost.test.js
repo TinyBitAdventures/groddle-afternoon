@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { getVerbsFor } from '../public/content.js?v=fa254e4f';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=c1ac1f42';
 import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=d80e36d3';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=0af6aa83';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=e9917d51';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -32,7 +32,7 @@ import {
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=d4e5b56a';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=faab9586';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=6928c5b7';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=bf803219';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=c4390311';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

@@ -5,13 +5,13 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fa254e4f';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7bafc393';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b0aa3b74';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=dd94cb75';
 import { createVogOverlay } from './js/vog-overlay.js?v=02f04426';
-import { createPromptStack } from './js/prompt-stack.js?v=c4e1f87d';
+import { createPromptStack } from './js/prompt-stack.js?v=6210067d';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=701c3774';
 import {
@@ -877,7 +877,7 @@ import {
   streetCardUp,
   STREET_CARD_UP,
   POL_OWNER_SIZE,
-} from './js/screen-fx.js?v=7cd62cca';
+} from './js/screen-fx.js?v=4b384615';
 import { momentMoreText } from './js/ui/moment-card.js?v=b383144f';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=8f2479a3';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -890,9 +890,9 @@ import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f
 import './js/classic/classic-zoom.js?v=b1c1e3ab';
 import { mountImaginationHub } from './js/ui/imagination-hub.js?v=6928c5b7';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
-import { applyFamiliarLook, familiarCardHeading, familiarLook, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=b9597cd3';
-import { placeDialogueBySpeaker } from './js/speaker-card.js?v=94220469';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=7044a503';
+import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
+import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=a3e7d2c0';
 import {
   planTravel,
   listMapDestinations,
@@ -1205,7 +1205,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3d38399a';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=f04507ae';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=6319b91a';
@@ -1740,6 +1740,8 @@ function installPhoneLayout() {
     setData: setCanvasData,
     active: () => modernUi(),
     onFrame: () => {
+      // #778: the Quests sheet's offer card keeps to the sheet as it docks and resizes.
+      if (questDialogueState?.inLog) fitLogCard();
       // G1228 (#653): the pack row's cover over the canvas as it stands now (the canvas docks and
       // undocks, the row moves and resizes; measured only on a resize it went stale: after a sheet
       // closed, and from the start, the feet sank under the row until a pinch measured again).
@@ -30005,6 +30007,7 @@ function renderQuestDialogueBeat() {
   const wasHidden = modal.hidden;
   modal.hidden = false;
   applyFamiliarLook(modal, { look, urgent, grow: wasHidden, at: inLog ? questLogCardSpot(modal) : null });
+  if (inLog) fitLogCard(modal);
   // #313: a plain conversation's speaker stays in view, the card over its head as Glitch's bubble was.
   const spot = placeDialogueBySpeaker(modal, look === 'plain' && !inLog ? speakerRectIn(questDialogueState.speaker, modal) : null);
   setCanvasData('questCardPlace', spot ? `${spot.how}:${spot.x},${spot.y}` : '');
@@ -30020,6 +30023,34 @@ function questLogCardSpot(modal) {
   const p = panel.getBoundingClientRect();
   const l = list.getBoundingClientRect();
   return { x: p.left - base.left + 10, y: l.top - base.top + 10 };
+}
+
+/**
+ * #778 (Android 360x629): on a phone the offer card in the Quests sheet keeps to the sheet (familiar.js
+ * logCardFit): it rises until its foot fits, and words that still don't fit scroll, so its buttons stay
+ * on the screen. Computers keep the source's spot. Run again by the phone layout's pass while the card
+ * is open (the sheet docks and resizes after the card first opens).
+ */
+function fitLogCard(modal = document.getElementById('quest-dialogue')) {
+  if (!TOUCH_PHONE || !modal || modal.hidden || modal.dataset.inLog !== 'true') return;
+  const card = modal.querySelector('.quest-dialogue-card');
+  const panel = document.getElementById('quest-panel');
+  const at = questLogCardSpot(modal);
+  if (!card || !panel || !at) return;
+  // First, so the words scroll inside the bubble and the measure below counts them (style.css).
+  if (modal.dataset.logFit !== 'phone') modal.dataset.logFit = 'phone';
+  const base = modal.getBoundingClientRect();
+  const p = panel.getBoundingClientRect();
+  const copy = card.querySelector('.quest-dialogue-copy');
+  // Its whole height: what it shows plus the words scrolled out of sight.
+  const height = card.getBoundingClientRect().height + (copy ? Math.max(0, copy.scrollHeight - copy.clientHeight) : 0);
+  const fit = logCardFit({ top: at.y, height, roomTop: p.top - base.top + 8, roomBottom: Math.min(p.bottom, base.bottom - 8) - base.top });
+  const set = (name, px) => {
+    if (card.style.getPropertyValue(name) !== px) card.style.setProperty(name, px);
+  };
+  set('--fam-log-x', `${Math.round(at.x)}px`);
+  set('--fam-log-y', `${fit.top}px`);
+  set('--fam-log-max-h', `${fit.maxH}px`);
 }
 
 /** A story quest's offer card. G562: a Street Spirit's reminisce names itself and the source's buttons. */

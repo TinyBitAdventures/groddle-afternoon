@@ -11,7 +11,7 @@
  *
  * Pure placement plus one DOM helper (checks for its elements); coordinates are the modal's px.
  */
-import { measureLocationViewport } from './familiar.js?v=b9597cd3';
+import { measureLocationViewport } from './familiar.js?v=5ef4240b';
 
 /** ChatBubble's talk_bubble_point is 11 px tall: the gap between a card and its speaker. */
 export const SPEAKER_CARD_GAP = 11;

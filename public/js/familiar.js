@@ -440,6 +440,23 @@ export function vogLayout(vp = { x: 0, y: 0, w: 800, h: 600 }) {
 }
 
 /**
+ * PURE (#778, Android 360x629): where an offer card opened in the Quests sheet stands on a phone, and
+ * how tall it may be. Glitch put it at the list's top + 10 (QuestsDialog.as 231-233), in a dialog at
+ * least 400 px tall; a phone's sheet is shorter, and the card ran past the screen with its accept
+ * button out of reach. `top` the spot's top, `height` the card's whole height, `roomTop` and
+ * `roomBottom` the room it keeps to (all in the modal's px). The card rises until its foot fits, but
+ * not above the room's top (nor above the spot, when the spot is higher); what still does not fit
+ * scrolls (style.css: the words scroll, the heading and the buttons stay). Returns { top, maxH }.
+ */
+export function logCardFit({ top, height, roomTop, roomBottom }) {
+  const t0 = Number(top) || 0;
+  const bottom = Number(roomBottom) || 0;
+  const highest = Math.min(Number(roomTop) || 0, t0);
+  const t = Math.round(Math.max(highest, Math.min(t0, bottom - (Number(height) || 0))));
+  return { top: t, maxH: Math.max(0, Math.round(bottom - t)) };
+}
+
+/**
  * Dress a `.quest-dialogue` modal for a look: sets data-look / data-urgent,
  * builds the rock (and its rays) when the look needs one, places the voice
  * overlay and the conversation panel in the location viewport, and grows the
