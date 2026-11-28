@@ -37,6 +37,10 @@
  *   accept your summons." (718-725). A Yes that cannot go through: "Oops.
  *   Something happened with that teleport." (614).
  *
+ * - Greeters (main.js 3661, 3876-3883): a greeter in a greeting location gets Summon <name> on
+ *   another online greeter, free and without Teleportation V (greeters-feature greeterSummon); the
+ *   server checks it again and its summon_pay says "greeter":true, so nothing is paid.
+ *
  * QA: canvas data summonMpState (idle | asking:<id>), summonMpLast (the last
  * line or event); window.groddleSummonMp in multiplayer.
  */
@@ -47,9 +51,10 @@ import {
   SUMMON_TEXT,
   SUMMON_VERB,
   askedText,
+  greeterSummonVerb,
   summonRefusal,
   summonVerb,
-} from '../summon-mp.js?v=7598f381';
+} from '../summon-mp.js?v=7f607935';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=eae26430';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
@@ -114,7 +119,16 @@ function createSession(engine, client) {
     return engine.query?.('teleportSummon', 'check', { asking: Boolean(asking) }, engine) || null;
   }
 
+  /** main.js 3661: free between greeters in a greeting location (greeters-feature greeterSummon). */
+  function greeterFree(target) {
+    return engine.query?.('greeterSummon', Number(target?.playerId) || 0, engine)?.ok === true;
+  }
+
   function verbs(target) {
+    if (greeterFree(target)) {
+      const free = greeterSummonVerb({ targetId: target.playerId, name: target.label || target.name || UNNAMED_PLAYER });
+      return free ? [free] : [];
+    }
     const c = check();
     const verb = summonVerb({ targetId: target.playerId, name: target.label || target.name || UNNAMED_PLAYER, rank: c?.rank || 0, check: c });
     return verb ? [verb] : [];
@@ -124,6 +138,19 @@ function createSession(engine, client) {
   function ask(target) {
     const id = Number(target?.playerId) || 0;
     if (!id) return false;
+    if (greeterFree(target)) {
+      // main.js 3878-3883: no can_summon and nothing paid between greeters in a greeting location.
+      engine.prompt?.({
+        modal: true,
+        text: SUMMON_TEXT.confirmFree,
+        choices: [{ label: SUMMON_TEXT.sure, value: 'yes' }, { label: SUMMON_TEXT.never, value: 'no' }],
+        onChoice: (v) => {
+          if (v !== 'yes') return;
+          if (!client.send('summon', { id, greeter: true })) line(SUMMON_TEXT.offline, 3400);
+        },
+      });
+      return true;
+    }
     const c = check();
     if (!c?.ok) {
       line(c?.error || '', 3400);
@@ -170,6 +197,12 @@ function createSession(engine, client) {
     closeWaiting();
     const id = Number(msg?.id) || 0;
     const name = String(msg?.name || UNNAMED_PLAYER);
+    if (msg?.greeter === true) {
+      // A greeter's free summons (summon.go: "greeter":true): nothing to pay.
+      client.send('summon_paid', { id, ok: true });
+      note(SUMMON_TEXT.onTheirWay(name), SUMMON_ON_WAY_SECONDS);
+      return;
+    }
     const party = engine.query?.('summonPartySpace', 'here', engine) === true;
     const out = engine.query?.('teleportSummon', 'pay', { name, party }, engine);
     if (!out?.ok) {

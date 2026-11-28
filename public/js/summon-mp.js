@@ -44,6 +44,9 @@ export const SUMMON_TEXT = Object.freeze({
   verb: (name) => `Summon ${name}`,
   tip: (cost) => `Summon this player to your location. -${cost} energy`,
   confirm: (cost) => `Are you sure you want to summon this player to your location. -${cost} energy?`,
+  // main.js 3676-3684: between greeters in a greeting location, free (no energy in the tooltip).
+  tipFree: 'Summon this player to your location.',
+  confirmFree: 'Are you sure you want to summon this player to your location?',
   never: 'Never mind',
   sure: "Yes, I'm sure",
   waiting: (name) => `Waiting for ${name} to confirm.`,
@@ -80,6 +83,24 @@ export function summonVerb({ targetId, name = '', rank = 0, check = null } = {})
     tooltip: SUMMON_TEXT.tip(cost),
     enabled: ok,
     reason: ok ? '' : String(check?.error || ''),
+    durationMs: 0,
+    sort: SUMMON_VERB_SORT,
+  };
+}
+
+/**
+ * main.js doPcVerbMenu 3661, 3676-3684: a greeter standing in a greeting location summons another
+ * greeter online free, without Teleportation V (js/features/greeters-feature.js greeterSummon says
+ * when). Never greyed: the source offered it enabled.
+ */
+export function greeterSummonVerb({ targetId, name = '' } = {}) {
+  if (!(Number(targetId) > 0)) return null;
+  return {
+    id: SUMMON_VERB,
+    label: SUMMON_TEXT.verb(String(name || 'them')),
+    tooltip: SUMMON_TEXT.tipFree,
+    enabled: true,
+    reason: '',
     durationMs: 0,
     sort: SUMMON_VERB_SORT,
   };

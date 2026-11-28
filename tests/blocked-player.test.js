@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { BLOCKED_PLAYER_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=a40138c6';
+import { BLOCKED_PLAYER_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=6dbedd59';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=81cadb4b';
 import { FOLLOW_STOP_VERB } from '../public/js/follow-mp.js?v=dfe94dc1';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=1daccbb9';

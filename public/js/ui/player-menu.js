@@ -35,7 +35,7 @@ import { BUDDY_VERBS } from '../buddies.js?v=81cadb4b';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=b418f3f2';
 import { VISIT_VERB } from '../neighbours-mp.js?v=eae26430';
 import { FOLLOW_STOP_VERB } from '../follow-mp.js?v=dfe94dc1';
-import { SUMMON_VERB } from '../summon-mp.js?v=7598f381';
+import { SUMMON_VERB } from '../summon-mp.js?v=7f607935';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 /** The feature that draws other players and owns their targets (features/party-feature.js PARTY_FEATURE_ID). */
