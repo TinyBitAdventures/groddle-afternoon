@@ -10,7 +10,8 @@
  *                 a make (making_recipe), or a hand-checked feeder (FEEDERS, each proved by a
  *                 pattern in its file)
  *   b  visible    the row moves with the first unit of work (no hidden sum behind 0/1, R53), and a
- *                 flag's words ask for one thing, not a number
+ *                 flag's words ask for one thing, not a number; an order-gated row (`after`) fed
+ *                 in a player's order shows its first half done (#781, js/quest-armed.js)
  *   c  possible   what it needs exists in the remake: the item (and a way to get it: the Item
  *                 Catalog's `get`), the recipe and its tool, the street its event names, the verb
  *                 on that class in GSJS, and no route that only counts while another, already
@@ -525,6 +526,28 @@ function labelsFor(route, n) {
 }
 
 /**
+ * b, #781: an order-gated row (a route with `after`: Machine Shop Pit Stop counts a take-apart only
+ * after an assembly) fed in a player's natural order, the counted event first (a machine already
+ * built is taken apart, then built again), then the `after` event. As in Glitch that order does not
+ * finish it, but the row must then show that its first half is done (row.armed, js/quest-armed.js),
+ * or the player sees 0/1 and no reason. The run below sends the right order and never saw this.
+ * Returns the finding's words, or null.
+ */
+function auditNaturalOrder(def, cat, req, route, event) {
+  const qs = createQuestState();
+  for (const q of prereqsOf(def.classTsid, cat)) qs.completed.push(q);
+  const inv = {};
+  if (!acceptOffer(qs, def.classTsid, { inv, now: 1, level: 60 }).ok) return null;
+  const ctx = { inv, streetTsid: route.afterStreets?.[0] || '' };
+  const fill = (t) => String(t).replace(/\{[ab]\}/g, 'x1');
+  routeQuestEvent(qs, fill(event), 1, ctx);
+  routeQuestEvent(qs, fill(route.after), 1, ctx);
+  const row = listQuestLog(qs).find((r) => r.def.classTsid === def.classTsid)?.requirements.find((r) => r.name === req.name);
+  if (Number(row?.current) > 0 || row?.armed) return null;
+  return `order-gated: in a player's order (${fill(event)}, then ${fill(route.after)}) the row shows no progress (${row?.current ?? 0}/${row?.num ?? 1}, and no word that the first half is done)`;
+}
+
+/**
  * d and b: accept, feed each step as its route says, and see the row move with the first unit and
  * the quest turn in with its rewards. Returns findings (b: a counter that stands still on its first
  * unit; d: never completable, or the turn-in failed).
@@ -571,7 +594,12 @@ function auditRun(def, cat) {
     }
     const { route, event } = feeds[0];
     const ctx = { streetTsid: route.afterStreets?.[0] || '' };
-    if (route.after) fire(String(route.after).replace(/\{[ab]\}/g, 'x1'), 1, ctx);
+    if (route.after) {
+      // #781: the player's own order too, which the right-order run below never tries.
+      const natural = auditNaturalOrder(def, cat, req, route, event);
+      if (natural) add('b', natural, req.id);
+      fire(String(route.after).replace(/\{[ab]\}/g, 'x1'), 1, ctx);
+    }
     const per = route.minAmount || route.threshold || 1;
     const steps = req.type === 'flag' ? 1 : num;
     const many = route.distinct || route.threshold || route.perEvent || /\{[ab]\}/.test(event);
