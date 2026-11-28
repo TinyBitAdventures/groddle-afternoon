@@ -4,7 +4,8 @@
  * tools/furniture-upgrades/render.py. Do not edit by hand.
  *
  * FURNITURE_PLATS[class] = { base: lines, upgrades: { [upgrade_id]: lines } }: the plats a placed
- * piece adds to the room for players to stand on (#772), platform_pc_perm -1 only. A line is
+ * piece adds to the room for players to stand on (#772), platform_pc_perm -1 only; furniture_chassis
+ * holds the house styles' lines on the home street (#790, from the house's foot). A line is
  * [x1, y1, x2, y2] in px from the drawn art's bottom centre, facing right; an upgrade the remake
  * draws with no lines here has none.
  */
@@ -378,10 +379,20 @@ export const FURNITURE_PLATS = Object.freeze({
    "377": [[-112,-24,97,-25]],
    "378": [[-38,-43,22,-43]]
   }
+ },
+ "furniture_chassis": {
+  upgrades: {
+   "201": [[6,-89,42,-77],[42,-77,112,-1],[112,-1,154,4],[154,4,222,-4],[-194,-166,-171,-174],[-171,-174,-155,-174],[-29,-337,8,-343],[8,-343,55,-337],[55,-337,101,-316]],
+   "213": [[131,-64,166,-40],[28,-194,131,-64],[12,-195,74,-202]],
+   "220": [[32,-60,97,-59],[-43,-136,17,-134],[-109,-230,-24,-205],[-24,-205,74,-205],[74,-205,133,-229]],
+   "249": [[-69,-229,-23,-237],[-23,-237,31,-234],[79,-205,143,-183],[-39,-359,32,-368],[-186,-231,-158,-233],[-131,-346,-39,-359],[-33,-49,-2,-54]],
+   "709": [[-20,-103,37,-98],[-47,-65,5,-62],[53,-131,97,-190],[163,-253,219,-297]],
+   "711": [[19,-144,30,-113],[-14,-157,35,-161],[45,-75,30,-113],[45,-75,70,-35]]
+  }
  }
 });
 
-export const FURNITURE_PLAT_COUNTS = Object.freeze({"classes":19,"base":15,"upgrades":278,"lines":434,"passThrough":15});
+export const FURNITURE_PLAT_COUNTS = Object.freeze({"classes":19,"base":15,"upgrades":278,"houses":6,"lines":466,"passThrough":15});
 
 /** Pieces with standable plats but no measured art to place them by ("<class>/<upgrade id>", 0 the plain piece). */
 export const FURNITURE_PLATS_UNMEASURED = Object.freeze([]);

@@ -32,6 +32,7 @@
  */
 
 import { HOUSE_ART } from './home-house-art.js?v=b949a0f7';
+import { FURNITURE_PLATS } from './furniture-plats-data.js?v=78ef0d08';
 
 export { HOUSE_ART };
 
@@ -251,6 +252,36 @@ export function houseLot(id, config = null, facingRight = HOUSE_FACING_RIGHT) {
 /** The name the house goes by (the style's, as the catalog named it). */
 export function houseLabel(house) {
   return HOUSE_STYLES[house?.chassis]?.name || HOUSE_STYLES.cottage.name;
+}
+
+/** Ids of the house's lines on the home street (houseLines). */
+export const HOUSE_LINE_PREFIX = 'home-house-';
+
+/**
+ * PURE (#790): the lines the house adds to the home street for players to stand on, in world px with
+ * its foot at (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0 }], x1 <= x2. In Glitch
+ * the house was furniture (items/furniture_chassis.js) and a style's plats went on the street with it
+ * (include/furniture.js applyUpgrade 50-68): the Frog House's tongue and roof, the Creepy House's
+ * stairs and porch, the Firebog House's step (y -60), porch (-135) and branches (-205 to -230), the
+ * House of Whimsy's ledges, the Shipwreck's decks and the Bone Dwelling's bones
+ * (items/catalog_furniture.js furniture_chassis 3334-3523, js/furniture-plats-data.js). Facing left
+ * mirrors them about the foot (getPlatsAndWalls). The Groddle Cottage, Tiny Hominid House, House of
+ * Orient and Tipi Tent add none. They hold players only: a stack let go on the home street keeps
+ * resting on the walk line (item_perm 0), as the room's furniture lines do (#772).
+ */
+export function houseLines(house, x = 0, groundY = 0) {
+  const h = house && typeof house === 'object' ? house : { chassis: house };
+  const up = HOUSE_STYLES[styleId(h.chassis)]?.upgradeId;
+  const rows = up ? FURNITURE_PLATS[HOUSE_CHASSIS]?.upgrades?.[up] || [] : [];
+  const dir = h.facingRight === true ? 1 : -1;
+  const fx = Number(x) || 0;
+  const fy = Number(groundY) || 0;
+  return rows.map(([ax1, ay1, ax2, ay2], i) => {
+    let a = { x: Math.round(fx + dir * ax1), y: Math.round(fy + ay1) };
+    let b = { x: Math.round(fx + dir * ax2), y: Math.round(fy + ay2) };
+    if (a.x > b.x) [a, b] = [b, a];
+    return { id: `${HOUSE_LINE_PREFIX}${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: 0 };
+  });
 }
 
 /** World px the street keeps in view over the house's top, clear of the top bar over the canvas. */

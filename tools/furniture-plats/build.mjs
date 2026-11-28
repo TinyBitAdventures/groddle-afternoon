@@ -21,6 +21,9 @@
  * pc_perm 0 ones (Fireplace hearths, one bed style) let players walk through (AvatarPhysicsHandler.as
  * 955-957), so they are no line for the avatar.
  *
+ * The house (furniture_chassis, #790) is kept too: six of its styles add lines players stand on
+ * along the home street (porches, steps, branches), drawn from the house's foot.
+ *
  * Each row is [x1, y1, x2, y2] in px from the drawn art's bottom centre, facing right (y up is
  * negative). js/home-decor.js furniturePlatforms flips x for a piece facing left, as getPlatsAndWalls
  * mirrored a plat about the piece's point.
@@ -42,6 +45,9 @@ const OUT = join(root, 'public/js/furniture-plats-data.js');
 const BASE_ART = join(root, 'tools/furniture-upgrades/base.json');
 const UPGRADE_ART = join(root, 'tools/furniture-upgrades/art.json');
 
+/** The house's class (#790): its styles' lines stand on the home street, not in a room. */
+const CHASSIS = 'furniture_chassis';
+
 /** platform_pc_perm -1: solid from the top for players (PlatformLine.as pc_solid_from_top). */
 const standable = (p) => p?.start && p?.end && Number(p.platform_pc_perm) === -1;
 
@@ -61,7 +67,7 @@ export async function build() {
   const upArt = JSON.parse(readFileSync(UPGRADE_ART, 'utf8'));
   const catalog = loadCatalog();
   const out = {};
-  const counts = { classes: 0, base: 0, upgrades: 0, lines: 0, passThrough: 0 };
+  const counts = { classes: 0, base: 0, upgrades: 0, houses: 0, lines: 0, passThrough: 0 };
   const unmeasured = [];
   for (const [cls, def] of Object.entries(FURNITURE_CATALOG)) {
     const row = {};
@@ -103,6 +109,27 @@ export async function build() {
       counts.classes += 1;
     }
   }
+  // #790: the house on the home street. In Glitch the house was furniture too (items/furniture_chassis.js,
+  // whose own getFurnitureBaseGeo has no plats: the Groddle Cottage adds none), and six styles add
+  // standing lines (porches, steps, branches: items/catalog_furniture.js furniture_chassis 3334-3523),
+  // put on the street by include/furniture.js applyUpgrade 50-68 and getPlatsAndWalls. The remake
+  // draws the house from its foot, the chassis SWF stage's bottom centre (js/home-house.js
+  // composeHouse), at 1:1, so its lines need no foot or cx; js/home-house.js houseLines mirrors them
+  // for a house facing left.
+  const { HOUSE_STYLES } = await import(join(root, 'public/js/home-house.js'));
+  const drawn = new Set(Object.values(HOUSE_STYLES).map((s) => s.upgradeId).filter(Boolean));
+  const chassis = {};
+  for (const [id, u] of Object.entries(catalog[CHASSIS] || {})) {
+    if (!drawn.has(id)) continue;
+    const plats = u.plats || u.walls ? u.plats : basePlats(CHASSIS, GSJS);
+    counts.passThrough += Object.values(plats || {}).filter((p) => p?.start && !standable(p)).length;
+    const got = lines(plats, 0, 0);
+    if (!got.length) continue;
+    chassis[id] = got;
+    counts.houses += 1;
+    counts.lines += got.length;
+  }
+  if (Object.keys(chassis).length) out[CHASSIS] = { upgrades: chassis };
   return { plats: out, counts, unmeasured };
 }
 
@@ -122,7 +149,8 @@ function render({ plats, counts, unmeasured }) {
  * tools/furniture-upgrades/render.py. Do not edit by hand.
  *
  * FURNITURE_PLATS[class] = { base: lines, upgrades: { [upgrade_id]: lines } }: the plats a placed
- * piece adds to the room for players to stand on (#772), platform_pc_perm -1 only. A line is
+ * piece adds to the room for players to stand on (#772), platform_pc_perm -1 only; furniture_chassis
+ * holds the house styles' lines on the home street (#790, from the house's foot). A line is
  * [x1, y1, x2, y2] in px from the drawn art's bottom centre, facing right; an upgrade the remake
  * draws with no lines here has none.
  */

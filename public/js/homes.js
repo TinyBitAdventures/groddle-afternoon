@@ -18,7 +18,7 @@
  * their home (`owned` is read as before).
  */
 
-import { normalizeHouse } from './home-house.js?v=3c88c47c';
+import { normalizeHouse } from './home-house.js?v=6e43b26c';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
