@@ -30,8 +30,8 @@
  * apart with nothing raised over it (four are too short; Lapulapu Caverns, Chadwick Mews, Pants
  * Place and both Maharlikas have ledges over the floor; Curlingwood and Chad Gallows tilt more)
  * (QUARTER_BLOCKS).
- * The lots are spaced wider (565 px) because a player's house (G796, js/home-house.js) is up to
- * 562 px wide.
+ * The lots are spaced 565 px apart, room for a player's house (G796, js/home-house.js, up to 562 px
+ * wide), which lots showed until #775.
  *
  * Mien Evoke Quarter's block (Bortola) has no such street to lay it on: it is composed from Mien
  * Evoke's own art made flat (composeBlockBase; inventions: bortola-quarter-block).
@@ -43,8 +43,10 @@
  *   LocationSelectorDialog.as showQuarters, as a menu of blocks).
  * - The home street's quarter arm: the owner's lot on the top row of their signpost, pointing
  *   right, opposite Back to Ur (inventions: home-quarter-arm).
- * - A lot shows the house its owner chose for their home street (G796) and leads there through
- *   the visit (G328): no second house, no interior. Claiming is free (G208 dropped papers and
+ * - A claimed lot leads to its owner's home street through the visit (G328): no second house, no
+ *   interior. Its picture is Glitch's: the lot's own house deco, the For Sale sign gone (#775, Austin
+ *   2026-11-28; quarter.js create_pols_from_markers 91-113, inc_pols.js pols_setOwner 65-123), not the
+ *   owner's home-street house (G796) it showed before. Claiming is free (G208 dropped papers and
  *   currants for the free home street), one lot per player, and giving one up puts it back on
  *   sale (Glitch sold it back at 80%, pols_sellHouse 126).
  * - Mien Evoke Quarter, 1100 block (Austin 2026-11-28: players asked for a place in Bortola): its

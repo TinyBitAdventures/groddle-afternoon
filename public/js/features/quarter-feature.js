@@ -1,16 +1,16 @@
 /**
  * The Quarter's house lots (register G1186; rules, sources and the remake's choices in
  * js/quarter.js). On a block street (`street.quarter`) each lot is drawn as:
- * - claimed: the house its owner chose for their home street (G796, homes-feature
- *   houseContainer), with its number over the door. Clicking it takes you to the owner's home
- *   street through the visit (G328: features/neighbours-mp-feature.js visitHome, the player
- *   menu's "Visit Home Street"); your own takes you home.
+ * - claimed: the lot's own meadow house deco without its For Sale sign (#775, as Glitch: a bought
+ *   lot kept its house), its number over it and "Owned by <name>". Clicking it takes you to the
+ *   owner's home street through the visit (G328: features/neighbours-mp-feature.js visitHome, the
+ *   player menu's "Visit Home Street"); your own takes you home.
  * - for sale: the lot's meadow house deco with its For Sale sign (door-sign-art.js, the deco's
  *   `sign` clip, DoorView.as 228-232) and its number, and "Claim this lot" (free, one each).
  *
  * Online the claims are everyone's: the realtime server (groddle-afternoon-server quarter.go)
  * checks a claim and asks the site (src/Quarter.php), which keeps it; every player on the block
- * hears `quarter_lots` and reads the owners' houses from the site (GET groddle/v1/quarter/<tsid>).
+ * hears `quarter_lots` and reads the owners from the site (GET groddle/v1/quarter/<tsid>).
  * Solo: your own lot (the feature's save slice) and For Sale houses, nobody else.
  *
  * One lot per player across every block of every quarter (pols_canBuy has_other): online the site's
@@ -30,10 +30,9 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=71c5d2dc';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=7e3d7279';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { houseLot } from '../home-house.js?v=3c88c47c';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=db691cd7';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c1ac1f42';
-import { homeStreetLayout } from '../home-cultivation.js?v=8c3a5cb8';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=6c2d961d';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=d76d4268';
+import { homeStreetLayout } from '../home-cultivation.js?v=61295953';
 import { signpostX } from '../home-street-fixtures.js?v=d4e5b56a';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import {
@@ -142,41 +141,38 @@ function plateText(PIXI, text) {
   return plate;
 }
 
+/**
+ * #775: a lot's picture, the lot's own meadow house deco (its `sprite`): with the For Sale sign while
+ * nobody holds it (door-sign-art.js, DoorView.as 228-232 shows the sign only for `for_sale`), plain
+ * once claimed (Glitch's quarter.js create_pols_from_markers 91-113 made each lot's house from its
+ * marker, and buying it, inc_pols.js pols_buyHouse / pols_setOwner 65-123, changed only its owner).
+ */
+export function lotArt(spot, row) {
+  const sale = row ? null : doorSaleArt(spot?.sprite);
+  return sale || `${DECO_BASE}${spot?.sprite}.png`;
+}
+
 function lotView(engine, at) {
   const { PIXI } = engine;
   // The lots are in world space; the entity layer is in screen space (x - bounds.l, y - bounds.t), as doors are.
   const B = engine.street?.bounds || { l: 0, t: 0 };
   const spot = { ...at, x: at.x - B.l, y: at.y - B.t };
   const row = lots.get(spot.lot) || null;
-  let art;
-  let plateY;
-  let plateX = spot.x;
-  if (row) {
-    const house = houseOf(row.house || row.style || 'cottage');
-    art = houseContainer(PIXI, house);
-    const lot = houseLot(house.chassis, house.config, house.facingRight);
-    art._worldHitW = Math.max(120, Math.round(lot.bounds.w));
-    art._worldHitH = Math.max(120, Math.round(-lot.bounds.t));
-    // The number over the house's own door (home-house.js houseLot: the door piece's middle and top).
-    plateX = spot.x + lot.door.x;
-    plateY = spot.y + lot.door.top - 6;
-  } else {
-    const sale = doorSaleArt(spot.sprite);
-    const tex = textureFromUrl(sale || `${DECO_BASE}${spot.sprite}.png`);
-    art = new PIXI.Sprite(tex);
-    anchorBottomCentre(art, 'deco');
-    const fit = () => {
-      if (art.destroyed) return;
-      art.width = spot.w;
-      art.height = spot.h;
-    };
-    fit();
-    if (!isLoaded(tex.source)) onLoaded(tex.source, fit);
-    art._worldHitW = spot.w;
-    art._worldHitH = spot.h;
-    art.roundPixels = true;
-    plateY = spot.y - spot.h - 4;
-  }
+  const tex = textureFromUrl(lotArt(spot, row));
+  const art = new PIXI.Sprite(tex);
+  anchorBottomCentre(art, 'deco');
+  const fit = () => {
+    if (art.destroyed) return;
+    art.width = spot.w;
+    art.height = spot.h;
+  };
+  fit();
+  if (!isLoaded(tex.source)) onLoaded(tex.source, fit);
+  art._worldHitW = spot.w;
+  art._worldHitH = spot.h;
+  art.roundPixels = true;
+  const plateX = spot.x;
+  const plateY = spot.y - spot.h - 4;
   art.x = spot.x;
   art.y = spot.y;
   art.zIndex = HOUSE_Z;
