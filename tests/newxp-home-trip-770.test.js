@@ -73,3 +73,21 @@ describe('#770 no trip home before the tutorial sends you there', () => {
     assert.match(island[492], /pc\.newxp_allow_home = true/);
   });
 });
+
+/**
+ * #770 review: pressing Enter with a bubble from the Magic Rock open answered the bubble even while
+ * the chat box had the focus, so a typed /home stayed unsent. A text box's Enter is its own.
+ */
+describe('#770 review: Enter in the chat box is the chat box\'s, bubble or not', () => {
+  const field = (sel) => ({ matches: (q) => q.split(',').map((x) => x.trim()).includes(sel) });
+  it('the bubble takes Enter from the game, never from a text box', () => {
+    assert.equal(__newxpTest.bubbleTakesEnter({ key: 'Enter', target: { matches: () => false } }), true, 'the game: answers the bubble');
+    assert.equal(__newxpTest.bubbleTakesEnter({ key: 'Enter', target: null }), true);
+    assert.equal(__newxpTest.bubbleTakesEnter({ key: 'Enter', target: field('input') }), false, 'the chat input');
+    assert.equal(__newxpTest.bubbleTakesEnter({ key: 'Enter', target: field('textarea') }), false);
+    assert.equal(__newxpTest.bubbleTakesEnter({ key: 'Enter', target: { isContentEditable: true } }), false);
+    assert.equal(__newxpTest.bubbleTakesEnter({ key: 'a', target: null }), false);
+    const src = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');
+    assert.match(src, /if \(!bubbleTakesEnter\(e\)\) return;\n    const open = \[ui\.bubble, ui\.vog, ui\.card\]/, 'the bubble\'s Enter listener asks it');
+  });
+});

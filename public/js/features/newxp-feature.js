@@ -420,7 +420,7 @@ function ensureUi() {
       e.stopImmediatePropagation();
       return;
     }
-    if (e.key !== 'Enter') return;
+    if (!bubbleTakesEnter(e)) return;
     const open = [ui.bubble, ui.vog, ui.card].find((n) => !n.hidden);
     if (!open) return;
     const b = open.querySelector('button:not(:disabled):not(.dim)');
@@ -430,6 +430,18 @@ function ensureUi() {
     b.click();
   }, true);
   return ui;
+}
+
+/**
+ * #770 review: Enter answers the rock's bubble only when no text box has the focus. The capture
+ * listener took it from the chat box too, so a typed command (/home) stayed unsent while a bubble
+ * was open. A field's Enter is its own (send the line); the game's keys already skip fields.
+ */
+function typingIn(target) {
+  return Boolean(target?.isContentEditable || target?.matches?.('input, textarea, select, [contenteditable]'));
+}
+function bubbleTakesEnter(e) {
+  return e?.key === 'Enter' && !typingIn(e.target);
 }
 
 function canvasRect() {
@@ -1476,7 +1488,7 @@ async function runClouds(t) {
   // Enter (or Act on a phone, the same keydown) pulls it; taken first (capture) so the game's own
   // Enter does not say "Nothing nearby". Any other key or a tap that misses brings the hint at once.
   const onKey = (e) => {
-    if (run?.stage !== 'clouds' || run.data.pulled) return;
+    if (run?.stage !== 'clouds' || run.data.pulled || typingIn(e.target)) return;
     if (e.key !== 'Enter') {
       hintAt = Math.min(hintAt, Date.now());
       return;
@@ -4678,4 +4690,5 @@ export const __newxpTest = {
   finishLeaveQuest,
   pauseAway,
   resetPause() { pauseChecked = false; },
+  bubbleTakesEnter,
 };
