@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { CROAK_INTERVAL_MS, PIGGY_LINES, SAD_INTERVAL_MS, nextCroakDelayMs } from '../public/js/animal-mood.js?v=c8cc8797';
 import { CROWD_TIMING } from '../public/js/animal-crowding.js?v=50ebbe5d';
 import { createAnimalState } from '../public/js/animals.js?v=a6439c60';
-import { CHICKEN_SCARE } from '../public/js/chicken-scare.js?v=1df29bf0';
+import { CHICKEN_SCARE } from '../public/js/chicken-scare.js?v=c627105a';
 import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=eb0bdc39';
 import { KITTY_MOTION } from '../public/js/heli-kitties.js?v=e4af4096';
 import { JUJU_BANDIT } from '../public/js/juju-bandits.js?v=c350ebba';

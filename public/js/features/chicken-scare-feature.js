@@ -20,9 +20,18 @@
  * bumping player's screen only. The source sent both to everyone on the street; that needs the
  * server to pass the bump on, which is not built.
  *
+ * "KFC" in Local chat (main.js 1718-1720, location.js scareChickens 4261-4267; rules in
+ * js/chicken-scare.js KFC_SCARE): every Chicken within 800 px of the speaker takes off after
+ * randInt(1,10)*100 ms, unless it is rooked, sad or a player is at it when its turn comes. No
+ * Squawk, no sound, no counter. Your own line (game.js sayLocalChat, localChatSaid) and, online,
+ * another player's (hearLocalChat, localChatHeard: from where their Glitch stands on your screen),
+ * so everyone on the street sees the Chickens go, each browser flying its own (no server change).
+ * On a shared path online it is the hop, as for a bump.
+ *
  * QA: &chickenscareroll=<0-1> fixes the roll (0 always scares, 0.99 never);
  * &chickenscare=bump bumps the nearest Chicken 1.5 s after the street loads, =sad as a sad one
- * would take it (the Squawk, no flight). Canvas: chickenScareLast (<why>:<class index or id>),
+ * would take it (the Squawk, no flight), =kfc says KFC as the player 1.5 s after the street loads.
+ * Canvas: chickenKfc (KFC lines heard), chickenKfcPending, and chickenScareLast (<why>:<class index or id>),
  * chickenSquawks, chickenScareRolls, chickenFlying, chickenScareMode (flight | hop).
  */
 
@@ -41,10 +50,14 @@ import {
   chickenTouches,
   enterCollision,
   hopLift,
+  isKfcLine,
+  kfcDelayMs,
+  kfcFlies,
+  kfcHears,
   kickChicken,
   landedRange,
   stepFlight,
-} from '../chicken-scare.js?v=1df29bf0';
+} from '../chicken-scare.js?v=c627105a';
 
 export const CHICKEN_SCARE_FEATURE_ID = 'chicken-scare';
 
@@ -71,6 +84,9 @@ let rolls = 0;
 let lastEvent = '';
 let lastMode = '';
 let demoTimer = null;
+/** KFC: Chickens waiting on their fly timer, { target, ms } (ms left, counted on the game clock). */
+let pendingKfc = [];
+let kfcLines = 0;
 
 function chickens(engine) {
   return (engine.interactables || []).filter((t) => t?.classId === CHICKEN_CLASS && t.sprite && !t.sprite.destroyed);
@@ -276,6 +292,50 @@ function bump(engine, target, force = '') {
   return res;
 }
 
+/**
+ * location.js scareChickens: each Chicken within reach of the speaker at `at` gets its fly timer.
+ * Returns how many heard it.
+ */
+function scareChickens(engine, at) {
+  if (!at || !Number.isFinite(Number(at.x)) || !Number.isFinite(Number(at.y))) return 0;
+  kfcLines += 1;
+  let heard = 0;
+  for (const target of chickens(engine)) {
+    if (!kfcHears({ x: target.sprite.x, y: target.sprite.y }, at)) continue;
+    pendingKfc.push({ target, ms: kfcDelayMs() });
+    heard += 1;
+  }
+  lastEvent = `kfc-heard:${heard}`;
+  publish(engine);
+  return heard;
+}
+
+/** The fly timers run out: fly() decides there and then. */
+function stepKfc(engine, dtMs) {
+  const live = new Set(chickens(engine));
+  const still = [];
+  for (const job of pendingKfc) {
+    job.ms -= dtMs;
+    if (job.ms > 0) {
+      if (live.has(job.target)) still.push(job);
+      continue;
+    }
+    const target = job.target;
+    if (!live.has(target)) continue;
+    const res = kfcFlies({
+      rooked: Boolean(engine.query?.('targetRooked', target, engine)),
+      sad: animalCrowdSad(target),
+      waiting: Boolean(engine.actingOn?.(target)),
+    });
+    lastEvent = `${res.why}:${nameOf(target)}`;
+    if (!res.fly) continue;
+    if (onSharedPath(target.sprite)) startHop(engine, target);
+    else startFlight(engine, target);
+  }
+  pendingKfc = still;
+  publish(engine);
+}
+
 function checkCollisions(engine) {
   const p = engine.player;
   if (!p || !engine.started) return;
@@ -300,12 +360,18 @@ function publish(engine) {
   engine.setData?.('chickenScareRolls', String(rolls));
   engine.setData?.('chickenFlying', String(flights.size + hops.size));
   engine.setData?.('chickenScareMode', lastMode);
+  engine.setData?.('chickenKfc', String(kfcLines));
+  engine.setData?.('chickenKfcPending', String(pendingKfc.length));
 }
 
 function setupDemo(engine) {
   const mode = String(engine.param?.('chickenscare') || '');
-  if (mode !== 'bump' && mode !== 'sad') return;
+  if (mode !== 'bump' && mode !== 'sad' && mode !== 'kfc') return;
   clearTimeout(demoTimer);
+  if (mode === 'kfc') {
+    demoTimer = setTimeout(() => chickenScareFeature.localChatSaid('KFC', engine), 1500);
+    return;
+  }
   const tryBump = (tries) => {
     const p = engine.player;
     const list = chickens(engine);
@@ -343,6 +409,7 @@ export const chickenScareFeature = {
     offeredAt = new WeakMap();
     flights = new Map();
     hops = new Map();
+    pendingKfc = [];
     lastPlayer = null;
   },
 
@@ -350,8 +417,24 @@ export const chickenScareFeature = {
     const up = flights.size + hops.size;
     if (flights.size) stepFlights(engine, dtMs);
     if (hops.size) stepHops(engine);
+    if (pendingKfc.length) stepKfc(engine, dtMs);
     checkCollisions(engine);
     if (up !== flights.size + hops.size) publish(engine);
+  },
+
+  /** game.js sayLocalChat: the player's own Local line (after the cone of silence). */
+  localChatSaid(text, engine) {
+    const p = engine?.player;
+    if (p && isKfcLine(text)) scareChickens(engine, { x: p.x, y: p.y });
+    return null;
+  },
+
+  /** game.js hearLocalChat: another player's Local line, from where their Glitch stands here. */
+  localChatHeard(text, from, engine) {
+    if (!isKfcLine(text)) return null;
+    const root = engine?.query?.('remoteAvatar', from?.playerId);
+    if (root) scareChickens(engine, { x: root.x, y: root.y });
+    return null;
   },
 
   /** A Chicken in the air is not squeezed or talked to. */
@@ -361,6 +444,6 @@ export const chickenScareFeature = {
   },
 
   debug() {
-    return { flights: flights.size, hops: hops.size, squawks, rolls, lastEvent, lastMode };
+    return { flights: flights.size, hops: hops.size, squawks, rolls, lastEvent, lastMode, kfcLines, kfcPending: pendingKfc.length };
   },
 };

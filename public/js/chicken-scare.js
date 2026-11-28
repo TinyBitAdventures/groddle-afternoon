@@ -89,6 +89,44 @@ export const CHICKEN_SCARE_FPS = 30;
  */
 export const CHICKEN_HOP = Object.freeze({ ms: 800, px: 60 });
 
+/**
+ * "KFC" said in Local chat: every Chicken near the speaker takes off (report #777).
+ * main.js doLocalChat 1718-1720: `if (txt.substr(0,3) == 'KFC') pc.location.scareChickens(pc)`,
+ * on the trimmed line, case as typed, after the cone-of-silence check. locations/location.js
+ * scareChickens 4261-4267: each npc_chicken within config.verb_radius (800, config_prod.js 37) of
+ * the speaker (item.js distanceFromPlayer 5-14: straight-line, feet to feet) gets
+ * apiSetTimer('fly', randInt(1,10)*100). fly() itself decides then (rooked, sad or waiting: it
+ * stays put). No bubble (fly 858 has the Squawk commented out), no sound, no counter, no reward.
+ */
+export const KFC_SCARE = Object.freeze({ prefix: 'KFC', radius: 800, stepMs: 100, stepsMin: 1, stepsMax: 10 });
+
+/** Whether a Local line scares the Chickens: it starts with KFC, in capitals, once trimmed. */
+export function isKfcLine(text) {
+  return String(text ?? '').trim().slice(0, KFC_SCARE.prefix.length) === KFC_SCARE.prefix;
+}
+
+/** Whether a Chicken at (x, y) is near enough to the speaker at (x, y) to hear it. */
+export function kfcHears(chicken, speaker) {
+  if (!chicken || !speaker) return false;
+  const dx = Number(chicken.x) - Number(speaker.x);
+  const dy = Number(chicken.y) - Number(speaker.y);
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return false;
+  return Math.sqrt(dx * dx + dy * dy) <= KFC_SCARE.radius;
+}
+
+/** The wait before one Chicken flies: randInt(1,10)*100 ms. */
+export function kfcDelayMs(rng = Math.random) {
+  return randInt(KFC_SCARE.stepsMin, KFC_SCARE.stepsMax, rng) * KFC_SCARE.stepMs;
+}
+
+/** fly() 821-823 at the moment it runs: a rooked, sad or waited-on Chicken does not take off. */
+export function kfcFlies(ctx = {}) {
+  if (ctx.rooked) return { fly: false, why: 'rooked' };
+  if (ctx.sad) return { fly: false, why: 'sad' };
+  if (ctx.waiting) return { fly: false, why: 'waiting' };
+  return { fly: true, why: 'kfc' };
+}
+
 export function randInt(min, max, rng = Math.random) {
   return Math.floor(rng() * (max - min + 1)) + min;
 }

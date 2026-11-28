@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fa254e4f';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7ef15f27';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a8ee1afb';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -30601,6 +30601,8 @@ function hearLocalChat(speaker, text, { playerId = 0, rk = '' } = {}) {
   const result = speaker ? submitIncantation(featState, text, participant, Date.now()) : { ok: false, matched: false, broken: false };
   showLocalChatBubble(speaker, text, { feat: result.matched || result.broken, playerId: Number(playerId) || 0, rk: String(rk || '') });
   if (result.ok || result.broken) handleFeatResult(result, participant);
+  // main.js doLocalChat 1718-1720 ran for every speaker: their "KFC" scares the Chickens near them (chicken-scare-feature).
+  features.query('localChatHeard', text, { speaker, playerId: Number(playerId) || 0 }, engine);
   return result;
 }
 
