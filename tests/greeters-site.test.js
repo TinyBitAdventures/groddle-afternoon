@@ -145,4 +145,14 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
     assert.equal(r.afterOut.row.great, 4);
     assert.equal(r.optBackIn, true);
   });
+  it('a new player they greeted blocking or reporting them takes the badge for 30 days; nobody else\'s block does', () => {
+    assert.deepEqual(r.complaints, { block: 200, report: 201, stranger: 200, seed: 200 });
+    assert.equal(r.complained.kit.opted, 0);
+    assert.equal(r.complained.kit.barred_why, 'blocked');
+    assert.equal(r.complained.lee.barred_why, 'reported');
+    assert.equal(r.complained.mo.opted, 1, 'blocked by someone they never greeted');
+    assert.equal(r.complained.mo.barred, 0);
+    assert.equal(r.complained.seed, 1, 'Austin\'s characters are never removed automatically');
+    assert.equal(r.complained.kitState, 'barred');
+  });
 });

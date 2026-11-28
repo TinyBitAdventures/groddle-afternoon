@@ -27,11 +27,13 @@ spl_autoload_register(static function (string $class) use ($extension): void {
 });
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+use Groddle\Minn\Buddies;
 use Groddle\Minn\Characters;
 use Groddle\Minn\Greeters;
 use Groddle\Minn\Ledger;
 use Groddle\Minn\Logins;
 use Groddle\Minn\MultiplayerSave;
+use Groddle\Minn\PlayerReports;
 use Groddle\Minn\RealtimeTicket;
 use Minn\Auth\Capabilities;
 use Minn\Content\Reader;
@@ -204,6 +206,28 @@ try {
     $out['optOut'] = $optOut(ADA)['body'] ?? null;
     $out['afterOut'] = ['row' => $row(ADA), 'gr' => Greeters::gr($db, ADA)];
     $out['optBackIn'] = $optIn(ADA)['body']['graduated'] ?? null;
+
+    // == Blocks and reports: a new player the greeter met blocks or reports them -> no badge for 30 days ==
+    foreach ([KIT, LEE, MO] as $g) {
+        $optIn($g);
+    }
+    $greet(EVE, $token('newbie', EVE, KIT, EVE));          // Kit greeted Eve (recorded only)
+    $greet(FIN, $token('newbie', FIN, LEE, FIN), 'great'); // Lee greeted Fin (rated)
+    $block = static function (int $by, int $who) use ($request, $answer, $seams): array {
+        $r = $request(Method::Post, '/groddle/v1/buddies/ignores', ['id' => $who]);
+        return $answer(static fn () => (new Buddies($seams($by, $r)))->ignore($r));
+    };
+    $report = static function (int $by, int $who) use ($request, $answer, $seams): array {
+        $r = $request(Method::Post, "/groddle/v1/players/{$who}/report", ['note' => 'Zz made-up note.']);
+        return $answer(static fn () => (new PlayerReports($seams($by, $r)))->report($r, (string) $who));
+    };
+    $out['complaints'] = [
+        'block' => $block(EVE, KIT)['status'],
+        'report' => $report(FIN, LEE)['status'],
+        'stranger' => $block(GUS, MO)['status'],
+        'seed' => $block(EVE, SEED)['status'],
+    ];
+    $out['complained'] = ['kit' => $row(KIT), 'lee' => $row(LEE), 'mo' => $row(MO), 'seed' => $row(SEED)['opted'] ?? null, 'kitState' => $state(KIT)['body']['why'] ?? null];
 
     // __MORE__
 } finally {
