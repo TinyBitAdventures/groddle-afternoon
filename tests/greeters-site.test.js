@@ -185,6 +185,9 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
     assert.deepEqual(c.log.map((l) => [l.player, l.kind, JSON.parse(l.detail).op, l.delivery]), [[952, 'greeter', 'graduate', 'live'], [940, 'greeter', 'revoke', 'live'], [947, 'greeter', 'clear', 'live']]);
     assert.deepEqual(c.told.map((t) => t.body), [{ player: 952, gr: 'f' }, { player: 940, gr: '' }, { player: 947, gr: '' }]);
   });
+  it('the Greeters channel\'s lines are kept from the chat ingest, but /chat/ never reads it', () => {
+    assert.deepEqual(r.chat, { stored: 1, unknown: 0, readable: null, listed: ['global', 'help'] });
+  });
 });
 
 describe('the console\'s Greeters panel is administrators\' only and on the page (AdminGreeters.php, console/greeters.js)', { skip: !HAS_SITE && 'no site repo' }, () => {

@@ -31,6 +31,7 @@ use Groddle\Minn\AdminConsole;
 use Groddle\Minn\AdminGreeters;
 use Groddle\Minn\Buddies;
 use Groddle\Minn\Characters;
+use Groddle\Minn\ChatHistory;
 use Groddle\Minn\Greeters;
 use Groddle\Minn\Groups;
 use Groddle\Minn\Ledger;
@@ -285,6 +286,14 @@ try {
     ];
     $out['console']['toldCount'] = count($calls()) - $before;
 
+    // == The Greeters channel's lines are kept (chat ingest) but are no website channel ==
+    $rc = $request(Method::Get, '/groddle/v1/chat/channels');
+    $out['chat'] = [
+        'stored' => ChatHistory::store($db, ['k' => 'line', 'lid' => 7001, 'id' => SEED, 'name' => 'Zz Seed', 'room' => 'greeters', 'text' => 'I got Zz Eve!', 'at' => $now * 1000]),
+        'unknown' => ChatHistory::store($db, ['k' => 'line', 'lid' => 7002, 'id' => SEED, 'name' => 'Zz Seed', 'room' => 'greeterz', 'text' => 'x', 'at' => $now * 1000]),
+        'readable' => (new ChatHistory($seams(SEED, $rc)))->readable(SEED, 'greeters'),
+        'listed' => array_map(static fn (array $c): string => $c['key'], json_decode((new ChatHistory($seams(SEED, $rc)))->channels($rc)->body, true)['channels'] ?? []),
+    ];
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");
 }
