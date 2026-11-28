@@ -1,6 +1,6 @@
 /**
  * Greeters (Austin 2026-11-28, report #773): players at level 10 or more who finished the tutorial
- * opt in, wear a Greeter Badge and are called to new players who wave their Greeter Twig. The words,
+ * (played to its end: skipping it does not count, Austin 2026-11-28) opt in, wear a Greeter Badge and are called to new players who wave their Greeter Twig. The words,
  * verbs and rules are js/greeters.js (sources there); who is a greeter is the site's
  * (groddle-afternoon-site src/Greeters.php, groddle/v1/greeters/*, through js/minn-account.js);
  * who is free, the summons rounds and the move are the realtime server's

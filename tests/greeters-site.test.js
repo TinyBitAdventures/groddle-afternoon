@@ -3,7 +3,7 @@
  * but there were none). groddle-afternoon-site src/Greeters.php runs on a throwaway database
  * (tests/fixtures/greeters/greeters.php):
  *
- * - Opting in: the ledger's level 10 or more, the tutorial finished, a multiplayer save; Austin's
+ * - Opting in: the ledger's level 10 or more, the tutorial finished (skipped does not count), a multiplayer save; Austin's
  *   characters (users 1 and 54) are graduated and may always. Ineligible players get the reason.
  * - Greet tokens the realtime server signs (greeters.go, RealtimeTicket::sign's format) are the only
  *   way a greet is recorded or rated: forged, expired, someone else's or one's own other character's
@@ -47,6 +47,8 @@ const skipDb = (!HAS_SITE && 'no site repo')
   || phpSkip('mysqli')
   || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
   || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
+/** The reason a player who has not finished the tutorial is given (Greeters::TEXT_TUTORIAL). */
+const TUTORIAL_TEXT = 'Finish the tutorial first. If you skipped it, the Magic Rock can send you back to Gentle Island to finish it.';
 const site = (rel) => (HAS_SITE ? readFileSync(join(SITE_DIR, rel), 'utf8') : '');
 
 describe('the greeter tables and routes are declared (minn.json, Extension.php)', { skip: !HAS_SITE && 'no site repo' }, () => {
@@ -80,7 +82,7 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
 
   it('level 10 and the tutorial finished, with a save; Austin\'s characters always; the reason otherwise', () => {
     assert.deepEqual(r.state['Zz Ada'], { eligible: true, why: '', text: '', level: 12, opted: false, graduated: false });
-    assert.deepEqual(r.state['Zz Hal'], { eligible: true, why: '', text: '', level: 11, opted: false, graduated: false }, 'a tutorial skipped counts as finished');
+    assert.deepEqual(r.state['Zz Hal'], { eligible: true, why: '', text: '', level: 11, opted: false, graduated: false });
     assert.deepEqual(r.state['Zz Seed'], { eligible: true, why: '', text: '', level: 1, opted: false, graduated: true });
     assert.equal(r.state['Zz Bea'].why, 'level');
     assert.equal(r.state['Zz Bea'].text, "Greeters are level 10 or higher. You're level 5.");
@@ -88,9 +90,21 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
     assert.equal(r.state['Zz Di'].why, 'save');
     assert.deepEqual(r.optInRefused, {
       bea: { status: 400, code: 'groddle_greeter_level', message: "Greeters are level 10 or higher. You're level 5." },
-      cy: { status: 400, code: 'groddle_greeter_tutorial', message: 'Finish the tutorial first.' },
+      cy: { status: 400, code: 'groddle_greeter_tutorial', message: TUTORIAL_TEXT },
       di: { status: 400, code: 'groddle_greeter_save', message: 'Play online once first.' },
+      ned: { status: 400, code: 'groddle_greeter_tutorial', message: TUTORIAL_TEXT },
     });
+  });
+
+  it('skipping the tutorial does not count (Austin 2026-11-28): only a finished one does, the replay\'s finish included', () => {
+    for (const name of ['Zz Ned', 'Zz Ola', 'Zz Pia', 'Zz Ray']) {
+      assert.equal(r.state[name].why, 'tutorial', `${name} has not finished the tutorial`);
+      assert.equal(r.state[name].eligible, false, name);
+      assert.equal(r.state[name].text, TUTORIAL_TEXT, name);
+    }
+    assert.equal(r.state['Zz Cy'].text, TUTORIAL_TEXT);
+    // Back to Gentle Island finished: status 'done', the quest completed (features/newxp-feature.js replayDone).
+    assert.deepEqual(r.state['Zz Quy'], { eligible: true, why: '', text: '', level: 11, opted: false, graduated: false });
   });
 
   it('opting in makes a trainee (a seed a full greeter), with the welcome', () => {

@@ -58,12 +58,17 @@ const DI = 943;    // level 20, no multiplayer save
 const EVE = 944;   // a new player
 const FIN = 945;   // a new player
 const GUS = 946;   // a new player
-const HAL = 947;   // level 11: a trainee the Meh.s remove
+const HAL = 947;   // level 11, tutorial done: a trainee the Meh.s remove
 const IVY = 948;   // a new player
 const JO = 949;    // ADA's other character (same login)
 const KIT = 950;   // level 30: a greeter a new player blocks
 const LEE = 951;   // level 30: a greeter a new player reports
 const MO = 952;    // level 30: a greeter blocked by someone they never greeted
+const NED = 953;   // level 14, skipped the tutorial
+const OLA = 954;   // level 12, no tutorial record ('off')
+const PIA = 955;   // level 13, left the tutorial partway ('paused')
+const QUY = 956;   // level 11, skipped, then finished it through Back to Gentle Island
+const RAY = 957;   // level 16, skipped, on Back to Gentle Island now
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -101,16 +106,23 @@ try {
     $people = [
         SEED => ['Zz Seed', 1, null], ADA => ['Zz Ada', 12, 'done'], BEA => ['Zz Bea', 5, 'done'], CY => ['Zz Cy', 15, 'active'],
         DI => ['Zz Di', 20, null], EVE => ['Zz Eve', 2, 'done'], FIN => ['Zz Fin', 2, 'done'], GUS => ['Zz Gus', 2, 'done'],
-        HAL => ['Zz Hal', 11, 'skipped'], IVY => ['Zz Ivy', 2, 'done'], JO => ['Zz Jo', 3, 'done'], KIT => ['Zz Kit', 30, 'done'],
+        HAL => ['Zz Hal', 11, 'done'], IVY => ['Zz Ivy', 2, 'done'], JO => ['Zz Jo', 3, 'done'], KIT => ['Zz Kit', 30, 'done'],
         LEE => ['Zz Lee', 30, 'done'], MO => ['Zz Mo', 30, 'done'],
+        NED => ['Zz Ned', 14, 'skipped'], OLA => ['Zz Ola', 12, 'off'], PIA => ['Zz Pia', 13, 'paused'],
+        // The replay's own record shapes (spike js/newxp-replay.js): finished sets status 'done' and
+        // clears replay (features/newxp-feature.js finishTutorial, replayDone); under way it is 'active'.
+        QUY => ['Zz Quy', 11, ['status' => 'done', 'stage' => 'done', 'replay' => null], ['completed' => ['newxp_back_to_gentle_island']]],
+        RAY => ['Zz Ray', 16, ['status' => 'active', 'stage' => 'island', 'replay' => ['was' => 'skipped', 'from' => null, 'at' => 1]], ['active' => ['newxp_back_to_gentle_island' => ['progress' => []]]]],
     ];
-    foreach ($people as $id => [$character, $level, $newxp]) {
+    foreach ($people as $id => $person) {
+        [$character, $level, $newxp, $quests] = $person + [3 => null];
         $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
         $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize([$id === SEED ? 'administrator' : 'subscriber' => true])]);
         $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - 86400)]);
         $db->execute('INSERT INTO ' . $db->table(Ledger::CREDITED) . " (user_id, kind, ref, n, at) VALUES (?, 'level', 'level', ?, ?)", [$id, $level, $at($now)]);
         if ($newxp !== null) {
-            $state = json_encode(['player' => ['level' => $level], 'systems' => ['features' => ['newxp' => ['status' => $newxp]]]]);
+            $slice = is_array($newxp) ? $newxp : ['status' => $newxp];
+            $state = json_encode(['player' => ['level' => $level], 'quests' => $quests ?? ['completed' => []], 'systems' => ['features' => ['newxp' => $slice]]]);
             $db->execute('INSERT INTO ' . $db->table(MultiplayerSave::TABLE) . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)', [$id, json_encode(['entries' => ['playerState' => $state]]), $at($now)]);
         }
     }
@@ -169,11 +181,11 @@ try {
 
     // == Who may opt in ==
     $out['state'] = [];
-    foreach ([SEED, ADA, BEA, CY, DI, HAL] as $id) {
+    foreach ([SEED, ADA, BEA, CY, DI, HAL, NED, OLA, PIA, QUY, RAY] as $id) {
         $s = $state($id)['body'];
         $out['state'][$people[$id][0]] = ['eligible' => $s['eligible'], 'why' => $s['why'], 'text' => $s['text'], 'level' => $s['level'], 'opted' => $s['opted'], 'graduated' => $s['graduated']];
     }
-    $out['optInRefused'] = ['bea' => $optIn(BEA), 'cy' => $optIn(CY), 'di' => $optIn(DI)];
+    $out['optInRefused'] = ['bea' => $optIn(BEA), 'cy' => $optIn(CY), 'di' => $optIn(DI), 'ned' => $optIn(NED)];
     $out['optInAda'] = $optIn(ADA);
     $out['optInAgain'] = $optIn(ADA)['status'];
     $out['optInSeed'] = $optIn(SEED);
