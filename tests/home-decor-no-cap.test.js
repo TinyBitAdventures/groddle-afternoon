@@ -16,7 +16,7 @@ import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=2121e6e8';
 import { createHomeDecorState, interiorWidth, normalizeHomeDecorState, placeFurniture, renderOrder } from '../public/js/home-decor.js?v=70672b48';
 import { createFloorsState } from '../public/js/home-floors.js?v=81abd9cd';
 import { normalizeOwnerStacks } from '../public/js/neighbours-mp.js?v=9d61aa2d';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=1da5cc66';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=543f4457';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

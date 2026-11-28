@@ -27,8 +27,8 @@ import { readVisitScene } from '../neighbours-mp.js?v=9d61aa2d';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=71c5d2dc';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=acdff3d5';
-import { homesFeature } from './homes-feature.js?v=1da5cc66';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=19ca2fb9';
+import { homesFeature } from './homes-feature.js?v=543f4457';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,

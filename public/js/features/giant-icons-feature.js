@@ -108,9 +108,9 @@ import { insideProof, readVisitScene } from '../neighbours-mp.js?v=9d61aa2d';
 import { isHousePlace } from '../home-floors.js?v=81abd9cd';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=acdff3d5';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=19ca2fb9';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=afb71bca';
-import { homesFeature } from './homes-feature.js?v=1da5cc66';
+import { homesFeature } from './homes-feature.js?v=543f4457';
 import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

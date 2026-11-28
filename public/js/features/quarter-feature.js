@@ -30,7 +30,8 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=71c5d2dc';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=1da5cc66';
+import { houseLines } from '../home-house.js?v=23520dbe';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=543f4457';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=ab5625ed';
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
@@ -59,6 +60,30 @@ const PLATE_Z = 4;
 const REFRESH_GAP_MS = 1500;
 
 let slice = normalizeQuarterSlice(null);
+
+/**
+ * #790 (round 2): a claimed lot's house stands its style's lines on the block, as on the owner's home
+ * street (home-house.js houseLines, the source's chassis plats). Our reading (inventions:
+ * quarter-house-lines): the quarter templates are lost (js/quarter.js), so nothing says how a POL house
+ * on a quarter street stood; the remake draws the owner's house there, and its porches, steps and
+ * branches take players (and things let go over a line that holds items) as at home.
+ */
+export const QUARTER_HOUSE_LINE_PREFIX = 'quarter-house-';
+
+/** PURE: the lines of lot `spot`'s house ({ lot, x, y } in the street's screen space: x - bounds.l, y - bounds.t). */
+export function lotHouseLines(spot, house) {
+  return houseLines(house, spot.x, spot.y, { prefix: `${QUARTER_HOUSE_LINE_PREFIX}${spot.lot}-` });
+}
+
+/** The claimed lots' house lines now in the street's lines (engine.platforms), replaced on every draw. */
+function setHouseLines(engine, lines = []) {
+  const plats = engine.platforms;
+  if (!Array.isArray(plats)) return;
+  for (let i = plats.length - 1; i >= 0; i -= 1) {
+    if (String(plats[i]?.id || '').startsWith(QUARTER_HOUSE_LINE_PREFIX)) plats.splice(i, 1);
+  }
+  plats.push(...lines);
+}
 /** The claimed lots now: Map lot -> { owner, house, style }. */
 let lots = new Map();
 /**
@@ -125,6 +150,7 @@ function clearViews(engine) {
     }
   }
   views = [];
+  setHouseLines(engine);
 }
 
 function plateText(PIXI, text) {
@@ -194,11 +220,18 @@ function lotView(engine, at) {
   return view;
 }
 
+/** The house lines the lots being drawn add (lotView), set into the street's lines when the block is drawn. */
+let houseLinesNow = [];
+
+/** Every lot drawn again: on arrival, a claim, a give-up, a restyle the site reports, a refresh. */
 function draw(engine) {
   const street = engine.street;
   clearViews(engine);
   if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
+  houseLinesNow = [];
   for (const spot of street.quarter.lots || []) lotView(engine, spot);
+  setHouseLines(engine, houseLinesNow);
+  houseLinesNow = [];
   publish(engine);
 }
 
