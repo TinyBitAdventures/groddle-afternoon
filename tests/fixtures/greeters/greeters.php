@@ -27,6 +27,8 @@ spl_autoload_register(static function (string $class) use ($extension): void {
 });
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+use Groddle\Minn\AdminConsole;
+use Groddle\Minn\AdminGreeters;
 use Groddle\Minn\Buddies;
 use Groddle\Minn\Characters;
 use Groddle\Minn\Greeters;
@@ -260,7 +262,29 @@ try {
     // == What the realtime server was told: each graduation and removal, as it happened ==
     $out['told'] = $calls();
 
-    // __MORE__
+    // == The console's Greeters panel (AdminGreeters): list, graduate, revoke, clear; each press logged and told ==
+    $admin = static function (string $op, int $who) use ($request, $answer, $seams): array {
+        $r = $request(Method::Post, '/groddle/v1/admin/greeters', ['player' => $who, 'op' => $op]);
+        return $answer(static fn () => (new AdminGreeters($seams(SEED, $r)))->press($r));
+    };
+    $rl = $request(Method::Get, '/groddle/v1/admin/greeters');
+    $listed = $answer(static fn () => (new AdminGreeters($seams(SEED, $rl)))->list($rl))['body']['greeters'] ?? [];
+    $before = count($calls());
+    $out['console'] = [
+        'listed' => array_map(static fn (array $g): string => $g['name'], $listed),
+        'mo' => array_values(array_filter($listed, static fn (array $g): bool => $g['id'] === MO))[0] ?? null,
+        'graduate' => $admin('graduate', MO)['body'] ?? null,
+        'revoke' => $admin('revoke', ADA)['body']['text'] ?? null,
+        'adaState' => $state(ADA)['body']['why'] ?? null,
+        'clear' => $admin('clear', HAL)['body']['greeter'] ?? null,
+        'halOptIn' => $optIn(HAL)['status'],
+        'bad' => $admin('fireworks', MO),
+        'missing' => $admin('graduate', BEA),
+        'log' => $db->rows('SELECT player_user_id AS player, kind, detail, delivery FROM ' . $db->table(AdminConsole::ACTIONS) . ' ORDER BY id'),
+        'told' => array_slice(array_values(array_filter($calls(), static fn (array $c): bool => $c['call'] === 'greeter')), 4),
+    ];
+    $out['console']['toldCount'] = count($calls()) - $before;
+
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");
 }

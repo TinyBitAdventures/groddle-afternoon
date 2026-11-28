@@ -20,6 +20,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -167,5 +168,48 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
       { call: 'greeter', body: { player: 950, gr: '' }, signed: true }, // blocked
       { call: 'greeter', body: { player: 951, gr: '' }, signed: true }, // reported
     ]);
+  });
+  it('the console\'s Greeters panel: lists them, graduates, revokes for 30 days, clears a bar; each press logged and told', () => {
+    const c = r.console;
+    assert.deepEqual([...c.listed].sort(), ['Zz Ada', 'Zz Hal', 'Zz Kit', 'Zz Lee', 'Zz Mo', 'Zz Seed']);
+    assert.equal(c.mo.graduated, false);
+    assert.equal(c.graduate.greeter.graduated, true);
+    assert.equal(c.graduate.text, 'Zz Mo is a full greeter now.');
+    assert.equal(c.revoke, 'Zz Ada is no longer a greeter, and can opt in again in 30 days.');
+    assert.equal(c.adaState, 'barred');
+    assert.equal(c.clear.barredUntil, 0);
+    assert.equal(c.clear.meh, 0, 'a bar for Meh.s clears its Meh.s too');
+    assert.equal(c.halOptIn, 200, 'may opt in again at once');
+    assert.equal(c.bad.code, 'groddle_admin_greeter');
+    assert.equal(c.missing.status, 404);
+    assert.deepEqual(c.log.map((l) => [l.player, l.kind, JSON.parse(l.detail).op, l.delivery]), [[952, 'greeter', 'graduate', 'live'], [940, 'greeter', 'revoke', 'live'], [947, 'greeter', 'clear', 'live']]);
+    assert.deepEqual(c.told.map((t) => t.body), [{ player: 952, gr: 'f' }, { player: 940, gr: '' }, { player: 947, gr: '' }]);
+  });
+});
+
+describe('the console\'s Greeters panel is administrators\' only and on the page (AdminGreeters.php, console/greeters.js)', { skip: !HAS_SITE && 'no site repo' }, () => {
+  it('manage_options routes, registered, the script on the console page', () => {
+    const src = site('src/AdminGreeters.php');
+    assert.match(src, /#\[Route\(Method::Get, '\/groddle\/v1\/admin\/greeters', policy: new Policy\(Access::Cap, self::ADMIN\)\)\]/);
+    assert.match(src, /#\[Route\(Method::Post, '\/groddle\/v1\/admin\/greeters', policy: new Policy\(Access::Cap, self::ADMIN\)\)\]/);
+    assert.match(src, /private const ADMIN = 'manage_options';/);
+    assert.match(site('src/Extension.php'), /new AdminGreeters\(\$minn\)/);
+    assert.match(site('src/AdminConsolePage.php'), /greeters\.js\?v=" \. self::GREETERS_ASSET_KEY/);
+  });
+
+  it('words each row and offers only the presses that fit', async () => {
+    const g = await import(pathToFileURL(join(SITE_DIR, 'console/greeters.js')).href);
+    const now = 1_800_000_000;
+    const base = { id: 7, name: 'Ada', opted: true, graduated: false, seed: false, great: 1, meh: 2, barredUntil: 0, barredWhy: '' };
+    assert.equal(g.greeterStatus(base, now), 'Trainee · 1 Great!, 2 Meh.');
+    assert.deepEqual(g.greeterPresses(base, now).map((p) => p.op), ['graduate', 'revoke']);
+    assert.deepEqual(g.greeterPresses({ ...base, graduated: true }, now).map((p) => p.op), ['revoke']);
+    assert.deepEqual(g.greeterPresses({ ...base, graduated: true, seed: true }, now).map((p) => p.op), [], 'Austin\'s characters are not revoked here');
+    const barred = { ...base, opted: false, barredUntil: now + 86400, barredWhy: 'blocked' };
+    assert.match(g.greeterStatus(barred, now), /^Barred until [A-Z][a-z]+ \d+ \(blocked by a new player they greeted\)/);
+    assert.deepEqual(g.greeterPresses(barred, now).map((p) => p.op), ['clear']);
+    const consoleJs = await import(pathToFileURL(join(SITE_DIR, 'console/console.js')).href);
+    assert.equal(consoleJs.logWords({ kind: 'greeter', delivery: 'live', player: { id: 7, name: 'Ada' }, detail: { op: 'revoke' } }), "took Ada's Greeter Badge away for 30 days");
+    assert.equal(consoleJs.logWords({ kind: 'greeter', delivery: 'live', player: { id: 7, name: 'Ada' }, detail: { op: 'graduate' } }), 'graduated Ada as a full greeter');
   });
 });
