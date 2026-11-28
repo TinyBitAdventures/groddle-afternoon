@@ -12,7 +12,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=1f3a7f5a';
-import { lotArt, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dd48bf13';
+import { lotArt, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8f51fd7f';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

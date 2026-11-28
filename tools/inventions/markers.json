@@ -92,8 +92,7 @@
   "public/js/animal-husbandry.js": {
     "guess: * guess; they now come from the live street pages": "guessed-street-animals",
     "invented: * G1207 (Austin 2026-11-23, an invention: Glitch kept only a-z, 0-9 and spaces,": "animal-names-apostrophe-hyphen-period",
-    "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "home-herd-each-floor",
-    "ours: and each Tower floor, each with its own herd. Ours: each floor keeps its own herd,": "home-herd-each-floor",
+    "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
   "public/js/auctions.js": {
@@ -363,7 +362,7 @@
     "ours: players lost track of why one plot took 4 wear. Ours says": "hoe-mode-line"
   },
   "public/js/features/animal-husbandry-feature.js": {
-    "ours: * does (ours for a stick: Glitch's stick drop was a plain": "home-herd-each-floor"
+    "ours: * does (ours for a stick: Glitch's stick drop was a plain": "magic-stick-drop-places"
   },
   "public/js/features/animal-mood-feature.js": {
     "ours: checks reach from where it keeps them; a walk of our own across the street": "ours-animal-mood"

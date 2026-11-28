@@ -25,8 +25,9 @@
  *   such place's herd; the animal-mood feature leaves those herds' hunger to it, so nothing ticks
  *   twice); full machines set the quest flags. Dropping one there places it, as Glitch's drop did
  *   (packDrop); one dropped there before as a ground stack is placed on load (convertHomeStacks).
- *   The house's ground floor with its back yard keeps its herd in RH_HOME_INT's slot; an upper floor
- *   or a Tower floor keeps its own under that slot's `floors` (by its dropped-stack key).
+ *   As in Glitch the house is one location, every floor and its back yard (one herd, RH_HOME_INT's
+ *   slot), and the Tower another (one herd for all its floors, kept under the house slot's `tower`);
+ *   each row keeps its floor (`floor`, js/animal-husbandry.js rowFloor) and is drawn on it only.
  *
  * Animals that arrive this way (released, hatched and grown, demo seeds) are
  * ordinary npc_piggy / npc_chicken / npc_butterfly targets, so pet, nibble,
@@ -68,7 +69,7 @@ import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=76def2f6';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=4858876d';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=57fecfcb';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=b249fb8d';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=bdc22637';
 import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
 import {
   BABY_ANIMALS,
@@ -85,11 +86,14 @@ import {
   REMOTE_SKILL,
   STICK_DISTANCE,
   STICK_RADIUS_CHOICES,
+  TOWER_HERD,
   advanceYard,
   convertHomeStacks,
   herdHomeKey,
+  herdPlaceOf,
   isHerdHomeKey,
   machineCrowdWarning,
+  rowFloor,
   babyFoodOptions,
   babyProgress,
   batterflyCountForStreet,
@@ -121,16 +125,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=e9f7eea5';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=b59d70db';
+} from '../animal-husbandry.js?v=75dd4a2f';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=b108f7c2';
 import { flightGroundFor } from '../street-ecology.js?v=e5263244';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=59f63b4f';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=6cb71af2';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=21960ce8';
+import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=4ffe7423';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=04a46d92';
 import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -141,7 +145,7 @@ import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } fr
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';
 export const BATTERFLY_GROUP = 'batterfly';
 const YARD_TSID = 'RH_HOME_EXT';
-/** The house: its ground floor and back yard (js/homes.js HOME_INTERIOR_TSID); its upper floors and the Tower's keep their herds in this slot's `floors`. */
+/** The house, every floor and its back yard (js/homes.js HOME_INTERIOR_TSID): one herd; the Tower's is kept under this slot's `tower`. */
 const HOUSE_TSID = 'RH_HOME_INT';
 const PLAYER_ID = 'player';
 const ANIMAL_CLASSES = new Set(['npc_piggy', 'npc_chicken', 'npc_butterfly']);
@@ -190,12 +194,6 @@ export function normalizeHusbandrySlot(slot = {}) {
   }
   s.sticks = Array.isArray(s.sticks) ? s.sticks.filter((k) => k && MAGIC_STICKS[k.classTsid]) : [];
   s.machines = Array.isArray(s.machines) ? s.machines.filter((m) => m && REMOTE_MACHINES[m.classTsid]) : [];
-  // The house's slot: each upper floor's and Tower floor's own herd, by its dropped-stack key (herdHomeKey).
-  if (s.floors !== undefined) {
-    const floors = s.floors && typeof s.floors === 'object' && !Array.isArray(s.floors) ? s.floors : {};
-    for (const k of Object.keys(floors)) if (!isHerdHomeKey(k) || k === YARD_TSID || k === HOUSE_TSID) delete floors[k];
-    s.floors = floors;
-  }
   // Back yard piggies that starved while you were away: their Meat and Plop land when you get home.
   s.starved = Array.isArray(s.starved) ? s.starved.filter((d) => d && Number.isFinite(Number(d.x))) : [];
   s.seq = Number(s.seq) || 0;
@@ -236,26 +234,42 @@ const onHomeStreet = (engine) => engine.streetTsid === YARD_TSID;
 /** A home location you own (herdHomeKey): sticks and Remote Herdkeeping's machines work here. */
 const atHerdHome = (engine) => Boolean(herdHomeKey(engine));
 
-/** An upper house floor's or a Tower floor's herd key (it lives under the house slot's `floors`). */
-const isFloorKey = (key) => isHerdHomeKey(key) && key !== YARD_TSID && key !== HOUSE_TSID;
+/** The home location you stand in as its herd and floor ({ herd, floor }), or null away from your home. */
+function herdAt(engine) {
+  const key = herdHomeKey(engine);
+  return key ? herdPlaceOf(key) : null;
+}
 
 /**
- * Where this place's husbandry rows are kept: the street's tsid, or at home the place's herd key
- * (a floor of the house or the Tower has its own, as its dropped stacks do: engine.dropTsid).
+ * Where this place's husbandry rows are kept: the street's tsid, or at home its location's herd (the
+ * house's every floor is one, as the Tower's are: Glitch's locations).
  */
 function here(engine) {
-  const tsid = engine.streetTsid;
-  if (tsid !== HOUSE_TSID) return tsid;
-  const key = String(engine.dropTsid || tsid);
-  return isFloorKey(key) ? key : tsid;
+  return herdAt(engine)?.herd || engine.streetTsid;
+}
+
+/** The floor of its location you stand on (0: the ground floor and back yard, a street). */
+function hereFloor(engine) {
+  return herdAt(engine)?.floor || 0;
+}
+
+/** Rows of a herd on the floor you stand on: what is drawn here. */
+function onFloor(engine, rows) {
+  const f = hereFloor(engine);
+  return (rows || []).filter((r) => rowFloor(r) === f);
+}
+
+/** A new row's floor field: none on a ground floor, else { floor }. */
+function floorTag(engine) {
+  const f = hereFloor(engine);
+  return f > 0 ? { floor: f } : {};
 }
 
 function slot(engine, key = here(engine)) {
-  if (isFloorKey(key)) {
+  if (key === TOWER_HERD) {
     const house = normalizeHusbandrySlot(engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID));
-    house.floors ||= {};
-    house.floors[key] = normalizeHusbandrySlot(house.floors[key] || {});
-    return house.floors[key];
+    house.tower = normalizeHusbandrySlot(house.tower || {});
+    return house.tower;
   }
   return normalizeHusbandrySlot(engine.streetSlot(HUSBANDRY_FEATURE_ID, key));
 }
@@ -264,13 +278,13 @@ function yardSlot(engine) {
   return slot(engine, YARD_TSID);
 }
 
-/** Every home location's herd key that has one: the home street, the house, and the floors the house slot keeps. */
+/** Every home location's herd: the home street, the house, and the Tower once it has one. */
 function herdPlaces(engine) {
   // The house's slot is only read once the house has a world slot (never made for someone without one).
   const known = typeof engine.visitedStreets === 'function' ? engine.visitedStreets() : null;
   if (Array.isArray(known) && !known.includes(HOUSE_TSID) && engine.streetTsid !== HOUSE_TSID) return [YARD_TSID];
-  const floors = Object.keys(engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID)?.floors || {}).filter(isFloorKey);
-  return [YARD_TSID, HOUSE_TSID, ...floors];
+  const tower = engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID)?.tower;
+  return tower && typeof tower === 'object' ? [YARD_TSID, HOUSE_TSID, TOWER_HERD] : [YARD_TSID, HOUSE_TSID];
 }
 
 function fastQa(engine) {
@@ -477,7 +491,7 @@ function chewBatterfly(entity) {
 // —— Ground piles (Guano, Piggy Plop) ————————————————————————————————————
 
 function guanoOnStreet(engine) {
-  return slot(engine).guano.reduce((n, g) => n + (Number(g.count) || 0), 0);
+  return onFloor(engine, slot(engine).guano).reduce((n, g) => n + (Number(g.count) || 0), 0);
 }
 
 /** Guano on the street at x: fallen from fromY (a Batterfly's height) when given, else on the floor there. */
@@ -486,14 +500,14 @@ function dropGuano(engine, x, count, fromY = null) {
   const s = slot(engine);
   const y = guanoRestY(engine, x, fromY);
   // Merge into a nearby pile like dropped stacks do.
-  const near = s.guano.find((g) => Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 30 && g.count < 40);
+  const near = onFloor(engine, s.guano).find((g) => Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 30 && g.count < 40);
   if (near) {
     near.count += count;
     const pile = piles.find((p) => p.row === near);
     if (pile) addCountBadge(engine, pile.sprite, near.count);
   } else {
     s.seq += 1;
-    const row = { id: `g${s.seq}`, x: Math.round(x), y: Math.round(y), count };
+    const row = { id: `g${s.seq}`, x: Math.round(x), y: Math.round(y), count, ...floorTag(engine) };
     s.guano.push(row);
     buildPile(engine, 'guano', row);
   }
@@ -503,7 +517,7 @@ function dropPlop(engine, x, seedClass, seedCount, { silent = false, refY } = {}
   const s = slot(engine);
   s.seq += 1;
   const y = surfaceAt(engine, x, refY);
-  const row = { id: `p${s.seq}`, x: Math.round(x), y: Math.round(y), seedClass, seedCount };
+  const row = { id: `p${s.seq}`, x: Math.round(x), y: Math.round(y), seedClass, seedCount, ...floorTag(engine) };
   s.plops.push(row);
   buildPile(engine, 'plop', row);
   if (!silent) engine.playSound('PIGGY_PLOP', { volume: 0.6 });
@@ -669,7 +683,7 @@ function addExtraAnimal(engine, classId, x, seedState = {}, tsid) {
   const shown = !tsid || tsid === here(engine);
   const others = shown
     ? extras.filter((e) => e.row.classId === classId).map((e) => e.sprite?.x ?? e.row.x)
-    : s.animals.filter((a) => a.classId === classId).map((a) => a.x);
+    : s.animals.filter((a) => a.classId === classId && !rowFloor(a)).map((a) => a.x);
   const spot = freeYardSpot(x, others, { min: 60, max: Math.max(60, (engine.worldW || Infinity) - 60) });
   const row = {
     id: `a${s.seq}`,
@@ -677,6 +691,8 @@ function addExtraAnimal(engine, classId, x, seedState = {}, tsid) {
     x: spot,
     homeX: spot,
     state: { ...createAnimalState(classId, seedState), careDay: getGameDayKey(now()) },
+    // Set free upstairs, it stays on that floor (drawn there only).
+    ...(shown ? floorTag(engine) : {}),
   };
   s.animals.push(row);
   if (shown) buildExtraAnimal(engine, row);
@@ -759,7 +775,7 @@ function buildExtraAnimal(engine, row) {
 
 function stickFor(engine, classId) {
   if (!atHerdHome(engine)) return null;
-  return slot(engine).sticks.find((k) => MAGIC_STICKS[k.classTsid].animal === classId) || null;
+  return onFloor(engine, slot(engine).sticks).find((k) => MAGIC_STICKS[k.classTsid].animal === classId) || null;
 }
 
 /** The walk of one of your animals (js/yard-wander.js): its id, class, spot and stick. */
@@ -918,10 +934,11 @@ function starveExtra(engine, entity, { replay = false, row = entity?.row, where 
   smokePuff(engine, x, spr ? displayTopOf(spr) : ground - PIGGY_TOP_PX);
   const gen = generation;
   const tsid = here(engine);
+  const floor = rowFloor(row);
   const finish = () => {
     if (entity) engine.unregister(entity.target);
-    if (gen === generation && here(engine) === tsid) dropStarvedRemains(engine, x, refY ?? ground);
-    else yardOrStreetLater(engine, tsid, x);
+    if (gen === generation && here(engine) === tsid && hereFloor(engine) === floor) dropStarvedRemains(engine, x, refY ?? ground);
+    else yardOrStreetLater(engine, tsid, x, floor);
     engine.save();
     publish(engine, true);
   };
@@ -934,17 +951,17 @@ function starveExtra(engine, entity, { replay = false, row = entity?.row, where 
 }
 
 /** The street changed inside the 500 ms: land the remains when that street is next entered. */
-function yardOrStreetLater(engine, tsid, x) {
+function yardOrStreetLater(engine, tsid, x, floor = 0) {
   const s = slot(engine, tsid);
-  s.starved.push({ x: Math.round(x), at: now() });
+  s.starved.push({ x: Math.round(x), at: now(), ...(floor > 0 ? { floor } : {}) });
 }
 
 /** Remains that are owed to this street (yard deaths while away, or a death cut short by travel). */
 function landStarvedRemains(engine) {
   const s = slot(engine);
-  if (!s.starved.length) return;
-  const owed = s.starved;
-  s.starved = [];
+  const owed = onFloor(engine, s.starved);
+  if (!owed.length) return;
+  s.starved = s.starved.filter((d) => !owed.includes(d));
   for (const d of owed) dropStarvedRemains(engine, Number(d.x) || 0);
   lastAction = `starved:landed:${owed.length}`;
   engine.save();
@@ -1020,8 +1037,8 @@ function spawnStreet(engine) {
   });
   // The saved piles first: dropGuano draws any pile it adds, so rows drawn after the catch-up would
   // give a new pile two copies on the street, and each copy pays.
-  for (const row of s.guano) buildPile(engine, 'guano', row);
-  for (const row of s.plops) buildPile(engine, 'plop', row);
+  for (const row of onFloor(engine, s.guano)) buildPile(engine, 'guano', row);
+  for (const row of onFloor(engine, s.plops)) buildPile(engine, 'plop', row);
   // Passive guano for the time away. Online it waits for onTick, where it is known who keeps the
   // street's Guano (the realtime server's word, guanoSharing).
   if (engine.mode !== 'multiplayer') ownHourlyGuano(engine, now());
@@ -1034,11 +1051,12 @@ function spawnStreet(engine) {
   hideCapturedPiggies(engine);
   if (atHerdHome(engine)) {
     advanceYardNow(engine);
-    for (const row of s.sticks) buildPlaced(engine, 'stick', row);
-    for (const row of s.machines) buildPlaced(engine, 'machine', row);
-    placedFor = here(engine);
+    for (const row of onFloor(engine, s.sticks)) buildPlaced(engine, 'stick', row);
+    for (const row of onFloor(engine, s.machines)) buildPlaced(engine, 'machine', row);
+    placedFor = herdHomeKey(engine);
   }
-  for (const row of s.animals) buildExtraAnimal(engine, row);
+  // Each of your animals on its own floor only (one set free upstairs stays upstairs).
+  for (const row of onFloor(engine, s.animals)) buildExtraAnimal(engine, row);
   landStarvedRemains(engine);
   // npc_chicken.js onPlayerExit 1365-1373: leaving the street loses the egg your Chicken sat on
   // (resetIncubation), however far along it was; so a Chicken still sitting on one here was left.
@@ -1112,14 +1130,18 @@ function advanceYardNow(engine) {
 function placeHomeStacks(engine, key) {
   const home = engine.homeContext?.();
   if (home && !home.owned) return 0;
+  const place = herdPlaceOf(key);
   const rows = ownGroundRows(engine, key);
-  if (!rows.some((r) => REMOTE_MACHINES[r?.classTsid] || MAGIC_STICKS[r?.classTsid])) return 0;
-  const s = slot(engine, key);
-  const done = convertHomeStacks(rows, s, { now: now(), learned: engine.learnedSkills });
+  if (!place || !rows.some((r) => REMOTE_MACHINES[r?.classTsid] || MAGIC_STICKS[r?.classTsid])) return 0;
+  // Into its location's herd (the house's every floor is one), on the floor it lay on.
+  const s = slot(engine, place.herd);
+  const done = convertHomeStacks(rows, s, { now: now(), learned: engine.learnedSkills, floor: place.floor });
   if (!done.length) return 0;
   pruneOwnGround(engine, key);
   engine.droppedItemsChanged?.();
-  if (placedFor && placedFor === here(engine) && placedFor === key) for (const d of done) buildPlaced(engine, d.kind, s[d.kind === 'stick' ? 'sticks' : 'machines'].find((r) => r.classTsid === d.classTsid && r.x === d.x));
+  if (placedFor && placedFor === herdHomeKey(engine) && placedFor === key) {
+    for (const d of done) buildPlaced(engine, d.kind, s[d.kind === 'stick' ? 'sticks' : 'machines'].find((r) => r.classTsid === d.classTsid && r.x === d.x && rowFloor(r) === place.floor));
+  }
   lastAction = `placed:stacks:${key}:${done.length}`;
   engine.save();
   return done.length;
@@ -1144,7 +1166,7 @@ function claimSharedHomeStacks(engine) {
     const cls = st.classTsid;
     if (!(REMOTE_MACHINES[cls] || MAGIC_STICKS[cls]) || /^pend-/.test(String(st.id || '')) || claimedShared.has(st.id)) continue;
     if (Number(st.by?.id) !== me) continue;
-    if (MAGIC_STICKS[cls] && !stickPlaceState(cls, { learned: engine.learnedSkills, ownYard: true, placed: slot(engine, key).sticks }).enabled) continue;
+    if (MAGIC_STICKS[cls] && !stickPlaceState(cls, { learned: engine.learnedSkills, ownYard: true, placed: slot(engine).sticks }).enabled) continue;
     claimedShared.add(st.id);
     const res = engine.query?.('claimSharedStack', st.id, { tsid: key, x: Math.round(Number(st.x) || 0), y: Math.round(Number(st.y) || 0), on: null, into: null }, engine);
     if (res?.ok) n += 1;
@@ -1187,11 +1209,13 @@ function advancePlace(engine, key) {
       // advanceYard already took it out of the herd. There: the puff and the
       // remains now (the catch-up on arrival runs before the herd is built, so
       // there may be no sprite). Away: the remains wait in the place's slot.
-      if (shown) {
+      // An animal on another floor of the house is away too: its remains wait for that floor.
+      if (shown && rowFloor(ev.animal) === hereFloor(engine)) {
         const entity = extras.find((e) => e.row === ev.animal) || null;
         starveExtra(engine, entity, { row: ev.animal, where: 'yard', replay: !entity });
       } else {
-        yard.starved.push({ x: Math.round(Number(ev.animal.x) || 0), at: ev.at });
+        const f = rowFloor(ev.animal);
+        yard.starved.push({ x: Math.round(Number(ev.animal.x) || 0), at: ev.at, ...(f > 0 ? { floor: f } : {}) });
         starvedCount += 1;
         engine.pushActivity(starvedLine(ev.animal, 'yard'));
         lastAction = 'starved:yard:away';
@@ -1220,28 +1244,36 @@ function advancePlace(engine, key) {
   }
 }
 
+/** The dropped-stack keys of a herd's floors: the street's own; the house's ground floor and upper floors; the Tower's floors. */
+function herdGroundKeys(engine, herd) {
+  if (herd === YARD_TSID) return [YARD_TSID];
+  return Object.keys(ownGroundPlaces(engine)).filter((k) => herdPlaceOf(k)?.herd === herd);
+}
+
 /**
- * What a home location's herd can feed itself from while you are away: its dropped food stacks,
- * the grown Patch trees in its patches slot (patches-feature.js keeps them under
- * engine.streetSlot('patches', <street>): the home street's, and the back yard's under the house),
- * and the Magic Pig Stick's range for the stacks. An upper floor or a Tower floor grows no Patches.
+ * What a home location's herd can feed itself from while you are away: its dropped food stacks
+ * (every floor of the house, as Glitch's piggies ate from anywhere in their location), the grown
+ * Patch trees in its patches slot (patches-feature.js keeps them under engine.streetSlot('patches',
+ * <street>): the home street's, and the back yard's under the house), and the Magic Pig Stick's
+ * range for the stacks. The Tower grows no Patches.
  */
-function yardFood(engine, key = YARD_TSID) {
-  const stacks = ownGroundRows(engine, key);
-  const plots = isFloorKey(key) ? {} : engine.streetSlot?.('patches', key)?.plots || {};
+function yardFood(engine, herd = YARD_TSID) {
+  const stacks = herdGroundKeys(engine, herd).flatMap((k) => ownGroundRows(engine, k));
+  const plots = herd === TOWER_HERD ? {} : engine.streetSlot?.('patches', herd)?.plots || {};
   const trees = Object.values(plots)
     .filter((p) => p?.stage === 'tree' && p.tree?.classId && p.tree.classId !== 'wood_tree' && p.tree.state)
     .map((p) => p.tree.state);
-  const pig = slot(engine, key).sticks.find((k) => k.classTsid === 'magic_pig_stick');
+  const pig = slot(engine, herd).sticks.find((k) => k.classTsid === 'magic_pig_stick');
   return { stacks, trees, stick: pig ? { x: Number(pig.x) || 0, distance: Number(pig.distance) || STICK_DISTANCE } : null };
 }
 
 /** Drop emptied stacks and save what the herd ate. */
-function settleYardFood(engine, key = YARD_TSID) {
-  if (ownGroundRows(engine, key).length) {
-    pruneOwnGround(engine, key);
-    engine.droppedItemsChanged?.();
+function settleYardFood(engine, herd = YARD_TSID) {
+  let pruned = false;
+  for (const k of herdGroundKeys(engine, herd)) {
+    if (ownGroundRows(engine, k).length && pruneOwnGround(engine, k)) pruned = true;
   }
+  if (pruned) engine.droppedItemsChanged?.();
   engine.save();
 }
 
@@ -2044,7 +2076,7 @@ function placeHere(engine, classTsid, atX = null) {
       return false;
     }
     engine.inv[classTsid] -= 1;
-    const row = { classTsid, x, distance: STICK_DISTANCE };
+    const row = { classTsid, x, distance: STICK_DISTANCE, ...floorTag(engine) };
     s.sticks.push(row);
     buildPlaced(engine, 'stick', row);
     engine.playSound('ANIMAL_STICK', { volume: 0.6 });
@@ -2055,11 +2087,11 @@ function placeHere(engine, classTsid, atX = null) {
       return false;
     }
     engine.inv[classTsid] -= 1;
-    const row = createMachine(classTsid, x, now());
+    const row = { ...createMachine(classTsid, x, now()), ...floorTag(engine) };
     s.machines.push(row);
     buildPlaced(engine, 'machine', row);
     // butterfly_milker.js 80-83 says milkers, meat_collector.js 80-83 collectors; piggy_feeder.js never warns.
-    // Counted in this location only (this.container.find_items), as Glitch.
+    // Counted in this location (this.container.find_items), as Glitch: the whole house, every floor.
     const warn = machineCrowdWarning(classTsid, s.machines.filter((m) => m.classTsid === classTsid).length);
     if (warn) engine.pushActivity(warn);
   }
@@ -2088,17 +2120,19 @@ function publish(engine, force = false) {
   engine.setData('guanoShared', [...sharedPiles.values()].map((p) => `${p.key}=${p.count}`).sort().join(','));
   const sharing = batterflies.length ? guanoSharing(engine) : false;
   engine.setData('guanoKeeper', sharing === null ? 'waiting' : sharing ? `server:${sharing.since}` : 'page');
-  engine.setData('plopsOnStreet', String(s.plops.length));
+  engine.setData('plopsOnStreet', String(onFloor(engine, s.plops).length));
   engine.setData('pendingPlops', String(pendingPlopCount()));
   engine.setData('packPlops', String(engine.inv.plop || 0));
-  engine.setData('extraAnimals', s.animals.map((a) => `${a.classId}${a.state?.userName ? `:${a.state.userName}` : ''}`).join(','));
+  engine.setData('extraAnimals', onFloor(engine, s.animals).map((a) => `${a.classId}${a.state?.userName ? `:${a.state.userName}` : ''}`).join(','));
   // Ticket 99 QA: where each is drawn now (id@x,y), a few times a second.
   engine.setData('extraWalks', extras.map((e) => `${e.row.id}:${e.row.classId}@${Math.round(e.sprite?.x ?? e.row.x)},${Math.round(e.sprite?.y ?? 0)}`).join(' '));
   engine.setData('yardMachines', yard.machines.map((m) => `${m.classTsid}=${m.inside || 0}`).join(','));
   engine.setData('yardSticks', yard.sticks.map((k) => `${k.classTsid}@${k.x}`).join(','));
   // Every home location's machines and sticks (place:class=inside or place:class@x), the place you stand in or not.
-  engine.setData('herdMachines', herdPlaces(engine).flatMap((k) => slot(engine, k).machines.map((m) => `${k}:${m.classTsid}=${m.inside || 0}`)).join(','));
-  engine.setData('herdSticks', herdPlaces(engine).flatMap((k) => slot(engine, k).sticks.map((m) => `${k}:${m.classTsid}@${m.x}`)).join(','));
+  // herd[/floor]:class=inside, the Tower's as RH_HOME_TOWER.
+  const fl = (r) => (rowFloor(r) ? `/${rowFloor(r)}` : '');
+  engine.setData('herdMachines', herdPlaces(engine).flatMap((k) => slot(engine, k).machines.map((m) => `${k}${fl(m)}:${m.classTsid}=${m.inside || 0}`)).join(','));
+  engine.setData('herdSticks', herdPlaces(engine).flatMap((k) => slot(engine, k).sticks.map((m) => `${k}${fl(m)}:${m.classTsid}@${m.x}`)).join(','));
   engine.setData('herdPlace', herdHomeKey(engine));
   engine.setData('hogtied', String(engine.inv.hogtied_piggy || 0));
   engine.setData('husbandryFlags', [...questFlags].join(','));
@@ -2158,7 +2192,7 @@ export const animalHusbandryFeature = {
     return husbandryPendingRows({
       batterflies: count,
       points: count ? engine.placement?.(BATTERFLY_GROUP) || [] : [],
-      animals: slot(engine).animals,
+      animals: onFloor(engine, slot(engine).animals),
     });
   },
 

@@ -7068,22 +7068,22 @@
    "rows": []
   },
   {
-   "id": "home-herd-each-floor",
-   "title": "Each floor of the house and of the Tower keeps its own herd for the Magic Sticks and Remote Herdkeeping's machines, and a Magic Stick dropped at home is placed",
+   "id": "magic-stick-drop-places",
+   "title": "A Magic Stick dropped in a home location you own is placed, as Place would; one dropped there before as a stack is placed on load",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/animal-husbandry.js",
-     "symbol": "herdHomeKey isHerdHomeKey convertHomeStacks"
+     "symbol": "convertHomeStacks"
     },
     {
      "file": "public/js/features/animal-husbandry-feature.js",
-     "symbol": "here slot herdPlaces packDrop"
+     "symbol": "packDrop"
     }
    ],
-   "why": "Glitch's collectors, milkers, feeders and sticks worked in any owned home location (inc_pols.js 726-734 pols_is_pol), each on the animals of its location (butterfly_milker.js 352-380); the house was one location with every floor in it (inc_homes.js homes_add_floor_at 189-219), and so was the Tower, so a collector on an upper floor reached the back yard's animals. Ours: the home street, the house's ground floor with its back yard, each upper house floor and each Tower floor keep their own herd (as each keeps its own dropped stacks here, G226, G153), so a machine works on the animals beside it. Glitch's stick drop was takeable's (the stick lay unplaced until Place, magic_pig_stick.js 40-100); ours places a dropped stick when Place would.",
-   "ruling": "Austin 2026-11-28: \"If the backyard collectors worked in Glitch, let's do the same\" (every home location the player owns; each works on the animals in its own location). The per-floor split and the stick drop are the lane's, for review.",
+   "why": "Glitch's collector and milker drop was their place (butterfly_milker.js / meat_collector.js verbs.drop 51-93), but a Magic Stick's drop was takeable's: the stick lay unplaced until its own Place verb (magic_pig_stick.js verbs.place 40-100, ok_states in_location). Ours: Drop places a stick when Place would (Herdkeeping, one of its kind in the location), and an old stick stack at home is placed on load the same way; one that cannot be placed stays a stack.",
+   "ruling": "Austin 2026-11-28: sticks keep as built (dropping one at home places it).",
    "rows": []
   }
  ]

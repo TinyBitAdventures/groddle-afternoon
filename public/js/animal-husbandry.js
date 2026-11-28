@@ -981,20 +981,47 @@ export const STICK_RADIUS_CHOICES = Object.freeze([
  * 74-91), true for any owned home location (locations/inc_pols.js 726-734: is_home || home_id):
  * the home street, the house with its back yard, and the Tower (locations/tower.js 3-8: is_home,
  * home_id 'tower', isOwnable). Each item's description: "This tool only works in your yard or on
- * your home street." (butterfly_milker.js 488). Here a home location is one of the keys below
- * (herdHomeKey): the home street, the house's ground floor with its back yard, an upper floor of
- * the house and each Tower floor, each with its own herd. Ours: each floor keeps its own herd, as
- * each floor keeps its own dropped stacks here; in Glitch the house was one location with its floors
- * in it (inc_homes.js homes_add_floor_at 189-219) and so was the Tower, so a collector on any floor
- * worked on every animal in the building.
+ * your home street." (butterfly_milker.js 488). As in Glitch there are three such locations, each
+ * one herd (herdPlaceOf): the home street; the house, every floor of it and its back yard (Glitch's
+ * house was one location with its floors in it, inc_homes.js homes_add_floor_at 189-219, so a
+ * collector on any floor worked on every animal in the house); and the Tower, all its floors
+ * (tower.js: a location of its own). Each animal, stick, machine and pile keeps its floor (`floor`,
+ * 0 when absent: the ground floor and back yard) and is drawn there only. The house's wall at its
+ * left end keeps the back yard's animals out of the rooms (yard-wander.js YARD_WALL_DX, inc_homes.js
+ * 1425-1431).
  */
 export const STICK_PLACE_ONLY = 'You can only place this in a location you own: your yard, your house, your Tower or your home street.';
 
-/** A key of a home location's herd: the home street, the house (ground floor and back yard), an upper house floor, a Tower floor. */
+/** A home place's dropped-stack key: the home street, the house's ground floor (with its back yard), an upper house floor, a Tower floor. */
 const HERD_HOME_KEY = /^RH_HOME_(EXT|INT|FLOOR_\d+|TOWER_\d+)$/;
 
 export function isHerdHomeKey(key) {
   return HERD_HOME_KEY.test(String(key || ''));
+}
+
+/** The herds: the home street's, the house's (every floor and the back yard) and the Tower's (every floor). */
+export const STREET_HERD = 'RH_HOME_EXT';
+export const HOUSE_HERD = 'RH_HOME_INT';
+export const TOWER_HERD = 'RH_HOME_TOWER';
+
+/**
+ * A home place's dropped-stack key as its location's herd and the floor in it ({ herd, floor }), or
+ * null: RH_HOME_EXT the street; RH_HOME_INT (floor 0) and RH_HOME_FLOOR_<n> the house; RH_HOME_TOWER_<n> the Tower.
+ */
+export function herdPlaceOf(key) {
+  const k = String(key || '');
+  if (k === STREET_HERD) return { herd: STREET_HERD, floor: 0 };
+  if (k === HOUSE_HERD) return { herd: HOUSE_HERD, floor: 0 };
+  let m = /^RH_HOME_FLOOR_(\d+)$/.exec(k);
+  if (m) return { herd: HOUSE_HERD, floor: Number(m[1]) };
+  m = /^RH_HOME_TOWER_(\d+)$/.exec(k);
+  if (m) return { herd: TOWER_HERD, floor: Number(m[1]) };
+  return null;
+}
+
+/** The floor a herd row stands on (0 when it names none: the ground floor, the back yard, the street). */
+export function rowFloor(row) {
+  return Math.max(0, Math.floor(Number(row?.floor) || 0));
 }
 
 /**
@@ -1300,17 +1327,18 @@ export function collectMachine(machine, inv, learned = []) {
  * inert. In Glitch that drop was the place (butterfly_milker.js / meat_collector.js verbs.drop 51-93;
  * piggy_feeder.js: a plain drop that works in a POL), so on load each becomes the placed, working
  * one where it lies: `rows` are the place's own ground rows (each converted stack's count goes to
- * 0 or down; the caller prunes and saves), `slot` its herd (machines and sticks pushed). A machine
- * works from when it was dropped (its droppedAt, never later than `now`), as it did in Glitch; a
- * stack of several stands side by side, MACHINE_STACK_GAP apart. A stick needs what Place needs
- * (stickPlaceState: Herdkeeping, one of each class here); one that cannot be placed stays a stack.
+ * 0 or down; the caller prunes and saves), `slot` its location's herd (machines and sticks pushed,
+ * on `floor`). A machine starts its rounds now, when it becomes one (Austin 2026-11-28: no catch-up
+ * for the time it lay there); a stack of several stands side by side, MACHINE_STACK_GAP apart. A
+ * stick needs what Place needs (stickPlaceState: Herdkeeping, one of each class in the location);
+ * one that cannot be placed stays a stack.
  * Ours for a stick: Glitch's stick drop was takeable's, the stick lying unplaced until its Place
  * verb (magic_pig_stick.js verbs.place 40-100, ok_states in_location); here it is placed for you.
  * Nothing else is touched. Returns what was placed ({ kind, classTsid, x }).
  */
 export const MACHINE_STACK_GAP = 40;
 
-export function convertHomeStacks(rows, slot, { now = Date.now(), learned = [] } = {}) {
+export function convertHomeStacks(rows, slot, { now = Date.now(), learned = [], floor = 0 } = {}) {
   const out = [];
   if (!Array.isArray(rows) || !slot) return out;
   slot.machines ||= [];
@@ -1320,11 +1348,10 @@ export function convertHomeStacks(rows, slot, { now = Date.now(), learned = [] }
     const count = Math.max(0, Math.floor(Number(row?.count) || 0));
     if (!count || !(REMOTE_MACHINES[cls] || MAGIC_STICKS[cls])) continue;
     const x = Math.round(Number(row.x) || 0);
+    const on = floor > 0 ? { floor } : {};
     if (REMOTE_MACHINES[cls]) {
-      const dropped = Number(row.droppedAt);
-      const from = Number.isFinite(dropped) && dropped > 0 ? Math.min(dropped, now) : now;
       for (let i = 0; i < count; i += 1) {
-        const m = createMachine(cls, x + i * MACHINE_STACK_GAP, from);
+        const m = { ...createMachine(cls, x + i * MACHINE_STACK_GAP, now), ...on };
         slot.machines.push(m);
         out.push({ kind: 'machine', classTsid: cls, x: m.x });
       }
@@ -1332,7 +1359,7 @@ export function convertHomeStacks(rows, slot, { now = Date.now(), learned = [] }
       continue;
     }
     if (!stickPlaceState(cls, { learned, ownYard: true, placed: slot.sticks }).enabled) continue;
-    slot.sticks.push({ classTsid: cls, x, distance: STICK_DISTANCE });
+    slot.sticks.push({ classTsid: cls, x, distance: STICK_DISTANCE, ...on });
     out.push({ kind: 'stick', classTsid: cls, x });
     row.count = count - 1;
   }

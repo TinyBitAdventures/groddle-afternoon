@@ -51,11 +51,11 @@ import {
   stepHogtie,
   stickPlaceState,
   takePlop,
-} from '../public/js/animal-husbandry.js?v=e9f7eea5';
-import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=b249fb8d';
-import { getVerbsFor, runVerb } from '../public/content.js?v=5e7066cd';
+} from '../public/js/animal-husbandry.js?v=75dd4a2f';
+import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=bdc22637';
+import { getVerbsFor, runVerb } from '../public/content.js?v=cf871b56';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=e5263244';
-import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=e62abe95';
+import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=7260a440';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');
@@ -140,7 +140,8 @@ describe('Batterflies and Guano (npc_batterfly.js)', () => {
     // and picking up each copy paid its whole count.
     const src = readFileSync(new URL('../public/js/features/animal-husbandry-feature.js', import.meta.url), 'utf8');
     const body = src.slice(src.indexOf('function spawnStreet('), src.indexOf('// Named animals keep their names'));
-    const rows = body.indexOf("for (const row of s.guano) buildPile(engine, 'guano', row);");
+    // (Each pile on its own floor: onFloor, the house's floors share one herd since 2026-11-28.)
+    const rows = body.indexOf("for (const row of onFloor(engine, s.guano)) buildPile(engine, 'guano', row);");
     const catchUp = body.indexOf('ownHourlyGuano(engine, now())');
     assert.ok(rows > 0 && catchUp > 0, 'both steps are in spawnStreet');
     assert.ok(rows < catchUp, 'saved rows are drawn first');
@@ -605,7 +606,7 @@ describe('the incubating Chicken\'s halfway line (npc_chicken.js onIncubationHal
 
 describe('#336 (G753): no piggy capture limit anywhere the player owns', () => {
   it('ownsPlace: the house, both yards and the Tower (home instance, owned); not a visit, not a street', async () => {
-    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=59f63b4f');
+    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=6cb71af2');
     const at = (streetTsid, home) => ({ streetTsid, ...(home ? { homeContext: () => home } : {}) });
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'house' })), true, 'house and back yard');
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'tower' })), true, 'Tower');
