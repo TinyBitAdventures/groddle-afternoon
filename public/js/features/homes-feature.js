@@ -105,7 +105,8 @@
 import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=93313aad';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState } from '../ground-stacks.js?v=22792362';
-import { restingStackYAt, settleStackY, STACK_SINK_PX } from '../walk-surface.js?v=76def2f6';
+import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=ba5ef893';
+import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=4156bba8';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=c308420d';
 import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
@@ -241,8 +242,8 @@ import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../h
 import { renderHomeLocation } from '../home-shot-render.js?v=43fe6e26';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=34f36d77';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=7d615f20';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=43ff6456';
-import { patchesFeature, plotStill } from './patches-feature.js?v=8b56ed7d';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b13a8f60';
+import { patchesFeature, plotStill } from './patches-feature.js?v=f28cd08a';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=54430bb9';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
@@ -329,7 +330,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse } from '../home-house.js?v=3c88c47c';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=20aaba5c';
-import { YARD_WALL_DX } from '../yard-wander.js?v=4ffe7423';
+import { YARD_WALL_DX } from '../yard-wander.js?v=ecf363f2';
 import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=1c34c469';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -1101,6 +1102,9 @@ export function refreshFurnitureLines(lines, state, x0 = 0) {
  *   longer there falls like any other.
  * - Every other stack settles onto the lines (walk-surface.js settleStackY): down onto the line
  *   under it, or up onto the lowest one over it when it lies under every line.
+ * - #764: a class with obey_physics false (js/item-floats-data.js: cubimals, furniture, machines,
+ *   letter blocks) stays where it was set down, mid-air included, as in the original; only one lying
+ *   under every line comes up onto the lowest one over it (walk-surface.js underFloorRestY).
  * Mutates the rows (y, and `on` for a piece landed on); returns how many moved.
  */
 export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
@@ -1116,6 +1120,14 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
     // Without the room's decor (a visit, a shared stack) a stack's piece is taken to be there.
     if (row.on != null && (!pieces || pieces.has(row.on))) continue;
     const lostPiece = row.on != null;
+    if (floatsWhereDropped(row.classTsid)) {
+      const up = underFloorRestY(platforms, x, y);
+      if (up == null && !lostPiece) continue;
+      if (up != null) row.y = Math.round(up);
+      delete row.on;
+      moved += 1;
+      continue;
+    }
     let rest = settleStackY(platforms, x, y);
     let on = null;
     // Falling, it lands on a piece's surface on its way down (a table top, a shelf's plank).
@@ -6845,7 +6857,7 @@ function roomStacks(engine) {
   const lines = scene?.background?.platformsScreen;
   return groundStacks(engine).map((row) => {
     if (!row.shared || row.on != null) return row;
-    const y = Math.round(restingStackYAt(lines, Number(row.x), Number(row.y), { place: 'room' }));
+    const y = Math.round(restingStackYAt(lines, Number(row.x), Number(row.y), { place: 'room', floats: floatsWhereDropped(row.classTsid) }));
     return !Number.isFinite(y) || y === row.y ? row : { ...row, y };
   });
 }

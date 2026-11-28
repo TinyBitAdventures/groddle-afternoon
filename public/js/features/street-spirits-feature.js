@@ -62,7 +62,7 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
-import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=76def2f6';
+import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
   STREET_SPIRIT_ART,
@@ -104,7 +104,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=aa438c70';
 import { getQuestCatalog } from '../content-catalogs.js?v=3bbee0e3';
-import { questRoomConverse } from './quest-instances-feature.js?v=28d021a2';
+import { questRoomConverse } from './quest-instances-feature.js?v=7c4c6164';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=65b33d34';
 import { questDoneAt } from '../quests.js?v=99a57071';
 

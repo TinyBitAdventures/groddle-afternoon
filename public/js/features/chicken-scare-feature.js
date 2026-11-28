@@ -27,10 +27,10 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=76def2f6';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { ANIMAL_PATROL } from '../street-ecology.js?v=e5263244';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=559fa93f';
+import { animalCrowdSad } from './animal-mood-feature.js?v=4e2a84f7';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,

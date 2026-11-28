@@ -73,10 +73,14 @@ describe('at your feet: the dragged stack\'s own Drop', () => {
     assert.match(game, /packDropBlocked\(classTsid\) \{\s+return packDropBlockReason\(classTsid\);/);
   });
 
-  it('Drop has no rule against the air: the stack lands on the line under the drop point (takeable.js 166-167)', () => {
+  it('Drop has no rule against the air: it goes in at the feet and a stack obeying physics lands on the line under it (takeable.js 166-167)', () => {
     const drop = game.slice(game.indexOf('function dropPackItem('), game.indexOf('function dropPackBag('));
-    assert.match(drop, /const y = landingY\(streetPlatforms, x, player\.y - 20\) \?\? player\.y;/);
+    assert.match(drop, /const \{ x, y \} = packDropPoint\(classTsid\);/);
     assert.doesNotMatch(drop, /onGround|grounded|airborne|isJumping|jumping/);
+    // #764: in the air at the feet, where obey_physics false stays (tests/midair-drop-764.test.js).
+    const point = game.slice(game.indexOf('function packDropPoint('), game.indexOf('function dropPackItem('));
+    assert.match(point, /return \{ x, y: landingY\(streetPlatforms, x, feet\) \?\? Math\.round\(player\.y\) \};/);
+    assert.match(point, /return \{ x, y: landingY\(streetPlatforms, x, player\.y - 20\) \?\? player\.y \};/);
   });
 });
 

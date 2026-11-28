@@ -48,9 +48,9 @@ import { canUseTool } from '../public/js/tools.js?v=4156bba8';
 import { MACHINE_EXTRA_WAIT_MS as MAKING_EXTRA_WAIT_MS, MAKING_TOOL_SKILLS, RECIPE_CATALOG, canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=4d75f062';
 import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/street-furniture.js?v=071203fc';
 import { worldToScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=76def2f6';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=cf1b56f1';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=ec28ca18';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');

@@ -23,8 +23,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as walk from '../public/js/walk-surface.js?v=76def2f6';
-import * as homes from '../public/js/features/homes-feature.js?v=c60b3f22';
+import * as walk from '../public/js/walk-surface.js?v=ba5ef893';
+import * as homes from '../public/js/features/homes-feature.js?v=888fcb73';
 import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=8ff5090a';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=5d3594e4';
 import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=292d522f';
@@ -193,7 +193,7 @@ describe('R57: the game settles on load and draws through the one rule', () => {
   };
 
   it('restingStackY draws every dropped stack through restingStackYAt, with its piece', () => {
-    assert.match(fn(game, 'restingStackY'), /restingStackYAt\(streetPlatforms, x, y, \{ place: homeStackPlace\(\), on: stack\?\.on \?\? null \}\)/);
+    assert.match(fn(game, 'restingStackY'), /restingStackYAt\(streetPlatforms, x, y, \{ place: homeStackPlace\(\), on: stack\?\.on \?\? null, floats: floatsWhereDropped\(stack\?\.classTsid\) \}\)/);
     assert.match(fn(game, 'spawnDroppedItemStack'), /spr\.baseY = restingStackY\(stack\.x, stack\.y, stack\);/);
   });
 
@@ -224,7 +224,7 @@ describe('R57: the game settles on load and draws through the one rule', () => {
   });
 
   it('Decoration Mode picks a shared stack where it is drawn', () => {
-    assert.match(fn(homesSrc, 'roomStacks'), /restingStackYAt\(lines, Number\(row\.x\), Number\(row\.y\), \{ place: 'room' \}\)/);
+    assert.match(fn(homesSrc, 'roomStacks'), /restingStackYAt\(lines, Number\(row\.x\), Number\(row\.y\), \{ place: 'room', floats: floatsWhereDropped\(row\.classTsid\) \}\)/);
   });
 
   it('a stack set on a piece from the pack is the piece\'s from the start (drawn there, not on the floor)', () => {

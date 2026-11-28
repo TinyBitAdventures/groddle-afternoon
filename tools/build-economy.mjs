@@ -163,6 +163,8 @@ const CATALOGS = new Set([
   'public/js/pack-slots-data.js',
   // ITEMBANDS: the item holder of every class (tools/build-item-bands.mjs).
   'public/js/item-bands-data.js',
+  // #764: the classes with obey_physics false, which stay where they are dropped (tools/build-item-floats.mjs).
+  'public/js/item-floats-data.js',
   'public/assets/content/trade-items.json',
   // The content keys of every asset URL (tools/data-versions/build.mjs): a 3x icon file names its
   // class without granting it (G446: rube_potato@3x.png lifted Rube Shaped Potato's credit gate).

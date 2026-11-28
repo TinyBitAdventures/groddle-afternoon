@@ -19,7 +19,7 @@ import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons
 import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=184cb500';
 import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=b640fbe4';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
-import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=def385fa';
+import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=80a2cc23';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

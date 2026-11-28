@@ -52,7 +52,7 @@ import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy
 import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=75dd4a2f';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=71c5d2dc';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=76def2f6';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=695a2e3e';
 import {
   BUNDLE_OF_JOY,

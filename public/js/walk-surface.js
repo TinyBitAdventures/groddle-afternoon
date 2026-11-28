@@ -127,9 +127,14 @@ export function settleStackY(platforms, x, y, solid = isItemSolid) {
  *   stack settles onto the floor under it (settleStackY).
  * - 'home-street': a home street (own or visited): settles onto its ground (settleStackY).
  * - anything else (a public street): falls to the line under it (stackRestY), else where it was put.
+ * - #764 `floats` (a class with obey_physics false, js/item-floats-data.js): anywhere, it stays where
+ *   it was put, mid-air included, as it did in the original (the server's apiPutItemIntoPosition let
+ *   only a stack obeying physics fall); one lying under every line at x still comes up onto the lowest
+ *   line over it (underFloorRestY), as nothing could be dropped under a floor there.
  */
-export function restingStackYAt(platforms, x, y, { place = '', on = null } = {}, solid = isItemSolid) {
+export function restingStackYAt(platforms, x, y, { place = '', on = null, floats = false } = {}, solid = isItemSolid) {
   if (place === 'room' && on != null) return y;
+  if (floats) return underFloorRestY(platforms, x, y, solid) ?? y;
   if (place === 'room' || place === 'home-street') return settleStackY(platforms, x, y, solid) ?? y;
   return stackRestY(platforms, x, y, solid) ?? y;
 }

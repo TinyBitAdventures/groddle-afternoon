@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cf871b56';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1607c11f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=96a8cd0a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -901,7 +901,8 @@ import {
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, IDLE_SHEETS, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor } from './js/avatar-anims.js?v=fb921bf4';
-import { followFloorY, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=76def2f6';
+import { followFloorY, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=ba5ef893';
+import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=9af1e505';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, coastX, frameSteps, stepAvatar, steerAccel, steerX, streetPhysicsExtras } from './js/avatar-step.js?v=8415ee96';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
@@ -1106,7 +1107,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=e5263244';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=b108f7c2';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=c6a1b0b7';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=04a46d92';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=8c4b9601';
@@ -16879,7 +16880,8 @@ function spawnDroppedItemStack(stack, mark = '') {
  * are not lines) keeps its height.
  */
 function restingStackY(x, y, stack = null) {
-  return restingStackYAt(streetPlatforms, x, y, { place: homeStackPlace(), on: stack?.on ?? null });
+  // #764: a class with obey_physics false stays where it was put, mid-air included (walk-surface.js).
+  return restingStackYAt(streetPlatforms, x, y, { place: homeStackPlace(), on: stack?.on ?? null, floats: floatsWhereDropped(stack?.classTsid) });
 }
 
 /**
@@ -16991,6 +16993,33 @@ function arrivingToolPoints(classTsid, n, points, tags = null) {
   }
 }
 
+/**
+ * Where Drop puts a stack from the pack. Tiny Speck's takeable_drop (items/include/takeable.js
+ * 157-206) puts it in at the avatar's feet, pc.x, pc.y - 20, and only a stack that obeys physics
+ * falls from there: it lands on the first line under it that holds items (walk-surface landingY, the
+ * client's item_solid_from_top). A shelf the avatar walks through catches it, and a line soft to
+ * items (Odena Odes' cave line) lets it fall to the floor below. With no line under it (off the
+ * street's edge) it stays by the avatar's feet.
+ * - On the ground it goes down a step ahead of the avatar (ours, 72 px the way it faces).
+ * - #764: in the air (a jump held under the stack's menu, a ladder) it goes in at the feet, as in
+ *   Glitch. A class with obey_physics false (js/item-floats-data.js: cubimals, furniture, machines,
+ *   letter blocks) stays there, mid-air, on a street or in a house; the rest fall. The feet are as
+ *   far as it goes: the avatar is always inside the street's bounds and out of its walls, so a stack
+ *   left floating is too (the server holds a floating drop to the dropper's feet, drops.go).
+ */
+function packDropPoint(classTsid) {
+  const edge = (x) => clamp(x, 24, Math.max(24, WORLD_W - 24));
+  if (!player.onGround) {
+    const x = Math.round(edge(player.x));
+    const feet = Math.round(player.y - 20);
+    if (floatsWhereDropped(classTsid)) return { x, y: feet };
+    return { x, y: landingY(streetPlatforms, x, feet) ?? Math.round(player.y) };
+  }
+  const facing = player.facing === 'left' ? -1 : 1;
+  const x = edge(player.x + facing * 72);
+  return { x, y: landingY(streetPlatforms, x, player.y - 20) ?? player.y };
+}
+
 function dropPackItem(classTsid, requested = 1) {
   if (!state.started || !player || !currentStreetTsid) return;
   const blocked = packDropBlockReason(classTsid);
@@ -17018,15 +17047,7 @@ function dropPackItem(classTsid, requested = 1) {
   takeFromMenuStack(classTsid, count, 60000);
   // A tool's own slot names which tool it is: that one goes down, with its own wear (2026-11-04).
   const dropCopy = TOOL_WEAR[classTsid] && count === 1 && packSelected === classTsid && Number.isInteger(packSelectedCopy) ? packSelectedCopy : null;
-  const facing = player.facing === 'left' ? -1 : 1;
-  const x = clamp(player.x + facing * 72, 24, Math.max(24, WORLD_W - 24));
-  // Tiny Speck's takeable_drop (items/include/takeable.js 157-206) puts the stack in
-  // at pc.y - 20, and a stack obeys physics (obey_physics, true for takeables): it
-  // lands on the first line under it that holds items (walk-surface landingY, the
-  // client's item_solid_from_top). A shelf the avatar walks through catches it, and
-  // a line soft to items (Odena Odes' cave line) lets it fall to the floor below.
-  // With no line under it (off the street's edge) it stays by the avatar's feet.
-  const y = landingY(streetPlatforms, x, player.y - 20) ?? player.y;
+  const { x, y } = packDropPoint(classTsid);
   // G332: in multiplayer a public street's drop is everyone's, through the server (features/drops-mp-feature.js).
   if (features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy }, engine)) {
     closePackPopover();
@@ -17098,9 +17119,7 @@ function dropPackBag(classTsid, key) {
     toast("This contains items locked to you and can't be dropped.");
     return;
   }
-  const facing = player.facing === 'left' ? -1 : 1;
-  const x = clamp(player.x + facing * 72, 24, Math.max(24, WORLD_W - 24));
-  const y = landingY(streetPlatforms, x, player.y - 20) ?? player.y;
+  const { x, y } = packDropPoint(classTsid);
   const res = features.query('packTakeBag', bagKey, engine);
   closePackPopover();
   if (!res?.ok) {
@@ -18497,8 +18516,11 @@ function physics(dt) {
       paradiseCourseRuntime.physics(paradiseCourseHost(), paradiseCourse(), dt);
     } else if (paradiseCourse()?.movement === 'slide') paradiseSlidePhysics(dt);
     else paradiseFlightPhysics(dt);
-  } else if (menuTarget || currentAction) {
+  } else if (menuTarget || currentAction || isPackPopoverOpen()) {
     // still bob quoins / butterflies ambient
+    // #764: a stack's menu, from the pack as on the street, holds the avatar where it is, mid-air
+    // included, until a verb is done or the menu shuts (InteractionMenu.as 1500-1502
+    // stops_avatar_on_focus; TSMainView.as blur 544-548 stopAvatar, focus 569-574 startAvatar).
   } else if (climb.active && climb.wall) {
     const wall = climb.wall;
     player.x = wall.x;

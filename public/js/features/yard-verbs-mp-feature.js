@@ -89,9 +89,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=ce2ffe5f';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=292d522f';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=c60b3f22';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=43049489';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=8b56ed7d';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=888fcb73';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=48b17067';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=f28cd08a';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -114,18 +114,18 @@ import {
   visitorRewardDelta,
   visitorRewardSnapshot,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=851026cc';
+} from '../yard-verbs-mp.js?v=1f9d987f';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=4ffe7423';
+import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=ecf363f2';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=04a46d92';
 import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=7ecaa572';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=54b94bd4';
 import { getGameDayKey } from '../game-day.js?v=57fecfcb';
-import { rockReady } from '../street-objects.js?v=4d782c9e';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=43ff6456';
+import { rockReady } from '../street-objects.js?v=09805485';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=b13a8f60';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -136,7 +136,7 @@ import {
   visitorRock,
 } from '../yard-stock-mp.js?v=a620a56d';
 import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
-import { nearestSurfaceY } from '../walk-surface.js?v=76def2f6';
+import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 
 export { YARD_VERBS_MP_ID };

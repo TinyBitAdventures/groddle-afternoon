@@ -22,7 +22,7 @@ import {
   streetWidth,
 } from '../public/js/street-model.js?v=a9a05f9d';
 import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=e5263244';
-import { landingY } from '../public/js/walk-surface.js?v=76def2f6';
+import { landingY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=48938c8f';
 
 const spike = join(import.meta.dirname, '..');
