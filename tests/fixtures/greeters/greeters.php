@@ -1,0 +1,212 @@
+<?php
+/**
+ * Greeters (Austin 2026-11-28, report #773): runs the site repo's greeter routes
+ * (groddle-afternoon-site src/Greeters.php) against a throwaway MariaDB database with made-up
+ * characters and prints what each step answered as JSON (tests/greeters-site.test.js): opting in
+ * (level 10, the tutorial finished, a save, a bar), greet tokens signed as the realtime server signs
+ * them (greeters.go), ratings, graduation and removal. The database (test_groddle_greeters_<hex>)
+ * is made here and dropped at the end. The characters are made-up fixtures.
+ *
+ *   php tests/fixtures/greeters/greeters.php <engine public/minn> <groddle-afternoon-site> <host> <user> <pass>
+ */
+
+declare(strict_types=1);
+
+[, $engine, $extension, $host, $user, $pass] = $argv;
+define('ABSPATH', sys_get_temp_dir() . '/');
+define('MINN_ENGINE_DIR', $engine);
+// The realtime secret both sides sign with (a made-up one; RealtimeTicket::secret reads it).
+define('GRODDLE_REALTIME_SECRET', 'zz-greeters-fixture-secret-0123456789abcdef');
+require $engine . '/src/Minn/Autoloader.php';
+Minn\Autoloader::register();
+spl_autoload_register(static function (string $class) use ($extension): void {
+    $prefix = 'Groddle\\Minn\\';
+    if (str_starts_with($class, $prefix) && is_file($file = $extension . '/src/' . substr($class, strlen($prefix)) . '.php')) {
+        require $file;
+    }
+});
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+use Groddle\Minn\Characters;
+use Groddle\Minn\Greeters;
+use Groddle\Minn\Ledger;
+use Groddle\Minn\Logins;
+use Groddle\Minn\MultiplayerSave;
+use Groddle\Minn\RealtimeTicket;
+use Minn\Auth\Capabilities;
+use Minn\Content\Reader;
+use Minn\Content\Site;
+use Minn\Db;
+use Minn\Extension\Seams;
+use Minn\Http\Method;
+use Minn\Http\Request;
+use Minn\RestError;
+
+const PREFIX = 'wp_';
+const SEED = 1;    // one of Greeters::SEEDS: no save at all
+const ADA = 940;   // level 12, tutorial done: opts in as a trainee
+const BEA = 941;   // level 5
+const CY = 942;    // level 15, still on Gentle Island
+const DI = 943;    // level 20, no multiplayer save
+const EVE = 944;   // a new player
+const FIN = 945;   // a new player
+const GUS = 946;   // a new player
+const HAL = 947;   // level 11: a trainee the Meh.s remove
+const IVY = 948;   // a new player
+const JO = 949;    // ADA's other character (same login)
+const KIT = 950;   // level 30: a greeter a new player blocks
+const LEE = 951;   // level 30: a greeter a new player reports
+const MO = 952;    // level 30: a greeter blocked by someone they never greeted
+
+function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
+{
+    $m = new mysqli($host, $user, $pass, $db ?? '');
+    $m->set_charset('utf8mb4');
+    return $m;
+}
+
+function b64(string $bytes): string
+{
+    return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+}
+
+$name = 'test_groddle_greeters_' . bin2hex(random_bytes(4));
+$root = connect($host, $user, $pass);
+$root->query("CREATE DATABASE `{$name}`");
+$out = ['db' => $name];
+try {
+    $conn = connect($host, $user, $pass, $name);
+    $conn->query("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+    $manifest = json_decode((string) file_get_contents($extension . '/minn.json'), true);
+    foreach ($manifest['tables'] as $t => $cols) {
+        $conn->query('CREATE TABLE ' . PREFIX . $t . ' (' . implode(', ', $cols) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    $conn->query('CREATE TABLE ' . PREFIX . "users (ID bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_login varchar(60) NOT NULL DEFAULT '', user_pass varchar(255) NOT NULL DEFAULT '', user_nicename varchar(50) NOT NULL DEFAULT '', user_email varchar(100) NOT NULL DEFAULT '', user_url varchar(100) NOT NULL DEFAULT '', user_registered datetime NOT NULL, user_activation_key varchar(255) NOT NULL DEFAULT '', user_status int(11) NOT NULL DEFAULT 0, display_name varchar(250) NOT NULL DEFAULT '', PRIMARY KEY (ID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $conn->query('CREATE TABLE ' . PREFIX . "options (option_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, option_name varchar(191) NOT NULL DEFAULT '', option_value longtext NOT NULL, autoload varchar(20) NOT NULL DEFAULT 'yes', PRIMARY KEY (option_id), UNIQUE KEY option_name (option_name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $conn->query('CREATE TABLE ' . PREFIX . 'usermeta (umeta_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned NOT NULL DEFAULT 0, meta_key varchar(255) DEFAULT NULL, meta_value longtext, PRIMARY KEY (umeta_id), KEY user_id (user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $db = new Db($conn, PREFIX);
+    $site = new Site($db);
+    $site->setOption('home', 'https://groddle.test');
+    $now = time();
+    $at = static fn (int $t): string => gmdate('Y-m-d H:i:s', $t);
+
+    // == The characters: level (the ledger's credited level), save (newxp status, or none) ==
+    $people = [
+        SEED => ['Zz Seed', 1, null], ADA => ['Zz Ada', 12, 'done'], BEA => ['Zz Bea', 5, 'done'], CY => ['Zz Cy', 15, 'active'],
+        DI => ['Zz Di', 20, null], EVE => ['Zz Eve', 2, 'done'], FIN => ['Zz Fin', 2, 'done'], GUS => ['Zz Gus', 2, 'done'],
+        HAL => ['Zz Hal', 11, 'skipped'], IVY => ['Zz Ivy', 2, 'done'], JO => ['Zz Jo', 3, 'done'], KIT => ['Zz Kit', 30, 'done'],
+        LEE => ['Zz Lee', 30, 'done'], MO => ['Zz Mo', 30, 'done'],
+    ];
+    foreach ($people as $id => [$character, $level, $newxp]) {
+        $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
+        $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize([$id === SEED ? 'administrator' : 'subscriber' => true])]);
+        $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - 86400)]);
+        $db->execute('INSERT INTO ' . $db->table(Ledger::CREDITED) . " (user_id, kind, ref, n, at) VALUES (?, 'level', 'level', ?, ?)", [$id, $level, $at($now)]);
+        if ($newxp !== null) {
+            $state = json_encode(['player' => ['level' => $level], 'systems' => ['features' => ['newxp' => ['status' => $newxp]]]]);
+            $db->execute('INSERT INTO ' . $db->table(MultiplayerSave::TABLE) . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)', [$id, json_encode(['entries' => ['playerState' => $state]]), $at($now)]);
+        }
+    }
+    // JO is ADA's alternate character (Logins: the same login).
+    $db->execute('INSERT INTO ' . $db->table(Logins::TABLE) . ' (user_id, login_id, created_at) VALUES (?, ?, ?)', [JO, ADA, $at($now)]);
+
+    $caps = Capabilities::fromDb($db);
+    $request = static fn (Method $method, string $path, mixed $body = null): Request => new Request($method, $path, [], [], [], $body === null ? '' : (string) json_encode($body), true, 'groddle.test');
+    $seams = static fn (int $who, Request $r): Seams => new Seams($db, $site, $r, Reader::forUser($who, $caps, '', 'token-' . $who));
+    $answer = static function (Closure $call): array {
+        try {
+            $r = $call();
+            return ['status' => $r->status, 'body' => json_decode($r->body, true)];
+        } catch (RestError $e) {
+            return ['status' => $e->status, 'code' => $e->errorCode, 'message' => $e->getMessage()];
+        }
+    };
+    $greeters = static fn (int $who, Request $r): Greeters => new Greeters($seams($who, $r));
+    $state = static function (int $who) use ($request, $answer, $greeters): array {
+        $r = $request(Method::Get, '/groddle/v1/greeters/me');
+        return $answer(static fn () => $greeters($who, $r)->me($r));
+    };
+    $optIn = static function (int $who) use ($request, $answer, $greeters): array {
+        $r = $request(Method::Post, '/groddle/v1/greeters/me');
+        return $answer(static fn () => $greeters($who, $r)->optIn($r));
+    };
+    $optOut = static function (int $who) use ($request, $answer, $greeters): array {
+        $r = $request(Method::Delete, '/groddle/v1/greeters/me');
+        return $answer(static fn () => $greeters($who, $r)->optOut($r));
+    };
+    // A greet token as the realtime server signs it (greeters.go; RealtimeTicket::sign's format).
+    $token = static function (string $kind, int $rater, int $greeter, int $newbie, ?int $exp = null, string $secret = GRODDLE_REALTIME_SECRET) use ($now): string {
+        $body = b64((string) json_encode(['k' => 'greet', 'n' => bin2hex(random_bytes(8)), 'kind' => $kind, 'rater' => $rater, 'greeter' => $greeter, 'newbie' => $newbie, 'iat' => $now - 60, 'exp' => $exp ?? $now + 86400]));
+        return $body . '.' . b64(hash_hmac('sha256', $body, $secret, true));
+    };
+    $greet = static function (int $who, string $tok, ?string $rating = null) use ($request, $answer, $greeters): array {
+        $r = $request(Method::Post, '/groddle/v1/greeters/greets', ['token' => $tok, 'rating' => $rating]);
+        return $answer(static fn () => $greeters($who, $r)->greets($r));
+    };
+    $row = static fn (int $id): ?array => $db->row('SELECT opted, graduated, great, meh, barred_why, barred_until IS NOT NULL AS barred FROM ' . $db->table(Greeters::TABLE) . ' WHERE user_id = ?', [$id]);
+
+    // == Who may opt in ==
+    $out['state'] = [];
+    foreach ([SEED, ADA, BEA, CY, DI, HAL] as $id) {
+        $s = $state($id)['body'];
+        $out['state'][$people[$id][0]] = ['eligible' => $s['eligible'], 'why' => $s['why'], 'text' => $s['text'], 'level' => $s['level'], 'opted' => $s['opted'], 'graduated' => $s['graduated']];
+    }
+    $out['optInRefused'] = ['bea' => $optIn(BEA), 'cy' => $optIn(CY), 'di' => $optIn(DI)];
+    $out['optInAda'] = $optIn(ADA);
+    $out['optInAgain'] = $optIn(ADA)['status'];
+    $out['optInSeed'] = $optIn(SEED);
+    $out['optInHal'] = $optIn(HAL)['body']['trainee'] ?? null;
+    $out['grs'] = ['ada' => Greeters::gr($db, ADA), 'seed' => Greeters::gr($db, SEED), 'bea' => Greeters::gr($db, BEA)];
+
+    // == Greet tokens: the checks ==
+    $out['token'] = [
+        'forged' => $greet(EVE, $token('newbie', EVE, ADA, EVE, null, 'not-the-secret-not-the-secret-not-the-secret')),
+        'expired' => $greet(EVE, $token('newbie', EVE, ADA, EVE, $now - 5)),
+        'other rater' => $greet(FIN, $token('newbie', EVE, ADA, EVE)),
+        'own other character' => $greet(JO, $token('newbie', JO, ADA, JO)),
+        'bad rating' => $greet(EVE, $token('newbie', EVE, ADA, EVE), 'awesome'),
+        'garbage' => $greet(EVE, 'abc.def'),
+    ];
+
+    // == Ratings: a new player records the greet, rates it once; a full greeter and new players graduate a trainee ==
+    $eve = $token('newbie', EVE, ADA, EVE);
+    $out['rate'] = [
+        'record' => $greet(EVE, $eve),
+        'record again' => $greet(EVE, $eve)['body']['status'] ?? null,
+        'rate' => $greet(EVE, $eve, 'great'),
+        'rate again' => $greet(EVE, $eve, 'meh')['body']['status'] ?? null,
+        'after one' => $row(ADA),
+        'mentor' => $greet(SEED, $token('mentor', SEED, ADA, FIN), 'great')['body'] ?? null,
+        'third' => $greet(GUS, $token('newbie', GUS, ADA, GUS), 'great')['body'] ?? null,
+        'after three' => $row(ADA),
+        'state' => $state(ADA)['body'],
+        'fourth' => $greet(IVY, $token('newbie', IVY, ADA, IVY), 'great')['body']['graduated'] ?? null,
+    ];
+
+    // == Meh.s: three with fewer Great!s than Meh.s take the badge away for 30 days ==
+    $out['meh'] = [
+        'one' => $greet(EVE, $token('newbie', EVE, HAL, EVE), 'meh')['body']['removed'] ?? null,
+        'great' => $greet(FIN, $token('newbie', FIN, HAL, FIN), 'great')['body']['removed'] ?? null,
+        'two' => $greet(GUS, $token('newbie', GUS, HAL, GUS), 'meh')['body']['removed'] ?? null,
+        'three' => $greet(IVY, $token('newbie', IVY, HAL, IVY), 'meh')['body'] ?? null,
+        'row' => $row(HAL),
+        'state' => $state(HAL)['body'],
+        'optIn' => $optIn(HAL),
+        'gr' => Greeters::gr($db, HAL),
+    ];
+    // A seed is never removed automatically (Austin's characters).
+    foreach ([EVE, FIN, GUS] as $who) {
+        $greet($who, $token('newbie', $who, SEED, $who), 'meh');
+    }
+    $out['seedMeh'] = $row(SEED);
+
+    // == Opting out keeps the counts and graduation; opting in again picks them up ==
+    $out['optOut'] = $optOut(ADA)['body'] ?? null;
+    $out['afterOut'] = ['row' => $row(ADA), 'gr' => Greeters::gr($db, ADA)];
+    $out['optBackIn'] = $optIn(ADA)['body']['graduated'] ?? null;
+
+    // __MORE__
+} finally {
+    $root->query("DROP DATABASE IF EXISTS `{$name}`");
+}
+echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";

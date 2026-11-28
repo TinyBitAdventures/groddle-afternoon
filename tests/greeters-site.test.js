@@ -1,0 +1,148 @@
+/**
+ * Greeters on the site (Austin 2026-11-28, report #773: the Greeter Twig says it calls a greeter
+ * but there were none). groddle-afternoon-site src/Greeters.php runs on a throwaway database
+ * (tests/fixtures/greeters/greeters.php):
+ *
+ * - Opting in: the ledger's level 10 or more, the tutorial finished, a multiplayer save; Austin's
+ *   characters (users 1 and 54) are graduated and may always. Ineligible players get the reason.
+ * - Greet tokens the realtime server signs (greeters.go, RealtimeTicket::sign's format) are the only
+ *   way a greet is recorded or rated: forged, expired, someone else's or one's own other character's
+ *   are refused; each rates once.
+ * - Three Great!s (from full greeters and, ours, from new players) graduate a trainee (Glitch
+ *   player.js 2817-2834). Three Meh.s with fewer Great!s than Meh.s take the badge away for 30 days
+ *   (ours); a seed never loses it automatically.
+ *
+ * Run: GRODDLE_SITE_DIR=<site checkout> node --test tests/greeters-site.test.js
+ */
+import assert from 'node:assert/strict';
+import { before, describe, it } from 'node:test';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
+import { HAS_PHP, PHP, phpSkip } from './php.js';
+
+function mysql() {
+  const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
+  if (env) {
+    const [host, user, ...pass] = env.split(/\s+/);
+    return { host, user, pass: pass.join(' ') };
+  }
+  const cfg = join(homedir(), 'Cove/Sites/groddle.localhost/public/wp-config.php');
+  if (!existsSync(cfg)) return null;
+  const text = readFileSync(cfg, 'utf8');
+  const def = (k) => text.match(new RegExp(`define\\(\\s*'${k}',\\s*'([^']*)'`))?.[1];
+  const host = def('DB_HOST');
+  const user = def('DB_USER');
+  return host && user ? { host, user, pass: def('DB_PASSWORD') || '' } : null;
+}
+const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
+const phpArgs = HAS_PHP && spawnSync(PHP, ['-r', 'exit(class_exists("mysqli") ? 0 : 1);']).status !== 0 ? ['-d', 'extension=mysqli'] : [];
+const db = mysql();
+const reachable = db && HAS_PHP && spawnSync(PHP, [...phpArgs, '-r', 'mysqli_report(MYSQLI_REPORT_OFF); $m = @new mysqli($argv[1], $argv[2], $argv[3]); exit($m->connect_errno ? 1 : 0);', db.host, db.user, db.pass]).status === 0;
+const skipDb = (!HAS_SITE && 'no site repo')
+  || phpSkip('mysqli')
+  || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
+  || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
+const site = (rel) => (HAS_SITE ? readFileSync(join(SITE_DIR, rel), 'utf8') : '');
+
+describe('the greeter tables and routes are declared (minn.json, Extension.php)', { skip: !HAS_SITE && 'no site repo' }, () => {
+  it('two tables: who greets (opted, graduated, counts, bar) and each greet a token named', () => {
+    const tables = JSON.parse(site('minn.json')).tables;
+    assert.deepEqual(tables.groddle_greeters, [
+      'user_id bigint(20) unsigned NOT NULL', 'opted tinyint(1) NOT NULL DEFAULT 0', 'graduated tinyint(1) NOT NULL DEFAULT 0',
+      'great int(10) unsigned NOT NULL DEFAULT 0', 'meh int(10) unsigned NOT NULL DEFAULT 0', 'opted_at datetime DEFAULT NULL',
+      'graduated_at datetime DEFAULT NULL', 'barred_until datetime DEFAULT NULL', 'barred_why varchar(12) DEFAULT NULL',
+      'updated_at datetime NOT NULL', 'PRIMARY KEY  (user_id)',
+    ]);
+    assert.ok(tables.groddle_greets.includes('PRIMARY KEY  (n)'), 'a token is recorded and rated once');
+    assert.ok(tables.groddle_greets.includes('KEY rater_greeter (rater_id,greeter_id)'), 'a block or report finds the greet');
+  });
+
+  it('the routes are signed-in only and registered', () => {
+    const src = site('src/Greeters.php');
+    for (const [m, path] of [['Get', 'me'], ['Post', 'me'], ['Delete', 'me'], ['Post', 'greets']]) {
+      assert.match(src, new RegExp(`#\\[Route\\(Method::${m}, '/groddle/v1/greeters/${path}', policy: new Policy\\(Access::SignedIn\\)\\)\\]`), `${m} ${path}`);
+    }
+    assert.match(site('src/Extension.php'), /new Greeters\(\$minn\)/);
+    for (const line of src.split('\n').filter((l) => /const TEXT_/.test(l))) assert.doesNotMatch(line, /—/, 'no em dash in what players read');
+  });
+});
+
+describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }, () => {
+  let r;
+  before(() => {
+    r = JSON.parse(execFileSync(PHP, [...phpArgs, join(GAME_DIR, 'tests/fixtures/greeters/greeters.php'), engineDir, SITE_DIR, db.host, db.user, db.pass], { timeout: 60000 }).toString());
+  });
+
+  it('level 10 and the tutorial finished, with a save; Austin\'s characters always; the reason otherwise', () => {
+    assert.deepEqual(r.state['Zz Ada'], { eligible: true, why: '', text: '', level: 12, opted: false, graduated: false });
+    assert.deepEqual(r.state['Zz Hal'], { eligible: true, why: '', text: '', level: 11, opted: false, graduated: false }, 'a tutorial skipped counts as finished');
+    assert.deepEqual(r.state['Zz Seed'], { eligible: true, why: '', text: '', level: 1, opted: false, graduated: true });
+    assert.equal(r.state['Zz Bea'].why, 'level');
+    assert.equal(r.state['Zz Bea'].text, "Greeters are level 10 or higher. You're level 5.");
+    assert.equal(r.state['Zz Cy'].why, 'tutorial');
+    assert.equal(r.state['Zz Di'].why, 'save');
+    assert.deepEqual(r.optInRefused, {
+      bea: { status: 400, code: 'groddle_greeter_level', message: "Greeters are level 10 or higher. You're level 5." },
+      cy: { status: 400, code: 'groddle_greeter_tutorial', message: 'Finish the tutorial first.' },
+      di: { status: 400, code: 'groddle_greeter_save', message: 'Play online once first.' },
+    });
+  });
+
+  it('opting in makes a trainee (a seed a full greeter), with the welcome', () => {
+    assert.equal(r.optInAda.status, 200);
+    assert.equal(r.optInAda.body.text, "You're a greeter in training. Your Greeter Badge is in your pack. Greet alongside a full greeter, or help new players, to graduate.");
+    assert.equal(r.optInAda.body.trainee, true);
+    assert.equal(r.optInAgain, 200);
+    assert.equal(r.optInSeed.body.text, "You're a greeter. Your Greeter Badge is in your pack: unmute it to be called when a new player needs you.");
+    assert.equal(r.optInSeed.body.graduated, true);
+    assert.deepEqual(r.grs, { ada: 't', seed: 'f', bea: '' });
+  });
+
+  it('only a token the realtime server signed, for the signed-in rater, never one\'s own character', () => {
+    assert.equal(r.token.forged.code, 'groddle_greet_token');
+    assert.equal(r.token.expired.code, 'groddle_greet_token');
+    assert.equal(r.token.garbage.code, 'groddle_greet_token');
+    assert.equal(r.token['other rater'].status, 403);
+    assert.equal(r.token['own other character'].status, 403);
+    assert.equal(r.token['bad rating'].code, 'groddle_greet_rating');
+  });
+
+  it('records a greet, rates it once, and three Great!s graduate a trainee', () => {
+    assert.deepEqual(r.rate.record.body, { status: 'recorded', greeter: { id: 940, name: 'Zz Ada' }, graduated: false, removed: false });
+    assert.equal(r.rate['record again'], 'already');
+    assert.equal(r.rate.rate.body.status, 'rated');
+    assert.equal(r.rate['rate again'], 'already', 'one rating a token');
+    assert.equal(r.rate['after one'].great, 1);
+    assert.equal(r.rate.mentor.graduated, false, 'a full greeter\'s Great! counts');
+    assert.equal(r.rate.third.graduated, true, 'a new player\'s third Great! graduates her');
+    assert.equal(r.rate['after three'].graduated, 1);
+    assert.equal(r.rate.state.trainee, false);
+    assert.equal(r.rate.fourth, false, 'graduates once');
+  });
+
+  it('three Meh.s with fewer Great!s take the badge for 30 days; a seed keeps it', () => {
+    assert.equal(r.meh.one, false);
+    assert.equal(r.meh.two, false);
+    assert.equal(r.meh.three.removed, true);
+    assert.deepEqual(r.meh.row, { opted: 0, graduated: 0, great: 1, meh: 3, barred_why: 'meh', barred: 1 });
+    assert.equal(r.meh.state.why, 'barred');
+    assert.match(r.meh.state.text, /^You can be a greeter again on [A-Z][a-z]+ \d{1,2}\.$/);
+    const days = (r.meh.state.barredUntil - Date.now() / 1000) / 86400;
+    assert.ok(days > 29.9 && days <= 30.01, `about 30 days (${days})`);
+    assert.equal(r.meh.optIn.code, 'groddle_greeter_barred');
+    assert.equal(r.meh.gr, '');
+    assert.equal(r.seedMeh.opted, 1, 'Austin\'s characters are never removed automatically');
+  });
+
+  it('opting out keeps the counts and graduation', () => {
+    assert.equal(r.optOut.text, "You've stopped being a greeter. Thank you for all you did!");
+    assert.equal(r.optOut.opted, false);
+    assert.equal(r.afterOut.gr, '');
+    assert.equal(r.afterOut.row.great, 4);
+    assert.equal(r.optBackIn, true);
+  });
+});
