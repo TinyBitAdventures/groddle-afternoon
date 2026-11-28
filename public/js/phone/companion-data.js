@@ -36,9 +36,11 @@ export const DEVICE_KEY = 'groddle-play-device';
 
 /**
  * sessionStorage: "1" lets the next load of the game page through the phone gate, once (the gate
- * removes it). A phone sees this page first on every load, a reload included (Austin 2026-11-13).
+ * removes it). PLAYING_KEY: a reload while playing stays in the game (#767).
  */
 export const PLAY_ONCE_KEY = 'groddle-play-once';
+
+export const PLAYING_KEY = 'groddle-playing';
 
 /** With storage blocked, Play the game carries this hash instead; the gate strips it from the address. */
 export const PLAY_ONCE_HASH = '#play';

@@ -40,7 +40,7 @@ import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-for
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
 import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=3c805cc4';
 import { PICTURE_TEXT, REPORT_PICTURES, convertPicture, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=fe05b74d';
-import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=78b7629a';
+import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=78b7629a';
 
 const doc = globalThis.document;
 // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the status bar's fade (phone.css --safe-t).
@@ -77,9 +77,10 @@ function storeSet(value) {
  * The way into the full game, at the top of the page (experimental phone play, 2026-11-12: players
  * missed it at the bottom), with the other choice beside it: stay for reports, mail and friends
  * (Austin 2026-11-13: both choices plain at a glance). On a phone, Play the game opens the game for
- * that one load (sessionStorage PLAY_ONCE_KEY, the gate removes it), so a reload comes back here.
+ * that load (PLAY_ONCE_KEY); PLAYING_KEY (#767) ends here.
  */
 function mountPlay(host) {
+  try { sessionStorage.removeItem(PLAYING_KEY); } catch { /* blocked */ }
   const play = el('section', { class: 'pc-card pc-play', 'aria-label': T.playTitle });
   play.append(el('h2', { class: 'pc-play-title' }, T.playTitle));
   const full = el('p', { class: 'pc-full' });

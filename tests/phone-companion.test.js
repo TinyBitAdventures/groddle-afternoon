@@ -24,6 +24,7 @@ import {
   PHONE_TEXT,
   PLAY_ONCE_HASH,
   PLAY_ONCE_KEY,
+  PLAYING_KEY,
   createPresenceApi,
   fitPhoto,
   friendsView,
@@ -68,6 +69,7 @@ function runGate(script, { ua, touch = 0, fine = true, coarse = false, screen = 
   const sessionStore = {
     getItem: (k) => { if (storageThrows) throw new Error('SecurityError'); return sess.has(k) ? sess.get(k) : null; },
     removeItem: (k) => { if (storageThrows) throw new Error('SecurityError'); sess.delete(k); },
+    setItem: (k, v) => { if (storageThrows) throw new Error('SecurityError'); sess.set(k, String(v)); },
   };
   const window = {
     navigator: { userAgent: ua, maxTouchPoints: touch },
@@ -146,7 +148,7 @@ describe('the phone gate on /play/ and /play/online/', () => {
     assert.ok(runGate(script, { ua: UA.iphone, touch: 5, fine: false, storageThrows: true }).to, 'blocked storage still guesses');
   });
 
-  it('Play the game lets ONE load through: the gate removes the flag, so a reload shows the phone page again', () => {
+  it('Play the game lets the game load; the flag is used up and the tab is marked as playing', () => {
     assert.equal(PLAY_ONCE_KEY, 'groddle-play-once');
     assert.match(script, new RegExp(`'${PLAY_ONCE_KEY}'`));
     const session = new Map([[PLAY_ONCE_KEY, '1']]);
@@ -155,11 +157,34 @@ describe('the phone gate on /play/ and /play/online/', () => {
     assert.equal(first.to, null, 'the load after Play the game is the game');
     assert.equal(first.window.GRODDLE_DEVICE, 'phone');
     assert.equal(session.has(PLAY_ONCE_KEY), false, 'used up');
-    assert.equal(runGate(script, iphone).to, 'https://groddle.localhost/play/phone/', 'a reload goes to the phone page');
+    assert.equal(session.get(PLAYING_KEY), '1', 'this tab is playing');
     // A computer never spends it (it plays anyway).
     const left = new Map([[PLAY_ONCE_KEY, '1']]);
     assert.equal(runGate(script, { ua: UA.mac, session: left }).to, null);
     assert.equal(left.has(PLAY_ONCE_KEY), true);
+  });
+
+  it('#767: a reload while playing goes back into the game; a first visit or a new tab sees the phone page', () => {
+    assert.equal(PLAYING_KEY, 'groddle-playing');
+    assert.match(script, new RegExp(`'${PLAYING_KEY}'`));
+    const session = new Map([[PLAY_ONCE_KEY, '1']]);
+    const iphone = { ua: UA.iphone, touch: 5, fine: false, coarse: true, screen: [393, 852], session };
+    assert.equal(runGate(script, iphone).to, null, 'Play the game');
+    // iOS reloading a tab it pushed out of memory, or the game's own reloads (Update ready, Play here,
+    // save alerts, the character switcher): the same tab, the same sessionStorage.
+    assert.equal(runGate(script, iphone).to, null, 'a reload stays in the game');
+    assert.equal(runGate(script, { ...iphone, path: '/play/online/', search: '?char=2' }).to, null, 'the character switcher too');
+    assert.equal(session.get(PLAYING_KEY), '1');
+    // A new tab or a first visit: its own empty sessionStorage.
+    assert.equal(runGate(script, { ...iphone, session: new Map() }).to, 'https://groddle.localhost/play/phone/', 'a new tab sees the phone page');
+    // Storage blocked: #play lets that one load through and nothing marks the tab.
+    assert.ok(runGate(script, { ...iphone, session: undefined, storageThrows: true }).to, 'blocked storage: the phone page again');
+  });
+
+  it('#767: the phone page ends the playing mark, so coming back to it and on to the game asks again', () => {
+    const page = read('js/phone/companion.js');
+    const mount = page.slice(page.indexOf('function mountPlay(host) {'), page.indexOf('function mountNote('));
+    assert.match(mount, /sessionStorage\.removeItem\(PLAYING_KEY\)/);
   });
 
   it('with storage blocked, Play the game carries #play, which the gate strips from the address', () => {
