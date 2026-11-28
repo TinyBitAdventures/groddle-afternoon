@@ -23,8 +23,12 @@
  *    doors_up[N-1].x and leads to doors_down[N].x, floor_N_down the other
  *    way, so the two Doors of a pair keep their own x (report #634).
  *  - quests/job_proto_door.js: "Build a New Floor", "Build a new floor in
- *    your home!", "Contribute Planks - 100 needed!", completion "You built a
- *    new floor in your home!".
+ *    your home!", completion "You built a new floor in your home!". Its
+ *    "Contribute Planks - 100 needed!" never stood: quest.js onJobStart
+ *    (1245-1290) wrote homes_get_expand_costs `floor` over it when the
+ *    project started (one Wall Segment and one Urth Block a segment of width,
+ *    Girders, Construction Tool work; more for the third floor: js/home-costs.js
+ *    floorBuildCost; report #766). floorJobClass is that job.
  *  - locations/inc_homes.js homes_can_add_door (418-428): never in a Tower,
  *    only on the top floor, only while homes_can_add_floor (319-322: floors
  *    left under MAX_FLOORS, no unfinished job_proto_door,
@@ -35,9 +39,10 @@
  *    and ceiling the old top floor's. homes_extend (133-150) adds a segment
  *    to every floor; homes_get_expand_costs (2511-2622) charges num_floors
  *    Wall Segments a segment (with Urth Blocks and Girders on two and three
- *    floors) and refunds num_floors times on un-expand (G1334: here what the
- *    expansion took, home-decor.js unexpandRefund); houses_extend refuses
- *    while a floor is being built (busy_adding_floor).
+ *    floors: js/home-costs.js wallExpandItems) and refunds num_floors times on
+ *    un-expand (G1334: here what the expansion took, and #766 the segment's
+ *    share of the upper floors, home-costs.js unexpandItems); houses_extend
+ *    refuses while a floor is being built (busy_adding_floor).
  *  - config_base.js home_limits MAX_FLOORS 3 ("R2: 2, R3: 3").
  *
  * Remake decisions:
@@ -61,13 +66,77 @@
  */
 
 import { HOME_LIMITS } from './homes-catalog.js?v=0367f90f';
-import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=3a84d959';
+import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=3bbed045';
+import { floorBuildCost, wallExpandItems } from './home-costs.js?v=2cb5f406';
+
+export { floorBuildCost, wallExpandItems };
 
 export const DOOR_CLASS = 'furniture_door';
 export const DOOR_JOB = 'job_proto_door';
 export const MAX_FLOORS = HOME_LIMITS.MAX_FLOORS;
 /** onContainerChanged: job_class_ids { in_order: 1, delay_seconds: 60 }. */
 export const DOOR_JOB_PHASES = Object.freeze([Object.freeze({ classTsid: DOOR_JOB, order: 1, delaySeconds: 60, label: 'Build a New Floor' })]);
+
+/** The class of the next floor's project on a house of `floors` floors and `innerWalls` segments. */
+export function floorJobClassId(floors, innerWalls) {
+  return `${DOOR_JOB}_f${floors + 1}_w${innerWalls}`;
+}
+
+/** Each class's name and base cost (items/*.js name_plural, name_single, base_cost). */
+const FLOOR_PROTOS = Object.freeze({
+  wall_segment: { plural: 'Wall Segments', baseCost: 2500 },
+  grade_aa_earth_block: { plural: 'Urth Blocks', baseCost: 150 },
+  girder: { plural: 'Girders', baseCost: 1500 },
+  construction_tool: { single: 'Construction Tool', baseCost: 500 },
+});
+
+/**
+ * quest.js onJobStart (1245-1290): job_proto_door with its requirements made from
+ * homes_get_expand_costs `floor` (js/home-costs.js floorBuildCost), one per item ("Contribute
+ * Wall Segments - 5 needed!") and one for the Construction Tool work (energy 5, wear 3,
+ * "construct"). `base` is the catalog's job_proto_door (its title, words and rewards).
+ */
+export function floorJobClass(floors, innerWalls, base = {}) {
+  const cost = floorBuildCost(floors, innerWalls);
+  const requirements = [];
+  for (const [cls, num] of Object.entries(cost.items)) {
+    const proto = FLOOR_PROTOS[cls];
+    requirements.push({ id: `r${requirements.length}`, bucket: '1', group: 1, type: 'item', classId: cls, num, baseCost: proto.baseCost, desc: `Contribute ${proto.plural} - ${num} needed!` });
+  }
+  for (const [cls, num] of Object.entries(cost.work)) {
+    const proto = FLOOR_PROTOS[cls];
+    requirements.push({ id: `r${requirements.length}`, bucket: '1', group: 1, type: 'work', classId: cls, classIds: [cls], num, baseCost: proto.baseCost, energy: 5, wear: 3, verb: 'construct', verbPast: 'constructed', desc: `Contribute work - ${num} units needed with a ${proto.single}` });
+  }
+  return {
+    type: 5,
+    title: base.title || 'Build a New Floor',
+    desc: base.desc || 'Build a new floor in your home!',
+    completion: base.completion || DOOR_TEXT.built,
+    requirements,
+    rewards: base.rewards || {},
+    performance: base.performance || {},
+    performancePercent: 0,
+    performanceCutoff: 0,
+    blockers: [],
+    hireOnly: [],
+  };
+}
+
+/**
+ * The pending Door's project phases, priced for the house as it stands (the width cannot change
+ * while it is open: quoteHouseExpansion `locked`). `legacy`: a project something was already put
+ * into before #766 keeps the 100 Planks it started with.
+ */
+export function doorJobPhases(fs, ground, { legacy = false } = {}) {
+  if (legacy) return DOOR_JOB_PHASES.map((p) => ({ ...p }));
+  return [{ ...DOOR_JOB_PHASES[0], classTsid: floorJobClassId(floorCount(fs), ground.wallSegments - 2) }];
+}
+
+/** What the next floor of the house as it stands costs: { items, work } (floorBuildCost), or null at the top. */
+export function nextFloorCost(fs, ground) {
+  if (floorCount(fs) >= MAX_FLOORS) return null;
+  return floorBuildCost(floorCount(fs), ground.wallSegments - 2);
+}
 
 export const DOOR_TEXT = Object.freeze({
   cantPickUp: "You can't pick up placed doors.",
@@ -288,28 +357,6 @@ export function addFloor(fs, ground) {
   return { ok: true, floor: link.floor + 1, link: { ...link }, decor: next };
 }
 
-/**
- * homes_get_expand_costs `wall`: num_floors Wall Segments for the next
- * segment; on two floors also an Urth Block and, every fourth wall, a
- * Girder; on three floors three Urth Blocks and two Girders every fourth
- * wall (three every eighth). `innerWalls` is cfg.floors[0].length (the
- * segments between the end caps).
- */
-export function wallExpandItems(floors, innerWalls) {
-  const items = { wall_segment: floors };
-  const next = innerWalls + 1;
-  if (floors === 2) {
-    items.grade_aa_earth_block = 1;
-    if (next % 4 === 0) items.girder = 1;
-  }
-  if (floors === 3) {
-    items.grade_aa_earth_block = 3;
-    if (next % 4 === 0) items.girder = 2;
-    if (next % 8 === 0) items.girder = 3;
-  }
-  return items;
-}
-
 /** houses_extend on every floor: quote, then (ok) the items it takes. */
 export function quoteHouseExpansion(fs, ground, inv = {}) {
   const floors = floorCount(fs);
@@ -396,10 +443,13 @@ export function expandHouseFloors(fs, ground, inv = {}) {
   return { ok: true, items: quote.items, wallSegments: ground.wallSegments };
 }
 
-/** homes_get_expand_costs `unexpand`: G1334, what the last expansion took, once for the house (home-decor.js unexpandRefund). */
+/**
+ * homes_get_expand_costs `unexpand`: G1334, what the last expansion took, and #766 that segment's
+ * share of the upper floors, once for the house (home-decor.js unexpandRefund).
+ */
 export function quoteHouseUnexpand(fs, ground) {
   if (fs.pending) return { ok: false, reason: 'locked', items: {}, msg: DOOR_TEXT.locked };
-  const one = quoteInteriorUnexpand(ground);
+  const one = quoteInteriorUnexpand(ground, floorCount(fs));
   if (!one.ok) return one;
   return { ...one, floors: floorCount(fs) };
 }
@@ -413,8 +463,8 @@ export function unexpandHouseFloors(fs, ground, inv = {}) {
   if (!quote.ok) return quote;
   let out = null;
   for (const state of [ground, ...fs.upper]) {
-    // The refund is the ground floor's record, paid once.
-    const res = unexpandInterior(state, state === ground ? inv : {});
+    // The refund is the ground floor's record and the floors' shares, paid once.
+    const res = unexpandInterior(state, state === ground ? inv : {}, state === ground ? floorCount(fs) : 1);
     if (state === ground) out = res;
   }
   // Each end of a link follows its own Door (#634: the two Doors may stand at different x).

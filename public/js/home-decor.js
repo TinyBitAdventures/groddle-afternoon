@@ -55,6 +55,7 @@ import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furnitur
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=2842bcc0';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, normalizeContents, storagePickupLock } from './home-storage.js?v=17bf7f79';
 import { stackMaxOf } from './pack-slots.js?v=38e4aea5';
+import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=2cb5f406';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -1027,10 +1028,13 @@ export function expandInterior(state, inv = {}) {
  * it (`paid`, by the width the expansion made: expandHouseFloors records it).
  * A segment past the starting seven with no record (expanded before this) gives
  * one Wall Segment, the least an expansion ever cost; a segment the house came
- * with gives nothing. The site banks the same (groddle-afternoon-site
- * LedgerMath built), so the refund stands in the ledger.
+ * with gives nothing. #766 (Austin 2026-11-28): on a house with upper floors it
+ * also gives back that segment's share of each floor its record does not hold
+ * (js/home-costs.js unexpandItems): what the width really cost. The site banks
+ * the same (groddle-afternoon-site LedgerMath built), so the refund stands in
+ * the ledger.
  */
-const PAID_CLASSES = Object.freeze(['wall_segment', 'grade_aa_earth_block', 'girder']);
+const PAID_CLASSES = HOUSE_COST_CLASSES;
 
 function normalizePaid(raw, wallSegments) {
   const out = {};
@@ -1048,12 +1052,10 @@ function normalizePaid(raw, wallSegments) {
   return out;
 }
 
-/** What un-expanding the house as it stands gives back (see above). */
-export function unexpandRefund(state) {
+/** What un-expanding the house as it stands, on `floors` floors, gives back (see above). */
+export function unexpandRefund(state, floors = 1) {
   const w = Math.floor(finite(state?.wallSegments, HOME_LIMITS.START_WALL_SEGMENTS));
-  const row = state?.paid?.[w];
-  if (row && typeof row === 'object') return { ...row };
-  return w > HOME_LIMITS.START_WALL_SEGMENTS ? { wall_segment: 1 } : {};
+  return unexpandItems(w, floors, state?.paid?.[w] || null);
 }
 
 /** expandHouseFloors: what this expansion took, kept for its un-expand. */
@@ -1077,11 +1079,12 @@ export const UNEXPAND_TEXT = Object.freeze({
   noRefund: 'This wall segment came with the house, so nothing is refunded.',
 });
 
-export function quoteInteriorUnexpand(state) {
+/** `floors`: the house's floors (its upper floors' shares come back too, #766). */
+export function quoteInteriorUnexpand(state, floors = 1) {
   const inner = Math.max(0, Math.floor(finite(state?.wallSegments, HOME_LIMITS.START_WALL_SEGMENTS)) - 2);
   const count = state?.layout === 'tower' ? 0 : Math.max(0, inner - (HOME_LIMITS.MIN_WALL_SEGMENTS - 2));
   if (!count) return { ok: false, reason: 'min', count: 0, items: {}, msg: UNEXPAND_TEXT.min };
-  return { ok: true, count, items: unexpandRefund(state) };
+  return { ok: true, count, items: unexpandRefund(state, floors) };
 }
 
 /**
@@ -1089,8 +1092,8 @@ export function quoteInteriorUnexpand(state) {
  * wallpaper with it: the second-to-last swatch is dropped), and everything
  * standing in the last 300 px moves 150 px left. Returns the refund.
  */
-export function unexpandInterior(state, inv = {}) {
-  const quote = quoteInteriorUnexpand(state);
+export function unexpandInterior(state, inv = {}, floors = 1) {
+  const quote = quoteInteriorUnexpand(state, floors);
   if (!quote.ok) return quote;
   const edge = interiorWidth(state) - 300;
   if (state.paid) {

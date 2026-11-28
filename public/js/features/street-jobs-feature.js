@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=3bbee0e3';
 import { listRecipesProducing } from '../making.js?v=4d75f062';
 import { GIANTS } from '../shrines.js?v=378cb742';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=87a5abf3';
+import { teleportationFeature } from './teleportation-feature.js?v=3ff7df2e';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -189,8 +189,10 @@ const FLORA_ART = Object.freeze({
 const FLORA_COUNT = 6;
 /** items/include/jobs.js acceptJobWork 369-373: work stops only when you leave the street. */
 const LEFT_TEXT = 'You left the location.';
+/** The Door's Build a New Floor: job_proto_door, or the class js/home-floors.js floorJobClass priced for the house (#766). */
+const isDoorJob = (cls) => cls === 'job_proto_door' || String(cls || '').startsWith('job_proto_door_f');
 /** quest.js onJobComplete 1652-1656: these type 5 jobs count no cultivation_projects_restored. */
-const NOT_A_RESTORATION = (cls) => cls === 'job_proto_door' || cls === 'job_cult_tower' || String(cls || '').startsWith('job_tower_floor_');
+const NOT_A_RESTORATION = (cls) => isDoorJob(cls) || cls === 'job_cult_tower' || String(cls || '').startsWith('job_tower_floor_');
 
 let catalog = null;
 let streetIndex = null;
@@ -1335,7 +1337,7 @@ function finishRestore(engine, jobId, job, def, out) {
   if (!NOT_A_RESTORATION(cls) && (!shared(jobId) || out?.finisher === true)) engine.achievement(`cultivation_projects_restored:${jobId}`, 1);
   const text = `The ${name} restoration project ${where} has completed.${xp ? ` Since you contributed, you got ${xp.toLocaleString()} imagination.` : ''}`;
   // quest.js 1734: the Door's Build a New Floor sends no completion line.
-  if (cls !== 'job_proto_door') engine.pushActivity(text);
+  if (!isDoorJob(cls)) engine.pushActivity(text);
   let after = '';
   try {
     after = hooks?.onDone?.(engine, { jobId, out, job }) || '';
@@ -1343,7 +1345,7 @@ function finishRestore(engine, jobId, job, def, out) {
     console.warn('restore onDone', err);
   }
   const done = plainText(def.completion || '');
-  if (cls === 'job_proto_door') return { title: name, steps: [{ text: [done, after].filter(Boolean).join(' ') || name, response: 'OK' }] };
+  if (isDoorJob(cls)) return { title: name, steps: [{ text: [done, after].filter(Boolean).join(' ') || name, response: 'OK' }] };
   const steps = [{ text, response: 'View Rewards' }];
   steps.push({ text: [done, after].filter(Boolean).join(' '), response: 'OK' });
   return { title: `${name} restored`, steps };
@@ -3903,6 +3905,8 @@ export const projectApi = {
   },
   status: (jobId) => (catalog && catalog.jobs[jobId] ? jobStatus(state, catalog, jobId, Date.now(), opts()) : null),
   inProgress: (jobId) => jobInProgress(state, jobId),
+  /** What has been put into each requirement of the project's saved row (a copy; {} when none). */
+  got: (jobId) => ({ ...(state.jobs[jobId]?.got || {}) }),
   /** quest.js get_status 1012: how far along by base cost, as the bubble and the dialog's bar read it. */
   percent(jobId) {
     if (!catalog?.jobs?.[jobId]) return 0;

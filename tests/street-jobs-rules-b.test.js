@@ -16,7 +16,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=43646756';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=370b5338';
 import {
   findWork,
   jobRewardsText,
@@ -36,6 +36,7 @@ import {
   noWorkingToolMsg,
 } from '../public/js/street-jobs.js?v=e175c7e5';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
+import { floorJobClass } from '../public/js/home-floors.js?v=a9da5830';
 import { soloTerms } from '../public/js/street-jobs-solo.js?v=32f2a093';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -318,6 +319,22 @@ describe('the board in play', () => {
     assert.equal(counters.some(([n]) => n.startsWith('cultivation_projects_restored')), false);
     assert.doesNotMatch(JSON.stringify(awards.at(-1)), /restoration project/);
     projectApi.unregister('home-door-1', { dropRow: true });
+
+    // #766: the Door's project priced for its house (quest.js onJobStart, js/home-floors.js floorJobClass) is the Door too.
+    const priced = 'job_proto_door_f2_w5';
+    projectApi.register('home-door-2', { kind: 'restore', title: 'Build a New Floor', label: 'Your house', phases: [{ classTsid: priced, order: 1, delaySeconds: 60, label: 'Build a New Floor' }], divisor: 1, rewardMultiplier: 1, classes: { [priced]: floorJobClass(1, 5, catalog.classes.job_proto_door) } }, { onDone: () => 'Your second floor is ready.' });
+    assert.deepEqual(projectApi.requirements('home-door-2').map((r) => [r.type, r.classId, r.need]), [['item', 'wall_segment', 5], ['item', 'grade_aa_earth_block', 5], ['item', 'girder', 1], ['work', 'construction_tool', 10]]);
+    state.jobs['home-door-2'] = { phase: 0, got: { r0: 5, r1: 5, r3: 10 }, mine: {}, hired: {}, startedAt: 1, readyAt: 0, doneAt: 0, option: null };
+    assert.deepEqual(projectApi.got('home-door-2'), { r0: 5, r1: 5, r3: 10 });
+    engine.inv.girder = 1;
+    counters.length = 0;
+    projectApi.open(engine, 'home-door-2');
+    button('give').fire('click');
+    assert.ok(state.jobs['home-door-2'].doneAt, 'built');
+    assert.equal(engine.inv.girder || 0, 0);
+    assert.equal(counters.some(([n]) => n.startsWith('cultivation_projects_restored')), false, 'not a restoration');
+    assert.doesNotMatch(JSON.stringify(awards.at(-1)), /restoration project/);
+    projectApi.unregister('home-door-2', { dropRow: true });
   });
 
   it('online: a helper of an earlier phase only gets the end card with each phase\'s share', async () => {

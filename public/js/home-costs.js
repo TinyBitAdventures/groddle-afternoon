@@ -1,0 +1,150 @@
+/**
+ * What growing a house costs, and what un-expanding it gives back (pure rules: no Pixi, no DOM).
+ * The one source for the price: js/home-floors.js charges it, js/home-decor.js refunds by it, and
+ * tools/build-home-machines.mjs writes the same table into the site's data/home-machines.json
+ * (houseCosts), which the site's ledger banks by (groddle-afternoon-site LedgerMath built).
+ *
+ * Source (glitch-GameServerJS, CC0): locations/inc_homes.js homes_get_expand_costs (2511-2622),
+ * `num_walls` cfg.floors[0].length (the segments between the end caps), `num_floors` the floors
+ * the house has:
+ *  - wall (2545-2563, players/inc_houses.js houses_extend 1401-1450 takes it at once, no project):
+ *    num_floors Wall Segments; on two floors one Urth Block and, when the new segment is every
+ *    fourth, a Girder; on three floors three Urth Blocks and two Girders every fourth (three every
+ *    eighth). Widening a house that has upper floors costs per floor: that is this.
+ *  - floor (2570-2593): one Wall Segment and one Urth Block per segment of width, floor(w/4)
+ *    Girders, and 10 units of Construction Tool work (WORK_FOR_FLOOR_TWO); the third floor two Urth
+ *    Blocks per segment, floor(w/4) + floor(w/8) Girders and 15 units (WORK_FOR_FLOOR_THREE).
+ *    quests/quest.js onJobStart (1245-1290) writes these over job_proto_door's 100 Planks when the
+ *    Door's project starts (UPGRADES_ARE_FREE is false in config_base.js 228). Report #766: the
+ *    remake had kept the 100 Planks, so a house cost far more built floors first.
+ *  Glitch's two prices fit: a segment's wall price on n floors is its ground price plus its share
+ *  of each upper floor's price (floorColumnShare), so a house costs the same whichever order it
+ *  was built in.
+ *
+ * Un-expand (Austin 2026-11-28, #766): un-expanding gives back what that segment really cost on the
+ * floors the house has, its share of the upper floors included. G1334 (Austin 2026-11-27: "refund
+ * only what the player spent") keeps the ground part: what that expansion took (the house's `paid`
+ * record, js/home-decor.js), one Wall Segment for a segment past the starting seven with no record,
+ * nothing for a segment the house came with. Glitch refunded a fixed parts set instead (2600-2621).
+ */
+
+import { HOME_LIMITS } from './homes-catalog.js?v=0367f90f';
+
+/** The classes a house's walls and floors are paid in. */
+export const HOUSE_COST_CLASSES = Object.freeze(['wall_segment', 'grade_aa_earth_block', 'girder']);
+
+/** inc_homes.js 2527-2528: WORK_FOR_FLOOR_TWO, WORK_FOR_FLOOR_THREE (Construction Tool units). */
+export const FLOOR_WORK = Object.freeze({ 2: 10, 3: 15 });
+export const FLOOR_WORK_TOOL = 'construction_tool';
+
+const whole = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0);
+
+/**
+ * homes_get_expand_costs `wall`: the next segment on `floors` floors, `innerWalls` the segments
+ * between the end caps before it.
+ */
+export function wallExpandItems(floors, innerWalls) {
+  const items = { wall_segment: floors };
+  const next = innerWalls + 1;
+  if (floors === 2) {
+    items.grade_aa_earth_block = 1;
+    if (next % 4 === 0) items.girder = 1;
+  }
+  if (floors === 3) {
+    items.grade_aa_earth_block = 3;
+    if (next % 4 === 0) items.girder = 2;
+    if (next % 8 === 0) items.girder = 3;
+  }
+  return items;
+}
+
+/**
+ * homes_get_expand_costs `floor`: what the next floor of a house of `floors` floors (1 or 2) and
+ * `innerWalls` segments between the end caps takes: { items, work: { construction_tool: units } }.
+ * A count of 0 is left out.
+ */
+export function floorBuildCost(floors, innerWalls) {
+  const w = whole(innerWalls);
+  const items = { wall_segment: w, grade_aa_earth_block: w, girder: Math.floor(w / 4) };
+  let work = FLOOR_WORK[2];
+  if (floors === 2) {
+    items.grade_aa_earth_block *= 2;
+    items.girder += Math.floor(w / 8);
+    work = FLOOR_WORK[3];
+  }
+  for (const cls of HOUSE_COST_CLASSES) if (!items[cls]) delete items[cls];
+  return { items, work: { [FLOOR_WORK_TOOL]: work } };
+}
+
+/** a - b, class by class, the positive counts. */
+function less(a, b) {
+  const out = {};
+  for (const cls of HOUSE_COST_CLASSES) {
+    const n = (a[cls] || 0) - (b[cls] || 0);
+    if (n > 0) out[cls] = n;
+  }
+  return out;
+}
+
+function addTo(out, items) {
+  for (const [cls, n] of Object.entries(items)) out[cls] = (out[cls] || 0) + n;
+  return out;
+}
+
+/**
+ * Segment `column`'s share (1 is the first segment between the end caps) of floor `floor`'s price
+ * (2 or 3): what that floor costs on a house `column` segments wide more than on one a segment
+ * narrower. The shares of a floor's segments add up to its price.
+ */
+export function floorColumnShare(floor, column) {
+  if (floor < 2 || floor > HOME_LIMITS.MAX_FLOORS || column < 1) return {};
+  return less(floorBuildCost(floor - 1, column).items, floorBuildCost(floor - 1, column - 1).items);
+}
+
+/**
+ * Un-expanding a house of `wallSegments` (end caps included) on `floors` floors: what its last
+ * segment gives back. `paid` is what its expansion took (the ground floor's record, or null): a
+ * record from a house of m floors (its m Wall Segments) already holds the shares of floors 2..m.
+ */
+export function unexpandItems(wallSegments, floors, paid = null) {
+  const w = whole(wallSegments);
+  const column = w - 2;
+  const out = {};
+  let paidFloors = 1;
+  const row = paid && typeof paid === 'object' ? paid : null;
+  if (row && HOUSE_COST_CLASSES.some((cls) => whole(row[cls]) > 0)) {
+    for (const cls of HOUSE_COST_CLASSES) if (whole(row[cls]) > 0) out[cls] = whole(row[cls]);
+    paidFloors = Math.max(1, Math.min(HOME_LIMITS.MAX_FLOORS, whole(row.wall_segment) || 1));
+  } else if (w > HOME_LIMITS.START_WALL_SEGMENTS) {
+    out.wall_segment = 1;
+  }
+  const n = Math.max(1, Math.min(HOME_LIMITS.MAX_FLOORS, whole(floors) || 1));
+  for (let f = paidFloors + 1; f <= n; f += 1) addTo(out, floorColumnShare(f, column));
+  return out;
+}
+
+/**
+ * The table the site's ledger reads (tools/build-home-machines.mjs houseCosts): for each floor
+ * count and width (inner segments, minimum to maximum) the wall price, for one
+ * and two floors the next floor's items, and each segment's share of floors 2 and 3.
+ */
+export function houseCostTable() {
+  const lo = HOME_LIMITS.MIN_WALL_SEGMENTS - 2;
+  const hi = HOME_LIMITS.MAX_WALL_SEGMENTS - 2;
+  const wall = {};
+  const floor = {};
+  const share = {};
+  for (let f = 1; f <= HOME_LIMITS.MAX_FLOORS; f += 1) {
+    wall[f] = {};
+    for (let inner = lo; inner <= hi; inner += 1) wall[f][inner] = wallExpandItems(f, inner);
+    if (f < HOME_LIMITS.MAX_FLOORS) {
+      floor[f] = {};
+      for (let inner = lo; inner <= hi; inner += 1) floor[f][inner] = floorBuildCost(f, inner).items;
+    }
+    if (f > 1) {
+      share[f] = {};
+      for (let column = 1; column <= hi; column += 1) share[f][column] = floorColumnShare(f, column);
+    }
+  }
+  return { wall, floor, share };
+}

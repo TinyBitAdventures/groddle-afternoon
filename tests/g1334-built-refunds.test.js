@@ -23,8 +23,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { createHomeDecorState, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior } from '../public/js/home-decor.js?v=3a84d959';
-import { createFloorsState, floorCount, expandHouseFloors, quoteHouseUnexpand, unexpandHouseFloors, wallExpandItems } from '../public/js/home-floors.js?v=73a434ce';
+import { createHomeDecorState, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior } from '../public/js/home-decor.js?v=3bbed045';
+import { floorBuildCost, floorColumnShare } from '../public/js/home-costs.js?v=2cb5f406';
+import { createFloorsState, floorCount, expandHouseFloors, quoteHouseUnexpand, unexpandHouseFloors, wallExpandItems } from '../public/js/home-floors.js?v=a9da5830';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -167,6 +168,34 @@ describe('G1334 site: what comes back from something built stands, never more th
       none(k, 2);
       assert.equal(w(k, 2).budget, w(k, 0).budget, k);
       assert.deepEqual(w(k, 2).items, w(k, 0).items, k);
+    }
+  });
+
+  it('#766: a second floor built for Glitch\'s price banks the segment\'s share, and un-expanding gives it back outside the budget', () => {
+    for (let i = 1; i <= 4; i += 1) none('floorBuild', i);
+    assert.deepEqual(w('floorBuild', 4).items, { grade_aa_earth_block: 1, wall_segment: 1 });
+    assert.equal(w('floorBuild', 4).budget, w('floorBuild', 3).budget, 'outside the budget (FAILED before: the budget paid for it)');
+  });
+
+  it('#766: a long-time player\'s three-floor house (floors built for Planks) un-expands one segment and keeps 3 Wall Segments and 3 Urth Blocks, outside the budget', () => {
+    assert.equal(r.floorLegacy.seeded, 'migrated');
+    none('floorLegacy', 1);
+    assert.equal(w('floorLegacy', 1).budget, w('floorLegacy', 0).budget, 'FAILED before: the Urth Blocks came from the budget');
+  });
+
+  it('#766: a write claiming more than the house can give back does not get it free', () => {
+    assert.ok(w('floorForged', 1).budget < w('floorForged', 0).budget || Object.keys(w('floorForged', 1).clamped.items).length > 0, JSON.stringify(w('floorForged', 1)));
+  });
+
+  it('#766: the site\'s floor prices and shares are the game\'s (floorBuildCost, floorColumnShare)', () => {
+    assert.ok(r.floorCost && r.floorShare, 'LedgerMath::floorCost, floorShare');
+    for (const [key, items] of Object.entries(r.floorCost)) {
+      const [f, inner] = key.split(':').map(Number);
+      assert.deepEqual(items, floorBuildCost(f, inner).items, key);
+    }
+    for (const [key, items] of Object.entries(r.floorShare)) {
+      const [f, col] = key.split(':').map(Number);
+      assert.deepEqual(Array.isArray(items) ? {} : items, floorColumnShare(f, col), key);
     }
   });
 

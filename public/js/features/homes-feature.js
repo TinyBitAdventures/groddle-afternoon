@@ -43,15 +43,16 @@
  *     &homeyardstyle=<GSJS interior key> sets the yard style once, free.
  *
  * Floors (register G153, js/home-floors.js): a Door (furniture_door.js) set
- * down on the top floor opens Build a New Floor (job_proto_door, 100 Planks,
- * through projectApi); finishing it adds a floor (homes_add_floor_at) with a
+ * down on the top floor opens Build a New Floor (job_proto_door priced for the
+ * house as quest.js onJobStart priced it: Wall Segments, Urth Blocks, Girders
+ * and Construction Tool work by its width, #766; through projectApi); finishing it adds a floor (homes_add_floor_at) with a
  * Door down at the same x, up to three floors. Each floor is its own room
  * (as the Tower's are) and the Doors are the way between; Expand and
  * Un-expand work on every floor at once. A placed Door is never picked up but
  * slides along its own floor at its own y, and the Door on the other floor
  * then leads to where it stands (#634, main.js doFurnitureMove 7051-7106). QA:
  *     ?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&homefloordemo=door
- *     (a Door in storage, 100 Planks, Decorate open; =build places it and
+ *     (a Door in storage, the next floor's materials and a Construction Tool, Decorate open; =build places it and
  *     fills the project, =up also goes upstairs). Canvas: homeFloor,
  *     homeFloors, homeDoorPending, homeDoorLast.
  *
@@ -162,7 +163,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=3a84d959';
+} from '../home-decor.js?v=3bbed045';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=649b111e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=4b244ef4';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f563b304';
@@ -233,7 +234,7 @@ import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=5436aa09';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=4858876d';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4636e02b';
 import { fadeInNewNear } from '../poof-fade.js?v=4ab8e805';
-import { projectApi } from './street-jobs-feature.js?v=43646756';
+import { projectApi } from './street-jobs-feature.js?v=370b5338';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=fda80f2a';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=bb25bdcc';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=5d3594e4';
@@ -299,6 +300,7 @@ import {
   doorArtKey,
   doorDestination,
   doorJobId,
+  doorJobPhases,
   doorLiftCheck,
   doorMoveAt,
   doorPlaceCheck,
@@ -308,14 +310,16 @@ import {
   expandRowStatus,
   floorCount,
   floorDecor,
+  floorJobClass,
   houseExpandView,
   itemsText,
+  nextFloorCost,
   noteDoorPlaced,
   quoteHouseExpansion,
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=73a434ce';
+} from '../home-floors.js?v=a9da5830';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=6319b91a';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -324,7 +328,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse } from '../home-house.js?v=3c88c47c';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=20aaba5c';
 import { YARD_WALL_DX } from '../yard-wander.js?v=4ffe7423';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=6910cf08';
+import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=4e8aac29';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -8094,10 +8098,11 @@ function demoFurniture(engine) {
 }
 
 /**
- * QA (G153): &homefloordemo=door puts a Door in furniture storage and 100
- * Planks in the pack and opens Decorate on the ground floor; =built also
+ * QA (G153): &homefloordemo=door puts a Door in furniture storage and the
+ * next floor's materials (#766) and a Construction Tool in the pack and opens Decorate on the ground floor; =built also
  * builds the second floor at once (a Door at room x 600 and its floor); =built3 the third too
- * (=built3up then stands on the second floor).
+ * (=built3up then stands on the second floor); =open (#766) sets the Door down at room x 600 and
+ * opens its Build a New Floor project, priced for the house (&homesegments= for another width).
  */
 let floorDemoDone = false;
 function floorDemo(engine) {
@@ -8124,9 +8129,24 @@ function floorDemo(engine) {
   if (floorCount(floors) === 1 && !floors.pending && !decor.placed.some((row) => row.classTsid === DOOR_CLASS)) {
     houseDecor.storage[DOOR_CLASS] = Math.max(1, houseDecor.storage[DOOR_CLASS] || 0);
   }
-  engine.inv.plank = Math.max(100, engine.inv.plank || 0);
+  // #766: what the next floor takes (quest.js onJobStart), and a Construction Tool for its work.
+  for (const [cls, n] of Object.entries(nextFloorCost(floors, houseDecor)?.items || {})) engine.inv[cls] = Math.max(n, engine.inv[cls] || 0);
+  if (!engine.inv.construction_tool) engine.inv.construction_tool = 1;
   engine.refreshPack?.();
   engine.updateHud?.();
+  if (want === 'open' && floorCount(floors) === 1 && !floors.pending) {
+    houseDecor.storage[DOOR_CLASS] = Math.max(0, (houseDecor.storage[DOOR_CLASS] || 0) - 1);
+    houseDecor.placed.push({ id: houseDecor.nextId++, classTsid: DOOR_CLASS, slot: 'floor', x: 600, y: floorRestY(DOOR_CLASS), facingRight: true, z: 1, on: null });
+    noteDoorPlaced(floors, 0, houseDecor.nextId - 1);
+    doorLast = 'demo:open';
+    engine.save();
+    // After the room is drawn again (a street clear closes the project panel).
+    setTimeout(async () => {
+      await engine.refreshHomeScene?.();
+      if (await registerDoorJob(engine)) projectApi.open(engine, doorJobId(floors));
+    }, 0);
+    return;
+  }
   doorLast = 'demo:door';
   setMode(engine, 'decorate');
 }
@@ -9066,12 +9086,19 @@ function registerDoorJob(engine) {
     if (doorJobId(floors) !== jobId) return false;
     if (projectApi.registered(jobId)) return true;
     const cls = projectApi.catalog()?.classes?.[DOOR_JOB_PHASES[0].classTsid];
+    // #766: quest.js onJobStart priced the floor by the house (js/home-floors.js floorJobClass). A
+    // project something was put into under the old 100 Planks keeps them.
+    const got = projectApi.got(jobId);
+    const legacy = (cls?.requirements || []).some((r) => (Number(got[r.id]) || 0) > 0);
+    const phases = doorJobPhases(floors, houseDecor, { legacy });
+    const own = legacy ? {} : { [phases[0].classTsid]: floorJobClass(floorCount(floors), houseDecor.wallSegments - 2, cls || {}) };
     return projectApi.register(jobId, {
       kind: 'restore',
       title: cls?.title || 'Build a New Floor',
       label: 'Your house',
       desc: cls?.desc || '',
-      phases: DOOR_JOB_PHASES.map((p) => ({ ...p })),
+      phases,
+      classes: own,
       // A home project is sized for its owner: the source amounts.
       divisor: 1,
       rewardMultiplier: 1,

@@ -31,9 +31,9 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=071203fc';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=33bd7064';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=0dba5774';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=73a434ce';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a9da5830';
 import { CULTIVATION_CLASSES } from '../../public/js/homes-catalog.js?v=0367f90f';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=3a84d959';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=3bbed045';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=70169933';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=1bdfd77c';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -45,6 +45,8 @@ const PUB = join(root, 'public');
 const json = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));
 /** A file of the game's (under public/) says these words, exactly. */
 const says = (rel, ...words) => { const text = readFileSync(join(PUB, rel), 'utf8'); return words.every((w) => text.includes(w)); };
+/** #766: what the Door's project asks for on a house of `floors` floors and `inner` segments (classId -> count). */
+const floorReqs = (floors, inner) => Object.fromEntries(floorJobClass(floors, inner, json('assets/content/street-jobs.json').classes[DOOR_JOB]).requirements.map((r) => [r.classId, r.num]));
 /** The stores (encyclopedia data) that sell `id`. */
 const sellers = (d, test) => [...d.entries.values()].filter((e) => e.section === 'stores' && (e.shop?.offers || []).some((o) => test(o.classTsid))).map((e) => e.key);
 
@@ -231,7 +233,8 @@ export const GUIDES = [
    * 4. House floors and Doors. Glitch: items/furniture_door.js (base_cost 2,500; canDropAt only where
    * the house can add a door; onContainerChanged opens job_proto_door; canPickup 531-534 "You can't
    * pick up placed doors." once the project has started or the floor is built; onJobComplete
-   * homes_add_floor_at), quests/job_proto_door.js (100 Planks), locations/inc_homes.js
+   * homes_add_floor_at), quests/job_proto_door.js (its 100 Planks never stood: quest.js onJobStart
+   * 1245-1290 priced the floor by homes_get_expand_costs `floor`, #766), locations/inc_homes.js
    * homes_can_add_door 418-428 (top floor only), homes_get_expand_costs 2511-2622, config_base.js
    * MAX_FLOORS 3; catalog_recipes.js recipe 260 (the Door); main.js doFurnitureMove 7051-7106 (a
    * placed Door slides along its own floor at its own y, and the other floor's Door then leads to
@@ -245,7 +248,7 @@ export const GUIDES = [
     slug: 'house-floors',
     question: 'How do I add a floor to my house, and can I move the Doors?',
     short: 'House floors and Doors',
-    answer: 'Set a Door down on the top floor of your house: that starts the Build a New Floor project, and 100 Planks finish it.',
+    answer: 'Set a Door down on the top floor of your house: that starts the Build a New Floor project. It takes Wall Segments, Urth Blocks and Girders by how wide your house is, and some work with a Construction Tool.',
     icon: 'item:furniture_door',
     words: 'add floor floors house upstairs new floor build a new floor door doors move door',
     queries: ['add a floor', 'move door', 'house floor', 'new floor', 'upstairs'],
@@ -253,7 +256,8 @@ export const GUIDES = [
       { h: 'Adding a floor', steps: [
         'Get a Door. No vendor sells one: make it with a [[item:construction_tool]] from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]. The recipe needs [[skills:engineering_1]] and [[skills:furnituremaking_2]].',
         'In your house, set the Door down on your top floor. That starts the Build a New Floor project.',
-        'Bring 100 [[item:plank|Planks]] to the project.',
+        'Bring what it asks for: one [[item:wall_segment]] and one [[item:grade_aa_earth_block]] for each wall segment your house is wide, a [[item:girder]] for every four, and 10 units of work with a [[item:construction_tool]]. The third floor takes 2 Urth Blocks a segment, a Girder more for every eight, and 15 units of work.',
+        'A house costs the same whichever you build first, the floors or the width.',
         'When it is done, the Door is the way up, and a Door down stands in the same place on the new floor. A house can have up to 3 floors.',
       ] },
       { h: 'Can I move a Door?', list: [
@@ -263,12 +267,28 @@ export const GUIDES = [
       ] },
       { h: 'Making the house wider', p: [
         'Expanding works on every floor at once, so each new wall segment takes one [[item:wall_segment]] per floor. On two floors it also takes an [[item:grade_aa_earth_block]]; on three floors, 3 of them. Every fourth segment on more than one floor also takes [[item:girder|Girders]].',
+        'Un-expanding gives back what that wall segment cost, its share of the upper floors too.',
       ] },
     ],
     covers: () => ['item:furniture_door'],
     facts: [
-      { say: '100 Planks finish it', ok: () => { const r = json('assets/content/quests.json')[DOOR_JOB]?.requirements?.[0]; return r?.classId === 'plank' && r.num === 100; } },
-      { say: 'Bring 100', ok: () => json('assets/content/quests.json')[DOOR_JOB]?.requirements?.[0]?.num === 100 },
+      // #766: quest.js onJobStart, js/home-floors.js floorJobClass (tests/r766-floor-cost-order.test.js).
+      { say: 'It takes Wall Segments, Urth Blocks and Girders by how wide your house is', ok: () => { const a = floorReqs(1, 5); const b = floorReqs(1, 9); return a.wall_segment === 5 && b.wall_segment === 9 && a.grade_aa_earth_block === 5 && a.girder === 1; } },
+      { say: 'one [[item:wall_segment]] and one [[item:grade_aa_earth_block]] for each wall segment your house is wide, a [[item:girder]] for every four, and 10 units of work', ok: () => { const r = floorReqs(1, 12); return r.wall_segment === 12 && r.grade_aa_earth_block === 12 && r.girder === 3 && r.construction_tool === 10; } },
+      { say: 'The third floor takes 2 Urth Blocks a segment, a Girder more for every eight, and 15 units of work', ok: () => { const r = floorReqs(2, 16); return r.grade_aa_earth_block === 32 && r.girder === 6 && r.construction_tool === 15; } },
+      { say: 'A house costs the same whichever you build first', ok: () => {
+        let a = 0;
+        let b = 0;
+        for (let w = 5; w < 18; w += 1) { a += wallExpandItems(3, w).wall_segment; b += wallExpandItems(1, w).wall_segment; }
+        return 2 * 5 + a === b + 2 * 18 && floorReqs(1, 18).wall_segment === 18;
+      } },
+      { say: 'Un-expanding gives back what that wall segment cost, its share of the upper floors too', ok: () => {
+        const fs = createFloorsState();
+        fs.upper.push(createHomeDecorState({ wallSegments: 12 }), createHomeDecorState({ wallSegments: 12 }));
+        const ground = createHomeDecorState({ wallSegments: 12 });
+        const back = quoteHouseUnexpand(fs, ground).items;
+        return back.wall_segment === 3 && back.grade_aa_earth_block === 3;
+      } },
       { say: 'No vendor sells one', ok: (d) => sellers(d, (id) => id === 'furniture_door').length === 0 },
       { say: 'from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]', ok: () => {
         const q = Object.fromEntries((doorRecipe()?.inputs || []).map((i) => [i.classTsid, i.qty]));

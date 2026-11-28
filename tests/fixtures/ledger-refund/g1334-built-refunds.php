@@ -42,15 +42,16 @@ function connect(string $host, string $user, string $pass, ?string $db = null): 
 
 /**
  * A save: $inv the pack; $o the rest: walls (the house's wall segments, every floor), upper (floors
- * above the ground), gnomes / icons / poles (how many set down), work (supply's machine work).
+ * above the ground), pending (#766: a Door's floor project open), paid (the ground floor's
+ * expansion records), gnomes / icons / poles (how many set down), work (supply's machine work).
  */
 function state(array $inv, array $o = []): array
 {
     $walls = $o['walls'] ?? 7;
     $floor = static fn (): array => ['wallSegments' => $walls, 'placed' => [], 'storage' => (object) []];
     $features = ['homes' => [
-        'decor' => $floor(),
-        'floors' => ['upper' => array_map(static fn () => $floor(), range(1, $o['upper'] ?? 0) ?: []), 'links' => []],
+        'decor' => $floor() + (isset($o['paid']) ? ['paid' => $o['paid']] : []),
+        'floors' => ['upper' => array_map(static fn () => $floor(), range(1, $o['upper'] ?? 0) ?: []), 'links' => [], 'pending' => !empty($o['pending']) ? ['floor' => $o['upper'] ?? 0, 'id' => 9] : null],
     ]];
     if (($o['upper'] ?? 0) === 0) {
         $features['homes']['floors']['upper'] = [];
@@ -101,6 +102,7 @@ try {
 
     $ws = 'wall_segment';
     $urth = 'grade_aa_earth_block';
+    $girder = 'girder';
     $parts = ['machine_stand' => 1, 'fuelmaker_case' => 1, 'fuelmaker_core' => 1, 'blockmaker_engine' => 1];
     $fuel = ['condition' => ['fuelmaker' => [['remaining' => 50]]]];
     $glitch = ['wood_post' => 2, 'board' => 6, 'barnacle_talc' => 8, 'beam' => 1, 'girder' => 1];
@@ -137,6 +139,28 @@ try {
             state(['fuelmaker' => 1]) + ['tools' => $fuel],
             state([], ['work' => ['kind' => 'disassemble', 'machine' => 'fuelmaker', 'ms' => 6000, 'readyAt' => 1]]),
             state($parts),
+        ]],
+        // #766: a new character builds its second floor at seven segments for Glitch's price (5 Wall
+        // Segments, 5 Urth Blocks, a Girder, put in while the project is open), then un-expands to six:
+        // the segment's share of the second floor comes back.
+        'floorBuild' => [null, 0, [
+            state([$ws => 5, $urth => 5, $girder => 1], ['walls' => 7]),
+            state([$ws => 2, $urth => 2], ['walls' => 7, 'pending' => true]),
+            state([], ['walls' => 7, 'pending' => true]),
+            state([], ['walls' => 7, 'upper' => 1]),
+            state([$ws => 1, $urth => 1], ['walls' => 6, 'upper' => 1]),
+        ]],
+        // #766: a long-time player's three-floor house of twelve segments (floors built for Planks, no
+        // records) un-expands one: the segment on three floors, 3 Wall Segments and 3 Urth Blocks.
+        'floorLegacy' => [state([], ['walls' => 12, 'upper' => 2]), 0, [
+            state([], ['walls' => 12, 'upper' => 2]),
+            state([$ws => 3, $urth => 3], ['walls' => 11, 'upper' => 2]),
+        ]],
+        // #766: the same house with a record from one floor for its last segment, and a forged write
+        // claiming far more than any un-expand gives: only what the house can give back stands free.
+        'floorForged' => [state([], ['walls' => 8, 'upper' => 2, 'paid' => ['8' => [$ws => 1]]]), 0, [
+            state([], ['walls' => 8, 'upper' => 2, 'paid' => ['8' => [$ws => 1]]]),
+            state([$ws => 9, $urth => 9, $girder => 9], ['walls' => 7, 'upper' => 2]),
         ]],
         // A Fuelmaker the save names with no parts spent for it, taken apart.
         'forged' => [null, 0, [
@@ -183,6 +207,19 @@ try {
             $rows[] = ['clamped' => $w['clamped'], 'text' => $w['text'], 'budget' => $budget($u), 'items' => (object) $ledger->peek($u)['items']];
         }
         $out[$key] = ['seeded' => (string) $db->value('SELECT seeded FROM ' . $db->table(Ledger::TABLE) . ' WHERE user_id = ?', [$u]), 'writes' => $rows];
+    }
+    // #766: the site's floor prices and shares (the game's table), for every floor count and width.
+    if (method_exists(\Groddle\Minn\LedgerMath::class, 'floorCost')) {
+        foreach ([1, 2] as $f) {
+            foreach (range(4, 18) as $inner) {
+                $out['floorCost']["{$f}:{$inner}"] = \Groddle\Minn\LedgerMath::floorCost($f, $inner);
+            }
+        }
+        foreach ([2, 3] as $f) {
+            foreach (range(1, 18) as $col) {
+                $out['floorShare']["{$f}:{$col}"] = \Groddle\Minn\LedgerMath::floorShare($f, $col);
+            }
+        }
     }
     // The site's copy of the game's wallExpandItems, for every floor count and width.
     if (method_exists(\Groddle\Minn\LedgerMath::class, 'wallCost')) {

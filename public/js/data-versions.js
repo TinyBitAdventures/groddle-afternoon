@@ -11056,7 +11056,7 @@
       "encyclopedia/facts/buffs.json": "455b9612",
       "encyclopedia/facts/feats.json": "9bbb54e3",
       "encyclopedia/facts/giants.json": "700ac43f",
-      "encyclopedia/facts/how.json": "3595a096",
+      "encyclopedia/facts/how.json": "de786af6",
       "encyclopedia/facts/imagination.json": "d8d04582",
       "encyclopedia/facts/people.json": "9c4bf127",
       "encyclopedia/facts/places.json": "e40a34d9",
