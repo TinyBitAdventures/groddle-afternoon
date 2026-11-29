@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4130,
+  "commits": 4132,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "Lighter fog and smoky haze, denser flurries in the weather preview"
+   },
    {
     "date": "2026-11-29",
     "kind": "new",
@@ -2931,11 +2936,6 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "The pack's slots stay put: a gap stays where a bag or stack left, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Symphonious Maximus's glow orbs play drums when you touch them"
    }
   ]
  },
