@@ -215,6 +215,8 @@ import { groupHallStreetFeature } from './group-hall-street-feature.js?v=59e2a49
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=6713dc8a'; FEATURES.push(communityMapFeature);
 import { chickenScareFeature } from './chicken-scare-feature.js?v=d328298a'; FEATURES.push(chickenScareFeature);
+// The Giant's Gut lets you out with a BURP (location.js 289-299).
+import { gutBurpFeature } from './gut-burp-feature.js?v=b1c2944a'; FEATURES.push(gutBurpFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=38c675d9'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
