@@ -11,6 +11,7 @@
  * hub, then placements overall (spec 6.4). Facets: layer role, art set, used in this hub, animated,
  * size class and never placed.
  */
+import { PLAYER_ART_ORIGIN, playerArtUrl, shownArtName } from './player-art.js?v=f7426e2d';
 
 export const ROLES = Object.freeze(['sky', 'bg', 'middleground', 'middleplus', 'foreground']);
 export const SIZES = Object.freeze([
@@ -148,17 +149,20 @@ export function facetCounts(rows, query = '', opts = {}) {
 }
 
 /**
- * PURE: the zone's new art as picker rows: every assets{} row with origin "new" and a stored
- * file. Its drawn size is half its 2x file (as the library's are drawn), its role the one intake
+ * PURE: the zone's new art as picker rows: every assets{} row with origin "new" (an administrator's
+ * intake) or "player" (a player's own upload, community maps phase A+) and a stored file. Its drawn size is half its 2x file (as the library's are drawn), its role the one intake
  * was told (when the row says).
  */
-export function newArtRows(assets) {
+export function newArtRows(assets, { draft = '' } = {}) {
   const out = [];
   for (const [name, a] of Object.entries(assets || {})) {
-    if (a?.origin !== 'new' || !/^[0-9a-f]{64}$/.test(a.sha256 || '')) continue;
+    const player = a?.origin === PLAYER_ART_ORIGIN;
+    if ((a?.origin !== 'new' && !player) || !/^[0-9a-f]{64}$/.test(a.sha256 || '')) continue;
     const size2 = a.w && a.h ? [a.w, a.h] : null;
     out.push({
       name,
+      // A player's own art shows its own name (gz_u12_mossy_stone is "mossy_stone") and comes from the players' route.
+      ...(player ? { label: shownArtName(name), url: playerArtUrl(a.sha256, draft), origin: PLAYER_ART_ORIGIN } : {}),
       family: 'gz',
       bundle: NEW_ART_BUNDLE,
       size2,
@@ -175,8 +179,9 @@ export function newArtRows(assets) {
   return out;
 }
 
-/** PURE: the thumbnail URL of a row: the library's 2x WebP, or a new art's stored file. */
+/** PURE: the thumbnail URL of a row: the library's 2x WebP, or a new art's (or a player's own art's) stored file. */
 export function thumbUrl(row) {
+  if (row?.bundle === NEW_ART_BUNDLE && row.url) return row.url;
   if (row?.bundle === NEW_ART_BUNDLE && row.sha256) return `/builder-art/${row.sha256}`;
   return `assets/decos/groddle/${encodeURIComponent(row?.name || '')}.webp`;
 }

@@ -4,7 +4,9 @@
  * (js/builder/editor.js); the rules live here so the admin builder at /console/builder/ stays as it is.
  *
  * What player mode leaves out, and where the site refuses it again (BuilderOps' player allowlist):
- * - new art (gz_, the intake form): library art only (deco-catalog.json, tinyspeck-cc0 rows);
+ * - new art from outside the map (gz_, the admin intake form): a map uses library art
+ *   (deco-catalog.json, tinyspeck-cc0 rows) and, since phase A+, art its owner uploaded into it
+ *   (origin `player`, gz_u<id>_<name>, js/builder/player-art.js and editor-player-art.js);
  * - ways in from shipped streets (edit.add, edit.remove), the hub and the hub map (hub.set,
  *   hubmap.set): a player map keeps the reserved hub 899, named after the map;
  * - roads out of the map: signpost arms (and doors) lead only to the map's own streets;
@@ -16,8 +18,9 @@
  *
  * Play-testing opens /play/?mapdraft=<id>&street=<key>[&streetx=&streety=] (js/builder/draft-play.js).
  */
-import { streetRows } from './api.js?v=60c5fe32';
+import { streetRows } from './api.js?v=c91d917f';
 import { hasBadWord } from '../word-filter.js?v=9a7a7ebb';
+import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=f7426e2d';
 
 /** The hub every player map sits in (plan 2.2; the schema's hubId is 1 to 4 digits). */
 export const PLAYER_HUB_ID = '899';
@@ -37,13 +40,20 @@ const WORDS = Object.freeze({
   'edit.remove': 'Community maps stay on their own: they cannot add a way in on Tiny Speck\'s streets.',
   'hub.set': 'A community map keeps its own hub.',
   'hubmap.set': 'A community map keeps its own hub.',
-  art: 'Community maps use art from the deco library only.',
+  art: 'A community map uses art from the deco library and art uploaded into this map.',
   out: 'That road leads out of the map. Signposts in a community map lead only to the map\'s own streets.',
   title: `Give the map a title of up to ${TITLE_MAX} characters, with no rude words.`,
 });
 
 /** New art's sprites and asset names (the builder's gz_ prefix, site PlayerMaps::newArt). */
 const isNewArt = (name) => typeof name === 'string' && name.startsWith('gz_');
+
+/** The map's own art: names of origin player in the zone, and any a batch sets first. */
+function ownArt(zone, ops) {
+  const out = new Set(Object.entries(zone?.assets || {}).filter(([n, a]) => a?.origin === PLAYER_ART_ORIGIN && isPlayerArtName(n)).map(([n]) => n));
+  for (const op of ops) if (op?.op === 'asset.set' && op.asset?.origin === PLAYER_ART_ORIGIN && isPlayerArtName(op.name)) out.add(op.name);
+  return out;
+}
 
 /** PURE: why a map title is refused, or '' (site PlayerMaps::titleRefused: no "glitch", no em dash, the word filter). */
 export function titleRefusal(title) {
@@ -81,22 +91,29 @@ function streetTargets(street) {
 
 /**
  * PURE: why player mode refuses this group of ops, or '' when it may go. Checks what the site's
- * allowlist checks: no ways in, hub or hub map, library art only, and no road out of the map.
+ * allowlist checks: no ways in, hub or hub map, library art or the map's own uploaded art only
+ * (the site also checks the upload is this owner's, in this draft), and no road out of the map.
  */
 export function playerRefusal(ops, zone) {
   const list = Array.isArray(ops) ? ops : [];
   const own = ownTsids(zone, list);
   const out = (tsid) => tsid && !own.has(tsid);
+  const art = ownArt(zone, list);
+  const foreign = (sprite) => isNewArt(sprite) && !art.has(sprite);
   for (const op of list) {
     const kind = op?.op;
     if (PLAYER_REFUSED_OPS.includes(kind)) return WORDS[kind];
-    if (kind === 'asset.set' && (isNewArt(op.name) || (op.asset != null && op.asset.origin !== LIBRARY_ORIGIN))) return WORDS.art;
-    if (kind === 'deco.add' && isNewArt(op.deco?.sprite)) return WORDS.art;
-    if (kind === 'deco.set' && isNewArt(op.set?.sprite)) return WORDS.art;
+    if (kind === 'asset.set') {
+      const mine = op.asset?.origin === PLAYER_ART_ORIGIN && isPlayerArtName(op.name);
+      const library = !isNewArt(op.name) && (op.asset == null || op.asset.origin === LIBRARY_ORIGIN);
+      if (!mine && !library && !(op.asset == null && art.has(op.name))) return WORDS.art;
+    }
+    if (kind === 'deco.add' && foreign(op.deco?.sprite)) return WORDS.art;
+    if (kind === 'deco.set' && foreign(op.set?.sprite)) return WORDS.art;
     if (kind === 'zone.set' && op.set && 'title' in op.set && titleRefusal(op.set.title)) return WORDS.title;
     if (kind === 'street.set' && op.set && 'hubId' in op.set && String(op.set.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
     if (kind === 'street.add' && op.draftStreet?.street && String(op.draftStreet.street.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
-    if (kind === 'street.add' && (op.draftStreet?.street?.layers || []).some((l) => (l?.decos || []).some((d) => isNewArt(d?.sprite)))) return WORDS.art;
+    if (kind === 'street.add' && (op.draftStreet?.street?.layers || []).some((l) => (l?.decos || []).some((d) => foreign(d?.sprite)))) return WORDS.art;
     if (kind === 'connect.add' && out(op.connect?.tsid)) return WORDS.out;
     if (kind === 'connect.set' && out(op.set?.tsid)) return WORDS.out;
     if (kind === 'signpost.add' && (op.signpost?.connects || []).some((c) => out(c?.tsid))) return WORDS.out;
@@ -192,13 +209,17 @@ export function createIdleSaver({ flush, ms = PLAYER_IDLE_MS, clock = globalThis
 /**
  * PURE: what the validator's worker needs to check a player's map as a community map
  * (js/builder/validate.js profile 'community'): the profile, the draft's basedOn (its forked street
- * keeps the shipped street's decos) and the street names on the player's other maps, lower case
- * (TXT-002). drafts: the maps/drafts list rows ({ id, basedOn, streets: [{ label }] }).
+ * keeps the shipped street's decos), the street names on the player's other maps, lower case
+ * (TXT-002), and the map's owner (its own art's gz_u<owner>_ names). drafts: the maps/drafts list
+ * rows ({ id, owner, basedOn, streets: [{ label }] }).
  */
 export function communityValidation({ drafts, id }) {
   const rows = Array.isArray(drafts) ? drafts : [];
   const own = rows.find((d) => d?.id === id);
   const ownLabels = rows.filter((d) => d?.id !== id).flatMap((d) => (Array.isArray(d?.streets) ? d.streets : []))
     .map((st) => String(st?.label || '').trim().toLowerCase()).filter(Boolean);
-  return { profile: 'community', ...(own?.basedOn ? { basedOn: own.basedOn } : {}), ownLabels };
+  // The map's owner (its own art is gz_u<owner>_...): the row's owner, else the id the server made (m<user id>-<hex>).
+  const owner = Number(own?.owner) || Number(/^m(\d+)-/.exec(String(id || ''))?.[1]) || 0;
+  const artUsage = own?.art && typeof own.art === 'object' ? { pieces: Number(own.art.pieces) || 0, bytes: Number(own.art.bytes) || 0 } : null;
+  return { profile: 'community', ...(own?.basedOn ? { basedOn: own.basedOn } : {}), ownLabels, ...(owner ? { owner } : {}), ...(artUsage ? { artUsage } : {}) };
 }

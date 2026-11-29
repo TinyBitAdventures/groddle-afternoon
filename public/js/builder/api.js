@@ -7,8 +7,10 @@
  * createMapsApi is the same client for players (community maps, phase A): the groddle/v1/maps/
  * routes (site src/PlayerMaps.php) with the session's nonce, never an admin route or a builder key.
  * The same methods with the admin routes' bodies and answers, plus me() and archive(); the server
- * picks a draft's id; new art is refused here; shipped streets come from the game's own
- * assets/streets/index.json.
+ * picks a draft's id; shipped streets come from the game's own assets/streets/index.json. Phase A+
+ * (scratchpad maps-art-share) adds upload() (a player's own art into their map, through the
+ * admin builder's intake checks; intake() is the same call, so the editor's one path serves both),
+ * share() (Shared with testers, on or off) and shared() (the maps shared with testers).
  */
 
 const ROOT = '/wp-json/groddle/v1/';
@@ -138,10 +140,25 @@ export function createMapsApi({ fetchImpl = (...a) => globalThis.fetch(...a), st
     }),
     archive: (id) => call(`${draftPath(id)}/archive`, { method: 'POST' }),
     play: (id) => call(`${draftPath(id)}/play`),
-    /** Community maps use the Tiny Speck deco library only (plan 2.2): no intake for players. */
-    intake: async () => {
-      throw Object.assign(new Error('Community maps use the deco library only.'), { status: 403, code: 'maps_no_new_art', data: {} });
+    /**
+     * A player's own art into their map (phase A+): POST maps/drafts/{id}/art {name, file2, file3?,
+     * cc0: true, tool?, prompt?, inputs?, role?}, run through the intake's checks exactly as the admin
+     * builder's. Answers {report, asset, op, kept, name, usage}: name is the stored gz_u<id>_<name>,
+     * op the asset.set to send through ops. A refusal throws: 422 builder_asset_refused with
+     * err.data.report (which check, and why), 413 maps_art_quota {usage}, 400 maps_art_cc0, ...
+     */
+    upload: (id, body) => call(`${draftPath(id)}/art`, { method: 'POST', body }),
+    /** The editor's upload path (the admin client's intake(body) with body.draft): the same call. */
+    intake(body) {
+      const { draft, ...rest } = body || {};
+      return this.upload(draft, rest);
     },
+    /** The map's uploads and what counts: {art: [{name, label, sha256, w, h, bytes, url, placed}], usage: {pieces, bytes}, artPieces, artMB}. */
+    art: (id) => call(`${draftPath(id)}/art`),
+    /** Shared with testers, on or off: POST maps/drafts/{id}/share or /unshare -> {id, shared, sharedAt}. */
+    share: (id, shared) => call(`${draftPath(id)}/${shared ? 'share' : 'unshare'}`, { method: 'POST' }),
+    /** The maps shared with testers, newest first: [{id, title, author: {id, name}, basedOn, streets: [{key, tsid, label}], updatedAt}]. */
+    shared: () => call('maps/shared').then((r) => (Array.isArray(r?.maps) ? r.maps : [])),
     /** The shipped streets, for "Start from a street": [{tsid, label, hub, hubId}]. */
     streets: async () => streetRows(await (streetIndex ? streetIndex() : fetchStreetIndex(fetchImpl))),
   };

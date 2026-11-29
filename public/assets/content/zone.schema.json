@@ -769,8 +769,8 @@
       "additionalProperties": false,
       "properties": {
         "origin": {
-          "description": "tinyspeck-cc0: the shipped deco library (public/assets/decos/groddle, tools/deco-pipeline/plan.json names its SWF). new: arrived through asset intake.",
-          "enum": ["tinyspeck-cc0", "new"]
+          "description": "tinyspeck-cc0: the shipped deco library (public/assets/decos/groddle, tools/deco-pipeline/plan.json names its SWF). new: arrived through asset intake. player: a player's own art in their community map (phase A+), uploaded through the same intake checks, named gz_u<user id>_<words>, licence CC0-1.0.",
+          "enum": ["tinyspeck-cc0", "new", "player"]
         },
         "licence": { "enum": ["CC0-1.0", "own-work-CC0", "ai-generated"] },
         "source": { "type": "string", "maxLength": 300, "description": "SWF bundle and symbol for library decos; for new art the maker and tool." },
@@ -793,6 +793,11 @@
         "intake": {
           "description": "The intake report id this asset passed.",
           "type": "string"
+        },
+        "bytes": {
+          "description": "The kept file's size in bytes (a player's art: its map holds at most PLAYER_LIMITS.artMB of them).",
+          "type": "integer",
+          "minimum": 0
         }
       }
     }

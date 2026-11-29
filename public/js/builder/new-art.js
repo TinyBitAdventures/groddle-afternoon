@@ -17,6 +17,8 @@
  * builds DOM with the element helper it is given).
  */
 
+import { PLAYER_ART_ORIGIN, playerArtUrl, playerArtProblems, artOwner } from './player-art.js?v=f7426e2d';
+
 export const LICENCE_POLICY = Object.freeze({
   licences: Object.freeze({
     'CC0-1.0': Object.freeze({ origin: 'tinyspeck-cc0', label: "CC0 1.0, Tiny Speck's library", requires: Object.freeze(['source']) }),
@@ -84,6 +86,15 @@ export function provenanceProblems(name, row, { library = null } = {}) {
  */
 export function provenanceRows(name, row) {
   if (!row) return [{ label: 'Provenance', value: 'None recorded. Bring the art in through asset intake.' }];
+  // A player's own art (community maps phase A+): CC0 1.0, dedicated by its maker at upload.
+  if (row.origin === PLAYER_ART_ORIGIN) {
+    const rows = [{ label: 'Licence', value: 'CC0 1.0, dedicated by its maker' }];
+    if (row.author) rows.push({ label: 'Made by', value: row.author });
+    if (row.tool) rows.push({ label: 'Made with', value: row.tool });
+    if (row.prompt) rows.push({ label: 'Prompt', value: row.prompt.length > 160 ? `${row.prompt.slice(0, 159)}…` : row.prompt });
+    if (row.w && row.h) rows.push({ label: 'Art file', value: `${row.w} by ${row.h}` });
+    return rows;
+  }
   const rule = LICENCE_POLICY.licences[row.licence];
   const rows = [{ label: 'Licence', value: rule ? rule.label : String(row.licence ?? 'none') }];
   if (row.author) rows.push({ label: row.licence === 'ai-generated' ? 'Made by (person)' : 'Made by', value: row.author });
@@ -105,31 +116,41 @@ export function provenanceSection(h, name, row, opts = {}) {
   if (!isNewArtName(name) && row?.origin !== 'new') return null;
   const list = h('dl', { class: 'builder-prov', 'data-builder-provenance': name });
   for (const { label, value } of provenanceRows(name, row)) list.append(h('dt', { text: label }), h('dd', { text: value }));
-  const problems = row ? provenanceProblems(name, row, opts) : [];
+  const player = row?.origin === PLAYER_ART_ORIGIN;
+  const problems = !row ? [] : player ? playerArtProblems(name, row, { owner: artOwner(name) }).map((message) => ({ message: `${message}.` })) : provenanceProblems(name, row, opts);
   return h('section', { class: 'builder-prov-wrap', 'aria-label': 'Provenance' },
-    h('h3', { class: 'builder-h3', text: 'New art' }), list,
+    h('h3', { class: 'builder-h3', text: player ? 'Your own art' : 'New art' }), list,
     ...problems.map((p) => h('p', { class: 'builder-sub builder-warn', role: 'note', text: p.message })));
 }
 
-/** PURE: the library names plus the zone's gz_ sprites that have a stored file (a new Set). */
+/** PURE: the library names plus the zone's gz_ sprites that have a stored file (a new Set): new art and a player's own art. */
 export function withNewArt(available, assets) {
   const out = new Set(available || []);
-  for (const [name, row] of Object.entries(assets || {})) if (isNewArtName(name) && row?.origin === 'new' && /^[0-9a-f]{64}$/.test(row.sha256 || '')) out.add(name);
+  for (const [name, row] of Object.entries(assets || {})) if (isNewArtName(name) && (row?.origin === 'new' || row?.origin === PLAYER_ART_ORIGIN) && /^[0-9a-f]{64}$/.test(row.sha256 || '')) out.add(name);
   return out;
 }
 
 const DECO_FILE = /(?:^|\/)assets\/decos\/groddle\/(gz_[a-z0-9_]+?)(?:@[\d.]+x)?\.(?:png|webp)(?:[?#].*)?$/;
 
-/** PURE: the site URL for a deco URL naming a gz_ sprite with a stored file, else null. */
-export function newArtUrl(url, assets) {
+/**
+ * PURE: the site URL for a deco URL naming a gz_ sprite with a stored file, else null: new art at
+ * /builder-art/<sha256> (administrators), a player's own art at the players' art route
+ * (js/builder/player-art.js playerArtUrl; `draft` names the map it is asked for).
+ */
+export function newArtUrl(url, assets, draft = '') {
   const m = DECO_FILE.exec(String(url || ''));
   if (!m) return null;
-  const sha = assets?.[m[1]]?.sha256;
-  return /^[0-9a-f]{64}$/.test(sha || '') ? `/builder-art/${sha}` : null;
+  const row = assets?.[m[1]];
+  const sha = row?.sha256;
+  if (!/^[0-9a-f]{64}$/.test(sha || '')) return null;
+  return row.origin === PLAYER_ART_ORIGIN ? playerArtUrl(sha, draft) : `/builder-art/${sha}`;
 }
 
-/** Routes gz_ deco URLs to /builder-art/<sha> in js/textures.js; `assets()` gives the open zone's assets{}. */
-export function installNewArt(textures, assets) {
+/**
+ * Routes gz_ deco URLs to their stored files in js/textures.js; `assets()` gives the open zone's
+ * assets{}, `draft()` (optional) the map's id for a player's art.
+ */
+export function installNewArt(textures, assets, draft = () => '') {
   // raw: back layers load their 2x files raw (street-render.js farUrl), and new art lives at /builder-art/ either way.
-  if (typeof textures?.addUrlRoute === 'function') textures.addUrlRoute('builder-new-art', (url) => newArtUrl(url, assets()), { raw: true });
+  if (typeof textures?.addUrlRoute === 'function') textures.addUrlRoute('builder-new-art', (url) => newArtUrl(url, assets(), draft()), { raw: true });
 }

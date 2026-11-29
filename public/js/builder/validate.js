@@ -28,13 +28,18 @@
  *   profiles     assets/content/style-profiles.json, for the STY rules (P5's js/builder/style-rules.js)
  *   profile      'community' for a player's map (community maps plan 2.5); default the admin builder
  *   ownLabels    Set of the street names on the player's other maps, lower case (TXT-002, community)
+ *   owner        the map's owner's user id (community): its own art is named gz_u<owner>_<words>
+ *   artUsage     the site's count of the map's own art, { pieces, bytes } (community, PRF-001)
  *   basedOn      the draft's basedOn {tsid, name, street} (community): that street keeps forkDecos
  *
  * The community profile (a player's map, solo only, never part of the world):
  *   - NAV-004 is off: a player's map is reached from its own page, not from Ur.
  *   - NAV-007 (error): an arm, a door or an edit that leads out of the map.
- *   - AST-008 (error): new art (any provenance row other than the CC0 deco library's), or a sprite
- *     not in the library.
+ *   - AST-008 (error): new art (any provenance row other than the CC0 deco library's or the map's
+ *     own art), or a sprite not in the library and not the map's own art. The map's own art (phase
+ *     A+, js/builder/player-art.js) is a row of origin `player`, named gz_u<owner id>_<words>,
+ *     licence CC0-1.0 with its author and kept file; ctx.owner (the map's owner's user id) holds it
+ *     to the owner's own uploads. Its pieces and kept MB use the player limits (PRF-001).
  *   - TXT-003: words the word filter catches (js/word-filter.js, the twin of the site's WordFilter.php):
  *     an error on the map's title, street and hub names and arm labels, a warning on a sign's words.
  *   - PHY-005 is a warning: the banner always offers the way back to the map maker.
@@ -48,10 +53,11 @@ import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rock
 import { jumpApex } from '../avatar-step.js?v=8415ee96';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=39310353';
-import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=29f0b13e';
+import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=e13c0169';
 import { postOffFloor, offFloorWords } from './posts.js?v=2ce1fa15';
 import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=f4254e96';
-import { PLAYER_LIMITS } from './limits.js?v=d60a2118';
+import { PLAYER_LIMITS } from './limits.js?v=f8eb9de1';
+import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=f7426e2d';
 import { hasBadWord } from '../word-filter.js?v=9a7a7ebb';
 
 export const RULES = Object.freeze({
@@ -530,7 +536,9 @@ export function validateZone(zone, ctx = {}) {
       for (const l of s.layers || []) for (const d of l.decos || []) {
         if (seen.has(d.sprite)) continue;
         seen.add(d.sprite);
-        const size = ctx.catalog.get(d.sprite)?.size2;
+        // A zone's own art (new art, a player's art) counts by its kept file's size.
+        const row = zone.assets?.[d.sprite];
+        const size = ctx.catalog.get(d.sprite)?.size2 || (row && row.origin !== 'tinyspeck-cc0' && row.w && row.h ? [row.w, row.h] : null);
         if (size) tex += size[0] * size[1] * 4;
       }
       if (tex > L.textureError) f('PRF-001', 'textures', `Its art needs about ${Math.round(tex / 1048576)} MB of texture memory (at most ${L.textureError / 1048576}).`, null, { bytes: tex });
@@ -712,23 +720,40 @@ export function validateZone(zone, ctx = {}) {
     }
   }
   for (const [name, a] of Object.entries(zone.assets || {})) {
+    // A player's own art (community maps, phase A+): CC0 1.0, its author, its kept file, the owner's.
+    if (community && a?.origin === PLAYER_ART_ORIGIN) {
+      const why = playerArtProblems(name, a, { owner: ctx.owner || 0 });
+      if (why.length) add('AST-004', null, `asset:${name}`, `${why.join('; ')}.`, null, { why }, 'Upload the art again through the Upload art panel.');
+      continue;
+    }
     // The licence policy (js/builder/new-art.js, tools/builder/licence-policy.json): CC0 1.0 only,
     // provenance complete, inputs CC0 or Austin's own.
     const why = provenanceProblems(name, a, { library: ctx.library || null }).map((p) => p.message.replace(/\.$/, ''));
     if (why.length) add('AST-004', null, `asset:${name}`, `${name}: ${why.join('; ')}.`, null, { why }, 'Complete the provenance (section 10 of the spec).');
   }
 
-  // AST-008: a player's map uses Tiny Speck's library only (no intake, no gz_ art, no AI art).
+  // AST-008: a player's map uses Tiny Speck's library and its own uploaded art only (no admin intake, no AI pipeline art).
   if (community) {
+    const own = (name, a) => isPlayerArt(name, a) && !playerArtProblems(name, a, { owner: ctx.owner || 0 }).length;
     for (const [name, a] of Object.entries(zone.assets || {})) {
-      if (a?.origin !== 'tinyspeck-cc0') add('AST-008', null, `asset:${name}`, `${name} is new art; a community map uses the library's art only.`, null, { sprite: name, origin: a?.origin ?? null }, 'Pick a deco from the library instead.');
+      if (a?.origin === PLAYER_ART_ORIGIN) continue; // AST-004 above checks the map's own art
+      if (a?.origin !== 'tinyspeck-cc0') add('AST-008', null, `asset:${name}`, `${name} is new art from outside this map; a community map uses the library's art and its own uploads only.`, null, { sprite: name, origin: a?.origin ?? null }, 'Pick a deco from the library, or upload your own art in the Upload art panel.');
     }
     if (ctx.library) {
       for (const name of used) {
-        if (zone.assets?.[name] && zone.assets[name].origin !== 'tinyspeck-cc0') continue;
-        if (!ctx.library.has(name) && !ctx.library.has(ctx.twins?.[name])) add('AST-008', null, `sprite:${name}`, `${name} is not in the library; a community map uses the library's art only.`, null, { sprite: name }, 'Pick a deco from the library instead.');
+        const a = zone.assets?.[name];
+        if (a && own(name, a)) continue;
+        // Another player's upload, or a library row naming a sprite the library lacks.
+        if ((a?.origin === PLAYER_ART_ORIGIN) || (!(a && a.origin !== 'tinyspeck-cc0') && !ctx.library.has(name) && !ctx.library.has(ctx.twins?.[name]))) {
+          add('AST-008', null, `sprite:${name}`, `${name} is not in the library or this map's own art.`, null, { sprite: name }, 'Pick a deco from the library, or upload your own art in the Upload art panel.');
+        }
       }
     }
+    // PRF-001: the map's own art, pieces and kept MB (js/builder/limits.js artPieces, artMB).
+    const q = artQuota(mapArtUsage(zone, ctx.artUsage || null));
+    const words = artQuotaWords(q);
+    if (q.pieces > q.maxPieces) add('PRF-001', null, 'art/pieces', `The map has ${words.pieces} of its own art (at most ${q.maxPieces}).`, null, { n: q.pieces, max: q.maxPieces }, 'Remove pieces it does not use.');
+    if (q.mb > q.maxMB) add('PRF-001', null, 'art/bytes', `The map's own art is ${words.mb} (at most ${q.maxMB} MB).`, null, { mb: q.mb, max: q.maxMB }, 'Remove pieces, or upload smaller files.');
     // NAV-007: an edit joins a shipped street to the map; a player's map is never part of the world.
     (Array.isArray(zone.edits) ? zone.edits : []).forEach((e, i) => {
       add('NAV-007', null, `edit/${i}`, `Edit ${i} adds a way in from ${labelOf(e?.tsid) || e?.tsid}; a community map is not joined to the world.`, null, { tsid: e?.tsid ?? null }, 'Remove the way in.');
