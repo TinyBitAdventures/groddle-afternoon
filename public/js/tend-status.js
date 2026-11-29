@@ -273,3 +273,29 @@ export function tendBubbleTextX() {
   const maskLeft = Math.trunc(TEND_BUBBLE.radius - TEND_BUBBLE.iconMask / 2);
   return maskLeft + TEND_BUBBLE.iconMask + TEND_BUBBLE.textGap;
 }
+
+/**
+ * Touch (Austin 2026-11-29: a phone has no mouse-over, so it gets the 2011 client's rule): for each
+ * item class, the nearest stack on screen that has a bubble shows it. The rule survives commented out
+ * in glitch-client LocationRenderer.as 1201-1227 (limitRenderingOfPcsAndStacks): one stack per class
+ * (stackWithAIVsShowingByItem), only worth_rendering stacks, the one with the smallest dist_sq_from_pc,
+ * a closer one taking over only when the shown one has no enabled bubble or the closer one has
+ * (hasEnabledAIVS). Rows: { target, classId, x, y, bubble, onScreen }; returns the chosen rows.
+ */
+export function nearestTendPerClass(rows = [], player = { x: 0, y: 0 }) {
+  const best = new Map();
+  const d2 = (r) => (r.x - player.x) ** 2 + (r.y - player.y) ** 2;
+  for (const r of rows) {
+    if (!r || r.onScreen === false || !r.bubble) continue;
+    const have = best.get(r.classId);
+    if (!have || d2(r) < d2(have)) best.set(r.classId, r);
+  }
+  return [...best.values()];
+}
+
+/** A device with no mouse-over (a phone, or a touch screen whose primary pointer cannot hover). */
+export function touchTendMode({ phone = false, hoverNone = false, forced = '' } = {}) {
+  if (forced === '1') return true;
+  if (forced === '0') return false;
+  return Boolean(phone || hoverNone);
+}

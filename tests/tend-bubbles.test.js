@@ -25,7 +25,9 @@ import {
   tendBubbleText,
   tendBubbleWidth,
   tendVerbStates,
-} from '../public/js/tend-status.js?v=6453eeb2';
+  nearestTendPerClass,
+  touchTendMode,
+} from '../public/js/tend-status.js?v=38a12db3';
 import { getVerbsFor } from '../public/content.js?v=cedc10bf';
 import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=8845dd4c';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
@@ -196,6 +198,34 @@ describe('tend bubbles: when they show', () => {
   it('draws at the client\'s size: a 26 px circle, opened to fit "Feed?"', () => {
     assert.equal(tendBubbleWidth(0, false), TEND_BUBBLE.radius * 2);
     assert.equal(tendBubbleWidth(30, true), 28 + 30 + 7);
+  });
+});
+
+describe('tend bubbles: touch (the 2011 rule, Austin 2026-11-29)', () => {
+  it('shows the nearest on-screen one of each class that has a bubble (LocationRenderer.as 1201-1227)', () => {
+    const b = { verb: 'pet' };
+    const rows = [
+      { classId: 'trant_bean', x: 900, y: 0, bubble: b, id: 'far bean' },
+      { classId: 'trant_bean', x: 120, y: 0, bubble: b, id: 'near bean' },
+      { classId: 'trant_bean', x: 20, y: 0, bubble: null, id: 'nearest bean, tended' },
+      { classId: 'npc_piggy', x: -300, y: 0, bubble: { verb: 'feed' }, id: 'piggy' },
+      { classId: 'npc_piggy', x: 10, y: 0, bubble: { verb: 'feed' }, onScreen: false, id: 'piggy off screen' },
+    ];
+    assert.deepEqual(nearestTendPerClass(rows, { x: 0, y: 0 }).map((r) => r.id).sort(), ['near bean', 'piggy']);
+  });
+
+  it('touch is a phone or a screen that cannot hover; the mouse keeps the 2012 rule', () => {
+    assert.equal(touchTendMode({ phone: true }), true);
+    assert.equal(touchTendMode({ hoverNone: true }), true);
+    assert.equal(touchTendMode({}), false);
+    assert.equal(touchTendMode({ phone: true, forced: '0' }), false);
+    assert.equal(touchTendMode({ forced: '1' }), true);
+  });
+
+  it('is in the inventions register with its ruling', () => {
+    const inv = JSON.parse(readFileSync(join(root, 'tools/inventions/inventions.json'), 'utf8'));
+    const e = inv.entries.find((x) => x.id === 'tend-bubbles-touch');
+    assert.equal(e?.ruling, 'Austin 2026-11-29');
   });
 });
 

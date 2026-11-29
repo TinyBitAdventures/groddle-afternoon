@@ -18,9 +18,16 @@
  *   street tree and a street Piggy (js/street-objects.js applyTreeState, applyPigState), so another
  *   player's watering takes the bubble away here as broadcastStatus did.
  *
- * QA: &tenddemo=tree|piggy|butterfly|chicken holds the bubble over the nearest one as if pointed at,
+ * - Touch (Austin 2026-11-29): a phone has no mouse-over, so it gets the 2011 client's rule, kept
+ *   commented out in LocationRenderer.as 1201-1227: for each class, the nearest stack on screen with
+ *   a bubble shows it (js/tend-status.js nearestTendPerClass), and a tap on the pill does the verb.
+ *   Same art, same hiding. The mouse keeps the 2012 rule.
+ *
+ * QA: &tendtouch=1|0 forces the touch or the mouse rule;
+ * &tenddemo=tree|piggy|butterfly|chicken holds the bubble over the nearest one as if pointed at,
  * &tendstate=thirsty|hungry|urgent|tended sets its state first, &tendopen=1 holds the pill open.
- * Canvas data: tendBubble (<class>:<verb>:red|plain, or empty), tendBubbleAt (x,y of the point),
+ * Canvas data: tendBubble (<class>:<verb>:red|plain of the first, or empty), tendBubbles (all shown,
+ * comma separated), tendMode (mouse|touch), tendBubbleAt (x,y of the point),
  * tendBubbleOpen, tendBubbleHidden (why none: off, speaking, focus, rooked, drawn, hover, none).
  */
 
@@ -31,8 +38,12 @@ import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=50ebbe5d';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
 import { highestAnimalKinshipRank } from '../animal-kinship.js?v=eaa3a6f2';
+import { isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
 import {
   LIVING_TRANTS,
+  TEND_STATUS_CLASSES,
+  nearestTendPerClass,
+  touchTendMode,
   TEND_ACTION_ICONS,
   TEND_BUBBLE,
   streetShowsTendBubbles,
@@ -40,30 +51,28 @@ import {
   tendBubbleShown,
   tendBubbleTextX,
   tendBubbleWidth,
-} from '../tend-status.js?v=6453eeb2';
+} from '../tend-status.js?v=38a12db3';
 import { homesFeature } from './homes-feature.js?v=847f3e10';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 
 /** How long the bubble stays after the mouse leaves the thing, the bubble and the strip above it. */
 const LINGER_MS = 300;
-/** How often the status is read again while the bubble is up (the server's broadcastStatus came on change). */
+/** How often the status is read again while a bubble is up (the server's broadcastStatus came on change). */
 const STATUS_EVERY_MS = 200;
+/** How often touch looks again for the nearest of each class (limitRenderingOfPcsAndStacks ran each frame). */
+const TOUCH_SCAN_MS = 400;
 const HEIGHT = TEND_BUBBLE.pointyY + TEND_BUBBLE.pointyWidth / 2;
 
 /** The refusal lines that mean the animal is sad (isSad: onStatus sends nothing). */
 const SAD_LINES = new Set([PIGGY_LINES.sad, ...Object.values(CROWD_SAD_REASONS).flatMap((r) => Object.values(r))]);
 
-let view = null;
-let shownFor = null;
-let bubble = null;
-let statusAt = 0;
+/** target -> { target, bubble, statusAt, view, open, overBody, overCatcher, overSince, closeAt } */
+const shown = new Map();
+let hoverFor = null;
 let hoverAt = 0;
-let overBody = false;
-let overCatcher = false;
-let overSince = 0;
-let closeAt = 0;
-let open = false;
+let touchPick = [];
+let touchScanAt = 0;
 let demo = null;
 let lastData = '';
 
@@ -71,6 +80,36 @@ const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Da
 
 function setData(engine, key, value) {
   engine.setData?.(key, value);
+}
+
+function touchMode(engine) {
+  let hoverNone = false;
+  try {
+    hoverNone = Boolean(globalThis.matchMedia?.('(hover: none)')?.matches);
+  } catch { /* no media queries */ }
+  return touchTendMode({ phone: isPhoneDevice(), hoverNone, forced: engine.param?.('tendtouch') || '' });
+}
+
+/**
+ * A box that holds the focus the way a Flash window did (focused_component not the main view): the
+ * quest and conversation boxes, a feature's own talk box (a crab's), any open modal or dialog.
+ */
+const FOCUS_BOXES = '#quest-dialogue:not([hidden]), #crab-talk:not([hidden]), .glitch-modal:not([hidden]), [role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])';
+let boxSeenAt = -1e9;
+let boxUp = false;
+function focusBoxUp(t) {
+  if (t - boxSeenAt < 150) return boxUp;
+  boxSeenAt = t;
+  boxUp = false;
+  try {
+    for (const el of document.querySelectorAll(FOCUS_BOXES)) {
+      if (el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden') {
+        boxUp = true;
+        break;
+      }
+    }
+  } catch { /* no document */ }
+  return boxUp;
 }
 
 function typing() {
@@ -89,6 +128,7 @@ function hiddenWhy(engine, target, hovered) {
     engine.busy?.({ ignoreHome: true, ignoreInstance: true }) ||
     engine.streetCardUp?.() ||
     engine.screenViewOpen?.() ||
+    focusBoxUp(nowMs()) ||
     typing()
   );
   const rooked = engine.query?.('tendBubblesHidden', engine) === true;
@@ -139,42 +179,39 @@ function rimShape(g, w, color) {
   return g;
 }
 
-function destroyView() {
-  if (view?.root && !view.root.destroyed) {
-    view.root.parent?.removeChild(view.root);
-    view.root.destroy({ children: true });
+function destroyEntry(e) {
+  if (e?.view?.root && !e.view.root.destroyed) {
+    e.view.root.parent?.removeChild(e.view.root);
+    e.view.root.destroy({ children: true });
   }
-  view = null;
-  overBody = false;
-  overCatcher = false;
-  open = false;
+  if (e) e.view = null;
 }
 
-function hide(engine, why) {
-  if (view?.root && !view.root.destroyed) view.root.visible = false;
-  overBody = false;
-  overCatcher = false;
-  open = false;
-  publish(engine, null, why);
+function clearAll() {
+  for (const e of shown.values()) destroyEntry(e);
+  shown.clear();
 }
 
-function publish(engine, target, why = '') {
-  const key = target && bubble ? `${target.classId}:${bubble.verb}:${bubble.warning ? 'red' : 'plain'}` : '';
-  const line = `${key}|${why}|${open ? 1 : 0}`;
+function publish(engine, list, why = '', mode = 'mouse') {
+  const keys = list.map((e) => `${e.target.classId}:${e.bubble.verb}:${e.bubble.warning ? 'red' : 'plain'}`);
+  const open = list.some((e) => e.open);
+  const line = `${keys.join(',')}|${why}|${open ? 1 : 0}|${mode}`;
   if (line === lastData) return;
   lastData = line;
-  setData(engine, 'tendBubble', key);
-  setData(engine, 'tendBubbleHidden', key ? '' : why || 'none');
-  setData(engine, 'tendBubbleOpen', key && open ? '1' : '');
+  setData(engine, 'tendBubble', keys[0] || '');
+  setData(engine, 'tendBubbles', keys.join(','));
+  setData(engine, 'tendBubbleHidden', keys.length ? '' : why || 'none');
+  setData(engine, 'tendBubbleOpen', keys.length && open ? '1' : '');
+  setData(engine, 'tendMode', mode);
 }
 
 /** The verb, run as the menu runs it (game.js openVerbMenu's row click). */
-function runBubble(engine) {
-  const target = shownFor;
-  if (!target || !bubble) return;
+function runBubble(engine, e) {
+  const target = e?.target;
+  if (!target || !e.bubble) return;
   const verbs = engine.targetVerbs?.(target) || [];
-  const verb = verbs.find((v) => v?.id === bubble.verb);
-  engine.setData?.('tendBubbleClicked', `${target.classId}:${bubble.verb}`);
+  const verb = verbs.find((v) => v?.id === e.bubble.verb);
+  engine.setData?.('tendBubbleClicked', `${target.classId}:${e.bubble.verb}`);
   if (!verb) return;
   if (!verb.enabled) {
     // The menu's own refusal (a tired player, no food, no lotion), as its greyed row says it.
@@ -189,7 +226,7 @@ function runBubble(engine) {
   engine.requestVerb?.(target, verb, { label: verb.label });
 }
 
-function buildView(engine) {
+function buildView(engine, e) {
   const { PIXI } = engine;
   const root = new PIXI.Container();
   root.label = 'tend-bubble';
@@ -198,8 +235,8 @@ function buildView(engine) {
   // The strip above the thing that keeps the bubble up on the way to it (aivs_mouse_catcher).
   const catcher = new PIXI.Graphics();
   catcher.eventMode = 'static';
-  catcher.on('pointerover', () => { overCatcher = true; });
-  catcher.on('pointerout', () => { overCatcher = false; });
+  catcher.on('pointerover', () => { e.overCatcher = true; });
+  catcher.on('pointerout', () => { e.overCatcher = false; });
   const body = new PIXI.Container();
   body.eventMode = 'static';
   body.cursor = 'pointer';
@@ -215,23 +252,25 @@ function buildView(engine) {
   const text = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x453b34 } });
   text.x = tendBubbleTextX();
   body.addChild(shadow, rim, fill, mask, icon, text);
-  body.on('pointerover', () => {
-    overBody = true;
-    overSince = nowMs();
+  body.on('pointerover', (ev) => {
+    if (ev?.pointerType && ev.pointerType !== 'mouse') return;
+    e.overBody = true;
+    e.overSince = nowMs();
   });
   body.on('pointerout', () => {
-    overBody = false;
-    closeAt = nowMs() + TEND_BUBBLE.unglowAfterMs;
+    e.overBody = false;
+    e.closeAt = nowMs() + TEND_BUBBLE.unglowAfterMs;
   });
-  // On the press, before game.js's canvas pointerdown: the click is the bubble's, not the street's.
+  // On the press, before game.js's canvas pointerdown: the click (or tap) is the bubble's, not the street's.
   body.on('pointerdown', (ev) => {
     ev?.stopPropagation?.();
     ev?.nativeEvent?.stopImmediatePropagation?.();
-    runBubble(engine);
+    ev?.nativeEvent?.preventDefault?.();
+    runBubble(engine, e);
   });
   root.addChild(catcher, body);
   engine.fxLayer.addChild(root);
-  view = { root, catcher, body, shadow, rim, fill, mask, icon, text, key: '', iconUrl: '' };
+  e.view = { root, catcher, body, shadow, rim, fill, mask, icon, text, key: '', iconUrl: '', w: TEND_BUBBLE.radius * 2 };
 }
 
 function iconUrlFor(b) {
@@ -240,11 +279,12 @@ function iconUrlFor(b) {
 }
 
 /** Redraw when the verb, the warning or the open state changes. */
-function draw(engine) {
-  const key = `${bubble.verb}|${bubble.warning}|${bubble.itemClass}|${open}`;
+function draw(engine, e) {
+  const { view, bubble } = e;
+  const key = `${bubble.verb}|${bubble.warning}|${bubble.itemClass}|${e.open}`;
   if (view.key === key) return;
   view.key = key;
-  const label = open ? bubble.text : '';
+  const label = e.open ? bubble.text : '';
   view.text.text = label;
   view.text.visible = Boolean(label);
   view.text.y = Math.round(TEND_BUBBLE.radius - view.text.height / 2);
@@ -273,16 +313,16 @@ function draw(engine) {
     view.icon.mask = action ? null : view.mask;
     view.mask.visible = !action;
     const size = () => {
-      if (!view || view.icon.texture !== tex) return;
+      if (!e.view || e.view.icon.texture !== tex) return;
       if (action) {
-        view.icon.width = action.w;
-        view.icon.height = action.h;
+        e.view.icon.width = action.w;
+        e.view.icon.height = action.h;
       } else {
         const tw = tex.width || 1;
         const th = tex.height || 1;
         const k = TEND_BUBBLE.itemIcon / Math.max(tw, th);
-        view.icon.width = tw * k;
-        view.icon.height = th * k;
+        e.view.icon.width = tw * k;
+        e.view.icon.height = th * k;
       }
     };
     size();
@@ -290,11 +330,33 @@ function draw(engine) {
   }
 }
 
-function place(target) {
-  const at = anchorOf(target);
-  view.root.x = Math.round(at.x - (view.w || TEND_BUBBLE.radius * 2) / 2);
-  view.root.y = Math.round(at.y - HEIGHT);
+function place(e) {
+  const at = anchorOf(e.target);
+  e.view.root.x = Math.round(at.x - (e.view.w || TEND_BUBBLE.radius * 2) / 2);
+  e.view.root.y = Math.round(at.y - HEIGHT);
   return at;
+}
+
+function onScreen(engine, spr) {
+  const c = engine.camera;
+  if (!c) return true;
+  return spr.x >= c.x - 20 && spr.x <= c.x + c.w + 20 && spr.y >= c.y - 40 && spr.y <= c.y + c.h + 260;
+}
+
+/** Touch: the nearest of each class on screen that has a bubble (nearestTendPerClass). */
+function touchTargets(engine, t) {
+  if (t - touchScanAt < TOUCH_SCAN_MS) return touchPick.filter((x) => x?.sprite && !x.sprite.destroyed);
+  touchScanAt = t;
+  const p = engine.player || { x: 0, y: 0 };
+  const rows = [];
+  for (const target of engine.interactables || []) {
+    if (!target?.sprite || target.sprite.destroyed || TEND_STATUS_CLASSES[target.classId]?.use !== 'live') continue;
+    if (!onScreen(engine, target.sprite)) continue;
+    const bubble = statusFor(engine, target);
+    rows.push({ target, classId: target.classId, x: target.sprite.x, y: target.sprite.y, bubble, onScreen: true });
+  }
+  touchPick = nearestTendPerClass(rows, { x: p.x, y: p.y }).map((r) => r.target);
+  return touchPick;
 }
 
 /** QA: the nearest thing of a kind to the player, its state set first (&tenddemo, &tendstate). */
@@ -327,65 +389,86 @@ export const tendBubblesFeature = {
   id: TEND_BUBBLES_FEATURE_ID,
 
   onStreetClear() {
-    destroyView();
-    shownFor = null;
-    bubble = null;
+    clearAll();
+    hoverFor = null;
+    touchPick = [];
+    touchScanAt = 0;
     demo = null;
   },
 
   onTick(dtMs, now, engine) {
     if (!engine.fxLayer || !engine.PIXI) return;
     const t = nowMs();
-    const hov = engine.hoverInfo?.() || {};
-    let target = hov.pointer && hov.target?.sprite ? hov.target : null;
+    const touch = touchMode(engine);
+    const mode = touch ? 'touch' : 'mouse';
+    let wanted = [];
     const qa = demoTarget(engine);
-    if (qa) target = qa;
-    if (target) hoverAt = t;
-    else if (shownFor && (overBody || overCatcher)) {
-      target = shownFor;
-      hoverAt = t;
-    } else if (shownFor && t - hoverAt < LINGER_MS) target = shownFor;
-    if (!target || target.sprite?.destroyed) {
-      shownFor = null;
-      bubble = null;
-      hide(engine, 'hover');
+    if (qa) wanted = [qa];
+    else if (touch) {
+      wanted = touchTargets(engine, t);
+    } else {
+      const hov = engine.hoverInfo?.() || {};
+      let target = hov.pointer && hov.target?.sprite ? hov.target : null;
+      const cur = hoverFor ? shown.get(hoverFor) : null;
+      if (target) hoverAt = t;
+      else if (cur && (cur.overBody || cur.overCatcher)) {
+        target = hoverFor;
+        hoverAt = t;
+      } else if (hoverFor && t - hoverAt < LINGER_MS) target = hoverFor;
+      hoverFor = target && !target.sprite?.destroyed ? target : null;
+      if (hoverFor) wanted = [hoverFor];
+    }
+    const want = new Set(wanted);
+    for (const [target, e] of shown) {
+      if (!want.has(target) || target.sprite?.destroyed) {
+        destroyEntry(e);
+        shown.delete(target);
+      }
+    }
+    if (!wanted.length) {
+      publish(engine, [], touch ? 'none' : 'hover', mode);
       return;
     }
-    if (target !== shownFor) {
-      shownFor = target;
-      statusAt = 0;
-      open = false;
-      overBody = false;
+    const visible = [];
+    let why = '';
+    for (const target of wanted) {
+      let e = shown.get(target);
+      if (!e) {
+        e = { target, bubble: null, statusAt: 0, view: null, open: false, overBody: false, overCatcher: false, overSince: 0, closeAt: 0 };
+        shown.set(target, e);
+      }
+      const no = hiddenWhy(engine, target, true);
+      if (!no && t - e.statusAt >= STATUS_EVERY_MS) {
+        e.statusAt = t;
+        e.bubble = statusFor(engine, target);
+      }
+      const reason = no || (e.bubble ? '' : 'none');
+      if (reason) {
+        if (e.view?.root && !e.view.root.destroyed) e.view.root.visible = false;
+        e.open = false;
+        e.overBody = false;
+        why ||= reason;
+        continue;
+      }
+      if (!e.view || e.view.root.destroyed || e.view.root.parent !== engine.fxLayer) {
+        destroyEntry(e);
+        buildView(engine, e);
+      }
+      const hold = engine.param?.('tendopen') === '1';
+      if (e.overBody && !e.open && t - e.overSince >= TEND_BUBBLE.glowAfterMs) e.open = true;
+      if (!e.overBody && e.open && t >= e.closeAt && !hold) e.open = false;
+      if (hold) e.open = true;
+      draw(engine, e);
+      const at = place(e);
+      e.view.root.visible = true;
+      visible.push(e);
+      if (visible.length === 1) setData(engine, 'tendBubbleAt', `${Math.round(at.x)},${Math.round(at.y)}`);
     }
-    const why = hiddenWhy(engine, target, true);
-    if (why) {
-      hide(engine, why);
-      return;
-    }
-    if (t - statusAt >= STATUS_EVERY_MS) {
-      statusAt = t;
-      bubble = statusFor(engine, target);
-    }
-    if (!bubble) {
-      hide(engine, 'none');
-      return;
-    }
-    if (!view || view.root.destroyed || view.root.parent !== engine.fxLayer) {
-      destroyView();
-      buildView(engine);
-    }
-    if (overBody && !open && t - overSince >= TEND_BUBBLE.glowAfterMs) open = true;
-    if (!overBody && open && t >= closeAt && engine.param?.('tendopen') !== '1') open = false;
-    if (engine.param?.('tendopen') === '1') open = true;
-    draw(engine);
-    const at = place(target);
-    view.root.visible = true;
-    publish(engine, target, '');
-    setData(engine, 'tendBubbleAt', `${Math.round(at.x)},${Math.round(at.y)}`);
+    publish(engine, visible, why, mode);
   },
 
   /** QA / tests. */
   _state() {
-    return { shown: Boolean(view?.root?.visible), target: shownFor?.classId || '', bubble, open, overBody, overCatcher };
+    return { shown: [...shown.values()].filter((e) => e.view?.root?.visible).map((e) => ({ target: e.target.classId, verb: e.bubble?.verb, open: e.open })), touchPick: touchPick.length };
   },
 };

@@ -7812,6 +7812,26 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "tend-bubbles-touch",
+   "title": "Tend bubbles on touch screens: the nearest of each kind on screen shows its bubble, tap it to tend",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/tend-status.js",
+     "symbol": "nearestTendPerClass"
+    },
+    {
+     "file": "public/js/features/tend-bubbles-feature.js",
+     "symbol": "touchTargets"
+    }
+   ],
+   "why": "Glitch's 2012 client showed a tend bubble only under the mouse (AIVManager.as 229); a phone has no mouse-over. The rule used for touch is the 2011 client's own (one bubble per item class, the nearest on screen; LocationRenderer.as 1201-1227, left commented out), applied only where there is no hover. Choosing it for touch is ours.",
+   "ruling": "Austin 2026-11-29",
+   "rows": [],
+   "noCompare": "a rule for when bubbles show, no picture of its own (same art as the mouse bubble)"
   }
  ]
 }

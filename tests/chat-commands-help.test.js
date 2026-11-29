@@ -25,7 +25,7 @@ import {
 } from '../public/js/slash-commands.js?v=bb2569aa';
 import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=401d994d';
 import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=a661cb6b';
-import { FEATURES } from '../public/js/features/index.js?v=955d61f3';
+import { FEATURES } from '../public/js/features/index.js?v=cd7bbdc9';
 import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
 import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=a38b67b4';
 
