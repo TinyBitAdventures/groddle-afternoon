@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4130,
+  "commits": 4141,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The map maker in player mode, for testers of community maps"
+   },
    {
     "date": "2026-11-29",
     "kind": "new",
@@ -2911,34 +2921,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Things can be set on a fireplace's hearth, not only its mantel"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Leaving Jethimadh Tower stands you on the tower steps, not in the gutter"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The Tower elevator points at the Build a New Floor button"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Hell's grapes lie in clumps round their spawners, not in an even row"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "A bag's slots stay put too, and a stack dropped on another item swaps with it"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The pack's slots stay put: a gap stays where a bag or stack left, as in Glitch"
    }
   ]
  },
- "tests": 1572,
+ "tests": 1575,
  "generatedAt": "2026-11-29"
 }
