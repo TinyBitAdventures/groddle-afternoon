@@ -22,7 +22,7 @@ import { houseLines } from '../public/js/home-house.js?v=bb25d579';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { settleStackY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } from '../public/js/avatar-step.js?v=8415ee96';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, setLotLook, _resetQuarter } from '../public/js/features/quarter-feature.js?v=11bc050b';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, setLotLook, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8c7b293a';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

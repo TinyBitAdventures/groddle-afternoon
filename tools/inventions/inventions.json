@@ -5675,22 +5675,22 @@
   },
   {
    "id": "quarter-lot-name-sign",
-   "title": "A name sign at each claimed Quarter lot: Tiny Speck's blank wooden sign on two posts with the owner's name (shown by default, the owner can hide it) and an optional short lot name (up to 24 characters, through the word filter as character names are)",
+   "title": "A name mailbox at each claimed Quarter lot: Tiny Speck's street Mailbox beside the house with the owner's name (shown by default, the owner can hide it) and an optional short lot name (up to 24 characters, through the word filter as character names are) in small words over it",
    "kind": "visual",
    "status": "kept",
-   "ruling": "Austin 2026-11-29 (#807): \"Also should give ability to list the player's name, name a sign or something.\"",
+   "ruling": "Austin 2026-11-29 (#807): \"Also should give ability to list the player's name, name a sign or something.\"; then \"The sign is blocking too much of the house. Maybe a mailbox sign or a road sign would be better? Something that takes up less space.\"",
    "where": [
     {
      "file": "public/js/quarter-lot-look.js",
-     "symbol": "LOT_SIGN, lotSignLines, lotNameProblem"
+     "symbol": "LOT_MAILBOX, lotMailboxAt, mailboxWords, lotNameProblem"
     },
     {
      "file": "public/js/features/quarter-feature.js",
      "symbol": "lotSign"
     }
    ],
-   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's own blank sign deco sign_blank_wide_g1 (coU-decos, CC0; the sign Middle Arbor and Community Gardens stand) at its own house's left front, where a meadow house's For Sale board stood (lotSignX), its words printed the way the client printed a sign deco's sign_txt (deco-sign.js, DecoRenderer.as 287-322) in the VAG mud class: the lot's name, then the owner's. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
-   "noCompare": "Tiny Speck's own sign deco unchanged, with words printed on it as the client printed sign_txt; no drawing of ours to set beside an original.",
+   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's street Mailbox (npc_mailbox_variant_mailboxLeft idle, CC0, the one street furniture and the home street stand) at 0.6 beside the house's left, outside its footprint in either look and every house style (a meadow house's For Sale board stands at its own left, so a mailbox there never meets the next lot's), with the lot's name and the owner's over it in small number-plate words, two lines cut to 15 characters. First a wide wooden sign in front of the house; Austin 2026-11-29: it blocked too much of the house. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
+   "noCompare": "Tiny Speck's own Mailbox sprite unchanged, at 0.6, with words beside it; no drawing of ours to set beside an original.",
    "rows": [
     "G1186"
    ]
