@@ -32,11 +32,11 @@ describe('the players\' map maker in the site\'s source (groddle-afternoon-site)
   it('every maps route is public to the router and gates first; the editor shell is shared', () => {
     const s = site('src/PlayerMaps.php');
     const routes = [...s.matchAll(/#\[Route\(Method::(\w+), self::BASE \. '([^']+)', policy: new Policy\(Access::Public\)\)\]\s*public function (\w+)\(/g)].map((m) => `${m[1]} ${m[2]} ${m[3]}`);
-    // Phase A's seven, and A+'s art and sharing (tests/maps-art-share-site.test.js).
+    // Phase A's seven, A+'s art and sharing (tests/maps-art-share-site.test.js), and the agents' guide and validate (tests/maps-keys-site.test.js).
     assert.deepEqual(routes.sort(), [
-      'Get /drafts drafts', 'Get /drafts/{id:[a-z0-9-]+} draft', 'Get /drafts/{id:[a-z0-9-]+}/art art', 'Get /drafts/{id:[a-z0-9-]+}/play play', 'Get /me me', 'Get /shared shared',
+      'Get /drafts drafts', 'Get /drafts/{id:[a-z0-9-]+} draft', 'Get /drafts/{id:[a-z0-9-]+}/art art', 'Get /drafts/{id:[a-z0-9-]+}/play play', 'Get /guide guide', 'Get /me me', 'Get /shared shared',
       'Post /drafts create', 'Post /drafts/{id:[a-z0-9-]+}/archive archive', 'Post /drafts/{id:[a-z0-9-]+}/art upload', 'Post /drafts/{id:[a-z0-9-]+}/ops ops',
-      'Post /drafts/{id:[a-z0-9-]+}/share share', 'Post /drafts/{id:[a-z0-9-]+}/unshare unshare',
+      'Post /drafts/{id:[a-z0-9-]+}/share share', 'Post /drafts/{id:[a-z0-9-]+}/unshare unshare', 'Post /drafts/{id:[a-z0-9-]+}/validate validate',
     ]);
     assert.match(s, /private const BASE = '\/groddle\/v1\/maps';/);
     assert.match(s, /public const ENABLED = 'groddle_maps_enabled';/);

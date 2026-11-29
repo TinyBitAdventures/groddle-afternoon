@@ -43,7 +43,7 @@ describe('players\' art, sharing and the import in the site\'s source', { skip: 
     const s = site('src/PlayerMaps.php');
     for (const fn of ['upload', 'art', 'share', 'unshare', 'shared', 'play']) {
       const body = s.slice(s.indexOf(`public function ${fn}(`));
-      assert.match(body.slice(0, body.indexOf('{') + 60), /\$this->gate\(\)/, `${fn} gates first`);
+      assert.match(body.slice(0, body.indexOf('{') + 60), /\$this->gate\(\$request(, false)?\)/, `${fn} gates first`);
     }
     // Every route is in the header, in its style.
     for (const line of ['POST maps/drafts/{id}/art', 'GET  maps/drafts/{id}/art', 'POST maps/drafts/{id}/share', 'POST maps/drafts/{id}/unshare', 'GET  maps/shared', 'GET  /maps-art/{id}/{sha256}', 'POST admin/maps/import/art', 'POST admin/maps/import', 'GET  admin/builder/assets?origin=player', 'DELETE admin/builder/assets/{name}']) {
