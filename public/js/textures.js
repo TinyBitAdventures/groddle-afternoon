@@ -279,8 +279,65 @@ function createSource(url, opts) {
   // attempts, failedAt: #662's retry (startLoad, retryIfDue); run, startedAt, timeoutMs: #768's time limit.
   const state = { url, opts, resolution, loaded: false, failed: false, promise: null, holds: 0, shared: false, own: false, attempts: 0, failedAt: 0, run: null, startedAt: 0, timeoutMs: 0 };
   source[LOAD] = state;
-  startLoad(source, state);
+  if (opts.lazy) holdLazy(source, state);
+  else startLoad(source, state);
   return source;
+}
+
+/**
+ * G663 (lite mode, phones): a sheet a street may never draw (the Spinning Wheel, a quest's cast)
+ * loaded and decoded at boot all the same, some 50 megapixels the phone held for nothing. A lazy
+ * source waits on its placeholder until it is first wanted: its first draw (installLazyWake, the
+ * renderer making its GPU copy), whenLoaded, or a plain textureFromUrl of the same URL. Frames cut
+ * from it before then show the picture when it lands, as on any first load.
+ */
+function holdLazy(source, state) {
+  state.lazy = true;
+  let settle = null;
+  state.promise = new Promise((resolve, reject) => { settle = { resolve, reject }; });
+  state.promise.catch(() => {});
+  state.settleLazy = settle;
+}
+
+/** G663: start a lazy source's load (once); true when this call started it. */
+export function wakeLazy(textureOrSource) {
+  const source = sourceOf(textureOrSource);
+  const state = source?.[LOAD];
+  if (!state?.lazy || source.destroyed) return false;
+  state.lazy = false;
+  lazyStats.woken += 1;
+  const settle = state.settleLazy;
+  state.settleLazy = null;
+  startLoad(source, state);
+  state.promise.then((v) => settle?.resolve(v), (e) => settle?.reject(e));
+  return true;
+}
+
+const lazyStats = { woken: 0 };
+
+/** G663 QA: lazy sources still waiting, and how many have been woken. */
+export function lazyLoadStats() {
+  let waiting = 0;
+  for (const source of sources.values()) if (source[LOAD]?.lazy && !source.destroyed) waiting += 1;
+  return { waiting, woken: lazyStats.woken };
+}
+
+/**
+ * G663: a lazy source loads the first time the renderer makes its GPU copy (a sprite or frame of
+ * it drawn), whatever cut it. The placeholder is drawn meanwhile (nothing to see) and the picture
+ * replaces it when it lands. Works on the WebGL and WebGPU texture systems (_initSource).
+ */
+export function installLazyWake(renderer) {
+  const system = renderer?.texture;
+  if (!system || typeof system._initSource !== 'function') return false;
+  if (system.groddleLazyWake) return true;
+  const init = system._initSource;
+  system._initSource = function initWaking(source) {
+    if (source?.[LOAD]?.lazy) wakeLazy(source);
+    return init.call(this, source);
+  };
+  system.groddleLazyWake = true;
+  return true;
 }
 
 /**
@@ -378,6 +435,8 @@ function cachedSource(url, opts) {
     source[LOAD].asked = String(url);
     sources.set(key, source);
   } else {
+    // G663: asked for by name without lazy (a module that wants it now): it loads.
+    if (!opts.lazy && source[LOAD]?.lazy) wakeLazy(source);
     retryIfDue(source);
   }
   return source;
@@ -588,6 +647,8 @@ export function whenLoaded(textureOrSource) {
   const source = sourceOf(textureOrSource);
   const state = source?.[LOAD];
   if (!state) return Promise.resolve(source);
+  // G663: waited on, a lazy source is wanted now.
+  if (state.lazy) wakeLazy(source);
   return state.promise;
 }
 

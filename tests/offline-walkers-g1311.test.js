@@ -14,9 +14,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { OFFLINE_LINE, RECONNECTING_LINE } from '../public/js/online-request.js?v=5fa7a635';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=06d460b1';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=cbd66b97';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=b80833e6';
-import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=64cabd12';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=ec47c5ce';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=654b9560';
+import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=db22bf9d';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=26896872';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';

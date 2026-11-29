@@ -30,7 +30,7 @@ import {
 } from '../public/js/pot-luck.js?v=e704c060';
 import { applyCreatureState } from '../public/js/street-creatures.js?v=5b0ef643';
 import { dropFor } from '../public/js/world-drop.js?v=65a15d7d';
-import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=76baff90';
+import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=8c39b754';
 import { problems } from '../tools/pot-luck-art/build.mjs';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

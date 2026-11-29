@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_DRAWN, STREET_ENTITY_KINDS, markStreetEntity, streetEntityRows } from '../public/js/street-render.js?v=ab5625ed';
-import { doorArt } from '../public/js/door-view.js?v=668e9834';
-import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=15f8d5f5';
+import { STREET_DRAWN, STREET_ENTITY_KINDS, markStreetEntity, streetEntityRows } from '../public/js/street-render.js?v=d366c405';
+import { doorArt } from '../public/js/door-view.js?v=870608a2';
+import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=b1e2fc88';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

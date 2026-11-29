@@ -1,5 +1,5 @@
 import { upgradeSource } from './sprite-hires.js?v=c1bcff21';
-import { frameTexture, loadTexture, whenLoaded } from './textures.js?v=71c5d2dc';
+import { frameTexture, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=7edd96fb';
 
 /**
  * Grid sprite-sheet slicing for feature modules (foxes, Heli Kitties).
@@ -27,6 +27,16 @@ export function pixiSpeed(fps = 30) {
 }
 
 /**
+ * G663 (lite mode, phones): features load their sheets on every street (the Rook's head, foxes and
+ * Heli Kitties where none live), held decoded for nothing. Lazy, a sheet is ready at once on its
+ * placeholder and loads the first time one of its frames is drawn (js/textures.js installLazyWake).
+ */
+let lazySheets = false;
+export function setLazySheets(on) {
+  lazySheets = Boolean(on);
+}
+
+/**
  * A small loader bound to one PIXI namespace. Sheets load once; textures are
  * cached per (path, cell rectangle), so two clips cutting one file from
  * different start cells (`first`) or grids never share frames (G281).
@@ -38,6 +48,11 @@ export function createSheetLoader(PIXI) {
   return {
     load(def) {
       if (bases.has(def.path)) return Promise.resolve(bases.get(def.path));
+      if (lazySheets && !loads.has(def.path)) {
+        const source = textureFromUrl(def.path, { raw: true, lazy: true }).source;
+        bases.set(def.path, source);
+        return Promise.resolve(source);
+      }
       if (!loads.has(def.path)) {
         loads.set(
           def.path,

@@ -8,10 +8,10 @@
  */
 
 import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=13f35acd';
-import { textureFromUrl } from '../textures.js?v=71c5d2dc';
+import { textureFromUrl } from '../textures.js?v=7edd96fb';
 import { sharpRoomDeco } from '../deco-hires.js?v=34f36d77';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2f2d7cb3';
-import { anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
+import { anchorBottomCentre } from '../sprite-feet.js?v=00b1834c';
 
 const DECO = 'assets/decos/groddle/';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */

@@ -41,7 +41,7 @@ import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalS
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=b482214b';
 import { setSeasonalRecipeCheck } from '../making.js?v=4d75f062';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6319b91a';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=00b1834c';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -83,7 +83,7 @@ import { emblemCostFor } from '../shrines.js?v=252936ba';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
 import { payDrop } from './drops-feature.js?v=b0d164f4';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=cd754335';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=a1a55964';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -139,8 +139,8 @@ import {
   yetiMailDue,
   yetiQuote,
 } from '../seasons.js?v=5d8f545a';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
-import { playOverlay } from '../overlays.js?v=18dfb26a';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=7edd96fb';
+import { playOverlay } from '../overlays.js?v=1934dee0';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';

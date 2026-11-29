@@ -15,9 +15,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=f148fb4c';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e3ba1a4e';
 import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=100f3193';
-import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=43f29691';
+import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=81f8d5a2';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

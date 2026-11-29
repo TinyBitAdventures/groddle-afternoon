@@ -31,7 +31,7 @@ import { SITE_DIR } from '../tools/repos.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { HOME_SHOT_COPY, homeShotBands, homeShotRows, homeShotScale, homeShotSize, homeShotState } from '../public/js/home-shot.js?v=8198618a';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=55a5dfd2';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=498b7d0e';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=bbc76c13';
 import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=572f2eb7';
 import { HOME_STALE_DELAY_MS, RETRY_MS, staleRefreshDue } from '../public/js/profiles.js?v=1daccbb9';

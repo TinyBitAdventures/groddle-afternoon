@@ -93,8 +93,8 @@ import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { getSkillCatalog } from '../content-catalogs.js?v=c85843fc';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { textureFromUrl } from '../textures.js?v=71c5d2dc';
-import { createSheetLoader } from '../sprite-sheets.js?v=4636e02b';
+import { textureFromUrl } from '../textures.js?v=7edd96fb';
+import { createSheetLoader } from '../sprite-sheets.js?v=e3f3d283';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,
@@ -105,7 +105,7 @@ import {
   machineSheetDef,
   roomMachineState,
 } from '../machine-art.js?v=ce0c43b3';
-import { standOnFeet } from '../sprite-feet.js?v=6319b91a';
+import { standOnFeet } from '../sprite-feet.js?v=00b1834c';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

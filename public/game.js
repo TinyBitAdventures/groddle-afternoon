@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0625bb74';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6ac105f1';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -13,7 +13,7 @@ import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, player
 import { createVogOverlay } from './js/vog-overlay.js?v=02f04426';
 import { createPromptStack } from './js/prompt-stack.js?v=6210067d';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=701c3774';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=e6ef8842';
 import {
   actionDurationFor,
   createTimedAction,
@@ -22,7 +22,7 @@ import {
 } from './js/action-timing.js?v=283e65ce';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=98366023';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=18dfb26a';
+import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=1934dee0';
 import {
   createQuestState,
   assignQuest,
@@ -89,7 +89,7 @@ import {
   spinFourLetterBlock,
   startFourLetterPuzzle,
 } from './js/four-letter-quest.js?v=9540cc6f';
-import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=19977ca3';
+import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=81c2085f';
 import {
   AXIS_DENYDE_STREET_ID,
   CAVE_IN_BOX_ID,
@@ -144,7 +144,7 @@ import {
 } from './js/legalize-it.js?v=9baffd9d';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=ea6921ff';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=84b5f3d3';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=e353bbdc';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -431,7 +431,7 @@ import {
   buildParadiseCourseArt,
   paradiseCoursePreloadUrls,
   paradiseCourseRuntime,
-} from './js/paradise-course-runtime.js?v=fd75feac';
+} from './js/paradise-course-runtime.js?v=7f69991c';
 import { installWorldText, loadWorldFont, NAMEPLATE_STYLE, WORLD_FONT_FAMILY, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=6b49f88c';
 import {
   createAchievementState,
@@ -751,7 +751,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=91be8e38';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=6f28aac0';
 import { bootHouseFile } from './js/house-file-loader.js?v=38a563b7';
 import {
   ladderTopDeck,
@@ -787,7 +787,7 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=ab5625ed';
+} from './js/street-render.js?v=d366c405';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -869,7 +869,7 @@ import {
   maturityLabel,
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
-import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=c57ac5c0';
+import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=d2b74144';
 import { growStreetTrant } from './js/patches.js?v=b0a0e014';
 import {
   runStreetTransition,
@@ -915,7 +915,7 @@ import { hellBuffDesc, isInHell } from './js/hell.js?v=e0c6dce0';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=b19886b7';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=853e3dba';
 import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=51413a53';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=65324246';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=5a28384d';
@@ -1110,9 +1110,9 @@ import {
   flightGroundFor,
 } from './js/street-ecology.js?v=9ab36ba7';
 import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=5b0ef643';
-import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=04a46d92';
+import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=695b563e';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
-import { itemOverlayStats } from './js/item-overlay.js?v=8c4b9601';
+import { itemOverlayStats } from './js/item-overlay.js?v=9288748d';
 import { isCrowdSad } from './js/animal-crowding.js?v=50ebbe5d';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=fae29544';
 import {
@@ -1179,13 +1179,15 @@ import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=00e2eb03';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=88f1905c';
-import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=71c5d2dc';
+import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=7edd96fb';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=f2690ddf';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=64b861f5';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
-import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=4858876d';
-import * as textureUrls from './js/textures.js?v=71c5d2dc';
+import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=a5ab995d';
+import * as textureUrls from './js/textures.js?v=7edd96fb';
+import { setLazySheets } from './js/sprite-sheets.js?v=e3f3d283';
+import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=519c86ef';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes, redrawCachedTextures } from './js/pixi-fixes.js?v=0f42b75e';
 import { hidesChatBubble } from './js/hi-signs.js?v=19ce6a48';
@@ -1210,7 +1212,7 @@ import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; /
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=c9e629f7';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
-import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=6319b91a';
+import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=00b1834c';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=b368fd49';
 import { holdKeepsBusy } from './js/instance-holds.js?v=ff3a63a3';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
@@ -2187,6 +2189,14 @@ const TOUCH_PHONE = isPhoneDevice(window);
 // html.touch-phone from the first paint (the start card's Keys list and the phone CSS), not only once the controls are built.
 if (TOUCH_PHONE) document.documentElement.classList.add('touch-phone');
 const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new URLSearchParams(location.search).get('density') });
+/**
+ * G663 LITE MODE (#767): a phone keeps only what the street in front of it draws. Sheets load when
+ * first drawn (js/textures.js lazy, js/sprite-sheets.js setLazySheets), and a street trip lets go
+ * of the street left behind before the next one loads (freeLeftStreet). QA: `&lite=1` turns it on
+ * off a phone, `&lite=0` off on one.
+ */
+const LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: new URLSearchParams(location.search).get('lite') });
+setLazySheets(LITE_MEMORY);
 
 /** Device px per CSS px the art may pick its files by: a capped phone keeps the 1x sheets. */
 function artDpr() {
@@ -8461,9 +8471,10 @@ const TRANT_PRELOAD_STAGES = [1, 3, 5, 7, 10];
 
 async function loadSheets() {
   // Every sheet loads at once (the browser fetches and decodes in parallel);
-  // the table fills in the original order.
+  // the table fills in the original order. G663: in lite mode a sheet few streets draw waits for its
+  // first draw (js/lite-memory.js lazySheet).
   const entries = Object.entries(SHEETS);
-  const sheets = await Promise.all(entries.map(([, def]) => loadTexture(def.url)));
+  const sheets = await Promise.all(entries.map(([, def]) => (LITE_MEMORY && lazySheet(def.url) ? Promise.resolve(textureFromUrl(def.url, { lazy: true })) : loadTexture(def.url))));
   entries.forEach(([key, def], i) => {
     const tex = sheets[i];
     if (def.whole || !def.fw) {
@@ -35049,6 +35060,8 @@ async function main() {
   // QA: &uploadguard=1 turns it on off a phone, &uploadguard=0 off on one.
   const uploadGuardParam = new URLSearchParams(location.search).get('uploadguard');
   uploadGuard = uploadGuardParam === '1' || (TOUCH_PHONE && uploadGuardParam !== '0') ? textureUrls.guardImageUploads(app.renderer) : null;
+  // G663: a lazy sheet loads the first time the renderer draws it.
+  if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
   app.canvas.addEventListener('webglcontextrestored', () => {
     contextRestores += 1;
     app.canvas.dataset.contextRestores = String(contextRestores);
@@ -37556,7 +37569,7 @@ async function main() {
       }
       for (const row of Object.values(kinds)) row.mb = +row.mb.toFixed(1);
       const onGpu = new Set(app?.renderer?.texture?.managedTextures || []);
-      return { imagesReleased: released, audioBuffers: buffers.length, audioMB: +(audioBytes / 1048576).toFixed(1), gpuKinds: kinds, folders: textureUrls.textureFolders(8, onGpu) };
+      return { imagesReleased: released, lite: LITE_MEMORY ? textureUrls.lazyLoadStats() : null, audioBuffers: buffers.length, audioMB: +(audioBytes / 1048576).toFixed(1), gpuKinds: kinds, folders: textureUrls.textureFolders(8, onGpu) };
     },
     /**
      * R56 (#752) pick QA: the masks the pointer's pick has built (count, bytes) and its picks, and the
