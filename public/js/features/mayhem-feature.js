@@ -44,7 +44,7 @@ import {
   normalizeMayhemReward,
   normalizeMayhemRoom,
   normalizeMayhemState,
-} from '../math-mayhem.js?v=7fe952aa';
+} from '../math-mayhem.js?v=9c703611';
 import { platformYNear } from '../location-navigation.js?v=e9221d85';
 import { hasRaceDispenser } from '../races.js?v=ab22a079';
 import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=cd24d271';
@@ -241,7 +241,7 @@ function attach(engine) {
     if (!from || from === c.me?.id || busy()) return;
     if (looking.has(from)) engine.removePrompt?.(looking.get(from));
     const uid = engine.prompt?.({
-      text: MAYHEM_TEXT.joinPrompt(String(msg.from?.name || 'Someone'), Number(msg.need) || 0),
+      text: MAYHEM_TEXT.joinPrompt(String(msg.from?.name || 'Someone'), Number(msg.got) || 0, Number(msg.need) || 0),
       choices: [{ label: MAYHEM_TEXT.join, value: 'join' }, { label: MAYHEM_TEXT.decline, value: 'no' }],
       timeout: 60,
       iconButtons: true,

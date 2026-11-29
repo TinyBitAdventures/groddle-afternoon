@@ -89,7 +89,7 @@ import { runStreetTransition } from '../screen-fx.js?v=4b384615';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=e32f35f5';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=116ecc96';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=c684d152';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=820b7760';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=93f96f42';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=4d75aec0';
@@ -109,6 +109,7 @@ import {
 } from '../races-mp.js?v=4531b30c';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { challengeGot, withJoinedCount } from '../challenge-count.js?v=63d6cd37';
 
 const RACE_ICON_DIR = 'assets/sprites/races/';
 /**
@@ -1321,10 +1322,13 @@ function mpAttach(engine) {
   c.on('msg:race_challenged', (msg) => {
     const from = Number(msg.from?.id) || 0;
     if (!from || from === mpMyId()) return;
+    // updateActionRequest: a new count changes a challenge prompt still showing, never reopens a closed one.
+    if (msg.update && !mpInvites.has(from)) return;
     if (mpInvites.has(from)) engine.removePrompt?.(mpInvites.get(from));
-    // inc_games.js 2392 broadcastActionRequest('game_accept', …): accept from the prompt.
+    // inc_games.js 2392 broadcastActionRequest('game_accept', …): accept from the prompt, "got/need joined"
+    // beside it (ActionRequestUI.as:91).
     const uid = engine.prompt?.({
-      text: String(msg.text || ''),
+      text: withJoinedCount(msg.text, challengeGot(msg), msg.need),
       choices: [{ label: MP_RACE_TEXT.accept, value: 'accept' }, { label: MP_RACE_TEXT.decline, value: 'no' }],
       timeout: Math.max(1, Math.min(60, Number(msg.timeout) || 60)),
       iconButtons: true,
@@ -1361,9 +1365,10 @@ function mpAttach(engine) {
     mpAccepting = false;
     starting = true;
     if (mpWaitUid) engine.removePrompt?.(mpWaitUid);
-    // inc_games.js 2396-2405: "Waiting for other players..." with OK, for 60 s.
+    // inc_games.js 2396-2405: "Waiting for other players..." with OK, for 60 s; the challenge's count
+    // beside it, as the challenger's own request showed it (ActionRequestUI.as:91).
     mpWaitUid = engine.prompt?.({
-      text: String(msg.text || 'Waiting for other players...'),
+      text: withJoinedCount(msg.text || 'Waiting for other players...', challengeGot(msg), msg.need),
       choices: [{ label: MP_RACE_TEXT.ok, value: 'ok' }],
       timeout: Math.max(1, Math.min(60, Number(msg.timeout) || 60)),
       onChoice: () => { mpWaitUid = null; },

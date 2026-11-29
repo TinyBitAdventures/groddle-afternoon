@@ -60,7 +60,7 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=e32f35f5';
 import { RACE_RIVALS } from '../races.js?v=ab22a079';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=efe291c8';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=da386765';
 import { wallsScreen } from '../street-model.js?v=a9a05f9d';
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { textureFromUrl } from '../textures.js?v=645f0344';
@@ -82,6 +82,7 @@ import {
 } from '../crowns-mp.js?v=ab077bca';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { challengeGot, withJoinedCount } from '../challenge-count.js?v=63d6cd37';
 
 const ICON = 'assets/sprites/races/';
 const CROWN_DIR = 'assets/sprites/races/crowns/';
@@ -925,10 +926,13 @@ function mpAttach(engine) {
   c.on('msg:crown_challenged', (msg) => {
     const from = Number(msg.from?.id) || 0;
     if (!from || from === c.me?.id) return;
+    // updateActionRequest: a new count changes a challenge prompt still showing, never reopens a closed one.
+    if (msg.update && !mpInvites.has(from)) return;
     if (mpInvites.has(from)) engine.removePrompt?.(mpInvites.get(from));
-    // inc_games.js 2392 broadcastActionRequest('game_accept', …): accept from the prompt.
+    // inc_games.js 2392 broadcastActionRequest('game_accept', …): accept from the prompt, "got/need joined"
+    // beside it (ActionRequestUI.as:91).
     const uid = engine.prompt?.({
-      text: String(msg.text || ''),
+      text: withJoinedCount(msg.text, challengeGot(msg), msg.need),
       choices: [{ label: CROWNS_MP_TEXT.accept, value: 'accept' }, { label: CROWNS_MP_TEXT.decline, value: 'no' }],
       timeout: Math.max(1, Math.min(60, Number(msg.timeout) || 60)),
       iconButtons: true,
@@ -961,15 +965,16 @@ function mpAttach(engine) {
     mpAccepting = false;
     mpStarting = true;
     if (mpWaitUid) engine.removePrompt?.(mpWaitUid);
-    // inc_games.js 2396-2405: "Waiting for other players..." with OK, for 60 s.
+    // inc_games.js 2396-2405: "Waiting for other players..." with OK, for 60 s; the challenge's count
+    // beside it, as the challenger's own request showed it (ActionRequestUI.as:91).
     mpWaitUid = engine.prompt?.({
-      text: String(msg.text || 'Waiting for other players...'),
+      text: withJoinedCount(msg.text || 'Waiting for other players...', challengeGot(msg), msg.need),
       choices: [{ label: CROWNS_MP_TEXT.ok, value: 'ok' }],
       timeout: Math.max(1, Math.min(60, Number(msg.timeout) || 60)),
       onChoice: () => { mpWaitUid = null; },
       onTimeout: () => { mpWaitUid = null; },
     }) || null;
-    mpNote(engine, `waiting:${Number(msg.have) || 0}/${Number(msg.need) || 0}`);
+    mpNote(engine, `waiting:${Number(challengeGot(msg)) || 0}/${Number(msg.need) || 0}`);
     publish(engine);
   });
   c.on('msg:crown_failed', (msg) => {

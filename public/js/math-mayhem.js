@@ -59,6 +59,7 @@
  *   only, and offers only Maths (Game of Crowns has its ticket; the colour
  *   game is not in the remake).
  */
+import { withJoinedCount } from './challenge-count.js?v=63d6cd37';
 
 export const MAYHEM_ID = 'math_mayhem';
 export const MAYHEM_TITLE = 'Math Mayhem';
@@ -106,7 +107,8 @@ export const MAYHEM_TEXT = Object.freeze({
     'Hit the target number to win',
   ]),
   headline: 'Make the target number to win',
-  joinPrompt: (name, need) => `${name} wants to play ${MAYHEM_TITLE}.${need > 0 ? ` Need ${need} more.` : ''}`,
+  // The street's join prompt carries a challenge's count, as Glitch's game requests did (challenge-count.js).
+  joinPrompt: (name, got, need) => withJoinedCount(`${name} wants to play ${MAYHEM_TITLE}.`, got, need),
   join: 'Join',
   decline: 'No thanks',
   offline: 'You are offline, so nobody can play with you.',

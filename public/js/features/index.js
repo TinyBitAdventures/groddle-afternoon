@@ -10,9 +10,9 @@ import { resourceNodesFeature } from './resource-nodes-feature.js?v=5ea5d289';
 import { questOffersFeature } from './quest-offers-feature.js?v=ddda1083';
 import { meditationFeature } from './meditation-feature.js?v=cd8d9633';
 import { teleportationFeature } from './teleportation-feature.js?v=48a847a0';
-import { racesFeature } from './races-feature.js?v=8c2da02e';
-import { mayhemFeature } from './mayhem-feature.js?v=efe291c8';
-import { crownsFeature } from './crowns-feature.js?v=c684d152';
+import { racesFeature } from './races-feature.js?v=5a2929cf';
+import { mayhemFeature } from './mayhem-feature.js?v=da386765';
+import { crownsFeature } from './crowns-feature.js?v=820b7760';
 import { patchesFeature } from './patches-feature.js?v=1648f146';
 import { foxesFeature } from './foxes-feature.js?v=9b3ed5c7';
 import { heliKittiesFeature } from './heli-kitties-feature.js?v=faed1d58';
@@ -213,7 +213,7 @@ import { startTodayFeature } from './start-today-feature.js?v=562b97bb'; FEATURE
 // G1312: a finished Group Hall's street, members only, entered from its lot (street-jobs-feature).
 import { groupHallStreetFeature } from './group-hall-street-feature.js?v=59e2a499'; FEATURES.push(groupHallStreetFeature);
 import { chickenScareFeature } from './chicken-scare-feature.js?v=e884cae3'; FEATURES.push(chickenScareFeature);
-import { gameTeleporterFeature } from './game-teleporter-feature.js?v=77603563'; FEATURES.push(gameTeleporterFeature);
+import { gameTeleporterFeature } from './game-teleporter-feature.js?v=38c675d9'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=8227a8eb'; FEATURES.push(potLuckFeature);
