@@ -270,8 +270,8 @@ export const HOUSE_LINE_PREFIX = 'home-house-';
  * it rests on it (walk-surface.js isItemSolid, as on any street line); 0, players only (the Frog
  * House's tongue stairs). `prefix` names the lines (a quarter lot's: quarter-feature.js).
  * #805: like a room's furniture lines (home-decor.js furniturePlatforms) they are `reachOpen`: the house
- * is a piece of furniture, and Glitch had no floor test, so a porch or branch never stands between a
- * player and the mailbox, a yard machine or a stack.
+ * is a piece of furniture, and the floor test is js/reach.js's alone (Glitch's reach was distance only),
+ * so a porch or branch never stands between a player and the mailbox, a yard machine or a stack.
  */
 export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREFIX } = {}) {
   const h = house && typeof house === 'object' ? house : { chassis: house };

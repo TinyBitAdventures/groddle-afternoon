@@ -351,9 +351,10 @@ export function restLines(row) {
  * mirrored for a piece facing left as getPlatsAndWalls mirrored them. Here they hold no items
  * (item_perm 0): a thing set on a piece rests on it through `on` (settleStacks, stackSurfaceAt).
  * #805: they never stand between a player and a thing (`reachOpen`, js/reach.js floorBetween), as the
- * room's ceiling and attic floor (#762): Glitch had no floor test, and at home it skipped proximity
- * (main.js doVerb 2958, 2969; a Storage Display Box's verbs are all disable_proximity), so a box hung
- * over a wall Shelf answered a click from under the shelf.
+ * room's ceiling and attic floor (#762): the floor test is js/reach.js's alone (the client's reach was
+ * distance only), and at home Glitch skipped proximity (main.js doVerb 2958, 2969; a Storage Display
+ * Box's verbs are all disable_proximity), so a box hung over a wall Shelf answered a click from under
+ * the shelf.
  */
 export const FURNITURE_LINE_PREFIX = 'home-furniture-';
 /**
