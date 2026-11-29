@@ -5,8 +5,8 @@
  * JSON (tests/players-leaderboards.test.js): each board's rows in order with their ranks and counts,
  * who is left out (below level 5, suspended, retired, staff, none of the count), paging and ties
  * across a page, that the numbers are kept and only refreshed every Leaderboards::REFRESH seconds
- * (reading only saves whose version changed), the ledger's currants, and the Players list beside
- * them. The database (test_groddle_boards_<hex>) is made here and dropped at the end. The players
+ * (reading only saves whose version changed), that there is no currants board (players still hold
+ * ledger rows here, so a currants board would show), and the Players list beside them. The database (test_groddle_boards_<hex>) is made here and dropped at the end. The players
  * are made-up fixtures.
  *
  *   php tests/fixtures/profiles/leaderboards.php <engine public/minn> <groddle-afternoon-site> <game public/> <host> <user> <pass> [preview dir [sample json]]
@@ -220,6 +220,10 @@ try {
         $out['board about'] = preg_match('#<p class="board-about">([^<]+)</p>#', $xp1, $m) ? $m[1] : null;
         $out['script'] = preg_match('#<script src="/wp-content/themes/groddle/players/players\.js\?v=[0-9a-f]{8}" defer></script>#', $xp1) === 1;
         $out['leaks'] = preg_match('/@groddle\.test|player-9\d\d|user_email|manage_options|administrator/', $xp1 . $xp2) === 1;
+        // No currants board (Austin 2026-11-29): an old ?board=currants is the list, and no page names currants.
+        $cur = $index(['board' => 'currants'])['html'];
+        $all = $cur . $xp1 . implode('', array_map(static fn (string $b): string => $index(['board' => $b])['html'], array_keys(Leaderboards::BOARDS)));
+        $out['currants'] = ['cards' => preg_match_all('#<li><a class="player-tile"#', $cur), 'board rows' => count($rows($cur)), 'words' => preg_match('/Most currants|board=currants|\bcurrants?\b/i', $all, $w) ? $w[0] : null];
 
         // == The Players list is still the default, with the boards one click away ==
         $plain = $index([])['html'];
@@ -241,11 +245,10 @@ try {
         // Ivy travels to 60 streets (a new version); Cy's save is rewritten under the same version (not read again).
         $put(957, stateJson(6, 1000, 0, array_map(static fn (int $n): string => "s{$n}", range(1, 60)), ['b1'], ['q4']), true);
         $put(952, stateJson(5, 40000, 300, array_map(static fn (int $n): string => "s{$n}", range(1, 99)), [], []), false);
-        $db->execute('UPDATE ' . $db->table(Ledger::TABLE) . ' SET currants = 5000 WHERE user_id = 950');
         $streets = static fn (): array => array_map(static fn (array $r): array => [$r['who'], $r['count']], $rows($index(['board' => 'streets'])['html']));
-        $out['before refresh'] = ['streets' => $streets(), 'currants' => $who($rows($index(['board' => 'currants'])['html']))];
+        $out['before refresh'] = ['streets' => $streets()];
         $site->setOption(Leaderboards::REFRESHED, (string) ($now - Leaderboards::REFRESH - 1), 'off');
-        $out['after refresh'] = ['streets' => $streets(), 'currants' => $who($rows($index(['board' => 'currants'])['html']))];
+        $out['after refresh'] = ['streets' => $streets()];
         $site->setOption(Leaderboards::REFRESHED, (string) ($now - Leaderboards::REFRESH - 1), 'off');
         $out['reads when nothing changed'] = Leaderboards::refresh($db, $site, $now);
         $out['reads when fresh'] = Leaderboards::refresh($db, $site, $now);

@@ -5,12 +5,13 @@
  * with their avatar and "Level N", the count; equal counts shared a rank (1, 2, 2, 4); paged to the
  * end. The five numbers are GSJS players/inc_admin.js 936-951 admin_get_leaderboards (xp, currants,
  * locations visited, badges less the eight "ascended" ones, quests completed), staff left out (938).
+ * Currants are not ranked (Austin 2026-11-29: "Let's not publish currant totals").
  *
  * - the site (groddle-afternoon-site): src/Leaderboards.php, the board view in src/PlayerPages.php
- *   index() (?board=xp|badges|streets|currants|quests), table groddle_leaderboard (minn.json), style.css
+ *   index() (?board=xp|badges|streets|quests), table groddle_leaderboard (minn.json), style.css
  * - on a throwaway database (tests/fixtures/profiles/leaderboards.php): each board's order, ranks and
  *   counts; who is left out; paging with a tie across the page; the kept numbers refreshed only every
- *   Leaderboards::REFRESH seconds from saves whose version changed, and the ledger's currants
+ *   Leaderboards::REFRESH seconds from saves whose version changed; no currants board
  *
  * Run: GRODDLE_SITE_DIR=<site checkout> node --test tests/players-leaderboards.test.js
  */
@@ -28,22 +29,24 @@ const site = (rel) => readFileSync(join(SITE_DIR, rel), 'utf8');
 const has = (rel) => existsSync(join(SITE_DIR, rel));
 
 describe('the leaderboards\' code (site repo)', { skip: skipWithoutSite }, () => {
-  it('five boards from the five numbers Glitch\'s server gave, staff and the ascended badges left out', () => {
+  it('four boards from Glitch\'s server\'s numbers, never currants; staff and the ascended badges left out', () => {
     assert.ok(has('src/Leaderboards.php'), 'src/Leaderboards.php');
     const src = site('src/Leaderboards.php');
-    for (const key of ['xp', 'badges', 'streets', 'currants', 'quests']) assert.match(src, new RegExp(`'${key}' => \\['`), key);
+    for (const key of ['xp', 'badges', 'streets', 'quests']) assert.match(src, new RegExp(`'${key}' => \\['`), key);
+    assert.doesNotMatch(src, /'currants' => \['/, 'Austin 2026-11-29: "Let\'s not publish currant totals"');
+    assert.doesNotMatch(src, /Ledger::TABLE|\$out\['currants'\]/, 'currants are not even read');
     assert.match(src, /'xp' => \['Top XP'/);
     assert.match(src, /public const LEADERBOARDLESS = \['ascended', 'ascended_level11', 'ascended_level23', 'ascended_level31', 'ascended_level41', 'ascended_level61', 'ascended_level83', 'ascended_level101'\];/, 'inc_achievements.js 691');
     assert.match(src, /'manage_options'/, 'administrators off the boards (inc_admin.js 938 is_god, is_help)');
     assert.match(src, /locations_visited/, 'streets from the counter Glitch read');
-    assert.match(src, /Ledger::TABLE/, 'currants from the ledger');
   });
 
   it('kept in a table and refreshed at most every REFRESH seconds, not worked out per view', () => {
     const manifest = JSON.parse(site('minn.json'));
     const t = manifest.tables.groddle_leaderboard;
     assert.ok(t, 'groddle_leaderboard declared');
-    for (const col of ['user_id', 'version', 'xp', 'currants', 'streets', 'badges', 'quests', 'staff']) assert.ok(t.some((c) => c.startsWith(`${col} `)), col);
+    for (const col of ['user_id', 'version', 'xp', 'streets', 'badges', 'quests', 'staff']) assert.ok(t.some((c) => c.startsWith(`${col} `)), col);
+    assert.ok(!t.some((c) => c.startsWith('currants ')), 'no currants kept');
     assert.ok(t.includes('PRIMARY KEY  (user_id)'));
     const src = site('src/Leaderboards.php');
     assert.match(src, /public const REFRESH = 600;/);
@@ -77,7 +80,7 @@ describe('the leaderboards\' code (site repo)', { skip: skipWithoutSite }, () =>
 
   it('no em dashes and no "Glitch" in what the page says', () => {
     const src = site('src/Leaderboards.php');
-    const words = [...src.matchAll(/'xp' => \[[^\n]+|'badges' => \[[^\n]+|'streets' => \[[^\n]+|'currants' => \[[^\n]+|'quests' => \[[^\n]+/g)].map((m) => m[0]).join('\n');
+    const words = [...src.matchAll(/'xp' => \[[^\n]+|'badges' => \[[^\n]+|'streets' => \[[^\n]+|'quests' => \[[^\n]+/g)].map((m) => m[0]).join('\n');
     assert.ok(words.length > 100);
     assert.doesNotMatch(words, /—|Glitch/);
   });
@@ -133,8 +136,8 @@ describe('the leaderboards on a throwaway database', { skip: skipDb }, () => {
   });
 
   it('every board answers, titled, signed out', () => {
-    assert.deepEqual(r.status, { xp: 200, badges: 200, streets: 200, currants: 200, quests: 200 });
-    assert.deepEqual(r.title, { xp: 'Top XP', badges: 'Most badges', streets: 'Top travellers', currants: 'Most currants', quests: 'Most quests' });
+    assert.deepEqual(r.status, { xp: 200, badges: 200, streets: 200, quests: 200 });
+    assert.deepEqual(r.title, { xp: 'Top XP', badges: 'Most badges', streets: 'Top travellers', quests: 'Most quests' });
   });
 
   it('highest first; equal counts share a rank and the next skips (1, 2, 2, 4); ties go by name', () => {
@@ -144,14 +147,15 @@ describe('the leaderboards on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(ranked(r.boards.quests), [['zz-ada', 1, 2], ['zz-bea', 1, 2], ['zz-ivy', 3, 1]]);
   });
 
-  it('currants are the ledger\'s, the save\'s only where the ledger has no row', () => {
-    assert.deepEqual(ranked(r.boards.currants), [['zz-bea', 1, 1200], ['zz-ada', 2, 500], ['zz-cy', 3, 300]], 'Bea\'s save says 99,999; Cy has no ledger row');
+  it('no currants board: ?board=currants is the plain list, and no page names currants', () => {
+    assert.equal(r.currants.cards, r.list.cards, 'an old ?board=currants link is the list');
+    assert.equal(r.currants['board rows'], 0);
+    assert.equal(r.currants.words, null, 'no currant count or Most currants anywhere');
   });
 
   it('only the Players page\'s listed players: never below level 5, suspended, retired, staff, or with none of the count', () => {
     const everyone = new Set(Object.values(r.boards).flatMap(who));
     for (const out of ['zz-dee', 'zz-fin', 'zz-gus', 'zz-hal']) assert.ok(!everyone.has(out), out);
-    assert.ok(!who(r.boards.currants).includes('zz-ivy'), 'no currants, not on Most currants');
     assert.ok(!who(r.boards.badges).includes('zz-cy'));
     assert.equal(r.leaks, false, 'no email, login, id or role');
   });
@@ -178,7 +182,7 @@ describe('the leaderboards on a throwaway database', { skip: skipDb }, () => {
   it('the Players list stays the default, with every board one click away; the boards link back to the list', () => {
     assert.ok(r.list.cards > 0, 'cards on /players/');
     assert.equal(r.list['board rows'], 0);
-    assert.deepEqual(r.list.boards, [['/players/?board=xp', 'Top XP'], ['/players/?board=badges', 'Most badges'], ['/players/?board=streets', 'Top travellers'], ['/players/?board=currants', 'Most currants'], ['/players/?board=quests', 'Most quests']]);
+    assert.deepEqual(r.list.boards, [['/players/?board=xp', 'Top XP'], ['/players/?board=badges', 'Most badges'], ['/players/?board=streets', 'Top travellers'], ['/players/?board=quests', 'Most quests']]);
     assert.equal(r.list['unknown board'], r.list.cards, 'an unknown board is the list');
     assert.deepEqual(r.navs['boards on a board'][0], ['current', 'Top XP']);
     assert.deepEqual(r.navs['list sorts on a board'].map((x) => x[0]), ['/players/', '/players/?sort=level', '/players/?sort=age', '/players/?sort=name'], 'signed out: no Recently played');
@@ -190,14 +194,12 @@ describe('the leaderboards on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(r['signed in'], who(r.boards.streets));
   });
 
-  it('kept numbers: a change shows after REFRESH, only saves with a new version are read, the ledger is read again, a gone save leaves', () => {
+  it('kept numbers: a change shows after REFRESH, only saves with a new version are read, a gone save leaves', () => {
     assert.equal(r['kept rows'], 57, 'every save at level 5 and up (Ada, Bea, Cy, Ivy, Fin, Gus, Hal and the 50), filtered when read; Dee is never read');
     assert.equal(r['refreshed at set'], true);
     assert.deepEqual(r['before refresh'].streets.slice(0, 1), [['zz-ivy', 5]], 'within REFRESH: the kept numbers');
-    assert.deepEqual(r['before refresh'].currants, ['zz-bea', 'zz-ada', 'zz-cy']);
     assert.deepEqual(r['after refresh'].streets.slice(0, 1), [['zz-ivy', 60]], 'a new save version is read');
     assert.ok(r['after refresh'].streets.some(([w, n]) => w === 'zz-cy' && n === 1), 'a save rewritten under the same version is not read again');
-    assert.deepEqual(r['after refresh'].currants, ['zz-ada', 'zz-bea', 'zz-cy'], 'the ledger\'s new currants');
     assert.equal(r['reads when nothing changed'], 0);
     assert.equal(r['reads when fresh'], 0);
     assert.equal(r.gone, false);
@@ -205,7 +207,7 @@ describe('the leaderboards on a throwaway database', { skip: skipDb }, () => {
 
   it('the helpers', () => {
     assert.deepEqual(r.ranks, [[1, 2, 2, 4], [4, 4, 53], []]);
-    assert.deepEqual(r.stats, [{ xp: 0, currants: 0, streets: 0, badges: 0, quests: 0 }, { xp: 12, currants: 0, streets: 0, badges: 1, quests: 0 }]);
+    assert.deepEqual(r.stats, [{ xp: 0, streets: 0, badges: 0, quests: 0 }, { xp: 12, streets: 0, badges: 1, quests: 0 }]);
     assert.deepEqual(r.due, [true, false, true, true]);
     assert.deepEqual(r.href, ['/players/?board=xp', '/players/?board=quests&page=3', null, null, 1, 4]);
   });
