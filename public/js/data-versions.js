@@ -64,7 +64,7 @@
       "assets/content/recipes.json": "a5e99f65",
       "assets/content/signpost-graph.json": "42702a20",
       "assets/content/sound-keys.json": "5b508bef",
-      "assets/content/street-arrivals.json": "7906b59e",
+      "assets/content/street-arrivals.json": "6c508241",
       "assets/content/street-ecology.json": "fe32457b",
       "assets/content/street-jobs.json": "52f091d9",
       "assets/content/style-profiles.json": "3bba8212",
