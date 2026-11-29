@@ -35,7 +35,7 @@
  */
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { ITEM_BASE_COSTS } from '../store-catalog.js?v=c6ebb2bd';
+import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';

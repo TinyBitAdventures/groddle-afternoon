@@ -67,13 +67,14 @@ describe('Bushel of Grain (grain.js bundle, grain_bushel.js unbundle)', () => {
 });
 
 describe('Extremely Rare Items Vendor (store 25) in the Penalty Box', () => {
-  it('sells store 25 at the source prices, minus the sold-out trophy', async () => {
-    const { RARE_STORE, RARE_ITEMS, RARE_ICONS, rareStoreProfile, ensureRareItems, room } = await import('../public/js/quest-rooms/penalty.js?v=2ce07209');
+  it('sells store 25 at the source prices, the trophy\'s total_quantity 0 as unlimited stock', async () => {
+    const { RARE_STORE, RARE_ITEMS, RARE_ICONS, rareStoreProfile, ensureRareItems, room } = await import('../public/js/quest-rooms/penalty.js?v=43f80ff6');
     const src = gsjs('items/catalog_stores.js');
     const block = src.slice(src.indexOf('Extremely Rare Items Vendor'), src.indexOf('// generated ok'));
     const rows = [...block.matchAll(/class_tsid: "([a-z0-9_]+)",\s*cost: (\d+),\s*total_quantity: (\d+)/g)].map((m) => ({ classTsid: m[1], cost: Number(m[2]), stock: Number(m[3]) }));
     assert.equal(rows.length, 5);
-    assert.deepEqual(RARE_STORE.offers.map((o) => ({ ...o })), rows.filter((r) => r.stock > 0));
+    // inc_stores.js getStoreItems 527-537: only a non-zero total_quantity caps a sale; 0 is unlimited.
+    assert.deepEqual(RARE_STORE.offers.map((o) => ({ ...o })), rows.map((r) => ({ ...r, stock: r.stock || null })));
     assert.match(gsjs('items/npc_rare_item_vendor.js'), /"store_id"\s*: 25/);
     for (const id of Object.keys(RARE_ITEMS)) {
       const label = gsjs(`items/${id}.js`).match(/^var label = "((?:[^"\\]|\\.)*)";/m)[1].replace(/\\"/g, '"');
@@ -85,7 +86,7 @@ describe('Extremely Rare Items Vendor (store 25) in the Penalty Box', () => {
     assert.equal(ITEM_CATALOG.npc_cubimal_factorydefect_chick.icon, RARE_ICONS.npc_cubimal_factorydefect_chick);
     const profile = rareStoreProfile();
     assert.equal(profile.buyMultiplier, 0);
-    assert.deepEqual(profile.offers.map((o) => o.buyPrice), [250000, 500000, 1500000, 3000000]);
+    assert.deepEqual(profile.offers.map((o) => o.buyPrice), [250000, 500000, 1000000, 1500000, 3000000]);
     // The Smuggler's menu carries Buy next to Talk to, and Buy opens the shop.
     let opened = null;
     const vendorTarget = {};

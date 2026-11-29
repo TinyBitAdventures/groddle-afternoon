@@ -4,7 +4,10 @@
  * Keeps the street-spirit shops a player meets on ordinary streets, with their
  * exact stock, prices, and buy-back multipliers, and the Bag Vendor (store 24)
  * of Progress Way. Test, unused, Bags Only (21), furniture, ticket, and
- * limited-quantity rarity stores are left out.
+ * limited-quantity rarity stores are left out. A row with a non-zero
+ * total_quantity (a capped, world-wide stock) is left out; total_quantity 0 is
+ * unlimited stock in Glitch (inc_stores.js 527-537, tools/store-stock.mjs), so
+ * the Toy Vendor's Million Currant Trophy is stocked.
  *
  * Also writes every item's base_cost and the no_vendor items, which set
  * what a store pays (inc_stores.js storeSell: round(base_cost * buy_multiplier)).
@@ -19,6 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { BAG_DEFS } from './public/js/pack-slots.js';
+import { storeRowLimit } from './tools/store-stock.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const gsjs = process.env.GSJS_ROOT || decodeURIComponent(new URL('../glitch-GameServerJS', import.meta.url).pathname);
@@ -84,7 +88,7 @@ for (const [rawId, meta] of Object.entries(KEEP)) {
   const offers = [];
   for (const entry of store.items || []) {
     if (!entry?.class_tsid || !(entry.cost > 0)) continue;
-    if (entry.total_quantity !== undefined) continue;
+    if (storeRowLimit(entry) !== null) continue;
     const info = await itemMeta(entry.class_tsid);
     if (!info || info.hidden) continue;
     // Machine parts and pasture machines have no remake system yet and no

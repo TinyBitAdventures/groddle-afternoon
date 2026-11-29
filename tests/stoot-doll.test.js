@@ -36,7 +36,7 @@ import {
   createVendorSellQuote,
   listSellOffers,
   vendorSell,
-} from '../public/js/vendor.js?v=ab001413';
+} from '../public/js/vendor.js?v=15d30664';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

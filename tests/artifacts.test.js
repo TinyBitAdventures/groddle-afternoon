@@ -35,7 +35,7 @@ import { FEATURES } from '../public/js/features/index.js?v=80f3616d';
 import { DROP_ITEMS, DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=4156bba8';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=88f9576e';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=67d5cb70';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

@@ -2047,6 +2047,12 @@ export const STORE_CATALOG = Object.freeze([
         "label": "Aquarius Party Pack Taster",
         "cost": 220,
         "desc": "Swim, float & drift your way around this quoin-laden party space. And, remember … quoining is always more fun with friends!"
+      },
+      {
+        "classTsid": "million_currant_trophy",
+        "label": "Million Currant Trophy",
+        "cost": 1000000,
+        "desc": "Why earn, if not to display? Imagine the awe and jealousy this trophy will inspire! Sweet, sweet jealousy..."
       }
     ]
   },

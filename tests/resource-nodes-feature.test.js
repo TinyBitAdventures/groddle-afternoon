@@ -28,7 +28,7 @@ import {
 } from '../public/js/resource-nodes.js?v=e7ddc7b0';
 import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=21e7f8b4';
 import { populationForStreet, planStreetPlacements } from '../public/js/street-ecology.js?v=4a0c3b0d';
-import { STORE_CATALOG } from '../public/js/store-catalog.js?v=c6ebb2bd';
+import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 
 const population = (classes) => ({ resourceNodeClasses: classes });
 

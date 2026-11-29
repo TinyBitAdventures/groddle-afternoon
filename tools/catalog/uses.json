@@ -1400,6 +1400,12 @@
    "public/js/features/animal-husbandry-feature.js:1958-1970 place (back yard only), 1786-1795 collect"
   ]
  },
+ "million_currant_trophy": {
+  "none": "A rare collectible to show off: nothing in the remake uses it, and vendors and shrines won’t take it.",
+  "evidence": [
+   "public/js/store-catalog.js:2052 Toy Vendor offer and public/js/quest-rooms/penalty.js:100 RARE_STORE only; no verb in any module (million_currant_trophy.js admire only messages other players on the street); tags no_vendor, no_donate"
+  ]
+ },
  "moon": {
   "lines": [
    "Attach it to an Emotional Bear to unlock Moon: the bear can then moon a companion (or, in multiplayer, a player) for 10 of their mood."
