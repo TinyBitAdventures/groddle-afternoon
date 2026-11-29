@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4217,
+  "commits": 4219,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "Tend bubbles on touch screens, near the player"
+   },
    {
     "date": "2026-11-29",
     "kind": "new",
@@ -2896,11 +2901,6 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "The reopened apartment towers' floors are the clean 2011 hall, as Louise Pasture Villa's picture shows"
    }
   ]
  },
