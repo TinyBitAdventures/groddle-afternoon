@@ -194,6 +194,10 @@ try {
         $r = $request(Method::Post, '/groddle/v1/admin/maps/import', $body);
         return $answer(static fn (): Response => (new AdminMapImport($seams($as, $r)))->import($r));
     };
+    $piece = static function (int $as, array $body) use ($request, $seams, $answer): array {
+        $r = $request(Method::Post, '/groddle/v1/admin/maps/import/art', $body);
+        return $answer(static fn (): Response => (new AdminMapImport($seams($as, $r)))->piece($r));
+    };
     $assetRow = static fn (string $name): ?array => $db->row('SELECT name, sha256, draft_id, origin, owner_id, licence, bytes FROM ' . $db->table(BuilderAssets::TABLE) . ' WHERE name = ?', [$name]);
 
     // == Ada's map, and her art ==
@@ -207,6 +211,7 @@ try {
     $again = $upload(ADA, $id, $art('lava_rock', 1));
     $ember = $upload(ADA, $id, $art('gz_u920_ember', 2));
     $beaInto = $upload(BEA, $id, $art('rock', 3));
+    $tooBig = $upload(ADA, $id, ['file2' => str_repeat('A', 7_000_001)] + $art('huge', 1));
     $cyInto = $upload(CY, $id, $art('rock', 3));
     $lavaSha = (string) ($ok['body']['asset']['sha256'] ?? '');
     $emberSha = (string) ($ember['body']['asset']['sha256'] ?? '');
@@ -220,6 +225,7 @@ try {
         'again' => [$again['status'], $again['body']['kept'] ?? null],
         'ember' => [$ember['status'], $ember['body']['name'] ?? null],
         'beaInto' => $short($beaInto),
+        'tooBig' => [$tooBig['status'], $tooBig['code'] ?? null, $tooBig['extra']['maxBody'] ?? null],
         'cyInto' => $short($cyInto),
         'row' => $assetRow('gz_u920_lava_rock'),
     ];
@@ -416,8 +422,14 @@ try {
     }
     $otherHub = $pack();
     $otherHub['zone']['streets'][0]['street']['hubId'] = '901';
+    $missingPiece = $pack();
+    $missingPiece['art'] = [$missingPiece['art'][1]];
+    $tooBigMap = $pack();
+    $tooBigMap['art'][0]['file2'] = str_repeat('A', 7_000_001);
     $before = $countRoot();
     $out['import'] = [
+        'missingPiece' => (static fn (array $a): array => [$a['status'], $a['code'] ?? null, $a['extra']['reason'] ?? null, $a['extra']['op'] ?? null])($import(ROOT, $missingPiece)),
+        'tooBig' => (static fn (array $a): array => [$a['status'], $a['code'] ?? null, $a['extra']['maxBody'] ?? null])($import(ROOT, $tooBigMap)),
         'player' => $short($import(ADA, $p)),
         'noOwner' => $short($import(ROOT, ['owner' => 999] + $p)),
         'badTitle' => $short($import(ROOT, ['title' => 'Glitch Mountain'] + $p)),
@@ -430,7 +442,31 @@ try {
         'fiveStreets' => (static fn (array $a): array => [$a['status'], $a['code'] ?? null, $a['message'] ?? null])($import(ROOT, $fiveStreets)),
         'nothingKept' => $countRoot() === $before,
     ];
+    // The art ahead, a piece a request: a first picture, replaced, sent again; a stray piece left a day.
+    $pieceOf = static fn (string $name, int $seed, array $extra = []): array => ['owner' => ROOT, 'name' => $name, 'file2' => $png(120, 80, $seed), 'tool' => 'Some Model 1', 'prompt' => 'a glowing stone'] + $extra;
+    $glow1 = $piece(ROOT, $pieceOf('gz_u924_glow', 11));
+    $glow2 = $piece(ROOT, $pieceOf('gz_u924_glow', 9));
+    $glow3 = $piece(ROOT, $pieceOf('gz_u924_glow', 9));
+    $stray = $piece(ROOT, $pieceOf('gz_u924_stray', 12));
+    $out['pieces'] = [
+        'player' => $short($piece(ADA, $pieceOf('gz_u924_x', 13))),
+        'noOwner' => $short($piece(ROOT, ['owner' => 999] + $pieceOf('gz_u999_x', 13))),
+        'badName' => (static fn (array $a): array => [$a['status'], $a['code'] ?? null, $a['extra']['field'] ?? null])($piece(ROOT, $pieceOf('glow', 13))),
+        'tooBig' => (static fn (array $a): array => [$a['status'], $a['code'] ?? null, $a['extra']['maxBody'] ?? null])($piece(ROOT, ['file2' => str_repeat('A', 7_000_001)] + $pieceOf('gz_u924_huge', 13))),
+        'refused' => $short($piece(ROOT, ['file2' => base64_encode('not a picture')] + $pieceOf('gz_u924_bad', 13))),
+        'taken' => $short($piece(ROOT, ['owner' => ADA] + $pieceOf('gz_u920_ember', 13))),
+        'first' => [$glow1['status'], $glow1['body']['kept'] ?? null, $glow1['body']['pending'] ?? null, $glow1['body']['name'] ?? null],
+        'replaced' => [$glow2['status'], $glow2['body']['kept'] ?? null, ($glow2['body']['sha256'] ?? '') !== ($glow1['body']['sha256'] ?? '')],
+        'again' => [$glow3['status'], $glow3['body']['kept'] ?? null, ($glow3['body']['sha256'] ?? '') === ($glow2['body']['sha256'] ?? 'x')],
+        'stray' => $stray['status'],
+        'pendingRow' => $assetRow('gz_u924_glow') === null ? null : [$assetRow('gz_u924_glow')['draft_id'], $assetRow('gz_u924_glow')['origin']],
+        'listed' => array_column(array_filter($adminAssets(ROOT, ['origin' => 'player'])['body']['assets'] ?? [], static fn (array $a): bool => $a['name'] === 'gz_u924_glow'), 'draft'),
+    ];
+    $db->execute('UPDATE ' . $db->table(BuilderAssets::TABLE) . ' SET created_at = ? WHERE name = ?', [$at($now - 2 * 86400), 'gz_u924_stray']);
+    // The map: glow sent ahead, cone inline.
+    $p['art'] = [$p['art'][1]];
     $done = $import(ROOT, $p);
+    $out['pieces']['straySwept'] = $assetRow('gz_u924_stray') === null;
     $iid = (string) ($done['body']['id'] ?? '');
     $irow = $store->find($iid);
     $glow = $assetRow('gz_u924_glow');

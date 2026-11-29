@@ -46,7 +46,7 @@ describe('players\' art, sharing and the import in the site\'s source', { skip: 
       assert.match(body.slice(0, body.indexOf('{') + 60), /\$this->gate\(\)/, `${fn} gates first`);
     }
     // Every route is in the header, in its style.
-    for (const line of ['POST maps/drafts/{id}/art', 'GET  maps/drafts/{id}/art', 'POST maps/drafts/{id}/share', 'POST maps/drafts/{id}/unshare', 'GET  maps/shared', 'GET  /maps-art/{id}/{sha256}', 'POST admin/maps/import', 'GET  admin/builder/assets?origin=player', 'DELETE admin/builder/assets/{name}']) {
+    for (const line of ['POST maps/drafts/{id}/art', 'GET  maps/drafts/{id}/art', 'POST maps/drafts/{id}/share', 'POST maps/drafts/{id}/unshare', 'GET  maps/shared', 'GET  /maps-art/{id}/{sha256}', 'POST admin/maps/import/art', 'POST admin/maps/import', 'GET  admin/builder/assets?origin=player', 'DELETE admin/builder/assets/{name}']) {
       assert.ok(s.includes(` *   ${line}`), line);
     }
     assert.match(s, /public const CC0_TICK = 'I made this art, or it is already CC0, and I dedicate it to the public domain \(CC0\)\.';/);
@@ -57,6 +57,8 @@ describe('players\' art, sharing and the import in the site\'s source', { skip: 
     assert.match(site('src/BuilderArt.php'), /'Content-Security-Policy' => "default-src 'none'; sandbox"/);
     const imp = site('src/AdminMapImport.php');
     assert.match(imp, /#\[Route\(Method::Post, '\/groddle\/v1\/admin\/maps\/import'/);
+    assert.match(imp, /#\[Route\(Method::Post, '\/groddle\/v1\/admin\/maps\/import\/art'/);
+    assert.match(s, /public const MAX_ART_BODY = 7_000_000;/);
     assert.match(imp, /\(new BuilderAuth\(\$this->minn\)\)->gate\(\$request, 'drafts:write', 'write'\)/);
     assert.match(imp, /\$who->can\('assets:write'\)/);
     const ext = site('src/Extension.php');
@@ -134,6 +136,7 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.deepEqual(u.ember, [201, 'gz_u920_ember'], 'her own prefix is taken as given');
     assert.deepEqual(u.beaInto, [404, 'maps_not_found'], 'only into your own map');
     assert.deepEqual(u.cyInto, [403, 'maps_not_allowed']);
+    assert.deepEqual(u.tooBig, [413, 'builder_too_large', 7000000], 'the live PHP takes 8 MB a body: a request stays under 7 MB');
     assert.deepEqual([u.row.origin, u.row.owner_id, u.row.licence, u.row.sha256], ['player', 920, 'CC0-1.0', u.asset.sha256]);
   });
 
@@ -246,10 +249,29 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.deepEqual(i.unknownSprite, [403, 'maps_op_not_allowed', 'new_art']);
     assert.deepEqual(i.badArt, [422, 'builder_asset_refused', 1]);
     assert.deepEqual(i.fiveStreets, [422, 'builder_invalid', 'At most 4 streets in a zone.']);
+    assert.deepEqual(i.missingPiece, [403, 'maps_op_not_allowed', 'new_art', 'assets/gz_u924_glow'], 'a gz_ name with no piece sent ahead');
+    assert.deepEqual(i.tooBig, [413, 'builder_too_large', 7000000]);
     assert.equal(i.nothingKept, true);
   });
 
-  it('the import: one call makes the owner\'s map with its art, hub 899, shared; the testers see and play it', () => {
+  it('the import\'s art ahead, a piece a request: the owner\'s names, intake, safe to send again, a newer picture replaces it; a piece no import takes in a day is swept', () => {
+    const p = r.pieces;
+    assert.deepEqual(p.player, [403, 'rest_forbidden']);
+    assert.deepEqual(p.noOwner, [404, 'maps_import_owner']);
+    assert.deepEqual(p.badName, [400, 'maps_import_bad', 'name']);
+    assert.deepEqual(p.tooBig, [413, 'builder_too_large', 7000000]);
+    assert.deepEqual(p.refused, [422, 'builder_asset_refused']);
+    assert.deepEqual(p.taken, [409, 'builder_asset_name_taken'], 'a name already in a map');
+    assert.deepEqual(p.first, [201, true, true, 'gz_u924_glow']);
+    assert.deepEqual(p.replaced, [201, true, true]);
+    assert.deepEqual(p.again, [200, false, true]);
+    assert.equal(p.stray, 201);
+    assert.deepEqual(p.pendingRow, ['', 'player'], 'kept for the owner in no map yet');
+    assert.deepEqual(p.listed, [''], 'administrators see it waiting');
+    assert.equal(p.straySwept, true);
+  });
+
+  it('the import: the map names its pieces (and carries a small one inline); the owner\'s map with its art, hub 899, shared; the testers see and play it', () => {
     const d = r.import.done;
     assert.equal(d.status, 201, `${d.code}: ${d.message}`);
     assert.match(d.body.id, /^m924-[0-9a-f]{6}$/);
