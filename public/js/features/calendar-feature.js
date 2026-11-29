@@ -17,7 +17,7 @@
  * Canvas: calendarOpen (0 | 1), calendarYear, calendarEvents (ids on now and coming), calendarFeat.
  */
 
-import { DAY_NAMES, dametimeParts } from '../game-day.js?v=57fecfcb';
+import { DAY_NAMES, dametimeParts } from '../game-day.js?v=72598839';
 import {
   CALENDAR_TEXT,
   aboutWhen,
@@ -32,7 +32,7 @@ import {
   urDateLine,
   urHolidaysOn,
   urYear,
-} from '../calendar.js?v=a0898376';
+} from '../calendar.js?v=944df828';
 
 export const CALENDAR_FEATURE_ID = 'calendar';
 export const CALENDAR_EVENT = 'groddle:calendar';

@@ -15,7 +15,7 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=bc35e00c';
+import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=07e4805b';
 import { communityMap, setCommunityMap, travelAllowed, LEAVE_FROM_BANNER } from '../public/js/community-map.js?v=b19fffb9';
 import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=6713dc8a';
 import { clearStreetCache, clearStreetIndex, isDraftStreet } from '../public/js/street-loader.js?v=b8ea30df';
@@ -213,7 +213,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   afterEach(() => setCommunityMap(null));
 
   it('a map play (or a level builder play-test) never offers the tutorial, which leaves the map for the clouds', async () => {
-    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=68d6b647');
+    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=70469f7b');
     const at = (params, more = {}) => wantsStartCard({ started: false, hadSave: false, param: (k) => params[k] ?? null, ...more });
     assert.equal(at({}), true, 'a brand-new solo save still gets the tutorial choice');
     assert.equal(at({ mapdraft: MAP_DRAFT_ID, street: 'lane' }), false);

@@ -24,7 +24,7 @@ import {
   packSlotTip,
   trayColumns,
   trayRoomWidth,
-} from '../public/js/ui/pack-row.js?v=268daa97';
+} from '../public/js/ui/pack-row.js?v=7c84d750';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

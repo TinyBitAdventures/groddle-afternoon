@@ -46,7 +46,7 @@
  * online too; whichever recognizes the grave first wins.
  */
 
-import { HELL_QUESTS, normalizeHellState } from './hell.js?v=e0c6dce0';
+import { HELL_QUESTS, normalizeHellState } from './hell.js?v=364cdd13';
 import { LOCAL_COMPANION_PROFILES } from './local-companions.js?v=188f756c';
 
 export const HELL_TICKETS_VERSION = 1;

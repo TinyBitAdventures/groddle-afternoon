@@ -13,12 +13,12 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { OFFLINE_LINE, RECONNECTING_LINE } from '../public/js/online-request.js?v=5fa7a635';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=49c92bb3';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=b698847f';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=f5aa5655';
-import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=15b5e848';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=28b47121';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=84f598d3';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=b26806c8';
+import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=d314e7d5';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=e4a8201e';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=ce449152';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 
 /** Hechey Track: one of the eight archived crab streets. */

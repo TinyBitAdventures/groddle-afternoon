@@ -38,11 +38,11 @@ import {
   MONTH_LENGTHS,
   MONTH_NAMES,
   dametimeParts,
-} from './game-day.js?v=57fecfcb';
+} from './game-day.js?v=72598839';
 import { SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=5d8f545a';
-import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=7e321527';
-import { FEAT_BY_ID } from './solo-feats.js?v=b76b1283';
-import { NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=cec82e41';
+import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=695611da';
+import { FEAT_BY_ID } from './solo-feats.js?v=c6d920c4';
+import { NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=a0894138';
 
 export const CALENDAR_TEXT = Object.freeze({
   title: 'Calendar',

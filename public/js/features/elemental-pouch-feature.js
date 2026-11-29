@@ -29,7 +29,7 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { getGameDayKey } from '../game-day.js?v=57fecfcb';
+import { getGameDayKey } from '../game-day.js?v=72598839';
 import { acceptOffer, ensureQuestOfferState } from '../quest-offers.js?v=b405d2fd';
 import { VENDOR_PROFILES } from '../vendor.js?v=ab001413';
 import {

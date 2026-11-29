@@ -32,7 +32,7 @@ import {
   thunderPlan,
   weatherSoundFor,
 } from '../public/js/weather-beds.js?v=5fa3edf7';
-import { FIRE_PRESETS, WEATHER_NAMES } from '../public/js/weather.js?v=35a226aa';
+import { FIRE_PRESETS, WEATHER_NAMES } from '../public/js/weather.js?v=077baf98';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -17,7 +17,7 @@
  * a screen gets. js/weather-view.js draws them.
  */
 
-import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=57fecfcb';
+import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=72598839';
 import { ownSkyReason } from './sky-clock.js?v=dbd21266';
 
 /**

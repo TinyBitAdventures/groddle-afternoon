@@ -41,7 +41,7 @@ import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCop
 import { createMinnAccount } from '../minn-account.js?v=2bdcd511';
 import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=32c56cc0';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=c6ebb2bd';
-import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
+import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import {
   LETTER_ROW,
   PLAYER_MAIL_RULES as R,

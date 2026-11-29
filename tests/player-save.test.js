@@ -12,7 +12,7 @@ import {
   parsePlayerSave,
   restorePlayerSave,
   serializePlayerSave,
-} from '../public/js/player-save.js?v=416a04c6';
+} from '../public/js/player-save.js?v=402745d6';
 
 const publicRoot = join(import.meta.dirname, '..', 'public');
 
@@ -336,7 +336,8 @@ describe('player save client integration', () => {
     assert.match(game, /restorePlayerSave/);
     assert.match(game, /savePlayerState/);
     assert.match(game, /bootParams\.has\('resetgame'\)/);
-    assert.match(game, /if \(state\.started\) savePlayerState\(\)/);
+    // #811: a HUD refresh after a change asks for a save (js/save-pace.js); the 40-frame beat does not.
+    assert.match(game, /if \(state\.started && !hudBeat\) savePace\.request\(\)/);
   });
 
   it('reattaches snapshots to live systems and every street ecology spawner', () => {

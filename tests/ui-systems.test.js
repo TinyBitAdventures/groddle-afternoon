@@ -20,7 +20,7 @@ import {
   isToolItem,
   getItemUseInfo,
 } from '../public/js/inventory.js?v=3be7988a';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=cfe25c56';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=ee0054bd';
 import {
   createQuestState,
   assignQuest,

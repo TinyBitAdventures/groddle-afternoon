@@ -1,11 +1,11 @@
 /** Persistent player systems + per-street world snapshot. */
-import { normalizeShrineState } from './shrines.js?v=bb1e12e7';
+import { normalizeShrineState } from './shrines.js?v=42ac3ae8';
 import { normalizeQuoinState } from './quoins.js?v=4d75aec0';
 import { normalizeToolConditionState, syncToolCopies } from './tools.js?v=4156bba8';
 import { normalizeSkillState } from './skills.js?v=d8072a50';
-import { normalizeFoodState } from './food.js?v=f575b4cb';
+import { normalizeFoodState } from './food.js?v=bcd46e99';
 import { createGhostQuestState } from './ghost-quest.js?v=cf68d685';
-import { normalizeParadiseState } from './paradise-flight.js?v=fe7ba6de';
+import { normalizeParadiseState } from './paradise-flight.js?v=b3c0de6c';
 import { normalizeFeatSnapshot } from './feats.js?v=f6c3b551';
 import { normalizeEmotionalBearState } from './emotional-bear.js?v=1c88a46a';
 import { normalizeHomeState } from './homes.js?v=1f0297e3';
@@ -460,6 +460,15 @@ export function parsePlayerSave(raw, defaults = {}) {
 export function serializePlayerSave(snapshot) {
   const normalized = normalizePlayerSave(snapshot);
   return normalized ? JSON.stringify(normalized) : '';
+}
+
+/**
+ * #811: the text of a save createPlayerSave just made. That copy is normalized already, so it is
+ * stringified as it is: the same text serializePlayerSave gives (which normalizes it again, a second
+ * whole copy of the save), for half the work (tests/hud-beat-save-811.test.js checks they match).
+ */
+export function stringifyCreatedSave(save) {
+  return save && typeof save === 'object' ? JSON.stringify(save) : '';
 }
 
 /** Mutate existing game objects so module references remain stable. */

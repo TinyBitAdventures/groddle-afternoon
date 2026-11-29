@@ -581,10 +581,22 @@ export function createMultiplayerSaveStore(opts = {}) {
       else scope?.location?.reload?.();
     },
   });
+  // #811: the game builds its save when something changed, a little after (game.js savePace), so
+  // before this page writes for the last time (hidden, closed, another tab taking the character) it
+  // asks the game to set everything now (whenLeaving).
+  const leaving = [];
+  const settle = () => {
+    for (const fn of leaving) {
+      try { fn(); } catch { /* the store writes what it has */ }
+    }
+  };
   if (typeof scope?.addEventListener === 'function') {
-    scope.addEventListener('pagehide', () => { sync.flush({ keepalive: true }); });
+    scope.addEventListener('pagehide', () => { settle(); sync.flush({ keepalive: true }); });
     scope.document?.addEventListener?.('visibilitychange', () => {
-      if (scope.document.visibilityState === 'hidden') sync.flush({ keepalive: true });
+      if (scope.document.visibilityState === 'hidden') {
+        settle();
+        sync.flush({ keepalive: true });
+      }
     });
     // The player's answer to a stopped save (js/online-boot.js): keep this window's game, or try again.
     scope.addEventListener(SAVE_CHOICE_EVENT, (e) => {
@@ -599,7 +611,7 @@ export function createMultiplayerSaveStore(opts = {}) {
   // G1202: the newer spot goes into the stored save too.
   if (tabSpot) sync.changed();
   // Another tab of this browser opening the same character asks this one to save and stand down first.
-  const claims = listenForClaims({ scope, player: boot.player?.id, writer, onClaim: () => sync.yieldTo() });
+  const claims = listenForClaims({ scope, player: boot.player?.id, writer, onClaim: () => { settle(); return sync.yieldTo(); } });
   const check = (name) => {
     keyFor(name);
     return name;
@@ -629,6 +641,8 @@ export function createMultiplayerSaveStore(opts = {}) {
     },
     /** Writes any pending change now; resolves to the save state. */
     flush: (o) => sync.flush(o),
+    /** #811: `fn` sets the game's newest save before this page's last writes (hidden, closed, a claim). */
+    whenLeaving: (fn) => { if (typeof fn === 'function') leaving.push(fn); },
     /** The write that will hold everything set so far, and the newest the site accepted (savedThrough). */
     mark: () => sync.mark(),
     get written() { return sync.written; },
