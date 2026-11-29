@@ -2814,7 +2814,7 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4243,
+  "commits": 4245,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2876,14 +2876,9 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "A Zoom keys switch in Settings: off, the = - and 0 keys no longer zoom"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "A Quarter lot's name sign stays on its street at a block's end"
    }
   ]
  },
- "tests": 1603,
+ "tests": 1604,
  "generatedAt": "2026-11-29"
 }
