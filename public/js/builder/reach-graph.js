@@ -83,8 +83,9 @@ export function streetBuff(street) {
  * `tripleJump`: every launch rises as a triple jump does (twice vy_max, avatar-step.js
  * streetPhysicsFreeFall), for a run whose `buff.jump` is a triple jump's multiplier
  * (tools/ecology/build-unreached-floors.mjs); off, the plain-jump model of REACH_LIMITS.
+ * `maxFrames`: a longer arc than MAX_FRAMES, for a place whose falls take longer (tests/room-traps.test.js).
  */
-export function streetWorld(street, { buff = null, scale = null, tripleJump = false } = {}) {
+export function streetWorld(street, { buff = null, scale = null, tripleJump = false, maxFrames = null } = {}) {
   const b = streetBuff(street);
   const lines = platformsScreen(street);
   const W = streetWidth(street);
@@ -145,6 +146,8 @@ export function streetWorld(street, { buff = null, scale = null, tripleJump = fa
     scale: scale || b.scale,
     approximate: b.approximate,
     tripleJump: tripleJump === true,
+    // #817: a room taller than a 6 s fall (the falling room's slow 9,000 px drop) gives its own arc length.
+    maxFrames: Number.isFinite(maxFrames) && maxFrames > MAX_FRAMES ? maxFrames : null,
     ground: (x, y, vy) => avatarGround(col(x), x, y, vy, { street, bottom, fallback: bottom }),
   };
   return world;
@@ -156,7 +159,7 @@ export function streetWorld(street, { buff = null, scale = null, tripleJump = fa
  * `onLand(x, y)` (the stand point there, or -1) a landing on ground that is no line walks on.
  * Returns { points?, landed: {x, y} | null, minY, frames, node? }.
  */
-export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, maxFrames = MAX_FRAMES, launch = false, onLand = null } = {}) {
+export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, maxFrames = world.maxFrames || MAX_FRAMES, launch = false, onLand = null } = {}) {
   const b = { x: body.x, y: body.y, vx: body.vx || 0, vy: body.vy || 0, onGround: Boolean(body.onGround), tripleJumping: Boolean(body.tripleJumping) };
   const points = record ? [{ x: b.x, y: b.y }] : null;
   let minY = b.y;
@@ -366,6 +369,7 @@ export function buildReachGraph(street, opts = {}) {
   const lineNodes = lines.map(() => null);
   const lo = 24;
   const hi = W - 24;
+  const wallLandings = opts.wallLandings === true;
   // 1. Stand points.
   lines.forEach((p, i) => {
     if (!isStandable(p)) return;
@@ -402,7 +406,16 @@ export function buildReachGraph(street, opts = {}) {
       const d = Math.abs(ly - y);
       if (d < bestD) {
         const idx = p.index;
-        const n = nearestOn(idx, x);
+        let n = nearestOn(idx, x);
+        // `wallLandings` (#817, the room sweep): a body stopped by a wall lands 1 px short of it
+        // (blockBarrierCrossing), and the stand point nearest may be the one past the wall, which
+        // the landing never reached: take the one on its own side. Off for the street builders
+        // until their data is rebuilt with it (street traps, unreached floors, ladder pockets).
+        if (wallLandings && n >= 0 && barriers.length && blocked(barriers, x, g.x[n], ly, world)) {
+          const ln = lineNodes[idx];
+          const k = n - ln.first + (g.x[n] > x ? -1 : 1);
+          n = k >= 0 && k < ln.count && !blocked(barriers, x, g.x[ln.first + k], ly, world) ? ln.first + k : -1;
+        }
         if (n >= 0) { bestD = d; best = n; }
       }
     }
