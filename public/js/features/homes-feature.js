@@ -266,7 +266,7 @@ import {
   yardStyleChoices,
   yardStyleFor,
 } from '../home-styles.js?v=ec5d2f69';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a67514c8';
 import { oneArmSignpost } from '../street-render.js?v=3b15133b';
 import { ROCK_CATALOG } from '../mining.js?v=7ecaa572';
@@ -1007,12 +1007,46 @@ export function floorAbove(fs, ground, state) {
   return floorDecor(fs, ground, index + 1) || null;
 }
 
+/** The room drawRoomShell draws for `opts` (its pieces and bounds). */
+function shellRoom(opts = {}) {
+  // BUILDER: a swatch preview draws the room as it would look (HandOfDecorator startPreviewingSwatch).
+  // #762: the attic only over the top floor (floorAbove, by the floor shown: a preview is a copy of it).
+  return roomPieces(opts.preview || decor, { floorY: INTERIOR.floorY, construction: Boolean(opts.construction), leftOpen: Boolean(opts.yard), above: floorAbove(floors, houseDecor, decor) });
+}
+
+/** The textures of the room's pieces for `opts`, asked for (so they start loading). */
+function shellTextures(engine, opts = {}) {
+  const hires = wantsHiresPieces(engine);
+  return shellRoom(opts).pieces.map((row) => textureFromUrl(pieceUrl(row.piece, hires)));
+}
+
+/**
+ * #813 (1): a new wallpaper, floor or ceiling pattern swaps in when its pieces have loaded. drawRoomShell
+ * throws the room's sprites away and makes new ones, and a piece not loaded yet draws nothing, so on a
+ * phone (no hover preview had loaded them) the yard showed through the wall until the files came. The old
+ * room stays until then. `texturesFor(preview)` the room's textures, `draw(preview)` rebuilds it; a newer
+ * redraw replaces one still waiting, and a preview (hover, its own pieces) draws at once as before.
+ */
+export function roomRedraw(texturesFor, draw, { loaded = isLoaded, wait = whenLoaded, alive = () => true } = {}) {
+  let seq = 0;
+  return (preview = null) => {
+    const mine = ++seq;
+    const pending = preview ? [] : texturesFor(preview).filter((t) => !loaded(t));
+    if (!pending.length) {
+      draw(preview);
+      return true;
+    }
+    Promise.allSettled(pending.map((t) => wait(t))).then(() => {
+      if (mine === seq && alive()) draw(preview);
+    });
+    return false;
+  };
+}
+
 function drawRoomShell(engine, container, opts = {}) {
   const { PIXI } = engine;
   container.removeChildren().forEach((child) => child.destroy({ children: true }));
-  // BUILDER: a swatch preview draws the room as it would look (HandOfDecorator startPreviewingSwatch).
-  // #762: the attic only over the top floor (floorAbove, by the floor shown: a preview is a copy of it).
-  const room = roomPieces(opts.preview || decor, { floorY: INTERIOR.floorY, construction: Boolean(opts.construction), leftOpen: Boolean(opts.yard), above: floorAbove(floors, houseDecor, decor) });
+  const room = shellRoom(opts);
   const width = room.width;
   const top = room.top - 200;
   const bottom = room.bottom + 200;
@@ -1283,10 +1317,15 @@ function interiorBackground(engine, opts = {}) {
   root.platformsScreen = housePlatforms(room, x0, width, decor);
   // #762: the walls that keep the back yard out of the attic (game.js puts them on the scene's street).
   root.barriers = houseBarriers(room, x0);
-  root.redraw = (preview = null) => {
-    root.room = drawRoomShell(engine, shell, preview ? { ...opts, preview } : opts);
-    drawStampMarks(engine);
-  };
+  // #813 (1): a committed pattern swaps in once its pieces have loaded (roomRedraw).
+  root.redraw = roomRedraw(
+    () => shellTextures(engine, opts),
+    (preview) => {
+      root.room = drawRoomShell(engine, shell, preview ? { ...opts, preview } : opts);
+      drawStampMarks(engine);
+    },
+    { alive: () => !shell.destroyed },
+  );
   return root;
 }
 
