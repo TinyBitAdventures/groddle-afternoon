@@ -17,6 +17,11 @@
  * render; asset add; play; history; restore; publish; sign. Zone ambient effects (spec 15 Q12):
  * effect, rumble, effects. Standing a street on the ground (lane GROUNDED): ground. `cli.mjs help` lists them.
  *
+ * Maps mode (community maps, scratchpad maps-agent-keys.md; tools/builder/cli-maps.mjs): with
+ * `--site <url>` (or GRODDLE_MAP_SITE) the same commands work on a player's own maps through
+ * groddle/v1/maps/, with a map key (gmk_...) from GRODDLE_MAP_KEY or the variable --map-key-env names.
+ * The readme for agents is docs/maps/agents.md.
+ *
  * Exit status: 0 done; 1 validate (or publish) found an error or a fatal finding; 2 refused or wrong usage.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
@@ -36,6 +41,8 @@ import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=
 import { DECO_TWINS } from '../../public/js/street-render.js?v=3b15133b';
 import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=f4254e96';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=39310353';
+import { mapsSettings, createMapsClient } from './maps-client.mjs';
+import { runMaps, mapsTarget, rememberMap, rememberedMap, MAPS_HELP } from './cli-maps.mjs';
 
 export const PERM_WORDS = Object.freeze({ floor: -1, roof: 1, soft: 0, hard: null });
 /** The game draws a signpost's first four arms (street-render.js); a fifth would never show. */
@@ -59,7 +66,7 @@ export function ladderTiling(word = 'wood') {
 
 /** Ops spec 8.3 names that are not built yet: refused here rather than sent. */
 export const NOT_BUILT = Object.freeze(['layer.add', 'layer.remove', 'layer.move', 'waiver.add', 'waiver.remove']);
-const BOOLEAN_FLAGS = new Set(['json', 'dry-run', 'stretch', 'write', 'help', 'all', 'flip', 'reach', 'dirty', 'no-build', 'always', 'quiet', 'off', 'posts', 'no-carry']);
+const BOOLEAN_FLAGS = new Set(['json', 'dry-run', 'stretch', 'write', 'help', 'all', 'flip', 'reach', 'dirty', 'no-build', 'always', 'quiet', 'off', 'posts', 'no-carry', 'dedicate-cc0']);
 const pub = (p) => join(GAME_DIR, 'public', p);
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -439,7 +446,7 @@ export function newArtFilterNote(zone, key, layerId, sprite) {
  */
 export function drawnSize(zone, sprite, rows = catalog()) {
   const own = zone.assets?.[sprite];
-  if (own?.origin === 'new' && Number(own.w) > 0 && Number(own.h) > 0) return { w: Number(own.w) / 2, h: Number(own.h) / 2 };
+  if ((own?.origin === 'new' || own?.origin === 'player') && Number(own.w) > 0 && Number(own.h) > 0) return { w: Number(own.w) / 2, h: Number(own.h) / 2 };
   const art = rows.find((d) => d.name === sprite || d.name === DECO_TWINS[sprite]);
   if (!art) return null;
   if (art.drawn?.w_med > 0 && art.drawn?.h_med > 0) return { w: art.drawn.w_med, h: art.drawn.h_med };
@@ -473,7 +480,7 @@ export function localArt(zone, key, dir) {
   const found = [];
   const missing = [];
   for (const [name, a] of Object.entries(zone.assets || {})) {
-    if (a?.origin !== 'new' || !/^[0-9a-f]{64}$/.test(String(a.sha256 || ''))) continue;
+    if ((a?.origin !== 'new' && a?.origin !== 'player') || !/^[0-9a-f]{64}$/.test(String(a.sha256 || ''))) continue;
     const file = ['.webp', '.png'].map((ext) => join(dir, `${name}${ext}`)).find((f) => existsSync(f));
     if (file) {
       art[a.sha256] = readFileSync(file).toString('base64');
@@ -786,7 +793,9 @@ export const HELP = `Groddle level builder (docs/level-builder/spec.md 8.2)
   publish [<id> --rev n | file:<zone.json>] --dry-run | --write [--art <folder>] [--ack fp|rule|all] [--no-build]
                                               into this checkout's files (spec 11); never commits. A draft's new
                                               art is fetched with the key; --art <folder> works offline
-  sign METHOD ROUTE [BODY] [--query a=1&b=2]  the X-Groddle-Builder value for a request`;
+  sign METHOD ROUTE [BODY] [--query a=1&b=2]  the X-Groddle-Builder value for a request
+
+${MAPS_HELP}`;
 
 export { arrivalOps, settlePostOps, followPostOps };
 
@@ -797,23 +806,40 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
   const { positionals, flags } = parseArgs(argv);
   const [cmd, ...args] = positionals;
   const cfg = settings(env);
-  const client = createClient({ url: cfg.url, key: cfg.key, fetchImpl });
+  // Maps mode: a player's own maps through groddle/v1/maps/ with a map key (tools/builder/cli-maps.mjs).
+  const maps = mapsSettings(flags, env);
+  const makeError = (message, extra) => new CliError(message, extra);
+  const client = maps ? createMapsClient({ ...maps, fetchImpl, makeError }) : createClient({ url: cfg.url, key: cfg.key, fetchImpl });
   if (!cmd || cmd === 'help' || flags.help) return { out: { help: HELP }, text: HELP, exit: 0 };
+  const keep = (id) => (maps ? rememberMap(cfg.dir, id) : remember(cfg, id));
 
   const draftId = () => {
-    const id = typeof flags.draft === 'string' ? flags.draft : remembered(cfg, env);
-    if (!id) throw new CliError('Name the draft: --draft <id> (or file:<zone.json>).');
+    const id = typeof flags.draft === 'string' ? flags.draft : maps ? rememberedMap(cfg.dir, env) : remembered(cfg, env);
+    if (!id) throw new CliError(maps ? 'Name the map: --draft <id> (new prints it; me lists your maps).' : 'Name the draft: --draft <id> (or file:<zone.json>).');
     return id;
   };
   const target = () => {
     if (flags.file) return fileTarget(flags.file);
     const id = draftId();
-    if (typeof flags.draft === 'string') remember(cfg, id);
-    return draftTarget(client, id);
+    if (typeof flags.draft === 'string') keep(id);
+    return maps ? mapsTarget(draftTarget(client, id), makeError) : draftTarget(client, id);
   };
   const local = () => Boolean(flags.file);
   const wrote = (r, extra = {}, words = '') => ({ out: { rev: r.rev, changed: r.changed, ...extra }, text: `rev ${r.rev}${words ? `  ${words}` : ''}${r.changed?.length ? `  changed ${r.changed.join(', ')}` : ''}`, exit: 0 });
 
+  if (maps) {
+    const cleanup = [];
+    try {
+      const done = await runMaps(cmd, { client, site: maps.url, flags, args, env, draftId, target, wrote, makeError, remember: keep, builderGuide, cleanup });
+      if (done) return done;
+      return await runCommand();
+    } finally {
+      for (const f of cleanup) f();
+    }
+  }
+  return runCommand();
+
+  async function runCommand() {
   switch (cmd) {
     case 'drafts': {
       const { data } = await client.call('GET', '/drafts', { query: flags.all ? { all: '1' } : null });
@@ -849,7 +875,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
         return { out: { id, rev: 1, hub: hub && { id: hub.id, name: hub.name, isNew: hub.isNew === true }, file: resolve(flags.file) }, text: `${id} rev 1 in ${flags.file}`, exit: 0 };
       }
       const { data } = await client.call('POST', '/drafts', { body: { id, title, ...(hub ? { hub } : {}) } });
-      remember(cfg, id);
+      keep(id);
       return { out: { id: data.id, rev: data.rev, hub: data.hub ? { id: data.hub.id, name: data.hub.name, isNew: data.hub.isNew === true } : null }, text: `${data.id} rev ${data.rev}${data.hub ? `  hub ${data.hub.id} ${data.hub.name}` : ''}`, exit: 0 };
     }
 
@@ -859,7 +885,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       const { zone, rev } = await t.zone();
       const out = resolve(typeof flags.out === 'string' ? flags.out : `${id}.zone.json`);
       writeFileSync(out, `${JSON.stringify(zone, null, 1)}\n`);
-      remember(cfg, id);
+      keep(id);
       return { out: { id, rev, file: out }, text: `${id} rev ${rev} -> ${out}`, exit: 0 };
     }
 
@@ -1382,6 +1408,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
 
     default:
       throw new CliError(`No command "${cmd}". Try: node tools/builder/cli.mjs help`);
+  }
   }
 }
 
