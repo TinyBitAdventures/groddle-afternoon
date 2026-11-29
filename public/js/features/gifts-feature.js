@@ -40,9 +40,9 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=32c56cc0';
 import { unitRankAt } from '../pack-slots.js?v=a2f83fee';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
-import { createItemPicker } from '../ui/item-picker.js?v=769925a7';
+import { createItemPicker } from '../ui/item-picker.js?v=104c433d';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=460035ec';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7fced24d';
 import {
   BOX_KEEP,
   BOX_SLOTS,

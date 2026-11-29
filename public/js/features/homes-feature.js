@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=a2f83fee';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=458e2f90';
+import { showWorldDropTip } from './world-drop-feature.js?v=c368d44e';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=a5235813';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -188,7 +188,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=e786748b';
+} from '../ui/home-builder.js?v=a1b011ce';
 import { RECIPE_CATALOG } from '../making.js?v=4d75f062';
 import {
   createBackYardState,

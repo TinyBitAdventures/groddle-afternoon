@@ -28,7 +28,7 @@ import {
   placeCostText,
   touchTileMove,
   trayFilters,
-} from '../public/js/ui/home-builder.js?v=e786748b';
+} from '../public/js/ui/home-builder.js?v=a1b011ce';
 import {
   INTERIOR,
   createHomeDecorState,

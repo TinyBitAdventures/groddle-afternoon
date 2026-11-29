@@ -23,13 +23,13 @@ import {
   advanceStill,
   collectHooch,
 } from '../public/js/machines.js?v=93a736f2';
-import { runTransform, listTransformVerbs, transformCountMax, transformEdges, transformVerbCount } from '../public/js/item-transforms.js?v=35fd8c6e';
+import { runTransform, listTransformVerbs, transformCountMax, transformEdges, transformVerbCount } from '../public/js/item-transforms.js?v=58764dc1';
 import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=4d75f062';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ab001413';
 import { SEED_CATALOG } from '../public/js/garden.js?v=b482214b';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { supplyReport } from '../tools/supply-report.mjs';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=e3348683';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=080d28fc';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const ENGINEER = ['engineering_1'];

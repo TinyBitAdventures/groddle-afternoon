@@ -36,6 +36,14 @@ import { skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { gainMetabolic, loseEnergy, loseMood, moodMax } from './metabolics.js?v=48f784bf';
 
 /**
+ * Report #802: Seeker of the Shiny (quests/find_shiny_intrinsic_object.js) has no start step and no
+ * location, as in Glitch, and its steps say only "Poke 3 Very Stinky Cheese". Our hint on its quest
+ * card (game.js drawQuestLogCard) gives the chain these transforms run and says it is done anywhere.
+ */
+export const SEEKER_SHINY_QUEST = 'find_shiny_intrinsic_object';
+export const SEEKER_SHINY_HINT = 'Hint: this quest has no place of its own, so do it anywhere. Milk a Butterfly, Shake the Butterfly Milk into Butterfly Butter, Compress that into Cheese and Age the Cheese twice for Very Stinky Cheese. Poke it to find a shiny object: the cheese turns back into Stinky Cheese, so Age it once more for the next poke.';
+
+/**
  * Plain transforms: { verb, label, out, energy, mood, keep } per input class.
  * Optional: `per` inputs make one output, `outQty` outputs come from one input,
  * `moodGain` is mood given per use, `strict` refuses at exactly the energy cost

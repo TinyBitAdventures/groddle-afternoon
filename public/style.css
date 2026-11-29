@@ -3093,7 +3093,9 @@ button.play-context-head:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 /* G152 bags: the bag buttons, each with its fill bar (the client's opener strip, PackSlot.as:147-176,
-   drawn as a bar: its Options are in the tray's head), and the magic rock's chip. */
+   drawn as a bar), and the magic rock's chip. A click or tap on the strip opens the bag's Options, as
+   Glitch's did (PackSlot.as 84, 185-189): the strip is an 18 px band at the slot's foot (Glitch's strip
+   height, a fingertip on an iPad), the bar drawn inside it. */
 .pack-slots .pack-slot.pack-bag {
   width: 40px;
   place-items: start center;
@@ -3102,17 +3104,22 @@ button.play-context-head:focus-visible {
 .pack-slots .pack-slot.pack-bag img { width: 30px; height: 26px; }
 .pack-bag-opener {
   position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 18px;
+  cursor: pointer;
+}
+.pack-bag-opener::before {
+  content: '';
+  position: absolute;
   left: 8px; right: 8px; bottom: 6px;
   height: 4px;
-  overflow: hidden;
   border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--text-muted) calc(var(--pack-fill, 0) * 100%), var(--surface-sunken) 0);
-  pointer-events: none;
 }
 .pack-bag-opener b,
 .pack-bag-opener i { display: none; }
 /* G656: full, in the accent, so 16 of 16 never looks like 15 of 16. */
-.pack-bag-opener.is-full { background: var(--accent); }
+.pack-bag-opener.is-full::before { background: var(--accent); }
 /* G1193: and a backdrop behind the full bag and its bar, so it shows across the row (Modern only:
    Classic prints the count). Open or not; the open bag's gold ring still shows on it. G1214 (#637): a
    mid grey (--surface-bag-full), not the first navy, which pulled the eye from everything else in the row. */
@@ -14631,7 +14638,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-slot[data-pack-name]::after { content: attr(data-pack-name); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-2xs); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
 [data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-slot .count { top: 3px; right: 3px; bottom: auto; min-width: 18px; box-sizing: border-box; padding: 0 5px; border-radius: var(--radius-pill); background: var(--moss); box-shadow: none; color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 1.5; text-align: center; }
 [data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-slot-wear { left: 14px; right: 14px; bottom: 3px; }
-[data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-bag-opener { left: 14px; right: 14px; bottom: 3px; }
+[data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-bag-opener::before { left: 14px; right: 14px; bottom: 3px; }
 [data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-slot.pack-ghost { border-style: dashed; border-color: var(--border-strong); background: transparent; color: var(--text-muted); font-size: var(--fs-m); }
 /* Phones: the tabs and the filter chips scroll on one row, so every tab's tray keeps one height. */
 @media (max-width: 640px) {

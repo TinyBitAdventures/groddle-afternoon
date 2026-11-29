@@ -11089,7 +11089,7 @@
       "encyclopedia/facts/imagination.json": "d8d04582",
       "encyclopedia/facts/people.json": "9c4bf127",
       "encyclopedia/facts/places.json": "e40a34d9",
-      "encyclopedia/facts/quests.json": "4e02affe",
+      "encyclopedia/facts/quests.json": "0d6283a4",
       "encyclopedia/facts/recipes.json": "6ee33f5a",
       "encyclopedia/facts/skills.json": "7e184968",
       "encyclopedia/facts/sounds.json": "aeb3b3e0",

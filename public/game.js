@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9a26ce0e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6a176fec';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -551,7 +551,7 @@ import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
-import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=30262df8';
+import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=268daa97';
 import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=353c78dd';
 import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=353c78dd';
 import {
@@ -1139,6 +1139,7 @@ import { installHiresIcons } from './js/icon-hires.js?v=88f9576e';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=f505a3d4';
+import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=34f36d77';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
@@ -6480,7 +6481,7 @@ function renderPackRow(box, slots, opts = {}) {
         slot.appendChild(badge);
         opener.querySelector('i').classList.add('is-sorted');
       }
-      // The modern bag button draws the opener as its fill bar; the tray's Options opens the bag's card.
+      // The modern bag button draws the opener as its fill bar; a click or tap on it opens the bag's Options.
       opener.style.setProperty('--pack-fill', String(s.bag.capacity ? Math.min(1, s.bag.used / s.bag.capacity) : 0));
       // G656 (mr granberry's Ideas post): a full bag's bar reads full at a glance (Classic shows the count).
       const bagFull = s.bag.capacity > 0 && s.bag.used >= s.bag.capacity;
@@ -6511,8 +6512,16 @@ function renderPackRow(box, slots, opts = {}) {
         event.preventDefault();
         return;
       }
+      // Chat 2026-11-29 (an iPad couldn't drop a Spice Rack): a click or tap on a bag's opener strip opens its
+      // Options (Rename, Give, auctions, Drop), as Glitch's did (PackSlot.as 84, 185-189); again, it closes.
+      // Touch had them only behind the open tray's "..."; a long press still lifts the bag to drag.
+      if (s.bag && event.target?.closest?.('[data-pack-opener]')) {
+        if (isPackPopoverOpen() && packSelectedBag === s.bag.key) closePackPopover();
+        else openPackBagOptions(s, slot, { keys: event.detail === 0 });
+        return;
+      }
       if (currentAction) cancelCurrentAction({ quiet: true });
-      // G152: clicking a bag opens or closes it (one at a time); its opener strip opens its Options.
+      // G152: clicking a bag opens or closes it (one at a time); its opener strip opens its Options (above).
       if (s.bag && !event.target?.closest?.('[data-pack-opener]')) {
         closePackPopover();
         // From the keyboard the tray takes the keys; a click leaves them with the world (Space jumps).
@@ -7194,6 +7203,13 @@ function drawQuestLogCard(p) {
     const hint = document.createElement('div');
     hint.className = 'q-req q-hint';
     hint.textContent = PIT_STOP_HINT;
+    card.appendChild(hint);
+  }
+  // #802: Seeker of the Shiny keeps Tiny Speck's steps; our hint says how to make the cheese, and that it needs no place.
+  if (p.active && p.def.classTsid === SEEKER_SHINY_QUEST) {
+    const hint = document.createElement('div');
+    hint.className = 'q-req q-hint';
+    hint.textContent = SEEKER_SHINY_HINT;
     card.appendChild(hint);
   }
   if (p.active && p.def.classTsid === PHANTOM_QUEST_ID) {
@@ -15940,9 +15956,12 @@ const engine = {
     }
     return result;
   },
-  /** Why a pack class can't go down here ('' when it can): Drop's own conditions (packDropBlockReason). */
-  packDropBlocked(classTsid) {
-    return packDropBlockReason(classTsid);
+  /**
+   * Why a pack class can't go down here ('' when it can): Drop's own conditions (packDropBlockReason), and
+   * for a dragged bag (stack.bag) what it holds (packBagDropBlockReason), so the street's tip says so.
+   */
+  packDropBlocked(classTsid, stack = null) {
+    return packDropBlockReason(classTsid) || (stack?.bag ? packBagDropBlockReason(classTsid, stack.bag) : '');
   },
   /**
    * G1192: a pack stack dragged onto the street (features/world-drop-feature.js 'street'): its Drop, at
@@ -17294,6 +17313,16 @@ function dropPackItem(classTsid, requested = 1) {
  * or with a name of its own (js/bag-names.js), stays the player's own (the shared
  * ground carries single stacks and no names: drops.go) and keeps its name.
  */
+/** takeable.js 104-135 (takeable_drop_conditions): a bag holding something locked to you stays in the pack. */
+const PACK_BAG_LOCKED = "This contains items locked to you and can't be dropped.";
+
+/** Why the bag `key` (of class `classTsid`) can't go down for what it holds, or '' (Drop and a drag alike). */
+function packBagDropBlockReason(classTsid, key) {
+  const layout = features.query('packLayout', engine);
+  const box = layout?.bags?.[key]?.cls === classTsid ? layout.bags[key] : null;
+  return box?.slots?.some((s) => s.kind === 'stack' && packDropBlockReason(s.cls, { inBag: true })) ? PACK_BAG_LOCKED : '';
+}
+
 function dropPackBag(classTsid, key) {
   if (!state.started || !player || !currentStreetTsid) return;
   const blocked = packDropBlockReason(classTsid);
@@ -17315,8 +17344,9 @@ function dropPackBag(classTsid, key) {
     dropPackItem(classTsid, 1);
     return;
   }
-  if (box.slots.some((s) => s.kind === 'stack' && packDropBlockReason(s.cls, { inBag: true }))) {
-    toast("This contains items locked to you and can't be dropped.");
+  const locked = packBagDropBlockReason(classTsid, bagKey);
+  if (locked) {
+    toast(locked);
     return;
   }
   const { x, y } = packDropPoint(classTsid);
