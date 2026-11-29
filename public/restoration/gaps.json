@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.81.0",
+  "release": "v0.82.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 3,
-    "known": 18,
+    "known": 23,
     "unreleased": 0,
-    "fixed": 672,
+    "fixed": 706,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -416,6 +416,12 @@
           "text": "Ticket to Paradise courses and some quest places sent you back after a few minutes instead of asking whether you were stuck.",
           "state": "fixed",
           "version": "v0.79.0"
+        },
+        {
+          "id": "F209",
+          "text": "Machine Shop Pit Stop stood at nothing done after you assembled the machine, and never said it wanted the machine taken apart next.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -445,6 +451,11 @@
         {
           "id": "G1174",
           "text": "In the Egret Taun Towers basement a hard black band shows under the ceiling where a soft shadow belongs.",
+          "state": "known"
+        },
+        {
+          "id": "G1346",
+          "text": "Taking the signpost from Shim Shiri to Yellow Yawning sets you down under a ledge.",
           "state": "known"
         },
         {
@@ -834,6 +845,30 @@
           "text": "Some rocks and quoins could only be reached with a triple jump.",
           "state": "fixed",
           "version": "v0.81.0"
+        },
+        {
+          "id": "F222",
+          "text": "East Spice and Flipside had no spice stacks lying about, as they did in Glitch.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F224",
+          "text": "When a signpost's picture was slow to load, its arms lay on the ground at the foot of the post.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F227",
+          "text": "Symphonious Maximus played no music of its own, its stars shared a few notes, and its glow orbs made no drum sounds.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F231",
+          "text": "Leaving Jethimadh Tower dropped you into the gutter below the steps, and three tower basements had a door that left you under the lobby floor.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -1032,6 +1067,18 @@
           "text": "The map's region button stayed lit as if it were a setting.",
           "state": "fixed",
           "version": "v0.78.0"
+        },
+        {
+          "id": "F225",
+          "text": "The map showed no vendor icon on streets whose vendor is not a Street Spirit, such as the Tool Vendor, Meal Vendor, Helga and the scarecrows.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F226",
+          "text": "Map routes counted every subway ride the same, so they sometimes chose a line with more stops.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -1212,6 +1259,11 @@
         {
           "id": "G1338",
           "text": "Online, a Craftybot set down in a house only fetches from the floor its owner is on, and only while they are online.",
+          "state": "known"
+        },
+        {
+          "id": "G1343",
+          "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
         },
         {
@@ -1678,6 +1730,66 @@
           "version": "v0.81.0"
         },
         {
+          "id": "F206",
+          "text": "A claimed quarter lot showed its owner's home street house, with the For Sale sign, instead of its own house.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F207",
+          "text": "Machines could not be set down in a house's back yard, though Glitch allowed it.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F208",
+          "text": "A machine you had set down could not be taken apart where it stood, only picked up whole.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F215",
+          "text": "A new house floor always cost 100 Planks, however wide the house, instead of Glitch's price by width, and un-expanding gave back too little.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F217",
+          "text": "Levitate did not work in houses, your own or a friend's.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F218",
+          "text": "A player could jump or levitate up into a house's attic, and every floor had an attic of its own instead of one over the top floor.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F230",
+          "text": "The Tower elevator told you to use a Decorate tab that no longer exists to build a floor.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F232",
+          "text": "Things could be set on a fireplace's mantel but not on its hearth.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F233",
+          "text": "You could not stand on your house's porch, steps or branches on the home street, and things fell through the porch.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "G1339",
+          "text": "Meat Collectors, Butterfly Milkers, Piggy Feeders and Magic Sticks worked only on the home street, not in your house or back yard as in Glitch.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -1863,6 +1975,12 @@
           "text": "The Projects panel could not sort projects by region.",
           "state": "fixed",
           "version": "v0.59.0"
+        },
+        {
+          "id": "F220",
+          "text": "The featured street project card could show a project that no open road reaches.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -2114,6 +2232,12 @@
           "text": "Every croaking Piggy on a street croaked at once as you arrived.",
           "state": "fixed",
           "version": "v0.75.0"
+        },
+        {
+          "id": "F221",
+          "text": "Saying KFC did not send the Chickens nearby flying, as it did in Glitch.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -2435,6 +2559,12 @@
           "text": "Choosing Keep this window's game could lose something the site had just given back, such as a returned Still, on the window's next save.",
           "state": "fixed",
           "version": "v0.77.0"
+        },
+        {
+          "id": "F210",
+          "text": "Online, Rainbow Juice, the Embiggenifying and De-Embiggenifying clouds and Alphabet Sauce showed up only for the player who poured them.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -2449,6 +2579,11 @@
         {
           "id": "G1336",
           "text": "Turning an iPhone sideways can still flash the street black for a moment.",
+          "state": "known"
+        },
+        {
+          "id": "G1345",
+          "text": "We have not yet measured how much memory the game uses on a real iPhone over a long session, so Safari may still close it.",
           "state": "known"
         },
         {
@@ -2995,6 +3130,24 @@
           "text": "Opening or closing a bag on an iPhone flashed the street black.",
           "state": "fixed",
           "version": "v0.79.0"
+        },
+        {
+          "id": "F204",
+          "text": "On a phone, reloading the page while playing sent you to the phone page instead of back into the game.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F223",
+          "text": "On a phone, a quest card opened from the Quests list ran off the screen, so its buttons could not be tapped.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F235",
+          "text": "On a phone, if the game was closed while a new street was loading, it came back on the street you had left.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -3096,6 +3249,12 @@
           "text": "Hellish Grapes stood in tidy rows instead of the random piles Hell is known for.",
           "state": "fixed",
           "version": "v0.55.1"
+        },
+        {
+          "id": "F229",
+          "text": "Hell's grapes lay in an even row instead of in clumps around where they grow.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -3210,6 +3369,11 @@
       "name": "Pack",
       "items": [
         {
+          "id": "G1342",
+          "text": "A bag you drop and pick up again comes back with its things packed together, not in the slots you left them in.",
+          "state": "known"
+        },
+        {
           "id": "F68",
           "text": "An open bag closed when you clicked away, so you could not watch its counts while collecting.",
           "report": 287,
@@ -3258,6 +3422,18 @@
           "text": "Typing a number into a How many field put the cursor back at the start after each digit, so 24 came out as 42.",
           "state": "fixed",
           "version": "v0.67.0"
+        },
+        {
+          "id": "F216",
+          "text": "Opening a stack's menu in mid-air let you fall, and a cubimal, furniture or machine dropped in the air fell to the floor instead of floating there, as in Glitch.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F228",
+          "text": "The pack and its bags closed up gaps, so things moved slots when a bag or stack left, instead of staying put as in Glitch.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -3416,6 +3592,12 @@
           "text": "A Jellisac Super Harvest showed no rainbow and played no sound.",
           "state": "fixed",
           "version": "v0.78.0"
+        },
+        {
+          "id": "F234",
+          "text": "Garden plots showed no plot card on hover, and Plant sometimes planted without asking which seed.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -3666,6 +3848,36 @@
           "text": "A player sent back to Gentle Island landed on a path below the street.",
           "state": "fixed",
           "version": "v0.81.0"
+        },
+        {
+          "id": "F211",
+          "text": "Feat cards popped up in the middle of the tutorial.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F212",
+          "text": "A tutorial left partway, off Gentle Island, pulled the player back to the island on every load.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F213",
+          "text": "Online, a new player could leave Gentle Island early by visiting someone's home.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F214",
+          "text": "Pressing Enter in the chat box while the Magic Rock was talking answered the rock instead of sending the line.",
+          "state": "fixed",
+          "version": "v0.82.0"
+        },
+        {
+          "id": "F219",
+          "text": "The Greeter Twig did nothing, though the tutorial says it calls a greeter.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -4108,6 +4320,11 @@
       "name": "Subway",
       "items": [
         {
+          "id": "G1344",
+          "text": "The subway ticket window always picks the Red Line first, whichever line you came for.",
+          "state": "known"
+        },
+        {
           "id": "G1029",
           "text": "A subway station's red button sat a few pixels off and glowed past the gate it is mounted on.",
           "state": "fixed",
@@ -4243,6 +4460,12 @@
           "text": "A tree that needed care could be invisible until you watered it.",
           "state": "fixed",
           "version": "v0.54.1"
+        },
+        {
+          "id": "F203",
+          "text": "A Paper Tree's menu put Harvest first, so pressing Enter harvested it when you meant to pet it.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     },
@@ -4815,6 +5038,12 @@
           "text": "A friend going on and off quickly sent you an online or offline notice every time.",
           "state": "fixed",
           "version": "v0.81.0"
+        },
+        {
+          "id": "F205",
+          "text": "The Social drawer kept saying a friend was here on your street for a while after they had left it.",
+          "state": "fixed",
+          "version": "v0.82.0"
         }
       ]
     }

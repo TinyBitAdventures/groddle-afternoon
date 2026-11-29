@@ -6717,6 +6717,345 @@
         "game:a4a026b36d6",
         "server:01dcf03"
       ]
+    },
+    {
+      "id": "F203",
+      "area": "Trees",
+      "show": "fixing",
+      "text": "A Paper Tree's menu put Harvest first, so pressing Enter harvested it when you meant to pet it.",
+      "commits": [
+        "game:dec5b3780f6"
+      ]
+    },
+    {
+      "id": "F204",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone, reloading the page while playing sent you to the phone page instead of back into the game.",
+      "commits": [
+        "game:b3a286ee19a"
+      ]
+    },
+    {
+      "id": "F205",
+      "area": "Friends",
+      "show": "fixing",
+      "text": "The Social drawer kept saying a friend was here on your street for a while after they had left it.",
+      "commits": [
+        "game:927dd52fc19"
+      ]
+    },
+    {
+      "id": "F206",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A claimed quarter lot showed its owner's home street house, with the For Sale sign, instead of its own house.",
+      "commits": [
+        "game:7c4c21f3500"
+      ]
+    },
+    {
+      "id": "F207",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Machines could not be set down in a house's back yard, though Glitch allowed it.",
+      "commits": [
+        "game:0574e4119df"
+      ]
+    },
+    {
+      "id": "F208",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A machine you had set down could not be taken apart where it stood, only picked up whole.",
+      "commits": [
+        "game:c64466a6239",
+        "game:6bca6aba349",
+        "game:20e7988c44a"
+      ]
+    },
+    {
+      "id": "F209",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "Machine Shop Pit Stop stood at nothing done after you assembled the machine, and never said it wanted the machine taken apart next.",
+      "commits": [
+        "game:ac9b9b5dbe9"
+      ]
+    },
+    {
+      "id": "F210",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Online, Rainbow Juice, the Embiggenifying and De-Embiggenifying clouds and Alphabet Sauce showed up only for the player who poured them.",
+      "commits": [
+        "game:7d6f1a3a1b4"
+      ]
+    },
+    {
+      "id": "F211",
+      "area": "Tutorial",
+      "show": "fixing",
+      "text": "Feat cards popped up in the middle of the tutorial.",
+      "commits": [
+        "game:737a3408af2"
+      ]
+    },
+    {
+      "id": "F212",
+      "area": "Tutorial",
+      "show": "fixing",
+      "text": "A tutorial left partway, off Gentle Island, pulled the player back to the island on every load.",
+      "commits": [
+        "game:4f39e246e18"
+      ]
+    },
+    {
+      "id": "F213",
+      "area": "Tutorial",
+      "show": "fixing",
+      "text": "Online, a new player could leave Gentle Island early by visiting someone's home.",
+      "commits": [
+        "game:abb53c68ad7"
+      ]
+    },
+    {
+      "id": "F214",
+      "area": "Tutorial",
+      "show": "fixing",
+      "text": "Pressing Enter in the chat box while the Magic Rock was talking answered the rock instead of sending the line.",
+      "commits": [
+        "game:4a79ef23ef7"
+      ]
+    },
+    {
+      "id": "F215",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A new house floor always cost 100 Planks, however wide the house, instead of Glitch's price by width, and un-expanding gave back too little.",
+      "commits": [
+        "game:a2850a19139",
+        "game:8418a41136e"
+      ]
+    },
+    {
+      "id": "F216",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "Opening a stack's menu in mid-air let you fall, and a cubimal, furniture or machine dropped in the air fell to the floor instead of floating there, as in Glitch.",
+      "commits": [
+        "game:520e4685765"
+      ]
+    },
+    {
+      "id": "F217",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Levitate did not work in houses, your own or a friend's.",
+      "commits": [
+        "game:a90c7ffc388"
+      ]
+    },
+    {
+      "id": "F218",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A player could jump or levitate up into a house's attic, and every floor had an attic of its own instead of one over the top floor.",
+      "commits": [
+        "game:186b74401cf",
+        "game:db80a8a0c69",
+        "game:3e6d873cd05"
+      ]
+    },
+    {
+      "id": "F219",
+      "area": "Tutorial",
+      "show": "fixing",
+      "text": "The Greeter Twig did nothing, though the tutorial says it calls a greeter.",
+      "commits": [
+        "game:854ac5bab6c"
+      ]
+    },
+    {
+      "id": "F220",
+      "area": "Street projects",
+      "show": "fixing",
+      "text": "The featured street project card could show a project that no open road reaches.",
+      "commits": [
+        "game:019c3683965"
+      ]
+    },
+    {
+      "id": "F221",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Saying KFC did not send the Chickens nearby flying, as it did in Glitch.",
+      "commits": [
+        "game:2ff109faf03"
+      ]
+    },
+    {
+      "id": "F222",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "East Spice and Flipside had no spice stacks lying about, as they did in Glitch.",
+      "commits": [
+        "game:67f0f0857a9"
+      ]
+    },
+    {
+      "id": "F223",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone, a quest card opened from the Quests list ran off the screen, so its buttons could not be tapped.",
+      "commits": [
+        "game:6a09a907812"
+      ]
+    },
+    {
+      "id": "F224",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "When a signpost's picture was slow to load, its arms lay on the ground at the foot of the post.",
+      "commits": [
+        "game:fc954688907"
+      ]
+    },
+    {
+      "id": "F225",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The map showed no vendor icon on streets whose vendor is not a Street Spirit, such as the Tool Vendor, Meal Vendor, Helga and the scarecrows.",
+      "commits": [
+        "game:19f1a739c2a"
+      ]
+    },
+    {
+      "id": "F226",
+      "area": "Map",
+      "show": "fixing",
+      "text": "Map routes counted every subway ride the same, so they sometimes chose a line with more stops.",
+      "commits": [
+        "game:37435445ee7"
+      ]
+    },
+    {
+      "id": "F227",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Symphonious Maximus played no music of its own, its stars shared a few notes, and its glow orbs made no drum sounds.",
+      "commits": [
+        "game:059fab9fe85",
+        "game:4b7c89902d9"
+      ]
+    },
+    {
+      "id": "F228",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "The pack and its bags closed up gaps, so things moved slots when a bag or stack left, instead of staying put as in Glitch.",
+      "commits": [
+        "game:cedd215ad12",
+        "game:af1dd4f2268"
+      ]
+    },
+    {
+      "id": "F229",
+      "area": "Hell",
+      "show": "fixing",
+      "text": "Hell's grapes lay in an even row instead of in clumps around where they grow.",
+      "commits": [
+        "game:59a92ca8a24"
+      ]
+    },
+    {
+      "id": "F230",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Tower elevator told you to use a Decorate tab that no longer exists to build a floor.",
+      "commits": [
+        "game:ad1b952b4d1"
+      ]
+    },
+    {
+      "id": "F231",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Leaving Jethimadh Tower dropped you into the gutter below the steps, and three tower basements had a door that left you under the lobby floor.",
+      "commits": [
+        "game:62792397e09"
+      ]
+    },
+    {
+      "id": "F232",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Things could be set on a fireplace's mantel but not on its hearth.",
+      "commits": [
+        "game:5b5bb8506ea"
+      ]
+    },
+    {
+      "id": "F233",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "You could not stand on your house's porch, steps or branches on the home street, and things fell through the porch.",
+      "commits": [
+        "game:33a199e982e",
+        "game:67fefdadf11"
+      ]
+    },
+    {
+      "id": "F234",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "Garden plots showed no plot card on hover, and Plant sometimes planted without asking which seed.",
+      "commits": [
+        "game:143589d85ba"
+      ]
+    },
+    {
+      "id": "F235",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone, if the game was closed while a new street was loading, it came back on the street you had left.",
+      "commits": [
+        "game:d4592ca853c"
+      ]
+    },
+    {
+      "id": "G1339",
+      "area": "Homes",
+      "text": "Meat Collectors, Butterfly Milkers, Piggy Feeders and Magic Sticks worked only on the home street, not in your house or back yard as in Glitch.",
+      "commits": [
+        "game:3175c8d2124",
+        "game:09bfe652ea0"
+      ]
+    },
+    {
+      "id": "G1342",
+      "area": "Pack",
+      "text": "A bag you drop and pick up again comes back with its things packed together, not in the slots you left them in."
+    },
+    {
+      "id": "G1343",
+      "area": "Homes",
+      "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost."
+    },
+    {
+      "id": "G1344",
+      "area": "Subway",
+      "text": "The subway ticket window always picks the Red Line first, whichever line you came for."
+    },
+    {
+      "id": "G1345",
+      "area": "Phones",
+      "text": "We have not yet measured how much memory the game uses on a real iPhone over a long session, so Safari may still close it."
+    },
+    {
+      "id": "G1346",
+      "area": "Streets",
+      "text": "Taking the signpost from Shim Shiri to Yellow Yawning sets you down under a ledge."
     }
   ]
 }
