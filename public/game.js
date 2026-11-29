@@ -544,7 +544,8 @@ import {
 import { createStuckAsker } from './js/stuck-prompt.js?v=2e8388c5';
 import { stockUseVerb } from './js/stock-use.js?v=fa192888';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=649b111e';
-import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
+import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
+import { fillNewDayRecap } from './js/new-day-recap-view.js?v=3630e298';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=abe2a149';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
@@ -15100,6 +15101,10 @@ const engine = {
   get questState() {
     return questState;
   },
+  /** The badges earned, by class (achieveState.unlocked, read only): features/daily-history-feature.js. */
+  get badgesUnlocked() {
+    return achieveState.unlocked || [];
+  },
   /** Giant favor, earned emblems and daily shrine caps (js/shrines.js state). */
   get shrineState() {
     return shrineState;
@@ -17888,6 +17893,28 @@ let newDayBusy = false;
 let newDayMessages = null;
 let newDayMessageIndex = 0;
 
+/** inc_achievements.js 421-424: a collection trophy goes in the day's collections, not its badges. */
+function newDayIsCollection(id) {
+  return getAchievementCatalog()[id]?.category === 'trophies';
+}
+
+/** The names in a New Day box's tooltip (NewDayView.as buildElements: skill, collection, badge and quest names). */
+function newDayRecapName(kind, id) {
+  if (kind === 'skills') return getSkillCatalog()[id]?.name || id.replace(/_/g, ' ');
+  if (kind === 'quests') return cleanQuestMarkup(getQuestCatalog()[id]?.title || '') || id.replace(/_/g, ' ');
+  return getAchievementCatalog()[id]?.name || id.replace(/_/g, ' ');
+}
+
+/** A New Day box's pictures: the skill's card art, the collection's trophy (player.js 952), the badge. */
+function newDayRecapIcon(kind, id) {
+  if (kind === 'skills') return skillArtFor(id, CARD_ART_LAYERS) || '';
+  if (kind === 'collections') {
+    const trophy = COLLECTION_TROPHIES[id]?.trophy;
+    return (trophy && itemIconUrl(trophy)) || badgeIconFor(id) || '';
+  }
+  return badgeIconFor(id) || '';
+}
+
 /**
  * G364: once the new-day screen has gone, the day's line and its stats in a
  * bubble over you (NewDayView.as onDoneTweenComplete 216-225, showChatBubble
@@ -18201,6 +18228,10 @@ async function maybeNewDay(opts = {}) {
   const el = showScreen ? document.getElementById('new-day-screen') : null;
   // G1195: a day that starts at a Happy New Ur midnight is dressed as "Happy New Ur!" (features/new-ur-feature.js).
   const dress = features.query('newDayDress', engine) || null;
+  // player.js 908-971: the screen looks back at the day just ended (stats_yesterday, new_level, the quests,
+  // skills, badges and collections), read before the refill and the day key move on; the record is emptied
+  // once read (970 daily_history_reset). A day turned with no screen keeps it (features/daily-history-feature.js).
+  const recap = el ? features.query('newDayRecap', engine, { level: levelInfoForXp(pc.xp)?.level || 0, isCollection: newDayIsCollection }) : null;
   const refill = introDone
     ? applyNewDayRefill(pc, { energyMax: energyCap(), moodMax: moodMax(pc) })
     : { energyGained: 0, moodGained: 0, energyBefore: pc.energy, moodBefore: pc.mood };
@@ -18243,6 +18274,11 @@ async function maybeNewDay(opts = {}) {
         refill.energyGained > 0 || refill.moodGained > 0
           ? `Energy ${Math.round(refill.energyBefore)} → ${energyCap()} · Mood restored`
           : 'You were already full. Still, a new day!';
+    }
+    const shown = fillNewDayRecap(el, recap, { name: newDayRecapName, icon: newDayRecapIcon });
+    if (app?.canvas) {
+      app.canvas.dataset.newDayYesterday = shown.line;
+      app.canvas.dataset.newDayElements = shown.elements.join(',');
     }
     // G364: through the screen queue, without its focus gate (NCMsgHandler.as do_NEW_DAY 2764-2768).
     // #357: the line waits in the queue with the screen and its fanfare (it came first, the screen

@@ -445,6 +445,7 @@
   --c-sky-56b: #397e98;
   --c-sky-56: #477a98;
   --c-sky-55: #477b8e;
+  --c-sky-55b: #2e7f8c; /* NewDayView new_day_gained, from players' snaps */
   --c-sky-54: #027b94;
   --c-sky-52: #3f6f8a;
   --c-sky-50: #2b6a8e;
@@ -8165,7 +8166,8 @@ header.top-bar + .sub { display: none; }
   text-align: center;
   padding: 1.2rem 1.4rem 1.4rem;
   color: var(--text);
-  max-width: min(420px, 92%);
+  /* Wide enough for yesterday's line and its boxes on one row each (NewDayView.as centres them, no column). */
+  max-width: min(760px, 94%);
 }
 .new-day-date {
   margin: 0;
@@ -8194,6 +8196,73 @@ header.top-bar + .sub { display: none; }
   font-size: var(--fs-base);
   line-height: var(--lh-normal);
   opacity: 0.85;
+}
+/* NewDayView.as 296-305: "Yesterday, you gained 37,338 imagination and spent 6,052 energy" (new_day_gained teal,
+   new_day_spent red, from players' snaps); 384-480: a box each for skills, collections, badges and quests. */
+.new-day-yesterday {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--c-mauve-25);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c-white) 55%, transparent);
+}
+.new-day-yesterday[hidden], .new-day-elements[hidden] { display: none !important; }
+.new-day-gained { color: var(--c-sky-55b); white-space: nowrap; }
+.new-day-spent { color: var(--c-red-49); white-space: nowrap; }
+.new-day-elements {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 0 var(--sp-6);
+}
+.new-day-element {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c-black) 15%, transparent);
+  cursor: default;
+}
+.new-day-element-text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  color: var(--c-white);
+  text-align: center;
+  text-shadow: 0 -1px 1px color-mix(in srgb, var(--c-black) 50%, transparent);
+}
+.new-day-element-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+/* A skill's picture is its imagination card's art, cut to the art as the familiar's skill rows do. */
+.new-day-element-icon[data-kind="skills"] { object-view-box: inset(76px 51px 109px 54px); }
+.new-day-element-quests {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 40px;
+}
+.new-day-element-quests img { display: block; width: 60px; height: 40px; }
+.new-day-quest-count {
+  position: absolute;
+  left: 44px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-round);
+  background: var(--c-red-46b);
+  color: var(--c-white);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
 }
 .new-day-btn {
   border: 0;
