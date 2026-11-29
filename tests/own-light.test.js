@@ -25,7 +25,10 @@ test('game.js reads the flag, not a hard-coded room', () => {
   // #749: the clock-following sky only scales it (skyShare <= 1), so ownLight still zeroes it.
   assert.match(fn, /setAtmosphere\(light\.color, worldTintOpacity\(light\.opacity, \{ on: nightTintOn\(\), ownLight: Boolean\(currentStreet\?\.ownLight\) \}\) \* skyShare\);/);
   // enterScene carries it onto the street record the overlay reads.
-  const enter = game.slice(game.indexOf('  enterScene(scene) {'), game.indexOf('  enterScene(scene) {') + 1600);
+  // The whole method, to the engine's next one (a fixed length broke when enterScene grew).
+  const at = game.indexOf('  enterScene(scene) {');
+  const next = game.slice(at + 10).search(/\n  [a-zA-Z]\w*\([^)]*\) \{\n/);
+  const enter = game.slice(at, next < 0 ? at + 6000 : at + 10 + next);
   assert.match(enter, /ownLight: Boolean\(scene\.ownLight\)/);
   // Quest rooms pass the scene's or the room's flag.
   assert.match(qi, /ownLight: Boolean\(scene\.ownLight \?\? room\.ownLight\)/);
