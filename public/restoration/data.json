@@ -2814,9 +2814,34 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4032,
+  "commits": 4045,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Graduating as a greeter says so in a plain prompt, not a Quest window"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "The Greeter Twig calls a greeter again, and greeters can answer"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "new",
+    "text": "The Greeter Badge is a bag"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "new",
+    "text": "Greeters summon each other free while greeting a new player"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "new",
+    "text": "A Greeters channel in Menu > Groups, shown to greeters only"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2911,34 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Machines can be set down in the house's back yard, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "the Social drawer stops saying a buddy is \"Here on\" your street once they have left it"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "on a phone, a reload while playing goes back into the game, not the phone page"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "a claimed Quarter lot keeps its own house, without the For Sale sign"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "What's new says a machine slides in your house or Tower, and on a phone you hold, then drag"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "the Crafty Bot's job panel says where it looks, house or pack"
    }
   ]
  },
- "tests": 1540,
+ "tests": 1542,
  "generatedAt": "2026-11-28"
 }
