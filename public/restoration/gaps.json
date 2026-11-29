@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.83.0",
+  "release": "v0.84.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 3,
-    "known": 23,
-    "unreleased": 2,
-    "fixed": 719,
+    "known": 26,
+    "unreleased": 0,
+    "fixed": 721,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -201,6 +201,11 @@
     {
       "name": "Quests",
       "items": [
+        {
+          "id": "G1349",
+          "text": "The Greedy Street Spirit story's captions overlap each other.",
+          "state": "known"
+        },
         {
           "id": "F11",
           "text": "Chasing Hubba Dubba Hugs is offered but cannot be finished, and Tend to Your Community never ticks its Herb Gardens step.",
@@ -1297,11 +1302,6 @@
           "state": "known"
         },
         {
-          "id": "F249",
-          "text": "Every claimed Quarter lot showed the lot's own house instead of its owner's.",
-          "state": "unreleased"
-        },
-        {
           "id": "G640",
           "text": "Visitors see the owner's Garden Gnomes, Magic Sticks and animal machines on a home street.",
           "state": "fixed",
@@ -1825,6 +1825,12 @@
           "version": "v0.83.0"
         },
         {
+          "id": "F249",
+          "text": "Every claimed Quarter lot showed the lot's own house instead of its owner's.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
           "id": "G1339",
           "text": "Meat Collectors, Butterfly Milkers, Piggy Feeders and Magic Sticks worked only on the home street, not in your house or back yard as in Glitch.",
           "state": "fixed",
@@ -2104,6 +2110,11 @@
     {
       "name": "Animals",
       "items": [
+        {
+          "id": "G1347",
+          "text": "A crab can offer Play a tune on its own on a fresh Hechey Track, and on a phone the offer covers open panels.",
+          "state": "known"
+        },
         {
           "id": "G642",
           "text": "Chickens squawk and flutter off when you walk into them.",
@@ -3210,6 +3221,11 @@
         {
           "id": "G659",
           "text": "In Classic, the Wardrobe is not its own window yet, and new players do not get the 2012 arrow picker for their look.",
+          "state": "known"
+        },
+        {
+          "id": "G1348",
+          "text": "In Classic, pressing 3 on a Piggy's menu can open a Greedy Street Spirit quest offer instead of the menu's third choice.",
           "state": "known"
         },
         {
@@ -4561,15 +4577,16 @@
       "name": "Machines",
       "items": [
         {
-          "id": "F247",
-          "text": "A folded Machine Stand could not be placed from the pack again, at home or online.",
-          "state": "unreleased"
-        },
-        {
           "id": "G1064",
           "text": "A machine could take Fuel Cells you never chose to put in, from a held key or the Act button.",
           "state": "fixed",
           "version": "v0.53.0"
+        },
+        {
+          "id": "F247",
+          "text": "A folded Machine Stand could not be placed from the pack again, at home or online.",
+          "state": "fixed",
+          "version": "v0.83.0"
         },
         {
           "id": "F248",

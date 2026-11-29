@@ -7194,6 +7194,21 @@
       "id": "G1346",
       "area": "Streets",
       "text": "Taking the signpost from Shim Shiri to Yellow Yawning sets you down under a ledge."
+    },
+    {
+      "id": "G1347",
+      "area": "Animals",
+      "text": "A crab can offer Play a tune on its own on a fresh Hechey Track, and on a phone the offer covers open panels."
+    },
+    {
+      "id": "G1348",
+      "area": "Classic",
+      "text": "In Classic, pressing 3 on a Piggy's menu can open a Greedy Street Spirit quest offer instead of the menu's third choice."
+    },
+    {
+      "id": "G1349",
+      "area": "Quests",
+      "text": "The Greedy Street Spirit story's captions overlap each other."
     }
   ]
 }

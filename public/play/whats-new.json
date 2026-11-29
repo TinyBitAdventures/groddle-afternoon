@@ -3,6 +3,13 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.84.0",
+      "date": "2026-11-29",
+      "lines": [
+        "A quiet release: behind-the-scenes work on tools for the game's testers."
+      ]
+    },
+    {
       "version": "v0.83.0",
       "date": "2026-11-29",
       "lines": [
@@ -202,13 +209,6 @@
         "Street lists: every street with a community garden, a shrine to each Giant, a vendor, a subway and more.",
         "On a phone at home, Decorate, Cultivate and Change Style have their own row under your home's name.",
         "On a phone, your house and Tower floors fill the screen."
-      ]
-    },
-    {
-      "version": "v0.65.1",
-      "date": "2026-11-24",
-      "lines": [
-        "In the upright iPhone Home Screen app, the street runs up to the top bar again."
       ]
     }
   ]
