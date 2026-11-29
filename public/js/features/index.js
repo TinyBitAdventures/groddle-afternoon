@@ -228,4 +228,4 @@ import { newUrPartyFeature } from './new-ur-party-feature.js?v=22a06945'; FEATUR
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=e70db38c'; FEATURES.push(meteorShowerFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=06d460b1'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=20ece2ee'; FEATURES.push(realtimeFeature);
-import { accountBackupFeature } from './account-backup-feature.js?v=ea40e475'; FEATURES.push(accountBackupFeature);
+import { accountBackupFeature } from './account-backup-feature.js?v=e8a7b939'; FEATURES.push(accountBackupFeature);
