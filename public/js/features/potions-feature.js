@@ -155,7 +155,7 @@ import { itemZ } from '../item-bands.js?v=ec366be3';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=357d4cbb';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4156bba8';
 import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
-import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
+import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const POTIONS_FEATURE_ID = 'potions';
 const LOVE = 'feeling_called_love';
@@ -208,8 +208,11 @@ const now = () => Date.now();
 
 /** The pours whose item is the street's online (street_potions.go streetPotionKinds). */
 export const STREET_POURS = Object.freeze(new Set(['potion_rainbow_juice', 'potion_avatar_large', 'potion_avatar_small', 'potion_alphabet_sauce']));
-/** A pour the server never answers is let go after this long (the bottle stays; ledger.go's worst case is under it). */
-const POUR_ASK_MS = 30_000;
+/**
+ * A pour the server never answers is let go after the server's worst case (R26: js/online-request.js
+ * answerWaitMs, hello's word, else the fallback from ledger.go's numbers); the bottle stays.
+ */
+const pourAskMs = () => answerWaitMs(mpc);
 
 let mpc = null; // the realtime client, once multiplayer
 let pourAsk = null; // { classTsid, copy, at, tsid }: a pour the server was asked about
@@ -714,7 +717,7 @@ export function usePotionNow(engine, classTsid, extra = {}) {
     return null;
   }
   // One street pour waits on the server at a time.
-  if (STREET_POURS.has(classTsid) && pourAsk && now() - pourAsk.at < POUR_ASK_MS) return null;
+  if (STREET_POURS.has(classTsid) && pourAsk && now() - pourAsk.at < pourAskMs()) return null;
   const check = checkFor(classTsid, engine);
   const target = check.target || null;
   // potion_base: announce_sound('POTION_GENERIC'); the client's tool sound is POTION_<CLASS>.
@@ -1547,7 +1550,7 @@ export const potionsFeature = {
   onTick(dtMs, t, engine) {
     // #758: listen for the street's pours from the start (someone else's may come first).
     if (!mpc && engine.mode === 'multiplayer') ensureMp(engine);
-    if (pourAsk && now() - pourAsk.at >= POUR_ASK_MS) pourAsk = null;
+    if (pourAsk && now() - pourAsk.at >= pourAskMs()) pourAsk = null;
     if (pending) {
       pending.fx?.follow?.();
       if (t >= pending.at) complete(engine);
