@@ -14,7 +14,6 @@ import { join } from 'node:path';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=1f3a7f5a';
 import { houseLines } from '../public/js/home-house.js?v=bb25d579';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } from '../public/js/avatar-step.js?v=8415ee96';
 import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c6486c44';
 import { Display, fakePixi } from './fake-scene.js';
 
@@ -60,15 +59,6 @@ const spot1105 = () => {
   return { lot: 1105, x: at.x - block.bounds.l, y: at.y - block.bounds.t };
 };
 
-function walk(body, lines, frames, floor) {
-  const ground = (x, y, vy) => avatarGround(lines, x, y, vy, { fallback: floor });
-  for (let i = 0; i < frames; i += 1) {
-    body.vx = steerX(body.vx, 0, body.onGround, NORMAL_BUFF);
-    stepAvatar(body, { platforms: lines, worldW: 6000, ground });
-  }
-  return body;
-}
-
 let savedPixi;
 before(() => { savedPixi = globalThis.PIXI; globalThis.PIXI = testPixi; });
 after(() => { globalThis.PIXI = savedPixi; });
@@ -84,27 +74,20 @@ describe('#790 a claimed quarter lot\'s house has its porch, steps and branches'
     assert.ok(got.every((l) => l.id.startsWith(`${QUARTER_HOUSE_LINE_PREFIX}1105-`)));
   });
 
-  it('a player stands on a Firebog porch on a quarter lot; giving the lot up takes the lines away', () => {
+  // Landing (2026-11-28): #775 (Austin, Calls 28 Nov: a claimed lot keeps its own house) came in beside
+  // this. A claimed lot now shows the lot's own deco house, which has no chassis, so it adds no house
+  // lines; standing on a quarter lot's porch waits on Austin's call (deco lines, or the owner's house).
+  it('a claimed lot keeps its own deco house (#775), which adds no house lines; the street keeps its own', () => {
     const engine = fakeEngine();
     const lot = () => [...engine.targets].find((t) => t.quarterLot === 1105);
+    const before = engine.platforms.length;
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(block, engine);
     assert.deepEqual(houseLinesIn(engine), [], 'For Sale: the lot\'s deco house adds none');
     assert.equal(quarterFeature.runVerb(lot(), 'quarter_claim', engine), true);
-    const spot = spot1105();
-    const lines = houseLinesIn(engine);
-    assert.deepEqual(lines, lotHouseLines(spot, FIREBOG));
-    // The step (y -60), and the porch (y -135): a plain jump from the lot's ground reaches both (142.5 px).
-    const [step, porch] = lines;
-    const onStep = walk({ x: Math.round((step.x1 + step.x2) / 2), y: spot.y, vx: 0, vy: JUMP_SPEED, onGround: false }, engine.platforms, 120, spot.y);
-    assert.equal(onStep.onGround, true);
-    assert.ok(Math.abs(onStep.y - (spot.y - 60)) <= 1, `on the step (y ${onStep.y}, lot ${spot.y})`);
-    const onPorch = walk({ x: Math.round((porch.x1 + porch.x2) / 2), y: spot.y, vx: 0, vy: JUMP_SPEED, onGround: false }, engine.platforms, 120, spot.y);
-    assert.ok(onPorch.onGround && Math.abs(onPorch.y - (spot.y - 135)) <= 1.5, `on the porch (y ${onPorch.y})`);
-    // Drawing again (a refresh, a restyle) replaces them; it never doubles them.
+    assert.deepEqual(houseLinesIn(engine), [], 'claimed: still the lot\'s own deco house');
     quarterFeature.onStreetEnter(block, engine);
-    assert.equal(houseLinesIn(engine).length, 5);
-    // Freed: the For Sale house adds none.
+    assert.equal(engine.platforms.length, before);
     assert.equal(quarterFeature.runVerb(lot(), 'quarter_release', engine), true);
     assert.deepEqual(houseLinesIn(engine), []);
   });

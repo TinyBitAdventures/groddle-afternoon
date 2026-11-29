@@ -5640,7 +5640,7 @@
      "symbol": "houseLines"
     }
    ],
-   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. The remake draws the owner's house on the lot and gives it the chassis style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street.",
+   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. The remake draws the owner's house on the lot and gives it the chassis style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street. Waiting on a call since the landing: #775 (Austin, Calls 28 Nov) has a claimed lot keep its own deco house, which has no chassis, so lotHouseLines adds nothing on a quarter lot until Austin picks deco lines or the owner's house.",
    "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too",
    "rows": []
   },
