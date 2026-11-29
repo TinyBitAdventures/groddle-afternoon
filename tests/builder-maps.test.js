@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=60c5fe32';
+import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=c91d917f';
 import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=dd1fb68b';
 import {
   PLAYER_HUB_ID, PLAYER_IDLE_MS, PLAYER_REFUSED_OPS, createIdleSaver, draftFromQuery, isPlayerMode, mapPlayUrl,
   mirrorHubName, notAllowedWords, playerRefusal, quotaFull, quotaWords, shippedStreetRows, titleRefusal,
-} from '../public/js/builder/player-mode.js?v=fd909cee';
+} from '../public/js/builder/player-mode.js?v=d8c05d60';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -111,11 +111,14 @@ describe('the players\' REST client (js/builder/api.js createMapsApi)', () => {
     assert.match(site(seen).find((s) => s.url.endsWith('/play')).url, /\/maps\/drafts\/m7-a1b2c3\/play$/);
   });
 
-  it('never brings in new art, and lists shipped streets from assets/streets/index.json, not a site route', async () => {
+  it('sends art only to the players\' upload route (phase A+), and lists shipped streets from assets/streets/index.json, not a site route', async () => {
     const { seen, fetchImpl } = mockFetch(() => ({ status: 500 }));
     const index = { streets: { GLI2V0UN7RD1T2J: { label: 'Hechey Track', file: 'assets/streets/GLI2V0UN7RD1T2J.json', hubId: '58', hubName: 'Groddle Meadow' }, GA5101HF7F429V5: { label: 'Empty Via 5', file: 'assets/streets/GA5101HF7F429V5.json', hubId: '86', hubName: 'Baqala' } } };
     const api = createMapsApi({ fetchImpl, streetIndex: async () => index });
-    await assert.rejects(api.intake({ name: 'x' }), (e) => e.code === 'maps_no_new_art');
+    await assert.rejects(api.intake({ draft: 'm7-a1b2c3', name: 'x' }), (e) => e.status === 500);
+    assert.deepEqual(site(seen).map((s) => s.url.replace(/^.*\/wp-json\/groddle\/v1\//, '')), ['maps/drafts/m7-a1b2c3/art']);
+    assert.ok(!site(seen).some((s) => /admin\/builder/.test(s.url)), 'never the admin intake');
+    seen.length = 0;
     assert.deepEqual(await api.streets(), [
       { tsid: 'GA5101HF7F429V5', label: 'Empty Via 5', hub: 'Baqala', hubId: '86' },
       { tsid: 'GLI2V0UN7RD1T2J', label: 'Hechey Track', hub: 'Groddle Meadow', hubId: '58' },

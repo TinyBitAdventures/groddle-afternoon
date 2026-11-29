@@ -12,13 +12,18 @@
  *   ctx: { el, btn, field, catalog: () => Promise<Map>, assets: () => object|null, hub: () => string,
  *          role: () => string, editable: () => boolean, draft: () => string,
  *          place: (row, at | null) => void, upload: (body) => Promise<object>, say,
- *          recent?: () => string[] }
+ *          recent?: () => string[], openUpload?: () => void, uploadMeter?: Element }
+ *
+ * Player mode (community maps phase A+): ctx.openUpload opens the players' Upload art panel
+ * (js/builder/editor-player-art.js) in place of the admin intake form, and ctx.uploadMeter (the
+ * map's own art against its quota) sits beside the button. A player's piece shows its own name
+ * (row.label: gz_u12_mossy_stone is "mossy_stone").
  *
  * Theme chips (Trees, Plants, Ground, ...) narrow the results to a group, and a Recent row shows the
  * last decos placed (js/builder/picker-groups.js, the LocoDeco video review item 4).
  */
-import { ROLES, SIZES, NEW_ART_BUNDLE, searchDecos, facetCounts, newArtRows, thumbUrl, drawnSize } from './deco-search.js?v=fda9b16b';
-import { THEME_GROUPS, inGroup, groupCounts, recentRows } from './picker-groups.js?v=6b43d836';
+import { ROLES, SIZES, NEW_ART_BUNDLE, searchDecos, facetCounts, newArtRows, thumbUrl, drawnSize } from './deco-search.js?v=b4e73dd8';
+import { THEME_GROUPS, inGroup, groupCounts, recentRows } from './picker-groups.js?v=b329eba9';
 
 export const PICK_MIME = 'application/x-groddle-deco';
 const PAGE = 48;
@@ -66,9 +71,10 @@ export function mountPicker(ctx) {
   const count = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite', 'data-builder-picker-count': '' });
   const grid = el('ul', { class: 'builder-picker-grid', 'aria-label': 'Decos found', 'data-builder-picker-results': '' });
   const more = btn('Show more', { class: 'builder-mini', hidden: true });
-  const uploadBtn = btn('Add new art', { class: 'builder-mini', 'aria-haspopup': 'dialog', 'data-builder-upload': '', title: 'Bring in your own art or AI art (CC0 1.0, with where it came from)' });
-  // Community maps (player mode) use library art only: no upload, so no button (ctx.upload is null).
-  uploadBtn.hidden = !ctx.upload;
+  const uploadBtn = ctx.openUpload
+    ? btn('Upload art', { class: 'builder-mini', 'aria-haspopup': 'dialog', 'data-builder-upload': '', title: 'Bring your own art into this map (CC0)' })
+    : btn('Add new art', { class: 'builder-mini', 'aria-haspopup': 'dialog', 'data-builder-upload': '', title: 'Bring in your own art or AI art (CC0 1.0, with where it came from)' });
+  uploadBtn.hidden = !ctx.upload && !ctx.openUpload;
   const facets = el('div', { class: 'builder-picker-facets' },
     field('Layer', roleSel), field('Art set', bundleSel), field('Size', sizeSel),
     el('div', { class: 'builder-row builder-wrap' }, inHub.label, animated.label, never.label),
@@ -79,12 +85,12 @@ export function mountPicker(ctx) {
   let counted = null;
   const section = el('details', { class: 'builder-picker', 'data-builder-picker': '' },
     el('summary', { class: 'builder-h', text: 'Deco picker (D)' }),
-    search, chips, recentRow, facets, count, grid, el('div', { class: 'builder-row' }, more, uploadBtn),
+    search, chips, recentRow, facets, count, grid, el('div', { class: 'builder-row builder-wrap' }, more, uploadBtn, ctx.uploadMeter || null),
     el('p', { class: 'builder-sub', text: 'Click or press Enter to place at the view centre on the active layer; drag onto the street to place it there.' }));
 
   async function rows() {
     const cat = await ctx.catalog();
-    return [...newArtRows(ctx.assets()), ...cat.values()];
+    return [...newArtRows(ctx.assets(), { draft: ctx.draft() }), ...cat.values()];
   }
   function opts() {
     return { hub: ctx.hub(), role: state.role, bundle: state.bundle, inHub: state.inHub, animated: state.animated, size: state.size, neverPlaced: state.neverPlaced };
@@ -119,16 +125,16 @@ export function mountPicker(ctx) {
     grid.dataset.checker = checker.checked ? '1' : '0';
     grid.replaceChildren(...found.slice(0, state.shown).map(({ row, hub: inThisHub }) => {
       const size = drawnSize(row);
-      const where = row.bundle === NEW_ART_BUNDLE ? 'new art in this draft' : `placed ${Number(row.placements || 0).toLocaleString('en')} times${hub && inThisHub ? `, ${inThisHub} in this hub` : ''}`;
+      const where = row.origin === 'player' ? 'your own art in this map' : row.bundle === NEW_ART_BUNDLE ? 'new art in this draft' : `placed ${Number(row.placements || 0).toLocaleString('en')} times${hub && inThisHub ? `, ${inThisHub} in this hub` : ''}`;
       const b = el('button', {
         type: 'button',
         class: 'builder-pick',
         draggable: 'true',
         'data-pick': row.name,
-        title: `${row.name}: ${size.w} by ${size.h}, ${where}`,
-        'aria-label': `${row.name}, ${size.w} by ${size.h}, ${where}`,
+        title: `${row.label || row.name}: ${size.w} by ${size.h}, ${where}`,
+        'aria-label': `${row.label || row.name}, ${size.w} by ${size.h}, ${where}`,
         onclick: () => ctx.place(row, null),
-      }, el('img', { src: thumbUrl(row), alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }), el('span', { text: row.name }));
+      }, el('img', { src: thumbUrl(row), alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }), el('span', { text: row.label || row.name }));
       b.addEventListener('dragstart', (e) => {
         e.dataTransfer.setData(PICK_MIME, row.name);
         e.dataTransfer.setData('text/plain', row.name);
@@ -251,6 +257,7 @@ export function mountPicker(ctx) {
     }
   });
   uploadBtn.addEventListener('click', () => {
+    if (ctx.openUpload) return ctx.openUpload();
     if (!ctx.editable()) return ctx.say('Open a draft street first: new art belongs to a draft.', 'bad');
     report.replaceChildren();
     syncLicence();

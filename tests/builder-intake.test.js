@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { colourStats } from '../public/js/builder/colour-stats.js?v=30f71984';
-import { LICENCE_POLICY } from '../public/js/builder/new-art.js?v=29f0b13e';
+import { LICENCE_POLICY } from '../public/js/builder/new-art.js?v=e13c0169';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
@@ -297,8 +297,9 @@ describe('new art on the site: table, routes, the art page and the store check',
   it('every asset route is an administrator\'s or a key\'s with its scope (BuilderAuth), gated by the option, and registered', () => {
     const s = src('src/AdminBuilderAssets.php');
     const routes = [...s.matchAll(/#\[Route\(Method::(\w+), self::BASE \. '([^']+)', policy: new Policy\(([^)]*)\)\)\]\s*public function (\w+)\(/g)];
-    assert.deepEqual(routes.map((r) => `${r[1]} ${r[2]}`).sort(), ['Get /assets', 'Get /assets/{key:[a-z0-9_]+}', 'Get /drafts/{id:[a-z0-9-]+}/art/{sha:[0-9a-f]{64}}', 'Post /assets']);
-    const gates = { intake: /\$this->gate\(\$request, 'assets:write', 'write'\)/, file: /\$this->gate\(\$request, 'drafts:read', 'art'\)/ };
+    // Delete: a moderator's removal of a player's upload (community maps A+, tests/maps-art-share-site.test.js).
+    assert.deepEqual(routes.map((r) => `${r[1]} ${r[2]}`).sort(), ['Delete /assets/{key:[a-z0-9_]+}', 'Get /assets', 'Get /assets/{key:[a-z0-9_]+}', 'Get /drafts/{id:[a-z0-9-]+}/art/{sha:[0-9a-f]{64}}', 'Post /assets']);
+    const gates = { intake: /\$this->gate\(\$request, 'assets:write', 'write'\)/, remove: /\$this->gate\(\$request, 'assets:write', 'write'\)/, file: /\$this->gate\(\$request, 'drafts:read', 'art'\)/ };
     for (const [, , path, policy, fn] of routes) {
       assert.equal(policy, 'Access::Public', path);
       const body = s.slice(s.indexOf(`public function ${fn}(`));
