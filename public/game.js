@@ -35459,6 +35459,10 @@ async function main() {
     imagineHome,
     hadSave: Boolean(savedPlayerState),
   });
+  // A community map or builder draft play starts on its own street, even when the save it was
+  // seeded from (a visit's online character, js/map-visit.js) was inside the house: no home
+  // resume, and this practice copy is out of the house.
+  if (draftStart?.tsid && homeState.inHome) homeState.inHome = false;
   const resumeHomeAtBoot = homeState.owned && homeState.inHome;
   // One-time pack grants for solo saves from before the Wood Tree loop (a Hatchet) and the
   // Paradise slice (one ticket per supplied video; the nine reconstructed courses are dealt by
@@ -35644,7 +35648,7 @@ async function main() {
   // Ticket 67: a reload whose way back is your home (a race or a quest room left from your
   // house, Naraka after dying there) resumes in it; a home is no street, so savedLoc can't hold it.
   const bootHomeTsid = (featureStart || (bootParams.has('fresh') ? null : loadPlayerLocation()))?.tsid;
-  const resumeHomeAt = homeState.owned && !resumeHomeAtBoot && isHomePlaceTsid(bootHomeTsid) ? bootHomeTsid : null;
+  const resumeHomeAt = homeState.owned && !resumeHomeAtBoot && !draftStart?.tsid && isHomePlaceTsid(bootHomeTsid) ? bootHomeTsid : null;
   const stootDemoTsid = bootParams.has('stootdemo')
     ? resolveIndexTsid(STOOT_MEMORIAL_STREET_ID)
     : null;

@@ -90,7 +90,8 @@ describe('67: the stay at home follows where you are', () => {
   });
 
   it('a reload whose way back is your home resumes in it', () => {
-    assert.match(game, /const resumeHomeAt = homeState\.owned && !resumeHomeAtBoot && isHomePlaceTsid\(bootHomeTsid\) \? bootHomeTsid : null;/);
+    // A community map or draft play never resumes in the house (tests/map-visit-home.test.js).
+    assert.match(game, /const resumeHomeAt = homeState\.owned && !resumeHomeAtBoot && !draftStart\?\.tsid && isHomePlaceTsid\(bootHomeTsid\) \? bootHomeTsid : null;/);
     // G1285: a house file just laid in (houseFileBoot) enters the house too; a reload still resumes where you were.
     assert.match(game, /if \(resumeHomeAtBoot \|\| resumeHomeAt \|\| houseFileBoot\?\.entered \|\| \['home', 'interior', 'decorate', 'cultivate'\]\.includes\(homeDemo\)\) \{\s*if \(resumeHomeAt\) homeState\.room = resumeHomeAt === HOME_INTERIOR_TSID \? 'interior' : 'street';/);
   });
