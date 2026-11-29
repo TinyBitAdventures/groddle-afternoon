@@ -780,7 +780,9 @@ export const questOffersFeature = {
     const mode = engine.param('questoffer');
     // A level builder play-test (?draft=) never offers quests: they are no part of a zone (P7).
     const draft = Boolean(engine.param('draft'));
-    quiet = mode === 'off' || ((qaRoute || draft) && mode !== 'now');
+    // Nor does a player's map (?mapdraft=, later ?map=), whatever ?questoffer says (community maps 2.6).
+    const map = Boolean(engine.param('mapdraft') || engine.param('map'));
+    quiet = map || mode === 'off' || ((qaRoute || draft) && mode !== 'now');
     nextOfferCheckAt = Date.now() + (engine.param('questoffer') === 'now' ? 1_500 : 12_000);
     heldByCard = false;
     cardGoneAt = 0;

@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4127,
+  "commits": 4130,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Play your own community map draft, solo, in a sealed practice copy"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Community maps are checked with the player limits and their own rules"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2926,19 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "The pack's slots stay put: a gap stays where a bag or stack left, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Symphonious Maximus's glow orbs play drums when you touch them"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Symphonious Maximus plays its music, and every star its own note"
    }
   ]
  },
- "tests": 1569,
- "generatedAt": "2026-11-28"
+ "tests": 1572,
+ "generatedAt": "2026-11-29"
 }

@@ -3142,7 +3142,8 @@ export const rookAttackFeature = {
     } else {
       // Schedule: once a day, on rookable streets only (js/rook-attack.js ROOK_SOLO, stepRookArm).
       if (!save.nextAttackAt || save.rule !== ROOK_SCHEDULE_RULE) applyDailyRule(save, t);
-      if (!active() && !demoMode && !qaRoute(engine)) {
+      // A player's map (community-map-feature) holds the Rook; so may any feature that answers rookHold.
+      if (!active() && !demoMode && !qaRoute(engine) && engine.query?.('rookHold', engine) !== true) {
         const due = t >= save.nextAttackAt;
         const rookable = due && streetIsRookable({ hasShrine: hasShrine(engine), instance: engine.transientInstance(), home: engine.homeContext().inHome, hubId: engine.street?.hubId });
         const waitMs = rookWaitMs(engine);

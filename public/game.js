@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=be080d7d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c6ddde26';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -751,7 +751,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=dd187457';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=5f667de4';
 import { bootHouseFile } from './js/house-file-loader.js?v=00f04ad3';
 import {
   ladderTopDeck,
@@ -35258,8 +35258,9 @@ async function main() {
   bootStep('street');
   const bootParams = new URLSearchParams(location.search);
   // LEVEL BUILDER play-test (js/builder/draft-play.js): ?draft=<id>&street=<key> registers the
-  // draft's streets and starts on one, as ?streetdemo= would (always a practice copy).
-  const draftStart = bootParams.has('draft') ? await startDraftPlay(bootParams, { mode: GAME_MODE }) : null;
+  // draft's streets and starts on one, as ?streetdemo= would (always a practice copy). A player's
+  // own map plays the same way from ?mapdraft=<id> (community maps, solo only, travel sealed).
+  const draftStart = bootParams.has('draft') || bootParams.has('mapdraft') ? await startDraftPlay(bootParams, { mode: GAME_MODE }) : null;
   if (draftStart) showDraftBanner(document, draftStart);
   if (bootParams.has('resetgame')) {
     try {

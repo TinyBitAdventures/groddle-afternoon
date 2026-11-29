@@ -26,6 +26,20 @@
  *   publish      true for the publish gate (NAV-004)
  *   rules        a list of rule ids or prefixes ("PHY-") to run; default all
  *   profiles     assets/content/style-profiles.json, for the STY rules (P5's js/builder/style-rules.js)
+ *   profile      'community' for a player's map (community maps plan 2.5); default the admin builder
+ *   ownLabels    Set of the street names on the player's other maps, lower case (TXT-002, community)
+ *   basedOn      the draft's basedOn {tsid, name, street} (community): that street keeps forkDecos
+ *
+ * The community profile (a player's map, solo only, never part of the world):
+ *   - NAV-004 is off: a player's map is reached from its own page, not from Ur.
+ *   - NAV-007 (error): an arm, a door or an edit that leads out of the map.
+ *   - AST-008 (error): new art (any provenance row other than the CC0 deco library's), or a sprite
+ *     not in the library.
+ *   - TXT-003: words the word filter catches (js/word-filter.js, the twin of the site's WordFilter.php):
+ *     an error on the map's title, street and hub names and arm labels, a warning on a sign's words.
+ *   - PHY-005 is a warning: the banner always offers the way back to the map maker.
+ *   - PRF-001 and the population use the player limits (js/builder/limits.js); past a limit is an
+ *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
 import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=687006d3';
@@ -37,6 +51,8 @@ import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAncho
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=29f0b13e';
 import { postOffFloor, offFloorWords } from './posts.js?v=d4a1b87a';
 import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=f4254e96';
+import { PLAYER_LIMITS } from './limits.js?v=d60a2118';
+import { hasBadWord } from '../word-filter.js?v=9a7a7ebb';
 
 export const RULES = Object.freeze({
   'SCH-001': ['fatal', 'Zone does not fit the schema'],
@@ -64,6 +80,8 @@ export const RULES = Object.freeze({
   'NAV-004': ['error', 'Zone unreachable from the world'],
   'NAV-005': ['info', 'Arm label differs from street name'],
   'NAV-006': ['error', 'Hub map and streets disagree'],
+  // Community maps (plan 2.5): the community profile only.
+  'NAV-007': ['error', 'Leads out of the map'],
   'AST-001': ['fatal', 'Missing art'],
   'AST-002': ['error', 'No provenance'],
   'AST-003': ['error', 'Wrong provenance'],
@@ -72,8 +90,10 @@ export const RULES = Object.freeze({
   'AST-006': ['warn', 'Not animated'],
   // Renders only (tools/builder/render.mjs renderInput, lane GROUNDED): never from validateZone.
   'AST-007': ['warn', 'Art left out of the render'],
+  'AST-008': ['error', 'New art is not allowed in community maps'],
   'TXT-001': ['error', 'Words not allowed'],
   'TXT-002': ['error', 'Name taken'],
+  'TXT-003': ['error', 'Words the filter catches'],
   'PRF-001': ['warn', 'Too heavy'],
   // Zone ambient effects (js/street-effects.js, spec 15 Q12).
   'FX-001': ['error', 'Effect on a missing layer'],
@@ -94,6 +114,17 @@ export const LIMITS = Object.freeze({
 });
 /** The 2012 view (world-zoom.js), the smallest a builder street may be. */
 export const MIN_VIEW = Object.freeze({ w: 1000, h: 600 });
+/** Rules only the community profile runs. */
+export const COMMUNITY_RULES = Object.freeze(['NAV-007', 'AST-008', 'TXT-003']);
+/** The validator's limits for a player's map (js/builder/limits.js): past one is an error, never a warning. */
+export const COMMUNITY_LIMITS = Object.freeze({
+  ...LIMITS,
+  streets: PLAYER_LIMITS.streets, width: PLAYER_LIMITS.boundsW, height: PLAYER_LIMITS.boundsH,
+  layers: PLAYER_LIMITS.layers, decos: PLAYER_LIMITS.decos, platforms: PLAYER_LIMITS.platforms,
+  connects: PLAYER_LIMITS.connects, connectsWarn: PLAYER_LIMITS.connects, zoneBytes: PLAYER_LIMITS.zoneBytes,
+  textureWarn: PLAYER_LIMITS.textureMB * 1024 * 1024, textureError: PLAYER_LIMITS.textureMB * 1024 * 1024,
+  emitters: PLAYER_LIMITS.emitters, particles: PLAYER_LIMITS.particles,
+});
 /** The game's wide view: a parallax layer narrower than this shows its edges. */
 export const PARALLAX_VIEW = Object.freeze({ w: 960, h: 600 });
 export const LICENCES = Object.freeze(Object.keys(LICENCE_POLICY.licences));
@@ -383,6 +414,9 @@ export function validateZone(zone, ctx = {}) {
     findings.push({ rule, severity: RULES[rule][0], street: streetKey || null, at: full, message, where, data, fix, fingerprint: hash16(`${rule}|${full}|${sig}`) });
   };
   const streets = Array.isArray(zone?.streets) ? zone.streets : [];
+  const community = ctx.profile === 'community';
+  const L = community ? COMMUNITY_LIMITS : LIMITS;
+  const forkTsid = (ctx.basedOn || zone?.basedOn)?.street || null;
 
   // SCH-001.
   if (ctx.schema && want('SCH-001')) {
@@ -395,10 +429,16 @@ export function validateZone(zone, ctx = {}) {
 
   // PRF-001: the document and the zone.
   const bytes = JSON.stringify(zone).length;
-  if (bytes > LIMITS.zoneBytes * 0.8) add('PRF-001', null, 'zone', `The zone is ${Math.round(bytes / 1024)} KB (the limit is ${LIMITS.zoneBytes / 1024} KB).`, null, { bytes }, 'Split it into two zones.');
-  if (streets.length > LIMITS.streets) add('PRF-001', null, 'zone', `The zone has ${streets.length} streets (at most ${LIMITS.streets}).`, null, { streets: streets.length });
+  if (bytes > L.zoneBytes * 0.8) add('PRF-001', null, 'zone', `The zone is ${Math.round(bytes / 1024)} KB (the limit is ${L.zoneBytes / 1024} KB).`, null, bytes > L.zoneBytes ? { bytes } : { bytes, warn: true }, 'Split it into two zones.');
+  if (streets.length > L.streets) add('PRF-001', null, 'zone', `The zone has ${streets.length} streets (at most ${L.streets}).`, null, { streets: streets.length });
 
   const zoneTsids = new Map(streets.map((s) => [s.street?.tsid, s]));
+  // TXT-001, TXT-003 on a player's map's title (its public name, and its hub's).
+  if (community) {
+    const bad = badWords(zone?.title);
+    if (bad.length) add('TXT-001', null, 'title', `The map's title "${zone.title}" uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+    if (hasBadWord(zone?.title)) add('TXT-003', null, 'title', `The map's title "${zone.title}" has a word the filter catches.`, null, {}, 'Pick a different title.');
+  }
   const arrivals = zoneArrivals(zone);
   const labelOf = (tsid) => zoneTsids.get(tsid)?.street?.label ?? ctx.index?.[resolveTsid(ctx.index, tsid)]?.label ?? null;
   // A published zone's own index rows (spec 11) are not "shipped" names it could clash with.
@@ -457,7 +497,7 @@ export function validateZone(zone, ctx = {}) {
     const H = streetHeight(s);
     // STR-004, PRF-001 size.
     if (W < MIN_VIEW.w || H < MIN_VIEW.h) f('STR-004', 'bounds', `The street is ${W} by ${H}; the view is ${MIN_VIEW.w} by ${MIN_VIEW.h}.`, null, { w: W, h: H }, 'Make it at least 1000 wide and 600 tall.');
-    if (W > LIMITS.width || H > LIMITS.height) f('PRF-001', 'bounds', `The street is ${W} by ${H} (at most ${LIMITS.width} by ${LIMITS.height}).`, null, { w: W, h: H });
+    if (W > L.width || H > L.height) f('PRF-001', 'bounds', `The street is ${W} by ${H} (at most ${L.width} by ${L.height}).`, null, { w: W, h: H });
     // STR-005.
     for (const l of s.layers || []) {
       if (l.id === 'middleground' || !(l.w > 0 && l.h > 0)) continue;
@@ -476,7 +516,9 @@ export function validateZone(zone, ctx = {}) {
     }
     // PRF-001 counts.
     const decoCount = (s.layers || []).reduce((n, l) => n + (l.decos || []).length, 0);
-    const counts = [['layers', (s.layers || []).length, LIMITS.layers], ['decos', decoCount, LIMITS.decos], ['platforms', (s.platforms || []).length, LIMITS.platforms]];
+    // The street forked from a shipped one (the draft's basedOn.street) may keep Tiny Speck's own deco count.
+    const decoMax = community && forkTsid && s.tsid === forkTsid ? Math.max(L.decos, PLAYER_LIMITS.forkDecos) : L.decos;
+    const counts = [['layers', (s.layers || []).length, L.layers], ['decos', decoCount, decoMax], ['platforms', (s.platforms || []).length, L.platforms]];
     for (const [what, n, max] of counts) {
       if (n > max) f('PRF-001', what, `${n} ${what} (at most ${max}).`, null, { n, max });
       else if (n > max * 0.8) add('PRF-001', key, what, `${n} ${what}, near the limit of ${max}.`, null, { n, max, warn: true }, '', sig);
@@ -491,20 +533,20 @@ export function validateZone(zone, ctx = {}) {
         const size = ctx.catalog.get(d.sprite)?.size2;
         if (size) tex += size[0] * size[1] * 4;
       }
-      if (tex > LIMITS.textureError) f('PRF-001', 'textures', `Its art needs about ${Math.round(tex / 1048576)} MB of texture memory (at most ${LIMITS.textureError / 1048576}).`, null, { bytes: tex });
-      else if (tex > LIMITS.textureWarn) f('PRF-001', 'textures', `Its art needs about ${Math.round(tex / 1048576)} MB of texture memory (warn at ${LIMITS.textureWarn / 1048576}).`, null, { bytes: tex, warn: true });
+      if (tex > L.textureError) f('PRF-001', 'textures', `Its art needs about ${Math.round(tex / 1048576)} MB of texture memory (at most ${L.textureError / 1048576}).`, null, { bytes: tex });
+      else if (tex > L.textureWarn) f('PRF-001', 'textures', `Its art needs about ${Math.round(tex / 1048576)} MB of texture memory (warn at ${L.textureWarn / 1048576}).`, null, { bytes: tex, warn: true });
     }
     // Connects per signpost.
     for (const p of s.signposts || []) {
       const n = (p.connects || []).length;
-      if (n > LIMITS.connects) f('PRF-001', p.id, `Signpost ${p.id} has ${n} arms (at most ${LIMITS.connects}).`, null, { n });
-      else if (n > LIMITS.connectsWarn) f('PRF-001', p.id, `Signpost ${p.id} has ${n} arms (more than ${LIMITS.connectsWarn} crowd the post).`, null, { n, warn: true });
+      if (n > L.connects) f('PRF-001', p.id, `Signpost ${p.id} has ${n} arms (at most ${L.connects}).`, null, { n });
+      else if (n > L.connectsWarn) f('PRF-001', p.id, `Signpost ${p.id} has ${n} arms (more than ${L.connectsWarn} crowd the post).`, null, { n, warn: true });
     }
 
     // Zone ambient effects: FX-001..004, PRF-001 (emitters, live particles, overdraw).
     if (Array.isArray(s.emitters) && s.emitters.length) {
       const cost = effectsCost(s);
-      for (const [what, n, max, words] of [['emitters', cost.emitters, LIMITS.emitters, 'effects'], ['particles', cost.particles, LIMITS.particles, 'particles alive at once'], ['overdraw', cost.overdraw, LIMITS.overdraw, 'screens of particle overdraw']]) {
+      for (const [what, n, max, words] of [['emitters', cost.emitters, L.emitters, 'effects'], ['particles', cost.particles, L.particles, 'particles alive at once'], ['overdraw', cost.overdraw, L.overdraw, 'screens of particle overdraw']]) {
         if (n > max) f('PRF-001', `effects/${what}`, `The street's effects make ${n} ${words} (at most ${max}).`, null, { n, max, cost }, 'Lower the rate or size of the busiest effects, or remove some.');
         else if (n > max * 0.8) f('PRF-001', `effects/${what}`, `The street's effects make ${n} ${words}, near the limit of ${max}.`, null, { n, max, cost, warn: true }, 'Lower the rate or size of the busiest effects.');
       }
@@ -526,6 +568,7 @@ export function validateZone(zone, ctx = {}) {
     if (s.rumble && typeof s.rumble === 'object') {
       const share = rumbleShare(s.rumble);
       if (share > EFFECT_LIMITS.rumbleShare) f('FX-003', 'rumble', `The rumble shakes ${Math.round(share * 100)}% of the time (${s.rumble.duration} s every ${(s.rumble.every || []).join(' to ')} s); more than a third wears players out.`, null, { share }, 'Space the rumbles further apart, or make them shorter.');
+      if (community && Number(s.rumble.strength) > PLAYER_LIMITS.rumble) f('PRF-001', 'rumble', `The rumble shakes ${s.rumble.strength} px (at most ${PLAYER_LIMITS.rumble} in a community map).`, null, { strength: s.rumble.strength, max: PLAYER_LIMITS.rumble }, `Keep it at ${PLAYER_LIMITS.rumble} px or less.`);
       if (Number(s.rumble.strength) > EFFECT_LIMITS.rumbleStrong) f('FX-003', 'rumble', `The rumble shakes ${s.rumble.strength} px; over ${EFFECT_LIMITS.rumbleStrong} px is hard on some players.`, null, { strength: s.rumble.strength }, `Keep it at ${EFFECT_LIMITS.rumbleStrong} px or less.`);
     }
 
@@ -538,6 +581,14 @@ export function validateZone(zone, ctx = {}) {
       findings.push(...r.findings);
     }
 
+    // PRF-001: a player's population (12 a class, 40 in all, 30 quoins).
+    if (community && row.population) {
+      const counts = Object.entries(row.population.counts || {}).map(([c, v]) => [c, Number(v) || 0]);
+      const all = counts.reduce((n, [, v]) => n + v, 0);
+      for (const [c, v] of counts) if (v > PLAYER_LIMITS.populationPerClass) f('PRF-001', `population/${c}`, `The street asks for ${v} ${c} (at most ${PLAYER_LIMITS.populationPerClass} of each).`, null, { n: v, max: PLAYER_LIMITS.populationPerClass }, 'Ask for fewer.');
+      if (all > PLAYER_LIMITS.population) f('PRF-001', 'population', `The street asks for ${all} animals, trees and other things (at most ${PLAYER_LIMITS.population} in all).`, null, { n: all, max: PLAYER_LIMITS.population }, 'Ask for fewer.');
+      if ((Number(row.population.quoins) || 0) > PLAYER_LIMITS.quoins) f('PRF-001', 'population/quoins', `The street asks for ${row.population.quoins} quoins (at most ${PLAYER_LIMITS.quoins}).`, null, { n: row.population.quoins, max: PLAYER_LIMITS.quoins }, 'Ask for fewer.');
+    }
     // POP-001, POP-002.
     if (row.population && geometryOk) {
       const total = Object.values(row.population.counts || {}).reduce((n, v) => n + (Number(v) || 0), 0) + (row.population.quoins || 0);
@@ -558,6 +609,9 @@ export function validateZone(zone, ctx = {}) {
         const at = `${post.id}/${i}`;
         const inZone = zoneTsids.get(c.tsid);
         const shipped = ctx.index ? resolveTsid(ctx.index, c.tsid) : null;
+        if (community && !inZone) {
+          f('NAV-007', at, `Signpost ${post.id} leads to ${labelOf(c.tsid) || c.label || c.tsid}, which is not one of this map's streets.`, null, { tsid: c.tsid }, 'Lead it to one of the map\'s own streets, or remove the arm.');
+        }
         if (!inZone && ctx.index && !shipped) {
           f('NAV-001', at, `Signpost ${post.id} leads to ${c.tsid}, which is neither a shipped street nor one of this zone's.`, null, { tsid: c.tsid }, 'Pick the destination from the street list.');
           return;
@@ -580,25 +634,37 @@ export function validateZone(zone, ctx = {}) {
         }
         // P3: a road out to a shipped street needs a way back in: the shipped street's own arm
         // (a fork's) or an edits[] connect from it (spec 4, 11).
-        if (!inZone && shipped && !leadsBack(shipped, s.tsid)) {
+        if (!community && !inZone && shipped && !leadsBack(shipped, s.tsid)) {
           f('NAV-003', at, `${s.label} leads to ${labelOf(c.tsid) || c.tsid}, but nothing there leads back.`, null, { to: shipped }, `Open ${labelOf(c.tsid) || 'that street'}, pick a signpost and add a way into this draft.`);
         }
         const target = labelOf(c.tsid);
         if (target != null && c.label !== target) f('NAV-005', at, `The arm reads "${c.label}"; the street is called "${target}".`, null, { label: c.label, street: target }, '');
         const bad = badWords(c.label);
         if (bad.length) f('TXT-001', at, `The arm "${c.label}" uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+        if (community && hasBadWord(c.label)) f('TXT-003', at, `The arm "${c.label}" has a word the filter catches.`, null, {}, 'Reword it.');
       });
+    }
+    // NAV-007 on doors: a door out of a player's map.
+    if (community) {
+      for (const d of s.doors || []) {
+        const to = d?.connect?.tsid;
+        if (to && !zoneTsids.has(to)) f('NAV-007', d.id, `Door ${d.id} leads to ${labelOf(to) || d.connect.label || to}, which is not one of this map's streets.`, null, { tsid: to }, 'Lead it to one of the map\'s own streets, or remove the door.');
+      }
     }
 
     // TXT-001, TXT-002 on the street's own words.
     for (const [what, text] of [['label', s.label], ['hubName', s.hubName]]) {
       const bad = badWords(text);
       if (bad.length) f('TXT-001', what, `The street's ${what === 'label' ? 'name' : 'hub name'} "${text}" uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+      if (community && hasBadWord(text)) f('TXT-003', what, `The street's ${what === 'label' ? 'name' : 'hub name'} "${text}" has a word the filter catches.`, null, {}, 'Pick a different name.');
     }
     for (const l of s.layers || []) for (const d of l.decos || []) {
       const bad = badWords(d.signText);
       if (bad.length) f('TXT-001', d.id, `Sign ${d.id} says "${d.signText}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+      // A sign's words are shown grawlixed (the site filters them on publish), so only a warning.
+      if (community && hasBadWord(d.signText)) f('TXT-003', d.id, `Sign ${d.id} says "${d.signText}"; the filter will hide a word of it.`, null, { sign: true }, 'Reword it.');
     }
+    if (community && ctx.ownLabels?.has?.(lc(s.label))) f('TXT-002', 'label', `Another of your maps already has a street called "${s.label}".`, null, { label: s.label, own: true }, 'Pick another name.');
     if (shippedLabels && shippedLabels.has(lc(s.label))) f('TXT-002', 'label', `A shipped street is already called "${s.label}".`, null, { label: s.label }, 'Pick another name, so /tp and the map stay clear.');
 
     // AST-001, AST-005, AST-006.
@@ -652,8 +718,25 @@ export function validateZone(zone, ctx = {}) {
     if (why.length) add('AST-004', null, `asset:${name}`, `${name}: ${why.join('; ')}.`, null, { why }, 'Complete the provenance (section 10 of the spec).');
   }
 
-  // NAV-004 (publish only), NAV-006, TXT-001 on the hub.
-  if (ctx.publish && streets.length) {
+  // AST-008: a player's map uses Tiny Speck's library only (no intake, no gz_ art, no AI art).
+  if (community) {
+    for (const [name, a] of Object.entries(zone.assets || {})) {
+      if (a?.origin !== 'tinyspeck-cc0') add('AST-008', null, `asset:${name}`, `${name} is new art; a community map uses the library's art only.`, null, { sprite: name, origin: a?.origin ?? null }, 'Pick a deco from the library instead.');
+    }
+    if (ctx.library) {
+      for (const name of used) {
+        if (zone.assets?.[name] && zone.assets[name].origin !== 'tinyspeck-cc0') continue;
+        if (!ctx.library.has(name) && !ctx.library.has(ctx.twins?.[name])) add('AST-008', null, `sprite:${name}`, `${name} is not in the library; a community map uses the library's art only.`, null, { sprite: name }, 'Pick a deco from the library instead.');
+      }
+    }
+    // NAV-007: an edit joins a shipped street to the map; a player's map is never part of the world.
+    (Array.isArray(zone.edits) ? zone.edits : []).forEach((e, i) => {
+      add('NAV-007', null, `edit/${i}`, `Edit ${i} adds a way in from ${labelOf(e?.tsid) || e?.tsid}; a community map is not joined to the world.`, null, { tsid: e?.tsid ?? null }, 'Remove the way in.');
+    });
+  }
+
+  // NAV-004 (publish only, never a community map), NAV-006, TXT-001 on the hub.
+  if (ctx.publish && !community && streets.length) {
     const tsids = new Set(streets.map((s) => s.street?.tsid));
     const linked = (zone.edits || []).some((e) => tsids.has(e.connect?.tsid) || (e.newSignpost?.connects || []).some((c) => tsids.has(c.tsid)));
     if (!linked) add('NAV-004', null, 'zone', 'Nothing in the shipped world leads into this zone.', null, {}, 'Link a shipped street to one of the zone\'s streets (edits).');
@@ -709,6 +792,7 @@ export function validateZone(zone, ctx = {}) {
   if (zone.hub) {
     const bad = badWords(zone.hub.name);
     if (bad.length) add('TXT-001', null, 'hub', `The hub name "${zone.hub.name}" uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+    if (community && hasBadWord(zone.hub.name)) add('TXT-003', null, 'hub', `The hub name "${zone.hub.name}" has a word the filter catches.`, null, {}, 'Pick a different name.');
   }
 
   // ART-001: a walkable line whose art has open space under it, down to the surface below
@@ -737,7 +821,19 @@ export function validateZone(zone, ctx = {}) {
     }
   }
 
+  if (community) for (const x of findings) x.severity = communitySeverity(x);
   return report(findings, zone.waivers || [], { reach, ms: (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0 });
+}
+
+/**
+ * PURE: a finding's severity in the community profile: PHY-005 warns (the banner is always a way
+ * out), a sign's TXT-003 warns, and a PRF-001 past a player limit is an error.
+ */
+export function communitySeverity(x) {
+  if (x.rule === 'PHY-005') return 'warn';
+  if (x.rule === 'TXT-003' && x.data?.sign) return 'warn';
+  if (x.rule === 'PRF-001' && !x.data?.warn) return 'error';
+  return x.severity;
 }
 
 /** PURE: waivers, counts and order. */
