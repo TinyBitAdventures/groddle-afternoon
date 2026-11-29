@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4093,
+  "commits": 4095,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "new",
+    "text": "Parts go back onto a placed machine stand where it stands, as in Glitch"
+   },
    {
     "date": "2026-11-28",
     "kind": "new",
@@ -2931,14 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Graduating as a greeter says so in a plain prompt, not a Quest window"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The Greeter Twig calls a greeter again, and greeters can answer"
    }
   ]
  },
- "tests": 1564,
+ "tests": 1565,
  "generatedAt": "2026-11-28"
 }
