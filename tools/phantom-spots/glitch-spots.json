@@ -1,0 +1,566 @@
+{
+ "format": "groddle-phantom-glitch-spots/1",
+ "about": "Where Notice the Unnoticeable's half-forgotten Glitch stood on each street in Glitch: its quest_spawner (phantom_glitch.js onEnterLocation 410-439, locations/inc_quests.js quests_get_spawners 74-85). The spawner items' x and y are not in the glitch-locations dump (only their objrefs), so each spot is read off the Glitch Forever wiki's in-game picture of the ghost on that street (glitchen.org/w File:Ghost_<street>.png, 900 x 600 at the client's 1:1 scale; research/community-2026-11-22/glitchen/images; reference only, no pixels ship). cam: the picture's top-left corner in street (world) coordinates; at: the ghost's feet in the picture; the spot is cam + at. how: match = the picture found on the street by matching it against the street's own 1:1 decos (tools/phantom-spots/match.py; checked against every signpost in view, within 15 px), signpost = from a signpost in the picture, minimap = from the minimap's player mark and signpost (no match). 40 of the 50 streets have a picture; the 10 later haunts (Pollokoo, Callopee, Kloro) have none.",
+ "spots": [
+  {
+   "tsid": "LCRHITPKONL1T7J",
+   "label": "Balcam Stacks",
+   "shot": "Ghost_Balcam_Stacks.png",
+   "cam": [
+    -1436,
+    -1138
+   ],
+   "at": [
+    505,
+    360
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LLIF6R3R9GE1GQB",
+   "label": "Burnabee",
+   "shot": "Ghost_Burnabee.png",
+   "cam": [
+    -2390,
+    -600
+   ],
+   "at": [
+    539,
+    376
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LCR101SU5VL1P09",
+   "label": "Follybottom Stritt",
+   "shot": "Ghost_Follybottom_Stritt.png",
+   "cam": [
+    1816,
+    -600
+   ],
+   "at": [
+    416,
+    355
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LCR195Q63RK143M",
+   "label": "Grimssea Bottom",
+   "shot": "Ghost_Grimssea_Bottom.png",
+   "cam": [
+    -360,
+    -600
+   ],
+   "at": [
+    522,
+    436
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LCR13NMUQEM1A2R",
+   "label": "Hackfast Quicks",
+   "shot": "Ghost_Hackfast_Quicks.png",
+   "cam": [
+    1138,
+    -600
+   ],
+   "at": [
+    610,
+    365
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LLI23Q4NDHD11EK",
+   "label": "Thicket",
+   "shot": "Ghost_Thicket.png",
+   "cam": [
+    -1732,
+    -890
+   ],
+   "at": [
+    570,
+    405
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA5DVVGJQQ5237U",
+   "label": "Firdaus Finds",
+   "shot": "Ghost_Firdaus_Finds.png",
+   "cam": [
+    -150,
+    -1082
+   ],
+   "at": [
+    570,
+    350
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA51B2OQAK623EF",
+   "label": "Murrukku Meander",
+   "shot": "Ghost_Murrukku_Meander.png",
+   "cam": [
+    620,
+    -628
+   ],
+   "at": [
+    590,
+    370
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA912LITC492EU2",
+   "label": "Saker Mank",
+   "shot": "Ghost_Saker_Mank.png",
+   "cam": [
+    930,
+    -600
+   ],
+   "at": [
+    326,
+    345
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA9GT0J87H92MPR",
+   "label": "Samak Shun",
+   "shot": "Ghost_Samak_Shun.png",
+   "cam": [
+    -2340,
+    -600
+   ],
+   "at": [
+    530,
+    380
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LHV2CGP55U22T4Q",
+   "label": "Borem Summon",
+   "shot": "Ghost_Borem_Summon.png",
+   "cam": [
+    582,
+    -856
+   ],
+   "at": [
+    344,
+    290
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LHVH2BF13132CUF",
+   "label": "Simpele Slip",
+   "shot": "Ghost_Simpele_Slip.png",
+   "cam": [
+    -2500,
+    -718
+   ],
+   "at": [
+    44,
+    240
+   ],
+   "how": "signpost"
+  },
+  {
+   "tsid": "LHV12AQNBB32CJ2",
+   "label": "Uko Grips",
+   "shot": "Ghost_Uko_Grips.png",
+   "cam": [
+    -2500,
+    -660
+   ],
+   "at": [
+    90,
+    222
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ11HQLJUV1R15",
+   "label": "Amerran Huddles",
+   "shot": "Ghost_Amerran_Huddles.png",
+   "cam": [
+    -358,
+    -810
+   ],
+   "at": [
+    330,
+    360
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ7GRG1VCV1VJD",
+   "label": "Iljoki Ease",
+   "shot": "Ghost_Iljoki_Ease.png",
+   "cam": [
+    1598,
+    -1200
+   ],
+   "at": [
+    580,
+    265
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LIFAGDB0IGU1BCK",
+   "label": "Inari Deeps",
+   "shot": "Ghost_Inari_Deeps.png",
+   "cam": [
+    600,
+    -1092
+   ],
+   "at": [
+    576,
+    330
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ1F3AER9V139B",
+   "label": "Jamsan Jag",
+   "shot": "Ghost_Jamsan_Jag.png",
+   "cam": [
+    -440,
+    -776
+   ],
+   "at": [
+    596,
+    260
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ8GSQV1IV1FBE",
+   "label": "Jutuan Central",
+   "shot": "Ghost_Jutuan_Central.png",
+   "cam": [
+    -446,
+    -878
+   ],
+   "at": [
+    360,
+    320
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LIF8TUJ3HGU1G3J",
+   "label": "Kiiminki Stretch",
+   "shot": "Ghost_Kiiminki_Stretch.png",
+   "cam": [
+    -1024,
+    -910
+   ],
+   "at": [
+    400,
+    390
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ13TRDHKV1970",
+   "label": "Kitkaa Carom",
+   "shot": "Ghost_Kitkaa_Carom.png",
+   "cam": [
+    -2500,
+    -674
+   ],
+   "at": [
+    560,
+    425
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ2S0EVDSV1HQ0",
+   "label": "Lagan Lark",
+   "shot": "Ghost_Lagan_Lark.png",
+   "cam": [
+    -2342,
+    -1200
+   ],
+   "at": [
+    594,
+    425
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LIFNG7GD8OU17BO",
+   "label": "Loimi Linger",
+   "shot": "Ghost_Loimi_Linger.png",
+   "cam": [
+    1598,
+    -1134
+   ],
+   "at": [
+    300,
+    270
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ1FR102AV17DP",
+   "label": "Paijanne Feign",
+   "shot": "Ghost_Paijanne_Feign.png",
+   "cam": [
+    -640,
+    -770
+   ],
+   "at": [
+    540,
+    425
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ1PV6RLCV1L08",
+   "label": "Perhoni Flim",
+   "shot": "Ghost_Perhoni_Flim.png",
+   "cam": [
+    -236,
+    -672
+   ],
+   "at": [
+    330,
+    385
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LIFDIDJT0GU1CR8",
+   "label": "Ratin Jot Jog",
+   "shot": "Ghost_Ratin_Jot_Jog.png",
+   "cam": [
+    -632,
+    -600
+   ],
+   "at": [
+    540,
+    420
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ18J9ASDU1UPS",
+   "label": "Siuruan Untold",
+   "shot": "Ghost_Siuruan_Untold.png",
+   "cam": [
+    -700,
+    -600
+   ],
+   "at": [
+    464,
+    440
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LTJ10HO3FAV1HDD",
+   "label": "Tennio Spur",
+   "shot": "Ghost_Tennio_Spur.png",
+   "cam": [
+    -700,
+    -786
+   ],
+   "at": [
+    400,
+    290
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA91JU4QQ712DJN",
+   "label": "Arjun Plunge",
+   "shot": "Ghost_Arjun_Plunge.png",
+   "cam": [
+    -750,
+    -532
+   ],
+   "at": [
+    334,
+    425
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA9114MS8B32FB2",
+   "label": "Churni Sanctum",
+   "shot": "Ghost_Churni_Sanctum.png",
+   "cam": [
+    1094,
+    -602
+   ],
+   "at": [
+    346,
+    400
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA918AIN63127HB",
+   "label": "Dobak Fathom",
+   "shot": "Ghost_Dobak_Fathom.png",
+   "cam": [
+    -1332,
+    -910
+   ],
+   "at": [
+    340,
+    400
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LM1TS65LBN12EIV",
+   "label": "Gori Blear",
+   "shot": "Ghost_Gori_Blear.png",
+   "cam": [
+    -2240,
+    -650
+   ],
+   "at": [
+    536,
+    380
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA9QR2STO832N8E",
+   "label": "Malika Whim",
+   "shot": "Ghost_Malika_Whim.png",
+   "cam": [
+    1242,
+    -964
+   ],
+   "at": [
+    350,
+    390
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA912TJ0KF328Q3",
+   "label": "Megna Burrow",
+   "shot": "Ghost_Megna_Burrow.png",
+   "cam": [
+    -2500,
+    -1142
+   ],
+   "at": [
+    300,
+    315
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA9DNT3I2U22RS7",
+   "label": "Nandak Intention",
+   "shot": "Ghost_Nandak_Intention.png",
+   "cam": [
+    780,
+    -1020
+   ],
+   "at": [
+    360,
+    390
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LA910DULG012JIE",
+   "label": "Punar Grotta",
+   "shot": "Ghost_Punar_Grotta.png",
+   "cam": [
+    750,
+    -870
+   ],
+   "at": [
+    544,
+    400
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LM113VSD6922MRJ",
+   "label": "Tharon Spelunk",
+   "shot": "Ghost_Tharon_Spelunk.png",
+   "cam": [
+    1100,
+    -690
+   ],
+   "at": [
+    330,
+    310
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LHV15C8IEQ322UG",
+   "label": "Firabiz Flaunts",
+   "shot": "Ghost_Firabiz_Flaunts.png",
+   "cam": [
+    -700,
+    -2267
+   ],
+   "at": [
+    440,
+    300
+   ],
+   "how": "minimap"
+  },
+  {
+   "tsid": "LIF14N6MU872GGI",
+   "label": "Xacut Cross",
+   "shot": "Ghost_Xacut_Cross.png",
+   "cam": [
+    522,
+    -618
+   ],
+   "at": [
+    510,
+    360
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LHH110KCF411NK6",
+   "label": "Level 1 West",
+   "shot": "Ghost_Level_1_West.png",
+   "cam": [
+    -1500,
+    -600
+   ],
+   "at": [
+    36,
+    390
+   ],
+   "how": "match"
+  },
+  {
+   "tsid": "LHH1011JSO11ORS",
+   "label": "Level 2 West",
+   "shot": "Ghost_Level_2_West.png",
+   "cam": [
+    -1486,
+    -646
+   ],
+   "at": [
+    480,
+    430
+   ],
+   "how": "match"
+  }
+ ]
+}

@@ -6,6 +6,7 @@
  * - quests/remember_ghosts_1.js
  * - items/faded_heart.js
  */
+import { PHANTOM_SPOTS } from './phantom-spots-data.js?v=6058a5ae';
 
 export const PHANTOM_QUEST_ID = 'phantom_glitch';
 export const REMEMBER_QUEST_ID = 'remember_ghosts_1';
@@ -280,6 +281,54 @@ export function choosePhantomHaunts(availableTsids, opts = {}) {
     picked.push(...ordered.slice(0, count - picked.length));
   }
   return picked;
+}
+
+/**
+ * #801: where the half-forgotten Glitch stands on a street, in street (world) coordinates:
+ * { x, y (its feet), glitch } or null. Glitch drew it at the street's own quest_spawner, under the
+ * decos (phantom_glitch.js onEnterLocation 410-439, showPhantom 447-461 under_decos: true);
+ * glitch: true is that spot, read off the wiki picture (tools/phantom-spots/glitch-spots.json);
+ * the others are a dark spot behind the scenery picked from the street's art (phantom-spots/build.py).
+ */
+export function phantomSpotFor(streetTsid) {
+  for (const id of aliasCandidates(streetTsid)) {
+    const row = PHANTOM_SPOTS[id];
+    if (row) return { x: row[0], y: row[1], glitch: row[2] === 'glitch' };
+  }
+  return null;
+}
+
+/**
+ * A street with no spot in phantom-spots-data.js (a street the builder never saw): the middle of
+ * the item floor farthest from where the player stands, so the shape is found by looking, not
+ * met at the door. `floors` are { x1, y1, x2, y2 } lines in the caller's coordinates.
+ */
+export function fallbackPhantomSpot(floors, playerX) {
+  let best = null;
+  for (const f of floors || []) {
+    const x = (f.x1 + f.x2) / 2;
+    const d = Math.abs(x - (Number(playerX) || 0));
+    if (!best || d > best.d) best = { x, y: (f.y1 + f.y2) / 2, d };
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
+
+/**
+ * #801 (Austin 2026-11-29): the quest card names the regions the cold spots still to find are in,
+ * not the streets: "2 in Chakra Phool · 1 in Bortola". `info(tsid)` gives { hubName }
+ * (assets/streets/index.json); a street with none counts under "Ur".
+ */
+export function phantomRegionsLine(tsids, info) {
+  const counts = new Map();
+  for (const id of uniqueIds(tsids)) {
+    const row = aliasCandidates(id).map((t) => (typeof info === 'function' ? info(t) : null)).find(Boolean);
+    const region = String(row?.hubName || '').trim() || 'Ur';
+    counts.set(region, (counts.get(region) || 0) + 1);
+  }
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([region, n]) => `${n} in ${region}`)
+    .join(' · ');
 }
 
 export function createGhostQuestState(seed = {}) {
