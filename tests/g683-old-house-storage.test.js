@@ -36,11 +36,11 @@ import {
   packMovingBox,
   privateTrophies,
   unpackSpots,
-} from '../public/js/old-house-storage.js?v=7b9534f0';
-import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=8ba306bc';
-import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=8939ca10';
+} from '../public/js/old-house-storage.js?v=c0a6cb79';
+import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=afe3b8c1';
+import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=7ce14f5a';
 import { QUARTERS } from '../public/js/quarter.js?v=04d2ab53';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=25e2ef57';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c6b94b9c';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -317,6 +317,7 @@ describe('Homesteader on a first claim (achievements/homesteader.js), with the h
     assert.deepEqual(engine.log.badges, [HOMESTEADER]);
     assert.deepEqual(engine.decor.storage, { bag_trophycase_ok: 1, bag_cabinet_ok_3_3: 1 });
     assert.equal(engine.log.activity.at(-1), furnishedText(['bag_trophycase_ok', 'bag_cabinet_ok_3_3']));
+    assert.match(engine.log.activity.at(-1), /came with an Ok Trophy Case and an OK 3x6 Cabinet\./);
     // Give it up and claim again: no second badge, no second set.
     quarterFeature.runVerb(lotTarget(engine, 1135), 'quarter_release', engine);
     quarterFeature.runVerb(lotTarget(engine, 1145), 'quarter_claim', engine);
@@ -350,6 +351,15 @@ describe('Homesteader on a first claim (achievements/homesteader.js), with the h
     } finally {
       delete globalThis.document;
     }
+  });
+
+  it('QA &homesteaderdemo=1: a returning holder (a lot held from before) gets the badge and the pieces', () => {
+    const engine = fakeEngine();
+    engine.param = (k) => (k === 'homesteaderdemo' ? '1' : null);
+    quarterFeature.restore(undefined, engine);
+    quarterFeature.onStreetEnter({ tsid: 'RH_HOME_INT' }, engine);
+    assert.deepEqual(engine.log.badges, [HOMESTEADER]);
+    assert.deepEqual(engine.decor.storage, { bag_trophycase_ok: 1, bag_cabinet_ok_3_3: 1 });
   });
 
   it('no home, no claim, no badge', () => {

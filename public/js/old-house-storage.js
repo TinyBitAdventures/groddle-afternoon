@@ -266,8 +266,9 @@ export function grantFurnishings(decor, quarterId, { had = false } = {}) {
 }
 
 export function furnishedText(classes) {
-  const names = classes.map((c) => OLD_STORAGE_DECOR[c]?.label || c);
-  const list = names.length > 1 ? `${names.slice(0, -1).map((n) => `a ${n}`).join(', ')} and a ${names[names.length - 1]}` : names.map((n) => `a ${n}`).join('');
+  const a = (n) => `${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}`;
+  const names = classes.map((c) => a(OLD_STORAGE_DECOR[c]?.label || c));
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
   return OLD_STORAGE_TEXT.furnished(list);
 }
 

@@ -29,6 +29,8 @@
  * line); window.groddleQuarter { claim(lot), release(), refresh(), state } on a local host.
  * Solo demo: ?autostart=1&questoffer=off&streetdemo=GQRMM1100BLOCK1 (or GQRME1100BLOCK1, Mien
  * Evoke Quarter; &quarterlot=1135 claims that lot for you first).
+ * Returning holder (solo): &homesteaderdemo=1 with a home (&homedemo=interior): a lot held from before, then
+ * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
@@ -38,13 +40,13 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=2bdcd511';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=201c61d6';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=a2de797c';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=3b15133b';
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=7b9534f0';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=c0a6cb79';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -73,6 +75,7 @@ import {
   liftFloorNote,
   isQuarterTsid,
   quarterOfStreet,
+  QUARTERS,
   judgeClaim,
   lotName,
   lotOf,
@@ -164,6 +167,7 @@ let pending = '';
 /** The block a claim or give-up was sent from, for naming the lot in the answer. */
 let pendingStreet = '';
 let qaExposed = false;
+let homesteaderDemoDone = false;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer' && typeof document !== 'undefined';
 
@@ -837,6 +841,12 @@ export const quarterFeature = {
     if (multiplayer(engine) && apartmentQuarterAt(street?.tsid)) {
       ensureOnline(engine);
       refreshTowerFloors(engine);
+    }
+    // QA (solo): &homesteaderdemo=1 plays a returning lot holder's first visit after Homesteader came
+    // back: a lot (1105 Marylpole Mount Quarter) held from before, then the badge and the furnishings.
+    if (!multiplayer(engine) && !homesteaderDemoDone && engine.param?.('homesteaderdemo') && engine.homeContext?.()?.owned === true) {
+      homesteaderDemoDone = true;
+      if (!slice.lot) slice = { street: QUARTERS[0].blocks[0].tsid, lot: blockLots(QUARTERS[0].blocks[0])[0] };
     }
     // Solo: a lot claimed before Homesteader came back.
     if (!multiplayer(engine) && slice.lot && slice.street) settleHomestead(engine, slice.street);
