@@ -32,7 +32,7 @@ import {
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=e0d3e493';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=18723794';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=6928c5b7';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=8adf1b7b';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=d7b983cc';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

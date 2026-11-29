@@ -122,6 +122,7 @@ import {
 } from '../hi-signs-mp.js?v=3948e7ab';
 // The Butler's "Oh, thank you <label>." (butler_emotes.js respondToHi pc.getLabel()): your name online.
 import { pcLabel } from '../pc-label.js?v=d54da634';
+import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
@@ -968,7 +969,10 @@ function renderBoard(engine) {
     setBoardOpen(engine, false);
     window.dispatchEvent(new CustomEvent('groddle:calendar'));
   });
-  const parts = [close, calendar, el('h2', '', BOARD_TEXT.title), you, el('p', '', boardInstruct(engine)), more];
+  // DateTimeDialog.as 76-105, 240-258: the daily quoin limit (and meditation) bars under the title.
+  if (!board.limits) board.limits = mountDailyLimits(document, () => dailyLimitRowsFor(engine));
+  else board.limits.refresh();
+  const parts = [close, calendar, el('h2', '', BOARD_TEXT.title), board.limits, you, el('p', '', boardInstruct(engine)), more];
   if (board.more) parts.push(el('p', 'hi-desc', BOARD_TEXT.desc));
   const list = el('ol');
   list.setAttribute('aria-label', 'Signs today');
@@ -1263,6 +1267,8 @@ export const hiSignsFeature = {
       mp.polledAt = performance.now();
       mpc.send('hi_board');
     }
+    // The clock window's daily limit bars follow the quoins grabbed while it is open (DateTimeDialog onStatsChanged).
+    if (board?.open && board.limits) board.limits.tick(performance.now());
     if (!demoDone) demoSetup(engine);
     runTimers();
     if (effects.length) {

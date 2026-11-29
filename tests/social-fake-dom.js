@@ -57,6 +57,8 @@ export class FakeEl {
   set id(v) { this.attrs.id = v; }
   get hidden() { return 'hidden' in this.attrs; }
   set hidden(v) { if (v) this.attrs.hidden = ''; else delete this.attrs.hidden; }
+  get className() { return this.attrs.class || ''; }
+  set className(v) { this.attrs.class = String(v); }
   get title() { return this.attrs.title || ''; }
   set title(v) { this.attrs.title = v; }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(''); }

@@ -318,6 +318,9 @@
   "public/js/cubimals.js": {
     "remake-own: = filterText(sanitizeCubimalName(value)); // the remake's own word filter": "word-filter"
   },
+  "public/js/daily-limits.js": {
+    "ours: // Ours: the top is gone (see above), so the row says so": "daily-limits-meditation-no-limit"
+  },
   "public/js/data-versions.js": {
     "stand-in: \"assets/made-art/ezc-room-stand-ins.webp\":": "not-an-invention"
   },

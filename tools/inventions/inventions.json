@@ -7812,6 +7812,20 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "daily-limits-meditation-no-limit",
+   "title": "The clock window's meditation row says the energy gained today by meditation and that there is no daily limit, with no bar to fill",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/daily-limits.js",
+     "symbol": "dailyLimitRows"
+    }
+   ],
+   "why": "Glitch's clock dialog drew a meditation bar against the meditation top (DateTimeDialog.as 250-257, meditation_today) only while its max was above 0. The top was taken out on 2012-10-31 (@glitchlog), and js/meditation.js MEDITATION_DAILY_LIMIT is false, so a remaining count would be untrue. The row keeps the source's count line and says in our words that there is no daily limit.",
+   "rows": []
   }
  ]
 }

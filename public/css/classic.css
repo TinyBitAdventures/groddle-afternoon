@@ -4459,3 +4459,18 @@
     linear-gradient(var(--c-classic-plot-water-top), var(--c-classic-plot-water-bottom));
 }
 :root[data-ui="classic"] #game-root .plot-card-label { margin-top: calc(2 * var(--cu)) !important; font: 700 var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body); color: var(--c-classic-text); }
+
+/* The clock window's daily limit bars (js/daily-limits.js; DateTimeDialog.as 76-105, DailyProgress.as):
+   a grey frame (setFrameColors 0xc3cace / 0xaab0b3) round ProgressBar's green bar with its 2 px tip,
+   the count on the left and what is left on the right, a rule above each holder. */
+:root[data-ui="classic"] .daily-limits { gap: calc(13 * var(--cu)); border-color: var(--c-classic-daily-frame-top); }
+:root[data-ui="classic"] .daily-limit-title { font: 700 var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body); color: var(--c-classic-title); }
+:root[data-ui="classic"] .daily-limit-bar {
+  min-height: calc(24 * var(--cu)); border-radius: calc(4 * var(--cu)); color: var(--c-classic-text);
+  background: linear-gradient(var(--c-classic-daily-frame-top) 0 calc(2 * var(--cu)), var(--c-classic-daily-frame) 0);
+}
+:root[data-ui="classic"] .daily-limit-fill {
+  background:
+    linear-gradient(var(--c-classic-bar-tip-top), var(--c-classic-bar-tip-bottom)) right / calc(2 * var(--cu)) 100% no-repeat,
+    linear-gradient(var(--c-classic-bar-top), var(--c-classic-bar-bottom));
+}

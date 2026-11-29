@@ -54,11 +54,13 @@ import {
   FOCUS_POCUS_FLAG,
   FOCUS_POCUS_NEED,
   FOCUS_POCUS_QUEST,
+  MEDITATION_DAILY_LIMIT,
   MEDITATION_TEXT,
   ORB_CLASS,
   ORB_ITEM,
   ORB_TOOL_SHEET,
   bestFocusGain,
+  dailyEnergyLimit,
   endLevitation,
   finishMeditation,
   focusPocusHint,
@@ -987,6 +989,16 @@ export const meditationFeature = {
   onStreetEnter(street, engine) {
     demoSetup(engine);
     publish(engine, true);
+  },
+
+  /**
+   * The clock window's meditation row (js/daily-limits.js; DateTimeDialog.as 250-257): the energy
+   * gained by meditation this game day (inc_stats.js meditation_today), its top (get_meditation_bonus
+   * x the tank) and whether that top applies (MEDITATION_DAILY_LIMIT: gone since 2012-10-31).
+   */
+  meditationToday(engine) {
+    const day = rollMeditationDay(state, dayKey());
+    return { value: Math.floor(day.energyToday), max: dailyEnergyLimit(tankOf(engine), upgrades(engine)), limited: MEDITATION_DAILY_LIMIT };
   },
 
   /** A quest offer would break the meditation; wait until it ends. */
