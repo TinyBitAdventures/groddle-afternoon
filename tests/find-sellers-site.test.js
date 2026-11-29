@@ -2,12 +2,16 @@
  * Find Sellers (systems audit 2026-11-29: C-client-ui.md, E-records.md M3):
  * the site's search over players' Storage Display Boxes
  * (groddle-afternoon-site src/BoxSellers.php, GET groddle/v1/homes/sellers)
- * answers only boxes set to sell that hold the item now, with the count left
- * and the price the site keeps, cheapest first (SDBItemInfo.as parseMultiple
- * sorts on price_per_unit), paged, with the owner's character name and their
- * home street, and leaves out owners a visit would refuse (blocking the
+ * answers only boxes on a floor of the owner's Tower (Austin 2026-11-29: the
+ * Tower was public, locations/tower.js is_public, and the sellers tab listed
+ * "availability in towers", blog 2012-11-01; the house is private), set to
+ * sell and holding the item now, with the count left and the price the site
+ * keeps, cheapest first (SDBItemInfo.as parseMultiple sorts on
+ * price_per_unit), paged, with the owner's character name and the Tower
+ * floor's street, and leaves out owners a visit would refuse (blocking the
  * caller, no house, in the tutorial), retired characters and suspended
- * accounts. Glitch: glitch-client port/GetInfoDialog.as 340-356 and 811-820,
+ * accounts. A Tower box sells to a visitor through the same ledger purchase
+ * as a house box (LedgerBoxes::buy), keyed TOWER_UID_BASE x (floor + 1) + id. Glitch: glitch-client port/GetInfoDialog.as 340-356 and 811-820,
  * api/APICall.as 653-655 (economy.bestSDBs), view/ui/ItemSaleUI.as 67-121.
  *
  * tests/fixtures/box-sellers/sellers.php runs the site's classes on a MariaDB
@@ -67,22 +71,36 @@ describe('Find Sellers: the site searches the boxes set to sell (BoxSellers)', {
     assert.equal(r.pendingBuy.status, 'settled');
   });
 
+  it('a Tower box sells to a visitor through the ledger, apart from the house box with the same piece id', () => {
+    assert.deepEqual(r.pendingBuy, { status: 'settled', class: 'apple', uid: 1000001, n: 2, price: 7, total: 14, stock: 3 });
+    assert.equal(r.afterTowerBuy.buyer.currants, 486);
+    assert.equal(r.afterTowerBuy.buyer.items.apple, 2);
+    assert.deepEqual([r.houseBox.status, r.houseBox.uid, r.houseBox.price, r.houseBox.stock], ['settled', 1, 1, 49]);
+    assert.deepEqual([r.towerBox.status, r.towerBox.uid, r.towerBox.price, r.towerBox.stock], ['settled', 2000001, 12, 5]);
+    assert.equal(r.wrongPrice.why, 'price', 'the Tower box keeps its own price');
+    assert.deepEqual(r.mine3.map((b) => [b.uid, b.stock]), [[1, 49], [2000001, 5], [2000002, 3], [2000003, 2]]);
+    // The owner, offline, loads: each purchase came out of its own box, the Tower's from its floor.
+    assert.deepEqual(r.caughtUp3, { house: 49, tower1: 5 });
+  });
+
   it('lists only boxes selling the item that hold it now, cheapest first, with the count left and the site\'s price', () => {
     assert.deepEqual(r.apple.sellers, [
-      { owner: { id: 4, name: 'Cheap Apples' }, you: false, uid: 5, qty: 10, price: 3, street: 'HOME_4' },
+      { owner: { id: 4, name: 'Cheap Apples' }, you: false, uid: 3000005, floor: 2, qty: 10, price: 3, street: 'TOWER_4_2' },
       // 5 in the box, 2 bought that the owner's save has not taken out yet.
-      { owner: { id: 12, name: 'Pending Buy' }, you: false, uid: 1, qty: 3, price: 7, street: 'HOME_12' },
-      { owner: { id: 2, name: 'Searcher' }, you: true, uid: 1, qty: 4, price: 9, street: 'HOME_2' },
-      { owner: { id: 3, name: 'Plum Seller' }, you: false, uid: 1, qty: 6, price: 12, street: 'HOME_3' },
+      { owner: { id: 12, name: 'Pending Buy' }, you: false, uid: 1000001, floor: 0, qty: 3, price: 7, street: 'TOWER_12_0' },
+      { owner: { id: 2, name: 'Searcher' }, you: true, uid: 1000001, floor: 0, qty: 4, price: 9, street: 'TOWER_2_0' },
+      // 6 less the one bought.
+      { owner: { id: 3, name: 'Plum Seller' }, you: false, uid: 2000001, floor: 1, qty: 5, price: 12, street: 'TOWER_3_1' },
     ]);
     assert.equal(r.apple.total, 4);
     assert.equal(r.apple.more, false);
   });
 
-  it('leaves out a box not set to sell, an empty box, one off the ground floor, and owners a visit would refuse or who are gone', () => {
+  it('lists Tower boxes only: not a box inside the house (the cheapest here), an empty one, one not selling, a Tower gone or a floor it lacks, nor owners a visit would refuse', () => {
     const shown = names(r.apple);
-    for (const gone of ['Sold Out', 'Upstairs', 'Blocks You', 'In Tutorial', 'No House', 'Retired', 'Suspended']) assert.ok(!shown.includes(gone), gone);
-    assert.ok(!r.apple.sellers.some((s) => s.owner.id === 3 && s.uid === 3), 'a box with apples that is not selling');
+    for (const gone of ['Sold Out', 'House Only', 'Taken Down', 'Lost Floor', 'Blocks You', 'In Tutorial', 'No House', 'Retired', 'Suspended']) assert.ok(!shown.includes(gone), gone);
+    assert.ok(!r.apple.sellers.some((s) => s.uid < 1000000), 'no house box, though Plum Seller\'s sells at 1');
+    assert.ok(!r.apple.sellers.some((s) => s.owner.id === 3 && s.uid === 2000003), 'a box with apples that is not selling');
     // Blocking is the caller's own business: someone the owner does not block sees their box.
     assert.deepEqual(r.asOther, ['Blocks You', 'Cheap Apples', 'Pending Buy', 'Searcher', 'Plum Seller']);
   });
@@ -97,7 +115,7 @@ describe('Find Sellers: the site searches the boxes set to sell (BoxSellers)', {
   });
 
   it('answers per item, and nobody for an item nobody sells', () => {
-    assert.deepEqual(r.plum.sellers.map((s) => [s.owner.name, s.qty, s.price]), [['Plum Seller', 3, 5]]);
+    assert.deepEqual(r.plum.sellers.map((s) => [s.owner.name, s.qty, s.price, s.street]), [['Plum Seller', 3, 5, 'TOWER_3_1']]);
     assert.deepEqual(r.nobody, { class: 'cherry', page: 1, per: 10, total: 0, more: false, sellers: [] });
   });
 
@@ -108,6 +126,6 @@ describe('Find Sellers: the site searches the boxes set to sell (BoxSellers)', {
     assert.match(php, /preg_match\('\/\^\[a-z0-9_\]\{1,64\}\$\/', \$class\)/);
     assert.match(readFileSync(join(SITE_DIR, 'src/Extension.php'), 'utf8'), /new BoxSellers\(\$minn\)/);
     // Only these leave the site: no save, house or account detail.
-    assert.match(php, /'owner' => \['id' => \$owner, 'name' => \(string\) \$r\['name'\]\],\n\s+'you' => \$owner === \$me,\n\s+'uid' => \$uid,\n\s+'qty' => \$qty,\n\s+'price' => \(int\) \$r\['price'\],\n\s+'street' => 'HOME_' \. \$owner,\n\s+\];/);
+    assert.match(php, /'owner' => \['id' => \$owner, 'name' => \(string\) \$r\['name'\]\],\n\s+'you' => \$owner === \$me,\n\s+'uid' => \$uid,\n\s+'floor' => \$floor,\n\s+'qty' => \$qty,\n\s+'price' => \(int\) \$r\['price'\],\n\s+'street' => 'TOWER_' \. \$owner \. '_' \. \$floor,\n\s+\];/);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Find Sellers (systems audit 2026-11-29: C-client-ui.md and E-records.md M3): who sells an item from
- * the Storage Display Boxes in their house, how many and for how much, with a way to go there. The
+ * the Storage Display Boxes in their Tower, how many and for how much, with a way to go there. The
  * rules and words; the window is js/ui/find-sellers-window.js, the wiring
  * js/features/find-sellers-feature.js, the search the site's src/BoxSellers.php
  * (GET groddle/v1/homes/sellers).
@@ -11,23 +11,27 @@
  * than one, "at <owner>'s Tower" (a buddy's name in its own style), and a "Visit Home Street" button
  * that is off with "You are already here!" on that street and sends houses_visit (the owner's home
  * street). No sellers: GetInfoDialog.as 372.
+ *
+ * Only Tower boxes are listed (Austin 2026-11-29, as Glitch: the tab listed "availability in towers",
+ * blog 2012-11-01, and the Tower was public, locations/tower.js is_public); Visit lands on that floor of
+ * the seller's Tower (features/neighbours-mp-feature.js visitHome tower). Boxes inside a house sell to
+ * whoever the owner lets in, unlisted.
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=3ea2a902';
+import { possessive } from './neighbours-mp.js?v=c6307fa5';
 
 export const FIND_SELLERS_TEXT = Object.freeze({
   title: 'Find Sellers', // GetInfoDialog.as 344
-  tip: 'See who sells these from their house', // ours
+  tip: 'See who sells these from their Tower', // ours
   visit: 'Visit Home Street', // ItemSaleUI.as 45
   alreadyHere: 'You are already here!', // ItemSaleUI.as 76
   // GetInfoDialog.as 372
   noneTitle: 'Darn!',
   none: 'It seems that no one is selling these.',
   noneMore: 'Maybe you should jump on this untapped market!',
-  // Ours: the source's boxes stood in a Tower ("at X's Tower"); here they stand in the house.
-  at: (name) => `at ${possessive(name)} house`,
-  atYours: 'at your house',
+  at: (name) => `at ${possessive(name)} Tower`, // ItemSaleUI.as 93-96
+  atYours: 'at your Tower',
   loading: 'Looking for sellers…',
   failed: 'The sellers could not be found just now. Try again in a moment.',
   // Ours: solo has no other players' shops.
@@ -53,7 +57,8 @@ export function normalizeSeller(row) {
   const price = Math.floor(Number(row?.price));
   if (!(id > 0) || !(qty > 0) || !(price > 0)) return null;
   const name = String(row?.owner?.name || '').trim() || 'Someone';
-  return { owner: { id, name }, you: row?.you === true, uid: Math.max(0, Math.floor(Number(row?.uid) || 0)), qty, price, street: String(row?.street || `HOME_${id}`) };
+  const floor = Math.max(0, Math.floor(Number(row?.floor) || 0));
+  return { owner: { id, name }, you: row?.you === true, uid: Math.max(0, Math.floor(Number(row?.uid) || 0)), floor, qty, price, street: String(row?.street || `TOWER_${id}_${floor}`) };
 }
 
 /** The site's answer, cleaned: { class, page, per, total, more, sellers }. */
@@ -65,14 +70,14 @@ export function normalizeSellers(data, cls = '') {
 }
 
 /**
- * Whether the player stands on that seller's home street now (the button is off there, ItemSaleUI.as
- * 75-76): someone else's is the visit scene MPH_<owner> (js/neighbours-mp.js visitSceneTsid); your
- * own is your home street.
+ * Whether the player stands where Visit would take them (the button is off there, ItemSaleUI.as
+ * 75-76): someone else's Tower floor is the visit scene MPH_<owner>_T<floor> (js/neighbours-mp.js
+ * visitSceneTsid); your own row takes you to your home street.
  */
 export function alreadyThere(seller, { streetTsid = '', home = null } = {}) {
   if (!seller) return false;
   if (seller.you) return Boolean(home?.inHome && (home.room || 'street') === 'street');
-  return String(streetTsid) === `MPH_${seller.owner.id}`;
+  return String(streetTsid) === `MPH_${seller.owner.id}_T${seller.floor || 0}`;
 }
 
 /**

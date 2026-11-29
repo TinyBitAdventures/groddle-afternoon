@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5568b
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=bea39213';
-import { butlerApi } from './butler-feature.js?v=62f6a3cf';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=899850a0';
+import { butlerApi } from './butler-feature.js?v=2e12bdca';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=783dcec6';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=1f0297e3';
@@ -182,9 +182,9 @@ import {
   forgetInside,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=3ea2a902';
+} from '../neighbours-mp.js?v=c6307fa5';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=037562fb';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=092d2039';
 import { takeDragged } from '../drag-stack.js?v=1f5dc05e';
 import { worldPoint } from './world-drop-feature.js?v=7fbaa1f3';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=7940abfd';
@@ -386,7 +386,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, door = false, through = '' } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, door = false, through = '', tower = null } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -433,7 +433,13 @@ function createSession(engine, client) {
       engine.achievement?.('teleportation_others:summonee', 1);
       return true;
     }
-    await show('street', { through });
+    // Find Sellers (Austin 2026-11-29): a seller's Tower floor, public as Glitch's Tower was
+    // (locations/tower.js is_public): the same visit (the site's houses_visit checks, the pass the
+    // realtime server's gate reads, blocks), landing on that floor by the elevator; with no such floor
+    // standing now, the home street.
+    const tw = Number.isInteger(tower) && tower >= 0 ? visitorHomeState(view).tower : null;
+    if (tw?.built && tower < (Number(tw.floors) || 0)) await show('tower', { floor: tower, via: tower > 0 ? 'elevator' : '' });
+    else await show('street', { through });
     if (view.random) engine.achievement?.(`visit_random:${view.owner.id}`, 1);
     notice(T.visited(visit.name), 3200);
     return true;
@@ -500,6 +506,8 @@ function createSession(engine, client) {
       registerTargets(room, spots);
       // HOMES3 (features/home-street-mp-feature.js): the signpost, Note Poles, furniture for sale and restorations here.
       if (room !== 'tower') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, key: visit.key, view: visit.view, built, spots }, engine);
+      // Find Sellers (Austin 2026-11-29): a Tower floor's Storage Display Boxes sell to every visitor.
+      else engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, construction: visit.construction, key: visit.key, spots }, engine);
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
       // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
       const housePiece = room === 'interior' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;
@@ -2181,9 +2189,9 @@ export const neighboursMpFeature = {
     return session && engine?.mode === 'multiplayer' ? true : null;
   },
 
-  visitHome(id, name, engine, { door = '' } = {}) {
+  visitHome(id, name, engine, { door = '', tower = null } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitHome(id, { name: String(name || ''), through: String(door || '') });
+    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null });
     return true;
   },
 

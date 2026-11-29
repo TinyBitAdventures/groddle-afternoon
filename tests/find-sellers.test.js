@@ -11,15 +11,15 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
-import { FIND_SELLERS_TEXT, alreadyThere, canSeekSellers, matchItems, normalizeSellers, saleLine } from '../public/js/find-sellers.js?v=022e045e';
-import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=5ed41b51';
+import { FIND_SELLERS_TEXT, alreadyThere, canSeekSellers, matchItems, normalizeSellers, saleLine } from '../public/js/find-sellers.js?v=a6b5b280';
+import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=585f7e48';
 
 const answer = (over = {}) => normalizeSellers({
   class: 'apple', page: 1, per: 10, total: 3, more: false,
   sellers: [
-    { owner: { id: 4, name: 'Cheap Apples' }, you: false, uid: 5, qty: 10, price: 3, street: 'HOME_4' },
-    { owner: { id: 12, name: 'Bess' }, you: false, uid: 1, qty: 1, price: 1250, street: 'HOME_12' },
-    { owner: { id: 2, name: 'Me' }, you: true, uid: 1, qty: 4, price: 9, street: 'HOME_2' },
+    { owner: { id: 4, name: 'Cheap Apples' }, you: false, uid: 3000005, floor: 2, qty: 10, price: 3, street: 'TOWER_4_2' },
+    { owner: { id: 12, name: 'Bess' }, you: false, uid: 1000001, floor: 0, qty: 1, price: 1250, street: 'TOWER_12_0' },
+    { owner: { id: 2, name: 'Me' }, you: true, uid: 1000001, floor: 0, qty: 4, price: 9, street: 'TOWER_2_0' },
   ],
   ...over,
 });
@@ -31,7 +31,7 @@ describe('Find Sellers: the words and rules (js/find-sellers.js)', () => {
     assert.equal(FIND_SELLERS_TEXT.alreadyHere, 'You are already here!');
     assert.equal(`${FIND_SELLERS_TEXT.noneTitle} ${FIND_SELLERS_TEXT.none} ${FIND_SELLERS_TEXT.noneMore}`, 'Darn! It seems that no one is selling these. Maybe you should jump on this untapped market!');
     for (const v of Object.values(FIND_SELLERS_TEXT)) if (typeof v === 'string') { assert.doesNotMatch(v, /—/); assert.doesNotMatch(v, /Glitch/); }
-    assert.equal(FIND_SELLERS_TEXT.at('Bess'), "at Bess' house");
+    assert.equal(FIND_SELLERS_TEXT.at('Bess'), "at Bess' Tower");
   });
   it('the sale line: " each" only for more than one, the price with its commas and sign', () => {
     assert.deepEqual(saleLine(10, 3), { count: '10', price: '3₡', each: true });
@@ -39,12 +39,13 @@ describe('Find Sellers: the words and rules (js/find-sellers.js)', () => {
   });
   it('drops rows that are not a sale, and keeps the rest in the site\'s order', () => {
     const a = normalizeSellers({ class: 'apple', sellers: [{ owner: { id: 3, name: 'A' }, qty: 0, price: 2 }, { owner: { id: 0 }, qty: 2, price: 2 }, { owner: { id: 7, name: '' }, qty: 2, price: 4 }] });
-    assert.deepEqual(a.sellers.map((s) => [s.owner.id, s.owner.name, s.street]), [[7, 'Someone', 'HOME_7']]);
+    assert.deepEqual(a.sellers.map((s) => [s.owner.id, s.owner.name, s.floor, s.street]), [[7, 'Someone', 0, 'TOWER_7_0']]);
   });
-  it('already there: on that owner\'s visit street, or your own home street for your own box', () => {
+  it('already there: on that floor of the owner\'s Tower, or your own home street for your own box', () => {
     const [cheap, , mine] = answer().sellers;
-    assert.equal(alreadyThere(cheap, { streetTsid: 'MPH_4' }), true);
-    assert.equal(alreadyThere(cheap, { streetTsid: 'MPH_4_IN' }), false);
+    assert.equal(alreadyThere(cheap, { streetTsid: 'MPH_4_T2' }), true);
+    assert.equal(alreadyThere(cheap, { streetTsid: 'MPH_4_T1' }), false);
+    assert.equal(alreadyThere(cheap, { streetTsid: 'MPH_4' }), false);
     assert.equal(alreadyThere(mine, { home: { inHome: true, room: 'street' } }), true);
     assert.equal(alreadyThere(mine, { home: { inHome: true, room: 'interior' } }), false);
   });
@@ -79,7 +80,7 @@ describe('Find Sellers: the window lists and opens a visit (js/ui/find-sellers-w
       buddies: () => new Set([12]),
       where: () => where,
       onFind: (cls, p) => asked.push([cls, p]),
-      onVisit: (s) => visited.push(s.owner.id),
+      onVisit: (s) => visited.push([s.owner.id, s.floor]),
     });
   });
 
@@ -95,25 +96,25 @@ describe('Find Sellers: the window lists and opens a visit (js/ui/find-sellers-w
     w.open('apple');
     w.show(answer());
     const rows = doc.body.querySelectorAll('[data-find-sellers-row]');
-    assert.deepEqual(rows.map((r) => r.getAttribute('data-find-sellers-row')), ['4:5', '12:1', '2:1']);
+    assert.deepEqual(rows.map((r) => r.getAttribute('data-find-sellers-row')), ['4:3000005', '12:1000001', '2:1000001']);
     assert.equal(rows[0].querySelector('.fs-cost').textContent, '10 available for 3₡ each');
     assert.equal(rows[1].querySelector('.fs-cost').textContent, '1 available for 1,250₡');
-    assert.equal(rows[0].querySelector('.fs-who').textContent, "at Cheap Apples' house");
+    assert.equal(rows[0].querySelector('.fs-who').textContent, "at Cheap Apples' Tower");
     assert.ok(rows[1].querySelector('.fs-who').classList.contains('is-friend'), 'a buddy\'s name in its own style (ItemSaleUI.as 87)');
-    assert.equal(rows[2].querySelector('.fs-who').textContent, 'at your house');
+    assert.equal(rows[2].querySelector('.fs-who').textContent, 'at your Tower');
     assert.ok(rows.every((r) => r.querySelector('[data-find-sellers-visit]').textContent === 'Visit Home Street'));
   });
 
-  it('Visit Home Street closes the window and opens that owner\'s home visit', () => {
+  it('Visit Home Street closes the window and opens that owner\'s visit, to the Tower floor the box is on', () => {
     w.open('apple');
     w.show(answer());
-    doc.querySelector('[data-find-sellers-visit="12"]').click();
-    assert.deepEqual(visited, [12]);
+    doc.querySelector('[data-find-sellers-visit="4"]').click();
+    assert.deepEqual(visited, [[4, 2]]);
     assert.equal(doc.querySelector('[data-find-sellers-shade]').hidden, true);
   });
 
-  it('Visit is off on that owner\'s street, with "You are already here!"', () => {
-    where = { streetTsid: 'MPH_4', home: { inHome: false } };
+  it('Visit is off on that floor of the owner\'s Tower, with "You are already here!"', () => {
+    where = { streetTsid: 'MPH_4_T2', home: { inHome: false } };
     w.open('apple');
     w.show(answer());
     const b = doc.querySelector('[data-find-sellers-visit="4"]');
@@ -168,7 +169,7 @@ describe('Find Sellers: where it is reached (features/find-sellers-feature.js)',
   });
   it('asks the site, and Visit goes through the home visit', () => {
     assert.match(src, /account\.boxSellers\(\{ class: cls, page \}\)/);
-    assert.match(src, /engine\.query\?\.\('visitHome', s\.owner\.id, s\.owner\.name, engine\)/);
+    assert.match(src, /engine\.query\?\.\('visitHome', s\.owner\.id, s\.owner\.name, engine, \{ tower: s\.floor \}\)/);
     assert.match(readFileSync(new URL('../public/js/minn-account.js', import.meta.url), 'utf8'), /buddyCall\('Finding sellers', `homes\/sellers\?\$\{q\.toString\(\)\}`\)/);
   });
 });

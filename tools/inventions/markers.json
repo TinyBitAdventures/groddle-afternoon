@@ -724,8 +724,7 @@
   },
   "public/js/find-sellers.js": {
     "ours: // Ours: solo has no other players'": "find-sellers-window",
-    "ours: // Ours: the source's boxes stood in a Tower (\"at X's": "find-sellers-window",
-    "ours: tip: 'See who sells these from their house', // ours": "find-sellers-window"
+    "ours: tip: 'See who sells these from their Tower', // ours": "find-sellers-window"
   },
   "public/js/fire-dragon.js": {
     "ours: * Tiny Speck's game: the rules and words are ours, and the art is AI-generated": "made-sprites"
