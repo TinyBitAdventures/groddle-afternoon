@@ -176,6 +176,9 @@
     "remake-own: * and buffs_remove is the server's. It is the remake's own, for the": "ours-buffs",
     "stand-in: // stand-in icon at once (buff-triggers BUFF_ICONS), not a": "not-an-invention"
   },
+  "public/js/builder/editor-tips.js": {
+    "ours: * ours is a small docked box with three steps for": "builder-first-steps"
+  },
   "public/js/builder/ground.js": {
     "stand-in: * per gap, stretched, for a stand-in picture that does not": "not-an-invention",
     "stand-in: // A stand-in that does not tile (an object picture) goes in": "not-an-invention"

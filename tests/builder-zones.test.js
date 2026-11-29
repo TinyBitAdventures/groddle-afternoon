@@ -13,7 +13,7 @@ import { tokensOf, searchDecos, facetCounts, passesFacets, sizeClass, drawnSize,
 import { TEMPLATES, newStreet, newStreetOps, groundStrip, templateLayers, gradientFrom, hslHex, filtersFor, nextHubId, newHub, nextMapLine, mapWithStreet, mapWithoutStreet, profileOf, tallLayerHeight, FLOOR_Y, MAP_W, MAP_H } from '../public/js/builder/templates.js?v=881dfa69';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=9caae575';
 import { populationWith, plannedSpots, moveMapLine, mapForStreets, spotGroup } from '../public/js/builder/editor-zone.js?v=c013630f';
-import { intakeBody, base64Of } from '../public/js/builder/editor-picker.js?v=724352b6';
+import { intakeBody, base64Of } from '../public/js/builder/editor-picker.js?v=eccbec84';
 import { streetWithEdits, editsOn, linkEdit, streetStats } from '../public/js/builder/zone.js?v=ce289eb1';
 import { applyZoneEdits } from '../public/js/builder/draft-play.js?v=dd187457';
 import { applyOps } from '../public/js/builder/ops.js?v=27c7796f';
