@@ -50,6 +50,7 @@ import { createBuilderApi, createMapsApi } from './api.js?v=c91d917f';
 import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=d8c05d60';
 import { mountPlayerMode } from './editor-player.js?v=7f199ec1';
 import { mountPlayerArt } from './editor-player-art.js?v=a55ec4ea';
+import { mountAgentAccess } from './editor-agent-access.js';
 import { shownArtName } from './player-art.js?v=f7426e2d';
 import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=e3e42dc2';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit } from './zone.js?v=a6e16196';
@@ -2778,6 +2779,8 @@ async function boot() {
       newStreet: () => newStreet.open(),
       saveNow: () => saver.now(),
     });
+    // Agent access: a map key for the player's AI agent (js/builder/editor-agent-access.js).
+    mountAgentAccess({ el, btn, root, bar, api, say, failed });
   }
   /** Player mode: the session's changes start the 10 s wait; a save that failed tries again then. */
   function onPlayerSession(e) {
