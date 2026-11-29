@@ -143,14 +143,18 @@ export function newDraftDialog(ctx) {
 
 /**
  * The New street dialog. ctx: { el, btn, field, root, session(), profiles(): Promise<object>,
- * catalog(): Promise<Map>, commit(ops, label), openStreet(key) }.
+ * catalog(): Promise<Map>, commit(ops, label), openStreet(key), hideKey?, bounds? }. Player mode:
+ * hideKey (no key field, the key is made from the street's name) and bounds ({w, h}, the largest street).
  */
 export function newStreetDialog(ctx) {
   const { el, field } = ctx;
   const label = el('input', { type: 'text', name: 'street-label', maxlength: '48', required: true, autocomplete: 'off', placeholder: 'Mossy Lane' });
   const key = el('input', { type: 'text', name: 'street-key', maxlength: '32', required: true, pattern: '[a-z][a-z0-9\\-]{0,31}', autocomplete: 'off', spellcheck: 'false' });
-  const width = el('input', { type: 'number', name: 'street-width', min: String(WIDTH.min), max: String(WIDTH.max), step: '100', value: String(WIDTH.default), required: true });
-  const height = el('input', { type: 'number', name: 'street-height', min: String(HEIGHT.min), max: String(HEIGHT.max), step: '100', value: '1000', required: true });
+  // A player's map is smaller (ctx.bounds, site BuilderOps::PLAYER_LIMITS boundsW and boundsH).
+  const maxW = Math.min(WIDTH.max, Number(ctx.bounds?.w) || WIDTH.max);
+  const maxH = Math.min(HEIGHT.max, Number(ctx.bounds?.h) || HEIGHT.max);
+  const width = el('input', { type: 'number', name: 'street-width', min: String(WIDTH.min), max: String(maxW), step: '100', value: String(WIDTH.default), required: true });
+  const height = el('input', { type: 'number', name: 'street-height', min: String(HEIGHT.min), max: String(maxH), step: '100', value: '1000', required: true });
   const picks = TEMPLATES.map((t, i) => {
     const r = el('input', { type: 'radio', name: 'street-template', value: t.id, checked: i === 0 ? true : null });
     r.addEventListener('change', () => { if (r.checked) height.value = String(t.height); });
@@ -158,9 +162,9 @@ export function newStreetDialog(ctx) {
   });
   const words = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite' });
   const form = el('form', { class: 'builder-form' },
-    field('Street name', label), field('Key (lowercase, for the CLI)', key),
+    field('Street name', label), Object.assign(field('Key (lowercase, for the CLI)', key), { hidden: Boolean(ctx.hideKey) }),
     el('fieldset', { class: 'builder-fieldset' }, el('legend', { text: 'Template' }), ...picks),
-    el('div', { class: 'builder-grid' }, field(`Width (${WIDTH.min.toLocaleString('en')} to ${WIDTH.max.toLocaleString('en')})`, width), field('Height', height)),
+    el('div', { class: 'builder-grid' }, field(`Width (${WIDTH.min.toLocaleString('en')} to ${maxW.toLocaleString('en')})`, width), field(maxH < HEIGHT.max ? `Height (up to ${maxH.toLocaleString('en')})` : 'Height', height)),
     el('p', { class: 'builder-sub', text: 'Each template has a floor line across the street and a sky, with layers sized and coloured from Tiny Speck\'s streets.' }),
     words,
     el('div', { class: 'builder-row' }, el('button', { type: 'submit', class: 'builder-btn builder-primary', text: 'Add the street' }), el('button', { type: 'button', class: 'builder-btn', text: 'Cancel', onclick: () => dialog.close() })));

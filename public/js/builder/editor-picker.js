@@ -62,6 +62,8 @@ export function mountPicker(ctx) {
   const grid = el('ul', { class: 'builder-picker-grid', 'aria-label': 'Decos found', 'data-builder-picker-results': '' });
   const more = btn('Show more', { class: 'builder-mini', hidden: true });
   const uploadBtn = btn('Add new art', { class: 'builder-mini', 'aria-haspopup': 'dialog', 'data-builder-upload': '', title: 'Bring in your own art or AI art (CC0 1.0, with where it came from)' });
+  // Community maps (player mode) use library art only: no upload, so no button (ctx.upload is null).
+  uploadBtn.hidden = !ctx.upload;
   const facets = el('div', { class: 'builder-picker-facets' },
     field('Layer', roleSel), field('Art set', bundleSel), field('Size', sizeSel),
     el('div', { class: 'builder-row builder-wrap' }, inHub.label, animated.label, never.label),

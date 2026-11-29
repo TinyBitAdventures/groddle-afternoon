@@ -751,7 +751,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=dd187457';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=cfa52fa9';
 import { bootHouseFile } from './js/house-file-loader.js?v=00f04ad3';
 import {
   ladderTopDeck,
