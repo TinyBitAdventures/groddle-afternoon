@@ -243,10 +243,10 @@ try {
         'popOk' => $limit([['op' => 'population.set', 'street' => 'lane', 'population' => ['counts' => ['npc_piggy' => 12, 'npc_chicken' => 12], 'quoins' => 30]]]),
     ];
     $rev = $revOf($id);
-    $two = $ops(ADA, $id, [['op' => 'street.add', 'street' => 'two', 'draftStreet' => street('two', 'GZTWO0000000001')], ['op' => 'street.add', 'street' => 'three', 'draftStreet' => street('three', 'GZTHREE00000001')]], $rev);
-    $four = $ops(ADA, $id, [['op' => 'street.add', 'street' => 'four', 'draftStreet' => street('four', 'GZFOUR000000001')]], $rev + 1);
-    $out['limits']['threeStreets'] = $short($two);
-    $out['limits']['fourStreets'] = [$four['status'], $four['code'] ?? null, $four['message'] ?? null];
+    $four = $ops(ADA, $id, [['op' => 'street.add', 'street' => 'two', 'draftStreet' => street('two', 'GZTWO0000000001')], ['op' => 'street.add', 'street' => 'three', 'draftStreet' => street('three', 'GZTHREE00000001')], ['op' => 'street.add', 'street' => 'four', 'draftStreet' => street('four', 'GZFOUR000000001')]], $rev);
+    $five = $ops(ADA, $id, [['op' => 'street.add', 'street' => 'five', 'draftStreet' => street('five', 'GZFIVE000000001')]], $rev + 1);
+    $out['limits']['fourStreets'] = $short($four);
+    $out['limits']['fiveStreets'] = [$five['status'], $five['code'] ?? null, $five['message'] ?? null];
 
     // == Nobody else's map ==
     $out['others'] = [

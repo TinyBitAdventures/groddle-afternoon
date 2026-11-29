@@ -32,9 +32,11 @@ describe('the players\' map maker in the site\'s source (groddle-afternoon-site)
   it('every maps route is public to the router and gates first; the editor shell is shared', () => {
     const s = site('src/PlayerMaps.php');
     const routes = [...s.matchAll(/#\[Route\(Method::(\w+), self::BASE \. '([^']+)', policy: new Policy\(Access::Public\)\)\]\s*public function (\w+)\(/g)].map((m) => `${m[1]} ${m[2]} ${m[3]}`);
+    // Phase A's seven, and A+'s art and sharing (tests/maps-art-share-site.test.js).
     assert.deepEqual(routes.sort(), [
-      'Get /drafts drafts', 'Get /drafts/{id:[a-z0-9-]+} draft', 'Get /drafts/{id:[a-z0-9-]+}/play play', 'Get /me me',
-      'Post /drafts create', 'Post /drafts/{id:[a-z0-9-]+}/archive archive', 'Post /drafts/{id:[a-z0-9-]+}/ops ops',
+      'Get /drafts drafts', 'Get /drafts/{id:[a-z0-9-]+} draft', 'Get /drafts/{id:[a-z0-9-]+}/art art', 'Get /drafts/{id:[a-z0-9-]+}/play play', 'Get /me me', 'Get /shared shared',
+      'Post /drafts create', 'Post /drafts/{id:[a-z0-9-]+}/archive archive', 'Post /drafts/{id:[a-z0-9-]+}/art upload', 'Post /drafts/{id:[a-z0-9-]+}/ops ops',
+      'Post /drafts/{id:[a-z0-9-]+}/share share', 'Post /drafts/{id:[a-z0-9-]+}/unshare unshare',
     ]);
     assert.match(s, /private const BASE = '\/groddle\/v1\/maps';/);
     assert.match(s, /public const ENABLED = 'groddle_maps_enabled';/);
@@ -68,9 +70,9 @@ describe('the players\' map maker in the site\'s source (groddle-afternoon-site)
     const table = ops.slice(ops.indexOf('public const PLAYER_LIMITS = ['), ops.indexOf('];', ops.indexOf('public const PLAYER_LIMITS = [')));
     const rows = Object.fromEntries([...table.matchAll(/'(\w+)' => (\d+)/g)].map((m) => [m[1], Number(m[2])]));
     assert.deepEqual(rows, {
-      streets: 3, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
+      streets: 4, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
       zoneBytes: 524288, opsPerBatch: 200, writesPerMinute: 20, emitters: 10, particles: 150, rumble: 8,
-      populationPerClass: 12, population: 40, quoins: 30, textureMB: 120, thumbW: 640, thumbH: 272, thumbBytes: 153600,
+      populationPerClass: 12, population: 40, quoins: 30, textureMB: 120, artPieces: 40, artMB: 16, thumbW: 640, thumbH: 272, thumbBytes: 153600,
     });
     assert.match(ops, /public static function check\(mixed \$zone, string \$id, array \$limits = self::LIMITS, \?string \$forkTsid = null\): array/);
   });
@@ -132,7 +134,7 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
     assert.equal(r.me.status, 200);
     const b = r.me.body;
     assert.deepEqual([b.enabled, b.allowed, b.reason, b.drafts, b.maxDrafts, b.hubId], [true, true, null, [], 5, '899']);
-    assert.equal(b.limits.streets, 3);
+    assert.equal(b.limits.streets, 4);
     assert.equal(b.limits.writesPerMinute, 20);
   });
 
@@ -175,7 +177,7 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
     assert.deepEqual(r.allowed, { revUnchanged: true, connectIn: [200, null], libraryArt: [200, null] });
   });
 
-  it('the player limits (plan 2.4) hold: bounds, arms, population, quoins, effects, rumble, batch size, three streets', () => {
+  it('the player limits (plan 2.4, streets 4 since A+) hold: bounds, arms, population, quoins, effects, rumble, batch size, four streets', () => {
     assert.deepEqual(r.limits.wide, [422, 'builder_invalid', 'A street is at most 6,000 by 3,000.']);
     assert.deepEqual(r.limits.tall, [422, 'builder_invalid', 'A street is at most 6,000 by 3,000.']);
     assert.deepEqual(r.limits.connects, [422, 'builder_invalid', 'At most 4 arms on a signpost.']);
@@ -186,8 +188,8 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
     assert.deepEqual(r.limits.rumble, [422, 'builder_invalid', 'A rumble shakes at most 8 px.']);
     assert.deepEqual(r.limits.batch, [413, 'builder_too_large', 'At most 200 ops in a batch.']);
     assert.equal(r.limits.popOk[0], 200, r.limits.popOk[2]);
-    assert.deepEqual(r.limits.threeStreets, [200, null]);
-    assert.deepEqual(r.limits.fourStreets, [422, 'builder_invalid', 'At most 3 streets in a zone.']);
+    assert.deepEqual(r.limits.fourStreets, [200, null]);
+    assert.deepEqual(r.limits.fiveStreets, [422, 'builder_invalid', 'At most 4 streets in a zone.']);
   });
 
   it('nobody touches another\'s map: another tester gets 404s and never sees it; a non-tester 403; signed out 401; an administrator\'s draft is no player\'s', () => {
@@ -201,9 +203,9 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
     assert.deepEqual(r.others.adminDraft, [404, 'maps_not_found']);
   });
 
-  it('the owner\'s play bundle: AdminBuilder::bundle\'s shape with no art and no edits', () => {
+  it('the owner\'s play bundle: AdminBuilder::bundle\'s shape with no edits (and no art: this map has none)', () => {
     assert.equal(r.play.status, 200);
-    assert.deepEqual(r.play.draft, { id: r.create.id, title: 'Mossy Hollow', rev: r.play.draft.rev, basedOn: null });
+    assert.deepEqual(r.play.draft, { id: r.create.id, title: 'Mossy Hollow', rev: r.play.draft.rev, basedOn: null, shared: false, mine: true, author: { id: 920, name: 'Zz Ada' } });
     assert.equal(r.play.keys.lane, 'GZLANE000000001');
     assert.deepEqual(r.play.art, {});
     assert.deepEqual(r.play.edits, []);
