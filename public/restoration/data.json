@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4101,
+  "commits": 4110,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "A street pour the server never answers is let go after the server's own wait"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "The encyclopedia names the Greeter Badge among the things never sold"
+   },
    {
     "date": "2026-11-28",
     "kind": "improve",
@@ -2926,16 +2936,6 @@
     "date": "2026-11-28",
     "kind": "new",
     "text": "The House Radio's art, a cutting of the Vine Radio in a little vine planter"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "Quests, Make and vendors open taller on an upright phone"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "A quest card opened from the Quests list fits a phone's screen"
    }
   ]
  },
