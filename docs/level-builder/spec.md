@@ -693,7 +693,7 @@ Phase 2 also extracts the airborne step from `game.js physics()` into `public/js
 
 **Limits** (stated in every report header):
 
-- **Plain jump only.** No triple jump (it needs Imagination upgrades), no coyote time (90 ms) and no jump buffer. So "reachable" means reachable by a new player.
+- **The fixed jump only.** Every community map and draft is played with the classic plain jump (142.5 px, `public/js/builder/play-jump.js` PLAY_JUMP, Austin 2026-11-29), whoever plays and whatever High Jumper cards they hold, and the validator judges ledges by the same number. No triple jump (it needs Imagination upgrades), no coyote time (90 ms) and no jump buffer.
 - **Sampled, not exhaustive.** Mid-air steering is "hold toward" only. A path that needs a reversal in the air can be missed, which gives a false "unreachable". That is why waivers exist.
 - **Fixed 60 fps steps.** At low fps the game steps by up to 2.5 frames (FRAME_DT_CAP), which bends arcs slightly. PHY-006's 8 px margin covers it.
 - **A keyboard player** (P7): a jump onto another floor counts as tight when fewer than 60% of eight takeoffs up to 12 px early or late land (an air jump: six presses 1 to 3 frames early or late); a takeoff past the end of its floor is taken at that end (the game's 90 ms coyote time forgives a late press there). A plain walk-off and a ladder hop are judged by height only (a player steers them all the way down). A running jump starts at the speed the floor behind it gives room for.

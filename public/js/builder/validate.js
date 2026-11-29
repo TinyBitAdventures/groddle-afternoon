@@ -47,10 +47,11 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=687006d3';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=a800fb66';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=a9a05f9d';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=4a0c3b0d';
 import { jumpApex } from '../avatar-step.js?v=8415ee96';
+import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=39310353';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=e13c0169';
@@ -228,9 +229,12 @@ export function healOps(key, street) {
   return ops;
 }
 
-/** PURE: a plain jump's apex with these multipliers, stepped as the game steps it (142.5 px at normal). */
+/**
+ * PURE: the community maps' fixed jump's apex with these multipliers, stepped as the game steps it
+ * (142.5 px at normal): every map and draft is played with it, whoever plays (js/builder/play-jump.js).
+ */
 export function plainApex(buff = {}) {
-  return jumpApex(1, buff);
+  return jumpApex(PLAY_JUMP, buff);
 }
 
 /** The highest ledge to ask for over a floor: the plain jump less the tight-jump margin (134 px). */

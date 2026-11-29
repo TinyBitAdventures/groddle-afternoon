@@ -44,7 +44,7 @@ import {
 } from '../public/js/solo-feats.js?v=b76b1283';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=57fecfcb';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=e6c8d55f';
-import { FEATURES } from '../public/js/features/index.js?v=dd407d78';
+import { FEATURES } from '../public/js/features/index.js?v=b04b9fbe';
 import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=416a04c6';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=54b94bd4';
 

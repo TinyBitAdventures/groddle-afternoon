@@ -62,6 +62,7 @@ import { hellFeature } from './hell-feature.js?v=2c87a27c';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=4356662d';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
+import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
 
 const ART = 'assets/imagination/cards/';
 const UI = 'assets/imagination/ui/';
@@ -1080,6 +1081,9 @@ export const imaginationFeature = {
     // Places the remake laid out for the classic jump every player had after the source's
     // tutorial keep it for a player without High Jumper II (classicJumpPlace).
     if (m.jump < 1 && classicJumpPlace(engine)) m.jump = 1;
+    // A community map or builder draft plays with one fixed jump for everyone, High Jumper or not
+    // (Austin 2026-11-29; js/builder/play-jump.js, the number the validator checks ledges with).
+    if (playJumpFixed()) m.jump = PLAY_JUMP;
     return m;
   },
 

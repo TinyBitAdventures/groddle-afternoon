@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd407d78';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b04b9fbe';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -754,7 +754,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=9c34b9cb';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=bc35e00c';
 import { bootHouseFile } from './js/house-file-loader.js?v=28c6f634';
 import {
   ladderTopDeck,
@@ -1222,6 +1222,12 @@ import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=32c56cc
 import { holdKeepsBusy } from './js/instance-holds.js?v=ff3a63a3';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=04c3258c';
+import { bootMapVisit } from './js/map-visit.js?v=96df1fa3';
+
+// COMMUNITY MAPS (js/map-visit.js): ?mapdraft=<id>&as=online visits a map as the online character.
+// Its save is read once (GETs only) into this map play's practice store before anything below reads
+// the save (the look, the new-player check); a refused visit shows its card and the game waits.
+await bootMapVisit();
 
 /** @type {object|null} assets/maps/index.json */
 let mapIndexCache = null;

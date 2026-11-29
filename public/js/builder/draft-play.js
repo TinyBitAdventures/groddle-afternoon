@@ -33,6 +33,13 @@
  * streets (js/community-map.js, features/community-map-feature.js), and its banner reads
  * "Your map: <title> (rev N)" with a link back to the map maker (/maps/make/?draft=<id>); another
  * tester's shared map reads "<title> by <author>" with a link back to the map maker's list.
+ *
+ * Every draft and map plays with one fixed jump (js/builder/play-jump.js, the classic 142 px plain
+ * jump the validator checks ledges with), whoever plays (Austin 2026-11-29). A visit as the online
+ * character (&as=online, js/map-visit.js) has the banner say "You're visiting as <name>. Nothing here
+ * is saved to your character." instead (above the pack row at phone widths). The way back is the
+ * /maps/ page the player came from when there was one (the list's Play as buttons), else the map
+ * maker as above.
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { streetWithEdits, editsOn } from './zone.js?v=a6e16196';
@@ -43,6 +50,8 @@ import { loadDecoManifest } from '../street-render.js?v=3b15133b';
 import * as textureUrls from '../textures.js?v=645f0344';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
+import { setPlayJump } from './play-jump.js?v=a55134ee';
+import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=96df1fa3';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -77,8 +86,12 @@ export function createMapPlayApi(opts) {
 /** The map maker's own page (the way back from a shared map). */
 export const MAPS_MAKER = '/maps/make/';
 
-/** PURE: the banner's words for a player's map: their own, or another tester's shared one. */
-export function mapBannerWords({ title, rev, author = '' }) {
+/**
+ * PURE: the banner's words for a player's map: their own, or another tester's shared one. A visit
+ * says only that it is one (the street's nameplate names the map), short enough for a phone.
+ */
+export function mapBannerWords({ title, rev, author = '', visitAs = '' }) {
+  if (visitAs) return VISIT_COPY.banner(visitAs);
   return author ? `${title} by ${author}` : `Your map: ${title} (rev ${rev})`;
 }
 
@@ -149,6 +162,8 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const streets = bundle?.streets || {};
   const tsids = registerDraftStreets(bundle?.index || {}, streets);
   if (!tsids.length) return { refused };
+  // One fixed jump on every draft and map (js/builder/play-jump.js).
+  setPlayJump(true);
   // A player's map changes no shipped street, and draws only its own art beside the library.
   if (!map) {
     await applyZoneEdits(bundle?.edits);
@@ -164,9 +179,11 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   if (!map) return info;
   // Another tester's shared map: its author, and the way back is the map maker's list.
   const author = sharedAuthor(bundle.draft);
-  const back = author ? MAPS_MAKER : mapMakerUrl(info.id);
+  const from = cameFromMaps(globalThis.document?.referrer, globalThis.location?.origin);
+  const back = from || (author ? MAPS_MAKER : mapMakerUrl(info.id));
   setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back });
-  return { ...info, kind: 'map', ...(author ? { author } : {}) };
+  const visit = mapVisit();
+  return { ...info, kind: 'map', ...(from ? { back: from } : {}), ...(author ? { author } : {}), ...(visit ? { visitAs: visit.name } : {}) };
 }
 
 /**
@@ -218,7 +235,8 @@ export function showDraftBanner(doc, info) {
     'position:fixed', 'left:12px', 'bottom:12px', 'z-index:9999',
     'display:flex', 'gap:10px', 'align-items:center', 'padding:4px 12px', 'border-radius:999px',
     'font:600 12px/1.4 Nunito,"Trebuchet MS",system-ui,sans-serif', 'background:rgba(48,70,44,0.88)', 'color:#fbfaf2',
-    'white-space:nowrap',
+    // A visit's words are longer: they wrap inside the window (phone width included).
+    info.visitAs ? 'white-space:normal;max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:14px' : 'white-space:nowrap',
   ].join(';');
   const words = doc.createElement('span');
   const map = info.kind === 'map';
@@ -232,12 +250,25 @@ export function showDraftBanner(doc, info) {
       note.append(dot);
     }
     const back = doc.createElement('a');
-    back.href = map ? (info.author ? MAPS_MAKER : mapMakerUrl(info.id)) : builderUrl(info.id, info.key);
-    back.textContent = map ? (info.author ? 'Back to shared maps' : 'Back to the map maker') : 'Back to the builder';
+    back.href = map ? (info.back || (info.author ? MAPS_MAKER : mapMakerUrl(info.id))) : builderUrl(info.id, info.key);
+    back.textContent = map ? (info.back === '/maps/' || /^\/maps\/\?/.test(info.back || '') ? 'Back to community maps' : info.author ? 'Back to shared maps' : 'Back to the map maker') : 'Back to the builder';
     back.style.cssText = 'color:#ffe7a0;text-decoration:underline';
     note.append(back);
   }
   doc.body.append(note);
+  // At phone widths the pack row spans the bottom: the banner sits just above it, never over its slots.
+  const win = doc.defaultView;
+  const clearPack = () => {
+    const pack = doc.getElementById('pack-bar');
+    const r = pack?.getBoundingClientRect?.();
+    const narrow = (win?.innerWidth || 0) < 700;
+    note.style.bottom = narrow && r && r.height > 0 ? `${Math.max(12, Math.round(win.innerHeight - r.top + 8))}px` : '12px';
+  };
+  clearPack();
+  win?.addEventListener?.('resize', clearPack);
+  win?.setTimeout?.(clearPack, 1500);
+  // A visit's banner says what the practice badge would (js/practice-mode.js): one note, not two.
+  if (info.visitAs) doc.getElementById('practice-badge')?.remove();
   if (info.refused) setTimeout(() => note.remove(), 8000);
   return note;
 }

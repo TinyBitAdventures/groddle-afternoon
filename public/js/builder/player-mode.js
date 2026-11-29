@@ -130,13 +130,18 @@ export function mirrorHubName(zone) {
   return zone;
 }
 
-/** PURE: the play-test address (plan 2.6): the map's draft in a fresh practice copy, solo only. */
-export function mapPlayUrl({ draft, street, x, y }) {
+/**
+ * PURE: the play-test address (plan 2.6): the map's draft in a practice copy, solo only, with a fresh
+ * character, or as the player's online character with as: 'online' (a visit: nothing saves back,
+ * js/map-visit.js).
+ */
+export function mapPlayUrl({ draft, street, x, y, as = '' }) {
   const q = new URLSearchParams({ mapdraft: draft, street });
   if (Number.isFinite(x) && Number.isFinite(y)) {
     q.set('streetx', String(Math.round(x)));
     q.set('streety', String(Math.round(y)));
   }
+  if (as === 'online') q.set('as', 'online');
   return `/play/?${q}`;
 }
 
