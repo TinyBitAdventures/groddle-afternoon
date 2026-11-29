@@ -30,7 +30,6 @@
     "ours: == What's new (#745, js/ui/whats-new-window.js; ours: the 2012 client had none) in the same dialog": "whats-new-loading-card",
     "ours: G1246 (ours): a sorted bag's strip shows its sort's icon at": "ours-bag-sort-badge",
     "ours: link (js/whats-new.js offerWhatsNewFallback, ours): the": "whats-new-fast-boot-link",
-    "ours: the Zoom keys switch (js/world-zoom.js zoomKeys, ours: Austin 2026-11-29) in a well under the zoom.": "zoom-keys-switch",
     "reimagined: #avatar-panel .avatar-reimagined-tag { background: var(--c-classic-tip); color:": "ours-classic-css",
     "reimagined: #avatar-panel .avatar-tile .avatar-reimagined-tag { border-radius: 0 0 3px 3px;": "ours-classic-css",
     "remake-own: Reactions (js/ui/reaction-strip.js; the remake's own, the client had none): in the chat": "chat-reactions",
@@ -150,6 +149,11 @@
     "ours: then letters, digits and spaces only (ours: the ends trimmed).": "ours-bag-names",
     "remake-own: * the word filter (the remake's own addition, js/word-filter.js), so a": "word-filter"
   },
+  "public/js/bag-packing.js": {
+    "invented: * - Pack tightly (the default, ours, inventions bag-packing-setting; Austin 2026-11-29 made it": "bag-packing-setting",
+    "ours: * - Pack tightly (the default, ours, inventions bag-packing-setting; Austin": "bag-packing-setting",
+    "ours: on another swaps with it (pack-slot-swap, ours).": "pack-slot-swap"
+  },
   "public/js/barnacle-walls.js": {
     "glitch-had-none: * Glitch never mirrored a barnacle (itemstacks are not": "barnacle-facing-out",
     "remake-own: are not flipped); facing outward is the remake's polish.": "barnacle-facing-out"
@@ -256,7 +260,7 @@
     "stand-in: * The remake's own stand-in, not the source's": "chicken-hop-online"
   },
   "public/js/classic/classic-prefs.js": {
-    "ours: same switch as the Sound popover's), and one of ours": "zoom-keys-switch"
+    "ours: same switch as the Sound popover's), and two of ours": "zoom-keys-switch"
   },
   "public/js/classic/classic-skills.js": {
     "ours: * ring, a locked one is faded. Ours: one column per family (the photo sometimes": "ours-skills",
@@ -381,6 +385,7 @@
     "reimagined: * ours (reimagined: the pages themselves were never": "ours-auctions"
   },
   "public/js/features/bags-feature.js": {
+    "ours: packing (js/bag-packing.js, Austin 2026-11-29, ours): the player's choice in Settings. A": "bag-packing-setting",
     "remake-own: * Remake choice (Austin 2026-11-03, \"too many sort options on": "bag-sort",
     "remake-own: * full pack still takes one (the remake's own: the source refused a full": "pack-full-bag-arrival",
     "remake-own: * moveStack, the remake's own: Austin 2026-11-28, pack-slot-swap). In a full": "pack-slot-swap"
@@ -1089,6 +1094,8 @@
     "ours: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
     "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
+    "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): dropped on a slot holding": "bag-packing-setting",
+    "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): the empty slots go to the end of the": "bag-packing-setting",
     "remake-own: * The remake's own (Austin 2026-11-28): a bag that arrives in a": "pack-slot-swap",
     "remake-own: * is the remake's own, kept from Austin's 2026-10-31 rule so a full": "pack-full-bag-arrival",
     "remake-own: // (arrivalSlot: the remake's own, so a full pack still takes a bag; Glitch": "pack-full-bag-arrival",

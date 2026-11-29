@@ -14,6 +14,9 @@
  * third dropped from its own menu, the gap drawn where it is, a new item filling it, a stack dragged
  * onto an empty slot landing there, then the same inside an open bag (a tool out of its slot onto the
  * row, two tools swapped).
+ * Since 2026-11-29 (Austin) this is the Settings choice "Fixed slots", and Pack tightly is the default
+ * (tests/bag-packing.test.js): the rules here are pack-slots.js with no opts.packing, and the browser
+ * check chooses Fixed slots first.
  * Run: node --test tests/pack-slot-holes.test.js
  */
 import { after, before, describe, it } from 'node:test';
@@ -21,7 +24,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { bagLeavesLast, giveBag, layoutPack, moveStack, normalizePrefs, takeBag, magicSort, stackUp } from '../public/js/pack-slots.js?v=a2f83fee';
+import { bagLeavesLast, giveBag, layoutPack, moveStack, normalizePrefs, takeBag, magicSort, stackUp } from '../public/js/pack-slots.js?v=abe2a149';
 
 const root = join(import.meta.dirname, '..');
 const GSJS_BAG = join(root, '../glitch-GameServerJS/items/bag.js');
@@ -322,6 +325,8 @@ describe('#786 in Chrome at 1669x953', { skip: !chromium && 'no playwright' }, (
         await page.waitForFunction(() => window.groddlePack?.grant && document.querySelectorAll('#pack-items .pack-slot').length >= 16, null, { timeout: 60_000 });
         await page.waitForTimeout(1200);
         await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/^(Got it|OK|Close)$/.test(b.textContent.trim()) && b.offsetParent) b.click(); });
+        // Fixed slots, Glitch's, is the Settings choice (Austin 2026-11-29 made Pack tightly the default).
+        await page.evaluate(() => window.groddlePack.packing('fixed'));
         // The fresh game's four bags, then twelve more: the row's 16 slots all bags.
         for (const c of BAGS) await page.evaluate((cls) => window.groddlePack.grant(cls, 1), c);
         await page.waitForFunction(() => document.querySelectorAll('#pack-items .pack-slot.pack-bag').length === 16, null, { timeout: 10_000 });

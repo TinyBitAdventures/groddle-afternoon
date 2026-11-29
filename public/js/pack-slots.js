@@ -32,6 +32,11 @@
  * the front, beside the other bags). prefs.place keeps an empty slot as '' and a layout's slots as
  * { kind: 'empty' }, both cut after the last slot used (a bag box's `used` counts what it holds); a
  * save from before keeps its order, which becomes its slots.
+ * Bag packing (js/bag-packing.js, Austin 2026-11-29): that is the Settings choice Fixed slots. The game's
+ * default is Pack tightly (opts.packing 'tight'): layoutPack closes up every container's empty slots
+ * (they go to the end, so what arrives goes on the end) and moveStack puts a stack dropped on a slot
+ * holding something else in there, shifting the rest along. With no opts.packing these rules lay out
+ * fixed slots, as below.
  * The remake's own (Austin 2026-11-28): a bag that arrives in a full pack
  * takes the leftmost stack it can hold into itself, in that stack's slot (arrivalSlot,
  * pack-full-bag-arrival: Glitch refused it); a stack dropped on a slot holding something else swaps
@@ -152,6 +157,8 @@ function trimPack(prefs) {
   }
   return prefs;
 }
+/** Pack tightly (js/bag-packing.js): opts.packing 'tight'; anything else is Fixed slots. */
+const isTight = (opts) => opts?.packing === 'tight';
 /** PackDisplayManager.as:114: the root container's label. */
 export const PACK_LABEL = 'Backpack';
 
@@ -713,6 +720,21 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     pack.slots = pack.slots.map((s) => (emptied.has(s) ? emptySlot() : s));
     for (const box of boxes.values()) box.slots = box.slots.map((s) => (emptied.has(s) ? emptySlot() : s));
   }
+  // Pack tightly (js/bag-packing.js, Austin 2026-11-29, ours): the empty slots go to the end of the row
+  // and of each bag, before anything new arrives, so what arrives goes on the end. `moved` says where
+  // each kept stack went from its saved place ('container:index' to its new index) for whatever
+  // remembered a stack by its place (bags-feature's open menu and takes).
+  const tight = isTight(opts);
+  const moved = {};
+  if (tight) {
+    for (const box of [pack, ...boxes.values()]) box.slots = box.slots.filter((s) => !isEmptySlot(s));
+    for (const list of held.values()) {
+      for (const h of list) {
+        const now = h.container.slots.indexOf(h.slot);
+        if (now >= 0 && now !== h.at) moved[`${h.key}:${h.at}`] = now;
+      }
+    }
+  }
   // Phase 2a: a bag with no saved place (one that just arrived, or one the magic rock gives
   // back) takes the first empty pack slot (bag.js firstEmptySlot 37-50, addItemStack 208-232).
   // In a full pack it goes in the slot of the leftmost stack it can hold, which goes into it
@@ -805,6 +827,8 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     used: packUsed(),
     free: capacity - packUsed(),
     prefs: nextPrefs,
+    packing: tight ? 'tight' : 'fixed',
+    ...(tight ? { moved } : {}),
   };
 }
 
@@ -935,9 +959,29 @@ export function moveStack(inv, prefs, from, to, opts = {}) {
     next.n[destKey][toAt] = onto.count + moved;
     if (count - moved > 0) next.n[srcKey][at] = count - moved;
     else vacate(next, srcKey, at);
-    return { ok: true, prefs: trimPack(next), merged: moved };
+    // Packed tightly, a stack that joined another all the way leaves no gap behind.
+    return { ok: true, prefs: isTight(opts) ? layoutPack(inv, next, opts).prefs : trimPack(next), merged: moved };
   }
   if (onto && onto === slot) return { ok: false, reason: '', prefs: layout.prefs };
+  // Pack tightly (js/bag-packing.js, Austin 2026-11-29, ours): dropped on a slot holding something
+  // else, it goes in there and the rest shift along one (the arrangement has no gaps then, so a list
+  // index is a slot). Into another container that is full there is no room to shift into: it swaps,
+  // as Fixed slots does (below).
+  if (isTight(opts) && onto && !isEmptySlot(onto) && (srcKey === destKey || slotsUsed(dest.slots) < destCap)) {
+    if (srcKey !== destKey && dest.onePerClass && dest.slots.some((x) => x.cls === slot.cls)) return { ok: false, reason: PACK_COPY.wontHold(dest.label), prefs: layout.prefs };
+    next.place[srcKey].splice(at, 1);
+    next.n[srcKey]?.splice(at, 1);
+    const destList = (next.place[destKey] ||= []);
+    const destNums = (next.n[destKey] ||= destList.map(() => 0));
+    const ins = Math.min(toAt, destList.length);
+    destList.splice(ins, 0, entry);
+    destNums.splice(ins, 0, count);
+    const after = layoutPack(inv, next, opts);
+    const got = destKey === 'pack' ? after.pack.slots[ins] : after.bags[destKey]?.slots?.[ins];
+    const landed = slot.kind === 'bag' ? got?.key === slot.key : got?.cls === slot.cls;
+    if (!landed || overflowOf(after) > overflowOf(layout)) return { ok: false, reason: PACK_COPY.noRoom(dest.label || PACK_LABEL), prefs: layout.prefs };
+    return { ok: true, prefs: after.prefs, inserted: true };
+  }
   if (onto && !isEmptySlot(onto)) {
     // pack-slot-swap (Austin 2026-11-28): the two change places, when each may sit where the other was.
     const other = onto.kind === 'bag' ? `@${onto.key}` : onto.cls;

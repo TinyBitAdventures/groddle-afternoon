@@ -14,7 +14,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
-import { createDroppedItemState } from '../public/js/world-items.js?v=683b0c2a';
+import { createDroppedItemState } from '../public/js/world-items.js?v=05d5ac87';
 import { OFFLINE_LINE } from '../public/js/online-request.js?v=5fa7a635';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=report733';
 import { createBoardsSession } from '../public/js/features/boards-mp-feature.js?fresh=report733';

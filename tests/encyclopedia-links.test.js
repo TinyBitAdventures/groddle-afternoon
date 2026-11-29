@@ -28,7 +28,7 @@ import {
 import { GIANTS } from '../public/js/shrines.js?v=252936ba';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ab001413';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=401d994d';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=d0667b39';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=56d3f584';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=26a25738';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=c4de1a3c';
 

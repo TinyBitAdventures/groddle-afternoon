@@ -26,6 +26,7 @@ import { loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=683f27c8'
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=917f486e';
+import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=faab9586';
 import { focusBack } from './focus-return.js?v=da190597';
@@ -699,7 +700,7 @@ function installMenu(doc) {
   if (phone) new MutationObserver(sync).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-ui'] });
   list.addEventListener('keydown', (e) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
-    const rows = [...list.querySelectorAll(ROW + ', input[type="range"], input[type="checkbox"]')].filter((b) => b.getClientRects().length && !b.disabled);
+    const rows = [...list.querySelectorAll(ROW + ', input[type="range"], input[type="radio"], input[type="checkbox"]')].filter((b) => b.getClientRects().length && !b.disabled);
     if (!rows.length) return;
     e.preventDefault();
     e.stopPropagation();
@@ -1644,6 +1645,58 @@ function installZoomKeys(doc, setting, zoom) {
 }
 
 /**
+ * BAG PACKING (Austin 2026-11-29, js/bag-packing.js): "Bag packing" in the Menu's Settings group,
+ * Fixed slots or Pack tightly, after Street map. `setting` is { get, set, onChange }.
+ */
+function installBagPacking(doc, setting) {
+  if (!setting) return;
+  const settings = doc.querySelector('#more-list [data-menu-group="settings"]');
+  if (!settings || doc.getElementById('menu-bag-packing')) return;
+  const box = doc.createElement('fieldset');
+  box.id = 'menu-bag-packing';
+  box.className = 'menu-bag-packing';
+  box.dataset.menuControl = 'bag-packing';
+  box.dataset.bagPackingControl = 'menu';
+  const legend = doc.createElement('legend');
+  legend.textContent = BAG_PACKING_LABEL;
+  box.append(legend);
+  const inputs = [];
+  for (const c of BAG_PACKING_CHOICES) {
+    const id = `menu-bag-packing-${c.value}`;
+    const row = doc.createElement('label');
+    row.className = 'hud-toggle menu-bag-packing-choice';
+    row.htmlFor = id;
+    const input = doc.createElement('input');
+    Object.assign(input, { id, type: 'radio', name: 'menu-bag-packing', value: c.value });
+    input.setAttribute('aria-describedby', `${id}-hint`);
+    const words = doc.createElement('span');
+    words.textContent = c.label;
+    const small = doc.createElement('small');
+    small.id = `${id}-hint`;
+    small.textContent = c.hint;
+    row.append(input, words, small);
+    input.addEventListener('change', () => { if (input.checked) setting.set?.(c.value); });
+    // Left and Right pick between the two choices (the radios' own), never walk the avatar; Up and Down
+    // go on to the Menu's own row keys, and Space picks the one focused.
+    input.addEventListener('keydown', (e) => {
+      if (['Enter', ' ', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.stopPropagation();
+    });
+    inputs.push(input);
+    box.append(row);
+  }
+  const draw = () => {
+    const v = setting.get?.();
+    for (const input of inputs) input.checked = input.value === v;
+  };
+  setting.onChange?.(draw);
+  draw();
+  const after = settings.querySelector('[data-menu-control="street-map"]') || settings.querySelector('[data-menu-control="night-tint"]') || settings.querySelector('[data-menu-control="zoom"]');
+  if (after) after.after(box);
+  else settings.querySelector('.menu-group-label')?.after(box);
+  settings.hidden = false;
+}
+
+/**
  * Wires the bar once (game.js main): tooltips, the Menu's groups, the Sound popover, the
  * low-energy pill, the nameplate's shape and the pills' widths. `opts`:
  *   audio: { levels(): { effects, music }, setLevel(kind, 0..100) }
@@ -1651,6 +1704,7 @@ function installZoomKeys(doc, setting, zoom) {
  *   nightTint: { get(), set(bool), onChange(fn) } (js/night-tint.js)
  *   streetMap: { get(), set(bool), onChange(fn) } (js/ui/street-minimap.js)
  *   zoomKeys: { get(), set(bool), onChange(fn) } the Zoom keys switch (js/world-zoom.js)
+ *   bagPacking: { get(), set('fixed'|'tight'), onChange(fn) } (js/bag-packing.js)
  *   favor: { rows() } the favor panel's eleven Giants (js/shrines.js favorPanelRows)
  *   currants: { rows(), find(key) } the vendor finder (G774, features/vendor-finder-feature.js)
  *   onImagination(), onMail(), onPlayerCard(): what those controls open.
@@ -1672,6 +1726,7 @@ export function installTopBar(doc, opts = {}) {
   installNightTint(doc, opts.nightTint);
   installStreetMap(doc, opts.streetMap);
   installZoomKeys(doc, opts.zoomKeys, opts.zoom);
+  installBagPacking(doc, opts.bagPacking);
   favorPanel = installFavor(doc, opts.favor);
   currantsPanel = installCurrants(doc, opts.currants);
   const tips = installTooltips(doc, [bar, doc.getElementById('street-nameplate')]);

@@ -64,6 +64,11 @@
  * full pack still takes one (the remake's own: the source refused a full pack,
  * inc_stores.js:170-173). Bags held and what they hold never move.
  *
+ * Bag packing (js/bag-packing.js, Austin 2026-11-29): all of the above is the Settings choice Fixed slots;
+ * the default is Pack tightly (opts().packing), where the gaps go to the end and a drop onto a slot holding
+ * something else shifts the rest along. The choice is kept in this slice (`packing: 'fixed'`, nothing for
+ * the default); a change lays the pack out again at once and saves.
+ *
  * Rename (items/bag_bigger.js verbs.rename 475-520, onInputBoxResponse 605-611;
  * js/bag-names.js): every bag's menu has Rename (sort_on 67), which asks "Name
  * Me!" / "My new name:" for that one bag (the menu's bag, packBagMenu). The
@@ -133,11 +138,12 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=a2f83fee';
+} from '../pack-slots.js?v=abe2a149';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=4156bba8';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
+import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const BAGS_FEATURE_ID = 'bags';
@@ -195,8 +201,22 @@ let starterAsked = false;
 function opts() {
   const labels = {};
   for (const [cls, meta] of Object.entries(ITEM_CATALOG)) labels[cls] = meta.label;
-  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: Object.keys(ITEM_CATALOG), labels, sortitude: hasCard(engineRef, SORT_CARDS.sortitude) };
+  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: Object.keys(ITEM_CATALOG), labels, sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get() };
 }
+
+/**
+ * Bag packing (js/bag-packing.js, Austin 2026-11-29, ours): the player's choice in Settings. A change
+ * lays the pack out again at once (packed tightly, the gaps go to the end), saves, and redraws; a
+ * choice the save brings back (restore: load) changes nothing more.
+ */
+bagPacking.onChange((mode, why) => {
+  const engine = engineRef;
+  if (why !== 'set' || !engine?.inv) return;
+  publish(engine, reconcile(engine));
+  engine.setData?.('packPacking', mode);
+  engine.save?.();
+  engine.updateHud?.();
+});
 
 function nameOf(cls, n) {
   const meta = ITEM_CATALOG[cls];
@@ -473,6 +493,13 @@ function reconcile(engine) {
     }
     slice.prefs = layout.prefs;
     slice.rock = { ...layout.rock };
+    // Packed tightly a stack can move along when one before it goes: the open menu and the takes follow it.
+    if (layout.moved) {
+      for (const p of [focus, ...takes]) {
+        const to = p ? layout.moved[`${p.container}:${p.index}`] : undefined;
+        if (to !== undefined) p.index = to;
+      }
+    }
     if (slice.open && !layout.bags[slice.open]) slice.open = '';
     placeArrivals(engine, before, layout);
     lastLayout = layout;
@@ -787,6 +814,8 @@ export const bagsFeature = {
       rename: (key, value) => applyBagName(engine, String(key || ''), value),
       // Solo QA only: gain something as any reward would (a full pack's magic rock takes it).
       ...(engine?.mode === 'multiplayer' ? {} : { grant: (cls, n = 1) => { addItem(engine.inv, String(cls), Math.max(1, Math.floor(n))); engine.updateHud?.(); } }),
+      /** Bag packing as the Settings choice sets it ('tight', the default, or 'fixed'): tests of Glitch's fixed slots choose 'fixed'. */
+      packing: (mode) => bagPacking.set(mode),
       get slice() { return JSON.parse(JSON.stringify(slice)); },
     });
   },
@@ -1146,7 +1175,7 @@ export const bagsFeature = {
   },
 
   save() {
-    return { v: 1, prefs: slice.prefs, rock: slice.rock, open: slice.open, migrated: slice.migrated, ...(slice.starter ? { starter: slice.starter } : {}) };
+    return { v: 1, prefs: slice.prefs, rock: slice.rock, open: slice.open, migrated: slice.migrated, ...(slice.starter ? { starter: slice.starter } : {}), ...(bagPacking.get() === BAG_PACKING_FIXED ? { packing: BAG_PACKING_FIXED } : {}) };
   },
 
   restore(saved) {
@@ -1156,6 +1185,8 @@ export const bagsFeature = {
     takes = [];
     menuBag = '';
     starterAsked = false;
+    // Bag packing is the player's, kept in this slice: a save without it is Pack tightly (the default).
+    bagPacking.load(parseBagPacking(saved?.packing));
     if (!saved || typeof saved !== 'object') return;
     slice.prefs = normalizePrefs(saved.prefs);
     slice.rock = cleanRock(saved.rock);
