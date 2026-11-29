@@ -22,7 +22,9 @@ import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=7d7a2ac7';
 import { NAME_REFUSED } from '../public/js/word-filter.js?v=9a7a7ebb';
+import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=bb25d579';
 import {
+  FOR_SALE_SPAN,
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -33,8 +35,8 @@ import {
   lotSignLines,
   lotSignX,
   normalizeLotLook,
-} from '../public/js/quarter-lot-look.js?v=811940cd';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2555157c';
+} from '../public/js/quarter-lot-look.js?v=09129785';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=11bc050b';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -155,7 +157,12 @@ describe('#807 the name sign', () => {
     assert.equal(board.width, LOT_SIGN.w);
     assert.equal(signWords(engine), 'Ur');
     const spot = spotOf(1205);
-    assert.equal(sign.x, spot.x - block.bounds.l + LOT_SIGN.dx(spot.w));
+    // At its own house's left front (the owner's Hominid House), where a For Sale board stood.
+    const hominidLeft = houseLot('hominid', {}, false).bounds.l;
+    assert.equal(sign.x, lotSignX({ ...spot, x: spot.x - block.bounds.l }, hominidLeft, block.bounds.r - block.bounds.l));
+    setLotLook(engine, { look: LOT_LOOK_PLAIN });
+    assert.equal(signOf(engine).x, Math.round(spot.x - block.bounds.l - spot.w / 2 + LOT_SIGN.w / 2), 'the plain house: its deco\'s left front');
+    setLotLook(engine, { look: 'own' });
     setLotLook(engine, { name: '  The   Burrow ' });
     assert.equal(signWords(engine), 'The Burrow\nUr');
     quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_sign', engine);
@@ -180,20 +187,34 @@ describe('#807 the name sign', () => {
     }
   });
 
-  it('every block: a lot\'s sign stays clear of every other lot\'s house and inside the street', () => {
+  it('every block, both looks: a lot\'s sign stands in front of its own house, nearer it than any neighbour, 150 px clear of every neighbour\'s For Sale board and sign, inside the street', () => {
+    // The plain look's door deco, and the owner's look as every house style the owner may keep.
+    const looks = [['plain', null], ...Object.keys(HOUSE_STYLES).flatMap((id) => [false, true].map((f) => [`${id}${f ? ' (facing right)' : ''}`, houseLot(id, {}, f).bounds]))];
+    const gap = (a, b) => Math.max(a[0] - b[1], b[0] - a[1], 0);
     for (const tsid of ['GQRMM1100BLOCK1', 'GQRMM1200BLOCK1', 'GQRME1100BLOCK1']) {
       const street = JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
       const B = street.bounds;
       const W = B.r - B.l;
-      for (const at of street.quarter.lots) {
-        const spot = { ...at, x: at.x - B.l };
-        const x = lotSignX(spot, W);
-        const [l, r] = [x - LOT_SIGN.w / 2, x + LOT_SIGN.w / 2];
-        assert.ok(l >= 0 && r <= W, `${tsid} ${at.lot}: inside the street (${l}..${r} of ${W})`);
-        for (const o of street.quarter.lots) {
-          if (o.lot === at.lot) continue;
-          const [ol, or] = [o.x - B.l - o.w / 2, o.x - B.l + o.w / 2];
-          assert.ok(r <= ol || l >= or, `${tsid} ${at.lot}'s sign (${l}..${r}) clear of ${o.lot} (${ol}..${or})`);
+      const lots = street.quarter.lots.map((at) => ({ ...at, x: at.x - B.l }));
+      const signAt = (spot, hb) => { const x = lotSignX(spot, hb ? hb.l : -spot.w / 2, W); return [x - LOT_SIGN.w / 2, x + LOT_SIGN.w / 2]; };
+      for (const spot of lots) {
+        for (const [look, hb] of looks) {
+          const sign = signAt(spot, hb);
+          const where = `${tsid} ${spot.lot} (${look}): sign ${sign}`;
+          assert.ok(sign[0] >= 0 && sign[1] <= W, `${where} inside the street (${W})`);
+          const house = hb ? [spot.x + hb.l, spot.x + hb.r] : [spot.x - spot.w / 2, spot.x + spot.w / 2];
+          assert.ok(sign[1] > house[0] && sign[0] < house[1], `${where} in front of its own house ${house}`);
+          const mid = (sign[0] + sign[1]) / 2;
+          for (const o of lots) {
+            if (o.lot === spot.lot) continue;
+            assert.ok(Math.abs(mid - spot.x) < Math.abs(mid - o.x), `${where} nearer its own lot than ${o.lot}`);
+            const board = [o.x - o.w / 2 + FOR_SALE_SPAN.from * o.w, o.x - o.w / 2 + FOR_SALE_SPAN.to * o.w];
+            assert.ok(gap(sign, board) >= 150, `${where} 150 px clear of ${o.lot}'s For Sale board ${board} (${gap(sign, board)})`);
+            for (const [, ohb] of looks) {
+              const theirs = signAt(o, ohb);
+              assert.ok(gap(sign, theirs) >= 150, `${where} 150 px clear of ${o.lot}'s sign ${theirs}`);
+            }
+          }
         }
       }
     }

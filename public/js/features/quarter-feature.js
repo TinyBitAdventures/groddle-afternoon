@@ -55,7 +55,7 @@ import {
   lotSignLines,
   normalizeLotLook,
   withLooks,
-} from '../quarter-lot-look.js?v=811940cd';
+} from '../quarter-lot-look.js?v=09129785';
 import {
   QUARTER_TEXT,
   blockOf,
@@ -239,11 +239,14 @@ function lotView(engine, at) {
   let top = spot.h;
   let plateX = spot.x;
   let plateY = null;
+  // #807: the drawn house's left edge from the lot's foot, for its name sign (lotSignX).
+  let houseLeft = -spot.w / 2;
   if (own.house) {
     art = houseContainer(PIXI, own.house);
     const hl = houseLot(own.house.chassis, own.house.config, own.house.facingRight);
     const b = hl.bounds;
     top = Math.round(-b.t);
+    houseLeft = b.l;
     if (own.owners) {
       // As v0.81.0 (G796): the owner's house, its number over its own door.
       art._worldHitW = Math.max(120, Math.round(b.w));
@@ -281,7 +284,7 @@ function lotView(engine, at) {
   engine.entityLayer.addChild(plate);
   // #807: the name sign, for a claimed lot with words to show.
   const words = lotSignLines(row);
-  const sign = words.length ? lotSign(PIXI, spot, words, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
+  const sign = words.length ? lotSign(PIXI, spot, words, houseLeft, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
   if (sign) engine.entityLayer.addChild(sign);
   const view = { spot: at, row, art, plate, sign, target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
@@ -299,11 +302,11 @@ function lotView(engine, at) {
 
 /**
  * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's blank wooden
- * sign on two posts (coU-decos sign_blank_wide_g1, CC0) in front of the house's right side, its words
+ * sign on two posts (coU-decos sign_blank_wide_g1, CC0) at its own house's left front, where a For Sale board stood (lotSignX), its words
  * printed as the client printed a sign deco's sign_txt (deco-sign.js, DecoRenderer.as 287-322: centred
  * on the board, wrapped at its width) in the editor's VAG mud class: the lot's name, then the owner's.
  */
-function lotSign(PIXI, spot, lines, streetW = Infinity) {
+function lotSign(PIXI, spot, lines, houseLeft, streetW = Infinity) {
   const box = new PIXI.Container();
   box.quarterSign = true;
   box.eventMode = 'none';
@@ -336,7 +339,7 @@ function lotSign(PIXI, spot, lines, streetW = Infinity) {
   if (words.height > fitH) words.scale.set(fitH / words.height);
   words.y = -LOT_SIGN.boardMid;
   box.addChild(board, words);
-  box.x = lotSignX(spot, streetW);
+  box.x = lotSignX(spot, houseLeft, streetW);
   box.y = spot.y;
   box.zIndex = SIGN_Z;
   return box;

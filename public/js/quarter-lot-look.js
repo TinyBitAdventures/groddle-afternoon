@@ -32,27 +32,36 @@ export const LOT_NAME_MAX = 24;
 /** The emote word an owner's game sends on the block after a change (realtime-client OVERLAY_EMOTES). */
 export const QUARTER_LOT_WORD = 'quarter_lot';
 
-/** The sign: Tiny Speck's blank wooden sign on two posts (436 x 290; its board fills rows 15-195). */
+/**
+ * The sign: Tiny Speck's blank wooden sign on two posts (436 x 290; its board fills rows 15-195), drawn
+ * at 136 x 90. It stands at its own house's left front, where every meadow house's For Sale board
+ * stood (the boards fill the left 0-31% of each pol_ext_meadow door deco, measured against the plain
+ * deco), so it reads as the lot's own and never meets a neighbour's board or sign.
+ */
 export const LOT_SIGN = Object.freeze({
   sprite: 'sign_blank_wide_g1',
-  w: 150,
-  h: 100,
-  /** The board's middle above the sign's feet (rows 15-195 of 290, at 100 px high). */
-  boardMid: 64,
+  w: 136,
+  h: 90,
+  /** The board's middle above the sign's feet (rows 15-195 of 290, at 90 px high). */
+  boardMid: 58,
   /** The words' wrap width on the board. */
-  textW: 128,
-  /** Its feet from the lot's middle: just past the house's right side, in front of it. */
-  dx: (lotW) => Math.round((Number(lotW) || 400) / 2 + 40),
+  textW: 116,
 });
 
+/** Where a meadow house's For Sale board stands in its deco: the left 0-31% of its width. */
+export const FOR_SALE_SPAN = Object.freeze({ from: 0, to: 0.31 });
+
 /**
- * PURE: the sign's feet x in the street's screen space for lot `spot` (screen space too): LOT_SIGN.dx
- * past the lot's middle, kept inside the street (`streetW`, bounds.r - bounds.l) with a margin, so the
- * last lot of a block (Mien Evoke Quarter's 1195) never hangs its sign off the street's end.
+ * PURE: the sign's feet x in the street's screen space for lot `spot` (screen space too): its left
+ * edge on the drawn house's left edge (`houseLeft`, from the lot's foot: the deco's -w/2, or a chassis
+ * house's houseLot bounds.l), never left of the lot's own slot, so it stands in front of its own house;
+ * kept inside the street (`streetW`, bounds.r - bounds.l) with a margin.
  */
-export function lotSignX(spot, streetW = Infinity) {
-  const x = Number(spot?.x) + LOT_SIGN.dx(spot?.w);
-  return Math.round(Math.min(x, streetW - LOT_SIGN.w / 2 - 8));
+export function lotSignX(spot, houseLeft = null, streetW = Infinity) {
+  const half = (Number(spot?.w) || 400) / 2;
+  const left = Math.max(-half, Number.isFinite(houseLeft) ? houseLeft : -half);
+  const x = Number(spot?.x) + left + LOT_SIGN.w / 2;
+  return Math.round(Math.max(LOT_SIGN.w / 2 + 8, Math.min(x, streetW - LOT_SIGN.w / 2 - 8)));
 }
 
 /** A lot name may hold letters, numbers, spaces and simple punctuation, starting with a letter or number. */

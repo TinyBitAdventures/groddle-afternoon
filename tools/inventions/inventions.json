@@ -5689,7 +5689,7 @@
      "symbol": "lotSign"
     }
    ],
-   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's own blank sign deco sign_blank_wide_g1 (coU-decos, CC0; the sign Middle Arbor and Community Gardens stand) in front of the house's right side, its words printed the way the client printed a sign deco's sign_txt (deco-sign.js, DecoRenderer.as 287-322) in the VAG mud class: the lot's name, then the owner's. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
+   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's own blank sign deco sign_blank_wide_g1 (coU-decos, CC0; the sign Middle Arbor and Community Gardens stand) at its own house's left front, where a meadow house's For Sale board stood (lotSignX), its words printed the way the client printed a sign deco's sign_txt (deco-sign.js, DecoRenderer.as 287-322) in the VAG mud class: the lot's name, then the owner's. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
    "noCompare": "Tiny Speck's own sign deco unchanged, with words printed on it as the client printed sign_txt; no drawing of ours to set beside an original.",
    "rows": [
     "G1186"
