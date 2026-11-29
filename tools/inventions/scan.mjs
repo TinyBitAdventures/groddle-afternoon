@@ -44,7 +44,7 @@ export const COMPARE_MADE = 'made';
 /** The claim for a hit that only uses a marker word (dialogue, a build step, a variable). */
 export const NOT_AN_INVENTION = 'not-an-invention';
 
-export const KINDS = Object.freeze(['behaviour', 'visual', 'data', 'placement', 'UI', 'content']);
+export const KINDS = Object.freeze(['behaviour', 'visual', 'data', 'placement', 'UI', 'content', 'feature']);
 
 /**
  * kept: Austin ruled to keep it (ruling says when and where).

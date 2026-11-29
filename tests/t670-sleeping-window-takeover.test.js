@@ -14,7 +14,7 @@ import { describe, it } from 'node:test';
 import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=7e402304';
 import { ENDED_STATES } from '../public/js/online-request.js?v=5fa7a635';
 import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=20ece2ee';
-import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=a0f37b71';
+import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=4b7561a5';
 import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=1ccb1d6b';
 
 const BASE = 'https://groddle.localhost/play/online/';

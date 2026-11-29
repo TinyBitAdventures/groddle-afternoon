@@ -42,7 +42,7 @@ import { unitRankAt } from '../pack-slots.js?v=abe2a149';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { createItemPicker } from '../ui/item-picker.js?v=104c433d';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=8c2396cf';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=8adb939c';
 import {
   BOX_KEEP,
   BOX_SLOTS,

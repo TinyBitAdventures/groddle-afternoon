@@ -2151,6 +2151,7 @@
 {"s":"sounds","id":"ambient_firebogs5","n":"Firebog track 5","g":"Region music","st":"snd_original","ic":"assets/maps/art/thumbs/sm_shimlamirch.jpg","h":"encyclopedia/sounds/ambient_firebogs5/"},
 {"s":"sounds","id":"ambient_firebogs6","n":"Firebog track 6","g":"Region music","st":"snd_original","ic":"assets/maps/art/thumbs/sm_shimlamirch.jpg","h":"encyclopedia/sounds/ambient_firebogs6/"},
 {"s":"sounds","id":"ambient_firebogs7","n":"Firebog track 7","g":"Region music","st":"snd_original","ic":"assets/maps/art/thumbs/sm_shimlamirch.jpg","h":"encyclopedia/sounds/ambient_firebogs7/"},
+{"s":"sounds","id":"ambient_fireplace","n":"Ambient fireplace","g":"Party and event music","st":"snd_original","ic":"assets/sprites/icons/musicblock_d_green_01.webp","h":"encyclopedia/sounds/ambient_fireplace/"},
 {"s":"sounds","id":"ambient_forest_slow1","n":"Slow forest (Bortola/Muufo) track 1","g":"Region music","st":"snd_original","ic":"assets/maps/art/thumbs/sm_bortola.jpg","h":"encyclopedia/sounds/ambient_forest_slow1/"},
 {"s":"sounds","id":"ambient_forest_slow2","n":"Slow forest (Bortola/Muufo) track 2","g":"Region music","st":"snd_original","ic":"assets/maps/art/thumbs/sm_bortola.jpg","h":"encyclopedia/sounds/ambient_forest_slow2/"},
 {"s":"sounds","id":"ambient_forest_slow3","n":"Slow forest (Bortola/Muufo) track 3","g":"Region music","st":"snd_original","ic":"assets/maps/art/thumbs/sm_bortola.jpg","h":"encyclopedia/sounds/ambient_forest_slow3/"},

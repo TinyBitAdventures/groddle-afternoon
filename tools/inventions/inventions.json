@@ -7552,6 +7552,49 @@
    "why": "The 2012 client's zoom keys (TSFrontController.as startListeningToZoomKeys 3181-3192, zoomKeyHandler 3209-3227) were always on, behind the Zoomability card, with no way to turn them off. A Live Help request asked for one. Ours: \"Zoom keys\" in Modern's Menu Settings and in Preferences on the comma key, a device choice like the zoom level (localStorage groddle.zoomKeys); off, = + - and 0 leave the world's zoom and the open Map's alone and go on to whatever else they are, and the line under the Zoom sliders says the keys are off.",
    "ruling": "Austin 2026-11-29 (calls page): add a Zoom keys switch, on by default, in both interfaces",
    "rows": []
+  },
+  {
+   "id": "weather-796",
+   "title": "Weather, as a solo preview behind ?weather=: light rain, rain and a thunderstorm with gentle lightning, low drifting fog, flurries and a blizzard, Firebog smoky haze and rising embers, and Naraka fire; ?weather=auto rolls each region's weather every three game hours; quiet weather sound of our own (rain patter, distant thunder, wind) beside Tiny Speck's fireplace crackle",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/weather.js",
+     "symbol": "WEATHER_PRESETS"
+    },
+    {
+     "file": "public/js/weather.js",
+     "symbol": "autoWeather"
+    },
+    {
+     "file": "public/js/weather.js",
+     "symbol": "weatherPlace"
+    },
+    {
+     "file": "public/js/weather-view.js",
+     "symbol": "startWeather"
+    },
+    {
+     "file": "public/js/weather-beds.js",
+     "symbol": "WEATHER_BEDS"
+    },
+    {
+     "file": "public/js/weather-beds.js",
+     "symbol": "createWeatherSound"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "weatherRequest"
+    },
+    {
+     "file": "public/js/online-boot.js",
+     "symbol": "holdWeatherOff"
+    }
+   ],
+   "why": "Report #796, a player's design (weather built like the day/night skies and the meteor showers: a few particle kinds, densities and tints layered with the day/night tint, a seeded roll per region that holds three or more game hours, no weather indoors, constant fire in Naraka). Austin 2026-11-29: \"I really like the weather idea. Could you mock up a few. Maybe just fully add them in but only viewable via solo links for testing and not wired in the multiplayer game right now.\" Glitch had no weather: GSJS has no weather, rain or snow system (the words appear only in clothing names such as rain_boots and in lore lines), and glitch-client has no weather, rain, snow or particle code. Ours: ten presets drawn in code (one pooled Pixi ParticleContainer, three tiny textures drawn on a canvas, fog puffs from one more), in the world just under the day/night atmosphere so the two tints combine and the HUD stays on top; counts scaled by screen area, a phone a third, prefers-reduced-motion fewer, slower and with no flashes; paused while the tab is hidden; shown where the day/night skies' rule says open sky (sky-clock.js ownSkyReason), plus Tiny Speck's night-painted snow and bog streets unless the street's name reads as a cave, and Naraka for the fire presets only. Sound: Tiny Speck's own Fireplace_1.1 (Sounds.zip) still crackles under the fire presets. Austin 2026-11-29: \"Do the new weather effects have corresponding sound effects? If not we should add some subtle background sound effects.\" No Tiny Speck rain, wind or thunder recording survives, so the other beds are ours (js/weather-beds.js), made in Web Audio from one shared seeded noise buffer, never sampled from videos or any outside recording: a soft patter for light rain, a fuller patter over a low wash for rain, the storm's rain plus a distant low rumble a second or two after each lightning flash (2-6 s, never a crack), a faint breeze for flurries, gusting wind for the blizzard, the faintest low air for fog, a faint low wind for smoky haze, and a faint low roar under Naraka's crackle. Quiet (rain about 13 dB under the median street music), through the SFX bus and Mute, a 1.5 s fade on a change, stopped while muted or hidden, muffled indoors; reduced motion only stops the flash being drawn. Solo only: game.js loads js/weather-view.js only with the parameter, and /play/online/ never (online-boot.js holdWeatherOff, the stripped query).",
+   "noCompare": "Drawn in code as it falls, not a picture; Glitch had no weather art to set beside it.",
+   "rows": []
   }
  ]
 }

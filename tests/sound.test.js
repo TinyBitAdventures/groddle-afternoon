@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=519413d1';
+import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=18f9fb9d';
 import {
   SYNTH_KEY_RECIPES,
   SYNTH_RECIPE_NAMES,
@@ -12,7 +12,7 @@ import {
   playSynthRecipe,
   recipeForKey,
 } from '../public/js/synth-sfx.js?v=c30a1709';
-import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=fae29544';
+import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=965a3a96';
 import {
   LEGACY_SFX_KEYS,
   actionLoopFor,

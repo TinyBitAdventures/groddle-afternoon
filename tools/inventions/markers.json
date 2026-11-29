@@ -10,6 +10,7 @@
   },
   "build-sound-keys.mjs": {
     "ours: The key names are ours; the files are the server's own": "symphonious-star-notes",
+    "ours: —— Tiny Speck files only ours plays (no key or call survives; the key names": "weather-796",
     "remake-only: from overlay sources, ${counts.remake} remake-only),": "remake-sound-keys",
     "remake-only: —— Remake-only keys (moments the remake has that never had": "remake-sound-keys",
     "stand-in: // NEWDAY's old stand-in, new_day_fanfare.mp3, was the client's licensed": "remake-sound-keys",
@@ -44,6 +45,7 @@
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
+    "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
     "ours: // #722 (ours): House and Tower beside it, run as /house and": "map-home-shortcuts",
     "ours: // #745 (Austin 2026-11-28, ours): the card's What's new lines stop here; a first": "whats-new-fast-boot-link",
     "ours: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's": "ours-bag-sort-badge",
@@ -1639,6 +1641,17 @@
   },
   "public/js/water-cooler.js": {
     "ours: * lost, so where the cooler stands inside is ours.": "ours-water-cooler"
+  },
+  "public/js/weather-beds.js": {
+    "ours: * WEATHER SOUND (#796, ours; solo preview only): quiet looping beds under": "weather-796"
+  },
+  "public/js/weather-view.js": {
+    "ours: * WEATHER (#796, ours): the drawing side of js/weather.js, loaded only": "weather-796",
+    "ours: * so the rest have quiet beds of our own made from filtered noise in Web Audio (patter, a": "weather-796"
+  },
+  "public/js/weather.js": {
+    "glitch-had-none: * Glitch had no weather: GSJS has no weather, rain or snow": "weather-796",
+    "ours: * WEATHER (#796, ours; solo preview only): rain, fog, snow, Firebog": "weather-796"
   },
   "public/js/whats-new.js": {
     "glitch-had-none: the progress bar, while the game loads. Ours: Glitch had nothing": "whats-new-loading-card",

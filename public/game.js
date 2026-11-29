@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=45611f59';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=71bc47ff';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=97533036';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4ade5ab6';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -552,8 +552,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=268daa97';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=353c78dd';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=353c78dd';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=75d371d8';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=75d371d8';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -574,7 +574,7 @@ import {
   inspectPlayerSave,
   serializePlayerSave,
   restorePlayerSave,
-} from './js/player-save.js?v=29414a45';
+} from './js/player-save.js?v=7312c626';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -873,7 +873,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=3ff525b7';
-import { growStreetTrant } from './js/patches.js?v=b0a0e014';
+import { growStreetTrant } from './js/patches.js?v=d9add642';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -951,7 +951,7 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=26896872';
+} from './js/musicblocks.js?v=e4a8201e';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -968,7 +968,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=353c78dd';
+} from './js/animals.js?v=75d371d8';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1010,7 +1010,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=252936ba';
+} from './js/shrines.js?v=bb1e12e7';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=adf2ba15';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=b1bafb71';
@@ -1025,7 +1025,7 @@ import {
   spinMeResponse,
   spinningWheelPhase,
   startSpinningWheel,
-} from './js/spinning-wheel.js?v=13f8ae2e';
+} from './js/spinning-wheel.js?v=b185fe41';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1113,12 +1113,12 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=9ab36ba7';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=5b0ef643';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4c699ae9';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=14abfb3e';
 import { isCrowdSad } from './js/animal-crowding.js?v=50ebbe5d';
-import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=fae29544';
+import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=965a3a96';
 import {
   actionLoopFor,
   createToolLoopLedger,
@@ -3753,6 +3753,22 @@ function applySkyClock(light = daylightState(dametimeDisplayNow())) {
   if (app?.canvas) app.canvas.dataset.sky = look && !look.day ? look.key : 'own';
   return skyClock.share;
 }
+
+/**
+ * WEATHER (#796, ours; solo preview only): the weather a page asked for with `?weather=<name>` (or
+ * `auto`), or null. Never on a multiplayer page or after online-boot.js said GRODDLE_WEATHER 'off'
+ * (/play/online/ strips its query too), so js/weather-view.js is never loaded there; without the
+ * parameter nothing is loaded at all. tests/weather-796.test.js runs this function on its own.
+ */
+function weatherRequest(search, mode, scope) {
+  if (mode === 'multiplayer' || scope?.GRODDLE_WEATHER === 'off') return null;
+  const params = new URLSearchParams(String(search || ''));
+  const name = String(params.get('weather') || '').trim().toLowerCase();
+  if (!name || !/^[a-z-]{2,24}$/.test(name)) return null;
+  return { name, seed: Number(params.get('weatherseed')) || 0 };
+}
+/** The running weather preview (js/weather-view.js startWeather), or null. */
+let weatherPreview = null;
 
 /**
  * #749 at home: a home scene's place and sky for its street (js/sky-clock.js ownSkyReason): the
@@ -38029,13 +38045,48 @@ async function main() {
   };
   window.groddleQA = qaHandlesAllowed() ? fullQA : pickReadOnly(fullQA, READ_ONLY_QA);
   if (new URLSearchParams(location.search).has('soundtest')) {
-    import('./js/sound-test.js?v=f1c0d454').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
+    import('./js/sound-test.js?v=a8195329').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
       state.muted = false;
       if (contextNeedsResume(audio.ctx?.state)) {
         try { await audio.ctx.resume(); } catch (_) { /* opt-in */ }
       }
       applyMute();
     } }));
+  }
+  // WEATHER (#796): ?weather=<name>|auto on a solo page loads js/weather-view.js; nothing otherwise.
+  const weatherAsk = weatherRequest(location.search, GAME_MODE, globalThis);
+  if (weatherAsk) {
+    import('./js/weather-view.js?v=c002d8ee').then((m) => {
+      const origin = new PIXI.Point(0, 0);
+      weatherPreview = m.startWeather({
+        PIXI,
+        ticker: app.ticker,
+        world,
+        atmosphere,
+        canvas: app.canvas,
+        mode: GAME_MODE,
+        request: weatherAsk,
+        phone: TOUCH_PHONE,
+        view: () => ({
+          w: VIEW_W / (world.scale.x || 1),
+          h: VIEW_H / (world.scale.y || 1),
+          locH: LOCATION_VIEW_H / (world.scale.y || 1),
+          cssW: app.canvas.clientWidth || window.innerWidth,
+          cssH: app.canvas.clientHeight || window.innerHeight,
+        }),
+        camera: () => world.toLocal(origin, app.stage),
+        place: () => ({
+          street: currentStreet,
+          interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
+          place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, x: player?.x }),
+        }),
+        isMuted: () => state.muted || audioHushed(),
+        playSoundLoop: (key, opts) => playSoundLoop(key, opts),
+        // The weather's own beds (js/weather-beds.js): the SFX bus (Effects slider, Mute) at the board's volume.
+        audio: () => ({ ctx: audio.ctx, destination: audio.sfxGain, volume: audio.board?.volume }),
+        pushActivity: (text) => pushActivity(text),
+      });
+    }).catch((err) => console.warn('weather preview', err));
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (new URLSearchParams(location.search).has('gardentalkdemo')) {
