@@ -2342,18 +2342,18 @@
   "hubs": 60
  },
  "sounds": {
-  "keys": 649,
+  "keys": 650,
   "deadKeys": 3,
-  "withFile": 490,
-  "playable": 578,
-  "soundsZip": 207,
+  "withFile": 491,
+  "playable": 579,
+  "soundsZip": 208,
   "archiveorgSfx": 214,
   "recoveredWayback": 38,
   "downloadsBestFit": 27,
   "otherFiles": 4,
   "aliases": 88,
   "ambientTracks": 34,
-  "musicTracks": 200
+  "musicTracks": 201
  },
  "recipes": {
   "imported": 328,
@@ -2814,131 +2814,121 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4129,
+  "commits": 4202,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-11-29",
     "kind": "fix",
+    "text": "A Quarter lot's name sign stands at its own house, where its For Sale board stood"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Bags pack tightly: empty slots move to the end, a drop in the middle shifts the rest along"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "A Zoom keys switch in Settings: off, the = - and 0 keys no longer zoom"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A Quarter lot's name sign stays on its street at a block's end"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A claimed Quarter lot shows its owner's house again, with a plain look and a name sign"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Machine Shop Pit Stop completes when the stand is folded, as in Glitch"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A folded Machine Stand can be placed from the pack again"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "Feeding a Piggy lists foods by name and starts on the whole stack"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Things over a shelf at home answer a click from under it"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Quiet weather sounds in the weather preview: rain patter, distant thunder after each flash, wind and a low roar in Naraka"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The map maker checks a player's map with the community map rules"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Playing your map never offers the tutorial, and the trip home stays refused"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "The reopened apartment towers' floors are the clean 2011 hall, as Louise Pasture Villa's picture shows"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The map maker in player mode, for testers of community maps"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Play your own community map draft, solo, in a sealed practice copy"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Community maps are checked with the player limits and their own rules"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "Lighter fog and smoky haze, denser flurries in the weather preview"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "An apartment tower's lift says how many doors each floor has for sale, without cutting the floor's name"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Claim an apartment in Sabudana Drama Towers or Gregarious Towers"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
     "text": "Ghosts wait in a dark spot behind the scenery, and the quest card names only their regions"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Machine Shop Pit Stop says to fold and stand up the stand first"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "Game challenges show how many have joined"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "An unmuted Greeter Badge stays unmuted after a reload"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "A claimed quarter lot stands the lines of its own house"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "What's new for v0.81.0 ends each line with a full stop, as every other release does"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "A street pour the server never answers is let go after the server's own wait"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The encyclopedia names the Greeter Badge among the things never sold"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "on a phone, street decorations never load the big sharp copies a phone cannot show"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "on a phone, a street trip lets go of the street left behind right away"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "on a phone, pictures few streets show load when first drawn, not at boot"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "a street trip is saved when it starts, so a phone tab killed while the next street loads comes back on that street"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Parts go back onto a placed machine stand where it stands, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Garden plots show Glitch's plot card on hover, and Plant always asks which seed"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Things let go over a house porch rest on it, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "A claimed quarter lot's house has its porch, steps and branches to stand on"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Players can stand on their house's porch, steps and branches on the home street"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Things can be set on a fireplace's hearth, not only its mantel"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Leaving Jethimadh Tower stands you on the tower steps, not in the gutter"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The Tower elevator points at the Build a New Floor button"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Hell's grapes lie in clumps round their spawners, not in an even row"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "A bag's slots stay put too, and a stack dropped on another item swaps with it"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The pack's slots stay put: a gap stays where a bag or stack left, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Symphonious Maximus's glow orbs play drums when you touch them"
    }
   ]
  },
- "tests": 1570,
+ "tests": 1592,
  "generatedAt": "2026-11-29"
 }
