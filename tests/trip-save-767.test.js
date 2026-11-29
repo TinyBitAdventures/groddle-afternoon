@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tripStartSpot } from '../public/js/trip-save.js?v=ddb21977';
-import { tripWithRetry } from '../public/js/street-trip.js?v=04c3258c';
+import { tripWithRetry } from '../public/js/street-trip.js?v=4167dd6b';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -96,7 +96,7 @@ describe('#767: a street change whose load never finishes leaves the save on the
         await page.waitForTimeout(1500);
         const where = () => page.evaluate(() => JSON.parse(localStorage.getItem('groddle_player_location') || 'null'));
         const before = await where();
-        // The destination's shrine sheets never arrive: enterStreet waits on them (spawnShrine), so the trip never ends.
+        // The destination's shrine sheets never arrive (#818: the street no longer waits on them past 2 s; the save names it from the start).
         await page.route('**/assets/sprites/shrines/**', () => {});
         page.evaluate(() => window.groddleQA.travel('GCR10157DMK1L0G')).catch(() => {});
         await page.waitForTimeout(6000);

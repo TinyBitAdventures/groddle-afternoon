@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd407d78';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5527f7bf';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1221,7 +1221,8 @@ import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=532ee1e2'
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=32c56cc0';
 import { holdKeepsBusy } from './js/instance-holds.js?v=ff3a63a3';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
-import { enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=04c3258c';
+import { enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=4167dd6b';
+import { STREET_ART_WAIT_MS, artWhenItArrives, settledWithin } from './js/late-art.js?v=3c385ba1';
 
 /** @type {object|null} assets/maps/index.json */
 let mapIndexCache = null;
@@ -4492,7 +4493,7 @@ async function streetTripTo(tsid, opts = {}) {
     early: () => earlyLoadingDetails(tsid),
     details: () => {
       const info = loadingCardDetails({
-        targets: [...interactables, ...features.collect('pendingTargets', engine)],
+        targets: [...interactables, ...pendingStreetTargets()],
         quoinTypes: quoins.map((q) => q.typeId),
         visit,
         ...(features.query('streetProjectInfo', currentStreetTsid, engine) || {}),
@@ -28086,6 +28087,8 @@ function closeStreetBoundWindows() {
 }
 
 function clearWorldEntities({ keepWindows = false } = {}) {
+  worldClears += 1;
+  pendingShrine = null;
   cancelCurrentAction({ quiet: true });
   endStreetOverlays();
   // A home room rebuilt in place (decorating) is no move: its windows stay.
@@ -28448,7 +28451,11 @@ async function enterStreet(tsid, opts = {}) {
   // Signposts are manually hit-tested by individual destination board.
   portalSprites = bgLayer.signViews || [];
   if (currentStreetPopulation.vendor) spawnVendorNpc(placement('vendor')[0]);
-  if (currentStreetPopulation.shrine) await spawnShrine(placement('shrine')[0], { stale: load.stale });
+  if (currentStreetPopulation.shrine) {
+    // #818/#819: the shrine's sheet never ends the trip. Quick, it is placed in the usual order;
+    // slow or failed, the street is shown and the shrine stands up when its art comes (js/late-art.js).
+    await settledWithin(spawnShrine(placement('shrine')[0], { stale: load.stale }), STREET_ART_WAIT_MS);
+  }
   if (load.stale()) return null;
   refreshDroppedWorldItems();
   // G940 (#469): each bed its snap's size, kind and art where it shows it; planned beds crops on the
@@ -34249,6 +34256,7 @@ async function ensureShrineTextures(giantId, region = 'base') {
       frames: sliceSheet(tex.source, def, sheet.frames),
     };
   }
+  return true;
 }
 
 function refreshShrineTarget(target) {
@@ -34291,14 +34299,39 @@ function playShrineDonation(target) {
   };
 }
 
+/** #818: the shrine whose art is still coming ({ classId }), counted on the loading card's Home to: (pendingStreetTargets). */
+let pendingShrine = null;
+/** #818: moves on each clearWorldEntities, so a shrine whose art comes late knows its street was cleared. */
+let worldClears = 0;
+
+/** #478: targets still loading their art (features' and the shrine's), for loadingCardDetails. */
+function pendingStreetTargets() {
+  return [...features.collect('pendingTargets', engine), ...(pendingShrine ? [pendingShrine] : [])];
+}
+
+/**
+ * The street's shrine, placed once its sheet is in. #818/#819: never throws for its art; a sheet that
+ * fails or stalls is asked for again (js/late-art.js artWhenItArrives) while the street stays, so the
+ * trip goes on without it and the shrine stands up when it comes. Resolves the target, or null.
+ */
 async function spawnShrine(placement = null, { stale = () => false } = {}) {
   if (!entityLayer || !currentStreet) return null;
+  const street = currentStreet;
+  const view = bgLayer;
+  const clears = worldClears;
   const giant = giantForStreet(currentStreet);
   // The street's regional shrine (js/shrine-variants.js; QA &shrineregion=base|firebog|ix|uralia).
   const variant = shrineVariantFor(currentStreet, giant.id, engine.param('shrineregion') || '');
-  await ensureShrineTextures(giant.id, variant.region);
-  // G1208: the street it was for was replaced while its art loaded.
-  if (stale()) return null;
+  // G1208: the street it was for was replaced (or cleared) while its art loaded.
+  const gone = () => stale() || currentStreet !== street || bgLayer !== view || worldClears !== clears;
+  const waiting = { classId: `npc_shrine_${giant.id}` };
+  pendingShrine = waiting;
+  const ready = await artWhenItArrives(() => ensureShrineTextures(giant.id, variant.region), {
+    gone,
+    warn: (err, attempt) => console.warn('shrine art', giant.id, variant.region, attempt, err?.message || err),
+  });
+  if (pendingShrine === waiting) pendingShrine = null;
+  if (!ready || gone()) return null;
   const frames = textures[shrineTextureKey(giant.id, 'open', variant.region)]?.frames;
   if (!frames?.length) return null;
   const points = placement ? [] : samplePlatformPoints(10);
