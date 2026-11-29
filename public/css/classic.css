@@ -1262,6 +1262,8 @@
 :root[data-ui="classic"] #verb-menu .verb-menu-head { display: flex; align-items: center; gap: calc(4 * var(--cu)); }
 :root[data-ui="classic"] #verb-menu .vm-titles { flex: 1; min-width: 0; }
 :root[data-ui="classic"] #verb-menu .vm-cost { display: inline-flex; align-items: center; gap: 1px; color: var(--c-classic-offline); font: var(--fs-classic-count)/var(--lh-none) var(--font-classic-body); }
+/* A lift's "8 for sale" (an apartment tower, js/ui/context-menu.js count): apart from the floor's name, in the count's grey. */
+:root[data-ui="classic"] #game-root .ctx-menu .vm-count { margin-inline-start: calc(14 * var(--cu)); color: var(--c-classic-offline); font: var(--fs-classic-count)/var(--lh-none) var(--font-classic-body); }
 :root[data-ui="classic"] #verb-menu .vm-detail { margin: calc(3 * var(--cu)) calc(5 * var(--cu)) 0; font: var(--fs-classic-count)/var(--lh-snug) var(--font-classic-body); color: var(--c-classic-text); }
 :root[data-ui="classic"] #verb-menu .vm-detail.bad { color: var(--c-classic-disabled); }
 :root[data-ui="classic"] #verb-menu .verb-menu-hint { display: none; }

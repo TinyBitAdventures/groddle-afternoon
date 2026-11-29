@@ -28,8 +28,8 @@ import {
 import { GIANTS } from '../public/js/shrines.js?v=252936ba';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ab001413';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=401d994d';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=215f7d8a';
-import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=26a25738';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=f7178f2c';
+import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=1a7d92aa';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=c4de1a3c';
 
 const here = dirname(fileURLToPath(import.meta.url));

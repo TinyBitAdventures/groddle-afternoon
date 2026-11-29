@@ -30,11 +30,11 @@ import {
   normalizeList,
 } from '../public/js/buddies.js?v=81cadb4b';
 import { createMinnAccount } from '../public/js/minn-account.js?v=22014c55';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=c472e810';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=0f6b858c';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=b8ea30df';
 import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=88f1905c';
-import { FEATURES } from '../public/js/features/index.js?v=b6f7f886';
+import { FEATURES } from '../public/js/features/index.js?v=c8825216';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

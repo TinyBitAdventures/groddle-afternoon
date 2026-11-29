@@ -34,9 +34,10 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=e25f
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { polCardTitle } from '../public/js/screen-fx.js?v=51bd1c93';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=af405fed';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=27e04e30';
 import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=9a8cb719';
 import { Display, fakePixi } from './fake-scene.js';
+import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -318,6 +319,12 @@ describe('the lift', () => {
     assert.equal(quarterFeature.liftArmNote(GT_LOBBY, engine), null, 'the lobby has no doors');
     assert.equal(apartmentQuarterAt(GT_LOBBY)?.tower, 'gregarious');
     assert.ok(/liftArmNote/.test(readFileSync(join(root, 'public/game.js'), 'utf8')), 'the lift menu asks for it');
+    // The lift menu's rows carry the note on their right (verbRowInner count), the tip says it too.
+    const rows = signpostArmRows([{ board: { key: 1, label: { text: 'Gregarious Towers, floor 3' } } }, { board: { key: 2, label: { text: 'Gregarious Towers' } } }], { count: (b) => (b.key === 1 ? '8 for sale' : '') });
+    assert.deepEqual(rows.map((r) => [r.label, r.count || '', r.tip]), [
+      ['Gregarious Towers, floor 3', '8 for sale', 'Take this road to Gregarious Towers, floor 3 (8 for sale)'],
+      ['Gregarious Towers', '', 'Take this road to Gregarious Towers'],
+    ]);
   });
 
   it('the home card names the door it went through', () => {

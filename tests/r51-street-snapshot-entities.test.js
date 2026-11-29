@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STREET_DRAWN, STREET_ENTITY_KINDS, markStreetEntity, streetEntityRows } from '../public/js/street-render.js?v=4e627eea';
 import { doorArt } from '../public/js/door-view.js?v=fa9b1d28';
-import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=142b69b4';
+import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=3aa9ae81';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
