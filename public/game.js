@@ -1145,7 +1145,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=70ce7d
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=94d95a62';
+import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=1059d797';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1214,7 +1214,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=fed2f161';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=e7d09b35';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=532ee1e2';
@@ -31460,7 +31460,9 @@ function updateSkillChrome(now = Date.now()) {
   const chip = document.getElementById('study-chip');
   const active = getActiveStudy(skillState, now);
   if (!active) {
-    button.textContent = 'Skills';
+    const ready = availableSkillCount(now);
+    paintStudyRow(button, { name: 'Skills', detail: ready > 0 ? `${ready} available` : '' });
+    button.setAttribute('aria-label', 'Skills');
     button.title = 'Skills (K)';
     button.classList.remove('is-studying');
     if (chip) delete chip.dataset.progress;
@@ -31470,12 +31472,41 @@ function updateSkillChrome(now = Date.now()) {
   const def = getSkillCatalog()[active.classTsid];
   const remaining = formatStudyTime(active.remainingSeconds);
   const name = skillTitle(def) || def?.name || active.classTsid;
-  button.textContent = `Study · ${remaining}`;
+  paintStudyRow(button, { name: 'Study', time: remaining, detail: name, progress: active.progress });
+  // Its name stays the words it always read (the Modern row's skill name is drawn by style.css).
+  button.setAttribute('aria-label', `Study · ${remaining}`);
   button.title = `${name}: ${remaining} remaining`;
   button.classList.add('is-studying');
   // PHONEBAR: the phone's Menu button rings this share (js/ui/topbar.js installPhoneRows).
   if (chip) chip.dataset.progress = String(Math.round(active.progress * 1000) / 1000);
   if (chip) paintStudyChip(chip, active.classTsid, name, remaining);
+}
+
+/**
+ * The Menu's Skills row: its words read as before ("Skills", "Study · 11h 16m"), and MENU822's Modern
+ * study row draws the skill's name (data-detail) and a progress bar (--study-progress) beside them
+ * (style.css); Classic shows only the words.
+ */
+function paintStudyRow(button, { name, time = '', detail = '', progress = null }) {
+  let nameEl = button.querySelector(':scope > .menu-study-name');
+  if (!nameEl) {
+    button.textContent = '';
+    nameEl = document.createElement('span');
+    nameEl.className = 'menu-study-name';
+    const timeEl = document.createElement('span');
+    timeEl.className = 'menu-study-time';
+    const meter = document.createElement('span');
+    meter.className = 'menu-study-meter';
+    meter.setAttribute('aria-hidden', 'true');
+    button.append(nameEl, timeEl, meter);
+  }
+  const timeEl = button.querySelector(':scope > .menu-study-time');
+  if (nameEl.textContent !== name) nameEl.textContent = name;
+  const words = time ? ` · ${time}` : '';
+  if (timeEl.textContent !== words) timeEl.textContent = words;
+  if (timeEl.dataset.detail !== detail) timeEl.dataset.detail = detail;
+  if (Number.isFinite(progress)) button.style.setProperty('--study-progress', String(Math.round(progress * 1000) / 1000));
+  else button.style.removeProperty('--study-progress');
 }
 
 /** How many skills can be learned now (the Skills panel's "ready"), counted at most every 5 s. */
@@ -38165,7 +38196,7 @@ async function main() {
   installFocusReturn(document);
   // PHONE ZOOM: on a phone the bar's Zoom slider moves the phone's close-up level (js/world-zoom.js).
   const hudZoom = TOUCH_PHONE ? phoneZoom : { get: worldZoom, set: setWorldZoom, onChange: onZoomChange, fixed: zoomFixed, onFixedChange: onZoomFixedChange };
-  installTopBar(document, {
+  const topBar = installTopBar(document, {
     audio: { levels: () => ({ ...audioLevels }), setLevel: setAudioLevel, otherMusic: { get: () => otherMusic, set: setOtherMusic }, background: backgroundSound },
     zoom: hudZoom,
     nightTint,
@@ -38179,10 +38210,12 @@ async function main() {
     onImagination: () => (modernUi() && imaginationHub ? imaginationHub.toggle() : document.getElementById('img-btn')?.click()),
     onMail: () => { if (state.started) openMailboxPanel(); },
     onPlayerCard: () => document.getElementById('player-menu-btn')?.click(),
+    // MENU822: the Modern Menu's Player card shows your own face.
+    avatarPortrait: ownerPortraitUrl,
   });
   packRow.install();
   installPhoneLayout();
-  installInterfaceSettings({ engine, avatarPortrait: ownerPortraitUrl });
+  installInterfaceSettings({ engine, avatarPortrait: ownerPortraitUrl, settings: topBar?.settings || null });
   // #745: the Menu's What's new row and its window, which opens only when asked (also from the loading card).
   installWhatsNewWindow();
   document.querySelector('.top-actions')?.addEventListener('click', () => {

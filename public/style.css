@@ -16258,3 +16258,225 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"] #enter-chooser .feed-picker-card > .feed-picker-grid { flex: 0 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :root.phone-layout[data-ui="modern"] #enter-chooser .verb-menu-hint { display: none; }
 /* === end PHONE LAYOUT === */
+
+/* === MENU822 (lane menuk) === */
+/* Report #822 (Austin 2026-11-29: "I like the redesign"; the approved mock is the spec): the Modern Menu
+   always fits the window (a max-height at every size, its own scroll), frequent things first (the study
+   row with its progress, icon tiles), then You and Social and trade as two short lists, and a footer with
+   Settings and the account. js/ui/topbar.js installMenu moves the same rows into the .menu-section boxes
+   (MODERN_MENU_ROWS); the Classic groups stay in the list, hidden here (Classic draws them as before).
+   Icons: Tiny Speck's client UI art and item icons, and line icons drawn for the Menu (tools/menu-icons). */
+[data-ui="modern"] .more-list .menu-group:not(.menu-section) { display: none !important; }
+[data-ui="modern"] .top-bar .more-list {
+  width: 400px; align-content: start;
+  max-height: calc(100dvh - var(--hud-h) - 16px - 80px - var(--safe-t) - var(--safe-b));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+[data-ui="modern"] .more-list .menu-section { padding: 0; }
+[data-ui="modern"] .more-list :is([data-menu-group="m-study"], [data-menu-group="m-tiles"], [data-menu-group="m-foot"]) { grid-column: 1 / -1; }
+[data-ui="modern"] .more-list [data-menu-group="m-study"] { gap: var(--space-1); margin-bottom: var(--space-2); }
+[data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { margin-bottom: var(--space-1); border-bottom: 1px solid var(--border); }
+/* Solo has no Social and trade: You spreads over both columns. */
+[data-ui="modern"] .more-list[data-menu-solo] [data-menu-group="m-you"]:not([hidden]) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-2); }
+[data-ui="modern"] .more-list[data-menu-solo] [data-menu-group="m-you"] > :is(.menu-group-label, .menu-currants) { grid-column: 1 / -1; }
+
+/* Icons: one picture left of each row's words (20 px), above a tile's (24 px). */
+[data-ui="modern"] .top-bar .more-list .menu-section > :is(button, a[href]) {
+  padding-left: 36px; background-image: var(--menu-icon, none); background-repeat: no-repeat;
+  background-position: left 8px center; background-size: 20px auto;
+}
+[data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn) { --menu-icon: url("assets/ui/menu/study.svg"); }
+[data-ui="modern"] .more-list #img-btn { --menu-icon: url("assets/ui/menu/upgrades.svg"); }
+[data-ui="modern"] .more-list :is(#projects-btn, #menu-featured-btn) { --menu-icon: url("assets/ui/menu/projects.svg"); }
+[data-ui="modern"] .more-list #feat-btn { --menu-icon: url("assets/sprites/feat_badge_small.webp"); }
+[data-ui="modern"] .more-list #encyclopedia-btn { --menu-icon: url("assets/classic/skill_book_small.webp"); }
+[data-ui="modern"] .more-list #stuck-btn { --menu-icon: url("assets/classic/help_icon.webp"); }
+[data-ui="modern"] .more-list #menu-quest-btn { --menu-icon: url("assets/ui/quest-book.webp"); }
+[data-ui="modern"] .more-list #menu-make-btn { --menu-icon: url("assets/ui/menu/make.svg"); }
+[data-ui="modern"] .more-list #menu-map-btn { --menu-icon: url("assets/classic/map_icon.webp"); }
+[data-ui="modern"] .more-list #menu-mail-btn { --menu-icon: url("assets/ui/menu/mail.svg"); }
+[data-ui="modern"] .more-list #menu-imagination-btn { --menu-icon: url("assets/ui/menu/imagination.webp"); }
+[data-ui="modern"] .more-list #menu-sound-btn { --menu-icon: url("assets/classic/audio_sfx.webp"); }
+[data-ui="modern"] .more-list #menu-camera-btn { --menu-icon: url("assets/ui/menu/camera.svg"); }
+[data-ui="modern"] .more-list #player-card-btn { --menu-icon: url("assets/ui/menu/account.svg"); }
+[data-ui="modern"] .more-list #achieve-btn { --menu-icon: url("assets/ui/menu/badges.svg"); }
+[data-ui="modern"] .more-list #buffs-btn { --menu-icon: url("assets/sprites/icons/spinach@3x.webp"); }
+[data-ui="modern"] .more-list #avatar-btn { --menu-icon: url("assets/ui/menu/look.svg"); }
+[data-ui="modern"] .more-list #home-btn { --menu-icon: url("assets/ui/menu/home.webp"); }
+[data-ui="modern"] .more-list #snaps-btn { --menu-icon: url("assets/sprites/icons/camera@3x.webp"); }
+[data-ui="modern"] .more-list #buddies-btn { --menu-icon: url("assets/ui/menu/buddies.svg"); }
+[data-ui="modern"] .more-list #groups-btn { --menu-icon: url("assets/ui/menu/groups.svg"); }
+[data-ui="modern"] .more-list #auctions-btn { --menu-icon: url("assets/ui/menu/auctions.webp"); }
+[data-ui="modern"] .more-list #trade-request-btn { --menu-icon: url("assets/ui/menu/trade.webp"); }
+[data-ui="modern"] .more-list #keys-btn { --menu-icon: url("assets/ui/menu/keys.webp"); }
+[data-ui="modern"] .more-list #settings-btn { --menu-icon: url("assets/ui/menu/settings.svg"); }
+[data-ui="modern"] .more-list #whats-new-btn { --menu-icon: url("assets/ui/menu/whatsnew.webp"); }
+[data-ui="modern"] .more-list #support-btn { --menu-icon: url("assets/ui/menu/support.webp"); }
+[data-ui="modern"] .more-list #switch-character-btn { --menu-icon: url("assets/ui/menu/switch.svg"); }
+[data-ui="modern"] .more-list #signout-btn { --menu-icon: url("assets/ui/menu/signout.svg"); }
+[data-ui="modern"] .more-list #multiplayer-btn { --menu-icon: url("assets/ui/menu/multiplayer.svg"); }
+[data-ui="modern"] .more-list #account-btn { --menu-icon: url("assets/ui/menu/backup.svg"); }
+[data-ui="modern"] .more-list #phone-page-btn { --menu-icon: url("assets/ui/menu/phone.svg"); }
+/* Online, Account (email, password, name) is in Settings, Account; the footer keeps Switch character and Sign out. */
+:root[data-mode="multiplayer"][data-ui="modern"] .more-list #account-btn { display: none; }
+/* The Player card: your own face (topbar.js installMenuFace), the head of your avatar in a circle. */
+[data-ui="modern"] .top-bar .more-list #player-card-btn[data-menu-face] { padding-left: var(--space-2); background-image: none; }
+[data-ui="modern"] .more-list #player-card-btn[data-menu-face]::before {
+  content: "" / ""; flex: none; order: -1; width: 22px; height: 22px; margin-left: -1px; border-radius: var(--radius-round);
+  background: var(--menu-face) 28% 33% / 190% auto no-repeat, var(--surface-sunken); box-shadow: 0 0 0 1px var(--border);
+}
+
+/* The study row: the skill's name, the time left and a progress bar, on the accent's soft wash. */
+[data-ui="modern"] .top-bar .more-list [data-menu-group="m-study"] > :is(#skills-btn, #menu-study-btn) {
+  display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 2px var(--space-3);
+  min-height: 46px; padding: var(--space-2) var(--space-3) var(--space-2) 46px; border-radius: var(--radius-m);
+  background-color: var(--accent-soft); background-size: 26px auto; background-position: left 10px center; color: var(--accent);
+}
+[data-ui="modern"] .top-bar .more-list [data-menu-group="m-study"] > :is(#skills-btn, #menu-study-btn):is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--accent) 16%, var(--surface-raised)); }
+[data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn) .menu-study-name { grid-column: 1 / 3; grid-row: 1; font-size: var(--fs-base); font-weight: var(--fw-heavy); }
+[data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn) :is(.menu-study-time, .menu-study-detail) {
+  grid-column: 1; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-muted); font-size: var(--fs-sm); font-weight: var(--fw-bold);
+}
+[data-ui="modern"] .more-list #skills-btn .menu-study-time::before { content: attr(data-detail); }
+[data-ui="modern"] .more-list #skills-btn .menu-study-time:empty:not([data-detail]),
+[data-ui="modern"] .more-list #skills-btn .menu-study-time[data-detail=""]:empty { display: none; }
+/* A phone: the study row is #menu-study-btn (Skills stays out, as before), its words without the list's dot. */
+:root.touch-phone[data-ui="modern"] .top-bar .more-list [data-menu-group="m-study"] > #skills-btn { display: none; }
+:root.touch-phone[data-ui="modern"] .more-list [data-menu-group="m-study"] #menu-study-btn .menu-study-detail:not(:empty)::before { content: none; }
+.menu-study-meter { display: none; }
+[data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn)[style*="--study-progress"] .menu-study-meter {
+  display: block; grid-column: 2; grid-row: 2; height: 5px; border-radius: var(--radius-pill); overflow: hidden;
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / calc(var(--study-progress, 0) * 100%) 100% no-repeat, color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
+}
+[data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn)[data-key]::after { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+[data-ui="modern"] .more-list [data-menu-group="m-study"] > :is(#menu-featured-btn, #menu-update-btn) { border-radius: var(--radius-m); }
+
+/* The tiles: the frequent actions, five across (four on a phone). */
+[data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); padding-bottom: var(--space-2); }
+[data-ui="modern"] .top-bar .more-list [data-menu-group="m-tiles"] > :is(button, a[href]) {
+  position: relative; flex-direction: column; justify-content: center; gap: 0; min-height: 62px; padding: 34px 2px 6px;
+  border-radius: var(--radius-m); font-size: var(--fs-sm); line-height: var(--lh-tight); text-align: center;
+  background-position: center 9px; background-size: 24px auto;
+}
+[data-ui="modern"] .more-list [data-menu-group="m-tiles"] > [data-key]::after { position: absolute; top: 4px; right: 4px; margin: 0; }
+[data-ui="modern"] .more-list [data-menu-group="m-tiles"] .menu-row-count { position: absolute; top: 4px; left: calc(50% + 7px); min-width: 16px; height: 16px; padding: 0 4px; font-size: var(--fs-2xs); }
+[data-ui="modern"] .more-list [data-menu-group="m-tiles"] #projects-btn .pj-dot { position: absolute; top: 8px; left: calc(50% + 10px); width: 8px; height: 8px; margin: 0; box-shadow: 0 0 0 2px var(--surface-raised); }
+:root.phone-layout[data-ui="modern"] .more-list [data-menu-group="m-tiles"] #menu-quest-btn[data-count]::after {
+  content: attr(data-count) / ""; position: absolute; top: 4px; left: calc(50% + 7px); display: inline-grid; place-items: center; box-sizing: border-box;
+  min-width: 16px; height: 16px; margin: 0; padding: 0 4px; border-radius: var(--radius-pill); background: var(--danger); color: var(--c-white);
+  font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: var(--lh-none);
+}
+
+/* The footer: Settings, What's new and Support the game, then the account rows, quieter. */
+[data-ui="modern"] .more-list [data-menu-group="m-foot"]:not([hidden]) {
+  display: flex; flex-flow: row wrap; gap: 2px; margin: var(--space-2) calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+  padding: var(--space-2); background: var(--surface); border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-l) var(--radius-l);
+}
+[data-ui="modern"] .more-list [data-menu-group="m-foot"]::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+[data-ui="modern"] .top-bar .more-list [data-menu-group="m-foot"] > :is(button, a[href]) { width: auto; flex: 0 1 auto; padding-left: 32px; padding-right: var(--space-2); background-position: left 7px center; font-size: var(--fs-sm); }
+[data-ui="modern"] .top-bar .more-list [data-menu-group="m-foot"] > :is(#phone-page-btn, #switch-character-btn, #signout-btn, #multiplayer-btn, #account-btn) { order: 2; color: var(--text-muted); }
+[data-ui="modern"] .more-list [data-menu-group="m-foot"] > [data-key]::after { margin-left: var(--space-2); }
+
+/* A phone: the Menu is a bottom sheet in the layout's room (js/ui/phone-layout.js), with a grab handle,
+   44 px rows, the tiles four across and Social and trade under You. */
+:root.touch-phone[data-ui="modern"] .top-bar .more-list { grid-template-columns: 1fr; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; padding-top: 14px; }
+:root.touch-phone[data-ui="modern"] .top-bar .more-list::before {
+  content: "" / ""; position: absolute; top: 5px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: var(--radius-pill); background: var(--border-strong);
+}
+:root.touch-phone[data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+:root.touch-phone[data-ui="modern"] .top-bar .more-list [data-menu-group="m-tiles"] > :is(button, a[href]) { min-height: 72px; background-color: var(--surface); font-size: var(--fs-md); }
+:root.touch-phone[data-ui="modern"] .more-list :is([data-menu-group="m-you"], [data-menu-group="m-social"]):not([hidden]) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-2); }
+:root.touch-phone[data-ui="modern"] .more-list :is([data-menu-group="m-you"], [data-menu-group="m-social"]) > :is(.menu-group-label, .menu-currants) { grid-column: 1 / -1; }
+:root.touch-phone[data-ui="modern"] .top-bar .more-list .menu-section > :is(button, a[href]) { font-size: var(--fs-base); }
+:root.touch-phone[data-ui="modern"] .top-bar .more-list [data-menu-group="m-foot"] > :is(button, a[href]) { flex: 1 1 45%; min-height: 44px; }
+:root.touch-phone[data-ui="modern"] .more-list [data-menu-group="m-foot"] { margin-bottom: calc(-1 * var(--space-2) - var(--safe-b)); padding-bottom: calc(var(--space-2) + var(--safe-b)); border-radius: 0; }
+@media (max-height: 500px) and (orientation: landscape) {
+  :root.touch-phone[data-ui="modern"] .top-bar .more-list { grid-template-columns: 1fr 1fr; }
+  :root.touch-phone[data-ui="modern"] .more-list :is([data-menu-group="m-you"], [data-menu-group="m-social"]):not([hidden]) { grid-column: auto; }
+  :root.touch-phone[data-ui="modern"] .more-list[data-menu-solo] [data-menu-group="m-you"]:not([hidden]) { grid-column: 1 / -1; }
+  :root.touch-phone[data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  :root.touch-phone[data-ui="modern"] .top-bar .more-list [data-menu-group="m-tiles"] > :is(button, a[href]) { min-height: 62px; }
+}
+
+/* SETTINGS (js/ui/settings-window.js): the one Settings window, tabbed, on the game's cream. */
+.settings-shade { position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: var(--space-5); background: var(--scrim); }
+.settings-shade[hidden] { display: none; }
+.settings-window {
+  width: min(470px, 100%); max-height: calc(100dvh - 48px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-3);
+  font: var(--fw-regular) var(--fs-md)/var(--lh-normal) var(--font-round);
+}
+.settings-handle { width: 40px; height: 5px; margin: var(--space-2) auto 0; border-radius: var(--radius-pill); background: var(--border-strong); }
+.settings-head { display: flex; align-items: center; gap: var(--space-3); padding: 14px 16px 8px; }
+.settings-head h2 { margin: 0; color: var(--text); font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
+.settings-icon { width: 24px; height: 24px; flex: none; background: url("assets/ui/menu/settings.svg") center / contain no-repeat; }
+.settings-head .kcap {
+  display: inline-grid; place-items: center; box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 3px;
+  color: var(--text-muted); background: var(--surface-sunken); border: 1px solid var(--border-strong); border-radius: var(--radius-xs);
+  font-size: var(--fs-xs); font-weight: var(--fw-heavy); line-height: var(--lh-none);
+}
+.settings-close { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text-muted); font-size: var(--fs-2xl); line-height: var(--lh-none); cursor: pointer; }
+.settings-close:hover { background: var(--surface-hover); }
+.settings-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.settings-tabs [role="tab"] { padding: 9px 12px 8px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--text-muted); font: inherit; font-weight: var(--fw-heavy); white-space: nowrap; cursor: pointer; }
+.settings-tabs [role="tab"][aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.settings-tabs [role="tab"][hidden] { display: none; }
+.settings-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 10px; }
+.settings-panel[hidden] { display: none; }
+.settings-window .set-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.settings-window .set-row:last-child { border-bottom: 0; }
+.settings-window .set-row[hidden] { display: none; }
+.settings-window .set-title { color: var(--text); font-size: var(--fs-base); font-weight: var(--fw-heavy); }
+.settings-window .set-hint, .settings-window .set-note { grid-column: 1; color: var(--text-muted); font-size: var(--fs-sm); font-weight: var(--fw-regular); line-height: var(--lh-snug); }
+.settings-window .set-note[hidden] { display: none; }
+.settings-window .set-row > .set-ctl { grid-column: 2; grid-row: 1 / span 2; }
+.settings-window .set-row.wide { grid-template-columns: minmax(0, 1fr); }
+.settings-window .set-row.wide > .set-ctl { grid-column: 1; grid-row: auto; }
+.settings-window .set-switch {
+  appearance: none; -webkit-appearance: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: var(--radius-pill);
+  background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer; transition: background var(--motion-fast) var(--ease-out);
+}
+.settings-window .set-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--radius-round);
+  background: var(--c-white); box-shadow: var(--shadow-1); transition: transform var(--motion-fast) var(--ease-out);
+}
+.settings-window .set-switch:checked { background: var(--accent); box-shadow: none; }
+.settings-window .set-switch:checked::after { transform: translateX(16px); }
+.settings-window .set-segs { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-m); }
+.settings-window .set-segs button { padding: 6px 12px; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text-muted); font: inherit; font-weight: var(--fw-heavy); cursor: pointer; }
+.settings-window .set-segs button[aria-pressed="true"] { background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-1); }
+.settings-window .set-range { display: grid; gap: 2px; }
+.settings-window .set-range input { width: 100%; margin: 4px 0 0; accent-color: var(--accent); }
+.settings-window .set-ends { display: flex; justify-content: space-between; color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+/* The Zoom slider is the top bar's (topbar.js zoomSlider), laid out as a wide row here. */
+.settings-window .set-row.set-zoom { grid-template-columns: minmax(0, 1fr) auto; }
+.settings-window .set-zoom > label { grid-row: 1; font-size: var(--fs-base); font-weight: var(--fw-heavy); }
+.settings-window .set-zoom > input { grid-column: 1 / -1; width: 100%; margin: 4px 0 0; accent-color: var(--accent); }
+.settings-window .set-zoom > :is(.hud-zoom-ends, .hud-zoom-keys) { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0; color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+.settings-window .set-zoom > .hud-zoom-keys { display: block; font-size: var(--fs-sm); font-weight: var(--fw-regular); }
+.settings-window .set-zoom > output { grid-column: 2; grid-row: 1; justify-self: end; color: var(--text); font-weight: var(--fw-bold); }
+.settings-window .set-zoom[data-zoom-fixed] input { opacity: 0.45; cursor: not-allowed; }
+.settings-window .set-link { display: inline-flex; align-items: center; gap: var(--space-2); padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); color: var(--text); font: inherit; font-weight: var(--fw-heavy); cursor: pointer; }
+.settings-window .set-link:hover { background: var(--surface-hover); }
+.settings-window .set-link-icon { width: 18px; height: 18px; flex: none; background: center / contain no-repeat; }
+.settings-window .set-link-icon[data-icon="account"] { background-image: url("assets/ui/menu/account.svg"); }
+.settings-window .set-link-icon[data-icon="switch"] { background-image: url("assets/ui/menu/switch.svg"); }
+.settings-window .set-link-icon[data-icon="signout"] { background-image: url("assets/ui/menu/signout.svg"); }
+.settings-window .set-link-icon[data-icon="multiplayer"] { background-image: url("assets/ui/menu/multiplayer.svg"); }
+.settings-window .set-link-icon[data-icon="backup"] { background-image: url("assets/ui/menu/backup.svg"); }
+.settings-foot { display: flex; align-items: center; gap: var(--space-4); padding: 10px 16px 14px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.settings-done {
+  margin-left: auto; padding: 8px 18px; border: 0; border-radius: var(--radius-m); cursor: pointer; font: inherit; font-weight: var(--fw-heavy);
+  color: var(--text-inverse); background: linear-gradient(180deg, var(--c-orange-76), var(--c-orange-68)); box-shadow: 0 2px 0 var(--c-orange-57);
+}
+.settings-window :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* A phone: a bottom sheet the screen's width, inside the home indicator. */
+:root.touch-phone .settings-shade { place-items: end stretch; padding: calc(var(--space-4) + var(--safe-t)) 0 0; }
+:root.touch-phone .settings-window { width: 100%; max-height: calc(100dvh - 24px - var(--safe-t)); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border-bottom: 0; }
+:root.touch-phone .settings-foot { padding-bottom: calc(14px + var(--safe-b)); }
+:root.touch-phone .settings-window :is(.set-segs button, .set-link) { min-height: 40px; }
+@media (prefers-reduced-motion: reduce) {
+  .settings-window :is(.set-switch, .set-switch::after) { transition: none; }
+}
+/* === end MENU822 === */

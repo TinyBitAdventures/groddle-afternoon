@@ -429,7 +429,7 @@ describe('the offer on an upright phone (G926, #455)', () => {
     assert.match(portrait, /\.more-list #menu-update-btn:not\(\[hidden\]\) \{ display: flex;/);
     assert.match(portrait, /\.more-menu:has\(#menu-update-btn:not\(\[hidden\]\)\) #more-btn::before \{ content: '';/, 'a dot on the Menu');
     assert.match(src, /^#menu-update-btn \{ display: none; \}$/m, 'off a phone held upright the row never shows');
-    const { menuRowFor } = await import('../public/js/ui/topbar.js?v=94d95a62');
+    const { menuRowFor } = await import('../public/js/ui/topbar.js?v=1059d797');
     assert.deepEqual(menuRowFor('menu-update-btn', { phone: true }), { group: 'now', rank: -1 });
   });
 });

@@ -32,6 +32,7 @@ import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=1872379
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=36d17f30';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=845a40b2';
+import { createSettingsWindow } from './settings-window.js?v=af4e6eb0';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([
@@ -102,7 +103,73 @@ export const MENU_ROWS = Object.freeze({
   // mail, friends) without forgetting that this device opens the game.
   'phone-page-btn': { group: 'settings', rank: 2.5 },
   'signout-btn': { group: 'settings', rank: 3 },
+  // MENU822: the Modern Menu's Settings row (js/ui/settings-window.js); Classic hides it (its `,` opens Preferences).
+  'settings-btn': { group: 'settings', rank: -1, key: ',' },
 });
+
+/**
+ * MENU822 (report #822, Austin 2026-11-29: "I like the redesign"): the Modern Menu's own layout. The
+ * rows, their ids, handlers and key caps stay the ones above (Classic keeps MENU_GROUPS as it is); in
+ * Modern installMenu moves them into these sections instead: the study row with its progress, icon
+ * tiles for the frequent actions, You, Social and trade, and a footer with Settings and the account.
+ * The old Settings group's controls live in the Settings window there (js/ui/settings-window.js).
+ */
+export const MODERN_MENU_SECTIONS = Object.freeze([
+  { id: 'm-study', label: 'Study' },
+  { id: 'm-tiles', label: 'Often' },
+  { id: 'm-you', label: 'You', shown: true },
+  { id: 'm-social', label: 'Social and trade', shown: true },
+  { id: 'm-foot', label: 'Settings and account' },
+]);
+
+/**
+ * Each row's Modern place: { section, rank }. `section: null` keeps the row in the old Settings group,
+ * which Modern does not show (the Interface switch: a Modern | Classic choice in Settings now). The
+ * tiles hold every frequent action in one order; a computer shows only those not on its bar.
+ */
+export const MODERN_MENU_ROWS = Object.freeze({
+  'menu-update-btn': { section: 'm-study', rank: -1 },
+  'skills-btn': { section: 'm-study', rank: 0 },
+  'menu-study-btn': { section: 'm-study', rank: 0.5 },
+  'menu-featured-btn': { section: 'm-study', rank: 1 },
+  'menu-quest-btn': { section: 'm-tiles', rank: 0 },
+  'menu-make-btn': { section: 'm-tiles', rank: 1 },
+  'menu-map-btn': { section: 'm-tiles', rank: 2 },
+  'menu-mail-btn': { section: 'm-tiles', rank: 3 },
+  'img-btn': { section: 'm-tiles', rank: 4 },
+  'projects-btn': { section: 'm-tiles', rank: 5 },
+  'feat-btn': { section: 'm-tiles', rank: 6 },
+  'encyclopedia-btn': { section: 'm-tiles', rank: 7 },
+  'stuck-btn': { section: 'm-tiles', rank: 8 },
+  'menu-imagination-btn': { section: 'm-tiles', rank: 9 },
+  'menu-sound-btn': { section: 'm-tiles', rank: 10 },
+  'menu-camera-btn': { section: 'm-tiles', rank: 11 },
+  'player-card-btn': { section: 'm-you', rank: 0 },
+  'achieve-btn': { section: 'm-you', rank: 1 },
+  'buffs-btn': { section: 'm-you', rank: 2 },
+  'avatar-btn': { section: 'm-you', rank: 3 },
+  'home-btn': { section: 'm-you', rank: 4 },
+  'snaps-btn': { section: 'm-you', rank: 5 },
+  'buddies-btn': { section: 'm-social', rank: 0 },
+  'groups-btn': { section: 'm-social', rank: 1 },
+  'auctions-btn': { section: 'm-social', rank: 2 },
+  'trade-request-btn': { section: 'm-social', rank: 3 },
+  'keys-btn': { section: 'm-social', rank: 4 },
+  'settings-btn': { section: 'm-foot', rank: 0 },
+  'whats-new-btn': { section: 'm-foot', rank: 1 },
+  'support-btn': { section: 'm-foot', rank: 2 },
+  'phone-page-btn': { section: 'm-foot', rank: 3 },
+  'switch-character-btn': { section: 'm-foot', rank: 4 },
+  'signout-btn': { section: 'm-foot', rank: 5 },
+  'multiplayer-btn': { section: 'm-foot', rank: 6 },
+  'account-btn': { section: 'm-foot', rank: 7 },
+  'interface-btn': { section: null, rank: 99 },
+});
+
+/** A row's Modern place (a row nobody listed goes last in You). */
+export function modernMenuRowFor(id) {
+  return MODERN_MENU_ROWS[id] || { section: 'm-you', rank: 99 };
+}
 
 /** The phone page row's words (installPhonePageRow). */
 export const PHONE_PAGE_LABEL = 'Phone page: reports, mail, friends';
@@ -675,17 +742,56 @@ function installMenu(doc) {
     list.append(box);
     groups.set(g.id, box);
   }
+  // MENU822: the Modern sections, made once; empty (and hidden) while Classic shows the groups above.
+  const sections = new Map();
+  for (const s of MODERN_MENU_SECTIONS) {
+    const box = doc.createElement('div');
+    box.className = 'menu-group menu-section';
+    box.dataset.menuGroup = s.id;
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', s.label);
+    if (s.shown) box.innerHTML = `<div class="menu-group-label" aria-hidden="true">${s.label}</div>`;
+    box.hidden = true;
+    list.append(box);
+    sections.set(s.id, box);
+  }
+  const modernSkin = () => doc.documentElement?.dataset?.ui === 'modern';
   const sync = () => {
     const onPhone = phoneBar(doc);
+    const modern = modernSkin();
+    // The skin's boxes first, in its order; the other skin's (empty) after them.
+    const order = modern ? [...sections.values(), ...groups.values()] : [...groups.values(), ...sections.values()];
+    const boxes = [...list.children].filter((c) => order.includes(c));
+    if (boxes.some((b, i) => b !== order[i])) for (const b of order) list.append(b);
     for (const btn of list.querySelectorAll(ROW)) {
       const row = menuRowFor(btn.id, { phone: onPhone });
-      if (btn.dataset.menuRank !== String(row.rank)) btn.dataset.menuRank = String(row.rank);
+      const there = modern ? modernMenuRowFor(btn.id) : null;
+      const rank = there?.section ? there.rank : row.rank;
+      if (btn.dataset.menuRank !== String(rank)) btn.dataset.menuRank = String(rank);
       if (row.key && btn.dataset.key !== row.key) btn.dataset.key = row.key;
       if (row.mod && btn.dataset.keyMod !== row.mod) btn.dataset.keyMod = row.mod;
-      const box = groups.get(row.group) || groups.get('world');
+      const box = (there?.section && sections.get(there.section)) || groups.get(row.group) || groups.get('world');
       if (btn.parentElement !== box) box.append(btn);
     }
-    for (const box of groups.values()) {
+    // The currants line (a narrow window) heads Me, or You in Modern.
+    const cur = doc.getElementById('menu-currants');
+    const curBox = modern ? sections.get('m-you') : groups.get('me');
+    if (cur && curBox && cur.parentElement !== curBox) {
+      const label = curBox.querySelector(':scope > .menu-group-label');
+      if (label) label.after(cur);
+      else curBox.prepend(cur);
+    }
+    // The Settings row is Modern's: Classic's Menu stays the 2012 one (its `,` opens Preferences).
+    const gear = doc.getElementById('settings-btn');
+    if (gear && gear.hidden === modern) gear.hidden = !modern;
+    if (modern) {
+      const solo = sections.get('m-social').querySelectorAll(':scope > :is(button, a[href])').length === 0;
+      if ((list.dataset.menuSolo === '1') !== solo) {
+        if (solo) list.dataset.menuSolo = '1';
+        else delete list.dataset.menuSolo;
+      }
+    }
+    for (const box of [...groups.values(), ...sections.values()]) {
       const rows = [...box.querySelectorAll(':scope > :is(button, a[href])')];
       const sorted = [...rows].sort((x, y) => Number(x.dataset.menuRank) - Number(y.dataset.menuRank));
       if (sorted.some((btn, i) => btn !== rows[i])) for (const btn of sorted) box.append(btn);
@@ -696,8 +802,9 @@ function installMenu(doc) {
   };
   sync();
   new MutationObserver(sync).observe(list, { childList: true, subtree: true });
-  // A phone switching skins moves Make and Mail between Now and World.
-  if (phone) new MutationObserver(sync).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-ui'] });
+  // A phone switching skins moves Make and Mail between Now and World; any skin switch swaps the
+  // Classic groups and the Modern sections (MENU822).
+  new MutationObserver(sync).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-ui'] });
   list.addEventListener('keydown', (e) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
     const rows = [...list.querySelectorAll(ROW + ', input[type="range"], input[type="radio"], input[type="checkbox"]')].filter((b) => b.getClientRects().length && !b.disabled);
@@ -1175,7 +1282,7 @@ function installPhoneRows(doc) {
     now.append(b);
     return b;
   };
-  const study = row('menu-study-btn', '<span class="menu-study-name">Skills</span><span class="menu-study-detail"></span>', () => doc.getElementById('skills-btn')?.click());
+  const study = row('menu-study-btn', '<span class="menu-study-name">Skills</span><span class="menu-study-detail"></span><span class="menu-study-meter" aria-hidden="true"></span>', () => doc.getElementById('skills-btn')?.click());
   const soundRow = row('menu-sound-btn', '<span>Sound</span><span class="menu-row-note" hidden>Off</span>', () => sound?.click());
   const ring = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
   ring.setAttribute('class', 'menu-study-ring');
@@ -1204,6 +1311,9 @@ function installPhoneRows(doc) {
     if (soundRow.hidden === on) soundRow.hidden = !on;
     const share = learning ? Number(chip.dataset.progress) : NaN;
     const showRing = learning && Number.isFinite(share);
+    // MENU822: the Modern study row's progress bar (style.css).
+    if (showRing) study.style.setProperty('--study-progress', String(share));
+    else study.style.removeProperty('--study-progress');
     if (showRing) ring.querySelector('.msr-fill').setAttribute('stroke-dasharray', ringDash(share));
     if (showRing) more.dataset.studyRing = '';
     else delete more.dataset.studyRing;
@@ -1745,5 +1855,66 @@ export function installTopBar(doc, opts = {}) {
   doc.getElementById('imagination-btn')?.addEventListener('click', () => opts.onImagination?.());
   doc.getElementById('mail-btn')?.addEventListener('click', () => opts.onMail?.());
   doc.getElementById('player-card-btn')?.addEventListener('click', () => opts.onPlayerCard?.());
-  return { hideTip: tips.hide };
+  const settings = installSettingsRow(doc, opts);
+  installMenuFace(doc, opts.avatarPortrait);
+  return { hideTip: tips.hide, settings };
+}
+
+/**
+ * MENU822: the Modern Menu's Settings row (the footer's first, `,`) and the window it opens
+ * (js/ui/settings-window.js), on the same settings objects as the Menu's old Settings group.
+ */
+function installSettingsRow(doc, opts) {
+  const list = doc.getElementById('more-list');
+  const phone = Boolean(doc.documentElement?.classList?.contains('touch-phone'));
+  const keys = opts.zoom?.phone ? null : opts.zoomKeys;
+  const settings = createSettingsWindow(doc, {
+    zoomRow: opts.zoom ? () => zoomSlider(doc, opts.zoom, { id: 'settings-zoom', where: 'settings', className: 'hud-slider hud-zoom settings-zoom', keys }) : null,
+    nightTint: opts.nightTint,
+    streetMap: opts.streetMap,
+    zoomKeys: opts.zoomKeys,
+    bagPacking: opts.bagPacking,
+    audio: opts.audio,
+    phone,
+    labels: { zoomKeys: ZOOM_KEYS_LABEL },
+  });
+  if (list && !doc.getElementById('settings-btn')) {
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'settings-btn';
+    btn.className = 'chrome-btn';
+    btn.textContent = 'Settings';
+    btn.hidden = doc.documentElement?.dataset?.ui !== 'modern';
+    btn.addEventListener('click', () => settings.open());
+    list.append(btn);
+  }
+  return settings;
+}
+
+/**
+ * MENU822 (the report: "Player card: profile pic (face) of my actual character"): the Player card row's
+ * icon is your own avatar's head, from the still the home card and Classic's face draw (game.js
+ * ownerPortraitUrl), redrawn when the Look builder closes and as the Menu opens.
+ */
+function installMenuFace(doc, portrait) {
+  const row = doc.getElementById('player-card-btn');
+  if (!row || typeof portrait !== 'function') return;
+  let face = '';
+  const sync = async () => {
+    let url = '';
+    try { url = (await portrait()) || ''; } catch { url = ''; }
+    if (url === face) return;
+    face = url;
+    if (url) {
+      row.style.setProperty('--menu-face', `url("${url}")`);
+      row.dataset.menuFace = 'avatar';
+    } else {
+      row.style.removeProperty('--menu-face');
+      delete row.dataset.menuFace;
+    }
+  };
+  sync();
+  doc.getElementById('more-btn')?.addEventListener('click', sync);
+  const look = doc.getElementById('avatar-panel');
+  if (look && typeof MutationObserver === 'function') new MutationObserver(() => { if (look.hidden) sync(); }).observe(look, { attributes: true, attributeFilter: ['hidden'] });
 }

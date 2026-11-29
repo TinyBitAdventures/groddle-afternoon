@@ -64,7 +64,7 @@ describe('Classic top bar', () => {
   it('the face is your avatar: the game\'s own still, handed in by game.js', () => {
     const src = readFileSync(join(root, 'public/js/classic/classic-topbar.js'), 'utf8');
     assert.match(src, /avatarPortrait\(\)/);
-    assert.match(readFileSync(join(root, 'public/game.js'), 'utf8'), /installInterfaceSettings\(\{ engine, avatarPortrait: ownerPortraitUrl \}\);/);
+    assert.match(readFileSync(join(root, 'public/game.js'), 'utf8'), /installInterfaceSettings\(\{ engine, avatarPortrait: ownerPortraitUrl(?:, settings: [^}\n]+)? \}\);/);
     assert.match(readFileSync(join(root, 'public/css/classic.css'), 'utf8'), /\[data-classic-face="avatar"\]::after \{[^}]*var\(--classic-face\)/);
   });
 });

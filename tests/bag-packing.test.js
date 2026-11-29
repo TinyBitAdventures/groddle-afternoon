@@ -281,8 +281,11 @@ describe('Bag packing in Chrome at 1669x953', { skip: !chromium && 'no playwrigh
       };
       const choose = async (value) => {
         if (ui === 'modern') {
+          // MENU822: Modern's Bag packing is in the Settings window (the Menu's Settings row), Controls.
           await page.locator('#more-btn').click();
-          await page.locator(`[data-bag-packing-control="menu"] input[value="${value}"]`).check();
+          await page.locator('#settings-btn').click();
+          await page.locator('[data-settings-tab="controls"]').click();
+          await page.locator(`[data-bag-packing-control="settings"] button[data-value="${value}"]`).click();
           await page.keyboard.press('Escape');
         } else {
           await page.mouse.click(5, 5);
@@ -295,8 +298,10 @@ describe('Bag packing in Chrome at 1669x953', { skip: !chromium && 'no playwrigh
         let value = '';
         if (ui === 'modern') {
           await page.locator('#more-btn').click();
-          value = await page.locator('[data-bag-packing-control="menu"] input:checked').getAttribute('value');
-          await page.screenshot({ path: join(shots, `bag-packing-${ui}-menu-${value}.png`) }).catch(() => {});
+          await page.locator('#settings-btn').click();
+          await page.locator('[data-settings-tab="controls"]').click();
+          value = await page.locator('[data-bag-packing-control="settings"] button[aria-pressed="true"]').getAttribute('data-value');
+          await page.screenshot({ path: join(shots, `bag-packing-${ui}-settings-${value}.png`) }).catch(() => {});
           await page.keyboard.press('Escape');
         } else {
           await page.mouse.click(5, 5);

@@ -1909,6 +1909,10 @@
     "stand-in: name = 'ezc-room-stand-ins' if which == 'before' else": "made-maps",
     "stand-in: x 1640, with the street JSON of 51a268aa9d^ (the stand-ins)": "made-maps"
   },
+  "tools/menu-icons/build.mjs": {
+    "ours: * OURS set): a 24 px grid, the 2012 client's UI teal,": "menu822-line-icons",
+    "ours: * ours line icons drawn for the Menu where no Tiny": "menu822-line-icons"
+  },
   "tools/overlay-art/build.mjs": {
     "stand-in: // G251: the hand-drawn stand-ins swapped for the real": "hand-drawn-overlays"
   },
