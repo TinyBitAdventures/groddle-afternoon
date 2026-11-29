@@ -32,7 +32,7 @@
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { streetWithEdits, editsOn } from './zone.js?v=ce289eb1';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=9ab36ba7';
-import { createBuilderApi } from './api.js?v=9560d68f';
+import { createBuilderApi } from './api.js?v=60c5fe32';
 import { installNewArt } from './new-art.js?v=29f0b13e';
 import { loadDecoManifest } from '../street-render.js?v=9caae575';
 import * as textureUrls from '../textures.js?v=645f0344';

@@ -1,0 +1,190 @@
+/**
+ * COMMUNITY MAPS, phase A (research/coverage/community-maps-plan-2026-11-29.md 2.2-2.4): the level
+ * builder in player mode, at /maps/make/ (site src/MapsPages.php). One flag through the editor
+ * (js/builder/editor.js); the rules live here so the admin builder at /console/builder/ stays as it is.
+ *
+ * What player mode leaves out, and where the site refuses it again (BuilderOps' player allowlist):
+ * - new art (gz_, the intake form): library art only (deco-catalog.json, tinyspeck-cc0 rows);
+ * - ways in from shipped streets (edit.add, edit.remove), the hub and the hub map (hub.set,
+ *   hubmap.set): a player map keeps the reserved hub 899, named after the map;
+ * - roads out of the map: signpost arms (and doors) lead only to the map's own streets;
+ * - a copy of a shipped street made here: "Start from a street" asks the site (POST maps/drafts
+ *   {title, fork}), which copies it (MapFork) with the larger deco limit a fork keeps;
+ * - street keys (the CLI's names), made from the street's name instead;
+ * - the 2 s autosave and the 5 s poll: one writer, so it saves 10 s after the last change, or at
+ *   once on Save or Play, and never polls.
+ *
+ * Play-testing opens /play/?mapdraft=<id>&street=<key>[&streetx=&streety=] (js/builder/draft-play.js).
+ */
+import { streetRows } from './api.js?v=60c5fe32';
+import { hasBadWord } from '../word-filter.js?v=9a7a7ebb';
+
+/** The hub every player map sits in (plan 2.2; the schema's hubId is 1 to 4 digits). */
+export const PLAYER_HUB_ID = '899';
+/** A player map saves this long after the last change (plan 2.3). */
+export const PLAYER_IDLE_MS = 10000;
+/** Ops a player map never sends (the site refuses them too). */
+export const PLAYER_REFUSED_OPS = Object.freeze(['edit.add', 'edit.remove', 'hub.set', 'hubmap.set']);
+/** The players' editor page. */
+export const MAPS_MAKE_PATH = '/maps/make/';
+/** A map's title: 1 to 48 characters (site PlayerMaps::TITLE_MAX). */
+export const TITLE_MAX = 48;
+/** Library art's origin (zone.js libraryAsset). */
+const LIBRARY_ORIGIN = 'tinyspeck-cc0';
+
+const WORDS = Object.freeze({
+  'edit.add': 'Community maps stay on their own: they cannot add a way in on Tiny Speck\'s streets.',
+  'edit.remove': 'Community maps stay on their own: they cannot add a way in on Tiny Speck\'s streets.',
+  'hub.set': 'A community map keeps its own hub.',
+  'hubmap.set': 'A community map keeps its own hub.',
+  art: 'Community maps use art from the deco library only.',
+  out: 'That road leads out of the map. Signposts in a community map lead only to the map\'s own streets.',
+  title: `Give the map a title of up to ${TITLE_MAX} characters, with no rude words.`,
+});
+
+/** New art's sprites and asset names (the builder's gz_ prefix, site PlayerMaps::newArt). */
+const isNewArt = (name) => typeof name === 'string' && name.startsWith('gz_');
+
+/** PURE: why a map title is refused, or '' (site PlayerMaps::titleRefused: no "glitch", no em dash, the word filter). */
+export function titleRefusal(title) {
+  const t = String(title ?? '').trim();
+  if (!t || t.length > TITLE_MAX || /glitch/i.test(t) || t.includes('\u2014') || hasBadWord(t)) return WORDS.title;
+  return '';
+}
+
+/** Whether the editor runs for a player: the shell says so, or it is the /maps/make/ page. */
+export function isPlayerMode(root, loc) {
+  if (root?.dataset?.builderMode === 'player') return true;
+  return /^\/maps\/make(\/|$)/.test(String(loc?.pathname || ''));
+}
+
+/** PURE: the draft named by /maps/make/?draft=<id>, or ''. */
+export function draftFromQuery(search) {
+  const id = new URLSearchParams(String(search || '')).get('draft') || '';
+  return /^[a-z][a-z0-9-]{2,47}$/.test(id) ? id : '';
+}
+
+/** The tsids a connect or door may lead to: the map's streets, and any a batch adds first. */
+function ownTsids(zone, ops) {
+  const out = new Set((zone?.streets || []).map((r) => r?.street?.tsid).filter(Boolean));
+  for (const op of ops) if (op?.op === 'street.add' && op.draftStreet?.street?.tsid) out.add(op.draftStreet.street.tsid);
+  return out;
+}
+
+/** Every place a street leads: its signposts' arms and its doors. */
+function streetTargets(street) {
+  const out = [];
+  for (const post of street?.signposts || []) for (const c of post?.connects || []) if (c?.tsid) out.push(c.tsid);
+  for (const door of street?.doors || []) if (door?.connect?.tsid) out.push(door.connect.tsid);
+  return out;
+}
+
+/**
+ * PURE: why player mode refuses this group of ops, or '' when it may go. Checks what the site's
+ * allowlist checks: no ways in, hub or hub map, library art only, and no road out of the map.
+ */
+export function playerRefusal(ops, zone) {
+  const list = Array.isArray(ops) ? ops : [];
+  const own = ownTsids(zone, list);
+  const out = (tsid) => tsid && !own.has(tsid);
+  for (const op of list) {
+    const kind = op?.op;
+    if (PLAYER_REFUSED_OPS.includes(kind)) return WORDS[kind];
+    if (kind === 'asset.set' && (isNewArt(op.name) || (op.asset != null && op.asset.origin !== LIBRARY_ORIGIN))) return WORDS.art;
+    if (kind === 'deco.add' && isNewArt(op.deco?.sprite)) return WORDS.art;
+    if (kind === 'deco.set' && isNewArt(op.set?.sprite)) return WORDS.art;
+    if (kind === 'zone.set' && op.set && 'title' in op.set && titleRefusal(op.set.title)) return WORDS.title;
+    if (kind === 'street.set' && op.set && 'hubId' in op.set && String(op.set.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
+    if (kind === 'street.add' && op.draftStreet?.street && String(op.draftStreet.street.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
+    if (kind === 'street.add' && (op.draftStreet?.street?.layers || []).some((l) => (l?.decos || []).some((d) => isNewArt(d?.sprite)))) return WORDS.art;
+    if (kind === 'connect.add' && out(op.connect?.tsid)) return WORDS.out;
+    if (kind === 'connect.set' && out(op.set?.tsid)) return WORDS.out;
+    if (kind === 'signpost.add' && (op.signpost?.connects || []).some((c) => out(c?.tsid))) return WORDS.out;
+    if (kind === 'signpost.set' && (op.set?.connects || []).some((c) => out(c?.tsid))) return WORDS.out;
+    if (kind === 'street.add' && streetTargets(op.draftStreet?.street).some(out)) return WORDS.out;
+    if (kind === 'street.set' && (streetTargets(op.set).some(out))) return WORDS.out;
+  }
+  return '';
+}
+
+/** PURE: a map's hub follows its title, as the site keeps it (PlayerMaps renames the hub on zone.set). */
+export function mirrorHubName(zone) {
+  if (zone?.hub && typeof zone.title === 'string' && zone.title && zone.hub.name !== zone.title) zone.hub.name = zone.title;
+  return zone;
+}
+
+/** PURE: the play-test address (plan 2.6): the map's draft in a fresh practice copy, solo only. */
+export function mapPlayUrl({ draft, street, x, y }) {
+  const q = new URLSearchParams({ mapdraft: draft, street });
+  if (Number.isFinite(x) && Number.isFinite(y)) {
+    q.set('streetx', String(Math.round(x)));
+    q.set('streety', String(Math.round(y)));
+  }
+  return `/play/?${q}`;
+}
+
+/** PURE: the quota bar's words ("2 of 5 maps"), from maps/me; '' when the site did not say. */
+export function quotaWords(me) {
+  const max = Number(me?.maxDrafts);
+  if (!Number.isInteger(max) || max <= 0) return '';
+  return `${draftCount(me)} of ${max} maps`;
+}
+
+/** maps/me's drafts: the list of the player's maps (or a count). */
+export function draftCount(me) {
+  const d = me?.drafts;
+  return Array.isArray(d) ? d.length : Math.max(0, Number(d) | 0);
+}
+
+/** PURE: what the page says when maps/me answers allowed false (its reason), or a refusal's status. */
+export function notAllowedWords(me) {
+  const reason = me?.reason || (me?.error?.status === 401 ? 'signed_out' : me?.error?.status === 404 ? 'disabled' : '');
+  if (reason === 'signed_out') return 'Sign in to make your own maps.';
+  if (reason === 'not_player') return 'Make a character in the game first, then come back to make maps.';
+  if (reason === 'disabled') return 'The map maker is not open yet.';
+  return 'The map maker is with a few testers for now.';
+}
+
+/** PURE: whether the player already has as many maps as they may (archive one to make another). */
+export function quotaFull(me) {
+  const max = Number(me?.maxDrafts);
+  return Number.isInteger(max) && max > 0 && draftCount(me) >= max;
+}
+
+/** PURE: "Start from a street": the shipped streets from assets/streets/index.json, by name. */
+export const shippedStreetRows = streetRows;
+
+/**
+ * The player-mode autosave: flush() 10 s after the last change (touch), at once on Save or Play
+ * (now), never while a drag is in hand (hold). No polling: a player is the map's one writer.
+ * clock: { setTimeout, clearTimeout } (tests pass a fake one).
+ */
+export function createIdleSaver({ flush, ms = PLAYER_IDLE_MS, clock = globalThis }) {
+  let timer = 0;
+  let held = false;
+  let waiting = false;
+  const cancel = () => { if (timer) clock.clearTimeout(timer); timer = 0; };
+  const arm = () => {
+    cancel();
+    timer = clock.setTimeout(() => {
+      timer = 0;
+      if (held) return;
+      waiting = false;
+      flush();
+    }, ms);
+  };
+  return {
+    /** A change: wait ms from now. */
+    touch() { waiting = true; arm(); },
+    /** Save or Play: send now. */
+    now() { cancel(); waiting = false; return flush(); },
+    /** A drag starts (true) or ends (false): a save waiting for it waits ms again from the end. */
+    hold(on) {
+      held = Boolean(on);
+      if (held) cancel();
+      else if (waiting) arm();
+    },
+    get waiting() { return waiting; },
+    stop() { cancel(); waiting = false; },
+  };
+}

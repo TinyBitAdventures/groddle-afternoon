@@ -33,6 +33,12 @@
  * inspector sets the earthquake rumble with a Shake now preview. The effects play live in the view
  * (the Effects overlay switch), drawn by the game's own code.
  *
+ * Player mode (community maps, phase A; js/builder/player-mode.js, js/builder/editor-player.js): at
+ * /maps/make/ the same editor talks to groddle/v1/maps/ (api.js createMapsApi), with no new art, ways
+ * in, hub or hub map editing and no street keys, a quota bar, New map / "Start from a street", and
+ * a save 10 s after the last change (or on Save and Play) with no polling. Play opens
+ * /play/?mapdraft=<id>&street=<key>. /maps/make/?draft=<id> opens a map.
+ *
  * Addresses: #draft=<id>&street=<key> opens a draft's street, #view=<tsid> a shipped street.
  * QA: window.groddleBuilderQA (state, with the effects' stats; camera, matchView, select, anchorOf, selectGeo, geoHandles).
  */
@@ -40,11 +46,13 @@ import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, fl
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=a9a05f9d';
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=9ab36ba7';
-import { createBuilderApi } from './api.js?v=9560d68f';
+import { createBuilderApi, createMapsApi } from './api.js?v=60c5fe32';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName } from './player-mode.js?v=11465bbd';
+import { mountPlayerMode } from './editor-player.js?v=3f6458a6';
 import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=e3e42dc2';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit } from './zone.js?v=ce289eb1';
-import { mountPicker, PICK_MIME } from './editor-picker.js?v=724352b6';
-import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=c013630f';
+import { mountPicker, PICK_MIME } from './editor-picker.js?v=d9e73aae';
+import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=8e3da4b0';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=fda9b16b';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=9ab36ba7';
 import { nextDecoId, findDeco, applyOps } from './ops.js?v=27c7796f';
@@ -273,7 +281,20 @@ async function boot() {
   if (!root || root.dataset.booted) return;
   root.dataset.booted = '1';
   const PIXI = globalThis.PIXI;
-  const api = createBuilderApi();
+  // Player mode (community maps): one flag, read once; the admin builder never sees it.
+  const player = isPlayerMode(root, location);
+  const api = player ? createMapsApi({ streetIndex: () => ensureStreetIndex() }) : createBuilderApi();
+  let playerMe = null;
+  if (player) {
+    let me = null;
+    try { me = await api.me(); } catch (err) { me = { error: err }; }
+    playerMe = me;
+    if (!me?.enabled || !me?.allowed) {
+      root.replaceChildren(Object.assign(document.createElement('p'), { className: 'builder-loading', textContent: notAllowedWords(me) }));
+      root.dataset.ready = '1';
+      return;
+    }
+  }
 
   // —— State ——
   const S = {
@@ -328,6 +349,9 @@ async function boot() {
     validateMod: null, // js/builder/validate.js (placementRequests), loaded with the populations overlay
   };
   const panels = store.get(PANELS_KEY, { left: true, right: true });
+  // Player mode's chrome (editor-player.js) and its idle autosave; null for administrators.
+  let playerUi = null;
+  const saver = player ? createIdleSaver({ flush: () => (S.drag ? saver.touch() : S.session?.flush()) }) : null;
 
   // —— Layout ——
   root.replaceChildren();
@@ -994,6 +1018,8 @@ async function boot() {
   function commit(ops, label) {
     if (!ops.length) return;
     if (!editable()) return readOnlyNote();
+    const refused = player && playerRefusal(ops, S.session.zone);
+    if (refused) return say(refused, 'bad');
     try {
       // A line that moves carries the signposts standing on it, and the arms landing there follow (P7).
       const follow = ops.some((o) => o.op === 'platform.set') ? followPostOps(S.session.zone, ops) : null;
@@ -1007,6 +1033,8 @@ async function boot() {
   function commitZone(ops, label) {
     if (!ops.length) return;
     if (!S.session) return say('Choose a draft first (the Draft menu), or make a new one.', 'bad');
+    const refused = player && playerRefusal(ops, S.session.zone);
+    if (refused) return say(refused, 'bad');
     try {
       S.session.apply(ops, { label });
     } catch (err) {
@@ -1367,7 +1395,7 @@ async function boot() {
       const layer = layerOf(S.activeLayer);
       add(
         el('p', {}, el('b', { text: s.label }), el('span', { class: 'builder-sub', text: ` ${s.tsid}` })),
-        el('p', { class: 'builder-sub', text: S.mode === 'view' ? 'A shipped street, open to look at. Fork it into a draft to change it.' : `${s.hubName || ''} · ${streetWidth(s)} by ${streetHeight(s)}` }),
+        el('p', { class: 'builder-sub', text: S.mode === 'view' ? (player ? 'A street from the game, open to look at. "Start from this street" copies it into a map of yours.' : 'A shipped street, open to look at. Fork it into a draft to change it.') : `${s.hubName || ''} · ${streetWidth(s)} by ${streetHeight(s)}` }),
         el('p', { class: 'builder-sub', text: 'Click a deco on the active layer to select it, or a line, wall, ladder or signpost. Alt+click cycles through everything under the pointer.' }));
       if (editable()) {
         add(el('h3', { class: 'builder-h3', text: 'Add at the view centre' }),
@@ -1377,7 +1405,7 @@ async function boot() {
       if (row) {
         add(populationSection({ el, btn, field, row, editable: editable(), commit, spotsShown: S.overlays.populations, toggleSpots: (on) => setOverlay('populations', on), planned: S.spots?.spots?.length || 0 }));
         add(rumbleSection({ el, btn, field, numberInput, street: s, streetKey: S.streetKey, editable: editable(), commit, reduced: prefersReducedMotion(), preview: previewRumble }));
-        add(zoneSection({ el, btn, zone: S.session.zone, labelOf: (t) => targetOf(t).label, editable: Boolean(S.session), commit: commitZone, openHubMap: () => hubMap.open(), openShipped: (t) => openShipped(t) }));
+        if (!player) add(zoneSection({ el, btn, zone: S.session.zone, labelOf: (t) => targetOf(t).label, editable: Boolean(S.session), commit: commitZone, openHubMap: () => hubMap.open(), openShipped: (t) => openShipped(t) }));
       }
       if (layer) {
         const hid = el('input', { type: 'checkbox', name: 'layer-hidden', checked: layer.hidden ? true : null, disabled: !editable() || null });
@@ -1579,7 +1607,7 @@ async function boot() {
         add(el('p', { class: 'builder-sub builder-warn', 'data-builder-post-off': off.why, text: offFloorWords(item, off) }), el('div', { class: 'builder-row' }, settle));
       }
       buildArms(s, item, add, dis);
-      if (S.mode === 'view' && S.session) buildWaysIn(s, item, add);
+      if (S.mode === 'view' && S.session && !player) buildWaysIn(s, item, add);
     }
     const del = btn(`Delete this ${GEO_WORDS[kind].toLowerCase()}`, { class: 'builder-mini', ...dis });
     del.addEventListener('click', () => remove());
@@ -1589,11 +1617,12 @@ async function boot() {
   // —— Signpost arms (connects) ——
   /** Streets an arm can lead to: this draft's other streets, then the shipped ones. */
   async function armTargets(query) {
-    if (!S.shippedList) {
+    if (!S.shippedList && !player) {
       try { S.shippedList = await api.streets(); } catch (err) { failed(err); S.shippedList = []; }
     }
     const own = S.mode === 'draft' ? S.session.zone.streets.filter((r) => r.key !== S.streetKey).map((r) => ({ tsid: r.street.tsid, label: r.street.label, hub: 'this draft', key: r.key, hubId: r.street.hubId })) : [];
-    return searchStreets([...own, ...S.shippedList], query, 8);
+    // A player map's roads lead only to its own streets.
+    return searchStreets([...own, ...(player ? [] : S.shippedList)], query, 8);
   }
   /** A target street's JSON: a draft street from the zone, a shipped one fetched once. */
   async function targetStreet(target) {
@@ -1674,7 +1703,7 @@ async function boot() {
       const drop = btn('Remove arm', { class: 'builder-mini', name: `arm-remove-${at}`, ...dis });
       drop.addEventListener('click', () => commit([{ op: 'connect.remove', street: S.streetKey, signpost: post.id, at }], 'arm'));
       // A road out to a shipped street: offer the way back in (an edit on that street).
-      const shippedKey = S.mode === 'draft' && !meta.key ? resolveIndexTsid(c.tsid) : null;
+      const shippedKey = S.mode === 'draft' && !meta.key && !player ? resolveIndexTsid(c.tsid) : null;
       const back = shippedKey && !(S.session.zone.edits || []).some((e) => editsOn([e], shippedKey).length && [e.connect, ...(e.newSignpost?.connects || [])].some((x) => x?.tsid === s.tsid))
         ? btn(`Add the way back on ${meta.label}`, { class: 'builder-mini', name: `arm-back-${at}`, title: 'Opens that street: pick a signpost there and add a way into this draft' })
         : null;
@@ -2619,7 +2648,7 @@ async function boot() {
     if (S.session.pending.length || S.session.status !== 'saved') return say('Save first: the draft has changes the site has not taken yet.', 'bad');
     const { w, h } = viewSize();
     const spot = floorUnder(platformsScreen(s), S.cam.x + w / 2, S.cam.y + h / 2, isStandable);
-    globalThis.open(playTestUrl({ draft: S.session.id, street: S.streetKey, x: spot?.x, y: spot?.y }), '_blank', 'noopener');
+    globalThis.open((player ? mapPlayUrl : playTestUrl)({ draft: S.session.id, street: S.streetKey, x: spot?.x, y: spot?.y }), '_blank', 'noopener');
   }
   playBtn.addEventListener('click', playTest);
 
@@ -2633,7 +2662,7 @@ async function boot() {
     editable,
     draft: () => S.session?.id || '',
     place: placeDeco,
-    upload: uploadArt,
+    upload: player ? null : uploadArt,
   });
   layersList.after(picker.section);
   root.append(picker.dialog);
@@ -2662,14 +2691,35 @@ async function boot() {
       newStreet.open();
     },
   });
-  const newStreet = newStreetDialog({ el, btn, field, root, say, session: () => S.session, profiles: loadProfiles, catalog: loadCatalog, commit: commitZone, openStreet: (key) => { S.mode = 'draft'; openDraftStreet(key); } });
+  const newStreet = newStreetDialog({ el, btn, field, root, say, hideKey: player, bounds: player ? { w: playerMe?.limits?.boundsW, h: playerMe?.limits?.boundsH } : null, session: () => S.session, profiles: loadProfiles, catalog: loadCatalog, commit: commitZone, openStreet: (key) => { S.mode = 'draft'; openDraftStreet(key); } });
   const hubMap = hubMapDialog({ el, btn, field, root, say, session: () => S.session, commit: commitZone, hubList, hubStreets });
   newDraftBtn.addEventListener('click', () => newDraft.open());
   newStreetBtn.addEventListener('click', () => newStreet.open());
+  if (player) {
+    forkBtn.textContent = 'Start from this street';
+    playerUi = mountPlayerMode({
+      el, btn, field, root, bar, api, say, failed, searchStreets,
+      hide: [newDraftBtn],
+      session: () => S.session,
+      setDrafts: (list) => { S.drafts = list; fillDrafts(); },
+      openDraft: (id, key) => openDraft(id, key),
+      commitZone,
+      closeDraft: () => { saver.stop(); S.session = null; S.mode = 'none'; status.textContent = ''; fillDrafts(); openShipped(STREET_INDEX.default); },
+      newStreet: () => newStreet.open(),
+      saveNow: () => saver.now(),
+    });
+  }
+  /** Player mode: the session's changes start the 10 s wait; a save that failed tries again then. */
+  function onPlayerSession(e) {
+    mirrorHubName(S.session?.zone);
+    onSession(e);
+    if (['apply', 'undo', 'redo'].includes(e.kind) || (e.kind === 'status' && e.status === 'offline')) saver.touch();
+  }
 
   // —— Opening drafts and streets ——
   function fillDrafts() {
-    draftSel.replaceChildren(el('option', { value: '' }, 'No draft (looking only)'), ...S.drafts.map((d) => el('option', { value: d.id, selected: S.session?.id === d.id ? true : null }, `${d.title} (${d.id})`)));
+    draftSel.replaceChildren(el('option', { value: '' }, player ? 'No map (looking only)' : 'No draft (looking only)'), ...S.drafts.map((d) => el('option', { value: d.id, selected: S.session?.id === d.id ? true : null }, player ? d.title : `${d.title} (${d.id})`)));
+    playerUi?.onDraft();
   }
   function fillStreets() {
     const streets = S.mode === 'draft' ? S.session.zone.streets : [];
@@ -2695,7 +2745,7 @@ async function boot() {
     }
     let r;
     try { r = await api.draft(id); } catch (err) { failed(err); return; }
-    S.session = new DraftSession(r.zone, { api, onChange: onSession });
+    S.session = new DraftSession(r.zone, { api, onChange: player ? onPlayerSession : onSession });
     S.mode = 'draft';
     if (S.validate.state !== 'off') S.validate.state = 'idle';
     S.validate.report = null;
@@ -2820,6 +2870,7 @@ async function boot() {
   forkBtn.addEventListener('click', () => {
     const s = street();
     if (!s) return;
+    if (player) return playerUi.open({ tsid: S.viewTsid, label: s.label });
     forkDraft.replaceChildren(...S.drafts.map((d) => el('option', { value: d.id }, d.title)), el('option', { value: '' }, 'A new draft'));
     forkNew.hidden = S.drafts.length > 0;
     forkLabel.value = `Copy of ${s.label}`.slice(0, 48);
@@ -2862,11 +2913,14 @@ async function boot() {
   });
 
   // —— Saving and polling ——
-  setInterval(() => { if (!S.drag) S.session?.flush(); }, SAVE_MS);
-  setInterval(() => {
-    if (document.hidden || S.drag || !S.session) return;
-    S.session.poll().catch(() => {});
-  }, POLL_MS);
+  // A player map: one writer, so no polling; it saves 10 s after the last change (player-mode.js).
+  if (!player) {
+    setInterval(() => { if (!S.drag) S.session?.flush(); }, SAVE_MS);
+    setInterval(() => {
+      if (document.hidden || S.drag || !S.session) return;
+      S.session.poll().catch(() => {});
+    }, POLL_MS);
+  }
   addEventListener('beforeunload', (e) => {
     if (S.session?.pending.length) {
       S.session.flush();
@@ -2877,6 +2931,7 @@ async function boot() {
 
   async function route() {
     const h = parseHash(location.hash);
+    if (player && !h.draft && !h.view) h.draft = draftFromQuery(location.search) || (street() ? '' : S.drafts[0]?.id || '');
     if (h.draft) {
       if (S.session?.id === h.draft) openDraftStreet(h.street);
       else await openDraft(h.draft, h.street);
@@ -2890,6 +2945,8 @@ async function boot() {
   // —— QA (tools/qa, the P1 checks) ——
   globalThis.groddleBuilderQA = {
     state: () => ({
+      player,
+      quota: playerUi?.me() || null,
       mode: S.mode,
       draft: S.session?.id || '',
       rev: S.session?.rev ?? null,
@@ -2954,7 +3011,8 @@ async function boot() {
     spots: () => (S.spots?.spots || []).map((p) => ({ ...p })),
   };
 
-  try { S.drafts = await api.drafts(); } catch (err) { failed(err); }
+  if (player) await playerUi.refresh();
+  else try { S.drafts = await api.drafts(); } catch (err) { failed(err); }
   fillDrafts();
   // The deco catalog (sizes for the inspector, provenance for forks and pastes), in the background.
   loadCatalog().then(() => renderInspector()).catch(() => {});
