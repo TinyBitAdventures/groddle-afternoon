@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4132,
+  "commits": 4136,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Bags pack tightly: empty slots move to the end, a drop in the middle shifts the rest along"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "A Zoom keys switch in Settings: off, the = - and 0 keys no longer zoom"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2926,19 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Leaving Jethimadh Tower stands you on the tower steps, not in the gutter"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The Tower elevator points at the Build a New Floor button"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Hell's grapes lie in clumps round their spawners, not in an even row"
    }
   ]
  },
- "tests": 1572,
+ "tests": 1574,
  "generatedAt": "2026-11-29"
 }
