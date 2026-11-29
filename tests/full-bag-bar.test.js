@@ -20,7 +20,8 @@ describe('a full bag reads full at a glance', () => {
   });
 
   it('Modern colours a full bar with the accent; Classic keeps its count strip', () => {
-    assert.match(style, /\n\.pack-bag-opener\.is-full \{ background: var\(--accent\); \}/);
+    // The opener is an 18 px touch strip now (54412de71cf), the bar drawn inside it as ::before.
+    assert.match(style, /\n\.pack-bag-opener\.is-full::before \{ background: var\(--accent\); \}/);
     assert.ok(!classic.includes('is-full'), 'Classic shows the count instead');
   });
 
