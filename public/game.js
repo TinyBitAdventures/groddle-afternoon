@@ -10537,11 +10537,13 @@ function showFeedPickerQty(food) {
   const label = document.getElementById('feed-picker-qty-label');
   if (icon) icon.src = ITEM_ICONS[food.classTsid] || `assets/sprites/icons/${food.classTsid}.webp`;
   if (label) label.textContent = `${food.label} · ${food.have} in your pack`;
+  // #806: how many starts on the whole stack, as Pick up's does: the client put All first and focused it
+  // (InteractionMenuController.as getCountChoices 1757-1761; no GSJS verb sets default_to_one_for_target).
   if (input) {
     input.max = String(max);
-    input.value = '1';
+    input.value = String(max);
   }
-  setFeedPickerQty(1);
+  setFeedPickerQty(max);
   // MPANELS (js/ui/count-chooser.js): Enter in the field feeds what was typed; Esc cancels.
   bindCountField(input, {
     max: () => Math.max(1, pickMax(feedPickerTarget, feedPickerQtyFood?.classTsid)),

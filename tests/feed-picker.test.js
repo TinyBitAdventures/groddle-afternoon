@@ -46,7 +46,8 @@ describe('original-style target-item feed picker', () => {
   it('builds a stable eligible-item model and consumes only the chosen stack', () => {
     const inv = { apple: 2, grain: 4, corn: 1, meat: 9 };
     const options = listAnimalFeedOptions('npc_piggy', inv).map((food) => food.classTsid);
-    assert.deepEqual(options.slice(0, 3), ['apple', 'grain', 'corn']);
+    // #806: by name, as the client sorted a target-item verb's choices (InteractionMenuController.as 1119).
+    assert.deepEqual(options, ['apple', 'corn', 'grain', 'meat']);
     const target = { classId: 'npc_piggy', state: createAnimalState('npc_piggy') };
     const result = runVerb(target, 'feed:corn', { pc: player(), inv });
     assert.equal(result.ok, true);

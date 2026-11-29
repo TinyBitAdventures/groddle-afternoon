@@ -90,9 +90,21 @@ export function createAnimalState(classId, seed = {}) {
 /** Classes whose Feed (or Deposit) eats any `is_food` item (npc_animal, npc_batterfly, piggy_feeder). */
 const ANY_FOOD_CLASSES = new Set(['npc_piggy', 'npc_batterfly', 'piggy_feeder']);
 
-/** Pack foods this animal will accept, in a stable player-friendly order. */
+/**
+ * #806: the client sorted a target-item verb's choices by label, case-insensitively
+ * (InteractionMenuController.as 1119 sortArrayOfItems 729-731, Array.sortOn CASEINSENSITIVE), so the
+ * list reads alphabetically and Feed what? focuses its first name. Ties keep the class id order.
+ */
+function byLabel(a, b) {
+  const x = String(a.label || '').toLowerCase();
+  const y = String(b.label || '').toLowerCase();
+  if (x !== y) return x < y ? -1 : 1;
+  return a.classTsid < b.classTsid ? -1 : a.classTsid > b.classTsid ? 1 : 0;
+}
+
+/** Pack foods this animal will accept, by name as the client listed them (byLabel). */
 export function listAnimalFeedOptions(classId, inv = {}) {
-  if (BABY_ANIMALS[classId]) return babyFoodOptions(classId, inv);
+  if (BABY_ANIMALS[classId]) return babyFoodOptions(classId, inv).slice().sort(byLabel);
   const catalog = FEED_CATALOG[classId] || {};
   const known = Object.entries(catalog)
     .filter(([classTsid]) => (inv[classTsid] || 0) > 0)
@@ -102,14 +114,12 @@ export function listAnimalFeedOptions(classId, inv = {}) {
       nutrition: meta.nutrition,
       have: inv[classTsid] || 0,
     }));
-  if (!ANY_FOOD_CLASSES.has(classId)) return known;
-  // The source feeds any food (include/food.js is_food): the familiar list
-  // first, then every other food in the pack alphabetically.
+  if (!ANY_FOOD_CLASSES.has(classId)) return known.sort(byLabel);
+  // The source feeds any food (include/food.js is_food): every food in the pack.
   const extra = Object.keys(inv || {})
     .filter((classTsid) => !catalog[classTsid] && (inv[classTsid] || 0) > 0 && isFoodItem(classTsid))
-    .sort()
     .map((classTsid) => ({ classTsid, label: itemLabel(classTsid), nutrition: 0, have: inv[classTsid] || 0 }));
-  return [...known, ...extra];
+  return [...known, ...extra].sort(byLabel);
 }
 
 /**
