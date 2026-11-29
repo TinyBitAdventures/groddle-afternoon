@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { ITEM_CATALOG, ensureItem, listPackSlots } from '../public/js/inventory.js?v=3be7988a';
 import { MAIL_REFUSED, mailAttachSlots } from '../public/js/mailbox.js?v=40209326';
-import { SCRIPT_CLASS, SCRIPT_IMBUED_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=cbbc673f';
+import { SCRIPT_CLASS, SCRIPT_IMBUED_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=8668892e';
 import { mailTable } from '../tools/build-mail.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -66,7 +66,8 @@ export const SCRIPT_ITEM = Object.freeze({
   classTsid: SCRIPT_CLASS,
   label: 'Teleportation Script',
   namePlural: 'Teleportation Scripts',
-  desc: 'A lovingly handcrafted Teleportation Script (Or "a magical location incantation scribbled on some Paper with a Quill). This will zip you on a one-way ticket to somewhere specific… as long as you have a Teleportation Token or the energy to pay for your ride.',
+  // teleportation_script.js 8, less its "a Teleportation Token or" (#798: the remake has no tokens).
+  desc: 'A lovingly handcrafted Teleportation Script (Or "a magical location incantation scribbled on some Paper with a Quill). This will zip you on a one-way ticket to somewhere specific… as long as you have the energy to pay for your ride.',
   baseCost: 5,
   stackMax: 1,
   // #657: any vendor buys one and any shrine takes one, as Glitch's did (teleportation_script.js
