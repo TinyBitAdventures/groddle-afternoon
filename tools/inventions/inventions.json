@@ -3348,7 +3348,8 @@
    "id": "esquibeth-staff-progress-dots",
    "title": "Esquibeth grottos: progress dots on the staff as the song is played",
    "kind": "visual",
-   "status": "proposed",
+   "status": "kept",
+  "ruling": "Austin 2026-11-29 (calls page): keep the dots, recorded as ours",
    "where": [
     {
      "file": "public/js/quest-rooms/esquibeth.js",
