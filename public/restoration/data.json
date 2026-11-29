@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4058,
+  "commits": 4062,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "improve",
+    "text": "Quests, Make and vendors open taller on an upright phone"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "A quest card opened from the Quests list fits a phone's screen"
+   },
    {
     "date": "2026-11-28",
     "kind": "new",
@@ -2926,19 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "A machine you've set down comes apart one part at a time, and its stand stays standing, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "A machine you've set down can be taken apart where it stands"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Machine Shop Pit Stop shows when the machine is assembled, and its help line names the order"
    }
   ]
  },
- "tests": 1546,
+ "tests": 1548,
  "generatedAt": "2026-11-28"
 }
