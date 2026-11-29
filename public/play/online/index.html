@@ -1121,8 +1121,9 @@
         </form>
       </section>
 
-      <!-- The pack (modern, js/ui/pack-row.js): one centred floating row. Bags, then the stacks,
-           the free slots, a pager only when the row overflows, the slot count and search (Shift+F or `). -->
+      <!-- The pack (modern, js/ui/pack-row.js): one centred floating row. The 16 slots in slot order (bags,
+           stacks and empty slots where they sit, #786), a pager only when the row overflows, the slot count
+           and search (Shift+F or `); #pack-bags holds the bags only while searching. -->
       <div class="pack-bar" id="pack-bar">
         <nav class="pack-row" id="pack-row" aria-label="Pack">
           <!-- The slots' scroller in Decoration Mode's Pack tab (js/ui/home-builder.js docks the row
