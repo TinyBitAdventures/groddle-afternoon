@@ -2814,7 +2814,7 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4202,
+  "commits": 4203,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2921,11 +2921,6 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "Claim an apartment in Sabudana Drama Towers or Gregarious Towers"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Ghosts wait in a dark spot behind the scenery, and the quest card names only their regions"
    }
   ]
  },
