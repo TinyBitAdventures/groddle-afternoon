@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=c4de1a3c';
 import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
-import { FEATURES } from '../public/js/features/index.js?v=c5ad2316';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=14748127';
+import { FEATURES } from '../public/js/features/index.js?v=1fe95fc9';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=a3a67186';
 import {
   BADGE,
   GREETER_TEXT,
@@ -252,6 +252,57 @@ describe('the Greeter Badge (bag_greeter_badge.js)', () => {
     assert.ok(engine.calls.activity.includes('You unmuted a Greeter Badge.'));
     client.frame({ t: 'greeter_refused', text: "You can't do that yet." });
     assert.equal(greetersFeature._slice().muted, true);
+  });
+
+  it('an unmuted badge stays unmuted after a reload or a reconnect: the save is the mute, not the server\'s default', async () => {
+    // Unmute, as a graduate.
+    const engine = fakeEngine({ [BADGE]: 1 });
+    const client = fakeClient();
+    greetersFeature._session(engine, client, { account: fakeSite({ opted: true, graduated: true }) });
+    client.frame({ t: 'greeter_state', gr: 'f', muted: true, greeting: false });
+    greetersFeature.runPackVerb(BADGE, 'greeter_badge_unmute', engine);
+    client.frame({ t: 'greeter_state', gr: 'f', muted: false, greeting: false });
+    const saved = greetersFeature.save();
+    assert.equal(saved.muted, false);
+
+    // Reload: the save comes back, a new socket opens. The server has forgotten this socket's unmute and,
+    // before the groups list reaches it, does not know the player is a greeter; its first word is muted.
+    greetersFeature._reset();
+    greetersFeature.restore(saved);
+    const engine2 = fakeEngine({ [BADGE]: 1 });
+    const client2 = fakeClient();
+    const s2 = greetersFeature._session(engine2, client2, { account: fakeSite({ opted: true, graduated: true }) });
+    await s2.load();
+    client2.emit('state', { state: 'online' });
+    assert.deepEqual(client2.sent.filter((m) => m.t === 'greeter_mute'), [{ t: 'greeter_mute', muted: false }]);
+    client2.frame({ t: 'greeter_state', gr: '', muted: true, greeting: false });
+    client2.frame({ t: 'greeter_state', gr: 'f', muted: true, greeting: false });
+    assert.equal(greetersFeature._slice().muted, false, 'the server\'s default mute is not the badge\'s setting');
+    assert.equal(greetersFeature.save().muted, false);
+    assert.match(engine2.calls.data.greeterState, /^f:on:/);
+    // The server is told the saved setting again once it knows the player is a full greeter.
+    assert.deepEqual(client2.sent.filter((m) => m.t === 'greeter_mute').at(-1), { t: 'greeter_mute', muted: false });
+    client2.frame({ t: 'greeter_state', gr: 'f', muted: false, greeting: false });
+    const told = client2.sent.filter((m) => m.t === 'greeter_mute').length;
+
+    // Reconnect on the same page: the server starts the new socket muted again.
+    client2.state = 'offline';
+    client2.emit('state', { state: 'offline' });
+    client2.state = 'online';
+    client2.emit('state', { state: 'online' });
+    client2.frame({ t: 'greeter_state', gr: 'f', muted: true, greeting: false });
+    assert.equal(greetersFeature._slice().muted, false);
+    assert.equal(greetersFeature.save().muted, false);
+    assert.ok(client2.sent.filter((m) => m.t === 'greeter_mute').length > told, 'the reconnect tells the server again');
+    assert.deepEqual(client2.sent.filter((m) => m.t === 'greeter_mute').at(-1), { t: 'greeter_mute', muted: false });
+
+    // A muted save stays muted the same way, and a server that agrees is not asked again.
+    greetersFeature.runPackVerb(BADGE, 'greeter_badge_mute', engine2);
+    client2.frame({ t: 'greeter_state', gr: 'f', muted: true, greeting: false });
+    const n = client2.sent.length;
+    client2.frame({ t: 'greeter_state', gr: 'f', muted: true, greeting: false });
+    assert.equal(client2.sent.length, n);
+    assert.equal(greetersFeature.save().muted, true);
   });
 
   it('top up makes up each stack (98-168) and leaves the welcome note, once a real day (ours)', () => {

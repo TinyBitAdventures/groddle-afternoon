@@ -113,6 +113,8 @@ function createSession(engine, client, { account = null } = {}) {
   /** Prompts of calls to me: uid -> prompt uid. */
   const asks = new Map();
   let last = '';
+  /** Times this socket was told the saved mute after its greeter_state differed. */
+  let resyncs = 0;
   let loading = null;
   let busy = false;
 
@@ -332,10 +334,16 @@ function createSession(engine, client, { account = null } = {}) {
   });
 
   // —— The server's word on me ——
+  // The badge's mute is the save's (slice.muted). The server keeps it only for this socket and starts
+  // each one muted, so its word is never written over the save: when it differs for a full greeter,
+  // the server is told the saved setting again (a few times a socket at most).
   client.on('msg:greeter_state', (msg) => {
     gr = ['f', 't'].includes(msg?.gr) ? msg.gr : '';
-    if (typeof msg?.muted === 'boolean') slice.muted = msg.muted;
     greeting = msg?.greeting === true;
+    if (gr === 'f' && typeof msg?.muted === 'boolean' && msg.muted !== slice.muted && resyncs < 3) {
+      resyncs += 1;
+      client.send('greeter_mute', { muted: slice.muted });
+    }
     publish();
   });
   client.on('msg:greeter_refused', (msg) => {
@@ -349,7 +357,8 @@ function createSession(engine, client, { account = null } = {}) {
   client.on('state', ({ state: s }) => {
     if (s === 'online') {
       // The server keeps the badge's mute only for this socket: a graduate who had unmuted says so again.
-      if (!slice.muted && gr === 'f') client.send('greeter_mute', { muted: false });
+      resyncs = 0;
+      if (!slice.muted && (gr || slice.gr) === 'f') client.send('greeter_mute', { muted: false });
       return;
     }
     asking = '';
