@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUTLER, ROOK_ALERTS_KEPT, createButlerState, normalizeButlerState, rookAlert, rookAlertLine } from '../public/js/butler.js?v=bea39213';
+import { BUTLER, ROOK_ALERTS_KEPT, createButlerState, normalizeButlerState, rookAlert, rookAlertLine } from '../public/js/butler.js?v=1c66fc67';
 import { attacksFromServer } from '../public/js/rook-mp.js?v=dda37008';
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=28685fca';
 
@@ -102,6 +102,7 @@ describe('where the attacks come from', () => {
   it('the Butler asks the rook feature, a Rook out before any hint', () => {
     const src = readFileSync(join(root, 'public/js/features/butler-feature.js'), 'utf8');
     assert.match(src, /engine\.query\?\.\('rookAttacksUnderWay', engine\)/);
-    assert.match(src, /if \(!maybeRookAlert\(engine\)\) maybeHint\(engine\);/);
+    // The Ur-day wishes come first (ur-birthday.test.js), then a Rook out, then a hint.
+    assert.match(src, /&& !maybeRookAlert\(engine\)\) maybeHint\(engine\);/);
   });
 });

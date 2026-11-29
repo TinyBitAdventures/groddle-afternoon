@@ -65,8 +65,8 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=bea39213';
-import { butlerApi } from './butler-feature.js?v=25abd545';
+import { BUTLER_STRINGS } from '../butler.js?v=1c66fc67';
+import { butlerApi } from './butler-feature.js?v=0b63898a';
 import { hellFeature } from './hell-feature.js?v=2c87a27c';
 import { locationEventsApi } from './location-events-feature.js?v=1c5b6340';
 import { towerApi } from './home-tower-feature.js?v=dde3f41b';

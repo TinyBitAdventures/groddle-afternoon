@@ -85,7 +85,7 @@ import {
   normalizeList,
   saveBuddySort,
   sortBuddies,
-} from '../buddies.js?v=81cadb4b';
+} from '../buddies.js?v=1f136f8a';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=8d7e5653';
 import { openReportView } from '../note-view.js?v=c512b345';
@@ -699,6 +699,12 @@ export const buddiesFeature = {
   buddyNames() {
     const list = session?.list;
     return list ? list.buddies.map((b) => ({ id: b.id, name: b.name })) : null;
+  },
+
+  /** The Butler's Ur-day hints (butler_hints.js 286-306, js/ur-birthday.js): your buddies, when each was made and last seen. */
+  buddyUrDays() {
+    const list = session?.list;
+    return list ? list.buddies.map((b) => ({ name: b.name, imagined: b.imagined, seen: b.seen })) : null;
   },
 
   /**

@@ -67,7 +67,7 @@ function entry(e, extra = {}) {
 
 /**
  * The site's answer (groddle/v1/buddies) in the shape the feature keeps:
- * { limit, buddies: [{ id, name, addedAt, mutual }], reverse: [{ id, name,
+ * { limit, buddies: [{ id, name, addedAt, mutual, imagined, seen }], reverse: [{ id, name,
  * addedAt, isNew }], ignoring: [{ id, name }], token, expiresIn, told }.
  */
 export function normalizeList(answer) {
@@ -75,7 +75,8 @@ export function normalizeList(answer) {
   const list = (rows, map) => (Array.isArray(rows) ? rows.map(map).filter((e) => e.id > 0) : []);
   return {
     limit: n0(a.limit) || BUDDY_LIMIT,
-    buddies: list(a.buddies, (e) => entry(e, { addedAt: String(e?.addedAt || ''), mutual: e?.mutual === true })),
+    // imagined / seen (the Butler's Ur-day hints, js/ur-birthday.js): when the buddy's character was made and last saved.
+    buddies: list(a.buddies, (e) => entry(e, { addedAt: String(e?.addedAt || ''), mutual: e?.mutual === true, imagined: String(e?.imagined || ''), seen: String(e?.seen || '') })),
     reverse: list(a.reverse, (e) => entry(e, { addedAt: String(e?.addedAt || ''), isNew: e?.new === true })),
     ignoring: list(a.ignoring, (e) => entry(e)),
     token: typeof a.watch?.token === 'string' ? a.watch.token : '',
