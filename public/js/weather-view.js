@@ -18,17 +18,18 @@
  * depth, so the rain stays in the street rather than on the glass.
  *
  * Sound (js/weather-beds.js): Tiny Speck's Fireplace_1.1 (Sounds.zip, AMBIENT_FIREPLACE) still
- * crackles quietly under the fire presets. No Tiny Speck rain, wind or thunder recording survives,
- * so the rest have quiet beds of our own made from filtered noise in Web Audio (patter, a wash,
- * breeze, gusts, a low roar under Naraka's crackle), through the SFX bus and Mute, fading on a
- * change, stopped while muted or hidden, muffled indoors. Every lightning strike reaches the sound
- * (a distant rumble a second or two later), drawn or not: prefers-reduced-motion only stops the
- * flash being drawn.
+ * crackles quietly under the fire presets. No Tiny Speck rain, wind or thunder recording survives:
+ * the wind and air beds are filtered noise in Web Audio; the rain is one of three candidates
+ * (Tiny Speck's waterfall recording processed live, synthesized droplets, or both; the solo QA
+ * switch &weathersound=a|b|c picks one), all through the SFX bus and Mute, fading on a change,
+ * stopped while muted or hidden, muffled indoors. Every lightning strike reaches the sound (a
+ * distant roll a second or two later), drawn or not: prefers-reduced-motion only stops the flash
+ * being drawn.
  *
  * QA: canvas data weather (the preset, clear or none), weatherMode (fixed | auto), weatherWhere
  * (why it shows or not), weatherRegion, weatherParticles (drawn now), weatherFog (fog puffs), weatherBudget, weatherFlashes,
  * weatherSound (AMBIENT_FIREPLACE, bed:<name>, both joined by +, or none), weatherThunder (rumbles
- * started). window.groddleWeather: state(), set(name), flash().
+ * started), weatherSoundCandidate (a | b | c). window.groddleWeather: state(), set(name), flash().
  */
 
 import { dametimeParts } from './game-day.js?v=57fecfcb';
@@ -43,7 +44,7 @@ import {
   weatherPreset,
   WEATHER_REGIONS,
 } from './weather.js?v=35a226aa';
-import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=5fa3edf7';
+import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=299379fb';
 
 /** The fire presets crackle with Tiny Speck's Fireplace recording (quietly); the beds are js/weather-beds.js. */
 export const WEATHER_SOUNDS = Object.freeze(Object.fromEntries(Object.entries(WEATHER_CRACKLE).map(([k, v]) => [k, v.key])));
@@ -181,7 +182,13 @@ export function startWeather(host) {
     cost: 0, // the weather's own script time a frame, ms (eased)
   };
 
-  const sound = createWeatherSound({ audio: host.audio, isMuted: host.isMuted, playSoundLoop: host.playSoundLoop, mode: host.mode });
+  const sound = createWeatherSound({
+    audio: host.audio,
+    isMuted: host.isMuted,
+    playSoundLoop: host.playSoundLoop,
+    mode: host.mode,
+    candidate: host.request?.sound, // &weathersound=a|b|c (the rain to compare), else the default
+  });
   const soundLabel = () => {
     const s = sound.state();
     return [s.crackle !== 'none' ? s.crackle : '', s.bed !== 'none' ? `bed:${s.bed}` : ''].filter(Boolean).join('+') || 'none';
@@ -338,6 +345,7 @@ export function startWeather(host) {
     set('weatherFlashes', run.flashes);
     set('weatherSound', soundLabel());
     set('weatherThunder', sound.state().thunders);
+    set('weatherSoundCandidate', sound.candidate);
   }
 
   function frame() {
@@ -478,6 +486,8 @@ export function startWeather(host) {
       thunders: sound.state().thunders,
       muffled: sound.state().muffled,
       soundNodes: sound.state().nodes,
+      soundCandidate: sound.candidate,
+      rain: sound.state().rain,
       particleContainer: hasParticleContainer,
       frameMs: Number(run.cost.toFixed(3)),
     }),

@@ -3740,7 +3740,7 @@ function applySkyClock(light = daylightState(dametimeDisplayNow())) {
 
 /**
  * WEATHER (#796, ours; solo preview only): the weather a page asked for with `?weather=<name>` (or
- * `auto`), or null. Never on a multiplayer page or after online-boot.js said GRODDLE_WEATHER 'off'
+ * `auto`, and the rain candidate `&weathersound=a|b|c`), or null. Never on a multiplayer page or after online-boot.js said GRODDLE_WEATHER 'off'
  * (/play/online/ strips its query too), so js/weather-view.js is never loaded there; without the
  * parameter nothing is loaded at all. tests/weather-796.test.js runs this function on its own.
  */
@@ -3749,7 +3749,9 @@ function weatherRequest(search, mode, scope) {
   const params = new URLSearchParams(String(search || ''));
   const name = String(params.get('weather') || '').trim().toLowerCase();
   if (!name || !/^[a-z-]{2,24}$/.test(name)) return null;
-  return { name, seed: Number(params.get('weatherseed')) || 0 };
+  // &weathersound=a|b|c: the rain candidate to hear (js/weather-beds.js RAIN_CANDIDATES); nothing else reads it.
+  const sound = String(params.get('weathersound') || '').trim().toLowerCase();
+  return { name, seed: Number(params.get('weatherseed')) || 0, ...(/^[abc]$/.test(sound) ? { sound } : {}) };
 }
 /** The running weather preview (js/weather-view.js startWeather), or null. */
 let weatherPreview = null;
@@ -37965,7 +37967,7 @@ async function main() {
   // WEATHER (#796): ?weather=<name>|auto on a solo page loads js/weather-view.js; nothing otherwise.
   const weatherAsk = weatherRequest(location.search, GAME_MODE, globalThis);
   if (weatherAsk) {
-    import('./js/weather-view.js?v=c002d8ee').then((m) => {
+    import('./js/weather-view.js?v=8f0bb7ad').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

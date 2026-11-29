@@ -1635,8 +1635,7 @@
     "ours: * WEATHER SOUND (#796, ours; solo preview only): quiet looping beds under": "weather-796"
   },
   "public/js/weather-view.js": {
-    "ours: * WEATHER (#796, ours): the drawing side of js/weather.js, loaded only": "weather-796",
-    "ours: * so the rest have quiet beds of our own made from filtered noise in Web Audio (patter, a": "weather-796"
+    "ours: * WEATHER (#796, ours): the drawing side of js/weather.js, loaded only": "weather-796"
   },
   "public/js/weather.js": {
     "glitch-had-none: * Glitch had no weather: GSJS has no weather, rain or snow": "weather-796",

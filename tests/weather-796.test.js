@@ -36,7 +36,7 @@ import {
   weatherRegionOf,
 } from '../public/js/weather.js?v=35a226aa';
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from '../public/js/game-day.js?v=57fecfcb';
-import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=c002d8ee';
+import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=8f0bb7ad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -340,7 +340,15 @@ describe('#796 in Chrome (1440x900): each preset starts and draws; no parameter,
     assert.equal(await tab.evaluate(() => window.groddleWeather.flash()), true);
     await tab.waitForFunction(() => Number(document.querySelector('canvas').dataset.weatherThunder) >= 1, null, { timeout: 5000 });
     const loud = await tab.evaluate(() => window.groddleWeather.state());
-    assert.ok(loud.soundNodes > 0 && loud.soundNodes <= 21, `nodes ${loud.soundNodes}`);
+    // The bed (a small fixed pool of drop voices), the waterfall hint, a roll and the drops ringing now.
+    assert.ok(loud.soundNodes > 0 && loud.soundNodes <= 64, `nodes ${loud.soundNodes}`);
+    assert.equal(loud.soundCandidate, 'c', 'the default rain: drops over a hint of the waterfall');
+    assert.equal(await tab.evaluate(() => document.querySelector('canvas').dataset.weatherSoundCandidate), 'c');
+    // The QA switch: &weathersound=a is the waterfall rain, made from Tiny Speck's recording.
+    await tab.goto(`${base}${q}&streetdemo=${where.rain}&weather=rain&sound=1&weathersound=a`);
+    await ready();
+    await tab.waitForFunction(() => document.querySelector('canvas').dataset.weatherSoundCandidate === 'a', null, { timeout: 20_000 });
+    await tab.waitForFunction(() => window.groddleWeather.state().rain?.recording === 'full', null, { timeout: 20_000 });
     await tab.goto(`${base}${q}&streetdemo=${where.naraka}&weather=naraka&sound=1`);
     await ready();
     await tab.waitForFunction(() => document.querySelector('canvas').dataset.weatherSound === 'AMBIENT_FIREPLACE+bed:naraka', null, { timeout: 20_000 });
