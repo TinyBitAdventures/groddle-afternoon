@@ -26,6 +26,11 @@ import { ownSkyReason } from './sky-clock.js?v=dbd21266';
  * scales it by screen and device); speeds are world px a second, `wind` the sideways drift.
  * A tint is laid over the street under the day/night tint (multiply darkens, normal pales), so the
  * two combine. `glow` is a warm light rising from the bottom of the view (add).
+ *
+ * Austin 2026-11-29: fog and the Firebog's smoky haze (smoky-haze and firebog) toned down about a
+ * third so signposts read clearly through them (fog 0.36/0.08 to 0.24/0.05, smoky haze 0.42/0.3 to
+ * 0.28/0.2, firebog 0.38/0.26 to 0.25/0.17, fog/tint alpha), and flurries about a third denser
+ * (130 to 175) so they show against white snow.
  */
 export const WEATHER_PRESETS = Object.freeze({
   'light-rain': Object.freeze({
@@ -47,12 +52,12 @@ export const WEATHER_PRESETS = Object.freeze({
   fog: Object.freeze({
     label: 'Fog',
     particles: [],
-    fog: { color: 0xe6ebee, alpha: 0.36, puffs: 14, drift: 14, low: true },
-    tint: { mode: 'normal', color: 0xdfe5e8, alpha: 0.08 },
+    fog: { color: 0xe6ebee, alpha: 0.24, puffs: 14, drift: 14, low: true },
+    tint: { mode: 'normal', color: 0xdfe5e8, alpha: 0.05 },
   }),
   flurries: Object.freeze({
     label: 'Flurries',
-    particles: [{ kind: 'snow', density: 130, speed: [45, 80], wind: 18, sway: 22, alpha: [0.6, 0.95], scale: [0.6, 1.1] }],
+    particles: [{ kind: 'snow', density: 175, speed: [45, 80], wind: 18, sway: 22, alpha: [0.6, 0.95], scale: [0.6, 1.1] }],
     tint: { mode: 'multiply', color: 0xe4ecf4, alpha: 0.12 },
   }),
   blizzard: Object.freeze({
@@ -64,8 +69,8 @@ export const WEATHER_PRESETS = Object.freeze({
   'smoky-haze': Object.freeze({
     label: 'Smoky haze',
     particles: [],
-    fog: { color: 0x8a7a68, alpha: 0.42, puffs: 12, drift: 10, low: true },
-    tint: { mode: 'multiply', color: 0xb8a894, alpha: 0.3 },
+    fog: { color: 0x8a7a68, alpha: 0.28, puffs: 12, drift: 10, low: true },
+    tint: { mode: 'multiply', color: 0xb8a894, alpha: 0.2 },
   }),
   embers: Object.freeze({
     label: 'Embers',
@@ -75,8 +80,8 @@ export const WEATHER_PRESETS = Object.freeze({
   firebog: Object.freeze({
     label: 'Firebog smoke and embers',
     particles: [{ kind: 'ember', density: 80, speed: [-60, -28], wind: 10, sway: 26, alpha: [0.6, 1], scale: [0.65, 1.25] }],
-    fog: { color: 0x8a7a68, alpha: 0.38, puffs: 12, drift: 10, low: true },
-    tint: { mode: 'multiply', color: 0xb8a894, alpha: 0.26 },
+    fog: { color: 0x8a7a68, alpha: 0.25, puffs: 12, drift: 10, low: true },
+    tint: { mode: 'multiply', color: 0xb8a894, alpha: 0.17 },
     glow: { color: 0xff8a3a, alpha: 0.1 },
   }),
   naraka: Object.freeze({

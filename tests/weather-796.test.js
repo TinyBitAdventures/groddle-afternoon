@@ -33,9 +33,9 @@ import {
   weatherPlace,
   weatherPreset,
   weatherRegionOf,
-} from '../public/js/weather.js?v=3012519b';
+} from '../public/js/weather.js?v=35a226aa';
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from '../public/js/game-day.js?v=57fecfcb';
-import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=3e2da029';
+import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=8c1d1cbe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -63,7 +63,7 @@ describe('#796: the weather presets', () => {
     const b = WEATHER_PRESETS.blizzard;
     const f = WEATHER_PRESETS.flurries;
     assert.equal(b.particles[0].kind, 'snow');
-    assert.ok(b.particles[0].density >= 4 * f.particles[0].density);
+    assert.ok(b.particles[0].density >= 3.5 * f.particles[0].density);
     assert.ok(b.particles[0].wind > 200, 'blown sideways');
     assert.equal(b.tint.mode, 'normal', 'a pale white wash (multiply cannot lighten)');
     assert.ok(b.tint.color >= 0xf0f0f0);
@@ -79,6 +79,22 @@ describe('#796: the weather presets', () => {
     assert.equal(fb.fog.color, WEATHER_PRESETS['smoky-haze'].fog.color);
     for (const n of ['embers', 'firebog', 'naraka']) assert.ok(WEATHER_PRESETS[n].particles[0].speed[1] < 0, `${n} embers rise`);
     assert.ok(WEATHER_PRESETS.naraka.glow && WEATHER_PRESETS.naraka.particles[0].density > WEATHER_PRESETS.embers.particles[0].density);
+  });
+
+  it("Austin's ruling 2026-11-29: fog and the Firebog's smoky haze a third lighter, flurries a third denser", () => {
+    // Signposts must read clearly through the haze; flakes must show against white snow.
+    const P = WEATHER_PRESETS;
+    assert.deepEqual([P.fog.fog.alpha, P.fog.tint.alpha], [0.24, 0.05]); // was 0.36, 0.08
+    assert.deepEqual([P['smoky-haze'].fog.alpha, P['smoky-haze'].tint.alpha], [0.28, 0.2]); // was 0.42, 0.3
+    assert.deepEqual([P.firebog.fog.alpha, P.firebog.tint.alpha], [0.25, 0.17]); // was 0.38, 0.26
+    assert.equal(P.flurries.particles[0].density, 175); // was 130
+    for (const [now, was] of [[P.fog.fog.alpha, 0.36], [P['smoky-haze'].fog.alpha, 0.42], [P.firebog.fog.alpha, 0.38]]) {
+      assert.ok(Math.abs(now / was - 2 / 3) < 0.03, `about a third lighter: ${was} to ${now}`);
+    }
+    assert.ok(Math.abs(P.flurries.particles[0].density / 130 - 4 / 3) < 0.03, 'about a third denser');
+    // The fireplace crackle under the fire presets stays as it was (the sound test below pins it).
+    // A flake has a cool grey rim, so it shows over white snow.
+    assert.match(read('public/js/weather-view.js'), /dot\(ATLAS\.snow, \[[^\n]*rgba\(150,166,190,0\.55\)/);
   });
 
   it('lightning is gentle: several seconds apart at least, a soft double flash under a third of full white', () => {

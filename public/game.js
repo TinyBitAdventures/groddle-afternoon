@@ -37965,7 +37965,7 @@ async function main() {
   // WEATHER (#796): ?weather=<name>|auto on a solo page loads js/weather-view.js; nothing otherwise.
   const weatherAsk = weatherRequest(location.search, GAME_MODE, globalThis);
   if (weatherAsk) {
-    import('./js/weather-view.js?v=3e2da029').then((m) => {
+    import('./js/weather-view.js?v=8c1d1cbe').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

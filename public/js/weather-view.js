@@ -37,7 +37,7 @@ import {
   weatherPlace,
   weatherPreset,
   WEATHER_REGIONS,
-} from './weather.js?v=3012519b';
+} from './weather.js?v=35a226aa';
 
 /** The fire presets crackle with Tiny Speck's Fireplace recording (quietly); the rest are silent. */
 export const WEATHER_SOUNDS = Object.freeze({ naraka: 'AMBIENT_FIREPLACE', embers: 'AMBIENT_FIREPLACE', firebog: 'AMBIENT_FIREPLACE' });
@@ -80,7 +80,9 @@ function drawAtlas() {
     g.fillStyle = gr;
     g.fillRect(x, y, w, h);
   };
-  dot(ATLAS.snow, [[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,0.9)'], [1, 'rgba(255,255,255,0)']]);
+  // A snowflake: a white core with a faint cool grey rim, so a flake still shows over white snow
+  // (Austin 2026-11-29: flurries were lost against snowy streets).
+  dot(ATLAS.snow, [[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,255,255,0.95)'], [0.62, 'rgba(150,166,190,0.55)'], [1, 'rgba(150,166,190,0)']]);
   dot(ATLAS.ember, [[0, 'rgba(255,250,215,1)'], [0.25, 'rgba(255,196,96,0.95)'], [0.55, 'rgba(255,110,30,0.45)'], [1, 'rgba(255,60,0,0)']]);
   return c;
 }
