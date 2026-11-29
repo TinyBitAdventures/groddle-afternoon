@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4113,
+  "commits": 4116,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "A claimed quarter lot stands the lines of its own house"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2931,11 +2936,6 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Signpost arms stay on the post when its picture is slow to load"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "A House Radio plays your street music in your house, bought from the Vine Radio"
    }
   ]
  },
