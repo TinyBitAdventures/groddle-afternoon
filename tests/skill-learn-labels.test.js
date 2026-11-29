@@ -132,7 +132,10 @@ describe('the study bar', () => {
     assert.match(rule, /border-radius: 5px;/);
     // No state rule paints its own frame, and the default grey is gone from the bars.
     assert.doesNotMatch(css, /\.skill-study-card\.unlearning \.q-bar\.skill-study-bar \{/);
-    assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#9ca3a3|#656b6b/);
+    // The garden plot card (#793) keeps ProgressBar's own default frame in Classic (GardenPlotDetails.as 55),
+    // as two tokens of its own; no skill bar uses them.
+    assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*--c-classic-bar-frame(?:-top)?: #[0-9a-f]{6};$/gm, ''), /#9ca3a3|#656b6b/);
+    assert.doesNotMatch(css.slice(css.indexOf('/* G222: study bars')), /--c-classic-bar-frame/);
   });
 
   it('style.css draws them in those colours, with the arrows scrolling one step every 0.4 s', () => {
