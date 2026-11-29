@@ -7417,6 +7417,48 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "phantom-spot-chosen",
+   "title": "Notice the Unnoticeable: on a street with no surviving spot, the half-forgotten Glitch stands at a dark spot behind the scenery chosen from the street's own art",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/phantom-spots/build.py",
+     "symbol": "choose"
+    },
+    {
+     "file": "public/js/phantom-spots-data.js",
+     "symbol": "PHANTOM_SPOTS 'chosen'"
+    },
+    {
+     "file": "public/js/ghost-quest.js",
+     "symbol": "phantomSpotFor fallbackPhantomSpot"
+    }
+   ],
+   "why": "Glitch put each echo at the street's own quest_spawner item, under the decos (phantom_glitch.js onEnterLocation 410-439, showPhantom 447-461; locations/inc_quests.js quests_get_spawners 74-85). Those items' positions were never archived (the glitch-locations dump keeps only their objrefs). 40 of the 50 haunting streets have the wiki's in-game picture of the ghost, and their spot is read off it (tools/phantom-spots/glitch-spots.json: Glitch's spot, not an invention). The other 10 haunts (Pollokoo, Callopee, Kloro) and the streets of the haunts' regions a hunt uses when a player cannot reach enough haunts (ours-ghost-quest) have no spot, so build.py picks one: on a floor, the darkest part of the street's own loading strip, partly behind its 1:1 decos (cover near 0.2, never over 0.7), and 450 px or more from the nearest signpost or door where the street has room. A street the builder never saw gets the middle of the item floor farthest from the player (fallbackPhantomSpot).",
+   "ruling": "Austin 2026-11-29 (#801): one dark spot per street, behind the scenery, as Glitch's quest_spawner did; where none survives, choose one from the street's geometry and record it here",
+   "rows": []
+  },
+  {
+   "id": "phantom-card-regions",
+   "title": "Notice the Unnoticeable's quest card says how many cold spots are left in each region (\"Cold spots: 2 in Chakra Phool · 1 in Bortola\")",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ghost-quest.js",
+     "symbol": "phantomRegionsLine"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "Cold spots"
+    }
+   ],
+   "why": "Glitch's quest log showed only the quest's own steps (phantom_glitch.js 229, \"Find what cannot be found.\"), no places. The remake's card listed the cold spots' street names (#145), which a player called a hard spoiler (#801); it now names only the regions and how many spots each holds.",
+   "ruling": "Austin 2026-11-29 (#801): the quest card names the region the cold spots are in, not the street names",
+   "rows": []
   }
  ]
 }

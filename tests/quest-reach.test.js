@@ -26,9 +26,9 @@ import { applyWorld } from '../public/js/street-jobs-mp.js?v=515760fb';
 import { routeGraph } from '../public/js/map-routes.js?v=1d3a9f36';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=70e84a02';
+import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=d669a34f';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=17fe07b9';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=6c14bf23';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');

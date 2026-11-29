@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=be080d7d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1ba23936';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -60,7 +60,10 @@ import {
   grantFadedHeart,
   rememberWithFadedHeart,
   isPhantomHauntStreet,
-} from './js/ghost-quest.js?v=5f3cc133';
+  phantomSpotFor,
+  fallbackPhantomSpot,
+  phantomRegionsLine,
+} from './js/ghost-quest.js?v=cf68d685';
 import {
   HOG_HAUL_QUEST_ID,
   HOG_HAUL_STREET_ID,
@@ -571,7 +574,7 @@ import {
   inspectPlayerSave,
   serializePlayerSave,
   restorePlayerSave,
-} from './js/player-save.js?v=7861ebe5';
+} from './js/player-save.js?v=29414a45';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -7187,11 +7190,11 @@ function drawQuestLogCard(p) {
     const remaining = story.hauntStreets.filter((id) => !story.foundStreets.includes(id));
     const hint = document.createElement('div');
     hint.className = 'q-req';
+    // #801 (Austin 2026-11-29): the regions the cold spots are in, not the streets (a spoiler);
+    // Glitch's log named none.
     hint.textContent = story.finalReady
       ? 'The Phantom is ready to appear wherever you next notice it.'
-      : `Cold spots: ${remaining
-          .map((id) => STREET_INDEX.streets[id]?.label || id)
-          .join(' · ')}`;
+      : `Cold spots: ${phantomRegionsLine(remaining, (id) => STREET_INDEX.streets[id] || null)}`;
     card.appendChild(hint);
   }
   // G334: in multiplayer the Hog Haul is raced between players by ticket (races.go), never against the bot.
@@ -19174,28 +19177,62 @@ function fadePhantomTarget(target, done = null) {
   app.ticker.add(fade);
 }
 
+/**
+ * #801: where a thing Glitch drew under the middleground's decos goes (a location_overlay with
+ * under_decos: true, LayerRenderer.placeOverlayBelowDecos: the middleground's underlay): in the
+ * street view just below the middleground layer (street-render), over the layers behind it.
+ * { layer, zIndex }, or null in scenes and quest rooms. Beside the layer, not in it, so a screen
+ * blend meets the street behind (inside a filtered layer it met only that layer's own texture).
+ */
+function streetUnderDecos() {
+  if (!bgLayer || bgLayer.destroyed) return null;
+  const mg = bgLayer.children.find((c) => c.label === 'middleground');
+  if (!mg || mg.destroyed || mg.parallaxLayer || mg.x || mg.y) return null;
+  return { layer: bgLayer, zIndex: (mg.zIndex || 0) - 0.25 };
+}
+
+/**
+ * #801: where the half-forgotten Glitch stands on this street, in entity-layer coordinates: the
+ * street's own spot (js/ghost-quest.js phantomSpotFor: Glitch's quest_spawner where the wiki
+ * shows it, else a dark spot behind the scenery), never beside the arriving player.
+ */
+function phantomSpotHere() {
+  const spot = currentStreet?.bounds ? phantomSpotFor(currentStreetTsid) : null;
+  if (spot) {
+    const at = worldToScreen(currentStreet, spot.x, spot.y);
+    return { x: clamp(at.x, 40, WORLD_W - 40), y: at.y, glitch: spot.glitch };
+  }
+  const floors = (streetPlatforms || []).filter(isItemFloor);
+  const at = fallbackPhantomSpot(floors, player?.x || 0);
+  return at ? { ...at, glitch: false } : { x: WORLD_W / 2, y: GROUND_Y, glitch: false };
+}
+
 function spawnPhantomQuestEncounter() {
   if (!entityLayer || !currentStreet || phantomTarget) return null;
   const encounter = ghostEncounterAt(questState, currentStreetTsid);
   if (!encounter) return null;
-  const baseX = player?.x || WORLD_W / 2;
-  const point = {
-    x: clamp(baseX + (baseX < WORLD_W - 230 ? 155 : -155), 80, WORLD_W - 80),
-    y: player?.y || GROUND_Y,
-  };
+  const point = phantomSpotHere();
   const sprite = makeAnimated('phantomAppear', {
     animationSpeed: encounter.kind === 'final' ? PHANTOM_APPEAR_ANIMATION_SPEED : PHANTOM_ECHO_APPEAR_ANIMATION_SPEED,
     scale: encounter.kind === 'final' ? 0.7 : 0.62,
   });
   sprite.x = point.x;
   sprite.y = point.y;
-  sprite.zIndex = 44;
   sprite.alpha = encounter.kind === 'final' ? 0.94 : 0.9;
   if (encounter.kind === 'echo') sprite.blendMode = 'screen';
   sprite.loop = false;
   sprite.eventMode = 'none';
   sprite.cursor = 'pointer';
-  entityLayer.addChild(sprite);
+  // An echo is Glitch's overlay, under the street's decos (showPhantom 447-461 under_decos: true);
+  // the final Phantom is an item at the same spot (spawnPhantom 464-470), in the items' band.
+  const underDecos = encounter.kind === 'echo' ? streetUnderDecos() : null;
+  if (underDecos) {
+    sprite.zIndex = underDecos.zIndex;
+    underDecos.layer.addChild(sprite);
+  } else {
+    sprite.zIndex = itemZ('phantom_glitch');
+    entityLayer.addChild(sprite);
+  }
   phantomTarget = register({
     classId: 'phantom_glitch',
     label: 'Phantom Glitch',
@@ -19232,7 +19269,11 @@ function spawnPhantomQuestEncounter() {
     phantomTarget.state.appearing = false;
     sprite.eventMode = 'static';
     sprite.onFrameChange = null;
-    if (app?.canvas) app.canvas.dataset.ghostMaterialized = 'true';
+    if (app?.canvas) {
+      app.canvas.dataset.ghostMaterialized = 'true';
+      const at = sprite.getGlobalPosition();
+      app.canvas.dataset.ghostCanvasAt = `${Math.round(at.x)},${Math.round(at.y)}`;
+    }
     announceEcho();
   };
   sprite.onComplete = () => {
@@ -19248,6 +19289,8 @@ function spawnPhantomQuestEncounter() {
   if (app?.canvas) {
     app.canvas.dataset.ghostEncounter = encounter.kind;
     app.canvas.dataset.ghostStreet = currentStreetTsid;
+    app.canvas.dataset.ghostSpot = `${Math.round(point.x)},${Math.round(point.y)},${point.glitch ? 'glitch' : 'chosen'}`;
+    app.canvas.dataset.ghostLayer = underDecos ? 'under-decos' : 'items';
   }
   if (encounter.kind === 'echo') startPhantomHeartbeat();
   return phantomTarget;
@@ -19373,11 +19416,12 @@ function rememberFadedHeartInWorld() {
     return;
   }
   closePackPopover();
-  const points = samplePlatformPoints(7);
-  const point = points[5] || { x: player.x + 180, y: player.y };
   // G389 faded_heart.js 85-93: Tiny Speck's 2011 phantom_glitch location_overlay at the spawn
-  // point, under the decos, for 15 s (js/overlays.js), not the 2012 item's appear sheet.
-  playOverlay(PIXI, 'phantom_glitch', { layer: entityLayer, at: () => ({ x: point.x, y: point.y + 2 }), durationMs: 15_000, zIndex: -10 });
+  // point, under the decos, for 15 s (js/overlays.js), not the 2012 item's appear sheet; #801: the
+  // street's own spot (phantomSpotHere), in its middleground under the decos.
+  const point = phantomSpotHere();
+  const underDecos = streetUnderDecos();
+  playOverlay(PIXI, 'phantom_glitch', { layer: underDecos?.layer || entityLayer, at: () => ({ x: point.x, y: point.y + 2 }), durationMs: 15_000, zIndex: underDecos?.zIndex ?? -10 });
   if (app?.canvas) app.canvas.dataset.ghostMemoryArt = 'phantom_glitch';
   // faded_heart.js 95-102: the memory always plays; only a new haunt counts for the quest.
   if (!result.counted) {
