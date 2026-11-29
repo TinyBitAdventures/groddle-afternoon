@@ -2814,7 +2814,7 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4242,
+  "commits": 4243,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2881,11 +2881,6 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "A Quarter lot's name sign stays on its street at a block's end"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "A claimed Quarter lot shows its owner's house again, with a plain look and a name sign"
    }
   ]
  },
