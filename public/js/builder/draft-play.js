@@ -33,6 +33,9 @@
  * streets (js/community-map.js, features/community-map-feature.js), and its banner reads
  * "Your map: <title> (rev N)" with a link back to the map maker (/maps/make/?draft=<id>); another
  * tester's shared map reads "<title> by <author>" with a link back to the map maker's list.
+ *
+ * Every draft and map plays with one fixed jump (js/builder/play-jump.js, the classic 142 px plain
+ * jump the validator checks ledges with), whoever plays (Austin 2026-11-29).
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { streetWithEdits, editsOn } from './zone.js?v=a6e16196';
@@ -43,6 +46,7 @@ import { loadDecoManifest } from '../street-render.js?v=3b15133b';
 import * as textureUrls from '../textures.js?v=645f0344';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
+import { setPlayJump } from './play-jump.js?v=a55134ee';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -149,6 +153,8 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const streets = bundle?.streets || {};
   const tsids = registerDraftStreets(bundle?.index || {}, streets);
   if (!tsids.length) return { refused };
+  // One fixed jump on every draft and map (js/builder/play-jump.js).
+  setPlayJump(true);
   // A player's map changes no shipped street, and draws only its own art beside the library.
   if (!map) {
     await applyZoneEdits(bundle?.edits);

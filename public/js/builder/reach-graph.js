@@ -1,5 +1,6 @@
 /**
- * LEVEL BUILDER (spec 7.4): reachability. Where a new player can get to on a street, stepped
+ * LEVEL BUILDER (spec 7.4): reachability. Where a player can get to on a street with the fixed jump
+ * every map and draft is played with (js/builder/play-jump.js, the classic 142 px jump), stepped
  * frame by frame with the game's own movement (js/avatar-step.js, the frame game.js physics()
  * runs), so the validator and the game never disagree about a jump.
  *
@@ -27,6 +28,7 @@ import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt,
 import { stepAvatar, avatarGround, steerX, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=8415ee96';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=0192e447';
 import { physicsMultipliers } from '../location-events.js?v=48938c8f';
+import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 
 export const STAND_STEP = 8;
 export const JUMP_STEP = 16;
@@ -56,7 +58,7 @@ const COL = 64;
 const COL_PAD = 24;
 
 export const REACH_LIMITS = Object.freeze([
-  'Plain jump only: no triple jump, no coyote time, no jump buffer. Reachable means reachable by a new player.',
+  'The community maps\' fixed jump only (the classic 142 px plain jump every player gets on a map or draft, High Jumper cards or not): no triple jump, no coyote time, no jump buffer.',
   'Sampled, not exhaustive: in the air the avatar only holds toward one side, so a path that needs a reversal in the air can be missed.',
   'Fixed 60 fps steps; a slow frame bends arcs a little (the 8 px tight-jump margin covers it).',
   'A running jump starts at the speed the floor behind it gives room for. A tight jump is judged by the height to spare and, for a jump onto another floor, by the share of a keyboard player\'s tries that land: takeoffs up to 12 px early or late, an air jump 1 to 3 frames early or late (a plain walk-off and a ladder hop by height only).',
@@ -65,10 +67,11 @@ export const REACH_LIMITS = Object.freeze([
 
 /** PURE: the movement multipliers a street plays with (its per-street physics, else normal). */
 export function streetBuff(street) {
-  if (!street?.physics?.setting) return { buff: NORMAL_BUFF, scale: 1, approximate: false };
+  // The jump is the maps' fixed one (PLAY_JUMP, the game's own on a map or draft play).
+  if (!street?.physics?.setting) return { buff: PLAY_JUMP === 1 ? NORMAL_BUFF : { ...NORMAL_BUFF, jump: PLAY_JUMP }, scale: 1, approximate: false };
   const m = physicsMultipliers(street.physics.setting);
   return {
-    buff: { speed: m.speed, jump: m.jump, gravity: m.gravity, vyMax: m.vyMax > 0 ? m.vyMax : null, accel: m.accel, airAccel: m.airAccel, friction: m.friction, airDrag: m.airDrag, airFriction: m.airFriction, jetpack: m.jetpack, tripleJump: m.tripleJump },
+    buff: { speed: m.speed, jump: m.jump * PLAY_JUMP, gravity: m.gravity, vyMax: m.vyMax > 0 ? m.vyMax : null, accel: m.accel, airAccel: m.airAccel, friction: m.friction, airDrag: m.airDrag, airFriction: m.airFriction, jetpack: m.jetpack, tripleJump: m.tripleJump },
     scale: m.scale,
     // A swim street (jetpack) strokes on every airborne press: far more reach than the model has.
     approximate: m.jetpack === true,
