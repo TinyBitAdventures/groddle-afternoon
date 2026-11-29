@@ -516,7 +516,7 @@ describe('G178 Feat follow-ups', () => {
     assert.match(game, /animalKey: `\$\{currentStreetTsid\}:npc_piggy:\$\{i\}`/);
     assert.match(game, /const verbDetail = target\.animalKey \? \{ animal: target\.animalKey \} : undefined;/);
     assert.match(game, /emitGameEvent\(verbEvent, 1, verbDetail\)/);
-    assert.match(game, /function emitGameEvent\(counter, amount = 1, detail = undefined\) \{\s*features\.event\(counter, amount, engine, detail\);/);
+    assert.match(game, /function emitGameEvent\(counter, amount = 1, detail = undefined\) \{\s*(?:\/\/[^\n]*\n\s*savePace\.request\(\);\s*)?features\.event\(counter, amount, engine, detail\);/);
     assert.match(game, /achievement\(counter, amount = 1, detail = undefined\) \{\s*announceAchievementUpdates\(applyAchievementProgress\(achieveState, counter, amount, pc, detail\)\);/);
     const host = readFileSync(join(ROOT, 'public', 'js', 'feature-host.js'), 'utf8');
     assert.match(host, /event\(counter, amount, engine, detail\) \{\s*each\('onEvent', counter, amount, engine, detail\);/);
