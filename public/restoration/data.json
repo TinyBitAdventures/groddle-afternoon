@@ -2814,9 +2814,24 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4025,
+  "commits": 4030,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Rising in the back yard beside the house never sets you down on the attic floor's end"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "The attic is sealed: nobody can jump or levitate into it, and owners set things up there in Decoration Mode"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Levitate works in houses, for the owner and for visitors"
+   },
    {
     "date": "2026-11-28",
     "kind": "new",
@@ -2921,24 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "a Paper Tree's menu lists Pet, Water, Harvest, like every other tree"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "improve",
-    "text": "Back to Gentle Island is offered before the rock's other waiting offers"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Leaving Back to Gentle Island checks the trip home and falls back to Ur's start street"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "a stalled house picture loads on Safari too, and the street map redraws when it lands"
    }
   ]
  },
- "tests": 1537,
+ "tests": 1539,
  "generatedAt": "2026-11-28"
 }
