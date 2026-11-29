@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4215,
+  "commits": 4217,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The floor above shows from below in a house of more floors"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2896,14 +2901,9 @@
     "date": "2026-11-29",
     "kind": "improve",
     "text": "The reopened apartment towers' floors are the clean 2011 hall, as Louise Pasture Villa's picture shows"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
    }
   ]
  },
- "tests": 1593,
+ "tests": 1594,
  "generatedAt": "2026-11-29"
 }
