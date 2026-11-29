@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd407d78';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3fec12ba';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -2663,7 +2663,7 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
   // CameraMan scales y_cam_offset with loc_vp_h: the avatar keeps its share of the view.
   if (world && Number.isFinite(camY)) {
     const anchor = streetCameraAnchor();
-    camY = clamp(camY - grew * anchor, -cameraTopSlack(), Math.max(0, activeCameraWorldHeight(anchor) - LOCATION_VIEW_H));
+    camY = clamp(camY - grew * anchor, -cameraTopLimit(), Math.max(0, activeCameraWorldHeight(anchor) - LOCATION_VIEW_H));
     world.y = -Math.round(camY * 2) / 2;
   }
   if (world && player && Number.isFinite(WORLD_W)) {
@@ -2912,6 +2912,17 @@ function cameraTopSlack() {
     cameraTopHudCss = measureTopHudCss();
   }
   return cameraTopHudCss > 0 && STAGE_SCALE > 0 ? cameraTopHudCss / STAGE_SCALE : 0;
+}
+
+/**
+ * How far above the scene's top (world y 0) the camera may rise: the top bar's slack (cameraTopSlack)
+ * plus what the scene draws up there for the camera to reach (report #808: a lower floor of a house
+ * draws the floor above one storey up, homes-feature upstairsLayer `cameraTopReach`; Glitch's house
+ * was one tall location, so CameraMan's location bound let a jump look up into it).
+ */
+function cameraTopLimit() {
+  const reach = Number(bgLayer?.cameraTopReach);
+  return cameraTopSlack() + (Number.isFinite(reach) && reach > 0 ? reach : 0);
 }
 
 /** G928: CSS px of the canvas's top the top bar and the street's name cover (measured at most twice a second). */
@@ -19025,7 +19036,7 @@ function physics(dt) {
   // Vertical follow for tall original streets
   const anchor = streetCameraAnchor();
   const streetH = activeCameraWorldHeight(anchor);
-  const targetY = cameraTargetY(player.y + cameraLook.y, streetH, LOCATION_VIEW_H, anchor, cameraTopSlack());
+  const targetY = cameraTargetY(player.y + cameraLook.y, streetH, LOCATION_VIEW_H, anchor, cameraTopLimit());
   if (camY === undefined || Number.isNaN(camY)) camY = targetY;
   cameraRest.y = easeCameraAxis(camY, targetY, dampingAlpha(0.12, dt), camRes, cameraRest.y);
   camY = cameraRest.y.value;

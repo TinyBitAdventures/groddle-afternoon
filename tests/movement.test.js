@@ -316,7 +316,9 @@ test('cameraTargetY: a top slack lets the camera rise above the street top by th
   assert.equal(cameraTargetY(5_000, 10_000, 1_000, 0.75, 169), 4_250, 'a tall street scrolls as before');
   assert.equal(cameraTargetY(20, 1_000, 1_000, 0.75, -40), 0, 'a negative slack is none');
   const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');
-  assert.match(game, /cameraTargetY\(player\.y \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, cameraTopSlack\(\)\)/);
+  // #808: the bound is cameraTopLimit, the slack plus what the scene draws above its top (a house's floor above).
+  assert.match(game, /cameraTargetY\(player\.y \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, cameraTopLimit\(\)\)/);
+  assert.match(game, /function cameraTopLimit\(\) \{[^}]*return cameraTopSlack\(\) \+ /);
   const slack = game.slice(game.indexOf('function cameraTopSlack()'), game.indexOf('function measureTopHudCss()'));
   assert.match(slack, /if \(!TOUCH_PHONE \|\| !modernUi\(\) \|\| PINNED_VIEW_H > 0/, 'a phone in Modern only');
   assert.match(slack, /root\.clientHeight <= root\.clientWidth\) return 0/, 'upright only');
