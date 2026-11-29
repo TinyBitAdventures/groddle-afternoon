@@ -64,8 +64,8 @@
  */
 
 import { pluralize } from './words.js?v=274023af';
-import { getGameDayKey } from './game-day.js?v=57fecfcb';
-import { normalizeButlerHi } from './hi-signs.js?v=19ce6a48';
+import { getGameDayKey } from './game-day.js?v=72598839';
+import { normalizeButlerHi } from './hi-signs.js?v=c58595e6';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 
 /** classProps and onCreate numbers. */

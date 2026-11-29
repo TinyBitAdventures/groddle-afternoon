@@ -12,8 +12,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { COPY, greyWaitingVerbs, waitingIds } from '../public/js/street-objects.js?v=8845dd4c';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=334c6c2e';
+import { COPY, greyWaitingVerbs, waitingIds } from '../public/js/street-objects.js?v=36aa262d';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=399c0fd7';
 import { createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 
 const root = join(import.meta.dirname, '..');

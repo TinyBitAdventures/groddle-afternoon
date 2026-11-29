@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { challengeGot, joinedCount, withJoinedCount } from '../public/js/challenge-count.js?v=63d6cd37';
 import { CROWNS_TICKET } from '../public/js/game-of-crowns.js?v=e32f35f5';
 import { MAYHEM_TEXT } from '../public/js/math-mayhem.js?v=9c703611';
-import { crownsFeature, crownsMpChallenge } from '../public/js/features/crowns-feature.js?v=820b7760';
-import { racesFeature } from '../public/js/features/races-feature.js?v=ba120f18';
+import { crownsFeature, crownsMpChallenge } from '../public/js/features/crowns-feature.js?v=723337c5';
+import { racesFeature } from '../public/js/features/races-feature.js?v=eb3d5c4f';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 function fakeClient() {

@@ -115,9 +115,9 @@ import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '..
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
-import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=bea39213';
-import { butlerApi } from './butler-feature.js?v=25abd545';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d56b8d13';
+import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=73331abb';
+import { butlerApi } from './butler-feature.js?v=01166257';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=b4068e56';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=1f0297e3';
@@ -182,11 +182,11 @@ import {
   forgetInside,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=3ea2a902';
+} from '../neighbours-mp.js?v=fe833f42';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=037562fb';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=ee0f195b';
 import { takeDragged } from '../drag-stack.js?v=1f5dc05e';
-import { worldPoint } from './world-drop-feature.js?v=7fbaa1f3';
+import { worldPoint } from './world-drop-feature.js?v=8612b006';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=7940abfd';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';

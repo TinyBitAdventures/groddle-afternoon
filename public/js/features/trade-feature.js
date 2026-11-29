@@ -44,7 +44,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=4156bba8';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
-import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
+import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import { playOverlay } from '../overlays.js?v=cd24d271';
 import {
   APPLIED_KEEP,

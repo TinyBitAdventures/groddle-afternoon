@@ -19,9 +19,9 @@ import {
   spiceSpotId,
   spiceSpotIndex,
   spiceStacksOn,
-} from '../public/js/spice-stacks.js?v=c4d83c1d';
-import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '../public/js/features/spice-stacks-feature.js?v=c2724639';
-import { GAME_DAY_MS } from '../public/js/game-day.js?v=57fecfcb';
+} from '../public/js/spice-stacks.js?v=2c9916b7';
+import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '../public/js/features/spice-stacks-feature.js?v=e62d7869';
+import { GAME_DAY_MS } from '../public/js/game-day.js?v=72598839';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=91ce15c5';
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=05d5ac87';

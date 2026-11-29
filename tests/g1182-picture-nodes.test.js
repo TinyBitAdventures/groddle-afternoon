@@ -28,7 +28,7 @@ import {
   setStreetEcologyCatalog,
 } from '../public/js/street-ecology.js?v=4a0c3b0d';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from '../public/js/node-picture-spots-data.js?v=36608622';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=9061313a';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=72265b15';
 import { homeToFromPopulation } from '../public/js/exploration.js?v=8f19e25d';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=b8ea30df';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';

@@ -66,7 +66,7 @@
  */
 
 import { isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
-import { butlerApi } from './butler-feature.js?v=25abd545';
+import { butlerApi } from './butler-feature.js?v=01166257';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=645f0344';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -104,7 +104,7 @@ import {
   setButlerHiVariant,
   setPlayerHiVariant,
   stepMissile,
-} from '../hi-signs.js?v=19ce6a48';
+} from '../hi-signs.js?v=c58595e6';
 import {
   BOARD_POLL_MS,
   BOARD_TEXT,
@@ -119,7 +119,7 @@ import {
   recordLine,
   yesterdayLine,
   yourSignLine,
-} from '../hi-signs-mp.js?v=3948e7ab';
+} from '../hi-signs-mp.js?v=a70b9838';
 // The Butler's "Oh, thank you <label>." (butler_emotes.js respondToHi pc.getLabel()): your name online.
 import { pcLabel } from '../pc-label.js?v=d54da634';
 

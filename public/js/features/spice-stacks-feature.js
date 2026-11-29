@@ -31,7 +31,7 @@ import {
   spiceSpotId,
   spiceSpotIndex,
   spiceStacksOn,
-} from '../spice-stacks.js?v=c4d83c1d';
+} from '../spice-stacks.js?v=2c9916b7';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { answerWaitMs, createOnlineRequests } from '../online-request.js?v=5fa7a635';
 

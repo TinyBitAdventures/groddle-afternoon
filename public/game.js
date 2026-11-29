@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=b507cd9c';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd407d78';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=742cd1be';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -417,7 +417,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=fe7ba6de';
+} from './js/paradise-flight.js?v=b3c0de6c';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -551,9 +551,9 @@ import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
-import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=268daa97';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=e4e5c14b';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=e4e5c14b';
+import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=c1ce65ca';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=c1ce65ca';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -572,9 +572,9 @@ import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js
 import {
   createPlayerSave,
   inspectPlayerSave,
-  serializePlayerSave,
+  stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=416a04c6';
+} from './js/player-save.js?v=402745d6';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -685,12 +685,12 @@ import {
   verbBatchWornLine,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=4d75f062';
+} from './js/making.js?v=a9812a88';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=21edf9c6';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=2a0af9f7';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=cc1e7f26';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=303cfca6';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=70d9b30f';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=ce0c43b3';
 import {
@@ -806,7 +806,7 @@ import {
   getGameDayKey,
   timestampForGameHour,
   msUntilNewDay,
-} from './js/game-day.js?v=57fecfcb';
+} from './js/game-day.js?v=72598839';
 import {
   FOOD_VARIETY_UPGRADE,
   createFoodState,
@@ -816,7 +816,7 @@ import {
   canEatFood,
   recordFoodEat,
   resetFoodDay,
-} from './js/food.js?v=f575b4cb';
+} from './js/food.js?v=bcd46e99';
 import {
   consumeTakesCount,
   consumeCountCap,
@@ -826,7 +826,7 @@ import {
   limitCountCap,
   useItemMany,
   recordFoodEatMany,
-} from './js/eat-many.js?v=c1939cf9';
+} from './js/eat-many.js?v=1f69970c';
 import {
   TRIPLE_JUMP_UPGRADES,
   createJumpState,
@@ -873,7 +873,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=3ff525b7';
-import { growStreetTrant } from './js/patches.js?v=d9add642';
+import { growStreetTrant } from './js/patches.js?v=7ee9bd2f';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -915,7 +915,7 @@ import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=8bc690ac';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=277ab977';
-import { hellBuffDesc, isInHell } from './js/hell.js?v=e0c6dce0';
+import { hellBuffDesc, isInHell } from './js/hell.js?v=364cdd13';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
@@ -931,7 +931,7 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=2a5cda0a';
+} from './js/character-builder.js?v=3a348ea0';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=e9e684cf';
 import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=e00ccddf';
 import {
@@ -951,7 +951,7 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=e4a8201e';
+} from './js/musicblocks.js?v=ce449152';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -968,7 +968,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=e4e5c14b';
+} from './js/animals.js?v=c1ce65ca';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1010,7 +1010,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=bb1e12e7';
+} from './js/shrines.js?v=42ac3ae8';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=adf2ba15';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=b1bafb71';
@@ -1025,7 +1025,7 @@ import {
   spinMeResponse,
   spinningWheelPhase,
   startSpinningWheel,
-} from './js/spinning-wheel.js?v=b185fe41';
+} from './js/spinning-wheel.js?v=8fa6e15c';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1113,11 +1113,11 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=4a0c3b0d';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4c33bcc0';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=2b9b6305';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=14abfb3e';
-import { isCrowdSad } from './js/animal-crowding.js?v=50ebbe5d';
+import { isCrowdSad } from './js/animal-crowding.js?v=75228082';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=965a3a96';
 import {
   actionLoopFor,
@@ -1183,7 +1183,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=8dba0d8c';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=41a16615';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1195,10 +1195,11 @@ import { setLazySheets } from './js/sprite-sheets.js?v=11623da5';
 import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=519c86ef';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes, redrawCachedTextures } from './js/pixi-fixes.js?v=0f42b75e';
-import { hidesChatBubble } from './js/hi-signs.js?v=19ce6a48';
+import { hidesChatBubble } from './js/hi-signs.js?v=c58595e6';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=1ecf2899';
-import { freezeSoloSaves, keepUnreadableSave, saveStore } from './js/save-store.js?v=1ccb1d6b';
+import { freezeSoloSaves, keepUnreadableSave, saveStore } from './js/save-store.js?v=d57ca7dd';
+import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
@@ -3661,6 +3662,15 @@ let state = {
   // Sound is on unless the player muted it last time (js/audio-pref.js).
   muted: loadMutedPreference(),
 };
+
+/** #811: updateHud is running for the 40-frame beat (no save asked for). */
+let hudBeat = false;
+/**
+ * #811: when the save is built (js/save-pace.js): soon after a change (a HUD refresh after an action,
+ * a game event, a badge counter), and a full save every SAVE_SAFETY_MS for anything no signal
+ * reported. The page hiding or closing, sign out, switching character and travel save at once.
+ */
+const savePace = createSavePace({ save: () => savePlayerState() });
 
 const audio = {
   ctx: null,
@@ -6355,7 +6365,8 @@ function renderPackRow(box, slots, opts = {}) {
   // focus, a hover, the pager's scroll and a drag in progress survive (js/ui/pack-row.js).
   const sig = packRowSignature(slots, opts);
   if (box.dataset.packSig === sig && box.childElementCount) {
-    if (box.id === 'pack-items') packRow.refreshPager();
+    // #811: the slots are the same: the pager is read again only if something moved (js/ui/pack-row.js).
+    if (box.id === 'pack-items') packRow.refreshPagerIfMoved();
     return;
   }
   box.dataset.packSig = sig;
@@ -6387,7 +6398,7 @@ function renderPackRow(box, slots, opts = {}) {
   if (!slots.length && !opts.fillEmpty) {
     appendEmpties();
     if (opts.rock) box.appendChild(packRockChip(opts.rock));
-    if (box.id === 'pack-items') packRow.refreshPager();
+    if (box.id === 'pack-items') { packRow.watchPager(); packRow.refreshPager(); }
     return;
   }
   for (const s of slots) {
@@ -6629,7 +6640,7 @@ function renderPackRow(box, slots, opts = {}) {
   }
   if (opts.fillEmpty) appendEmpties();
   if (opts.rock) box.appendChild(packRockChip(opts.rock));
-  if (box.id === 'pack-items') packRow.refreshPager();
+  if (box.id === 'pack-items') { packRow.watchPager(); packRow.refreshPager(); }
 }
 
 /** A stack's shown name in the pack: a named Cubimal goes by its name (features/cubimal-race-feature.js). */
@@ -7652,7 +7663,9 @@ function updateHud() {
   if (packSelected && !focusedCountField(document.getElementById('pack-popover'))) renderPackPopover(packSelected);
   updateLocalChatDockPosition();
   updateHomeChrome();
-  if (state.started) savePlayerState();
+  // #811: a refresh after a change asks for a save (built soon, in idle time: js/save-pace.js); the
+  // 40-frame beat does not, it only checks the slow safety save (savePace.beat in physics).
+  if (state.started && !hudBeat) savePace.request();
 }
 
 /**
@@ -14314,6 +14327,8 @@ function register(target) {
  */
 function applyAchievementProgress(state, counter, amount = 1, pcRef = pc, detail = undefined) {
   const updates = applyAchievementProgressRaw(state, counter, amount, pcRef);
+  // #811: every badge counter is a change to save.
+  savePace.request();
   features.event(counter, amount, engine, detail);
   playGameEventSound(counter);
   return updates;
@@ -14363,6 +14378,8 @@ function backfillStreetVisits() {
 
 /** Quest-only game events (no badge counter of their own). */
 function emitGameEvent(counter, amount = 1, detail = undefined) {
+  // #811: a game event is a change to save.
+  savePace.request();
   features.event(counter, amount, engine, detail);
   playGameEventSound(counter);
 }
@@ -18060,7 +18077,9 @@ function savePlayerState() {
       savedAt: Date.now(),
       build: PAGE_BUILD,
     });
-    const serialized = serializePlayerSave(save);
+    // #811: createPlayerSave's copy is already normalized, so it is written as it is (the same text
+    // serializePlayerSave wrote, which normalized it a second time: tests/hud-beat-save-811.test.js).
+    const serialized = stringifyCreatedSave(save);
     // savedAt changes each capture; compare gameplay payloads before writing.
     const comparable = serialized.replace(/"savedAt":\d+/, '"savedAt":0');
     if (comparable !== lastSerializedPlayerState) {
@@ -18069,9 +18088,11 @@ function savePlayerState() {
       // G944: the owner's home changes reach visitors (features/home-live-feature.js).
       features.collect('onSaved', save, engine);
     }
+    savePace.done(true);
     saveHealth.ok();
     return true;
   } catch (err) {
+    savePace.done(false);
     saveHealth.failed(err);
     return false;
   }
@@ -18819,7 +18840,10 @@ function physics(dt) {
   state.hudTick += dt;
   if (state.hudTick > 40 && !paradiseIsInstanced()) {
     state.hudTick = 0;
-    updateHud();
+    // #811: the beat refreshes what the HUD shows; it never builds the save itself.
+    hudBeat = true;
+    try { updateHud(); } finally { hudBeat = false; }
+    savePace.beat();
   }
 
   for (const tree of trees) {
@@ -30815,7 +30839,9 @@ function updateLocalChatDockPosition() {
   // Docked in Decoration Mode's Pack tab (js/ui/home-builder.js renderDock) the band is the tray's
   // height: what stops above the pack keeps its place, as on the tray's other tabs.
   if (pack.dataset.hbDock) return;
-  root.style.setProperty('--pack-live-height', `${Math.ceil(pack.offsetHeight) + 8}px`);
+  // #811: written only when it changes (a custom property set on #game-root restyles all it holds).
+  const height = `${Math.ceil(pack.offsetHeight) + 8}px`;
+  if (root.style.getPropertyValue('--pack-live-height') !== height) root.style.setProperty('--pack-live-height', height);
 }
 
 function showLocalChatBubble(participant, message, { feat = false, mine = false, playerId = 0, rk = '' } = {}) {
@@ -36357,15 +36383,26 @@ async function main() {
       lastLocSaveX = player.x;
     }
   };
+  // #811: leaving saves everything at once, and the online store writes it now (keepalive). Its own
+  // pagehide/visibilitychange flush (js/save-store.js) runs first and asks whenLeaving below.
+  const saveAsLeaving = () => {
+    saveResumableLocation();
+    savePlayerState();
+    try { saveStore.flush?.({ keepalive: true })?.catch?.(() => {}); } catch { /* the page is going */ }
+  };
   window.addEventListener('beforeunload', () => {
     saveResumableLocation();
     savePlayerState();
   });
+  // Online, the store asks for this before its own last writes (and before another tab takes the character).
+  saveStore.whenLeaving?.(() => {
+    saveResumableLocation();
+    savePlayerState();
+  });
+  // iOS Safari never fires beforeunload: pagehide is its last word.
+  window.addEventListener('pagehide', saveAsLeaving);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      saveResumableLocation();
-      savePlayerState();
-    }
+    if (document.visibilityState === 'hidden') saveAsLeaving();
   });
 
   document.getElementById('verb-menu-close').addEventListener('click', closeVerbMenu);
@@ -38070,7 +38107,7 @@ async function main() {
   // WEATHER (#796): ?weather=<name>|auto on a solo page loads js/weather-view.js; nothing otherwise.
   const weatherAsk = weatherRequest(location.search, GAME_MODE, globalThis);
   if (weatherAsk) {
-    import('./js/weather-view.js?v=c002d8ee').then((m) => {
+    import('./js/weather-view.js?v=2501923e').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

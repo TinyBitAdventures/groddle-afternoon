@@ -356,10 +356,31 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
     if (focusButton) $('pack-search-btn')?.focus();
   }
 
+  // #811: the pager's numbers move only when the row is drawn again, or the row, the scroll box or a
+  // slot changes size, or the row scrolls. The HUD beat (game.js renderPackRow, slots unchanged) asks
+  // refreshPagerIfMoved(), which reads the layout only then: the read forced a layout every beat.
+  let pagerMoved = true;
+  let pagerWatch = null;
+  /** After a redraw: watch the row, the scroll box and every slot for a size change. */
+  function watchPager() {
+    const box = items();
+    if (!box || typeof ResizeObserver !== 'function') return;
+    if (!pagerWatch) pagerWatch = new ResizeObserver(() => { pagerMoved = true; });
+    pagerWatch.disconnect();
+    pagerWatch.observe(box);
+    const scroll = $('pack-scroll');
+    if (scroll) pagerWatch.observe(scroll);
+    for (const el of box.children) pagerWatch.observe(el);
+  }
+  function refreshPagerIfMoved() {
+    if (pagerMoved || !pagerWatch) refreshPager();
+  }
+
   function refreshPager() {
     const box = items();
     const pager = $('pack-pager');
     if (!box) return;
+    pagerMoved = false;
     const state = packPagerState(box);
     if (pager) pager.hidden = !state.overflow;
     box.classList.toggle('is-over', state.overflow && state.canForward);
@@ -921,6 +942,8 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
     openSearch,
     closeSearch,
     refreshPager,
+    refreshPagerIfMoved,
+    watchPager,
     placeTray,
     drawTray,
     settleTray,

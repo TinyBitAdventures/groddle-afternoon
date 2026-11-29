@@ -50,8 +50,8 @@ import {
   jumpApex,
   teleportersOn,
 } from '../public/js/hidden-floors.js?v=023336cb';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=4022cd5d';
-import { FEATURES } from '../public/js/features/index.js?v=dd407d78';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=0c9ab49f';
+import { FEATURES } from '../public/js/features/index.js?v=742cd1be';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=f4be1a05';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=8415ee96';
 import { buffPhysics } from '../public/js/buffs.js?v=9bbfae99';
