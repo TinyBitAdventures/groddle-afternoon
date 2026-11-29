@@ -46,20 +46,22 @@ import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, fl
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=a9a05f9d';
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=4a0c3b0d';
-import { createBuilderApi, createMapsApi } from './api.js?v=60c5fe32';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=fd909cee';
-import { mountPlayerMode } from './editor-player.js?v=05c27be1';
+import { createBuilderApi, createMapsApi } from './api.js?v=c91d917f';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=d8c05d60';
+import { mountPlayerMode } from './editor-player.js?v=7f199ec1';
+import { mountPlayerArt } from './editor-player-art.js?v=a55ec4ea';
+import { shownArtName } from './player-art.js?v=f7426e2d';
 import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=e3e42dc2';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit } from './zone.js?v=a6e16196';
-import { mountPicker, PICK_MIME } from './editor-picker.js?v=40b6e3b4';
+import { mountPicker, PICK_MIME } from './editor-picker.js?v=9e830da2';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=d6c0a6ac';
-import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=fda9b16b';
+import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=b4e73dd8';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=4a0c3b0d';
 import { nextDecoId, findDeco, applyOps } from './ops.js?v=27c7796f';
 import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=2ce1fa15';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=792e1ef8';
 import { layerRole } from './layer-role.js?v=e585f610';
-import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=29f0b13e';
+import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=e13c0169';
 import * as textureUrls from '../textures.js?v=645f0344';
 import { installPixiFixes } from '../pixi-fixes.js?v=0f42b75e';
 import { installHiresDecos } from '../deco-hires.js?v=70ce7d29';
@@ -71,10 +73,10 @@ import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, ge
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=94d892c9';
 import { watchSelects } from '../combobox.js?v=d43209e8';
 import { createWalkMode } from './walk-mode.js?v=1043e8d2';
-import { mountTools } from './editor-tools.js?v=a6d5726c';
+import { mountTools } from './editor-tools.js?v=a8fb2ccb';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=08f7a839';
-import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=6b43d836';
+import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=b329eba9';
 
 export const ZOOM_MIN = 0.05;
 export const ZOOM_MAX = 4;
@@ -443,7 +445,7 @@ async function boot() {
   // Street decos load as WebP, 3x on Retina (js/deco-hires.js), same logical sizes.
   installHiresDecos(textureUrls, { renderer: () => app?.renderer });
   // New art (gz_ sprites) draws from the site's /builder-art/<sha256> (js/builder/new-art.js).
-  installNewArt(textureUrls, () => (S.mode === 'draft' ? S.session?.zone.assets : null));
+  installNewArt(textureUrls, () => (S.mode === 'draft' ? S.session?.zone.assets : null), () => S.session?.id || '');
   await app.init({
     resizeTo: canvasHost,
     background: 0x8ec8e8,
@@ -798,7 +800,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=3442acfe').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=1aa9a41f').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -1267,7 +1269,7 @@ async function boot() {
       if (S.mode === 'view' && e.changed?.includes('edits')) mount();
       else refresh(e.changed);
       if (e.changed?.some((c) => c === 'hub' || c === 'edits' || !c.includes('/'))) hubMap.refresh();
-      if (e.changed?.some((c) => c.startsWith('asset:'))) picker.refresh();
+      if (e.changed?.some((c) => c.startsWith('asset:'))) { picker.refresh(); playerArt?.refresh(); }
       S.selected = S.selected.filter((id) => decoOf(id)[0]);
       S.geoSel = geoSelected().map((g) => g.key);
       if (e.changed?.includes(S.streetKey)) fillStreets();
@@ -1399,7 +1401,7 @@ async function boot() {
         select([d.id], { add: e.shiftKey });
         if (!e.shiftKey) centreOn(d.id);
       },
-    }, el('span', { text: d.sprite }), el('span', { class: 'builder-sub', text: ` ${d.id}${d.hidden ? ' · hidden' : ''}` })))));
+    }, el('span', { text: shownArtName(d.sprite) }), el('span', { class: 'builder-sub', text: ` ${d.id}${d.hidden ? ' · hidden' : ''}` })))));
   }
   function centreOn(id) {
     const [layer, deco] = decoOf(id);
@@ -1498,7 +1500,7 @@ async function boot() {
     const box = boxOf(layer, deco);
     const worldAt = { x: Math.round(box.ax + street().bounds.l), y: Math.round(box.ay + street().bounds.t) };
     add(
-      el('p', {}, el('b', { text: deco.sprite }), el('span', { class: 'builder-sub', text: ` ${deco.id}` })),
+      el('p', {}, el('b', { text: shownArtName(deco.sprite) }), el('span', { class: 'builder-sub', text: ` ${deco.id}` })),
       ro ? el('p', { class: 'builder-sub', text: S.mode === 'view' ? 'Read-only: fork this street to change it.' : 'This layer is locked.' }) : null,
       el('div', { class: 'builder-grid' },
         field('x', numberInput('x', deco.x, (n) => set({ x: Math.round(n) }), dis)),
@@ -1580,12 +1582,16 @@ async function boot() {
     const row = picker.find(name) || (await loadCatalog()).get(name);
     if (row) placeDeco(row, { clientX: e.clientX, clientY: e.clientY });
   });
-  /** New art through the site's intake (P5's POST admin/builder/assets), then its asset.set op. */
+  /**
+   * New art through the site's intake (P5's POST admin/builder/assets), then its asset.set op. A
+   * player's upload (phase A+, maps/drafts/{id}/art) answers the same way.
+   */
   async function uploadArt(body) {
     if (!S.session) throw new Error('Open a draft first.');
     await S.session.flush();
-    const r = await api.intake(body);
+    const r = await api.intake({ ...body, draft: S.session.id });
     if (r?.op) commitZone([r.op], 'new art');
+    if (player) saver.now();
     return r;
   }
 
@@ -2557,7 +2563,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=d08ba70a').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=bfab21b9').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }
@@ -2703,6 +2709,15 @@ async function boot() {
   playBtn.addEventListener('click', playTest);
 
   // —— P3: the deco picker and the new-zone dialogs ——
+  // Player mode, phase A+: the Upload art panel (a player's own art into their map; js/builder/editor-player-art.js).
+  const playerArt = player ? mountPlayerArt({
+    el, btn, field, say, editable,
+    session: () => S.session,
+    upload: uploadArt,
+    limits: () => playerMe?.limits || null,
+    art: (id) => api.art(id),
+    onUploaded: () => picker.refresh(),
+  }) : null;
   const picker = mountPicker({
     el, btn, field, say,
     catalog: loadCatalog,
@@ -2713,10 +2728,13 @@ async function boot() {
     draft: () => S.session?.id || '',
     place: placeDeco,
     upload: player ? null : uploadArt,
+    openUpload: playerArt ? () => playerArt.open() : null,
+    uploadMeter: playerArt?.meter || null,
     recent: () => readRecent(store.get(RECENT_KEY, [])),
   });
   layersList.after(picker.section);
   root.append(picker.dialog);
+  if (playerArt) root.append(playerArt.dialog);
   async function loadProfiles() {
     if (S.profiles) return S.profiles;
     const r = await fetch('assets/content/style-profiles.json');
@@ -2752,6 +2770,7 @@ async function boot() {
       el, btn, field, root, bar, api, say, failed, searchStreets,
       hide: [newDraftBtn],
       session: () => S.session,
+      drafts: () => S.drafts,
       setDrafts: (list) => { S.drafts = list; fillDrafts(); },
       openDraft: (id, key) => openDraft(id, key),
       commitZone,
@@ -2771,6 +2790,7 @@ async function boot() {
   function fillDrafts() {
     draftSel.replaceChildren(el('option', { value: '' }, player ? 'No map (looking only)' : 'No draft (looking only)'), ...S.drafts.map((d) => el('option', { value: d.id, selected: S.session?.id === d.id ? true : null }, player ? d.title : `${d.title} (${d.id})`)));
     playerUi?.onDraft();
+    playerArt?.loadUsage();
   }
   function fillStreets() {
     const streets = S.mode === 'draft' ? S.session.zone.streets : [];

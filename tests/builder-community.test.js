@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, COMMUNITY_LIMITS, LIMITS, communitySeverity } from '../public/js/builder/validate.js?v=3442acfe';
-import { PLAYER_LIMITS, PLAYER_HUB_ID } from '../public/js/builder/limits.js?v=d60a2118';
+import { validateZone, RULES, COMMUNITY_RULES, COMMUNITY_LIMITS, LIMITS, communitySeverity } from '../public/js/builder/validate.js?v=1aa9a41f';
+import { PLAYER_LIMITS, PLAYER_HUB_ID } from '../public/js/builder/limits.js?v=f8eb9de1';
 import { hasBadWord } from '../public/js/word-filter.js?v=9a7a7ebb';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 import { communityMapZone } from './fixtures/builder/community-map.mjs';
@@ -43,9 +43,9 @@ function fire(rule, change = () => {}, extra = community) {
 describe('the player limits (js/builder/limits.js, plan 2.4)', () => {
   it('are the plan\'s table, smaller than the admin limits', () => {
     assert.deepEqual({ ...PLAYER_LIMITS }, {
-      streets: 3, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
+      streets: 4, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
       zoneBytes: 512 * 1024, opsPerBatch: 200, writesPerMinute: 20, emitters: 10, particles: 150, rumble: 8,
-      populationPerClass: 12, population: 40, quoins: 30, textureMB: 120, thumbW: 640, thumbH: 272, thumbBytes: 150 * 1024,
+      populationPerClass: 12, population: 40, quoins: 30, textureMB: 120, artPieces: 40, artMB: 16, thumbW: 640, thumbH: 272, thumbBytes: 150 * 1024,
     });
     for (const [k, p] of [['streets', 'streets'], ['width', 'boundsW'], ['height', 'boundsH'], ['layers', 'layers'], ['decos', 'decos'], ['platforms', 'platforms'], ['connects', 'connects'], ['zoneBytes', 'zoneBytes'], ['emitters', 'emitters'], ['particles', 'particles']]) {
       assert.ok(COMMUNITY_LIMITS[k] <= LIMITS[k], k);
@@ -55,7 +55,7 @@ describe('the player limits (js/builder/limits.js, plan 2.4)', () => {
     assert.ok(Object.isFrozen(PLAYER_LIMITS));
   });
 
-  it('equal the site\'s BuilderOps::PLAYER_LIMITS (php)', { skip: skipWithoutSite || (!HAS_PHP && 'no php') }, (t) => {
+  it('equal the site\'s BuilderOps::PLAYER_LIMITS (php), key for key and in the same order (phase A+: streets 4, artPieces, artMB)', { skip: skipWithoutSite || (!HAS_PHP && 'no php') }, (t) => {
     const ops = join(SITE_DIR, 'src/BuilderOps.php');
     if (!existsSync(ops) || !/PLAYER_LIMITS\s*=/.test(readFileSync(ops, 'utf8'))) {
       t.skip(`the site at ${SITE_DIR} has no BuilderOps::PLAYER_LIMITS yet (lane mapsa-site adds it)`);
@@ -64,6 +64,8 @@ describe('the player limits (js/builder/limits.js, plan 2.4)', () => {
     const php = `require ${JSON.stringify(ops)}; echo json_encode(\\Groddle\\Minn\\BuilderOps::PLAYER_LIMITS);`;
     const site = JSON.parse(execFileSync(PHP, ['-r', php]).toString());
     assert.deepEqual(site, { ...PLAYER_LIMITS });
+    assert.deepEqual(Object.keys(site), Object.keys(PLAYER_LIMITS));
+    assert.equal(JSON.stringify(site), JSON.stringify(PLAYER_LIMITS));
   });
 });
 
@@ -170,7 +172,8 @@ describe('the validator\'s community profile (plan 2.5): one fixture per rule', 
 
   it('the editor\'s worker passes the profile and the player\'s other names through', () => {
     const worker = read('public/js/builder/validate-worker.js');
-    assert.match(worker, /profile = null, ownLabels = null, basedOn = null \} = e\.data/);
+    assert.match(worker, /profile = null, ownLabels = null, basedOn = null, owner = 0, artUsage = null \} = e\.data/);
+    assert.match(worker, /\.\.\.\(owner \? \{ owner \} : \{\}\), \.\.\.\(artUsage \? \{ artUsage \} : \{\}\)/);
     assert.match(worker, /\.\.\.\(profile \? \{ profile \} : \{\}\)/);
   });
 });

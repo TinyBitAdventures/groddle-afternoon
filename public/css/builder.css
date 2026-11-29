@@ -61,6 +61,34 @@ body.builder-page > main.builder {
 .builder-quota-track { display: inline-block; width: 4.5rem; height: .45rem; border-radius: 999px; background: var(--track); overflow: hidden; }
 .builder-quota-fill { display: block; height: 100%; width: 0; background: var(--accent); }
 .builder-quota[data-full="1"] { color: var(--fg); font-weight: 700; }
+/* Phase A+ (js/builder/editor-player-art.js, editor-player.js): Upload art, Shared with testers, Shared maps. */
+.builder-share[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); font-weight: 700; }
+.builder-share[aria-pressed="true"]::before { content: "\2713  "; }
+.builder-art-split { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: .7rem; align-items: start; }
+.builder-art-preview {
+  display: grid; place-items: center; min-height: 7rem; max-height: 11rem; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fg) 12%, var(--surface)) 0 25%, var(--surface) 0 50%) 0 0 / 16px 16px;
+}
+.builder-art-preview-img { max-width: 100%; max-height: 10.5rem; object-fit: contain; }
+.builder-art-preview-img[hidden] { display: none; }
+.builder-art-side { display: grid; gap: .45rem; }
+.builder-art-side p { margin: 0; }
+.builder-art-quota { display: grid; gap: .3rem; }
+.builder-art-quota .builder-quota-track { width: 6rem; }
+.builder-art-tick { align-items: flex-start; font-size: .9em; }
+.builder-art-tick input { margin-top: .2rem; flex: none; }
+.builder-art-form textarea { font: inherit; font-size: .9em; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: .3rem .45rem; width: 100%; box-sizing: border-box; }
+.builder-report-list li[data-severity="refuse"] b { color: var(--fg); }
+.builder-shared { list-style: none; margin: .3rem 0 .6rem; padding: 0; max-height: 55vh; overflow: auto; }
+.builder-shared-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--row-line); }
+.builder-shared-what { display: grid; gap: .1rem; min-width: 0; }
+.builder-shared-title { overflow-wrap: anywhere; }
+.builder-shared-play { flex: none; text-decoration: none; }
+@media (max-width: 560px) {
+  .builder-art-split { grid-template-columns: 1fr; }
+  .builder-dialog { padding: .8rem .85rem; width: calc(100vw - 1.2rem); max-height: calc(100dvh - 1.5rem); }
+}
 .builder-status[data-state="unsaved"],
 .builder-status[data-state="saving"] { color: var(--fg); }
 .builder-status[data-state="conflict"],

@@ -3,7 +3,7 @@
  *
  *   const { WORKER_URL } = await import('./validate-worker.js');   // keyed, so the URL is too
  *   const w = new Worker(WORKER_URL, { type: 'module' });
- *   w.postMessage({ id, zone, rules?, urls?, shipped?, profile?, ownLabels?, basedOn? });   // -> { id, report } or { id, error }
+ *   w.postMessage({ id, zone, rules?, urls?, shipped?, profile?, ownLabels?, basedOn?, owner?, artUsage? });   // -> { id, report } or { id, error }
  *   (profile: 'community' for a player's map, community maps plan 2.5; ownLabels: a Set of the
  *   street names on the player's other maps, lower case, for TXT-002; basedOn: the draft's
  *   basedOn {tsid, name, street}, whose street keeps forkDecos)
@@ -18,7 +18,7 @@
  * ecology rows, the style profiles and the zone schema (assets/content/zone.schema.json, a copy of
  * docs/level-builder/zone.schema.json that tests/builder-validate.test.js keeps equal).
  */
-import { validateZone } from './validate.js?v=3442acfe';
+import { validateZone } from './validate.js?v=1aa9a41f';
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
 import { DECO_TWINS } from '../street-render.js?v=3b15133b';
 import { ANIM_DECOS } from '../deco-anim-list.js?v=e5f4d34a';
@@ -70,11 +70,11 @@ export const WORKER_URL = import.meta.url;
 
 const inWorker = typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope;
 if (inWorker) self.addEventListener('message', async (e) => {
-  const { id, zone, rules = null, shipped = null, profile = null, ownLabels = null, basedOn = null } = e.data || {};
+  const { id, zone, rules = null, shipped = null, profile = null, ownLabels = null, basedOn = null, owner = 0, artUsage = null } = e.data || {};
   if (e.data?.urls && !ctx) urls = e.data.urls;
   try {
     const c = await context();
-    const base = { ...c, rules, ...(profile ? { profile } : {}), ...(ownLabels ? { ownLabels: new Set(ownLabels) } : {}), ...(basedOn ? { basedOn } : {}) };
+    const base = { ...c, rules, ...(profile ? { profile } : {}), ...(ownLabels ? { ownLabels: new Set(ownLabels) } : {}), ...(basedOn ? { basedOn } : {}), ...(owner ? { owner } : {}), ...(artUsage ? { artUsage } : {}) };
     const report = validateZone(zone, shipped ? { ...base, streetFor: (tsid) => shipped[tsid] || null } : base);
     self.postMessage({ id, report });
   } catch (err) {

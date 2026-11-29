@@ -10,12 +10,17 @@
  *   street.add, the New street dialog) or a copy of one of Tiny Speck's streets (from
  *   assets/streets/index.json), which the site makes: POST maps/drafts {title, fork} copies the
  *   street (MapFork) and keeps basedOn. A client-side fork is refused for players;
- * - the admin pieces hidden: New draft (new hubs), the console link.
+ * - the admin pieces hidden: New draft (new hubs), the console link;
+ * - phase A+ (scratchpad maps-art-share): "Shared with testers" (a switch for the open map: on, any
+ *   player the maps gate allows may play it, never edit it) and Shared maps (the maps testers
+ *   shared: title, by <author>, Play), a list in a dialog from the bar, also drawn into the site
+ *   shell's [data-maps-shared] when the page has one.
  *
- * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, session(), setDrafts(list),
+ * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, session(), drafts(), setDrafts(list),
  *   openDraft(id, key), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements] }.
  */
-import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=fd909cee';
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=d8c05d60';
+import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=892799e8';
 
 /** PURE: the quota bar's fill, 0 to 1. */
 export function quotaShare(me) {
@@ -58,6 +63,8 @@ export function mountPlayerMode(ctx) {
   const saveBtn = btn('Save', { 'data-builder-save': '', 'aria-keyshortcuts': 'Control+S Meta+S', title: 'Your map saves by itself 10 seconds after a change. Save sends it now.' });
   const renameBtn = btn('Rename', { 'data-builder-rename': '', hidden: true, 'aria-haspopup': 'dialog', title: 'Change this map\'s name' });
   const archiveBtn = btn('Archive map', { 'data-builder-archive': '', hidden: true, title: 'Put this map away. It no longer counts toward your maps.' });
+  const shareBtn = btn('Shared with testers', { class: 'builder-btn builder-share', 'data-builder-share': '', hidden: true, 'aria-pressed': 'false', title: 'When this is on, the other testers can play this map (never change it). Archiving a map stops sharing it.' });
+  const sharedBtn = btn('Shared maps', { 'data-builder-shared-open': '', 'aria-haspopup': 'dialog', title: 'Maps the testers shared: play them' });
   saveBtn.addEventListener('click', async () => {
     if (!ctx.session()) return say('Open one of your maps first.');
     await ctx.saveNow();
@@ -78,8 +85,78 @@ export function mountPlayerMode(ctx) {
   });
   const first = ctx.bar.querySelector('.builder-bar-group');
   first?.prepend(newMapBtn);
-  first?.append(quota);
-  ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, archiveBtn);
+  first?.append(quota, sharedBtn);
+  ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, shareBtn, archiveBtn);
+
+  // —— Shared with testers (the open map) ——
+  const draftRow = () => (ctx.drafts?.() || []).find((d) => d.id === ctx.session()?.id) || null;
+  function drawShare() {
+    const on = Boolean(draftRow()?.shared);
+    shareBtn.setAttribute('aria-pressed', String(on));
+    shareBtn.dataset.on = on ? '1' : '';
+  }
+  shareBtn.addEventListener('click', async () => {
+    const s = ctx.session();
+    if (!s) return;
+    const on = !draftRow()?.shared;
+    shareBtn.disabled = true;
+    try {
+      await ctx.saveNow();
+      await api.share(s.id, on);
+      await refresh();
+      say(on ? `${s.zone.title || 'This map'} is shared: the other testers can play it from Shared maps.` : `${s.zone.title || 'This map'} is no longer shared.`);
+    } catch (err) { failed(err); }
+    shareBtn.disabled = false;
+    drawShare();
+    if (sharedDialog.open || shellList) loadShared();
+  });
+
+  // —— Shared maps: a dialog from the bar, and the site shell's list when it has one ——
+  const sharedList = el('ul', { class: 'builder-shared', 'aria-label': 'Shared maps', 'data-builder-shared': '' });
+  const sharedNote = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite', 'data-builder-shared-note': '' });
+  const sharedDialog = el('dialog', { class: 'builder-dialog', 'aria-labelledby': 'builder-shared-title', 'data-builder-shared-dialog': '' },
+    el('h2', { id: 'builder-shared-title', text: 'Shared maps' }),
+    el('p', { class: 'builder-sub', text: 'Maps the testers shared. Playing one is a practice run: nothing you collect there is kept.' }),
+    sharedNote, sharedList,
+    el('div', { class: 'builder-row' }, el('span'), el('button', { type: 'button', class: 'builder-btn', text: 'Close', onclick: () => sharedDialog.close() })));
+  root.append(sharedDialog);
+  const shellList = globalThis.document?.querySelector?.('[data-maps-shared]') || null;
+  function drawShared(list, into, note) {
+    // "by you" for the player's own: their maps' owner id (maps/me's drafts, or the m<user id>- of a map's id).
+    const mine = (ctx.drafts?.() || [])[0];
+    const meId = Number(mine?.owner) || Number(/^m(\d+)-/.exec(String(mine?.id || ctx.session()?.id || ''))?.[1]) || null;
+    const rows = sharedMapRows(list, { me: meId });
+    into.replaceChildren(...rows.map((r) => el('li', { class: 'builder-shared-row', 'data-map': r.id },
+      el('span', { class: 'builder-shared-what' },
+        el('b', { class: 'builder-shared-title', text: r.title }),
+        el('span', { class: 'builder-sub', text: r.byline })),
+      el('a', { class: 'builder-btn builder-primary builder-shared-play', href: sharedPlayUrl(r.id), target: '_blank', rel: 'noopener', 'data-builder-shared-play': r.id, 'aria-label': `Play ${r.title} ${r.byline}` }, 'Play'))));
+    if (note) note.textContent = rows.length ? '' : 'No maps are shared yet. Share one of yours with the switch beside Archive map.';
+    return rows;
+  }
+  let sharedCache = null;
+  async function loadShared() {
+    sharedNote.textContent = 'Looking for shared maps...';
+    try { sharedCache = await api.shared(); } catch (err) { sharedNote.textContent = err?.message || 'The shared maps did not load.'; return []; }
+    const rows = drawShared(sharedCache, sharedList, sharedNote);
+    if (shellList) drawShellList(sharedCache);
+    return rows;
+  }
+  function drawShellList(list) {
+    let ul = shellList.querySelector('[data-builder-shared]');
+    if (!ul) {
+      ul = el('ul', { class: 'builder-shared', 'aria-label': 'Shared maps', 'data-builder-shared': '' });
+      shellList.append(ul);
+    }
+    let note = shellList.querySelector('[data-builder-shared-note]');
+    if (!note) { note = el('p', { class: 'builder-sub', 'data-builder-shared-note': '' }); ul.before(note); }
+    drawShared(list, ul, note);
+  }
+  sharedBtn.addEventListener('click', () => {
+    sharedDialog.showModal();
+    loadShared();
+  });
+  if (shellList) loadShared();
 
   // —— Rename ——
   const newName = el('input', { type: 'text', name: 'map-rename', maxlength: String(TITLE_MAX), required: true, autocomplete: 'off' });
@@ -192,6 +269,8 @@ export function mountPlayerMode(ctx) {
   function onDraft() {
     archiveBtn.hidden = !ctx.session();
     renameBtn.hidden = !ctx.session();
+    shareBtn.hidden = !ctx.session();
+    drawShare();
   }
   drawQuota();
   return {
@@ -200,5 +279,7 @@ export function mountPlayerMode(ctx) {
     open,
     me: () => me,
     dialog,
+    sharedDialog,
+    loadShared,
   };
 }

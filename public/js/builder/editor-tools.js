@@ -20,7 +20,7 @@
  */
 import { nextDecoId } from './ops.js?v=27c7796f';
 import { relayerPosition } from './zone.js?v=a6e16196';
-import { thumbUrl, NEW_ART_BUNDLE } from './deco-search.js?v=fda9b16b';
+import { thumbUrl, NEW_ART_BUNDLE } from './deco-search.js?v=b4e73dd8';
 import { hereList, hereWords, readoutWords, worldPoint } from './here-list.js?v=08f7a839';
 
 /** How far a duplicate lands from its original (street px, right and down), as LocoDeco's clone did beside it. */

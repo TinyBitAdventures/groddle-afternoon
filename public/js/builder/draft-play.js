@@ -22,21 +22,27 @@
  *
  * COMMUNITY MAPS phase A (research/coverage/community-maps-plan-2026-11-29.md 2.6): a player's own
  * map draft plays the same way at /play/?mapdraft=<id>&street=<key>[&streetx=&streety=], from
- * GET groddle/v1/maps/drafts/<id>/play (the owner's session only; the same bundle shape as the
- * admin one, with `art` and `edits` always empty, and both ignored here even if sent: a player's
- * map never changes a shipped street or draws art outside the library). It is solo only, always a
+ * GET groddle/v1/maps/drafts/<id>/play (the owner's session, or since phase A+ any player the maps
+ * gate allows when the map is shared with testers; the same bundle shape as the admin one, with
+ * `edits` always empty and ignored here even if sent: a player's map never changes a shipped
+ * street). Phase A+ (scratchpad maps-art-share): `art` carries the map's own art (its owner's
+ * uploads, gz_u<id>_<name> => {sha256}); those names join the renderer's set and their URLs go to
+ * the players' art route (js/builder/player-art.js playerArtUrl), which serves only art the map
+ * names, only to someone allowed to play it. Nothing else in `art` is drawn. It is solo only, always a
  * practice copy with a fresh store each time (practice-mode.js), its travel sealed to its own
  * streets (js/community-map.js, features/community-map-feature.js), and its banner reads
- * "Your map: <title> (rev N)" with a link back to the map maker (/maps/make/?draft=<id>).
+ * "Your map: <title> (rev N)" with a link back to the map maker (/maps/make/?draft=<id>); another
+ * tester's shared map reads "<title> by <author>" with a link back to the map maker's list.
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { streetWithEdits, editsOn } from './zone.js?v=a6e16196';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=4a0c3b0d';
-import { createBuilderApi } from './api.js?v=60c5fe32';
-import { installNewArt } from './new-art.js?v=29f0b13e';
+import { createBuilderApi } from './api.js?v=c91d917f';
+import { installNewArt } from './new-art.js?v=e13c0169';
 import { loadDecoManifest } from '../street-render.js?v=3b15133b';
 import * as textureUrls from '../textures.js?v=645f0344';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
+import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -68,9 +74,48 @@ export function createMapPlayApi(opts) {
   return { play: (id) => api.call(`maps/drafts/${encodeURIComponent(id)}/play`) };
 }
 
-/** PURE: the banner's words for a player's map. */
-export function mapBannerWords({ title, rev }) {
-  return `Your map: ${title} (rev ${rev})`;
+/** The map maker's own page (the way back from a shared map). */
+export const MAPS_MAKER = '/maps/make/';
+
+/** PURE: the banner's words for a player's map: their own, or another tester's shared one. */
+export function mapBannerWords({ title, rev, author = '' }) {
+  return author ? `${title} by ${author}` : `Your map: ${title} (rev ${rev})`;
+}
+
+/**
+ * PURE: a shared map's author name when the bundle is another player's (the play route's
+ * draft.mine false, with draft.author {id, name}), else '' (the caller's own map).
+ */
+export function sharedAuthor(draft) {
+  const name = String(draft?.author?.name || '').trim();
+  return name && draft.mine === false ? name : '';
+}
+
+/**
+ * A player's map's own art for this play-test (phase A+): each gz_u<id>_<name> with a kept file
+ * joins the renderer's set and its URL goes to the players' art route for this map. Resolves the
+ * names added; anything else in `art` is left out.
+ */
+export async function useMapArt(art, draft, { textures = textureUrls, manifest = loadDecoManifest } = {}) {
+  const rows = {};
+  for (const [name, row] of Object.entries(art && typeof art === 'object' ? art : {})) {
+    if (!isPlayerArtName(name) || !/^[0-9a-f]{64}$/.test(String(row?.sha256 || ''))) continue;
+    // The bundle names each piece's address (/maps-art/<id>/<sha256>); only that route is used.
+    const url = typeof row.url === 'string' && /^\/maps-art\/[a-z0-9-]+\/[0-9a-f]{64}$/.test(row.url) ? row.url : playerArtUrl(row.sha256, draft);
+    if (url) rows[name] = url;
+  }
+  const names = Object.keys(rows);
+  if (!names.length) return [];
+  const file = /(?:^|\/)assets\/decos\/groddle\/(gz_u[0-9]+_[a-z0-9_]+?)(?:@[\d.]+x)?\.(?:png|webp)(?:[?#].*)?$/;
+  if (typeof textures?.addUrlRoute === 'function') {
+    textures.addUrlRoute('map-player-art', (url) => {
+      const m = file.exec(String(url || ''));
+      return m && rows[m[1]] ? rows[m[1]] : null;
+    }, { raw: true });
+  }
+  const set = await manifest();
+  for (const name of names) set.add(name);
+  return names;
 }
 
 /** PURE: the builder's address for a draft street (the banner's way back). */
@@ -104,10 +149,12 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const streets = bundle?.streets || {};
   const tsids = registerDraftStreets(bundle?.index || {}, streets);
   if (!tsids.length) return { refused };
-  // A player's map changes no shipped street and draws no art outside the library.
+  // A player's map changes no shipped street, and draws only its own art beside the library.
   if (!map) {
     await applyZoneEdits(bundle?.edits);
     await useDraftArt(bundle?.art);
+  } else {
+    await useMapArt(bundle?.art, want.draft);
   }
   const eco = getStreetEcologyCatalog();
   setStreetEcologyCatalog({ ...eco, streets: { ...(eco?.streets || {}), ...(bundle.ecology || {}) } });
@@ -115,8 +162,11 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const tsid = keys[key] || tsids[0];
   const info = { id: want.draft, rev: bundle.draft?.rev ?? 0, tsid, key, label: streets[tsid]?.label || tsid, title: bundle.draft?.title || want.draft };
   if (!map) return info;
-  setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back: mapMakerUrl(info.id) });
-  return { ...info, kind: 'map' };
+  // Another tester's shared map: its author, and the way back is the map maker's list.
+  const author = sharedAuthor(bundle.draft);
+  const back = author ? MAPS_MAKER : mapMakerUrl(info.id);
+  setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back });
+  return { ...info, kind: 'map', ...(author ? { author } : {}) };
 }
 
 /**
@@ -182,8 +232,8 @@ export function showDraftBanner(doc, info) {
       note.append(dot);
     }
     const back = doc.createElement('a');
-    back.href = map ? mapMakerUrl(info.id) : builderUrl(info.id, info.key);
-    back.textContent = map ? 'Back to the map maker' : 'Back to the builder';
+    back.href = map ? (info.author ? MAPS_MAKER : mapMakerUrl(info.id)) : builderUrl(info.id, info.key);
+    back.textContent = map ? (info.author ? 'Back to shared maps' : 'Back to the map maker') : 'Back to the builder';
     back.style.cssText = 'color:#ffe7a0;text-decoration:underline';
     note.append(back);
   }

@@ -15,7 +15,7 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=4086dce2';
+import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=9c34b9cb';
 import { communityMap, setCommunityMap, travelAllowed, LEAVE_FROM_BANNER } from '../public/js/community-map.js?v=b19fffb9';
 import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=6713dc8a';
 import { clearStreetCache, clearStreetIndex, isDraftStreet } from '../public/js/street-loader.js?v=b8ea30df';
@@ -231,7 +231,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   });
 
   it('the player editor validates with the community profile, the draft\'s basedOn and the other maps\' street names', async () => {
-    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=fd909cee');
+    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=d8c05d60');
     const drafts = [
       { id: 'm7-aaaaaa', title: 'Hechey Remix', basedOn: { tsid: 'GLI2V0UN7RD1T2J', name: 'Hechey Track', street: 'GZFWF1FT852YY5A' }, streets: [{ key: 'hechey-remix', tsid: 'GZFWF1FT852YY5A', label: 'Hechey Remix' }] },
       { id: 'm7-bbbbbb', title: 'Mossy Hollow', basedOn: null, streets: [{ key: 'lane', tsid: 'GZ1', label: 'Mossy Lane' }, { key: 'dell', tsid: 'GZ2', label: 'Deep Dell' }] },
@@ -240,9 +240,12 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
       profile: 'community',
       basedOn: { tsid: 'GLI2V0UN7RD1T2J', name: 'Hechey Track', street: 'GZFWF1FT852YY5A' },
       ownLabels: ['mossy lane', 'deep dell'],
+      owner: 7,
     });
-    assert.deepEqual(communityValidation({ drafts, id: 'm7-bbbbbb' }), { profile: 'community', ownLabels: ['hechey remix'] });
-    assert.deepEqual(communityValidation({ drafts: null, id: 'm7-cccccc' }), { profile: 'community', ownLabels: [] });
+    // Phase A+: the owner (its own art is gz_u7_...), from the row or the m<user id>- of the id.
+    assert.deepEqual(communityValidation({ drafts, id: 'm7-bbbbbb' }), { profile: 'community', ownLabels: ['hechey remix'], owner: 7 });
+    assert.deepEqual(communityValidation({ drafts: null, id: 'm7-cccccc' }), { profile: 'community', ownLabels: [], owner: 7 });
+    assert.deepEqual(communityValidation({ drafts: null, id: 'zone-x' }), { profile: 'community', ownLabels: [] });
     // The editor sends it to the validator's worker in player mode only (the admin builder keeps its profile).
     const editor = read('public/js/builder/editor.js');
     assert.match(editor, /w\.postMessage\(\{ id: V\.id, zone: S\.session\.zone, urls, shipped, \.\.\.\(player \? communityValidation\(\{ drafts: S\.drafts, id: S\.session\.id \}\) : \{\}\) \}\);/);
