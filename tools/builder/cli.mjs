@@ -28,12 +28,12 @@ import { signKey, parseKey, parseEnv, configDir, canonicalQuery } from './sign.m
 import { catalog, searchDecos, styleProfile, styleProfiles } from './catalog.mjs';
 import { builderGuide } from './guide.mjs';
 import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=27c7796f';
-import { forkStreet, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=ce289eb1';
-import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=881dfa69';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=a7ea1914';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=d4a1b87a';
+import { forkStreet, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=a6e16196';
+import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=dd1fb68b';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=06b6e07a';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=2ce1fa15';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=a9a05f9d';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=6b0c2b7b';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=c1655e12';
 import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=f4254e96';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=39310353';
 
@@ -887,9 +887,11 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
         const shipped = readJson(file);
         const rows = new Map(catalog().map((d) => [d.name, d]));
         const ecology = readJson(pub('assets/content/street-ecology.json')).streets;
+        // The gap list (decos no CC0 source draws): the fork leaves them out (zone.js forkStreet).
+        const knownMissing = readJson(pub('assets/streets/missing-decos.json')).missing || [];
         const fresh = newTsid();
         const r = await t.write((zone) => {
-          const fork = forkStreet(shipped, { zoneId: zone.id, key, label, tsid: fresh, catalog: rows, twins: DECO_TWINS, ecologyRow: ecology[tsid] || null });
+          const fork = forkStreet(shipped, { zoneId: zone.id, key, label, tsid: fresh, catalog: rows, twins: DECO_TWINS, ecologyRow: ecology[tsid] || null, knownMissing });
           const ops = forkOps(zone, fork);
           // A new hub's map gains the street's line, as a street from a template does (NAV-006).
           if (zone.hub?.isNew) ops.push({ op: 'hubmap.set', map: mapWithStreet(zone.hub.map, { tsid: fresh, name: fork.draftStreet.street.label }) });
@@ -1165,7 +1167,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=18745be3');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=3442acfe');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

@@ -95,7 +95,8 @@ describe('#570 sign decos keep and print their words', () => {
   it('street-render prints them in the deco, turned back on a flip, on top of its layer', () => {
     const src = read('public/js/street-render.js');
     assert.match(src, /if \(opts\.signWords !== false && addSignWords\(PIXI, spr, deco\)\) signed \+= 1;/);
-    const fn = src.slice(src.indexOf('function addSignWords'), src.indexOf('function makePlaceholder'));
+    const start = src.indexOf('function addSignWords');
+    const fn = src.slice(start, src.indexOf('\n}\n', start));
     assert.match(fn, /label\.scale\.set\(1 \/ sx, 1 \/ sy\);/);
     assert.match(fn, /label\.y = -\(spr\.texture\?\.orig\?\.height \|\| spr\.texture\?\.height \|\| 0\) \/ 2;/);
     assert.match(fn, /spr\.addChild\(label\);/);

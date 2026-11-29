@@ -17,8 +17,8 @@
  * Pure: no DOM, no Pixi.
  */
 import { isStandable, platformsScreen } from '../street-model.js?v=a9a05f9d';
-import { decoBox, handlePoints, resizeBy } from './handles.js?v=91612705';
-import { floorUnder } from './zone.js?v=ce289eb1';
+import { decoBox, handlePoints, resizeBy } from './handles.js?v=792e1ef8';
+import { floorUnder } from './zone.js?v=a6e16196';
 import { arrivalInTarget, streetAliases } from '../location-navigation.js?v=e9221d85';
 import { EFFECT_DEFAULTS } from '../street-effects.js?v=39310353';
 

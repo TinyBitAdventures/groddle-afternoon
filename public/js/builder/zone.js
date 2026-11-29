@@ -81,14 +81,22 @@ export function populationFrom(row) {
 /**
  * PURE: fork a shipped street into a draft street (spec 6.3; Q3: forks never touch the shipped
  * file). The copy takes a new GZ tsid and label, drops what builder streets never carry
- * (FORK_DROPS), numbers every deco d_1..d_n in layer order, gets a sky if it had none, and
- * recomputes its stats. Returns { draftStreet, assets: {sprite: row}, hub: {id, name} }.
+ * (FORK_DROPS), leaves out decos on the known gap list, numbers every deco d_1..d_n in layer
+ * order, gets a sky if it had none, and recomputes its stats.
+ * Returns { draftStreet, assets: {sprite: row}, hub: {id, name}, dropped: [sprite] }.
+ *
+ * `knownMissing` is the repo's gap list (assets/streets/missing-decos.json `missing`): classes
+ * shipped streets place but no CC0 source draws. The game draws nothing for them, as the 2012
+ * client did (street-render.js), so a fork leaves them behind rather than open with a fatal
+ * AST-001 (Hechey Track's bush_ribbon_2). The validator stays strict: placing one of those names
+ * again is still AST-001.
  *
  * @param {object} shipped the street JSON as the file has it
  * @param {{ zoneId: string, key: string, label: string, tsid: string, indexRow?: object,
- *   catalog: Map<string, object>, twins?: Record<string, string>, ecologyRow?: object }} opts
+ *   catalog: Map<string, object>, twins?: Record<string, string>, ecologyRow?: object,
+ *   knownMissing?: Iterable<string> }} opts
  */
-export function forkStreet(shipped, { zoneId, key, label, tsid, indexRow = {}, catalog, twins = {}, ecologyRow = null }) {
+export function forkStreet(shipped, { zoneId, key, label, tsid, indexRow = {}, catalog, twins = {}, ecologyRow = null, knownMissing = [] }) {
   const street = JSON.parse(JSON.stringify(shipped));
   for (const f of FORK_DROPS) delete street[f];
   const from = shipped.tsid;
@@ -102,7 +110,16 @@ export function forkStreet(shipped, { zoneId, key, label, tsid, indexRow = {}, c
   if (Array.isArray(street.signposts)) street.signposts = withoutZoneConnects(street.signposts);
   let n = 0;
   const assets = {};
+  const gap = new Set(knownMissing);
+  const dropped = new Set();
   for (const layer of street.layers || []) {
+    if (gap.size && Array.isArray(layer.decos)) {
+      layer.decos = layer.decos.filter((deco) => {
+        if (!gap.has(deco.sprite) || deco.src) return true;
+        dropped.add(deco.sprite);
+        return false;
+      });
+    }
     for (const deco of layer.decos || []) {
       n += 1;
       const rest = { ...deco };
@@ -117,7 +134,7 @@ export function forkStreet(shipped, { zoneId, key, label, tsid, indexRow = {}, c
   const draftStreet = { key, street };
   const population = populationFrom(ecologyRow);
   if (population) draftStreet.population = population;
-  return { draftStreet, assets, hub: { id: street.hubId, name: street.hubName } };
+  return { draftStreet, assets, hub: { id: street.hubId, name: street.hubName }, dropped: [...dropped].sort() };
 }
 
 /** PURE: the ops that fork a street into a zone (street.add, missing assets, a hub if it has none). */

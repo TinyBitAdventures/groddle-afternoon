@@ -25,11 +25,11 @@ import {
   createRumbleClock, rumbleShare, rumbleEnvelope, createStreetEffects, seededRandom,
 } from '../public/js/street-effects.js?v=39310353';
 import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=8661374b';
-import { useDraftArt } from '../public/js/builder/draft-play.js?v=f75d685b';
+import { useDraftArt } from '../public/js/builder/draft-play.js?v=78b4214b';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
 import * as textures from '../public/js/textures.js?v=645f0344';
 import { installNewArt } from '../public/js/builder/new-art.js?v=29f0b13e';
-import { newStreet } from '../public/js/builder/templates.js?v=881dfa69';
+import { newStreet } from '../public/js/builder/templates.js?v=dd1fb68b';
 import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=4106f5a0';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=60c5fe32';
-import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=881dfa69';
+import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=dd1fb68b';
 import {
   PLAYER_HUB_ID, PLAYER_IDLE_MS, PLAYER_REFUSED_OPS, createIdleSaver, draftFromQuery, isPlayerMode, mapPlayUrl,
   mirrorHubName, notAllowedWords, playerRefusal, quotaFull, quotaWords, shippedStreetRows, titleRefusal,
