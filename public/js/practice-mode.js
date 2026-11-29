@@ -21,7 +21,9 @@
  * A community map (?mapdraft=<id>, a player's own draft, and later ?map=<id>, a published one;
  * community maps plan 2.6) is a practice copy too, under its own prefix (groddle-practice:map:)
  * and fresh every time: the store is emptied on entry, so nothing carries from one map, or from a
- * /restoration/ practice link, into the next, and closing the tab ends it.
+ * /restoration/ practice link, into the next, and closing the tab ends it. A visit as the player's
+ * online character (&as=online, js/map-visit.js) is the same store, seeded from the online save
+ * after it is emptied; its badge says the character is untouched.
  *
  * Classic script, loaded in play/index.html before the game modules so no
  * module sees the real localStorage first. If a shared multiplayer world is
@@ -98,7 +100,7 @@
     const note = document.createElement('div');
     note.id = 'practice-badge';
     note.setAttribute('role', 'status');
-    note.textContent = 'Practice copy · your saved game is untouched';
+    note.textContent = mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched' : 'Practice copy · your saved game is untouched';
     note.style.cssText = [
       'position:fixed', 'left:50%', 'bottom:6px', 'transform:translateX(-50%)', 'z-index:9999',
       'padding:3px 10px', 'border-radius:999px', 'font:600 11px/1.4 "Trebuchet MS",system-ui,sans-serif',

@@ -6,9 +6,14 @@
  * shared map's bundle for any player the maps gate allows, play only).
  */
 
-/** PURE: the play address of a shared map: its first street, in a fresh practice copy. */
-export function sharedPlayUrl(id) {
-  return `/play/?${new URLSearchParams({ mapdraft: String(id || '') })}`;
+/**
+ * PURE: the play address of a shared map: its first street, in a practice copy with a fresh
+ * character, or as the player's online character with as: 'online' (a visit, js/map-visit.js).
+ */
+export function sharedPlayUrl(id, { as = '' } = {}) {
+  const q = new URLSearchParams({ mapdraft: String(id || '') });
+  if (as === 'online') q.set('as', 'online');
+  return `/play/?${q}`;
 }
 
 /** PURE: "by <author>" ("by you" for the player's own), with the street count and "based on". */

@@ -47,8 +47,8 @@ import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight,
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=4a0c3b0d';
 import { createBuilderApi, createMapsApi } from './api.js?v=c91d917f';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=d8c05d60';
-import { mountPlayerMode } from './editor-player.js?v=7f199ec1';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=120f126a';
+import { mountPlayerMode } from './editor-player.js?v=96873e92';
 import { mountPlayerArt } from './editor-player-art.js?v=a55ec4ea';
 import { shownArtName } from './player-art.js?v=f7426e2d';
 import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=e3e42dc2';
@@ -72,7 +72,7 @@ import { setLayerOffsets } from './geometry-handles.js?v=06b6e07a';
 import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=06b6e07a';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=94d892c9';
 import { watchSelects } from '../combobox.js?v=d43209e8';
-import { createWalkMode } from './walk-mode.js?v=1043e8d2';
+import { createWalkMode } from './walk-mode.js?v=6798bbf5';
 import { mountTools } from './editor-tools.js?v=a8fb2ccb';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=08f7a839';
@@ -800,7 +800,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=1aa9a41f').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=73f7f9c6').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -2493,7 +2493,7 @@ async function boot() {
   async function loadReach() {
     if (S.reachMod) return S.reachMod;
     if (loadReach.p) return loadReach.p;
-    loadReach.p = import('./reach-graph.js?v=687006d3').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
+    loadReach.p = import('./reach-graph.js?v=a800fb66').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
       say('The reach map could not load.', 'bad');
       return null;
     });
@@ -2563,7 +2563,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=bfab21b9').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=c73b71ef').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }
@@ -2697,14 +2697,16 @@ async function boot() {
   }
 
   // —— Play-test (spec 6.8) ——
-  async function playTest() {
+  // A player plays as their online character by default (js/map-visit.js), or fresh ({ fresh: true }; a click passes its event).
+  async function playTest(opts = {}) {
     const s = street();
     if (S.mode !== 'draft' || !s) return say('Play-testing is for a draft\'s streets. Fork this street into a draft first.');
     await S.session.flush();
     if (S.session.pending.length || S.session.status !== 'saved') return say('Save first: the draft has changes the site has not taken yet.', 'bad');
     const { w, h } = viewSize();
     const spot = floorUnder(platformsScreen(s), S.cam.x + w / 2, S.cam.y + h / 2, isStandable);
-    globalThis.open((player ? mapPlayUrl : playTestUrl)({ draft: S.session.id, street: S.streetKey, x: spot?.x, y: spot?.y }), '_blank', 'noopener');
+    const as = player && opts?.fresh !== true && playerUi?.playAs?.() ? 'online' : '';
+    globalThis.open((player ? mapPlayUrl : playTestUrl)({ draft: S.session.id, street: S.streetKey, x: spot?.x, y: spot?.y, as }), '_blank', 'noopener');
   }
   playBtn.addEventListener('click', playTest);
 
@@ -2777,6 +2779,8 @@ async function boot() {
       closeDraft: () => { saver.stop(); S.session = null; S.mode = 'none'; status.textContent = ''; fillDrafts(); openShipped(STREET_INDEX.default); },
       newStreet: () => newStreet.open(),
       saveNow: () => saver.now(),
+      playBtn,
+      playTest,
     });
   }
   /** Player mode: the session's changes start the 10 s wait; a save that failed tries again then. */

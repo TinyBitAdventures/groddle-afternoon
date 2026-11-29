@@ -85,6 +85,8 @@ body.builder-page > main.builder {
 .builder-shared-what { display: grid; gap: .1rem; min-width: 0; }
 .builder-shared-title { overflow-wrap: anywhere; }
 .builder-shared-play { flex: none; text-decoration: none; }
+.builder-shared-plays { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+.builder-shared-fresh { text-decoration: none; }
 @media (max-width: 560px) {
   .builder-art-split { grid-template-columns: 1fr; }
   .builder-dialog { padding: .8rem .85rem; width: calc(100vw - 1.2rem); max-height: calc(100dvh - 1.5rem); }

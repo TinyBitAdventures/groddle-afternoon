@@ -15,12 +15,17 @@
  *   player the maps gate allows may play it, never edit it) and Shared maps (the maps testers
  *   shared: title, by <author>, Play), a list in a dialog from the bar, also drawn into the site
  *   shell's [data-maps-shared] when the page has one.
+ * - Play as <character> (scratchpad maps-visit, Austin 2026-11-29: visit only): the bar's Play and
+ *   each shared map's Play open the map as the signed-in player's online character
+ *   (&as=online, js/map-visit.js: nothing there saves back), with "Fresh character" beside them for
+ *   a fresh practice copy. The name comes from groddle/v1/me; with none, Play stays a fresh copy.
  *
  * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, session(), drafts(), setDrafts(list),
- *   openDraft(id, key), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements] }.
+ *   openDraft(id, key), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements],
+ *   playBtn, playTest({ fresh }) }.
  */
-import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=d8c05d60';
-import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=892799e8';
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=120f126a';
+import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=20af8b93';
 
 /** PURE: the quota bar's fill, 0 to 1. */
 export function quotaShare(me) {
@@ -88,6 +93,33 @@ export function mountPlayerMode(ctx) {
   first?.append(quota, sharedBtn);
   ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, shareBtn, archiveBtn);
 
+  // —— Play as your character (a visit) or with a fresh one ——
+  let character = '';
+  const freshBtn = btn('Fresh character', { 'data-builder-play-fresh': '', disabled: true, title: 'Play-test the saved map with a fresh character, in a new tab' });
+  if (ctx.playBtn) {
+    ctx.playBtn.after(freshBtn);
+    freshBtn.addEventListener('click', () => ctx.playTest?.({ fresh: true }));
+    // Fresh character is open exactly when Play is.
+    const mirror = () => { freshBtn.disabled = ctx.playBtn.disabled; };
+    mirror();
+    if (typeof MutationObserver === 'function') new MutationObserver(mirror).observe(ctx.playBtn, { attributes: true, attributeFilter: ['disabled'] });
+  }
+  async function loadCharacter() {
+    try {
+      const r = await api.call('me');
+      character = r?.signedIn === true ? String(r.player?.name || '').trim() : '';
+    } catch { character = ''; }
+    if (character && ctx.playBtn) {
+      ctx.playBtn.textContent = `Play as ${character}`;
+      ctx.playBtn.title = `Play-test the saved map as ${character}, in a new tab. Nothing there is saved to your character.`;
+      ctx.playBtn.dataset.builderPlayAs = character;
+    }
+    if (sharedCache) {
+      drawShared(sharedCache, sharedList, sharedNote);
+      if (shellList) drawShellList(sharedCache);
+    }
+  }
+
   // —— Shared with testers (the open map) ——
   const draftRow = () => (ctx.drafts?.() || []).find((d) => d.id === ctx.session()?.id) || null;
   function drawShare() {
@@ -116,7 +148,7 @@ export function mountPlayerMode(ctx) {
   const sharedNote = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite', 'data-builder-shared-note': '' });
   const sharedDialog = el('dialog', { class: 'builder-dialog', 'aria-labelledby': 'builder-shared-title', 'data-builder-shared-dialog': '' },
     el('h2', { id: 'builder-shared-title', text: 'Shared maps' }),
-    el('p', { class: 'builder-sub', text: 'Maps the testers shared. Playing one is a practice run: nothing you collect there is kept.' }),
+    el('p', { class: 'builder-sub', text: 'Maps the testers shared. Playing one is a visit: nothing you collect there is kept, whether you play as your character or a fresh one.' }),
     sharedNote, sharedList,
     el('div', { class: 'builder-row' }, el('span'), el('button', { type: 'button', class: 'builder-btn', text: 'Close', onclick: () => sharedDialog.close() })));
   root.append(sharedDialog);
@@ -130,7 +162,11 @@ export function mountPlayerMode(ctx) {
       el('span', { class: 'builder-shared-what' },
         el('b', { class: 'builder-shared-title', text: r.title }),
         el('span', { class: 'builder-sub', text: r.byline })),
-      el('a', { class: 'builder-btn builder-primary builder-shared-play', href: sharedPlayUrl(r.id), target: '_blank', rel: 'noopener', 'data-builder-shared-play': r.id, 'aria-label': `Play ${r.title} ${r.byline}` }, 'Play'))));
+      character
+        ? el('span', { class: 'builder-shared-plays' },
+          el('a', { class: 'builder-btn builder-primary builder-shared-play', href: sharedPlayUrl(r.id, { as: 'online' }), target: '_blank', rel: 'noopener', 'data-builder-shared-play': r.id, 'data-play-as': 'online', 'aria-label': `Play ${r.title} ${r.byline}, as ${character}` }, `Play as ${character}`),
+          el('a', { class: 'builder-btn builder-shared-fresh', href: sharedPlayUrl(r.id), target: '_blank', rel: 'noopener', 'data-builder-shared-fresh': r.id, 'aria-label': `Play ${r.title} ${r.byline}, with a fresh character` }, 'Fresh character'))
+        : el('a', { class: 'builder-btn builder-primary builder-shared-play', href: sharedPlayUrl(r.id), target: '_blank', rel: 'noopener', 'data-builder-shared-play': r.id, 'aria-label': `Play ${r.title} ${r.byline}` }, 'Play'))));
     if (note) note.textContent = rows.length ? '' : 'No maps are shared yet. Share one of yours with the switch beside Archive map.';
     return rows;
   }
@@ -273,11 +309,14 @@ export function mountPlayerMode(ctx) {
     drawShare();
   }
   drawQuota();
+  loadCharacter();
   return {
     refresh,
     onDraft,
     open,
     me: () => me,
+    /** The signed-in character's name the maps play as ('' plays a fresh copy). */
+    playAs: () => character,
     dialog,
     sharedDialog,
     loadShared,
