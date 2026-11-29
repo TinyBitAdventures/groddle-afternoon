@@ -78,12 +78,12 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=86774608';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=34077173';
 import { emblemCostFor } from '../shrines.js?v=252936ba';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
 import { payDrop } from './drops-feature.js?v=b0d164f4';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=5ea5d289';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=147f2377';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

@@ -37,9 +37,9 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { ANIMAL_PATROL } from '../street-ecology.js?v=9ab36ba7';
+import { ANIMAL_PATROL } from '../street-ecology.js?v=4a0c3b0d';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=65b3e423';
+import { animalCrowdSad } from './animal-mood-feature.js?v=50fd1e0e';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,
