@@ -42,7 +42,7 @@
     "fixing": 3,
     "known": 26,
     "unreleased": 0,
-    "fixed": 721,
+    "fixed": 729,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -195,6 +195,13 @@
           "text": "The exit at the end of the Greedy Street Spirit story did nothing; only Leave got you out.",
           "state": "fixed",
           "version": "v0.58.1"
+        },
+        {
+          "id": "F251",
+          "text": "Walking past the Conch in Waterfall Hollow dropped you off the floor with no way back.",
+          "report": 817,
+          "state": "fixed",
+          "version": "v0.84.0"
         }
       ]
     },
@@ -988,6 +995,13 @@
           "text": "On a computer, anything under the mouse glowed however far away, so faraway things looked reachable.",
           "state": "fixed",
           "version": "v0.76.0"
+        },
+        {
+          "id": "F257",
+          "text": "Long-played characters had a short hitch every two thirds of a second.",
+          "report": 811,
+          "state": "fixed",
+          "version": "v0.84.0"
         }
       ]
     },
@@ -1837,6 +1851,13 @@
           "version": "v0.82.0"
         },
         {
+          "id": "F254",
+          "text": "A Tabletop Decoration or Table Lamp could not be set on a Fireplace's hearth.",
+          "report": 815,
+          "state": "fixed",
+          "version": "v0.84.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2296,6 +2317,13 @@
           "text": "Feed what? listed foods in no clear order, and the Encyclopedia described how a Piggy plops wrongly.",
           "state": "fixed",
           "version": "v0.83.0"
+        },
+        {
+          "id": "F252",
+          "text": "Piggies bound to a Pig Stick wandered outside its range to eat.",
+          "report": 810,
+          "state": "fixed",
+          "version": "v0.84.0"
         }
       ]
     },
@@ -3212,6 +3240,13 @@
           "text": "On a phone, if the game was closed while a new street was loading, it came back on the street you had left.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F256",
+          "text": "Applying a new wallpaper, floor or ceiling on a phone left a blank wall for a moment.",
+          "report": 813,
+          "state": "fixed",
+          "version": "v0.84.0"
         }
       ]
     },
@@ -3582,6 +3617,19 @@
           "text": "Prices were written differently from shop to shop instead of the number then ₡.",
           "state": "fixed",
           "version": "v0.78.0"
+        },
+        {
+          "id": "F255",
+          "text": "When buying, nothing said how many of an item fit in one backpack slot.",
+          "report": 812,
+          "state": "fixed",
+          "version": "v0.84.0"
+        },
+        {
+          "id": "F258",
+          "text": "The Million Currant Trophy showed as sold out, though Glitch kept it on sale.",
+          "state": "fixed",
+          "version": "v0.84.0"
         }
       ]
     },
@@ -4291,6 +4339,13 @@
           "text": "A machine's Make panel didn't show the fuel a job burns.",
           "state": "fixed",
           "version": "v0.70.0"
+        },
+        {
+          "id": "F253",
+          "text": "The spindle's result card named Thread even when the Giants favoured the spin with String.",
+          "report": 809,
+          "state": "fixed",
+          "version": "v0.84.0"
         }
       ]
     },

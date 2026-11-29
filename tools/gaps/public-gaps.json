@@ -7209,6 +7209,86 @@
       "id": "G1349",
       "area": "Quests",
       "text": "The Greedy Street Spirit story's captions overlap each other."
+    },
+    {
+      "id": "F251",
+      "area": "Quest rooms",
+      "show": "fixing",
+      "text": "Walking past the Conch in Waterfall Hollow dropped you off the floor with no way back.",
+      "report": 817,
+      "commits": [
+        "game:c500937a52b"
+      ]
+    },
+    {
+      "id": "F252",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Piggies bound to a Pig Stick wandered outside its range to eat.",
+      "report": 810,
+      "commits": [
+        "game:5b136396e88"
+      ]
+    },
+    {
+      "id": "F253",
+      "area": "Making",
+      "show": "fixing",
+      "text": "The spindle's result card named Thread even when the Giants favoured the spin with String.",
+      "report": 809,
+      "commits": [
+        "game:caa02dffbf6"
+      ]
+    },
+    {
+      "id": "F254",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A Tabletop Decoration or Table Lamp could not be set on a Fireplace's hearth.",
+      "report": 815,
+      "commits": [
+        "game:164c39905b2"
+      ]
+    },
+    {
+      "id": "F255",
+      "area": "Vendors",
+      "show": "fixing",
+      "text": "When buying, nothing said how many of an item fit in one backpack slot.",
+      "report": 812,
+      "commits": [
+        "game:8ed455a2feb"
+      ]
+    },
+    {
+      "id": "F256",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "Applying a new wallpaper, floor or ceiling on a phone left a blank wall for a moment.",
+      "report": 813,
+      "commits": [
+        "game:60f33662598"
+      ]
+    },
+    {
+      "id": "F257",
+      "area": "World",
+      "show": "fixing",
+      "text": "Long-played characters had a short hitch every two thirds of a second.",
+      "report": 811,
+      "commits": [
+        "game:f097a635f5e"
+      ]
+    },
+    {
+      "id": "F258",
+      "area": "Vendors",
+      "show": "fixing",
+      "text": "The Million Currant Trophy showed as sold out, though Glitch kept it on sale.",
+      "commits": [
+        "game:5c6505886be",
+        "site:d71fd94"
+      ]
     }
   ]
 }
