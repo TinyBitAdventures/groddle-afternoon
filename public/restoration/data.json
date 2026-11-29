@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4129,
+  "commits": 4131,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Machine Shop Pit Stop completes when the stand is folded, as in Glitch"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2931,11 +2936,6 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "The pack's slots stay put: a gap stays where a bag or stack left, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Symphonious Maximus's glow orbs play drums when you touch them"
    }
   ]
  },
