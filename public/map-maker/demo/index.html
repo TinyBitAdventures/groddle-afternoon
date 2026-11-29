@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Try Groddle Afternoon's map maker in your browser: a copy of Hechey Track to change, walk and undo. Nothing is saved." />
+  <meta name="color-scheme" content="light dark" />
+  <!-- Every relative URL is the game's root, as on /play/ and the builder shell, so the editor's own fetches resolve. -->
+  <base href="../../" />
+  <title>Map maker demo &#8211; Groddle Afternoon</title>
+  <link rel="stylesheet" href="restoration/restoration.css?v=482d2690" />
+  <link rel="stylesheet" href="changelog/changelog.css?v=098c7f3a" />
+  <link rel="stylesheet" href="site/site-nav.css?v=9d7f9314" />
+  <link rel="stylesheet" href="css/builder.css?v=44d5db87" />
+  <link rel="stylesheet" href="map-maker/demo/demo.css?v=5fd0edbc" />
+  <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
+  <script src="js/data-versions.js?v=ec532524"></script>
+  <script src="js/data-urls.js?v=679ebe7e"></script>
+  <script src="site/theme.js?v=30f88e52"></script>
+  <script type="module" src="js/builder/maker-demo.js?v=b5844274"></script>
+  <link rel="icon" href="favicon.svg?v=4774a7f0" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico?v=arch" sizes="32x32" />
+</head>
+<body class="notes builder-page builder-page-player builder-page-demo">
+  <header class="demo-bar">
+    <a class="demo-mark" href="./"><img src="favicon.svg?v=4774a7f0" alt="" width="24" height="24" /><span>Groddle Afternoon</span></a>
+    <p class="demo-title"><b>Map maker demo</b> <span class="demo-sub">A copy of Hechey Track to change, walk and undo. Nothing here is saved: close the tab and it is gone.</span></p>
+    <a class="demo-back" href="map-maker/">About the map maker</a>
+    <button class="site-nav-theme" type="button" aria-label="Colour theme"></button>
+  </header>
+  <main class="builder" id="builder" data-builder data-builder-mode="player" data-builder-demo aria-label="Map maker demo">
+    <p class="builder-loading" data-builder-loading role="status">Loading the map maker demo</p>
+    <noscript><p>The map maker demo needs JavaScript.</p></noscript>
+  </main>
+  <section class="demo-phone" data-demo-phone hidden aria-labelledby="demo-phone-title">
+    <h1 id="demo-phone-title">The map maker needs a bigger screen</h1>
+    <p>The map maker does not fit on a phone yet. This is what it looks like on a computer: a copy of Hechey Track open in the editor, with its layers, the deco picker and the inspector.</p>
+    <img src="map-maker/shots/editor.webp?v=c0c6bcd0" width="1440" height="900" alt="The map maker on a computer: Hechey Track open in the editor, with the layers on the left, the inspector on the right and a selected tree." />
+    <p>Open this page on a computer to try it, or read <a href="map-maker/">about the map maker</a>.</p>
+  </section>
+  <p class="demo-toast" data-demo-toast role="status" aria-live="polite" hidden></p>
+</body>
+</html>

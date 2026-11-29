@@ -291,7 +291,9 @@ async function boot() {
   const PIXI = globalThis.PIXI;
   // Player mode (community maps): one flag, read once; the admin builder never sees it.
   const player = isPlayerMode(root, location);
-  const api = player ? createMapsApi({ streetIndex: () => ensureStreetIndex() }) : createBuilderApi();
+  // The map maker demo (/map-maker/demo/, js/builder/maker-demo.js) hands in its in-memory maps client.
+  const demoApi = player && root.dataset.builderDemo !== undefined ? globalThis.groddleMapsDemo?.api : null;
+  const api = demoApi || (player ? createMapsApi({ streetIndex: () => ensureStreetIndex() }) : createBuilderApi());
   let playerMe = null;
   if (player) {
     let me = null;
@@ -428,7 +430,7 @@ async function boot() {
     clearTimeout(say.t);
     if (text) say.t = setTimeout(() => { note.hidden = true; }, 7000);
   }
-  function failed(err) { say(err?.status === 401 ? 'You are signed out. Reload to sign in again.' : err?.message || 'That did not work.', 'bad'); }
+  function failed(err) { say(err?.status === 401 ? 'You are signed out. Reload to sign in again.' : err?.message || 'That did not work.', err?.demo ? 'ok' : 'bad'); }
   for (const [b, side, p] of [[toggleLeft, 'left', left], [toggleRight, 'right', right]]) {
     b.addEventListener('click', () => {
       panels[side] = !panels[side];
