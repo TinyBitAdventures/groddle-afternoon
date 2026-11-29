@@ -32,8 +32,8 @@
  * viewer draws it at the same place.
  *
  * Drawing (followYardPath): the sprite is drawn on its path, and when it is away from it (loaded
- * from an old stacked save, just released, just let go after a pet, the stick moved) it walks there
- * at a little over its own pace instead of jumping, so a stacked yard spreads out calmly. A player
+ * from an old stacked save, just released, just let go after a pet, the stick moved, however far) it
+ * walks there at a little over its own pace instead of jumping, so a stacked yard spreads out calmly. A player
  * at the animal (its verb menu open or a verb on it) holds that one animal only, and it stands a
  * moment longer after (YARD_LINGER_MS); then it walks back onto its path.
  */
@@ -99,8 +99,6 @@ export function holdYardWalk(drive, classId, nowMs = Date.now(), ms = YARD_ACT_H
 
 /** Back onto its path at this times its own pace (calm, not a jump). */
 export const YARD_CATCH_UP = 1.6;
-/** Farther than this from its path, it is put there (a stick placed across the street). */
-export const YARD_SNAP_PX = 1400;
 /** Spawn spots: another animal of the class within this many px is "on top of" it. */
 export const YARD_SPAWN_GAP = 40;
 
@@ -316,7 +314,9 @@ export function followYardPath(spr, drive, { animal, nowMs = Date.now(), dtMs = 
   let x;
   let dir = at.dir;
   let pose = at.pose;
-  if (!Number.isFinite(spr.x) || Math.abs(dx) > YARD_SNAP_PX) {
+  // #810: from any distance it walks back (a Piggy put back 1,700 px away at once looked as if it had
+  // vanished); only a sprite with no place yet is put on its path.
+  if (!Number.isFinite(spr.x)) {
     x = at.x;
   } else if (Math.abs(dx) <= step * 1.05 + 0.5) {
     x = at.x;

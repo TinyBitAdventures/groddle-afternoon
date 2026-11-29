@@ -965,6 +965,21 @@ export const MAGIC_STICKS = Object.freeze({
 });
 
 export const STICK_DISTANCE = 250;
+
+/**
+ * #810: is x inside a Magic Pig Stick's window? npc_piggy.js move_limits ({ x, w }: the stick's x and
+ * distance) bounded every food search: onContainerItemAdded 1395-1406 (food dropped), onContainerItemStateChanged
+ * 1417-1430 (a tree worked) and onTwiceDaily 1880-1910 (the tick's search) skip food outside x - w .. x + w.
+ * `limits` is { x, w } or a placed stick { x, distance }; no limits (no stick) or no x: inside. PURE.
+ */
+export function insideStickWindow(limits, x) {
+  if (!limits || !Number.isFinite(Number(limits.x))) return true;
+  const at = Number(x);
+  if (!Number.isFinite(at)) return true;
+  const w = Number(limits.w ?? limits.distance);
+  const reach = Number.isFinite(w) && w >= 0 ? w : STICK_DISTANCE;
+  return at >= Number(limits.x) - reach && at <= Number(limits.x) + reach;
+}
 export const STICK_RADIUS_CHOICES = Object.freeze([
   { label: 'Very wide', value: 300 },
   { label: 'Kinda wide', value: 200 },
@@ -1164,17 +1179,17 @@ function hungerTick(subject, animals, rng, at, findFood) {
  * with fruit. `food.stacks` are the yard's dropped stacks ({ classTsid,
  * count, x }); `food.trees` are tree states with a fruitCount (the yard's
  * grown Patch trees). A placed Magic Pig Stick ({ x, distance }) limits the
- * stacks to x ± distance (move_limits 1880-1883, 1899, 1908); the remake
- * keeps no x for a yard tree away from home, so trees always count.
+ * stacks (and a tree with an x) to x ± distance (move_limits 1880-1883, 1899,
+ * 1908; insideStickWindow); the remake keeps no x for a yard tree away from
+ * home, so such a tree always counts.
  */
 function yardFoodFinder(food) {
   if (!food) return null;
   return (subject) => {
     const stick = food.stick;
-    const inLimits = (x) => !stick || !Number.isFinite(Number(x)) || Math.abs(Number(x) - stick.x) <= stick.distance;
-    const stack = (food.stacks || []).find((row) => row && row.count > 0 && isFoodItem(row.classTsid) && inLimits(row.x));
+    const stack = (food.stacks || []).find((row) => row && row.count > 0 && isFoodItem(row.classTsid) && insideStickWindow(stick, row.x));
     if (stack) return { kind: 'stack', row: stack };
-    const tree = (food.trees || []).find((t) => t && Number(t.fruitCount) > 0);
+    const tree = (food.trees || []).find((t) => t && Number(t.fruitCount) > 0 && insideStickWindow(stick, t.x));
     return tree ? { kind: 'trant', state: tree } : null;
   };
 }

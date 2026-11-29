@@ -2205,6 +2205,17 @@ export const animalHusbandryFeature = {
     return stickFor(engine, 'npc_chicken') ? true : null;
   },
 
+  /**
+   * #810: a Piggy of yours bound to a placed Magic Pig Stick: its move_limits ({ x, w }), which keep it
+   * from food outside them (npc_piggy.js 1395-1406, 1417-1430, 1880-1910; js/animal-husbandry.js
+   * insideStickWindow, read by animal-mood-feature).
+   */
+  piggyStickLimits(target, engine) {
+    if (target?.classId !== 'npc_piggy' || !extras.some((e) => e.target === target)) return null;
+    const stick = stickFor(engine, 'npc_piggy');
+    return stick ? { x: Number(stick.x) || 0, w: Number(stick.distance) || STICK_DISTANCE } : null;
+  },
+
   onStreetEnter(street, engine) {
     pendingEnter = true;
     spawnedFor = null;
