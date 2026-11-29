@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 3995,
+  "commits": 3998,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "The house's animal machines work on every animal in the house, each animal stays on its own floor, and old stacks start collecting when placed"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Animal machines and Magic Sticks work anywhere at home, the house and its back yard too, as in Glitch"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2926,19 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "In Decoration Mode a finger drags a placed machine straight away, as it does furniture"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Mien Evoke Quarter in Bortola: a QUARTER signpost on Mien Evoke leads to its 1100 block of ten lots"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Rocks and quoins set where only a triple jump gets now stand where a new player reaches them"
    }
   ]
  },
- "tests": 1530,
+ "tests": 1531,
  "generatedAt": "2026-11-28"
 }
