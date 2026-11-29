@@ -2810,11 +2810,11 @@
   ]
  },
  "release": {
-  "game": "0.81.0",
-  "deployed": "2026-11-28"
+  "game": "0.82.0",
+  "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4126,
+  "commits": 4127,
   "since": "2026-10-19",
   "recent": [
    {
