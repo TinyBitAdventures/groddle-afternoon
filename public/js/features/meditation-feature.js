@@ -75,9 +75,9 @@ import {
 import { energyMax, forceMetabolic, gainMetabolic, loseEnergy, loseMood, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { levitationCards } from '../imagination-effects.js?v=70169933';
 import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=48938c8f';
-import { sourceFromUrl } from '../textures.js?v=7edd96fb';
+import { sourceFromUrl } from '../textures.js?v=645f0344';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { rainbowSound, showRainbow } from '../overlays.js?v=1934dee0';
+import { rainbowSound, showRainbow } from '../overlays.js?v=cd24d271';
 import { moodScaledXp } from '../mood-xp.js?v=e311b45c';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
@@ -100,7 +100,7 @@ import {
   radiatorEnd,
   radiatorLine,
 } from '../radiance-mp.js?v=b3137af4';
-import { anchorBottomCentre } from '../sprite-feet.js?v=00b1834c';
+import { anchorBottomCentre } from '../sprite-feet.js?v=7131a1ff';
 import { readVisitScene } from '../neighbours-mp.js?v=3751f601';
 
 export const MEDITATION_FEATURE_ID = 'meditation';

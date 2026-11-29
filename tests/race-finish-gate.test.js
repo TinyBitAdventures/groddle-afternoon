@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FINISH_GATE } from '../public/js/race-render.js?v=f9a9dea4';
+import { FINISH_GATE } from '../public/js/race-render.js?v=24e99623';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

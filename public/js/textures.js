@@ -763,6 +763,25 @@ export function textureFolders(limit = 12, onGpu = null) {
   return [...rows.values()].sort((a, b) => b.mpx - a.mpx).slice(0, limit).map((r) => ({ ...r, mpx: +r.mpx.toFixed(1) }));
 }
 
+/**
+ * G663 QA: the loaded URL images by what holds their pixels (HTMLImageElement, ImageBitmap,
+ * HTMLCanvasElement): count and megapixels, and how many of them `onGpu` (a Set) holds. WebKit may
+ * purge an <img>'s decoded pixels; an ImageBitmap's or a canvas's count in full.
+ */
+export function resourceKinds(onGpu = null) {
+  const rows = {};
+  for (const source of sources.values()) {
+    if (!source[LOAD]?.loaded || source.destroyed) continue;
+    const kind = source.resource?.constructor?.name || 'other';
+    const row = (rows[kind] ||= { images: 0, mpx: 0, onGpu: 0 });
+    row.images += 1;
+    row.mpx += (source.pixelWidth * source.pixelHeight) / 1e6;
+    if (onGpu?.has(source)) row.onGpu += 1;
+  }
+  for (const row of Object.values(rows)) row.mpx = +row.mpx.toFixed(1);
+  return rows;
+}
+
 /** Loaded-image stats for QA (count and decoded pixels of URL images). */
 export function textureStats() {
   let loaded = 0;

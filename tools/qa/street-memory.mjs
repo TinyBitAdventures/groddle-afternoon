@@ -10,7 +10,11 @@
  *
  *   node tools/qa/street-memory.mjs [--base=http://127.0.0.1:8799/play/] [--dwell=25] [--out=file.json]
  *     [--route=hell|normal|<tsid,tsid,...>] [--width=1440 --height=810] [--dpr=2] [--engine=webkit]
- *     [--phone] [--closeup=1] [--query=density=4]
+ *     [--phone] [--closeup=1] [--query=density=4] [--route=station767]
+ *
+ * #767 / G663 (lite mode): --engine=webkit --phone --width=375 --height=629 --dpr=3 --route=station767
+ * --dwell=12 is an iPhone 13 mini leaving Eastern Approach Subway Station and making four more trips; the
+ * last line is the run's summary (runPeakMB over the whole run, the first street's load included).
  *
  * --engine=webkit runs Playwright's WebKit (Safari's engine) and reads the physical footprint
  * (footprint(1), what Safari's memory reload weighs) of its WebContent and GPU processes; it has
@@ -37,7 +41,7 @@
  * from Hell One, then three Groddle streets again. Takes the one-browser lock.
  */
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { openBrowser } from './browser.mjs';
 import { acquireLock } from './browser-lock.mjs';
 import { webkit } from 'playwright';
@@ -51,7 +55,10 @@ const DWELL = Number(flags.dwell || 25) * 1000;
 const NORMAL_A = ['GLI2V0UN7RD1T2J', 'GLI32J0SVTD114U', 'GLI2VDR4JRD1AEG', 'GIF12PMQ5121D68'];
 const HELL = ['GA5PPFP86NF2FOS', 'GA524M0OMOE2OGT', 'GA5S44RM9OE2416', 'GA5RPAFK9OE28GN', 'GA5REO5I9OE2KLS', 'GA5Q57C99OE2GNU', 'GA5PV4T79OE2AOA'];
 const NORMAL_B = ['GUV2LJJO5UC30B2', 'GM4115NJ46G8M', 'GLI2V0UN7RD1T2J', 'GLI32J0SVTD114U'];
+// #767: out of Eastern Approach Subway Station (the iPhone that got stuck), then four more trips.
+const STATION_767 = ['GHV1U3M48M22D54', 'GIF2IUQJQ571TFL', 'GLI1D5DO1671QPA', 'GIF2IUQJQ571TFL', 'GIF102FDNU11314', 'GIF12PMQ5121D68'];
 const routes = {
+  station767: STATION_767,
   hell: [...NORMAL_A, ...HELL, ...NORMAL_B],
   normal: [...NORMAL_A, ...NORMAL_B, ...NORMAL_A],
 };
@@ -78,6 +85,16 @@ function processMemory() {
   }
 }
 
+/**
+ * Linux (2026-11-28, the Framework): Playwright's WebKit is the WPE port (WPEWebProcess, no separate
+ * GPU process in headless runs; GL textures sit in the web process) and there is no footprint(1):
+ * a process's memory is its resident set (VmRSS), what the #767 trace summed. Patterns per platform.
+ */
+const LINUX = process.platform === 'linux';
+const WEB_RE = LINUX ? /WebProcess/ : /WebContent/;
+const GPU_RE = LINUX ? /GPUProcess/ : /GPU/;
+const ANY_RE = LINUX ? /WebProcess|GPUProcess/ : /WebContent|GPU/;
+
 /** Pids of Playwright WebKit's processes whose command passes `re`. */
 function webkitPids(re) {
   const rows = execFileSync('ps', ['-ax', '-o', 'pid=,command='], { encoding: 'utf8' }).split('\n');
@@ -93,6 +110,13 @@ function webkitFootprint() {
     const pick = (re) => webkitPids(re).filter((pid) => !ownPids || ownPids.has(pid));
     const foot = (pids) => {
       let mb = 0;
+      if (LINUX) {
+        for (const pid of pids) {
+          const m = readFileSync(`/proc/${pid}/status`, 'utf8').match(/VmRSS:\s*(\d+)\s*kB/);
+          if (m) mb += Number(m[1]) / 1024;
+        }
+        return Math.round(mb);
+      }
       for (const pid of pids) {
         const out = execFileSync('footprint', ['-f', 'bytes', '-p', pid], { encoding: 'utf8' });
         const m = out.match(/Footprint:\s*([\d,]+)\s*B/i) || out.match(/phys_footprint:\s*([\d,]+)/i);
@@ -100,7 +124,7 @@ function webkitFootprint() {
       }
       return Math.round(mb);
     };
-    return { rendererMB: foot(pick(/WebContent/)), gpuMB: foot(pick(/GPU/)) };
+    return { rendererMB: foot(pick(WEB_RE)), gpuMB: foot(pick(GPU_RE)) };
   } catch {
     return { rendererMB: null, gpuMB: null };
   }
@@ -112,8 +136,12 @@ let close;
 let webkitBefore = new Set();
 if (isWebkit) {
   const lock = await acquireLock({ label: 'street-memory webkit' });
-  webkitBefore = new Set(webkitPids(/WebContent|GPU/));
-  browser = await webkit.launch({ headless: true });
+  webkitBefore = new Set(webkitPids(ANY_RE));
+  // --mmap (Linux): glibc hands big blocks back to the system when freed (MALLOC_MMAP_THRESHOLD_), so
+  // the resident set follows what is live, not the high-water mark of a fragmented heap (WPE's
+  // software GL mallocs every texture and bake: freed streets stayed resident, G663).
+  const env = flags.mmap && LINUX ? { ...process.env, MALLOC_MMAP_THRESHOLD_: String(flags.mmap === true ? 65536 : flags.mmap) } : undefined;
+  browser = await webkit.launch({ headless: true, ...(env ? { env } : {}) });
   close = async () => { await browser.close().catch(() => {}); lock.release(); };
 } else {
   ({ browser, close } = await openBrowser({ label: 'street-memory', extra: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }));
@@ -126,14 +154,32 @@ try {
     ...(flags.phone ? { userAgent: IPHONE_UA, hasTouch: true, isMobile: true } : {}),
   });
   if (flags.phone) await ctx.addInitScript((closeup) => { try { localStorage.setItem('groddle-play-device', 'qa-game'); if (closeup !== null) localStorage.setItem('groddle.zoom.phone', closeup); } catch {} }, flags.closeup === undefined ? null : String(flags.closeup));
+  // --init=<js> (QA): run before the page's own scripts.
+  if (typeof flags.init === 'string') await ctx.addInitScript(flags.init);
   const page = await ctx.newPage();
+  // WebKit: the whole run's highest reading, the first street's load included (sampled every 400 ms).
+  let runPeak = 0;
+  let bootPeak = 0;
+  let booted = false;
+  const sampler = isWebkit ? setInterval(() => {
+    if (!ownPids) {
+      const fresh = webkitPids(ANY_RE).filter((pid) => !webkitBefore.has(pid));
+      if (!fresh.some((pid) => webkitPids(WEB_RE).includes(pid))) return;
+      ownPids = new Set(fresh);
+    }
+    const f = webkitFootprint();
+    const mb = (f.rendererMB || 0) + (f.gpuMB || 0);
+    runPeak = Math.max(runPeak, mb);
+    if (!booted) bootPeak = Math.max(bootPeak, mb);
+  }, 400) : null;
   await page.goto(`${BASE}?autostart=1&questoffer=off&fresh=1&resetgame=1&memqa=1&streetdemo=${route[0]}${EXTRA_QUERY}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.groddleQA?.travel && !document.body.classList.contains('is-booting'), null, { timeout: 60000 });
+  booted = true;
   let procWarn = null;
   if (isWebkit) {
-    ownPids = new Set(webkitPids(/WebContent|GPU/).filter((pid) => !webkitBefore.has(pid)));
+    ownPids = new Set(webkitPids(ANY_RE).filter((pid) => !webkitBefore.has(pid)));
     const count = (re) => webkitPids(re).filter((pid) => ownPids.has(pid)).length;
-    if (count(/WebContent/) !== 1 || count(/GPU/) !== 1) procWarn = { webContent: count(/WebContent/), gpu: count(/GPU/) };
+    if (count(WEB_RE) !== 1 || (!LINUX && count(GPU_RE) !== 1)) procWarn = { webContent: count(WEB_RE), gpu: count(GPU_RE) };
   }
   console.log(JSON.stringify(await page.evaluate(() => ({ device: window.GRODDLE_DEVICE ?? null, touch: navigator.maxTouchPoints, screen: [screen.width, screen.height] }))));
   /** WebKit: the dwell's highest footprint, sampled about every half second. */
@@ -143,13 +189,20 @@ try {
       return null;
     }
     let peak = 0;
-    for (const end = Date.now() + ms; Date.now() < end;) {
+    for (let n = 0, end = Date.now() + ms; Date.now() < end; n += 1) {
       const f = webkitFootprint();
       peak = Math.max(peak, (f.rendererMB || 0) + (f.gpuMB || 0));
+      // G663: the GPU textures Pixi holds, sampled too (what iOS weighs in full); a trip's peak is brief.
+      if (n % 2 === 0) {
+        const gpu = await page.evaluate(() => window.groddleQA?.renderStats?.().gpuTextureMB).catch(() => null);
+        if (Number.isFinite(gpu)) { dwellGpuPeak = Math.max(dwellGpuPeak, gpu); runGpuPeak = Math.max(runGpuPeak, gpu); }
+      }
       await page.waitForTimeout(400);
     }
     return peak;
   };
+  let dwellGpuPeak = 0;
+  let runGpuPeak = 0;
   const sample = async (tsid, step, peakMB) => {
     const m = await page.evaluate(() => {
       try { globalThis.gc?.(); } catch {}
@@ -157,7 +210,9 @@ try {
       const s = window.groddleQA.snapshot();
       return { street: s?.street?.label || '', resolution: r.resolution, gpuTextures: r.gpuTextures, gpuTextureMB: r.gpuTextureMB, images: r.images, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, extra: window.groddleQA.memoryStats?.() || null };
     });
-    const row = { step, tsid, ...m, decodedMB: +((m.images?.mpx || 0) * 4).toFixed(1), ...(isWebkit ? { ...webkitFootprint(), peakMB, ...(procWarn ? { procWarn } : {}) } : processMemory()) };
+    const gpuPeakMB = +dwellGpuPeak.toFixed(1);
+    dwellGpuPeak = 0;
+    const row = { step, tsid, gpuPeakMB, ...m, decodedMB: +((m.images?.mpx || 0) * 4).toFixed(1), ...(isWebkit ? { ...webkitFootprint(), peakMB, ...(procWarn ? { procWarn } : {}) } : processMemory()) };
     rows.push(row);
     console.log(JSON.stringify(row));
   };
@@ -168,6 +223,24 @@ try {
     const peakMB = await dwell(DWELL);
     await trip;
     await sample(route[i], i, peakMB);
+  }
+  if (sampler) {
+    clearInterval(sampler);
+    const heldPeakMB = Math.max(0, ...rows.map((r) => r.decodedMB || 0));
+    const summary = { summary: true, route: route.length, runPeakMB: runPeak, bootPeakMB: bootPeak, runGpuPeakMB: +runGpuPeak.toFixed(1), heldPeakMB, lastMB: rows.at(-1) ? (rows.at(-1).rendererMB || 0) + (rows.at(-1).gpuMB || 0) : null };
+    // G663 budgets (lite mode): --budget=<MB> the run's peak footprint, --budget-gpu=<MB> its peak GPU
+    // textures (what iOS weighs in full), --budget-held=<MB> the decoded images the game holds at a
+    // stop. A run over any of them exits 1.
+    const over = [];
+    if (flags.budget && runPeak > Number(flags.budget)) over.push(`peak ${runPeak} MB > ${flags.budget}`);
+    if (flags['budget-gpu'] && runGpuPeak > Number(flags['budget-gpu'])) over.push(`GPU ${runGpuPeak.toFixed(1)} MB > ${flags['budget-gpu']}`);
+    if (flags['budget-held'] && heldPeakMB > Number(flags['budget-held'])) over.push(`held ${heldPeakMB} MB > ${flags['budget-held']}`);
+    if (flags.budget || flags['budget-gpu'] || flags['budget-held']) {
+      summary.budget = over.length ? `over: ${over.join('; ')}` : 'within';
+      if (over.length) process.exitCode = 1;
+    }
+    rows.push(summary);
+    console.log(JSON.stringify(summary));
   }
 } finally {
   if (flags.out) writeFileSync(String(flags.out), JSON.stringify(rows, null, 1));

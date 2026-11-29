@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mountReportsSheet, PICTURE_WAIT_MS } from '../public/js/ui/reports-sheet.js?v=917a2f8c';
-import { blankPicture, leftOut } from '../public/js/features/bug-report-feature.js?v=81f8d5a2';
+import { blankPicture, leftOut } from '../public/js/features/bug-report-feature.js?v=fbe291d2';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

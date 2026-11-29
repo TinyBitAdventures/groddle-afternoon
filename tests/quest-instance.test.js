@@ -34,7 +34,7 @@ import {
   roomModulePath,
 } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=c85843fc';
-import * as kit from '../public/js/quest-rooms/kit.js?v=98fedebb';
+import * as kit from '../public/js/quest-rooms/kit.js?v=860292b5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -162,7 +162,7 @@ describe('quest room kit', () => {
 
 describe('Rainbow Run (numismatic_hustle)', () => {
   it('has the source 30-second, 30-coin rules and enough coins on reachable ledges', async () => {
-    const mod = await import('../public/js/quest-rooms/rainbow-run.js?v=318577ea');
+    const mod = await import('../public/js/quest-rooms/rainbow-run.js?v=0e0323f3');
     assert.equal(mod.RUN_MS, 30_000);
     assert.equal(mod.COINS_NEEDED, 30);
     const coins = mod.rainbowCoins();
@@ -206,7 +206,7 @@ describe('The High Jumper (top_of_tree)', () => {
 
 describe('Color Unblocking (color_unblocking)', () => {
   it('opens a path with the four solution switches and keeps the orange bridge', async () => {
-    const mod = await import('../public/js/quest-rooms/color-unblocking.js?v=93319c94');
+    const mod = await import('../public/js/quest-rooms/color-unblocking.js?v=52246d3b');
     const layout = mod.colorLayout();
     const on = mod.colorsAfter(layout.solution);
     for (const color of ['red', 'blue', 'green', 'purple']) assert.ok(!on.has(color), `${color} cleared`);
@@ -223,7 +223,7 @@ describe('Color Unblocking (color_unblocking)', () => {
 
 describe('Vision Quest (vision_quest)', () => {
   it('uses the archived Institute street and the six source objects', async () => {
-    const mod = await import('../public/js/quest-rooms/vision-quest.js?v=f11af6b8');
+    const mod = await import('../public/js/quest-rooms/vision-quest.js?v=3a95da2d');
     assert.equal(mod.STREET, 'GNV1T7PCUM53T25');
     assert.deepEqual(Object.keys(mod.OBJECTS).sort(), ['lemburger', 'npc_crab', 'npc_piggy', 'pumpkin', 'rock_sparkly_1', 'trant_fruit']);
     assert.equal(mod.WRONG_THINGS.length, 7);
@@ -231,7 +231,7 @@ describe('Vision Quest (vision_quest)', () => {
   });
 
   it('#329 (G749): the first Talk to plays only the introduction; the question waits for a later talk', async () => {
-    const mod = await import('../public/js/quest-rooms/vision-quest.js?v=f11af6b8');
+    const mod = await import('../public/js/quest-rooms/vision-quest.js?v=3a95da2d');
     const said = [];
     const ctx = {
       data: { object: 'pumpkin', rng: () => 0 },
@@ -256,7 +256,7 @@ describe('Vision Quest (vision_quest)', () => {
 
 describe("Mr. Block's playroom (kids_room)", () => {
   it('has the 24 source words, the doneSpelling tiers and letter gifts', async () => {
-    const mod = await import('../public/js/quest-rooms/kids-room.js?v=81914869');
+    const mod = await import('../public/js/quest-rooms/kids-room.js?v=4aa05a6a');
     assert.equal(mod.WORD_UP_WORDS.length, 24);
     assert.equal(mod.SPELL_MS, 180_000);
     // The 5*60 exit delay is the "Are you stuck?" prompt; Word Up's 3:00 is the room's only clock.
@@ -278,7 +278,7 @@ describe("Mr. Block's playroom (kids_room)", () => {
 
 describe('The Wrizzards and The Rube (rube_yard)', () => {
   it('hides ten Wrizzards where the camera and room card leave them visible', async () => {
-    const mod = await import('../public/js/quest-rooms/rube-yard.js?v=c291836f');
+    const mod = await import('../public/js/quest-rooms/rube-yard.js?v=5f1ae8f0');
     assert.equal(mod.WRIZZARDS_NEEDED, 10);
     assert.equal(mod.HIDING_SPOTS.length, 10);
     assert.equal(new Set(mod.HIDING_SPOTS.map((s) => s.id)).size, 10);
@@ -307,7 +307,7 @@ describe('Le Misérable (le_miserable)', () => {
   const STEP_BY_TINT = { 16777024: 1, 16750144: 2, 10436052: 3, 3394764: 4 };
 
   async function setup() {
-    const mod = await import('../public/js/quest-rooms/le-miserable.js?v=e03b39d7');
+    const mod = await import('../public/js/quest-rooms/le-miserable.js?v=d79d361d');
     const ev = await import('../public/js/location-events.js?v=48938c8f');
     const { readFileSync } = await import('node:fs');
     const street = JSON.parse(readFileSync(streetFile, 'utf8'));
@@ -441,7 +441,7 @@ describe('G311: a failed room quest is Try again in the quest log', () => {
   };
 
   it('a run lost to a reload marks a startable quest failed, not a retry prompt', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=d6871c36');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=e938e114');
     const { ensureQuestOfferState } = await import('../public/js/quest-offers.js?v=62a9f02b');
     assert.equal(getQuestCatalog().mental_block?.needsStart, true);
     assert.notEqual(getQuestCatalog().help_juju_bandits?.needsStart, true, 'no onStarted in GSJS');
@@ -505,7 +505,7 @@ describe('G313: failed room quests the source removes', () => {
   });
 
   it('a reload removes a source-removed quest and its offers, and keeps the prompt for the three', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=d6871c36');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=e938e114');
     const { questStatus } = await import('../public/js/quest-offers.js?v=62a9f02b');
     const t = Date.now() - 60_000;
     questInstancesFeature.restore({ memory: {}, retry: { tower_quest: t, le_miserable_part_2: t, smuggle_the_smuggler_part2: t } });
@@ -533,7 +533,7 @@ describe('G313: failed room quests the source removes', () => {
   });
 
   it('has no map card', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=d6871c36');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=e938e114');
     assert.equal(questInstancesFeature.mapCards, undefined);
     const src = readFileSync(join(root, 'public/js/features/quest-instances-feature.js'), 'utf8');
     assert.doesNotMatch(src, /Unfinished quest places/);
@@ -554,7 +554,7 @@ describe('#107: a choice dialog can be dismissed', () => {
   const src = readFileSync(join(root, 'public/js/features/quest-instances-feature.js'), 'utf8');
 
   it('Escape and a click outside make the cancel choice (ChoicesDialog.as _escKeyHandler: cancel_value first)', async () => {
-    const { cancelChoice } = await import('../public/js/features/quest-instances-feature.js?v=d6871c36');
+    const { cancelChoice } = await import('../public/js/features/quest-instances-feature.js?v=e938e114');
     const memories = [{ label: 'Four Letter Words', value: 'letter_block_2' }, { label: 'Hog Haul', value: 'hogtie_piggies' }, { label: 'Never mind', value: '', cancel: true }];
     assert.equal(cancelChoice(memories), '');
     assert.equal(cancelChoice([{ label: 'Stay', value: 'stay', cancel: true }, { label: 'Leave', value: 'leave' }]), 'stay');
@@ -610,7 +610,7 @@ describe('G1120: quest room memory survives a reload', () => {
   });
 
   it('writes through the feature, saves, reloads and reads the same row', async () => {
-    const { questInstancesFeature: f } = await import('../public/js/features/quest-instances-feature.js?v=d6871c36');
+    const { questInstancesFeature: f } = await import('../public/js/features/quest-instances-feature.js?v=e938e114');
     f.restore({});
     for (const [room, keys] of Object.entries(ROOM_KEYS)) {
       for (const key of keys) f._roomMemory(room, key).mark = `${room}/${key}`;
@@ -619,7 +619,7 @@ describe('G1120: quest room memory survives a reload', () => {
     for (const [room, keys] of Object.entries(ROOM_KEYS)) {
       for (const key of keys) assert.equal(f._roomMemory(room, key).mark, `${room}/${key}`, `${room} ${key}`);
     }
-    const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=ae5f0a12');
+    const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=1fa2b371');
     assert.equal(HUNT_KEY, 'room:juju_camp:hunt');
     assert.equal(f._state().save.memory[HUNT_KEY].mark, 'juju_camp/hunt', 'the world hooks read the room row');
   });

@@ -23,7 +23,7 @@
  */
 
 import { KIDS_ROOM_FILES } from './kids-room-art.js?v=9f7a7a04';
-import { textureFromUrl } from './textures.js?v=7edd96fb';
+import { textureFromUrl } from './textures.js?v=645f0344';
 
 export const KIDS_ROOM_ID = 'kids_room';
 export const KIDS_ROOM_TEMPLATE = 'LIF149EVS2A22H1';

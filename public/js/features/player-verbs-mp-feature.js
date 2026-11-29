@@ -53,8 +53,8 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { ensureQuestOfferState } from '../quest-offers.js?v=62a9f02b';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=26896872';
 import { GAME_DAY_MS } from '../game-day.js?v=57fecfcb';
-import { playSheetOverlay } from '../overlay-art.js?v=a5ab995d';
-import { showRainbow, rainbowSound } from '../overlays.js?v=1934dee0';
+import { playSheetOverlay } from '../overlay-art.js?v=c4b7a098';
+import { showRainbow, rainbowSound } from '../overlays.js?v=cd24d271';
 import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=357d4cbb';
 import {
   BEAR,

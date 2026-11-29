@@ -1,5 +1,5 @@
 import { upgradeSource } from './sprite-hires.js?v=c1bcff21';
-import { frameTexture, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=7edd96fb';
+import { frameTexture, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=645f0344';
 
 /**
  * Grid sprite-sheet slicing for feature modules (foxes, Heli Kitties).
