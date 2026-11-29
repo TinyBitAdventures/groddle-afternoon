@@ -44,7 +44,7 @@
  * - Glitch furniture never rotated; it faces left or right (`facing_right`).
  */
 
-import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=649b111e';
+import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=8a59296d';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d30ab1ee';
 import {
   FURNITURE_CATALOG,

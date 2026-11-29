@@ -80,6 +80,11 @@ export function trophyOfBadge(badge) {
   return Object.prototype.hasOwnProperty.call(BY_BADGE, String(badge || '')) ? BY_BADGE[badge].trophy : null;
 }
 
+/** The badge a trophy comes from (its collection, for the trophy card's pieces), or ''. */
+export function badgeOfTrophy(classTsid) {
+  return Object.keys(BY_BADGE).find((badge) => BY_BADGE[badge].trophy === classTsid) || '';
+}
+
 /** The Badges window's line on a badge whose trophy is earned (ours: the original's window said nothing). */
 export const TROPHY_FIND_TEXT = 'Display its trophy from the Furniture tab when you Decorate your house.';
 

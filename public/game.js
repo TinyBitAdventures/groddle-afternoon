@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e166678f';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e110ba3a';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5ac656ec';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -543,7 +543,7 @@ import {
 } from './js/inventory.js?v=3be7988a';
 import { createStuckAsker } from './js/stuck-prompt.js?v=2e8388c5';
 import { stockUseVerb } from './js/stock-use.js?v=fa192888';
-import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=649b111e';
+import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=8a59296d';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=0f1a92ea';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
@@ -686,7 +686,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=ee0054bd';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=d578a5ed';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=a2df41b7';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=e0808045';
@@ -755,7 +755,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1d352e96';
-import { bootHouseFile } from './js/house-file-loader.js?v=d200833f';
+import { bootHouseFile } from './js/house-file-loader.js?v=c3bdd1b7';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -963,6 +963,7 @@ import {
   vendorSellUnitPrice,
   vendorBuyUnitPrice,
   VENDOR_BAG_HOLDS,
+  itemBaseCost,
 } from './js/vendor.js?v=15d30664';
 import {
   createAnimalState,
@@ -1176,6 +1177,9 @@ import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settl
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=401d994d';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=f24b43a4';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=f4e236a3';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=fa2ceca7';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=1b5434c9';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=b9b64ddc';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1183,7 +1187,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=10c5fb3d';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=c2b809b7';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1913,12 +1917,123 @@ function encyclopediaItemSubject(cls) {
   return cls ? { id: String(cls), name: String(ITEM_CATALOG[cls]?.label || cls) } : null;
 }
 
+/*
+ * GETINFO: the Get Info window, Glitch's item card (GetInfoDialog.as with ItemInfoUI.as inside;
+ * TSFrontController.as 241 showItemInfo). It opens from the Info button on the pack's item card,
+ * on the Make panel's product (MakingDetailsUI.as 67-84, 476-478) and on the vendor's Buy pane
+ * (StoreBuyUI.as 50-55, 534-538 drew ItemInfoUI there), and a placed trophy's Examine opens the
+ * trophy card (TrophyGetInfoDialog.as; js/features/trophy-info-feature.js). The lines are
+ * js/item-info.js's; the warnings and tips (getDescExtras) load the first time a card opens.
+ */
+let itemInfoExtras = null;
+let itemInfoLoad = null;
+function loadItemInfoExtras() {
+  if (itemInfoExtras) return Promise.resolve(itemInfoExtras);
+  itemInfoLoad ||= fetchRetry('assets/content/item-info.json')
+    .then((r) => r.json())
+    .then((json) => {
+      itemInfoExtras = json?.items || {};
+      return itemInfoExtras;
+    })
+    .catch(() => {
+      itemInfoLoad = null;
+      return {};
+    });
+  return itemInfoLoad;
+}
+
+/** The player as getDescExtras's guards ask about it (tools/item-info/build.mjs parseGuard). */
+function itemInfoGuardCtx() {
+  return {
+    skill: (id) => (skillState.learned || []).includes(id),
+    // A recipe the remake does not have says nothing (its "use it a bit more" tip stays out).
+    recipeKnown: (id) => {
+      const recipe = Object.values(RECIPE_CATALOG).find((r) => String(r?.id) === String(id));
+      return !recipe || recipeKnownHere(inv, recipe, craftOpts(recipe));
+    },
+    has: (cls, n) => countItem(inv, cls) >= (Number(n) || 1),
+    badge: (id) => (achieveState.unlocked || []).includes(id),
+    level: Number(pc.level) || 0,
+    energy: Number(pc.energy) || 0,
+  };
+}
+
+/** One item's card now (js/item-info.js itemInfoCard), from the numbers the game plays by. */
+function itemInfoCardFor(cls, extras = itemInfoExtras || {}) {
+  const meta = ITEM_CATALOG[cls] || {};
+  const tool = TOOL_WEAR[cls];
+  const seed = SEED_CATALOG[cls];
+  const use = getItemUseInfo(cls);
+  let bonusImg = 0;
+  if (use?.usable && use.kind !== 'drink' && use.effects?.energy) {
+    bonusImg = quoteFoodVarietyBonus(foodState, cls, use.effects.energy, pc.imaginationUpgrades || [], Date.now())?.img || 0;
+  }
+  return itemInfoCard(cls, {
+    catalog: ITEM_CATALOG,
+    desc: plainWords(meta.desc || ''),
+    baseCost: itemBaseCost(cls),
+    extras: extras[cls] || [],
+    ctx: itemInfoGuardCtx(),
+    // Fuel tanks and pouches are no wear (tools.js fuel, contents).
+    wear: tool && !tool.fuel && !tool.contents ? tool.capacity : 0,
+    growSec: seed ? Math.round((seed.grow1Ms + seed.grow2Ms) / 1000) : 0,
+    use,
+    bonusImg,
+  });
+}
+
+const itemInfoWindow = createItemInfoWindow({
+  host: () => document.getElementById('vendor-panel')?.parentElement || document.body,
+  iconUrl: (cls) => itemIconUrl(cls),
+  label: (cls) => ITEM_CATALOG[cls]?.label || cls,
+  hasItem: (cls) => Boolean(ITEM_CATALOG[cls]),
+  linkMarkup: (cls) => encyclopedia.linkMarkup(encyclopediaItemSubject(cls), 'item-info-ency'),
+  onSkill: (id) => engine.openSkillTree(id),
+  playSound: (key) => playSound(key),
+  card: (cls) => (itemInfoExtras ? itemInfoCardFor(cls) : loadItemInfoExtras().then((extras) => itemInfoCardFor(cls, extras))),
+  onClose: () => app?.canvas?.removeAttribute('data-item-info'),
+});
+
+/** Open an item's Get Info window. */
+function openItemInfo(cls) {
+  if (!cls) return;
+  itemInfoWindow.openItem(cls);
+  app?.canvas?.setAttribute('data-item-info', cls);
+}
+
+// Every Info button (pack card, Make, Buy pane) opens its item's card.
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const btn = e.target?.closest?.('[data-item-info-open]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openItemInfo(btn.dataset.itemInfoOpen);
+  });
+}
+
+/** The Info button (MakingDetailsUI.as 67-84: label "Info", the making_info graphic on its left). */
+function itemInfoButtonHtml(cls, cls2 = '') {
+  return `<button type="button" class="item-info-btn${cls2 ? ` ${cls2}` : ''}" data-item-info-open="${escapeHtml(cls)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"><img src="${ITEM_INFO_ART.making_info}" alt="" width="15" height="15" />${escapeHtml(ITEM_INFO_TEXT.infoButton)}</button>`;
+}
+
+/** A trophy's card (trophy_base verbs.examine sends get_trophy_info; TrophyGetInfoDialog.as). */
+function openTrophyInfo({ cls, title, desc, badge }) {
+  const def = badge ? getAchievementCatalog()[badge] : null;
+  const pieces = (def?.conditions || [])
+    .filter((c) => c.group === 'in_inventory' && c.name)
+    .map((c) => ({ classTsid: c.name, label: ITEM_CATALOG[c.name]?.label || c.name, sound: /^musicblock_/.test(c.name) ? c.name.toUpperCase() : '' }));
+  itemInfoWindow.openTrophy({ cls, title: title || ITEM_CATALOG[cls]?.label || cls, card: trophyInfoCard({ desc, pieces }) });
+  app?.canvas?.setAttribute('data-item-info', cls);
+}
+
 /**
  * ENCYC: what `i` is about: the item card (the pack's stack menu) or verb menu that is open, then
  * what the pointer is over (a pack slot or store tile, then something in the world), then a pack
  * slot with the keyboard's focus, then the street's region; null is the home page.
  */
 function encyclopediaSubject() {
+  if (itemInfoWindow.isOpen() && itemInfoWindow.current()) return encyclopediaItemSubject(itemInfoWindow.current());
   if (isPackPopoverOpen()) {
     const cls = document.getElementById('pack-popover')?.dataset.packFor;
     if (cls) return encyclopediaItemSubject(cls);
@@ -4281,8 +4396,8 @@ function screenGateState() {
     // 3384: InteractionMenu: the verb menu, the door chooser, the item pickers a verb opens.
     interactionMenu: Boolean(menuTarget && elementShown('verb-menu')) || Boolean(enterChooser?.isOpen()) ||
       isFeedPickerOpen() || isEmotionalBearPickerOpen(),
-    // 3386: GetInfoDialog: an item's card (the pack popover).
-    getInfo: isPackPopoverOpen(),
+    // 3386: GetInfoDialog: an item's card (the pack popover) and the Get Info window itself.
+    getInfo: isPackPopoverOpen() || itemInfoWindow.isOpen(),
     // 3388: ChoicesDialog: conversations and quest offers.
     choicesDialog: isQuestDialogueOpen(),
     // 3390: screen_view_open: a screen shown outside the queue.
@@ -5970,6 +6085,7 @@ function renderPackPopover(classTsid, anchor = null) {
         <h3 id="pack-popover-title"${named?.wrap ? ' class="pack-pop-wrap"' : ''}>${escapeHtml(named?.label || slot.label)}${named?.wrap ? '' : ` <b>×${named?.one ? 1 : stackCount}</b>`}</h3>
         <span class="pack-pop-kind">${named ? escapeHtml(named.kind) : kind}${kindNote ? ` · ${kindNote}` : ''}</span>
       </div>
+      ${itemInfoButtonHtml(classTsid, 'pack-pop-info')}
       <button type="button" class="pack-pop-close" data-pack-close aria-label="Close item actions">×</button>
     </div>
     <div class="pack-pop-actions vm-rows" role="menu" aria-labelledby="pack-popover-title">${rowsMarkup}</div>
@@ -16248,6 +16364,10 @@ const engine = {
   },
   /** The subway gate's papers refusal was OK'd (features/subway-feature.js): Legalize It's way into The Back Alley. */
   papersRefused: () => legalizeGateRefused(),
+  /** GETINFO: an item's Get Info window (Glitch's item card). */
+  openItemInfo: (cls) => openItemInfo(cls),
+  /** GETINFO: a trophy's card ({ cls, title, desc, badge }; js/features/trophy-info-feature.js). */
+  openTrophyInfo: (opts) => openTrophyInfo(opts || {}),
   /** Legalize It's application in Gregarious Grange's shared hall (features/bureaucratic-halls-feature.js enterHall). */
   hallVisit: (hallTsid) => legalizeHallVisit(hallTsid),
   /** The Bureaucratic Hall room and clerk art, for the hall doors (features/bureaucratic-halls-feature.js). */
@@ -32755,10 +32875,12 @@ function renderMakePanel() {
       const haveHtml = productHaveRows(outRows, (cls) => countItem(inv, cls), (cls) => ITEM_CATALOG[cls]?.label || cls)
         .map((h) => `<div class="q-req" data-make-have="${escapeHtml(h.classTsid)}">${makeRowIconHtml(h.classTsid)} <strong>${escapeHtml(h.name)}</strong> · you have ${h.have}</div>`)
         .join('');
+      // GETINFO: the Info button under the product (MakingDetailsUI.as 67-84: recipe.outputs[0]).
       detail.innerHTML = `
         ${outRows.length > 1
           ? `<div class="make-detail-icon make-detail-outs">${recipeOutputsHtml(outRows)}</div>`
           : `<div class="make-detail-icon"><img src="${itemIconUrl(outId)}" alt=""/></div>`}
+        ${outId ? itemInfoButtonHtml(outId, 'make-detail-info') : ''}
         <div class="make-detail-body">
           <h3>${recipe.name}</h3>
           ${haveHtml}
@@ -33884,7 +34006,8 @@ function renderVendorList() {
     detail.setAttribute('aria-label', `${isBuy ? 'Buy' : 'Sell'} how many ${label}?`);
     detail.innerHTML = `
       <button type="button" class="btn-glitch-back" data-v-back>← Back</button>
-      <div class="vendor-detail-icon"><img src="${itemIconUrl(vendorSelected)}" alt=""/></div>
+      <div class="vendor-detail-icon"><img src="${itemIconUrl(vendorSelected)}" alt=""/></div>${isBuy ? `
+      ${itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')}` : ''}
       <div class="vendor-detail-body">
         <h3>${label}</h3>
         <p>${
@@ -35622,6 +35745,9 @@ async function main() {
     if (emblemGiant && GIANTS[emblemGiant]) inv[`emblem_${emblemGiant}`] = Math.max(1, inv[`emblem_${emblemGiant}`] || 0);
     setTimeout(() => openSkillsPanel(), 1200);
   }
+  // GETINFO QA: `&iteminfo=<class>` opens that item's Get Info window; `&trophyinfo=<trophy>` a trophy's card.
+  if (bootParams.has('iteminfo')) setTimeout(() => openItemInfo(bootParams.get('iteminfo')), 1500);
+  if (bootParams.has('trophyinfo')) setTimeout(() => examineTrophy(engine, bootParams.get('trophyinfo')), 1500);
   // Deterministic food-memory QA. `day` is two game days ago because the
   // official server used Math.round(days) and required a result greater than 1.
   if (bootParams.has('fooddemo')) {
@@ -36491,6 +36617,8 @@ async function main() {
     if (!isPackPopoverOpen()) return;
     const pop = document.getElementById('pack-popover');
     if (pop?.contains(e.target) || e.target?.closest?.('.pack-slot[data-tsid]')) return;
+    // GETINFO: the item card it opened sits over it; a press there keeps the menu.
+    if (e.target?.closest?.('#item-info')) return;
     // G851 (ACTPRESS): the phone's Act chooses in the stack's menu, so its press keeps it open.
     if (e.target?.closest?.('[data-touch-act]')) return;
     closePackPopover();

@@ -174,7 +174,7 @@ describe('game.js wires the gates', () => {
     assert.match(body, /decorating: editMode === 'decorate',/);
     assert.match(body, /cameraMode: app\?\.canvas\?\.dataset\?\.cameraMode === '1',/);
     assert.match(body, /choicesDialog: isQuestDialogueOpen\(\),/);
-    assert.match(body, /getInfo: isPackPopoverOpen\(\),/);
+    assert.match(body, /getInfo: isPackPopoverOpen\(\) \|\| itemInfoWindow\.isOpen\(\),/);
     assert.match(body, /imgMenu: elementShown\('imagination-panel'\),/);
     assert.match(body, /familiarDialog: elementShown\('familiar-dialog'\),/);
     assert.match(body, /menuTarget && elementShown\('verb-menu'\)/);

@@ -10,7 +10,7 @@
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
 import { getAchievementCatalog } from '../content-catalogs.js?v=c85843fc';
-import { trophyGotText } from '../home-trophies.js?v=649b111e';
+import { trophyGotText } from '../home-trophies.js?v=8a59296d';
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, collectionClasses, heldChanges, planCollectionTrophies } from '../collection-trophies.js?v=e45565a7';
 
 const CHECK_MS = 1000;
