@@ -2814,9 +2814,24 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4223,
+  "commits": 4228,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The Map maker page: what it is, who can use it, its rules and pictures"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "A map maker demo to try in the browser, with no account"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "The agents' readme names no real player in its examples"
+   },
    {
     "date": "2026-11-29",
     "kind": "new",
@@ -2896,24 +2911,9 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "Quiet weather sounds in the weather preview: rain patter, distant thunder after each flash, wind and a low roar in Naraka"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The map maker checks a player's map with the community map rules"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Playing your map never offers the tutorial, and the trip home stays refused"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
    }
   ]
  },
- "tests": 1597,
+ "tests": 1599,
  "generatedAt": "2026-11-29"
 }
