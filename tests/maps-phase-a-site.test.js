@@ -216,7 +216,9 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
     assert.match(r.fork.tsid, /^GZ[0-9A-Z]{13}$/);
     assert.equal(r.fork.label, 'Market Copy');
     assert.deepEqual(r.fork.hub, ['899', 'Market Copy']);
-    assert.equal(r.fork.signposts, false, 'every arm of a shipped street leads out of the map');
+    // Every arm of a shipped street leads out of the map, so none are kept; the field stays, empty,
+    // because the zone schema requires it (a missing one is the validator's SCH-001 fatal).
+    assert.deepEqual(r.fork.signposts, [], 'no signposts, and the field the schema requires');
     assert.equal(r.fork.events, false);
     assert.match(r.fork.source, /^groddle-builder m920-[0-9a-f]{6} \(fork of GLI104NPBDC1DC2\)$/);
     assert.deepEqual(r.fork.firstIds, ['d_1', 'd_2', 'd_3']);

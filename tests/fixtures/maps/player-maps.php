@@ -286,7 +286,7 @@ try {
         'tsid' => $fs['street']['tsid'] ?? null,
         'label' => $fs['street']['label'] ?? null,
         'hub' => [$fs['street']['hubId'] ?? null, $fs['street']['hubName'] ?? null],
-        'signposts' => array_key_exists('signposts', $fs['street'] ?? []),
+        'signposts' => array_key_exists('signposts', $fs['street'] ?? []) ? $fs['street']['signposts'] : 'missing',
         'events' => array_key_exists('events', $fs['street'] ?? []),
         'source' => $fs['street']['source'] ?? null,
         'firstIds' => array_slice(array_column($decos, 'id'), 0, 3),
