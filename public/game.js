@@ -37965,7 +37965,7 @@ async function main() {
   // WEATHER (#796): ?weather=<name>|auto on a solo page loads js/weather-view.js; nothing otherwise.
   const weatherAsk = weatherRequest(location.search, GAME_MODE, globalThis);
   if (weatherAsk) {
-    import('./js/weather-view.js?v=8c1d1cbe').then((m) => {
+    import('./js/weather-view.js?v=c002d8ee').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,
@@ -37991,6 +37991,8 @@ async function main() {
         }),
         isMuted: () => state.muted || audioHushed(),
         playSoundLoop: (key, opts) => playSoundLoop(key, opts),
+        // The weather's own beds (js/weather-beds.js): the SFX bus (Effects slider, Mute) at the board's volume.
+        audio: () => ({ ctx: audio.ctx, destination: audio.sfxGain, volume: audio.board?.volume }),
         pushActivity: (text) => pushActivity(text),
       });
     }).catch((err) => console.warn('weather preview', err));

@@ -6,8 +6,9 @@
  * - the online guard: /play/online/ never loads or starts it (online-boot.js holds GRODDLE_WEATHER
  *   'off' before game.js, game.js's weatherRequest refuses multiplayer and that flag, and nothing
  *   imports the weather modules statically, so a page without the parameter pays nothing);
- * - in Chrome: every preset starts and draws (particles or fog), a page without the parameter and
- *   the online page never fetch the weather modules.
+ * - in Chrome: every preset starts and draws (particles or fog) with its sound (a bed, the crackle
+ *   or both), the storm's rumble after a flash, silence on Mute; a page without the parameter
+ *   and the online page never fetch the weather modules.
  * Run: node --test tests/weather-796.test.js
  */
 import { after as afterAll, before as beforeAll, describe, it } from 'node:test';
@@ -35,7 +36,7 @@ import {
   weatherRegionOf,
 } from '../public/js/weather.js?v=35a226aa';
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from '../public/js/game-day.js?v=57fecfcb';
-import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=8c1d1cbe';
+import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=c002d8ee';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -121,7 +122,7 @@ describe('#796: the weather presets', () => {
     assert.equal(particleCount({ density: 99999 }, 1), MAX_PARTICLES);
   });
 
-  it('only Tiny Speck recordings: the fire presets crackle with Fireplace_1.1, rain, fog and snow are silent', () => {
+  it('the fire presets keep Tiny Speck\'s Fireplace_1.1 crackle (the other presets: our beds, tests/weather-sound-796.test.js)', () => {
     assert.deepEqual(Object.keys(WEATHER_SOUNDS).sort(), [...FIRE_PRESETS].sort());
     const keys = JSON.parse(read('public/assets/content/sound-keys.json')).keys;
     const row = keys.AMBIENT_FIREPLACE;
@@ -327,7 +328,27 @@ describe('#796 in Chrome (1440x900): each preset starts and draws; no parameter,
         assert.equal(await tab.evaluate(() => window.groddleWeather.flash()), true);
         await tab.waitForFunction(() => Number(document.querySelector('canvas').dataset.weatherFlashes) >= 1, null, { timeout: 5000 });
       }
+      // Each preset's sound (tests/weather-sound-796.test.js has the beds): the crackle, a bed or both.
+      const fire = FIRE_PRESETS.includes(name);
+      const want = [fire ? 'AMBIENT_FIREPLACE' : '', ['embers', 'firebog'].includes(name) ? '' : `bed:${name}`].filter(Boolean).join('+');
+      await tab.waitForFunction((w) => document.querySelector('canvas').dataset.weatherSound === w, want, { timeout: 5000 });
     }
+    // With sound on: the storm's bed plays and every flash brings a rumble.
+    await tab.goto(`${base}${q}&streetdemo=${where.thunderstorm}&weather=thunderstorm&sound=1`);
+    await ready();
+    await tab.waitForFunction(() => document.querySelector('canvas').dataset.weatherSound === 'bed:thunderstorm', null, { timeout: 20_000 });
+    assert.equal(await tab.evaluate(() => window.groddleWeather.flash()), true);
+    await tab.waitForFunction(() => Number(document.querySelector('canvas').dataset.weatherThunder) >= 1, null, { timeout: 5000 });
+    const loud = await tab.evaluate(() => window.groddleWeather.state());
+    assert.ok(loud.soundNodes > 0 && loud.soundNodes <= 21, `nodes ${loud.soundNodes}`);
+    await tab.goto(`${base}${q}&streetdemo=${where.naraka}&weather=naraka&sound=1`);
+    await ready();
+    await tab.waitForFunction(() => document.querySelector('canvas').dataset.weatherSound === 'AMBIENT_FIREPLACE+bed:naraka', null, { timeout: 20_000 });
+    // Mute (the mute button): every weather node goes (the crackle too).
+    await tab.evaluate(() => document.getElementById('mute-btn').click());
+    await tab.waitForFunction(() => document.querySelector('canvas').dataset.weatherSound === 'none', null, { timeout: 5000 });
+    assert.equal((await tab.evaluate(() => window.groddleWeather.state())).soundNodes, 0);
+    await tab.evaluate(() => document.getElementById('mute-btn').click());
     // Auto on a Naraka street is always Naraka fire.
     await tab.goto(`${base}${q}&streetdemo=GA5PV4T79OE2AOA&weather=auto`);
     await ready();

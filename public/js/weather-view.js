@@ -13,17 +13,22 @@
  * are moved, never made or freed, while it runs. Their three textures are drawn in code into one
  * small canvas (a rain streak, a snowflake dot, an ember glow); fog is a dozen soft puffs from one
  * more canvas. No art files. Counts follow weather.js particleBudget (screen area, phones far
- * fewer, prefers-reduced-motion fewer again and slower, with no flashes). Nothing moves while the
+ * fewer, prefers-reduced-motion fewer again and slower, with no flashes drawn). Nothing moves while the
  * tab is hidden. The layer follows the camera, and particles shift against camera moves by their
  * depth, so the rain stays in the street rather than on the glass.
  *
- * Sound: only Tiny Speck's own recordings may ship. Fireplace_1.1 (Sounds.zip, AMBIENT_FIREPLACE) crackles
- * quietly under the fire presets; there is no rain, wind or thunder recording, so rain, fog and
- * snow are silent.
+ * Sound (js/weather-beds.js): Tiny Speck's Fireplace_1.1 (Sounds.zip, AMBIENT_FIREPLACE) still
+ * crackles quietly under the fire presets. No Tiny Speck rain, wind or thunder recording survives,
+ * so the rest have quiet beds of our own made from filtered noise in Web Audio (patter, a wash,
+ * breeze, gusts, a low roar under Naraka's crackle), through the SFX bus and Mute, fading on a
+ * change, stopped while muted or hidden, muffled indoors. Every lightning strike reaches the sound
+ * (a distant rumble a second or two later), drawn or not: prefers-reduced-motion only stops the
+ * flash being drawn.
  *
  * QA: canvas data weather (the preset, clear or none), weatherMode (fixed | auto), weatherWhere
  * (why it shows or not), weatherRegion, weatherParticles (drawn now), weatherFog (fog puffs), weatherBudget, weatherFlashes,
- * weatherSound. window.groddleWeather: state(), set(name), flash().
+ * weatherSound (AMBIENT_FIREPLACE, bed:<name>, both joined by +, or none), weatherThunder (rumbles
+ * started). window.groddleWeather: state(), set(name), flash().
  */
 
 import { dametimeParts } from './game-day.js?v=57fecfcb';
@@ -38,10 +43,10 @@ import {
   weatherPreset,
   WEATHER_REGIONS,
 } from './weather.js?v=35a226aa';
+import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=5fa3edf7';
 
-/** The fire presets crackle with Tiny Speck's Fireplace recording (quietly); the rest are silent. */
-export const WEATHER_SOUNDS = Object.freeze({ naraka: 'AMBIENT_FIREPLACE', embers: 'AMBIENT_FIREPLACE', firebog: 'AMBIENT_FIREPLACE' });
-const SOUND_VOLUME = { naraka: 0.22, embers: 0.14, firebog: 0.14 };
+/** The fire presets crackle with Tiny Speck's Fireplace recording (quietly); the beds are js/weather-beds.js. */
+export const WEATHER_SOUNDS = Object.freeze(Object.fromEntries(Object.entries(WEATHER_CRACKLE).map(([k, v]) => [k, v.key])));
 
 const reducedMotion = () => {
   try { return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches); } catch { return false; }
@@ -118,7 +123,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
  * Start the preview. `host` (game.js): PIXI, ticker, world, atmosphere (the day/night Graphics), canvas,
  * view() -> { w, h, locH, cssW, cssH } in world px and CSS px, camera() -> { x, y }, phone,
  * place() -> { street, interior, place }, isMuted(), playSoundLoop(key, opts), pushActivity(text),
- * request: { name, seed }. Returns { stop(), state(), set(name) } or null when it cannot run.
+ * audio() -> { ctx, destination (the SFX bus), volume (the board's) }, request: { name, seed }. Returns { stop(), state(), set(name) } or null when it cannot run.
  */
 export function startWeather(host) {
   const { PIXI, world, atmosphere } = host || {};
@@ -170,12 +175,16 @@ export function startWeather(host) {
     flashAt: Infinity,
     flashStart: -Infinity,
     flashes: 0,
-    sound: null,
-    soundKey: '',
     autoSec: NaN,
     size: '',
     hidden: false,
     cost: 0, // the weather's own script time a frame, ms (eased)
+  };
+
+  const sound = createWeatherSound({ audio: host.audio, isMuted: host.isMuted, playSoundLoop: host.playSoundLoop, mode: host.mode });
+  const soundLabel = () => {
+    const s = sound.state();
+    return [s.crackle !== 'none' ? s.crackle : '', s.bed !== 'none' ? `bed:${s.bed}` : ''].filter(Boolean).join('+') || 'none';
   };
 
   function order() {
@@ -269,7 +278,8 @@ export function startWeather(host) {
     run.name = preset ? preset.name : 'clear';
     run.preset = preset;
     run.whereKey = '';
-    run.flashAt = preset?.flashes && !reducedMotion() ? nextFlashAt(preset.flashes, run.t * 1000 + 2000) : Infinity;
+    // Strikes come under reduced motion too (the rumble is heard); only their flash is not drawn.
+    run.flashAt = preset?.flashes ? nextFlashAt(preset.flashes, run.t * 1000 + 2000) : Infinity;
     build();
   }
 
@@ -310,13 +320,7 @@ export function startWeather(host) {
   }
 
   function syncSound() {
-    const key = run.shown && run.preset && !run.hidden && !host.isMuted?.() ? WEATHER_SOUNDS[run.name] || '' : '';
-    const want = key ? `${key}:${run.name}` : '';
-    if (want === run.soundKey) return;
-    run.sound?.stop?.();
-    run.sound = null;
-    run.soundKey = want;
-    if (key) run.sound = host.playSoundLoop?.(key, { volume: SOUND_VOLUME[run.name] || 0.15, jitter: 0 }) || null;
+    sound.sync({ name: run.name, shown: run.shown && Boolean(run.preset), where: run.where, hidden: run.hidden });
   }
 
   function writeQA() {
@@ -332,7 +336,8 @@ export function startWeather(host) {
     set('weatherFog', run.shown ? run.puffs.length : 0);
     set('weatherBudget', run.budget.toFixed(2));
     set('weatherFlashes', run.flashes);
-    set('weatherSound', run.soundKey ? run.soundKey.split(':')[0] : 'none');
+    set('weatherSound', soundLabel());
+    set('weatherThunder', sound.state().thunders);
   }
 
   function frame() {
@@ -427,12 +432,16 @@ export function startWeather(host) {
       }
     }
     run.drawn = drawn;
-    // Lightning: at most one gentle double flash every several seconds; none under reduced motion.
+    // Lightning: at most one gentle double flash every several seconds, drawn unless reduced
+    // motion; the rumble follows every strike either way.
     const tMs = run.t * 1000;
     if (tMs >= run.flashAt) {
-      run.flashStart = tMs;
-      run.flashes += 1;
-      run.flashAt = reducedMotion() ? Infinity : nextFlashAt(preset.flashes, tMs + FLASH_MS);
+      if (!reducedMotion()) {
+        run.flashStart = tMs;
+        run.flashes += 1;
+      }
+      run.flashAt = nextFlashAt(preset.flashes, tMs + FLASH_MS);
+      sound.strike();
     }
     const level = preset.flashes ? flashLevel(tMs - run.flashStart, preset.flashes.peak) : 0;
     flash.visible = level > 0.002;
@@ -465,13 +474,16 @@ export function startWeather(host) {
       fog: run.shown ? run.puffs.length : 0,
       budget: run.budget,
       flashes: run.flashes,
-      sound: run.soundKey ? run.soundKey.split(':')[0] : 'none',
+      sound: soundLabel(),
+      thunders: sound.state().thunders,
+      muffled: sound.state().muffled,
+      soundNodes: sound.state().nodes,
       particleContainer: hasParticleContainer,
       frameMs: Number(run.cost.toFixed(3)),
     }),
-    /** QA: the next lightning flash now (thunderstorm only, never under reduced motion). */
+    /** QA: the next lightning strike now (thunderstorm only): drawn unless reduced motion, its rumble always. */
     flash() {
-      if (!run.preset?.flashes || reducedMotion()) return false;
+      if (!run.preset?.flashes) return false;
       run.flashAt = run.t * 1000;
       return true;
     },
@@ -482,7 +494,7 @@ export function startWeather(host) {
     },
     stop() {
       ticker?.remove?.(frame);
-      run.sound?.stop?.();
+      sound.stop();
       clearLayers();
       root.destroy({ children: true });
       flash.destroy();
