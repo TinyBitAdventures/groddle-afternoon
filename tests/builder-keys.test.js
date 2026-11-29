@@ -215,7 +215,8 @@ describe('keys stay inside the builder (groddle-afternoon-site)', { skip: skipWi
     for (const f of readdirSync(join(SITE_DIR, 'src')).filter((x) => x.endsWith('.php'))) {
       const s = src(`src/${f}`);
       if (f !== 'BuilderAuth.php' && f !== 'BuilderKeys.php') assert.ok(!/BuilderKeys::HEADER|x-groddle-builder/i.test(s), `${f} reads the key header`);
-      if (/new BuilderAuth\(/.test(s)) assert.ok(files.includes(f), `${f} uses the builder gate`);
+      // AdminMapImport: the administrators' import of a player's map (admin/maps/import), a builder route outside admin/builder.
+      if (/new BuilderAuth\(/.test(s)) assert.ok(files.includes(f) || f === 'AdminMapImport.php', `${f} uses the builder gate`);
     }
     // admin/give and every other console route keep the session policy; a key there is a signed-out caller.
     const console = src('src/AdminConsole.php');
