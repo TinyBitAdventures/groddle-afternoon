@@ -2814,9 +2814,29 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4095,
+  "commits": 4101,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "improve",
+    "text": "on a phone, street decorations never load the big sharp copies a phone cannot show"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "improve",
+    "text": "on a phone, a street trip lets go of the street left behind right away"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "improve",
+    "text": "on a phone, pictures few streets show load when first drawn, not at boot"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "a street trip is saved when it starts, so a phone tab killed while the next street loads comes back on that street"
+   },
    {
     "date": "2026-11-28",
     "kind": "new",
@@ -2916,29 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "A quest card opened from the Quests list fits a phone's screen"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Spice stacks lie on East Spice and Flipside again"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Say KFC and the Chickens nearby take off"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The featured street project card never shows a project no open road reaches (#780)"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Graduating as a greeter says so in a plain prompt, not a Quest window"
    }
   ]
  },
- "tests": 1565,
+ "tests": 1567,
  "generatedAt": "2026-11-28"
 }
