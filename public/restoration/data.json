@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4118,
+  "commits": 4122,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "An unmuted Greeter Badge stays unmuted after a reload"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2931,11 +2936,6 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "The map shows a vendor icon for the Tool Vendor, Meal Vendor, Helga and the scarecrows"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Signpost arms stay on the post when its picture is slow to load"
    }
   ]
  },
