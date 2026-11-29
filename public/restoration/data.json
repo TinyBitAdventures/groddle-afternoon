@@ -2814,9 +2814,44 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4215,
+  "commits": 4241,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Visit a community map as your online character"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Community maps and drafts play with the classic 142 px jump"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "The agents' readme names no real player in its examples"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Agent access in the map maker: a key for your AI agent"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "A readme for players' AI agents, and the builder CLI's maps mode"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "The scripted play-test plays a player's map too"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Players bring their own art into a community map and share maps with testers"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2851,59 +2886,9 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "A claimed Quarter lot shows its owner's house again, with a plain look and a name sign"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Machine Shop Pit Stop completes when the stand is folded, as in Glitch"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "A folded Machine Stand can be placed from the pack again"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "Feeding a Piggy lists foods by name and starts on the whole stack"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Things over a shelf at home answer a click from under it"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Quiet weather sounds in the weather preview: rain patter, distant thunder after each flash, wind and a low roar in Naraka"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The map maker checks a player's map with the community map rules"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Playing your map never offers the tutorial, and the trip home stays refused"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "The reopened apartment towers' floors are the clean 2011 hall, as Louise Pasture Villa's picture shows"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
    }
   ]
  },
- "tests": 1593,
+ "tests": 1603,
  "generatedAt": "2026-11-29"
 }

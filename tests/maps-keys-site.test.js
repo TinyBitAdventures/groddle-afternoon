@@ -27,7 +27,7 @@ import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { ID_COLUMN_REGEXP } from '../tools/qa/smoke-cleanup.mjs';
 import { TEMPLATES } from '../public/js/builder/templates.js?v=dd1fb68b';
 import { OP_NAMES } from '../public/js/builder/ops.js?v=27c7796f';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=d60a2118';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=f8eb9de1';
 
 const HAS_KEYS = existsSync(join(SITE_DIR, 'src/MapKeys.php'));
 const site = (f) => readFileSync(join(SITE_DIR, f), 'utf8');
