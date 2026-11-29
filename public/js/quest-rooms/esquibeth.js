@@ -45,7 +45,7 @@
  *    _A_and_B and _A_and_B_and_C_2.1.mp3 (installed as ESQUIBETH_PLAYBACK_*).
  *    Both recordings carry those takes at the ghost's playbacks (chroma match
  *    0.88-0.95). music_map WATERFALL_MELODY (Bells_Waterfall_1.3, 2012-08-29)
- *    is an earlier take of the same seven notes (E G D E C A D); it never
+ *    is an earlier take of the tune (E G D E C A D, without the repeats); it never
  *    stands out in either recording, so the room does not play it.
  *
  * Lost: all four location geometries and their location events (the
@@ -59,9 +59,12 @@
  *    ghost plays the song at a carved Giant glyph; you play it back on the
  *    notes set into the glyph. The glyph glows, rocks crumble from a passage
  *    and the narration moves you on. The song was recovered from the
- *    recordings' audio by matching the five bells: phrase A = E G D, the
- *    second grotto adds B = E C, the climb adds C = A D (the overlays are
- *    npc_esquibeth_playbackA, AB and ABC). Beat offsets are the ghost's own.
+ *    takes the ghost plays by matching the five bells, repeats included:
+ *    phrase A = E E G D, the second grotto adds B = D E C, the climb adds
+ *    C = C A C D (the overlays are npc_esquibeth_playbackA, AB and ABC; 4, 7
+ *    and 11 notes, one per mark on each grotto's staff). Beat offsets are the
+ *    ghost's own. Which socket rings which bell follows a player's footage of
+ *    the original (left E, top G, right D, lower left C).
  *  - Waterfall Hollow is the Esquibeth_End_Overlay library art
  *    (Waterfall_04_Wider.png, Tiny Speck CC0): a faceless copy until
  *    Grendaline fades in through the light. The ghost dances for 12.8 s (384
@@ -79,8 +82,9 @@
  *    and 5 note sockets, each marked with its note's sign, so a found note sits
  *    in its own socket. The glyph's _glow art lights it when the song is played,
  *    and its sheetmusiclines staff (01a, 01b, 01c) stands over it. The staff's
- *    progress dots (glyph_dot_01a..e, one per note) are the remake's: they light
- *    on its marks as the song is played.
+ *    progress dots (glyph_dot_01a..e, one per note) are the remake's: each note
+ *    played right lights that note's own mark (staffDots); the staff itself
+ *    never changes, as in Glitch.
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
@@ -115,25 +119,44 @@ export const STAGE_TSIDS = Object.freeze({
 });
 /** Notes hidden in each location (counted in the recordings). */
 export const NOTE_COUNTS = Object.freeze({ waterfall_01: 3, waterfall_02: 4, waterfall_03: 5 });
-/** esquibeth_note_1..5 -> its bell (recovered BW_* sounds, by the song match). */
-export const BELLS = Object.freeze({ 1: 'BW_D2', 2: 'BW_E2', 3: 'BW_G2', 4: 'BW_C2', 5: 'BW_A1' });
-/** The song, phrase by phrase (A = E G D, B = E C, C = A D), as note numbers. */
-export const PHRASES = Object.freeze({ A: [2, 3, 1], B: [2, 4], C: [5, 1] });
-export const SONGS = Object.freeze({
-  waterfall_01: [...PHRASES.A],
-  waterfall_02: [...PHRASES.A, ...PHRASES.B],
-  waterfall_03: [...PHRASES.A, ...PHRASES.B, ...PHRASES.C],
+/**
+ * esquibeth_note_1..5 -> its bell. The player's footage of the original (report 803): in the Eastern
+ * Grotto (110.4-114.5 s) the left socket (note 1) rings E, the top (2) G and the right (3) D; in the
+ * Western (219.7-229.1 s) the lower left (4) rings C. The bottom socket (5) is A, the bell left over.
+ */
+export const BELLS = Object.freeze({ 1: 'BW_E2', 2: 'BW_G2', 3: 'BW_D2', 4: 'BW_C2', 5: 'BW_A1' });
+/** The ghost's takes keep one beat (578 ms), measured on ESQUIBETH_PLAYBACK_ABC.mp3. */
+export const BEAT_MS = 578;
+/**
+ * The song, the one source for what is checked, when the ghost's bells fall and how many marks the
+ * staff carries: each phrase as [note, beat], beats counted from the start of the take. A = E E G D,
+ * B = D E C, C = C A C D (bell by bell from ESQUIBETH_PLAYBACK_A/AB/ABC.mp3, the player's footage plays
+ * back the same notes, repeats included). Each phrase's first note holds two beats.
+ */
+export const PHRASES = Object.freeze({
+  A: Object.freeze([[1, 0], [1, 2], [2, 3], [3, 4]]),
+  B: Object.freeze([[3, 6], [1, 7], [4, 8]]),
+  C: Object.freeze([[4, 10], [5, 11], [4, 12], [3, 13]]),
 });
-/** Esquibeth's beat offsets (ms) for the seven notes, from the ABC playback. */
-export const SONG_BEATS_MS = Object.freeze([0, 1800, 2400, 4050, 4700, 6400, 7550]);
+/** npc_esquibeth_playbackA, AB and ABC: the phrases each grotto's take plays. */
+export const STAGE_PHRASES = Object.freeze({ waterfall_01: 'A', waterfall_02: 'AB', waterfall_03: 'ABC' });
+const songRows = (stage) => [...(STAGE_PHRASES[stage] || '')].flatMap((p) => PHRASES[p]);
+/** The notes to play back, per grotto (4, 7 and 11). */
+export const SONGS = Object.freeze(Object.fromEntries(Object.keys(STAGE_PHRASES).map((st) => [st, Object.freeze(songRows(st).map(([n]) => n))])));
+/** When each bell sounds (ms from the take's first bell), per grotto. */
+export const SONG_BEATS = Object.freeze(Object.fromEntries(Object.keys(STAGE_PHRASES).map((st) => [st, Object.freeze(songRows(st).map(([, b]) => b * BEAT_MS))])));
+/** The full song's beats (each grotto's take is the start of it). */
+export const SONG_BEATS_MS = SONG_BEATS.waterfall_03;
+/** The sheetmusiclines staff over each grotto's glyph: one mark per note of its song. */
+export const STAGE_STAFFS = Object.freeze({ waterfall_01: '01a', waterfall_02: '01b', waterfall_03: '01c' });
 /** npc_esquibeth_playbackA/AB/ABC: the overlay's own melody take per grotto. */
 export const PLAYBACK_SOUNDS = Object.freeze({
   waterfall_01: 'ESQUIBETH_PLAYBACK_A',
   waterfall_02: 'ESQUIBETH_PLAYBACK_AB',
   waterfall_03: 'ESQUIBETH_PLAYBACK_ABC',
 });
-/** The takes' first bell sounds 50 ms into the file. */
-export const PLAYBACK_LEAD_MS = 50;
+/** The takes' first bell sounds 30 ms into the file. */
+export const PLAYBACK_LEAD_MS = 30;
 /** Esquibeth_End_Overlay: her last dance, 384 frames at 30 fps. */
 export const DANCE_MS = 12_800;
 /** location.js: the end vog waits 5 s after the next arrival. */
@@ -225,7 +248,7 @@ export function stageLayout(stage) {
       ledges: [],
       caves: [{ x1: 0, x2: 1420, ceiling: 680 }],
       notes: [{ n: 1, x: 930, y: 1000 }, { n: 3, x: 2620, y: 560 }, { n: 2, x: 630, y: 930 }],
-      glyph: { x: 330, y: 1000, name: 'spriggan', staff: '01a', scale: 1.15 },
+      glyph: { x: 330, y: 1000, name: 'spriggan', staff: STAGE_STAFFS.waterfall_01, scale: 1.15 },
       button: { x: 470, y: 1000 },
       exit: { x: 110, y: 1000 },
       spawn: { x: 2980, y: 640 },
@@ -248,7 +271,7 @@ export function stageLayout(stage) {
       caves: [{ x1: 0, x2: 1000, ceiling: 680 }, { x1: 2380, x2: 3200, ceiling: 660 }],
       light: { x: 1660, w: 520 },
       notes: [{ n: 4, x: 3040, y: 1000 }, { n: 1, x: 2860, y: 820 }, { n: 3, x: 1700, y: 700 }, { n: 2, x: 990, y: 930 }],
-      glyph: { x: 430, y: 1000, name: 'cosma', staff: '01b', scale: 1.1 },
+      glyph: { x: 430, y: 1000, name: 'cosma', staff: STAGE_STAFFS.waterfall_02, scale: 1.1 },
       button: { x: 575, y: 1000 },
       exit: { x: 110, y: 1000 },
       spawn: { x: 3100, y: 1000 },
@@ -270,7 +293,7 @@ export function stageLayout(stage) {
       ledges: steps,
       caves: [],
       notes: [{ n: 2, ...mid(2) }, { n: 4, ...mid(7) }, { n: 5, ...mid(9) }, { n: 3, ...mid(13) }, { n: 1, ...mid(17) }],
-      glyph: { x: 1300, y: 700, name: 'pot', staff: '01c', scale: 0.8 },
+      glyph: { x: 1300, y: 700, name: 'pot', staff: STAGE_STAFFS.waterfall_03, scale: 0.8 },
       button: { x: 1180, y: 700 },
       exit: { x: 1690, y: 700 },
       spawn: { x: 200, y: 2500 },
@@ -384,6 +407,17 @@ export function glyphPlacement(stage) {
     sockets: Object.fromEntries(Object.entries(info.sockets).map(([n, [x, y]]) => [n, { x: ox + x * s, y: oy + y * s }])),
     marks: ESQUIBETH_STAFFS[gl.staff].map(([x, y]) => ({ x: sx + x * s, y: sy + y * s })),
   };
+}
+
+/**
+ * The progress dots (the remake's, on Tiny Speck's unchanged staff): the song's i-th note lights the
+ * staff's i-th mark, the mark Glitch drew for that note, so a rising note lights a higher mark and a
+ * repeated note its own next mark. The staff carries exactly one mark per note (tested).
+ */
+export function staffDots(stage, place = glyphPlacement(stage)) {
+  const song = SONGS[stage] || [];
+  if (!place || place.marks.length !== song.length) throw new Error(`esquibeth: ${stage} staff has ${place?.marks.length} marks for ${song.length} notes`);
+  return song.map((n, i) => ({ n, i, mark: place.marks[i] }));
 }
 
 /** The glyph_dot art for note n (01a for note 1 ... 01e for note 5). */
@@ -961,9 +995,7 @@ function setupGrotto(ctx, stage, scene) {
     d.sockets[n] = { c, plain, right, wrong, key, flashUntil: 0 };
   }
   // The staff's marks light, one per note of the song, as it is played.
-  const song = SONGS[stage];
-  d.staff = song.map((n, i) => {
-    const mark = place.marks[i];
+  d.staff = staffDots(stage, place).map(({ n, mark }) => {
     const dot = new PIXI.Container();
     dot.addChild(kit.glow(PIXI, 0, 0, 0x8ff6ea, 6));
     const art = noteDot(n);
@@ -1129,7 +1161,7 @@ async function ghostPlayback(ctx) {
     if (recorded) d.playbackHandle = ctx.sound(melody, { volume: 0.8 });
     const t0 = Date.now() + (recorded ? PLAYBACK_LEAD_MS : 0);
     for (const [i, n] of song.entries()) {
-      const at = t0 + SONG_BEATS_MS[i];
+      const at = t0 + SONG_BEATS[stage][i];
       await ctx.wait(Math.max(0, at - Date.now()));
       if (ctx.stage !== stage || d.phase !== 'song') return;
       d.ghostBeat = i;
@@ -1709,7 +1741,7 @@ export const room = {
       for (let i = 0; i < 120 && (d.phase !== 'song' || d.ghostPlaying || !d.songHeard); i++) await ctx.wait(250);
       ctx.step(`ghost:${stage}`, Boolean(d.songHeard));
       if (mode === 'ghost') return 'ghost';
-      if (mode === 'wrong') playNote(ctx, SONGS[stage][1]);
+      if (mode === 'wrong') playNote(ctx, SONGS[stage].find((n) => n !== SONGS[stage][0]));
       for (const n of SONGS[stage]) {
         playNote(ctx, n);
         await ctx.wait(350);

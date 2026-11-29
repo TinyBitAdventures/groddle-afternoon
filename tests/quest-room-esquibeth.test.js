@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as kit from '../public/js/quest-rooms/kit.js?v=860292b5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=9d6264c6');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=45e4214a');
 
 // Avatar reach (game.js physics): jump 9.6 px/frame against 0.42 gravity peaks near 110 px
 // and carries about 200 px at run speed 4.4; keep margins.
@@ -91,12 +91,12 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
 
   it('builds the song from the three recorded phrases', () => {
     assert.deepEqual(mod.NOTE_COUNTS, { waterfall_01: 3, waterfall_02: 4, waterfall_03: 5 });
-    assert.deepEqual(mod.SONGS.waterfall_01, [2, 3, 1]);
-    assert.deepEqual(mod.SONGS.waterfall_02, [2, 3, 1, 2, 4]);
-    assert.deepEqual(mod.SONGS.waterfall_03, [2, 3, 1, 2, 4, 5, 1]);
+    assert.deepEqual(mod.SONGS.waterfall_01, [1, 1, 2, 3]);
+    assert.deepEqual(mod.SONGS.waterfall_02, [1, 1, 2, 3, 3, 1, 4]);
+    assert.deepEqual(mod.SONGS.waterfall_03, [1, 1, 2, 3, 3, 1, 4, 4, 5, 4, 3]);
     assert.equal(mod.SONG_BEATS_MS.length, mod.SONGS.waterfall_03.length);
-    // E G D | E C | A D on the five recovered bells.
-    assert.deepEqual(mod.SONGS.waterfall_03.map((n) => mod.BELLS[n]), ['BW_E2', 'BW_G2', 'BW_D2', 'BW_E2', 'BW_C2', 'BW_A1', 'BW_D2']);
+    // E E G D | D E C | C A C D on the five recovered bells (report 803).
+    assert.deepEqual(mod.SONGS.waterfall_03.map((n) => mod.BELLS[n].slice(3, 4)).join(' '), 'E E G D D E C C A C D');
     for (const stage of ['waterfall_01', 'waterfall_02', 'waterfall_03']) {
       // Every note of a song is one you can find in that location.
       const found = new Set(mod.stageLayout(stage).notes.map((n) => n.n));
@@ -116,7 +116,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
       assert.ok(s.ok);
       assert.equal(s.done, i === song.length - 1);
     }
-    s = mod.songStep(song, [2, 3], 4);
+    s = mod.songStep(song, [1, 1], 4);
     assert.deepEqual(s, { ok: false, done: false, entered: [] });
     assert.equal(mod.nextStage('waterfall_01'), 'waterfall_02');
     assert.equal(mod.nextStage('waterfall_04_wider'), null);
@@ -165,7 +165,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
       }
       assert.ok(L.glyph.y - P.staff.y <= 260, `${stage} staff`);
       // The song's marks are on the staff.
-      assert.ok(P.marks.length >= mod.SONGS[stage].length);
+      assert.equal(P.marks.length, mod.SONGS[stage].length);
     }
   });
 
@@ -226,7 +226,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
       assert.ok(catalog[key].overlaySource.startsWith(`glitch-overlays/${fla} LIBRARY/`), key);
       assert.equal(readFileSync(join(root, 'public', SOUND_FILES[key])).length, bytes, key);
     }
-    assert.equal(mod.PLAYBACK_LEAD_MS, 50);
+    assert.equal(mod.PLAYBACK_LEAD_MS, 30);
     const src = readFileSync(join(root, 'public/js/quest-rooms/esquibeth.js'), 'utf8');
     // The take carries the song; separate bells only when it cannot load.
     assert.match(src, /if \(recorded\) d\.playbackHandle = ctx\.sound\(melody/);
