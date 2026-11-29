@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=5549adf2';
+import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=4f7c22ab';
 import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=687006d3';
 import { GRAVITY, stepAvatar, avatarGround, steerX, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=8415ee96';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
@@ -181,8 +181,8 @@ describe('the validator (js/builder/validate.js): one fixture per rule', () => {
     lane(zone).rumble = { every: [14, 30], duration: 1.6, strength: 6 };
     assert.deepEqual(validateZone(zone, ctx).findings.filter((f) => /^(FX-|PRF-|SCH-)/.test(f.rule)), []);
   });
-  it('covers every rule but the STY rules (P5 tests those, tests/builder-style.test.js) and the render-only AST-007 (tests/builder-render.test.js)', () => {
-    assert.deepEqual(cases.map(([r]) => r).sort(), Object.keys(RULES).filter((r) => !r.startsWith('STY-') && r !== 'AST-007').sort());
+  it('covers every rule but the STY rules (P5 tests those, tests/builder-style.test.js), the render-only AST-007 (tests/builder-render.test.js) and the community profile\'s own (tests/builder-community.test.js)', () => {
+    assert.deepEqual(cases.map(([r]) => r).sort(), Object.keys(RULES).filter((r) => !r.startsWith('STY-') && r !== 'AST-007' && !COMMUNITY_RULES.includes(r)).sort());
   });
 
   it('runs P5\'s STY rules with the rest', () => {
