@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4220,
+  "commits": 4223,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Visit a community map as your online character"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Community maps and drafts play with the classic 142 px jump"
+   },
    {
     "date": "2026-11-29",
     "kind": "improve",
@@ -2904,6 +2914,6 @@
    }
   ]
  },
- "tests": 1595,
+ "tests": 1599,
  "generatedAt": "2026-11-29"
 }
