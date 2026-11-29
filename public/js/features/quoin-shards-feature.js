@@ -39,7 +39,7 @@
  */
 
 import { QUOIN_TYPES, creditQuoinStat, quoinClassAmount } from '../quoins.js?v=4d75aec0';
-import { FLOAT_TEXT_Z } from '../fx-z.js?v=18dda7e3';
+import { FLOAT_TEXT_Z } from '../fx-z.js?v=913488da';
 import {
   COMPANION_QUOIN_RULES,
   QUOIN_SHARD_FX,

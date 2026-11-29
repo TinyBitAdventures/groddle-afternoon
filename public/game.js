@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd407d78';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=955d61f3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -547,7 +547,7 @@ import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=649b111
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=abe2a149';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
-import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
+import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
@@ -1214,7 +1214,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=fed2f161';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3b9c4502';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=532ee1e2';
@@ -15566,6 +15566,13 @@ const engine = {
   openShrineDonate: (target, classTsid, { copy = null } = {}) => openShrinePanel(target, { item: classTsid, copy }),
   /** Light a thing as the pointer does (null: none), for a stack dragged over it (features/world-drop-feature.js). */
   setHoverTarget: (target) => (target ? setHoverTarget(target) : clearHoverGlow()),
+  /**
+   * Tend bubbles (features/tend-bubbles-feature.js, AIVManager.as 229 has_mouse_focus): the thing under
+   * the pointer, and whether the mouse put it there (a keyboard or QA hover is not a mouse-over).
+   */
+  hoverInfo: () => ({ target: hoverTarget, pointer: hoverByPointer }),
+  /** Tend bubbles: a speech bubble of this thing's own is up (AIVManager.as 231 aivs_hidden_for_bubble). */
+  speakingOver: (target) => Boolean(target) && speechBubbles.some((b) => b?._speechFx?.target === target && !b.destroyed),
   toast,
   pushActivity,
   updateHud,

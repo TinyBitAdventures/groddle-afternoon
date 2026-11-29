@@ -2,6 +2,10 @@
 // The Classic interface's chrome art: Tiny Speck's CC0 client art (TSEngineAssets/src/assets).
 // url is relative to the site root; w and h are 1x px (SVGs in their own units, scaled by CSS).
 export const CLASSIC_ART = Object.freeze({
+  action_feed: {"url":"assets/ui/tend/action_feed.webp","w":10,"h":18,"bytes":342,"sha1":"5aab11905f4f69cea300f96e5918c4d05d32528e","kind":"reuse","src":"graphics/action_feed.png"},
+  action_massage: {"url":"assets/ui/tend/action_massage.webp","w":18,"h":18,"bytes":518,"sha1":"6d39f3aac6db86324f396c065594a92576c84d0b","kind":"reuse","src":"graphics/action_massage.png"},
+  action_pet: {"url":"assets/ui/tend/action_pet.webp","w":18,"h":18,"bytes":518,"sha1":"6d39f3aac6db86324f396c065594a92576c84d0b","kind":"reuse","src":"graphics/action_pet.png"},
+  action_water: {"url":"assets/ui/tend/action_water.webp","w":14,"h":18,"bytes":550,"sha1":"cc268488dbd7b17a62de592dc2b036b4b21dc1f0","kind":"reuse","src":"graphics/action_water.png"},
   audio_control_icon: {"url":"assets/classic/audio_control_icon.webp","w":34,"h":136,"bytes":714,"sha1":"048866967433efaddabca8284abe050a92d2f651","kind":"copy","src":"graphics/audio_control_icon.png","frames":4,"cell":[34,34],"perRow":1},
   audio_music: {"url":"assets/classic/audio_music.webp","w":15,"h":17,"bytes":202,"sha1":"92aeb2ae5447da77622fbf2ead62c7756ff2ff98","kind":"copy","src":"graphics/audio_music.png"},
   audio_sfx: {"url":"assets/classic/audio_sfx.webp","w":16,"h":16,"bytes":236,"sha1":"0ccc6ded477ace7f9f9de163392cf69d17bb73a6","kind":"copy","src":"graphics/audio_sfx.png"},
