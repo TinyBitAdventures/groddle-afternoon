@@ -2814,9 +2814,29 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4215,
+  "commits": 4220,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Links to items and places in chat"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The Butler wishes you a happy Ur-day, and tells of your buddies' birthdays"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Daily limit bars in the clock window"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The Giant's Gut lets you out with a burp"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2891,19 +2911,9 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "The reopened apartment towers' floors are the clean 2011 hall, as Louise Pasture Villa's picture shows"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
    }
   ]
  },
- "tests": 1593,
+ "tests": 1597,
  "generatedAt": "2026-11-29"
 }
