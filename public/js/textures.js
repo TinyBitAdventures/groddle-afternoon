@@ -425,6 +425,20 @@ function retryIfDue(source, now = Date.now(), { force = false } = {}) {
   return true;
 }
 
+/**
+ * G663: the street generation a source was last asked for in (askGeneration, moved on by
+ * nextAskGeneration when a street's view is about to be built), so freeLeftStreet can tell the art
+ * only the street left behind asked for from what the new street asks for again.
+ */
+let askGeneration = 0;
+export function nextAskGeneration() {
+  askGeneration += 1;
+  return askGeneration;
+}
+function noteAsked(source) {
+  if (source?.[LOAD]) source[LOAD].askedIn = askGeneration;
+}
+
 /** The cached source for a URL, made when missing or freed (R30: a destroyed one is never handed out). */
 function cachedSource(url, opts) {
   const key = routeUrl(url, { raw: Boolean(opts.raw) });
@@ -439,6 +453,7 @@ function cachedSource(url, opts) {
     if (!opts.lazy && source[LOAD]?.lazy) wakeLazy(source);
     retryIfDue(source);
   }
+  noteAsked(source);
   return source;
 }
 
@@ -452,6 +467,7 @@ function cachedWhole(url, opts) {
     textures.set(key, texture);
   } else {
     retryIfDue(texture.source);
+    noteAsked(texture.source);
   }
   return texture;
 }
@@ -678,7 +694,7 @@ export function onFailed(textureOrSource, fn) {
  * it and draws it as before, and a later textureFromUrl loads it again from the HTTP cache.
  * `onGpu` is the renderer's managed sources (a Set). Returns how many were forgotten.
  */
-export function releaseIdleImages({ match, onGpu, now = Date.now(), idleMs = 30000 } = {}) {
+export function releaseIdleImages({ match, onGpu, now = Date.now(), idleMs = 30000, askedBefore = null } = {}) {
   if (!(match instanceof RegExp) || !onGpu) return 0;
   let released = 0;
   for (const [url, source] of [...sources]) {
@@ -686,6 +702,14 @@ export function releaseIdleImages({ match, onGpu, now = Date.now(), idleMs = 300
     if (!state?.loaded || source.destroyed || !match.test(url)) continue;
     if (onGpu.has(source)) {
       state.offGpuSince = 0;
+      continue;
+    }
+    // G663 (lite mode): off the GPU and not asked for since generation `askedBefore` (art only the
+    // street left behind asked for): forgotten now, not 30 s on. Whatever still holds it keeps it.
+    if (askedBefore != null && (state.askedIn ?? 0) < askedBefore) {
+      sources.delete(url);
+      if (textures.get(url)?.source === source) textures.delete(url);
+      released += 1;
       continue;
     }
     if (!state.offGpuSince) {

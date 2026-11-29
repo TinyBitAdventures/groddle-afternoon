@@ -4367,6 +4367,22 @@ function enterStreetOrStay(tsid, opts, { label = '' } = {}) {
   });
 }
 
+/**
+ * G663 (lite mode, #767): the street left behind lets go of its art before the new street's loads.
+ * Its GPU copies went when its view did (unloadGpuCopies); now the decoded images only it asked for
+ * leave the image cache at once, not 30 s on (js/textures.js releaseIdleImages askedBefore). Art the
+ * new street asks for again stays, so a walk within a hub decodes nothing twice.
+ */
+function freeLeftStreet(askedIn) {
+  const onGpu = new Set(app?.renderer?.texture?.managedTextures || []);
+  const released = textureUrls.releaseIdleImages({ match: STREET_ART_URL, onGpu, askedBefore: askedIn });
+  imagesReleased += released;
+  liteFreed.trips += 1;
+  liteFreed.images += released;
+  return released;
+}
+const liteFreed = { trips: 0, images: 0 };
+
 /** #478: each street's Home to: list as its card last showed it, this session. */
 const homeToSeen = new Map();
 
@@ -28160,6 +28176,8 @@ async function enterStreet(tsid, opts = {}) {
     // #284: the street left behind leaves the GPU now, not 20 s into the next (js/textures.js).
     textureUrls.unloadGpuCopies({ match: STREET_ART_URL, managed: app?.renderer?.texture?.managedTextures });
   }
+  // G663 (lite mode): this street's view asks for its art from here on (freeLeftStreet below).
+  const streetAskedIn = LITE_MEMORY ? textureUrls.nextAskGeneration() : 0;
   bgLayer = buildStreetView(data, PIXI, {
     renderer: app.renderer,
     available,
@@ -28180,6 +28198,7 @@ async function enterStreet(tsid, opts = {}) {
     // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
     signWords: !features.query('printsSignWords', data),
   });
+  if (LITE_MEMORY) freeLeftStreet(streetAskedIn);
   // #749: the clock's sky from the first frame, not the street's daytime one for a second.
   applySkyClock();
   streetPlatforms = bgLayer.platformsScreen;
@@ -37569,7 +37588,7 @@ async function main() {
       }
       for (const row of Object.values(kinds)) row.mb = +row.mb.toFixed(1);
       const onGpu = new Set(app?.renderer?.texture?.managedTextures || []);
-      return { imagesReleased: released, lite: LITE_MEMORY ? textureUrls.lazyLoadStats() : null, audioBuffers: buffers.length, audioMB: +(audioBytes / 1048576).toFixed(1), gpuKinds: kinds, folders: textureUrls.textureFolders(8, onGpu) };
+      return { imagesReleased: released, lite: LITE_MEMORY ? { ...liteFreed, ...textureUrls.lazyLoadStats() } : null, audioBuffers: buffers.length, audioMB: +(audioBytes / 1048576).toFixed(1), gpuKinds: kinds, folders: textureUrls.textureFolders(8, onGpu) };
     },
     /**
      * R56 (#752) pick QA: the masks the pointer's pick has built (count, bytes) and its picks, and the
