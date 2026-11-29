@@ -7417,6 +7417,89 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "builder-walk-mode",
+   "title": "Level builder walk mode: P drops the avatar at the view centre and walks the unsaved draft in the editor's own canvas",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/walk-mode.js"
+    },
+    {
+     "file": "public/js/builder/editor.js",
+     "symbol": "walk"
+    }
+   ],
+   "why": "LocoDeco's \"stop editing\" (video VpdMsWAXvCc t064) walked the street in the client; our builder is a page of its own, so walking reuses the validator's physics world (reach-graph.js streetWorld) and the game's stepper (avatar-step.js) there, plain jump only. Items, animals, events and doors are not in it.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-arrange-buttons",
+   "title": "Level builder inspector buttons: Forward, Back, To front, To back, Duplicate (Ctrl+D), Delete, Move to layer",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/editor-tools.js",
+     "symbol": "inspectorSection"
+    }
+   ],
+   "why": "Keys only before; LocoDeco had z up, z down, to front, to back, clone and change layer as buttons (t007, t021). For players who never open the key sheet and touch users with no keys.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-whats-here",
+   "title": "Level builder \"What's here?\" list (right-click or long press) and the pointer readout with copy",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/here-list.js"
+    },
+    {
+     "file": "public/js/builder/editor-tools.js",
+     "symbol": "openHere"
+    }
+   ],
+   "why": "LocoDeco asked \"Which element would you like to edit?\" over stacked art (t040) and showed the pointer's x, y (t003); ours adds thumbnails, layers and the id under the pointer, copied for telling an agent where.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-picker-groups",
+   "title": "Level builder deco picker theme chips (Trees, Plants, Ground, Hills, Rocks, Clouds, Creatures, Platforms, Signs, Sky) and a Recent row",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/picker-groups.js"
+    },
+    {
+     "file": "public/js/builder/editor-picker.js",
+     "symbol": "fillChips"
+    }
+   ],
+   "why": "LocoDeco's DECOGROUPS (t003) in player words, derived from deco names and families; Recent keeps the last 12 placed (the designer reused a few chunks, t005 to t012).",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-first-steps",
+   "title": "Level builder first steps box: place a ground piece, draw a platform on it, walk on it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/editor-tips.js"
+    }
+   ],
+   "why": "LocoDeco kept an \"Editor tips!\" box on screen (t001); ours is three steps for a first-time builder that tick themselves, closable, remembered in localStorage.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
   }
  ]
 }

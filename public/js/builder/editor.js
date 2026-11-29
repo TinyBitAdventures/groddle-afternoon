@@ -51,7 +51,7 @@ import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuer
 import { mountPlayerMode } from './editor-player.js?v=3f6458a6';
 import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=e3e42dc2';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit } from './zone.js?v=ce289eb1';
-import { mountPicker, PICK_MIME } from './editor-picker.js?v=d9e73aae';
+import { mountPicker, PICK_MIME } from './editor-picker.js?v=40b6e3b4';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=8e3da4b0';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=fda9b16b';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=9ab36ba7';
@@ -70,6 +70,11 @@ import { setLayerOffsets } from './geometry-handles.js?v=a7ea1914';
 import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=a7ea1914';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=94d892c9';
 import { watchSelects } from '../combobox.js?v=d43209e8';
+import { createWalkMode } from './walk-mode.js?v=9c9c2f92';
+import { mountTools } from './editor-tools.js?v=6127bb0c';
+import { mountTips } from './editor-tips.js?v=875aa565';
+import { worldPoint } from './here-list.js?v=08f7a839';
+import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=6b43d836';
 
 export const ZOOM_MIN = 0.05;
 export const ZOOM_MAX = 4;
@@ -664,9 +669,45 @@ async function boot() {
   const toWorld = (cx, cy) => ({ x: cx / S.cam.zoom + S.cam.x, y: cy / S.cam.zoom + S.cam.y });
   const toCanvas = (p) => ({ x: (p.x - S.cam.x) * S.cam.zoom, y: (p.y - S.cam.y) * S.cam.zoom });
 
+  // —— Walk mode, the inspector's Arrange buttons, What's here?, the readout and the first steps
+  // (js/builder/walk-mode.js, editor-tools.js, editor-tips.js: the LocoDeco video review) ——
+  const walkBtn = btn('Walk', { class: 'builder-btn', 'data-builder-walk-toggle': '', 'aria-keyshortcuts': 'P', 'aria-pressed': 'false', title: 'Walk the street from the view centre, unsaved changes and all (P)' });
+  playBtn.before(walkBtn);
+  playBtn.removeAttribute('aria-keyshortcuts');
+  playBtn.title = 'Play-test the saved draft in the game, in a new tab';
+  const tips = mountTips({ el, btn, store, onWalk: () => walk.start() });
+  const walk = createWalkMode({
+    el, btn, PIXI, canvas, world, say, street,
+    cam: () => S.cam, viewSize, view: () => S.view, version: () => S.version,
+    streetId: () => (S.mode === 'draft' ? `${S.session?.id}/${S.streetKey}` : S.viewTsid),
+    worldPoint: (p) => worldPoint(street(), p),
+    zoomChanged: () => { zoomLabel.textContent = `${Math.round(S.cam.zoom * 100)}%`; saveCamera(); },
+    walked: () => tips.done('walk'),
+    changed: (on) => { walkBtn.setAttribute('aria-pressed', String(on)); stage.classList.toggle('is-walking', on); },
+  });
+  const editTools = mountTools({
+    el, btn, say, canvas, host: canvasHost, street, editable, readOnlyNote, decoOf, layerOf, offsets, toWorld, zOrder, remove, commit, select, selectGeo,
+    streetKey: () => S.streetKey, locked: S.locked, hidden: S.hidden, selected: () => S.selected,
+    setActiveLayer: (id) => { S.activeLayer = id; renderPanels(); },
+    hit: (layer, d, p) => contains(boxOf(layer, d), p),
+    geoAt: (p) => geoHitsAt(p).map((key) => ({ key, ...parseGeoKey(key) })),
+    cancelDrag: () => { S.drag = null; S.preview.clear(); S.geoPreview.clear(); },
+    assets: () => (S.mode === 'draft' ? S.session?.zone.assets : null),
+    walking: () => walk.active,
+  });
+  stage.append(editTools.readout, tips.box, walk.banner);
+  walkBtn.addEventListener('click', () => walk.toggle());
+  /** A deco was placed from the picker: the Recent row, and the first step when it is ground. */
+  function placedFromPicker(row) {
+    store.set(RECENT_KEY, pushRecent(store.get(RECENT_KEY, []), row.name));
+    if (themesOf(row).includes('ground')) tips.done('ground');
+    picker.refresh();
+  }
+
   // —— Every frame ——
   const DRAG_PANS = new Set(['move', 'resize', 'geo-move', 'geo-handle', 'draw', 'marquee', 'guide']);
   app.ticker.add(() => {
+    walk.tick(app.ticker.deltaTime);
     const v = S.view;
     // Panning at the view edge while dragging (an overlay switch).
     if (S.drag && S.pointer && S.overlays.edgePan && DRAG_PANS.has(S.drag.kind)) {
@@ -1070,6 +1111,7 @@ async function boot() {
     commit(items.map(([kind, item]) => ({ op: `${kind}.add`, street: S.streetKey, [kind]: item })), label);
     const now = street();
     const added = GEO_KINDS.flatMap((k) => (now?.[GEO_LIST[k]] || []).slice(before[k]).map((g) => geoKey(k, g.id)));
+    if (added.some((key) => key.startsWith('platform:'))) tips.done('platform');
     if (added.length) selectGeo(added);
     return added;
   }
@@ -1396,7 +1438,7 @@ async function boot() {
       add(
         el('p', {}, el('b', { text: s.label }), el('span', { class: 'builder-sub', text: ` ${s.tsid}` })),
         el('p', { class: 'builder-sub', text: S.mode === 'view' ? (player ? 'A street from the game, open to look at. "Start from this street" copies it into a map of yours.' : 'A shipped street, open to look at. Fork it into a draft to change it.') : `${s.hubName || ''} · ${streetWidth(s)} by ${streetHeight(s)}` }),
-        el('p', { class: 'builder-sub', text: 'Click a deco on the active layer to select it, or a line, wall, ladder or signpost. Alt+click cycles through everything under the pointer.' }));
+        el('p', { class: 'builder-sub', text: 'Click a deco on the active layer to select it, or a line, wall, ladder or signpost. Right-click lists everything under the pointer.' }));
       if (editable()) {
         add(el('h3', { class: 'builder-h3', text: 'Add at the view centre' }),
           el('div', { class: 'builder-row builder-wrap' }, ...GEO_KINDS.map((kind) => btn(GEO_WORDS[kind], { class: 'builder-mini', 'data-add': kind, onclick: () => addAtCentre(kind) }))));
@@ -1419,7 +1461,8 @@ async function boot() {
     }
     if (S.selected.length > 1) {
       add(el('p', {}, el('b', { text: `${S.selected.length} decos` })),
-        el('p', { class: 'builder-sub', text: 'Arrows move them all; H flips, R with the arrows rotates, Delete removes.' }));
+        el('p', { class: 'builder-sub', text: 'Arrows move them all; H flips, R with the arrows rotates, Delete removes.' }),
+        editTools.inspectorSection());
       return;
     }
     const [layer, deco] = decoOf(S.selected[0]);
@@ -1466,6 +1509,7 @@ async function boot() {
       el('div', { class: 'builder-row' }, el('label', { class: 'builder-check' }, lockAspect, ' Keep proportions'), reset),
       el('label', { class: 'builder-check' }, flipBox, ' Flipped (H)'),
       el('label', { class: 'builder-check' }, hidBox, ' Hidden in the game'),
+      editTools.inspectorSection(),
       field('Layer', layerPick),
       el('p', { class: 'builder-sub', text: local ? `Layer-local x, y. With this camera it sits at ${worldAt.x}, ${worldAt.y} in the street.` : 'Street x, y (the middleground is the street\'s own space).' }),
       file ? el('p', { class: 'builder-sub', text: `Art file ${file[0]} by ${file[1]} (drawn at half: ${Math.round(file[0] / 2)} by ${Math.round(file[1] / 2)}).` }) : null,
@@ -1519,6 +1563,7 @@ async function boot() {
     ops.push({ op: 'deco.add', street: S.streetKey, layer: layer.id, deco });
     commit(ops, 'place');
     if (decoOf(id)[0]) {
+      placedFromPicker(row);
       select([id]);
       say(`Placed ${row.name} on ${layer.name || layer.id} at ${deco.x}, ${deco.y}, ${deco.w} by ${deco.h}.`);
     }
@@ -1879,6 +1924,7 @@ async function boot() {
     canvas.focus();
     const { cx, cy } = pointer(e);
     const p = toWorld(cx, cy);
+    if (walk.active) { if (e.button === 0) walk.dropAt(p); return; }
     S.pointer = { cx, cy, ...mods(e) };
     canvas.setPointerCapture(e.pointerId);
     if (S.space || e.button === 1) {
@@ -2243,7 +2289,9 @@ async function boot() {
       ['0, 1', 'Fit the street, 100%'],
       ['L', 'Lock the active layer'],
       ['D', 'The deco picker: type to search, Down into the results, Enter places at the view centre; or drag one onto the street'],
-      ['P', 'Play-test from the view centre'],
+      ['P', 'Walk the street from the view centre, unsaved changes and all; P or Esc again to build where you were (the Play button opens a play-test in a new tab)'],
+      ['Right-click, or a long press', 'What\'s here? Everything under the pointer, with its layer: pick one to select it'],
+      ['Ctrl/Cmd+D', 'Duplicate beside it'],
       ['Ctrl/Cmd+S', 'Save now'],
       ['?', 'This sheet'],
     ].flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])),
@@ -2253,8 +2301,10 @@ async function boot() {
 
   document.addEventListener('keydown', (e) => {
     if (e.target?.closest?.('input, select, textarea, dialog, [contenteditable]')) return;
+    if (walk.key(e)) return;
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key;
+    if (mod && (k === 'd' || k === 'D')) { e.preventDefault(); editTools.duplicate(); return; }
     if (k === ' ') { S.space = true; if (e.target === canvas || e.target === document.body) e.preventDefault(); return; }
     if (k === 'r' || k === 'R') { if (!mod) S.rKey = true; }
     if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) S.session?.redo(); else S.session?.undo(); return; }
@@ -2300,7 +2350,7 @@ async function boot() {
     if (k === '=' || k === '+') { setZoom(S.cam.zoom * 1.25); return; }
     if (k === '-') { setZoom(S.cam.zoom / 1.25); return; }
     if (k === 'l' || k === 'L') { toggleLock(S.activeLayer); return; }
-    if (k === 'p' || k === 'P') { playTest(); return; }
+    if (k === 'p' || k === 'P') { walk.toggle(); return; }
     if (k === 'd' || k === 'D') { e.preventDefault(); if (!panels.left) toggleLeft.click(); picker.open(); return; }
     if (k === '?') { keySheet.showModal(); }
   });
@@ -2663,6 +2713,7 @@ async function boot() {
     draft: () => S.session?.id || '',
     place: placeDeco,
     upload: player ? null : uploadArt,
+    recent: () => readRecent(store.get(RECENT_KEY, [])),
   });
   layersList.after(picker.section);
   root.append(picker.dialog);
@@ -3009,6 +3060,10 @@ async function boot() {
     pickerResults: () => picker.results(),
     hubMap: () => hubMap.map(),
     spots: () => (S.spots?.spots || []).map((p) => ({ ...p })),
+    // —— The LocoDeco review's tools ——
+    walk: () => walk.state(),
+    tools: () => editTools.state(),
+    tips: () => tips.state(),
   };
 
   if (player) await playerUi.refresh();
