@@ -38,7 +38,7 @@ import { join } from 'node:path';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
 import { avatarHitBox, behindFloor, boxesTouch } from '../public/js/reach.js?v=4a16bf56';
 import { verbRange } from '../public/js/walk-over.js?v=277ab977';
-import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=687006d3';
+import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=5af043e1';
 import { QUOIN_REACH_MOVES, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=4d75aec0';
 import { rockShapeSheet } from '../public/js/mining.js?v=7ecaa572';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=54b94bd4';
