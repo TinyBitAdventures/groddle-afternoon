@@ -545,7 +545,7 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=2e8388c5';
 import { stockUseVerb } from './js/stock-use.js?v=fa192888';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=649b111e';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=abe2a149';
+import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=abe2a149';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
@@ -33842,6 +33842,8 @@ function renderVendorList() {
     vendorQty = Math.max(1, Math.min(vendorQty, maxQ));
     // G803: online, Find auctions for what the vendor sells (StoreBuyUI.as 166-187; features/auctions-feature.js).
     const findAuctions = isBuy ? features.query('vendorFindAuctions', vendorSelected) : null;
+    // #812: how many fit in a pack slot (StoreBuyUI.as 534-538 showed ItemInfoUI's pack_slot line).
+    const slotFit = isBuy ? slotFitHtml(vendorSelected, ITEM_CATALOG) : '';
     detail.style.display = 'block';
     detail.classList.toggle('count-pop', vendorPop);
     detail.setAttribute('role', 'group');
@@ -33855,7 +33857,8 @@ function renderVendorList() {
           isBuy
             ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
             : `Will pay ${unit} currants each. You have ${have}.`
-        }</p>
+        }</p>${slotFit ? `
+        <p class="vendor-slot-fit">${slotFit}</p>` : ''}
         <div class="qty-row">
           <button type="button" data-vq="-">−</button>
           <input type="text" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
