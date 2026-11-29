@@ -407,6 +407,7 @@
     "ours: opening, its left end at the helpers' limit (ours):": "ours-bureaucratic-halls"
   },
   "public/js/features/butler-feature.js": {
+    "ours: on every idle2 at full volume; ours plays it on half of the idle2s, at half": "butler-idle2-croak-quiet",
     "stand-in: // A stand-in shorter than the clip holds for the clip's own": "not-an-invention",
     "stand-in: Start loading the rig; respawn the stand-in Butler on the rig when it arrives.": "not-an-invention"
   },

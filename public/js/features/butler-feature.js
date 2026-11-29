@@ -397,9 +397,22 @@ function setClip(engine, clip, { loop = BUTLER_LOOPERS.includes(clip), then = nu
     if (length > 1) v.anim.gotoAndPlay(0);
     else v.anim.gotoAndStop(0);
   }
-  if (clip === 'idle2') engine.playSound?.('BUTLER_DOLL_IDLE_2', { volume: 0.5 });
+  if (clip === 'idle2' && idle2Croaks()) engine.playSound?.('BUTLER_DOLL_IDLE_2', { volume: BUTLER_IDLE2_SOUND.volume });
   if (clip === 'fall') engine.playSound?.('BUTLER_DOLL_FALL', { volume: 0.6 });
   publish(engine, true);
+}
+
+/**
+ * The idle2 arm-drop croak (#816, Austin 2026-11-29: "quiet"). bag_butler.js 5210-5212 announced
+ * BUTLER_DOLL_IDLE_2 on every idle2 at full volume; ours plays it on half of the idle2s, at half the
+ * old 0.5 volume. The arm drop itself still plays every time. The recording is archive.org's unused
+ * Tiny Speck take (tools/sound/archiveorg-sfx-map.json, butler-idle.mp3).
+ */
+export const BUTLER_IDLE2_SOUND = Object.freeze({ volume: 0.25, chance: 0.5 });
+
+/** Whether this idle2 croaks (one roll per idle2). */
+export function idle2Croaks(roll = Math.random()) {
+  return roll < BUTLER_IDLE2_SOUND.chance;
 }
 
 /** Step the rig Butler's clip at the SWF's 30 fps. */

@@ -7812,6 +7812,25 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "butler-idle2-croak-quiet",
+   "title": "The Butler's idle2 croak plays on half of its arm drops, at a quarter volume",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/butler-feature.js",
+     "symbol": "BUTLER_IDLE2_SOUND"
+    },
+    {
+     "file": "public/js/features/butler-feature.js",
+     "symbol": "idle2Croaks"
+    }
+   ],
+   "why": "Glitch's Butler announced BUTLER_DOLL_IDLE_2 on every idle2 (bag_butler.js 5210-5212), about twice a minute while the owner stands more than 275 px away. Players asked for less of it (#816). The remake keeps the idle2 arm drop as often as before but plays the croak on half of the idle2s, at 0.25 instead of 0.5. The recording itself is from archive.org's unused Tiny Speck SFX set (tools/sound/archiveorg-sfx-map.json, butler-idle.mp3), so Tiny Speck's rate and volume for it are changed, not the take.",
+   "ruling": "Austin 2026-11-29 (calls page, #816): quiet",
+   "rows": []
   }
  ]
 }
