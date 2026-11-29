@@ -2342,18 +2342,18 @@
   "hubs": 60
  },
  "sounds": {
-  "keys": 649,
+  "keys": 650,
   "deadKeys": 3,
-  "withFile": 490,
-  "playable": 578,
-  "soundsZip": 207,
+  "withFile": 491,
+  "playable": 579,
+  "soundsZip": 208,
   "archiveorgSfx": 214,
   "recoveredWayback": 38,
   "downloadsBestFit": 27,
   "otherFiles": 4,
   "aliases": 88,
   "ambientTracks": 34,
-  "musicTracks": 200
+  "musicTracks": 201
  },
  "recipes": {
   "imported": 328,
@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4127,
+  "commits": 4130,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Weather as a solo preview: rain, thunderstorms, fog, snow, Firebog smoke and embers, and Naraka fire"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2931,14 +2936,9 @@
     "date": "2026-11-28",
     "kind": "new",
     "text": "Symphonious Maximus's glow orbs play drums when you touch them"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Symphonious Maximus plays its music, and every star its own note"
    }
   ]
  },
- "tests": 1569,
- "generatedAt": "2026-11-28"
+ "tests": 1570,
+ "generatedAt": "2026-11-29"
 }
