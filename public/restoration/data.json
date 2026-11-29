@@ -2810,11 +2810,11 @@
   ]
  },
  "release": {
-  "game": "0.82.0",
+  "game": "0.83.0",
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4214,
+  "commits": 4215,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2901,11 +2901,6 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "The map maker in player mode, for testers of community maps"
    }
   ]
  },

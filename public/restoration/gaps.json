@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 3,
     "known": 23,
-    "unreleased": 0,
-    "fixed": 721,
+    "unreleased": 2,
+    "fixed": 719,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -1297,6 +1297,11 @@
           "state": "known"
         },
         {
+          "id": "F249",
+          "text": "Every claimed Quarter lot showed the lot's own house instead of its owner's.",
+          "state": "unreleased"
+        },
+        {
           "id": "G640",
           "text": "Visitors see the owner's Garden Gnomes, Magic Sticks and animal machines on a home street.",
           "state": "fixed",
@@ -1816,12 +1821,6 @@
         {
           "id": "F242",
           "text": "Something hung over a wall shelf at home could not be reached without jumping.",
-          "state": "fixed",
-          "version": "v0.83.0"
-        },
-        {
-          "id": "F249",
-          "text": "Every claimed Quarter lot showed the lot's own house instead of its owner's.",
           "state": "fixed",
           "version": "v0.83.0"
         },
@@ -4562,16 +4561,15 @@
       "name": "Machines",
       "items": [
         {
+          "id": "F247",
+          "text": "A folded Machine Stand could not be placed from the pack again, at home or online.",
+          "state": "unreleased"
+        },
+        {
           "id": "G1064",
           "text": "A machine could take Fuel Cells you never chose to put in, from a held key or the Act button.",
           "state": "fixed",
           "version": "v0.53.0"
-        },
-        {
-          "id": "F247",
-          "text": "A folded Machine Stand could not be placed from the pack again, at home or online.",
-          "state": "fixed",
-          "version": "v0.83.0"
         },
         {
           "id": "F248",
