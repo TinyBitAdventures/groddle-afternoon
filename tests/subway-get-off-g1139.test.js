@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { enterResult, tripWithRetry } from '../public/js/street-trip.js?v=04c3258c';
+import { enterResult, tripWithRetry } from '../public/js/street-trip.js?v=4167dd6b';
 import { CAR_TSID, FARE, STATIONS, createRide, disembarkSpot, nextStation, rideTiming, stationById } from '../public/js/subway.js?v=ea6921ff';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=8fa0a6f9';
 import { FakeEl, page } from './social-fake-dom.js';
