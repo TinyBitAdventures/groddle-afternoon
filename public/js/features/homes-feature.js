@@ -333,7 +333,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=bb25d579';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=8f22edd7';
 import { YARD_WALL_DX } from '../yard-wander.js?v=ba32a278';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=5084c7f3';
+import { housePlace, isPlaceableClass, towerPlace } from '../home-machines.js?v=6e8ab9ef';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -6691,8 +6691,9 @@ const decorateTarget = (engine) => ({
   scope: gameCanvas,
   start(d) {
     const st = d.stack;
-    // G1303 (#669): a machine (a pack tool here) is dragged into the room too, and set down where it is let go.
-    const machine = isHomeMachineClass(st.cls);
+    // G1303 (#669): a machine (a pack tool here) is dragged into the room too, and set down where it is let go;
+    // #781 (reopened): the folded Machine Stand too (machine_stand.js place: takeable_drop where it is let go).
+    const machine = isPlaceableClass(st.cls);
     if (st.from !== 'pack' || (st.tool && !machine) || st.bag || mode !== 'decorate' || scene?.room !== 'interior' || scene.construction) return;
     // #515: the stack dragged is the one that goes (HandOfDecorator.as 527: startWithItemFromPack(dragged_itemstack.tsid)).
     packDrag = { classTsid: st.cls, count: Math.max(1, Math.floor(Number(st.count) || 1)), furniture: Boolean(FURNITURE_CATALOG[st.cls]), ds: draggedStack(engine, st), ...(machine ? { machine: true, copy: Number.isInteger(st.copy) ? st.copy : null } : {}) };

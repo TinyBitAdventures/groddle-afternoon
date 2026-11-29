@@ -26,14 +26,14 @@ import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=5b9f0aa4';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=26a25738';
 import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=f505a3d4';
-import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=5084c7f3';
+import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=6e8ab9ef';
 import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=ce0c43b3';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=e3348683';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=3d4663fd';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ab6945fa';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=90ecb2b6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=db0fb45a';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -255,7 +255,7 @@ describe('#781: through the real features, solo, in the house', () => {
     assert.equal(engine.pc.energy, 500 - 3 * 15 - 3 * 5, '15 to loosen each part, 5 to pick it up');
     assert.deepEqual(s.act(0), ['machine_disassemble', 'machine_add_component'], 'standing, it is taken down ("It is assembled.") or built on (lane partsback)');
     assert.equal(s.act(0, 'machine_disassemble'), true);
-    assert.deepEqual(s.act(0), ['machine_part_pickup', 'machine_stand_assemble']);
+    assert.deepEqual(s.act(0), ['machine_stand_assemble', 'machine_part_pickup'], 'folded: Assemble first, Glitch\'s default (#781 reopened)');
     assert.equal(s.act(0, 'machine_part_pickup'), true);
     assert.equal(countItem(engine.inv, 'machine_stand'), 1);
     assert.equal(s.state().machines.length, 0);

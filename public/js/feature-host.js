@@ -31,8 +31,9 @@
  *                                         //    airAccel, friction, tripleJump (multiply), airDrag
  *                                         //    (per second, max wins), airFriction (signed
  *                                         //    friction_air, max wins), jetpack (any true)
- *   packVerbs(classTsid, engine, opts)    // -> [{ id, label, enabled, reason, tooltip, primary }]
- *                                         //    extra buttons on that item's pack popover;
+ *   packVerbs(classTsid, engine, opts)    // -> [{ id, label, enabled, reason, tooltip, primary, first }]
+ *                                         //    extra buttons on that item's pack popover (first: the
+ *                                         //    default verb, listed before every feature's rows);
  *                                         //    opts.copy: which of the class's copies the menu is
  *                                         //    about (js/tools.js, its place in pack order), or null
  *   runPackVerb(classTsid, verbId, engine, opts) // -> true when handled (opts as packVerbs)
@@ -312,7 +313,9 @@ export function createFeatureHost(features = [], { onError } = {}) {
           if (verb && typeof verb.id === 'string') out.push({ ...verb, featureId: feature.id });
         }
       }
-      return out;
+      // A verb marked `first` is the item's default (GSJS is_default), listed before the other features' rows
+      // (#781: the pack Machine Stand's Place before supply's Assemble a <machine>).
+      return [...out.filter((v) => v.first === true), ...out.filter((v) => v.first !== true)];
     },
     /** Route a pack verb to the feature that offered it (or the first that handles it). */
     runPackVerb(classTsid, verbId, engine, featureId = '', opts = {}) {

@@ -7417,6 +7417,26 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "machine-stand-home-only",
+   "title": "The pack Machine Stand's Place sets it down only in your own home (home street, house, back yard, Tower), never in a machine room or on a public street, and it has no Drop",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-machines.js",
+     "symbol": "isPlaceableClass"
+    },
+    {
+     "file": "public/js/features/home-machines-feature.js",
+     "symbol": "placeFromPack"
+    }
+   ],
+   "why": "Report #781 (reopened). Glitch's pack stand Place (machine_stand.js place 507-650, takeable_drop after canDrop 770-794) set it down anywhere but an instance, and its Drop was hidden (301-314). Here machines stand only at home and in the Community Machine Rooms (Austin 2026-11-01, 2026-11-08), and a placed stand's Assemble and Pick up are the owner's or a key-holder's, which a machine room (no POL) refuses, so the stand goes down only in the owner's own home. Elsewhere Place is greyed with our words and a drag leaves no floor stack.",
+   "rows": [
+    "G443"
+   ]
   }
  ]
 }

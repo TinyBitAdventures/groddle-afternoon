@@ -27,7 +27,7 @@ import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloo
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { walkSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { foxesFeature } from '../public/js/features/foxes-feature.js?v=9b3ed5c7';
-import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
+import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
 import { readFileSync } from 'node:fs';
 
