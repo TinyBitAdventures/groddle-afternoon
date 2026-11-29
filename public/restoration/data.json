@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4131,
+  "commits": 4133,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A Quarter lot's name sign stands at its own house, where its For Sale board stood"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2931,11 +2936,6 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "A bag's slots stay put too, and a stack dropped on another item swaps with it"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The pack's slots stay put: a gap stays where a bag or stack left, as in Glitch"
    }
   ]
  },
