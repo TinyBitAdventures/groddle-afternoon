@@ -18,6 +18,11 @@
  * practice copy: `draft` implies practice=1, so a draft street never reaches the real save.
  * So is a house file link (?housefile=, G1285): the house it lays in never replaces the player's own.
  *
+ * A community map (?mapdraft=<id>, a player's own draft, and later ?map=<id>, a published one;
+ * community maps plan 2.6) is a practice copy too, under its own prefix (groddle-practice:map:)
+ * and fresh every time: the store is emptied on entry, so nothing carries from one map, or from a
+ * /restoration/ practice link, into the next, and closing the tab ends it.
+ *
  * Classic script, loaded in play/index.html before the game modules so no
  * module sees the real localStorage first. If a shared multiplayer world is
  * ever added, practice links stay solo and nothing done in them counts there.
@@ -30,11 +35,13 @@
     return;
   }
   // A house file (?housefile=, js/house-file-loader.js) is laid into a practice copy's house too.
-  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile')) return;
+  const mapPlay = params.has('mapdraft') || params.has('map');
+  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay) return;
   // Practice copies are solo only (js/game-mode.js): a multiplayer entry page never practises.
   if (window.GRODDLE_MODE === 'multiplayer') return;
 
-  const PREFIX = 'groddle-practice:';
+  // A map play keeps its own store (a level builder ?draft= keeps the plain one, as before).
+  const PREFIX = mapPlay && !params.has('draft') ? 'groddle-practice:map:' : 'groddle-practice:';
   const READ_THROUGH = new Set(['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
   let real = null;
   let tab = null;
@@ -50,10 +57,16 @@
     const out = [];
     for (let i = 0; i < tab.length; i += 1) {
       const k = tab.key(i);
-      if (k && k.startsWith(PREFIX)) out.push(k.slice(PREFIX.length));
+      // The plain copy never lists a map play's keys (they share the first part of the prefix).
+      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !k.startsWith('groddle-practice:map:'))) out.push(k.slice(PREFIX.length));
     }
     return out;
   };
+
+  // A map play starts fresh: whatever an earlier map left in this tab goes.
+  if (PREFIX === 'groddle-practice:map:') {
+    if (tab) { for (const k of keys()) rawRemove(k); } else memory.clear();
+  }
 
   const store = {
     getItem(key) {

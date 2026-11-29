@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { hashFor, layersFrontFirst, nudgeStep, parseHash, playTestUrl, searchStreets, zFor, zoomAfter, ZOOM_MAX, ZOOM_MIN, readOverlays, OVERLAY_DEFAULTS, layoutCamera, edgePan, findingCounts, validateWords, groupFindings, parseAt, findingPoint, filtersWith, colourInput, colourHex, tintInput, tintNumber, VIEW_FRAMES } from '../public/js/builder/editor.js?v=f80dc79b';
+import { hashFor, layersFrontFirst, nudgeStep, parseHash, playTestUrl, searchStreets, zFor, zoomAfter, ZOOM_MAX, ZOOM_MIN, readOverlays, OVERLAY_DEFAULTS, layoutCamera, edgePan, findingCounts, validateWords, groupFindings, parseAt, findingPoint, filtersWith, colourInput, colourHex, tintInput, tintNumber, VIEW_FRAMES } from '../public/js/builder/editor.js?v=cef0b349';
 import { geoKey, parseGeoKey, geoShape, geoHits, geoInRect, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, permKey, permValue, permName, wallSides, dashes, arriveFor, newConnect, distToSegment, geoKindOf, PERMS } from '../public/js/builder/geometry-handles.js?v=a7ea1914';
 import { gridSnap, endPoints, nearestEnd, joinedEnds, snapPlatform, snapDrawnPlatform, bestPull, guideSnap, snapPoint, floorSnapY, rulerTicks } from '../public/js/builder/snap.js?v=94d892c9';
 import { contains, corners, decoBox, handlePoints, meetsRect, resizeBy, rotationTo, toLocal } from '../public/js/builder/handles.js?v=91612705';
 import { DraftSession, statusWords } from '../public/js/builder/session.js?v=e3e42dc2';
 import { createBuilderApi } from '../public/js/builder/api.js?v=9560d68f';
-import { DRAFT_REFUSED, bannerWords, builderUrl, draftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=dd187457';
+import { DRAFT_REFUSED, bannerWords, builderUrl, draftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=5f667de4';
 import { applyOps } from '../public/js/builder/ops.js?v=27c7796f';
 import { floorUnder, withDecoIds } from '../public/js/builder/zone.js?v=ce289eb1';
 import { clearStreetCache, clearStreetIndex, isDraftStreet, loadStreetData } from '../public/js/street-loader.js?v=b8ea30df';
@@ -302,7 +302,7 @@ describe('the play-test (js/builder/draft-play.js, game.js)', () => {
 
   it('game.js asks for the draft before it picks the start street, as ?streetdemo= would', () => {
     const game = read('public/game.js');
-    const ask = game.indexOf('const draftStart = bootParams.has(\'draft\') ? await startDraftPlay(bootParams, { mode: GAME_MODE }) : null;');
+    const ask = game.indexOf('const draftStart = bootParams.has(\'draft\') || bootParams.has(\'mapdraft\') ? await startDraftPlay(bootParams, { mode: GAME_MODE }) : null;');
     const pick = game.indexOf('const streetDemoTsid = draftStart?.tsid');
     assert.ok(ask > 0 && pick > ask);
     assert.ok(ask > game.indexOf('await Promise.all([ensureStreetIndex(), loadStreetEcologyCatalog()]);'), 'after the index and ecology load');
