@@ -7541,6 +7541,16 @@ header.top-bar + .sub { display: none; }
   pointer-events: none;
   background: linear-gradient(180deg, var(--c-navy-26) 0%, var(--c-sage-30) 45%, var(--c-sage-26) 100%);
   color: var(--c-cream-96);
+  container-type: size;
+  --st-k: 1;
+}
+/* A wide screen (Austin 2026-11-29): the whole card grows in proportion past a 1280 x 720 view, one
+   scale for every size in it (--st-k, 1 to 1.5: the view's width / 1280 or height / 720, whichever is
+   less; tan(atan2(a, b)) is a / b as a plain number). It keeps the share of the screen it has at
+   1280 and is about 1470 px wide on a 1920 x 1080 window. screen-fx.js wideCardScale is the same
+   rule for the house card. Classic keeps the 2012 card's size (--st-k 1). */
+:root:not([data-ui="classic"]) .screen-transition {
+  --st-k: clamp(1, min(tan(atan2(100cqw, 1280px)), tan(atan2(100cqh, 720px))), 1.5);
 }
 .screen-transition.is-visible {
   opacity: 1;
@@ -7554,9 +7564,9 @@ header.top-bar + .sub { display: none; }
   position: relative;
   z-index: calc(var(--z-raised) + 1);
   width: 80%;
-  max-width: 980px;
+  max-width: calc(980px * var(--st-k));
   text-align: left;
-  padding: 0 0 3.2rem;
+  padding: 0 0 calc(3.2rem * var(--st-k));
   font-family: var(--font-ui);
 }
 .st-split {
@@ -7594,28 +7604,28 @@ header.top-bar + .sub { display: none; }
 }
 .st-hub-welcome { margin-left: auto; text-align: right; }
 .st-hub-leave span,
-.st-hub-welcome span { font-size: clamp(var(--fs-base), 1.9vw, var(--fs-2xl)); font-weight: 700; opacity: 0.72; }
+.st-hub-welcome span { font-size: calc(clamp(var(--fs-base), 1.9vw, var(--fs-2xl)) * var(--st-k)); font-weight: 700; opacity: 0.72; }
 .st-hub-leave b,
-.st-hub-welcome b { font-size: clamp(var(--fs-2xl), 2.6vw, var(--fs-4xl)); }
+.st-hub-welcome b { font-size: calc(clamp(var(--fs-2xl), 2.6vw, var(--fs-4xl)) * var(--st-k)); }
 .st-hub-leave[hidden],
 .st-hub-welcome[hidden] { display: none !important; }
 .st-last {
   min-height: 1.3em;
-  margin: 0 0 var(--sp-5);
+  margin: 0 0 calc(var(--sp-5) * var(--st-k));
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--sp-3);
-  font-size: var(--fs-sm);
+  gap: calc(var(--sp-3) * var(--st-k));
+  font-size: calc(var(--fs-sm) * var(--st-k));
   color: var(--text-inverse);
   text-shadow: 0 1px 2px color-mix(in srgb, var(--c-black) 25%, transparent);
 }
 .st-last b { font-weight: 700; }
 .st-hl { color: var(--c-yellow-95); font-weight: 700; }
-.st-qurazy { width: 31px; height: 33px; }
+.st-qurazy { width: calc(31px * var(--st-k)); height: calc(33px * var(--st-k)); }
 .st-qurazy[hidden] { display: none !important; }
 .st-snap-wrap {
-  height: 160px;
+  height: calc(160px * var(--st-k));
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: color-mix(in srgb, var(--c-grey-29) 28%, transparent);
@@ -7632,21 +7642,21 @@ header.top-bar + .sub { display: none; }
 }
 .st-title {
   position: relative;
-  margin-top: -42px;
-  padding: 0 var(--sp-5);
+  margin-top: calc(-42px * var(--st-k));
+  padding: 0 calc(var(--sp-5) * var(--st-k));
 }
 /* No picture for this street: the title stands on its own, not over a box's foot. */
 .st-card.no-snap .st-title { margin-top: 0; }
 .st-entering {
   margin: 0;
-  font-size: var(--fs-md);
+  font-size: calc(var(--fs-md) * var(--st-k));
   font-weight: 700;
   color: var(--text-inverse);
   text-shadow: 0 1px 3px color-mix(in srgb, var(--c-black) 45%, transparent);
 }
 .st-enter {
-  margin: -0.15rem 0 0;
-  font-size: clamp(var(--fs-3xl), 4.4vw, var(--fs-display));
+  margin: calc(-0.15rem * var(--st-k)) 0 0;
+  font-size: calc(clamp(var(--fs-3xl), 4.4vw, var(--fs-display)) * var(--st-k));
   line-height: var(--lh-none);
   font-weight: 800;
   color: var(--c-yellow-98c);
@@ -7654,8 +7664,8 @@ header.top-bar + .sub { display: none; }
   overflow-wrap: anywhere;
 }
 .st-enter-hub {
-  margin: var(--sp-1) 0 0;
-  font-size: var(--fs-lg);
+  margin: calc(var(--sp-1) * var(--st-k)) 0 0;
+  font-size: calc(var(--fs-lg) * var(--st-k));
   font-weight: 700;
   color: var(--text-inverse);
   text-shadow: 0 1px 3px color-mix(in srgb, var(--c-black) 35%, transparent);
@@ -7664,23 +7674,23 @@ header.top-bar + .sub { display: none; }
 .st-details {
   display: flex;
   align-items: flex-start;
-  gap: var(--sp-8);
-  margin-top: 0.7rem;
-  padding: 0 var(--sp-5);
+  gap: calc(var(--sp-8) * var(--st-k));
+  margin-top: calc(0.7rem * var(--st-k));
+  padding: 0 calc(var(--sp-5) * var(--st-k));
 }
 .st-home {
   flex: 1;
-  font-size: var(--fs-sm);
+  font-size: calc(var(--fs-sm) * var(--st-k));
   color: color-mix(in srgb, var(--text-inverse) 82%, transparent);
   animation: stDetailsIn 0.25s ease-out;
 }
 .st-home[hidden],
 .st-upgrade[hidden],
 .st-upgrade-badge[hidden] { display: none !important; }
-.st-home ul { margin: var(--sp-2) 0 0; padding-left: 1.6rem; }
-.st-home li { margin: var(--sp-1) 0; }
-.st-upgrade-badge { width: 54px; height: 54px; }
-.st-upgrade { margin-left: auto; font-size: var(--fs-sm); color: color-mix(in srgb, var(--text-inverse) 82%, transparent); }
+.st-home ul { margin: calc(var(--sp-2) * var(--st-k)) 0 0; padding-left: calc(1.6rem * var(--st-k)); }
+.st-home li { margin: calc(var(--sp-1) * var(--st-k)) 0; }
+.st-upgrade-badge { width: calc(54px * var(--st-k)); height: calc(54px * var(--st-k)); }
+.st-upgrade { margin-left: auto; font-size: calc(var(--fs-sm) * var(--st-k)); color: color-mix(in srgb, var(--text-inverse) 82%, transparent); }
 @keyframes stDetailsIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -7690,8 +7700,8 @@ header.top-bar + .sub { display: none; }
   z-index: calc(var(--z-raised) + 2);
   left: 10%;
   right: 10%;
-  bottom: 20px;
-  height: 18px;
+  bottom: calc(20px * var(--st-k));
+  height: calc(18px * var(--st-k));
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--surface-bright) 92%, transparent);
   overflow: hidden;
@@ -7705,10 +7715,10 @@ header.top-bar + .sub { display: none; }
 }
 .st-status {
   position: absolute;
-  left: 6px;
+  left: calc(6px * var(--st-k));
   top: 0;
-  line-height: 18px;
-  font-size: var(--fs-xs);
+  line-height: calc(18px * var(--st-k));
+  font-size: calc(var(--fs-xs) * var(--st-k));
   font-weight: 700;
   color: var(--c-grey-39);
 }

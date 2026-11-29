@@ -667,11 +667,27 @@ export function polGradient(layout, scale = 1) {
   return `radial-gradient(circle ${Math.round(POL_LAYOUT.gradRadius * s)}px at calc(50% - ${half}px) 50%, ${inner} ${stop}%, ${outer} 100%)`;
 }
 
-/** The holder's scale on a screen narrower than the card (16 px gutters); 1 otherwise. */
-export function polCardScale(layout, viewWidth) {
+/**
+ * The loading cards' scale on a wide screen (Austin 2026-11-29): 1 up to a 1280 x 720 view, then the
+ * view's width / 1280 or height / 720, whichever is less, at most 1.5. The street card takes the same
+ * rule in style.css (--st-k); a missing height counts as tall enough.
+ */
+export function wideCardScale(viewWidth, viewHeight = Infinity) {
+  const w = Number(viewWidth) || 0;
+  const h = viewHeight == null ? Infinity : Number(viewHeight) || 0;
+  if (w <= 0 || h <= 0) return 1;
+  return Math.min(1.5, Math.max(1, Math.min(w / 1280, h / 720)));
+}
+
+/**
+ * The holder's scale: smaller on a screen narrower than the card (16 px gutters), larger with the
+ * street card on a wide one (wideCardScale), 1 otherwise.
+ */
+export function polCardScale(layout, viewWidth, viewHeight) {
   const w = Number(viewWidth) || 0;
   if (!layout || w <= 0) return 1;
-  return Math.min(1, Math.max(0.3, (w - 32) / layout.allWidth));
+  const fit = Math.min(1, Math.max(0.3, (w - 32) / layout.allWidth));
+  return fit < 1 ? fit : wideCardScale(w, viewHeight);
 }
 
 const CARD_HTML = `
@@ -810,7 +826,9 @@ function fitPolCard(el, layout) {
   const root = el.querySelector('[data-st-pol]:not([hidden])');
   const view = el.ownerDocument?.defaultView;
   if (!root || !view) return;
-  const scale = polCardScale(layout, root.clientWidth);
+  // Classic keeps the 2012 card's size on a wide screen (the street card's --st-k is 1 there too).
+  const classic = el.ownerDocument?.documentElement?.dataset?.ui === 'classic';
+  const scale = classic ? polCardScale(layout, Math.min(root.clientWidth, 1280)) : polCardScale(layout, root.clientWidth, root.clientHeight);
   root.querySelector('[data-st-pol-holder]')?.style.setProperty('--st-pol-scale', String(scale));
   root.style.background = polGradient(layout, scale);
   const name = root.querySelector('[data-st-pol-name]');
