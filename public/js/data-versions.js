@@ -71,7 +71,7 @@
       "assets/content/street-jobs.json": "52f091d9",
       "assets/content/style-profiles.json": "79e60a60",
       "assets/content/trade-items.json": "63359ab6",
-      "assets/content/zone.schema.json": "94cec233",
+      "assets/content/zone.schema.json": "dfdcb0f6",
       "assets/decos/animated/Glints_3.json": "9c301239",
       "assets/decos/animated/Glints_3.webp": "608bc2b1",
       "assets/decos/animated/Glints_5.json": "a3498e7a",

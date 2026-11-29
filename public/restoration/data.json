@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4214,
+  "commits": 4219,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "The scripted play-test plays a player's map too"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Players bring their own art into a community map and share maps with testers"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2891,24 +2901,9 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "The reopened apartment towers' floors are the clean 2011 hall, as Louise Pasture Villa's picture shows"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "The map maker in player mode, for testers of community maps"
    }
   ]
  },
- "tests": 1593,
+ "tests": 1595,
  "generatedAt": "2026-11-29"
 }
