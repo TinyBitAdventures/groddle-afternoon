@@ -2725,6 +2725,14 @@
    "public/js/races-mp.js:13-15 MP_RACE_COURSES: every course races real players in multiplayer"
   ]
  },
+ "random_hole": {
+  "none": "You never pick it up or use it: it is an invisible hole in a street that drops you out of another hole on the same street, and no saved street has one.",
+  "evidence": [
+   "public/js/random-holes.js:7-15 a hidden street item with no verbs; onPlayerCollision moves you 120 px over another hole on the street",
+   "public/js/random-holes.js:16-18 no archived street places one, so the remake has none on its streets",
+   "public/js/features/random-holes-feature.js:119 holes placed only for QA (&randomholedemo)"
+  ]
+ },
  "random_kindness": {
   "none": "Nothing in the remake uses it yet: it only sits in your pack.",
   "evidence": [
