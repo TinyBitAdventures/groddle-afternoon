@@ -7831,6 +7831,40 @@
    "why": "Glitch's Butler announced BUTLER_DOLL_IDLE_2 on every idle2 (bag_butler.js 5210-5212), about twice a minute while the owner stands more than 275 px away. Players asked for less of it (#816). The remake keeps the idle2 arm drop as often as before but plays the croak on half of the idle2s, at 0.25 instead of 0.5. The recording itself is from archive.org's unused Tiny Speck SFX set (tools/sound/archiveorg-sfx-map.json, butler-idle.mp3), so Tiny Speck's rate and volume for it are changed, not the take.",
    "ruling": "Austin 2026-11-29 (calls page, #816): quiet",
    "rows": []
+  },
+  {
+   "id": "decorate-swatch-stays-picked",
+   "title": "Decorate: a picked wall, floor or ceiling swatch stays picked after it is applied, until another is picked, Esc, a tab change or Decorate closes",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "stampAt"
+    }
+   ],
+   "why": "Glitch dropped the swatch after every stamp (HandOfDecorator.as 750-766, setWall ends with stopStamping), so papering a room segment by segment meant picking the tile again for each one, and in a mixed room no tile stayed lit. A player asked for it to stay (#813); the remake keeps it picked and its tile lit.",
+   "ruling": "Austin 2026-11-29 (calls page, #813): keep",
+   "rows": []
+  },
+  {
+   "id": "decorate-swatch-tap-preview",
+   "title": "Decorate on a touch screen: the first tap with a swatch picked lights and previews its target, a second tap on the same target applies it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "tapStamp"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "sameStampTarget"
+    }
+   ],
+   "why": "Glitch was played with a mouse: the glow under the cursor showed what a click would paper, one section in its centre or the whole wall (HandOfDecorator.as 2144-2151, by the 45 px rule of home-wallpaper.js wallTargetAt), and the click applied it. A finger has no hover, so on a phone the tap papered with no warning (#813). The first tap now does what the hover did and the second applies; a tap elsewhere moves the preview. The mouse is unchanged.",
+   "ruling": "Austin 2026-11-29 (calls page, #813): preview",
+   "rows": []
   }
  ]
 }
