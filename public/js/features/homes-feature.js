@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=a2f83fee';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=6f733df9';
+import { showWorldDropTip } from './world-drop-feature.js?v=d033c3e2';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=14658353';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {

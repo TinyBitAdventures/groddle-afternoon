@@ -55,7 +55,8 @@ describe('the street itself is the last drop target', () => {
   it('shows the original\'s tip, or Drop\'s own reason in red, and drops through the engine', () => {
     assert.match(world, /export const WORLD_DROP_FEET = 'Drop at your feet';/);
     const t = world.slice(world.indexOf("id: 'street',"), world.indexOf("exposeQA('groddleWorldDrop'"));
-    assert.match(t, /const why = engine\.packDropBlocked\?\.\(feet\.cls\) \|\| '';/);
+    // A dragged bag is asked with its key, so one holding something locked to you says so (tests/pack-bag-touch.test.js).
+    assert.match(t, /const why = engine\.packDropBlocked\?\.\(feet\.cls, feet\) \|\| '';/);
     assert.match(t, /showTip\(why \|\| WORLD_DROP_FEET, Boolean\(why\), at\.x, at\.y\);\s+return \{ ok: !why \};/);
     assert.match(t, /if \(!st \|\| res\?\.ok === false\) return;[\s\S]{0,80}engine\.dropDraggedAtFeet\(st\);/);
   });
@@ -70,7 +71,7 @@ describe('at your feet: the dragged stack\'s own Drop', () => {
     assert.match(fn, /renderPackPopover\(cls, anchor\);\s+if \(!isPackPopoverOpen\(\)\) return false;/);
     assert.match(fn, /if \(count <= 1\) \{\s+dropPackItem\(cls, 1\);/);
     assert.match(fn, /packDropMode = true;\s+renderPackPopover\(cls, anchor\);/);
-    assert.match(game, /packDropBlocked\(classTsid\) \{\s+return packDropBlockReason\(classTsid\);/);
+    assert.match(game, /packDropBlocked\(classTsid, stack = null\) \{\s+return packDropBlockReason\(classTsid\) \|\|/);
   });
 
   it('Drop has no rule against the air: it goes in at the feet and a stack obeying physics lands on the line under it (takeable.js 166-167)', () => {

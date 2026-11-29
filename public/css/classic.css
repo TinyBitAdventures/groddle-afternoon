@@ -1111,6 +1111,7 @@
   border-radius: 0 0 5px 5px;
   background: var(--c-classic-bag-strip);
 }
+:root[data-ui="classic"] #game-root .pack-bag-opener::before { content: none; }
 :root[data-ui="classic"] #game-root .pack-bag-opener b { display: block; color: var(--c-classic-count); font: 700 var(--fs-classic-count)/var(--lh-none) var(--font-classic-count); }
 :root[data-ui="classic"] #game-root .pack-bag-opener i { display: block; width: 5px; height: 5px; margin-left: auto; border-radius: var(--radius-round); background: var(--c-classic-bag-dot); }
 /* #524: the open bag's slot in its tray's colour and border, square on top, joined up to the tray

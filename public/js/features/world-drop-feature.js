@@ -159,7 +159,8 @@ function wire(engine) {
   wired = true;
   // R9 (G967): a thing on the street is a target of the drop registry (js/drop-targets.js), for the
   // mouse and the touch lift alike; it asks last (DragVO.as 157-196: the location's itemstacks after
-  // players and plots). A tool's slot drags too; a bag does not.
+  // players and plots). A tool's slot drags too; a bag does not take a thing's verb: let go anywhere on
+  // the street, it drops at your feet (the 'street' target below, LocationInputHandler.as 686-690).
   registerDropTarget({
     id: 'world',
     order: 60,
@@ -212,7 +213,8 @@ function wire(engine) {
     },
     over(d, at) {
       if (!feet) return null;
-      const why = engine.packDropBlocked?.(feet.cls) || '';
+      // A bag is asked with its key: one holding something locked to you says so here (takeable.js 104-135).
+      const why = engine.packDropBlocked?.(feet.cls, feet) || '';
       engine.setData?.('worldDrag', `feet:${feet.cls}:${why ? 'no' : 'ok'}`);
       showTip(why || WORLD_DROP_FEET, Boolean(why), at.x, at.y);
       return { ok: !why };
