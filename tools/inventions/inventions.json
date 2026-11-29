@@ -7812,6 +7812,28 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "find-sellers-window",
+   "title": "Find Sellers as a window of its own: an item search, every seller cheapest first in pages, \"at <name>'s house\", and the solo reason",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/ui/find-sellers-window.js",
+     "symbol": "createFindSellersWindow"
+    },
+    {
+     "file": "public/js/find-sellers.js",
+     "symbol": "FIND_SELLERS_TEXT"
+    },
+    {
+     "file": "public/js/features/find-sellers-feature.js",
+     "symbol": "findSellersFeature"
+    }
+   ],
+   "why": "Glitch drew its sellers inside the item card's Find Sellers tab (GetInfoDialog.as 340-356, 811-820) with ItemSaleUI.as rows, and the web API answered a randomly picked five of the eight lowest prices (blog 2012-11-01, The Abstrixian Releases). The remake has no Get Info card (the pack popover stands in), so the rows sit in a window of their own reached from the popover, with a name search to look for an item not in the pack, and the site (src/BoxSellers.php) lists every seller cheapest first, ten a page. The boxes stand in the house here, not a Tower, so a row reads \"at <name>'s house\". Solo has no other players' shops, so the popover's Find Sellers is off with a reason.",
+   "rows": []
   }
  ]
 }

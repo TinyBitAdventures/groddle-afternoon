@@ -4459,3 +4459,56 @@
     linear-gradient(var(--c-classic-plot-water-top), var(--c-classic-plot-water-bottom));
 }
 :root[data-ui="classic"] #game-root .plot-card-label { margin-top: calc(2 * var(--cu)) !important; font: 700 var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body); color: var(--c-classic-text); }
+
+/* == Find Sellers (js/ui/find-sellers-window.js) in the dialog shell (Dialog.as 34-488, WindowBorder.as):
+   the 2012 Get Info window is 540 wide (GetInfoDialog.as 111); its seller rows are ItemSaleUI.as 37-121:
+   60 high, 12 in, white with every other row #f7f7f7, a #d2d2d2 rule under each but the last, the count
+   and price over the owner, the tiny minor Visit Home Street button on the right. */
+:root[data-ui="classic"] .fs-shade { background: none; }
+:root[data-ui="classic"] .fs-win {
+  width: min(calc(540 * var(--cu)), 100%);
+  border-radius: 4px;
+  background: var(--c-classic-panel);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-classic-ink) 37%, transparent),
+    0 0 1px 7px color-mix(in srgb, var(--c-classic-ink) 15%, transparent);
+  color: var(--c-classic-text);
+  font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body);
+  animation: classic-fade 0.2s linear;
+}
+:root[data-ui="classic"] .fs-head { min-height: calc(60 * var(--cu)); padding: calc(10 * var(--cu)) calc(16 * var(--cu)) calc(10 * var(--cu)) calc(20 * var(--cu)); }
+:root[data-ui="classic"] .fs-head h2 { color: var(--c-classic-title); font: 800 calc(var(--fs-classic-window) * var(--cu-n, 1))/var(--lh-tight) var(--font-classic-title); }
+:root[data-ui="classic"] .fs-item { color: var(--c-classic-text); }
+:root[data-ui="classic"] .fs-x { position: relative; width: 30px; height: 30px; padding: 0; border-radius: 0; background: var(--c-classic-panel); color: transparent; overflow: hidden; }
+:root[data-ui="classic"] .fs-x::before,
+:root[data-ui="classic"] .fs-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 3px; background: var(--c-classic-close); transform: translate(-50%, -50%) rotate(45deg); }
+:root[data-ui="classic"] .fs-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+:root[data-ui="classic"] .fs-x:hover { box-shadow: inset 0 0 6px var(--c-classic-close-hover); }
+:root[data-ui="classic"] .fs-find { padding: 0 calc(20 * var(--cu)) calc(10 * var(--cu)); }
+:root[data-ui="classic"] .fs-find input { border-radius: var(--radius-xs); box-shadow: none; border: 1px solid var(--c-classic-input-border); background: var(--c-classic-input); font: var(--fs-classic-body) var(--font-classic-body); }
+:root[data-ui="classic"] .fs-find input:is(:hover, :focus) { border-color: var(--c-classic-input-hi-border); background: var(--c-classic-input-hi); outline: none; }
+:root[data-ui="classic"] .fs-picks button { border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-link); font: 700 var(--fs-classic-body)/var(--lh-tight) var(--font-classic-body); }
+:root[data-ui="classic"] .fs-body { padding: 0; border-top: 1px solid var(--c-classic-rule); }
+:root[data-ui="classic"] .fs-list { border-radius: 0; box-shadow: none; }
+:root[data-ui="classic"] .fs-row { min-height: 60px; padding: 0 12px; background: var(--c-classic-panel); border-bottom: 1px solid var(--c-classic-rule); }
+:root[data-ui="classic"] .fs-row:nth-child(even) { background: var(--c-classic-sale-row); }
+:root[data-ui="classic"] .fs-row:last-child { border-bottom: 0; }
+:root[data-ui="classic"] .fs-cost { color: var(--c-classic-title); font: var(--fs-classic-body)/var(--lh-snug) var(--font-classic-title); }
+:root[data-ui="classic"] .fs-who { color: var(--c-classic-text); font: var(--fs-classic-body)/var(--lh-snug) var(--font-classic-title); }
+:root[data-ui="classic"] .fs-who b { color: var(--c-classic-link); }
+:root[data-ui="classic"] .fs-who.is-friend b { color: var(--c-classic-online); }
+:root[data-ui="classic"] .fs-visit {
+  padding: var(--sp-2) var(--sp-5);
+  border: 1px solid var(--c-classic-btn-minor-border);
+  border-radius: var(--radius-xs);
+  color: var(--c-classic-btn-minor-label);
+  background: linear-gradient(180deg, var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--c-classic-ink) 30%, transparent);
+  font: 800 var(--fs-classic-body)/var(--lh-normal) var(--font-classic-title);
+}
+:root[data-ui="classic"] .fs-visit:disabled { opacity: 0.5; }
+:root[data-ui="classic"] .fs-note { color: var(--c-classic-text); font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-title); }
+:root[data-ui="classic"] .fs-note b { color: var(--c-classic-title); font-family: var(--font-classic-title); }
+:root[data-ui="classic"] .fs-pager { padding-bottom: calc(10 * var(--cu)); }
+:root[data-ui="classic"] .fs-pager button { border-radius: var(--radius-xs); background: var(--c-classic-btn); color: var(--c-classic-title); }
+:root[data-ui="classic"] .fs-win :is(button, input):focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
