@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4052,
+  "commits": 4054,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "The featured street project card never shows a project no open road reaches (#780)"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2931,14 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Animal machines and Magic Sticks work anywhere at home, the house and its back yard too, as in Glitch"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Machines can be set down in the house's back yard, as in Glitch"
    }
   ]
  },
- "tests": 1543,
+ "tests": 1544,
  "generatedAt": "2026-11-28"
 }
