@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e166678f';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=fce1e4fd';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e110ba3a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -434,7 +434,7 @@ import {
   buildParadiseCourseArt,
   paradiseCoursePreloadUrls,
   paradiseCourseRuntime,
-} from './js/paradise-course-runtime.js?v=db0143e1';
+} from './js/paradise-course-runtime.js?v=fc147751';
 import { installWorldText, loadWorldFont, NAMEPLATE_STYLE, WORLD_FONT_FAMILY, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=6b49f88c';
 import {
   createAchievementState,
@@ -754,7 +754,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=07e4805b';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1d352e96';
 import { bootHouseFile } from './js/house-file-loader.js?v=d200833f';
 import {
   ladderTopDeck,
@@ -790,7 +790,7 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=3b15133b';
+} from './js/street-render.js?v=62543a18';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -872,7 +872,7 @@ import {
   maturityLabel,
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
-import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=3ff525b7';
+import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=2de9f485';
 import { growStreetTrant } from './js/patches.js?v=7ee9bd2f';
 import {
   runStreetTransition,
@@ -919,7 +919,7 @@ import { hellBuffDesc, isInHell } from './js/hell.js?v=364cdd13';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=8b786773';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=1360f757';
 import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=51413a53';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=65324246';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=5a28384d';
@@ -1116,7 +1116,7 @@ import {
 import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4aa45e17';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
-import { itemOverlayStats } from './js/item-overlay.js?v=14abfb3e';
+import { itemOverlayStats } from './js/item-overlay.js?v=e4faf4d1';
 import { isCrowdSad } from './js/animal-crowding.js?v=75228082';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=965a3a96';
 import {
@@ -1218,7 +1218,7 @@ import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; /
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=fed2f161';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
-import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=532ee1e2';
+import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=f6a8ed75';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=32c56cc0';
 import { holdKeepsBusy } from './js/instance-holds.js?v=ff3a63a3';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';

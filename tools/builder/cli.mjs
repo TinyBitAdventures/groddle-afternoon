@@ -38,7 +38,7 @@ import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutSt
 import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=06b6e07a';
 import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=2ce1fa15';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=a9a05f9d';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=3b15133b';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=62543a18';
 import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=f4254e96';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=39310353';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';

@@ -122,15 +122,15 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=822c2563';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=a994f7bb';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=c512b345';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ba766683';
 import { textureFromUrl } from '../textures.js?v=645f0344';
-import { butlerApi } from './butler-feature.js?v=eb4b3a92';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=e1427898';
+import { butlerApi } from './butler-feature.js?v=ca942e4d';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=06164202';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=f6a8ed75';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

@@ -109,14 +109,14 @@ import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureF
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=b405d2fd';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=cd24d271';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=c4b7a098';
-import { playItemOverlay } from '../item-overlay.js?v=14abfb3e';
+import { playItemOverlay } from '../item-overlay.js?v=e4faf4d1';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=d93eb345';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { salmonSwimAt } from '../street-creatures.js?v=4aa45e17';
 import { GAME_EPOCH_MS } from '../game-day.js?v=72598839';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
+import { anchorBottomCentre } from '../sprite-feet.js?v=f6a8ed75';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';

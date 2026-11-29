@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4279,
+  "commits": 4283,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "The Random Hole's catalog page says plainly what it is"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2901,16 +2906,6 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "A readme for players' AI agents, and the builder CLI's maps mode"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "The scripted play-test plays a player's map too"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Players bring their own art into a community map and share maps with testers"
    }
   ]
  },

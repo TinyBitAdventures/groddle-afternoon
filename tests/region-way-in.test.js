@@ -15,7 +15,7 @@ import { ROUTE_TEXT, regionWayIn, subwayRides } from '../public/js/map-routes.js
 import { streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
 import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { locationLinkTarget, renderQuestText } from '../public/js/quest-text.js?v=92213536';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=9ef43ae3';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=02b6300a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 

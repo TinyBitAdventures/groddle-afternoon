@@ -1521,6 +1521,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/icons/midnight_sparkly.webp": [40,37,20,36],
   "assets/sprites/icons/mike_tyson_grill_broken.webp": [69,61,34.5,60],
   "assets/sprites/icons/milk_butterfly.webp": [33,45,16.5,44],
+  "assets/sprites/icons/million_currant_trophy.webp": [34,46,17,44],
   "assets/sprites/icons/moon.webp": [33,33,16.5,32],
   "assets/sprites/icons/mortar_barnacle.webp": [39,47,19.5,45],
   "assets/sprites/icons/mountain_lantern.webp": [26,41,13,40],

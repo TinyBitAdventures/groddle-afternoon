@@ -11112,7 +11112,7 @@
       "encyclopedia/facts/stores.json": "b83b9962",
       "encyclopedia/facts/streets.json": "87eedf49",
       "encyclopedia/items/data.json": "6c395bf4",
-      "encyclopedia/items/facts.json": "e97f4cc7",
+      "encyclopedia/items/facts.json": "74b5fabf",
       "encyclopedia/search.json": "a8b44d81",
       "landing/card-explore.webp": "7a2c1124",
       "landing/full/card-explore.webp": "cbce4e96",
