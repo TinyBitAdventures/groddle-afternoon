@@ -188,3 +188,17 @@ export function createIdleSaver({ flush, ms = PLAYER_IDLE_MS, clock = globalThis
     stop() { cancel(); waiting = false; },
   };
 }
+
+/**
+ * PURE: what the validator's worker needs to check a player's map as a community map
+ * (js/builder/validate.js profile 'community'): the profile, the draft's basedOn (its forked street
+ * keeps the shipped street's decos) and the street names on the player's other maps, lower case
+ * (TXT-002). drafts: the maps/drafts list rows ({ id, basedOn, streets: [{ label }] }).
+ */
+export function communityValidation({ drafts, id }) {
+  const rows = Array.isArray(drafts) ? drafts : [];
+  const own = rows.find((d) => d?.id === id);
+  const ownLabels = rows.filter((d) => d?.id !== id).flatMap((d) => (Array.isArray(d?.streets) ? d.streets : []))
+    .map((st) => String(st?.label || '').trim().toLowerCase()).filter(Boolean);
+  return { profile: 'community', ...(own?.basedOn ? { basedOn: own.basedOn } : {}), ownLabels };
+}

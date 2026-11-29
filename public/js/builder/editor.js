@@ -47,8 +47,8 @@ import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight,
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=9ab36ba7';
 import { createBuilderApi, createMapsApi } from './api.js?v=60c5fe32';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName } from './player-mode.js?v=11465bbd';
-import { mountPlayerMode } from './editor-player.js?v=3f6458a6';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=fd909cee';
+import { mountPlayerMode } from './editor-player.js?v=05c27be1';
 import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=e3e42dc2';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit } from './zone.js?v=ce289eb1';
 import { mountPicker, PICK_MIME } from './editor-picker.js?v=40b6e3b4';
@@ -2627,7 +2627,7 @@ async function boot() {
       const keyed = globalThis.groddleDataUrl || ((p) => p);
       const urls = Object.fromEntries((V.dataPaths || []).map((p) => [p, new URL(keyed(p), document.baseURI).href]));
       const shipped = Object.fromEntries(named.map((k) => [k, S.shippedStreets.get(k)]));
-      w.postMessage({ id: V.id, zone: S.session.zone, urls, shipped });
+      w.postMessage({ id: V.id, zone: S.session.zone, urls, shipped, ...(player ? communityValidation({ drafts: S.drafts, id: S.session.id }) : {}) });
     } catch (err) {
       V.state = 'failed';
       V.error = err?.message || String(err);
