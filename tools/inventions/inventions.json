@@ -7142,6 +7142,20 @@
    "why": "Glitch put each poured item on the location for everyone (potion_rainbow_juice.js onPour 554-557, potion_avatar_large.js / potion_avatar_small.js onPour, potion_alphabet_sauce.js 551-559) with no cap. Ours, in the realtime server (groddle-afternoon-server street_potions.go, #758): at most 20 poured items on a street at once, one pour a player per 2 s, a touch taken once a player per item per 250 ms and only near the item, a player's Alphabet Sauce letter kept while the server runs (the source kept it on the player for good), and the items in memory only (a restart takes them off early; they last at most 5 minutes).",
    "ruling": "Austin 2026-11-28 (#758): share all four pours, as Glitch; the limits are the lane's, for review",
    "rows": []
+  },
+  {
+   "id": "pack-drop-step-ahead",
+   "title": "Drop from the pack on the ground puts the stack a step ahead of the avatar (72 px the way it faces), not at its feet",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "packDropPoint"
+    }
+   ],
+   "why": "Glitch's takeable_drop (items/include/takeable.js 157-206) put a dropped stack in at the avatar's feet (pc.x, pc.y - 20). The remake has long put a ground drop 72 px ahead the way the avatar faces, so it does not sit under the avatar; a drop in the air (#764) goes in at the feet as in Glitch. No ruling recorded in the register yet.",
+   "rows": []
   }
  ]
 }
