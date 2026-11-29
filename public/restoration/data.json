@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4065,
+  "commits": 4069,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "The map shows a vendor icon for the Tool Vendor, Meal Vendor, Helga and the scarecrows"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Signpost arms stay on the post when its picture is slow to load"
+   },
    {
     "date": "2026-11-28",
     "kind": "new",
@@ -2926,19 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "New players can't leave Gentle Island by visiting someone else's home"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "A tutorial left partway off Gentle Island waits as a quest to resume at its step"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Feat cards (Feat First, Quick on Your Feat) wait until the tutorial is over"
    }
   ]
  },
- "tests": 1550,
+ "tests": 1552,
  "generatedAt": "2026-11-28"
 }
