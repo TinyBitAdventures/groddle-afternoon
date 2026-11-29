@@ -240,6 +240,15 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * #807: the caller's lot's look and name sign (groddle-afternoon-site src/Quarter.php):
+     * { look?: 'own'|'plain', showName?, name? } -> { status: 'saved', street, lot, look, showName, name }.
+     * A refused name throws with the site's words (422 groddle_invalid).
+     */
+    async quarterLook(change = {}) {
+      return buddyCall('Saving your lot', 'quarter/look', { method: 'POST', body: change });
+    },
+
+    /**
      * G328 slice 2 (groddle-afternoon-site src/ButlerParcels.php,
      * src/HomeTending.php): butlerParcels() answers { parcels: [{ id, from:
      * { id, name }, item: { c, n } | null, text, at }] } the owner's Butler

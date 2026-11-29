@@ -1,10 +1,12 @@
 /**
  * The Quarter's house lots (register G1186; rules, sources and the remake's choices in
  * js/quarter.js). On a block street (`street.quarter`) each lot is drawn as:
- * - claimed: the lot's own meadow house deco without its For Sale sign (#775, as Glitch: a bought
- *   lot kept its house), its number over it and "Owned by <name>". Clicking it takes you to the
- *   owner's home street through the visit (G328: features/neighbours-mp-feature.js visitHome, the
- *   player menu's "Visit Home Street"); your own takes you home.
+ * - claimed: by default the house its owner keeps on their home street (G796; #807, Austin
+ *   2026-11-29), or the lot's own meadow house without its For Sale sign if the owner chose the
+ *   plain look (as Glitch: a bought lot kept its house, #775); its number over it, "Owned by
+ *   <name>", and a name sign (js/quarter-lot-look.js). Clicking it takes you to the owner's home
+ *   street through the visit (G328: features/neighbours-mp-feature.js visitHome, the player menu's
+ *   "Visit Home Street"); your own takes you home.
  * - for sale: the lot's meadow house deco with its For Sale sign (door-sign-art.js, the deco's
  *   `sign` clip, DoorView.as 228-232) and its number, and "Claim this lot" (free, one each).
  *
@@ -28,14 +30,31 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { doorSaleArt } from '../door-sign-art.js?v=69daffff';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=645f0344';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { createMinnAccount } from '../minn-account.js?v=22014c55';
+import { createMinnAccount } from '../minn-account.js?v=2bdcd511';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=bb25d579';
-import { STREET_GROUND_Y, homesFeature, houseContainer } from './homes-feature.js?v=ab6945fa';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=a7058edc';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9caae575';
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
+import { SIGN_CLASS_STYLES } from '../deco-sign.js?v=e98e50f9';
+import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
+import {
+  LOT_LOOK_PLAIN,
+  LOT_LOOK_TEXT,
+  LOT_NAME_MAX,
+  LOT_NAME_RESTRICT,
+  LOT_SIGN,
+  QUARTER_LOT_WORD,
+  applyLookChange,
+  lookChangeLine,
+  lookSlice,
+  lookVerbs,
+  lotSignLines,
+  normalizeLotLook,
+  withLooks,
+} from '../quarter-lot-look.js?v=c25a5b5c';
 import {
   QUARTER_TEXT,
   blockOf,
@@ -57,16 +76,20 @@ export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
 const HOUSE_Z = 2;
 const PLATE_Z = 4;
+/** #807: the name sign stands in front of the house, under its number. */
+const SIGN_Z = 3;
 const REFRESH_GAP_MS = 1500;
 
 let slice = normalizeQuarterSlice(null);
+/** #807 solo: your lot's look and sign ({ look, showName, name }; online the site keeps them with the lot). */
+let soloLook = normalizeLotLook(null);
 
 /**
- * #775 + #790 (round 2): a claimed lot keeps its own house (Glitch's quarter.js create_pols_from_markers
- * 91-113 made each lot's house from its marker; buying it, inc_pols.js pols_buyHouse / pols_setOwner
- * 65-123, changed only its owner), and it stands the lines of that same house, never the owner's
- * home-street house. lotView draws the house lotHouse gives and takes its lines from the same value,
- * so what a player sees and what holds them can't differ. A chassis house brings its style's plats
+ * #790 (round 2) with #807: a claimed lot stands the lines of the house it draws: its owner's
+ * home-street house by default (#807, Austin 2026-11-29), the lot's own house (lotHouse; #775, as
+ * Glitch's quarter.js create_pols_from_markers 91-113) when the owner chose the plain look. lotView
+ * takes the picture and the lines from one value (drawnHouse), so what a player sees and what holds
+ * them can't differ. A chassis house brings its style's plats
  * (home-house.js houseLines: items/catalog_furniture.js furniture_chassis 3334-3523; the Frog, Creepy,
  * Firebog, Whimsy, Shipwreck and Bone houses have lines), holding players and, where the source says,
  * things let go over them, as on the home street. A door-deco house is no chassis and adds none.
@@ -86,6 +109,12 @@ export function lotHouse(spot) {
     ? { chassis: h.chassis, config: h.config && typeof h.config === 'object' ? h.config : {}, facingRight: h.facingRight === true }
     : null;
   return { sprite: spot?.sprite || '', house };
+}
+
+/** PURE: the house a lot draws: the owner's (default) or, plain or for sale, the lot's own (lotHouse). */
+export function drawnHouse(spot, row) {
+  if (row && normalizeLotLook(row).look !== LOT_LOOK_PLAIN) return { sprite: '', house: houseOf(row.house || row.style || 'cottage'), owners: true };
+  return lotHouse(spot);
 }
 
 /** PURE: the lines of the house lot `spot` draws (lotHouse), from its foot ({ lot, x, y } in the street's screen space: x - bounds.l, y - bounds.t). */
@@ -150,7 +179,7 @@ function soloLots(engine) {
   const out = new Map();
   if (slice.lot && blockOf(slice.street) && blockOf(slice.street) === blockOf(engine.street?.tsid)) {
     const home = engine.homeContext?.() || {};
-    out.set(slice.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow' });
+    out.set(slice.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(soloLook) });
   }
   return out;
 }
@@ -162,7 +191,7 @@ function soloLots(engine) {
 function clearViews(engine) {
   for (const v of views) {
     if (v.target) engine.unregister(v.target);
-    for (const child of [v.art, v.plate]) {
+    for (const child of [v.art, v.plate, v.sign]) {
       if (!child) continue;
       if (child.parent) child.parent.removeChild(child);
       if (!child.destroyed) child.destroy({ children: true });
@@ -203,16 +232,27 @@ function lotView(engine, at) {
   const B = engine.street?.bounds || { l: 0, t: 0 };
   const spot = { ...at, x: at.x - B.l, y: at.y - B.t };
   const row = lots.get(spot.lot) || null;
-  // One value for the picture and the lines (#775, #790).
-  const own = lotHouse(spot);
+  // One value for the picture and the lines (#790, #807).
+  const own = drawnHouse(spot, row);
   let art;
   let top = spot.h;
+  let plateX = spot.x;
+  let plateY = null;
   if (own.house) {
     art = houseContainer(PIXI, own.house);
-    const b = houseLot(own.house.chassis, own.house.config, own.house.facingRight).bounds;
+    const hl = houseLot(own.house.chassis, own.house.config, own.house.facingRight);
+    const b = hl.bounds;
     top = Math.round(-b.t);
-    art._worldHitW = Math.round(b.w);
-    art._worldHitH = top;
+    if (own.owners) {
+      // As v0.81.0 (G796): the owner's house, its number over its own door.
+      art._worldHitW = Math.max(120, Math.round(b.w));
+      art._worldHitH = Math.max(120, top);
+      plateX = spot.x + hl.door.x;
+      plateY = spot.y + hl.door.top - 6;
+    } else {
+      art._worldHitW = Math.round(b.w);
+      art._worldHitH = top;
+    }
   } else {
     const tex = textureFromUrl(lotArt(spot, row));
     art = new PIXI.Sprite(tex);
@@ -229,8 +269,7 @@ function lotView(engine, at) {
     art.roundPixels = true;
   }
   if (row) houseLinesNow.push(...lotHouseLines(spot, own));
-  const plateX = spot.x;
-  const plateY = spot.y - top - 4;
+  if (plateY == null) plateY = spot.y - top - 4;
   art.x = spot.x;
   art.y = spot.y;
   art.zIndex = HOUSE_Z;
@@ -239,17 +278,67 @@ function lotView(engine, at) {
   plate.x = plateX;
   plate.y = plateY;
   engine.entityLayer.addChild(plate);
-  const view = { spot: at, row, art, plate, target: null };
+  // #807: the name sign, for a claimed lot with words to show.
+  const words = lotSignLines(row);
+  const sign = words.length ? lotSign(PIXI, spot, words) : null;
+  if (sign) engine.entityLayer.addChild(sign);
+  const view = { spot: at, row, art, plate, sign, target: null };
+  const lotWords = row ? normalizeLotLook(row).name : '';
   view.target = engine.register({
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(spot.lot, engine.street?.tsid),
-    subtitle: row ? QUARTER_TEXT.owned(row.owner.name) : QUARTER_TEXT.forSale,
+    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${QUARTER_TEXT.owned(row.owner.name)}` : QUARTER_TEXT.forSale,
     sprite: art,
     quarterLot: spot.lot,
   });
   views.push(view);
   return view;
+}
+
+/**
+ * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's blank wooden
+ * sign on two posts (coU-decos sign_blank_wide_g1, CC0) in front of the house's right side, its words
+ * printed as the client printed a sign deco's sign_txt (deco-sign.js, DecoRenderer.as 287-322: centred
+ * on the board, wrapped at its width) in the editor's VAG mud class: the lot's name, then the owner's.
+ */
+function lotSign(PIXI, spot, lines) {
+  const box = new PIXI.Container();
+  box.quarterSign = true;
+  box.eventMode = 'none';
+  const board = new PIXI.Sprite(textureFromUrl(`${DECO_BASE}${LOT_SIGN.sprite}.png`));
+  anchorBottomCentre(board, 'deco');
+  const fit = () => {
+    if (board.destroyed) return;
+    board.width = LOT_SIGN.w;
+    board.height = LOT_SIGN.h;
+  };
+  fit();
+  if (!isLoaded(board.texture.source)) onLoaded(board.texture.source, fit);
+  board.roundPixels = true;
+  const look = SIGN_CLASS_STYLES.deco_sign_vag_mud;
+  const words = new PIXI.Text({ text: lines.join('\n'), style: {
+    fontFamily: WORLD_FONT_FAMILY,
+    fontWeight: '800',
+    fontSize: 14,
+    fill: look.fill,
+    align: 'center',
+    wordWrap: true,
+    wordWrapWidth: LOT_SIGN.textW,
+    lineHeight: 16,
+  } });
+  words.resolution = 2;
+  words.anchor.set(0.5);
+  words.eventMode = 'none';
+  // Long words fit the board (its 60 px between the rails).
+  const fitH = LOT_SIGN.h * 0.6;
+  if (words.height > fitH) words.scale.set(fitH / words.height);
+  words.y = -LOT_SIGN.boardMid;
+  box.addChild(board, words);
+  box.x = spot.x + LOT_SIGN.dx(spot.w);
+  box.y = spot.y;
+  box.zIndex = SIGN_Z;
+  return box;
 }
 
 /** The house lines the lots being drawn add (lotView), set into the street's lines when the block is drawn. */
@@ -287,7 +376,7 @@ async function refresh(engine, { force = false } = {}) {
       const answer = await online.account.quarter(tsid);
       fetchedAt = Date.now();
       if (mine !== generation || engine.street?.tsid !== tsid) return null;
-      lots = normalizeLots(answer?.lots, blockLotNumbers(engine.street));
+      lots = withLooks(normalizeLots(answer?.lots, blockLotNumbers(engine.street)), answer?.lots);
       // The site says which lot you hold on any block (src/Quarter.php block `mine`): one across blocks.
       const mineRow = normalizeHeld(answer?.mine);
       held = mineRow?.lot || 0;
@@ -337,6 +426,11 @@ function ensureOnline(engine) {
   };
   listen('quarter_claimed', answered);
   listen('quarter_released', answered);
+  // #807: an owner on the block changed their lot's look or sign (the emote word, relayed to the street).
+  const stopLook = client.on?.('overlay', (msg) => {
+    if (msg?.e === QUARTER_LOT_WORD && onBlock(engine)) refresh(engine, { force: true });
+  });
+  if (typeof stopLook === 'function') off.push(stopLook);
   return online;
 }
 
@@ -362,6 +456,7 @@ function claim(engine, lot) {
   const street = engine.street?.tsid;
   if (!multiplayer(engine)) {
     slice = { street: blockOf(street).tsid, lot };
+    soloLook = normalizeLotLook(null);
     lots = soloLots(engine);
     engine.save?.();
     draw(engine);
@@ -381,6 +476,7 @@ function release(engine) {
   const street = engine.street?.tsid;
   if (!multiplayer(engine)) {
     slice = { street: '', lot: 0 };
+    soloLook = normalizeLotLook(null);
     lots = soloLots(engine);
     engine.save?.();
     draw(engine);
@@ -392,6 +488,68 @@ function release(engine) {
   pending = 'release';
   pendingStreet = street;
   return true;
+}
+
+/**
+ * #807: the owner changes their lot's look or sign ({ look?: 'own'|'plain', showName?, name? }).
+ * Solo the slice keeps it; online the site does (POST groddle/v1/quarter/look, which checks a name as
+ * it checks a character's), then the block hears the emote word QUARTER_LOT_WORD and reads it again.
+ * A name the word filter refuses is refused here first. Online it answers a promise of true once saved.
+ */
+export function setLotLook(engine, change = {}) {
+  const lot = lotOf(lots, myId(engine));
+  if (!lot) {
+    tell(engine, QUARTER_TEXT.none);
+    return false;
+  }
+  const { next, why } = applyLookChange(lots.get(lot), change);
+  if (why) {
+    tell(engine, why);
+    return false;
+  }
+  if (!multiplayer(engine)) {
+    soloLook = normalizeLotLook(next);
+    lots = soloLots(engine);
+    engine.save?.();
+    draw(engine);
+    tell(engine, lookChangeLine(change, next));
+    return true;
+  }
+  if (!ensureOnline(engine)) return tell(engine, QUARTER_TEXT.off) || false;
+  if (pending) return tell(engine, QUARTER_TEXT.busy) || false;
+  const body = {};
+  for (const k of ['look', 'showName', 'name']) if (change[k] !== undefined) body[k] = next[k];
+  pending = 'look';
+  const mine = generation;
+  return (async () => {
+    try {
+      const saved = normalizeLotLook(await online.account.quarterLook(body));
+      const row = lots.get(lot);
+      if (row && row.owner.id === myId(engine)) Object.assign(row, saved);
+      pending = '';
+      if (mine === generation) draw(engine);
+      online.client.emote?.(QUARTER_LOT_WORD);
+      tell(engine, lookChangeLine(change, saved));
+      return true;
+    } catch (err) {
+      pending = '';
+      tell(engine, err?.message || QUARTER_TEXT.off);
+      return false;
+    }
+  })();
+}
+
+/** #807: the owner's Name this lot box (the source's askPlayer name box, ui/name-prompt.js). */
+function askLotName(engine, row) {
+  openNamePrompt({
+    title: LOT_LOOK_TEXT.promptTitle,
+    label: LOT_LOOK_TEXT.promptLabel,
+    hint: LOT_LOOK_TEXT.promptHint,
+    value: normalizeLotLook(row).name,
+    maxChars: LOT_NAME_MAX,
+    restrict: LOT_NAME_RESTRICT,
+    onSubmit: (typed) => setLotLook(engine, { name: typed }),
+  });
 }
 
 /** The front's click: the owner's home street through the visit (G328), or your own home. */
@@ -525,11 +683,12 @@ export const quarterFeature = {
 
   /** Solo only: online the lot is the site's (restore leaves the slice empty there). */
   save() {
-    return slice.lot ? { street: slice.street, lot: slice.lot } : undefined;
+    return slice.lot ? { street: slice.street, lot: slice.lot, ...lookSlice(soloLook) } : undefined;
   },
 
   restore(saved, engine) {
     slice = multiplayer(engine) ? normalizeQuarterSlice(null) : normalizeQuarterSlice(saved);
+    soloLook = normalizeLotLook(multiplayer(engine) || !slice.lot ? null : saved);
   },
 
   onStreetEnter(street, engine) {
@@ -555,7 +714,13 @@ export const quarterFeature = {
         claim: (lot) => claim(engine, Number(lot)),
         release: () => release(engine),
         refresh: () => refresh(engine, { force: true }),
-        get state() { return { slice: { ...slice }, lots: lotsKey(lots), last }; },
+        // #807: the owner's look and sign.
+        look: (look) => setLotLook(engine, { look }),
+        name: (name) => setLotLook(engine, { name }),
+        sign: (showName) => setLotLook(engine, { showName: showName !== false }),
+        get state() {
+          return { slice: { ...slice }, lots: lotsKey(lots), last, looks: [...lots].map(([lot, r]) => ({ lot, owner: r.owner.name, ...normalizeLotLook(r), sign: lotSignLines(r) })) };
+        },
       });
     }
   },
@@ -589,6 +754,8 @@ export const quarterFeature = {
       return [
         { id: 'quarter_visit', label: QUARTER_TEXT.homeVerb, tooltip: QUARTER_TEXT.homeVerb, enabled: true, durationMs: 0 },
         { id: 'quarter_release', label: QUARTER_TEXT.giveUpVerb, tooltip: QUARTER_TEXT.giveUpVerb, enabled: !pending, durationMs: 0 },
+        // #807: the lot's look and its name sign.
+        ...lookVerbs(row, { enabled: !pending }),
       ];
     }
     // The player menu's verb for another player (InteractionMenuController.as 622-628).
@@ -605,6 +772,13 @@ export const quarterFeature = {
     if (verbId === 'quarter_claim') return claim(engine, lot) || true;
     if (verbId === 'quarter_release') return release(engine) || true;
     if (verbId === 'quarter_visit') return visit(engine, lots.get(lot));
+    const row = lots.get(lot);
+    if (row && row.owner.id === myId(engine)) {
+      const look = normalizeLotLook(row);
+      if (verbId === 'quarter_look') return setLotLook(engine, { look: look.look === LOT_LOOK_PLAIN ? 'own' : LOT_LOOK_PLAIN }) || true;
+      if (verbId === 'quarter_sign') return setLotLook(engine, { showName: !look.showName }) || true;
+      if (verbId === 'quarter_name') return askLotName(engine, row) || true;
+    }
     return false;
   },
 };
@@ -616,6 +790,7 @@ export function _quarterState() {
 
 export function _resetQuarter() {
   slice = normalizeQuarterSlice(null);
+  soloLook = normalizeLotLook(null);
   lots = new Map();
   views = [];
   online = null;

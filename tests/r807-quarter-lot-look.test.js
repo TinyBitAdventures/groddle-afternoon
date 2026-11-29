@@ -1,0 +1,366 @@
+/**
+ * #807 (Austin 2026-11-29): "Default to show the owner's house, with the ability for folks to make it
+ * look generic. Also should give ability to list the player's name, name a sign or something."
+ * v0.82.0 (#775, 7c4c21f3500) drew every claimed Quarter lot as the lot's own meadow house, so all
+ * the claimed lots on Marylpole Mount changed at once. Now:
+ * - a claimed lot draws its owner's home-street house by default (as v0.81.0, G796), and stands that
+ *   house's lines;
+ * - the owner switches it to the lot's own plain house and back ("Lot look: ..."), kept with the lot
+ *   (the site's groddle_quarter_lots look column; solo the feature's slice) and seen by everyone on
+ *   the block (the emote word quarter_lot makes the other players read the block again);
+ * - a name sign at the lot (Tiny Speck's sign_blank_wide_g1): the owner's name (shown by default)
+ *   and an optional short lot name, which the word filter checks as it checks character names.
+ * Run: node --test tests/r807-quarter-lot-look.test.js
+ */
+import assert from 'node:assert/strict';
+import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
+import { HAS_PHP, PHP } from './php.js';
+import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=7d7a2ac7';
+import { NAME_REFUSED } from '../public/js/word-filter.js?v=9a7a7ebb';
+import {
+  LOT_LOOK_PLAIN,
+  LOT_LOOK_TEXT,
+  LOT_NAME_MAX,
+  LOT_SIGN,
+  QUARTER_LOT_WORD,
+  applyLookChange,
+  lotNameProblem,
+  lotSignLines,
+  normalizeLotLook,
+} from '../public/js/quarter-lot-look.js?v=c25a5b5c';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b6a236b9';
+import { Display, fakePixi } from './fake-scene.js';
+
+const root = join(import.meta.dirname, '..');
+const TSID = 'GQRMM1200BLOCK1';
+const block = JSON.parse(readFileSync(join(root, `public/assets/streets/${TSID}.json`), 'utf8'));
+const spotOf = (lot) => block.quarter.lots.find((l) => l.lot === lot);
+
+class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
+class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.label = o.label || ''; this.destroyed = false; } }
+class FakeSprite extends Display { constructor(texture) { super(); this.texture = texture; } }
+class FakeText extends Display { constructor(o = {}) { super(); this.text = o.text; this.style = o.style; this.anchor = { set() {} }; } }
+const testPixi = new Proxy({ ImageSource: FakeSource, Texture: FakeTexture, Sprite: FakeSprite, Text: FakeText, Rectangle: class { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } } }, {
+  get: (t, k) => (k in t ? t[k] : fakePixi[k]),
+});
+
+// The reporter's home street: a Hominid house (#807's trace), a Firebog street style.
+const HOMINID = { chassis: 'hominid', config: {}, facingRight: false };
+const FIREBOG = { chassis: 'firebog', config: {}, facingRight: false };
+
+function fakeEngine({ home = HOMINID, mode = 'solo', client = null, name = 'Ur' } = {}) {
+  const targets = new Set();
+  const log = { toasts: [], home: [] };
+  return {
+    log, targets, mode, started: true, PIXI: testPixi, entityLayer: new Display(), platforms: [],
+    streetTsid: TSID, street: block, pc: { name }, setData() {}, param: () => null, save() {},
+    toast: (t) => log.toasts.push(t), pushActivity() {},
+    homeContext: () => ({ owned: true, style: 'firebog', house: home }),
+    homeTravel: (a) => { log.home.push(a); return Promise.resolve(true); },
+    register(t) { targets.add(t); return t; }, unregister(t) { targets.delete(t); },
+    query: (what) => (what === 'realtimeClient' ? client : null),
+  };
+}
+const lotTarget = (engine, lot) => [...engine.targets].find((t) => t.quarterLot === lot);
+const isHouse = (art) => !(art instanceof FakeSprite) && art.children?.some((c) => c.houseLayer);
+const signOf = (engine) => engine.entityLayer.children.find((c) => c.quarterSign === true);
+const signWords = (engine) => signOf(engine)?.children.find((c) => c instanceof FakeText)?.text ?? null;
+const houseLinesIn = (engine) => engine.platforms.filter((p) => String(p.id).startsWith(QUARTER_HOUSE_LINE_PREFIX));
+
+let savedPixi;
+before(() => { savedPixi = globalThis.PIXI; globalThis.PIXI = testPixi; });
+after(() => { globalThis.PIXI = savedPixi; });
+beforeEach(() => _resetQuarter());
+
+function claimed(lot = 1205, opts = {}) {
+  const engine = fakeEngine(opts);
+  quarterFeature.restore(opts.saved, engine);
+  quarterFeature.onStreetEnter(block, engine);
+  if (!opts.saved) quarterFeature.runVerb(lotTarget(engine, lot), 'quarter_claim', engine);
+  return engine;
+}
+
+describe('#807 a claimed lot shows its owner\'s house by default', () => {
+  it('lot 1205, claimed by a Hominid-house owner, draws the Hominid house (the trace\'s repro)', () => {
+    const engine = claimed(1205);
+    const art = lotTarget(engine, 1205).sprite;
+    assert.ok(isHouse(art), `drew ${art?.texture?.label || 'something else'}, not the owner's house`);
+    // Unclaimed neighbours keep their For Sale meadow houses.
+    assert.match(String(lotTarget(engine, 1215).sprite.texture.label), /forsale/);
+  });
+
+  it('the owner\'s house stands its lines (a Firebog porch), the plain look none', () => {
+    const engine = claimed(1205, { home: FIREBOG });
+    assert.ok(houseLinesIn(engine).length > 0, 'the Firebog House\'s lines on the lot');
+    setLotLook(engine, { look: LOT_LOOK_PLAIN });
+    assert.deepEqual(houseLinesIn(engine), [], 'a meadow door deco has no lines');
+  });
+});
+
+describe('#807 the owner switches the lot\'s look', () => {
+  it('Lot look: Plain lot house draws the lot\'s own meadow house, Lot look: My house brings the owner\'s back', () => {
+    const engine = claimed(1205);
+    const verbs = quarterFeature.verbsFor(lotTarget(engine, 1205), engine);
+    const look = verbs.find((v) => v.id === 'quarter_look');
+    assert.equal(look.label, LOT_LOOK_TEXT.toPlain);
+    quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_look', engine);
+    const plain = lotTarget(engine, 1205).sprite;
+    assert.ok(plain instanceof FakeSprite);
+    assert.match(String(plain.texture.label), new RegExp(spotOf(1205).sprite));
+    assert.doesNotMatch(String(plain.texture.label), /forsale/);
+    assert.equal(engine.log.toasts.at(-1), LOT_LOOK_TEXT.lookPlain);
+    assert.equal(quarterFeature.verbsFor(lotTarget(engine, 1205), engine).find((v) => v.id === 'quarter_look').label, LOT_LOOK_TEXT.toOwn);
+    quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_look', engine);
+    assert.ok(isHouse(lotTarget(engine, 1205).sprite));
+  });
+
+  it('solo: the look and the name are kept with the lot in the save, and giving the lot up clears them', () => {
+    const engine = claimed(1205);
+    setLotLook(engine, { look: LOT_LOOK_PLAIN });
+    setLotLook(engine, { name: 'The Burrow' });
+    const saved = quarterFeature.save();
+    assert.deepEqual(saved, { street: TSID, lot: 1205, look: 'plain', name: 'The Burrow' });
+    _resetQuarter();
+    const again = claimed(1205, { saved });
+    assert.ok(lotTarget(again, 1205).sprite instanceof FakeSprite, 'still plain after a reload');
+    assert.equal(signWords(again), 'The Burrow\nUr');
+    quarterFeature.runVerb(lotTarget(again, 1205), 'quarter_release', again);
+    assert.equal(quarterFeature.save(), undefined);
+    quarterFeature.runVerb(lotTarget(again, 1205), 'quarter_claim', again);
+    assert.ok(isHouse(lotTarget(again, 1205).sprite), 'a new claim starts with the owner\'s house');
+    assert.equal(signWords(again), 'Ur');
+  });
+
+  it('only the owner gets the look and sign verbs', () => {
+    const engine = claimed(1205);
+    const ids = quarterFeature.verbsFor(lotTarget(engine, 1205), engine).map((v) => v.id);
+    assert.deepEqual(ids, ['quarter_visit', 'quarter_release', 'quarter_look', 'quarter_name', 'quarter_sign']);
+    assert.deepEqual(quarterFeature.verbsFor(lotTarget(engine, 1215), engine).map((v) => v.id), ['quarter_claim']);
+  });
+});
+
+describe('#807 the name sign', () => {
+  it('shows the owner\'s name by default, a lot name over it, and nothing once both are off', () => {
+    const engine = claimed(1205);
+    const sign = signOf(engine);
+    assert.ok(sign, 'a sign at the claimed lot');
+    const board = sign.children.find((c) => c instanceof FakeSprite);
+    assert.match(String(board.texture.label), new RegExp(LOT_SIGN.sprite));
+    assert.equal(board.width, LOT_SIGN.w);
+    assert.equal(signWords(engine), 'Ur');
+    const spot = spotOf(1205);
+    assert.equal(sign.x, spot.x - block.bounds.l + LOT_SIGN.dx(spot.w));
+    setLotLook(engine, { name: '  The   Burrow ' });
+    assert.equal(signWords(engine), 'The Burrow\nUr');
+    quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_sign', engine);
+    assert.equal(signWords(engine), 'The Burrow');
+    assert.equal(engine.log.toasts.at(-1), LOT_LOOK_TEXT.nameHidden);
+    setLotLook(engine, { name: '' });
+    assert.equal(signOf(engine), undefined, 'no words, no sign');
+    // Only claimed lots have one: a For Sale lot keeps its For Sale board.
+    assert.equal(engine.entityLayer.children.filter((c) => c.quarterSign === true).length, 0);
+  });
+
+  it('a filtered or overlong name is refused, as character names are, and the sign keeps its old name', () => {
+    assert.equal(lotNameProblem('The Burrow'), null);
+    assert.equal(lotNameProblem(''), null);
+    assert.equal(lotNameProblem('shit shack'), NAME_REFUSED);
+    assert.equal(lotNameProblem('x'.repeat(LOT_NAME_MAX + 1)), LOT_LOOK_TEXT.badName);
+    assert.equal(lotNameProblem('The — Burrow'), LOT_LOOK_TEXT.badName, 'no em dashes');
+    assert.equal(lotNameProblem('<b>Hi</b>'), LOT_LOOK_TEXT.badName);
+    const engine = claimed(1205);
+    setLotLook(engine, { name: 'Mossy Nook' });
+    setLotLook(engine, { name: 'fuck house' });
+    assert.equal(engine.log.toasts.at(-1), NAME_REFUSED);
+    assert.equal(signWords(engine), 'Mossy Nook\nUr');
+    assert.equal(applyLookChange({ name: 'Mossy Nook' }, { name: 'shit' }).next.name, 'Mossy Nook');
+  });
+
+  it('lotSignLines and normalizeLotLook read the site\'s fields', () => {
+    assert.deepEqual(normalizeLotLook(null), { look: 'own', showName: true, name: '' });
+    assert.deepEqual(normalizeLotLook({ look: 'plain', showName: false, name: 'The Burrow' }), { look: 'plain', showName: false, name: 'The Burrow' });
+    assert.deepEqual(lotSignLines({ owner: { id: 7, name: 'Ada' }, showName: false }), []);
+    assert.deepEqual(lotSignLines({ owner: { id: 7, name: 'Ada' }, name: 'The Burrow' }), ['The Burrow', 'Ada']);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Online: two players on the block, a fake site and a fake realtime bus */
+/* ------------------------------------------------------------------ */
+
+describe('#807 online: the owner\'s choice is seen by everyone on the block', () => {
+  let savedDoc;
+  let savedFetch;
+  let savedBoot;
+  before(() => {
+    savedDoc = globalThis.document;
+    savedFetch = globalThis.fetch;
+    savedBoot = globalThis.GRODDLE_MP_BOOT;
+    globalThis.document = { baseURI: 'https://groddle.localhost/play/online/' };
+  });
+  after(() => {
+    globalThis.document = savedDoc;
+    globalThis.fetch = savedFetch;
+    globalThis.GRODDLE_MP_BOOT = savedBoot;
+  });
+  afterEach(() => { globalThis.GRODDLE_MP_BOOT = savedBoot; });
+
+  /** The site: lot 1205 held by Ada (7), her look kept as Quarter.php keeps it. */
+  function fakeSite() {
+    const row = { lot: 1205, owner: { id: 7, name: 'Ada' }, look: 'own', showName: true, name: '' };
+    const calls = [];
+    globalThis.fetch = async (url, init = {}) => {
+      const who = Number(init.headers?.['X-Groddle-Character']) || 0;
+      const path = String(url).split('/wp-json/groddle/v1/')[1] || '';
+      calls.push(`${init.method || 'GET'} ${path} ${who}`);
+      let status = 200;
+      let data;
+      if (path === `quarter/${TSID}`) {
+        data = { street: TSID, lots: [{ lot: row.lot, owner: row.owner, house: HOMINID, style: 'firebog', look: row.look, showName: row.showName, name: row.name }], mine: who === 7 ? { street: TSID, lot: 1205 } : null };
+      } else if (path === 'quarter/look' && init.method === 'POST') {
+        const { next, why } = who === 7 ? applyLookChange(row, JSON.parse(init.body)) : { why: "You don't have a lot in the Quarter." };
+        if (why) {
+          status = 422;
+          data = { code: 'groddle_invalid', message: why };
+        } else {
+          Object.assign(row, next);
+          data = { status: 'saved', street: TSID, lot: 1205, ...next };
+        }
+      } else {
+        status = 404;
+        data = { code: 'rest_no_route' };
+      }
+      return { status, ok: status < 300, headers: { get: () => null }, json: async () => data };
+    };
+    return { row, calls };
+  }
+
+  /** The realtime server: an emote word reaches every other client on the street as 'overlay'. */
+  function fakeBus() {
+    const clients = [];
+    const make = (id) => {
+      const subs = new Map();
+      const c = {
+        me: { id },
+        sent: [],
+        on(kind, fn) { if (!subs.has(kind)) subs.set(kind, new Set()); subs.get(kind).add(fn); return () => subs.get(kind).delete(fn); },
+        send(kind, payload) { c.sent.push({ kind, payload }); return true; },
+        emote(e) {
+          if (!OVERLAY_EMOTES.includes(e)) return false;
+          c.sent.push({ kind: 'emote', e });
+          for (const o of clients) if (o !== c) for (const fn of o.subs.get('overlay') || []) fn({ id, e });
+          return true;
+        },
+        subs,
+      };
+      clients.push(c);
+      return c;
+    };
+    return { make };
+  }
+
+  const settle = () => new Promise((r) => setTimeout(r, 30));
+
+  async function player(fresh, id, name, bus) {
+    const mod = await import(`../public/js/features/quarter-feature.js?fresh=${fresh}`);
+    const client = bus.make(id);
+    globalThis.GRODDLE_MP_BOOT = { player: { id }, nonce: '0123456789' };
+    const engine = fakeEngine({ mode: 'multiplayer', client, name });
+    mod.quarterFeature.restore(undefined, engine);
+    mod.quarterFeature.onStreetEnter(block, engine);
+    await settle();
+    return { mod, engine, client };
+  }
+
+  it('the toggle round-trips through the site and a visitor sees the plain house, then the owner\'s again', async () => {
+    const site = fakeSite();
+    const bus = fakeBus();
+    const ada = await player('r807ada', 7, 'Ada', bus);
+    const bo = await player('r807bo', 8, 'Bo', bus);
+    assert.ok(isHouse(lotTarget(bo.engine, 1205).sprite), 'the visitor sees Ada\'s house by default');
+    assert.equal(signWords(bo.engine), 'Ada', 'and her name on the sign');
+    assert.deepEqual(bo.mod.quarterFeature.verbsFor(lotTarget(bo.engine, 1205), bo.engine).map((v) => v.id), ['quarter_visit']);
+
+    await ada.mod.setLotLook(ada.engine, { look: LOT_LOOK_PLAIN });
+    await settle();
+    assert.equal(site.row.look, 'plain', 'kept on the site');
+    assert.ok(ada.client.sent.some((m) => m.kind === 'emote' && m.e === QUARTER_LOT_WORD), 'told the block');
+    assert.ok(lotTarget(ada.engine, 1205).sprite instanceof FakeSprite);
+    assert.ok(lotTarget(bo.engine, 1205).sprite instanceof FakeSprite, 'the visitor sees the plain lot house');
+    assert.ok(site.calls.filter((c) => c === `GET quarter/${TSID} 8`).length >= 2, 'the visitor read the block again');
+
+    await ada.mod.setLotLook(ada.engine, { look: 'own' });
+    await settle();
+    assert.ok(isHouse(lotTarget(bo.engine, 1205).sprite), 'and the owner\'s house again');
+  });
+
+  it('a visitor reads the lot name on the sign; a filtered name never reaches the site', async () => {
+    const site = fakeSite();
+    const bus = fakeBus();
+    const ada = await player('r807ada2', 7, 'Ada', bus);
+    const bo = await player('r807bo2', 8, 'Bo', bus);
+    await ada.mod.setLotLook(ada.engine, { name: 'The Burrow' });
+    await settle();
+    assert.equal(signWords(bo.engine), 'The Burrow\nAda');
+    const posts = site.calls.filter((c) => c.startsWith('POST')).length;
+    await ada.mod.setLotLook(ada.engine, { name: 'shit shack' });
+    await settle();
+    assert.equal(site.calls.filter((c) => c.startsWith('POST')).length, posts, 'refused before asking');
+    assert.equal(ada.engine.log.toasts.at(-1), NAME_REFUSED);
+    await ada.mod.setLotLook(ada.engine, { showName: false });
+    await settle();
+    assert.equal(signWords(bo.engine), 'The Burrow');
+    // A player without the lot is refused by the site.
+    await bo.mod.setLotLook(bo.engine, { look: LOT_LOOK_PLAIN });
+    assert.equal(site.row.look, 'own');
+  });
+
+  it('the overlay word is one the server relays and the client takes', () => {
+    assert.ok(OVERLAY_EMOTES.includes(QUARTER_LOT_WORD));
+    assert.match(QUARTER_LOT_WORD, /^[a-z0-9_]{1,24}$/, 'groddle-afternoon-server hub.go wordRe');
+    assert.ok(_quarterState);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* The site                                                            */
+/* ------------------------------------------------------------------ */
+
+describe('#807 the site keeps the look with the lot (src/Quarter.php)', { skip: !HAS_SITE ? 'no site checkout' : !HAS_PHP ? 'no php' : false }, () => {
+  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Neighbours", "Quarter"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\Quarter; ${body}`]).toString());
+
+  it('the table gains look, show_name and lot_name, additive with defaults', () => {
+    const t = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8')).tables.groddle_quarter_lots;
+    assert.ok(t.includes("look varchar(8) NOT NULL DEFAULT ''"));
+    assert.ok(t.includes('show_name tinyint(1) NOT NULL DEFAULT 1'));
+    assert.ok(t.includes("lot_name varchar(32) NOT NULL DEFAULT ''"));
+  });
+
+  it('lotNameProblem refuses what the game refuses, with the same words', () => {
+    const why = (s) => php(`echo json_encode(Quarter::lotNameProblem(${JSON.stringify(s)}));`);
+    assert.equal(why('The Burrow'), null);
+    assert.equal(why(''), null);
+    assert.equal(why('shit shack'), NAME_REFUSED);
+    assert.equal(why('x'.repeat(LOT_NAME_MAX + 1)), LOT_LOOK_TEXT.badName);
+    assert.equal(why('The — Burrow'), LOT_LOOK_TEXT.badName);
+    assert.equal(why('Café du Bois'), null);
+  });
+
+  it('lookChange reads a change as the game sends it, and front carries the look', () => {
+    const change = (b) => php(`echo json_encode(Quarter::lookChange(json_decode(${JSON.stringify(JSON.stringify(b))}, true)));`);
+    assert.deepEqual(change({ look: 'plain' }), { change: { look: 'plain' }, why: null });
+    assert.deepEqual(change({ look: 'own', showName: false, name: '  The   Burrow ' }), { change: { look: '', show_name: 0, lot_name: 'The Burrow' }, why: null });
+    assert.deepEqual(change({ name: 'shit' }), { change: null, why: NAME_REFUSED });
+    assert.deepEqual(change({ look: 'fancy' }), { change: null, why: 'Not a lot look.' });
+    assert.deepEqual(change({}), { change: null, why: 'Not a lot look.' });
+    const front = php('echo json_encode(Quarter::front(1205, 7, "Ada", null, "meadow", "plain", false, "The Burrow"));');
+    assert.deepEqual(front, { lot: 1205, owner: { id: 7, name: 'Ada' }, house: null, style: 'meadow', look: 'plain', showName: false, name: 'The Burrow' });
+    // The game reads it back the same.
+    assert.deepEqual(normalizeLotLook(front), { look: 'plain', showName: false, name: 'The Burrow' });
+  });
+});

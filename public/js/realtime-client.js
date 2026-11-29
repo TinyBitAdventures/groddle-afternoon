@@ -89,7 +89,12 @@ export const EMOTES = Object.freeze(['happy', 'surprise', 'angry']);
  */
 export const LETTER_WORD_OFF = 'letter_off';
 export const LETTER_WORDS = Object.freeze([...'abcdefghijklmnopqrstuvwxyz', 'heart'].map((c) => `letter_${c}`).concat(LETTER_WORD_OFF));
-export const OVERLAY_EMOTES = Object.freeze(['eyeballing', 'eyeballing_done', ...LETTER_WORDS]);
+/**
+ * #807: 'quarter_lot', a Quarter lot's owner changed its look or name sign: every other player on the
+ * block reads the block again (features/quarter-feature.js; js/quarter-lot-look.js QUARTER_LOT_WORD).
+ * Nothing is drawn over the sender.
+ */
+export const OVERLAY_EMOTES = Object.freeze(['eyeballing', 'eyeballing_done', ...LETTER_WORDS, 'quarter_lot']);
 /**
  * G892: a skill-package word over a Glitch at work, sp_<overlay>_<seconds> (js/skill-bubbles.js
  * skillBubbleWord; players/inc_skill_packages.js 294-314). Also an 'overlay' event, never 'emoted'.

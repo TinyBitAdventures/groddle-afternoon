@@ -13,7 +13,7 @@ import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
 import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=adf2ba15';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
 import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=d0eff371';
-import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=7e402304';
+import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=7d7a2ac7';
 import {
   GAME_TELEPORTER_DECO,
   GAME_TELEPORTER_PRICE,
@@ -148,7 +148,8 @@ describe('G387 Camera Mode\'s eyeballing bubble (main.js 6853-6868, 6896-6899)',
   it('online the state rides the emote message, never as an emotion', () => {
     // G678 adds the letter words after them (tests/thornfad-letters.test.js).
     assert.deepEqual([...OVERLAY_EMOTES].slice(0, 2), ['eyeballing', 'eyeballing_done']);
-    assert.ok(OVERLAY_EMOTES.slice(2).every((e) => /^letter_/.test(e)));
+    // #807 adds quarter_lot (a Quarter lot's look changed: the block reads it again) after the letters.
+    assert.ok(OVERLAY_EMOTES.slice(2).every((e) => /^letter_/.test(e) || e === 'quarter_lot'));
     for (const e of OVERLAY_EMOTES) assert.ok(!EMOTES.includes(e));
     const client = read('js/realtime-client.js');
     // G892: overlayWord adds the skill-package words (sp_<overlay>_<seconds>, tests/skill-bubbles.test.js).
