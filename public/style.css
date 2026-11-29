@@ -175,6 +175,7 @@
   --c-sand-73: #a9a9a5;
   --c-sand-73b: #aaa69d;
   --c-sand-70: #a99f88;
+  --c-sand-61: #aaa78e; /* StreetUpgradeView street_upgrade_bg */
   --c-sand-67b: #9f967d;
   --c-sand-67: #9a948a;
   --c-sand-63: #8d8781;
@@ -7808,6 +7809,12 @@ header.top-bar + .sub { display: none; }
   background: color-mix(in srgb, var(--c-umber-48) 93%, transparent);
 }
 .award-rays {
+/* Street Upgrade! (StreetUpgradeView.as 39-40: street_upgrade_bg 0xaaa78e at .9); no kicker over its title (64). */
+.award-screen[data-kind="street_upgrade"] {
+  background: color-mix(in srgb, var(--c-sand-61) 90%, transparent);
+}
+.award-screen[data-kind="street_upgrade"] .award-kicker { display: none; }
+.award-screen[data-kind="street_upgrade"] .award-body { white-space: pre-line; }
   position: absolute;
   inset: -20%;
   background:

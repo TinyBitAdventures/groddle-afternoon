@@ -4130,8 +4130,9 @@ function enqueueAward(payload) {
     payload.iconUrl = badgeIconFor(payload.classTsid);
   }
   return queueScreen(async () => {
+  // `sound: null`: a screen with no sound of its own (Street Upgrade!: StreetUpgradeView plays none).
     const el = document.getElementById('award-screen');
-    playSound(payload.sound || soundForAward(payload.kind), { volume: 0.7 });
+    if (payload.sound !== null) playSound(payload.sound || soundForAward(payload.kind), { volume: 0.7 });
     await showAwardScreen(el, payload);
   });
 }

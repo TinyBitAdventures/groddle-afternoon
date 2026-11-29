@@ -176,6 +176,7 @@ import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, showAskRule, s
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=5ec0deee';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
+import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -1234,7 +1235,9 @@ function rebuildIfUpgraded(engine) {
   standing.upgrade = now;
   // Built while unknown, and nothing stands: it was built right (the archived street).
   if (was === now || (was == null && now === '')) return;
-  pendingReload ||= { tsid: standing.tsid, x: engine.player?.x, y: engine.player?.y, quiet: true };
+  // StreetUpgradeView: an upgrade finished here by others while you stand on the street shows its screen
+  // (inc_upgrades.js upgrades_move_players moved every player on it with change_type 'upgrade').
+  pendingReload ||= { tsid: standing.tsid, x: engine.player?.x, y: engine.player?.y, quiet: true, upgraded: upgradeChangedHere(was, now) };
 }
 
 function finishJob(engine, jobId, out, solo) {
@@ -1295,8 +1298,10 @@ function finishJob(engine, jobId, out, solo) {
       response: 'OK',
     },
   ];
-  // locations/inc_upgrades.js upgrades_move_players: reload the street once the award closes.
-  pendingReload = { tsid: engine.streetTsid, x: engine.player?.x, y: engine.player?.y };
+  // locations/inc_upgrades.js upgrades_move_players: reload the street once the award closes. Standing on the
+  // upgraded street, the reload is the upgrade's and its screen shows (StreetUpgradeView; a contributor
+  // elsewhere gets only the completion, as players off the street did: upgrades_move_players 731).
+  pendingReload = { tsid: engine.streetTsid, x: engine.player?.x, y: engine.player?.y, upgraded: job.street === engine.streetTsid };
   return { title: job.title, steps };
 }
 
@@ -1356,8 +1361,14 @@ function tickReload(engine) {
   if (document.querySelector('#award-screen:not([hidden])') || engine.busy()) return;
   const r = pendingReload;
   pendingReload = null;
+  if (engine.streetTsid !== r.tsid) return;
+  // NetController.as 1517-1519: a move with change_type 'upgrade' shows Street Upgrade! as the street reloads.
+  if (r.upgraded) {
+    engine.award?.(streetUpgradePayload(streetLabel(r.tsid)));
+    engine.setData?.('streetUpgradeScreen', r.tsid);
+  }
   // B1: a street learned late is built again where you stand, with no loading card or arrival line.
-  if (engine.streetTsid === r.tsid) engine.enter(r.tsid, { spawnX: r.x, spawnY: r.y, ...(r.quiet ? { useTransition: false, quiet: true } : {}) });
+  engine.enter(r.tsid, { spawnX: r.x, spawnY: r.y, ...(r.quiet ? { useTransition: false, quiet: true } : {}) });
 }
 
 /** players/inc_jobs.js: the script points at an incoming signpost's arrival. */
