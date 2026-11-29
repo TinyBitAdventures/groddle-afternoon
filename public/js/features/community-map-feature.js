@@ -28,6 +28,12 @@ export const communityMapFeature = {
     return { ok: false, msg: LEAVE_FROM_BANNER };
   },
 
+  // The trip home (game.js teleportHome) asks this, not travelGate: refused whether or not the
+  // practice copy owns a home.
+  homeTripGate() {
+    return communityMap() ? { ok: false, msg: LEAVE_FROM_BANNER } : null;
+  },
+
   holdQuestOffers() {
     return communityMap() ? true : null;
   },

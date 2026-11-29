@@ -4085,6 +4085,16 @@ function reconcileReplay(engine) {
 /* Start card (brand-new saves only)                                     */
 /* ------------------------------------------------------------------ */
 
+/**
+ * PURE: whether a brand-new save gets the tutorial choice on the start card. Not on a level builder
+ * play-test (?draft=) or a player's own map (?mapdraft=): those play one place in a practice copy,
+ * and the tutorial would take the player out of it into the clouds (community maps landing).
+ */
+export function wantsStartCard({ started, hadSave, param }) {
+  if (started || hadSave) return false;
+  return !param('autostart') && !param('newxp') && !param('draft') && !param('mapdraft');
+}
+
 function showStartCard(engine) {
   if (startCardShown || typeof document === 'undefined') return;
   const card = document.querySelector('#overlay .card');
@@ -4228,7 +4238,7 @@ export const newxpFeature = {
   },
 
   onStreetEnter(street, engine) {
-    if (!engine.started && !hadSave && !engine.param('autostart') && !engine.param('newxp')) showStartCard(engine);
+    if (wantsStartCard({ started: engine.started, hadSave, param: (k) => engine.param(k) })) showStartCard(engine);
     // #770: a save loaded off the island mid-island-stage waits there (pauseAway), so it is not resumed.
     if (!engine.started && hadSave && !engine.param('newxp')) pauseAway(engine, street?.tsid);
     if (!engine.started && hadSave && !engine.param('autostart') && !engine.param('newxp')
