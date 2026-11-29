@@ -355,6 +355,13 @@ export function stagePlatforms(kit, stage) {
 
 /** Step faces between neighbouring blocks: walls under the higher top (walking down passes). */
 export function stageBarriers(stage) {
+  if (stage === 'waterfall_04_wider') {
+    // #817: the art closes the floor at both ends with rock (the boulders left of the arrival, the
+    // cave wall right of the light), where the traced floor stops short of the scene's edges: a
+    // wall at each end, or a walk off one drops to the scene's empty bottom with no way back.
+    const f = HOLLOW.floor;
+    return [f[0], f.at(-1)].map(([x], i) => ({ id: `hollow_end${i}`, x, y: 0, h: HOLLOW.height, pc_perm: null }));
+  }
   const L = stageLayout(stage);
   if (!L) return [];
   const out = [];
@@ -783,7 +790,7 @@ function buildHollow(ctx) {
     height: HOLLOW.height,
     background: root,
     platforms: stagePlatforms(kit, 'waterfall_04_wider'),
-    barriers: [],
+    barriers: stageBarriers('waterfall_04_wider'),
     spawn: { ...HOLLOW.spawn },
     giant,
   };
