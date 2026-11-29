@@ -2360,8 +2360,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1090,
-  "sharp": 1087
+  "items": 1091,
+  "sharp": 1088
  },
  "imagination": {
   "total": 275,
@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4062,
+  "commits": 4065,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "new",
+    "text": "A House Radio plays your street music in your house, bought from the Vine Radio"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "new",
+    "text": "The House Radio's art, a cutting of the Vine Radio in a little vine planter"
+   },
    {
     "date": "2026-11-28",
     "kind": "improve",
@@ -2926,19 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Feat cards (Feat First, Quick on Your Feat) wait until the tutorial is over"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "Rainbow Juice, the Embiggenifying and De-Embiggenifying clouds and Alphabet Sauce are shared with everyone on the street online"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "A machine you've set down comes apart one part at a time, and its stand stays standing, as in Glitch"
    }
   ]
  },
- "tests": 1548,
+ "tests": 1550,
  "generatedAt": "2026-11-28"
 }
