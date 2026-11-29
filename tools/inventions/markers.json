@@ -537,6 +537,9 @@
     "invented: * the drawing are js/meteor-shower.js, inventions register": "meteor-shower",
     "ours: and lone shooting stars in the night sky (ours, Austin 2026-11-27; the rules": "meteor-shower"
   },
+  "public/js/features/moving-box-feature.js": {
+    "invented: * is exported for the move that comes (inventions: moving-box-ready) and nothing calls": "moving-box-ready"
+  },
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
     "remake-own: * leaves the pack stays counted: the remake's own rule (Glitch wanted all five held at": "collection-count-on-arrival"
@@ -1074,6 +1077,24 @@
   },
   "public/js/npc-glitch.js": {
     "stand-in: // Glitches showing the stand-in frame for this sheet switch to the real": "solo-stand-ins"
+  },
+  "public/js/old-house-storage.js": {
+    "invented: 'items/bag_sdb.js (art: the Storage Display Box, inventions": "old-house-furnishings",
+    "invented: * The remake's own (inventions: old-house-furnishings, old-sdb-art,": "old-house-furnishings",
+    "ours: 'Only the owner can arrange this case.', // ours: isOwner hides the": "old-house-furnishings",
+    "ours: 'Only trophies go in a trophy case.', // ours (canContain:": "old-house-furnishings",
+    "ours: 'Take the trophies out of the case first.', // ours: the case never left a house in": "old-house-furnishings",
+    "ours: 'That trophy is not in your storage.', // ours": "old-house-furnishings",
+    "ours: 'The case is full. Take one down first.', // ours: canContain just": "old-house-furnishings",
+    "ours: 1 ? 'thing' : 'things'} set out around it.`, // ours (buildVerbMessage": "old-house-furnishings",
+    "ours: Furniture tab when you Decorate your house.`, // ours": "old-house-furnishings",
+    "ours: desc: `It shows ${caseSlots(cls)} trophies.`, // ours: the files have no": "old-house-furnishings",
+    "ours: in storage. Trophies you earn wait here.', // ours": "old-house-furnishings",
+    "ours: kind of thing and keeps the rest behind it.', // ours (bag_sdb.js has": "old-house-furnishings",
+    "ours: oldSdbLabel: 'Old Storage Display Box', // ours: items/bag_sdb.js shares the 2012 box's": "old-house-furnishings",
+    "ours: onShow: 'On show', // ours: the dialog's display row has no": "old-house-furnishings",
+    "ours: the source's where it has them (file:line), ours where marked.": "old-house-furnishings",
+    "remake-own: * The remake's own (inventions: old-house-furnishings, old-sdb-art,": "old-house-furnishings"
   },
   "public/js/open-roads.js": {
     "remake-only: * One remake-only layer on top, per player: a street you have": "per-player-open-roads"
@@ -1908,6 +1929,9 @@
     "stand-in: \"Breezy, EZ Cookin' with Tiny Speck's stand-ins: store_counter, store_lamp_01, k04_table_01": "made-maps",
     "stand-in: name = 'ezc-room-stand-ins' if which == 'before' else": "made-maps",
     "stand-in: x 1640, with the street JSON of 51a268aa9d^ (the stand-ins)": "made-maps"
+  },
+  "tools/old-house-storage/build.mjs": {
+    "invented: * (inventions:": "old-sdb-art"
   },
   "tools/overlay-art/build.mjs": {
     "stand-in: // G251: the hand-drawn stand-ins swapped for the real": "hand-drawn-overlays"

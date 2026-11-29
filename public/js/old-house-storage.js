@@ -1,0 +1,375 @@
+/**
+ * The storage the 2011 houses came with (register G683; audit systems-2026-11-29 rows "Old-house
+ * storage", "Moving Box" and "Homesteader"), rules only: no Pixi, no DOM. Glitch switched all of it off
+ * with the old houses in 2012 (config_base.js:249 disable_old_pols); the remake brings it back with
+ * the old apartments and Quarter lots. Data (labels, sizes, art) is js/old-house-storage-data.js,
+ * written by tools/old-house-storage/build.mjs from GameServerJS (CC0).
+ *
+ * What Glitch had (tinyspeck/glitch-GameServerJS, CC0):
+ * - Each house came with a Trophy Case and a Cabinet, the bigger house the bigger cabinet
+ *   (locations/inc_upgrades.js 397 and 645: a house template's bag_trophycase_base and
+ *   bag_cabinet_base items are `nodelete`, kept through every upgrade). They were never sold
+ *   (base_cost 0, tags no_trade). The 2011 player wiki's House page: "Each house contains a Trophy
+ *   Case and a Cabinet", apartments with an 18-slot cabinet, tree houses 18 (research/community/raw/
+ *   glitch-strategy/w_index.php_title_House_oldid_24651.html).
+ * - A cabinet (bag_cabinet_base): open (verbs.open, the owner or a key-holder: isOwner,
+ *   acl_keys_player_has_key) sends cabinet_start with cols, rows and rows_display; canContain refuses
+ *   contraband, elements, trophies, what can't be taken and no_bag: the 2012 cabinet's rules
+ *   (bag_furniture_cabinet.js 437-444), so js/home-storage.js runs both (CABINETS).
+ * - A trophy case (bag_trophycase_base): open, for the owner only, "Arrange your trophies"; trophy_start
+ *   sends the case's width x height display (5 x 1) and the hidden Private Trophy Storage (7 x 10,
+ *   players/inc_trophies.js trophies_find_container); canContain takes only trophies (is_trophy). Its
+ *   trophies show on the case for everyone (is_public; common.js 517-520 sends its stacks;
+ *   LocationItemstackView.as placeTrophies 360-380: 50 px iconic views, slot i centred at
+ *   i x 50 - width/2 + 41 across the case, standing 7 px into its top). Moving out returned them to
+ *   the owner (inc_pols.js 200-210, 824-834).
+ * - The old Storage Display Box (bag_sdb, a wall piece): deposit and remove, one kind of thing at a
+ *   time (class_type), no selling (selling came with bag_furniture_sdb).
+ * - The Moving Box (bag_moving_box, "The ... Advanced Moving Service (GAMS) will pack up your
+ *   belongings and transfer them to your new home for you."): inc_pols.js pack_moving_boxes
+ *   1197-1291 filled boxes with everything packable in a home a player left (consume: Piggies,
+ *   Butterflies and Chickens went in as their eggs, a cabinet or display box gave what it held, the
+ *   rest went in as it was), kept them out of sight (store: apiAddHiddenStack) and set them down
+ *   200 px left of the arrival point when the player next walked into their home
+ *   (inc_houses.js houses_undo_moving_boxes 1262-1289, home.js playerEnterCallback 20-24). Unpack
+ *   ("Open 'er up", at home, for the owner) spread what it held across the floor around it
+ *   (bag_moving_box.js unpack 220-239) and the box was gone.
+ * - Homesteader (achievements/homesteader.js, "Took the big plunge and purchased first home", 400
+ *   iMG) has no conditions: the purchase granted it, outside the files that survive.
+ *
+ * The remake's own (inventions: old-house-furnishings, old-sdb-art, moving-box-ready):
+ * - A Quarter lot or an apartment is a door to its owner's home street (js/quarter.js), with no
+ *   interior of its own, so the furnishings it came with go into the owner's furniture storage, once:
+ *   with the Homesteader badge on a character's first claim (HOUSE_FURNISHINGS, the place's house type
+ *   from the wiki's table). Placed through Decorate in the house, as every piece is.
+ * - The old Storage Display Box has no art left; it wears the Storage Display Box's own frame.
+ * - Giving up a lot or an apartment leaves nothing behind (everything is in the house), so nothing
+ *   packs a Moving Box yet: packMovingBox and unpackMovingBox are here for when a move does.
+ */
+
+import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=ea9333a0';
+import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=649b111e';
+import { FURNITURE_CATALOG } from './homes-catalog.js?v=2121e6e8';
+
+export { OLD_CABINETS, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID, MOVING_BOX };
+
+export const OLD_SDB_CLASS = 'bag_sdb';
+export const MOVING_BOX_CLASS = 'bag_moving_box';
+export const HOMESTEADER = 'homesteader';
+
+/** The words, the source's where it has them (file:line), ours where marked. */
+export const OLD_STORAGE_TEXT = Object.freeze({
+  open: 'open',
+  openTip: 'Arrange your trophies', // bag_trophycase_base verbs.open tooltip
+  privateTitle: 'Private Trophy Storage', // players/inc_trophies.js:21
+  done: 'Done', // TrophyCaseDialog.as:96
+  moveHere: 'Move here', // TrophyCaseDialog.as:357
+  onShow: 'On show', // ours: the dialog's display row has no heading
+  noTrophies: 'You have no trophies in storage. Trophies you earn wait here.', // ours
+  caseFull: 'The case is full. Take one down first.', // ours: canContain just refuses
+  onlyTrophies: 'Only trophies go in a trophy case.', // ours (canContain: is_trophy)
+  notStored: 'That trophy is not in your storage.', // ours
+  emptyCase: 'Take the trophies out of the case first.', // ours: the case never left a house in Glitch
+  ownerOnly: 'Only the owner can arrange this case.', // ours: isOwner hides the verb
+  unpack: 'unpack',
+  unpackTip: "Open 'er up", // bag_moving_box.js verbs.unpack tooltip
+  unpackHome: 'You can only place Moving Boxes at home.', // bag_moving_box.js canDrop:151
+  boxDesc: 'The Advanced Moving Service will pack up your belongings and transfer them to your new home for you.', // items/bag_moving_box.js description, without the game's name
+  unpacked: (n) => `You unpacked a Moving Box: ${n} ${n === 1 ? 'thing' : 'things'} set out around it.`, // ours (buildVerbMessage "unpacked")
+  furnished: (names) => `Your new home came with ${names}. Find them in the Furniture tab when you Decorate your house.`, // ours
+  oldSdbLabel: 'Old Storage Display Box', // ours: items/bag_sdb.js shares the 2012 box's name
+  oldSdbDesc: 'A Storage Display Box from before boxes could sell: it shows off one kind of thing and keeps the rest behind it.', // ours (bag_sdb.js has none)
+});
+
+// —— Cabinets ——
+
+/** classProps width (cols), height (rows) and rows_display of each old cabinet, for js/home-storage.js CABINETS. */
+export const OLD_CABINET_DEFS = Object.freeze(Object.fromEntries(Object.entries(OLD_CABINETS).map(([cls, d]) => [cls, Object.freeze({ cols: d.cols, rows: d.rows, rowsDisplay: d.rowsDisplay })])));
+
+// —— Trophy cases ——
+
+export function isTrophyCaseClass(cls) {
+  return Object.prototype.hasOwnProperty.call(OLD_TROPHY_CASES, String(cls || ''));
+}
+
+export function isOldSdbClass(cls) {
+  return cls === OLD_SDB_CLASS;
+}
+
+/** The slots a case shows (classProps width x height: 5). */
+export function caseSlots(cls) {
+  const d = OLD_TROPHY_CASES[cls];
+  return d ? d.cols * d.rows : 0;
+}
+
+/** canContain: a trophy (is_trophy; the remake's trophies are js/home-trophies.js TROPHY_DECOR). */
+export function caseTakes(cls) {
+  return isTrophyDecor(cls);
+}
+
+/** A case's slots as saved: always caseSlots long, each null or a trophy class (a row's `trophies`). */
+export function normalizeCaseTrophies(cls, raw) {
+  const n = caseSlots(cls);
+  const list = Array.isArray(raw) ? raw : [];
+  const out = [];
+  for (let i = 0; i < n; i += 1) out.push(caseTakes(list[i]) ? String(list[i]) : null);
+  return out;
+}
+
+export function caseHasTrophies(row) {
+  return isTrophyCaseClass(row?.classTsid) && normalizeCaseTrophies(row.classTsid, row.trophies).some(Boolean);
+}
+
+/** The Private Trophy Storage: the trophies in furniture storage, [{ classTsid, count, label }] by name. */
+export function privateTrophies(decor) {
+  const storage = decor?.storage || {};
+  return Object.keys(storage)
+    .filter((c) => caseTakes(c) && Number(storage[c]) > 0)
+    .map((c) => ({ classTsid: c, count: Math.floor(Number(storage[c])), label: TROPHY_DECOR[c]?.label || c }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+function setTrophies(row, slots) {
+  if (slots.some(Boolean)) row.trophies = slots;
+  else delete row.trophies;
+}
+
+/** Puts one stored trophy on the case (in `slot`, else the first free one). Mutates decor.storage and the row. */
+export function casePut(decor, row, cls, slot = null) {
+  if (!isTrophyCaseClass(row?.classTsid)) return { ok: false, reason: 'not_case' };
+  if (!caseTakes(cls)) return { ok: false, reason: 'not_trophy', msg: OLD_STORAGE_TEXT.onlyTrophies };
+  if (!(Number(decor?.storage?.[cls]) > 0)) return { ok: false, reason: 'not_stored', msg: OLD_STORAGE_TEXT.notStored };
+  const slots = normalizeCaseTrophies(row.classTsid, row.trophies);
+  const at = Number.isInteger(slot) && slot >= 0 && slot < slots.length && !slots[slot] ? slot : slots.indexOf(null);
+  if (at < 0) return { ok: false, reason: 'full', msg: OLD_STORAGE_TEXT.caseFull };
+  slots[at] = cls;
+  decor.storage[cls] -= 1;
+  if (decor.storage[cls] <= 0) delete decor.storage[cls];
+  setTrophies(row, slots);
+  return { ok: true, slot: at, classTsid: cls };
+}
+
+/** Takes the trophy in `slot` off the case back into storage. */
+export function caseTake(decor, row, slot) {
+  if (!isTrophyCaseClass(row?.classTsid)) return { ok: false, reason: 'not_case' };
+  const slots = normalizeCaseTrophies(row.classTsid, row.trophies);
+  const cls = slots[slot];
+  if (!cls) return { ok: false, reason: 'empty' };
+  slots[slot] = null;
+  decor.storage ||= {};
+  decor.storage[cls] = (Number(decor.storage[cls]) || 0) + 1;
+  setTrophies(row, slots);
+  return { ok: true, slot, classTsid: cls };
+}
+
+/** Moves a trophy to another slot of the case (swapping with what is there). */
+export function caseMove(row, from, to) {
+  if (!isTrophyCaseClass(row?.classTsid)) return { ok: false, reason: 'not_case' };
+  const slots = normalizeCaseTrophies(row.classTsid, row.trophies);
+  if (!slots[from] || !Number.isInteger(to) || to < 0 || to >= slots.length || to === from) return { ok: false, reason: 'bad_slot' };
+  [slots[from], slots[to]] = [slots[to], slots[from]];
+  setTrophies(row, slots);
+  return { ok: true };
+}
+
+/**
+ * Where slot i's trophy stands on a case drawn `w` wide (LocationItemstackView.as placeTrophies):
+ * its 50 px icon's centre x from the case's middle, and its foot 7 px under the case's top.
+ */
+export const CASE_ICON = 50;
+export function caseTrophySpot(w, slot) {
+  return { dx: Math.round(slot * CASE_ICON - w / 2 + CASE_ICON - 9), footBelowTop: 7 };
+}
+
+// —— Decor rows (js/home-decor.js furnitureDef reads these beside the furniture catalog) ——
+
+const SDB_ART = FURNITURE_CATALOG.bag_furniture_sdb?.art;
+
+export const OLD_STORAGE_DECOR = Object.freeze({
+  ...Object.fromEntries(Object.entries(OLD_TROPHY_CASES).map(([cls, d]) => [cls, Object.freeze({
+    classTsid: cls,
+    label: d.label,
+    desc: `It shows ${caseSlots(cls)} trophies.`, // ours: the files have no description
+    baseCost: 0,
+    placementSet: Object.freeze(['wall']),
+    slot: 'wall',
+    tabletop: false,
+    canFlip: false,
+    art: Object.freeze({ ...d.art }),
+    noTrade: true,
+    source: `items/${cls}.js`,
+  })])),
+  ...Object.fromEntries(Object.entries(OLD_CABINETS).map(([cls, d]) => [cls, Object.freeze({
+    classTsid: cls,
+    label: d.label,
+    desc: d.desc || `This cabinet has ${d.cols * d.rows} slots.`, // bag_furniture_cabinet.js getDescExtras words where the file has none
+    baseCost: 0,
+    placementSet: Object.freeze(['bookshelf']),
+    slot: 'floor',
+    tabletop: false,
+    canFlip: true,
+    art: Object.freeze({ ...d.art }),
+    noTrade: true,
+    source: `items/${cls}.js`,
+  })])),
+  [OLD_SDB_CLASS]: Object.freeze({
+    classTsid: OLD_SDB_CLASS,
+    label: OLD_STORAGE_TEXT.oldSdbLabel,
+    desc: OLD_STORAGE_TEXT.oldSdbDesc,
+    baseCost: 0,
+    placementSet: Object.freeze([...OLD_SDB.placementSet]),
+    slot: 'wall',
+    tabletop: false,
+    canFlip: true,
+    art: Object.freeze({ ...(SDB_ART || { path: 'assets/sprites/furniture/bag_furniture_sdb.webp', w: 60, h: 60 }) }),
+    noTrade: true,
+    source: 'items/bag_sdb.js (art: the Storage Display Box, inventions old-sdb-art)',
+  }),
+});
+
+export function isOldStorageDecor(cls) {
+  return Object.prototype.hasOwnProperty.call(OLD_STORAGE_DECOR, String(cls || ''));
+}
+
+// —— What a claimed home came with, and Homesteader ——
+
+/**
+ * Per quarter (js/quarter.js QUARTERS ids), the trophy case and cabinet its houses came with: the
+ * house type Glitch had there, by the wiki's table (meadow homes "12, 18" slots, tree houses 18,
+ * apartments 18). Marylpole Mount Quarter is a meadow block, Mien Evoke Quarter (Bortola) a tree-house
+ * region, the two towers apartments.
+ */
+export const HOUSE_FURNISHINGS = Object.freeze({
+  MM: Object.freeze(['bag_trophycase_ok', 'bag_cabinet_ok_3_3']),
+  ME: Object.freeze(['bag_trophycase_treehouse', 'bag_cabinet_treehouse_3_3']),
+  SD: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
+  GT: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
+});
+
+export function furnishingsFor(quarterId) {
+  return HOUSE_FURNISHINGS[quarterId] || HOUSE_FURNISHINGS.MM;
+}
+
+/**
+ * The first claim's furnishings into furniture storage (mutates decor). `had` the Homesteader badge
+ * already: nothing (one set a character, however many claims). Returns the classes given.
+ */
+export function grantFurnishings(decor, quarterId, { had = false } = {}) {
+  if (had || !decor) return [];
+  decor.storage ||= {};
+  const given = [];
+  for (const cls of furnishingsFor(quarterId)) {
+    decor.storage[cls] = (Number(decor.storage[cls]) || 0) + 1;
+    given.push(cls);
+  }
+  return given;
+}
+
+export function furnishedText(classes) {
+  const names = classes.map((c) => OLD_STORAGE_DECOR[c]?.label || c);
+  const list = names.length > 1 ? `${names.slice(0, -1).map((n) => `a ${n}`).join(', ')} and a ${names[names.length - 1]}` : names.map((n) => `a ${n}`).join('');
+  return OLD_STORAGE_TEXT.furnished(list);
+}
+
+// —— The Moving Box ——
+
+/** consume: an animal goes in as its egg (insta_count 1). */
+export const PACKED_AS = Object.freeze({ npc_piggy: 'piggy_egg', npc_butterfly: 'butterfly_egg', npc_chicken: 'chicken_egg' });
+
+/** capacity 1000 stacks. */
+export const MOVING_BOX_CAPACITY = 1000;
+
+const cleanCls = (v) => String(v || '').replace(/[^a-z0-9_]/gi, '').slice(0, 64);
+const whole = (v) => {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
+/**
+ * pack_moving_boxes + consume, for one place: `stacks` the things lying there ({ classTsid, count,
+ * points? }), `pieces` its furniture rows ({ classTsid, contents?, display?, trophies? }) and `animals`
+ * the animals ({ classTsid }). A cabinet or display box gives what it held and goes in itself; a trophy
+ * case's trophies go back to storage, not the box (inc_pols.js 200-210). Returns boxes of at most
+ * MOVING_BOX_CAPACITY stacks: [{ label, items: [{ classTsid, count, points? }], furniture: { cls: n } }],
+ * and `trophies` (class -> n) for furniture storage. The label: "Moving Box from <where>".
+ */
+export function packMovingBox({ where = '', stacks = [], pieces = [], animals = [] } = {}) {
+  const items = [];
+  const furniture = {};
+  const trophies = {};
+  const put = (classTsid, count, points) => {
+    const c = cleanCls(classTsid);
+    const n = whole(count);
+    if (!c || !n) return;
+    items.push(Array.isArray(points) && points.length ? { classTsid: c, count: n, points: points.slice(0, n) } : { classTsid: c, count: n });
+  };
+  for (const s of stacks) put(s?.classTsid, s?.count, s?.points);
+  for (const a of animals) {
+    const egg = PACKED_AS[a?.classTsid];
+    if (egg) put(egg, 1);
+  }
+  for (const p of pieces) {
+    const c = cleanCls(p?.classTsid);
+    if (!c) continue;
+    for (const slot of Array.isArray(p.contents) ? p.contents : []) {
+      if (!slot) continue;
+      put(slot.classTsid, slot.count, slot.points);
+      for (const held of Array.isArray(slot.contents) ? slot.contents : []) put(held?.classTsid, held?.count, held?.points);
+    }
+    if (p.display) put(p.display.classTsid, p.display.count);
+    for (const t of Array.isArray(p.trophies) ? p.trophies : []) if (t) trophies[t] = (trophies[t] || 0) + 1;
+    furniture[c] = (furniture[c] || 0) + 1;
+  }
+  const label = `${MOVING_BOX.label}${where ? ` from ${where}` : ''}`;
+  const boxes = [];
+  // One box holds 1000 stacks; furniture rides in the first (the source's do ... while loop made as many as it took).
+  for (let i = 0; i === 0 || i < items.length; i += MOVING_BOX_CAPACITY) {
+    boxes.push({ label, items: items.slice(i, i + MOVING_BOX_CAPACITY), furniture: i === 0 ? furniture : {} });
+  }
+  const filled = boxes.filter((b) => b.items.length || Object.keys(b.furniture).length);
+  return { boxes: filled, trophies };
+}
+
+/** A saved box, cleaned: { id, label, items, furniture, x? } or null when it holds nothing. */
+export function normalizeMovingBox(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const items = (Array.isArray(raw.items) ? raw.items : []).map((s) => {
+    const c = cleanCls(s?.classTsid);
+    const n = whole(s?.count);
+    if (!c || !n) return null;
+    return Array.isArray(s.points) && s.points.length ? { classTsid: c, count: n, points: s.points.slice(0, n).map((p) => Math.max(0, Math.floor(Number(p) || 0))) } : { classTsid: c, count: n };
+  }).filter(Boolean).slice(0, MOVING_BOX_CAPACITY);
+  const furniture = {};
+  for (const [c, n] of Object.entries(raw.furniture && typeof raw.furniture === 'object' ? raw.furniture : {})) {
+    const k = cleanCls(c);
+    if (k && whole(n)) furniture[k] = whole(n);
+  }
+  if (!items.length && !Object.keys(furniture).length) return null;
+  const out = { id: cleanCls(raw.id) || 'box', label: String(raw.label || MOVING_BOX.label).slice(0, 120), items, furniture };
+  if (Number.isFinite(Number(raw.x))) out.x = Math.round(Number(raw.x));
+  return out;
+}
+
+/**
+ * houses_undo_moving_boxes: where the packed boxes go down in a home, the first 200 px left of the
+ * arrival point and each next one 200 further.
+ */
+export function movingBoxSpots(arrivalX, count) {
+  const out = [];
+  for (let i = 0; i < count; i += 1) out.push(Math.round(arrivalX) - 200 * (i + 1));
+  return out;
+}
+
+/**
+ * unpack: where each stack goes, around the box. range = max(min(200 x stacks / 10, 600), 200); the
+ * centre moves in from a wall so the spread stays 150 px clear of each end (geo l, r). `rand` 0..1.
+ * Returns [{ classTsid, count, points?, x }].
+ */
+export function unpackSpots(box, { x = 0, l = -Infinity, r = Infinity, rand = Math.random } = {}) {
+  const items = Array.isArray(box?.items) ? box.items : [];
+  const range = Math.max(Math.min(200 * items.length / 10, 600), 200);
+  let center = Math.round(x);
+  if (r - 150 < center + range) center = r - 150 - range;
+  else if (l + 150 > center - range) center = l + 150 + range;
+  return items.map((s) => ({ ...s, x: Math.round(center + (Math.floor(rand() * (2 * range + 1)) - range)) }));
+}

@@ -7812,6 +7812,71 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "old-house-furnishings",
+   "title": "A first claimed Quarter lot or apartment brings its place's 2011 Trophy Case and Cabinet into furniture storage, with the Homesteader badge",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/old-house-storage.js",
+     "symbol": "HOUSE_FURNISHINGS, grantFurnishings"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "settleHomestead"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "homeFurnish"
+    }
+   ],
+   "why": "Glitch's houses each came with a Trophy Case and a Cabinet built in (locations/inc_upgrades.js 397, 645: nodelete; base_cost 0, never sold; the 2011 wiki's House page), and Homesteader came with the purchase (achievements/homesteader.js has no conditions). A remake lot or apartment has no interior, so the pieces go to furniture storage once a character (Marylpole Mount Quarter: Ok case and OK 3x6 cabinet, a meadow home; Mien Evoke Quarter: Treehouse, Bortola's tree houses; the towers: Crap case and Crap 3x6, the apartments' 18 slots). The other styles have no source of sale. Homesteader is also granted to a character already holding a lot. Also ours: the lines the restored storage says where Glitch said nothing (a full case, only trophies, take the trophies down first, the furnishings line, the unpacked line, the On show heading) and the cases' one-line descriptions (their files have none).",
+   "ruling": "",
+   "rows": [
+    "G683"
+   ]
+  },
+  {
+   "id": "old-sdb-art",
+   "title": "The old Storage Display Box (bag_sdb) drawn with the Storage Display Box's frame, named Old Storage Display Box",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/old-house-storage.js",
+     "symbol": "OLD_STORAGE_DECOR"
+    }
+   ],
+   "why": "items/bag_sdb.js survives but its SWF (c2.glitch.bz items/2012-03/bag_sdb) is in neither tinyspeck/glitch-items nor the OGA dump. It shares the 2012 box's name, so the tray calls it the Old Storage Display Box; its description is ours (the file has none).",
+   "ruling": "",
+   "noCompare": "Tiny Speck's own Storage Display Box frame, used as it is; the old box's art is lost.",
+   "rows": [
+    "G683"
+   ]
+  },
+  {
+   "id": "moving-box-ready",
+   "title": "The Moving Box is built (pack, show at home, Unpack) but nothing packs one: no move in the remake leaves things behind",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/moving-box-feature.js",
+     "symbol": "packIntoMovingBoxes, unpackBox"
+    },
+    {
+     "file": "public/js/old-house-storage.js",
+     "symbol": "packMovingBox, unpackSpots"
+    }
+   ],
+   "why": "Glitch packed a home's things into Moving Boxes when a player left it (inc_pols.js pack_moving_boxes 1197-1291) and set them down in the new home (inc_houses.js houses_undo_moving_boxes). A remake Quarter lot or apartment is a door to the home street with nothing in it, and giving one up keeps the house, so there is nothing to pack. Ours: unpacked furniture goes back to furniture storage (not the floor), and a box has no Pick up or Drop (it only ever appears at home).",
+   "ruling": "",
+   "rows": [
+    "G683",
+    "G125"
+   ]
   }
  ]
 }

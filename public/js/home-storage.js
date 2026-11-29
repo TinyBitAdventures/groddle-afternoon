@@ -50,13 +50,18 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=7b9534f0';
 
-/** classProps width (cols), height (rows) and rows_display of each cabinet class. */
+/**
+ * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four and the
+ * 2011 houses' fourteen (items/bag_cabinet_*.js, the same open and canContain: js/old-house-storage.js).
+ */
 export const CABINETS = Object.freeze({
   bag_furniture_cabinet: Object.freeze({ cols: 4, rows: 8, rowsDisplay: 4 }),
   bag_furniture_smallcabinet: Object.freeze({ cols: 4, rows: 4, rowsDisplay: 4 }),
   bag_furniture_wallcabinet: Object.freeze({ cols: 3, rows: 3, rowsDisplay: 3 }),
   bag_furniture_largecabinet: Object.freeze({ cols: 2, rows: 3, rowsDisplay: 3 }),
+  ...OLD_CABINET_DEFS,
 });
 
 export const SDB_CLASS = 'bag_furniture_sdb';
@@ -151,7 +156,13 @@ export function isCabinetClass(cls) {
   return Object.prototype.hasOwnProperty.call(CABINETS, cls);
 }
 
+/** A Storage Display Box: the 2012 box or the old one (items/bag_sdb.js), which shows and keeps but never sells. */
 export function isSdbClass(cls) {
+  return cls === SDB_CLASS || isOldSdbClass(cls);
+}
+
+/** Whether a box class sells (set_selling_price, purchase, collect_currants are bag_furniture_sdb's alone). */
+export function sdbSells(cls) {
   return cls === SDB_CLASS;
 }
 
@@ -436,7 +447,7 @@ export function cabinetMove(slots, from, to, max = Infinity) {
 
 /** isSelling 1072-1074: something in it, selling, and a price. */
 export function sdbSelling(box) {
-  return Boolean(box?.display?.count > 0 && box.selling === true && whole(box.price) > 0);
+  return sdbSells(box?.classTsid ?? SDB_CLASS) && Boolean(box?.display?.count > 0 && box.selling === true && whole(box.price) > 0);
 }
 
 /** set_selling_price's answer (onInputBoxResponse 1081-1106): the first 7 characters' digits; null when none. */
@@ -519,6 +530,17 @@ export function sdbBuyMax(item, currants) {
 export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has = true, fits = true, online = false } = {}) {
   const T = STORAGE_TEXT;
   const v = (id, label, tooltip, enabled = true, reason = '', extra = {}) => ({ id, label, tooltip, enabled, reason, ...extra });
+  if (!sdbSells(box?.classTsid ?? SDB_CLASS)) {
+    // items/bag_sdb.js: remove and deposit, no more (a visitor sees no verb: the owner's alone).
+    if (!owner) return [];
+    const out = [];
+    if (box?.display?.count > 0) out.push(v('sdb_remove', T.remove, 'Remove an item'));
+    let dep = v('sdb_deposit', T.deposit, T.depositTip, true, '', { primary: !(box?.display?.count > 0) });
+    if (box?.display?.count > 0 && !has) dep = { ...dep, enabled: false, reason: T.noneLeft(box.display.plural || box.display.classTsid) };
+    else if (!fits) dep = { ...dep, enabled: false, reason: T.nothingFits };
+    out.push(dep);
+    return out;
+  }
   if (!owner) {
     if (sdbSelling(box)) return [v('sdb_purchase', T.purchase, T.purchaseTip, true, '', { primary: true })];
     return [v('sdb_purchase', T.purchase, T.purchaseTip, false, forSale ? '' : T.notForSale)];
@@ -552,6 +574,7 @@ export function cabinetVerbs({ canOpen = false, forSale = false } = {}) {
 /** canPickup: a cabinet or box with things in it (or currants on it) stays put. Returns the words, or ''. */
 export function storagePickupLock(row, { income = 0 } = {}) {
   if (isCabinetClass(row?.classTsid) && !cabinetEmpty(row)) return STORAGE_TEXT.emptyCabinet;
+  if (caseHasTrophies(row)) return OLD_STORAGE_TEXT.emptyCase;
   if (isSdbClass(row?.classTsid)) {
     if (row.display?.count > 0) return STORAGE_TEXT.emptySdb;
     if (whole(income) > 0) return STORAGE_TEXT.collectFirst;

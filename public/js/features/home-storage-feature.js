@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=7b946875';
+import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=8939ca10';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=abe2a149';
@@ -54,8 +54,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=1f5dc05e';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=3ea2a902';
-import { homesFeature } from './homes-feature.js?v=d56b8d13';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=4547c352';
+import { homesFeature } from './homes-feature.js?v=201c61d6';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
 import {
   SDB_PRICE_MAX,
@@ -83,16 +83,29 @@ import {
   sdbVerbs,
   setSdbPrice,
   slotsUsed,
-} from '../home-storage.js?v=17bf7f79';
+} from '../home-storage.js?v=8ba306bc';
+import {
+  CASE_ICON,
+  OLD_STORAGE_TEXT,
+  caseMove,
+  casePut,
+  caseSlots,
+  caseTake,
+  caseTrophySpot,
+  isTrophyCaseClass,
+  normalizeCaseTrophies,
+  privateTrophies,
+} from '../old-house-storage.js?v=7b9534f0';
 import {
   closeStorageWindow,
   openCabinetWindow,
+  openTrophyCaseWindow,
   openCountDialog,
   openPickDialog,
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=885503eb';
+} from '../ui/storage-windows.js?v=c744bdf4';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b37c63e0';
 import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -123,6 +136,8 @@ let wired = false;
 let last = '';
 
 const mp = (engine) => engine?.mode === 'multiplayer' && Boolean(engine.query?.('realtimeClient'));
+/** A piece this feature draws: a cabinet, a box, or (G683) a 2011 trophy case. */
+const isFeaturePiece = (cls) => isStorageClass(cls) || isTrophyCaseClass(cls);
 
 function labelOf(cls) {
   return ITEM_CATALOG[cls]?.label || furnitureDef(cls)?.label || String(cls || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -176,10 +191,10 @@ function rowsHere(engine) {
   const w = where(engine);
   if (w === 'own') {
     const s = ownState();
-    return (s.decor?.placed || []).filter((p) => isStorageClass(p.classTsid)).map((p) => ({ row: p, x: s.roomX + p.x, y: p.y, owner: true }));
+    return (s.decor?.placed || []).filter((p) => isFeaturePiece(p.classTsid)).map((p) => ({ row: p, x: s.roomX + p.x, y: p.y, owner: true }));
   }
   if (w === 'visit') {
-    return (visit.pieces || []).map(({ item }) => item).filter((p) => isStorageClass(p?.classTsid)).map((p) => ({ row: p, x: visit.roomX + Number(p.x), y: Number(p.y), owner: false }));
+    return (visit.pieces || []).map(({ item }) => item).filter((p) => isFeaturePiece(p?.classTsid)).map((p) => ({ row: p, x: visit.roomX + Number(p.x), y: Number(p.y), owner: false }));
   }
   return [];
 }
@@ -205,7 +220,7 @@ function clearDrawn(engine) {
   for (const e of drawn.values()) {
     if (e.target) engine.unregister?.(e.target);
     else if (e.box && !e.box.destroyed) e.box.destroy({ children: true });
-    for (const s of [e.tag, e.coin]) if (s && !s.destroyed) s.destroy({ children: true });
+    for (const s of [e.tag, e.coin, ...(e.trophies || [])]) if (s && !s.destroyed) s.destroy({ children: true });
   }
   drawn = new Map();
 }
@@ -244,7 +259,7 @@ function sceneKey(engine) {
   const s = ownState();
   const rows = rowsHere(engine).map(({ row, x, y }) => {
     const b = boxShown(engine, row, w === 'own');
-    return `${row.id}:${row.classTsid}:${Math.round(x)}:${Math.round(y)}:${row.upgradeId || ''}:${row.display?.count || 0}:${b ? `${b.selling}:${b.price}:${b.income}:${b.stock}` : ''}`;
+    return `${row.id}:${row.classTsid}:${Math.round(x)}:${Math.round(y)}:${row.upgradeId || ''}:${row.display?.count || 0}:${b ? `${b.selling}:${b.price}:${b.income}:${b.stock}` : ''}:${isTrophyCaseClass(row.classTsid) ? normalizeCaseTrophies(row.classTsid, row.trophies).join('/') : ''}`;
   });
   const sceneRef = w === 'own' ? homesFeature._state?.()?.scene : null;
   if (sceneRef && !sceneRef.__hstId) sceneRef.__hstId = Math.random().toString(36).slice(2);
@@ -263,10 +278,13 @@ function draw(engine) {
     const { w: bw, h } = furnitureSize(row.classTsid, row.upgradeId);
     const ceiling = def.slot === 'ceiling';
     const shown = boxShown(engine, row, owner);
-    const e = { row, owner, target: null, box: null, tag: null, coin: null, x, y };
+    const e = { row, owner, target: null, box: null, tag: null, coin: null, trophies: [], x, y };
+    // G683: a trophy case's trophies, on show to everyone (is_public), as placeTrophies stood them.
+    if (isTrophyCaseClass(row.classTsid)) e.trophies = drawCaseTrophies(engine, row, x, y, bw, h);
     // A visitor who holds no key sees a cabinet but can't select it (isSelectable: isOwner).
     const selectable = !editing && (owner || isSdbClass(row.classTsid) || visit?.key);
-    if (selectable) {
+    // G683: a trophy case only its owner arranges (bag_trophycase_base isOwner, no key).
+    if (selectable && (owner || !isTrophyCaseClass(row.classTsid))) {
       const box = new PIXI.Container();
       box.x = Math.round(x);
       box.y = Math.round(y);
@@ -289,6 +307,8 @@ function draw(engine) {
       if (isCabinetClass(row.classTsid)) {
         const d = cabinetDef(row.classTsid);
         if (owner) subtitle = `${slotsUsed(row.contents)} of ${d.capacity} slots used`;
+      } else if (isTrophyCaseClass(row.classTsid)) {
+        subtitle = `${normalizeCaseTrophies(row.classTsid, row.trophies).filter(Boolean).length} of ${caseSlots(row.classTsid)} trophies on show`;
       } else if (shown?.selling) {
         subtitle = `${shown.stock.toLocaleString('en-US')} ${pluralOf(row.display?.classTsid || shown.class)} at ${priceText(shown.price)} each`;
       } else if (row.display?.count) subtitle = `${row.display.count.toLocaleString('en-US')} ${row.display.count === 1 ? labelOf(row.display.classTsid) : pluralOf(row.display.classTsid)}`;
@@ -325,6 +345,40 @@ function draw(engine) {
   }
 }
 
+/**
+ * LocationItemstackView.as placeTrophies 360-380: each trophy's 50 px iconic view, slot i centred at
+ * i x 50 - width/2 + 41 from the case's middle and standing 7 px into its top (js/old-house-storage.js
+ * caseTrophySpot). The pack icon, fitted to the 50 px box.
+ */
+function drawCaseTrophies(engine, row, x, y, w, h) {
+  const { PIXI } = engine;
+  const out = [];
+  normalizeCaseTrophies(row.classTsid, row.trophies).forEach((cls, slot) => {
+    if (!cls) return;
+    const icon = itemIcon(cls);
+    if (!icon) return;
+    const spr = new PIXI.Sprite(textureFromUrl(icon));
+    const { dx, footBelowTop } = caseTrophySpot(w, slot);
+    spr.anchor.set(0.5);
+    const fit = () => {
+      const tw = spr.texture?.width || CASE_ICON;
+      const th = spr.texture?.height || CASE_ICON;
+      const k = Math.min(CASE_ICON / tw, CASE_ICON / th);
+      spr.width = Math.round(tw * k);
+      spr.height = Math.round(th * k);
+    };
+    fit();
+    spr.texture?.source?.once?.('update', fit);
+    spr.x = Math.round(x + dx);
+    spr.y = Math.round(y - h + footBelowTop - CASE_ICON / 2);
+    spr.zIndex = 40;
+    spr.label = `trophy-case-${row.id}-${slot}`;
+    engine.entityLayer.addChild(spr);
+    out.push(spr);
+  });
+  return out;
+}
+
 function publish(engine) {
   const w = where(engine);
   engine.setData?.('hstWhere', w === 'visit' ? `visit:${visit.owner}` : w);
@@ -334,6 +388,8 @@ function publish(engine) {
   }).join(';'));
   engine.setData?.('hstCabinet', win?.kind === 'cabinet' ? `${win.uid}:${slotsUsed(win.slots)}/${win.slots?.length || 0}` : '');
   engine.setData?.('hstWindow', storageWindowKind());
+  // G683: each trophy case here, uid:slot classes ('/'; '-' an empty slot).
+  engine.setData?.('hstCases', rowsHere(engine).filter(({ row }) => isTrophyCaseClass(row.classTsid)).map(({ row }) => `${row.id}:${normalizeCaseTrophies(row.classTsid, row.trophies).map((c) => c || '-').join('/')}`).join(';'));
   engine.setData?.('hstLast', last);
 }
 
@@ -508,6 +564,48 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
   });
   win.handle = handle;
   if (owner) refreshVisitCabinet(engine);
+  publish(engine);
+  return true;
+}
+
+// ~~ G683: a 2011 trophy case (bag_trophycase_base): its five on show and the Private Trophy Storage ~~
+
+function caseView(cls) {
+  return { label: labelOf(cls), icon: itemIcon(cls) };
+}
+
+/** trophy_start: the case's display row and the trophies kept in furniture storage, for the owner. */
+function openTrophyCase(engine, uid) {
+  const row = ownRow(uid);
+  if (!row || !isTrophyCaseClass(row.classTsid)) return false;
+  const decor = ownState().decor;
+  const state = () => ({ display: normalizeCaseTrophies(row.classTsid, row.trophies), stored: privateTrophies(decor) });
+  const after = (res) => {
+    if (!res?.ok) {
+      if (res?.msg) handle.note(res.msg, true);
+      return res;
+    }
+    last = `case:${row.id}:${normalizeCaseTrophies(row.classTsid, row.trophies).map((c) => c || '-').join('/')}`;
+    changed(engine);
+    handle.update(state());
+    return res;
+  };
+  win = { kind: 'trophycase', uid: row.id, owner: 0, cls: row.classTsid, handle: null };
+  const handle = openTrophyCaseWindow({
+    title: pieceLabel(row, furnitureDef(row.classTsid)?.label) || furnitureDef(row.classTsid)?.label || 'Trophy Case',
+    art: furnitureDef(row.classTsid)?.art?.path || '',
+    ...state(),
+    item: caseView,
+    text: OLD_STORAGE_TEXT,
+    put: (cls, slot = null) => after(casePut(decor, row, cls, slot)),
+    take: (slot) => after(caseTake(decor, row, slot)),
+    move: (from, to) => after(caseMove(row, from, to)),
+    onClose: () => {
+      if (win?.handle === handle) win = null;
+      publish(engine);
+    },
+  });
+  win.handle = handle;
   publish(engine);
   return true;
 }
@@ -1117,6 +1215,8 @@ function verbsFor(target, engine) {
     const extra = style ? [style] : [];
     if (isCabinetClass(row.classTsid)) return [...cabinetVerbs({ canOpen: true, forSale: forSale(engine, row) }), ...extra];
     if (isSdbClass(row.classTsid)) return [...sdbOwnerVerbs(engine, row), ...extra];
+    // bag_trophycase_base verbs.open: the owner only.
+    if (isTrophyCaseClass(row.classTsid)) return [{ id: 'case_open', label: OLD_STORAGE_TEXT.open, tooltip: OLD_STORAGE_TEXT.openTip, enabled: true, reason: '', primary: true }];
     return [];
   }
   const row = (visit?.pieces || []).map((p) => p.item).find((p) => Number(p?.id) === uid);
@@ -1139,6 +1239,7 @@ function runVerb(target, verbId, engine) {
   }
   if (own && (verbId === 'upgrade' || verbId === 'change_style')) return homesFeature.openPieceStyle(uid, engine), true;
   if (verbId === 'cabinet_open') return openCabinet(engine, uid, { owner: own ? 0 : visit?.owner || 0 }), true;
+  if (verbId === 'case_open') return (own ? openTrophyCase(engine, uid) : notice(engine, OLD_STORAGE_TEXT.ownerOnly, 2600)), true;
   if (verbId === 'sdb_purchase') {
     const row = (visit?.pieces || []).map((p) => p.item).find((p) => Number(p?.id) === uid);
     if (row) openStore(engine, row);
@@ -1179,6 +1280,10 @@ function qa(engine) {
     put: (cls, n, slot = null, bag = '') => cabinetPutFromPack(engine, cls, n, { slot, bag }),
     take: (slot, n) => cabinetTakeToPack(engine, slot, n),
     move: (from, to) => cabinetMoveSlot(engine, from, to),
+    // G683: a trophy case (the owner's): open it, put a stored trophy on it, take one down.
+    caseOpen: (uid) => openTrophyCase(engine, Number(uid)),
+    casePut: (cls, slot = null) => (win?.kind === 'trophycase' ? win.handle.put(cls, slot) : null),
+    caseTake: (slot) => (win?.kind === 'trophycase' ? win.handle.take(slot) : null),
     buy: (n, price = null) => {
       if (win?.kind !== 'store') return Promise.resolve('no store open');
       return Promise.resolve(buy(engine, win.uid, win.cls, n, price ?? win.handle.item().cost));

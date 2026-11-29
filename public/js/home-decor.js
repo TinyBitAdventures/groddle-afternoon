@@ -54,7 +54,8 @@ import {
 } from './homes-catalog.js?v=2121e6e8';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, normalizeContents, storagePickupLock } from './home-storage.js?v=17bf7f79';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=8ba306bc';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=7b9534f0';
 import { stackMaxOf } from './pack-slots.js?v=abe2a149';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=9da8e9f3';
 
@@ -202,7 +203,7 @@ const MAX_STORAGE_STACK = 999;
 /** A placeable class's row: furniture, a trophy (js/home-trophies.js) or the House Radio (#782, js/house-radio.js). */
 export function furnitureDef(classTsid) {
   if (classTsid === HOUSE_RADIO_CLASS) return HOUSE_RADIO_DECOR;
-  return FURNITURE_CATALOG[classTsid] || (isTrophyDecor(classTsid) ? TROPHY_DECOR[classTsid] : null);
+  return FURNITURE_CATALOG[classTsid] || (isTrophyDecor(classTsid) ? TROPHY_DECOR[classTsid] : null) || (isOldStorageDecor(classTsid) ? OLD_STORAGE_DECOR[classTsid] : null);
 }
 
 export function isFurniture(classTsid) {
@@ -462,13 +463,13 @@ function normalizePlaced(row) {
   // G1136: the plat a floor piece stands on (fitPlacements puts it there, or on the nearest plat).
   if (out.slot === 'floor' && !out.on && standingSets(classTsid).includes(row?.plat)) out.plat = row.plat;
   copyStyle(row, out);
-  if (classTsid === 'bag_furniture_sdb' && row?.display?.classTsid) {
+  if (isSdbClass(classTsid) && row?.display?.classTsid) {
     const count = Math.max(0, Math.min(SDB_COUNT_MAX, Math.floor(finite(row.display.count, 0))));
     if (count > 0) out.display = { classTsid: cleanKey(row.display.classTsid), count };
   }
   // Ticket 51 (G404, js/home-storage.js): a box's selling price, and a cabinet's slots. A save from
   // before either has none, and the box is not selling, the cabinet empty.
-  if (classTsid === 'bag_furniture_sdb') {
+  if (sdbSells(classTsid)) {
     const price = Math.floor(finite(row?.price, 0));
     if (price > 0 && price <= SDB_PRICE_MAX) out.price = price;
     if (row?.selling === true && out.display && out.price) out.selling = true;
@@ -476,6 +477,11 @@ function normalizePlaced(row) {
   if (isCabinetClass(classTsid) && Array.isArray(row?.contents) && row.contents.some(Boolean)) {
     out.contents = normalizeContents(classTsid, row.contents, (c) => stackMaxOf(c));
     if (!out.contents.some(Boolean)) delete out.contents;
+  }
+  // G683: a 2011 trophy case's trophies on show (js/old-house-storage.js).
+  if (isTrophyCaseClass(classTsid) && Array.isArray(row?.trophies)) {
+    const trophies = normalizeCaseTrophies(classTsid, row.trophies);
+    if (trophies.some(Boolean)) out.trophies = trophies;
   }
   return out;
 }
@@ -670,7 +676,7 @@ export function grantStarterKit(state) {
  */
 export function listPlaceable(state, inv = {}) {
   const out = [];
-  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), HOUSE_RADIO_DECOR]) {
+  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), HOUSE_RADIO_DECOR]) {
     const styles = storedStyles(state, def.classTsid);
     const stored = Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);
     const packed = Math.max(0, Math.floor(finite(inv?.[def.classTsid], 0)));
@@ -1210,7 +1216,7 @@ export const DISPLAY_TEXT = Object.freeze({
  * Returns null, or { reason, msg }.
  */
 export function displayRefusal(box, classTsid, { tool = false, bag = false, blocked = false } = {}) {
-  if (!box || box.classTsid !== 'bag_furniture_sdb') return { reason: 'not_box', msg: '' };
+  if (!box || !isSdbClass(box.classTsid)) return { reason: 'not_box', msg: '' };
   const cls = cleanKey(classTsid);
   if (!cls || isFurniture(cls) || tool || bag || blocked) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
   if (box.display && box.display.classTsid !== cls) return { reason: 'other_class', msg: DISPLAY_TEXT.otherClass };
@@ -1220,7 +1226,7 @@ export function displayRefusal(box, classTsid, { tool = false, bag = false, bloc
 /** Storage Display Box: deposit pack items of one class (bag_furniture_sdb). */
 export function displayDeposit(state, inv, id, classTsid, qty = 1) {
   const box = itemById(state, id);
-  if (!box || box.classTsid !== 'bag_furniture_sdb') return { ok: false, reason: 'not_box' };
+  if (!box || !isSdbClass(box.classTsid)) return { ok: false, reason: 'not_box' };
   const cls = cleanKey(classTsid);
   const n = Math.max(1, Math.floor(finite(qty, 1)));
   const refused = displayRefusal(box, cls);
