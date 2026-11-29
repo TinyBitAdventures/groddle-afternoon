@@ -877,7 +877,7 @@ export const PLACED_NORMALLY = Object.freeze(['furniture_tabledeco', 'furniture_
  * it (the shelf's item plat, items/furniture_shelf.js 387 platform_item_perm -1, as trophies use, #203);
  * Austin's call, so off until he says: with it off these pieces take only floor-standing surfaces.
  */
-export const PLACED_NORMALLY_ON_WALL_SHELVES = false;
+export const PLACED_NORMALLY_ON_WALL_SHELVES = true; // Austin 2026-11-29 (#815 calls): yes, as in Glitch
 
 /**
  * Snap a requested point to the slot rules. Positions are the foot point

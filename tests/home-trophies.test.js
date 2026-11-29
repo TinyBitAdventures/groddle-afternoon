@@ -26,16 +26,16 @@ import {
   renderOrder,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=7b946875';
+} from '../public/js/home-decor.js?v=f2d3ccb5';
 import { cabinetRefusal } from '../public/js/home-storage.js?v=17bf7f79';
-import { canSellClass } from '../public/js/home-street-mp.js?v=d84e3f18';
+import { canSellClass } from '../public/js/home-street-mp.js?v=ed596947';
 import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=a1b011ce';
 import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=f7725d29';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=abe2a149';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=932c8bcf';
-import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=31e14791';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8c9ad8d3';
+import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=53cdecd6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4624e3bd';
 import { planStreetTrophies } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { planEggTrophy } from '../public/js/seasons.js?v=5d8f545a';
 import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=05d73725';
@@ -214,12 +214,14 @@ describe('report #203: a trophy on a wall shelf (HandOfDecorator.as 960-965, 222
     assert.equal(copies(decor, inv, GEM), 1);
   });
 
-  it('table decor furniture still stands only on floor pieces (its placement sets, no wall shelf)', () => {
+  it('a Tabletop Decoration rests on a wall shelf (#815, furniture_placed_normally); a small one stays on floor pieces', () => {
     const decor = createHomeDecorState();
-    const inv = { furniture_shelf: 1, furniture_tabledeco: 1 };
+    const inv = { furniture_shelf: 1, furniture_tabledeco: 1, furniture_smalltabledeco: 1 };
     const shelf = placeFurniture(decor, inv, 'furniture_shelf', { x: 400, y: 420 }).item;
     const deco = placeFurniture(decor, inv, 'furniture_tabledeco', { x: 400, y: shelfTop(shelf) - 10 }).item;
-    assert.equal(deco.on, null);
+    assert.equal(deco.on, shelf.id);
+    const small = placeFurniture(decor, inv, 'furniture_smalltabledeco', { x: 400, y: shelfTop(shelf) - 10 }).item;
+    assert.notEqual(small.on, shelf.id);
   });
 });
 
