@@ -5,13 +5,13 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=be080d7d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b6f7f886';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=dd94cb75';
 import { createVogOverlay } from './js/vog-overlay.js?v=02f04426';
-import { createPromptStack } from './js/prompt-stack.js?v=6210067d';
+import { createPromptStack } from './js/prompt-stack.js?v=207f79d8';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=116ecc96';
 import {
@@ -144,7 +144,7 @@ import {
 } from './js/legalize-it.js?v=9baffd9d';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=ea6921ff';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=48c81480';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=5fa9e92d';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -751,7 +751,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=dd187457';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=e416ccef';
 import { bootHouseFile } from './js/house-file-loader.js?v=00f04ad3';
 import {
   ladderTopDeck,
@@ -787,7 +787,7 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=9caae575';
+} from './js/street-render.js?v=4e627eea';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -879,7 +879,7 @@ import {
   streetCardUp,
   STREET_CARD_UP,
   POL_OWNER_SIZE,
-} from './js/screen-fx.js?v=4b384615';
+} from './js/screen-fx.js?v=51bd1c93';
 import { momentMoreText } from './js/ui/moment-card.js?v=b383144f';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=8f2479a3';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -894,7 +894,7 @@ import { mountImaginationHub } from './js/ui/imagination-hub.js?v=6928c5b7';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=a3e7d2c0';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=09ce5a34';
 import {
   planTravel,
   listMapDestinations,
@@ -1136,7 +1136,7 @@ import { installHiresIcons } from './js/icon-hires.js?v=88f9576e';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=f505a3d4';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=34f36d77';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=ce5eacc7';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
@@ -1182,7 +1182,7 @@ import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows }
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=4b04c309';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=f14e1cff';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=c4b7a098';
 import * as textureUrls from './js/textures.js?v=645f0344';
@@ -15781,8 +15781,9 @@ const engine = {
    * Slash commands (features/slash-commands-feature.js, main.js doChatCommand /home, /house, /leave):
    * the Home panel's own travel. 'teleport' | 'teleport-inside' | 'inside' | 'outside' | 'return'.
    */
-  homeTravel(action) {
-    if (action === 'teleport' || action === 'teleport-inside') return teleportHome({ room: action === 'teleport-inside' ? 'interior' : 'street' });
+  homeTravel(action, { door = '' } = {}) {
+    // `door`: through a Quarter lot's front or an apartment door (features/quarter-feature.js), named on the home card.
+    if (action === 'teleport' || action === 'teleport-inside') return teleportHome({ room: action === 'teleport-inside' ? 'interior' : 'street', door });
     if (action === 'inside' || action === 'outside') return switchHomeRoom(action === 'inside' ? 'interior' : 'street');
     if (action === 'return') return returnFromHome();
     return Promise.resolve(false);
@@ -27781,7 +27782,7 @@ function instanceSourceHere(here) {
   return back?.tsid ? { tsid: back.tsid, x: back.x, y: back.y } : here;
 }
 
-async function teleportHome({ room = 'street' } = {}) {
+async function teleportHome({ room = 'street', door = '' } = {}) {
   if (!homeState.owned) {
     openHomePanel();
     return { ok: false, reason: 'not_owned' };
@@ -27817,7 +27818,7 @@ async function teleportHome({ room = 'street' } = {}) {
     fromLabel: source.label,
     fromHub: source.hubName,
     toLabel: homeState.room === 'interior' ? 'Your House' : 'Your Home Street',
-    pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior' },
+    pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}) },
     toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
@@ -28545,6 +28546,12 @@ async function travelTo(toTsid, meta = {}) {
   const arrive = meta.arrive && Number.isFinite(meta.arrive.x) && Number.isFinite(meta.arrive.y)
     ? { spawnX: meta.arrive.x, spawnY: meta.arrive.y, ...(STUCK_ARRIVAL_WAYS.includes(meta.via) ? { arrivalBy: meta.via } : {}) }
     : {};
+  // A trip's loading music (features' loadingMusic: an apartment tower's lift plays ELEVATOR_MUSIC,
+  // groups/quarter.js getConnectionData 765 / getExitConnectionData 777), looped from the trip's start
+  // and faded at its end (NetController.as 1413-1419, NCMsgHandler.as 692-695).
+  const loadingMusic = features.query('loadingMusic', currentStreetTsid, plan.toTsid, engine);
+  const stopLoadingMusic = loadingMusic ? engine.playCue(loadingMusic, { loop: true, volume: 0.5 }) : null;
+  if (loadingMusic) setCanvasData('loadingMusic', loadingMusic);
   try {
     await enterStreetWithTransition(plan.toTsid, arrive);
   } catch (err) {
@@ -28553,6 +28560,8 @@ async function travelTo(toTsid, meta = {}) {
     console.warn('travel', err);
     if (!err?.said) toast(tripFailedLine(plan.label || meta.label || 'that street'), 4000);
     return { ok: false, reason: 'load_failed' };
+  } finally {
+    stopLoadingMusic?.then((stop) => stop?.());
   }
   if (player) floatText(player.x, player.y - 80, '✦ ' + (meta.label || plan.label), 0xc9a0ff);
   pushActivity(`Arrived: ${plan.label || meta.label || plan.toTsid}`);
@@ -28781,8 +28790,13 @@ function openSignpostArmsMenu(hit, at, { keys = false } = {}) {
   const quarter = view.signQuarter?.blocks > 1 ? view.signQuarter : null;
   const rows = signpostArmRows((view.signBoards || []).map((board) => ({ board })), {
     inGame: (board) => Boolean(pickConnection({ connects: [board.connection] }, avail)),
-    // G1186: a block reads its number (showQuarters: "1100"), the tip its whole name.
-    label: (board) => (quarter && board.menuLabel) || signBoardLabel(board),
+    // G1186: a block reads its number (showQuarters: "1100"), the tip its whole name. An apartment
+    // tower's lift notes how many of a floor's doors are for sale (features' liftArmNote).
+    label: (board) => {
+      const name = (quarter && board.menuLabel) || signBoardLabel(board);
+      const note = view.signDeco ? features.query('liftArmNote', board.connection?.tsid, engine) : null;
+      return note ? `${name} (${note})` : name;
+    },
     tip: quarter ? (board) => `Go to ${signBoardLabel(board)}` : undefined,
     notInGame: ROAD_NOT_IN_GAME,
   });

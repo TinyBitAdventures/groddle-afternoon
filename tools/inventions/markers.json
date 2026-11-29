@@ -590,6 +590,7 @@
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): an arm": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature): to the block of": "home-quarter-arm",
+    "ours: * doors are for sale (ours; Glitch's lift listed the floors only,": "tower-apartments",
     "remake-own: lots (register G1186; rules, sources and the remake's choices": "shared-quarter-lots"
   },
   "public/js/features/quest-instances-feature.js": {
@@ -1193,25 +1194,35 @@
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",
     "invented: * Evoke's own art made flat (composeBlockBase; inventions:": "bortola-quarter-block",
     "invented: * The remake's own (inventions:": "shared-quarter-lots",
+    "invented: * The remake's own (inventions: tower-apartments): an apartment is a door to": "tower-apartments",
     "invented: * right, opposite Back to Ur (inventions:": "home-quarter-arm",
     "made-up: - Solo: your own lot and the For Sale houses, no made-up": "shared-quarter-lots",
     "ours: 'Someone else has just claimed that lot.', // ours": "shared-quarter-lots",
     "ours: 'The Quarter can not be reached right now.', // ours": "shared-quarter-lots",
     "ours: (name, label) => `${name}'s lot, ${label}`, // ours": "home-quarter-arm",
+    "ours: * An apartment's words where a lot's differ (ours; Glitch's own were \"Purchase location for": "tower-apartments",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27): for the owner's lot ({": "home-quarter-arm",
     "ours: * takes (ours: no Bortola quarter template": "bortola-quarter-block",
     "ours: // The home street's quarter arm (ours): its verb and tip, the arm's words being the": "home-quarter-arm",
+    "ours: The lift's note on a floor (ours): \"3 for sale\", \"none for sale\", or '' when not": "tower-apartments",
     "ours: a moment, the Quarter is still answering.', // ours": "shared-quarter-lots",
     "ours: armVerb: (label) => `Go to ${label}`, // ours": "home-quarter-arm",
+    "ours: claimVerb: 'Claim this apartment', // ours": "tower-apartments",
     "ours: claimVerb: 'Claim this lot', // ours (Glitch: \"Purchase location for N": "shared-quarter-lots",
+    "ours: else has just claimed that apartment.', // ours": "tower-apartments",
     "ours: for sale! It is free, one lot per player.', // ours": "shared-quarter-lots",
     "ours: gave up ${label}. It is for sale again.`, // ours": "shared-quarter-lots",
+    "ours: giveUpVerb: 'Give up this apartment', // ours": "tower-apartments",
     "ours: giveUpVerb: 'Give up this lot', // ours": "shared-quarter-lots",
     "ours: homeVerb: 'Go to your home street', // ours": "shared-quarter-lots",
     "ours: noHome: 'You need a home street first.', // ours (groddle-afternoon-site Neighbours": "shared-quarter-lots",
     "ours: none: \"You don't have a lot in the Quarter.\", // ours": "shared-quarter-lots",
+    "ours: none: \"You don't have an apartment here.\", // ours": "tower-apartments",
+    "ours: per player: a Quarter lot or an apartment.', // ours": "tower-apartments",
+    "ours: yours! Its door leads to your home street.`, // ours": "tower-apartments",
     "ours: yours! Its front leads to your home street.`, // ours": "shared-quarter-lots",
-    "remake-own: * The remake's own (inventions:": "shared-quarter-lots"
+    "remake-own: * The remake's own (inventions:": "shared-quarter-lots",
+    "remake-own: * The remake's own (inventions: tower-apartments): an apartment is": "tower-apartments"
   },
   "public/js/quest-armed.js": {
     "ours: * Here the row says the first half is done (ours: Glitch's log had no such line) and its bar": "order-gated-quest-rows",
@@ -1326,7 +1337,8 @@
     "stand-in: /** The opt-in stand-in Glitches (?companions=1|0, remembered): a solo": "solo-stand-ins"
   },
   "public/js/screen-fx.js": {
-    "invented: * been up its reading time (invention loading-card-min-hold, Austin 2026-11-18, cut": "loading-card-min-hold"
+    "invented: * been up its reading time (invention loading-card-min-hold, Austin 2026-11-18, cut": "loading-card-min-hold",
+    "ours: * \"(Your Home Street)\" (ours: the door leads to the owner's home": "tower-apartments"
   },
   "public/js/screen-queue.js": {
     "remake-own: * The remake's own gates, after the client's (UI audit 2026-10-29,": "ours-screen-queue"
@@ -1528,6 +1540,9 @@
   },
   "public/js/tower-challenge-rooms.js": {
     "no-source: size: 'Remake: 2600 wide, 2100 above y 0 (no source bounds survive); the archived arrival y -1701": "ours-tower-challenge-rooms"
+  },
+  "public/js/tower-floors.js": {
+    "ours: own leftovers stay as the panorama shows them (ours: a reopened derelict": "tower-apartments"
   },
   "public/js/tower-rooms.js": {
     "ours: * floor platforms follow this edge; so do ours.": "ours-tower-rooms"

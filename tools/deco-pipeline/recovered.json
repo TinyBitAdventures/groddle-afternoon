@@ -1380,6 +1380,26 @@
    ],
    "png_sha": "752f4a107361b47d"
   },
+  "door_asset_apartment_pol": {
+   "swf": "bundle:bldg_int_apt.swf#door_asset_apartment_pol",
+   "swf_sha": "94baeb5b66c85686",
+   "stage": [
+    140.2,
+    195.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the apartment door on a reopened tower floor (js/quarter.js apartments)",
+   "png": [
+    281,
+    390
+   ],
+   "png_sha": "824ba3b767905e03"
+  },
   "door_asset_caveentrance": {
    "swf": "bundle:zutto1.swf#door_asset_caveentrance",
    "swf_sha": "910abb7875b6e9f8",

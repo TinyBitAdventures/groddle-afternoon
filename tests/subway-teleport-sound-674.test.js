@@ -25,7 +25,7 @@ import { tripSound } from '../public/js/street-trip.js?v=04c3258c';
 import { SILENT_THEME, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=519413d1';
 import { CAR_TSID, FARE, STATIONS, carStreet, stationStreet } from '../public/js/subway.js?v=ea6921ff';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=02dcf4b8';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=97454344';
 import { FakeEl, page } from './social-fake-dom.js';
 
 FakeEl.prototype.appendChild ||= function appendChild(k) {

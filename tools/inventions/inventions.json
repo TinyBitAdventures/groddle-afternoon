@@ -5968,6 +5968,40 @@
    ]
   },
   {
+   "id": "tower-apartments",
+   "title": "Apartments: Sabudana Drama Towers and Gregarious Towers reopened, each floor eight claimable apartment doors leading to the owner's home street",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "apartmentQuarter, APARTMENT_SLOTS, apartmentLots, apartmentDoorDecos"
+    },
+    {
+     "file": "public/js/tower-floors.js",
+     "symbol": "apartmentTowerLayout, towerFloorDoorSpots"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "apartmentView, liftArmNote"
+    },
+    {
+     "file": "public/js/features/tower-floors-feature.js",
+     "symbol": "towerLoadingMusic"
+    },
+    {
+     "file": "tools/deco-pipeline/door-plates.py"
+    }
+   ],
+   "why": "Glitch's 2011 apartments were quarters laid out as tower floors (groups/quarter.js 450-487: '<Name>, floor <y>', homes '<y>## <Name>'), one home per player, house or apartment (inc_pols.js pols_canBuy 31-35); every interior and hall template is lost. Kept Glitch's: the floor and home names, the live hall's eight doors at its fixed bays and their numbers by tens with the lift's slot left out (Louise Pasture Villa's 2011 picture: 110-140, 160-190), door_asset_apartment_pol with its For Sale plaque while unsold (DoorView.as 228-232) and its number in its own digits (its showNumber, 233-235), ELEVATOR_MUSIC over lift moves (quarter.js getConnectionData 765, getExitConnectionData 777), one home across lots and apartments. Ours: an apartment is a door to the owner's home street (no apartment interior, as a Quarter lot's front), free (Glitch: 1,500 currants and papers), the reopened halls keep their 2012 derelict dressing away from the door fronts, the lift's menu notes how many doors a floor has for sale, and the home card names the door it went through ('Entering 240 Gregarious Towers', as Glitch's card named the quarter house).",
+   "ruling": "Austin 2026-11-29: the plan's four picks: an apartment is a door to your home (like a Quarter lot), free, two towers first (Sabudana Drama and Gregarious; Hauki Seeks Manor, Egret Taun and Hakusan Heaps stay abandoned, opening more a data entry), one lot across quarters and apartments",
+   "noCompare": "Tiny Speck's own apartment door and hall decos; nothing new was drawn.",
+   "rows": [
+    "G144",
+    "G1186"
+   ]
+  },
+  {
    "id": "bortola-quarter-block",
    "title": "Mien Evoke Quarter, 1100 block: a Bortola block street composed from Mien Evoke's own art on one flat floor",
    "kind": "placement",

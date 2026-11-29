@@ -1,5 +1,31 @@
 {
  "decos": {
+  "door_asset_apartment_pol": {
+   "forsale": "door_asset_apartment_pol__forsale@1.5x.webp",
+   "forsale_bytes": 87028,
+   "forsale_lossless": false,
+   "forsale_sha": "df6b83c91670a743",
+   "nosign_sha": "80c4316a799a8fa5",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "34806303a3bac4e0",
+   "rest_diff": 1.615,
+   "sign_box": [
+    75,
+    197,
+    221,
+    324
+   ],
+   "sign_diff": 27.99,
+   "size2": [
+    281,
+    390
+   ],
+   "src_sha": "824ba3b767905e03",
+   "swf_sha": "94baeb5b66c85686"
+  },
   "door_asset_house_large_01": {
    "forsale": "door_asset_house_large_01__forsale.webp",
    "forsale_bytes": 63694,

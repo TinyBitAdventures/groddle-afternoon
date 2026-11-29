@@ -8,6 +8,11 @@
  * - for sale: the lot's meadow house deco with its For Sale sign (door-sign-art.js, the deco's
  *   `sign` clip, DoorView.as 228-232) and its number, and "Claim this lot" (free, one each).
  *
+ * - an apartment (Austin 2026-11-29; an apartment floor, js/quarter.js apartment quarters): the
+ *   floor's own door decos (tools/build-tower-floors.mjs: the door, its For Sale plaque over it and
+ *   its number in the door's digits, behind the hall's props); claimed hides the plaque, and the
+ *   door takes you, or a visitor, to the owner's home street as a lot's front does.
+ *
  * Online the claims are everyone's: the realtime server (groddle-afternoon-server quarter.go)
  * checks a claim and asks the site (src/Quarter.php), which keeps it; every player on the block
  * hears `quarter_lots` and reads the owners from the site (GET groddle/v1/quarter/<tsid>).
@@ -25,22 +30,26 @@
  */
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
-import { doorSaleArt } from '../door-sign-art.js?v=69daffff';
+import { doorSaleArt } from '../door-sign-art.js?v=579bfc10';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=645f0344';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=bb25d579';
-import { STREET_GROUND_Y, homesFeature, houseContainer } from './homes-feature.js?v=ab6945fa';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9caae575';
+import { STREET_GROUND_Y, homesFeature, houseContainer } from './homes-feature.js?v=7f8ac60f';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4e627eea';
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import {
   QUARTER_TEXT,
+  blockLots,
   blockOf,
   homeArm,
   isQuarterLot,
+  apartmentQuarterAt,
+  isApartmentStreet,
+  liftFloorNote,
   isQuarterTsid,
   judgeClaim,
   lotName,
@@ -50,8 +59,9 @@ import {
   normalizeHeld,
   normalizeLots,
   normalizeQuarterSlice,
+  quarterTextFor,
   refusalText,
-} from '../quarter.js?v=1f3a7f5a';
+} from '../quarter.js?v=548ac5a9';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -252,6 +262,55 @@ function lotView(engine, at) {
   return view;
 }
 
+/**
+ * An apartment door (an apartment floor's `apt_door_<lot>` deco, with `apt_sale_<lot>` over it):
+ * the For Sale plaque shows while nobody holds it (DoorView.as 228-232). The street's decos are
+ * never touched otherwise (their layer is colour-baked, and a glow rim inside it broke the bake):
+ * the target is an unseen copy of the door on the entity layer, over the deco, whose rim glows.
+ */
+function apartmentView(engine, at) {
+  const { PIXI } = engine;
+  const row = lots.get(at.lot) || null;
+  const sale = engine.decoViews?.get?.(`apt_sale_${at.lot}`) || null;
+  if (sale && !sale.destroyed) sale.visible = !row;
+  const T = quarterTextFor(engine.street?.tsid);
+  const B = engine.street?.bounds || { l: 0, t: 0 };
+  const tex = textureFromUrl(`${DECO_BASE}${at.sprite}.png`);
+  const hit = new PIXI.Sprite(tex);
+  anchorBottomCentre(hit, 'deco');
+  const fit = () => {
+    if (hit.destroyed) return;
+    hit.width = at.w;
+    hit.height = at.h;
+  };
+  fit();
+  if (tex.source && !isLoaded(tex.source)) onLoaded(tex.source, fit);
+  hit.alpha = 0;
+  hit.x = at.x - B.l;
+  hit.y = at.y - B.t;
+  hit.zIndex = HOUSE_Z;
+  hit._worldHitW = at.w;
+  hit._worldHitH = at.h;
+  engine.entityLayer.addChild(hit);
+  const view = { spot: at, row, art: hit, plate: null, target: null };
+  view.target = engine.register({
+    classId: 'quarter_lot',
+    featureId: QUARTER_FEATURE_ID,
+    label: lotName(at.lot, engine.street?.tsid),
+    subtitle: row ? T.owned(row.owner.name) : T.forSale,
+    sprite: hit,
+    quarterLot: at.lot,
+  });
+  views.push(view);
+  return view;
+}
+
+/** QA: the apartment doors as drawn, "<lot>:sale|owned" (canvas data quarterDoors). */
+function doorsKey(engine) {
+  const deco = engine.decoViews;
+  return (engine.street?.quarter?.lots || []).map((at) => `${at.lot}:${deco?.get?.(`apt_sale_${at.lot}`)?.visible === false ? 'owned' : 'sale'}`).join(',');
+}
+
 /** The house lines the lots being drawn add (lotView), set into the street's lines when the block is drawn. */
 let houseLinesNow = [];
 
@@ -261,9 +320,11 @@ function draw(engine) {
   clearViews(engine);
   if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
   houseLinesNow = [];
-  for (const spot of street.quarter.lots || []) lotView(engine, spot);
+  const apartment = isApartmentStreet(street.tsid);
+  for (const spot of street.quarter.lots || []) (apartment ? apartmentView : lotView)(engine, spot);
   setHouseLines(engine, houseLinesNow);
   houseLinesNow = [];
+  if (apartment) engine.setData?.('quarterDoors', doorsKey(engine));
   publish(engine);
 }
 
@@ -328,16 +389,53 @@ function ensureOnline(engine) {
     if (msg?.status === 'settled') {
       const lot = Number(msg.lot) || 0;
       const name = lotName(lot, street);
-      tell(engine, msg.t === 'quarter_released' ? QUARTER_TEXT.released(name) : QUARTER_TEXT.claimed(name));
+      const T = quarterTextFor(street);
+      tell(engine, msg.t === 'quarter_released' ? T.released(name) : T.claimed(name));
       refresh(engine, { force: true });
     } else {
-      tell(engine, msg?.text || refusalText(msg?.why));
+      tell(engine, msg?.text || refusalText(msg?.why, street));
       if (msg?.why === 'taken' || msg?.why === 'have') refresh(engine, { force: true });
     }
   };
   listen('quarter_claimed', answered);
   listen('quarter_released', answered);
   return online;
+}
+
+/* ------------------------------------------------------------------ */
+/* The lift: which floors have doors for sale                          */
+/* ------------------------------------------------------------------ */
+
+/** Online: apartments for sale per floor (G tsid -> { free, at }), from the site's block answers. */
+const floorFree = new Map();
+const FLOOR_FREE_GAP_MS = 20000;
+
+/** Online, in an apartment tower's lobby or on a floor: ask the site for each floor's owners (at most every 20 s a floor). */
+function refreshTowerFloors(engine) {
+  const q = apartmentQuarterAt(engine.street?.tsid);
+  if (!q || !online) return;
+  const now = Date.now();
+  for (const b of q.blocks) {
+    const had = floorFree.get(b.tsid);
+    if (had && now - had.at < FLOOR_FREE_GAP_MS) continue;
+    floorFree.set(b.tsid, { free: had?.free ?? null, at: now });
+    online.account.quarter(b.tsid).then((answer) => {
+      const taken = normalizeLots(answer?.lots, blockLots(b)).size;
+      floorFree.set(b.tsid, { free: Math.max(0, blockLots(b).length - taken), at: Date.now() });
+    }).catch(() => {});
+  }
+}
+
+/** Apartments for sale on a floor, or null when not known (solo: all but your own). */
+function freeOnFloor(engine, tsid) {
+  const block = blockOf(tsid);
+  if (!block || !apartmentQuarterAt(tsid)) return null;
+  const all = blockLots(block).length;
+  if (!multiplayer(engine)) return all - (blockOf(slice.street) === block && slice.lot ? 1 : 0);
+  // The floor you stand on reads the table drawn now.
+  if (blockOf(engine.street?.tsid) === block && fetchedAt) return all - lots.size;
+  const row = floorFree.get(block.tsid);
+  return Number.isInteger(row?.free) ? row.free : null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -358,14 +456,14 @@ function claimWhy(engine, lot) {
 
 function claim(engine, lot) {
   const why = claimWhy(engine, lot);
-  if (why) return tell(engine, refusalText(why));
+  if (why) return tell(engine, refusalText(why, engine.street?.tsid));
   const street = engine.street?.tsid;
   if (!multiplayer(engine)) {
     slice = { street: blockOf(street).tsid, lot };
     lots = soloLots(engine);
     engine.save?.();
     draw(engine);
-    return tell(engine, QUARTER_TEXT.claimed(lotName(lot, street)));
+    return tell(engine, quarterTextFor(street).claimed(lotName(lot, street)));
   }
   if (!ensureOnline(engine)) return tell(engine, QUARTER_TEXT.off);
   if (pending) return tell(engine, QUARTER_TEXT.busy);
@@ -377,7 +475,7 @@ function claim(engine, lot) {
 
 function release(engine) {
   const lot = lotOf(lots, myId(engine));
-  if (!lot) return tell(engine, QUARTER_TEXT.none);
+  if (!lot) return tell(engine, quarterTextFor(engine.street?.tsid).none);
   const street = engine.street?.tsid;
   if (!multiplayer(engine)) {
     slice = { street: '', lot: 0 };
@@ -394,14 +492,18 @@ function release(engine) {
   return true;
 }
 
-/** The front's click: the owner's home street through the visit (G328), or your own home. */
-function visit(engine, row) {
+/**
+ * The front's click: the owner's home street through the visit (G328), or your own home; the home
+ * card names the lot or apartment it went through ("Entering 240 Gregarious Towers").
+ */
+function visit(engine, row, lot = 0) {
   if (!row) return false;
+  const door = lot ? lotName(lot, engine.street?.tsid) : '';
   if (!multiplayer(engine) || row.owner.id === myId(engine)) {
-    engine.homeTravel?.('teleport');
+    engine.homeTravel?.('teleport', { door });
     return true;
   }
-  if (engine.query?.('visitHome', row.owner.id, row.owner.name, engine) == null) tell(engine, QUARTER_TEXT.off);
+  if (engine.query?.('visitHome', row.owner.id, row.owner.name, engine, { door }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -516,6 +618,15 @@ function tickSoloArm(engine) {
 export const quarterFeature = {
   id: QUARTER_FEATURE_ID,
 
+  /**
+   * The lift's menu (game.js openSignpostArmsMenu): an apartment floor's row says how many of its
+   * doors are for sale (ours; Glitch's lift listed the floors only, LocationSelectorDialog.as).
+   */
+  liftArmNote(tsid, engine) {
+    const note = liftFloorNote(freeOnFloor(engine, tsid));
+    return note || null;
+  },
+
   /** home-street-mp-feature's quarter arm: go to the owner's lot ({ street, lot }). */
   quarterGo(heldRow, engine) {
     if (!homeArm(heldRow)) return null;
@@ -536,6 +647,11 @@ export const quarterFeature = {
     generation += 1;
     clearViews(engine);
     pending = '';
+    // An apartment tower's lobby or floor: the lift's notes ask the site for every floor.
+    if (multiplayer(engine) && apartmentQuarterAt(street?.tsid)) {
+      ensureOnline(engine);
+      refreshTowerFloors(engine);
+    }
     if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
     // QA: &quarterlot=<lot> claims that lot (solo) before the block is drawn.
     const want = Number(engine.param?.('quarterlot'));
@@ -581,14 +697,15 @@ export const quarterFeature = {
     const lot = target?.quarterLot;
     if (!lot) return [];
     const row = lots.get(lot);
+    const T = quarterTextFor(engine.street?.tsid);
     if (!row) {
       const why = claimWhy(engine, lot);
-      return [{ id: 'quarter_claim', label: QUARTER_TEXT.claimVerb, tooltip: QUARTER_TEXT.claimTip, enabled: !why && !pending, reason: why ? refusalText(why) : '', durationMs: 0 }];
+      return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip, enabled: !why && !pending, reason: why ? refusalText(why, engine.street?.tsid) : '', durationMs: 0 }];
     }
     if (row.owner.id === myId(engine)) {
       return [
-        { id: 'quarter_visit', label: QUARTER_TEXT.homeVerb, tooltip: QUARTER_TEXT.homeVerb, enabled: true, durationMs: 0 },
-        { id: 'quarter_release', label: QUARTER_TEXT.giveUpVerb, tooltip: QUARTER_TEXT.giveUpVerb, enabled: !pending, durationMs: 0 },
+        { id: 'quarter_visit', label: T.homeVerb, tooltip: T.homeVerb, enabled: true, durationMs: 0 },
+        { id: 'quarter_release', label: T.giveUpVerb, tooltip: T.giveUpVerb, enabled: !pending, durationMs: 0 },
       ];
     }
     // The player menu's verb for another player (InteractionMenuController.as 622-628).
@@ -604,7 +721,7 @@ export const quarterFeature = {
     if (!lot) return false;
     if (verbId === 'quarter_claim') return claim(engine, lot) || true;
     if (verbId === 'quarter_release') return release(engine) || true;
-    if (verbId === 'quarter_visit') return visit(engine, lots.get(lot));
+    if (verbId === 'quarter_visit') return visit(engine, lots.get(lot), lot);
     return false;
   },
 };
@@ -618,6 +735,7 @@ export function _resetQuarter() {
   slice = normalizeQuarterSlice(null);
   lots = new Map();
   views = [];
+  floorFree.clear();
   online = null;
   pending = '';
   last = '';

@@ -13,7 +13,7 @@
 import { drawnDoorStyle } from './doors.js?v=c5d2fa14';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=645f0344';
 import { doorLockArt } from './door-lock-art.js?v=e656851c';
-import { doorSaleArt } from './door-sign-art.js?v=69daffff';
+import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
 import { anchorBottomCentre } from './sprite-feet.js?v=532ee1e2';
 
 export const DOOR_DECO_BASE = 'assets/decos/groddle/';

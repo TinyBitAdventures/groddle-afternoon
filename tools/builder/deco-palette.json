@@ -1,4 +1,4 @@
-{"format":"groddle-deco-palette/1","count":2995,"decos":[
+{"format":"groddle-deco-palette/1","count":2996,"decos":[
 {"name":"Brain_stem_large","bytes":81734,"w":1580,"h":916,"l":0.451,"s":0.402,"hue":[0,0,0,0,0,0.084,0.915,0,0,0,0,0],"cover":0.116},
 {"name":"Brain_stem_single","bytes":24482,"w":954,"h":510,"l":0.46,"s":0.289,"hue":[0,0,0,0,0,0.279,0.721,0,0,0,0,0],"cover":0.024},
 {"name":"Brain_stem_single_blur","bytes":15950,"w":954,"h":510,"l":0.455,"s":0.265,"hue":[0,0,0,0,0,0.385,0.615,0,0,0,0,0],"cover":0.024},
@@ -1010,6 +1010,7 @@
 {"name":"door_asset_apartment_door_lock","bytes":19806,"w":326,"h":386,"l":0.224,"s":0.384,"hue":[0.082,0.883,0.003,0.001,0.012,0.005,0.001,0.004,0.008,0,0.001,0.002],"cover":0.798},
 {"name":"door_asset_apartment_hall_right","bytes":19096,"w":202,"h":560,"l":0.264,"s":0.318,"hue":[0.015,0.98,0.005,0,0,0,0,0,0,0,0,0],"cover":0.788},
 {"name":"door_asset_apartment_lobby","bytes":12986,"w":166,"h":500,"l":0.197,"s":0.36,"hue":[0.02,0.978,0.002,0,0,0,0,0,0,0,0,0],"cover":0.773},
+{"name":"door_asset_apartment_pol","bytes":55534,"w":281,"h":390,"l":0.217,"s":0.367,"hue":[0.011,0.988,0.001,0,0,0,0,0,0,0,0,0],"cover":0.906},
 {"name":"door_asset_apartment_room_interior","bytes":15736,"w":172,"h":514,"l":0.227,"s":0.329,"hue":[0.008,0.988,0.004,0,0,0,0,0,0,0,0,0],"cover":0.804},
 {"name":"door_asset_bottletree","bytes":3152,"w":112,"h":126,"l":0.185,"s":0.445,"hue":[0.939,0.058,0.003,0,0,0,0,0,0,0,0,0],"cover":0.845},
 {"name":"door_asset_bottletree_centered","bytes":20662,"w":382,"h":452,"l":0.191,"s":0.61,"hue":[0.931,0.056,0.002,0,0.004,0,0,0,0.004,0,0.001,0],"cover":0.794},

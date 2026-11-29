@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=3751f601';
-import { polVisitLine } from '../public/js/screen-fx.js?v=4b384615';
+import { polVisitLine } from '../public/js/screen-fx.js?v=51bd1c93';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const MIN = 60000;
@@ -49,7 +49,8 @@ describe('each home room remembers its own visits', () => {
   it('the visit\'s loading card shows it, and the slice saves it', () => {
     const src = readFileSync(join(GAME_DIR, 'public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(src, /const seen = quiet \? null : homeVisitSeen\(slice, homeVisitKey\(visit\.owner, room, built\.floor\)\);/);
-    assert.match(src, /ownerName: visit\.name, \.\.\.\(seen \? \{ visit: seen \} : \{\}\) \}/);
+    // (and the door it came through, apartments 2026-11-29: "Entering 240 Gregarious Towers")
+    assert.match(src, /ownerName: visit\.name, \.\.\.\(seen \? \{ visit: seen \} : \{\}\)(, \.\.\.\(through \? \{ door: through \} : \{\}\))? \}/);
     assert.match(src, /visits: s\.visits \|\| \{\} \};/);
   });
 });

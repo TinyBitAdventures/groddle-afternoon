@@ -366,9 +366,9 @@
         "hidden": { "type": "boolean" },
         "animated": { "type": "boolean" },
         "src": {
-          "description": "#482: the deco's own file, outside the deco library: the subway's stations and car (js/subway.js stationDecos / carDecos), drawn as it is (street-render.js). Only the shipped subway1.swf art; the builder never writes one.",
+          "description": "#482: the deco's own file, outside the deco library: the subway's stations and car (js/subway.js stationDecos / carDecos), and an apartment door's For Sale plaque and number digits (js/quarter.js apartmentDoorDecos: door-signs' and door-plates' files), drawn as it is (street-render.js). Only that shipped CC0 art; the builder never writes one.",
           "type": "string",
-          "pattern": "^assets/sprites/subway/[a-z0-9_]+@[0-9.]+x\\.webp$"
+          "pattern": "^assets/(sprites/subway|decos/door-signs|decos/door-plates)/[a-z0-9_]+@[0-9.]+x\\.webp$"
         },
         "frame": { "description": "A crop of the src file: x, y, w, h in the art's px (street-render.js frameTexture).", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 4, "maxItems": 4 }
       }
@@ -559,12 +559,12 @@
         "glowOrbs": { "type": "object", "description": "Feature-owned." },
         "soilArt": { "type": "array", "description": "Feature-owned." },
         "quarter": {
-          "description": "Feature-owned (G1186, public/js/quarter.js, features/quarter-feature.js): a quarter block's house lots, each a number on its door, a foot in world space and the meadow house deco it shows while for sale.",
+          "description": "Feature-owned (G1186, public/js/quarter.js, features/quarter-feature.js): a quarter block's house lots, each a number on its door, a foot in world space and the meadow house deco it shows while for sale; or (style apartment, js/quarter.js apartmentQuarterField) an apartment floor's doors, each with the floor line in front of it (ground).",
           "type": "object",
           "required": ["style", "label", "block", "parent", "lots"],
           "additionalProperties": false,
           "properties": {
-            "style": { "enum": ["normal"] },
+            "style": { "enum": ["normal", "apartment"] },
             "label": { "type": "string", "minLength": 1, "maxLength": 48 },
             "cols": { "type": "integer", "minimum": 1, "maximum": 9 },
             "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
@@ -584,7 +584,8 @@
                   "y": { "type": "number" },
                   "sprite": { "type": "string" },
                   "w": { "type": "number", "exclusiveMinimum": 0 },
-                  "h": { "type": "number", "exclusiveMinimum": 0 }
+                  "h": { "type": "number", "exclusiveMinimum": 0 },
+                  "ground": { "type": "number", "description": "An apartment door's floor line in front of it, world y (a visit stands there)." }
                 }
               }
             }

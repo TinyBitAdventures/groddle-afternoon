@@ -111,7 +111,7 @@ import {
   quarterIndexEntry,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=1f3a7f5a';
+} from '../public/js/quarter.js?v=548ac5a9';
 import { ARCHIMEDES_HALL, HALL_LAYOUT, HALL_TEMPLATE_TSID, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=fa1921ad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -286,6 +286,8 @@ for (const [tsid, build, row] of [[EZ_COOKIN_TSID, ezCookinStreet, ezCookinIndex
 
 // G1186: each quarter's blocks, in by its parent street's QUARTER signpost, out by each block's own.
 for (const quarter of QUARTERS) {
+  // An apartment quarter's blocks are a tower's floors: tools/build-tower-floors.mjs writes them.
+  if (quarter.style === 'apartment') continue;
   const parent = read(`${quarter.parent}.json`);
   // Probed just over the parent's floor there (Marylpole Mount's lies near -40, Mien Evoke's near -125).
   const probe = (x) => (groundYAt(parent.platforms, x) ?? -36) - 4;

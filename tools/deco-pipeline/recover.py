@@ -201,6 +201,13 @@ SCENE_DECOS.update({
     'penaltybox_base_grass': 'the grassy ledge under the Penalty Box floor',
     'penaltybox_trunk': 'the bark trunk at the right of the Penalty Box cell',
 })
+# Apartments (Austin 2026-11-29): the reopened towers' hall doors are Tiny Speck's apartment door
+# (source/groddle and source/apartment_interior door_asset_apartment_pol.swf, in groddle1.swf and
+# bldg_int_apt.swf), its For Sale `sign` and number `plate` on it (DoorView.as 228-235). No archived
+# street places it: the apartment hall templates are lost. tools/build-tower-floors.mjs lays it.
+SCENE_DECOS.update({
+    'door_asset_apartment_pol': 'the apartment door on a reopened tower floor (js/quarter.js apartments)',
+})
 # The three Enchanted Forests (Grimssea Hollow LDODG1KQLOS2GNO, Afar Cleft LDOLMQFMNOS24AJ, Magha Pleat
 # LUVNMB7AOOS28EK) are lost; their own deco set is enchant_tree.swf (the et1 decos), and the Glitch
 # Tribute Blog panoramas (johnexploresur.tumblr.com posts 54865968635, 48940157335, 52343141868;

@@ -15,10 +15,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOOR_LOCK_ART, doorLockArt } from '../public/js/door-lock-art.js?v=e656851c';
-import { doorArt } from '../public/js/door-view.js?v=4eb728f8';
+import { doorArt } from '../public/js/door-view.js?v=fa9b1d28';
 import { navigableSignposts } from '../public/js/street-model.js?v=a9a05f9d';
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=b8ea30df';
-import { TOWERS, TOWER_FLOORS, TOWER_NEAR_BASE, TOWER_STANDABLE, towerFloorLayout, towerPropPlatforms, towerProps } from '../public/js/tower-floors.js?v=91217aeb';
+import { TOWERS, TOWER_FLOORS, TOWER_NEAR_BASE, TOWER_STANDABLE, apartmentTowerLayout, towerFloorLayout, towerPropPlatforms, towerProps } from '../public/js/tower-floors.js?v=e25f4f1c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -122,11 +122,13 @@ describe('report 35b: tower crates and barrels', () => {
   });
 
   for (const f of TOWER_FLOORS) {
-    const layout = towerFloorLayout(f);
-    if (!layout) continue;
+    const base = towerFloorLayout(f);
+    if (!base) continue;
     it(`${f.label}: each crate or barrel on the walk line has a platform on top; nearer ones draw in front`, () => {
       const s = street(f.tsid);
       const y = f.arrive.y;
+      // A floor reopened as apartments keeps its door fronts clear (tower-floors.js apartmentTowerLayout).
+      const layout = s.quarter ? apartmentTowerLayout(base, y) : base;
       const plats = towerPropPlatforms(layout, y);
       for (const p of plats) assert.ok(s.platforms.some((q) => q.id === p.id && q.y1 === p.y1 && q.pc_perm === -1), p.id);
       const front = new Set(s.layers.find((l) => l.name === 'middleplus').decos.map((d) => `${d.sprite}@${d.x}`));

@@ -5,7 +5,9 @@
  * lobby XML's connect point, which build-street-navigation.mjs could not
  * place while the floors did not exist). Safe to re-run; run it again after a
  * street re-import or a build-street-navigation.mjs pass, and after changing
- * a layout in tower-floors.js. Then the key builders, in order:
+ * a layout in tower-floors.js, or after opening a tower as apartments (js/quarter.js
+ * apartmentQuarter: its floors' doors become claimable apartments, then the realtime server's
+ * tools/build-realtime-quarters.mjs). Then the key builders, in order:
  * build-restoration, data-versions, module-keys, play-online.
  *
  *   node tools/build-tower-floors.mjs          write
@@ -25,7 +27,8 @@ import {
   towerFloorLayout,
   towerFloorStreet,
   towerLiftDeco,
-} from '../public/js/tower-floors.js?v=91217aeb';
+} from '../public/js/tower-floors.js?v=e25f4f1c';
+import { apartmentDoorDecos, apartmentQuarterField } from '../public/js/quarter.js?v=548ac5a9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -65,7 +68,10 @@ for (const tower of TOWERS) {
   for (const floor of tower.floors) {
     // A floor is built once it has a layout (its panorama's, or the default).
     if (!towerFloorLayout(floor)) continue;
-    const street = towerFloorStreet({ ...floor, tower }, lobby);
+    // A floor of a reopened tower (js/quarter.js apartment quarters) carries its apartments.
+    const quarter = apartmentQuarterField(floor.tsid);
+    const doorDecos = quarter ? quarter.lots.flatMap((at, k) => apartmentDoorDecos(at, k)) : [];
+    const street = towerFloorStreet({ ...floor, tower }, lobby, { quarter, doorDecos });
     const at = arrivalInTarget(street, floor.arrive.x, floor.arrive.y);
     if (!at?.snapped) throw new Error(`no floor line at ${floor.arrive.x},${floor.arrive.y} in ${floor.label}`);
     put(`${floor.tsid}.json`, `${JSON.stringify(street)}\n`);

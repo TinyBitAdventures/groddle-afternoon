@@ -571,14 +571,19 @@ export function nameApostrophe(name) {
 /**
  * setText 215-235: "Entering", then "Your" (or the owner's name), then House,
  * Home Street or Tower. A custom name takes the name's place, and a Tower's
- * last line becomes "(Your Tower)".
- * @param {{ type: string, ownerName?: string, customName?: string }} pol
+ * last line becomes "(Your Tower)". `door`: the home was entered by a Quarter
+ * lot's front or an apartment's door, which the card names as Glitch's named
+ * the house it entered ("Entering 5244 Jolkan Jank Quarter in Kajuu", video
+ * QyR8fJZ0Zm4, reference only), the home under it: "240 Gregarious Towers",
+ * "(Your Home Street)" (ours: the door leads to the owner's home street).
+ * @param {{ type: string, ownerName?: string, customName?: string, door?: string }} pol
  */
-export function polCardTitle({ type, ownerName = '', customName = '' } = {}) {
+export function polCardTitle({ type, ownerName = '', customName = '', door = '' } = {}) {
   if (!isPolType(type)) return null;
   let name = ownerName ? nameApostrophe(ownerName) : 'Your';
   let street = type === 'interior' ? 'House' : 'Home Street';
   if (type === 'tower') street = 'Tower';
+  if (door && type !== 'tower') return { entering: 'Entering', name: String(door), street: `(${name} ${street})` };
   if (customName) {
     if (type === 'tower') street = `(${name} Tower)`;
     name = customName;
@@ -849,7 +854,7 @@ function setPolDetails(el, pol, features) {
  *   details?: () => ({ visitHtml?: string, qurazyHere?: boolean, features?: string[], activeProject?: boolean,
  *     upgradeHtml?: string, upgradeBadge?: boolean }|null|Promise<object|null>),
  *   early?: () => (same shape as details, from the street's data before it is built)|null|Promise,
- *   pol?: { type: 'interior'|'exterior'|'tower', ownerName?: string, customName?: string,
+ *   pol?: { type: 'interior'|'exterior'|'tower', ownerName?: string, customName?: string, door?: string,
  *     visit?: { firstVisit?: boolean, visitCount?: number, lastVisitMins?: number },
  *     features?: string[], neighbours?: Array<{ name?: string, faceUrl?: string }>,
  *     ownerImg?: string|null|Promise<string|null>|(() => Promise<string|null>) }|null,
