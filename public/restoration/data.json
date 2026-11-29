@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4110,
+  "commits": 4113,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "What's new for v0.81.0 ends each line with a full stop, as every other release does"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2931,11 +2936,6 @@
     "date": "2026-11-28",
     "kind": "new",
     "text": "A House Radio plays your street music in your house, bought from the Vine Radio"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "The House Radio's art, a cutting of the Vine Radio in a little vine planter"
    }
   ]
  },
