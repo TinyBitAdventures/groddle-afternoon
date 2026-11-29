@@ -121,7 +121,7 @@ import {
 } from '../street-jobs.js?v=f7d2dd8d';
 import { gateTerms } from '../subway.js?v=ea6921ff';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=70e84a02';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=7af990cf';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';
 import { doorKeysHeld } from '../doors.js?v=c5d2fa14';
 import { openWorld } from '../open-roads.js?v=3c207c57';

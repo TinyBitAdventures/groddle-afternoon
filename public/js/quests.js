@@ -16,7 +16,7 @@ import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { decodeEntities } from './html-text.js?v=6bbf4d1f';
 import { currentPcLabel } from './pc-label.js?v=d54da634';
-import { armedStep } from './quest-armed.js?v=5b9f0aa4';
+import { armedStep } from './quest-armed.js?v=08dee976';
 
 /**
  * @typedef {{

@@ -16,7 +16,7 @@ import { PIT_STOP_HINT, PIT_STOP_QUEST } from '../public/js/machine-rooms.js?fre
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const LINE = "Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.";
+const LINE = "Fold the stand with Disassemble and set it up again with Assemble. Build a machine on it, take it apart, then fold the stand with Disassemble to finish, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.";
 
 describe('Machine Shop Pit Stop says a machine room machine will not do', () => {
   it('the line, plain and ours', () => {

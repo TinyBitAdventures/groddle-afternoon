@@ -27,12 +27,12 @@ import {
   targetSide,
   underTheInfluence,
 } from '../public/js/player-verbs-mp.js?v=4d0315f5';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=9987f751';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=d5dceead';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=c85843fc';
-import { createQuestState } from '../public/js/quests.js?v=bcf79a7d';
-import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=62a9f02b';
+import { createQuestState } from '../public/js/quests.js?v=1978b662';
+import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=b405d2fd';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, MP_FACTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=db60aa4e';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=9fc8f803';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

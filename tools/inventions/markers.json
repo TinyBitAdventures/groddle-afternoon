@@ -679,6 +679,9 @@
     "ours: * G1127 (#606, ours): drawn by the Map's Subway view": "subway-map-one-look",
     "ours: // Ours: no seat (the platform changed under the": "ours-subway"
   },
+  "public/js/features/supply-feature.js": {
+    "ours: // Ours (the bag verbs, Austin 2026-11-29: kept):": "machine-bag-verbs"
+  },
   "public/js/features/swf-feature.js": {
     "stand-in: // the play_glitch overlay sprite (or the icon stand-in)": "not-an-invention"
   },

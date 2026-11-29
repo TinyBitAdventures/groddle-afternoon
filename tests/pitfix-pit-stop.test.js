@@ -12,6 +12,8 @@
  * leftover stand counted for nobody. The remake keeps that and now says so: the quest log hint names
  * the order, and a machine finished on a left-standing stand during the quest says why it did not count.
  * Placing one part on a stand and picking it up still counts nothing.
+ * Austin 2026-11-29: the run completes as in Glitch, when the stand is folded at the end
+ * (machine_stand.js 496-501 and 804-809 onDisassembled), not when the last part comes off.
  * Run: node --test tests/pitfix-pit-stop.test.js
  */
 import assert from 'node:assert/strict';
@@ -19,13 +21,13 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
-import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=bcf79a7d';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=62a9f02b';
-import { ARMED_STEPS } from '../public/js/quest-armed.js?v=5b9f0aa4';
-import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=f505a3d4';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=e3348683';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=90ecb2b6';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=db0fb45a';
+import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=1978b662';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=b405d2fd';
+import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
+import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=bdc2848a';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=b8cca3a3';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=bf07f1f3';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b8152096';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -105,7 +107,7 @@ describe('#781 pitfix: the leftover stand, solo, in the house', () => {
   };
 
   it('the hint says what to do, in the verbs\' names', () => {
-    assert.match(PIT_STOP_HINT, /^Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine/);
+    assert.match(PIT_STOP_HINT, /^Fold the stand with Disassemble and set it up again with Assemble\. Build a machine on it, take it apart, then fold the stand with Disassemble to finish/);
     assert.doesNotMatch(PIT_STOP_HINT + PIT_STOP_NOT_COUNTED, /—|–/);
   });
 
@@ -133,16 +135,21 @@ describe('#781 pitfix: the leftover stand, solo, in the house', () => {
     assert.equal(row().armed, undefined);
   });
 
-  it('fold the stand with Disassemble, Assemble it, build, take apart: counts once, with no "why" line', () => {
+  it('fold the stand with Disassemble, Assemble it, build, take apart, fold it again: counts once, at the fold, with no "why" line', () => {
     assert.equal(s.act(0, 'machine_disassemble'), true);
     assert.equal(shape(), 'machine_stand@0');
+    assert.equal(row().current, 0, 'a fold before any assembly in the run counts nothing');
     assert.equal(s.act(0, 'machine_stand_assemble'), true);
     said.length = 0;
     build('add_component:fuelmaker_case');
     assert.equal(row().armed, ARMED_STEPS[FLAG]);
     assert.ok(!said.includes(PIT_STOP_NOT_COUNTED));
     takeApart();
-    assert.equal(row().current, 1);
+    // Austin 2026-11-29: as Glitch, the last part off is not the end (machine_stand.js 804-809).
+    assert.equal(row().current, 0, 'not when the last part comes off');
+    assert.equal(s.act(0, 'machine_disassemble'), true);
+    assert.equal(shape(), 'machine_stand@0');
+    assert.equal(row().current, 1, 'the fold at the end completes it');
     assert.equal(events.filter((e) => e === 'machines_assembled:fuelmaker').length, 1);
   });
 });

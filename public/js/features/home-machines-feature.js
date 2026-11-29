@@ -111,8 +111,8 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=6e8ab9ef';
-import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=f505a3d4';
+} from '../home-machines.js?v=10cc096a';
+import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=bdc2848a';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ce0c43b3';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=93a736f2';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -127,8 +127,8 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { createSheetLoader } from '../sprite-sheets.js?v=11623da5';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=db0fb45a';
-import { payAltarBonus } from './machine-rooms-feature.js?v=62df13dd';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=b8152096';
+import { payAltarBonus } from './machine-rooms-feature.js?v=c9998241';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { standOnFeet } from '../sprite-feet.js?v=532ee1e2';
@@ -778,6 +778,10 @@ function createSession(engine, client) {
     }
     // onUninstallPart 911-916: the last part off counts machines_disassembled (Machine Shop Pit Stop's half).
     if (res.done && res.counts !== false) engine.achievement?.(`machines_disassembled:${res.done}`, 1);
+    // Austin 2026-11-29: Machine Shop Pit Stop completes when the stand is folded at the end, as in Glitch
+    // (machine_stand.js 496-501 calls onDisassembled, 804-809; engineering_assemble_machine.js 83-90 sets the
+    // flag when the run's machine was assembled), not when the last part comes off.
+    if (res.folded) engine.achievement?.('machine_stand_folded', 1);
     engine.updateHud?.();
     engine.refreshPack?.();
     last = `apart:${verb}:${res.row ? `${res.row.classTsid}@${res.row.step}${res.row.loose ? 'L' : ''}` : 'gone'}`;

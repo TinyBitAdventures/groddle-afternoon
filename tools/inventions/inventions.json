@@ -6947,7 +6947,7 @@
   },
   {
    "id": "pit-stop-machine-room-hint",
-   "title": "Machine Shop Pit Stop: one help line in the quest log and on the Machine Stand page, \"Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.\"",
+   "title": "Machine Shop Pit Stop: one help line in the quest log and on the Machine Stand page, \"Fold the stand with Disassemble and set it up again with Assemble. Build a machine on it, take it apart, then fold the stand with Disassemble to finish, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.\"",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -7434,6 +7434,35 @@
     }
    ],
    "why": "Report #781 (reopened). Glitch's pack stand Place (machine_stand.js place 507-650, takeable_drop after canDrop 770-794) set it down anywhere but an instance, and its Drop was hidden (301-314). Here machines stand only at home and in the Community Machine Rooms (Austin 2026-11-01, 2026-11-08), and a placed stand's Assemble and Pick up are the owner's or a key-holder's, which a machine room (no POL) refuses, so the stand goes down only in the owner's own home. Elsewhere Place is greyed with our words and a drag leaves no floor stack.",
+   "rows": [
+    "G443"
+   ]
+  },
+  {
+   "id": "machine-bag-verbs",
+   "title": "Machines in the pack: Assemble a <machine> on the pack Machine Stand, Disassemble and Refuel on a machine in the bag",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/supply-feature.js",
+     "symbol": "machineVerbs"
+    },
+    {
+     "file": "public/js/machines.js",
+     "symbol": "startAssembly"
+    },
+    {
+     "file": "public/js/machines.js",
+     "symbol": "startDisassembly"
+    },
+    {
+     "file": "public/js/machines.js",
+     "symbol": "refuelMachine"
+    }
+   ],
+   "why": "Glitch's machines only ever stood in a location: assemble_* on the stand was in_location only (machine_stand.js 137-400), and a machine's disassemble and refuel were in_location verbs of the placed machine (fuelmaker.js 46-558). The remake's machines are pack tools as well (js/machines.js), so the stand assembles a machine in the bag, and a machine in the bag is taken apart (its parts and the folded stand back to the pack) and refuelled with Fuel Cells. A bag Disassemble also counts as the fold that ends Machine Shop Pit Stop, since the stand comes back folded.",
+   "ruling": "Austin 2026-11-29 (calls page): keep, recorded as ours",
    "rows": [
     "G443"
    ]

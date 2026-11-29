@@ -111,11 +111,11 @@ import {
   roomMachineVerbs,
   secondsToString,
   tankFuel,
-} from './machine-rooms.js?v=f505a3d4';
+} from './machine-rooms.js?v=bdc2848a';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=93a736f2';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=70169933';
 import { INTERIOR, interiorBounds } from './home-decor.js?v=572f2eb7';
-import { machineRoomLayout } from './machine-rooms.js?v=f505a3d4';
+import { machineRoomLayout } from './machine-rooms.js?v=bdc2848a';
 import { housePlace, isHousePlace } from './home-floors.js?v=bebc17bd';
 import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=5568b5eb';
 
@@ -658,7 +658,8 @@ export function apartAct(m, verb, { actor = 'you' } = {}) {
   const step = row.step;
   const toStand = () => ({ ...row, classTsid: MACHINE_STAND, step: 1, loose: false, fuel: 0, job: null, contents: {}, waiting: [], assembler: '', disassembler: '' });
   if (isStandRow(row)) {
-    if (verb === 'disassemble' && step === 1) return { ok: true, row: { ...row, step: 0, assembler: '' }, items: {}, energy: APART_ENERGY, sound: 'STAND1', done: '' };
+    // folded: machine_stand.js 496-501 onDisassembled, Machine Shop Pit Stop's end (Austin 2026-11-29: as Glitch).
+    if (verb === 'disassemble' && step === 1) return { ok: true, row: { ...row, step: 0, assembler: '' }, items: {}, energy: APART_ENERGY, sound: 'STAND1', done: '', folded: true };
     if (verb === 'pickup' && step === 0) return { ok: true, row: null, items: { [MACHINE_STAND]: 1 }, energy: PART_PICKUP_ENERGY, sound: '', done: '', part: MACHINE_STAND };
     return { ok: false, why: 'state' };
   }
