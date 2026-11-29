@@ -55,7 +55,8 @@ describe('a stack let go over the back yard lands on its ground (pure)', () => {
 
   it('the pack drop, a moved stack and their markers all ask the yard first (source)', () => {
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /function stackSpotAt\(p\) \{\n {2}return \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\| stackSurfaceAt\(decor, p\.x, p\.y\);/);
+    // The yard first, then the attic floor (attick: the one attic over the top floor), then the room's surfaces.
+    assert.match(homes, /function stackSpotAt\(p\) \{\n {2}return \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? atticDropSpot\([^)]*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y\);/);
     const pd = homes.slice(homes.indexOf('function packDropTarget('), homes.indexOf('function stackSpotAt('));
     assert.match(pd, /return stackSpotAt\(p\);/);
     const ms = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
