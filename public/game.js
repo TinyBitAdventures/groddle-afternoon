@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8f1ac4e0';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=bcc2cb82';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -4778,8 +4778,20 @@ function closeWorldMenusForPack() {
  */
 let packCardVerbRunning = false;
 
+/**
+ * #814: one "player acted" signal, sent from every place the player does something with the pack or
+ * the world (pack card verbs, the pack's own buttons, the F picker, Make, verb menus). Glitch ran
+ * performPostProcessing after every player message (players/player.js 1832-1883): anything but the
+ * meditation verbs ended meditation, with its reward (focusing_orb.js cancelAnyMeditation). Features
+ * hear it as onPlayerActed({ kind, classTsid, verbId, featureId }, engine).
+ */
+function playerActed(kind, detail = {}) {
+  features.collect('onPlayerActed', { kind, ...detail }, engine);
+}
+
 /** A pack card's verb (features' runPackVerb), with the open windows not counting as busy. */
 function runPackCardVerb(classTsid, verbId, featureId, picked) {
+  playerActed('pack-verb', { classTsid, verbId, featureId });
   packCardVerbRunning = true;
   try {
     return features.runPackVerb(classTsid, verbId, engine, featureId, picked);
@@ -5001,6 +5013,7 @@ function showEmotionalBearFx(animation, copy, durationMs, anthropomorphize = fal
 }
 
 function runEmotionalBearAction(actionId, target = '') {
+  playerActed('bear', { classTsid: EMOTIONAL_BEAR_ID });
   if (countItem(inv, EMOTIONAL_BEAR_ID) < 1) {
     closeEmotionalBearPicker('missing');
     toast('Your Emotional Bear is no longer in your pack.');
@@ -5094,6 +5107,7 @@ function runEmotionalBearAction(actionId, target = '') {
 }
 
 function openEmotionalBearPicker(actionId) {
+  playerActed('bear', { classTsid: EMOTIONAL_BEAR_ID });
   const action = EMOTIONAL_BEAR_ACTIONS[actionId];
   if (!action) return false;
   const quote = emotionalBearActionQuote(
@@ -5140,6 +5154,7 @@ function openEmotionalBearPicker(actionId) {
 }
 
 function upgradePackedEmotionalBear(upgrade) {
+  playerActed('bear', { classTsid: EMOTIONAL_BEAR_ID });
   const copy = emotionalBearCopy;
   const result = upgradeEmotionalBear(bearView(copy), inv, upgrade);
   // The upgrade is that bear's own.
@@ -5421,6 +5436,7 @@ function hideToolRepairFx() {
  * else the first that needs one. opts.by: the Tinkertool a drop named (G794, tools.js dropRepair).
  */
 function beginToolRepair(classTsid, copy = null, opts = {}) {
+  playerActed('repair', { classTsid });
   if (activeToolRepair) {
     toast('Finish the current repair first.');
     return false;
@@ -6163,6 +6179,7 @@ function renderPackPopover(classTsid, anchor = null) {
     beginToolRepair(classTsid, getToolCondition(toolState, classTsid, packSelectedCopy != null ? { copy: packSelectedCopy } : {}).copy);
   });
   pop.querySelector('[data-pack-make]')?.addEventListener('click', () => {
+    playerActed('make', { classTsid });
     closePackPopover();
     openMakePanel(null, { tool: slot.isTool ? classTsid : recipeTarget.tool });
     if (!slot.isTool && recipeTarget) {
@@ -7665,6 +7682,7 @@ function usePackItem(classTsid, count = 1, stock = null) {
   if (!state.started) return false;
   // G1009: eat from a one-item stock that never was in the pack (eatFromStock); else the pack.
   const from = stock || inv;
+  playerActed('use', { classTsid });
   if (features.query('runPackUse', classTsid, engine) === true) return;
   if (cubimalPackageInfo(classTsid)) {
     openPackedCubimalBox(classTsid);
@@ -7989,6 +8007,7 @@ function setPackedCubimalFree(classTsid, opts = {}) {
 }
 
 function playPackMusicblock(classTsid) {
+  playerActed('play', { classTsid });
   if (!state.started) return;
   const result = playMusicblock(musicblockState, pc, classTsid, Date.now());
   if (!result.ok) {
@@ -10087,6 +10106,7 @@ function playHereVerbs(target, verbs) {
 
 function openVerbMenu(target) {
   if (currentAction) return;
+  playerActed('menu', { classTsid: target?.classId });
   menuTarget = target;
   const verbs = menuVerbsFor(target);
   // InteractionMenu.as present(): no choices -> a growl, no menu (the Hall's widget: "I have nothing for you!").
@@ -15299,6 +15319,7 @@ const engine = {
   imaginationHubOpen: () => Boolean(imaginationHub?.isOpen()),
   /** A verb in progress or the verb menu open (both interrupt meditation). */
   acting: () => Boolean(currentAction || menuTarget),
+  playerActed: (kind, detail) => playerActed(kind, detail),
   /** The movement multipliers in force now (buffs, cards, the street): /stuck's hint asks what jump you have. */
   movementBuff: () => combinedPhysics(),
   /** A verb in progress on this target, or its verb menu open (npc.js onInteractionStarting: the NPC waits for you). */
@@ -17262,6 +17283,7 @@ function packDropPoint(classTsid) {
 function dropPackItem(classTsid, requested = 1) {
   if (!state.started || !player || !currentStreetTsid) return;
   const blocked = packDropBlockReason(classTsid);
+  playerActed('drop', { classTsid });
   // A class a feature puts down itself (the Crafty Bot): its own drop, or its own reason.
   const own = features.query('packDrop', classTsid, null, engine);
   if (own) {
@@ -17344,6 +17366,7 @@ function packBagDropBlockReason(classTsid, key) {
 }
 
 function dropPackBag(classTsid, key) {
+  playerActed('drop', { classTsid });
   if (!state.started || !player || !currentStreetTsid) return;
   const blocked = packDropBlockReason(classTsid);
   if (blocked) {
@@ -19054,6 +19077,7 @@ function physics(dt) {
  */
 const EAT_PICK_CLASS = 'eat-picker';
 function openEatPicker() {
+  playerActed('eat');
   if (!state.started || currentAction || !player || player.destroyed) return false;
   // Decoration Mode hides the avatar the menu hangs from (homes-feature setAvatarHidden).
   if (features.query('homeEditMode')) return false;
@@ -26002,6 +26026,7 @@ function playerIsDead() {
  * handler's this.count).
  */
 function eatPackedParadiseTicket(classTsid, count = 1) {
+  playerActed('eat', { classTsid });
   if (!state.started || !paradiseCourseForTicket(classTsid)) return false;
   const label = listPackSlots(inv).find((entry) => entry.classTsid === classTsid)?.label || 'Ticket to Paradise';
   const n = Math.max(1, Math.min(Math.floor(Number(count) || 1), countItem(inv, classTsid)));
@@ -32069,6 +32094,7 @@ function updateMakeCraft(deltaMs) {
   if (!record) return;
   const advanced = advanceCraftSession(record.timer, deltaMs);
   record.timer = advanced.session;
+  if (advanced.unitsReady > 0) playerActed('make', { classTsid: record.recipe?.tool });
   for (let i = 0; i < advanced.unitsReady; i++) {
     const stringBefore = inv.string || 0;
     const result = craftRecipe(inv, pc, record.key, { ...record.opts, unitIndex: record.made + 1, batchQty: record.qty });
@@ -32180,6 +32206,7 @@ function runMakeCraft(key, qty) {
     toast(MAKING_BUSY.make);
     return;
   }
+  playerActed('make', { classTsid: RECIPE_CATALOG[key]?.tool });
   const recipe = RECIPE_CATALOG[key];
   if (!recipe) {
     toast('Unknown recipe.');
@@ -33508,6 +33535,7 @@ function emblemSpendVerb(classTsid) {
 
 /** emblem_base spend handler: unlock its skill, or the EmblemSpendDialog confirm, then doSpend. */
 function confirmEmblemSpend(classTsid) {
+  playerActed('emblem', { classTsid });
   const verb = emblemSpendVerb(classTsid);
   if (!verb) return;
   const { giantId, quote } = verb;
@@ -33736,6 +33764,7 @@ function vendorSellOpts() {
  * menu; `bag`: the bag's key, when a bag's menu or a drag chose one).
  */
 function stageVendorSell(classTsid, copy = null, place = null, bag = '') {
+  playerActed('sell', { classTsid });
   vendorToolCopy = copy != null && TOOL_WEAR[classTsid] ? { classTsid, copy } : null;
   vendorSellPlace = place?.cls === classTsid ? { ...place } : null;
   vendorSellBag = isBagClass(classTsid) ? String(bag || '') : '';

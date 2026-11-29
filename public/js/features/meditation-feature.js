@@ -72,6 +72,7 @@ import {
   startLevitation,
   startMeditation,
 } from '../meditation.js?v=96f23682';
+
 import { energyMax, forceMetabolic, gainMetabolic, loseEnergy, loseMood, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { levitationCards } from '../imagination-effects.js?v=70169933';
 import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=48938c8f';
@@ -102,6 +103,9 @@ import {
 } from '../radiance-mp.js?v=b3137af4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { readVisitScene } from '../neighbours-mp.js?v=3ea2a902';
+
+/** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
+const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);
 
 export const MEDITATION_FEATURE_ID = 'meditation';
 /** metabolics_get_max_energy: the energy tank (100 plus Energy Tank cards). */
@@ -1058,6 +1062,18 @@ export const meditationFeature = {
     }
     mpTick(engine, now);
     publish(engine);
+  },
+
+  /**
+   * #814 (Austin 2026-11-29: "end"): game.js's playerActed signal. players/player.js 1832-1883
+   * ended meditation on any player message but the meditation verbs (meditation_ok_verbs: meditate,
+   * focus_energy, focus_mood, radiate), opening an item's menu included; it ends here the same way,
+   * reward and all (end 'interrupted', as cancelAnyMeditation did). Stop is the orb's own end.
+   */
+  onPlayerActed(act, engine) {
+    if (!session) return;
+    if (act?.classTsid === ORB_CLASS && MEDITATION_OK_VERBS.has(act.verbId)) return;
+    end(engine, 'interrupted');
   },
 
   packVerbs(classTsid, engine) {

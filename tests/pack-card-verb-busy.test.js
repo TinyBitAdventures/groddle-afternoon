@@ -27,6 +27,7 @@ describe('pack card verbs and busy()', () => {
   it('a pack card verb does not count an open panel as busy; anything else still does', () => {
     const make = new Function('features', 'engine', 'panelOnScreen', `
       let packCardVerbRunning = false;
+      const playerActed = () => {};
       ${fn('runPackCardVerb')}
       ${fn('panelMakesBusy')}
       return { runPackCardVerb, panelMakesBusy };`);
