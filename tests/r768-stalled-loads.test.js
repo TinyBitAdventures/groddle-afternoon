@@ -330,6 +330,7 @@ const LEFT = {
   'js/builder/editor.js': 'the level builder, a tool',
   'js/builder/api.js': 'the level builder, a tool',
   'js/builder/validate-worker.js': 'the level builder, a worker',
+  'js/builder/maker-demo.js': 'the map maker demo page (the level builder in player mode), a tool',
 };
 
 function walk(dir, out = []) {
