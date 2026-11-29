@@ -22,7 +22,7 @@ import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from 
 import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=57f1b6cb';
 import { glitchLayerMatrix } from '../public/js/street-render.js?v=c2afa669';
 import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=aa54f4e3';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=9d6264c6';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=45e4214a';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=fe515887';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -198,7 +198,7 @@ describe('Esquibeth grottos: the CC0 glyphs', () => {
       assert.ok(Math.abs((P.glow.x + P.glow.w / 2) - (P.glyph.x + P.glyph.w / 2)) < 10);
       // The staff stands over the glyph; the song's marks are on it.
       assert.ok(P.staff.y < P.glyph.y && P.staff.y + P.staff.h > P.glyph.y - 2);
-      assert.ok(ESQUIBETH_STAFFS[staff].length >= esq.SONGS[stage].length);
+      assert.equal(ESQUIBETH_STAFFS[staff].length, esq.SONGS[stage].length);
       for (const m of P.marks) assert.ok(m.x >= P.staff.x && m.x <= P.staff.x + P.staff.w);
       for (const n of esq.SONGS[stage]) assert.ok(esq.noteDot(n), `dot ${n}`);
     }
