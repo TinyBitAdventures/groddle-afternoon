@@ -26,7 +26,7 @@ import { mapsArtBody, mapsPlayLink, MAPS_REFUSED } from '../tools/builder/cli-ma
 import { main as buildReadme, SOURCE, BUILT } from '../tools/maps/build-agents-readme.mjs';
 import { preparePiece, fileSize } from '../tools/maps/prepare-art.mjs';
 import { createMockMapsSite, MOCK_KEY, MOCK_ROUTES } from './fixtures/maps/mock-maps-site.mjs';
-import { activeKey, agoWords, keyApi, keyWords, tokenOf, whenMs, README_MD, README_PAGE } from '../public/js/builder/editor-agent-access.js';
+import { activeKey, agoWords, keyApi, keyWords, tokenOf, whenMs, README_MD, README_PAGE } from '../public/js/builder/editor-agent-access.js?v=90292261';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

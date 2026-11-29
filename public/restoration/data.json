@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4220,
+  "commits": 4223,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Agent access in the map maker: a key for your AI agent"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "A readme for players' AI agents, and the builder CLI's maps mode"
+   },
    {
     "date": "2026-11-29",
     "kind": "improve",
@@ -2904,6 +2914,6 @@
    }
   ]
  },
- "tests": 1595,
+ "tests": 1597,
  "generatedAt": "2026-11-29"
 }
