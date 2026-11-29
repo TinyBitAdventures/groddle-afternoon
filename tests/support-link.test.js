@@ -48,7 +48,8 @@ describe('Support the game', () => {
     assert.match(topbar, /const ROW = 'button, a\[href\]';/);
     assert.match(topbar, /list\.querySelectorAll\(ROW\)/);
     assert.match(topbar, /:scope > :is\(button, a\[href\]\)/);
-    assert.match(topbar, /querySelectorAll\(ROW \+ ', input\[type="range"\], input\[type="checkbox"\]'\)\]/);
+    // (the Bag packing choice added radio rows, f78895b11f8)
+    assert.match(topbar, /querySelectorAll\(ROW \+ ', input\[type="range"\], (input\[type="radio"\], )?input\[type="checkbox"\]'\)\]/);
     assert.match(read('public/game.js'), /if \(e\.target\.closest\('button, a\[href\]'\)\) setOpen\(false\);/);
     assert.match(read('public/style.css'), /\.more-list a\.chrome-btn \{ display: block; box-sizing: border-box; text-decoration: none; \}/);
     // Classic: the link row takes the button rows' type and colour (classic.css `.top-bar button`).

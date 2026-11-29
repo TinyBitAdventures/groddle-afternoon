@@ -402,7 +402,10 @@ describe('Menu > Switch character (account-backup-feature)', () => {
 
   it('saves first, forgets this tab\'s character, then goes to the start card', () => {
     const body = src.slice(src.indexOf('async function switchCharacter('), src.indexOf('/** Multiplayer\'s Account panel'));
-    const order = ['engine.save?.()', 'await saveStore.flush?.(); await saveStore.flush?.();', 'markContinued(false);', 'location.href = account.urls.online;'].map((s) => body.indexOf(s));
+    // #797: the save and the two flushes are saveBeforeLeaving's (bounded, shared with Sign out).
+    const save = src.slice(src.indexOf('async function saveBeforeLeaving('), src.indexOf('async function signOutMultiplayer('));
+    assert.ok(save.indexOf('engine.save?.()') > 0 && save.indexOf('engine.save?.()') < save.indexOf('await saveStore.flush?.(); await saveStore.flush?.();'));
+    const order = ['await saveBeforeLeaving(engine);', 'markContinued(false);', 'location.href = account.urls.online;'].map((s) => body.indexOf(s));
     assert.ok(order.every((i) => i > 0), String(order));
     assert.deepEqual([...order].sort((a, b) => a - b), order);
     assert.doesNotMatch(body, /signOut/, 'the session stays');

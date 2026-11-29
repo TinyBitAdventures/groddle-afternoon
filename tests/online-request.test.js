@@ -204,6 +204,10 @@ const NOT_A_REQUEST = Object.freeze([
   'public/js/familiar.js ROCK_SHEET_WAIT_MS',
   'public/js/features/animal-mood-feature.js ROOT_TREE_WAIT_MS',
   'public/js/features/bug-report-feature.js FONT_WAIT_MS',
+  // #797: how long Sign out and Switch character wait on the save store and the session's end before the
+  // page goes on regardless; a bound on leaving, not an answer the game waits on.
+  'public/js/features/account-backup-feature.js LEAVE_SAVE_TIMEOUT_MS',
+  'public/js/features/account-backup-feature.js LEAVE_SIGNOUT_TIMEOUT_MS',
   // G1312: out of a hall, how long the lot street waits for the hall's lot to be drawn before you stay
   // where you landed (street-jobs draws it from the rows it already holds); it sends no request.
   'public/js/features/group-hall-street-feature.js LOT_WAIT_MS',

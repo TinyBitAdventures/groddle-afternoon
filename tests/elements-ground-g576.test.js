@@ -41,7 +41,7 @@ describe('the source', { skip: !existsSync(GS) && 'glitch-GameServerJS is not be
 describe('#139 Drop', () => {
   it('every way down refuses an element (packDropBlockReason), a pouch still goes down whole', () => {
     assert.match(game, /if \(!inBag && isElementClass\(classTsid\)\) return PACK_COPY\.elementNoDrop;/);
-    assert.match(game, /box\.slots\.some\(\(s\) => s\.kind === 'stack' && packDropBlockReason\(s\.cls, \{ inBag: true \}\)\)/);
+    assert.match(game, /box\??\.slots\??\.some\(\(s\) => s\.kind === 'stack' && packDropBlockReason\(s\.cls, \{ inBag: true \}\)\)/);
     // Drop, the drop chooser and Decoration Mode all ask packDropBlockReason first.
     assert.match(game, /function dropPackItem\(classTsid, requested = 1\) \{\s*if \([^)]*\) return;\s*const blocked = packDropBlockReason\(classTsid\);/);
     assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null \} = \{\}\) \{[\s\S]{0,140}const blocked = packDropBlockReason\(classTsid\);/);

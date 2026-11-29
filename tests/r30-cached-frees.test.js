@@ -46,6 +46,7 @@ const ALLOW = {
   'js/features/interrogation-room-feature.js': [1, 'only views marked _ownTexture (painted for the room)'],
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],
+  'js/weather-view.js': [3, 'the weather atlas, puff and glow ramp: canvases it painted itself (drawAtlas, drawPuff, drawRamp)'],
   'js/street-render.js': [12, 'tiles, recolour copies, edge fades and bakes: canvases and render textures it made'],
 };
 

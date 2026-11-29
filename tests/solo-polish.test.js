@@ -20,8 +20,8 @@ import { resolveTokens } from './css-tokens.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=5b56a090';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=624befa9';
-import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=e99c8e4d';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=74d56c61';
+import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=213e12ae';
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
 import { qurazyFeature, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=49c3c42f';
 import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=9273efe8';
@@ -255,7 +255,9 @@ describe('style.css: word outline and solid dimmed upgrade cards', () => {
 
   it('a bag button keeps its icon above its fill bar (the opener strip, drawn as a bar)', () => {
     assert.match(css, /\.pack-slots \.pack-slot\.pack-bag \{[^}]*place-items: start center;[^}]*padding-top: 3px;/);
-    assert.match(css, /\.pack-bag-opener \{[^}]*bottom: 6px;[^}]*height: 4px;[^}]*calc\(var\(--pack-fill, 0\) \* 100%\)/);
+    // The opener is an 18 px touch strip at the slot's foot (54412de71cf); the bar is drawn inside it.
+    assert.match(css, /\.pack-bag-opener \{[^}]*bottom: 0;[^}]*height: 18px;/);
+    assert.match(css, /\.pack-bag-opener::before \{[^}]*bottom: 6px;[^}]*height: 4px;[^}]*calc\(var\(--pack-fill, 0\) \* 100%\)/);
   });
 
   it('the pack row leaves room for a selected slot\'s lift and ring inside its 56px', () => {

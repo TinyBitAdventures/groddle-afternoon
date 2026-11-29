@@ -88,7 +88,8 @@ describe('features/bags-feature.js: the menu\'s stack (packFocus) and its takes 
   const start = () => {
     const { inv, prefs } = kit();
     const e = engineFor({ ...inv });
-    bagsFeature.restore(JSON.parse(JSON.stringify({ v: 1, prefs, rock: {}, open: 'b1', migrated: true, starter: 'none' })), e);
+    // Glitch's fixed slots (#786): the Settings choice Fixed slots, since Pack tightly is the default (f78895b11f8).
+    bagsFeature.restore(JSON.parse(JSON.stringify({ v: 1, prefs, rock: {}, open: 'b1', migrated: true, starter: 'none', packing: 'fixed' })), e);
     bagsFeature.packLayout(e);
     return e;
   };
