@@ -7,8 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-import { CHAT_HISTORY_COLUMNS, COLUMNS_SQL, ID_COLUMN_REGEXP, cleanupStatements, emailHash, leftoverQueries, orphanChatCleanup, orphanChatQueries, orphanChatStatements, parseColumns, pickThrowaways, PROTECTED_IDS, runCleanup, throwawayPattern } from '../tools/qa/smoke-cleanup.mjs';
+import { CHAT_HISTORY_COLUMNS, COLUMNS_SQL, GREETER_COLUMNS, ID_COLUMN_REGEXP, cleanupStatements, emailHash, leftoverQueries, orphanChatCleanup, orphanChatQueries, orphanChatStatements, parseColumns, pickThrowaways, PROTECTED_IDS, runCleanup, throwawayPattern } from '../tools/qa/smoke-cleanup.mjs';
 import { LINE_WAIT_MS, waitForLine } from '../tools/qa/wait-for-line.mjs';
+import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const tmp = () => mkdtempSync(join(tmpdir(), 'groddle-smoke-'));
@@ -265,4 +266,35 @@ test('G524: the sweep passes --orphans through, and only local removes without i
   const src = readFileSync(join(import.meta.dirname, '../tools/qa/online-smoke.mjs'), 'utf8');
   assert.match(src, /const removeOrphans = !LIVE \|\| flag\('orphans'\);/);
   assert.match(src, /orphanChatCleanup\(q, \{ remove: removeOrphans \}\)/);
+});
+
+test('the greeters\' tables are found by the column scan and a throwaway\'s rows go', () => {
+  const re = new RegExp(ID_COLUMN_REGEXP);
+  for (const [t, c] of GREETER_COLUMNS) assert.ok(re.test(c), `${t}.${c}`);
+  // groddle_greets is keyed on its token n; kind, at and rated are not users.
+  for (const c of ['n', 'kind', 'at', 'rated', 'rated_at', 'great', 'meh', 'opted']) assert.equal(re.test(c), false, c);
+  const p = throwawayPattern('local', '123456');
+  const sql = cleanupStatements({ ids: [61, 62], emails: [p.email('a')], cols: GREETER_COLUMNS, like: p.like, minId: 54 });
+  const left = leftoverQueries({ ids: [61, 62], emails: [p.email('a')], cols: GREETER_COLUMNS, like: p.like }).map(([name]) => name);
+  for (const [t, c] of GREETER_COLUMNS) {
+    assert.ok(sql.includes(`DELETE FROM ${t} WHERE ${c} IN (61,62);`), `${t}.${c}`);
+    assert.ok(left.includes(`${t}.${c}`), `${t}.${c}`);
+  }
+});
+
+test('every user key of the site\'s greeters\' tables is in GREETER_COLUMNS', { skip: skipWithoutSite }, () => {
+  const tables = JSON.parse(readFileSync(sitePath('minn.json'), 'utf8')).tables || {};
+  const re = new RegExp(ID_COLUMN_REGEXP);
+  for (const name of ['groddle_greeters', 'groddle_greets']) {
+    if (!tables[name]) continue; // a site from before the greeters
+    const userKeys = tables[name]
+      .map((line) => line.trim().split(/\s+/))
+      .filter(([col, type]) => /_id$/.test(col) && /^bigint/.test(type || ''))
+      .map(([col]) => col);
+    assert.ok(userKeys.length > 0, name);
+    for (const col of userKeys) {
+      assert.ok(re.test(col), `${name}.${col}`);
+      assert.ok(GREETER_COLUMNS.some(([t, c]) => t === `wp_${name}` && c === col), `${name}.${col}`);
+    }
+  }
 });
