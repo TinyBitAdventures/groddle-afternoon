@@ -542,9 +542,12 @@ function creaturePage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   const shrineGiant = /^npc_shrine_([a-z]+)$/.exec(e.id)?.[1];
   const giantSkills = shrineGiant ? Object.values(d.skills).filter((s) => s.giants?.[shrineGiant]?.primary && info(`skills:${s.classTsid}`)).map((s) => P.tile(`skills:${s.classTsid}`)) : [];
   const desc = c ? tsHtml(c.desc, linkFor) : e.desc ? [esc(e.desc)] : [];
+  // #806: the info lines Tiny Speck's own page showed under the description (getDescExtras, as the item
+  // catalog lists them: "Piggies produce Plop when fed Crops.", items/npc_piggy.js 2697-2702).
+  const extras = c ? (c.extras || []).map((x) => tsHtml(x, linkFor).join(' ')).filter(Boolean) : [];
   const original = c ? `<div class="cat-cols">
         <div>
-          ${desc.length ? `<div class="cat-desc">${paras(desc)}</div>` : '<p class="cat-muted">The game code gives it no description.</p>'}
+          ${desc.length ? `<div class="cat-desc">${paras(desc)}</div>` : '<p class="cat-muted">The game code gives it no description.</p>'}${extras.length ? `\n          <ul class="cat-list cat-extras">${extras.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
           <p class="cat-source">From Tiny Speck’s game code.</p>
         </div>
         <dl class="cat-facts">

@@ -45,7 +45,7 @@
 import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=6b0c2b7b';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=a9a05f9d';
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
-import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=9ab36ba7';
+import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=4a0c3b0d';
 import { createBuilderApi, createMapsApi } from './api.js?v=60c5fe32';
 import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=fd909cee';
 import { mountPlayerMode } from './editor-player.js?v=05c27be1';
@@ -54,7 +54,7 @@ import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLo
 import { mountPicker, PICK_MIME } from './editor-picker.js?v=40b6e3b4';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=8e3da4b0';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=fda9b16b';
-import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=9ab36ba7';
+import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=4a0c3b0d';
 import { nextDecoId, findDeco, applyOps } from './ops.js?v=27c7796f';
 import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=d4a1b87a';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=91612705';
@@ -798,7 +798,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=4f7c22ab').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=18745be3').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -2557,7 +2557,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=b0702489').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=73717622').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }

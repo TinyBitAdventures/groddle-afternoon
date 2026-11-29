@@ -3,13 +3,13 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=71bc47ff';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e945b98c';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e95fe2cc';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
-import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=dd94cb75';
+import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=02f04426';
 import { createPromptStack } from './js/prompt-stack.js?v=207f79d8';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
@@ -552,8 +552,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=268daa97';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=75d371d8';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=75d371d8';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=e4e5c14b';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=e4e5c14b';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -574,7 +574,7 @@ import {
   inspectPlayerSave,
   serializePlayerSave,
   restorePlayerSave,
-} from './js/player-save.js?v=7312c626';
+} from './js/player-save.js?v=a446b532';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -589,8 +589,8 @@ import {
   imagineHome,
   isHomePlaceTsid,
   setHomeHouse,
-} from './js/homes.js?v=ed11df50';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=137264b2';
+} from './js/homes.js?v=1f0297e3';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=531ead45';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -686,7 +686,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4d75f062';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=5c50cdc9';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=bd0bbedc';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=2a0af9f7';
@@ -754,8 +754,8 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=85ad1559';
-import { bootHouseFile } from './js/house-file-loader.js?v=d631815c';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=f75d685b';
+import { bootHouseFile } from './js/house-file-loader.js?v=3d1fb952';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -774,8 +774,8 @@ import {
   stuckWay,
 } from './js/street-model.js?v=a9a05f9d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=0192e447';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=4a1bd6bd';
-import { tripStartSpot } from './js/trip-save.js?v=32a8a2f2';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=03257272';
+import { tripStartSpot } from './js/trip-save.js?v=ddb21977';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -968,7 +968,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=75d371d8';
+} from './js/animals.js?v=e4e5c14b';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1112,8 +1112,8 @@ import {
   gardenPlacementRequest,
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
-} from './js/street-ecology.js?v=9ab36ba7';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4c699ae9';
+} from './js/street-ecology.js?v=4a0c3b0d';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4c33bcc0';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=14abfb3e';
@@ -1183,7 +1183,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=80e08dcc';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=8dba0d8c';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -10584,11 +10584,13 @@ function showFeedPickerQty(food) {
   const label = document.getElementById('feed-picker-qty-label');
   if (icon) icon.src = ITEM_ICONS[food.classTsid] || `assets/sprites/icons/${food.classTsid}.webp`;
   if (label) label.textContent = `${food.label} · ${food.have} in your pack`;
+  // #806: how many starts on the whole stack, as Pick up's does: the client put All first and focused it
+  // (InteractionMenuController.as getCountChoices 1757-1761; no GSJS verb sets default_to_one_for_target).
   if (input) {
     input.max = String(max);
-    input.value = '1';
+    input.value = String(max);
   }
-  setFeedPickerQty(1);
+  setFeedPickerQty(max);
   // MPANELS (js/ui/count-chooser.js): Enter in the field feeds what was typed; Esc cancels.
   bindCountField(input, {
     max: () => Math.max(1, pickMax(feedPickerTarget, feedPickerQtyFood?.classTsid)),

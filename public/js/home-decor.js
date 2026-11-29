@@ -350,6 +350,11 @@ export function restLines(row) {
  * js/furniture-plats-data.js's (tools/furniture-plats/build.mjs), from the drawn art's bottom centre,
  * mirrored for a piece facing left as getPlatsAndWalls mirrored them. Here they hold no items
  * (item_perm 0): a thing set on a piece rests on it through `on` (settleStacks, stackSurfaceAt).
+ * #805: they never stand between a player and a thing (`reachOpen`, js/reach.js floorBetween), as the
+ * room's ceiling and attic floor (#762): the floor test is js/reach.js's alone (the client's reach was
+ * distance only), and at home Glitch skipped proximity (main.js doVerb 2958, 2969; a Storage Display
+ * Box's verbs are all disable_proximity), so a box hung over a wall Shelf answered a click from under
+ * the shelf.
  */
 export const FURNITURE_LINE_PREFIX = 'home-furniture-';
 /**
@@ -374,7 +379,7 @@ export function piecePlatRows(classTsid, upgradeId = '') {
 
 /**
  * PURE: every placed piece's lines in `state` (a room's decor) in world px, the room starting at
- * world x `x0`: { id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, furnitureId }, x1 <= x2.
+ * world x `x0`: { id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, furnitureId, reachOpen: true }, x1 <= x2.
  */
 export function furniturePlatforms(state, x0 = 0) {
   const out = [];
@@ -391,7 +396,7 @@ export function furniturePlatforms(state, x0 = 0) {
       let b = { x: Math.round(x + dir * ax2 * s), y: Math.round(y + ay2 * s) };
       if (a.x > b.x) [a, b] = [b, a];
       if (a.x === b.x || Math.min(a.y, b.y) < minY) return;
-      out.push({ id: `${FURNITURE_LINE_PREFIX}${item.id}-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: 0, furnitureId: item.id });
+      out.push({ id: `${FURNITURE_LINE_PREFIX}${item.id}-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: 0, furnitureId: item.id, reachOpen: true });
     });
   }
   return out;

@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=71bc47ff';
-import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=75d371d8';
+import { getVerbsFor, runVerb } from '../public/content.js?v=cedc10bf';
+import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=e4e5c14b';
 import { centerVerbMenu, fitPickGridCols, makePickTile, menuRowsCap, pickGridCols, pickGridStep, placeVerbMenu } from '../public/js/ui/verb-menu.js?v=1ad4f969';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -46,7 +46,8 @@ describe('original-style target-item feed picker', () => {
   it('builds a stable eligible-item model and consumes only the chosen stack', () => {
     const inv = { apple: 2, grain: 4, corn: 1, meat: 9 };
     const options = listAnimalFeedOptions('npc_piggy', inv).map((food) => food.classTsid);
-    assert.deepEqual(options.slice(0, 3), ['apple', 'grain', 'corn']);
+    // #806: by name, as the client sorted a target-item verb's choices (InteractionMenuController.as 1119).
+    assert.deepEqual(options, ['apple', 'corn', 'grain', 'meat']);
     const target = { classId: 'npc_piggy', state: createAnimalState('npc_piggy') };
     const result = runVerb(target, 'feed:corn', { pc: player(), inv });
     assert.equal(result.ok, true);

@@ -30,9 +30,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=5892fc95');
+const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4a38cd02');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=fffc2498');
-const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=bb25d579');
+const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=8d831cfc');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=8415ee96');
 
 const G = STREET_GROUND_Y;
@@ -69,7 +69,7 @@ describe('#790 the house\'s porches and steps are lines on the home street', () 
 
   it('houseLines stands them from the house\'s foot, mirrored for a house facing left', () => {
     const left = houseLines({ chassis: 'firebog', facingRight: false }, 1000, G);
-    assert.deepEqual(left[0], { id: `${HOUSE_LINE_PREFIX}0`, x1: 903, y1: G - 59, x2: 968, y2: G - 60, pc_perm: -1, item_perm: -1 });
+    assert.deepEqual(left[0], { id: `${HOUSE_LINE_PREFIX}0`, x1: 903, y1: G - 59, x2: 968, y2: G - 60, pc_perm: -1, item_perm: -1, reachOpen: true });
     const right = houseLines({ chassis: 'firebog', facingRight: true }, 1000, G);
     assert.deepEqual([right[0].x1, right[0].x2, right[0].y1], [1032, 1097, G - 60]);
     assert.equal(HOUSE_STYLES.firebog.upgradeId, '220');

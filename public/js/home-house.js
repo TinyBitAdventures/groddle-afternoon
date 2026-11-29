@@ -259,7 +259,7 @@ export const HOUSE_LINE_PREFIX = 'home-house-';
 
 /**
  * PURE (#790): the lines the house adds to the street it stands on, in world px with its foot at
- * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm }], x1 <= x2. In Glitch the house was
+ * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm, reachOpen: true }], x1 <= x2. In Glitch the house was
  * furniture (items/furniture_chassis.js) and a style's plats went on the street with it
  * (include/furniture.js applyUpgrade 50-68): the Frog House's tongue and roof, the Creepy House's
  * stairs and porch, the Firebog House's step (y -60), porch (-135) and branches (-205 to -230), the
@@ -269,6 +269,9 @@ export const HOUSE_LINE_PREFIX = 'home-house-';
  * Orient and Tipi Tent add none. Each keeps the source's platform_item_perm: -1, a stack let go over
  * it rests on it (walk-surface.js isItemSolid, as on any street line); 0, players only (the Frog
  * House's tongue stairs). `prefix` names the lines (a quarter lot's: quarter-feature.js).
+ * #805: like a room's furniture lines (home-decor.js furniturePlatforms) they are `reachOpen`: the house
+ * is a piece of furniture, and the floor test is js/reach.js's alone (Glitch's reach was distance only),
+ * so a porch or branch never stands between a player and the mailbox, a yard machine or a stack.
  */
 export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREFIX } = {}) {
   const h = house && typeof house === 'object' ? house : { chassis: house };
@@ -281,7 +284,7 @@ export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREF
     let a = { x: Math.round(fx + dir * ax1), y: Math.round(fy + ay1) };
     let b = { x: Math.round(fx + dir * ax2), y: Math.round(fy + ay2) };
     if (a.x > b.x) [a, b] = [b, a];
-    return { id: `${prefix}${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: itemPerm === -1 ? -1 : 0 };
+    return { id: `${prefix}${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: itemPerm === -1 ? -1 : 0, reachOpen: true };
   });
 }
 

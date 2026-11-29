@@ -33,7 +33,7 @@
  * (reachableFloors: a plain jump's rise up, any drop down).
  */
 import { isStandable, platformsScreen, worldToScreen } from './street-model.js?v=a9a05f9d';
-import { AVATAR_HIT_BOX } from './reach.js?v=dd94cb75';
+import { AVATAR_HIT_BOX } from './reach.js?v=4a16bf56';
 import { jumpApex } from './avatar-step.js?v=8415ee96';
 import { decoCovers } from './barnacle-walls.js?v=75e568c3';
 

@@ -54,7 +54,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=3be7988a';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4156bba8';
-import { ecologyForStreet } from '../street-ecology.js?v=9ab36ba7';
+import { ecologyForStreet } from '../street-ecology.js?v=4a0c3b0d';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { signArmWidth } from '../street-render.js?v=6b0c2b7b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=c85843fc';
 import { listRecipesProducing } from '../making.js?v=4d75f062';
 import { GIANTS } from '../shrines.js?v=bb1e12e7';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=bb768c56';
+import { teleportationFeature } from './teleportation-feature.js?v=fc62a147';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,

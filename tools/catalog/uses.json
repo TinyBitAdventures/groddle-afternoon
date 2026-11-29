@@ -2236,13 +2236,14 @@
  },
  "plop": {
   "lines": [
-   "Examine it to find the seeds inside: 2 to 7 seeds of a crop the Piggy ate. You can also Sniff it (2 energy for 2 iMG) or Taste it.",
+   "Examine it to find the seeds inside, of the crop the Piggy ate: three crops give 1 seed. More of a crop fed together gives about one seed for every three, up to 7 in a plop, and a Pumpkin gives 2. You can also Sniff it (2 energy for 2 iMG) or Taste it.",
    "Examining 5 plops completes Doody Inspector, and the Plant and Certify street projects ask for Piggy Plops."
   ],
   "evidence": [
    "public/js/features/animal-husbandry-feature.js:1930-1936, 1975-1992 packVerbs Examine/Sniff/Taste",
    "public/js/animal-husbandry.js:372-392 PLOP, examinePlop",
-   "public/js/animal-husbandry.js:14-15 2-7 seeds a plop",
+   "glitch-GameServerJS/items/npc_piggy.js:721-727 num = round(count fed/3), a Pumpkin count*2; doPlop 1315-1339 min(randInt(2,7), num) a plop",
+   "glitch-GameServerJS/items/plop.js:226-229 a plop holding 0 seeds still gives 1 (one crop at a time: round(1/3) = 0)",
    "public/assets/content/quests.json doody_inspector plops_inspected 5",
    "public/assets/content/street-jobs.json classes job_street_ph4_01b r414 plop"
   ]

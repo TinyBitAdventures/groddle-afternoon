@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
 import { worldVerbAchievementCounters } from '../public/js/achievements.js?v=db60aa4e';
-import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=75d371d8';
+import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=e4e5c14b';
 import { createQuestState } from '../public/js/quests.js?v=bcf79a7d';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=62a9f02b';
 import { applyBuff, createBuffState } from '../public/js/buffs.js?v=9bbfae99';

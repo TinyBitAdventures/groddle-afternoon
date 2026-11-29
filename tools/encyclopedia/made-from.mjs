@@ -27,7 +27,8 @@ export function convWords(c, { link, pluralOf, tool }) {
     }
     case 'still': return `Distilled in ${tool('still')} from ${ins}.`;
     case 'paper': return `Written on ${link('paper')}.`;
-    case 'piggy_plop': return 'A Piggy plops it after eating three or more crops.';
+    // #806: three of one crop, counted across feeds (npc_piggy.js feed 685-693), a Pumpkin at once.
+    case 'piggy_plop': return 'A Piggy plops it after eating three of the same crop (they can be fed one at a time or together). One Pumpkin is enough.';
     case 'incubation': return `Hatched from ${link(c.inputs[0])}.`;
     case 'herdkeeping': return `Caught with ${link(c.inputs[0])} (Herdkeeping).`;
     case 'season': return `During its holiday, made from ${ins}${c.tool ? ` with ${tool(c.tool)}` : ''}.`;
