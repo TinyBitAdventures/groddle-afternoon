@@ -188,7 +188,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=e786748b';
+} from '../ui/home-builder.js?v=a1b011ce';
 import { RECIPE_CATALOG } from '../making.js?v=4d75f062';
 import {
   createBackYardState,

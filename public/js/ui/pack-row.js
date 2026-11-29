@@ -48,6 +48,15 @@ export function packBandRange(band, w = 0) {
 }
 
 /**
+ * #804: the width a tray may take over the row: the band less a left sheet's --inset-l and the Social
+ * drawer's --inset-r (8 px at least each side, packBandRange), so its columns never run under either.
+ */
+export function trayRoomWidth(band) {
+  const range = packBandRange(band, 0);
+  return Math.max(0, range.max - range.min);
+}
+
+/**
  * PURE: how far the row itself steps aside for a left sheet and the drawer. The row stays centred in
  * the window, and takes a side's inset only when that side's box reaches below the row's top (a short
  * window, a tall sheet, a drawer down to the floor); a sheet or drawer that ends above the row leaves it
@@ -397,14 +406,14 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
   }
 
   /** Where the open bag's tray sits: over the row, its left edge by its bag, inside the band. */
-  /** #635: the tray's columns for the room the band leaves it (its max-width: the band less 16 px). */
+  /** #635: the tray's columns for the room the band leaves it; #804: less the open sheet and drawer (trayRoomWidth). */
   function fitTrayColumns(tray, band) {
     const slots = tray.querySelector('.pack-bag-slots');
     if (!slots) return;
     const cs = globalThis.getComputedStyle?.(slots);
     const slot = parseFloat(cs?.getPropertyValue('--pack-slot')) || 44;
     const gap = parseFloat(cs?.columnGap) || 2;
-    const cols = String(trayColumns(Number(slots.dataset.cells) || 0, { roomW: band.getBoundingClientRect().width - 16, slot, gap }));
+    const cols = String(trayColumns(Number(slots.dataset.cells) || 0, { roomW: trayRoomWidth(band), slot, gap }));
     if (slots.style.getPropertyValue('--pack-tray-cols') !== cols) slots.style.setProperty('--pack-tray-cols', cols);
   }
 

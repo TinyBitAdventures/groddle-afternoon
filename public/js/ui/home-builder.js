@@ -24,7 +24,7 @@
  * floor's front edge over the tray); edgePan is maybeScrollVPByDragging's edge test.
  */
 
-import { mountPackClearance } from './pack-row.js?v=30262df8';
+import { mountPackClearance } from './pack-row.js?v=268daa97';
 
 /**
  * DecorateModel.as furniture_panesA: the furniture bag's filter categories, in the source's

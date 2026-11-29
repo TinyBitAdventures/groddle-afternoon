@@ -23,7 +23,8 @@ import {
   packSearchMatch,
   packSlotTip,
   trayColumns,
-} from '../public/js/ui/pack-row.js?v=30262df8';
+  trayRoomWidth,
+} from '../public/js/ui/pack-row.js?v=268daa97';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -36,6 +37,30 @@ describe('pack row: the pure parts', () => {
     assert.equal(trayColumns(16, { roomW: 900 }), 8);
     assert.equal(trayColumns(6, { roomW: 200 }), 4);
     assert.equal(trayColumns(16, { roomW: 20 }), 1);
+  });
+
+  it('a tray\'s columns fit the free width: the drawer\'s --inset-r and a sheet\'s --inset-l are not room (#804)', () => {
+    const band = { getBoundingClientRect: () => ({ width: 1024 }) };
+    const was = globalThis.getComputedStyle;
+    const insets = { '--inset-l': '0px', '--inset-r': '0px' };
+    globalThis.getComputedStyle = () => ({ getPropertyValue: (n) => insets[n] || '' });
+    try {
+      // Nothing open: the band less 8 px each side, as before.
+      assert.equal(trayRoomWidth(band), 1008);
+      insets['--inset-r'] = '316px';
+      assert.equal(trayRoomWidth(band), 700);
+      insets['--inset-l'] = '376px';
+      insets['--inset-r'] = '0px';
+      assert.equal(trayRoomWidth(band), 640);
+      // A 700 px window with the Social drawer open: 376 px free takes 7 columns, not the 8 that slid under it.
+      const narrow = { getBoundingClientRect: () => ({ width: 700 }) };
+      insets['--inset-l'] = '0px';
+      insets['--inset-r'] = '316px';
+      assert.equal(trayColumns(16, { roomW: trayRoomWidth(narrow), slot: 44, gap: 2 }), 7);
+    } finally { globalThis.getComputedStyle = was; }
+    // The 4 to 8 cap stays (one row of 16 is Austin's call): a wide band still gives 8.
+    assert.equal(trayColumns(16, { roomW: 1356, slot: 44, gap: 2 }), 8);
+    assert.match(read('public/js/ui/pack-row.js'), /roomW: trayRoomWidth\(band\)/);
   });
 
   it('search matches a part of the name, any case, and nothing for an empty query', () => {
