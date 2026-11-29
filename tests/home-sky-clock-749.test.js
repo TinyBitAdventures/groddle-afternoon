@@ -175,7 +175,10 @@ describe('#749 at home: the game hands the home scenes to the clock sky', () => 
     const home = game.slice(game.indexOf('async function renderHomeScene('), game.indexOf('async function renderHomeScene(') + 4000);
     assert.match(home, /\.\.\.homeSkyFields\(bgLayer\),/);
     assert.match(home, /applySkyClock\(\);/);
-    const scene = game.slice(game.indexOf('  enterScene(scene) {'), game.indexOf('  enterScene(scene) {') + 3000);
+    // The whole method, to the engine's next one (a fixed length broke when enterScene grew).
+    const at = game.indexOf('  enterScene(scene) {');
+    const next = game.slice(at + 10).search(/\n  [a-zA-Z]\w*\([^)]*\) \{\n/);
+    const scene = game.slice(at, next < 0 ? at + 6000 : at + 10 + next);
     assert.match(scene, /\.\.\.homeSkyFields\(scene\.background\),/);
     assert.match(scene, /applySkyClock\(\);/);
   });

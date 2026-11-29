@@ -44,7 +44,7 @@ describe('the builder tray folds on a phone', () => {
     assert.match(src, /render\(m, \{ keepFold = false \} = \{\}\) \{/);
     // A Cultivate placement (and a move or a removal) rebuilds the street: refreshHomeScene, onStreetClear.
     const place = homes.slice(homes.indexOf('function placeAtPointer(engine, at) {'), homes.indexOf('// ----', homes.indexOf('function placeAtPointer(engine, at) {')));
-    assert.match(place, /result = cultivate\(st, engine\.pc, placing\.protoClass, rx\);[\s\S]*engine\.refreshHomeScene\?\.\(\);\n\s*return result;/);
+    assert.match(place, /result = cultivate\(st, engine\.pc, placing\.protoClass, rx[^;]*\);[\s\S]*engine\.refreshHomeScene\?\.\(\);\n\s*return result;/);
     const clear = homes.slice(homes.indexOf('  onStreetClear(engine) {'), homes.indexOf('  onStreetEnter(street, engine) {'));
     assert.match(clear, /ui\.builder\.render\(null, \{ keepFold: true \}\);/);
     // Leaving the mode (renderBar with no mode) still opens it for next time.
