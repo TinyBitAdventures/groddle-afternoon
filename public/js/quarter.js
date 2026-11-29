@@ -80,9 +80,9 @@ import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
  * - What is lost: every apartment interior and the hall templates.
  * The remake's own (inventions: tower-apartments): an apartment is a door to its owner's home street,
  * exactly as a claimed Quarter lot's front is (pick 1); free (pick 2); one lot across quarters and
- * apartments together (pick 4: the same judgeClaim, server and site); every reopened floor has the
- * live hall's eight doors (tower-floors.js apartmentTowerLayout) whatever its 2012 panorama shows in
- * those bays, the rest of its derelict dressing kept. Opening another tower is one more
+ * apartments together (pick 4: the same judgeClaim, server and site). Glitch's: every reopened floor
+ * is the live hall itself, clean, its eight doors at their bays (tower-floors.js apartmentTowerLayout,
+ * Austin 2026-11-29), whatever its 2012 panorama shows. Opening another tower is one more
  * apartmentQuarter({ id, tower }) line and node tools/build-tower-floors.mjs, then the realtime
  * server's tools/build-realtime-quarters.mjs.
  */

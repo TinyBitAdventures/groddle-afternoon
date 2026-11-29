@@ -93,7 +93,8 @@ describe('tower floors: street JSON', () => {
     for (const f of BUILT) {
       const s = street(f.tsid);
       const doors = Number(s.why.hallDoors.split(' ')[0]);
-      assert.match(s.why.layout, /^panorama: /, f.label);
+      // A reopened floor (apartments) is the clean live hall; its panorama is cited as its abandoned state.
+      assert.match(s.why.layout, s.quarter ? /^live hall: Louise Pasture Villa.*; its 2012 abandoned state is the panorama: / : /^panorama: /, f.label);
       assert.match(s.why.layout, new RegExp(pictures[f.source][0]));
       assert.match(s.why.layout, new RegExp(`plate ${f.n}\\)|post 48540615574`), f.label);
       // A reopened floor (apartments) has the live hall's eight doors; its panorama's count is cited.

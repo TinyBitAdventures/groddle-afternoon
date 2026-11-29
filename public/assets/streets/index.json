@@ -13255,7 +13255,7 @@
       "hubId": "101",
       "hubName": "Aranna",
       "platforms": 2,
-      "decos": 98,
+      "decos": 73,
       "reconstructed": true,
       "internalLabel": "Abandoned Sabudana Drama Towers, floor 1"
     },
@@ -13264,8 +13264,8 @@
       "file": "assets/streets/GNV6ECKIS2V26JU.json",
       "hubId": "101",
       "hubName": "Aranna",
-      "platforms": 3,
-      "decos": 100,
+      "platforms": 2,
+      "decos": 73,
       "reconstructed": true,
       "internalLabel": "Abandoned Sabudana Drama Towers, floor 2"
     },
@@ -13275,7 +13275,7 @@
       "hubId": "101",
       "hubName": "Aranna",
       "platforms": 2,
-      "decos": 98,
+      "decos": 73,
       "reconstructed": true,
       "internalLabel": "Abandoned Sabudana Drama Towers, floor 3"
     },
@@ -13284,8 +13284,8 @@
       "file": "assets/streets/GNV6EEAJS2V26B2.json",
       "hubId": "101",
       "hubName": "Aranna",
-      "platforms": 3,
-      "decos": 98,
+      "platforms": 2,
+      "decos": 73,
       "reconstructed": true,
       "internalLabel": "Abandoned Sabudana Drama Towers, floor 4"
     },
@@ -13314,8 +13314,8 @@
       "file": "assets/streets/GDOBRLULU2V24DS.json",
       "hubId": "58",
       "hubName": "Groddle Meadow",
-      "platforms": 8,
-      "decos": 119,
+      "platforms": 2,
+      "decos": 73,
       "reconstructed": true,
       "internalLabel": "Abandoned Gregarious Towers, floor 1"
     },
@@ -13324,8 +13324,8 @@
       "file": "assets/streets/GDOBRNDMU2V2Q34.json",
       "hubId": "58",
       "hubName": "Groddle Meadow",
-      "platforms": 6,
-      "decos": 118,
+      "platforms": 2,
+      "decos": 73,
       "reconstructed": true,
       "internalLabel": "Abandoned Gregarious Towers, floor 2"
     },
@@ -13334,8 +13334,8 @@
       "file": "assets/streets/GDOBROOMU2V2GCK.json",
       "hubId": "58",
       "hubName": "Groddle Meadow",
-      "platforms": 3,
-      "decos": 118,
+      "platforms": 2,
+      "decos": 73,
       "reconstructed": true,
       "internalLabel": "Abandoned Gregarious Towers, floor 3"
     },

@@ -52,7 +52,9 @@
  * apartment_hall_wood_border, partment_brick_wall_crack_*), barrels, filing
  * cabinets (cubicle_cabinet_stack). Each floor's layer takes its lobby's
  * colour filter; a lit floor (`light`) shows its ceiling and the sky through
- * its open windows, Hauki Seeks Manor's dark ones do not.
+ * its open windows, Hauki Seeks Manor's dark ones do not. A floor reopened as apartments is the
+ * clean live hall instead (apartmentTowerLayout): the same kit with its own ceiling
+ * (apartment_hall_ceiling_piece_1 / _2) and green through the windows (groddle_bush1).
  *
  * Re-laying a floor from a panorama (the how-to)
  * 1. Save the picture under research (reference only) with a source note.
@@ -795,12 +797,18 @@ export const towerFloorLayout = (floor) => PANORAMA_LAYOUTS[floor.source] || def
 function shellDecos(layout) {
   const out = [];
   // A lit floor has its ceiling (the hall kit's band); a dark one shows the street's dark gradient.
-  if (layout.light) {
+  if (layout.clean) {
+    // The clean hall's plaster ceiling (Louise Pasture Villa's picture), the hall kit's own pieces as the
+    // lobbies lay them: the slanted ends meet the end walls, a middle piece over the lift.
+    out.push(deco('apartment_hall_ceiling_piece_1', -880, -522, 1420, 124, 2, { id: 'ceiling_left' }));
+    out.push(deco('apartment_hall_ceiling_piece_1', 880, -522, 1420, 124, 2, { id: 'ceiling_right', flip: true }));
+    out.push(deco('apartment_hall_ceiling_piece_2', 0, -526, 1000, 120, 3, { id: 'ceiling_mid' }));
+  } else if (layout.light) {
     for (const x of [-1000, 300, 1250]) out.push(deco('apartment_filler', x, -548, 1400, 110, 2));
     for (const x of [-1000, -100, 800, 1400]) out.push(deco('ceiling_tan_ghtest', x, -516, 1500, 64, 40));
   }
-  // A beam runs along the top of the wall.
-  for (const x of [-1100, 0, 1100]) out.push(deco('apartment_filler', x, -522, 1200, 40, 39));
+  // A beam runs along the top of the wall (the clean hall's ceiling meets the bays' own timber, as in its picture).
+  if (!layout.clean) for (const x of [-1100, 0, 1100]) out.push(deco('apartment_filler', x, -522, 1200, 40, 39));
   for (const x of [-780, 780]) out.push(deco('apartment_filler', x, 4, 1620, 200, 1));
   for (const [i, x] of [-1160, -390, 390, 1160].entries()) out.push(deco('apartment_hall_floor_piece_1', x, -30, 1130, 150, 3 + i, i % 2 ? { flip: true } : {}));
   for (const x of [-800, 760]) out.push(deco('apartment_filler', x, 4, 1620, 60, 6));
@@ -882,41 +890,43 @@ function brickDecos(x, w, h, i, z) {
  * Gregarious Towers floor 1 still has all eight, boarded (research/eleven-snaps, reference only).
  */
 export const APARTMENT_DOOR_BAYS = Object.freeze([0, 1, 3, 4, 7, 8, 10, 11]);
+/** Where the clean hall comes from (reference only, never shipped). */
+const LIVE_HALL_SOURCE = "Louise Pasture Villa's floor 1 in a 2011 picture (research/community-2026-11-22/glitchen/images/Louise_Pasture_Villa.jpg), the apartment_8units hall live";
 /** The live hall's rug, centred on the lift (Louise Pasture Villa's picture: about -510..531). */
 const APARTMENT_RUG = Object.freeze([10, 1040]);
-/** Floor dressing that may stand in front of a door bay (crates, barrels, posts, planks, furniture). */
-const DOOR_FRONT_CLEAR_KEEP = new Set(['hanging_lightbulb', 'draping_plant_01b_al1', 'beam_wood_1', 'apartment_rug_red', 'rug_blue']);
 
 /** The shared plan's twelve bays as [left x, right x], left to right (the lift between the sixth and the seventh). */
 const planBay = (i) => [P[i < 6 ? i : i + 1], P[i < 6 ? i + 1 : i + 2]];
 
-/** True when a deco rect (bottom-centre x, y; w, h) covers part of a door at `d` (towerFloorDoorSpots). */
-const coversDoor = (x, y, w, h, d, door = { w: 140, h: 195 }) =>
-  Math.abs(x - d.x) < (w + door.w) / 2 + 8 && y - h < d.y && y > d.y - door.h;
+/** The live hall's twelve bays (Louise Pasture Villa's picture): D D W D D W | lift | W D D W D D, the windows clear glass. */
+const LIVE_HALL_BAYS = Object.freeze(Array.from({ length: 12 }, (_, i) => Object.freeze(APARTMENT_DOOR_BAYS.includes(i)
+  ? [...planBay(i), 'door', Object.freeze({})]
+  : [...planBay(i), 'window', Object.freeze({ open: true })])));
 
 /**
- * A floor reopened as apartments (js/quarter.js apartment quarters): the live hall's eight doors
- * (APARTMENT_DOOR_BAYS) in place of whatever its panorama shows in those bays (a torn bay or a wall
- * there is the 2012 damage, Louise Pasture Villa's live hall had doors), unboarded; no crate,
- * barrel, post or leaning plank in front of a door (the live hall's door fronts were clear); the
- * live hall's red rug at the lift where the panorama has none. The other bays, the props elsewhere
- * and the tower's own leftovers stay as the panorama shows them (ours: a reopened derelict hall).
+ * A floor reopened as apartments (js/quarter.js apartment quarters; Austin 2026-11-29): the clean,
+ * livable hall Louise Pasture Villa's 2011 picture shows (apartment_8units, "Apt Hallway - 8 Unit",
+ * whose template was never archived), not the 2012 ruin its panorama shows: white plaster bays
+ * between the timber pilasters (apartment_hall_wall_piece_2, the hall kit's frame), narrow arched
+ * windows onto the sky and green in bays 3, 6, 7 and 10, the eight doors (APARTMENT_DOOR_BAYS), the
+ * hall kit's own plaster ceiling (`clean`: shellDecos), the flag floor and end walls, the red rug
+ * centred on the lift, and nothing else: no torn plaster, holes, bricks, planks, braces, crates,
+ * barrels or the tower's leftovers (accentDecos), and the hall's own colours, not its abandoned
+ * lobby's filter (towerFloorStreet). The panorama stays the floor's layout while its tower is closed.
  */
-export function apartmentTowerLayout(layout, floorY) {
-  const doors = APARTMENT_DOOR_BAYS.map((i) => planBay(i));
-  const overlaps = ([a, b], [c, d]) => a < d - 4 && b > c + 4;
-  const bays = [
-    // A door the panorama shows elsewhere (a hall off the shared plan) is walled up: the hall had eight.
-    ...layout.bays.filter(([a, b]) => !doors.some((span) => overlaps([a, b], span))).map((bay) => (bay[2] === 'door' ? [bay[0], bay[1], 'wall'] : bay)),
-    ...doors.map(([a, b]) => [a, b, 'door', {}]),
-  ].sort((u, v) => u[0] - v[0]);
-  const spots = doors.map(([a, b]) => ({ x: Math.round((a + b) / 2), y: WALL_BASE + 2 }));
-  const placed = towerProps(layout, floorY);
-  const props = (layout.props || []).filter((p, k) => {
-    const q = placed[k];
-    return DOOR_FRONT_CLEAR_KEEP.has(q.sprite) || !spots.some((d) => coversDoor(q.x, q.y, q.w, q.h, d));
+export function apartmentTowerLayout(layout) {
+  return Object.freeze({
+    status: layout.status,
+    source: layout.source,
+    light: true,
+    relative: false,
+    bays: LIVE_HALL_BAYS,
+    props: Object.freeze([]),
+    rug: APARTMENT_RUG,
+    closed: null,
+    apartments: true,
+    clean: true,
   });
-  return Object.freeze({ ...layout, bays: Object.freeze(bays), props: Object.freeze(props), rug: layout.rug || APARTMENT_RUG, apartments: true });
 }
 
 /**
@@ -926,7 +936,7 @@ export function apartmentTowerLayout(layout, floorY) {
  * order; elsewhere bayDecos boards them up.
  */
 export function towerFloorDoorSpots(floor, { open = false } = {}) {
-  const layout = open ? apartmentTowerLayout(towerFloorLayout(floor), floor.arrive.y) : towerFloorLayout(floor);
+  const layout = open ? apartmentTowerLayout(towerFloorLayout(floor)) : towerFloorLayout(floor);
   const out = [];
   for (const [i, [a, b, kind, opts = {}]] of layout.bays.entries()) {
     if (kind !== 'door') continue;
@@ -948,6 +958,8 @@ function bayDecos(layout, { open = false } = {}) {
       // Boarded from behind (the door planks show through the arch), or open to the sky, maybe with planks nailed across.
       if (!opts.open) out.push(deco('door_asset_abandoned_apt_1', x + 7, WALL_BASE - 94, 96, 176, 8, { id: `shutter_${i + 1}` }));
       else out.push(...windowBoardDecos(x + 7, opts.boards, 9));
+      // The clean hall's windows look out on green under the sky (Louise Pasture Villa's picture).
+      if (layout.clean) out.push(deco('groddle_bush1', x + 7, WALL_BASE - 86, 150, 88, 8, { id: `green_${i + 1}`, ...(flip ? { flip: true } : {}) }));
       // A wide bay: a plain piece behind a window piece no wider than its sharp copy allows.
       if (w > WINDOW_MAX_W) out.push(deco('apartment_hall_wall_piece_2', x, WALL_BASE, w, h, z++));
       out.push(deco('apartment_hall_wall_piece_window', x, WALL_BASE, Math.min(w, WINDOW_MAX_W), h, z++, { id: `window_${i + 1}` }));
@@ -1152,10 +1164,7 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
   const B = TOWER_FLOOR_BOUNDS;
   const W = B.r - B.l;
   const H = B.b - B.t;
-  const layout = quarter ? apartmentTowerLayout(towerFloorLayout(floor), floor.arrive.y) : towerFloorLayout(floor);
-  // A reopened floor's doors keep their fronts clear of the tower's leftovers too.
-  const doorSpots = quarter ? towerFloorDoorSpots(floor, { open: true }) : [];
-  const clearOfDoors = (d) => DOOR_FRONT_CLEAR_KEEP.has(d.sprite) || !doorSpots.some((s) => coversDoor(d.x, d.y, d.w, d.h, s));
+  const layout = quarter ? apartmentTowerLayout(towerFloorLayout(floor)) : towerFloorLayout(floor);
   const lobbyLift = (lobby.signposts || []).find((s) => (s.connects || []).some((c) => towerFloorFor(c.tsid)));
   if (!lobbyLift) throw new Error(`${lobby.label} has no lift`);
   const y = floor.arrive.y;
@@ -1166,12 +1175,13 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
     ...towerPropPlatforms(layout, y),
   ];
   const barriers = layout.closed ? [{ id: 'wall_tower_closed', x: layout.closed[1], y: -640, h: 640, pc_perm: null }] : [];
-  const lobbyFilter = (lobby.layers || []).find((l) => l.name === 'middleground')?.filters || null;
+  // The abandoned lobby's colours; the clean hall (a reopened floor) keeps its own, as Louise Pasture Villa's picture shows.
+  const lobbyFilter = layout.clean ? null : (lobby.layers || []).find((l) => l.name === 'middleground')?.filters || null;
   const rug = layout.rug ? [deco('apartment_rug_red', layout.rug[0], y + 49, layout.rug[1], 76, 7, { id: 'rug' })] : [];
   const layers = [
     {
       id: 'middleground', name: 'middleground', z: 0, w: W, h: H,
-      decos: [...shellDecos(layout), ...rug, ...bayDecos(layout, { open: Boolean(quarter) }), ...doorDecos, ...liftDecos(floor), ...accentDecos(tw, floor, layout).filter(clearOfDoors), ...propDecos(layout, false, y)],
+      decos: [...shellDecos(layout), ...rug, ...bayDecos(layout, { open: Boolean(quarter) }), ...doorDecos, ...liftDecos(floor), ...(layout.clean ? [] : accentDecos(tw, floor, layout)), ...propDecos(layout, false, y)],
       ...(lobbyFilter ? { filters: { ...lobbyFilter } } : {}),
     },
     { id: 'T_tower_front', name: 'middleplus', z: 1, w: W, h: H, decos: propDecos(layout, true, y), ...(lobbyFilter ? { filters: { ...lobbyFilter } } : {}) },
@@ -1188,7 +1198,7 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
   }];
   const doors = layout.bays.filter(([, , kind]) => kind === 'door').length;
   return {
-    source: `${SOURCE_PREFIX}: ${floor.label} (${floor.source}, not in tinyspeck/glitch-locations); ${layout.status === 'panorama' ? `layout from ${layout.source}` : TOWER_DEFAULT_NOTE}; CC0 apartment hall decos`,
+    source: `${SOURCE_PREFIX}: ${floor.label} (${floor.source}, not in tinyspeck/glitch-locations); ${layout.clean ? `the live hall from ${LIVE_HALL_SOURCE}` : layout.status === 'panorama' ? `layout from ${layout.source}` : TOWER_DEFAULT_NOTE}; CC0 apartment hall decos`,
     reconstructed: true,
     tsid: floor.tsid,
     label: floor.label,
@@ -1223,7 +1233,7 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
       arrival: `the lobby lift's connect point ${floor.arrive.x},${floor.arrive.y}: just right of the lift door, on the floor line.`,
       lift: 'one signpost listing the lobby lift\'s connects in its order (locations/tower.js copies one connects list to every floor).',
       // The layout's status first: 'panorama: <its picture>' or 'default layout, awaiting a panorama: ...'.
-      layout: layout.status === 'panorama' ? `panorama: ${layout.source}` : `${TOWER_DEFAULT_NOTE}: Hauki Seeks Manor's twelve bays with ${TOWER_DEFAULT_DOORS} boarded doors (inc_data_pols_prod.js apartment_8units) and four windows.`,
+      layout: layout.clean ? `live hall: ${LIVE_HALL_SOURCE}, reopened (Austin 2026-11-29); its 2012 abandoned state is the panorama: ${layout.source}` : layout.status === 'panorama' ? `panorama: ${layout.source}` : `${TOWER_DEFAULT_NOTE}: Hauki Seeks Manor's twelve bays with ${TOWER_DEFAULT_DOORS} boarded doors (inc_data_pols_prod.js apartment_8units) and four windows.`,
       hallDoors: quarter
         ? `${doors} apartment doors (the live hall's apartment_8units, as Louise Pasture Villa's 2011 picture shows; the panorama shows ${towerFloorLayout(floor).bays.filter(([, , kind]) => kind === 'door').length}).`
         : `${doors} (${layout.status === 'panorama' ? 'as the picture shows' : 'apartment_8units'}).`,

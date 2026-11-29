@@ -118,6 +118,59 @@ describe('apartment quarters (data)', () => {
     }
   });
 
+  // Austin 2026-11-29: the reopened towers get the clean, livable 2011 hall on every open floor, as
+  // Louise Pasture Villa's picture shows it (white plaster bays between timber pilasters, the hall's
+  // ceiling and flag floor, end walls, D D W D D W | lift | W D D W D D, narrow arched windows in
+  // bays 3, 6, 7, 10, the red rug on the lift, nothing in front of the doors); the closed towers stay
+  // boarded and ruined.
+  const CLEAN_HALL = new Set([
+    'apartment_filler', 'apartment_xsection_top_1', 'apartment_hall_floor_piece_1', 'apartment_hall_ceiling_piece_1', 'apartment_hall_ceiling_piece_2',
+    'apartment_hall_wall_side', 'apartment_hall_wall_piece_2', 'apartment_hall_wall_piece_window', 'apartment_hall_elevator', 'apartment_rug_red',
+    'groddle_bush1', // the green seen through the windows
+  ]);
+  const DERELICT = /^(nailed_board_single|apartment_brick_wall|partment_brick_wall_crack_|apartment_hall_wood_border|wall_crack_|crack_building_|crate_|barrel_|wood_cover_middleplus|beam_wood|draping_plant|column_1|beam_white|firebog_planter|cubicle_cabinet|hanging_lightbulb|cave_icicle|treemoss|liana_|heights_moss|jar4_empty|deco_table_wooden|deco_chair_wooden|penaltybox_bar|door_asset_abandoned_apt_1|ceiling_tan_ghtest)/;
+  const windowXs = [2, 5, 6, 9].map((i) => {
+    const P = [-1368, -1142, -923, -760, -534, -316, -146, 146, 304, 527, 753, 923, 1142, 1373];
+    const [a, b] = [P[i < 6 ? i : i + 1], P[i < 6 ? i + 1 : i + 2]];
+    return Math.round((a + b) / 2);
+  });
+
+  it('every open floor is the clean 2011 hall: no derelict dressing, the plaster bays, four windows, the rug', () => {
+    for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
+      for (const b of q.blocks) {
+        const s = street(b.tsid);
+        const mid = s.layers.find((l) => l.name === 'middleground');
+        const hall = mid.decos.filter((d) => !String(d.id || '').startsWith('apt_'));
+        assert.deepEqual(hall.filter((d) => DERELICT.test(d.sprite)).map((d) => `${d.sprite}@${d.x}`), [], `${s.label}: no derelict dressing`);
+        assert.deepEqual([...new Set(hall.map((d) => d.sprite))].filter((sp) => !CLEAN_HALL.has(sp)), [], `${s.label}: only the hall kit`);
+        assert.deepEqual(s.layers.filter((l) => l.name !== 'middleground').flatMap((l) => l.decos.map((d) => d.sprite)), [], `${s.label}: nothing in front`);
+        assert.ok(!s.layers.some((l) => l.filters), `${s.label}: the hall's own colours, not the abandoned lobby's`);
+        // Twelve plaster bays and the plain bay behind the lift; the windows in bays 3, 6, 7, 10.
+        assert.deepEqual(hall.filter((d) => d.sprite === 'apartment_hall_wall_piece_window').map((d) => d.x), windowXs, s.label);
+        assert.equal(hall.filter((d) => d.sprite === 'apartment_hall_wall_piece_2').length, 9, `${s.label}: eight door bays and the lift's`);
+        assert.ok(hall.some((d) => d.sprite === 'apartment_hall_ceiling_piece_1'), `${s.label}: the hall's ceiling`);
+        assert.equal(hall.filter((d) => d.sprite === 'apartment_hall_wall_side').length, 2, `${s.label}: both end walls`);
+        const rug = hall.find((d) => d.id === 'rug');
+        assert.deepEqual([rug?.sprite, rug?.x, rug?.w], ['apartment_rug_red', 10, 1040], `${s.label}: the rug on the lift`);
+        // Nothing to climb on: the floor and the ceiling only.
+        assert.deepEqual(s.platforms.map((p) => p.id), ['plat_tower_floor', 'plat_tower_ceiling'], s.label);
+        assert.equal(s.barriers.length, 0, s.label);
+      }
+    }
+  });
+
+  it('closed towers keep their ruined halls (planks, the tower\'s leftovers, the lobby\'s colours)', () => {
+    for (const t of TOWERS.filter((x) => CLOSED.includes(x.id))) {
+      for (const f of t.floors) {
+        const s = street(f.tsid);
+        const decos = s.layers.flatMap((l) => l.decos);
+        assert.ok(decos.some((d) => d.sprite === 'nailed_board_single'), `${f.label}: planks`);
+        assert.ok(decos.filter((d) => DERELICT.test(d.sprite)).length > 20, `${f.label}: still ruined`);
+        assert.ok(!decos.some((d) => d.sprite === 'apartment_hall_ceiling_piece_1'), f.label);
+      }
+    }
+  });
+
   it('the builder is current', () => {
     execFileSync(process.execPath, ['tools/build-tower-floors.mjs', '--check'], { cwd: root, stdio: 'pipe' });
   });

@@ -151,12 +151,18 @@ describe('report 35b: tower crates and barrels', () => {
     });
   }
 
-  it('Gregarious Towers, floor 1: dropped above the crate at x 802 you land on it', () => {
-    const s = street('GDOBRLULU2V24DS');
-    const plat = s.platforms.find((p) => p.x1 <= 802 && p.x2 >= 802 && p.id.startsWith('plat_tower_crate'));
+  // Gregarious Towers' crate (x 802) went with its floors' derelict dressing when the tower reopened
+  // as apartments (Austin 2026-11-29: the clean 2011 hall); a closed tower's floor keeps the rule.
+  it('Hauki Seeks Manor, floor 1: dropped above the crate at x 410 you land on it', () => {
+    const s = street('GDOBRJIEU2V2Q2G');
+    const plat = s.platforms.find((p) => p.x1 <= 410 && p.x2 >= 410 && p.id.startsWith('plat_tower_crate'));
     assert.ok(plat);
-    assert.equal(plat.y1, -196);
-    // Its top is about a crate's height above the floor line (-107): a jump reaches it.
-    assert.ok(-107 - plat.y1 > 60 && -107 - plat.y1 < 110);
+    assert.equal(plat.y1, -227);
+    // Its top is about a crate's height above the floor line (-108): a jump reaches it.
+    assert.ok(-108 - plat.y1 > 60 && -108 - plat.y1 < 130);
+  });
+
+  it('the reopened apartment floors have nothing to stand on but the floor', () => {
+    for (const tsid of ['GDOBRLULU2V24DS', 'GNV6EBBIS2V2JB8']) assert.ok(!street(tsid).platforms.some((p) => p.id.startsWith('plat_tower_crate') || p.id.startsWith('plat_tower_barrel')), tsid);
   });
 });
