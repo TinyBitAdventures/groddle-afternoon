@@ -16285,38 +16285,38 @@ body.is-booting .touch-controls { display: none; }
   padding-left: 36px; background-image: var(--menu-icon, none); background-repeat: no-repeat;
   background-position: left 8px center; background-size: 20px auto;
 }
-[data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn) { --menu-icon: url("assets/ui/menu/study.svg"); }
-[data-ui="modern"] .more-list #img-btn { --menu-icon: url("assets/ui/menu/upgrades.svg"); }
-[data-ui="modern"] .more-list :is(#projects-btn, #menu-featured-btn) { --menu-icon: url("assets/ui/menu/projects.svg"); }
-[data-ui="modern"] .more-list #feat-btn { --menu-icon: url("assets/sprites/feat_badge_small.webp"); }
-[data-ui="modern"] .more-list #encyclopedia-btn { --menu-icon: url("assets/classic/skill_book_small.webp"); }
-[data-ui="modern"] .more-list #stuck-btn { --menu-icon: url("assets/classic/help_icon.webp"); }
-[data-ui="modern"] .more-list #menu-quest-btn { --menu-icon: url("assets/ui/quest-book.webp"); }
-[data-ui="modern"] .more-list #menu-make-btn { --menu-icon: url("assets/ui/menu/make.svg"); }
-[data-ui="modern"] .more-list #menu-map-btn { --menu-icon: url("assets/classic/map_icon.webp"); }
-[data-ui="modern"] .more-list #menu-mail-btn { --menu-icon: url("assets/ui/menu/mail.svg"); }
-[data-ui="modern"] .more-list #menu-imagination-btn { --menu-icon: url("assets/ui/menu/imagination.webp"); }
-[data-ui="modern"] .more-list #menu-sound-btn { --menu-icon: url("assets/classic/audio_sfx.webp"); }
-[data-ui="modern"] .more-list #menu-camera-btn { --menu-icon: url("assets/ui/menu/camera.svg"); }
-[data-ui="modern"] .more-list #player-card-btn { --menu-icon: url("assets/ui/menu/account.svg"); }
-[data-ui="modern"] .more-list #achieve-btn { --menu-icon: url("assets/ui/menu/badges.svg"); }
-[data-ui="modern"] .more-list #buffs-btn { --menu-icon: url("assets/sprites/icons/spinach@3x.webp"); }
-[data-ui="modern"] .more-list #avatar-btn { --menu-icon: url("assets/ui/menu/look.svg"); }
-[data-ui="modern"] .more-list #home-btn { --menu-icon: url("assets/ui/menu/home.webp"); }
-[data-ui="modern"] .more-list #snaps-btn { --menu-icon: url("assets/sprites/icons/camera@3x.webp"); }
-[data-ui="modern"] .more-list #buddies-btn { --menu-icon: url("assets/ui/menu/buddies.svg"); }
-[data-ui="modern"] .more-list #groups-btn { --menu-icon: url("assets/ui/menu/groups.svg"); }
-[data-ui="modern"] .more-list #auctions-btn { --menu-icon: url("assets/ui/menu/auctions.webp"); }
-[data-ui="modern"] .more-list #trade-request-btn { --menu-icon: url("assets/ui/menu/trade.webp"); }
-[data-ui="modern"] .more-list #keys-btn { --menu-icon: url("assets/ui/menu/keys.webp"); }
-[data-ui="modern"] .more-list #settings-btn { --menu-icon: url("assets/ui/menu/settings.svg"); }
-[data-ui="modern"] .more-list #whats-new-btn { --menu-icon: url("assets/ui/menu/whatsnew.webp"); }
-[data-ui="modern"] .more-list #support-btn { --menu-icon: url("assets/ui/menu/support.webp"); }
-[data-ui="modern"] .more-list #switch-character-btn { --menu-icon: url("assets/ui/menu/switch.svg"); }
-[data-ui="modern"] .more-list #signout-btn { --menu-icon: url("assets/ui/menu/signout.svg"); }
-[data-ui="modern"] .more-list #multiplayer-btn { --menu-icon: url("assets/ui/menu/multiplayer.svg"); }
-[data-ui="modern"] .more-list #account-btn { --menu-icon: url("assets/ui/menu/backup.svg"); }
-[data-ui="modern"] .more-list #phone-page-btn { --menu-icon: url("assets/ui/menu/phone.svg"); }
+[data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn) { --menu-icon: url("assets/ui/menu/study.svg?v=9cdf03b0"); }
+[data-ui="modern"] .more-list #img-btn { --menu-icon: url("assets/ui/menu/upgrades.svg?v=25bee1e7"); }
+[data-ui="modern"] .more-list :is(#projects-btn, #menu-featured-btn) { --menu-icon: url("assets/ui/menu/projects.svg?v=02bace7f"); }
+[data-ui="modern"] .more-list #feat-btn { --menu-icon: url("assets/sprites/feat_badge_small.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #encyclopedia-btn { --menu-icon: url("assets/classic/skill_book_small.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #stuck-btn { --menu-icon: url("assets/classic/help_icon.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #menu-quest-btn { --menu-icon: url("assets/ui/quest-book.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #menu-make-btn { --menu-icon: url("assets/ui/menu/make.svg?v=c00e5fac"); }
+[data-ui="modern"] .more-list #menu-map-btn { --menu-icon: url("assets/classic/map_icon.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #menu-mail-btn { --menu-icon: url("assets/ui/menu/mail.svg?v=920c8235"); }
+[data-ui="modern"] .more-list #menu-imagination-btn { --menu-icon: url("assets/ui/menu/imagination.webp?v=1ca6ad01"); }
+[data-ui="modern"] .more-list #menu-sound-btn { --menu-icon: url("assets/classic/audio_sfx.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #menu-camera-btn { --menu-icon: url("assets/ui/menu/camera.svg?v=56b0ec7a"); }
+[data-ui="modern"] .more-list #player-card-btn { --menu-icon: url("assets/ui/menu/account.svg?v=bc085dec"); }
+[data-ui="modern"] .more-list #achieve-btn { --menu-icon: url("assets/ui/menu/badges.svg?v=9f95ec9e"); }
+[data-ui="modern"] .more-list #buffs-btn { --menu-icon: url("assets/sprites/icons/spinach@3x.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #avatar-btn { --menu-icon: url("assets/ui/menu/look.svg?v=90b20a54"); }
+[data-ui="modern"] .more-list #home-btn { --menu-icon: url("assets/ui/menu/home.webp?v=09f38a9e"); }
+[data-ui="modern"] .more-list #snaps-btn { --menu-icon: url("assets/sprites/icons/camera@3x.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #buddies-btn { --menu-icon: url("assets/ui/menu/buddies.svg?v=28f6fdf5"); }
+[data-ui="modern"] .more-list #groups-btn { --menu-icon: url("assets/ui/menu/groups.svg?v=5075e11a"); }
+[data-ui="modern"] .more-list #auctions-btn { --menu-icon: url("assets/ui/menu/auctions.webp?v=ffa9cd0a"); }
+[data-ui="modern"] .more-list #trade-request-btn { --menu-icon: url("assets/ui/menu/trade.webp?v=e6239e73"); }
+[data-ui="modern"] .more-list #keys-btn { --menu-icon: url("assets/ui/menu/keys.webp?v=820903f5"); }
+[data-ui="modern"] .more-list #settings-btn { --menu-icon: url("assets/ui/menu/settings.svg?v=16c97b08"); }
+[data-ui="modern"] .more-list #whats-new-btn { --menu-icon: url("assets/ui/menu/whatsnew.webp?v=debf1eea"); }
+[data-ui="modern"] .more-list #support-btn { --menu-icon: url("assets/ui/menu/support.webp?v=70b0183c"); }
+[data-ui="modern"] .more-list #switch-character-btn { --menu-icon: url("assets/ui/menu/switch.svg?v=4e063582"); }
+[data-ui="modern"] .more-list #signout-btn { --menu-icon: url("assets/ui/menu/signout.svg?v=b78f4c16"); }
+[data-ui="modern"] .more-list #multiplayer-btn { --menu-icon: url("assets/ui/menu/multiplayer.svg?v=4afccd54"); }
+[data-ui="modern"] .more-list #account-btn { --menu-icon: url("assets/ui/menu/backup.svg?v=ade1efe8"); }
+[data-ui="modern"] .more-list #phone-page-btn { --menu-icon: url("assets/ui/menu/phone.svg?v=925756c8"); }
 /* Online, Account (email, password, name) is in Settings, Account; the footer keeps Switch character and Sign out. */
 :root[data-mode="multiplayer"][data-ui="modern"] .more-list #account-btn { display: none; }
 /* The Player card: your own face (topbar.js installMenuFace), the head of your avatar in a circle. */
@@ -16410,7 +16410,7 @@ body.is-booting .touch-controls { display: none; }
 .settings-handle { width: 40px; height: 5px; margin: var(--space-2) auto 0; border-radius: var(--radius-pill); background: var(--border-strong); }
 .settings-head { display: flex; align-items: center; gap: var(--space-3); padding: 14px 16px 8px; }
 .settings-head h2 { margin: 0; color: var(--text); font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
-.settings-icon { width: 24px; height: 24px; flex: none; background: url("assets/ui/menu/settings.svg") center / contain no-repeat; }
+.settings-icon { width: 24px; height: 24px; flex: none; background: url("assets/ui/menu/settings.svg?v=16c97b08") center / contain no-repeat; }
 .settings-head .kcap {
   display: inline-grid; place-items: center; box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 3px;
   color: var(--text-muted); background: var(--surface-sunken); border: 1px solid var(--border-strong); border-radius: var(--radius-xs);
@@ -16460,11 +16460,11 @@ body.is-booting .touch-controls { display: none; }
 .settings-window .set-link { display: inline-flex; align-items: center; gap: var(--space-2); padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); color: var(--text); font: inherit; font-weight: var(--fw-heavy); cursor: pointer; }
 .settings-window .set-link:hover { background: var(--surface-hover); }
 .settings-window .set-link-icon { width: 18px; height: 18px; flex: none; background: center / contain no-repeat; }
-.settings-window .set-link-icon[data-icon="account"] { background-image: url("assets/ui/menu/account.svg"); }
-.settings-window .set-link-icon[data-icon="switch"] { background-image: url("assets/ui/menu/switch.svg"); }
-.settings-window .set-link-icon[data-icon="signout"] { background-image: url("assets/ui/menu/signout.svg"); }
-.settings-window .set-link-icon[data-icon="multiplayer"] { background-image: url("assets/ui/menu/multiplayer.svg"); }
-.settings-window .set-link-icon[data-icon="backup"] { background-image: url("assets/ui/menu/backup.svg"); }
+.settings-window .set-link-icon[data-icon="account"] { background-image: url("assets/ui/menu/account.svg?v=bc085dec"); }
+.settings-window .set-link-icon[data-icon="switch"] { background-image: url("assets/ui/menu/switch.svg?v=4e063582"); }
+.settings-window .set-link-icon[data-icon="signout"] { background-image: url("assets/ui/menu/signout.svg?v=b78f4c16"); }
+.settings-window .set-link-icon[data-icon="multiplayer"] { background-image: url("assets/ui/menu/multiplayer.svg?v=4afccd54"); }
+.settings-window .set-link-icon[data-icon="backup"] { background-image: url("assets/ui/menu/backup.svg?v=ade1efe8"); }
 .settings-foot { display: flex; align-items: center; gap: var(--space-4); padding: 10px 16px 14px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
 .settings-done {
   margin-left: auto; padding: 8px 18px; border: 0; border-radius: var(--radius-m); cursor: pointer; font: inherit; font-weight: var(--fw-heavy);
