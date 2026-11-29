@@ -16,6 +16,11 @@
  *    it up again; a spy fails on any non-GET to the site and any WebSocket.
  * 4. The save read again is byte-identical, same version, same updatedAt.
  *
+ * The real shared-map route (landing lane land084): GRODDLE_MAP_ID=<a map shared with testers>
+ * GRODDLE_MAP_STREET=<its street key> GRODDLE_MAP_TESTER=1 puts the throwaway on groddle_maps_testers
+ * for the run (the option is put back as it was, whatever happens) and fails if the play bundle had to
+ * be routed in, so the visit plays the site's own map, art and all.
+ *
  * GRODDLE_URL and GRODDLE_ROOT (the Minn webroot, for WP-CLI) default to the local Cove site.
  * Never users 1 or 54; never live.
  */
@@ -35,6 +40,8 @@ const SITE = (process.env.GRODDLE_URL || 'https://groddle.localhost').replace(/\
 const WP_ROOT = process.env.GRODDLE_ROOT || join(homedir(), 'Cove/Sites/groddle.localhost/public');
 const LANE = 'GZ0000000000001';
 const MAP = process.env.GRODDLE_MAP_ID || MAP_DRAFT_ID;
+const STREET = process.env.GRODDLE_MAP_STREET || 'lane';
+const AS_TESTER = process.env.GRODDLE_MAP_TESTER === '1';
 let chromium = null;
 try { chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
@@ -88,6 +95,7 @@ describe('community maps: a visit leaves the real online save byte-identical (gr
     assert.ok(minId >= 54);
     let made = 0;
     let seen;
+    let testersBefore = null;
     const chrome = await openBrowser({ online: true, label: 'map visit live', waitMs: 1_500_000 });
     try {
       const ctx = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 }, ignoreHTTPSErrors: true });
@@ -97,6 +105,10 @@ describe('community maps: a visit leaves the real online save byte-identical (gr
       assert.equal(signup.status(), 201, JSON.stringify(signed));
       made = Number(signed.player?.id);
       assert.ok(made > minId && made !== 1 && made !== 54);
+      if (AS_TESTER) {
+        testersBefore = execFileSync('wp', ['option', 'get', 'groddle_maps_testers'], { cwd: WP_ROOT, encoding: 'utf8' }).trim();
+        execFileSync('wp', ['option', 'update', 'groddle_maps_testers', `${testersBefore},${made}`], { cwd: WP_ROOT, encoding: 'utf8' });
+      }
       const nonce = async () => (await (await ctx.request.get(`${SITE}/wp-admin/admin-ajax.php?action=rest-nonce`)).text()).trim();
       const n0 = await nonce();
       const playerState = JSON.stringify({ v: 7, savedAt: Date.now(), player: { level: 3, xp: 900, imagination: 900, currants: 777, energy: 61, mood: 44, energyMax: 100 }, inventory: {} });
@@ -114,6 +126,7 @@ describe('community maps: a visit leaves the real online save byte-identical (gr
       // 3. The visit, the game from this checkout.
       const realPlay = await ctx.request.get(`${SITE}/wp-json/groddle/v1/maps/drafts/${MAP}/play`, { headers: { 'X-WP-Nonce': await nonce() } });
       const mocked = !realPlay.ok();
+      if (process.env.GRODDLE_MAP_ID) assert.equal(mocked, false, `the real play route answered ${realPlay.status()}`);
       const bundle = playBundle(communityMapZone({ quoins: 30 }));
       const site = [];
       const wire = [];
@@ -136,7 +149,7 @@ describe('community maps: a visit leaves the real online save byte-identical (gr
       tab.on('websocket', (ws) => sockets.push(ws.url()));
       const errors = [];
       tab.on('pageerror', (e) => errors.push(String(e)));
-      await tab.goto(`${SITE}/play/?mapdraft=${MAP}&street=lane&as=online&autostart=1&hstip=0&questoffer=off&quoindemo=xp&quoincollect=1`);
+      await tab.goto(`${SITE}/play/?mapdraft=${MAP}&street=${STREET}&as=online&autostart=1&hstip=0&questoffer=off&quoindemo=xp&quoincollect=1`);
       await tab.waitForFunction((want) => {
         const s = window.groddleQA?.snapshot?.();
         return s?.street && (!want || s.street.tsid === want) && document.getElementById('overlay')?.classList.contains('hidden');
@@ -200,6 +213,7 @@ describe('community maps: a visit leaves the real online save byte-identical (gr
       await ctx.close();
     } finally {
       await chrome.close();
+      if (testersBefore !== null) execFileSync('wp', ['option', 'update', 'groddle_maps_testers', testersBefore], { cwd: WP_ROOT, encoding: 'utf8' });
       // The throwaway and every row keyed to it.
       const r = runCleanup(q, { like, re, minId, knownIds: made ? [made] : [] });
       console.log(`cleanup: ids ${JSON.stringify(r.ids)}, left ${JSON.stringify(r.left)}`);
