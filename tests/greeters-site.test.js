@@ -3,7 +3,8 @@
  * but there were none). groddle-afternoon-site src/Greeters.php runs on a throwaway database
  * (tests/fixtures/greeters/greeters.php):
  *
- * - Opting in: the ledger's level 10 or more, the tutorial finished (skipped does not count), a multiplayer save; Austin's
+ * - Opting in: the ledger's level 10 or more, the tutorial finished (skipped does not count; a character from before
+ *   the tutorial, newxp status 'off', counts as finished), a multiplayer save; Austin's
  *   characters (users 1 and 54) are graduated and may always. Ineligible players get the reason.
  * - Greet tokens the realtime server signs (greeters.go, RealtimeTicket::sign's format) are the only
  *   way a greet is recorded or rated: forged, expired, someone else's or one's own other character's
@@ -97,7 +98,7 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
   });
 
   it('skipping the tutorial does not count (Austin 2026-11-28): only a finished one does, the replay\'s finish included', () => {
-    for (const name of ['Zz Ned', 'Zz Ola', 'Zz Pia', 'Zz Ray']) {
+    for (const name of ['Zz Ned', 'Zz Pia', 'Zz Ray']) {
       assert.equal(r.state[name].why, 'tutorial', `${name} has not finished the tutorial`);
       assert.equal(r.state[name].eligible, false, name);
       assert.equal(r.state[name].text, TUTORIAL_TEXT, name);
@@ -105,6 +106,10 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
     assert.equal(r.state['Zz Cy'].text, TUTORIAL_TEXT);
     // Back to Gentle Island finished: status 'done', the quest completed (features/newxp-feature.js replayDone).
     assert.deepEqual(r.state['Zz Quy'], { eligible: true, why: '', text: '', level: 11, opted: false, graduated: false });
+  });
+
+  it('a character from before the tutorial (newxp status \'off\') counts as finished, as \'done\' does (Austin 2026-11-28)', () => {
+    assert.deepEqual(r.state['Zz Ola'], { eligible: true, why: '', text: '', level: 12, opted: false, graduated: false });
   });
 
   it('opting in makes a trainee (a seed a full greeter), with the welcome', () => {
