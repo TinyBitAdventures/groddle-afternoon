@@ -347,18 +347,77 @@ async function install(engine) {
   list.append(btn);
 }
 
+/** The words of the leaving card for Sign out (#797; plain remake copy, no em-dashes). */
+export const SIGNOUT_COPY = Object.freeze({
+  title: 'Signing out',
+  saving: 'Saving your game…',
+  leaving: 'See you soon…',
+});
+
+/** How long the save may take before the page moves on regardless (#797: a slow network once held it for good). */
+export const LEAVE_SAVE_TIMEOUT_MS = 8000;
+/** How long ending the session may take before the page moves on regardless. */
+export const LEAVE_SIGNOUT_TIMEOUT_MS = 5000;
+
+/** Resolves with the promise's result, or undefined after `ms`; never rejects. */
+export function settleWithin(promise, ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(undefined), ms);
+    Promise.resolve(promise).then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      () => { clearTimeout(timer); resolve(undefined); },
+    );
+  });
+}
+
+/**
+ * #797: the start-game loading card (#boot-loader, play/index.html) comes back up while the game
+ * saves and leaves, since the Menu closes on the tap and the busy button inside it is never seen.
+ * Its What's new lines and step bar stay out; the card is fixed over the whole page in both
+ * interfaces and on a phone. Returns a setter for the second line.
+ */
+export function showLeavingCard(doc, { title, copy }) {
+  const loader = doc?.getElementById?.('boot-loader');
+  const titleEl = doc?.getElementById?.('boot-loader-title');
+  const copyEl = doc?.getElementById?.('boot-loader-copy');
+  if (!loader) return () => {};
+  loader.querySelector?.('.boot-loader-news')?.remove();
+  loader.querySelector?.('.boot-loader-card')?.classList.remove('has-news');
+  const bar = doc.getElementById('boot-loader-bar');
+  if (bar) bar.hidden = true;
+  loader.classList.remove('is-error', 'is-leaving');
+  loader.dataset.leaving = '1';
+  if (titleEl) titleEl.textContent = title;
+  if (copyEl) copyEl.textContent = copy;
+  loader.hidden = false;
+  return (next) => { if (copyEl) copyEl.textContent = next; };
+}
+
+/** Writes the game, waiting at most LEAVE_SAVE_TIMEOUT_MS for the store; never throws. */
+async function saveBeforeLeaving(engine) {
+  try { engine.save?.(); } catch { /* the store writes what it has */ }
+  // Twice: a write already in flight resolves the first, the newest change goes in the second.
+  await settleWithin((async () => { await saveStore.flush?.(); await saveStore.flush?.(); })(), LEAVE_SAVE_TIMEOUT_MS);
+}
+
 /** Signs a multiplayer player out once the save is written, back to the gate. */
 async function signOutMultiplayer(engine, account, button) {
   if (button) {
     button.disabled = true;
     button.textContent = 'Signing out…';
   }
-  try { engine.save?.(); } catch { /* the store writes what it has */ }
-  // Twice: a write already in flight resolves the first, the newest change goes in the second.
-  try { await saveStore.flush?.(); await saveStore.flush?.(); } catch { /* signed out regardless */ }
-  await account.signOut();
-  engine.setData?.('accountSession', 'signed-out');
-  location.href = account.urls.online;
+  // The boot-loader card goes up first: the Menu has already closed over the button.
+  const setCopy = showLeavingCard(document, { title: SIGNOUT_COPY.title, copy: SIGNOUT_COPY.saving });
+  engine.setData?.('accountLeaving', 'signout');
+  try {
+    await saveBeforeLeaving(engine);
+    setCopy(SIGNOUT_COPY.leaving);
+    await settleWithin(account.signOut(), LEAVE_SIGNOUT_TIMEOUT_MS);
+    engine.setData?.('accountSession', 'signed-out');
+  } finally {
+    // Always on to the gate, whatever a step did.
+    location.href = account.urls.online;
+  }
 }
 
 /** The words of Switch character (plain remake copy, no em-dashes). */
@@ -366,6 +425,10 @@ export const SWITCH_COPY = Object.freeze({
   button: 'Switch character',
   title: 'Save and go back to pick another character',
   busy: 'Saving…',
+  // The leaving card (#797).
+  cardTitle: 'Switching character',
+  saving: 'Saving your game…',
+  leaving: 'Off to your characters…',
 });
 
 /**
@@ -378,12 +441,16 @@ async function switchCharacter(engine, account, button) {
     button.disabled = true;
     button.textContent = SWITCH_COPY.busy;
   }
-  try { engine.save?.(); } catch { /* the store writes what it has */ }
-  // Twice: a write already in flight resolves the first, the newest change goes in the second.
-  try { await saveStore.flush?.(); await saveStore.flush?.(); } catch { /* the card loads what the site has */ }
-  markContinued(false);
-  engine.setData?.('accountSession', 'switching');
-  location.href = account.urls.online;
+  const setCopy = showLeavingCard(document, { title: SWITCH_COPY.cardTitle, copy: SWITCH_COPY.saving });
+  engine.setData?.('accountLeaving', 'switch');
+  try {
+    await saveBeforeLeaving(engine);
+    setCopy(SWITCH_COPY.leaving);
+    try { markContinued(false); } catch { /* the card asks again regardless */ }
+    engine.setData?.('accountSession', 'switching');
+  } finally {
+    location.href = account.urls.online;
+  }
 }
 
 /** Multiplayer's Account panel: who you play as, your email and password, Switch character, Sign out. */
@@ -450,9 +517,8 @@ function createMultiplayerPanel(engine, account) {
 
 /** Writes the game and waits for the store: twice, a write already in flight resolves the first, the newest change goes in the second. */
 async function saveNow(engine) {
-  try { engine.save?.(); } catch { /* the store writes what it has */ }
-  await saveStore.flush?.();
-  await saveStore.flush?.();
+  // #797: bounded like Sign out's, so a slow network can't hold Your characters' buttons.
+  await saveBeforeLeaving(engine);
 }
 
 /** Multiplayer's Menu: Account (email, password), Switch character and Sign out, once the save is written; and Your characters on the save cloud. */

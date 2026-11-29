@@ -2136,19 +2136,41 @@ const STAR_CAP_PX = 600;
  * wobbled against each other while the camera eased to a stop (FEEL, js/camera-feel.js). The
  * offset is exact here; updateParallax snaps it to device pixels only when the camera rests.
  */
-export function parallaxLayerOffset(layer, camX, camY, vpW, vpH, streetW, streetH) {
+export function parallaxLayerOffset(layer, camX, camY, vpW, vpH, streetW, streetH, lowestY = NaN) {
   const maxX = streetW - vpW;
   const maxY = streetH - vpH;
+  const endY = parallaxSlideEndY(maxY, lowestY);
   return {
     x: maxX > 0 ? camX + (camX / maxX) * (vpW - layer.w) : parallaxRestX(layer.w, streetW),
-    y: maxY > 0 ? parallaxSlideY(camY, maxY, vpH, layer.h) : parallaxRestY(layer.h, streetH),
+    y: maxY > 0 ? (endY < maxY ? parallaxSlideToY(camY, endY, streetH, layer.h) : parallaxSlideY(camY, maxY, vpH, layer.h)) : parallaxRestY(layer.h, streetH),
   };
+}
+
+/**
+ * PURE (#800, Sylvan Grove at 1687 x 967 in Modern): where the vertical slide ends, the camera y at
+ * which every layer's bottom meets the street's bottom. Glitch's LocationRenderer.as
+ * recomputeParallax ended it at loc.b - vp_h, the lowest the camera went (CameraMan.as bounds it
+ * there). Since G1157 a computer's camera stops higher than streetH - vpH, over the pack row's
+ * measured cover (game.js activeCameraWorldHeight; Modern's row is 63 CSS px against the 132 px
+ * the view leaves it), so the slide never finished and the front layers ended 25.7 world px over
+ * the street's bottom, over feet and patches. `lowestY` is that camera's lowest y (game.js
+ * parallaxLowestY); without one, or where the camera goes as low as maxY or lower, it is maxY.
+ */
+export function parallaxSlideEndY(maxY, lowestY) {
+  const low = Number(lowestY);
+  return Number.isFinite(low) && low > 0 && low < maxY ? low : maxY;
 }
 
 /** The slide down a street taller than the view (maxY > 0), held at the street's top and bottom (#483). */
 function parallaxSlideY(camY, maxY, vpH, layerH) {
   const at = Math.min(maxY, Math.max(0, camY));
   return at + (at / maxY) * (vpH - layerH);
+}
+
+/** #800: the same slide ending at `endY` (parallaxSlideEndY): the layer's top at 0 there, its bottom on the street's at endY. */
+function parallaxSlideToY(camY, endY, streetH, layerH) {
+  const at = Math.min(endY, Math.max(0, camY));
+  return (at / endY) * (streetH - layerH);
 }
 
 /**
@@ -4171,16 +4193,19 @@ export function buildStreetView(street, PIXI, opts = {}) {
    * moving layers keep their exact share (js/camera-feel.js). `skyH` is the height the sky covers
    * (the canvas, the pack's band included: placeSky).
    */
-  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH, snap = null) => {
+  // #800: `lowestY`, the camera's lowest y (game.js parallaxLowestY), ends the vertical slide there.
+  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH, snap = null, lowestY = NaN) => {
     const slidesX = W - vpW > 0;
     const slidesY = sourceH - vpH > 0;
+    const endY = parallaxSlideEndY(sourceH - vpH, lowestY);
     for (const lc of root.parallaxLayers) {
       const layer = lc.parallaxLayer;
-      const at = parallaxLayerOffset(layer, camX, camY, vpW, vpH, W, sourceH);
+      const at = parallaxLayerOffset(layer, camX, camY, vpW, vpH, W, sourceH, lowestY);
       const x = drawnLayerOffset(at.x, camX, snap?.x || 0, slidesX ? layerScreenDir(snap?.dx, vpW, layer.w) : 0, lc.screenX);
       // Held past the street's top or bottom (#483), it moves on screen with the ground.
-      const heldY = camY < 0 || camY > sourceH - vpH;
-      const dirY = !slidesY ? 0 : heldY ? -Math.sign(snap?.dy || 0) : layerScreenDir(snap?.dy, vpH, layer.h);
+      const heldY = camY < 0 || camY > endY;
+      // The slide's own view height: vpH, or (#800) what the street leaves under a higher end.
+      const dirY = !slidesY ? 0 : heldY ? -Math.sign(snap?.dy || 0) : layerScreenDir(snap?.dy, sourceH - endY, layer.h);
       const y = drawnLayerOffset(at.y, camY, snap?.y || 0, dirY, lc.screenY);
       if (lc.x !== x || lc.y !== y) lastCull = null;
       lc.x = x;

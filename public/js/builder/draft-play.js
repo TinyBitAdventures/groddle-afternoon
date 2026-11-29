@@ -25,7 +25,7 @@ import { streetWithEdits, editsOn } from './zone.js?v=ce289eb1';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=9ab36ba7';
 import { createBuilderApi } from './api.js?v=9560d68f';
 import { installNewArt } from './new-art.js?v=29f0b13e';
-import { loadDecoManifest } from '../street-render.js?v=9caae575';
+import { loadDecoManifest } from '../street-render.js?v=c2afa669';
 import * as textureUrls from '../textures.js?v=645f0344';
 
 export const DRAFT_REFUSED = 'That draft is not available.';

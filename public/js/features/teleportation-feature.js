@@ -84,7 +84,7 @@ import {
   teleportRank,
   teleportToPoint,
   useScript,
-} from '../teleportation.js?v=cbbc673f';
+} from '../teleportation.js?v=8668892e';
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { HOME_STREET_TSID } from '../homes.js?v=ed11df50';
 import { readVisitScene } from '../neighbours-mp.js?v=3751f601';

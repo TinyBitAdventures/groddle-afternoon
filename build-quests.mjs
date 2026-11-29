@@ -246,7 +246,14 @@ const REQUIREMENT_COUNTS = {
 // 1563), "Ti Street" is on no map, and the Thicket has no vendor. Each part now names the nearest
 // archived stand of its vendor from Groddle Forest (Austin 2026-10-31). Part 4's Uncle Friendly stands
 // in his Emporium, whose door is on Guillermo Gamera Way, as its text says.
+//
+// Teleportation Tokens (#798, Austin's report G667): a paid web currency the remake does not have
+// (js/teleportation.js has no token path), so text that promises more teleports with tokens drops
+// that clause, as the rows above reword Glitch text about places the remake lacks.
 const TEXT_OVERRIDES = {
+  teleportation_rescue_pig: [
+    ['whenever the mood takes you - well, a few times a day for free, and more with tokens - just open the map', 'whenever the mood takes you, just open the map'],
+  ],
   vendor_ping_pong_part1: [
     ['Visit the <b>Gardening Vendor</b> in <b>Northwest Passage</b>.', 'Visit the <b>Gardening Vendor</b> in <b>Middle Arbor</b>, here in Groddle Forest.'],
     ['head over to the <b>Gardening Vendor</b> in <b>Northwest Passage</b>.', 'head over to the <b>Gardening Vendor</b> in <b>Middle Arbor</b>, here in Groddle Forest.'],

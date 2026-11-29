@@ -20,10 +20,10 @@ import {
 } from '../public/js/home-layout.js?v=9efc552c';
 import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=51c35111';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=c308420d';
-import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=ab6945fa';
+import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=4e94ee89';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=1daccbb9';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=c1bcff21';
-import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=ab6945fa';
+import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=4e94ee89';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -381,7 +381,7 @@ describe('the frame a home street is taken in (homeViewFrame, HOMESHOT)', () => 
     const game = read('public/game.js');
     assert.match(game, /viewAt\(frame, fn\) \{\n\s*if \(!world \|\| !frame\) return fn\(\);/);
     assert.match(game, /bgLayer\?\.updateParallax\?\.\(frame\.x, frame\.y, frame\.w, frame\.h, frame\.h \+ PACK_VIEW_RESERVE, parallaxSnap\(\)\);/);
-    assert.match(game, /bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\)\);\n\s*bgLayer\?\.cullDecos\?\.\(-world\.x, -world\.y, VIEW_W, VIEW_H\);\n\s*\}\n\s*\},/);
+    assert.match(game, /bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\), parallaxLowestY\(\)\);\n\s*bgLayer\?\.cullDecos\?\.\(-world\.x, -world\.y, VIEW_W, VIEW_H\);\n\s*\}\n\s*\},/);
     assert.match(game, /return frame \? engine\.viewAt\(frame, \(\) => shot\(frame\.w, frame\.h\)\) : shot\(VIEW_W, LOCATION_VIEW_H\);/);
     const profiles = read('public/js/features/profiles-feature.js');
     // G1283: drawn as a public picture (js/public-picture.js withPublicView: no players, bubbles or name plates).

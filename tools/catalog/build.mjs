@@ -167,6 +167,25 @@ function readExtras(text) {
   return [...new Set(lines)];
 }
 
+/**
+ * #798 (Austin's report G667): Teleportation Tokens were a paid web currency the remake does not
+ * have, so pages leave out the verbs that spend one (teleportation_script.js and _imbued.js imbue,
+ * "Spend a Teleportation Token...") and reword descriptions that offer one, as build-quests.mjs
+ * TEXT_OVERRIDES rewords quest text about systems the remake lacks (Austin 2026-10-31).
+ */
+export const ABSENT_SYSTEM_VERB = /teleportation token/i;
+export const ITEM_TEXT_OVERRIDES = Object.freeze({
+  teleportation_script: [['as long as you have a Teleportation Token or the energy to pay', 'as long as you have the energy to pay']],
+});
+function overrideDesc(id, desc) {
+  let out = desc;
+  for (const [from, to] of ITEM_TEXT_OVERRIDES[id] || []) {
+    if (!out.includes(from)) throw new Error(`ITEM_TEXT_OVERRIDES ${id}: "${from}" is not in its description any more`);
+    out = out.split(from).join(to);
+  }
+  return out;
+}
+
 export function readGsjsItem(id) {
   const file = `items/${id}.js`;
   const text = readFileSync(join(GSJS, file), 'utf8');
@@ -177,14 +196,14 @@ export function readGsjsItem(id) {
     descLine: descAt >= 0 ? lineOf(text, descAt) : null,
     name: scalarVar(text, 'name_single') || scalarVar(text, 'label') || id,
     plural: scalarVar(text, 'name_plural') || '',
-    desc: scalarVar(text, 'description') || '',
+    desc: overrideDesc(id, scalarVar(text, 'description') || ''),
     baseCost: Number(scalarVar(text, 'base_cost')) || 0,
     stackmax: Number(scalarVar(text, 'stackmax')) || 0,
     parents: arrayVar(text, 'parent_classes'),
     // Carried in the pack (takeable parent or include/takeable.js), as against street objects.
     takeable: arrayVar(text, 'parent_classes').includes('takeable') || /^\/\/#include .*takeable/m.test(text),
     tags: arrayVar(text, 'tags'),
-    verbs: readVerbs(text),
+    verbs: readVerbs(text).filter((v) => !ABSENT_SYSTEM_VERB.test(v.tooltip)),
     extras: readExtras(text),
   };
 }
