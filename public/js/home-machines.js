@@ -112,8 +112,8 @@ import {
   secondsToString,
   tankFuel,
 } from './machine-rooms.js?v=df4ab767';
-import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine } from './machines.js?v=93a736f2';
-import { hasMasterExploder, machinePartInstallMs } from './imagination-effects.js?v=70169933';
+import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=93a736f2';
+import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=70169933';
 import { INTERIOR, interiorBounds } from './home-decor.js?v=572f2eb7';
 import { machineRoomLayout } from './machine-rooms.js?v=df4ab767';
 import { housePlace, isHousePlace } from './home-floors.js?v=bebc17bd';
@@ -278,6 +278,23 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   standPickupTip: 'Put it in your pack', // machine_stand.js:124
   energy: "You don't have enough energy to do that!", // fuelmaker.js:75, :332
   othersInsideApart: 'Are you sure you want to disassemble this? The machine contains items belonging to other players that will be destroyed.', // fuelmaker.js:1573
+  // Parts back on where it stands (BUILD below): machine_stand.js add_chassis 31-111, assemble_* 136-400 and
+  // assemble 652-740; machine_base place 107-200 and install 202-294 (fuelmaker.js).
+  addVerb: 'Add component', // machine_stand.js:32 "add component"
+  addTip: 'Add the next piece of this machine. Takes 20 energy', // machine_stand.js:40
+  addNone: "You don't have any parts that can go here!", // machine_stand.js:84
+  placePartVerb: 'Place', // fuelmaker.js:108 "place"
+  placePartTip: 'Place the next part of this machine', // fuelmaker.js:116
+  noNextPart: "You don't have the next part.", // fuelmaker.js:138
+  noNextPartPick: "You don't have the next part for this machine!", // fuelmaker.js:171
+  notNeeded: 'There are no nearby machines currently in need of this part.', // machine_stand.js:584 (the part's own place)
+  installVerb: 'Install', // fuelmaker.js:203 "install"
+  installTip: (cost) => `Install the current machine part. Costs ${cost} energy`, // fuelmaker.js:211
+  standAssembleVerb: 'Assemble', // machine_stand.js:653 "assemble"
+  standAssembleTip: 'Assemble into a Machine Stand. Requires 20 energy', // machine_stand.js:661
+  standAssembleEnergy: "You don't have enough energy!", // machine_stand.js:675
+  assembleAs: (label) => `Assemble a ${label}`, // machine_stand.js:137, :145 (and the three others)
+  standNotUp: 'The Machine Stand must be assembled', // machine_stand.js:166
   ingredients: 'You need more ingredients.',
   offline: 'You need to be online to do that.',
   failed: 'That didn\'t work. Try again in a moment.',
@@ -468,6 +485,10 @@ export function normalizeMachine(raw, offset = 0) {
     // stand 1 standing, 0 folded) and whether its top part sits loose (placing_part_step).
     step: apartStep(classTsid, raw.step),
     loose: classTsid !== MACHINE_STAND && (raw.loose === true || raw.loose === 1),
+    // Who assembled the stand it stands on (the item's `assembler`, BUILD below), or ''.
+    assembler: raw.assembler == null ? '' : String(raw.assembler),
+    // Who began taking it apart while it had fuel (onDisassemble's `disassembler`, apartAct), or ''.
+    disassembler: raw.disassembler == null ? '' : String(raw.disassembler),
   };
 }
 
@@ -485,7 +506,7 @@ export function placedMachineVerbs(m, ctx = {}) {
   const me = String(ctx.me ?? 'you');
   const now = Number.isFinite(ctx.now) ? ctx.now : Date.now();
   // #781: a machine part way apart, or the stand left standing, has only the taking-apart verbs.
-  if (!isAssembled(m)) return ctx.mayTake ? apartVerbs(m, { ...ctx, me, now }) : [];
+  if (!isAssembled(m)) return ctx.mayTake ? [...apartVerbs(m, { ...ctx, me, now }), ...buildVerbs(m, { ...ctx, me, now })] : [];
   const job = m.job ? { ...m.job, user: m.job.user } : null;
   const mine = m.waiting.includes(me);
   const verbs = roomMachineVerbs(m.classTsid, tankOf(m), {
@@ -532,8 +553,7 @@ export function placedMachineVerbs(m, ctx = {}) {
  * machine there is never taken apart), none while your own output waits in it (61-63, 313-315),
  * Engineering (59, 316), not while it runs (canUse 67-73, 324-330), the energy (75, 332, 377, 448). Only
  * the owner or a key-holder of the home (322, 373, 444): a visitor gets none of them here (Glitch showed
- * them disabled). Not here: putting parts back on where it stands (place, add component, assemble_*):
- * a part picked up is assembled again from the pack, as the remake assembles machines.
+ * them disabled). Putting parts back on where it stands: BUILD below.
  */
 export const APART_ENERGY = 15; // fuelmaker.js:75, :332; machine_stand.js:448
 export const PART_PICKUP_ENERGY = 5; // fuelmaker.js:377; machine_stand.js canPickup 845
@@ -614,34 +634,219 @@ export function apartVerbs(m, ctx = {}) {
  * folded stand is picked up), items ({ class: n } to the pack), energy, sound, done (the machine class
  * when its last part came off: machines_disassembled), part } or { ok: false, why }.
  */
-export function apartAct(m, verb) {
-  const row = { ...m, step: apartStep(m.classTsid, m.step), contents: { ...(m.contents || {}) } };
+export function apartAct(m, verb, { actor = 'you' } = {}) {
+  const who = String(actor ?? '');
+  const row = { ...m, step: apartStep(m.classTsid, m.step), assembler: m.assembler ? String(m.assembler) : '', disassembler: m.disassembler ? String(m.disassembler) : '', contents: { ...(m.contents || {}) } };
   const step = row.step;
-  const toStand = () => ({ ...row, classTsid: MACHINE_STAND, step: 1, loose: false, fuel: 0, job: null, contents: {}, waiting: [] });
+  const toStand = () => ({ ...row, classTsid: MACHINE_STAND, step: 1, loose: false, fuel: 0, job: null, contents: {}, waiting: [], assembler: '', disassembler: '' });
   if (isStandRow(row)) {
-    if (verb === 'disassemble' && step === 1) return { ok: true, row: { ...row, step: 0 }, items: {}, energy: APART_ENERGY, sound: 'STAND1', done: '' };
+    if (verb === 'disassemble' && step === 1) return { ok: true, row: { ...row, step: 0, assembler: '' }, items: {}, energy: APART_ENERGY, sound: 'STAND1', done: '' };
     if (verb === 'pickup' && step === 0) return { ok: true, row: null, items: { [MACHINE_STAND]: 1 }, energy: PART_PICKUP_ENERGY, sound: '', done: '', part: MACHINE_STAND };
     return { ok: false, why: 'state' };
   }
   if (!isHomeMachineClass(row.classTsid)) return { ok: false, why: 'state' };
   if (verb === 'disassemble' && !row.loose) {
-    return { ok: true, row: { ...row, loose: true, job: null, contents: {}, waiting: [] }, items: {}, energy: APART_ENERGY, sound: partOffSound(row), done: '' };
+    // onDisassemble 1347-1352: a machine with fuel in it (isWorking) makes you its disassembler; one
+    // without keeps yours, drops anyone else's. Only a disassembler's last part off counts.
+    const disassembler = row.fuel >= 1 ? who : row.disassembler === who ? who : '';
+    return { ok: true, row: { ...row, loose: true, job: null, contents: {}, waiting: [], disassembler }, items: {}, energy: APART_ENERGY, sound: partOffSound(row), done: '' };
   }
   if (verb === 'pickup' && row.loose) {
     const part = partOff(row);
     const next = step <= 2 ? toStand() : { ...row, step: step - 1, loose: false };
-    return { ok: true, row: next, items: { [part]: 1 }, energy: PART_PICKUP_ENERGY, sound: '', done: step <= 2 ? row.classTsid : '', part };
+    // onUninstallPart 910-912: machines_disassembled for the disassembler, if there is one (a part
+    // placed on a stand and picked up again was never disassembled).
+    const done = step <= 2 && row.disassembler ? row.classTsid : '';
+    return { ok: true, row: next, items: { [part]: 1 }, energy: PART_PICKUP_ENERGY, sound: '', done, counts: Boolean(done) && row.disassembler === who, part };
   }
   if (verb === 'disassemble_full' && isAssembled(row)) {
     const items = {};
     for (const p of MACHINE_ASSEMBLIES[row.classTsid].parts) items[p] = (items[p] || 0) + 1;
-    return { ok: true, row: toStand(), items, energy: APART_ENERGY, sound: partOffSound(row), done: row.classTsid };
+    // onFullyDisassemble 1362: you are its disassembler.
+    return { ok: true, row: toStand(), items, energy: APART_ENERGY, sound: partOffSound(row), done: row.classTsid, counts: true };
   }
   return { ok: false, why: 'state' };
 }
 
 /** A part's (or the stand's) name. */
 export const partLabel = (cls) => (cls === MACHINE_STAND ? 'Machine Stand' : MACHINE_PART_ITEMS[cls]?.label || String(cls || '').replace(/_/g, ' '));
+
+/* ------------------------------------------------------------------ */
+/* Parts back on where it stands, as Glitch did (lane partsback)        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Austin 2026-11-28: "players can put parts back onto a placed machine stand in place". The source:
+ * - The standing stand (machine_stand.js): add component (add_chassis 31-111: is_assembled, Engineering,
+ *   more than 20 energy; any part whose machine_step_id is 2, "You don't have any parts that can go
+ *   here!"). The part's place (508-650) puts it on the stand, and the stand becomes that part's machine
+ *   (applyPart 811-834: replaceWith the machine, onApplyPart): a new item, so its tank starts at a
+ *   quarter (machine_base onCreate 1295-1299), the part sitting on it, not yet installed (onApplyPart
+ *   727-751: placing_part_step 1, <part>1, then <part>1Hold). Nothing is spent until it is installed.
+ * - With Master Assembler, assemble a <machine> (136-400): the card, all three parts in the pack (else
+ *   hidden), "The Machine Stand must be assembled" on a folded one; the three go and the machine builds
+ *   itself (autoAssemble 760-768), no energy, its assembler you.
+ * - A machine part way built (machine_base, fuelmaker.js): place (107-200: not assembled, no part
+ *   loose, Engineering, "You don't have the next part."; only getNextPartClass fits, 695-709), the part
+ *   lands loose as above; install (202-294: a part loose, Engineering, getEnergyCost 20 / 10 / 15 for
+ *   step 2 / 3 / 4 (687-693), a 2000 ms installing overlay, 1000 with Speedy Assembler; onApplyPartStep
+ *   754-805 fixes it on, and at step 4 the machine is assembled, onAssembled 1268-1282). A part loosened
+ *   by Disassemble sits the same way (placing_part_step 2) and Install puts it back.
+ * - The folded stand: assemble (652-740: Engineering, more than 20 energy, "You don't have enough
+ *   energy!", a 5000 ms assembling overlay, STAND1), which stands it up again.
+ * - A part that does not go on next is refused with its own words (place 584: "There are no nearby
+ *   machines currently in need of this part."), whether it is this machine's out of order or another's.
+ * Machines assembled (machines_assembled, Curious George and the Pit Stop's first half): onAssembled
+ * counts for the stand's assembler only (1279-1282), who is whoever assembled the stand (assemble's
+ * handler 735) or used Master Assembler, and stops being so when someone else places or installs a part
+ * (183-186, 270-273). The stand a take-apart leaves standing has no assembler (onUninstallPart 906-913
+ * makes a new one), so a machine rebuilt on it counts for nobody; one assembled on a stand you stood up
+ * yourself counts. The Pit Stop's run kept its assembled half the same way (engineering_assemble_machine.js
+ * 65-75: machine_data comes from assembling a stand).
+ * Here, as for taking apart, only the owner or a key-holder of the home (ours: Glitch let anyone place
+ * and install; a visitor's part would have become the owner's), never in a machine room.
+ */
+export const ADD_ENERGY = 20; // machine_stand.js:60 (a check: add component spends nothing itself)
+export const STAND_ASSEMBLE_ENERGY = 20; // machine_stand.js:675, :695
+export const STAND_ASSEMBLE_MS = 5000; // machine_stand.js:712 (the assembling overlay)
+/** getEnergyCost by the step being installed (fuelmaker.js 687-693; blockmaker, metalmaker, woodworker alike). */
+export const INSTALL_ENERGY = Object.freeze({ 2: 20, 3: 10, 4: 15 });
+
+/** The machine a first part (machine_step_id 2) makes of a stand, or ''. */
+export function machineForFirstPart(cls) {
+  for (const [machine, def] of Object.entries(MACHINE_ASSEMBLIES)) if (def.parts[0] === cls) return machine;
+  return '';
+}
+
+/** The part that goes on next (getNextPartClass): a machine at step 2 or 3 with none loose, else null. */
+export function nextPart(m) {
+  if (!m || isStandRow(m) || m.loose || !isHomeMachineClass(m.classTsid)) return null;
+  const step = apartStep(m.classTsid, m.step);
+  return step < 4 ? MACHINE_ASSEMBLIES[m.classTsid].parts[step - 1] : null;
+}
+
+const isPart = (cls) => Object.values(MACHINE_ASSEMBLIES).some((d) => d.parts.includes(cls));
+
+/** Why `cls` may not go on `m` now: '' it fits; 'order' a part out of turn; 'fit' not a part for it. */
+export function partWhy(m, cls) {
+  if (isStandRow(m)) {
+    if (apartStep(MACHINE_STAND, m.step) !== 1) return 'state';
+    return machineForFirstPart(cls) ? '' : isPart(cls) ? 'order' : 'fit';
+  }
+  if (!isHomeMachineClass(m?.classTsid) || m.loose || apartStep(m.classTsid, m.step) === 4) return 'state';
+  if (cls === nextPart(m)) return '';
+  return MACHINE_ASSEMBLIES[m.classTsid].parts.includes(cls) ? 'order' : 'fit';
+}
+
+/**
+ * The pack stacks Add component or Place offers (valid_items: add_chassis 66-93, place 145-177), as the
+ * picker's rows: { classTsid, label, have }. `count(cls)` counts the pack.
+ */
+export function buildChoices(m, count = () => 0) {
+  const want = isStandRow(m)
+    ? Object.values(MACHINE_ASSEMBLIES).map((d) => d.parts[0])
+    : [nextPart(m)].filter(Boolean);
+  return want.filter((cls) => count(cls) > 0).map((cls) => ({ classTsid: cls, label: partLabel(cls), have: count(cls) }));
+}
+
+/**
+ * The parts-back verbs a placed row offers the owner or a key-holder (see BUILD above). ctx: { learned,
+ * upgrades, energy, busy, count (the pack) }. Verb ids: machine_add_component and machine_place_part (the
+ * picker's add_component:<part>, place_part:<part>), machine_install, machine_stand_assemble,
+ * machine_assemble:<machine>.
+ */
+export function buildVerbs(m, ctx = {}) {
+  if (!m || isRoomPlace(m.place)) return [];
+  const learned = Array.isArray(ctx.learned) ? ctx.learned : [];
+  const upgrades = Array.isArray(ctx.upgrades) ? ctx.upgrades : [];
+  const count = typeof ctx.count === 'function' ? ctx.count : () => 0;
+  const energy = Number(ctx.energy) || 0;
+  const skill = learned.includes(ASSEMBLY_SKILL) ? '' : HOME_MACHINE_TEXT.engineering;
+  const busy = ctx.busy ? HOME_MACHINE_TEXT.stillRunning : '';
+  const out = [];
+  if (isStandRow(m)) {
+    const standing = apartStep(MACHINE_STAND, m.step) === 1;
+    if (standing) {
+      const why = skill || busy || (energy <= ADD_ENERGY ? HOME_MACHINE_TEXT.energy : '');
+      out.push({ ...verbRow('machine_add_component', HOME_MACHINE_TEXT.addVerb, HOME_MACHINE_TEXT.addTip, why, 0, 50), picker: 'add_component', emptyMsg: HOME_MACHINE_TEXT.addNone });
+    } else {
+      const why = skill || busy || (energy <= STAND_ASSEMBLE_ENERGY ? HOME_MACHINE_TEXT.standAssembleEnergy : '');
+      out.push(verbRow('machine_stand_assemble', HOME_MACHINE_TEXT.standAssembleVerb, HOME_MACHINE_TEXT.standAssembleTip, why, STAND_ASSEMBLE_MS, 55));
+    }
+    // assemble_* (136-400): only with the card and all three parts in the pack.
+    if (hasMasterAssembler(upgrades)) {
+      for (const [machine, def] of Object.entries(MACHINE_ASSEMBLIES)) {
+        if (!def.parts.every((p) => count(p) > 0)) continue;
+        const label = machineLabel(machine);
+        out.push(verbRow(`machine_assemble:${machine}`, HOME_MACHINE_TEXT.assembleAs(label), HOME_MACHINE_TEXT.assembleAs(label), busy || (standing ? '' : HOME_MACHINE_TEXT.standNotUp), 0, 50));
+      }
+    }
+    return out;
+  }
+  if (!isHomeMachineClass(m.classTsid) || isAssembled(m)) return out;
+  const step = apartStep(m.classTsid, m.step);
+  if (m.loose) {
+    const cost = INSTALL_ENERGY[step];
+    out.push(verbRow('machine_install', HOME_MACHINE_TEXT.installVerb, HOME_MACHINE_TEXT.installTip(cost), skill || busy || (energy <= cost ? HOME_MACHINE_TEXT.energy : ''), machinePartInstallMs(upgrades), 51));
+    return out;
+  }
+  const next = nextPart(m);
+  out.push({ ...verbRow('machine_place_part', HOME_MACHINE_TEXT.placePartVerb, HOME_MACHINE_TEXT.placePartTip, skill || busy || (count(next) > 0 ? '' : HOME_MACHINE_TEXT.noNextPart), 0, 50), picker: 'place_part', emptyMsg: HOME_MACHINE_TEXT.noNextPartPick });
+  return out;
+}
+
+/**
+ * One parts-back act on a row, as the source does it (the site's HomeMachines::buildStep the same):
+ * verb 'stand_assemble' | 'add' (cls: the part) | 'install' | 'assemble_full' (cls: the machine); opts
+ * { actor }. Returns { ok, row (after), spend ({ class: n } out of the pack), energy, sound, done (the
+ * machine class when this act assembled it), counts (done, and the actor the stand's assembler) } or
+ * { ok: false, why, text }.
+ */
+export function buildAct(m, verb, cls = '', { actor = 'you' } = {}) {
+  const who = String(actor ?? '');
+  const row = { ...m, step: apartStep(m.classTsid, m.step), assembler: m.assembler ? String(m.assembler) : '', contents: { ...(m.contents || {}) } };
+  const no = (why) => ({ ok: false, why, text: why === 'order' || why === 'fit' ? HOME_MACHINE_TEXT.notNeeded : HOME_MACHINE_TEXT.failed });
+  const keep = (a) => (a && a === who ? a : ''); // someone else's place or install drops the assembler (183-186, 270-273)
+  if (verb === 'stand_assemble') {
+    if (!isStandRow(row) || row.step !== 0) return no('state');
+    return { ok: true, row: { ...row, step: 1, assembler: who }, spend: {}, energy: STAND_ASSEMBLE_ENERGY, sound: 'STAND1', done: '', counts: false };
+  }
+  if (verb === 'assemble_full') {
+    const def = MACHINE_ASSEMBLIES[cls];
+    if (!def || !isStandRow(row) || row.step !== 1) return no('state');
+    const spend = {};
+    for (const p of def.parts) spend[p] = (spend[p] || 0) + 1;
+    const built = { ...row, classTsid: cls, step: 4, loose: false, fuel: FRESH_FUEL, job: null, contents: {}, waiting: [], assembler: who, disassembler: '' };
+    return { ok: true, row: built, spend, energy: 0, sound: MACHINE_PART_SOUNDS[cls]?.[2]?.[1] || '', done: cls, counts: true };
+  }
+  if (verb === 'add') {
+    const why = partWhy(row, cls);
+    if (why) return no(why);
+    if (isStandRow(row)) {
+      const machine = machineForFirstPart(cls);
+      // applyPart copies the stand's assembler to the machine (829-831).
+      const next = { ...row, classTsid: machine, step: 2, loose: true, fuel: FRESH_FUEL, job: null, contents: {}, waiting: [], disassembler: '' };
+      return { ok: true, row: next, spend: { [cls]: 1 }, energy: 0, sound: MACHINE_PART_SOUNDS[machine]?.[0]?.[0] || '', done: '', counts: false };
+    }
+    const at = row.step; // the part goes on as step at + 1
+    return { ok: true, row: { ...row, step: at + 1, loose: true, assembler: keep(row.assembler) }, spend: { [cls]: 1 }, energy: 0, sound: MACHINE_PART_SOUNDS[row.classTsid]?.[at - 1]?.[0] || '', done: '', counts: false };
+  }
+  if (verb === 'install') {
+    if (isStandRow(row) || !isHomeMachineClass(row.classTsid) || !row.loose) return no('state');
+    const assembler = keep(row.assembler);
+    const done = row.step === 4 ? row.classTsid : '';
+    return {
+      ok: true,
+      row: { ...row, loose: false, assembler },
+      spend: {},
+      energy: INSTALL_ENERGY[row.step],
+      sound: MACHINE_PART_SOUNDS[row.classTsid]?.[row.step - 2]?.[1] || '',
+      done,
+      counts: Boolean(done) && Boolean(assembler),
+    };
+  }
+  return no('state');
+}
 
 function pickupVerb(m, ctx) {
   const label = machineLabel(m.classTsid);

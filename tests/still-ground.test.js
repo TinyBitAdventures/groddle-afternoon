@@ -17,7 +17,7 @@ import { STILL, STILL_TEXT, createStillState, distillInStill, stillCollectCheck,
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=0ddac408';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=683b0c2a';
 import { shareReason } from '../public/js/drops-mp.js?v=8a869bed';
-import { dropFor } from '../public/js/world-drop.js?v=a8956ae5';
+import { dropFor } from '../public/js/world-drop.js?v=65a15d7d';
 import { STILL_ART, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../public/js/still-art.js?v=2eeb65ff';
 
 const root = join(import.meta.dirname, '..');

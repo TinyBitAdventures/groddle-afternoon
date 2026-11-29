@@ -832,6 +832,7 @@
     "ours: Ours: machines one home street keeps (the site keeps": "ours-home-machines",
     "ours: `${name} made something at your ${label}.`, // ours": "remake-copy",
     "ours: not let go on a cultivation in the back yard (ours).": "machine-back-yard-clearances",
+    "ours: only the owner or a key-holder of the home (ours: Glitch let anyone": "placed-machine-build-owner-only",
     "ours: set down on a cultivation in the back yard (ours: see": "machine-back-yard-clearances",
     "ours: your Tower) or in a Community Machine Room.', // ours": "remake-copy"
   },

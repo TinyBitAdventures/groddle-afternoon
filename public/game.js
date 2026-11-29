@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=92843687';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0625bb74';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -683,7 +683,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4d75f062';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=61fddb04';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=8b3eb964';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=2a0af9f7';
@@ -10459,8 +10459,10 @@ function pickMax(target, classTsid) {
   return features.query('pickerMax', target, feedPickerVerb, classTsid, engine) ?? pickerMaxCount(target?.classId, classTsid, inv);
 }
 
-const FEED_PICKER_TITLES = { feed: 'Feed what?', incubate: 'Incubate what?', deposit: 'Deposit what?', plant: PLANT_PICK_TITLE, distill: 'Distill what?', lay: 'Lay what?' };
-const FEED_PICKER_VERB_LABELS = { feed: 'Feed', incubate: 'Incubate', deposit: 'Deposit', plant: 'Plant', distill: 'Distill', lay: 'Lay' };
+// add_component / place_part: a placed machine stand's Add component and a machine's Place (features/home-machines-feature.js;
+// the client's "(Verb) what?", InteractionMenuController.as 1124).
+const FEED_PICKER_TITLES = { feed: 'Feed what?', incubate: 'Incubate what?', deposit: 'Deposit what?', plant: PLANT_PICK_TITLE, distill: 'Distill what?', lay: 'Lay what?', add_component: 'Add component what?', place_part: 'Place what?' };
+const FEED_PICKER_VERB_LABELS = { feed: 'Feed', incubate: 'Incubate', deposit: 'Deposit', plant: 'Plant', distill: 'Distill', lay: 'Lay', add_component: 'Add', place_part: 'Place' };
 /** GardenView.as onPlotClick 500-509: a clean plot clicked with no seeds. */
 const PLANT_NO_SEEDS_LINE = PLOT_CLICK_LINES.noSeeds;
 

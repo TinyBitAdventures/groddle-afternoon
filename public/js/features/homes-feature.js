@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=a2f83fee';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=5968bc11';
+import { showWorldDropTip } from './world-drop-feature.js?v=6f733df9';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=14658353';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -333,7 +333,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=bb25d579';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=8f22edd7';
 import { YARD_WALL_DX } from '../yard-wander.js?v=ba32a278';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=61fddb04';
+import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=8b3eb964';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 

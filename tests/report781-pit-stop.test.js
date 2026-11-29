@@ -26,14 +26,14 @@ import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=5b9f0aa4';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=26a25738';
 import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=df4ab767';
-import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=61fddb04';
+import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=8b3eb964';
 import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=ce0c43b3';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=0ddac408';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=23dda248';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=49b42e52';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=e8c8e473';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=5ee50d61';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -132,9 +132,9 @@ describe('#781 (1): taken apart where it stands, as Glitch did (fuelmaker.js 46-
     assert.equal(pick.reason, "You don't have enough energy to do that!");
   });
 
-  it('part way apart it has only those verbs: a loose part only Pick up; no Use, Refuel or whole Pick up', () => {
-    assert.deepEqual(ids(placedMachineVerbs({ ...m, loose: true }, { ...base, mayTake: true })), ['machine_part_pickup']);
-    assert.deepEqual(ids(placedMachineVerbs({ ...m, step: 3 }, { ...base, mayTake: true })), ['machine_disassemble'], 'no Fully disassemble once not assembled (fuelmaker.js:55)');
+  it('part way apart it has only those verbs: a loose part Pick up (and Install, lane partsback); no Use, Refuel or whole Pick up', () => {
+    assert.deepEqual(ids(placedMachineVerbs({ ...m, loose: true }, { ...base, mayTake: true })), ['machine_part_pickup', 'machine_install']);
+    assert.deepEqual(ids(placedMachineVerbs({ ...m, step: 3 }, { ...base, mayTake: true })), ['machine_disassemble', 'machine_place_part!'], 'no Fully disassemble once not assembled (fuelmaker.js:55); Place wants the next part');
     assert.equal(verb(placedMachineVerbs({ ...m, loose: true }, { ...base, mayTake: true }), 'machine_part_pickup').tooltip, 'Pick up the last part. Takes 5 energy');
   });
 
@@ -243,7 +243,7 @@ describe('#781: through the real features, solo, in the house', () => {
     for (let i = 0; i < 3; i++) {
       assert.equal(s.act(0, 'machine_disassemble'), true);
       assert.equal(here().classTsid, 'fuelmaker');
-      assert.deepEqual(s.act(0), ['machine_part_pickup'], 'a loose part: only its Pick up');
+      assert.deepEqual(s.act(0), ['machine_part_pickup', 'machine_install'], 'a loose part: its Pick up, or Install it again');
       assert.equal(s.act(0, 'machine_part_pickup'), true);
       order.push(Object.keys(engine.inv).filter((c) => /_case|_core|_engine/.test(c)).length);
     }
@@ -254,9 +254,9 @@ describe('#781: through the real features, solo, in the house', () => {
     assert.equal(here().rx, 500);
     assert.equal(countItem(engine.inv, 'machine_stand'), 0);
     assert.equal(engine.pc.energy, 500 - 3 * 15 - 3 * 5, '15 to loosen each part, 5 to pick it up');
-    assert.deepEqual(s.act(0), ['machine_disassemble'], 'standing, it is only taken down ("It is assembled.")');
+    assert.deepEqual(s.act(0), ['machine_disassemble', 'machine_add_component'], 'standing, it is taken down ("It is assembled.") or built on (lane partsback)');
     assert.equal(s.act(0, 'machine_disassemble'), true);
-    assert.deepEqual(s.act(0), ['machine_part_pickup']);
+    assert.deepEqual(s.act(0), ['machine_part_pickup', 'machine_stand_assemble']);
     assert.equal(s.act(0, 'machine_part_pickup'), true);
     assert.equal(countItem(engine.inv, 'machine_stand'), 1);
     assert.equal(s.state().machines.length, 0);
@@ -360,9 +360,9 @@ describe('#781 online: a visitor\'s and a key-holder\'s view of someone\'s place
     handlers['msg:home_machine_done']({ req: ask.req, status: 'settled', verb: 'disassemble', owner: OWNER, now: Date.now(), machine: { ...row, loose: true } });
     assert.equal(s.state().machines[0].classTsid, 'fuelmaker');
     assert.equal(engine.pc.energy, 485);
-    assert.deepEqual(s.act(0), ['machine_part_pickup']);
-    // Down to the case, loose: its Pick up.
-    row = { id: ID, class: 'fuelmaker', place: 'house', rx: 400, fuel: 80, step: 2, loose: true };
+    assert.deepEqual(s.act(0), ['machine_part_pickup', 'machine_install']);
+    // Down to the case, loose: its Pick up. The site names who began taking it apart (onDisassemble's disassembler).
+    row = { id: ID, class: 'fuelmaker', place: 'house', rx: 400, fuel: 80, step: 2, loose: true, disassembler: 5 };
     s = await enter();
     assert.equal(s.act(0, 'machine_part_pickup'), true);
     ask = sent.at(-1);

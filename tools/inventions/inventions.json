@@ -7393,6 +7393,26 @@
    ],
    "why": "Glitch's garden beds had only Tend, Remove and Upgrade (items/garden_new.js 54-143); the Watering Can (and the longer-lived Irrigator 9000) watered one plot per action (include/garden.js 123-150). Watering a whole bed at once was Master Gardener's Soak-All Solution (potion_garden_water.js, include/master_garden.js 100-130), alongside four more potions for clearing, planting, fertilizing and harvesting, which the remake also has. Ours: any player with a working can may water every dry plot of a bed in one action, charged the water package's energy per plot as the potion's loop charges, stopping when energy runs out (G1282). Present since before version control; kept for convenience. The other four bulk actions stay with Master Gardener, as in Glitch.",
    "rows": []
+  },
+  {
+   "id": "placed-machine-build-owner-only",
+   "title": "Only the home's owner or a key-holder puts parts back on a placed Machine Stand or machine (Add component, Place, Install, Assemble)",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-machines.js",
+     "symbol": "buildVerbs"
+    },
+    {
+     "file": "public/js/features/home-machines-feature.js",
+     "symbol": "build"
+    }
+   ],
+   "why": "Lane partsback (Austin 2026-11-28: players put parts back onto a placed machine stand in place). Glitch's add component, place, install and assemble had no owner check (machine_stand.js 31-111, 652-740; fuelmaker.js 107-294), so a visitor could put their own part on someone's machine and it became the owner's. Here the same people who may take it apart (fuelmaker.js 322, 373: the owner or a key-holder) put parts on; a visitor gets none of these verbs, and the site refuses them.",
+   "rows": [
+    "G443"
+   ]
   }
  ]
 }

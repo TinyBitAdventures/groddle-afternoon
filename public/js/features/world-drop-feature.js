@@ -23,7 +23,7 @@ import { ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { listAnimalFeedOptions } from '../animals.js?v=353c78dd';
 import { isBagClass } from '../pack-slots.js?v=a2f83fee';
-import { dropFor, dropTip } from '../world-drop.js?v=a8956ae5';
+import { dropFor, dropTip } from '../world-drop.js?v=65a15d7d';
 import { canUseTool } from '../tools.js?v=4156bba8';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
@@ -80,6 +80,8 @@ function ctxFor(engine, target, copy = null) {
     distillable: (cls) => engine.query?.('stillTakes', target, cls, engine) === true,
     // G982: a dish or a crop the Harvest Table takes (features/pot-luck-feast-feature.js).
     feastTakes: (cls) => engine.query?.('feastTakes', target, cls, engine) === true,
+    // Lane partsback: the part a placed stand or machine takes next (features/home-machines-feature.js).
+    partFits: (cls) => engine.query?.('machinePartFits', target, cls, engine) === true,
   };
 }
 

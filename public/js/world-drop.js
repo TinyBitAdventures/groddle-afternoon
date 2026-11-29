@@ -126,6 +126,15 @@ export const WORLD_DROP_RULES = Object.freeze([
     accepts: (s, ctx) => Boolean(ctx?.distillable?.(s)), tip: 'Distill {$stack_name} into Hooch.', src: 'still.js verbs.distill (drop_ok_code distillables, room)',
   },
   {
+    // Lane partsback: a machine part dragged onto a placed Machine Stand or a machine part way built
+    // goes on next (features/home-machines-feature.js machinePartFits: the next part, or a first part
+    // on the stand), then Install fixes it on, as Add component or Place from its menu.
+    id: 'add_part', classes: (c) => c === 'machine_stand' || ['fuelmaker', 'blockmaker', 'metalmaker', 'woodworker'].includes(c),
+    verbs: ['machine_add_component', 'machine_place_part'], use: 'pick',
+    accepts: (s, ctx) => Boolean(ctx?.partFits?.(s)), tip: 'Add {$stack_name} to this machine',
+    src: 'machine_stand.js add_chassis 41-49 (drop_ok_code machine_step_id 2); fuelmaker.js place 119-127 (getNextPartClass)',
+  },
+  {
     // G982 (ours, Pot Luck Day): a dish or a crop dragged onto the Harvest Table lays it there, as a
     // stack dropped on a Still on the ground distills (features/pot-luck-feast-feature.js feastTakes).
     id: 'lay_feast', ours: true, classes: (c) => c === 'pot_luck_harvest_table', verbs: ['lay'], use: 'pick',

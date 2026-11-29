@@ -105,7 +105,12 @@ import {
   apartLabel,
   isAssembled,
   partLabel,
-} from '../home-machines.js?v=61fddb04';
+  ADD_ENERGY,
+  buildAct,
+  buildChoices,
+  isStandRow,
+  partWhy,
+} from '../home-machines.js?v=8b3eb964';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=df4ab767';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ce0c43b3';
 import { FUEL_CELL, FUEL_PER_CELL, MAX_FUEL } from '../machines.js?v=93a736f2';
@@ -121,7 +126,7 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=71c5d2dc';
 import { createSheetLoader } from '../sprite-sheets.js?v=4636e02b';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=49b42e52';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=5ee50d61';
 import { payAltarBonus } from './machine-rooms-feature.js?v=b90eef73';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
@@ -133,6 +138,9 @@ import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=0266831a';
 export { HOME_MACHINES_ID };
 
 const ME_SOLO = 'you';
+/** The parts-back acts (home-machines.js BUILD), as the realtime server and the site name them. */
+const BUILD_VERBS = new Set(['stand_assemble', 'add', 'install', 'assemble_full']);
+const withArticle = (label) => `${/^[AEIOU]/i.test(label) ? 'an' : 'a'} ${label}`;
 /** QA (solo): one job's ingredients per machine (catalog_recipes.js), as machine-rooms-feature's demo. */
 const DEMO_ITEMS = Object.freeze({
   fuelmaker: { fuel_cell: 1, jellisac_clump: 24, peat: 16, white_gas: 4 },
@@ -674,7 +682,9 @@ function createSession(engine, client) {
   }
 
   function act(verb, m, extra = {}) {
-    if (mp && m && (verb === 'disassemble' || verb === 'disassemble_full' || verb === 'pickup')) apartAsks.set(m.id, { classTsid: m.classTsid, step: m.step, loose: m.loose === true });
+    if (mp && m && (verb === 'disassemble' || verb === 'disassemble_full' || verb === 'pickup' || BUILD_VERBS.has(verb))) {
+      apartAsks.set(m.id, { classTsid: m.classTsid, step: m.step, loose: m.loose === true, fuel: m.fuel, assembler: m.assembler || '', disassembler: m.disassembler || '', part: extra.class || '' });
+    }
     if (mp) return send(verb, m, extra);
     return solo(verb, m, extra);
   }
@@ -766,10 +776,65 @@ function createSession(engine, client) {
       engine.pushActivity?.(`You took the ${machineLabel(before)} apart.`);
     }
     // onUninstallPart 911-916: the last part off counts machines_disassembled (Machine Shop Pit Stop's half).
-    if (res.done) engine.achievement?.(`machines_disassembled:${res.done}`, 1);
+    if (res.done && res.counts !== false) engine.achievement?.(`machines_disassembled:${res.done}`, 1);
     engine.updateHud?.();
     engine.refreshPack?.();
     last = `apart:${verb}:${res.row ? `${res.row.classTsid}@${res.row.step}${res.row.loose ? 'L' : ''}` : 'gone'}`;
+  }
+
+  /**
+   * Parts back on where it stands (home-machines.js BUILD, buildAct): Add component on the standing stand,
+   * Place and Install on a machine part way built, Assemble on the folded stand, Assemble a <machine>
+   * with Master Assembler. Online the site does each (HomeMachines::build) and takes the parts from the
+   * ledger; solo, the slice and the pack.
+   */
+  function build(m, verb, cls = '') {
+    const res = buildAct(m, verb, cls, { actor: me() });
+    if (!res.ok) {
+      say(res.text);
+      engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+      last = `no:${verb}:${res.why}`;
+      publish();
+      return false;
+    }
+    for (const [c, n] of Object.entries(res.spend)) {
+      if (countItem(engine.inv, c) < n) {
+        say(verb === 'add' ? (isStandRow(m) ? T.addNone : T.noNextPart) : T.ingredients);
+        last = `no:${verb}:pack`;
+        publish();
+        return false;
+      }
+    }
+    // add component asks for more than 20 energy though it spends none (machine_stand.js:60).
+    const need = verb === 'add' && isStandRow(m) ? ADD_ENERGY : res.energy;
+    if (need && (engine.pc?.energy || 0) <= need) {
+      say(verb === 'stand_assemble' ? T.standAssembleEnergy : T.energy);
+      last = `no:${verb}:energy`;
+      publish();
+      return false;
+    }
+    return act(verb, m, cls ? { class: cls } : {});
+  }
+
+  /** A parts-back act settled (solo, or the site's answer): the energy, the sound, the line, the count. */
+  function buildDone(verb, res) {
+    if (res.energy) loseEnergy(engine.pc, res.energy);
+    if (res.sound) engine.playSound?.(res.sound);
+    // buildVerbMessage (item.js 26-76): "You assembled a Machine Stand." (machine_stand.js:721), "You placed
+    // a Fuelmaker Core." (the part's place, 640), "You installed a Fuelmaker." (fuelmaker.js:288);
+    // Master Assembler's autoAssemble says nothing (760-768).
+    const line = verb === 'stand_assemble' ? 'You assembled a Machine Stand.'
+      : verb === 'add' ? `You placed ${withArticle(partLabel(Object.keys(res.spend)[0] || ''))}.`
+        : verb === 'install' ? `You installed ${withArticle(machineLabel(res.row?.classTsid || ''))}.` : '';
+    if (line) {
+      say(line);
+      engine.pushActivity?.(line);
+    }
+    // onAssembled 1279-1282: machines_assembled for the stand's assembler (the Pit Stop's first half).
+    if (res.done && res.counts) engine.achievement?.(`machines_assembled:${res.done}`, 1);
+    engine.updateHud?.();
+    engine.refreshPack?.();
+    last = `build:${verb}:${res.row ? `${res.row.classTsid}@${res.row.step}${res.row.loose ? 'L' : ''}` : 'gone'}`;
   }
 
   /**
@@ -1067,7 +1132,7 @@ function createSession(engine, client) {
     if (verb === 'disassemble' || verb === 'disassemble_full' || verb === 'pickup') {
       settleSolo(row, jobOutputs(RECIPE_CATALOG[row.job?.key], row.job?.qty), t);
       if (jobRunning(row.job, t)) return say(row.job.user === ME_SOLO ? T.stillRunning : T.someoneElse);
-      const res = apartAct(row, verb);
+      const res = apartAct(row, verb, { actor: ME_SOLO });
       if (!res.ok) return say(T.failed);
       if ((engine.pc?.energy || 0) <= res.energy) return say(T.energy);
       for (const [cls, n] of Object.entries(res.items)) {
@@ -1079,6 +1144,16 @@ function createSession(engine, client) {
         setMachine({ ...res.row, contents: res.row.contents || {}, waiting: Object.keys(res.row.contents || {}) });
       } else dropMachine(row.id);
       apartDone(verb, row.classTsid, res);
+      soloSaved();
+      return true;
+    }
+    if (BUILD_VERBS.has(verb)) {
+      const res = buildAct(row, verb, extra.class || '', { actor: ME_SOLO });
+      if (!res.ok) return say(res.text);
+      for (const [cls, n] of Object.entries(res.spend)) removeItem(engine.inv, cls, n);
+      delete slice.jobs[row.id];
+      setMachine({ ...res.row, contents: res.row.contents || {}, waiting: Object.keys(res.row.contents || {}) });
+      buildDone(verb, res);
       soloSaved();
       return true;
     }
@@ -1222,12 +1297,20 @@ function createSession(engine, client) {
       const was = apartAsks.get(String(ask?.id || '')) || null;
       apartAsks.delete(String(ask?.id || ''));
       const before = was || { classTsid: m?.classTsid || '', step: 4, loose: false };
-      const res = apartAct(before, verb);
+      const res = apartAct(before, verb, { actor: me() });
       const fresh = receipt(msg.receipt, 1);
       if (m && here) setMachine(m);
       if (msg.gone) dropMachine(String(msg.gone));
       // Settled once: a retried answer brings the receipt again, which the ledger slice refuses.
       if (was && res.ok && (fresh || !msg.receipt)) apartDone(verb, before.classTsid, { ...res, row: m || null });
+    } else if (BUILD_VERBS.has(verb)) {
+      // The site put the part on (HomeMachines::build); it leaves the pack by its receipt, once.
+      const was = apartAsks.get(String(ask?.id || '')) || null;
+      apartAsks.delete(String(ask?.id || ''));
+      const res = was ? buildAct(was, verb, was.part, { actor: me() }) : { ok: false };
+      const fresh = receipt(msg.receipt, -1);
+      if (m && here) setMachine(m);
+      if (was && res.ok && (fresh || !msg.receipt)) buildDone(verb, { ...res, row: m || res.row });
     } else if (verb === 'use' && m) {
       // The ingredients leave the pack once; the job is mine to be credited when it is done.
       receipt(msg.receipt, -1);
@@ -1419,7 +1502,19 @@ function createSession(engine, client) {
         making: engine.makingNow?.() === true,
         upgrades: upgrades(),
         energy: engine.pc?.energy ?? 0,
+        count: (cls) => countItem(engine.inv, cls),
       });
+    },
+    /** Add component's and Place's pack step (valid_items): the parts that go on next. */
+    pickerChoices(target, verbId) {
+      const e = drawn.get(target?.homeMachine);
+      if (!e || (verbId !== 'add_component' && verbId !== 'place_part')) return null;
+      return buildChoices(seen(e.m), (cls) => countItem(engine.inv, cls));
+    },
+    /** A part dragged onto it goes on next (drop_ok_code: add_chassis 43-49, place 120-127). */
+    partFits(target, cls) {
+      const e = drawn.get(target?.homeMachine);
+      return Boolean(e) && !partWhy(seen(e.m), String(cls || ''));
     },
     runVerb(target, verbId) {
       const e = drawn.get(target?.homeMachine);
@@ -1433,6 +1528,10 @@ function createSession(engine, client) {
       else if (verbId === 'machine_disassemble') apart(m, 'disassemble');
       else if (verbId === 'machine_disassemble_full') apart(m, 'disassemble_full');
       else if (verbId === 'machine_part_pickup') apart(m, 'pickup');
+      else if (verbId === 'machine_install') build(m, 'install');
+      else if (verbId === 'machine_stand_assemble') build(m, 'stand_assemble');
+      else if (/^(add_component|place_part):[a-z_]+$/.test(verbId)) build(m, 'add', verbId.split(':')[1]);
+      else if (/^machine_assemble:[a-z]+$/.test(verbId)) build(m, 'assemble_full', verbId.split(':')[1]);
       else if (verbId === 'music_off') act('music', m, { on: false });
       else if (verbId === 'music_on') act('music', m, { on: true });
       else return false;
@@ -1482,7 +1581,7 @@ function createSession(engine, client) {
       return {
         mode: mp ? 'mp' : 'solo',
         where: home ? { kind: home.kind, owner: home.owner, place: home.place, mayTake: home.mayTake } : null,
-        machines: [...machines.values()].map((m) => ({ id: m.id, classTsid: m.classTsid, owner: m.owner, place: m.place, rx: m.rx, fuel: m.fuel, job: m.job ? { user: m.job.user, qty: m.job.qty, left: Math.max(0, Math.round((m.job.readyAt - Date.now()) / 1000)) } : null, waiting: m.waiting, art: drawn.get(m.id)?.art || '' })),
+        machines: [...machines.values()].map((m) => ({ id: m.id, classTsid: m.classTsid, step: m.step, loose: m.loose, assembler: m.assembler || '', owner: m.owner, place: m.place, rx: m.rx, fuel: m.fuel, job: m.job ? { user: m.job.user, qty: m.job.qty, left: Math.max(0, Math.round((m.job.readyAt - Date.now()) / 1000)) } : null, waiting: m.waiting, art: drawn.get(m.id)?.art || '' })),
         slice: { placed: slice.placed.length, taken: slice.taken.length, jobs: Object.keys(slice.jobs).length },
         last,
       };
@@ -1504,7 +1603,9 @@ function createSession(engine, client) {
       if (!e?.target) return false;
       const verbs = this.verbsFor(e.target) || [];
       if (!verbId) return verbs.map((v) => `${v.id}${v.enabled === false ? '!' : ''}`);
-      const row = verbs.find((v) => v.id === verbId);
+      // A picker's choice (add_component:<part>, place_part:<part>) goes through its verb's row.
+      const pick = String(verbId).split(':')[0];
+      const row = verbs.find((v) => v.id === verbId) || (verbId.includes(':') ? verbs.find((v) => v.picker === pick) : null);
       if (!row || row.enabled === false) return row?.reason || 'no such verb';
       return this.runVerb(e.target, verbId);
     },
@@ -1594,6 +1695,15 @@ export const homeMachinesFeature = {
     return session ? session.runVerb(target, verbId) : false;
   },
 
+  pickerChoices(target, verbId) {
+    return session && target?.homeMachine ? session.pickerChoices(target, verbId) : null;
+  },
+
+  /** world-drop's add_part rule: does this part go on next? (null: not a placed machine). */
+  machinePartFits(target, cls) {
+    return session && target?.homeMachine ? session.partFits(target, cls) : null;
+  },
+
   /** A machine in the pack: Place, on your own home street. */
   packVerbs(classTsid, engine) {
     if (!isHomeMachineClass(classTsid)) return [];
@@ -1659,7 +1769,7 @@ export const homeMachinesFeature = {
     if (s.placed.length) out.placed = s.placed;
     if (s.taken.length) out.taken = s.taken;
     if (Object.keys(s.jobs).length) out.jobs = s.jobs;
-    if (s.machines.length) out.machines = s.machines.map((m) => ({ id: m.id, classTsid: m.classTsid, place: m.place, rx: m.rx, fuel: m.fuel, music: m.music, job: m.job ? { ...m.job } : null, contents: m.contents || {}, ...(isAssembled(m) ? {} : { step: m.step, loose: m.loose === true }) }));
+    if (s.machines.length) out.machines = s.machines.map((m) => ({ id: m.id, classTsid: m.classTsid, place: m.place, rx: m.rx, fuel: m.fuel, music: m.music, job: m.job ? { ...m.job } : null, contents: m.contents || {}, ...(isAssembled(m) ? {} : { step: m.step, loose: m.loose === true }), ...(m.assembler ? { assembler: m.assembler } : {}), ...(m.disassembler ? { disassembler: m.disassembler } : {}) }));
     return Object.keys(out).length ? out : undefined;
   },
 
