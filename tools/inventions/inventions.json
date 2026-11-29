@@ -7417,6 +7417,21 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "bag-tray-two-rows",
+   "title": "An open bag shows as a tray of up to 8 columns (two rows of 8 for a 16-slot bag) floating above the pack, not Glitch's one row in the pack area",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/pack-row.js",
+     "symbol": "trayColumns"
+    }
+   ],
+   "why": "In Glitch an open bag was one row inside the pack area and never covered the street. The remake opens a bag as a tray of at most 8 columns above the pack row, so a 16-slot bag is two rows of 8 (fewer columns on narrow screens, #635), clear of side sheets and the Social drawer (#804).",
+   "ruling": "Austin 2026-11-29 (report #804): keep two rows of 8, recorded as ours; one row of 16 was built and dropped",
+   "rows": []
   }
  ]
 }
