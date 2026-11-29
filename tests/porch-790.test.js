@@ -69,7 +69,7 @@ describe('#790 the house\'s porches and steps are lines on the home street', () 
 
   it('houseLines stands them from the house\'s foot, mirrored for a house facing left', () => {
     const left = houseLines({ chassis: 'firebog', facingRight: false }, 1000, G);
-    assert.deepEqual(left[0], { id: `${HOUSE_LINE_PREFIX}0`, x1: 903, y1: G - 59, x2: 968, y2: G - 60, pc_perm: -1, item_perm: -1 });
+    assert.deepEqual(left[0], { id: `${HOUSE_LINE_PREFIX}0`, x1: 903, y1: G - 59, x2: 968, y2: G - 60, pc_perm: -1, item_perm: -1, reachOpen: true });
     const right = houseLines({ chassis: 'firebog', facingRight: true }, 1000, G);
     assert.deepEqual([right[0].x1, right[0].x2, right[0].y1], [1032, 1097, G - 60]);
     assert.equal(HOUSE_STYLES.firebog.upgradeId, '220');

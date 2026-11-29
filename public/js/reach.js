@@ -110,7 +110,7 @@ function lineYAt(p, x) {
 /**
  * The first platform line strictly between (ax, ay) and (bx, by), or null.
  * Lines switched off (pc_perm 0) never separate, nor a line marked `reachOpen` (a house's ceiling
- * and attic floor). "Strictly": the sight line
+ * and attic floor, #762; a room's furniture and a house's porches and branches, #805). "Strictly": the sight line
  * has to pass from one side of the line to the other by more than `margin`
  * px, so a point on a floor is not behind it.
  * `skip(p)` leaves a line out (behindFloor: the lines through the avatar's own body).
