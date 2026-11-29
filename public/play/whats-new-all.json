@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.83.0",
+      "date": "2026-11-29",
+      "lines": [
+        "Bags pack tightly now, gaps closing up at the end; Fixed slots is in Settings, beside a new Zoom keys switch.",
+        "Claimed Quarter lots show the owner's house again, with a plain look to choose and a name on a mailbox.",
+        "56 free apartments to claim in Sabudana Drama Towers and Gregarious Towers.",
+        "Streets with lost art no longer show green boxes (The Greedy Street Spirit and four others).",
+        "Machine Stands place again, Pit Stop completes at the fold, and eight fixes from your latest reports."
+      ]
+    },
+    {
       "version": "v0.82.0",
       "date": "2026-11-28",
       "lines": [

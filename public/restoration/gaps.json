@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.82.0",
+  "release": "v0.83.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 3,
     "known": 23,
     "unreleased": 0,
-    "fixed": 706,
+    "fixed": 721,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -422,6 +422,24 @@
           "text": "Machine Shop Pit Stop stood at nothing done after you assembled the machine, and never said it wanted the machine taken apart next.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F239",
+          "text": "The ghosts of Notice the Unnoticeable could stand out in front of the scenery, and the quest card named exact streets instead of regions.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
+          "id": "F240",
+          "text": "Seeker of the Shiny gave no hint of how to make Very Stinky Cheese.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
+          "id": "F241",
+          "text": "Esquibeth's bell song no longer matched the tune the ghost plays.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },
@@ -869,6 +887,18 @@
           "text": "Leaving Jethimadh Tower dropped you into the gutter below the steps, and three tower basements had a door that left you under the lobby floor.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F238",
+          "text": "In Modern on a computer, some streets' front scenery ended above the bottom of the street and covered feet and patches.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
+          "id": "F250",
+          "text": "Streets whose original art is lost, like The Greedy Street Spirit's, showed green boxes where it should be.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },
@@ -1784,6 +1814,18 @@
           "version": "v0.82.0"
         },
         {
+          "id": "F242",
+          "text": "Something hung over a wall shelf at home could not be reached without jumping.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
+          "id": "F249",
+          "text": "Every claimed Quarter lot showed the lot's own house instead of its owner's.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
           "id": "G1339",
           "text": "Meat Collectors, Butterfly Milkers, Piggy Feeders and Magic Sticks worked only on the home street, not in your house or back yard as in Glitch.",
           "state": "fixed",
@@ -2238,6 +2280,12 @@
           "text": "Saying KFC did not send the Chickens nearby flying, as it did in Glitch.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F243",
+          "text": "Feed what? listed foods in no clear order, and the Encyclopedia described how a Piggy plops wrongly.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },
@@ -2341,6 +2389,12 @@
           "text": "Teleportation V can summon another player to your street or your Party Space.",
           "state": "fixed",
           "version": "v0.36.0"
+        },
+        {
+          "id": "F237",
+          "text": "Some text still promised Teleportation Tokens, which this game does not have.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },
@@ -3219,6 +3273,12 @@
           "text": "A bug report says Read by the team once an administrator has opened it.",
           "state": "fixed",
           "version": "v0.36.0"
+        },
+        {
+          "id": "F236",
+          "text": "Sign out and Switch character showed nothing for a few seconds while the game saved, so it looked stuck.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },
@@ -3434,6 +3494,18 @@
           "text": "The pack and its bags closed up gaps, so things moved slots when a bag or stack left, instead of staying put as in Glitch.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F244",
+          "text": "On a touch screen a bag could not be dropped, because a tap never opened its menu.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
+          "id": "F245",
+          "text": "An open bag's tray could run under the Social drawer or a side sheet.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },
@@ -3718,6 +3790,12 @@
           "text": "A Feat place went stale.",
           "state": "fixed",
           "version": "v0.70.0"
+        },
+        {
+          "id": "F246",
+          "text": "Online, the Feat card did not say that your kindnesses wait until you leave the street.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },
@@ -4488,6 +4566,18 @@
           "text": "A machine could take Fuel Cells you never chose to put in, from a held key or the Act button.",
           "state": "fixed",
           "version": "v0.53.0"
+        },
+        {
+          "id": "F247",
+          "text": "A folded Machine Stand could not be placed from the pack again, at home or online.",
+          "state": "fixed",
+          "version": "v0.83.0"
+        },
+        {
+          "id": "F248",
+          "text": "Machine Shop Pit Stop finished when a machine was taken apart, not when the stand was folded as in Glitch.",
+          "state": "fixed",
+          "version": "v0.83.0"
         }
       ]
     },

@@ -2814,7 +2814,7 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4211,
+  "commits": 4214,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2906,16 +2906,6 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "The map maker in player mode, for testers of community maps"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Play your own community map draft, solo, in a sealed practice copy"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Community maps are checked with the player limits and their own rules"
    }
   ]
  },

@@ -7024,6 +7024,144 @@
       ]
     },
     {
+      "id": "F236",
+      "area": "Accounts and saving",
+      "show": "fixing",
+      "text": "Sign out and Switch character showed nothing for a few seconds while the game saved, so it looked stuck.",
+      "commits": [
+        "game:996c49a7673"
+      ]
+    },
+    {
+      "id": "F237",
+      "area": "Teleportation",
+      "show": "fixing",
+      "text": "Some text still promised Teleportation Tokens, which this game does not have.",
+      "commits": [
+        "game:ccda3a38d9e"
+      ]
+    },
+    {
+      "id": "F238",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "In Modern on a computer, some streets' front scenery ended above the bottom of the street and covered feet and patches.",
+      "commits": [
+        "game:6c47f58dda4"
+      ]
+    },
+    {
+      "id": "F239",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "The ghosts of Notice the Unnoticeable could stand out in front of the scenery, and the quest card named exact streets instead of regions.",
+      "commits": [
+        "game:02fd75be7e3"
+      ]
+    },
+    {
+      "id": "F240",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "Seeker of the Shiny gave no hint of how to make Very Stinky Cheese.",
+      "commits": [
+        "game:adb2d2f351c"
+      ]
+    },
+    {
+      "id": "F241",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "Esquibeth's bell song no longer matched the tune the ghost plays.",
+      "commits": [
+        "game:e6789a2ca62"
+      ]
+    },
+    {
+      "id": "F242",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Something hung over a wall shelf at home could not be reached without jumping.",
+      "commits": [
+        "game:46818911f81"
+      ]
+    },
+    {
+      "id": "F243",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Feed what? listed foods in no clear order, and the Encyclopedia described how a Piggy plops wrongly.",
+      "commits": [
+        "game:b90e55f5390"
+      ]
+    },
+    {
+      "id": "F244",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "On a touch screen a bag could not be dropped, because a tap never opened its menu.",
+      "commits": [
+        "game:54412de71cf"
+      ]
+    },
+    {
+      "id": "F245",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "An open bag's tray could run under the Social drawer or a side sheet.",
+      "commits": [
+        "game:ff4ebf07b8c"
+      ]
+    },
+    {
+      "id": "F246",
+      "area": "Feats",
+      "show": "fixing",
+      "text": "Online, the Feat card did not say that your kindnesses wait until you leave the street.",
+      "commits": [
+        "game:efd84587f1a"
+      ]
+    },
+    {
+      "id": "F247",
+      "area": "Machines",
+      "show": "fixing",
+      "text": "A folded Machine Stand could not be placed from the pack again, at home or online.",
+      "commits": [
+        "game:a775d603372",
+        "site:324b9a6",
+        "server:6ad34c1"
+      ]
+    },
+    {
+      "id": "F248",
+      "area": "Machines",
+      "show": "fixing",
+      "text": "Machine Shop Pit Stop finished when a machine was taken apart, not when the stand was folded as in Glitch.",
+      "commits": [
+        "game:3aa213f1b0b"
+      ]
+    },
+    {
+      "id": "F249",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Every claimed Quarter lot showed the lot's own house instead of its owner's.",
+      "commits": [
+        "game:67e60e94054",
+        "site:735c710"
+      ]
+    },
+    {
+      "id": "F250",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Streets whose original art is lost, like The Greedy Street Spirit's, showed green boxes where it should be.",
+      "commits": [
+        "game:438c8e73f05"
+      ]
+    },
+    {
       "id": "G1339",
       "area": "Homes",
       "text": "Meat Collectors, Butterfly Milkers, Piggy Feeders and Magic Sticks worked only on the home street, not in your house or back yard as in Glitch.",
