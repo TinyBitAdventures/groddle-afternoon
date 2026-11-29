@@ -333,7 +333,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=bb25d579';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=8f22edd7';
 import { YARD_WALL_DX } from '../yard-wander.js?v=ba32a278';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=8b3eb964';
+import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=5084c7f3';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 

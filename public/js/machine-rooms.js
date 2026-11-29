@@ -65,11 +65,20 @@ export const PIT_STOP_QUEST = 'engineering_assemble_machine';
 /**
  * Ours (Austin 2026-11-27): the quest log's help line for it, and the Machine Stand page's
  * (tools/catalog/uses.json). A room machine can't be taken apart (above), so the quest can't be
- * done on one; Glitch never said so. Tiny Speck's quest text stays as written. #781 (Austin
- * 2026-11-28): it names the order too, as the quest counts a take-apart only after an assembly
- * (engineering_assemble_machine.js 65-89); a placed machine has Disassemble where it stands.
+ * done on one; Glitch never said so. Tiny Speck's quest text stays as written.
+ * #781 follow-up (lane pitfix): Glitch's run starts only when a folded stand is stood up again:
+ * the stand's own Assemble calls onAssemblyStart, the one place machine_data is made
+ * (machine_stand.js 797-801, engineering_assemble_machine.js 72-76), and a stand left standing by a
+ * take-apart has no Assemble (machine_stand.js:665 is_assembled; fuelmaker.js 907-908). Its
+ * onAssembled (65-70) only marks a run already started. So the line says to fold the stand first,
+ * in the verbs' own names (Disassemble, Assemble).
  */
-export const PIT_STOP_HINT = "Assemble a machine first, then take it apart, all inside the 2 minutes. A machine you've set down can be taken apart where it stands; machine room machines can't.";
+export const PIT_STOP_HINT = "Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.";
+/**
+ * Ours (lane pitfix, #781): said when a machine is finished on a stand nobody stood up in this run
+ * while the quest is active, so the 0/1 row is not left without a reason (Glitch said nothing).
+ */
+export const PIT_STOP_NOT_COUNTED = "That stand was left standing, so this machine doesn't count for Machine Shop Pit Stop. Fold the stand with Disassemble, set it up again, then build and take apart a machine.";
 export const isMachineRoomTsid = (tsid) => MACHINE_ROOMS.has(String(tsid || '').replace(/^L/, 'G'));
 
 /** fuelmaker.js:863. */

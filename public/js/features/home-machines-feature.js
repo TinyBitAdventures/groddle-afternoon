@@ -110,8 +110,8 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=8b3eb964';
-import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=df4ab767';
+} from '../home-machines.js?v=5084c7f3';
+import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=f505a3d4';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ce0c43b3';
 import { FUEL_CELL, FUEL_PER_CELL, MAX_FUEL } from '../machines.js?v=93a736f2';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -126,8 +126,8 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { createSheetLoader } from '../sprite-sheets.js?v=11623da5';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=34542f0b';
-import { payAltarBonus } from './machine-rooms-feature.js?v=e54929c7';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=ab6945fa';
+import { payAltarBonus } from './machine-rooms-feature.js?v=62df13dd';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { standOnFeet } from '../sprite-feet.js?v=532ee1e2';
@@ -832,6 +832,11 @@ function createSession(engine, client) {
     }
     // onAssembled 1279-1282: machines_assembled for the stand's assembler (the Pit Stop's first half).
     if (res.done && res.counts) engine.achievement?.(`machines_assembled:${res.done}`, 1);
+    // #781 (lane pitfix): built on a stand left standing, it counts for nobody (as Glitch); say why.
+    else if (res.done && engine.questState?.active?.[PIT_STOP_QUEST]) {
+      say(PIT_STOP_NOT_COUNTED);
+      engine.pushActivity?.(PIT_STOP_NOT_COUNTED);
+    }
     engine.updateHud?.();
     engine.refreshPack?.();
     last = `build:${verb}:${res.row ? `${res.row.classTsid}@${res.row.step}${res.row.loose ? 'L' : ''}` : 'gone'}`;

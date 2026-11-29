@@ -6947,13 +6947,17 @@
   },
   {
    "id": "pit-stop-machine-room-hint",
-   "title": "Machine Shop Pit Stop: one help line in the quest log and on the Machine Stand page, \"Assemble a machine first, then take it apart, all inside the 2 minutes. A machine you've set down can be taken apart where it stands; machine room machines can't.\"",
+   "title": "Machine Shop Pit Stop: one help line in the quest log and on the Machine Stand page, \"Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.\"",
    "kind": "UI",
    "status": "kept",
    "where": [
     {
      "file": "public/js/machine-rooms.js",
      "symbol": "PIT_STOP_HINT"
+    },
+    {
+     "file": "public/js/machine-rooms.js",
+     "symbol": "PIT_STOP_NOT_COUNTED"
     },
     {
      "file": "public/game.js",
@@ -6964,7 +6968,7 @@
      "symbol": "machine_stand"
     }
    ],
-   "why": "A player tried the quest on a Community Machine Room machine and could not finish it: room machines can't be taken apart, as in Glitch (machine_base isInCraftingAltar hides disassemble: fuelmaker.js:64, :310), and Glitch never said so. Tiny Speck's quest text (quests/engineering_assemble_machine.js) stays as written; the line is ours.",
+   "why": "A player tried the quest on a Community Machine Room machine and could not finish it: room machines can't be taken apart, as in Glitch (machine_base isInCraftingAltar hides disassemble: fuelmaker.js:64, :310), and Glitch never said so. Tiny Speck's quest text (quests/engineering_assemble_machine.js) stays as written; the line is ours. #781 (lane pitfix): it names Glitch's order, a folded stand stood up again first (only the stand's Assemble starts the run, machine_stand.js 797-801), and a machine finished on a stand left standing says why it did not count (PIT_STOP_NOT_COUNTED).",
    "ruling": "Austin 2026-11-27 (trace calls, \"quest\"): add one line to the Machine Stand page and the quest log help",
    "rows": [
     "G443"
