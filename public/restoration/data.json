@@ -2814,9 +2814,24 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4141,
+  "commits": 4145,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The map maker checks a player's map with the community map rules"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Playing your map never offers the tutorial, and the trip home stays refused"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
+   },
    {
     "date": "2026-11-29",
     "kind": "new",

@@ -36,7 +36,7 @@ import { questInstancesFeature } from './quest-instances-feature.js?v=477f5f9f';
 import { partySpacesFeature } from './party-spaces-feature.js?v=de065d21';
 import { seasonsFeature } from './seasons-feature.js?v=9af0f34f';
 import { cameraModeFeature } from './camera-mode-feature.js?v=84f4c0f9';
-import { newxpFeature } from './newxp-feature.js?v=b61ee3d7';
+import { newxpFeature } from './newxp-feature.js?v=d7377468';
 import { streetMinimapFeature } from './street-minimap-feature.js?v=f80f0f7f';
 
 export { questFlagsFeature };
@@ -88,7 +88,7 @@ import { treeDeathFeature } from './tree-death-feature.js?v=f72a7f60'; FEATURES.
 import { enchantedForestFeature } from './enchanted-forest-feature.js?v=80f5ec89'; FEATURES.push(enchantedForestFeature);
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=44c89c51'; FEATURES.push(jujuBanditsFeature);
 import { craftybotFeature } from './craftybot-feature.js?v=7132cbc1'; FEATURES.push(craftybotFeature);
-import { moodDecayFeature } from './mood-decay-feature.js?v=867bc4af'; FEATURES.push(moodDecayFeature);
+import { moodDecayFeature } from './mood-decay-feature.js?v=0d9ac087'; FEATURES.push(moodDecayFeature);
 import { animalMoodFeature } from './animal-mood-feature.js?v=163907a2'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=1bd7e1ee'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=0d93589e'; FEATURES.push(mailCourierFeature);
@@ -147,7 +147,7 @@ import { familiarDialogFeature } from './familiar-dialog-feature.js?v=91eb3421';
 import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=044aac18'; FEATURES.push(spiritLonelinessFeature);
 import { funpickleFeature } from './funpickle-feature.js?v=df36e668'; FEATURES.push(funpickleFeature);
 import { qurazyFeature } from './qurazy-feature.js?v=49c3c42f'; FEATURES.push(qurazyFeature);
-import { energyDecayFeature } from './energy-decay-feature.js?v=28bf0047'; FEATURES.push(energyDecayFeature);
+import { energyDecayFeature } from './energy-decay-feature.js?v=962280c8'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=5a3b1709'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=38b383d6'; FEATURES.push(sharedQuoinsFeature);
 import { tradeFeature } from './trade-feature.js?v=61be2801'; FEATURES.push(tradeFeature);
@@ -213,7 +213,7 @@ import { startTodayFeature } from './start-today-feature.js?v=562b97bb'; FEATURE
 // G1312: a finished Group Hall's street, members only, entered from its lot (street-jobs-feature).
 import { groupHallStreetFeature } from './group-hall-street-feature.js?v=59e2a499'; FEATURES.push(groupHallStreetFeature);
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
-import { communityMapFeature } from './community-map-feature.js?v=4e663857'; FEATURES.push(communityMapFeature);
+import { communityMapFeature } from './community-map-feature.js?v=6713dc8a'; FEATURES.push(communityMapFeature);
 import { chickenScareFeature } from './chicken-scare-feature.js?v=8e7f95e8'; FEATURES.push(chickenScareFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=38c675d9'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);

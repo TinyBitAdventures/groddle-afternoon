@@ -15,7 +15,7 @@
  * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, session(), setDrafts(list),
  *   openDraft(id, key), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements] }.
  */
-import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=11465bbd';
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=fd909cee';
 
 /** PURE: the quota bar's fill, 0 to 1. */
 export function quotaShare(me) {
