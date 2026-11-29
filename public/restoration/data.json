@@ -2814,9 +2814,24 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 3998,
+  "commits": 4005,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "A machine you've set down comes apart one part at a time, and its stand stays standing, as in Glitch"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "new",
+    "text": "A machine you've set down can be taken apart where it stands"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Machine Shop Pit Stop shows when the machine is assembled, and its help line names the order"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2921,24 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "No quest offers or festival card during the tutorial"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Other players idle on your screen as their Glitch does"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The mirror past a street's end is tinted once at night"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "In Decoration Mode a finger drags a placed machine straight away, as it does furniture"
    }
   ]
  },
- "tests": 1531,
+ "tests": 1532,
  "generatedAt": "2026-11-28"
 }
