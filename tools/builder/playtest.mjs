@@ -7,6 +7,9 @@
  *
  *   node tools/builder/playtest.mjs --draft mossy-hollow [--street lane] [--json]
  *        [--url https://groddle.localhost] [--game <checkout>/public] [--shots <dir>]
+ *   node tools/builder/playtest.mjs --map m1-abc123 ...   a player's map (community maps): its zone
+ *        from groddle/v1/maps/drafts/<id> and its play at /play/?mapdraft=<id>, as the signed-in
+ *        administrator (who must own it or, shared, be allowed to play it)
  *
  * - The play-test route (GET drafts/<id>/play) takes an administrator's session, never a builder
  *   key, so the script signs in with a one-time link minted on this machine (admin-session.mjs,
@@ -167,7 +170,7 @@ export async function playStep(page, step) {
 }
 
 /** Opens a draft's play-test in a signed-in page (game files from `game` when given). */
-export async function openPlaytest({ browser, url, cookie, draft, street, game = null }) {
+export async function openPlaytest({ browser, url, cookie, draft, street, game = null, map = false }) {
   const host = new URL(url).hostname;
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, ignoreHTTPSErrors: true });
   await ctx.addCookies(cookie.split('; ').map((kv) => { const i = kv.indexOf('='); return { name: kv.slice(0, i), value: kv.slice(i + 1), domain: host, path: '/', secure: url.startsWith('https') }; }));
@@ -185,7 +188,9 @@ export async function openPlaytest({ browser, url, cookie, draft, street, game =
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
-  await page.goto(`${url}/play/?practice=1&autostart=1&questoffer=off&draft=${encodeURIComponent(draft)}&street=${encodeURIComponent(street)}`);
+  await page.goto(map
+    ? `${url}/play/?autostart=1&questoffer=off&mapdraft=${encodeURIComponent(draft)}&street=${encodeURIComponent(street)}`
+    : `${url}/play/?practice=1&autostart=1&questoffer=off&draft=${encodeURIComponent(draft)}&street=${encodeURIComponent(street)}`);
   await page.waitForFunction(() => window.groddleQA?.snapshot?.()?.street?.tsid, null, { timeout: 60000 });
   await page.waitForTimeout(2000);
   return { ctx, page, errors };
@@ -229,9 +234,10 @@ export async function playStreet(page, zone, key, { shots = null } = {}) {
 
 async function main(argv) {
   const arg = (name, dflt = null) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : dflt; };
-  const draft = arg('draft');
+  const map = Boolean(arg('map'));
+  const draft = arg('draft') || arg('map');
   if (!draft) {
-    process.stderr.write('playtest --draft <id> [--street k] [--json] [--url U] [--game <dir>/public] [--shots <dir>]\n');
+    process.stderr.write('playtest (--draft <id> | --map <id>) [--street k] [--json] [--url U] [--game <dir>/public] [--shots <dir>]\n');
     return 2;
   }
   const url = (arg('url') || process.env.GRODDLE_BUILDER_URL || 'https://groddle.localhost').replace(/\/+$/, '');
@@ -241,7 +247,7 @@ async function main(argv) {
   const { adminSession } = await import('./admin-session.mjs');
   const { openBrowser } = await import('../qa/browser.mjs');
   const admin = await adminSession({ webroot: process.env.GRODDLE_WEBROOT || join(homedir(), 'Cove/Sites/groddle.localhost/public'), url });
-  const got = await admin.call('GET', `admin/builder/drafts/${encodeURIComponent(draft)}`);
+  const got = await admin.call('GET', `${map ? 'maps/drafts' : 'admin/builder/drafts'}/${encodeURIComponent(draft)}`);
   if (got.status !== 200) {
     process.stderr.write(`No draft ${draft} (${got.status}).\n`);
     return 2;
@@ -252,7 +258,7 @@ async function main(argv) {
   const report = {};
   try {
     for (const key of keys) {
-      const { ctx, page, errors } = await openPlaytest({ browser, url, cookie: admin.cookie(), draft, street: key, game });
+      const { ctx, page, errors } = await openPlaytest({ browser, url, cookie: admin.cookie(), draft, street: key, game, map });
       report[key] = { exits: await playStreet(page, zone, key, { shots }), errors };
       await ctx.close();
     }
