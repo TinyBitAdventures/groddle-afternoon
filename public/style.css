@@ -11830,6 +11830,25 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .more-list .menu-night-tint small,
 [data-ui="modern"] .more-list .menu-street-map small { color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-regular); line-height: var(--lh-snug); }
 
+/* ZOOM KEYS and BAG PACKING (js/world-zoom.js zoomKeys, js/bag-packing.js): the same look as the switches above. */
+[data-ui="modern"] .more-list .menu-zoom-keys,
+[data-ui="modern"] .more-list .menu-bag-packing-choice {
+  padding: var(--space-1) var(--space-2) var(--space-2); border-radius: var(--radius-s);
+  color: var(--text); font-size: var(--fs-m); font-weight: var(--fw-bold);
+}
+[data-ui="modern"] .more-list .menu-zoom-keys:hover,
+[data-ui="modern"] .more-list .menu-bag-packing-choice:hover { background: var(--surface-hover); }
+[data-ui="modern"] .more-list .menu-zoom-keys input,
+[data-ui="modern"] .more-list .menu-bag-packing-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+[data-ui="modern"] .more-list .menu-zoom-keys input:focus-visible,
+[data-ui="modern"] .more-list .menu-bag-packing-choice input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-ui="modern"] .more-list .menu-zoom-keys small,
+[data-ui="modern"] .more-list .menu-bag-packing-choice small { color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-regular); line-height: var(--lh-snug); }
+/* BAG PACKING: its two choices under one heading, in the Settings group. */
+[data-ui="modern"] .more-list .menu-bag-packing { margin: 0; padding: 0; border: 0; min-width: 0; }
+[data-ui="modern"] .more-list .menu-bag-packing legend { padding: var(--space-1) var(--space-2) 0; color: var(--text); font-size: var(--fs-m); font-weight: var(--fw-bold); }
+[data-ui="modern"] .more-list .menu-bag-packing-choice { font-weight: var(--fw-regular); }
+
 /* The tooltip (js/ui/topbar.js): words, a second line, key caps. */
 [data-ui="modern"] .hud-tip {
   position: fixed; z-index: calc(var(--z-notice) + 20); pointer-events: none;

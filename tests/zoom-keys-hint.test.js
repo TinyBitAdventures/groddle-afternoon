@@ -16,8 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ZOOM_KEYS_HINT, createWorldZoom, nextZoom, zoomKeyAction, zoomKeyToast } from '../public/js/world-zoom.js?v=38816228';
-import { zoomSlider } from '../public/js/ui/topbar.js?v=215f7d8a';
+import { ZOOM_KEYS_HINT, createWorldZoom, nextZoom, zoomKeyAction, zoomKeyToast } from '../public/js/world-zoom.js?v=917f486e';
+import { zoomSlider } from '../public/js/ui/topbar.js?v=56d3f584';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=401d994d';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,7 +59,7 @@ describe('the zoom keys under the slider', () => {
 
   it('Preferences (both skins) shows it too, and the modern sheet styles it', () => {
     const prefs = read('js/classic/classic-prefs.js');
-    assert.match(prefs, /el\(doc, 'p', \{ id: 'prefs-zoom-keys', class: 'prefs-note prefs-zoom-keys' \}, ZOOM_KEYS_HINT\)/);
+    assert.match(prefs, /el\(doc, 'p', \{ id: 'prefs-zoom-keys', class: 'prefs-note prefs-zoom-keys' \}, (?:ZOOM_KEYS_HINT|zoomKeysHint\(zoomKeysOn\(\)\))\)/);
     assert.match(prefs, /'aria-describedby': 'prefs-zoom-ends prefs-zoom-keys'/);
     assert.match(read('style.css'), /\[data-ui="modern"\] \.hud-zoom-keys \{ grid-column: 1 \/ -1;/);
   });

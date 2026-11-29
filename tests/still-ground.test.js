@@ -15,8 +15,8 @@ import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a
 import { copyForVerb, copyTags, createToolConditionState, keepsOwnStack, setCopyTag } from '../public/js/tools.js?v=4156bba8';
 import { STILL, STILL_TEXT, createStillState, distillInStill, stillCollectCheck, stillDistillCheck } from '../public/js/machines.js?v=93a736f2';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=080d28fc';
-import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=683b0c2a';
-import { shareReason } from '../public/js/drops-mp.js?v=8a869bed';
+import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=05d5ac87';
+import { shareReason } from '../public/js/drops-mp.js?v=e4aa2995';
 import { dropFor } from '../public/js/world-drop.js?v=65a15d7d';
 import { STILL_ART, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../public/js/still-art.js?v=2eeb65ff';
 

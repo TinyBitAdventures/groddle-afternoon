@@ -20,7 +20,7 @@
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=1678b715';
 import { classicLayout, railFor } from './classic-layout.js?v=aa2c2cb6';
-import { worldZoom } from '../world-zoom.js?v=38816228';
+import { worldZoom } from '../world-zoom.js?v=917f486e';
 
 const VARS = ['--cv-x', '--cv-y', '--cv-w', '--cv-h', '--cv-right', '--cband-h', '--cu-n'];
 const PACK_RESERVE = 132;

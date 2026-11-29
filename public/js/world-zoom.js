@@ -19,7 +19,8 @@
  * zoom keys (TSFrontController.as startListeningToZoomKeys 3181-3192 and
  * zoomKeyHandler 3209-3227: 0 resets, minus and equal step, held keys repeat; its
  * zoom went the other way, out from 1:1, behind the Zoomability card). Ctrl or
- * Cmd with +/- stays the browser's own page zoom.
+ * Cmd with +/- stays the browser's own page zoom. The Settings switch "Zoom keys" (zoomKeys below,
+ * Austin 2026-11-29) turns the keys off.
  */
 
 export const ZOOM_STORAGE_KEY = 'groddle.zoom';
@@ -58,7 +59,9 @@ export function zoomValueText(z) {
  * PURE: the zoom key a keydown is, or null: 'in' for `=` or `+`, 'out' for `-`,
  * 'reset' for `0`. Ctrl, Alt and Cmd combinations are the browser's.
  */
-export function zoomKeyAction(e) {
+export function zoomKeyAction(e, { on = true } = {}) {
+  // Zoom keys switch (Austin 2026-11-29): off, these keys are no zoom key at all.
+  if (!on) return null;
   if (!e || e.metaKey || e.ctrlKey || e.altKey) return null;
   const k = String(e.key || '');
   if (k === '=' || k === '+') return 'in';
@@ -73,6 +76,61 @@ export function zoomKeyAction(e) {
  * report on v0.7.0: 0 went back to Original and there seemed no key back out).
  */
 export const ZOOM_KEYS_HINT = 'Keys: - out, = in, 0 Original';
+
+/**
+ * ZOOM KEYS SWITCH (Austin 2026-11-29, a Live Help request; ours, inventions zoom-keys-switch): a
+ * Settings switch "Zoom keys", on by default. Off, `=`, `+`, `-` and `0` leave the world's zoom (and
+ * the open Map's) alone; the sliders still move it. A device choice like the level itself, in
+ * localStorage['groddle.zoomKeys'] ('on' or 'off'), never in a save. Controls: the Menu's Settings
+ * group (js/ui/topbar.js, Modern) and Preferences on `,` (js/classic/classic-prefs.js, both skins).
+ */
+export const ZOOM_KEYS_STORAGE_KEY = 'groddle.zoomKeys';
+export const ZOOM_KEYS_EVENT = 'groddle:zoom-keys';
+export const ZOOM_KEYS_DEFAULT = true;
+export const ZOOM_KEYS_LABEL = 'Zoom keys';
+export const ZOOM_KEYS_SWITCH_HINT = 'The - = and 0 keys zoom the world. Off, only the slider does.';
+/** The line under the sliders while the keys are off. */
+export const ZOOM_KEYS_OFF_HINT = 'Zoom keys are off (Settings).';
+
+/** PURE: the line under a Zoom slider for the switch. */
+export function zoomKeysHint(on) {
+  return on ? ZOOM_KEYS_HINT : ZOOM_KEYS_OFF_HINT;
+}
+
+/** PURE: the stored words as on (true) or off (false); anything else is the default. */
+export function parseZoomKeys(v) {
+  if (v === 'off' || v === false) return false;
+  if (v === 'on' || v === true) return true;
+  return ZOOM_KEYS_DEFAULT;
+}
+
+/** The switch for one window (tests pass a storage and no window). */
+export function createZoomKeys({ win = globalThis, storage } = {}) {
+  const store = storage !== undefined ? storage : (() => { try { return win?.localStorage; } catch { return null; } })();
+  let on = ZOOM_KEYS_DEFAULT;
+  try { on = parseZoomKeys(store?.getItem(ZOOM_KEYS_STORAGE_KEY) ?? null); } catch { on = ZOOM_KEYS_DEFAULT; }
+  const listeners = new Set();
+  return {
+    get: () => on,
+    set(v) {
+      const next = Boolean(v);
+      if (next === on) return on;
+      on = next;
+      try { store?.setItem(ZOOM_KEYS_STORAGE_KEY, on ? 'on' : 'off'); } catch { /* not remembered */ }
+      for (const fn of [...listeners]) {
+        try { fn(on); } catch (err) { console.error(err); }
+      }
+      try {
+        if (typeof win?.CustomEvent === 'function') win.dispatchEvent(new win.CustomEvent(ZOOM_KEYS_EVENT, { detail: { on } }));
+      } catch { /* no window events (tests) */ }
+      return on;
+    },
+    onChange(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
 
 /**
  * PURE: the brief notice a zoom key shows, or '' for none. Only `0` says anything:
@@ -248,3 +306,11 @@ export const phoneZoom = Object.freeze({
   setFixed: (f) => phone.setFixed(f),
   onFixedChange: (fn) => phone.onFixedChange(fn),
 });
+
+const keysSwitch = createZoomKeys();
+/** ZOOM KEYS SWITCH: whether = - and 0 zoom (true by default). */
+export const zoomKeysOn = () => keysSwitch.get();
+export const setZoomKeys = (on) => keysSwitch.set(on);
+export const onZoomKeysChange = (fn) => keysSwitch.onChange(fn);
+/** The shared switch ({ get, set, onChange }) the Menu takes. */
+export const zoomKeys = keysSwitch;

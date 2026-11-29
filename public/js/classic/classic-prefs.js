@@ -12,7 +12,8 @@
  * 2012 picture, so the slider rests while it is on) and Night tint (js/night-tint.js:
  * the world darkens with the game clock; the 2012 client had none) and Street map (G370,
  * js/ui/street-minimap.js: the map the 2012 client always showed), and "Keep playing sound in the
- * background" (#693, js/background-sound.js, the same switch as the Sound popover's). The original's six checkboxes
+ * background" (#693, js/background-sound.js, the same switch as the Sound popover's), and two of ours (Austin
+ * 2026-11-29): "Zoom keys" (js/world-zoom.js zoomKeys) and "Bag packing" (js/bag-packing.js). The original's six checkboxes
  * have nothing behind them here and are left out. Changes apply at once, so the
  * window has Done where the original had Save.
  *
@@ -23,8 +24,9 @@
  */
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=1678b715';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=aa2c2cb6';
-import { installClassicChrome } from './classic-chrome.js?v=5dad43e1';
-import { ZOOM_KEYS_HINT, clampZoom, onZoomChange, setWorldZoom, worldZoom, zoomLabel, zoomValueText } from '../world-zoom.js?v=38816228';
+import { installClassicChrome } from './classic-chrome.js?v=c28c532b';
+import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=917f486e';
+import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=1dfc9c89';
 import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=faab9586';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=d40d26b7';
@@ -111,6 +113,9 @@ export function createPreferences(doc) {
     parts.tint.checked = nightTintOn();
     parts.streetMap.checked = streetMapOn();
     parts.background.checked = backgroundSoundOn();
+    parts.zoomKeysSwitch.checked = zoomKeysOn();
+    parts.zoomKeys.textContent = zoomKeysHint(zoomKeysOn());
+    for (const r of parts.packing) r.checked = r.value === bagPackingMode();
   };
 
   const build = () => {
@@ -155,8 +160,29 @@ export function createPreferences(doc) {
     zoomEnds.append(el(doc, 'span', {}, 'Wide'), el(doc, 'span', {}, 'Original'));
     parts.zoomHeld = el(doc, 'p', { class: 'prefs-note', 'data-prefs-note': 'zoom-held', hidden: true }, 'Original window size keeps the world at 1000 by 600, so zoom waits until it is off.');
     // The keys that do the same from anywhere in the game (world-zoom.js zoomKeyAction).
-    const zoomKeys = el(doc, 'p', { id: 'prefs-zoom-keys', class: 'prefs-note prefs-zoom-keys' }, ZOOM_KEYS_HINT);
-    zoomBox.append(zoomLbl, parts.zoom, parts.zoomOut, zoomEnds, zoomKeys, parts.zoomHeld);
+    parts.zoomKeys = el(doc, 'p', { id: 'prefs-zoom-keys', class: 'prefs-note prefs-zoom-keys' }, zoomKeysHint(zoomKeysOn()));
+    zoomBox.append(zoomLbl, parts.zoom, parts.zoomOut, zoomEnds, parts.zoomKeys, parts.zoomHeld);
+    // ZOOM KEYS SWITCH (Austin 2026-11-29): the same switch as the Menu's (world-zoom.js zoomKeys).
+    const keysRow = el(doc, 'label', { class: 'prefs-choice prefs-zoom-keys-switch', 'data-zoom-keys-control': 'prefs' });
+    parts.zoomKeysSwitch = el(doc, 'input', { type: 'checkbox', id: 'prefs-zoom-keys-switch' });
+    parts.zoomKeysSwitch.addEventListener('change', () => setZoomKeys(parts.zoomKeysSwitch.checked));
+    const keysWords = el(doc, 'span', {}, ZOOM_KEYS_LABEL);
+    keysWords.append(el(doc, 'small', {}, ZOOM_KEYS_SWITCH_HINT));
+    keysRow.append(parts.zoomKeysSwitch, keysWords);
+    // BAG PACKING (Austin 2026-11-29): Fixed slots or Pack tightly, the same choice as the Menu's (js/bag-packing.js).
+    const packBox = el(doc, 'fieldset', { class: 'prefs-bag-packing', 'data-bag-packing-control': 'prefs' });
+    packBox.append(el(doc, 'legend', {}, BAG_PACKING_LABEL));
+    parts.packing = [];
+    for (const c of BAG_PACKING_CHOICES) {
+      const choice = el(doc, 'label', { class: 'prefs-choice', 'data-prefs-bag-packing': c.value });
+      const input = el(doc, 'input', { type: 'radio', name: 'prefs-bag-packing', value: c.value });
+      input.addEventListener('change', () => { if (input.checked) setBagPacking(c.value); });
+      const words = el(doc, 'span', {}, c.label);
+      words.append(el(doc, 'small', {}, c.hint));
+      choice.append(input, words);
+      packBox.append(choice);
+      parts.packing.push(input);
+    }
     parts.zoom.addEventListener('input', () => {
       setWorldZoom(clampZoom(Number(parts.zoom.value) / 100));
       sync();
@@ -185,7 +211,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, tintRow, mapRow, bgRow, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, bgRow, packBox, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -204,6 +230,8 @@ export function createPreferences(doc) {
     onNightTintChange(sync);
     onStreetMapChange(sync);
     onBackgroundSoundChange(sync);
+    onZoomKeysChange(sync);
+    onBagPackingChange(sync);
   };
 
   const api = {

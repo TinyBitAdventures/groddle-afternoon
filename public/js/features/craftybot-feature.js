@@ -58,8 +58,8 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
 import { canUseTool, getToolCondition, setToolRemaining } from '../tools.js?v=4156bba8';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=4d75f062';
-import { listDroppedStacks } from '../world-items.js?v=683b0c2a';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=3e6401e6';
+import { listDroppedStacks } from '../world-items.js?v=05d5ac87';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=623e705f';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=17bf7f79';
 import {
   CRAFTYBOT,

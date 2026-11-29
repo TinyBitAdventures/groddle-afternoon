@@ -19,10 +19,10 @@ import {
   loadZoom,
   saveZoom,
   createWorldZoom,
-} from '../public/js/world-zoom.js?v=38816228';
+} from '../public/js/world-zoom.js?v=917f486e';
 import { stageFor, ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, LOCATION_VIEW_W, VIEW_FLOOR_H, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=c308420d';
 import { classicLayout, classicScale, classicZoomScale, chromeWidth, railFor } from '../public/js/classic/classic-layout.js?v=aa2c2cb6';
-import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=b1c1e3ab';
+import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=06ed9094';
 import { hotkeySections, clientKeyAction } from '../public/js/client-hotkeys.js?v=401d994d';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,7 +82,7 @@ test('the zoom keys are free: no client key and no hotkey sheet row already take
   // game.js takes them after the typing guard and the open panels, before the plain letters.
   const game = read('game.js');
   const guard = game.indexOf("if (e.target?.matches?.('input, textarea, select, [contenteditable=\"true\"]')) {");
-  const zoomAt = game.indexOf('const zoomKey = zoomKeyAction(e);');
+  const zoomAt = game.indexOf('const zoomKey = zoomKeyAction(e, { on: zoomKeysOn() });');
   const menuAt = game.indexOf('if (verbMenuKey(document.getElementById(\'verb-menu\'), e)) {');
   assert.ok(guard > 0 && zoomAt > guard, 'typing in chat or search never zooms');
   assert.ok(menuAt > 0 && zoomAt > menuAt, 'an open verb menu keeps 0 for Back');
@@ -204,7 +204,7 @@ test('Classic: --cu-zoom only when Classic fills the window past Wide', () => {
 
 test('the controls: Menu Settings and the Sound popover (topbar), Preferences, and the stage wiring', () => {
   const topbar = read('js/ui/topbar.js');
-  assert.match(topbar, /zoomSlider\(doc, zoom, \{ id: 'sound-zoom', where: 'sound' \}\)/);
+  assert.match(topbar, /zoomSlider\(doc, zoom, \{ id: 'sound-zoom', where: 'sound'(?:, keys)? \}\)/);
   assert.match(topbar, /id: 'menu-zoom', where: 'menu'/);
   assert.match(topbar, /\[data-menu-group="settings"\]/);
   const prefs = read('js/classic/classic-prefs.js');

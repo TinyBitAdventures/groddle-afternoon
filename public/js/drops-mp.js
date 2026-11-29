@@ -55,7 +55,7 @@
  */
 
 import { cleanCopyTag } from './tools.js?v=4156bba8';
-import { pileMaxOf } from './world-items.js?v=683b0c2a';
+import { pileMaxOf } from './world-items.js?v=05d5ac87';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
