@@ -36,8 +36,8 @@ import {
   setPaused,
   queueSetActive,
 } from '../public/js/craftybot.js?v=f599007e';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=fa765bdf';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=aa154008';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=c1c8a2cd';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=34542f0b';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=a9b01663';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

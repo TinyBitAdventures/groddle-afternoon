@@ -49,7 +49,7 @@
  * flat, as the snaps show them.
  */
 
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=4f0a856c';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=0c85b25a';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { deco } from './kit.js?v=860292b5';
 

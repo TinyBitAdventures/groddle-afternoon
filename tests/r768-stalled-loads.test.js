@@ -172,7 +172,7 @@ describe('#768 review: each retry of a picture is a new request', () => {
 // street, and never snapped again when the retry landed.
 describe('#768 review: the minimap snaps again when a late picture lands', () => {
   it('watchLateArt calls back once when a source that failed (stalled) loads on a later try', async () => {
-    const { watchLateArt } = await import('../public/js/features/street-minimap-feature.js?v=b74322ae');
+    const { watchLateArt } = await import('../public/js/features/street-minimap-feature.js?v=f80f0f7f');
     mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 3_000_000 });
     try {
       const url = 'assets/sprites/home-house/r768_minimap.webp';

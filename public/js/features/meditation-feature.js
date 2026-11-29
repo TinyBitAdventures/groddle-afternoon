@@ -100,7 +100,7 @@ import {
   radiatorEnd,
   radiatorLine,
 } from '../radiance-mp.js?v=b3137af4';
-import { anchorBottomCentre } from '../sprite-feet.js?v=7131a1ff';
+import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { readVisitScene } from '../neighbours-mp.js?v=3751f601';
 
 export const MEDITATION_FEATURE_ID = 'meditation';

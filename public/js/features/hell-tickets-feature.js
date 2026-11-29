@@ -64,8 +64,8 @@ import {
   remoteGraveVisit,
   ticketDue,
 } from '../hell-tickets.js?v=c1fef0bb';
-import { hellFeature } from './hell-feature.js?v=37605653';
-import { doorsFeature } from './doors-feature.js?v=fa1bb0dc';
+import { hellFeature } from './hell-feature.js?v=2c87a27c';
+import { doorsFeature } from './doors-feature.js?v=435d07fe';
 
 export const HELL_TICKETS_FEATURE_ID = 'hell-tickets';
 
