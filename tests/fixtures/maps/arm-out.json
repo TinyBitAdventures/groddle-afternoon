@@ -1,0 +1,4 @@
+{"ops": [
+  {"op": "connect.add", "street": "lane", "signpost": "signpost_1",
+   "connect": {"tsid": "GLI2V0UN7RD1T2J", "label": "Hechey Track", "hub_id": "56", "arrive": {"x": 2026, "y": 894}}}
+]}
