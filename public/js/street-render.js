@@ -3691,6 +3691,15 @@ export function buildStreetView(street, PIXI, opts = {}) {
     return admitted;
   };
   let farAdmitted = farSharp();
+  // G663 (lite mode, game.js LITE_MEMORY): the renderer resolution a phone builds this street at
+  // (liteSharp below), or 0 off a phone.
+  const liteScale = typeof opts.liteScale === 'function' ? Number(opts.liteScale()) || 0 : 0;
+  /**
+   * G663: a sharp WebP is picked for the deco's biggest placement on any street (the @6x to @8x
+   * files); a phone that draws this placement within the usual file's texels takes that file. The
+   * Other Drop's cave patches drew from 20 MB copies at a fifteenth of their texels.
+   */
+  const liteSharp = (pick, deco, scale = liteScale) => (pick && scale > 0 && pick.kind === 'webp' && !pick.width && Math.abs(Number(deco?.w) || 0) * scale <= (Number(pick.w) || 0) ? null : pick);
   // An SVG, or a far WebP downscaled to its need, draws at width x height; other WebPs as they are.
   const sharpTexture = (pick) => textureFromUrl(pick.url, pick.width
     ? { raw: true, width: pick.width, height: pick.height, resolution: pick.resolution }
@@ -3770,6 +3779,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       const sharp = !own && !animated && !lostBlur && isSharpDeco(url);
       let pick = sharp ? sharpPick(url, far, blur) : null;
       if (pick && (far || blur) && !farAdmitted.has(pick.url)) pick = null;
+      pick = liteSharp(pick, deco);
       let tex = pick ? sharpTexture(pick) : farUrl ? textureFromUrl(farUrl, { raw: true }) : textureFromUrl(url);
       if (own && deco.frame) tex = frameTexture(tex, new PIXI.Rectangle(...deco.frame));
       const spr = animated ? new PIXI.AnimatedSprite([tex]) : new PIXI.Sprite(tex);
@@ -3798,7 +3808,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       // #570: a sign deco's words (js/deco-sign.js signWords), printed in it as the client did.
       if (opts.signWords !== false && addSignWords(PIXI, spr, deco)) signed += 1;
       lc.addChild(spr);
-      if (sharp && !blur) sharpViews.push({ spr, url, far, pick, size: sizeDeco });
+      if (sharp && !blur) sharpViews.push({ spr, url, far, pick, deco, size: sizeDeco });
       // BLUR DENSITY: a blurred deco on its routed file may take its 3x file for the bake (blurArtUpgrades).
       if (blur && !own && !animated && !lostBlur && !pick) spr.blurArtUrl = url;
       if (animated) {
@@ -3887,6 +3897,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
       if (view.spr.destroyed) continue;
       let pick = sharpPick(view.url, view.far);
       if (pick && view.far && !farAdmitted.has(pick.url)) pick = null;
+      // G663 (lite mode): at the renderer's resolution now (a phone zoomed in draws at up to 1.5).
+      if (liteScale > 0) pick = liteSharp(pick, view.deco, Number(renderer?.resolution) || liteScale);
       if ((pick?.url || null) === (view.pick?.url || null)) continue;
       view.pick = pick;
       const tex = pick ? sharpTexture(pick) : view.far ? textureFromUrl(decoUrl(view.url), { raw: true }) : textureFromUrl(view.url);

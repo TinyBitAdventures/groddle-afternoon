@@ -28197,6 +28197,8 @@ async function enterStreet(tsid, opts = {}) {
     edgeMirror: { insetShare: () => (modernUi() && !cameraRailFloats ? CAMERA_RESERVE_SHARE : 0) },
     // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
     signWords: !features.query('printsSignWords', data),
+    // G663 (lite mode): a deco drawn within its usual file's texels never takes a big sharp copy.
+    ...(LITE_MEMORY ? { liteScale: () => app?.renderer?.resolution || 1 } : {}),
   });
   if (LITE_MEMORY) freeLeftStreet(streetAskedIn);
   // #749: the clock's sky from the first frame, not the street's daytime one for a second.
