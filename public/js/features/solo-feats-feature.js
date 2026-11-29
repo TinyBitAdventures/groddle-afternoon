@@ -543,7 +543,7 @@ function render() {
     el.append(title, count, what, bar);
     if (row.pending && !row.complete) {
       const note = document.createElement('small');
-      note.textContent = `${row.pending} waiting: leave the street to count them.`;
+      note.textContent = pendingNote(row.pending);
       el.append(note);
     }
     if (!row.complete && row.runs && !row.pending) {
@@ -982,6 +982,20 @@ function youPlace(place, count) {
   return count ? `${place}${sfx} of ${count}` : `${place}${sfx}`;
 }
 
+/** The line under a Feat whose kindnesses wait on the street (feats_get_for_commit counts them as you leave it). */
+export function pendingNote(n) {
+  return `${n} waiting: leave the street to count them.`;
+}
+
+/**
+ * Online, the same line on the shared Feat's card while "… And Ask Nothing in Return" is today's Feat
+ * (onFeatEvent piles kindnesses only then), or '' (a chat question: online it never showed).
+ */
+export function worldPendingNote(run, pending) {
+  const n = Math.max(0, Math.floor(Number(pending)) || 0);
+  return run?.feat === 'pet_only' && n > 0 ? pendingNote(n) : '';
+}
+
 /** The panel's "Today's Feat": the shared bar with its three goals, you, the top five, and yesterday's. */
 function renderWorld(box) {
   const list = box.querySelector('[data-world-feat]');
@@ -1028,6 +1042,14 @@ function renderWorld(box) {
   you.dataset.worldFeatYou = String(run.mine);
   you.textContent = youLine(run);
   el.append(title, count, what, bar, status, goals, you);
+  // "… And Ask Nothing in Return": the kindnesses on this street wait for you to leave it, online as in solo.
+  const waiting = worldPendingNote(run, state.pending);
+  if (waiting) {
+    const note = document.createElement('small');
+    note.dataset.worldFeatWaiting = String(state.pending);
+    note.textContent = waiting;
+    el.append(note);
+  }
   if (run.top.length) {
     const ol = document.createElement('ol');
     const me = mp?.client?.me?.id;
