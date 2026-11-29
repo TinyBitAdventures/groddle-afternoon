@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4203,
+  "commits": 4211,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "No green boxes where street art is missing, and map maker forks open clean"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "A Quarter lot's name is on a mailbox beside the house, not a sign in front of it"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2906,24 +2916,9 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "Community maps are checked with the player limits and their own rules"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "Lighter fog and smoky haze, denser flurries in the weather preview"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "An apartment tower's lift says how many doors each floor has for sale, without cutting the floor's name"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Claim an apartment in Sabudana Drama Towers or Gregarious Towers"
    }
   ]
  },
- "tests": 1592,
+ "tests": 1593,
  "generatedAt": "2026-11-29"
 }
