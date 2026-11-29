@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4134,
+  "commits": 4136,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "New rain and thunder sounds in the weather preview, with three rains to compare"
+   },
    {
     "date": "2026-11-29",
     "kind": "new",
@@ -2931,11 +2936,6 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Hell's grapes lie in clumps round their spawners, not in an even row"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "A bag's slots stay put too, and a stack dropped on another item swaps with it"
    }
   ]
  },
