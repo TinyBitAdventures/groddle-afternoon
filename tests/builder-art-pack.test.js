@@ -629,7 +629,7 @@ describe('the generator (art-generate.mjs, stubbed fetch)', () => {
 describe('placeholder art (art-placeholders.mjs, lane GROUNDED)', async () => {
   const { writePlaceholders, drawPlaceholder, tones, localRow, placeholderName, PLACEHOLDER_AUTHOR } = await import('../tools/builder/art-placeholders.mjs');
   const { resolveReplaces } = await import('../tools/builder/art-apply.mjs');
-  const { provenanceProblems } = await import('../public/js/builder/new-art.js?v=29f0b13e');
+  const { provenanceProblems } = await import('../public/js/builder/new-art.js?v=e13c0169');
   const { execFileSync } = await import('node:child_process');
   const pieces = [
     { name: 'gz_ai_ground', short: 'ground', kind: 'ground', role: 'middleground', target: { w: 120, h: 48 } },
