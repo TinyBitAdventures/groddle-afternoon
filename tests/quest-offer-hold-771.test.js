@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
-import { FEATURES } from '../public/js/features/index.js?v=be080d7d';
-import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=b61ee3d7';
+import { FEATURES } from '../public/js/features/index.js?v=0bbdf386';
+import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=394833e9';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ddda1083';
 import { GENTLE_ISLAND } from '../public/js/newxp.js?v=c4de1a3c';
 

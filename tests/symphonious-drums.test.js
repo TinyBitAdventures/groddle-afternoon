@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=519413d1';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=18f9fb9d';
 // A namespace import, so the file loads (and fails on its assertions) on a build without the drums.
 import * as SM from '../public/js/symphonious-maximus.js?v=448a493d';
 import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=a9e5e890';

@@ -7,6 +7,7 @@
     root: s && s.src ? new URL('../', s.src).href : '',
     epoch: '4774a7f0',
     files: {
+      "assets/audio/sfx/AMBIENT_FIREPLACE.mp3": "73488a6f",
       "assets/audio/sfx/BONGO_HIGH_1_2.mp3": "20ec0e78",
       "assets/audio/sfx/BONGO_HIGH_1_3.mp3": "9c2e91c8",
       "assets/audio/sfx/BONGO_LOW_1_2.mp3": "97500398",
@@ -63,7 +64,7 @@
       "assets/content/recipes-skipped.json": "209c4c9c",
       "assets/content/recipes.json": "a5e99f65",
       "assets/content/signpost-graph.json": "42702a20",
-      "assets/content/sound-keys.json": "5b508bef",
+      "assets/content/sound-keys.json": "ec24c243",
       "assets/content/street-arrivals.json": "6c508241",
       "assets/content/street-ecology.json": "fe32457b",
       "assets/content/street-jobs.json": "52f091d9",

@@ -35,21 +35,21 @@ import {
 import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff } from '../public/js/save-claim.js?v=f538f8c7';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
-import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=afcf92e7';
-import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=d84d21cc';
+import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=576e53b1';
+import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=13662405';
 import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=61be2801';
-import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=e89fdde2';
+import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=fdd3d5af';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=da386765';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=820b7760';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=4c1bf5c3';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=0f15cceb';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=c04e4f9a';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=aade0d95';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=870ef046';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=67eff8c5';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=a9b01663';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=2a5cda0a';
 import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=57fecfcb';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=7861ebe5';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=355c6a8c';
 import { HAS_PHP, PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
