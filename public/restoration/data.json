@@ -2814,9 +2814,39 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 3985,
+  "commits": 3993,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "the Social drawer stops saying a buddy is \"Here on\" your street once they have left it"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "on a phone, a reload while playing goes back into the game, not the phone page"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "a claimed Quarter lot keeps its own house, without the For Sale sign"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "improve",
+    "text": "What's new says a machine slides in your house or Tower, and on a phone you hold, then drag"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "improve",
+    "text": "the Crafty Bot's job panel says where it looks, house or pack"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "a Paper Tree's menu lists Pet, Water, Harvest, like every other tree"
+   },
    {
     "date": "2026-11-28",
     "kind": "improve",
@@ -2906,39 +2936,9 @@
     "date": "2026-11-27",
     "kind": "fix",
     "text": "Shower streaks are big enough to see on a phone, stay below the top bar, and a snap of a speck no longer gets the tag"
-   },
-   {
-    "date": "2026-11-27",
-    "kind": "fix",
-    "text": "The Giant's screen reaches both edges of a phone and keeps its words clear of the Social drawer"
-   },
-   {
-    "date": "2026-11-27",
-    "kind": "fix",
-    "text": "Online, the Butler, Juju Bandits, Fox Ranger, Rube, Magic Rock and quest text call you by your name"
-   },
-   {
-    "date": "2026-11-27",
-    "kind": "fix",
-    "text": "\"I love you <Giant>\" shows the Giant's own painting with a soft glow, and answers you by name online"
-   },
-   {
-    "date": "2026-11-27",
-    "kind": "fix",
-    "text": "A Street Spirit in reach before its art loads is drawn as one spirit, not two vendors"
-   },
-   {
-    "date": "2026-11-27",
-    "kind": "new",
-    "text": "After a fast load that hid the update's notes, a quiet \"What's new\" link shows once"
-   },
-   {
-    "date": "2026-11-27",
-    "kind": "fix",
-    "text": "Removing a Crafty Bot job puts what it holds back down, and it never takes its machine as an ingredient"
    }
   ]
  },
- "tests": 1525,
+ "tests": 1529,
  "generatedAt": "2026-11-28"
 }
