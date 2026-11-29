@@ -30,7 +30,7 @@ import { ARMED_STEPS } from '../public/js/quest-armed.js?v=5b9f0aa4';
 import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=5084c7f3';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=e3348683';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=080d28fc';
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=00085230';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=1666d4a7';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';

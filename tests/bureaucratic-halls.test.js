@@ -17,7 +17,7 @@ import {
   bureaucraticHallsFeature,
   hallSceneTsid,
 } from '../public/js/features/bureaucratic-halls-feature.js?v=3d6e4b24';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=e3348683';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=080d28fc';
 import { LEGALIZE_HALL_TSID, LEGALIZE_SHARED_HALL } from '../public/js/legalize-it.js?v=9baffd9d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

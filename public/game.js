@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=17d21dfa';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2e3bf222';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1136,6 +1136,7 @@ import { installHiresIcons } from './js/icon-hires.js?v=88f9576e';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=f505a3d4';
+import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=34f36d77';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
@@ -7180,6 +7181,13 @@ function drawQuestLogCard(p) {
     const hint = document.createElement('div');
     hint.className = 'q-req q-hint';
     hint.textContent = PIT_STOP_HINT;
+    card.appendChild(hint);
+  }
+  // #802: Seeker of the Shiny keeps Tiny Speck's steps; our hint says how to make the cheese, and that it needs no place.
+  if (p.active && p.def.classTsid === SEEKER_SHINY_QUEST) {
+    const hint = document.createElement('div');
+    hint.className = 'q-req q-hint';
+    hint.textContent = SEEKER_SHINY_HINT;
     card.appendChild(hint);
   }
   if (p.active && p.def.classTsid === PHANTOM_QUEST_ID) {

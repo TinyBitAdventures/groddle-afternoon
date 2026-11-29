@@ -36,6 +36,8 @@ import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
 import { STATUS, andList, article, badge, entrySearch, esc, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetsIndex, streetsWithIt } from './streets.mjs';
 import { storePage } from './stores.mjs';
+import { convWords, madeFromChain } from './made-from.mjs';
+import { otherWays } from '../catalog/build.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=8ff6ed59';
 import { subwayPage } from './subway.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
@@ -215,6 +217,8 @@ const learnTime = (points) => {
 
 export async function buildEncyclopedia(data = null) {
   const d = data || await loadEncyclopedia();
+  // #802: every way to make an item other than a recipe, as the item pages say them (quest steps).
+  if (!d.otherMade) d.otherMade = (await otherWays()).otherMade;
   const { entries, items, back } = d;
   const info = (key) => {
     if (key.startsWith('item:')) return items.get(key.slice(5)) || null;
@@ -430,6 +434,19 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   if (!how.length) how.push(q.autoComplete ? 'It starts and finishes by itself as you play.' : 'The game offers it as you play.');
 
   // Steps.
+  // #802: under a step whose item no vendor sells, how it is made, in the item page's words (made-from.mjs).
+  const shownMade = new Set();
+  const sold = (id) => (d.sellers.get(id) || []).length > 0 || backOf(`item:${id}`, (b) => b.rel === 'sells').length > 0;
+  const itemLink = (id, label = d.items.get(id)?.name || d.nameOf(`item:${id}`) || id) => { const k = d.keyOf(id); return k && info(k) ? `<a href="${P.href(k)}">${esc(label)}</a>` : esc(label); };
+  const madeWords = { link: itemLink, pluralOf: (id) => d.items.get(id)?.plural || d.items.get(id)?.name || id, tool: (id) => `${article(d.items.get(id)?.name || id)} ${itemLink(id)}` };
+  const howMade = (id) => {
+    if (!id || !d.items.has(id) || sold(id)) return '';
+    // Down the chain only through what cannot be had straight away (sold, or given by a creature, tree, rock or node).
+    const chain = madeFromChain(id, { madeOf: (x) => d.otherMade?.get(x), stop: (x) => sold(x) || (d.givers.get(x) || []).length > 0, shown: shownMade });
+    // Each line once a page (eight crops make the same Piggy Plop line).
+    const lines = chain.map((m) => `<li>${itemLink(m.id)}: ${convWords(m.conv, madeWords)}</li>`).filter((li) => !shownMade.has(li) && shownMade.add(li));
+    return lines.length ? `<ul class="cat-list ency-made">${lines.join('')}</ul>` : '';
+  };
   const steps = q.requirements.map((r) => {
     const parts = [];
     let title = esc(r.desc || '');
@@ -443,6 +460,7 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
       if (k) parts.push(P.tiles([P.tile(k, { n: r.type === 'counter' ? r.num : null })]));
     } else if (r.type === 'currants') parts.push(P.chips([P.currants(r.num, 'ency-chip')]));
     else if (r.classId) { const k = keyOrStub(r.classId); if (k) parts.push(P.tiles([P.tile(k, { n: r.num })])); }
+    if (r.type !== 'make' && r.type !== 'currants') parts.push(howMade(r.classId));
     return `<li><p class="ency-step-title">${title || 'Do what the quest asks.'}</p>${parts.join('')}</li>`;
   });
   if (!steps.length && u) steps.push('<li><p class="ency-step-title">Tiny Speck never wrote its steps.</p></li>');

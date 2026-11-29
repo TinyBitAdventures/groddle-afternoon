@@ -45,7 +45,7 @@ import { powdersFeature } from '../public/js/features/powders-feature.js?v=add08
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=f72a7f60';
 import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=36cedddd';
 import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=54108b02';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=e3348683';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=080d28fc';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=7cd86e48';
 import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=9af0f34f';
 

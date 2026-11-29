@@ -50,6 +50,7 @@ import { supplyConversions } from '../job-obtainable.mjs';
 import { loadEncyclopedia } from '../encyclopedia/data.mjs';
 import { imageSize } from '../image-size.mjs';
 import { whereToFind } from '../encyclopedia/where-to-find.mjs';
+import { convWords } from '../encyclopedia/made-from.mjs';
 import { streetsWithIt } from '../encyclopedia/streets.mjs';
 import { entrySearch, inRemake, makeParts, sep } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
@@ -329,6 +330,65 @@ function iconOf(id, files) {
 
 /* -- The remake ---------------------------------------- */
 
+/**
+ * Every way to make an item other than a recipe, as the item page's "Made from ..." lines say them
+ * (convWords): garden, pack transforms, machines, the Still, animals, holidays (tools/job-obtainable.mjs
+ * supplyConversions), the Grinder and the Smelter, iconizing, artifacts and Street Creator Trophies.
+ * Returns { otherMade: item -> [conversion], otherUses: item -> [conversion] }. The Encyclopedia's quest
+ * pages (#802) use it for a step whose item no vendor sells.
+ */
+export async function otherWays(conversions = null) {
+  const mining = await import(js('mining.js'));
+  const streetJobs = await import(js('street-jobs.js'));
+  const artifacts = await import(js('artifacts.js'));
+  const { GIANT_ICON_DATA } = await import(js('giant-icons-data.js'));
+  if (!conversions) conversions = await supplyConversions();
+  const push = (map, id, row) => { if (!id) return; if (!map.has(id)) map.set(id, []); map.get(id).push(row); };
+  const otherMade = new Map();
+  const otherUses = new Map();
+  for (const c of conversions) {
+    if (c.source.startsWith('recipe:')) continue;
+    for (const o of new Set(c.outputs)) push(otherMade, o, c);
+    for (const i of new Set(c.inputs)) push(otherUses, i, c);
+  }
+  // mining.js CRUSH_YIELDS (Grinder), smeltMetalRocks (Smelter, 5 chunks into 1 Plain Metal), giant-icons.js iconize.
+  for (const [chunk, rows] of Object.entries(mining.CRUSH_YIELDS)) {
+    const c = { inputs: [chunk], tool: 'ore_grinder', outputs: rows.map((r) => r.classTsid), source: 'ore_grinder' };
+    for (const o of c.outputs) push(otherMade, o, c);
+    push(otherUses, chunk, c);
+  }
+  const smelt = { inputs: ['metal_rock'], tool: 'smelter', outputs: ['plain_metal'], source: 'smelter' };
+  push(otherMade, 'plain_metal', smelt);
+  push(otherUses, 'metal_rock', smelt);
+  for (const g of Object.values(GIANT_ICON_DATA)) {
+    const c = { inputs: [g.emblemClass], tool: null, outputs: [g.iconClass], source: 'iconize', count: 11 };
+    push(otherMade, g.iconClass, c);
+    push(otherUses, g.emblemClass, c);
+  }
+  // Artifacts (js/artifacts.js, from players/inc_artifacts.js): the pieces put themselves together, and so do a necklace's beads.
+  for (const a of Object.values(artifacts.ARTIFACT_MAP)) {
+    const c = { inputs: a.pieces, tool: null, outputs: [a.artifact], source: 'assembly' };
+    push(otherMade, a.artifact, c);
+    for (const piece of a.pieces) push(otherUses, piece, c);
+  }
+  for (const [bead, n] of Object.entries(artifacts.ARTIFACT_NECKLACES)) {
+    const c = { inputs: [bead], tool: null, outputs: [n.produces], source: 'assembly', count: n.required };
+    push(otherMade, n.produces, c);
+    push(otherUses, bead, c);
+  }
+
+  // Street Creator Trophies (js/street-jobs.js planStreetTrophies): one of each piece becomes the trophy.
+  for (const family of streetJobs.TROPHY_FAMILIES) {
+    const pieces = streetJobs.TROPHY_PIECES.filter((id) => id.startsWith(`trophy_street_creator_${family}_piece`));
+    const c = { inputs: pieces, tool: null, outputs: [`trophy_street_creator_${family}`], source: 'trophy' };
+    push(otherMade, c.outputs[0], c);
+    for (const piece of pieces) push(otherUses, piece, c);
+  }
+
+  return { otherMade, otherUses };
+}
+
+
 async function readRemake(names, questOffered = () => false) {
   const vendor = await import(js('vendor.js'));
   const races = await import(js('races.js'));
@@ -391,47 +451,8 @@ async function readRemake(names, questOffered = () => false) {
     if (r.tool) push(toolFor, r.tool, row);
   }
 
-  // Other ways to make things: garden, pack transforms, machines, the Still, animals, holidays.
-  const otherMade = new Map();
-  const otherUses = new Map();
-  for (const c of conversions) {
-    if (c.source.startsWith('recipe:')) continue;
-    for (const o of new Set(c.outputs)) push(otherMade, o, c);
-    for (const i of new Set(c.inputs)) push(otherUses, i, c);
-  }
-  // mining.js CRUSH_YIELDS (Grinder), smeltMetalRocks (Smelter, 5 chunks into 1 Plain Metal), giant-icons.js iconize.
-  for (const [chunk, rows] of Object.entries(mining.CRUSH_YIELDS)) {
-    const c = { inputs: [chunk], tool: 'ore_grinder', outputs: rows.map((r) => r.classTsid), source: 'ore_grinder' };
-    for (const o of c.outputs) push(otherMade, o, c);
-    push(otherUses, chunk, c);
-  }
-  const smelt = { inputs: ['metal_rock'], tool: 'smelter', outputs: ['plain_metal'], source: 'smelter' };
-  push(otherMade, 'plain_metal', smelt);
-  push(otherUses, 'metal_rock', smelt);
-  for (const g of Object.values(GIANT_ICON_DATA)) {
-    const c = { inputs: [g.emblemClass], tool: null, outputs: [g.iconClass], source: 'iconize', count: 11 };
-    push(otherMade, g.iconClass, c);
-    push(otherUses, g.emblemClass, c);
-  }
-  // Artifacts (js/artifacts.js, from players/inc_artifacts.js): the pieces put themselves together, and so do a necklace's beads.
-  for (const a of Object.values(artifacts.ARTIFACT_MAP)) {
-    const c = { inputs: a.pieces, tool: null, outputs: [a.artifact], source: 'assembly' };
-    push(otherMade, a.artifact, c);
-    for (const piece of a.pieces) push(otherUses, piece, c);
-  }
-  for (const [bead, n] of Object.entries(artifacts.ARTIFACT_NECKLACES)) {
-    const c = { inputs: [bead], tool: null, outputs: [n.produces], source: 'assembly', count: n.required };
-    push(otherMade, n.produces, c);
-    push(otherUses, bead, c);
-  }
-
-  // Street Creator Trophies (js/street-jobs.js planStreetTrophies): one of each piece becomes the trophy.
-  for (const family of streetJobs.TROPHY_FAMILIES) {
-    const pieces = streetJobs.TROPHY_PIECES.filter((id) => id.startsWith(`trophy_street_creator_${family}_piece`));
-    const c = { inputs: pieces, tool: null, outputs: [`trophy_street_creator_${family}`], source: 'trophy' };
-    push(otherMade, c.outputs[0], c);
-    for (const piece of pieces) push(otherUses, piece, c);
-  }
+  // Other ways to make things: garden, pack transforms, machines, the Still, animals, holidays (otherWays).
+  const { otherMade, otherUses } = await otherWays(conversions);
 
   // Given: lines for the tables that hand an item over (G1021), in our words.
   const given = new Map();
@@ -962,32 +983,8 @@ function itemPage(e, ctx) {
     const skill = r.skill ? ` Needs ${esc(remake.skillName(r.skill))}.` : '';
     return `${r.tool ? `With ${tool(r.tool)}` : 'By hand'}, from ${inputs}.${n}${also}${skill}`;
   };
-  const convText = (c) => {
-    const ins = andList(c.inputs.map((i) => (c.count ? `${c.count} ${link(i, pluralOf(i))}` : link(i))));
-    switch (c.source.split(':')[0]) {
-      case 'garden': return `Grown in a garden plot from ${link(c.inputs[0])}.`;
-      case 'transform': return `Made from ${ins} with its ${esc(c.source.split(':')[1].replace(/_/g, ' '))} verb.`;
-      case 'assembly': {
-        // An artifact's pieces all carry the artifact's name (items/artifact_*_piece*.js): number them instead
-        // (their plural, as their names now carry "2 of 4", data.mjs itemQualifier).
-        const same = c.inputs.length > 1 && c.inputs.every((i) => pluralOf(i) === pluralOf(c.inputs[0]));
-        return same
-          ? `Assembled from ${c.inputs.length === 2 ? 'both' : `all ${c.inputs.length}`} ${esc(pluralOf(c.inputs[0]))}: ${andList(c.inputs.map((i, n) => link(i, `piece ${n + 1}`)))}.`
-          : `Assembled from ${ins}.`;
-      }
-      case 'still': return `Distilled in ${tool('still')} from ${ins}.`;
-      case 'paper': return `Written on ${link('paper')}.`;
-      case 'piggy_plop': return 'A Piggy plops it after eating three or more crops.';
-      case 'incubation': return `Hatched from ${link(c.inputs[0])}.`;
-      case 'herdkeeping': return `Caught with ${link(c.inputs[0])} (Herdkeeping).`;
-      case 'season': return `During its holiday, made from ${ins}${c.tool ? ` with ${tool(c.tool)}` : ''}.`;
-      case 'ore_grinder': return `Ground from ${ins} in ${tool('ore_grinder')}.`;
-      case 'smelter': return `Smelted from five ${link('metal_rock', pluralOf('metal_rock'))} in ${tool('smelter')}.`;
-      case 'iconize': return `Made from ${ins}.`;
-      case 'trophy': return `Made when you hold one of each of its five pieces (${andList(c.inputs.map((i, n) => link(i, `piece ${n + 1}`)))}), which finished street projects give out: the collection takes them and gives you the trophy.`;
-      default: return `Made from ${ins}.`;
-    }
-  };
+  // One way of saying it for the item page and the Encyclopedia's quest pages (tools/encyclopedia/made-from.mjs).
+  const convText = (c) => convWords(c, { link, pluralOf, tool });
   const harvestText = (h) => {
     const tools = (h.tools || []).filter((t) => names.has(t) || remake.uses[t]);
     return tools.length ? `${esc(h.text)} with ${orList(tools.map(tool))}.` : esc(h.text.endsWith('.') ? h.text : `${h.text}.`);
