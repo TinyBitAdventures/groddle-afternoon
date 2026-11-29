@@ -24,7 +24,7 @@ import { GAME_DIR } from '../tools/repos.mjs';
 import { buildZones, files, listZones, mergeZoneIndex, mergeZoneEcology, streetWithZoneEdits, zoneStreets, sha256, overlay, NEW_ART, MADE_DECOS } from '../tools/builder/zones.mjs';
 import { publishZone, unacknowledged } from '../tools/builder/publish.mjs';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
-import { validateZone } from '../public/js/builder/validate.js?v=3442acfe';
+import { validateZone } from '../public/js/builder/validate.js?v=effb0374';
 import { isZoneTsid, withoutZoneConnects, withoutZoneRows } from '../public/js/zone-streets.js?v=b40010d5';
 import { listHubsFromIndex } from '../public/js/map-graph.js?v=803cc6cd';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
@@ -388,7 +388,7 @@ describe('made decos: new art for Groddle\'s own rebuilt streets (tools/provenan
     assert.throws(() => buildZones(fs), /not the picture its provenance names/);
   });
 
-  it('this checkout\'s made decos: the EZ Cookin\' props, each drawn on its street, the light-puzzle rooms\' props, Winter Walk\'s, Le Voyage Violet\'s, Coral Caves\' and Cloud Rings\'', () => {
+  it('this checkout\'s made decos: the EZ Cookin\' props, each drawn on its street, the light-puzzle rooms\' props, Winter Walk\'s, Le Voyage Violet\'s, Coral Caves\', Cloud Rings\' and The Greedy Street Spirit\'s', () => {
     const made = json(MADE_DECOS).art;
     const ezc = Object.keys(made).filter((n) => n.startsWith('gz_ai_ezc_'));
     assert.deepEqual(ezc.sort(), ['gz_ai_ezc_glass_counter', 'gz_ai_ezc_hanging_lamp', 'gz_ai_ezc_round_table']);
@@ -422,6 +422,10 @@ describe('made decos: new art for Groddle\'s own rebuilt streets (tools/provenan
     const cr = Object.keys(made).filter((n) => n.startsWith('gz_ai_cr_'));
     assert.deepEqual(cr, ['gz_ai_cr_ring']);
     assert.ok(made.gz_ai_cr_ring.code === 'public/js/paradise-flight.js' && /^cloud_rings/.test(made.gz_ai_cr_ring.scene) && made.gz_ai_cr_ring.file3);
-    assert.equal(ezc.length + rig.length + ww.length + wh.length + om.length + vv.length + cc.length + cr.length, Object.keys(made).length);
+    // The Greedy Street Spirit's five story-screen decos (lane gssart, proposed): stand-ins for lost classes, drawn through DECO_TWINS.
+    const gss = Object.keys(made).filter((n) => n.startsWith('gz_ai_gss_'));
+    assert.deepEqual(gss.sort(), ['gz_ai_gss_hill', 'gz_ai_gss_river', 'gz_ai_gss_sky_cerulean', 'gz_ai_gss_sky_purple', 'gz_ai_gss_tuft']);
+    for (const n of gss) assert.ok(made[n].streets.join() === 'GNVD57N9ERF3TNH' && made[n].standsFor && made[n].file3, n);
+    assert.equal(ezc.length + rig.length + ww.length + wh.length + om.length + vv.length + cc.length + cr.length + gss.length, Object.keys(made).length);
   });
 });

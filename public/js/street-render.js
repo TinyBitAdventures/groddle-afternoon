@@ -13,9 +13,9 @@ import {
 } from './street-model.js?v=a9a05f9d';
 import { availableStreetTsids } from './street-loader.js?v=b8ea30df';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=645f0344';
-import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=70ce7d29';
+import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=0f692264';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
-import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=891ce4d0';
+import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=763cde67';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=e668afc5';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=519c86ef';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
@@ -47,6 +47,13 @@ export const DECO_TWINS = Object.freeze({
   // unnnn's painting is a photo of a real person and is held (tools/deco-pipeline/recover.py HELD);
   // the demon holds up the same deco's wooden frame instead, empty, its plaque blank (CUTS, ours).
   rook_hall_placeholder_painting: 'rook_hall_placeholder_painting_frame',
+  // The Greedy Street Spirit's story screens: corey2.swf was never archived, so these five drew nothing.
+  // Made pictures stand in (tools/provenance/made-decos.json `standsFor`; inventions made-greedy-street-decos).
+  sky_ceruleanGradient: 'gz_ai_gss_sky_cerulean',
+  corey2_sky_purpleGradient: 'gz_ai_gss_sky_purple',
+  patch_hill4: 'gz_ai_gss_hill',
+  gPatch_g1: 'gz_ai_gss_tuft',
+  corey2_sky_borealis: 'gz_ai_gss_river',
 });
 /** Original engine art from TSEngineAssets (SignpostView.as). */
 const SIGNPOST = {

@@ -96,6 +96,16 @@ export function populationFrom(row) {
  *   catalog: Map<string, object>, twins?: Record<string, string>, ecologyRow?: object,
  *   knownMissing?: Iterable<string> }} opts
  */
+/**
+ * PURE: what a fork leaves out, from assets/streets/missing-decos.json: the classes no CC0 source draws
+ * (`missing`), and those a made deco stands in for in the game (`madeStandIns`, drawn through
+ * street-render.js DECO_TWINS; The Greedy Street Spirit's skies, hills, tufts and river), which the
+ * builder's library has no art for either.
+ */
+export function forkGapList(missingDecos) {
+  return [...(missingDecos?.missing || []), ...Object.keys(missingDecos?.madeStandIns || {})];
+}
+
 export function forkStreet(shipped, { zoneId, key, label, tsid, indexRow = {}, catalog, twins = {}, ecologyRow = null, knownMissing = [] }) {
   const street = JSON.parse(JSON.stringify(shipped));
   for (const f of FORK_DROPS) delete street[f];

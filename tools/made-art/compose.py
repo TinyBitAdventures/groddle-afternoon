@@ -7,7 +7,7 @@ and what it was made from), which tools/made-art/build-data.mjs checks against t
 
   python3.11 -I tools/made-art/compose.py --shots <dir> [--only <group>,...]
 
---only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr) and keeps every other record of
+--only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr, gss) and keeps every other record of
 showcase.json as it is, so a new piece does not need the older pieces' screenshots.
 
 <dir> holds the PNG screenshots of the game served from this checkout at deviceScaleFactor 2
@@ -44,6 +44,11 @@ showcase.json as it is, so a new piece does not need the older pieces' screensho
                       1280 x 800, localStorage groddle.nightTint off), framed on the first ring, every page element but
                       the canvas hidden, with game.js of bd24322bb55 (before the made hoop and the sunset)
   cr-after.png        the same with today's course
+  gss-before.png      The Greedy Street Spirit's Act III screen (?autostart=1&fresh=1&resetgame=1&questoffer=off&questdemo=greedy
+                      &greedyfx=0, 1280 x 800, localStorage groddle.zoom 1, the 2012 camera), the avatar placed 44 left of
+                      the Act III button and the button pressed once (scene 1), every page element but the canvas hidden,
+                      with the made decos' files refused (as before lane gssart: the five classes drew nothing)
+  gss-after.png       the same with the made decos
 
 Everything else is drawn from shipped files: Tiny Speck's CC0 art and the made art whose provenance
 is in tools/provenance/ (made-decos.json, repainted-maps.json, subway-map-paper.json).
@@ -369,6 +374,20 @@ def main():
             put(name, webp(s, name, q=84), what,
                 f"screenshot of the game (1280 x 800, deviceScaleFactor 2, paradise=cloud_rings&paradisepreview=ring, framed on the first ring), every page element but the canvas hidden, {module}; cropped to y {box[1] // 2}-{box[3] // 2} (CSS px), Lanczos to 720 x 315",
                 [{'shot': f'cr-{which}.png', 'sha256': sha(shot)}])
+    if want('gss'):
+        box = (210, 120, 2054, 1185)
+        for which in ('before', 'after'):
+            shot = os.path.join(args.shots, f'gss-{which}.png')
+            s = Image.open(shot).convert('RGBA')
+            assert s.size == (2560, 1600), s.size
+            s = s.crop(box).resize((720, 416), Image.LANCZOS)
+            name = 'gss-screen-before' if which == 'before' else 'gss-screen'
+            what = ("The Greedy Street Spirit's Act III screen before: the theatre's brick wall behind the story" if which == 'before'
+                    else "The Greedy Street Spirit's Act III screen with its made violet sky, hill crests, grass tufts and river")
+            how = "the made decos' files refused (the five classes drew nothing)" if which == 'before' else 'the made decos drawn'
+            put(name, webp(s, name, q=84), what,
+                f"screenshot of the game (1280 x 800, deviceScaleFactor 2, questdemo=greedy, world zoom Original, the avatar at the Act III button, scene 1), every page element but the canvas hidden, {how}; cropped to x {box[0] // 2}-{box[2] // 2}, y {box[1] // 2}-{box[3] // 2} (CSS px), Lanczos to 720 x 416",
+                [{'shot': f'gss-{which}.png', 'sha256': sha(shot)}])
     if want('ww-room'):
         box = (360, 60, 2160, 1118)
         for which in ('before', 'after'):

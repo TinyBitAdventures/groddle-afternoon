@@ -6,10 +6,11 @@
   "Players' 2012 Snaps of Walk Toward the Light, Radiant Glare, Winter Walk and The Outer Mind, and Cleops' 2013 pictures of Winter Haven (research/art-briefs/quest-rooms-2026-11-16/*/ref): reference only. Unlike EZ Cookin', three of them (or crops) were attached to the prompts, as Austin allowed on 2026-11-16; none is in the repo, and the made pictures ship CC0 1.0",
   "Players' 2012 Snaps of Le Voyage Violet (research/art-briefs/quest-rooms-pack3-2026-11-17/03-voyage-violet/ref): reference only. Three crops (no player in them) were attached to the prompts, as Austin allowed on 2026-11-16; none is in the repo, and the made pictures ship CC0 1.0",
   "Tiny Speck's 2012 Coral Caves header panorama (research/wayback/raw/home-images/headers/header-1346981279.jpg) and two players' pictures of the street (research/art-briefs/house-exteriors-2026-11-22/01-coral-caves/ref): reference only. Three crops of the header (no player in them) were attached to the prompts; none is in the repo, and the made pictures ship CC0 1.0",
-  "The Eleven Giants players' full-street snaps of Cloud Rings (research/eleven-snaps/Upgrade Cards, shared 2026-11-11) and players' 2012 Snaps of the course (research/art-briefs/missing-art-2026-11-17/01-cloud-rings/ref): reference only. Two crops of the full-street snaps (no player in them) were attached to the prompt, as Austin allowed on 2026-11-16; none is in the repo, and the made picture ships CC0 1.0"
+  "The Eleven Giants players' full-street snaps of Cloud Rings (research/eleven-snaps/Upgrade Cards, shared 2026-11-11) and players' 2012 Snaps of the course (research/art-briefs/missing-art-2026-11-17/01-cloud-rings/ref): reference only. Two crops of the full-street snaps (no player in them) were attached to the prompt, as Austin allowed on 2026-11-16; none is in the repo, and the made picture ships CC0 1.0",
+  "Players' 2012 Snaps of The Greedy Street Spirit's story screens (research/art-briefs/missing-decos-2026-11-29/pack, files 02, 03, 07, 08, 11-13, 17, 18, 21, 22): reference only. They were attached to the prompts, as Austin allowed on 2026-11-16; none is in the repo, and the made pictures ship CC0 1.0"
  ],
- "pack": "research/art-briefs/ez-cookin (outside git): brief.md, pack.md, prompts/, attach/ and attach/t3/ (the five files given), drop/ (model.txt); research/art-briefs/quest-rooms-2026-11-16 (outside git), rooms 01 to 05: readme.md, */brief.md, */prompts/, */attach/, */ref/, */drop/model.txt; research/art-briefs/quest-rooms-pack3-2026-11-17 (outside git), room 03: readme.md, 03-voyage-violet/brief.md, prompts/, attach/, ref/, drop/model.txt; research/art-briefs/house-exteriors-2026-11-22 (outside git), 01-coral-caves: readme.md, brief.md, prompts/, attach/, ref/, drop/model.txt; research/art-briefs/missing-art-2026-11-17 (outside git), 01-cloud-rings: readme.md, brief.md, prompts/, attach/, ref/, drop/model.txt",
- "count": 33,
+ "pack": "research/art-briefs/ez-cookin (outside git): brief.md, pack.md, prompts/, attach/ and attach/t3/ (the five files given), drop/ (model.txt); research/art-briefs/quest-rooms-2026-11-16 (outside git), rooms 01 to 05: readme.md, */brief.md, */prompts/, */attach/, */ref/, */drop/model.txt; research/art-briefs/quest-rooms-pack3-2026-11-17 (outside git), room 03: readme.md, 03-voyage-violet/brief.md, prompts/, attach/, ref/, drop/model.txt; research/art-briefs/house-exteriors-2026-11-22 (outside git), 01-coral-caves: readme.md, brief.md, prompts/, attach/, ref/, drop/model.txt; research/art-briefs/missing-art-2026-11-17 (outside git), 01-cloud-rings: readme.md, brief.md, prompts/, attach/, ref/, drop/model.txt; research/art-briefs/missing-decos-2026-11-29 (outside git): PROMPTS.md, the numbered attachments, drop/ (model.txt), process-gssart.py, reask/ (the hill and tuft asked again: PROMPTS.md, attachments, drop/model.txt), process-reask.py",
+ "count": 38,
  "art": {
   "gz_ai_ezc_glass_counter": {
    "what": "The glass serving counter (three on the street, the food on their lids)",
@@ -3060,6 +3061,485 @@
    "intake": {
     "on": "2026-11-23",
     "by": "Claude (lane paradk): size checked against attach/1 and the brief; trimmed and resized as the brief asks, nothing redrawn"
+   }
+  },
+  "gz_ai_gss_sky_cerulean": {
+   "what": "The blue sky panel behind story screens 1 and 4 of The Greedy Street Spirit: a plain vertical gradient, bright cyan at the top to very pale blue at the bottom",
+   "file": "public/assets/decos/groddle/gz_ai_gss_sky_cerulean.webp",
+   "sha256": "11817ad3ba2cfe9a7d5d220408d75fff2e71605695e4b124d02828d7367aebc7",
+   "bytes": 4412,
+   "file3": "public/assets/decos/groddle/gz_ai_gss_sky_cerulean@1.5x.webp",
+   "sha256_3": "cb472a3a83cdb52e14d70c6ce3efdcbe70fc95e1700fbeaa581197b647ff1ce9",
+   "bytes3": 8716,
+   "w": 709,
+   "h": 308,
+   "size": "709 x 308 units, the largest box the street gives it; 1418 x 616 and 2127 x 924 px at 2 and 3 px a unit (the drop, 3840 x 1648, holds more than 3 px a unit). Drawn from its bottom centre and stretched to each box, as every deco is",
+   "standsFor": "sky_ceruleanGradient",
+   "replaces": "sky_ceruleanGradient, a Tiny Speck deco of corey2.swf (never archived, no CC0 copy anywhere: research/coverage/missing-decos-2026-11-29.md), which the game drew as nothing; the street places it twice (middleground, 709 x 308 each, unrotated): the backdrop of screens 1 and 4",
+   "streets": [
+    "GNVD57N9ERF3TNH"
+   ],
+   "licence": "ai-generated",
+   "author": "Austin Ginder (directed and chose it)",
+   "madeBy": "Grok Bot, for Austin Ginder, who directed and chose it",
+   "tool": "GPT Image 2.6 Sunburst in T3 Canvas",
+   "model": "GPT Image 2.6 Sunburst",
+   "made": "2026-11-29",
+   "settings": "T3 Canvas; Ultra 4K, 21:9, one image; 3840 x 1648 RGBA",
+   "chosen": {
+    "by": "Austin Ginder",
+    "on": "2026-11-29",
+    "of": "Austin 2026-11-29, after lane gssart's side-by-sides with the 2012 snaps: \"If this is good enough, go ahead and wire it in\" (made art stands in for the five lost story-screen decos); 1 generation, no re-ask (research/art-briefs/missing-decos-2026-11-29/pack/drop/1-cerulean.png; research/art-briefs/missing-decos-2026-11-29/pack/drop/model.txt)"
+   },
+   "reimagined": "No Tiny Speck picture of sky_ceruleanGradient survives: corey2.swf, the bundle the street loads it from, was never archived, and no CC0 set has the class. Drawn fresh from the brief and players' 2012 snaps of the story screens, so it ships as made art, never as Tiny Speck's.",
+   "modelNote": "1-cerulean.png: 1-cerulean.png  GPT Image 2.6 Sunburst (T3 Canvas), Ultra 4K, 21:9, 3840x1648, 2026-11-29; attachments 00, 01, 02, 03, 04 of the pack, the whole prompt of section 1. sky_ceruleanGradient with the pack's style block and avoid list pasted in.",
+   "prompt": "Flat vector game art in the style of Tiny Speck's Glitch (2011-2012), from the same storybook set as the\nfirst attached image: clean, simple, rounded shapes filled with flat colour and very soft, smooth gradients;\nno black outlines. Edges are defined by colour, not line: each shape has, at most, a thin rim a little\nlighter or darker than its own fill, and a soft lighter band along its top edge as the highlight. Fine,\nlow-contrast texture inside shapes (tiny speckles or short strokes in a slightly different shade), never\nphotographic. Cheerful, bright, slightly pastel colours, gentle and cosy, like a children's picture book.\nSide view with the camera a little above, as the game's scenery is drawn. Crisp edges suitable for a 2D game\nsprite, the piece alone and centred.\nDraw one sky panel deco: a plain rectangle of sky that fills the whole canvas edge to edge, 1418 x 616 px.\nIt is a smooth vertical gradient, bright cyan at the top (#69d2f0), lighter sky blue in the middle\n(#8ddff5), very pale blue at the bottom edge (#b5edfa), exactly the blue sky of the story screens in the\nthird and fourth attached images. No clouds, no sun, no stars, no hills, nothing else: the game places\nhills, trees and the sun in front of it. Very slight, even banding is fine; it must look clean when\nstretched. Match the flatness of the night sky panel in the fifth image (a sibling deco), only in blue\nand without its streaks.\nNo photorealism, no 3D render, no glossy plastic, no bevel or emboss, no drop shadow under the piece, no\nhard black outlines, no thick strokes, no painterly brush texture, no noise or grain, no lens blur, no\nglow, no sky or ground behind the piece unless asked, no text, no watermark, no frame, no border, no\ncharacters, no faces.\n",
+   "promptNote": "The prompt as given to the model: research/art-briefs/missing-decos-2026-11-29/pack/PROMPTS.md (outside git), section 1. sky_ceruleanGradient, with [STYLE BLOCK] and [AVOID] replaced by the pack's two blocks, and the five attachments in inputFiles in this order.",
+   "inputs": [
+    "deco:tree_asset_pinkblossom",
+    "deco:tree_asset_bluetall",
+    "deco:hill_asset_happyhead",
+    "deco:sun_asset_smile",
+    "deco:flower_asset_01_orange",
+    "deco:cloud_asset_02_dark",
+    "own:our canvas guide (01-cerulean-canvas-guide.jpg): the size, the transparent ground and the bottom-centre anchor",
+    "ref:02-cerulean-ref-2012-a.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "ref:03-cerulean-ref-2012-b.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "deco:sky_night"
+   ],
+   "inputFiles": [
+    {
+     "n": 1,
+     "file": "00-style-cc0-greedy-street-family.png",
+     "sha256": "0e887b1738498eb0120db3940e11691d066dd38ef4a7e62ed0dc5b4fcd7f1bb3",
+     "what": "Tiny Speck CC0 decos placed on the same street (the story screens): trees, hill, sun, flower, cloud. The style to match. Attach it every time.",
+     "source": "Tiny Speck, CC0 1.0: library decos tree_asset_pinkblossom, tree_asset_bluetall, hill_asset_happyhead, sun_asset_smile, flower_asset_01_orange, cloud_asset_02_dark (public/assets/decos/groddle), the story screens' own art"
+    },
+    {
+     "n": 2,
+     "file": "01-cerulean-canvas-guide.jpg",
+     "sha256": "38dae7e3fd42c6bad6ce3ec9018dc61468dd422abe6958374a4a1cd10d663633",
+     "what": "Target canvas and anchor.",
+     "source": "our own canvas guide (research/art-briefs/missing-decos-2026-11-29/pack/01-cerulean-canvas-guide.jpg): size and anchor only"
+    },
+    {
+     "n": 3,
+     "file": "02-cerulean-ref-2012-a.jpg",
+     "sha256": "ab1788bd324a402153f477b44673d02d81c592058c6414b8edfee3f68a77da7b",
+     "what": "2012, act 3 screen (player snap, reference only): the cyan sky panel behind the trees.",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/pack, never copied into the repo"
+    },
+    {
+     "n": 4,
+     "file": "03-cerulean-ref-2012-b.jpg",
+     "sha256": "a79733d73bad2da34eb5490852777e81cbac165b423e85bf66152759166aa334",
+     "what": "2012, act 5 screen (player snap, reference only): the same sky, plain.",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/pack, never copied into the repo"
+    },
+    {
+     "n": 5,
+     "file": "04-cerulean-cc0-sky_night.png",
+     "sha256": "6f38f4e32f722ffd5f8fb8cdd189a87950f17181c20276ffeecef99835bbca9b",
+     "what": "CC0 sibling: sky_night, the night sky panel the same screens use.",
+     "source": "Tiny Speck, CC0 1.0: library deco sky_night (public/assets/decos/groddle)"
+    }
+   ],
+   "source": {
+    "drop": "research/art-briefs/missing-decos-2026-11-29/pack/drop/1-cerulean.png",
+    "dropSha256": "43cbbeadc2f341e883e502d83b60f0a665651764b7ec3b45c8f503341fa3607e",
+    "steps": "alpha dropped (the drop is 44-89% opaque; its straight RGB kept); graded per channel by a linear fit of its top, middle and bottom row means to the brief's stops #69d2f0, #8ddff5, #b5edfa (gain, offset R G B: [(0.9083, 24.95), (0.8987, 26.35), (1.1367, -32.97)]); Lanczos to 1418 x 616 and 2127 x 924 (2 and 3 px a unit)",
+    "masterSha256": {
+     "x2": "056d02a31400bef50c13dfc18e6bdd4f5bf0e4bb3c5b887afe48c933ccb4fd2d",
+     "x3": "3117ee9a501d3d796d6596b31e7e6f891799f3634dd168b7e791b0d8b7436924"
+    },
+    "encode": "cwebp 1.6.0: -metadata none -q 82 -m 4 -sharp_yuv -alpha_q 100 -alpha_filter best (tools/deco-pipeline/build.py's lossy settings)",
+    "script": "research/art-briefs/missing-decos-2026-11-29/process-gssart.py (outside git)"
+   },
+   "intake": {
+    "on": "2026-11-29",
+    "by": "Claude (lane gssart): sizes, anchor and colours checked against the brief and the street's placements; processed as source.steps says, nothing redrawn"
+   }
+  },
+  "gz_ai_gss_sky_purple": {
+   "what": "The violet sky panel behind story screens 2 and 3 of The Greedy Street Spirit: a plain vertical gradient, soft violet at the top to pale lavender-grey at the bottom",
+   "file": "public/assets/decos/groddle/gz_ai_gss_sky_purple.webp",
+   "sha256": "3c54a82d4a7ea6fbc76c74f29fb1c23879ce0ff3675199fea54677dc9627645a",
+   "bytes": 6232,
+   "file3": "public/assets/decos/groddle/gz_ai_gss_sky_purple@1.5x.webp",
+   "sha256_3": "853235d6b86885410cb26b2523e360b4f5fef6d38f69e27b71aeca9d9e529737",
+   "bytes3": 11678,
+   "w": 708,
+   "h": 306,
+   "size": "708 x 306 units, the largest box the street gives it; 1416 x 612 and 2124 x 918 px at 2 and 3 px a unit (the drop, 3840 x 1648, holds more than 3 px a unit). Drawn from its bottom centre and stretched to each box, as every deco is",
+   "standsFor": "corey2_sky_purpleGradient",
+   "replaces": "corey2_sky_purpleGradient, a Tiny Speck deco of corey2.swf (never archived, no CC0 copy anywhere: research/coverage/missing-decos-2026-11-29.md), which the game drew as nothing; the street places it three times: 708 x 306 (screen 2) and 360 x 302 (the left half of screen 3) in the middleground, and 691 x 302 on the black screen layer (brightness -100, so that copy draws black)",
+   "streets": [
+    "GNVD57N9ERF3TNH"
+   ],
+   "licence": "ai-generated",
+   "author": "Austin Ginder (directed and chose it)",
+   "madeBy": "Grok Bot, for Austin Ginder, who directed and chose it",
+   "tool": "GPT Image 2.6 Sunburst in T3 Canvas",
+   "model": "GPT Image 2.6 Sunburst",
+   "made": "2026-11-29",
+   "settings": "T3 Canvas; Ultra 4K, 21:9, one image; 3840 x 1648 RGBA",
+   "chosen": {
+    "by": "Austin Ginder",
+    "on": "2026-11-29",
+    "of": "Austin 2026-11-29, after lane gssart's side-by-sides with the 2012 snaps: \"If this is good enough, go ahead and wire it in\" (made art stands in for the five lost story-screen decos); 1 generation, no re-ask (research/art-briefs/missing-decos-2026-11-29/pack/drop/2-purple.png; research/art-briefs/missing-decos-2026-11-29/pack/drop/model.txt)"
+   },
+   "reimagined": "No Tiny Speck picture of corey2_sky_purpleGradient survives: corey2.swf, the bundle the street loads it from, was never archived, and no CC0 set has the class. Drawn fresh from the brief and players' 2012 snaps of the story screens, so it ships as made art, never as Tiny Speck's.",
+   "modelNote": "2-purple.png: 2-purple.png  GPT Image 2.6 Sunburst (T3 Canvas), Ultra 4K, 21:9, 3840x1648, 2026-11-29; attachments 00, 06, 07, 08, 09 of the pack, the whole prompt of section 2. corey2_sky_purpleGradient with the pack's style block and avoid list pasted in.",
+   "prompt": "Flat vector game art in the style of Tiny Speck's Glitch (2011-2012), from the same storybook set as the\nfirst attached image: clean, simple, rounded shapes filled with flat colour and very soft, smooth gradients;\nno black outlines. Edges are defined by colour, not line: each shape has, at most, a thin rim a little\nlighter or darker than its own fill, and a soft lighter band along its top edge as the highlight. Fine,\nlow-contrast texture inside shapes (tiny speckles or short strokes in a slightly different shade), never\nphotographic. Cheerful, bright, slightly pastel colours, gentle and cosy, like a children's picture book.\nSide view with the camera a little above, as the game's scenery is drawn. Crisp edges suitable for a 2D game\nsprite, the piece alone and centred.\nDraw one sky panel deco: a plain rectangle of sky that fills the whole canvas edge to edge, 1416 x 612 px.\nIt is a smooth vertical gradient, soft violet at the top (#8060c1), lilac in the middle (#a689c9), pale\nlavender-grey at the bottom edge (#c0aecf), exactly the purple sky of the story screens in the third and\nfourth attached images. No clouds, no sun, no stars, nothing else. Clean and flat like the gradient sky in\nthe last image, only in these violet colours.\nNo photorealism, no 3D render, no glossy plastic, no bevel or emboss, no drop shadow under the piece, no\nhard black outlines, no thick strokes, no painterly brush texture, no noise or grain, no lens blur, no\nglow, no sky or ground behind the piece unless asked, no text, no watermark, no frame, no border, no\ncharacters, no faces.\n",
+   "promptNote": "The prompt as given to the model: research/art-briefs/missing-decos-2026-11-29/pack/PROMPTS.md (outside git), section 2. corey2_sky_purpleGradient, with [STYLE BLOCK] and [AVOID] replaced by the pack's two blocks, and the five attachments in inputFiles in this order.",
+   "inputs": [
+    "deco:tree_asset_pinkblossom",
+    "deco:tree_asset_bluetall",
+    "deco:hill_asset_happyhead",
+    "deco:sun_asset_smile",
+    "deco:flower_asset_01_orange",
+    "deco:cloud_asset_02_dark",
+    "own:our canvas guide (06-purple-canvas-guide.jpg): the size, the transparent ground and the bottom-centre anchor",
+    "ref:07-purple-ref-2012-a.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "ref:08-purple-ref-2012-b.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "deco:sky_gradient"
+   ],
+   "inputFiles": [
+    {
+     "n": 1,
+     "file": "00-style-cc0-greedy-street-family.png",
+     "sha256": "0e887b1738498eb0120db3940e11691d066dd38ef4a7e62ed0dc5b4fcd7f1bb3",
+     "what": "Tiny Speck CC0 decos placed on the same street (the story screens): trees, hill, sun, flower, cloud. The style to match. Attach it every time.",
+     "source": "Tiny Speck, CC0 1.0: library decos tree_asset_pinkblossom, tree_asset_bluetall, hill_asset_happyhead, sun_asset_smile, flower_asset_01_orange, cloud_asset_02_dark (public/assets/decos/groddle), the story screens' own art"
+    },
+    {
+     "n": 2,
+     "file": "06-purple-canvas-guide.jpg",
+     "sha256": "f294b33b0fd7e0a74a4efdb5cc8243f1c9e8263da997806c81f8bd679036631e",
+     "what": "Target canvas and anchor.",
+     "source": "our own canvas guide (research/art-briefs/missing-decos-2026-11-29/pack/06-purple-canvas-guide.jpg): size and anchor only"
+    },
+    {
+     "n": 3,
+     "file": "07-purple-ref-2012-a.jpg",
+     "sha256": "2af379403ea84a5e5d38772d5a357c0ed54ac8f16ed004e4f889951976819295",
+     "what": "2012, act 2 screen (player snap, reference only): the violet-to-lavender sky.",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/pack, never copied into the repo"
+    },
+    {
+     "n": 4,
+     "file": "08-purple-ref-2012-b.jpg",
+     "sha256": "73a25efe67f34fd8cd9f4cc70b18da2906538ae2e3420e8b50605a6b8c0b0168",
+     "what": "2012, act 5 screen, left half (player snap, reference only), 2x.",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/pack, never copied into the repo"
+    },
+    {
+     "n": 5,
+     "file": "09-purple-cc0-sky_gradient.png",
+     "sha256": "3f1190b7e3f0cf7ab4277c5bb74b30c3fb988efdd9df22080a0e104abfc13d92",
+     "what": "CC0 sibling: sky_gradient (same family of flat gradient skies).",
+     "source": "Tiny Speck, CC0 1.0: library deco sky_gradient (public/assets/decos/groddle)"
+    }
+   ],
+   "source": {
+    "drop": "research/art-briefs/missing-decos-2026-11-29/pack/drop/2-purple.png",
+    "dropSha256": "4151731b462676ea29d061021e75e90a8d28dcfea2d9a807020db38b23a32eb3",
+    "steps": "alpha dropped (the drop is 61-92% opaque; its straight RGB kept); graded per channel by a linear fit of its top, middle and bottom row means to the brief's stops #8060c1, #a689c9, #c0aecf (gain, offset R G B: [(0.9842, 20.43), (1.0041, 13.74), (0.6741, 72.2)]); Lanczos to 1416 x 612 and 2124 x 918 (2 and 3 px a unit)",
+    "masterSha256": {
+     "x2": "a702816af800630d568452536bef50c60ac3f0f80eace7ab07c215327f48dd77",
+     "x3": "d1808e6450aa0fb729c42b4242b71398d8cd5c0847f9c6b742d5866795008741"
+    },
+    "encode": "cwebp 1.6.0: -metadata none -q 82 -m 4 -sharp_yuv -alpha_q 100 -alpha_filter best (tools/deco-pipeline/build.py's lossy settings)",
+    "script": "research/art-briefs/missing-decos-2026-11-29/process-gssart.py (outside git)"
+   },
+   "intake": {
+    "on": "2026-11-29",
+    "by": "Claude (lane gssart): sizes, anchor and colours checked against the brief and the street's placements; processed as source.steps says, nothing redrawn"
+   }
+  },
+  "gz_ai_gss_hill": {
+   "what": "A long, low, rounded hill crest in one flat olive green, full width with its bottom corners solid: the piece the story screens' rolling hills are stacked from",
+   "file": "public/assets/decos/groddle/gz_ai_gss_hill.webp",
+   "sha256": "bf231c6fa25ba14f5209d2e1e7f0c972aa84205b674002f745482bd434df6104",
+   "bytes": 16002,
+   "file3": "public/assets/decos/groddle/gz_ai_gss_hill@1.5x.webp",
+   "sha256_3": "5982f45d49516e9213872de734ce8c9f41a18fbcaad1de3c519e55fb012ec762",
+   "bytes3": 26404,
+   "w": 700,
+   "h": 85,
+   "size": "700 x 85 units, the largest box the street gives it; 1400 x 170 and 2100 x 255 px at 2 and 3 px a unit (the drop, 3840 x 1648, holds more than 3 px a unit). Drawn from its bottom centre and stretched to each box, as every deco is",
+   "standsFor": "patch_hill4",
+   "replaces": "patch_hill4, a Tiny Speck deco of corey2.swf (never archived, no CC0 copy anywhere: research/coverage/missing-decos-2026-11-29.md), which the game drew as nothing; the street places it 28 times (25 middleground, 3 on the stage layer under its orange tint), stretched from 47 x 130 to 700 x 85, several upside down or turned -80 to -256, 10 flipped",
+   "streets": [
+    "GNVD57N9ERF3TNH"
+   ],
+   "licence": "ai-generated",
+   "author": "Austin Ginder (directed and chose it)",
+   "madeBy": "Grok Bot, for Austin Ginder, who directed and chose it",
+   "tool": "GPT Image 2.6 Sunburst in T3 Canvas",
+   "model": "GPT Image 2.6 Sunburst",
+   "made": "2026-11-29",
+   "settings": "T3 Canvas; Ultra 4K, 21:9, one image; 3840 x 1648 RGBA (second try)",
+   "chosen": {
+    "by": "Austin Ginder",
+    "on": "2026-11-29",
+    "of": "Austin 2026-11-29, after lane gssart's side-by-sides with the 2012 snaps: \"If this is good enough, go ahead and wire it in\" (made art stands in for the five lost story-screen decos); the second try, asked again after the first drew a flecked hill with a light top band"
+   },
+   "reimagined": "No Tiny Speck picture of patch_hill4 survives: corey2.swf, the bundle the street loads it from, was never archived, and no CC0 set has the class. Drawn fresh from the brief and players' 2012 snaps of the story screens, so it ships as made art, never as Tiny Speck's.",
+   "modelNote": "3b-hill.png: 3b-hill.png  GPT Image 2.6 Sunburst (T3 Canvas), Ultra 4K, 21:9, 3840x1648, crest y 1312-1647 flush to bottom edge full width, corners solid; flat olive mean ~(110,140,48) vs #779d2e (119,157,46); no highlight band or flecks in solid fill; soft partial-alpha along crest (bottom row alpha 253-254, not 255), 2026-11-29; the re-ask's attachments in inputFiles order, the whole prompt of its section 3b. patch_hill4.",
+   "prompt": "Flat vector game art in the style of Tiny Speck's Glitch (2011-2012), from the same storybook set as the\nfirst attached image: clean, simple, rounded shapes filled with flat colour and very soft, smooth gradients;\nno black outlines. Edges are defined by colour, not line: each shape has, at most, a thin rim a little\nlighter or darker than its own fill. Plain flat fills, no texture, never photographic. Cheerful, bright, slightly pastel colours, gentle and cosy, like a children's picture book.\nSide view with the camera a little above, as the game's scenery is drawn. Crisp edges suitable for a 2D game\nsprite, the piece alone and centred.\nDraw one hill shape on a fully transparent background, filling the whole width of the image: a long, low,\ngently rounded hill crest whose flat bottom lies exactly along the bottom edge of the image, edge to edge,\nwith the bottom-left and bottom-right corners filled solid. One flat olive green (#779d2e) only: no\nhighlight band along the top, no speckles, flecks or texture, no outline, no shading. A single clean\nsilhouette with crisp, fully opaque edges, like the flat olive hills in the second and third images. Many\ncopies of it are stacked and stretched into rolling hills, so any band or texture shows as seams.\nNo photorealism, no 3D render, no glossy plastic, no bevel or emboss, no drop shadow under the piece, no\nhard black outlines, no thick strokes, no painterly brush texture, no noise or grain, no lens blur, no\nglow, no sky or ground behind the piece unless asked, no text, no watermark, no frame, no border, no\ncharacters, no faces.\n",
+   "promptNote": "The prompt exactly as given to the model: research/art-briefs/missing-decos-2026-11-29/reask/PROMPTS.md (outside git), section 3b. patch_hill4 (the style text without the first round's top highlight band and texture lines), with the four attachments in inputFiles in this order.",
+   "inputs": [
+    "deco:tree_asset_pinkblossom",
+    "deco:tree_asset_bluetall",
+    "deco:hill_asset_happyhead",
+    "deco:sun_asset_smile",
+    "deco:flower_asset_01_orange",
+    "deco:cloud_asset_02_dark",
+    "ref:11-hill-ref-2012-a.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "ref:12-hill-ref-2012-b.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "deco:corey3_patch_hill1"
+   ],
+   "inputFiles": [
+    {
+     "n": 1,
+     "file": "00-style-cc0-greedy-street-family.png",
+     "sha256": "0e887b1738498eb0120db3940e11691d066dd38ef4a7e62ed0dc5b4fcd7f1bb3",
+     "what": "Tiny Speck CC0 decos placed on the same street (the story screens): trees, hill, sun, flower, cloud. The style to match.",
+     "source": "Tiny Speck, CC0 1.0: library decos tree_asset_pinkblossom, tree_asset_bluetall, hill_asset_happyhead, sun_asset_smile, flower_asset_01_orange, cloud_asset_02_dark (public/assets/decos/groddle), the story screens' own art"
+    },
+    {
+     "n": 2,
+     "file": "11-hill-ref-2012-a.jpg",
+     "sha256": "c9c65cd104eb219218375cc769f50157ce7cbd80f96c430d080ce64652fbab17",
+     "what": "the 2012 story screens' flat olive hills",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/reask, never copied into the repo"
+    },
+    {
+     "n": 3,
+     "file": "12-hill-ref-2012-b.jpg",
+     "sha256": "157ff8fa5e5f26afc2bfd1e00b19a2c1d196d57860e89ee28d195b520f573ea1",
+     "what": "the 2012 story screens' flat olive hills",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/reask, never copied into the repo"
+    },
+    {
+     "n": 4,
+     "file": "14-hill-cc0-corey3_patch_hill1.png",
+     "sha256": "cb5614d319d7daf4936b43b44e4305ae91d3955abfcaad81cc96eb1ef46b2a2e",
+     "what": "CC0 sibling: corey3_patch_hill1",
+     "source": "Tiny Speck, CC0 1.0: library deco corey3_patch_hill1 (public/assets/decos/groddle)"
+    }
+   ],
+   "source": {
+    "drop": "research/art-briefs/missing-decos-2026-11-29/reask/drop/3b-hill.png",
+    "dropSha256": "b4a1149626c2bde87cee1733f2e51f20b0c918fe027ed5adbd4a05cedf32d823",
+    "steps": "alpha 24 and under cut to 0, the rest stretched linearly back to 0-255 (a faint haze round the piece; its fill was 253-254 opaque); its one flat olive (mean (110, 140, 48)) set to the brief's #779d2e (119,157,46), the colour of the 2012 hills, over the whole piece; alpha kept; trimmed to x 0-3839, y 1312-1647 (3840 x 336; the bottom cut at the last row at least 90% as solid as the widest, the fringe below it dropped), its last three rows made fully opaque under solid art; premultiplied Lanczos to 1400 x 170 and 2100 x 255 (2 and 3 px a unit; the street stretches it to each box), aspect 11.43 to 8.24 (taller by 39%)",
+    "masterSha256": {
+     "x2": "ec8c33cd40e3ec7e02e80de4ba4fa7a44ba2db368af7dff6dd2f90b8545dc599",
+     "x3": "febd85cfda7670533d726601c223493eeec01cd244a5e39dc6e4816cda139417"
+    },
+    "encode": "cwebp 1.6.0: -metadata none -q 82 -m 4 -sharp_yuv -alpha_q 100 -alpha_filter best (tools/deco-pipeline/build.py's lossy settings)",
+    "script": "research/art-briefs/missing-decos-2026-11-29/process-reask.py (outside git)",
+    "firstTry": {
+     "drop": "research/art-briefs/missing-decos-2026-11-29/pack/drop/3-hill.png",
+     "dropSha256": "bb79ef6b479ca7b397177a189bd8a59b0ee24dd52f37356c5b656086bad02743",
+     "why": "asked again: a flecked hill with a lighter top band, which showed as seams where copies stack, and thin ends that left gaps"
+    }
+   },
+   "intake": {
+    "on": "2026-11-29",
+    "by": "Claude (lane gssart): the re-ask checked against its brief, the street's placements and the 2012 snaps; processed as source.steps says, nothing redrawn"
+   }
+  },
+  "gz_ai_gss_tuft": {
+   "what": "A small clump of five or six pointed grass blades, bright yellow-green in front and a softer light green behind, both lighter than the hills they sit on",
+   "file": "public/assets/decos/groddle/gz_ai_gss_tuft.webp",
+   "sha256": "a204fb657aa1635fa675b688fa7bc8a16bacbdc730ec6fa7b5808e7a78e5bf7c",
+   "bytes": 1542,
+   "file3": "public/assets/decos/groddle/gz_ai_gss_tuft@1.5x.webp",
+   "sha256_3": "1ada854732f764cab1400b4bc1d4073677bb27ee2587b77b7a8eaecbeeed0c95",
+   "bytes3": 2408,
+   "w": 40,
+   "h": 18,
+   "size": "40 x 18 units, the largest box the street gives it; 80 x 36 and 120 x 54 px at 2 and 3 px a unit (the drop, 3840 x 1648, holds more than 3 px a unit). Drawn from its bottom centre and stretched to each box, as every deco is",
+   "standsFor": "gPatch_g1",
+   "replaces": "gPatch_g1, a Tiny Speck deco of corey2.swf (never archived, no CC0 copy anywhere: research/coverage/missing-decos-2026-11-29.md), which the game drew as nothing; the street places it 14 times on screens 2 and 3 (middleground), 14 to 40 units wide and 7 to 18 tall, turned 0 to -15",
+   "streets": [
+    "GNVD57N9ERF3TNH"
+   ],
+   "licence": "ai-generated",
+   "author": "Austin Ginder (directed and chose it)",
+   "madeBy": "Grok Bot, for Austin Ginder, who directed and chose it",
+   "tool": "GPT Image 2.6 Sunburst in T3 Canvas",
+   "model": "GPT Image 2.6 Sunburst",
+   "made": "2026-11-29",
+   "settings": "T3 Canvas; Ultra 4K, 21:9, one image; 3840 x 1648 RGBA (second try)",
+   "chosen": {
+    "by": "Austin Ginder",
+    "on": "2026-11-29",
+    "of": "Austin 2026-11-29, after lane gssart's side-by-sides with the 2012 snaps: \"If this is good enough, go ahead and wire it in\" (made art stands in for the five lost story-screen decos); the second try, asked again after the first drew a tuft whose dark half vanished on the hill"
+   },
+   "reimagined": "No Tiny Speck picture of gPatch_g1 survives: corey2.swf, the bundle the street loads it from, was never archived, and no CC0 set has the class. Drawn fresh from the brief and players' 2012 snaps of the story screens, so it ships as made art, never as Tiny Speck's.",
+   "modelNote": "4b-tuft.png: 4b-tuft.png  GPT Image 2.6 Sunburst (T3 Canvas), Ultra 4K, 21:9, 3840x1648, ~5-6 blades; front ~(156,208,40) vs #9ad42a, back ~(132,180,40) vs #86bd2c, none darker than hill; solid base to y 1640 of 1647 (last ~7px partial alpha, not fully opaque on bottom edge); x 19-3674 not quite edge to edge; tallest blade solid from y 59, does not touch top; clump fills most of the tall 21:9 frame, 2026-11-29; the re-ask's attachments in inputFiles order, the whole prompt of its section 4b. gPatch_g1.",
+   "prompt": "Flat vector game art in the style of Tiny Speck's Glitch (2011-2012), from the same storybook set as the\nfirst attached image: clean, simple, rounded shapes filled with flat colour and very soft, smooth gradients;\nno black outlines. Edges are defined by colour, not line: each shape has, at most, a thin rim a little\nlighter or darker than its own fill. Plain flat fills, no texture, never photographic. Cheerful, bright, slightly pastel colours, gentle and cosy, like a children's picture book.\nSide view with the camera a little above, as the game's scenery is drawn. Crisp edges suitable for a 2D game\nsprite, the piece alone and centred.\nDraw one small grass tuft on a fully transparent background, filling the image: a clump of five to seven\nbold, pointed grass blades leaning slightly in different directions, growing from a flat base that lies\nexactly along the bottom edge of the image, the clump as wide as the image. Two flat greens only, BOTH\nlighter than the olive hill (#779d2e) it sits on: bright yellow-green (#9ad42a) blades in front and a\nsofter light green (#86bd2c) behind. Simple sharp-edged shapes, crisp fully opaque edges, no outline, no\ntexture, like the sibling tuft in the last image (draw a different clump, not a copy). It is shown only\n14 to 40 px wide on the hills, so the silhouette must read at that size.\nNo photorealism, no 3D render, no glossy plastic, no bevel or emboss, no drop shadow under the piece, no\nhard black outlines, no thick strokes, no painterly brush texture, no noise or grain, no lens blur, no\nglow, no sky or ground behind the piece unless asked, no text, no watermark, no frame, no border, no\ncharacters, no faces.\n",
+   "promptNote": "The prompt exactly as given to the model: research/art-briefs/missing-decos-2026-11-29/reask/PROMPTS.md (outside git), section 4b. gPatch_g1 (the style text without the first round's top highlight band and texture lines), with the four attachments in inputFiles in this order.",
+   "inputs": [
+    "deco:tree_asset_pinkblossom",
+    "deco:tree_asset_bluetall",
+    "deco:hill_asset_happyhead",
+    "deco:sun_asset_smile",
+    "deco:flower_asset_01_orange",
+    "deco:cloud_asset_02_dark",
+    "ref:17-tuft-ref-2012-a.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "ref:18-tuft-ref-2012-b.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "swf:source/corey_misc/gPatch_g7.swf (Tiny Speck CC0 source SWF in tinyspeck/glitch-locations, rendered with FFDec for the pack; not shipped)"
+   ],
+   "inputFiles": [
+    {
+     "n": 1,
+     "file": "00-style-cc0-greedy-street-family.png",
+     "sha256": "0e887b1738498eb0120db3940e11691d066dd38ef4a7e62ed0dc5b4fcd7f1bb3",
+     "what": "Tiny Speck CC0 decos placed on the same street (the story screens): trees, hill, sun, flower, cloud. The style to match.",
+     "source": "Tiny Speck, CC0 1.0: library decos tree_asset_pinkblossom, tree_asset_bluetall, hill_asset_happyhead, sun_asset_smile, flower_asset_01_orange, cloud_asset_02_dark (public/assets/decos/groddle), the story screens' own art"
+    },
+    {
+     "n": 2,
+     "file": "17-tuft-ref-2012-a.jpg",
+     "sha256": "d355c3f679cbbfa0480e523df39cfe72c8e9d002203a6413a2f9caf23b87cf46",
+     "what": "the 2012 grass tufts on the hills",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/reask, never copied into the repo"
+    },
+    {
+     "n": 3,
+     "file": "18-tuft-ref-2012-b.jpg",
+     "sha256": "c65f88c9b7500df8ff13ec3e4e6f43e83c539f8504ddff08363827366a5516d5",
+     "what": "the 2012 grass tufts on the hills",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/reask, never copied into the repo"
+    },
+    {
+     "n": 4,
+     "file": "19-tuft-cc0-gPatch_g7.png",
+     "sha256": "0e14bad1ac6d4137f2a55ab26062133f0f29ca1ae8b3acb07811b9a2ed2626c0",
+     "what": "CC0 sibling: gPatch_g7",
+     "source": "Tiny Speck, CC0 1.0: gPatch_g7, rendered with FFDec from tinyspeck/glitch-locations source/corey_misc/gPatch_g7.swf (not in the game's deco set)"
+    }
+   ],
+   "source": {
+    "drop": "research/art-briefs/missing-decos-2026-11-29/reask/drop/4b-tuft.png",
+    "dropSha256": "33af1450e39f3203ddf5041508936be3293fedf2797e1e8080bcf0d7800be838",
+    "steps": "alpha 24 and under cut to 0, the rest stretched linearly back to 0-255 (a faint haze round the piece); trimmed to x 19-3673, y 52-1641 (3655 x 1590; the bottom cut at the last row at least 50% as solid as the widest, the fringe below it dropped), its last three rows made fully opaque under solid art; premultiplied Lanczos to 80 x 36 and 120 x 54 (2 and 3 px a unit; the street stretches it to each box), aspect 2.30 to 2.22 (files sized for the largest copy, 40 x 18, so the game never shrinks it tenfold)",
+    "masterSha256": {
+     "x2": "1164676834eaee0346bee7705b679011e86cf008c45d851672cda0ff13790b7b",
+     "x3": "d1042ac9a8bbf065b65e9160ed4b8a9caaa8a0a65a2ac63b9dc3ba61622c5cd8"
+    },
+    "encode": "cwebp 1.6.0: -metadata none -q 82 -m 4 -sharp_yuv -alpha_q 100 -alpha_filter best (tools/deco-pipeline/build.py's lossy settings)",
+    "script": "research/art-briefs/missing-decos-2026-11-29/process-reask.py (outside git)",
+    "firstTry": {
+     "drop": "research/art-briefs/missing-decos-2026-11-29/pack/drop/4-tuft.png",
+     "dropSha256": "c07282b2abd97eafef52e8f928c6098425e1586b206a8b6838f83bd130857be4",
+     "why": "asked again: its darker olive back half vanished on the olive hills, and it filled only part of its canvas"
+    }
+   },
+   "intake": {
+    "on": "2026-11-29",
+    "by": "Claude (lane gssart): the re-ask checked against its brief, the street's placements and the 2012 snaps; processed as source.steps says, nothing redrawn"
+   }
+  },
+  "gz_ai_gss_river": {
+   "what": "A long band of pale cyan water with white wavy streaks and a thin darker teal rim along its upper edge: the river crossing the hills of story screens 2 and 3",
+   "file": "public/assets/decos/groddle/gz_ai_gss_river.webp",
+   "sha256": "c2ad130ace859b92783dbc96b3b609b661b3aaf8134ae2a5037b8fa6b50025d9",
+   "bytes": 13674,
+   "file3": "public/assets/decos/groddle/gz_ai_gss_river@1.5x.webp",
+   "sha256_3": "a5b200351efd26afd2f495236ab12ee12dfbc491048e4be5c4c2606d31e8136d",
+   "bytes3": 23198,
+   "w": 522,
+   "h": 53,
+   "size": "522 x 53 units, the largest box the street gives it; 1044 x 106 and 1566 x 159 px at 2 and 3 px a unit (the drop, 3840 x 1648, holds more than 3 px a unit). Drawn from its bottom centre and stretched to each box, as every deco is",
+   "standsFor": "corey2_sky_borealis",
+   "replaces": "corey2_sky_borealis, a Tiny Speck deco of corey2.swf (never archived, no CC0 copy anywhere: research/coverage/missing-decos-2026-11-29.md), which the game drew as nothing; the street places it twice (middleground): 270 x 44 turned +15 (screen 2) and 522 x 53 turned -7 and flipped (screen 3)",
+   "streets": [
+    "GNVD57N9ERF3TNH"
+   ],
+   "licence": "ai-generated",
+   "author": "Austin Ginder (directed and chose it)",
+   "madeBy": "Grok Bot, for Austin Ginder, who directed and chose it",
+   "tool": "GPT Image 2.6 Sunburst in T3 Canvas",
+   "model": "GPT Image 2.6 Sunburst",
+   "made": "2026-11-29",
+   "settings": "T3 Canvas; Ultra 4K, 21:9, one image; 3840 x 1648 RGBA",
+   "chosen": {
+    "by": "Austin Ginder",
+    "on": "2026-11-29",
+    "of": "Austin 2026-11-29, after lane gssart's side-by-sides with the 2012 snaps: \"If this is good enough, go ahead and wire it in\" (made art stands in for the five lost story-screen decos); 1 generation, no re-ask (research/art-briefs/missing-decos-2026-11-29/pack/drop/5-river.png; research/art-briefs/missing-decos-2026-11-29/pack/drop/model.txt)"
+   },
+   "reimagined": "No Tiny Speck picture of corey2_sky_borealis survives: corey2.swf, the bundle the street loads it from, was never archived, and no CC0 set has the class. Drawn fresh from the brief and players' 2012 snaps of the story screens, so it ships as made art, never as Tiny Speck's.",
+   "modelNote": "5-river.png: 5-river.png  GPT Image 2.6 Sunburst (T3 Canvas), Ultra 4K, 21:9, 3840x1648, narrow river band on transparent bg, spans full width, measured content y 639-1059 of 1648 (not a 1566x159 sprite canvas), 2026-11-29; attachments 00, 20, 21, 22, 23 of the pack, the whole prompt of section 5. corey2_sky_borealis with the pack's style block and avoid list pasted in.",
+   "prompt": "Flat vector game art in the style of Tiny Speck's Glitch (2011-2012), from the same storybook set as the\nfirst attached image: clean, simple, rounded shapes filled with flat colour and very soft, smooth gradients;\nno black outlines. Edges are defined by colour, not line: each shape has, at most, a thin rim a little\nlighter or darker than its own fill, and a soft lighter band along its top edge as the highlight. Fine,\nlow-contrast texture inside shapes (tiny speckles or short strokes in a slightly different shade), never\nphotographic. Cheerful, bright, slightly pastel colours, gentle and cosy, like a children's picture book.\nSide view with the camera a little above, as the game's scenery is drawn. Crisp edges suitable for a 2D game\nsprite, the piece alone and centred.\nDraw one long band of water on a transparent canvas of 1566 x 159 px: a river seen from the side and a\nlittle above, running the whole width of the canvas, slightly wider at one end, with soft rounded edges\n(the outline in the second image is only a hint). Pale cyan water (#c8e7e8 to #9fd6e4) with a thin darker\nteal edge (#548f9f) along its lower side, and three or four soft white wavy streaks flowing along its\nlength, exactly like the river crossing the hills in the third and fourth images and like the sibling deco\nin the last image (sky_borealisLighter, same family; use its wavy white streaks and colours, but as a\nnarrow band with transparent space above and below, not a full rectangle). The game tilts it by 15 or -7\ndegrees and stretches it to 270 x 44 or 522 x 53, so keep the streaks long and simple.\nNo photorealism, no 3D render, no glossy plastic, no bevel or emboss, no drop shadow under the piece, no\nhard black outlines, no thick strokes, no painterly brush texture, no noise or grain, no lens blur, no\nglow, no sky or ground behind the piece unless asked, no text, no watermark, no frame, no border, no\ncharacters, no faces.\n",
+   "promptNote": "The prompt as given to the model: research/art-briefs/missing-decos-2026-11-29/pack/PROMPTS.md (outside git), section 5. corey2_sky_borealis, with [STYLE BLOCK] and [AVOID] replaced by the pack's two blocks, and the five attachments in inputFiles in this order.",
+   "inputs": [
+    "deco:tree_asset_pinkblossom",
+    "deco:tree_asset_bluetall",
+    "deco:hill_asset_happyhead",
+    "deco:sun_asset_smile",
+    "deco:flower_asset_01_orange",
+    "deco:cloud_asset_02_dark",
+    "own:our canvas guide (20-river-canvas-guide.jpg): the size, the transparent ground and the bottom-centre anchor",
+    "ref:21-river-ref-2012-a.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "ref:22-river-ref-2012-b.jpg (a player's 2012 snap of the story screen, or a crop of one: reference only, never in the repo)",
+    "swf:source/corey_misc/sky_borealisLighter.swf (Tiny Speck CC0 source SWF in tinyspeck/glitch-locations, rendered with FFDec for the pack; not shipped)"
+   ],
+   "inputFiles": [
+    {
+     "n": 1,
+     "file": "00-style-cc0-greedy-street-family.png",
+     "sha256": "0e887b1738498eb0120db3940e11691d066dd38ef4a7e62ed0dc5b4fcd7f1bb3",
+     "what": "Tiny Speck CC0 decos placed on the same street (the story screens): trees, hill, sun, flower, cloud. The style to match. Attach it every time.",
+     "source": "Tiny Speck, CC0 1.0: library decos tree_asset_pinkblossom, tree_asset_bluetall, hill_asset_happyhead, sun_asset_smile, flower_asset_01_orange, cloud_asset_02_dark (public/assets/decos/groddle), the story screens' own art"
+    },
+    {
+     "n": 2,
+     "file": "20-river-canvas-guide.jpg",
+     "sha256": "072b09b34dc3c415de1f0a71939b817b19b85653f2a7986ff29e72dea8559e05",
+     "what": "Target canvas and anchor; the grey outline hints at the band.",
+     "source": "our own canvas guide (research/art-briefs/missing-decos-2026-11-29/pack/20-river-canvas-guide.jpg): size and anchor only"
+    },
+    {
+     "n": 3,
+     "file": "21-river-ref-2012-a.jpg",
+     "sha256": "631d7038f5cac42f9184dd3be1f131eed75f8d13e9390981c42e495d7379df18",
+     "what": "2012, act 5 (reference only), 2x: the river across the hills is where this deco sits.",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/pack, never copied into the repo"
+    },
+    {
+     "n": 4,
+     "file": "22-river-ref-2012-b.jpg",
+     "sha256": "acee8e19eba9046a00c6f52c28814d66e3fd31b841af155608540f42cf65e15f",
+     "what": "2012, act 2 (reference only), 3x: the river running off the right edge.",
+     "source": "reference only: a player's 2012 snap of The Greedy Street Spirit (or a crop), kept in research/art-briefs/missing-decos-2026-11-29/pack, never copied into the repo"
+    },
+    {
+     "n": 5,
+     "file": "23-river-cc0-sky_borealisLighter.png",
+     "sha256": "0cb77b7dccf5a19ac2c2585ad7ca577b3c3873715e53f816736a0e5d60ae8288",
+     "what": "CC0 sibling: sky_borealisLighter, the lighter variant from the same set (Tiny Speck source SWF corey_misc/sky_borealisLighter.swf, FFDec zoom 3; not shipped).",
+     "source": "Tiny Speck, CC0 1.0: sky_borealisLighter, rendered with FFDec from tinyspeck/glitch-locations source/corey_misc/sky_borealisLighter.swf (not in the game's deco set)"
+    }
+   ],
+   "source": {
+    "drop": "research/art-briefs/missing-decos-2026-11-29/pack/drop/5-river.png",
+    "dropSha256": "56a35c6a679084ed5d58f93143a4a38317dfa3d4103bbe6a567a8b0433ccfdbf",
+    "steps": "alpha 24 and under cut to 0, the rest stretched linearly back to 0-255 (the model left a faint haze round the piece); flipped top to bottom (2012 snaps show the darker teal rim along the river's far, upper edge); trimmed to x 0-3839, y 639-1059 (3840 x 421); premultiplied Lanczos to 1044 x 106 and 1566 x 159 (2 and 3 px a unit; the street stretches it to each box), aspect 9.12 to 9.85 (wider by about 7%)",
+    "masterSha256": {
+     "x2": "6f5d63c033c999a503f2069d72358be70c04e0c2bc0cac0d8f71de289e141929",
+     "x3": "bbe95f42c2141b5cf8b2c67355f96136afe5811aeacd3b09733884b37838bd5f"
+    },
+    "encode": "cwebp 1.6.0: -metadata none -q 82 -m 4 -sharp_yuv -alpha_q 100 -alpha_filter best (tools/deco-pipeline/build.py's lossy settings)",
+    "script": "research/art-briefs/missing-decos-2026-11-29/process-gssart.py (outside git)"
+   },
+   "intake": {
+    "on": "2026-11-29",
+    "by": "Claude (lane gssart): sizes, anchor and colours checked against the brief and the street's placements; processed as source.steps says, nothing redrawn"
    }
   }
  }

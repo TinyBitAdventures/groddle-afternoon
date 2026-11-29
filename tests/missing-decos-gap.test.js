@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyOps } from '../public/js/builder/ops.js?v=27c7796f';
-import { forkOps, forkStreet } from '../public/js/builder/zone.js?v=a6e16196';
-import { validateZone } from '../public/js/builder/validate.js?v=3442acfe';
+import { forkGapList, forkOps, forkStreet } from '../public/js/builder/zone.js?v=cddeed9c';
+import { validateZone } from '../public/js/builder/validate.js?v=effb0374';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -24,7 +24,8 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const json = (p) => JSON.parse(read(p));
 const street = (tsid) => json(`public/assets/streets/${tsid}.json`);
 const manifest = new Set(json('public/assets/decos/manifest.json'));
-const knownMissing = json('public/assets/streets/missing-decos.json').missing;
+// What a fork leaves out: the missing names and those a made deco stands in for (forkGapList).
+const knownMissing = forkGapList(json('public/assets/streets/missing-decos.json'));
 const catalog = new Map(json('public/assets/content/deco-catalog.json').decos.map((d) => [d.name, d]));
 const ecology = json('public/assets/content/street-ecology.json').streets;
 
@@ -138,7 +139,7 @@ async function build(tsid) {
       setTimeout(() => this.onload?.(), 0);
     }
   };
-  const { buildStreetView } = await import('../public/js/street-render.js?v=3b15133b');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=18579248');
   // Colour and blur filters need a GPU; what is drawn where does not depend on them.
   const raw = street(tsid);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };

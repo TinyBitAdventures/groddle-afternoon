@@ -18,9 +18,9 @@
  * ecology rows, the style profiles and the zone schema (assets/content/zone.schema.json, a copy of
  * docs/level-builder/zone.schema.json that tests/builder-validate.test.js keeps equal).
  */
-import { validateZone } from './validate.js?v=3442acfe';
+import { validateZone } from './validate.js?v=effb0374';
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { DECO_TWINS } from '../street-render.js?v=3b15133b';
+import { DECO_TWINS } from '../street-render.js?v=18579248';
 import { ANIM_DECOS } from '../deco-anim-list.js?v=e5f4d34a';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
 import { setStreetEcologyCatalog } from '../street-ecology.js?v=4a0c3b0d';

@@ -6,8 +6,6 @@ House_back_Medium_noWindows_04
 House_back_Small_noWindows_03
 bush_ribbon_2
 cloud_vpuff2
-corey2_sky_borealis
-corey2_sky_purpleGradient
 door_asset_market_ext_1
 door_asset_market_ext_4
 door_asset_market_hall_2
@@ -15,7 +13,6 @@ door_asset_market_hall_3
 flower_2
 freeny_grass_1_bg
 freeny_grass_2_bg
-gPatch_g1
 gd7
 groddle_cloud_1
 ground_horizon_1
@@ -30,6 +27,4 @@ patch_flat1
 patch_grass_2
 patch_grass_4
 patch_grass_6
-patch_hill4
-sky_ceruleanGradient
 sky_pinkGradient

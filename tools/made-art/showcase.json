@@ -109,6 +109,32 @@
     }
    ]
   },
+  "public/assets/made-art/gss-screen-before.webp": {
+   "what": "The Greedy Street Spirit's Act III screen before: the theatre's brick wall behind the story",
+   "w": 720,
+   "h": 416,
+   "sha256": "6228b5310622ccac242b9c1fdbd17e7273470f1ef2ba9678527e601e9e834e96",
+   "made": "screenshot of the game (1280 x 800, deviceScaleFactor 2, questdemo=greedy, world zoom Original, the avatar at the Act III button, scene 1), every page element but the canvas hidden, the made decos' files refused (the five classes drew nothing); cropped to x 105-1027, y 60-592 (CSS px), Lanczos to 720 x 416",
+   "from": [
+    {
+     "shot": "gss-before.png",
+     "sha256": "5636457a9e10e9d0007319f2d833b358c691f6cdc6b354dbade5657c0ee5d1cf"
+    }
+   ]
+  },
+  "public/assets/made-art/gss-screen.webp": {
+   "what": "The Greedy Street Spirit's Act III screen with its made violet sky, hill crests, grass tufts and river",
+   "w": 720,
+   "h": 416,
+   "sha256": "93176b48bfd89e870fca90d15146d29d4515e54c4b48c43cf104ec37b38c48cb",
+   "made": "screenshot of the game (1280 x 800, deviceScaleFactor 2, questdemo=greedy, world zoom Original, the avatar at the Act III button, scene 1), every page element but the canvas hidden, the made decos drawn; cropped to x 105-1027, y 60-592 (CSS px), Lanczos to 720 x 416",
+   "from": [
+    {
+     "shot": "gss-after.png",
+     "sha256": "f6b4e62742bfee8b015b14aa0e151264a1d200f66016dd433f34451a913c008f"
+    }
+   ]
+  },
   "public/assets/made-art/lp-props.webp": {
    "what": "Walk Toward the Light's made shade, dish, striped pole and stone ledge",
    "w": 1032,
