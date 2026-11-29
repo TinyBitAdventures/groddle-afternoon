@@ -15,12 +15,12 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=548ac5a9';
+import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=04d2ab53';
 import { houseLines } from '../public/js/home-house.js?v=bb25d579';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { settleStackY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } from '../public/js/avatar-step.js?v=8415ee96';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=27e04e30';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8a7803db';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
