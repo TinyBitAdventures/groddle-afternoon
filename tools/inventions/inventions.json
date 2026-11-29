@@ -7417,6 +7417,41 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "weather-796",
+   "title": "Weather, as a solo preview behind ?weather=: light rain, rain and a thunderstorm with gentle lightning, low drifting fog, flurries and a blizzard, Firebog smoky haze and rising embers, and Naraka fire; ?weather=auto rolls each region's weather every three game hours",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/weather.js",
+     "symbol": "WEATHER_PRESETS"
+    },
+    {
+     "file": "public/js/weather.js",
+     "symbol": "autoWeather"
+    },
+    {
+     "file": "public/js/weather.js",
+     "symbol": "weatherPlace"
+    },
+    {
+     "file": "public/js/weather-view.js",
+     "symbol": "startWeather"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "weatherRequest"
+    },
+    {
+     "file": "public/js/online-boot.js",
+     "symbol": "holdWeatherOff"
+    }
+   ],
+   "why": "Report #796, a player's design (weather built like the day/night skies and the meteor showers: a few particle kinds, densities and tints layered with the day/night tint, a seeded roll per region that holds three or more game hours, no weather indoors, constant fire in Naraka). Austin 2026-11-29: \"I really like the weather idea. Could you mock up a few. Maybe just fully add them in but only viewable via solo links for testing and not wired in the multiplayer game right now.\" Glitch had no weather: GSJS has no weather, rain or snow system (the words appear only in clothing names such as rain_boots and in lore lines), and glitch-client has no weather, rain, snow or particle code. Ours: ten presets drawn in code (one pooled Pixi ParticleContainer, three tiny textures drawn on a canvas, fog puffs from one more), in the world just under the day/night atmosphere so the two tints combine and the HUD stays on top; counts scaled by screen area, a phone a third, prefers-reduced-motion fewer, slower and with no flashes; paused while the tab is hidden; shown where the day/night skies' rule says open sky (sky-clock.js ownSkyReason), plus Tiny Speck's night-painted snow and bog streets unless the street's name reads as a cave, and Naraka for the fire presets only. Only Tiny Speck's own Fireplace_1.1 (Sounds.zip) crackles under the fire presets; rain, fog and snow are silent (no rain, wind or thunder recording survives). Solo only: game.js loads js/weather-view.js only with the parameter, and /play/online/ never (online-boot.js holdWeatherOff, the stripped query).",
+   "noCompare": "Drawn in code as it falls, not a picture; Glitch had no weather art to set beside it.",
+   "rows": []
   }
  ]
 }

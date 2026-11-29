@@ -121,7 +121,7 @@ describe('inventions scanner', () => {
   });
 
   it('keeps its vocabulary', () => {
-    assert.deepEqual(KINDS, ['behaviour', 'visual', 'data', 'placement', 'UI', 'content']);
+    assert.deepEqual(KINDS, ['behaviour', 'visual', 'data', 'placement', 'UI', 'content', 'feature']);
     assert.deepEqual(STATUSES, ['kept', 'proposed', 'under-review', 'dropped']);
     assert.equal(NOT_AN_INVENTION, 'not-an-invention');
     assert.ok(Object.keys(FAMILIES).includes('designed-seasons'));

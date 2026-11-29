@@ -2,21 +2,21 @@
  "generatedBy": "build-sound-keys.mjs",
  "soundsXml": "http://c2.glitch.bz/sounds/2012-12/sounds_1354665929.xml (not archived)",
  "counts": {
-  "keys": 652,
-  "original": 616,
-  "music": 208,
+  "keys": 653,
+  "original": 617,
+  "music": 209,
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
   "downloadsBestFit": 27,
   "archiveorgSfx": 214,
-  "soundsZip": 207,
+  "soundsZip": 208,
   "overlayFla": 3,
-  "withFile": 490,
+  "withFile": 491,
   "aliases": 88,
-  "playable": 578,
+  "playable": 579,
   "dead": 3,
-  "live": 649
+  "live": 650
  },
  "keys": {
   "11_SECRET_LOCATIONS_BEACON_LOOP": {
@@ -395,6 +395,23 @@
    "zipFile": "1317317206-Firebogs_4.6.2_remix.mp3",
    "zipMd5": "d6d1b71d713bfda4a46b802d1c9b63d2",
    "zipMatch": "music_map"
+  },
+  "AMBIENT_FIREPLACE": {
+   "category": "music",
+   "moment": "Weather preview (#796): the fire presets crackle quietly (Fireplace_1.1)",
+   "uses": 1,
+   "via": [
+    "remake"
+   ],
+   "sources": [
+    "remake (Weather preview (#796): the fire presets crackle quietly (Fireplace_1.1))"
+   ],
+   "file": "assets/audio/sfx/AMBIENT_FIREPLACE.mp3",
+   "origin": "sounds-zip",
+   "why": "No key survives for it (the sounds XML is lost and no GSJS file names a fireplace sound). A 41.7 s crackling fire loop, uploaded 2012-10. Played quietly under the weather preview's fire presets (naraka, embers, firebog; js/weather-view.js WEATHER_SOUNDS, #796, ours), where Glitch had no weather.",
+   "zipFile": "1350094056-Fireplace_1.1.mp3",
+   "zipMd5": "4c22a64301fd05b460b8bec0cc03a789",
+   "zipMatch": "filename"
   },
   "AMBIENT_FOREST_SLOW1": {
    "category": "music",

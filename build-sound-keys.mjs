@@ -558,6 +558,14 @@ for (const [key, moment] of Object.entries(LOST_KEYS)) {
   note(key, { category: 'event', where: 'forum:general/29544', context: 'Symphonious Maximus large star variations 1, 2, 3', via: 'lost key' });
   keys.get(key).moment = moment;
 }
+// —— Tiny Speck files only ours plays (no key or call survives; the key names are ours) ——
+const OURS_KEYS = {
+  AMBIENT_FIREPLACE: 'Weather preview (#796): the fire presets crackle quietly (Fireplace_1.1)',
+};
+for (const [key, moment] of Object.entries(OURS_KEYS)) {
+  note(key, { category: 'music', where: 'remake', context: moment, via: 'remake' });
+  keys.get(key).moment = moment;
+}
 // The July 2012 percussion set the street's glow orbs play (js/symphonious-maximus.js ORB_DRUMS); keys from the file names.
 const ORB_DRUM_KEYS = {
   LOW_DRUM_1_2: 'low_drum_1.2',

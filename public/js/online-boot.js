@@ -792,6 +792,20 @@ export async function deliverHandoff(account, player, { scope = globalThis, wait
   }
 }
 
+/**
+ * WEATHER (#796): the weather preview is solo only, never in the multiplayer game (Austin
+ * 2026-11-29). game.js reads GRODDLE_WEATHER before it would load the weather preview; this page
+ * sets it to 'off' (not writable) before game.js is added, on top of the stripped query.
+ */
+export function holdWeatherOff(scope = globalThis) {
+  try {
+    Object.defineProperty(scope, 'GRODDLE_WEATHER', { value: 'off', writable: false, configurable: false, enumerable: true });
+  } catch {
+    // Already defined (a second boot): it stays 'off'.
+  }
+  return scope.GRODDLE_WEATHER;
+}
+
 /** Loads the signed-in player's save, then the game. */
 async function enter(gate, script, account, session, onSignedIn) {
   let save;
@@ -815,6 +829,7 @@ async function enter(gate, script, account, session, onSignedIn) {
   mountSavePill(session.player);
   // The reset key is spent once signed in: it leaves the address bar too.
   if (location.hash === '#new' || location.hash.startsWith('#reset=') || location.hash.startsWith('#verify=')) history.replaceState(history.state, '', location.pathname);
+  holdWeatherOff(window);
   const game = document.createElement('script');
   game.type = 'module';
   game.src = script.dataset.game;

@@ -93,6 +93,13 @@
    "match": "music_map"
   },
   {
+   "key": "AMBIENT_FIREPLACE",
+   "zip": "1350094056-Fireplace_1.1.mp3",
+   "md5": "4c22a64301fd05b460b8bec0cc03a789",
+   "match": "filename",
+   "why": "No key survives for it (the sounds XML is lost and no GSJS file names a fireplace sound). A 41.7 s crackling fire loop, uploaded 2012-10. Played quietly under the weather preview's fire presets (naraka, embers, firebog; js/weather-view.js WEATHER_SOUNDS, #796, ours), where Glitch had no weather."
+  },
+  {
    "key": "AMBIENT_FOREST_SLOW1",
    "zip": "1352222409-Forest_70_1.1.mp3",
    "md5": "11ad3be045daeb9ca1b378893fa551d9",
