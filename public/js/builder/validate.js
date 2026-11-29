@@ -35,7 +35,7 @@ import { jumpApex } from '../avatar-step.js?v=8415ee96';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=39310353';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=29f0b13e';
-import { postOffFloor, offFloorWords } from './posts.js?v=d4a1b87a';
+import { postOffFloor, offFloorWords } from './posts.js?v=2ce1fa15';
 import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=f4254e96';
 
 export const RULES = Object.freeze({

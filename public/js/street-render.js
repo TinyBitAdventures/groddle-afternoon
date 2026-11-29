@@ -48,7 +48,6 @@ export const DECO_TWINS = Object.freeze({
   // the demon holds up the same deco's wooden frame instead, empty, its plaque blank (CUTS, ours).
   rook_hall_placeholder_painting: 'rook_hall_placeholder_painting_frame',
 });
-const PLACEHOLDER = 0x5a7a4a;
 /** Original engine art from TSEngineAssets (SignpostView.as). */
 const SIGNPOST = {
   post: 'assets/ui/signpost/signpost_post.webp',
@@ -2244,17 +2243,6 @@ function addSignWords(PIXI, spr, deco) {
   return true;
 }
 
-function makePlaceholder(PIXI, deco, pos) {
-  const g = new PIXI.Graphics();
-  const w = deco.w || 48;
-  const h = deco.h || 32;
-  g.roundRect(-w / 2, -h, w, h, 3).fill({ color: PLACEHOLDER, alpha: 0.45 });
-  g.x = pos.x;
-  g.y = pos.y;
-  g.zIndex = deco.z || 0;
-  return g;
-}
-
 /**
  * The ground skirt (Austin 2026-11-02, "a nicer fill"). The 2012 client never showed below a
  * street: CameraMan.as 451-453 bounds the camera at limit_b = loc.b - loc_vp_h/2, and its
@@ -3763,11 +3751,11 @@ export function buildStreetView(street, PIXI, opts = {}) {
       const own = Boolean(deco.src);
       const sprite = own ? deco.sprite : available.has(deco.sprite) ? deco.sprite : DECO_TWINS[deco.sprite] || deco.sprite;
       if (!own && !available.has(sprite)) {
+        // A class with no art draws nothing, as in the 2012 client (DecoAssetManager
+        // isAssetAvailable, SurfaceView.as 135; only its editor drew a box, DecoRenderer.as 71).
+        // The 35 such names (assets/streets/missing-decos.json) once drew see-through green
+        // boxes here when they read like ground ("patch", "platform"): 42 on The Greedy Street Spirit.
         missingSprites.add(deco.sprite);
-        // skip tiny missing decorations to reduce noise; keep platform-like names as placeholders
-        if (/platform|dirt|mound|crosssection|patch|trunk|ladder/i.test(deco.sprite)) {
-          lc.addChild(makePlaceholder(PIXI, deco, pos));
-        }
         continue;
       }
       const url = own ? deco.src : `${decoBase}${sprite}.png`;
