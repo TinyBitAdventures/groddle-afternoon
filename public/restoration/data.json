@@ -2814,9 +2814,24 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4077,
+  "commits": 4084,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Leaving Jethimadh Tower stands you on the tower steps, not in the gutter"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "The Tower elevator points at the Build a New Floor button"
+   },
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Hell's grapes lie in clumps round their spawners, not in an even row"
+   },
    {
     "date": "2026-11-28",
     "kind": "fix",
@@ -2921,24 +2936,9 @@
     "date": "2026-11-28",
     "kind": "fix",
     "text": "Rising in the back yard beside the house never sets you down on the attic floor's end"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "The attic is sealed: nobody can jump or levitate into it, and owners set things up there in Decoration Mode"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Levitate works in houses, for the owner and for visitors"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "new",
-    "text": "A stack's menu holds you mid-jump, and a cubimal, furniture or machine dropped in the air stays floating there"
    }
   ]
  },
- "tests": 1556,
+ "tests": 1559,
  "generatedAt": "2026-11-28"
 }
