@@ -29,7 +29,7 @@ import {
   isForestMachineRoomTsid,
 } from '../public/js/forest-machine-room.js?v=5f7e4589';
 import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=c9998241';
-import { FEATURES } from '../public/js/features/index.js?v=b04b9fbe';
+import { FEATURES } from '../public/js/features/index.js?v=abe403ff';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');
