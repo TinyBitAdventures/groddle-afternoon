@@ -7812,6 +7812,20 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "players-leaderboards-details",
+   "title": "The Players page's leaderboards: five boards (adding Most currants and Most quests to Glitch's web three), 50 a page, kept numbers refreshed every 10 minutes, coloured discs for the top three ranks",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "tests/players-leaderboards.test.js",
+     "symbol": "Leaderboards on the Players page"
+    }
+   ],
+   "why": "Glitch's website had three player boards (glitch.com/leaderboards/xp/, /achievements/, /travellers/, Wayback 2011-09-30), ten a page, plus favor boards per Giant; its server's admin_get_leaderboards (inc_admin.js 936-951) also gave currants and quests completed. Ours (groddle-afternoon-site src/Leaderboards.php, the board view in src/PlayerPages.php): Most currants and Most quests are boards too (Austin's lane pick named all five), 50 rows a page, the numbers kept in groddle_leaderboard and refreshed at most every 10 minutes on a board's view (the site has no scheduled job; Glitch's refresh rate is not recorded), only players with more than none of the count, administrators standing in for Glitch's staff (is_god, is_help), and the top three ranks drawn on coloured discs. The per-Giant favor boards are not built.",
+   "rows": []
   }
  ]
 }
