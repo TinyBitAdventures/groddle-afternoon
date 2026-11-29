@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d204f69a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ce27afbf';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f77378f6';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -751,7 +751,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=dd187457';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=da718ca8';
 import { bootHouseFile } from './js/house-file-loader.js?v=00f04ad3';
 import {
   ladderTopDeck,
@@ -787,7 +787,7 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=9caae575';
+} from './js/street-render.js?v=c2afa669';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -2963,6 +2963,17 @@ function syncPackCoverSoon(now = performance.now()) {
 function syncCameraFloorCover(c = app?.canvas?.isConnected ? app.canvas.getBoundingClientRect() : null) {
   const floor = TOUCH_PHONE && modernUi() && PINNED_VIEW_H <= 0 ? phoneLayout?.streetFloor?.() : NaN;
   cameraFloorCoverCss = Number.isFinite(floor) && c?.height > 0 ? Math.max(0, c.bottom - floor) : NaN;
+}
+
+/**
+ * #800 (Sylvan Grove at 1687 x 967 in Modern): the street camera's lowest y on a computer, where the
+ * parallax slide ends (js/street-render.js parallaxSlideEndY), as Glitch's recomputeParallax ended it
+ * at the camera's bottom. The same clamp the camera takes (cameraTargetY). NaN on a phone or a pinned
+ * view, whose layers keep their slide to the street's bottom.
+ */
+function parallaxLowestY() {
+  if (TOUCH_PHONE || PINNED_VIEW_H > 0 || !bgLayer) return NaN;
+  return Math.max(0, activeCameraWorldHeight(streetCameraAnchor()) - LOCATION_VIEW_H);
 }
 
 // #681: `viewH` and `scale` ask for a stage not yet taken (measureStage's phoneSceneDrop).
@@ -15405,7 +15416,7 @@ const engine = {
     } finally {
       world.x = was.x;
       world.y = was.y;
-      bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap());
+      bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY());
       bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
     }
   },
@@ -37729,7 +37740,11 @@ async function main() {
         vx: player?.vx ?? null,
         resolution: app?.renderer?.resolution ?? null,
         viewW: VIEW_W,
-        layers: (bgLayer?.parallaxLayers || []).map((lc) => ({ id: lc.label, x: lc.x, screenX: (world?.x || 0) + lc.x })),
+        // #800: each layer's y and height too, and where the slide ends (parallaxLowestY).
+        layers: (bgLayer?.parallaxLayers || []).map((lc) => ({ id: lc.label, x: lc.x, screenX: (world?.x || 0) + lc.x, y: lc.y, h: lc.parallaxLayer?.h ?? null })),
+        lowestY: parallaxLowestY(),
+        streetH: bgLayer?.sourceWorldH ?? null,
+        viewH: LOCATION_VIEW_H,
       };
     },
     /** Street decos that play (js/deco-anim.js, G435): placed, strips in, playing, stopped off screen; `detail` adds each one's stage box. */
@@ -38088,7 +38103,7 @@ async function main() {
     // A new street or room may hold the view to its own height (TSMainView smallest layer).
     if (bgLayer !== viewSceneLayer) syncLocationViewHeight();
     syncStreetFront();
-    bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap());
+    bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY());
     bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
     // SKY FILL: the band over a short street follows its sky at the camera's top edge.
     syncStageSky();

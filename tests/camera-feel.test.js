@@ -19,7 +19,7 @@ import {
   snapToDevice,
 } from '../public/js/camera-feel.js?v=e668afc5';
 import { dampingAlpha } from '../public/js/movement.js?v=f4be1a05';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=9caae575';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=c2afa669';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -220,7 +220,7 @@ describe('game.js wiring', () => {
   });
 
   it('hands the street the camera\'s rest state so layers snap only at rest', () => {
-    assert.match(game, /bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\)\)/);
+    assert.match(game, /bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\), parallaxLowestY\(\)\)/);
     assert.match(game, /x: cameraRest\.x\.rest \? res : 0, y: cameraRest\.y\.rest \? res : 0, dx: cameraRest\.x\.dir, dy: cameraRest\.y\.dir/);
   });
 });
