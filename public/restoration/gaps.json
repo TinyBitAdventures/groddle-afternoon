@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 3,
     "known": 26,
-    "unreleased": 0,
-    "fixed": 729,
+    "unreleased": 1,
+    "fixed": 728,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -3563,6 +3563,11 @@
       "name": "Vendors",
       "items": [
         {
+          "id": "F258",
+          "text": "The Million Currant Trophy showed as sold out, though Glitch kept it on sale.",
+          "state": "unreleased"
+        },
+        {
           "id": "F69",
           "text": "A vendor's shelf jumped back to the top after each sale.",
           "report": 288,
@@ -3622,12 +3627,6 @@
           "id": "F255",
           "text": "When buying, nothing said how many of an item fit in one backpack slot.",
           "report": 812,
-          "state": "fixed",
-          "version": "v0.84.0"
-        },
-        {
-          "id": "F258",
-          "text": "The Million Currant Trophy showed as sold out, though Glitch kept it on sale.",
           "state": "fixed",
           "version": "v0.84.0"
         }
