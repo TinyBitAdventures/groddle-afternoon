@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-28"
  },
  "git": {
-  "commits": 4124,
+  "commits": 4126,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-28",
+    "kind": "fix",
+    "text": "Machine Shop Pit Stop says to fold and stand up the stand first"
+   },
    {
     "date": "2026-11-28",
     "kind": "improve",
@@ -2931,14 +2936,9 @@
     "date": "2026-11-28",
     "kind": "new",
     "text": "Symphonious Maximus plays its music, and every star its own note"
-   },
-   {
-    "date": "2026-11-28",
-    "kind": "fix",
-    "text": "Map routes ride the subway line with the fewest stops"
    }
   ]
  },
- "tests": 1568,
+ "tests": 1569,
  "generatedAt": "2026-11-28"
 }

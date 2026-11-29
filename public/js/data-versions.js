@@ -11095,7 +11095,7 @@
       "encyclopedia/facts/stores.json": "b83b9962",
       "encyclopedia/facts/streets.json": "87eedf49",
       "encyclopedia/items/data.json": "f9e99879",
-      "encyclopedia/items/facts.json": "f395d5e5",
+      "encyclopedia/items/facts.json": "18f3e156",
       "encyclopedia/search.json": "6391decb",
       "landing/card-explore.webp": "7a2c1124",
       "landing/full/card-explore.webp": "cbce4e96",
