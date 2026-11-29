@@ -3,7 +3,7 @@
  */
 
 import { getAchievementCatalog } from './content-catalogs.js?v=c85843fc';
-import { applyRewards } from './quests.js?v=bcf79a7d';
+import { applyRewards } from './quests.js?v=1978b662';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=70169933';
 
 export function createAchievementState() {

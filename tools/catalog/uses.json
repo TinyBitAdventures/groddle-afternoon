@@ -1343,7 +1343,7 @@
  },
  "machine_stand": {
   "lines": [
-   "Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart."
+   "Fold the stand with Disassemble and set it up again with Assemble. Build a machine on it, take it apart, then fold the stand with Disassemble to finish, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart."
   ],
   "evidence": [
    "public/js/machine-rooms.js:11-16 a Community Machine Room machine has no disassemble (machine_base isInCraftingAltar, fuelmaker.js:64, :310)",

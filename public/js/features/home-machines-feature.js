@@ -81,6 +81,7 @@ import {
   roomSpan,
   towerPlace,
   isHomeMachineClass,
+  isPlaceableClass,
   isMachineOp,
   jobFuel,
   jobLimit,
@@ -110,10 +111,10 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=bd0bbedc';
-import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=f505a3d4';
+} from '../home-machines.js?v=21edf9c6';
+import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=bdc2848a';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ce0c43b3';
-import { FUEL_CELL, FUEL_PER_CELL, MAX_FUEL } from '../machines.js?v=93a736f2';
+import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=93a736f2';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=4156bba8';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=32c56cc0';
@@ -126,8 +127,8 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=1ccb1d6b';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { createSheetLoader } from '../sprite-sheets.js?v=11623da5';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=4a38cd02';
-import { payAltarBonus } from './machine-rooms-feature.js?v=62df13dd';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=b1c84810';
+import { payAltarBonus } from './machine-rooms-feature.js?v=c9998241';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { standOnFeet } from '../sprite-feet.js?v=532ee1e2';
@@ -777,6 +778,10 @@ function createSession(engine, client) {
     }
     // onUninstallPart 911-916: the last part off counts machines_disassembled (Machine Shop Pit Stop's half).
     if (res.done && res.counts !== false) engine.achievement?.(`machines_disassembled:${res.done}`, 1);
+    // Austin 2026-11-29: Machine Shop Pit Stop completes when the stand is folded at the end, as in Glitch
+    // (machine_stand.js 496-501 calls onDisassembled, 804-809; engineering_assemble_machine.js 83-90 sets the
+    // flag when the run's machine was assembled), not when the last part comes off.
+    if (res.folded) engine.achievement?.('machine_stand_folded', 1);
     engine.updateHud?.();
     engine.refreshPack?.();
     last = `apart:${verb}:${res.row ? `${res.row.classTsid}@${res.row.step}${res.row.loose ? 'L' : ''}` : 'gone'}`;
@@ -879,8 +884,13 @@ function createSession(engine, client) {
    */
   function placeFromPack(classTsid, copy = null, dropX = null) {
     const at = where();
-    if (!at || at.kind === 'visit' || !home || home.kind !== at.kind) return say(T.placeHome, 2600);
+    // #781 (reopened): the folded Machine Stand goes down as a machine does, only at home (its Assemble
+    // and Pick up are the owner's or a key-holder's, never in a machine room), with Engineering
+    // (machine_stand.js place conditions 563-566), and stays the owner's: never a floor stack.
+    const stand = classTsid === MACHINE_STAND;
+    if (!at || at.kind === 'visit' || !home || home.kind !== at.kind || (stand && at.kind === 'room')) return say(stand ? T.standHome : T.placeHome, 2600);
     if (countItem(engine.inv, classTsid) < 1) return false;
+    if (stand && !(engine.learnedSkills || []).includes(ASSEMBLY_SKILL)) return say(T.engineering, 2600);
     const p = engine.player;
     const feet = Math.round((p?.x || 0) - home.x0);
     const rx = Number.isFinite(dropX) ? Math.round(dropX - home.x0) : feet;
@@ -889,8 +899,8 @@ function createSession(engine, client) {
     const from = { rx: feet, dy: Number.isFinite(p?.y) ? p.y - line : 0 };
     const check = placeCheck({ machines: [...machines.values()], rx, layout: home.layout, span: home.span, classTsid, fixed: home.fixed || [], from, blocks: yardBlocks() });
     if (!check.ok) return say(check.msg, 2600);
-    const one = Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, classTsid) ? copy : null;
-    const fuel = engine.toolState ? takeToolCopy(engine.toolState, classTsid, { copy: one ?? undefined, take: false }) : null;
+    const one = !stand && Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, classTsid) ? copy : null;
+    const fuel = !stand && engine.toolState ? takeToolCopy(engine.toolState, classTsid, { copy: one ?? undefined, take: false }) : null;
     if (mp) {
       placing = one != null && Number.isFinite(fuel) ? { classTsid, pick: { copy: one, copies: [one], r: fuel, t: null } } : null;
       const origin = Number.isFinite(home.x0) && Number.isFinite(line) ? { ox: home.x0, oy: line } : {};
@@ -1079,11 +1089,14 @@ function createSession(engine, client) {
   function solo(verb, m, extra) {
     const t = Date.now();
     if (verb === 'place') {
+      const stand = extra.classTsid === MACHINE_STAND;
       if (Number.isInteger(extra.copy)) engine.query?.('packTakeUnit', extra.classTsid, extra.copy, 1, engine);
-      const fuel = engine.toolState ? takeToolCopy(engine.toolState, extra.classTsid, Number.isInteger(extra.copy) ? { copy: extra.copy } : {}) : 50;
+      const fuel = stand ? 0 : engine.toolState ? takeToolCopy(engine.toolState, extra.classTsid, Number.isInteger(extra.copy) ? { copy: extra.copy } : {}) : 50;
       removeItem(engine.inv, extra.classTsid, 1);
       engine.refreshPack?.();
       const row = { id: newId(), classTsid: extra.classTsid, owner: '', ownerName: '', place: home.place, rx: extra.rx, fuel: Math.max(0, Math.min(MAX_FUEL, Math.round(Number(fuel) || 0))), music: true, job: null, contents: {}, waiting: [] };
+      // #781 (reopened): the stand goes down folded (takeable_drop of the pack stand), to be stood up by Assemble.
+      if (stand) Object.assign(row, { step: 0, loose: false });
       machines.set(row.id, row);
       drawOne(row);
       say(T.placed(machineLabel(row.classTsid)));
@@ -1286,6 +1299,9 @@ function createSession(engine, client) {
     }
     const verb = String(msg.verb || ask?.verb || '');
     if (verb === 'place' && m) {
+      // #781 (reopened): a Machine Stand is a ledger class: the site took it from the ledger, and its
+      // receipt takes it from the pack once (a machine leaves by the slice's placed list, applyPlaced).
+      if (m.classTsid === MACHINE_STAND) receipt(msg.receipt, -1);
       applyPlaced(m.id, m.classTsid);
       if (here) setMachine(m);
       say(T.placed(machineLabel(m.classTsid)));
@@ -1543,9 +1559,17 @@ function createSession(engine, client) {
       return true;
     },
     packVerbs(classTsid) {
-      if (!isHomeMachineClass(classTsid) || countItem(engine.inv, classTsid) < 1) return [];
+      if (!isPlaceableClass(classTsid) || countItem(engine.inv, classTsid) < 1) return [];
       const at = where();
       const ok = Boolean(at) && at.kind !== 'visit' && home?.kind === at.kind;
+      if (classTsid === MACHINE_STAND) {
+        // #781 (reopened): the pack stand's default verb (machine_stand.js place 507-650: in_pack, is_default),
+        // first on its menu; Engineering or it is greyed with the source's words (563-566).
+        const here = ok && at.kind !== 'room';
+        const skill = (engine.learnedSkills || []).includes(ASSEMBLY_SKILL);
+        const reason = !here ? T.standHome : skill ? '' : T.engineering;
+        return [{ id: 'machine_place', label: T.placeVerb, tooltip: T.standPlaceTip, enabled: !reason, reason, primary: !reason, first: true }];
+      }
       return [{ id: 'machine_place', label: T.placeVerb, tooltip: T.placeTip, enabled: ok, reason: ok ? '' : T.placeHome }];
     },
     placeFromPack,
@@ -1709,17 +1733,25 @@ export const homeMachinesFeature = {
     return session && target?.homeMachine ? session.partFits(target, cls) : null;
   },
 
-  /** A machine in the pack: Place, on your own home street. */
+  /** A machine (or the folded Machine Stand, #781) in the pack: Place, in your own home. */
   packVerbs(classTsid, engine) {
-    if (!isHomeMachineClass(classTsid)) return [];
+    if (!isPlaceableClass(classTsid)) return [];
     const s = ensure(engine);
     return s ? s.packVerbs(classTsid) : [];
   },
 
   runPackVerb(classTsid, verbId, engine, opts = {}) {
-    if (verbId !== 'machine_place' || !isHomeMachineClass(classTsid)) return false;
+    if (verbId !== 'machine_place' || !isPlaceableClass(classTsid)) return false;
     ensure(engine)?.placeFromPack(classTsid, opts?.copy ?? null);
     return true;
+  },
+
+  /**
+   * #781 (reopened): the pack stand's menu has no Drop (machine_stand.js verbs.drop 301-314: conditions
+   * {state: null}); Place is its drop (packDrop below), so a stand never lies on the floor as a stack.
+   */
+  packOwnDrop(classTsid) {
+    return classTsid === MACHINE_STAND ? true : null;
   },
 
   /**
@@ -1731,7 +1763,7 @@ export const homeMachinesFeature = {
    * ran the machine's canDrop at pc.x (takeable.js 164, machine_stand.js 770-794).
    */
   packDrop(classTsid, at, engine) {
-    if (!isHomeMachineClass(classTsid)) return null;
+    if (!isPlaceableClass(classTsid)) return null;
     const s = ensure(engine);
     if (!s) return null;
     const pointer = Boolean(at?.pointer) && Number.isFinite(at?.x);

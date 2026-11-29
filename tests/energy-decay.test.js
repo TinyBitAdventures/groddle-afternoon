@@ -17,12 +17,12 @@ import {
   periodicEnergyLoss,
 } from '../public/js/energy-decay.js?v=01009c8b';
 // The feature imports these with their browser cache tags; load the same module instances.
-import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../public/js/features/energy-decay-feature.js?v=ebb42701';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=7911574b';
+import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../public/js/features/energy-decay-feature.js?v=7632f089';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=bc222069';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=2c87a27c';
 import { HELL_TEXT } from '../public/js/hell.js?v=e0c6dce0';
 import { SCENE_TSIDS } from '../public/js/newxp.js?v=c4de1a3c';
-import { createQuestState } from '../public/js/quests.js?v=bcf79a7d';
+import { createQuestState } from '../public/js/quests.js?v=1978b662';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(spike, p), 'utf8');

@@ -694,6 +694,9 @@
     "ours: * G1127 (#606, ours): drawn by the Map's Subway view": "subway-map-one-look",
     "ours: // Ours: no seat (the platform changed under the": "ours-subway"
   },
+  "public/js/features/supply-feature.js": {
+    "ours: // Ours (the bag verbs, Austin 2026-11-29: kept):": "machine-bag-verbs"
+  },
   "public/js/features/swf-feature.js": {
     "stand-in: // the play_glitch overlay sprite (or the icon stand-in)": "not-an-invention"
   },
@@ -843,6 +846,7 @@
     "ours: * on where the machine goes (ours: Glitch tested pc.x and let the drop": "machine-edge-check-at-drop",
     "ours: // #730 (G1333, Austin 2026-11-26): ours. Glitch said only placeHere for this too, and": "machine-stand-spot",
     "ours: // #774: ours, the words a cultivation gets for the same": "machine-back-yard-clearances",
+    "ours: // Ours: a stand only goes down where its Assemble and": "machine-stand-home-only",
     "ours: => `You put your ${label} down here.`, // ours": "remake-copy",
     "ours: Ours: machines one home street keeps (the site keeps": "ours-home-machines",
     "ours: `${name} made something at your ${label}.`, // ours": "remake-copy",

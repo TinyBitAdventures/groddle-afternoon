@@ -17,7 +17,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
+import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
 import { createDroppedItemState } from '../public/js/world-items.js?v=05d5ac87';
 import { OFFLINE_LINE, PLAY_HERE_STATES } from '../public/js/online-request.js?v=5fa7a635';
 import { PLAY_HERE_STATES as DROPS_PLAY_HERE, dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=play-here-greyed';

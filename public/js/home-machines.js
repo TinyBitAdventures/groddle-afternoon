@@ -111,11 +111,11 @@ import {
   roomMachineVerbs,
   secondsToString,
   tankFuel,
-} from './machine-rooms.js?v=f505a3d4';
+} from './machine-rooms.js?v=bdc2848a';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=93a736f2';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=70169933';
 import { INTERIOR, interiorBounds } from './home-decor.js?v=7b946875';
-import { machineRoomLayout } from './machine-rooms.js?v=f505a3d4';
+import { machineRoomLayout } from './machine-rooms.js?v=bdc2848a';
 import { housePlace, isHousePlace } from './home-floors.js?v=4454e266';
 import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=5568b5eb';
 
@@ -248,6 +248,10 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   placeTip: 'Set it down here, for anyone here to use',
   placeHome: 'You can only set a machine down in your own home (on your home street, in your house or in your Tower) or in a Community Machine Room.', // ours
   placeHere: (label) => `This ${label} cannot be placed here.`, // machine_stand.js canDrop
+  // #781 (reopened): the pack stand's Place (machine_stand.js place 507-650; its tooltip, get_tooltip 519-522).
+  standPlaceTip: 'Place on the ground for assembly.',
+  // Ours: a stand only goes down where its Assemble and Pick up work, your own home (no POL in a machine room).
+  standHome: 'You can only set a Machine Stand down in your own home (on your home street, in your house or in your Tower).',
   // #730 (G1333, Austin 2026-11-26): ours. Glitch said only placeHere for this too, and the 200 px is
   // measured from where you stand, which Decoration Mode hides (homes-feature setAvatarHidden).
   placeNear: 'Stand further from the other machines to set this one down.',
@@ -312,7 +316,14 @@ const whole = (v) => Math.max(0, Math.floor(finite(v)));
 /** The four machines (machine_base). */
 export const isHomeMachineClass = (classTsid) => isMachine(classTsid);
 
-export const machineLabel = (classTsid) => MACHINE_LABELS[classTsid] || String(classTsid || '').replace(/_/g, ' ');
+/**
+ * #781 (reopened): what may be set down from the pack where a machine stands: the four machines, and
+ * the folded Machine Stand (machine_stand.js place 507-650, ok_states in_pack, is_default: "Place on
+ * the ground for assembly.", takeable_drop after canDrop 770-794; Assemble then stands it up, 652-740).
+ */
+export const isPlaceableClass = (classTsid) => isHomeMachineClass(classTsid) || classTsid === MACHINE_STAND;
+
+export const machineLabel = (classTsid) => (classTsid === MACHINE_STAND ? 'Machine Stand' : MACHINE_LABELS[classTsid] || String(classTsid || '').replace(/_/g, ' '));
 
 /**
  * Where on the street a machine may go (machine_stand.js canDrop): rx is
@@ -335,7 +346,7 @@ export const machineLabel = (classTsid) => MACHINE_LABELS[classTsid] || String(c
  */
 export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed = [], from = null, blocks = [] } = {}) {
   const label = machineLabel(classTsid);
-  if (!isHomeMachineClass(classTsid)) return { ok: false, why: 'class', msg: 'That is not a machine.' };
+  if (!isPlaceableClass(classTsid)) return { ok: false, why: 'class', msg: 'That is not a machine.' };
   if (machines.length >= HOME_MACHINES_MAX) return { ok: false, why: 'many', msg: HOME_MACHINE_TEXT.placeMany };
   const x = Math.round(finite(rx, NaN));
   if (!Number.isFinite(x)) return { ok: false, why: 'here', msg: HOME_MACHINE_TEXT.placeHere(label) };
@@ -506,7 +517,14 @@ export function placedMachineVerbs(m, ctx = {}) {
   const me = String(ctx.me ?? 'you');
   const now = Number.isFinite(ctx.now) ? ctx.now : Date.now();
   // #781: a machine part way apart, or the stand left standing, has only the taking-apart verbs.
-  if (!isAssembled(m)) return ctx.mayTake ? [...apartVerbs(m, { ...ctx, me, now }), ...buildVerbs(m, { ...ctx, me, now })] : [];
+  // #781 (reopened): the folded stand's Assemble first, Glitch's default verb there (machine_stand.js
+  // assemble 652-740 is_default; pick up 114-134 is not), as the menu puts a default verb first.
+  if (!isAssembled(m)) {
+    if (!ctx.mayTake) return [];
+    const apart = apartVerbs(m, { ...ctx, me, now });
+    const build = buildVerbs(m, { ...ctx, me, now });
+    return isStandRow(m) && apartStep(MACHINE_STAND, m.step) === 0 ? [...build, ...apart] : [...apart, ...build];
+  }
   const job = m.job ? { ...m.job, user: m.job.user } : null;
   const mine = m.waiting.includes(me);
   const verbs = roomMachineVerbs(m.classTsid, tankOf(m), {
@@ -640,7 +658,8 @@ export function apartAct(m, verb, { actor = 'you' } = {}) {
   const step = row.step;
   const toStand = () => ({ ...row, classTsid: MACHINE_STAND, step: 1, loose: false, fuel: 0, job: null, contents: {}, waiting: [], assembler: '', disassembler: '' });
   if (isStandRow(row)) {
-    if (verb === 'disassemble' && step === 1) return { ok: true, row: { ...row, step: 0, assembler: '' }, items: {}, energy: APART_ENERGY, sound: 'STAND1', done: '' };
+    // folded: machine_stand.js 496-501 onDisassembled, Machine Shop Pit Stop's end (Austin 2026-11-29: as Glitch).
+    if (verb === 'disassemble' && step === 1) return { ok: true, row: { ...row, step: 0, assembler: '' }, items: {}, energy: APART_ENERGY, sound: 'STAND1', done: '', folded: true };
     if (verb === 'pickup' && step === 0) return { ok: true, row: null, items: { [MACHINE_STAND]: 1 }, energy: PART_PICKUP_ENERGY, sound: '', done: '', part: MACHINE_STAND };
     return { ok: false, why: 'state' };
   }

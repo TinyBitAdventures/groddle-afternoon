@@ -21,19 +21,19 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
-import { createQuestState, getQuestProgress, listQuestTracker } from '../public/js/quests.js?v=bcf79a7d';
-import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/js/quest-offers.js?v=62a9f02b';
-import { ARMED_STEPS } from '../public/js/quest-armed.js?v=5b9f0aa4';
+import { createQuestState, getQuestProgress, listQuestTracker } from '../public/js/quests.js?v=1978b662';
+import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/js/quest-offers.js?v=b405d2fd';
+import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=1a7d92aa';
-import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=f505a3d4';
-import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=bd0bbedc';
+import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=bdc2848a';
+import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=21edf9c6';
 import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=ce0c43b3';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=080d28fc';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=bb7e40a8';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4a38cd02';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=79f51a23';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a4f89dcc';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b1c84810';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -59,7 +59,7 @@ describe('#781 (2): the row shows the assembled half; the hint names the order',
     routeQuestEvent(qs, 'machines_assembled:fuelmaker', 1, { managedOnly: true });
     const r = row(qs, PIT, FLAG);
     assert.equal(r.current, 0, 'the order Glitch counted');
-    assert.equal(r.armed, 'Machine assembled: now take it apart', 'the row said nothing of the assembled half');
+    assert.equal(r.armed, 'Machine assembled: now take it apart and fold the stand', 'the row said nothing of the assembled half');
     // The Quests sheet's head and the pinned row show it, the bar at half.
     const step = questStep(getQuestProgress(qs, PIT).requirements);
     assert.equal(step.step, ARMED_STEPS[FLAG]);
@@ -68,14 +68,16 @@ describe('#781 (2): the row shows the assembled half; the hint names the order',
     const tracked = listQuestTracker(qs, 2).find((q) => q.classTsid === PIT).requirements[0];
     assert.equal(tracked.armed, ARMED_STEPS[FLAG]);
     assert.equal(tracked.percent, 50);
-    // Then the take-apart finishes it, and the half's words go.
+    // Then the take-apart, and (Austin 2026-11-29, as Glitch) the fold of the stand finishes it; the half's words go.
     routeQuestEvent(qs, 'machines_disassembled:fuelmaker', 1, { managedOnly: true });
+    assert.equal(row(qs, PIT, FLAG).current, 0, 'the last part off is not the end');
+    routeQuestEvent(qs, 'machine_stand_folded', 1, { managedOnly: true });
     assert.equal(row(qs, PIT, FLAG).current, 1);
     assert.equal(row(qs, PIT, FLAG).armed, undefined);
   });
 
   it('the help line names the order', () => {
-    assert.match(PIT_STOP_HINT, /^Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine/);
+    assert.match(PIT_STOP_HINT, /^Fold the stand with Disassemble and set it up again with Assemble\. Build a machine on it, take it apart, then fold the stand with Disassemble to finish/);
     assert.doesNotMatch(PIT_STOP_HINT, /—|–/);
   });
 
@@ -255,27 +257,30 @@ describe('#781: through the real features, solo, in the house', () => {
     assert.equal(engine.pc.energy, 500 - 3 * 15 - 3 * 5, '15 to loosen each part, 5 to pick it up');
     assert.deepEqual(s.act(0), ['machine_disassemble', 'machine_add_component'], 'standing, it is taken down ("It is assembled.") or built on (lane partsback)');
     assert.equal(s.act(0, 'machine_disassemble'), true);
-    assert.deepEqual(s.act(0), ['machine_part_pickup', 'machine_stand_assemble']);
+    assert.deepEqual(s.act(0), ['machine_stand_assemble', 'machine_part_pickup'], 'folded: Assemble first, Glitch\'s default (#781 reopened)');
     assert.equal(s.act(0, 'machine_part_pickup'), true);
     assert.equal(countItem(engine.inv, 'machine_stand'), 1);
     assert.equal(s.state().machines.length, 0);
   });
 
-  it('assembled again from the pack, then Fully disassemble on the placed machine: the quest counts', () => {
+  it('assembled again from the pack, then Fully disassemble on the placed machine, then the stand folded: the quest counts at the fold', () => {
     supplyFeature.runPackVerb('machine_stand', 'assemble:fuelmaker', engine);
     settle();
     assert.equal(row(engine.questState, PIT, FLAG).armed, ARMED_STEPS[FLAG]);
     assert.equal(s.placeAt('fuelmaker', 500), true);
     assert.equal(s.act(0, 'machine_disassemble_full'), true);
-    assert.equal(row(engine.questState, PIT, FLAG).current, 1, 'assembled, then taken apart where it stood: done');
     assert.equal(countItem(engine.inv, 'blockmaker_engine'), 1);
     assert.equal(here().classTsid, 'machine_stand', 'the stand stays standing');
     assert.equal(countItem(engine.inv, 'machine_stand'), 0);
+    // Austin 2026-11-29: as Glitch, the fold of the stand ends it (machine_stand.js 496-501, 804-809).
+    assert.equal(row(engine.questState, PIT, FLAG).current, 0, 'not yet: the stand still stands');
+    assert.equal(s.act(0, 'machine_disassemble'), true);
+    assert.equal(row(engine.questState, PIT, FLAG).current, 1, 'assembled, taken apart, the stand folded: done');
   });
 
-  it('the save keeps a row part way apart and the standing stand', () => {
+  it('the save keeps the folded stand', () => {
     const out = homeMachinesFeature.save();
-    assert.deepEqual(out.machines.map((r) => [r.classTsid, r.step]), [['machine_stand', 1]]);
+    assert.deepEqual(out.machines.map((r) => [r.classTsid, r.step]), [['machine_stand', 0]]);
   });
 });
 

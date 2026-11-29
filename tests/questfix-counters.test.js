@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
-import { createQuestState } from '../public/js/quests.js?v=bcf79a7d';
+import { createQuestState } from '../public/js/quests.js?v=1978b662';
 import {
   acceptOffer,
   routeQuestEvent,
@@ -28,7 +28,7 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=62a9f02b';
+} from '../public/js/quest-offers.js?v=b405d2fd';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=54b94bd4';
 import { createPlot, performPlotVerb } from '../public/js/patches.js?v=d9add642';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
@@ -39,14 +39,14 @@ import {
   SLATHER_VERB,
   SLATHER_COPY,
 } from '../public/js/features/quest-verbs-feature.js?v=d0eff371';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=bbbfa81d';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=cfe18929';
 import {
   cubimalFor,
   giveCubimalVerb,
   GIVE_CUBIMAL_VERB,
   CUBIMAL_GIFT_RESPONSES,
 } from '../public/js/features/quest-verbs-feature.js?v=d0eff371';
-import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
+import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');
@@ -208,23 +208,27 @@ describe('making (G441 G442)', () => {
 });
 
 describe('G443 Machine Shop Pit Stop', () => {
-  it('assembled, then taken apart, in the same run (engineering_assemble_machine.js 65-89)', () => {
+  it('assembled, then the stand folded, in the same run (engineering_assemble_machine.js 65-89; machine_stand.js 804-809)', () => {
     const id = 'engineering_assemble_machine';
     const qs = accepted(id);
-    route(qs, 'machines_disassembled:fuelmaker');
+    route(qs, 'machine_stand_folded');
     assert.equal(progress(qs, id, 'machine_shop_pit_stop_complete'), 0);
     route(qs, 'machines_assembled:fuelmaker');
+    // Austin 2026-11-29: the last part off is not the end; the fold is (as Glitch).
     route(qs, 'machines_disassembled:fuelmaker');
+    assert.equal(progress(qs, id, 'machine_shop_pit_stop_complete'), 0);
+    route(qs, 'machine_stand_folded');
     assert.equal(progress(qs, id, 'machine_shop_pit_stop_complete'), 1);
     // A fresh run (Try again) forgets the assembly.
     const again = accepted(id);
     route(again, 'machines_assembled:fuelmaker');
     restartTimedQuest(again, id, 5_000);
-    route(again, 'machines_disassembled:fuelmaker');
+    route(again, 'machine_stand_folded');
     assert.equal(progress(again, id, 'machine_shop_pit_stop_complete'), 0);
     const src = read('js/features/supply-feature.js');
     assert.match(src, /engine\.achievement\?\.\(`machines_assembled:\$\{done\.machine\}`, 1\)/);
     assert.match(src, /engine\.achievement\?\.\(`machines_disassembled:\$\{done\.machine\}`, 1\)/);
+    assert.match(src, /engine\.achievement\?\.\('machine_stand_folded', 1\)/);
   });
 });
 

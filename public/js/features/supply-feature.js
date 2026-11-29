@@ -503,8 +503,12 @@ function settleWork(engine, now = Date.now()) {
   if (!res.ok) return;
   // metalmaker.js:1386 and siblings: machines_assembled:<machine>.
   if (done.kind === 'assemble') engine.achievement?.(`machines_assembled:${done.machine}`, 1);
-  // G443: machine_stand.js 797-808 onDisassembled: Machine Shop Pit Stop's second half.
-  else engine.achievement?.(`machines_disassembled:${done.machine}`, 1);
+  else {
+    engine.achievement?.(`machines_disassembled:${done.machine}`, 1);
+    // Ours (the bag verbs, Austin 2026-11-29: kept): Disassemble in the bag gives the stand back folded in the
+    // pack, so it is also the fold that ends Machine Shop Pit Stop (machine_stand.js 804-809 onDisassembled).
+    engine.achievement?.('machine_stand_folded', 1);
+  }
   engine.updateHud?.();
   say(engine, res.msg, true);
   engine.save?.();

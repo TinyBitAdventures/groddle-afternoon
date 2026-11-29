@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
-import { FEATURES } from '../public/js/features/index.js?v=e95fe2cc';
-import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=7911574b';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=bbbfa81d';
+import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
+import { FEATURES } from '../public/js/features/index.js?v=15d87850';
+import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=bc222069';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=cfe18929';
 import { GENTLE_ISLAND } from '../public/js/newxp.js?v=c4de1a3c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

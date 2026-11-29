@@ -72,13 +72,15 @@ export const PIT_STOP_QUEST = 'engineering_assemble_machine';
  * take-apart has no Assemble (machine_stand.js:665 is_assembled; fuelmaker.js 907-908). Its
  * onAssembled (65-70) only marks a run already started. So the line says to fold the stand first,
  * in the verbs' own names (Disassemble, Assemble).
+ * Austin 2026-11-29: it completes as in Glitch, when the stand is folded at the end (machine_stand.js
+ * 496-501 and 804-809 onDisassembled; engineering_assemble_machine.js 83-90), so the line ends with the fold.
  */
-export const PIT_STOP_HINT = "Fold the stand with Disassemble, set it up again with Assemble, then build and take apart a machine, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.";
+export const PIT_STOP_HINT = "Fold the stand with Disassemble and set it up again with Assemble. Build a machine on it, take it apart, then fold the stand with Disassemble to finish, all inside the 2 minutes. A stand left standing after a take-apart won't start it, and machine room machines can't be taken apart.";
 /**
  * Ours (lane pitfix, #781): said when a machine is finished on a stand nobody stood up in this run
  * while the quest is active, so the 0/1 row is not left without a reason (Glitch said nothing).
  */
-export const PIT_STOP_NOT_COUNTED = "That stand was left standing, so this machine doesn't count for Machine Shop Pit Stop. Fold the stand with Disassemble, set it up again, then build and take apart a machine.";
+export const PIT_STOP_NOT_COUNTED = "That stand was left standing, so this machine doesn't count for Machine Shop Pit Stop. Fold the stand with Disassemble, set it up again, build a machine, take it apart, then fold the stand.";
 export const isMachineRoomTsid = (tsid) => MACHINE_ROOMS.has(String(tsid || '').replace(/^L/, 'G'));
 
 /** fuelmaker.js:863. */

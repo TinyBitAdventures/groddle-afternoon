@@ -75,7 +75,7 @@ import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=c85843f
 import { levelInfoForXp } from './progression.js?v=05ff0260';
 import { brokenToolCopies } from './tools.js?v=4156bba8';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=e697cec3';
-import { armedKey } from './quest-armed.js?v=5b9f0aa4';
+import { armedKey } from './quest-armed.js?v=08dee976';
 import {
   assignQuest,
   completeQuest,
@@ -83,7 +83,7 @@ import {
   parseQuestConversation,
   cleanQuestMarkup,
   eventToCounter,
-} from './quests.js?v=bcf79a7d';
+} from './quests.js?v=1978b662';
 
 /** Original: only one offer every 5 minutes (quests_offer delay = 60 * 5). */
 export const OFFER_INTERVAL_MS = 5 * 60 * 1000;
@@ -1083,8 +1083,9 @@ export const COUNTER_ROUTES = Object.freeze([
   { system: 'remote-herdkeeping', counter: 'meat_collector_full', event: 'meat_collector:full' },
   { system: 'remote-herdkeeping', counter: 'butterfly_milker_full', event: 'butterfly_milker:full' },
   { system: 'bog', counter: 'peat_bog_fully_harvested', event: 'peat_bog:emptied' },
-  // G443: engineering_assemble_machine.js 65-89: a full assembly, then taking it apart, in the 2-minute run.
-  { system: 'engineering', counter: 'machine_shop_pit_stop_complete', event: 'machines_disassembled:{a}', after: 'machines_assembled:{b}' },
+  // G443: engineering_assemble_machine.js 65-89: a full assembly, then (Austin 2026-11-29, as Glitch) the stand
+  // folded at the end (machine_stand.js 496-501, 804-809 onDisassembled; 83-90 checks the run's assembly), in the 2-minute run.
+  { system: 'engineering', counter: 'machine_shop_pit_stop_complete', event: 'machine_stand_folded', after: 'machines_assembled:{b}' },
   { system: 'baqala', counter: 'organelles_found', event: 'dust_trap:organelle' },
   { system: 'hell', counter: 'jump_hell_hole', event: 'hell_hole_jumped' },
   { system: 'hell', counter: 'buy_wotd', event: 'vendor_bought:wine_of_the_dead' },
@@ -1127,6 +1128,7 @@ export const EMITTED_EVENTS = Object.freeze([
   { event: 'sparkly_ground_in:{a}', note: 'makingUnitQuestEvents: Sparkly fed to a grinder, by the street name' },
   { event: 'machines_assembled:{a}' },
   { event: 'machines_disassembled:{a}' },
+  { event: 'machine_stand_folded', note: 'a Machine Stand folded (its Disassemble; a bag Disassemble too): Machine Shop Pit Stop\'s end' },
   { event: 'herb_super_harvest:{a}' },
   { event: 'herb_seeds_extracted:{a}' },
   { event: 'herb_seed_planted:{a}' },

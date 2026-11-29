@@ -237,14 +237,14 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=e1455697';
+import { projectApi } from './street-jobs-feature.js?v=75a10c86';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=7940abfd';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=5a69fabd';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=be352d3b';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=bbc76c13';
 import { renderHomeLocation } from '../home-shot-render.js?v=a0449ca4';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=ce5eacc7';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=7d615f20';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=642738fb';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=9061313a';
 import { patchesFeature, plotStill } from './patches-feature.js?v=cb347d98';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=d9add642';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -333,7 +333,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=bbac8f85';
-import { housePlace, isHomeMachineClass, towerPlace } from '../home-machines.js?v=bd0bbedc';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=21edf9c6';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -6691,8 +6691,9 @@ const decorateTarget = (engine) => ({
   scope: gameCanvas,
   start(d) {
     const st = d.stack;
-    // G1303 (#669): a machine (a pack tool here) is dragged into the room too, and set down where it is let go.
-    const machine = isHomeMachineClass(st.cls);
+    // G1303 (#669): a machine (a pack tool here) is dragged into the room too, and set down where it is let go;
+    // #781 (reopened): the folded Machine Stand too (machine_stand.js place: takeable_drop where it is let go).
+    const machine = isPlaceableClass(st.cls);
     if (st.from !== 'pack' || (st.tool && !machine) || st.bag || mode !== 'decorate' || scene?.room !== 'interior' || scene.construction) return;
     // #515: the stack dragged is the one that goes (HandOfDecorator.as 527: startWithItemFromPack(dragged_itemstack.tsid)).
     packDrag = { classTsid: st.cls, count: Math.max(1, Math.floor(Number(st.count) || 1)), furniture: Boolean(FURNITURE_CATALOG[st.cls]), ds: draggedStack(engine, st), ...(machine ? { machine: true, copy: Number.isInteger(st.copy) ? st.copy : null } : {}) };

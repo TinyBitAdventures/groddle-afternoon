@@ -40,8 +40,8 @@ import {
   useBottle,
 } from '../public/js/tree-poison.js?v=646d1bc1';
 import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=d9add642';
-import { createFeatureHost } from '../public/js/feature-host.js?v=100f3193';
-import { FEATURES } from '../public/js/features/index.js?v=e95fe2cc';
+import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
+import { FEATURES } from '../public/js/features/index.js?v=15d87850';
 import { adoptedPlan } from '../public/js/features/patches-feature.js?v=cb347d98';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=cb347d98';
 import {
