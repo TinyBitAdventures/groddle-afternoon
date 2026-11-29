@@ -346,8 +346,8 @@ curl -s "$API/shared" -H "$AUTH"
 ```
 
 ```json
-{"maps": [{"id": "m1-0f3a9c", "title": "Mount Ashomel", "author": {"id": 1, "name": "Aeghor"},
-  "basedOn": null, "streets": [{"key": "foot", "tsid": "GZ...", "label": "Cindra Foothold"}], "updatedAt": "..."}]}
+{"maps": [{"id": "m8-0f3a9c", "title": "Ember Steps", "author": {"id": 8, "name": "Zz Bea"},
+  "basedOn": null, "streets": [{"key": "foot", "tsid": "GZ...", "label": "Ember Foot"}], "updatedAt": "..."}]}
 ```
 
 CLI: `cli shared`
