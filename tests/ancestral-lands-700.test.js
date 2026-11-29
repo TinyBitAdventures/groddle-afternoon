@@ -19,9 +19,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FEATURES } from '../public/js/features/index.js?v=dd407d78';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=334c6c2e';
-import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=8845dd4c';
+import { FEATURES } from '../public/js/features/index.js?v=735877e4';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=49c92bb3';
+import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=7dc2e0ee';
 import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=54b94bd4';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=9bbfae99';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c85843fc';

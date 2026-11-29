@@ -22,9 +22,9 @@ const page = (id) => readFileSync(join(items, id, 'index.html'), 'utf8');
 const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
-const making = await import('../public/js/making.js?v=4d75f062');
+const making = await import('../public/js/making.js?v=cfe25c56');
 const vendor = await import('../public/js/vendor.js?v=ab001413');
-const pack = await import('../public/js/pack-slots.js?v=abe2a149');
+const pack = await import('../public/js/pack-slots.js?v=0f1a92ea');
 const storage = await import('../public/js/home-storage.js?v=17bf7f79');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
