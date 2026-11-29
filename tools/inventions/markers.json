@@ -600,7 +600,7 @@
     "stand-in: // moveAvatar stand-in: ease the avatar to the trigger's centre (a": "not-an-invention"
   },
   "public/js/features/quarter-feature.js": {
-    "invented: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's blank": "quarter-lot-name-sign",
+    "invented: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's street": "quarter-lot-name-sign",
     "invented: * Our reading (inventions: quarter-house-lines): the quarter templates are": "quarter-house-lines",
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): an arm": "home-quarter-arm",
     "ours: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's": "quarter-lot-name-sign",
@@ -1214,10 +1214,10 @@
   },
   "public/js/quarter-lot-look.js": {
     "glitch-had-none: * quarter-lot-look-toggle): Glitch had no such": "quarter-lot-look-toggle",
+    "invented: * it (shown by default). Ours (inventions": "quarter-lot-name-sign",
     "invented: 91-113 made each from its marker, #775). Ours (inventions": "quarter-lot-look-toggle",
-    "invented: unless they hide it (shown by default). Ours (inventions": "quarter-lot-name-sign",
-    "ours: 91-113 made each from its marker, #775). Ours": "quarter-lot-look-toggle",
-    "ours: name unless they hide it (shown by default). Ours (inventions": "quarter-lot-name-sign"
+    "ours: * it (shown by default). Ours (inventions": "quarter-lot-name-sign",
+    "ours: 91-113 made each from its marker, #775). Ours": "quarter-lot-look-toggle"
   },
   "public/js/quarter.js": {
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",

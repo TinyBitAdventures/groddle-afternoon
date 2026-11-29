@@ -43,16 +43,16 @@ import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../stre
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
-import { SIGN_CLASS_STYLES } from '../deco-sign.js?v=e98e50f9';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
   LOT_NAME_RESTRICT,
-  LOT_SIGN,
+  LOT_MAILBOX,
   QUARTER_LOT_WORD,
-  lotSignX,
+  lotMailboxAt,
+  mailboxWords,
   applyLookChange,
   lookChangeLine,
   lookSlice,
@@ -60,7 +60,7 @@ import {
   lotSignLines,
   normalizeLotLook,
   withLooks,
-} from '../quarter-lot-look.js?v=09129785';
+} from '../quarter-lot-look.js?v=673c6d7d';
 import {
   QUARTER_TEXT,
   blockLots,
@@ -87,7 +87,7 @@ export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
 const HOUSE_Z = 2;
 const PLATE_Z = 4;
-/** #807: the name sign stands in front of the house, under its number. */
+/** #807: the name mailbox stands over the houses, beside its own. */
 const SIGN_Z = 3;
 const REFRESH_GAP_MS = 1500;
 
@@ -249,14 +249,14 @@ function lotView(engine, at) {
   let top = spot.h;
   let plateX = spot.x;
   let plateY = null;
-  // #807: the drawn house's left edge from the lot's foot, for its name sign (lotSignX).
-  let houseLeft = -spot.w / 2;
+  // #807: the drawn house's footprint from the lot's foot, for its mailbox (lotMailboxAt).
+  let footprint = { l: -spot.w / 2, r: spot.w / 2 };
   if (own.house) {
     art = houseContainer(PIXI, own.house);
     const hl = houseLot(own.house.chassis, own.house.config, own.house.facingRight);
     const b = hl.bounds;
     top = Math.round(-b.t);
-    houseLeft = b.l;
+    footprint = { l: b.l, r: b.r };
     if (own.owners) {
       // As v0.81.0 (G796): the owner's house, its number over its own door.
       art._worldHitW = Math.max(120, Math.round(b.w));
@@ -293,8 +293,8 @@ function lotView(engine, at) {
   plate.y = plateY;
   engine.entityLayer.addChild(plate);
   // #807: the name sign, for a claimed lot with words to show.
-  const words = lotSignLines(row);
-  const sign = words.length ? lotSign(PIXI, spot, words, houseLeft, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
+  const words = mailboxWords(row);
+  const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
   if (sign) engine.entityLayer.addChild(sign);
   const view = { spot: at, row, art, plate, sign, target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
@@ -360,47 +360,49 @@ function doorsKey(engine) {
 }
 
 /**
- * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's blank wooden
- * sign on two posts (coU-decos sign_blank_wide_g1, CC0) at its own house's left front, where a For Sale board stood (lotSignX), its words
- * printed as the client printed a sign deco's sign_txt (deco-sign.js, DecoRenderer.as 287-322: centred
- * on the board, wrapped at its width) in the editor's VAG mud class: the lot's name, then the owner's.
+ * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's street Mailbox
+ * (npc_mailbox_variant_mailboxLeft idle, CC0) at 0.6, standing beside the house outside its footprint
+ * (lotMailboxAt), with the lot's name and the owner's over it in small number-plate words, two short
+ * lines cut to fit (mailboxWords), reaching away from the house. Austin 2026-11-29: the wide wooden
+ * sign blocked too much of the house.
  */
-function lotSign(PIXI, spot, lines, houseLeft, streetW = Infinity) {
+function lotSign(PIXI, spot, lines, house, streetW = Infinity) {
+  const at = lotMailboxAt(spot, house, streetW);
   const box = new PIXI.Container();
   box.quarterSign = true;
   box.eventMode = 'none';
-  const board = new PIXI.Sprite(textureFromUrl(`${DECO_BASE}${LOT_SIGN.sprite}.png`));
-  anchorBottomCentre(board, 'deco');
+  const mailbox = new PIXI.Sprite(textureFromUrl(LOT_MAILBOX.art));
+  anchorBottomCentre(mailbox, 'deco');
   const fit = () => {
-    if (board.destroyed) return;
-    board.width = LOT_SIGN.w;
-    board.height = LOT_SIGN.h;
+    if (mailbox.destroyed) return;
+    mailbox.width = LOT_MAILBOX.w;
+    mailbox.height = LOT_MAILBOX.h;
   };
   fit();
-  if (!isLoaded(board.texture.source)) onLoaded(board.texture.source, fit);
-  board.roundPixels = true;
-  const look = SIGN_CLASS_STYLES.deco_sign_vag_mud;
+  if (!isLoaded(mailbox.texture.source)) onLoaded(mailbox.texture.source, fit);
+  mailbox.roundPixels = true;
+  const left = at.side === 'left';
   const words = new PIXI.Text({ text: lines.join('\n'), style: {
     fontFamily: WORLD_FONT_FAMILY,
-    fontWeight: '800',
-    fontSize: 14,
-    fill: look.fill,
-    align: 'center',
-    wordWrap: true,
-    wordWrapWidth: LOT_SIGN.textW,
-    lineHeight: 16,
+    fontSize: LOT_MAILBOX.fontSize,
+    fontWeight: '700',
+    fill: 0xfff6dc,
+    stroke: { color: 0x3a2a18, width: 3 },
+    align: left ? 'right' : 'left',
+    lineHeight: LOT_MAILBOX.lineHeight,
   } });
   words.resolution = 2;
-  words.anchor.set(0.5);
+  words.anchor.set(left ? 1 : 0, 1);
   words.eventMode = 'none';
-  // Long words fit the board (its 60 px between the rails).
-  const fitH = LOT_SIGN.h * 0.6;
-  if (words.height > fitH) words.scale.set(fitH / words.height);
-  words.y = -LOT_SIGN.boardMid;
-  box.addChild(board, words);
-  box.x = lotSignX(spot, houseLeft, streetW);
+  // From the mailbox's inner edge (the house side), reaching away from the house, over its head.
+  words.x = left ? LOT_MAILBOX.w / 2 : -LOT_MAILBOX.w / 2;
+  words.y = -LOT_MAILBOX.h - 2;
+  if (words.width > LOT_MAILBOX.textW) words.scale.set(LOT_MAILBOX.textW / words.width);
+  box.addChild(mailbox, words);
+  box.x = at.x;
   box.y = spot.y;
   box.zIndex = SIGN_Z;
+  box.quarterSide = at.side;
   return box;
 }
 

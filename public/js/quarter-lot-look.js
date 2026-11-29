@@ -7,10 +7,9 @@
  *   or 'plain' (the lot's own house, as Glitch's quarter houses were: quarter.js
  *   create_pols_from_markers 91-113 made each from its marker, #775). Ours (inventions
  *   quarter-lot-look-toggle): Glitch had no such choice.
- * - The name sign: Tiny Speck's blank wooden sign on two posts (sign_blank_wide_g1, coU-decos CC0)
- *   at the lot's front, its words printed the way the client printed a sign deco's `sign_txt`
- *   (deco-sign.js, DecoRenderer.as 287-322): the lot's own short name, if it has one, and the
- *   owner's name unless they hide it (shown by default). Ours (inventions quarter-lot-name-sign):
+ * - The name sign: Tiny Speck's street Mailbox (CC0) beside the house (LOT_MAILBOX) with small
+ *   words over it: the lot's own short name, if it has one, and the owner's name unless they hide
+ *   it (shown by default). Ours (inventions quarter-lot-name-sign):
  *   Glitch's meadow houses carried only their number on a wall plaque and a For Sale board on a post
  *   (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8: no name on any house).
  *
@@ -33,35 +32,57 @@ export const LOT_NAME_MAX = 24;
 export const QUARTER_LOT_WORD = 'quarter_lot';
 
 /**
- * The sign: Tiny Speck's blank wooden sign on two posts (436 x 290; its board fills rows 15-195), drawn
- * at 136 x 90. It stands at its own house's left front, where every meadow house's For Sale board
- * stood (the boards fill the left 0-31% of each pol_ext_meadow door deco, measured against the plain
- * deco), so it reads as the lot's own and never meets a neighbour's board or sign.
+ * The name sign is a mailbox (Austin 2026-11-29: "The sign is blocking too much of the house. Maybe a
+ * mailbox sign or a road sign would be better? Something that takes up less space."): Tiny Speck's
+ * street Mailbox (npc_mailbox_variant_mailboxLeft idle, CC0, 97 x 146; the one the street furniture
+ * and the home street already stand) at 0.6, beside the house, outside its footprint, on its left
+ * (lotMailboxAt), with the names as small words over it, reaching away from the house.
  */
-export const LOT_SIGN = Object.freeze({
-  sprite: 'sign_blank_wide_g1',
-  w: 136,
-  h: 90,
-  /** The board's middle above the sign's feet (rows 15-195 of 290, at 90 px high). */
-  boardMid: 58,
-  /** The words' wrap width on the board. */
-  textW: 116,
+export const LOT_MAILBOX = Object.freeze({
+  art: 'assets/sprites/street-furniture/mailbox-left-idle.webp',
+  w: 58,
+  h: 88,
+  /** The space between the house's footprint and the mailbox. */
+  gap: 6,
+  /** The words: two short lines at most, each cut to this many characters. */
+  lineMax: 15,
+  fontSize: 10,
+  lineHeight: 12,
+  /** The words' widest (lineMax characters at 10 px). */
+  textW: 96,
 });
+
+/** Half the distance between two lots' middles on every block (565 px). */
+export const LOT_PITCH_HALF = 282.5;
 
 /** Where a meadow house's For Sale board stands in its deco: the left 0-31% of its width. */
 export const FOR_SALE_SPAN = Object.freeze({ from: 0, to: 0.31 });
 
+/** PURE: a name line cut to LOT_MAILBOX.lineMax characters, ending in an ellipsis when cut. */
+export function mailboxLine(text, max = LOT_MAILBOX.lineMax) {
+  const chars = [...String(text || '')];
+  return chars.length <= max ? chars.join('') : `${chars.slice(0, max - 1).join('').trimEnd()}\u2026`;
+}
+
 /**
- * PURE: the sign's feet x in the street's screen space for lot `spot` (screen space too): its left
- * edge on the drawn house's left edge (`houseLeft`, from the lot's foot: the deco's -w/2, or a chassis
- * house's houseLot bounds.l), never left of the lot's own slot, so it stands in front of its own house;
- * kept inside the street (`streetW`, bounds.r - bounds.l) with a margin.
+ * PURE: where lot `spot`'s mailbox stands (street screen space): beside the drawn house's footprint
+ * (`house`: { l, r } from the lot's foot, the deco's +-w/2 or a chassis house's houseLot bounds),
+ * `gap` clear of it, on its left: every meadow house's For Sale board stands at its own left (the left
+ * 0-31% of the deco), so a mailbox on the right would stand by the next lot's board. On the right only
+ * where the street's start leaves no room on the left. { x (the mailbox's middle), side, box: [l, r],
+ * words: [l, r] }: the words reach away from the house, from the mailbox's inner edge.
  */
-export function lotSignX(spot, houseLeft = null, streetW = Infinity) {
+export function lotMailboxAt(spot, house = null, streetW = Infinity) {
   const half = (Number(spot?.w) || 400) / 2;
-  const left = Math.max(-half, Number.isFinite(houseLeft) ? houseLeft : -half);
-  const x = Number(spot?.x) + left + LOT_SIGN.w / 2;
-  return Math.round(Math.max(LOT_SIGN.w / 2 + 8, Math.min(x, streetW - LOT_SIGN.w / 2 - 8)));
+  const hl = Number.isFinite(house?.l) ? house.l : -half;
+  const hr = Number.isFinite(house?.r) ? house.r : half;
+  const { w, gap, textW } = LOT_MAILBOX;
+  const sx = Number(spot?.x) || 0;
+  const leftX = Math.round(sx + hl - gap - w / 2);
+  const side = leftX + w / 2 - textW >= 8 || sx + hr + gap + textW > streetW - 8 ? 'left' : 'right';
+  const x = side === 'left' ? leftX : Math.round(sx + hr + gap + w / 2);
+  const inner = side === 'left' ? x + w / 2 : x - w / 2;
+  return { x, side, box: [x - w / 2, x + w / 2], words: side === 'left' ? [inner - textW, inner] : [inner, inner + textW] };
 }
 
 /** A lot name may hold letters, numbers, spaces and simple punctuation, starting with a letter or number. */
@@ -136,7 +157,7 @@ export function withLooks(lots, rows) {
   return lots;
 }
 
-/** PURE: the lines on a claimed lot's sign: its name, then its owner's unless hidden. None: no sign. */
+/** PURE: the lines by a claimed lot's mailbox: its name, then its owner's unless hidden. None: no mailbox. */
 export function lotSignLines(row) {
   if (!row?.owner) return [];
   const l = normalizeLotLook(row);
@@ -144,6 +165,11 @@ export function lotSignLines(row) {
   if (l.name) lines.push(l.name);
   if (l.showName && row.owner.name) lines.push(String(row.owner.name));
   return lines;
+}
+
+/** PURE: the words as the mailbox shows them: those lines, each cut short (mailboxLine). */
+export function mailboxWords(row) {
+  return lotSignLines(row).map((t) => mailboxLine(t));
 }
 
 /** PURE: what the owner's change does to `look` ({ look?, showName?, name? }), checked: { next, why }. */

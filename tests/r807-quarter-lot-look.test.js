@@ -28,15 +28,17 @@ import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
-  LOT_SIGN,
+  LOT_MAILBOX,
+  LOT_PITCH_HALF,
   QUARTER_LOT_WORD,
   applyLookChange,
   lotNameProblem,
   lotSignLines,
-  lotSignX,
+  lotMailboxAt,
+  mailboxLine,
   normalizeLotLook,
-} from '../public/js/quarter-lot-look.js?v=09129785';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=69ed2e63';
+} from '../public/js/quarter-lot-look.js?v=673c6d7d';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=084dcf6a';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -151,17 +153,21 @@ describe('#807 the name sign', () => {
   it('shows the owner\'s name by default, a lot name over it, and nothing once both are off', () => {
     const engine = claimed(1205);
     const sign = signOf(engine);
-    assert.ok(sign, 'a sign at the claimed lot');
-    const board = sign.children.find((c) => c instanceof FakeSprite);
-    assert.match(String(board.texture.label), new RegExp(LOT_SIGN.sprite));
-    assert.equal(board.width, LOT_SIGN.w);
+    assert.ok(sign, 'a mailbox at the claimed lot');
+    const mailbox = sign.children.find((c) => c instanceof FakeSprite);
+    assert.match(String(mailbox.texture.label), /street-furniture\/mailbox-left-idle/);
+    assert.equal(mailbox.width, LOT_MAILBOX.w);
     assert.equal(signWords(engine), 'Ur');
     const spot = spotOf(1205);
-    // At its own house's left front (the owner's Hominid House), where a For Sale board stood.
-    const hominidLeft = houseLot('hominid', {}, false).bounds.l;
-    assert.equal(sign.x, lotSignX({ ...spot, x: spot.x - block.bounds.l }, hominidLeft, block.bounds.r - block.bounds.l));
+    const screen = { ...spot, x: spot.x - block.bounds.l };
+    const W = block.bounds.r - block.bounds.l;
+    // Beside its own house, on the house's left: the owner's Hominid House, then the plain deco.
+    const hominid = houseLot('hominid', {}, false).bounds;
+    assert.equal(sign.x, lotMailboxAt(screen, hominid, W).x);
+    assert.ok(sign.x + LOT_MAILBOX.w / 2 <= screen.x + hominid.l, 'outside the Hominid House');
     setLotLook(engine, { look: LOT_LOOK_PLAIN });
-    assert.equal(signOf(engine).x, Math.round(spot.x - block.bounds.l - spot.w / 2 + LOT_SIGN.w / 2), 'the plain house: its deco\'s left front');
+    assert.equal(signOf(engine).x, lotMailboxAt(screen, { l: -spot.w / 2, r: spot.w / 2 }, W).x);
+    assert.ok(signOf(engine).x + LOT_MAILBOX.w / 2 <= screen.x - spot.w / 2, 'outside the plain house');
     setLotLook(engine, { look: 'own' });
     setLotLook(engine, { name: '  The   Burrow ' });
     assert.equal(signWords(engine), 'The Burrow\nUr');
@@ -187,37 +193,49 @@ describe('#807 the name sign', () => {
     }
   });
 
-  it('every block, both looks: a lot\'s sign stands in front of its own house, nearer it than any neighbour, 150 px clear of every neighbour\'s For Sale board and sign, inside the street', () => {
-    // The plain look's door deco, and the owner's look as every house style the owner may keep.
+  it('every block, both looks, every house style: the mailbox stands beside its own house, outside its footprint, nearer it than any other house, 150 px clear of every other lot\'s For Sale board and mailbox, inside the street', () => {
     const looks = [['plain', null], ...Object.keys(HOUSE_STYLES).flatMap((id) => [false, true].map((f) => [`${id}${f ? ' (facing right)' : ''}`, houseLot(id, {}, f).bounds]))];
     const gap = (a, b) => Math.max(a[0] - b[1], b[0] - a[1], 0);
+    const overlaps = (a, b) => a[1] > b[0] && a[0] < b[1];
     for (const tsid of ['GQRMM1100BLOCK1', 'GQRMM1200BLOCK1', 'GQRME1100BLOCK1']) {
       const street = JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
       const B = street.bounds;
       const W = B.r - B.l;
       const lots = street.quarter.lots.map((at) => ({ ...at, x: at.x - B.l }));
-      const signAt = (spot, hb) => { const x = lotSignX(spot, hb ? hb.l : -spot.w / 2, W); return [x - LOT_SIGN.w / 2, x + LOT_SIGN.w / 2]; };
+      const deco = (o) => [o.x - o.w / 2, o.x + o.w / 2];
+      const footprintOf = (spot, hb) => (hb ? { l: hb.l, r: hb.r } : { l: -spot.w / 2, r: spot.w / 2 });
+      const all = (spot, hb) => { const m = lotMailboxAt(spot, footprintOf(spot, hb), W); return [Math.min(m.box[0], m.words[0]), Math.max(m.box[1], m.words[1])]; };
       for (const spot of lots) {
         for (const [look, hb] of looks) {
-          const sign = signAt(spot, hb);
-          const where = `${tsid} ${spot.lot} (${look}): sign ${sign}`;
-          assert.ok(sign[0] >= 0 && sign[1] <= W, `${where} inside the street (${W})`);
-          const house = hb ? [spot.x + hb.l, spot.x + hb.r] : [spot.x - spot.w / 2, spot.x + spot.w / 2];
-          assert.ok(sign[1] > house[0] && sign[0] < house[1], `${where} in front of its own house ${house}`);
-          const mid = (sign[0] + sign[1]) / 2;
+          const fp = footprintOf(spot, hb);
+          const house = [spot.x + fp.l, spot.x + fp.r];
+          const m = lotMailboxAt(spot, fp, W);
+          const span = all(spot, hb);
+          const where = `${tsid} ${spot.lot} (${look}): mailbox ${m.box}, words ${m.words}`;
+          assert.ok(span[0] >= 0 && span[1] <= W, `${where} inside the street (${W})`);
+          assert.ok(!overlaps(m.box, house) && !overlaps(m.words, house), `${where} outside its own house ${house}`);
+          assert.ok(gap(m.box, house) <= LOT_MAILBOX.gap + 1, `${where} beside its own house`);
+          assert.ok(Math.abs(m.x - spot.x) <= LOT_PITCH_HALF + LOT_MAILBOX.w, `${where} by its own slot`);
           for (const o of lots) {
             if (o.lot === spot.lot) continue;
-            assert.ok(Math.abs(mid - spot.x) < Math.abs(mid - o.x), `${where} nearer its own lot than ${o.lot}`);
+            assert.ok(!overlaps(m.box, deco(o)), `${where} clear of ${o.lot}'s house`);
+            assert.ok(gap(m.box, house) < gap(m.box, deco(o)), `${where} nearer its own house than ${o.lot}'s`);
             const board = [o.x - o.w / 2 + FOR_SALE_SPAN.from * o.w, o.x - o.w / 2 + FOR_SALE_SPAN.to * o.w];
-            assert.ok(gap(sign, board) >= 150, `${where} 150 px clear of ${o.lot}'s For Sale board ${board} (${gap(sign, board)})`);
-            for (const [, ohb] of looks) {
-              const theirs = signAt(o, ohb);
-              assert.ok(gap(sign, theirs) >= 150, `${where} 150 px clear of ${o.lot}'s sign ${theirs}`);
-            }
+            assert.ok(gap(span, board) >= 150, `${where} 150 px clear of ${o.lot}'s For Sale board ${board} (${gap(span, board)})`);
+            for (const [, ohb] of looks) assert.ok(gap(span, all(o, ohb)) >= 150, `${where} 150 px clear of ${o.lot}'s mailbox`);
           }
         }
       }
     }
+  });
+
+  it('the mailbox\'s words are two short lines, each cut cleanly', () => {
+    assert.equal(mailboxLine('The Burrow'), 'The Burrow');
+    assert.equal(mailboxLine('Zz Smoke Player Name'), 'Zz Smoke Playe\u2026');
+    assert.equal([...mailboxLine('A very long lot name xx')].length, LOT_MAILBOX.lineMax);
+    const engine = claimed(1205, { name: 'Ur the Magnificent' });
+    setLotLook(engine, { name: 'Twenty Four Characters x' });
+    assert.equal(signWords(engine), 'Twenty Four Ch\u2026\nUr the Magnifi\u2026');
   });
 
   it('a filtered or overlong name is refused, as character names are, and the sign keeps its old name', () => {
