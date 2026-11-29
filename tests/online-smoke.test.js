@@ -298,3 +298,37 @@ test('every user key of the site\'s greeters\' tables is in GREETER_COLUMNS', { 
     }
   }
 });
+
+test('a throwaway\'s community map drafts go, with every revision of them, before the drafts', () => {
+  const p = throwawayPattern('local', '123456');
+  const cols = [...COLS, ['wp_groddle_builder_drafts', 'owner_id']];
+  const sql = cleanupStatements({ ids: [61, 62], emails: [p.email('a')], cols, like: p.like, minId: 54 });
+  const rev = sql.findIndex((s) => s.startsWith('DELETE FROM wp_groddle_builder_revisions'));
+  const drafts = sql.findIndex((s) => s.startsWith('DELETE FROM wp_groddle_builder_drafts'));
+  assert.ok(rev >= 0, 'revisions are deleted');
+  assert.ok(drafts > rev, 'drafts go after their revisions');
+  assert.equal(sql.filter((s) => s.startsWith('DELETE FROM wp_groddle_builder_drafts')).length, 1, 'one drafts DELETE');
+  assert.equal(sql[drafts], 'DELETE FROM wp_groddle_builder_drafts WHERE owner_id IN (61,62);');
+  // By the drafts they own, and by the player draft id m<user id>-<hex> when an earlier pass took the drafts.
+  assert.match(sql[rev], /draft_id IN \(SELECT id FROM \(SELECT id FROM wp_groddle_builder_drafts WHERE owner_id IN \(61,62\)\) d\)/);
+  assert.match(sql[rev], /draft_id LIKE 'm61-%'/);
+  assert.match(sql[rev], /draft_id LIKE 'm62-%'/);
+  for (const s of [sql[rev], sql[drafts]]) assert.deepEqual(idsIn(s).filter((id) => PROTECTED_IDS.includes(id) || id === 0), [], s);
+  const left = leftoverQueries({ ids: [61, 62], emails: [p.email('a')], cols, like: p.like });
+  const names = left.map(([name]) => name);
+  assert.ok(names.includes('wp_groddle_builder_drafts.owner_id'));
+  const revLeft = left.find(([name]) => name === 'builderRevisions');
+  assert.ok(revLeft, 'revisions are counted afterwards');
+  assert.match(revLeft[1], /draft_id LIKE 'm61-%'/);
+  // A site from before players' maps (no owner_id) gets no builder statements at all.
+  const old = cleanupStatements({ ids: [61], emails: [], cols: COLS, like: p.like, minId: 54 });
+  assert.equal(old.some((s) => s.includes('builder')), false);
+  assert.equal(leftoverQueries({ ids: [61], emails: [], cols: COLS, like: p.like }).some(([name]) => name === 'builderRevisions'), false);
+});
+
+test('the site\'s builder tables are the ones the cleanup names', { skip: skipWithoutSite }, () => {
+  const tables = JSON.parse(readFileSync(sitePath('minn.json'), 'utf8')).tables || {};
+  if (!tables.groddle_builder_drafts?.some((l) => /^owner_id /.test(l.trim()))) return; // before players' maps
+  assert.ok(tables.groddle_builder_revisions.some((l) => /^draft_id /.test(l.trim())));
+  assert.ok(new RegExp(ID_COLUMN_REGEXP).test('owner_id'));
+});

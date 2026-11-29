@@ -36,7 +36,7 @@ import {
   touchesStar,
 } from '../public/js/symphonious-maximus.js?v=448a493d';
 import { symphoniousMaximusFeature, isSymphonious } from '../public/js/features/symphonious-maximus-feature.js?v=a9e5e890';
-import { FEATURES } from '../public/js/features/index.js?v=56e32378';
+import { FEATURES } from '../public/js/features/index.js?v=e945b98c';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=6b0c2b7b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -14,7 +14,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { reachStreet, reachRoutes, runUpSpeed, jumpArc, streetWorld, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, REACH_LIMITS } from '../public/js/builder/reach-graph.js?v=687006d3';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=5549adf2';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=4f7c22ab';
 import { NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=8415ee96';
 import { run, connectOps, floorAt, newArtFilterNote } from '../tools/builder/cli.mjs';
 import { createWorker, staleFiles } from '../tools/builder/worker.mjs';
@@ -114,7 +114,7 @@ describe('routes to play back, and the scripted play-test (tools/builder/playtes
   });
 
   it('a draft play-test holds quest offers unless ?questoffer=now (they are never part of a zone)', () => {
-    assert.match(read('public/js/features/quest-offers-feature.js'), /const draft = Boolean\(engine\.param\('draft'\)\);\s*quiet = mode === 'off' \|\| \(\(qaRoute \|\| draft\) && mode !== 'now'\);/);
+    assert.match(read('public/js/features/quest-offers-feature.js'), /const draft = Boolean\(engine\.param\('draft'\)\);[\s\S]{0,200}quiet = (?:map \|\| )?mode === 'off' \|\| \(\(qaRoute \|\| draft\) && mode !== 'now'\);/);
     // Other features' offers (quest instances, resource nodes, seasons) wait on engine.questOffersHeld, which asks every feature's holdQuestOffers.
     assert.match(read('public/js/features/quest-offers-feature.js'), /holdQuestOffers\(engine\) \{[^}]*return engine\.param\?\.\('draft'\) && engine\.param\('questoffer'\) !== 'now' \? true : null;/);
     assert.match(read('public/game.js'), /questOffersHeld: \(\) => startHeld\(\) \|\| features\.held\('holdQuestOffers', engine\)/);

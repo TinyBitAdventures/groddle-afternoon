@@ -7629,6 +7629,89 @@
    "why": "Report #796, a player's design (weather built like the day/night skies and the meteor showers: a few particle kinds, densities and tints layered with the day/night tint, a seeded roll per region that holds three or more game hours, no weather indoors, constant fire in Naraka). Austin 2026-11-29: \"I really like the weather idea. Could you mock up a few. Maybe just fully add them in but only viewable via solo links for testing and not wired in the multiplayer game right now.\" Glitch had no weather: GSJS has no weather, rain or snow system (the words appear only in clothing names such as rain_boots and in lore lines), and glitch-client has no weather, rain, snow or particle code. Ours: ten presets drawn in code (one pooled Pixi ParticleContainer, three tiny textures drawn on a canvas, fog puffs from one more), in the world just under the day/night atmosphere so the two tints combine and the HUD stays on top; counts scaled by screen area, a phone a third, prefers-reduced-motion fewer, slower and with no flashes; paused while the tab is hidden; shown where the day/night skies' rule says open sky (sky-clock.js ownSkyReason), plus Tiny Speck's night-painted snow and bog streets unless the street's name reads as a cave, and Naraka for the fire presets only. Sound: Tiny Speck's own Fireplace_1.1 (Sounds.zip) still crackles under the fire presets. Austin 2026-11-29: \"Do the new weather effects have corresponding sound effects? If not we should add some subtle background sound effects.\" No Tiny Speck rain, wind or thunder recording survives, so the other beds are ours (js/weather-beds.js), made in Web Audio from one shared seeded noise buffer, never sampled from videos or any outside recording: a soft patter for light rain, a fuller patter over a low wash for rain, the storm's rain plus a distant low rumble a second or two after each lightning flash (2-6 s, never a crack), a faint breeze for flurries, gusting wind for the blizzard, the faintest low air for fog, a faint low wind for smoky haze, and a faint low roar under Naraka's crackle. Quiet (rain about 13 dB under the median street music), through the SFX bus and Mute, a 1.5 s fade on a change, stopped while muted or hidden, muffled indoors; reduced motion only stops the flash being drawn. Solo only: game.js loads js/weather-view.js only with the parameter, and /play/online/ never (online-boot.js holdWeatherOff, the stripped query).",
    "noCompare": "Drawn in code as it falls, not a picture; Glitch had no weather art to set beside it.",
    "rows": []
+  },
+  {
+   "id": "builder-walk-mode",
+   "title": "Level builder walk mode: P drops the avatar at the view centre and walks the unsaved draft in the editor's own canvas",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/walk-mode.js"
+    },
+    {
+     "file": "public/js/builder/editor.js",
+     "symbol": "walk"
+    }
+   ],
+   "why": "LocoDeco's \"stop editing\" (video VpdMsWAXvCc t064) walked the street in the client; our builder is a page of its own, so walking reuses the validator's physics world (reach-graph.js streetWorld) and the game's stepper (avatar-step.js) there, plain jump only. Items, animals, events and doors are not in it.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-arrange-buttons",
+   "title": "Level builder inspector buttons: Forward, Back, To front, To back, Duplicate (Ctrl+D), Delete, Move to layer",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/editor-tools.js",
+     "symbol": "inspectorSection"
+    }
+   ],
+   "why": "Keys only before; LocoDeco had z up, z down, to front, to back, clone and change layer as buttons (t007, t021). For players who never open the key sheet and touch users with no keys.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-whats-here",
+   "title": "Level builder \"What's here?\" list (right-click or long press) and the pointer readout with copy",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/here-list.js"
+    },
+    {
+     "file": "public/js/builder/editor-tools.js",
+     "symbol": "openHere"
+    }
+   ],
+   "why": "LocoDeco asked \"Which element would you like to edit?\" over stacked art (t040) and showed the pointer's x, y (t003); ours adds thumbnails, layers and the id under the pointer, copied for telling an agent where.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-picker-groups",
+   "title": "Level builder deco picker theme chips (Trees, Plants, Ground, Hills, Rocks, Clouds, Creatures, Platforms, Signs, Sky) and a Recent row",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/picker-groups.js"
+    },
+    {
+     "file": "public/js/builder/editor-picker.js",
+     "symbol": "fillChips"
+    }
+   ],
+   "why": "LocoDeco's DECOGROUPS (t003) in player words, derived from deco names and families; Recent keeps the last 12 placed (the designer reused a few chunks, t005 to t012).",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
+  },
+  {
+   "id": "builder-first-steps",
+   "title": "Level builder first steps box: place a ground piece, draw a platform on it, walk on it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/builder/editor-tips.js"
+    }
+   ],
+   "why": "LocoDeco kept an \"Editor tips!\" box on screen (t001); ours is three steps for a first-time builder that tick themselves, closable, remembered in localStorage.",
+   "ruling": "Austin 2026-11-29 (community maps phase A, lane mapsa-tools: the LocoDeco video review items 1 to 5 and the pointer readout)",
+   "rows": []
   }
  ]
 }

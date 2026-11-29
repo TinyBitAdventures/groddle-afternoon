@@ -64,8 +64,10 @@ describe('the Play page chooses: sign in, or Play solo (Austin 2026-10-26)', () 
   it('a new solo game goes straight to the tutorial choice; /play/ asks nothing more', () => {
     const f = read('js/features/newxp-feature.js');
     assert.doesNotMatch(f, /mountModeChoice|offersModeChoice|game-mode\.js/);
-    // Existing saves (hadSave) and autostart/newxp routes never get a card, as before.
-    assert.match(f, /if \(!engine\.started && !hadSave && !engine\.param\('autostart'\) && !engine\.param\('newxp'\)\) showStartCard\(engine\);/);
+    // Existing saves (hadSave) and autostart/newxp routes never get a card, as before; nor a level
+    // builder play-test or a player's map (?draft=, ?mapdraft=), where the tutorial would leave the map.
+    assert.match(f, /if \(wantsStartCard\(\{ started: engine\.started, hadSave, param: \(k\) => engine\.param\(k\) \}\)\) showStartCard\(engine\);/);
+    assert.match(f, /if \(started \|\| hadSave\) return false;\n  return !param\('autostart'\) && !param\('newxp'\) && !param\('draft'\) && !param\('mapdraft'\);/);
     const card = f.slice(f.indexOf('function showStartCard'), f.indexOf('/* Feature  '));
     assert.match(card, /\n  tutorialChoice\(\);\n\}/);
     assert.match(card, /Start with the tutorial<\/button>[\s\S]*Skip to Ur<\/button>/);

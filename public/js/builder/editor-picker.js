@@ -11,9 +11,14 @@
  *   mountPicker(ctx) -> { section, open(), refresh(), results() }
  *   ctx: { el, btn, field, catalog: () => Promise<Map>, assets: () => object|null, hub: () => string,
  *          role: () => string, editable: () => boolean, draft: () => string,
- *          place: (row, at | null) => void, upload: (body) => Promise<object>, say }
+ *          place: (row, at | null) => void, upload: (body) => Promise<object>, say,
+ *          recent?: () => string[] }
+ *
+ * Theme chips (Trees, Plants, Ground, ...) narrow the results to a group, and a Recent row shows the
+ * last decos placed (js/builder/picker-groups.js, the LocoDeco video review item 4).
  */
 import { ROLES, SIZES, NEW_ART_BUNDLE, searchDecos, facetCounts, newArtRows, thumbUrl, drawnSize } from './deco-search.js?v=fda9b16b';
+import { THEME_GROUPS, inGroup, groupCounts, recentRows } from './picker-groups.js?v=6b43d836';
 
 export const PICK_MIME = 'application/x-groddle-deco';
 const PAGE = 48;
@@ -43,7 +48,7 @@ export function intakeBody(v) {
 
 export function mountPicker(ctx) {
   const { el, btn, field } = ctx;
-  const state = { query: '', role: '', bundle: '', inHub: false, animated: false, size: '', neverPlaced: false, shown: PAGE, rows: [], grey: null };
+  const state = { group: '', query: '', role: '', bundle: '', inHub: false, animated: false, size: '', neverPlaced: false, shown: PAGE, rows: [], grey: null };
   const search = el('input', { type: 'search', name: 'picker-search', 'aria-label': 'Search decos', placeholder: 'Search decos: bush, tree, cave', autocomplete: 'off', spellcheck: 'false', 'data-builder-picker-search': '' });
   const roleSel = el('select', { name: 'picker-role', 'aria-label': 'Layer role' });
   const bundleSel = el('select', { name: 'picker-bundle', 'aria-label': 'Art set' });
@@ -62,13 +67,19 @@ export function mountPicker(ctx) {
   const grid = el('ul', { class: 'builder-picker-grid', 'aria-label': 'Decos found', 'data-builder-picker-results': '' });
   const more = btn('Show more', { class: 'builder-mini', hidden: true });
   const uploadBtn = btn('Add new art', { class: 'builder-mini', 'aria-haspopup': 'dialog', 'data-builder-upload': '', title: 'Bring in your own art or AI art (CC0 1.0, with where it came from)' });
+  // Community maps (player mode) use library art only: no upload, so no button (ctx.upload is null).
+  uploadBtn.hidden = !ctx.upload;
   const facets = el('div', { class: 'builder-picker-facets' },
     field('Layer', roleSel), field('Art set', bundleSel), field('Size', sizeSel),
     el('div', { class: 'builder-row builder-wrap' }, inHub.label, animated.label, never.label),
     el('div', { class: 'builder-row builder-wrap' }, el('label', { class: 'builder-check' }, checker, ' Checkerboard'), el('label', { class: 'builder-field builder-grey' }, el('span', { text: 'Grey' }), grey)));
+  // Theme chips and the Recent row (js/builder/picker-groups.js).
+  const chips = el('div', { class: 'builder-chips', role: 'group', 'aria-label': 'Themes', 'data-builder-picker-groups': '' });
+  const recentRow = el('div', { class: 'builder-recent', hidden: true, 'data-builder-picker-recent': '' });
+  let counted = null;
   const section = el('details', { class: 'builder-picker', 'data-builder-picker': '' },
     el('summary', { class: 'builder-h', text: 'Deco picker (D)' }),
-    search, facets, count, grid, el('div', { class: 'builder-row' }, more, uploadBtn),
+    search, chips, recentRow, facets, count, grid, el('div', { class: 'builder-row' }, more, uploadBtn),
     el('p', { class: 'builder-sub', text: 'Click or press Enter to place at the view centre on the active layer; drag onto the street to place it there.' }));
 
   async function rows() {
@@ -97,6 +108,8 @@ export function mountPicker(ctx) {
     let all;
     try { all = await rows(); } catch { count.textContent = 'The deco list did not load.'; return; }
     if (mine !== token) return;
+    fillChips(all);
+    if (state.group) all = all.filter((row) => inGroup(row, state.group));
     const found = searchDecos(all, state.query, opts());
     state.rows = found;
     fillFacets(all);
@@ -124,6 +137,21 @@ export function mountPicker(ctx) {
       return el('li', {}, b);
     }));
     more.hidden = found.length <= state.shown;
+  }
+  function fillChips(all) {
+    if (counted?.all !== all.length) counted = { all: all.length, n: groupCounts(all) };
+    chips.replaceChildren(...[{ id: '', label: 'All' }, ...THEME_GROUPS].map((g) => btn(g.id ? `${g.label} ${counted.n[g.id]}` : g.label, {
+      class: 'builder-mini builder-chip', 'data-group': g.id, 'aria-pressed': String(state.group === g.id),
+      onclick: () => { state.group = g.id; state.shown = PAGE; refresh(); },
+    })));
+    const recent = recentRows(ctx.recent?.() || [], all);
+    recentRow.hidden = !recent.length;
+    recentRow.replaceChildren(el('span', { class: 'builder-sub', text: 'Recent' }), ...recent.map((row) => {
+      const b = el('button', { type: 'button', class: 'builder-recent-pick', draggable: 'true', 'data-recent': row.name, title: `${row.name}: place it again`, 'aria-label': `${row.name}, recent`, onclick: () => ctx.place(row, null) },
+        el('img', { src: thumbUrl(row), alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }));
+      b.addEventListener('dragstart', (e) => { e.dataTransfer.setData(PICK_MIME, row.name); e.dataTransfer.effectAllowed = 'copy'; });
+      return b;
+    }));
   }
   let typing = 0;
   search.addEventListener('input', () => {
@@ -241,7 +269,10 @@ export function mountPicker(ctx) {
       search.select();
     },
     refresh: () => (section.open ? refresh() : Promise.resolve()),
+    /** Show one theme group ('' for all) and open the picker. */
+    group(id) { state.group = THEME_GROUPS.some((g) => g.id === id) ? id : ''; state.shown = PAGE; section.open = true; return refresh(); },
     results: () => state.rows.map(({ row, score, hub }) => ({ name: row.name, score, hub, placements: row.placements || 0 })),
     find: (name) => state.rows.find((r) => r.row.name === name)?.row || null,
+    groupShown: () => state.group,
   };
 }

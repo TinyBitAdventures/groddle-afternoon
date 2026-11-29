@@ -25,7 +25,7 @@ import * as textureUrls from '../js/textures.js?v=645f0344';
 import { installPixiFixes } from '../js/pixi-fixes.js?v=0f42b75e';
 import { installHiresDecos } from '../js/deco-hires.js?v=ce5eacc7';
 import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=29f0b13e';
-import { spotGroup } from '../js/builder/editor-zone.js?v=c013630f';
+import { spotGroup } from '../js/builder/editor-zone.js?v=8e3da4b0';
 import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=c542e501';
 import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=39310353';
 

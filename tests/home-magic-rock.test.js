@@ -160,7 +160,7 @@ describe('the home street rock (G231)', async () => {
   const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=5a69fabd');
   const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=686d7580');
   const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=84f4c0f9');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=7916bc76');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=c37b3ed1');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };

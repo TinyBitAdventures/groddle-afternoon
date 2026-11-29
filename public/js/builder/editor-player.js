@@ -1,0 +1,204 @@
+/**
+ * COMMUNITY MAPS, phase A: the editor's player-mode chrome at /maps/make/ (js/builder/editor.js
+ * mounts it when js/builder/player-mode.js isPlayerMode is true). The rules are in player-mode.js;
+ * this file draws what players get instead of the admin pieces:
+ *
+ * - the quota bar ("2 of 5 maps", from maps/me) in the top bar;
+ * - Save (the idle autosave at once), Rename (zone.set title; the site renames the hub to match)
+ *   and Archive map;
+ * - New map and "Start from a street": a map's name, then a template street (added here with
+ *   street.add, the New street dialog) or a copy of one of Tiny Speck's streets (from
+ *   assets/streets/index.json), which the site makes: POST maps/drafts {title, fork} copies the
+ *   street (MapFork) and keeps basedOn. A client-side fork is refused for players;
+ * - the admin pieces hidden: New draft (new hubs), the console link.
+ *
+ * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, session(), setDrafts(list),
+ *   openDraft(id, key), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements] }.
+ */
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=fd909cee';
+
+/** PURE: the quota bar's fill, 0 to 1. */
+export function quotaShare(me) {
+  const max = Number(me?.maxDrafts);
+  if (!Number.isInteger(max) || max <= 0) return 0;
+  return Math.min(1, Math.max(0, draftCount(me) / max));
+}
+
+export function mountPlayerMode(ctx) {
+  const { el, btn, field, root, api, say, failed } = ctx;
+  for (const n of ctx.hide || []) if (n) n.hidden = true;
+  ctx.bar.querySelector('.builder-back')?.setAttribute('hidden', '');
+  let me = null;
+
+  // —— The quota bar ——
+  const fill = el('span', { class: 'builder-quota-fill' });
+  const words = el('span', { class: 'builder-quota-words', 'data-builder-quota-words': '' });
+  const quota = el('span', { class: 'builder-quota', role: 'meter', 'aria-label': 'Your maps', 'aria-valuemin': '0', 'data-builder-quota': '', title: 'Maps you have. Archive one to make room for another.' },
+    el('span', { class: 'builder-quota-track', 'aria-hidden': 'true' }, fill), words);
+  function drawQuota() {
+    words.textContent = quotaWords(me);
+    quota.hidden = !words.textContent;
+    fill.style.width = `${Math.round(quotaShare(me) * 100)}%`;
+    quota.setAttribute('aria-valuemax', String(me?.maxDrafts || 0));
+    quota.setAttribute('aria-valuenow', String(draftCount(me)));
+    quota.dataset.full = quotaFull(me) ? '1' : '';
+  }
+  async function refresh() {
+    try {
+      me = await api.me();
+      // maps/me carries the player's maps; maps/drafts only when it did not.
+      ctx.setDrafts(Array.isArray(me?.drafts) ? me.drafts : await api.drafts());
+    } catch (err) { failed(err); }
+    drawQuota();
+    return me;
+  }
+
+  // —— Save, Archive, New map ——
+  const newMapBtn = btn('New map', { class: 'builder-btn builder-primary', 'data-builder-new-map': '', 'aria-haspopup': 'dialog', title: 'A new map from a template street, or a copy of one of the game\'s streets' });
+  const saveBtn = btn('Save', { 'data-builder-save': '', 'aria-keyshortcuts': 'Control+S Meta+S', title: 'Your map saves by itself 10 seconds after a change. Save sends it now.' });
+  const renameBtn = btn('Rename', { 'data-builder-rename': '', hidden: true, 'aria-haspopup': 'dialog', title: 'Change this map\'s name' });
+  const archiveBtn = btn('Archive map', { 'data-builder-archive': '', hidden: true, title: 'Put this map away. It no longer counts toward your maps.' });
+  saveBtn.addEventListener('click', async () => {
+    if (!ctx.session()) return say('Open one of your maps first.');
+    await ctx.saveNow();
+    const s = ctx.session();
+    if (s && !s.pending.length && !s.error) say('Saved.');
+  });
+  archiveBtn.addEventListener('click', async () => {
+    const s = ctx.session();
+    if (!s) return;
+    if (!globalThis.confirm(`Archive ${s.zone.title || 'this map'}? It leaves your list of maps.`)) return;
+    try {
+      await ctx.saveNow();
+      await api.archive(s.id);
+      ctx.closeDraft();
+      await refresh();
+      say(`${s.zone.title || 'The map'} is archived.`);
+    } catch (err) { failed(err); }
+  });
+  const first = ctx.bar.querySelector('.builder-bar-group');
+  first?.prepend(newMapBtn);
+  first?.append(quota);
+  ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, archiveBtn);
+
+  // —— Rename ——
+  const newName = el('input', { type: 'text', name: 'map-rename', maxlength: String(TITLE_MAX), required: true, autocomplete: 'off' });
+  const renameNote = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite' });
+  const renameForm = el('form', { class: 'builder-form' }, field('Map name', newName), renameNote,
+    el('div', { class: 'builder-row' }, el('button', { type: 'submit', class: 'builder-btn builder-primary', text: 'Rename' }), el('button', { type: 'button', class: 'builder-btn', text: 'Cancel', onclick: () => renameDialog.close() })));
+  const renameDialog = el('dialog', { class: 'builder-dialog', 'aria-labelledby': 'builder-rename-title', 'data-builder-rename-dialog': '' }, el('h2', { id: 'builder-rename-title', text: 'Rename map' }), renameForm);
+  root.append(renameDialog);
+  renameBtn.addEventListener('click', () => {
+    const s = ctx.session();
+    if (!s) return;
+    newName.value = s.zone.title || '';
+    renameNote.textContent = '';
+    renameDialog.showModal();
+    newName.select();
+  });
+  renameForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const s = ctx.session();
+    const t = newName.value.trim();
+    const why = titleRefusal(t);
+    if (why) { renameNote.textContent = why; return; }
+    if (s && t !== s.zone.title) ctx.commitZone([{ op: 'zone.set', set: { title: t } }], 'rename');
+    renameDialog.close();
+  });
+
+  // —— The New map dialog (also "Start from this street") ——
+  const title = el('input', { type: 'text', name: 'map-title', maxlength: String(TITLE_MAX), required: true, autocomplete: 'off', placeholder: 'Mossy Hollow' });
+  const fromTemplate = el('input', { type: 'radio', name: 'map-start', value: 'template', checked: true });
+  const fromStreet = el('input', { type: 'radio', name: 'map-start', value: 'street' });
+  const search = el('input', { type: 'search', name: 'map-street-search', 'aria-label': 'A street from the game', placeholder: 'Find a street', autocomplete: 'off', spellcheck: 'false' });
+  const results = el('ul', { class: 'builder-results', role: 'listbox', 'aria-label': 'Streets from the game', 'data-builder-map-streets': '' });
+  const chosen = el('p', { class: 'builder-sub', 'data-builder-map-chosen': '' });
+  const note = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite' });
+  const streetPart = el('div', { class: 'builder-form', hidden: true }, search, results, chosen,
+    el('p', { class: 'builder-sub', text: 'A copy is yours to change: the game\'s own street stays as it is.' }));
+  const form = el('form', { class: 'builder-form' },
+    field('Map name', title),
+    el('fieldset', { class: 'builder-fieldset' }, el('legend', { text: 'Start from' }),
+      el('label', { class: 'builder-check' }, fromTemplate, ' A template street (meadow, forest, cave and more)'),
+      el('label', { class: 'builder-check' }, fromStreet, ' A copy of one of the game\'s streets')),
+    streetPart,
+    note,
+    el('div', { class: 'builder-row' }, el('button', { type: 'submit', class: 'builder-btn builder-primary', text: 'Make it' }), el('button', { type: 'button', class: 'builder-btn', text: 'Cancel', onclick: () => dialog.close() })));
+  const dialog = el('dialog', { class: 'builder-dialog', 'aria-labelledby': 'builder-map-title', 'data-builder-new-map-dialog': '' }, el('h2', { id: 'builder-map-title', text: 'New map' }), form);
+  root.append(dialog);
+  let pick = null; // { tsid, label }
+  let streetsList = null;
+  async function fillStreets() {
+    if (!streetsList) {
+      try { streetsList = await api.streets(); } catch (err) { failed(err); streetsList = []; }
+    }
+    const found = ctx.searchStreets(streetsList, search.value, 30);
+    results.replaceChildren(...found.map((s) => el('li', {}, el('button', {
+      type: 'button',
+      class: 'builder-result',
+      'data-tsid': s.tsid,
+      'aria-pressed': String(pick?.tsid === s.tsid),
+      onclick: () => choose(s),
+    }, el('b', { text: s.label }), el('span', { class: 'builder-sub', text: ` ${s.hub || ''}` })))));
+  }
+  function choose(s) {
+    pick = s ? { tsid: s.tsid, label: s.label } : null;
+    chosen.textContent = pick ? `Copying ${pick.label}.` : 'Pick a street.';
+    if (pick && !title.dataset.touched) title.value = `${pick.label} Remix`.slice(0, TITLE_MAX);
+    for (const b of results.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tsid === pick?.tsid));
+  }
+  const showPart = () => { streetPart.hidden = !fromStreet.checked; if (fromStreet.checked) fillStreets(); };
+  fromTemplate.addEventListener('change', showPart);
+  fromStreet.addEventListener('change', showPart);
+  search.addEventListener('input', fillStreets);
+  title.addEventListener('input', () => { title.dataset.touched = '1'; });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    note.textContent = '';
+    const street = fromStreet.checked;
+    if (street && !pick) { note.textContent = 'Pick a street to copy.'; return; }
+    if (quotaFull(me)) { note.textContent = `You have ${quotaWords(me)}. Archive one to make another.`; return; }
+    const name = title.value.trim();
+    const why = titleRefusal(name);
+    if (why) { note.textContent = why; return; }
+    try {
+      // The site makes the map (its id, hub 899 named after it) and, from a street, the copy.
+      const zone = await api.create(street ? { title: name, fork: pick.tsid } : { title: name });
+      if (!zone?.id) throw new Error('The map was not made. Try again in a moment.');
+      dialog.close();
+      await refresh();
+      await ctx.openDraft(zone.id, zone.streets?.[0]?.key || '');
+      if (street) say(`${name} is made from a copy of ${pick.label}. It saves as you go.`);
+      else { say(`${name} is made. Pick a template for its first street.`); ctx.newStreet(); }
+    } catch (err) { note.textContent = err?.message || 'That did not work.'; }
+  });
+
+  function open({ tsid = '', label = '' } = {}) {
+    title.value = '';
+    delete title.dataset.touched;
+    search.value = '';
+    note.textContent = quotaFull(me) ? `You have ${quotaWords(me)}. Archive one to make another.` : '';
+    fromStreet.checked = Boolean(tsid);
+    fromTemplate.checked = !tsid;
+    choose(tsid ? { tsid, label } : null);
+    showPart();
+    dialog.showModal();
+    title.focus();
+  }
+  newMapBtn.addEventListener('click', () => open());
+
+  /** The draft on screen changed: Archive shows for an open map. */
+  function onDraft() {
+    archiveBtn.hidden = !ctx.session();
+    renameBtn.hidden = !ctx.session();
+  }
+  drawQuota();
+  return {
+    refresh,
+    onDraft,
+    open,
+    me: () => me,
+    dialog,
+  };
+}

@@ -13,6 +13,9 @@
  * (notice board notes and reports): saves, characters,
  * profiles, buddies, the ledger tables, signups, ...), their mail_sends rows (by email hash),
  * their posts and postmeta, usermeta, the users, and the sign-ups held for their addresses.
+ * Community map drafts (groddle_builder_drafts.owner_id) go with every revision of them
+ * (groddle_builder_revisions, keyed only by draft_id), revisions first: by the drafts they own and
+ * by the player draft id m<user id>-<hex>, so revisions an earlier pass left are found too.
  *
  * The kept chat history is keyed the same way and found the same way: groddle_chat_lines.author_id,
  * groddle_im_lines.a_id, b_id and from_id (CHAT_HISTORY_COLUMNS, pinned by tests/online-smoke.test.js).
@@ -48,6 +51,19 @@ export const CHAT_HISTORY_COLUMNS = Object.freeze([
   ['wp_groddle_im_lines', 'b_id'],
   ['wp_groddle_im_lines', 'from_id'],
 ]);
+
+/** A player's community map drafts (site src/PlayerMaps.php, BuilderStore owner_id; ids m<user id>-<6 hex>). */
+export const BUILDER_DRAFTS = Object.freeze(['wp_groddle_builder_drafts', 'owner_id']);
+export const BUILDER_REVISIONS = 'wp_groddle_builder_revisions';
+
+/** Only when the site has owner_id on its drafts (schema 0.5.68 on; older sites have no player maps). */
+const hasPlayerMaps = (cols) => cols.some(([t, c]) => t === BUILDER_DRAFTS[0] && c === BUILDER_DRAFTS[1]);
+
+/** The WHERE for a throwaway's map revisions: by the drafts they own, or by the player draft id. */
+const builderRevisionsWhere = (ids) => {
+  const list = ids.join(',');
+  return `draft_id IN (SELECT id FROM (SELECT id FROM ${BUILDER_DRAFTS[0]} WHERE owner_id IN (${list})) d) OR ${ids.map((id) => `draft_id LIKE 'm${id}-%'`).join(' OR ')}`;
+};
 
 /** The domain each mode's throwaways use (local: Mailpit shows them; live: never delivered). */
 export const DOMAINS = { local: 'groddle.localhost', live: 'example.com' };
@@ -126,7 +142,14 @@ export function cleanupStatements({ ids, emails, cols, like, minId }) {
     const list = ids.join(',');
     out.push(`DELETE m FROM wp_groddle_ticket_messages m JOIN wp_groddle_tickets t ON t.id = m.ticket_id WHERE t.player_user_id IN (${list});`);
     out.push(`DELETE r FROM wp_groddle_ticket_message_reactions r JOIN wp_groddle_tickets t ON t.id = r.ticket_id WHERE t.player_user_id IN (${list});`);
-    for (const [t, c] of cols) out.push(`DELETE FROM ${t} WHERE ${c} IN (${list});`);
+    if (hasPlayerMaps(cols)) {
+      out.push(`DELETE FROM ${BUILDER_REVISIONS} WHERE ${builderRevisionsWhere(ids)};`);
+      out.push(`DELETE FROM ${BUILDER_DRAFTS[0]} WHERE ${BUILDER_DRAFTS[1]} IN (${list});`);
+    }
+    for (const [t, c] of cols) {
+      if (t === BUILDER_DRAFTS[0] && c === BUILDER_DRAFTS[1]) continue; // above, after its revisions
+      out.push(`DELETE FROM ${t} WHERE ${c} IN (${list});`);
+    }
     if (emails.length) out.push(`DELETE FROM wp_groddle_mail_sends WHERE email_hash IN (${emails.map((e) => sqlString(emailHash(e))).join(',')});`);
     out.push(`DELETE FROM wp_postmeta WHERE post_id IN (SELECT ID FROM (SELECT ID FROM wp_posts WHERE post_author IN (${list})) p);`);
     out.push(`DELETE FROM wp_posts WHERE post_author IN (${list});`);
@@ -147,6 +170,7 @@ export function leftoverQueries({ ids, emails, cols, like }) {
     assertIds(ids);
     const list = ids.join(',');
     for (const [t, c] of cols) out.push([`${t}.${c}`, `SELECT COUNT(*) FROM ${t} WHERE ${c} IN (${list})`]);
+    if (hasPlayerMaps(cols)) out.push(['builderRevisions', `SELECT COUNT(*) FROM ${BUILDER_REVISIONS} WHERE ${builderRevisionsWhere(ids)}`]);
     out.push(['usersById', `SELECT COUNT(*) FROM wp_users WHERE ID IN (${list})`]);
     out.push(['usermeta', `SELECT COUNT(*) FROM wp_usermeta WHERE user_id IN (${list})`]);
     out.push(['posts', `SELECT COUNT(*) FROM wp_posts WHERE post_author IN (${list})`]);

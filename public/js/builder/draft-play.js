@@ -19,16 +19,27 @@
  * refusal (signed out, not an administrator, no such draft, the builder off) says "That draft is
  * not available." and the game starts on its usual street. A small banner names the draft and its
  * rev, with a link back to the builder.
+ *
+ * COMMUNITY MAPS phase A (research/coverage/community-maps-plan-2026-11-29.md 2.6): a player's own
+ * map draft plays the same way at /play/?mapdraft=<id>&street=<key>[&streetx=&streety=], from
+ * GET groddle/v1/maps/drafts/<id>/play (the owner's session only; the same bundle shape as the
+ * admin one, with `art` and `edits` always empty, and both ignored here even if sent: a player's
+ * map never changes a shipped street or draws art outside the library). It is solo only, always a
+ * practice copy with a fresh store each time (practice-mode.js), its travel sealed to its own
+ * streets (js/community-map.js, features/community-map-feature.js), and its banner reads
+ * "Your map: <title> (rev N)" with a link back to the map maker (/maps/make/?draft=<id>).
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { streetWithEdits, editsOn } from './zone.js?v=ce289eb1';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=9ab36ba7';
-import { createBuilderApi } from './api.js?v=9560d68f';
+import { createBuilderApi } from './api.js?v=60c5fe32';
 import { installNewArt } from './new-art.js?v=29f0b13e';
 import { loadDecoManifest } from '../street-render.js?v=6b0c2b7b';
 import * as textureUrls from '../textures.js?v=645f0344';
+import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
+export const MAP_REFUSED = 'That map is not available.';
 
 /** PURE: the play-test a page address asks for, or null. */
 export function draftParams(search) {
@@ -36,6 +47,30 @@ export function draftParams(search) {
   if (!p.has('draft')) return null;
   const draft = p.get('draft') || '';
   return { draft: /^[a-z][a-z0-9-]{2,47}$/.test(draft) ? draft : '', street: p.get('street') || '' };
+}
+
+/** PURE: a player's map play-test an address asks for (?mapdraft=), or null. A ?draft= wins. */
+export function mapDraftParams(search) {
+  const p = search instanceof URLSearchParams ? search : new URLSearchParams(String(search || ''));
+  if (p.has('draft') || !p.has('mapdraft')) return null;
+  const draft = p.get('mapdraft') || '';
+  return { kind: 'map', draft: /^[a-z][a-z0-9-]{2,47}$/.test(draft) ? draft : '', street: p.get('street') || '' };
+}
+
+/** PURE: the map maker's address for a player's draft (the banner's way back). */
+export function mapMakerUrl(draft) {
+  return `/maps/make/?draft=${encodeURIComponent(draft)}`;
+}
+
+/** A player's play route only (groddle/v1/maps/drafts/<id>/play), with the session's REST nonce. */
+export function createMapPlayApi(opts) {
+  const api = createBuilderApi(opts);
+  return { play: (id) => api.call(`maps/drafts/${encodeURIComponent(id)}/play`) };
+}
+
+/** PURE: the banner's words for a player's map. */
+export function mapBannerWords({ title, rev }) {
+  return `Your map: ${title} (rev ${rev})`;
 }
 
 /** PURE: the builder's address for a draft street (the banner's way back). */
@@ -53,27 +88,35 @@ export function bannerWords({ label, rev }) {
  * @param {URLSearchParams|string} search
  * @param {{ mode?: string, api?: object }} [opts]
  */
-export async function startDraftPlay(search, { mode = 'solo', api = createBuilderApi() } = {}) {
-  const want = draftParams(search);
+export async function startDraftPlay(search, { mode = 'solo', api = null } = {}) {
+  const want = draftParams(search) || mapDraftParams(search);
   if (!want) return null;
-  if (mode === 'multiplayer' || !want.draft) return { refused: DRAFT_REFUSED };
+  const map = want.kind === 'map';
+  const refused = map ? MAP_REFUSED : DRAFT_REFUSED;
+  if (mode === 'multiplayer' || !want.draft) return { refused };
   let bundle;
   try {
-    bundle = await api.play(want.draft);
+    bundle = await (api || (map ? createMapPlayApi() : createBuilderApi())).play(want.draft);
   } catch {
-    return { refused: DRAFT_REFUSED };
+    return { refused };
   }
   const keys = bundle?.keys || {};
   const streets = bundle?.streets || {};
   const tsids = registerDraftStreets(bundle?.index || {}, streets);
-  if (!tsids.length) return { refused: DRAFT_REFUSED };
-  await applyZoneEdits(bundle?.edits);
-  await useDraftArt(bundle?.art);
+  if (!tsids.length) return { refused };
+  // A player's map changes no shipped street and draws no art outside the library.
+  if (!map) {
+    await applyZoneEdits(bundle?.edits);
+    await useDraftArt(bundle?.art);
+  }
   const eco = getStreetEcologyCatalog();
   setStreetEcologyCatalog({ ...eco, streets: { ...(eco?.streets || {}), ...(bundle.ecology || {}) } });
   const key = want.street && keys[want.street] ? want.street : Object.keys(keys)[0];
   const tsid = keys[key] || tsids[0];
-  return { id: want.draft, rev: bundle.draft?.rev ?? 0, tsid, key, label: streets[tsid]?.label || tsid, title: bundle.draft?.title || want.draft };
+  const info = { id: want.draft, rev: bundle.draft?.rev ?? 0, tsid, key, label: streets[tsid]?.label || tsid, title: bundle.draft?.title || want.draft };
+  if (!map) return info;
+  setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back: mapMakerUrl(info.id) });
+  return { ...info, kind: 'map' };
 }
 
 /**
@@ -128,12 +171,19 @@ export function showDraftBanner(doc, info) {
     'white-space:nowrap',
   ].join(';');
   const words = doc.createElement('span');
-  words.textContent = info.refused ? info.refused : bannerWords(info);
+  const map = info.kind === 'map';
+  words.textContent = info.refused ? info.refused : map ? mapBannerWords(info) : bannerWords(info);
   note.append(words);
   if (!info.refused) {
+    if (map) {
+      const dot = doc.createElement('span');
+      dot.textContent = '·';
+      dot.setAttribute('aria-hidden', 'true');
+      note.append(dot);
+    }
     const back = doc.createElement('a');
-    back.href = builderUrl(info.id, info.key);
-    back.textContent = 'Back to the builder';
+    back.href = map ? mapMakerUrl(info.id) : builderUrl(info.id, info.key);
+    back.textContent = map ? 'Back to the map maker' : 'Back to the builder';
     back.style.cssText = 'color:#ffe7a0;text-decoration:underline';
     note.append(back);
   }
