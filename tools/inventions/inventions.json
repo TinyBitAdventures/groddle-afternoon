@@ -5627,7 +5627,7 @@
   },
   {
    "id": "quarter-house-lines",
-   "title": "A claimed quarter lot's house has its style's porches, steps and branches to stand on (and to set things on where the source line holds items), as on the owner's home street",
+   "title": "A claimed quarter lot stands the lines of its own house: a chassis house's porches, steps and branches (and things set on them where the source line holds items), as on the home street; a door-deco house adds none",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -5640,8 +5640,8 @@
      "symbol": "houseLines"
     }
    ],
-   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. The remake draws the owner's house on the lot and gives it the chassis style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street. Waiting on a call since the landing: #775 (Austin, Calls 28 Nov) has a claimed lot keep its own deco house, which has no chassis, so lotHouseLines adds nothing on a quarter lot until Austin picks deco lines or the owner's house.",
-   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too",
+   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. A claimed lot keeps its own house (#775, as Glitch's inc_pols.js 65-123) and stands that same house's lines (quarter-feature.js lotHouse gives the picture and the lines one value): a lot laid with a chassis house gets the style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street; a door-deco house (every lot on every block today, Tiny Speck's meadow houses) adds none.",
+   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too; (#775) a claimed lot keeps its own house",
    "rows": []
   },
   {

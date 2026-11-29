@@ -30,8 +30,8 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=645f0344';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { houseLines } from '../home-house.js?v=bb25d579';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=34542f0b';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=bb25d579';
+import { STREET_GROUND_Y, homesFeature, houseContainer } from './homes-feature.js?v=34542f0b';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9caae575';
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
@@ -62,17 +62,36 @@ const REFRESH_GAP_MS = 1500;
 let slice = normalizeQuarterSlice(null);
 
 /**
- * #790 (round 2): a claimed lot's house stands its style's lines on the block, as on the owner's home
- * street (home-house.js houseLines, the source's chassis plats). Our reading (inventions:
- * quarter-house-lines): the quarter templates are lost (js/quarter.js), so nothing says how a POL house
- * on a quarter street stood; the remake draws the owner's house there, and its porches, steps and
- * branches take players (and things let go over a line that holds items) as at home.
+ * #775 + #790 (round 2): a claimed lot keeps its own house (Glitch's quarter.js create_pols_from_markers
+ * 91-113 made each lot's house from its marker; buying it, inc_pols.js pols_buyHouse / pols_setOwner
+ * 65-123, changed only its owner), and it stands the lines of that same house, never the owner's
+ * home-street house. lotView draws the house lotHouse gives and takes its lines from the same value,
+ * so what a player sees and what holds them can't differ. A chassis house brings its style's plats
+ * (home-house.js houseLines: items/catalog_furniture.js furniture_chassis 3334-3523; the Frog, Creepy,
+ * Firebog, Whimsy, Shipwreck and Bone houses have lines), holding players and, where the source says,
+ * things let go over them, as on the home street. A door-deco house is no chassis and adds none.
+ * Our reading (inventions: quarter-house-lines): the quarter templates are lost (js/quarter.js).
  */
 export const QUARTER_HOUSE_LINE_PREFIX = 'quarter-house-';
 
-/** PURE: the lines of lot `spot`'s house ({ lot, x, y } in the street's screen space: x - bounds.l, y - bounds.t). */
-export function lotHouseLines(spot, house) {
-  return houseLines(house, spot.x, spot.y, { prefix: `${QUARTER_HOUSE_LINE_PREFIX}${spot.lot}-` });
+/**
+ * PURE: the house lot `spot` draws, its own: { sprite, house }. A lot laid with a chassis house
+ * (`spot.house`: { chassis, config, facingRight }, a home-house.js style) draws that chassis; any
+ * other lot draws its door deco (`spot.sprite`; house null). Every block today lays Tiny Speck's
+ * meadow door decos (pol_ext_meadow), so no quarter lot has house lines yet.
+ */
+export function lotHouse(spot) {
+  const h = spot?.house;
+  const house = h && typeof h === 'object' && HOUSE_STYLES[h.chassis]
+    ? { chassis: h.chassis, config: h.config && typeof h.config === 'object' ? h.config : {}, facingRight: h.facingRight === true }
+    : null;
+  return { sprite: spot?.sprite || '', house };
+}
+
+/** PURE: the lines of the house lot `spot` draws (lotHouse), from its foot ({ lot, x, y } in the street's screen space: x - bounds.l, y - bounds.t). */
+export function lotHouseLines(spot, own = lotHouse(spot)) {
+  if (!own.house) return [];
+  return houseLines(own.house, spot.x, spot.y, { prefix: `${QUARTER_HOUSE_LINE_PREFIX}${spot.lot}-` });
 }
 
 /** The claimed lots' house lines now in the street's lines (engine.platforms), replaced on every draw. */
@@ -184,21 +203,34 @@ function lotView(engine, at) {
   const B = engine.street?.bounds || { l: 0, t: 0 };
   const spot = { ...at, x: at.x - B.l, y: at.y - B.t };
   const row = lots.get(spot.lot) || null;
-  const tex = textureFromUrl(lotArt(spot, row));
-  const art = new PIXI.Sprite(tex);
-  anchorBottomCentre(art, 'deco');
-  const fit = () => {
-    if (art.destroyed) return;
-    art.width = spot.w;
-    art.height = spot.h;
-  };
-  fit();
-  if (!isLoaded(tex.source)) onLoaded(tex.source, fit);
-  art._worldHitW = spot.w;
-  art._worldHitH = spot.h;
-  art.roundPixels = true;
+  // One value for the picture and the lines (#775, #790).
+  const own = lotHouse(spot);
+  let art;
+  let top = spot.h;
+  if (own.house) {
+    art = houseContainer(PIXI, own.house);
+    const b = houseLot(own.house.chassis, own.house.config, own.house.facingRight).bounds;
+    top = Math.round(-b.t);
+    art._worldHitW = Math.round(b.w);
+    art._worldHitH = top;
+  } else {
+    const tex = textureFromUrl(lotArt(spot, row));
+    art = new PIXI.Sprite(tex);
+    anchorBottomCentre(art, 'deco');
+    const fit = () => {
+      if (art.destroyed) return;
+      art.width = spot.w;
+      art.height = spot.h;
+    };
+    fit();
+    if (!isLoaded(tex.source)) onLoaded(tex.source, fit);
+    art._worldHitW = spot.w;
+    art._worldHitH = spot.h;
+    art.roundPixels = true;
+  }
+  if (row) houseLinesNow.push(...lotHouseLines(spot, own));
   const plateX = spot.x;
-  const plateY = spot.y - spot.h - 4;
+  const plateY = spot.y - top - 4;
   art.x = spot.x;
   art.y = spot.y;
   art.zIndex = HOUSE_Z;

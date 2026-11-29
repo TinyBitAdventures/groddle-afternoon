@@ -21,7 +21,7 @@ import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/j
 import { normalizeGroundStack } from '../public/js/drops-mp.js?v=8a869bed';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=1f3a7f5a';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=0a1f3b8f';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=4d9ce4d3';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -72,12 +72,13 @@ describe('#790 things let go over a house porch rest on it, as in Glitch', () =>
     assert.match(php, /'y' => \(int\) \$r\['y'\]/);
   });
 
-  it('on a quarter lot too: a stack let go over the Firebog porch rests on it', () => {
+  it('on a quarter lot whose own house is a Firebog House too: a stack let go over its porch rests on it', () => {
     const block = JSON.parse(readFileSync(join(root, `public/assets/streets/${QUARTER_TSID}.json`), 'utf8'));
     const at = block.quarter.lots[0];
-    const spot = { lot: at.lot, x: at.x - block.bounds.l, y: at.y - block.bounds.t };
-    const lines = [...platformsScreen(block), ...lotHouseLines(spot, FIREBOG)];
-    const porch = lotHouseLines(spot, FIREBOG)[1];
+    // #775: a lot's lines are its own house's (no block lays a chassis house yet: quarter-house-lines-790).
+    const spot = { lot: at.lot, x: at.x - block.bounds.l, y: at.y - block.bounds.t, house: FIREBOG };
+    const lines = [...platformsScreen(block), ...lotHouseLines(spot)];
+    const porch = lotHouseLines(spot)[1];
     assert.ok(Math.abs(stackRestY(lines, porch.x1 + 10, spot.y - 150) - (spot.y - 135)) <= 2);
   });
 });
