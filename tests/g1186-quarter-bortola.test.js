@@ -40,11 +40,11 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=1f3a7f5a';
-import { doorSaleArt } from '../public/js/door-sign-art.js?v=69daffff';
+} from '../public/js/quarter.js?v=04d2ab53';
+import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { addQuarterBoard } from '../public/js/street-render.js?v=c2afa669';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=eec449a8';
+import { addQuarterBoard } from '../public/js/street-render.js?v=6b0c2b7b';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3c35782c';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -63,7 +63,7 @@ const sign = parent.signposts.find((p) => p.id === QUARTER_PARENT_SIGN_ID);
 
 describe('Mien Evoke Quarter: one more entry in the quarters list', () => {
   it('its parent street, hub, block and lots: Glitch\'s names, 1105 to 1195', () => {
-    assert.deepEqual(QUARTERS.map((q) => q.name), ['Marylpole Mount Quarter', 'Mien Evoke Quarter']);
+    assert.deepEqual(QUARTERS.filter((q) => q.style === 'normal').map((q) => q.name), ['Marylpole Mount Quarter', 'Mien Evoke Quarter']);
     assert.equal(ME.parent, MIEN_EVOKE);
     assert.equal(parent.label, 'Mien Evoke');
     assert.equal(parent.hubId, '75');

@@ -33,9 +33,9 @@ import {
   towerFloorFor,
   towerFloorLayout,
   towerForLobby,
-} from '../public/js/tower-floors.js?v=91217aeb';
-import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=2613cfb3';
-import { FEATURES } from '../public/js/features/index.js?v=4ade5ab6';
+} from '../public/js/tower-floors.js?v=b557c9ec';
+import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=37cc444b';
+import { FEATURES } from '../public/js/features/index.js?v=56e32378';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -93,11 +93,13 @@ describe('tower floors: street JSON', () => {
     for (const f of BUILT) {
       const s = street(f.tsid);
       const doors = Number(s.why.hallDoors.split(' ')[0]);
-      assert.match(s.why.layout, /^panorama: /, f.label);
+      // A reopened floor (apartments) is the clean live hall; its panorama is cited as its abandoned state.
+      assert.match(s.why.layout, s.quarter ? /^live hall: Louise Pasture Villa.*; its 2012 abandoned state is the panorama: / : /^panorama: /, f.label);
       assert.match(s.why.layout, new RegExp(pictures[f.source][0]));
       assert.match(s.why.layout, new RegExp(`plate ${f.n}\\)|post 48540615574`), f.label);
-      assert.equal(doors, pictures[f.source][1], f.label);
-      assert.equal(doors, towerFloorLayout(f).bays.filter(([, , k]) => k === 'door').length);
+      // A reopened floor (apartments) has the live hall's eight doors; its panorama's count is cited.
+      assert.equal(doors, s.quarter ? 8 : pictures[f.source][1], f.label);
+      assert.ok(s.why.hallDoors.includes(String(towerFloorLayout(f).bays.filter(([, , k]) => k === 'door').length)));
       assert.ok(!s.source.includes(TOWER_DEFAULT_NOTE) && !JSON.stringify(s.why).includes(TOWER_DEFAULT_NOTE), f.label);
       assert.equal(s.internalLabel, `Abandoned ${f.label}`);
     }
@@ -163,6 +165,12 @@ describe('tower floors: street JSON', () => {
     for (const f of BUILT) {
       for (const layer of street(f.tsid).layers) {
         for (const d of layer.decos) {
+          // An apartment door's For Sale plaque and digits are door-signs' and door-plates' files (`src`).
+          if (d.src) {
+            assert.match(d.src, /^assets\/decos\/door-(signs|plates)\//, `${f.label}: ${d.id}`);
+            assert.ok(existsSync(join(pub, d.src)), `${f.label}: ${d.src}`);
+            continue;
+          }
           assert.ok(manifest.has(d.sprite), `${f.label}: ${d.sprite} in the deco manifest`);
           assert.ok(existsSync(join(pub, 'assets/decos/groddle', `${d.sprite}.webp`)), `${f.label}: ${d.sprite}`);
         }

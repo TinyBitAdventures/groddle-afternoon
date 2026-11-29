@@ -41,9 +41,9 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=e6c8d55f';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=da386765';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=820b7760';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=a8046411';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=e4706e41';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=cf2fdb27';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=735fdab1';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=a4734864';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=13a3faf1';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=c5c2711c';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';

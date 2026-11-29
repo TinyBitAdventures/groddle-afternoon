@@ -14,7 +14,9 @@
  *   (Hauki Seeks Manor, floor 3, at the lift); a lobby's lift arms lead to each floor.
  */
 
-import { TOWER_FLOOR_BOUNDS, TOWER_LIFT, TOWER_LIFT_PLATE, towerFloorEcology, towerFloorFor, towerFloorLayout } from '../tower-floors.js?v=91217aeb';
+import { TOWER_FLOOR_BOUNDS, TOWER_LIFT, TOWER_LIFT_PLATE, towerFloorEcology, towerFloorFor, towerFloorLayout, towerForLobby } from '../tower-floors.js?v=b557c9ec';
+import { QUARTERS } from '../quarter.js?v=04d2ab53';
+import { SOUND_FILES } from '../sound-keys.js?v=18f9fb9d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const TOWER_FLOORS_FEATURE_ID = 'tower-floors';
@@ -59,8 +61,30 @@ function drawPlate(engine, floor, street) {
   engine.setData('abandonedFloorLayout', towerFloorLayout(floor)?.status || '');
 }
 
+/** The tower a lobby or floor is in (either tsid prefix), when it is reopened as apartments (js/quarter.js), else null. */
+function apartmentTowerOf(tsid) {
+  const tower = towerFloorFor(tsid)?.tower || towerForLobby(tsid);
+  return tower && QUARTERS.some((q) => q.style === 'apartment' && q.tower === tower.id) ? tower : null;
+}
+
+/**
+ * The lift's music: a move between the lobby and the floors of an apartment tower (or floor to
+ * floor) plays ELEVATOR_MUSIC over the loading card, as Glitch's apartment quarters did
+ * (groups/quarter.js getConnectionData 765, getExitConnectionData 777: loading_music only for style
+ * 'apartment'); the abandoned towers' lifts play none. A file, or null.
+ */
+export function towerLoadingMusic(fromTsid, toTsid) {
+  const tower = apartmentTowerOf(fromTsid);
+  if (!tower || apartmentTowerOf(toTsid) !== tower || String(fromTsid).slice(1) === String(toTsid).slice(1)) return null;
+  return SOUND_FILES.ELEVATOR_MUSIC || null;
+}
+
 export const towerFloorsFeature = {
   id: TOWER_FLOORS_FEATURE_ID,
+
+  loadingMusic(fromTsid, toTsid) {
+    return towerLoadingMusic(fromTsid, toTsid);
+  },
 
   ecologyOverride(street) {
     return towerFloorEcology(street?.tsid);

@@ -127,7 +127,7 @@ import {
 } from '../quest-instance.js?v=dc74ba84';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';
 import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=f37a25ba';
-import * as kit from '../quest-rooms/kit.js?v=860292b5';
+import * as kit from '../quest-rooms/kit.js?v=fb45aa40';
 import { locationEventsApi } from './location-events-feature.js?v=1c5b6340';
 import {
   acceptOffer,
@@ -142,10 +142,10 @@ import {
 import { parseQuestConversation } from '../quests.js?v=bcf79a7d';
 import { getQuestCatalog } from '../content-catalogs.js?v=c85843fc';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { runStreetTransition } from '../screen-fx.js?v=4b384615';
+import { runStreetTransition } from '../screen-fx.js?v=51bd1c93';
 import { tripSound } from '../street-trip.js?v=04c3258c';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=ed11df50';
-import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=a3e7d2c0';
+import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=09ce5a34';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=586e66f6';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=4d75aec0';
@@ -211,25 +211,25 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=0e0323f3'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=be991898'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=4aa33792'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=4e072e26'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=12a74678'),
   kids_room: () => import('../quest-rooms/kids-room.js?v=1e077113'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=d173ba3f'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=c182021e'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=bc500d04'),
-  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=665d1e45'),
-  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=3608d75b'),
-  an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=1bc30bfd'),
-  being_watched: () => import('../quest-rooms/being-watched.js?v=8a01495d'),
-  back_alley: () => import('../quest-rooms/back-alley.js?v=699e313e'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=92cb4325'),
-  light_perspective: () => import('../quest-rooms/light-perspective.js?v=57f1b6cb'),
-  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=57f7e6fb'),
-  operation_grow: () => import('../quest-rooms/operation-grow.js?v=ed0f15aa'),
+  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=c2bffc5a'),
+  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=7507138f'),
+  an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=2ae8e686'),
+  being_watched: () => import('../quest-rooms/being-watched.js?v=59132c7c'),
+  back_alley: () => import('../quest-rooms/back-alley.js?v=2849fb9f'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=cac2eec1'),
+  light_perspective: () => import('../quest-rooms/light-perspective.js?v=e5c3cbfb'),
+  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=7488fc32'),
+  operation_grow: () => import('../quest-rooms/operation-grow.js?v=cb9917e2'),
   gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=2e416461'),
-  mental_block: () => import('../quest-rooms/mental-block.js?v=b2b17537'),
+  mental_block: () => import('../quest-rooms/mental-block.js?v=93ef5ebc'),
   penalty: () => import('../quest-rooms/penalty.js?v=472a1816'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=45e4214a'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=31ccf3ac'),

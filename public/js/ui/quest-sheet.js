@@ -33,7 +33,7 @@
  */
 
 import { escapeText, CHEVRON_ICON } from './verb-menu.js?v=1ad4f969';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=0266831a';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=ca29622c';
 import { focusWorld } from './focus-return.js?v=da190597';
 
 export const QUEST_TABS = Object.freeze(['active', 'offered', 'done']);

@@ -108,7 +108,7 @@
  */
 
 import { createMinnAccount } from '../minn-account.js?v=22014c55';
-import { runStreetTransition } from '../screen-fx.js?v=4b384615';
+import { runStreetTransition } from '../screen-fx.js?v=51bd1c93';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=32c56cc0';
@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5568b
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=bea39213';
-import { butlerApi } from './butler-feature.js?v=5c82f573';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=e487f829';
+import { butlerApi } from './butler-feature.js?v=686d7580';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=5892fc95';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=ed11df50';
@@ -386,7 +386,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, door = false } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, door = false, through = '' } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -394,7 +394,7 @@ function createSession(engine, client) {
     }
     if (busy) return false;
     if (!random && Number(ownerId) === me()) {
-      engine.homeTravel?.(room === 'interior' ? 'teleport-inside' : 'teleport');
+      engine.homeTravel?.(room === 'interior' ? 'teleport-inside' : 'teleport', through ? { door: through } : {});
       return true;
     }
     // #770 review: no visiting someone else's home during the tutorial (newxp homeTripGate with
@@ -433,24 +433,24 @@ function createSession(engine, client) {
       engine.achievement?.('teleportation_others:summonee', 1);
       return true;
     }
-    await show('street');
+    await show('street', { through });
     if (view.random) engine.achievement?.(`visit_random:${view.owner.id}`, 1);
     notice(T.visited(visit.name), 3200);
     return true;
   }
 
   /** The visit scene for a room, through the loading card. */
-  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null } = {}) {
+  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null, through = '' } = {}) {
     if (!visit) return;
     showing += 1;
     try {
-      await showScene(room, { arrive, floor, via, at, doorX });
+      await showScene(room, { arrive, floor, via, at, doorX, through });
     } finally {
       showing -= 1;
     }
   }
 
-  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false }) {
+  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '' }) {
     const built = visitorHomeScene(engine, visit.view, room, { returnLabel: wayOutOf(visit.returnTo).label, floor, via, doorX });
     const tower = room === 'tower' ? visitorHomeState(visit.view).tower : null;
     const stop = tower ? elevatorStops(tower).find((row) => row.index === built.floor) : null;
@@ -519,7 +519,8 @@ function createSession(engine, client) {
         fromHub: from.hub,
         toLabel: label,
         toHub: 'Homes',
-        pol: { type: room === 'street' ? 'exterior' : 'interior', ownerName: visit.name, ...(seen ? { visit: seen } : {}) },
+        // `through`: a Quarter lot's front or an apartment door the visit came by (features/quarter-feature.js).
+        pol: { type: room === 'street' ? 'exterior' : 'interior', ownerName: visit.name, ...(seen ? { visit: seen } : {}), ...(through ? { door: through } : {}) },
         onMid: setup,
       });
     }
@@ -2180,9 +2181,9 @@ export const neighboursMpFeature = {
     return session && engine?.mode === 'multiplayer' ? true : null;
   },
 
-  visitHome(id, name, engine) {
+  visitHome(id, name, engine, { door = '' } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitHome(id, { name: String(name || '') });
+    session.visitHome(id, { name: String(name || ''), through: String(door || '') });
     return true;
   },
 

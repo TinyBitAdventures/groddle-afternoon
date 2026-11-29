@@ -55,7 +55,7 @@ import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveT
 import { draggedStack, takeDragged } from '../drag-stack.js?v=1f5dc05e';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ef57f999';
-import { homesFeature } from './homes-feature.js?v=e487f829';
+import { homesFeature } from './homes-feature.js?v=5892fc95';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
 import {
   SDB_PRICE_MAX,
@@ -92,7 +92,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=f7f5ddc5';
+} from '../ui/storage-windows.js?v=885503eb';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b37c63e0';
 import { anchorBottomCentre } from '../sprite-feet.js?v=532ee1e2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';

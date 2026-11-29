@@ -5,13 +5,13 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=71bc47ff';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=100f3193';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4ade5ab6';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=56e32378';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=dd94cb75';
 import { createVogOverlay } from './js/vog-overlay.js?v=02f04426';
-import { createPromptStack } from './js/prompt-stack.js?v=6210067d';
+import { createPromptStack } from './js/prompt-stack.js?v=207f79d8';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=116ecc96';
 import {
@@ -147,7 +147,7 @@ import {
 } from './js/legalize-it.js?v=9baffd9d';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=ea6921ff';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=48c81480';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=5fa9e92d';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -754,7 +754,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=da718ca8';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1b6372c7';
 import { bootHouseFile } from './js/house-file-loader.js?v=d631815c';
 import {
   ladderTopDeck,
@@ -790,7 +790,7 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=c2afa669';
+} from './js/street-render.js?v=6b0c2b7b';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -882,7 +882,7 @@ import {
   streetCardUp,
   STREET_CARD_UP,
   POL_OWNER_SIZE,
-} from './js/screen-fx.js?v=4b384615';
+} from './js/screen-fx.js?v=51bd1c93';
 import { momentMoreText } from './js/ui/moment-card.js?v=b383144f';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=8f2479a3';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -892,13 +892,13 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
-import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=faab9586';
+import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=18723794';
 import './js/classic/classic-zoom.js?v=06ed9094';
 import { mountImaginationHub } from './js/ui/imagination-hub.js?v=6928c5b7';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=a3e7d2c0';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=09ce5a34';
 import {
   planTravel,
   listMapDestinations,
@@ -1141,11 +1141,11 @@ import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=f505a3d4';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=34f36d77';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=ce5eacc7';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=56d3f584';
+import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=94d95a62';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1160,15 +1160,15 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=d7c296c6';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=25697b7e';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=a525c56f';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=3082f64a';
 import { bindChatLinks } from './js/chat-links.js?v=b717fac7';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=5efb38c6';
-import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=26a25738';
+import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=1a7d92aa';
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
-import { createQuestTracker } from './js/ui/quest-tracker.js?v=f5f9ee07';
-import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=0266831a';
+import { createQuestTracker } from './js/ui/quest-tracker.js?v=a1820a81';
+import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=ca29622c';
 import { bindCountField, countKeyValue, countStepMarkup, createCountChooser, focusedCountField, heldPress, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=75f69512';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setVerbMenuIcon, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=1ad4f969';
@@ -1182,12 +1182,12 @@ import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } 
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
-import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=00e2eb03';
+import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=80e08dcc';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=4b04c309';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=f14e1cff';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=c4b7a098';
 import * as textureUrls from './js/textures.js?v=645f0344';
@@ -1214,7 +1214,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=57c5b253';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=fed2f161';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=532ee1e2';
@@ -15828,8 +15828,9 @@ const engine = {
    * Slash commands (features/slash-commands-feature.js, main.js doChatCommand /home, /house, /leave):
    * the Home panel's own travel. 'teleport' | 'teleport-inside' | 'inside' | 'outside' | 'return'.
    */
-  homeTravel(action) {
-    if (action === 'teleport' || action === 'teleport-inside') return teleportHome({ room: action === 'teleport-inside' ? 'interior' : 'street' });
+  homeTravel(action, { door = '' } = {}) {
+    // `door`: through a Quarter lot's front or an apartment door (features/quarter-feature.js), named on the home card.
+    if (action === 'teleport' || action === 'teleport-inside') return teleportHome({ room: action === 'teleport-inside' ? 'interior' : 'street', door });
     if (action === 'inside' || action === 'outside') return switchHomeRoom(action === 'inside' ? 'interior' : 'street');
     if (action === 'return') return returnFromHome();
     return Promise.resolve(false);
@@ -27883,7 +27884,7 @@ function instanceSourceHere(here) {
   return back?.tsid ? { tsid: back.tsid, x: back.x, y: back.y } : here;
 }
 
-async function teleportHome({ room = 'street' } = {}) {
+async function teleportHome({ room = 'street', door = '' } = {}) {
   if (!homeState.owned) {
     openHomePanel();
     return { ok: false, reason: 'not_owned' };
@@ -27919,7 +27920,7 @@ async function teleportHome({ room = 'street' } = {}) {
     fromLabel: source.label,
     fromHub: source.hubName,
     toLabel: homeState.room === 'interior' ? 'Your House' : 'Your Home Street',
-    pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior' },
+    pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}) },
     toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
@@ -28647,6 +28648,12 @@ async function travelTo(toTsid, meta = {}) {
   const arrive = meta.arrive && Number.isFinite(meta.arrive.x) && Number.isFinite(meta.arrive.y)
     ? { spawnX: meta.arrive.x, spawnY: meta.arrive.y, ...(STUCK_ARRIVAL_WAYS.includes(meta.via) ? { arrivalBy: meta.via } : {}) }
     : {};
+  // A trip's loading music (features' loadingMusic: an apartment tower's lift plays ELEVATOR_MUSIC,
+  // groups/quarter.js getConnectionData 765 / getExitConnectionData 777), looped from the trip's start
+  // and faded at its end (NetController.as 1413-1419, NCMsgHandler.as 692-695).
+  const loadingMusic = features.query('loadingMusic', currentStreetTsid, plan.toTsid, engine);
+  const stopLoadingMusic = loadingMusic ? engine.playCue(loadingMusic, { loop: true, volume: 0.5 }) : null;
+  if (loadingMusic) setCanvasData('loadingMusic', loadingMusic);
   try {
     await enterStreetWithTransition(plan.toTsid, arrive);
   } catch (err) {
@@ -28655,6 +28662,8 @@ async function travelTo(toTsid, meta = {}) {
     console.warn('travel', err);
     if (!err?.said) toast(tripFailedLine(plan.label || meta.label || 'that street'), 4000);
     return { ok: false, reason: 'load_failed' };
+  } finally {
+    stopLoadingMusic?.then((stop) => stop?.());
   }
   if (player) floatText(player.x, player.y - 80, '✦ ' + (meta.label || plan.label), 0xc9a0ff);
   pushActivity(`Arrived: ${plan.label || meta.label || plan.toTsid}`);
@@ -28885,6 +28894,8 @@ function openSignpostArmsMenu(hit, at, { keys = false } = {}) {
     inGame: (board) => Boolean(pickConnection({ connects: [board.connection] }, avail)),
     // G1186: a block reads its number (showQuarters: "1100"), the tip its whole name.
     label: (board) => (quarter && board.menuLabel) || signBoardLabel(board),
+    // An apartment tower's lift notes how many of a floor's doors are for sale (features' liftArmNote).
+    count: view.signDeco ? (board) => features.query('liftArmNote', board.connection?.tsid, engine) || '' : null,
     tip: quarter ? (board) => `Go to ${signBoardLabel(board)}` : undefined,
     notInGame: ROAD_NOT_IN_GAME,
   });

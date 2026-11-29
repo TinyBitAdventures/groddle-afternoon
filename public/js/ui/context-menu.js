@@ -168,7 +168,8 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
     const capKeys = verbRowKeys(rows);
     const built = rows.map((r, i) => {
       // A row of a choice (`current` true or false: the Quests sheet's sorts) is a radio, checked when in use.
-      const btn = makeVerbRow(doc, { key: capKeys[i], label: r.label, tip: r.tip || '', disabled: Boolean(r.disabled), reason: r.reason || '', ...(typeof r.current === 'boolean' ? { current: r.current } : {}) });
+      // `count`: words on the row's right (verbRowInner), as a lift's "8 for sale".
+      const btn = makeVerbRow(doc, { key: capKeys[i], label: r.label, tip: r.tip || '', disabled: Boolean(r.disabled), reason: r.reason || '', ...(typeof r.current === 'boolean' ? { current: r.current } : {}), ...(r.count ? { count: String(r.count) } : {}) });
       btn.classList.add('verb-choice');
       btn.dataset[rowData] = String(r.id);
       return { ...r, btn };
@@ -177,6 +178,9 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
     titleEl.textContent = title;
     if (layer) el.dataset.layer = String(layer);
     else delete el.dataset.layer;
+    // Rows with words on the right (a lift's "8 for sale") get a wider Modern menu (style.css).
+    if (rows.some((r) => r.count)) el.dataset.counted = '';
+    else delete el.dataset.counted;
     el.replaceChildren(head, ...built.map((r) => r.btn), detail);
     el.hidden = false;
     el.style.left = '0px';

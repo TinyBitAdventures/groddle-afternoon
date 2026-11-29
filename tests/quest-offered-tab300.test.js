@@ -16,7 +16,7 @@ import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } fro
 import { createQuestState } from '../public/js/quests.js?v=bcf79a7d';
 import { listDeclinedOffers, markOffered, offerCanWait, putOffOffer, waitingOffers } from '../public/js/quest-offers.js?v=62a9f02b';
 import { questOffersFeature, waitingOfferCards } from '../public/js/features/quest-offers-feature.js?v=ddda1083';
-import { questCardTab } from '../public/js/ui/quest-sheet.js?v=26a25738';
+import { questCardTab } from '../public/js/ui/quest-sheet.js?v=1a7d92aa';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

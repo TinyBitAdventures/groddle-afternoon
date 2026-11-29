@@ -16,7 +16,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=69daffff';
+import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,7 +30,8 @@ const HOUSES = ['large', 'medium', 'small'].flatMap((s) => [1, 2, 3, 4, 5].map((
 
 describe('house decos carry no For Sale sign', () => {
   it('every POL house deco is rendered without its sign', () => {
-    assert.deepEqual(Object.keys(signs.decos).sort(), HOUSES);
+    // And the apartment door (apartments, 2026-11-29): door_asset_apartment_pol's plaque is its `sign` too.
+    assert.deepEqual(Object.keys(signs.decos).sort(), [...HOUSES, 'door_asset_apartment_pol'].sort());
     for (const n of HOUSES) {
       const r = plan[n];
       assert.deepEqual(r.hidden, ['sign'], `${n}: build.py hides the sign`);
@@ -115,6 +116,6 @@ describe('For Sale art for houses that are for sale', () => {
 describe('door-signs.py --check', () => {
   it('sources, plan, files and the pixel check are current', { skip: (!existsSync(python) && 'needs python3.11') || (!existsSync(locations) && 'needs glitch-locations') }, () => {
     const out = execFileSync(python, ['-I', join(spike, 'tools/deco-pipeline/door-signs.py'), '--check'], { encoding: 'utf8', timeout: 600000 });
-    assert.match(out, /door-signs check: 15 decos, 0 problems/);
+    assert.match(out, /door-signs check: 16 decos, 0 problems/);
   });
 });

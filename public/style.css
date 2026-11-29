@@ -13890,6 +13890,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 }
 /* Placed in the window (data-fixed): it opens from the chat column too (js/ui/player-menu.js). */
 [data-ui="modern"] #game-root .ctx-menu[data-fixed]:not([hidden]) { position: fixed; }
+/* Rows with words on the right (an apartment tower's lift: "8 for sale", data-counted): wider. */
+[data-ui="modern"] #game-root .ctx-menu[data-counted]:not(.quest-pin-menu):not([hidden]) { width: min(340px, calc(100vw - 2 * var(--sp-3))); }
 /* Opened from a full-screen panel (the Manage buddies panel, js/ui/player-menu.js): over it. */
 [data-ui="modern"] #game-root .ctx-menu[data-layer="screen"]:not([hidden]) { z-index: calc(var(--z-screen) + 1); }
 [data-ui="modern"] .ctx-menu .ctx-head { padding: 2px var(--sp-3) var(--sp-2); }

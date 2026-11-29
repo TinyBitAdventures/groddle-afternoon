@@ -56,6 +56,73 @@
  * - Solo: your own lot and the For Sale houses, no made-up neighbours.
  */
 
+import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=b557c9ec';
+import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
+import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
+
+/**
+ * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,
+ * G144) reopen as apartment quarters, one entry each in QUARTERS with style 'apartment'. What Glitch had:
+ * - groups/quarter.js 450-487: an apartment quarter's blocks are a tower's floors, labelled
+ *   "<Name>, floor <y>" (generate_label) and their homes "<y>## <Name>" (generate_pol_label), ## the
+ *   home's number on the template (generate_pol_floor adds y00). The lift's quarter group
+ *   (tower.quarter) is that quarter.
+ * - The live hall (apartment_8units): the 2011 picture of Louise Pasture Villa's floor 1
+ *   (research/community-2026-11-22/glitchen/images/Louise_Pasture_Villa.jpg, reference only) shows
+ *   its eight doors numbered 110, 120, 130, 140 | 160, 170, 180, 190, the lift taking slot 150, each
+ *   number painted on the door's upper panel (the deco's showNumber, DoorView.as 233-235) and a For
+ *   Sale plaque on every unsold door (its `sign`, 228-232). So the 8-unit template's markers were 10..90
+ *   by tens, the lift's left out (APARTMENT_SLOTS), and floor 2's fourth door is 240. A 2011 player
+ *   card's "201 Froughtful Villa Apartments" is the same rule on a template whose markers ran 01..
+ *   (research/wayback/raw/blog-images/player_info_1306935526.png).
+ * - locations/inc_pols.js pols_canBuy 31-35 (has_other): one home, a house or an apartment.
+ * - location.js is_apartment_lobby 4124: the lobby is hidden on the map (the floors are noMap here).
+ * - What is lost: every apartment interior and the hall templates.
+ * The remake's own (inventions: tower-apartments): an apartment is a door to its owner's home street,
+ * exactly as a claimed Quarter lot's front is (pick 1); free (pick 2); one lot across quarters and
+ * apartments together (pick 4: the same judgeClaim, server and site). Glitch's: every reopened floor
+ * is the live hall itself, clean, its eight doors at their bays (tower-floors.js apartmentTowerLayout,
+ * Austin 2026-11-29), whatever its 2012 panorama shows. Opening another tower is one more
+ * apartmentQuarter({ id, tower }) line and node tools/build-tower-floors.mjs, then the realtime
+ * server's tools/build-realtime-quarters.mjs.
+ */
+
+/** The apartment door (Tiny Speck's door_asset_apartment_pol, bldg_int_apt.swf and groddle1.swf, CC0), drawn this size (its stage, 140 x 195, at the hall doors' 190 tall). */
+export const APARTMENT_DOOR = Object.freeze({ sprite: 'door_asset_apartment_pol', w: 137, h: 190 });
+/** Its SWF stage (tools/deco-pipeline/recovered.json), the space door-plates' digits are laid out in. */
+const APARTMENT_DOOR_STAGE = Object.freeze({ w: 140.2, h: 195 });
+
+/** The 8-unit hall's door markers (the ## of y##), left to right: tens, the lift's 50 left out (Louise Pasture Villa's picture). */
+export const APARTMENT_SLOTS = Object.freeze([10, 20, 30, 40, 60, 70, 80, 90]);
+
+/**
+ * An apartment quarter: a tower of js/tower-floors.js TOWERS reopened, every floor a block (x 1, y the
+ * floor) whose homes are its eight doors, left to right (`nums`, the ## of y##: APARTMENT_SLOTS).
+ */
+function apartmentQuarter({ id, tower }) {
+  const t = TOWERS.find((x) => x.id === tower);
+  if (!t) throw new Error(`no tower ${tower}`);
+  return Object.freeze({
+    id,
+    name: t.label,
+    style: 'apartment',
+    tower: t.id,
+    parent: t.lobby,
+    parentLabel: t.label,
+    hubId: t.hub.hubId,
+    hubName: t.hub.hubName,
+    had: `${t.label} was an apartment tower (its lobby lift's quarter ${t.quarter})`,
+    blocks: Object.freeze(t.floors.map((f) => Object.freeze({
+      tsid: f.tsid,
+      quarter: id,
+      x: 1,
+      y: f.n,
+      floor: f.source,
+      nums: APARTMENT_SLOTS.slice(0, towerFloorDoorSpots({ ...f, tower: t }, { open: true }).length),
+    }))),
+  });
+}
+
 /**
  * The quarters (G1186; Marylpole Mount Quarter 2026-11-23, its 1200 block 2026-11-27, Mien Evoke
  * Quarter in Bortola 2026-11-28). One entry per quarter: its id (the tsid's letters), its name and
@@ -138,6 +205,11 @@ export const QUARTERS = Object.freeze([
       }),
     ]),
   }),
+  // Apartments (Austin 2026-11-29): Sabudana Drama Towers (Aranna, four floors) and Gregarious Towers
+  // (Groddle Meadow, three floors, entered from Gregarious Grange and Louise Pasture Villa). Hauki Seeks Manor, Egret Taun
+  // Towers and Hakusan Heaps Towers stay abandoned.
+  apartmentQuarter({ id: 'SD', tower: 'sabudana' }),
+  apartmentQuarter({ id: 'GT', tower: 'gregarious' }),
 ]);
 
 /** Every block of every quarter, in the list's order (the server and site name none). */
@@ -217,16 +289,55 @@ export const QUARTER_TEXT = Object.freeze({
   armTip: (name, label) => `${name}'s lot, ${label}`, // ours
 });
 
-const pad2 = (n) => String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, '0');
+/**
+ * An apartment's words where a lot's differ (ours; Glitch's own were "Purchase location for N
+ * currants" and the familiar's lines, inc_houses.js 318-361, for both).
+ */
+export const APARTMENT_TEXT = Object.freeze({
+  taken: 'Someone else has just claimed that apartment.', // ours
+  none: "You don't have an apartment here.", // ours
+  claimed: (label) => `${label} is yours! Its door leads to your home street.`, // ours
+  claimVerb: 'Claim this apartment', // ours
+  claimTip: 'This location is for sale! It is free, one home per player: a Quarter lot or an apartment.', // ours (inc_houses.js:336)
+  giveUpVerb: 'Give up this apartment', // ours
+});
 
-/** generate_label: "<Name> Quarter, <x><y>00 block". */
-export function blockLabel(name = QUARTER.name, x = QUARTER.block.x, y = QUARTER.block.y) {
-  return `${name}, ${x}${y}00 block`;
+/** True on an apartment floor (either tsid prefix). */
+export function isApartmentStreet(tsid) {
+  return quarterOfStreet(tsid)?.style === 'apartment';
 }
 
-/** generate_pol_floor + the template number: the number on the door (1105). */
-export function lotNumber(num, x = QUARTER.block.x, y = QUARTER.block.y) {
-  return Number(`${x}${y}${pad2(num)}`);
+/**
+ * The apartment quarter a tower's lobby or floor belongs to (either tsid prefix), or null: the
+ * lift's quarter group (its floors are its blocks, its lobby its parent).
+ */
+export function apartmentQuarterAt(tsid) {
+  const s = String(tsid || '').slice(1);
+  if (!s) return null;
+  return QUARTERS.find((q) => q.style === 'apartment' && (q.parent.slice(1) === s || q.blocks.some((b) => b.tsid.slice(1) === s))) || null;
+}
+
+/** The lift's note on a floor (ours): "3 for sale", "none for sale", or '' when not known. */
+export function liftFloorNote(free) {
+  if (!Number.isInteger(free) || free < 0) return '';
+  return free ? `${free} for sale` : 'none for sale';
+}
+
+/** The words for a home on `street`: QUARTER_TEXT, with APARTMENT_TEXT's on an apartment floor. */
+export function quarterTextFor(street) {
+  return isApartmentStreet(street) ? { ...QUARTER_TEXT, ...APARTMENT_TEXT } : QUARTER_TEXT;
+}
+
+const pad2 = (n) => String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, '0');
+
+/** generate_label: "<Name> Quarter, <x><y>00 block"; an apartment quarter's "<Name>, floor <y>". */
+export function blockLabel(name = QUARTER.name, x = QUARTER.block.x, y = QUARTER.block.y, style = 'normal') {
+  return style === 'apartment' ? `${name}, floor ${y}` : `${name}, ${x}${y}00 block`;
+}
+
+/** generate_pol_floor + the template number: the number on the door (1105; an apartment's 204). */
+export function lotNumber(num, x = QUARTER.block.x, y = QUARTER.block.y, style = 'normal') {
+  return Number(style === 'apartment' ? `${y}${pad2(num)}` : `${x}${y}${pad2(num)}`);
 }
 
 /** generate_pol_label with ## filled: "1105 Marylpole Mount Quarter". */
@@ -237,9 +348,10 @@ export function lotLabel(lot, name = QUARTER.name) {
 /** The first block's lot numbers on its doors: 1105 .. 1195. */
 export const QUARTER_LOTS = Object.freeze(QUARTER_LOT_NUMBERS.map((n) => lotNumber(n)));
 
-/** A block's lot numbers (1205 .. 1295 for the 1200 block). */
+/** A block's lot numbers (1205 .. 1295 for the 1200 block; 210 .. 240, 260 .. 290 for an apartment floor 2). */
 export function blockLots(block) {
-  return QUARTER_LOT_NUMBERS.map((n) => lotNumber(n, block.x, block.y));
+  const style = QUARTERS.find((q) => q.id === block?.quarter)?.style || 'normal';
+  return (block.nums || QUARTER_LOT_NUMBERS).map((n) => lotNumber(n, block.x, block.y, style));
 }
 
 /**
@@ -342,16 +454,17 @@ export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = t
   return null;
 }
 
-/** The words for a refusal. */
-export function refusalText(why) {
+/** The words for a refusal (an apartment's where they differ, on an apartment floor's `street`). */
+export function refusalText(why, street = null) {
+  const T = quarterTextFor(street);
   return {
-    taken: QUARTER_TEXT.taken,
-    have: QUARTER_TEXT.hasOther,
-    no_home: QUARTER_TEXT.noHome,
-    newxp: QUARTER_TEXT.newxp,
-    none: QUARTER_TEXT.none,
-    busy: QUARTER_TEXT.busy,
-  }[why] || QUARTER_TEXT.off;
+    taken: T.taken,
+    have: T.hasOther,
+    no_home: T.noHome,
+    newxp: T.newxp,
+    none: T.none,
+    busy: T.busy,
+  }[why] || T.off;
 }
 
 /**
@@ -496,6 +609,57 @@ export function quarterLots(template, block = QUARTER_BLOCKS[0]) {
   });
 }
 
+/**
+ * An apartment floor's homes: its eight hall doors (towerFloorDoorSpots open, left to right) numbered
+ * y10 .. y40, y60 .. y90 (blockLots), each { lot, x, y (the door's foot on the back wall), ground (the floor line in front of
+ * it, where a visit stands), sprite, w, h } in the floor's world space. Never flipped: the door's
+ * For Sale sign has words on it.
+ */
+export function apartmentLots(block) {
+  const q = quarterOfBlock(block);
+  const t = TOWERS.find((x) => x.id === q?.tower);
+  const f = t?.floors.find((x) => x.n === block.y);
+  if (!f) throw new Error(`${block?.tsid} is no apartment floor`);
+  const lots = blockLots(block);
+  return towerFloorDoorSpots({ ...f, tower: t }, { open: true }).map((d, i) => ({ lot: lots[i], x: d.x, y: d.y, ground: f.arrive.y, sprite: APARTMENT_DOOR.sprite, w: APARTMENT_DOOR.w, h: APARTMENT_DOOR.h }));
+}
+
+/**
+ * An apartment door as the floor's street JSON draws it (tools/build-tower-floors.mjs: middleground
+ * decos, behind the props before the wall, under the floor's colour like the rest of the hall), its
+ * k-th door (`at`, apartmentLots' row): the plain door (`apt_door_<lot>`, door_asset_apartment_pol
+ * with its `sign` hidden: an owned door), the same door with its For Sale plaque over it
+ * (`apt_sale_<lot>`, door-signs' For Sale file: features/quarter-feature.js hides it once the
+ * apartment is claimed), and the number in the door's own digits on its plate (`apt_digit_<lot>_<i>`,
+ * door-plates' files laid out as showNumber did). z: the doors 50.., the For Sale doors 62.., the
+ * digits 74.. (the props in front of the wall start at 90).
+ */
+export function apartmentDoorDecos(at, k) {
+  const sx = at.w / APARTMENT_DOOR_STAGE.w;
+  const sy = at.h / APARTMENT_DOOR_STAGE.h;
+  const left = at.x - at.w / 2;
+  const top = at.y - at.h;
+  const r = (v) => Math.round(v * 10) / 10;
+  const sale = doorSaleArt(at.sprite);
+  if (!sale) throw new Error(`${at.sprite} has no For Sale art (tools/deco-pipeline/door-signs.py)`);
+  const out = [
+    { sprite: at.sprite, x: at.x, y: at.y, w: at.w, h: at.h, z: 50 + k, r: 0, id: `apt_door_${at.lot}` },
+    { sprite: `${at.sprite}__forsale`, src: sale, x: at.x, y: at.y, w: at.w, h: at.h, z: 62 + k, r: 0, id: `apt_sale_${at.lot}` },
+  ];
+  for (const [i, g] of doorPlateDigits(at.sprite, at.lot).entries()) {
+    out.push({ sprite: `${at.sprite}__digit${g.digit}`, src: g.file, x: r(left + (g.x + g.w / 2) * sx), y: r(top + (g.y + g.h) * sy), w: r(g.w * sx), h: r(g.h * sy), z: 74 + k, r: 0, id: `apt_digit_${at.lot}_${i}` });
+  }
+  return out;
+}
+
+/** The `quarter` field of an apartment floor's street JSON (towerFloorStreet's `quarter`), or null for a floor no open tower has. */
+export function apartmentQuarterField(floorTsid) {
+  const block = blockOf(floorTsid);
+  const q = quarterOfBlock(block);
+  if (!block || q?.style !== 'apartment') return null;
+  return { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, lots: apartmentLots(block) };
+}
+
 /** QuarterInfo as a signpost carries it (style, label, cols, rows), for a quarter (Marylpole Mount's by default). */
 export function quarterInfo(q = QUARTERS[0]) {
   const g = quarterGrid(q);
@@ -606,7 +770,8 @@ export function blockChoice(connect) {
 export function lotArrival(street, lot) {
   const spot = (street?.quarter?.lots || []).find((l) => l.lot === lot);
   if (!spot || !street.bounds) return null;
-  return { tsid: street.tsid, spawnX: Math.round(spot.x - street.bounds.l), spawnY: Math.round(spot.y - street.bounds.t) };
+  // An apartment's door is on the back wall; you stand on the floor line in front of it.
+  return { tsid: street.tsid, spawnX: Math.round(spot.x - street.bounds.l), spawnY: Math.round((spot.ground ?? spot.y) - street.bounds.t) };
 }
 
 /**
