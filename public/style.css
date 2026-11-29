@@ -7809,13 +7809,22 @@ header.top-bar + .sub { display: none; }
 .award-screen[data-kind="level"] {
   background: color-mix(in srgb, var(--c-umber-48) 93%, transparent);
 }
-.award-rays {
 /* Street Upgrade! (StreetUpgradeView.as 39-40: street_upgrade_bg 0xaaa78e at .9); no kicker over its title (64). */
 .award-screen[data-kind="street_upgrade"] {
   background: color-mix(in srgb, var(--c-sand-61) 90%, transparent);
 }
 .award-screen[data-kind="street_upgrade"] .award-kicker { display: none; }
 .award-screen[data-kind="street_upgrade"] .award-body { white-space: pre-line; }
+/* The big white title over dark body words (a player's snap of the screen, refs.db 37900: street_upgrade_title,
+   street_upgrade_txt #3d3c33 with a white drop, StreetUpgradeView.as 51-57). Modern's moment card keeps its own. */
+.award-screen[data-kind="street_upgrade"] .award-card { width: min(560px, 92%); }
+.award-screen[data-kind="street_upgrade"] .award-title { font-size: clamp(var(--fs-4xl), 5vw, var(--fs-hero)); line-height: var(--lh-tight); }
+.award-screen[data-kind="street_upgrade"] .award-body {
+  color: var(--c-sand-35);
+  font-size: var(--fs-lg);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c-white) 30%, transparent);
+}
+.award-rays {
   position: absolute;
   inset: -20%;
   background:
