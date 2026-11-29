@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { viewFromCanvas } from '../public/js/classic/classic-frame.js?v=8917c844';
+import { viewFromCanvas } from '../public/js/classic/classic-frame.js?v=8bc68c39';
 import { railFor, chromeWidth } from '../public/js/classic/classic-layout.js?v=aa2c2cb6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

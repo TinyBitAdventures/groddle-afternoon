@@ -30,6 +30,7 @@
     "ours: == What's new (#745, js/ui/whats-new-window.js; ours: the 2012 client had none) in the same dialog": "whats-new-loading-card",
     "ours: G1246 (ours): a sorted bag's strip shows its sort's icon at": "ours-bag-sort-badge",
     "ours: link (js/whats-new.js offerWhatsNewFallback, ours): the": "whats-new-fast-boot-link",
+    "ours: the Zoom keys switch (js/world-zoom.js zoomKeys, ours: Austin 2026-11-29) in a well under the zoom.": "zoom-keys-switch",
     "reimagined: #avatar-panel .avatar-reimagined-tag { background: var(--c-classic-tip); color:": "ours-classic-css",
     "reimagined: #avatar-panel .avatar-tile .avatar-reimagined-tag { border-radius: 0 0 3px 3px;": "ours-classic-css",
     "remake-own: Reactions (js/ui/reaction-strip.js; the remake's own, the client had none): in the chat": "chat-reactions",
@@ -253,6 +254,9 @@
     "not-source: /** px/s2, from footage (see the header): not in the source.": "chicken-hop-online",
     "remake-own: * The remake's own stand-in, not the source's": "chicken-hop-online",
     "stand-in: * The remake's own stand-in, not the source's": "chicken-hop-online"
+  },
+  "public/js/classic/classic-prefs.js": {
+    "ours: same switch as the Sound popover's), and one of ours": "zoom-keys-switch"
   },
   "public/js/classic/classic-skills.js": {
     "ours: * ring, a locked one is faded. Ours: one column per family (the photo sometimes": "ours-skills",
@@ -1675,6 +1679,10 @@
   "public/js/world-items.js": {
     "ours: * Ours: a bag with contents or a name comes back whole": "ours-world-items",
     "ours: * ours: Austin 2026-11-24, \"Let's remove the pile": "ours-floor-piles"
+  },
+  "public/js/world-zoom.js": {
+    "invented: (Austin 2026-11-29, a Live Help request; ours, inventions zoom-keys-switch):": "zoom-keys-switch",
+    "ours: SWITCH (Austin 2026-11-29, a Live Help request; ours, inventions zoom-keys-switch):": "zoom-keys-switch"
   },
   "public/js/yard-fixtures-mp.js": {
     "ours: * Ours: a visitor only looks. In the source a": "ours-yard-fixtures"

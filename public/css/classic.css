@@ -4328,6 +4328,13 @@
   border-bottom: 1px solid var(--c-classic-rule);
 }
 /* == end MINIMAP == */
+/* Preferences: the Zoom keys switch (js/world-zoom.js zoomKeys, ours: Austin 2026-11-29) in a well under the zoom. */
+:root[data-ui="classic"] .prefs-window .prefs-choice.prefs-zoom-keys-switch {
+  margin: 0;
+  padding: var(--sp-5) var(--sp-10);
+  background: var(--c-classic-well);
+  border-bottom: 1px solid var(--c-classic-rule);
+}
 
 /* == MAPICONS == the hub map's street icons' tips, as TipDisplayManager drew them (the street map's tip above). */
 :root[data-ui="classic"] #game-root #map-panel .map-icon:focus-visible .map-icon-ring { stroke: var(--c-classic-focus); fill: none; }

@@ -885,11 +885,11 @@ import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=8f2479a3
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=1678b715';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
-import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom } from './js/world-zoom.js?v=38816228';
+import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=faab9586';
-import './js/classic/classic-zoom.js?v=b1c1e3ab';
+import './js/classic/classic-zoom.js?v=06ed9094';
 import { mountImaginationHub } from './js/ui/imagination-hub.js?v=6928c5b7';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
@@ -1141,7 +1141,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=34f36d
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=215f7d8a';
+import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=d0667b39';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1210,7 +1210,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=c9e629f7';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=d0bf96ad';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=532ee1e2';
@@ -36561,8 +36561,8 @@ async function main() {
         closeMap();
         return;
       }
-      // MAPZOOM: the world zoom's keys zoom the Map while it is open (= or + in, - out, 0 the whole region).
-      const mapZoomKey = zoomKeyAction(e);
+      // MAPZOOM: the world zoom's keys zoom the Map while it is open (= or + in, - out, 0 the whole region); not with Zoom keys off.
+      const mapZoomKey = zoomKeyAction(e, { on: zoomKeysOn() });
       if (mapZoomKey && mapZoom) {
         e.preventDefault();
         keys.delete(e.key);
@@ -36681,7 +36681,8 @@ async function main() {
     if (clientShortcutKey(e)) return;
     // ZOOM: = (or +) closer, - wider, 0 back to Original (js/world-zoom.js); typing in a field never gets here.
     // 0 says where it went and the way back out (zoomKeyToast; player report on v0.7.0).
-    const zoomKey = zoomKeyAction(e);
+    // ZOOM KEYS SWITCH (Austin 2026-11-29, Settings): off, the keys are no zoom key and go on to whatever else they are.
+    const zoomKey = zoomKeyAction(e, { on: zoomKeysOn() });
     if (zoomKey) {
       e.preventDefault();
       keys.delete(e.key);
@@ -38044,6 +38045,8 @@ async function main() {
     zoom: hudZoom,
     nightTint,
     streetMap: streetMapSetting,
+    // ZOOM KEYS SWITCH (Austin 2026-11-29): one more row in the Menu's Settings group.
+    zoomKeys: zoomKeys,
     favor: { rows: () => favorPanelRows(shrineState, favorGiantHere()?.id || null), find: (giant) => findNearestShrine(giant) },
     // G774 (#351): the currants open the vendor finder (features/vendor-finder-feature.js).
     currants: { rows: () => features.query('vendorFinderRows', engine) || [], find: (key) => features.query('vendorFinderFind', key, engine) },

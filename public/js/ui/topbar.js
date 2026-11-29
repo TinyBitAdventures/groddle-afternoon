@@ -25,7 +25,7 @@ import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js
 import { loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=683f27c8';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
-import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomLabel, zoomValueText } from '../world-zoom.js?v=38816228';
+import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=917f486e';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=faab9586';
 import { focusBack } from './focus-return.js?v=da190597';
@@ -1406,9 +1406,11 @@ function soundSwitch(doc, setting, { id, className, label, hint: hintText }) {
  * PHONE ZOOM: a phone's zoom (`zoom.phone`, js/world-zoom.js phoneZoom) goes from the whole street to
  * the closest, and the line under it says to pinch (a phone has no keys).
  */
-export function zoomSlider(doc, zoom, { id, where, className = 'hud-slider hud-zoom' }) {
+export function zoomSlider(doc, zoom, { id, where, className = 'hud-slider hud-zoom', keys = null }) {
   const phone = Boolean(zoom?.phone);
-  const hint = phone ? PHONE_ZOOM_HINT : ZOOM_KEYS_HINT;
+  // ZOOM KEYS SWITCH: with the keys off (Settings) the line says so instead of naming them.
+  const keysHint = () => (keys ? zoomKeysHint(Boolean(keys.get?.())) : ZOOM_KEYS_HINT);
+  let hint = phone ? PHONE_ZOOM_HINT : keysHint();
   const row = doc.createElement('div');
   row.className = className;
   row.dataset.zoomControl = where;
@@ -1429,11 +1431,11 @@ export function zoomSlider(doc, zoom, { id, where, className = 'hud-slider hud-z
   const [near, far] = phone ? phoneZoomEnds({ landscape: sideways() }) : ['Wide', 'Original'];
   ends.innerHTML = `<span>${near}</span><span>${far}</span>`;
   // The keys that do the same from anywhere in the game (world-zoom.js zoomKeyAction).
-  const keys = doc.createElement('p');
-  keys.id = `${id}-keys`;
-  keys.className = 'hud-zoom-keys';
-  keys.textContent = hint;
-  row.append(label, input, out, ends, keys);
+  const keyLine = doc.createElement('p');
+  keyLine.id = `${id}-keys`;
+  keyLine.className = 'hud-zoom-keys';
+  keyLine.textContent = hint;
+  row.append(label, input, out, ends, keyLine);
   const draw = () => {
     const z = clampZoom(zoom?.get?.());
     const fixed = Boolean(zoom?.fixed?.());
@@ -1445,7 +1447,8 @@ export function zoomSlider(doc, zoom, { id, where, className = 'hud-slider hud-z
     input.disabled = fixed;
     if (fixed) row.dataset.zoomFixed = '';
     else delete row.dataset.zoomFixed;
-    setText(keys, fixed ? ZOOM_FIXED_NOTE : hint);
+    if (!phone) hint = keysHint();
+    setText(keyLine, fixed ? ZOOM_FIXED_NOTE : hint);
   };
   input.addEventListener('input', () => {
     zoom?.set?.(clampZoom(Number(input.value) / 100));
@@ -1457,17 +1460,18 @@ export function zoomSlider(doc, zoom, { id, where, className = 'hud-slider hud-z
   });
   zoom?.onChange?.(draw);
   zoom?.onFixedChange?.(draw);
+  keys?.onChange?.(draw);
   if (phone) win?.addEventListener?.('resize', draw);
   draw();
   return { row, input, draw };
 }
 
 /** ZOOM: the slider in the Sound popover and in the Menu's Settings group. */
-function installZoom(doc, zoom) {
+function installZoom(doc, zoom, keys = null) {
   if (!zoom) return;
   const pop = doc.getElementById('sound-pop');
   if (pop && !doc.getElementById('sound-zoom')) {
-    const { row } = zoomSlider(doc, zoom, { id: 'sound-zoom', where: 'sound' });
+    const { row } = zoomSlider(doc, zoom, { id: 'sound-zoom', where: 'sound', keys });
     pop.append(row);
     const btn = doc.getElementById('sound-btn');
     if (btn) {
@@ -1477,7 +1481,7 @@ function installZoom(doc, zoom) {
   }
   const settings = doc.querySelector('#more-list [data-menu-group="settings"]');
   if (settings && !doc.getElementById('menu-zoom')) {
-    const { row } = zoomSlider(doc, zoom, { id: 'menu-zoom', where: 'menu', className: 'hud-slider hud-zoom menu-zoom' });
+    const { row } = zoomSlider(doc, zoom, { id: 'menu-zoom', where: 'menu', className: 'hud-slider hud-zoom menu-zoom', keys });
     row.dataset.menuControl = 'zoom';
     settings.querySelector('.menu-group-label')?.after(row);
     settings.hidden = false;
@@ -1587,6 +1591,58 @@ function installStreetMap(doc, setting) {
   settings.hidden = false;
 }
 
+/** A Settings switch row in the Menu (the Night tint and Street map look): label, input, hint. */
+function menuSwitch(doc, { id, cls, label, hint, setting, data }) {
+  const row = doc.createElement('label');
+  row.className = `hud-toggle ${cls}`;
+  row.htmlFor = id;
+  Object.assign(row.dataset, data);
+  const input = doc.createElement('input');
+  Object.assign(input, { id, type: 'checkbox' });
+  input.setAttribute('role', 'switch');
+  input.setAttribute('aria-describedby', `${id}-hint`);
+  const words = doc.createElement('span');
+  words.textContent = label;
+  const small = doc.createElement('small');
+  small.id = `${id}-hint`;
+  small.textContent = hint;
+  row.append(input, words, small);
+  const draw = () => {
+    const on = Boolean(setting.get?.());
+    input.checked = on;
+    input.setAttribute('aria-checked', on ? 'true' : 'false');
+  };
+  input.addEventListener('change', () => {
+    setting.set?.(input.checked);
+    draw();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      input.click();
+    }
+    if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+  });
+  setting.onChange?.(draw);
+  draw();
+  return row;
+}
+
+/**
+ * ZOOM KEYS SWITCH (Austin 2026-11-29, js/world-zoom.js zoomKeys): "Zoom keys" in the Menu's Settings
+ * group, right under Zoom. A phone has no keys, so it has no switch.
+ */
+function installZoomKeys(doc, setting, zoom) {
+  if (!setting || zoom?.phone) return;
+  const settings = doc.querySelector('#more-list [data-menu-group="settings"]');
+  if (!settings || doc.getElementById('menu-zoom-keys-switch')) return;
+  const row = menuSwitch(doc, { id: 'menu-zoom-keys-switch', cls: 'menu-zoom-keys', label: ZOOM_KEYS_LABEL, hint: ZOOM_KEYS_SWITCH_HINT, setting, data: { menuControl: 'zoom-keys', zoomKeysControl: 'menu' } });
+  const zoomRow = settings.querySelector('[data-menu-control="zoom"]');
+  if (zoomRow) zoomRow.after(row);
+  else settings.querySelector('.menu-group-label')?.after(row);
+  settings.hidden = false;
+}
+
 /**
  * Wires the bar once (game.js main): tooltips, the Menu's groups, the Sound popover, the
  * low-energy pill, the nameplate's shape and the pills' widths. `opts`:
@@ -1594,6 +1650,7 @@ function installStreetMap(doc, setting) {
  *   zoom: { get(), set(0..1), onChange(fn) } (js/world-zoom.js)
  *   nightTint: { get(), set(bool), onChange(fn) } (js/night-tint.js)
  *   streetMap: { get(), set(bool), onChange(fn) } (js/ui/street-minimap.js)
+ *   zoomKeys: { get(), set(bool), onChange(fn) } the Zoom keys switch (js/world-zoom.js)
  *   favor: { rows() } the favor panel's eleven Giants (js/shrines.js favorPanelRows)
  *   currants: { rows(), find(key) } the vendor finder (G774, features/vendor-finder-feature.js)
  *   onImagination(), onMail(), onPlayerCard(): what those controls open.
@@ -1611,9 +1668,10 @@ export function installTopBar(doc, opts = {}) {
   });
   installMenu(doc);
   installSound(doc, opts.audio);
-  installZoom(doc, opts.zoom);
+  installZoom(doc, opts.zoom, opts.zoom?.phone ? null : opts.zoomKeys);
   installNightTint(doc, opts.nightTint);
   installStreetMap(doc, opts.streetMap);
+  installZoomKeys(doc, opts.zoomKeys, opts.zoom);
   favorPanel = installFavor(doc, opts.favor);
   currantsPanel = installCurrants(doc, opts.currants);
   const tips = installTooltips(doc, [bar, doc.getElementById('street-nameplate')]);

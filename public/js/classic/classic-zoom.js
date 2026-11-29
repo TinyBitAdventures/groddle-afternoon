@@ -9,7 +9,7 @@
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=1678b715';
 import { classicLayout } from './classic-layout.js?v=aa2c2cb6';
-import { worldZoom, onZoomChange } from '../world-zoom.js?v=38816228';
+import { worldZoom, onZoomChange } from '../world-zoom.js?v=917f486e';
 
 /** PURE: the --cu-zoom value for a window and state, or null to clear it. */
 export function classicZoomVar({ width, height, mode, size, zoom, contactsOpen = false }) {

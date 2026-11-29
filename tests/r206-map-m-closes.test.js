@@ -27,6 +27,7 @@ function press(key) {
     isQuestOpen: () => false,
     isPlainKey: (e, k) => e.key === k || e.key === k.toUpperCase(),
     zoomKeyAction: () => null,
+    zoomKeysOn: () => true,
     mapZoom: null,
     keys: new Set(),
     document: { body: { classList: { contains: () => false } } },

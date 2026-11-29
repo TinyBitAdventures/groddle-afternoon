@@ -7432,6 +7432,33 @@
    "why": "In Glitch an open bag was one row inside the pack area and never covered the street. The remake opens a bag as a tray of at most 8 columns above the pack row, so a 16-slot bag is two rows of 8 (fewer columns on narrow screens, #635), clear of side sheets and the Social drawer (#804).",
    "ruling": "Austin 2026-11-29 (report #804): keep two rows of 8, recorded as ours; one row of 16 was built and dropped",
    "rows": []
+  },
+  {
+   "id": "zoom-keys-switch",
+   "title": "Zoom keys: a Settings switch, on by default, that turns off the = - and 0 zoom keys (the sliders still zoom)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/world-zoom.js",
+     "symbol": "createZoomKeys"
+    },
+    {
+     "file": "public/js/world-zoom.js",
+     "symbol": "zoomKeyAction"
+    },
+    {
+     "file": "public/js/ui/topbar.js",
+     "symbol": "installZoomKeys"
+    },
+    {
+     "file": "public/js/classic/classic-prefs.js",
+     "symbol": "createPreferences"
+    }
+   ],
+   "why": "The 2012 client's zoom keys (TSFrontController.as startListeningToZoomKeys 3181-3192, zoomKeyHandler 3209-3227) were always on, behind the Zoomability card, with no way to turn them off. A Live Help request asked for one. Ours: \"Zoom keys\" in Modern's Menu Settings and in Preferences on the comma key, a device choice like the zoom level (localStorage groddle.zoomKeys); off, = + - and 0 leave the world's zoom and the open Map's alone and go on to whatever else they are, and the line under the Zoom sliders says the keys are off.",
+   "ruling": "Austin 2026-11-29 (calls page): add a Zoom keys switch, on by default, in both interfaces",
+   "rows": []
   }
  ]
 }
