@@ -360,6 +360,17 @@ export function stackMaxOf(cls, catalog = null) {
 }
 
 /**
+ * The Buy pane's slot line (#812): ItemInfoUI.as 225-227, shown under StoreBuyUI's Buy button
+ * (534-538): "Fits up to <b>200</b> in a backpack slot", "Fits <b>only one</b> in a backpack slot".
+ * Empty for a class with no stack size.
+ */
+export function slotFitHtml(cls, catalog = null) {
+  const max = stackMaxOf(cls, catalog);
+  if (!Number.isFinite(max)) return '';
+  return `Fits ${max === 1 ? '<b>only one</b>' : `up to <b>${max}</b>`} in a backpack slot`;
+}
+
+/**
  * The pack as it is drawn while some of it is on its way out: a drop shown before the server's answer
  * (features/drops-mp-feature.js packHeld, game.js renderPackBar). `held` ({ class: n }) comes off the
  * marked stacks first (`marks`: [{ cls, container, index, n }], the stack the drop was made from, as

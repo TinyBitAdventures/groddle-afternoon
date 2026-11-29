@@ -101,7 +101,7 @@ import { CUBIMAL_PACKAGE_IDS, CUBIMAL_SERIES } from '../public/js/cubimals.js?v=
 import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=fc419ecf';
 import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js?v=05ff0260';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
-import { SPINDLE_TOOLS } from '../public/js/making.js?v=4d75f062';
+import { SPINDLE_TOOLS } from '../public/js/making.js?v=cfe25c56';
 import { MACHINE_IDS } from '../public/js/machines.js?v=93a736f2';
 import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=b482214b';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
@@ -123,7 +123,7 @@ import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=433ca65b';
 import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=b405d2fd';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=b5be8bff';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=e4aa2995';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=52d35845';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'economy.json');

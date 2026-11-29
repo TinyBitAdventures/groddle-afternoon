@@ -32,7 +32,7 @@ import {
   loadRecipeCatalogFromFile,
   makingSkillAdjustments,
   recipeTaskLimit,
-} from '../public/js/making.js?v=4d75f062';
+} from '../public/js/making.js?v=cfe25c56';
 import {
   assemblyCheck,
   assemblyEnergy,
@@ -155,7 +155,7 @@ describe('making cards (inc_making.js, main.js, spindle.js, loomer.js)', () => {
     assert.equal(countItem(inv, 'thread'), 0);
     const result = buildCraftBatchResult(inv, pc, 'spin_thread', 2, 2, opts);
     assert.equal(result.outputs[0].classTsid, 'string');
-    assert.match(result.activityLine, /instead of spinning thread you spun String/);
+    assert.match(result.activityLine, /instead of spinning thread you spun 14 Fibers into 2 Strings/);
     // No card, or a miss: Thread as usual.
     const plain = createInventory({ spindle: 1, fiber: 7 });
     craftRecipe(plain, { energy: 100, imaginationUpgrades: ['fiber_arts_bonus_1'] }, 'spin_thread', { learned: ['fiber_arts_1'], rng: () => 0.04 });

@@ -28,7 +28,7 @@ import {
   dressWhy,
   featherDrop,
 } from '../public/js/pot-luck.js?v=e704c060';
-import { applyCreatureState } from '../public/js/street-creatures.js?v=4c33bcc0';
+import { applyCreatureState } from '../public/js/street-creatures.js?v=92b0c2de';
 import { dropFor } from '../public/js/world-drop.js?v=65a15d7d';
 import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=8227a8eb';
 import { problems } from '../tools/pot-luck-art/build.mjs';

@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4e1b0368';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=15e8ae79';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=fe96674f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -545,15 +545,15 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=2e8388c5';
 import { stockUseVerb } from './js/stock-use.js?v=fa192888';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=649b111e';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, unitRankAt } from './js/pack-slots.js?v=abe2a149';
+import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=0f1a92ea';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=18dda7e3';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=268daa97';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=e4e5c14b';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=e4e5c14b';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=ffb1f933';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=ffb1f933';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -567,8 +567,8 @@ import {
   placeDroppedBag,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=05d5ac87';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=b0d91ad3';
+} from './js/world-items.js?v=e07de448';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=fdda24e2';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -685,12 +685,12 @@ import {
   verbBatchWornLine,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=4d75f062';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=21edf9c6';
+} from './js/making.js?v=cfe25c56';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=d578a5ed';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=2a0af9f7';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=cc1e7f26';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=67bdb6c5';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=bc75a4bd';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=ce0c43b3';
 import {
@@ -755,7 +755,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=bc35e00c';
-import { bootHouseFile } from './js/house-file-loader.js?v=28c6f634';
+import { bootHouseFile } from './js/house-file-loader.js?v=d200833f';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -968,7 +968,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=e4e5c14b';
+} from './js/animals.js?v=ffb1f933';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1113,7 +1113,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=4a0c3b0d';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4c33bcc0';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=92b0c2de';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=14abfb3e';
@@ -1183,7 +1183,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=8dba0d8c';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=4503b23f';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -33848,6 +33848,8 @@ function renderVendorList() {
     vendorQty = Math.max(1, Math.min(vendorQty, maxQ));
     // G803: online, Find auctions for what the vendor sells (StoreBuyUI.as 166-187; features/auctions-feature.js).
     const findAuctions = isBuy ? features.query('vendorFindAuctions', vendorSelected) : null;
+    // #812: how many fit in a pack slot (StoreBuyUI.as 534-538 showed ItemInfoUI's pack_slot line).
+    const slotFit = isBuy ? slotFitHtml(vendorSelected, ITEM_CATALOG) : '';
     detail.style.display = 'block';
     detail.classList.toggle('count-pop', vendorPop);
     detail.setAttribute('role', 'group');
@@ -33861,7 +33863,8 @@ function renderVendorList() {
           isBuy
             ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
             : `Will pay ${unit} currants each. You have ${have}.`
-        }</p>
+        }</p>${slotFit ? `
+        <p class="vendor-slot-fit">${slotFit}</p>` : ''}
         <div class="qty-row">
           <button type="button" data-vq="-">−</button>
           <input type="text" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />

@@ -55,7 +55,7 @@ import {
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, normalizeContents, storagePickupLock } from './home-storage.js?v=17bf7f79';
-import { stackMaxOf } from './pack-slots.js?v=abe2a149';
+import { stackMaxOf } from './pack-slots.js?v=0f1a92ea';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=9da8e9f3';
 
 export const SEGMENT_W = 150;
@@ -753,7 +753,7 @@ export function surfaceUnder(state, x, excludeId = null) {
  * x stays inside the room's placement span. Positions are room x and world y.
  * @returns {{ x: number, y: number, on: number|null }}
  */
-export function stackSurfaceAt(state, x, y, { give = 24, exclude = null } = {}) {
+export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPieces = true } = {}) {
   const room = placementRoom(state);
   const px = Math.round(Math.max(room.start + 12, Math.min(room.end - 12, finite(x, room.start))));
   const py = finite(y, INTERIOR.floorY);
@@ -762,6 +762,7 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null } = {}) 
   let best = null;
   for (const row of state.placed) {
     if (skip?.has(row.id)) continue;
+    if (!wallPieces && row.slot === 'wall') continue;
     // #792: each line the piece holds things on (a Fireplace's mantel and its hearth), the one under the point.
     for (const line of restLines(row)) {
       if (px < line.left || px > line.right) continue;
@@ -864,6 +865,21 @@ function nearestLine(list, rx, y) {
 }
 
 /**
+ * #815: the pieces GSJS tags furniture_placed_normally (catalog_tags.js 1372-1375; furniture_tabledeco.js
+ * 645-648, furniture_tablelamp.js), set down by HandOfDecorator.as 962-965 like an ordinary item: on the
+ * surface under the pointer (calculateTargetPlatformLineForRegStackFromPt), so a Fireplace's hearth as well
+ * as its mantel. The other tabletop decorations keep the topmost surface under x (surfaceUnder).
+ */
+export const PLACED_NORMALLY = Object.freeze(['furniture_tabledeco', 'furniture_tablelamp']);
+
+/**
+ * Whether a Tabletop Decoration or Table Lamp may also sit on a wall Shelf or wall cabinet. Glitch allowed
+ * it (the shelf's item plat, items/furniture_shelf.js 387 platform_item_perm -1, as trophies use, #203);
+ * Austin's call, so off until he says: with it off these pieces take only floor-standing surfaces.
+ */
+export const PLACED_NORMALLY_ON_WALL_SHELVES = false;
+
+/**
  * Snap a requested point to the slot rules. Positions are the foot point
  * (bottom-center) for floor, rug, tabletop and wall pieces, and the hanging
  * point (top-center) for ceiling pieces. A floor or rug piece stands on one of
@@ -895,6 +911,14 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
     if (isTrophyDecor(classTsid) && Number.isFinite(Number(at.y))) {
       const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId });
       return { x, y: rest.y, slot: 'floor', on: rest.on };
+    }
+    // #815: a Tabletop Decoration or Table Lamp takes the same rule (PLACED_NORMALLY): the surface under
+    // the pointer, a Fireplace's hearth too; with none under it, it stands on the floor as before.
+    if (PLACED_NORMALLY.includes(classTsid) && Number.isFinite(Number(at.y))) {
+      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, wallPieces: PLACED_NORMALLY_ON_WALL_SHELVES });
+      if (rest.on != null) return { x, y: rest.y, slot: 'floor', on: rest.on };
+      if (!set) return { x, y: INTERIOR.floorY, slot: 'floor', on: null };
+      return { x, y: restY(classTsid, set, upgradeId), slot: 'floor', on: null, plat: set };
     }
     const host = surfaceUnder(state, x, excludeId);
     if (host && host.id !== excludeId) {

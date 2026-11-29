@@ -479,6 +479,16 @@ function prettyList(list, joiner) {
 }
 
 /**
+ * spindle.js / splendid_spindle.js onSpinComplete (421-447): "You spun 21 Fibers into 3 Threads
+ * (-3 energy)." and, when Spellbound Spindle turned the spin to String, "The Giants have favored you
+ * and instead of spinning thread you spun 21 Fibers into 3 Strings (-3 energy)."
+ */
+export function spinResultLine({ input = 'fiber', spun = 0, output = 'thread', made = 0, energy = 0, favored = false }) {
+  const top = favored ? 'The Giants have favored you and instead of spinning thread you spun ' : 'You spun ';
+  return `${top}${pluralizeItem(spun, input)} into ${pluralizeItem(made, output)} (${energy} energy).`;
+}
+
+/**
  * grand_ol_grinder.js 594-627 onCrushComplete's activity line: "You crushed
  * 3 Chunks of Dullite (+3 iMG, -12 energy). 12 Red Elements were created, but
  * destroyed, because you couldn't carry them. You got 3 Red Elements, and 24
@@ -1375,9 +1385,9 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
   if (unitIndex === 1 || batchExtras?.recipeKey !== recipeKey) {
     batchExtras = { recipeKey, swap: null, items: [], lines: [], xp: 0, destroyed: {} };
     // spindle.js:425: one 4% roll per spin (Max Luck deliberately left out).
+    // The result line says it (spinResultLine, spindle.js 421-447).
     if (SPINDLE_TOOLS.includes(recipe.tool) && spellboundSpindle(upgrades, rng)) {
       batchExtras.swap = { from: 'thread', to: 'string' };
-      batchExtras.lines.push('The Giants have favored you and instead of spinning thread you spun String!');
     }
   }
   batchExtras.xp = (Number(batchExtras.xp) || 0) + recipeXp;
@@ -1451,7 +1461,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
       `You made ${recipe.name} with ${toolLabel} (${outLabels}). −${energyLost} energy, +${recipeXp} iMG.`,
       ...(bonusImagination ? [`Bonus imagination! +${bonusImagination} iMG.`] : []),
       ...(xpCap.capped ? [MAKING_XP_CAP_LINE] : []),
-      ...(unitIndex === 1 && swap ? [batchExtras.lines[0]] : []),
+      ...(unitIndex === 1 && swap ? ['The Giants have favored you and instead of spinning thread you spun String!'] : []),
       ...(toolUse?.broke ? [toolUse.msg] : []),
     ],
     toolUse,
@@ -1655,8 +1665,9 @@ export function formatCraftResultLine(result) {
  * MakingCompleteUI.as 146-169 getOutputText: "You made 2 Curries!", each output
  * counted (count x units) with the item's own plural, never an added s (#466).
  */
-export function madeHeadline(recipe, count) {
-  const outputs = (recipe?.outputs || []).filter((o) => o?.classTsid);
+export function madeHeadline(recipe, count, made = recipe?.outputs) {
+  // `made`: the outputs as they landed (a Spellbound Spindle's String for the recipe's Thread, #809).
+  const outputs = (made || []).filter((o) => o?.classTsid);
   if (!outputs.length) return `You made ${recipe?.name || 'something'}!`;
   return `You made ${prettyList(outputs.map((o) => pluralizeItem((Number(o.qty) || 1) * count, o.classTsid)), ', and ')}!`;
 }
@@ -1689,6 +1700,9 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
   for (const item of extras?.items || []) {
     outputs.push({ classTsid: item.classTsid, qty: item.qty, label: ITEM_CATALOG[item.classTsid]?.label || item.classTsid, bonus: true });
   }
+  // Per-unit outputs as they landed, for the result line and the headline (#809).
+  const landed = (recipe.outputs || []).map((output) => ({ ...output, classTsid: swapped(output.classTsid) }));
+  const spinning = SPINDLE_TOOLS.includes(recipe.tool);
   const canMakeMore = canCraft(inv, recipe, opts).ok
     && (pc.energy || 0) >= recipeEnergyCost(recipe, opts.learned);
   // The Grinder says what it crushed and the elements made (player report #95).
@@ -1704,12 +1718,21 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
         energy,
         outputs: (recipe.outputs || []).map((o) => ({ classTsid: o.classTsid, made: o.qty * count, destroyed: lost[o.classTsid] || 0 })),
       })
-      : formatCraftResultLine({
-        made: count,
-        recipeName: recipe.name,
-        energy,
-        xp,
-      }),
+      : spinning
+        ? spinResultLine({
+          input: input?.classTsid,
+          spun: crushed,
+          output: landed[0]?.classTsid,
+          made: (Number(landed[0]?.qty) || 1) * count,
+          energy,
+          favored: Boolean(extras?.swap),
+        })
+        : formatCraftResultLine({
+          made: count,
+          recipeName: recipe.name,
+          energy,
+          xp,
+        }),
     ...(extras?.lines || []),
     ...(extras?.xpCapped ? [MAKING_XP_CAP_LINE] : []),
   ].join(' ');
@@ -1727,7 +1750,7 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
     activityLine,
     headline: grinder
       ? `You crushed ${pluralizeItem(crushed, input?.classTsid)}!`
-      : madeHeadline(recipe, count),
+      : madeHeadline(recipe, count, landed),
   };
 }
 

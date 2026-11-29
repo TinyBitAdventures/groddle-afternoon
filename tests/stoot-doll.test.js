@@ -26,7 +26,7 @@ import {
   dropInventoryStack,
   listDroppedStacks,
   pickupDroppedStack,
-} from '../public/js/world-items.js?v=05d5ac87';
+} from '../public/js/world-items.js?v=e07de448';
 import {
   createShrineState,
   listShrineDonationOptions,

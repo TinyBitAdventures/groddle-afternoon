@@ -111,12 +111,12 @@ import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overla
 import { isInHell } from '../hell.js?v=e0c6dce0';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { animalStatusLabel } from '../animals.js?v=e4e5c14b';
+import { animalStatusLabel } from '../animals.js?v=ffb1f933';
 import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=eaa3a6f2';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
-import { captureVerbState, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=01fea342';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=a71e53d0';
 import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=28685fca';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=4a0c3b0d';
 import {
@@ -164,7 +164,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=bbac8f85';
+import { wallBetween } from '../yard-wander.js?v=34f14783';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';
@@ -599,17 +599,27 @@ function reachable(spr, x, y, engine = null) {
   return Number.isFinite(x) && (!Number.isFinite(y) || Math.abs(y - spr.y) <= REACH_DY) && !(engine && behindWall(engine, spr, x));
 }
 
-/** onTwiceDaily's food search: dropped food first, else a trant with fruit. */
+/**
+ * #810: a Piggy bound to a Magic Pig Stick goes for no food outside the stick's window (move_limits,
+ * animal-husbandry-feature piggyStickLimits); the one check for a food drop, a tree worked and the tick.
+ */
+function insideStick(engine, target, x) {
+  return insideStickWindow(engine?.query?.('piggyStickLimits', target, engine), x);
+}
+
+/** onTwiceDaily's food search: dropped food first, else a trant with fruit (inside a stick's window). */
 function findFoodFor(engine, target) {
   const spr = target.sprite;
   const byDist = (a, b) => Math.abs(a.x - spr.x) - Math.abs(b.x - spr.x);
   const food = foodStacks(engine)
     .filter((row) => reachable(spr, row.x, row.y, engine))
+    .filter((row) => insideStick(engine, target, row.x))
     .map((row) => ({ kind: 'stack', id: row.id, x: row.x, y: row.y }))
     .sort(byDist)[0];
   if (food) return food;
   return fruitingTrants(engine)
     .filter((t) => reachable(spr, t.sprite.x, t.sprite.y, engine))
+    .filter((t) => insideStick(engine, target, t.sprite.x))
     .map((t) => ({ kind: 'trant', target: t, x: t.sprite.x, y: t.sprite.y }))
     .sort(byDist)[0] || null;
 }
@@ -695,6 +705,8 @@ function canSeek(engine, r) {
 
 function startSeek(engine, r, food) {
   if (!food || !reachable(r.target.sprite, food.x, food.y, engine)) return false;
+  // #810: food dropped or a tree worked outside a Pig Stick's window sends no Piggy of that stick.
+  if (!insideStick(engine, r.target, food.x)) return false;
   // setMovingTo('food'): rooting stops (wait_rooting 0) and the walk to food plays its walk.
   if (r.mode === 'root' || (r.pathPose && r.pathPose !== 'walk')) walkAgain(engine, r);
   r.pathPose = '';

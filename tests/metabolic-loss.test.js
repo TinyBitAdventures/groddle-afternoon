@@ -28,7 +28,7 @@ import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a
 import { startAssembly, startDisassembly } from '../public/js/machines.js?v=93a736f2';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=4156bba8';
 import { smeltMetalRocks } from '../public/js/mining.js?v=7ecaa572';
-import { craftRecipe } from '../public/js/making.js?v=4d75f062';
+import { craftRecipe } from '../public/js/making.js?v=cfe25c56';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
 
 const here = dirname(fileURLToPath(import.meta.url));
