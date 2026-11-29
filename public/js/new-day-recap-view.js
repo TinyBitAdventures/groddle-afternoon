@@ -6,7 +6,7 @@
  * quest book and a red count, NewDayView.as 395-415). A box's tooltip names everything in it
  * (buildElementHolder 469: sp.name = names.join(', ')). Rules and words: js/daily-history.js.
  */
-import { NEW_DAY_ELEMENT_ICONS, newDayElements, newDayYesterdayLine, newDayYesterdayParts } from './daily-history.js?v=10342164';
+import { NEW_DAY_ELEMENT_ICONS, newDayElements, newDayYesterdayLine, newDayYesterdayParts } from './daily-history.js?v=cee053ed';
 
 /** The familiar's quest book (glitch-client familiar_dialog_quests.png, 60x40). */
 export const NEW_DAY_QUEST_ICON = 'assets/ui/familiar/quests.webp';

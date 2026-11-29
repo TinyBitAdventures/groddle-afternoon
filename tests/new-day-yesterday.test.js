@@ -23,13 +23,13 @@ import {
   normalizeDailyHistory,
   resetDailyHistory,
   sampleDelta,
-} from '../public/js/daily-history.js?v=10342164';
+} from '../public/js/daily-history.js?v=cee053ed';
 import {
   _dailyHistoryForTest,
   _resetDailyHistoryForTest,
   dailyHistoryFeature,
   sampleDailyHistory,
-} from '../public/js/features/daily-history-feature.js?v=882085d3';
+} from '../public/js/features/daily-history-feature.js?v=e6250f7c';
 import { getGameDayKey } from '../public/js/game-day.js?v=57fecfcb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

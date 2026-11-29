@@ -2814,9 +2814,24 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4215,
+  "commits": 4219,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "Street Upgrade! in Classic reads as the players' snap shows it"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The New Day screen looks back at yesterday"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Street Upgrade! screen when a project upgrades the street you stand on"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2891,19 +2906,9 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "The smoke cleanup removes a throwaway's community map drafts and revisions"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "The reopened apartment towers' floors are the clean 2011 hall, as Louise Pasture Villa's picture shows"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Walk your street inside the level builder, with visible arrange buttons and a What's here? list"
    }
   ]
  },
- "tests": 1593,
+ "tests": 1595,
  "generatedAt": "2026-11-29"
 }

@@ -30,7 +30,7 @@ import {
   normalizeDailyHistory,
   resetDailyHistory,
   sampleDelta,
-} from '../daily-history.js?v=10342164';
+} from '../daily-history.js?v=cee053ed';
 import { getGameDayKey, getLastNewDayKey } from '../game-day.js?v=57fecfcb';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 
