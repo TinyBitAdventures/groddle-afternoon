@@ -109,11 +109,11 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=d7c296c6';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=ca29622c';
-import { IM_VERB_ID } from '../player-im.js?v=2c6339e8';
+import { IM_VERB_ID } from '../player-im.js?v=f2570c54';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=b717fac7';
+import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=edeb8d65';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput } from './chat-input.js?v=8f2479a3';
+import { bindChatInput } from './chat-input.js?v=5289fa8a';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=fd1d080e';
 import { sameWords } from '../chat-reactions.js?v=e2c21ad4';

@@ -88,9 +88,9 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=a38b67b4';
+} from '../groups.js?v=fa289156';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
-import { appendLinkedText } from '../chat-links.js?v=b717fac7';
+import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=14ae5bda';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';

@@ -30,6 +30,8 @@
  * heldAtFocus, editKey) are tested in tests/chat-input.test.js.
  */
 
+import { plainGameLinks } from '../chat-game-links.js?v=de87fe7b';
+
 export const MAX_ROWS = 5;
 /**
  * The most a chat line holds, as the original's chat box did (InputField.as 32 MAX_CHARS 1000). The
@@ -48,7 +50,8 @@ export const CHAT_BUBBLE_CHARS = 240;
 
 /** PURE: a chat line as its bubble shows it: whole when short, else cut at a word with "…". */
 export function chatBubbleText(text, max = CHAT_BUBBLE_CHARS) {
-  const line = String(text || '').trim();
+  // A link to an item or a place shows its name (AvaChatBubbleManager.as 120 parseClientLink; js/chat-game-links.js).
+  const line = plainGameLinks(String(text || '')).trim();
   if (line.length <= max) return line;
   const head = line.slice(0, max);
   const cut = head.lastIndexOf(' ');

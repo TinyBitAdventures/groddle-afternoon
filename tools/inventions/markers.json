@@ -245,6 +245,7 @@
     "remake-own: * remake's own: Glitch's channels had no": "chat-moderation"
   },
   "public/js/chat-links.js": {
+    "ours: The tips on links to items and places (ours: what a click does).": "chat-game-links-rules",
     "ours: home, and anything that is not a chat link of ours, the browser": "not-an-invention"
   },
   "public/js/chat-purge.js": {

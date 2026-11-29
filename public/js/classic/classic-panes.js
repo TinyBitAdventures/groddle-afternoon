@@ -26,7 +26,7 @@
  */
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=1678b715';
 import { classicArtUrl } from './classic-art.js?v=92782f24';
-import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=8f2479a3';
+import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5289fa8a';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
