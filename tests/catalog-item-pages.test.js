@@ -23,7 +23,7 @@ const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=ee0054bd');
-const vendor = await import('../public/js/vendor.js?v=ab001413');
+const vendor = await import('../public/js/vendor.js?v=15d30664');
 const pack = await import('../public/js/pack-slots.js?v=0f1a92ea');
 const storage = await import('../public/js/home-storage.js?v=17bf7f79');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');

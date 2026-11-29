@@ -17,9 +17,9 @@ import {
   seedVisit,
   visitBackHref,
   visitEntries,
-} from '../public/js/map-visit.js?v=96df1fa3';
-import { SAVE_KEYS, createBrowserSaveStore } from '../public/js/save-store.js?v=1ccb1d6b';
-import { mapBannerWords } from '../public/js/builder/draft-play.js?v=bc35e00c';
+} from '../public/js/map-visit.js?v=ddca2938';
+import { SAVE_KEYS, createBrowserSaveStore } from '../public/js/save-store.js?v=d57ca7dd';
+import { mapBannerWords } from '../public/js/builder/draft-play.js?v=07e4805b';
 import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=120f126a';
 import { sharedPlayUrl } from '../public/js/builder/shared-maps.js?v=20af8b93';
 

@@ -2360,8 +2360,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1091,
-  "sharp": 1088
+  "items": 1092,
+  "sharp": 1089
  },
  "imagination": {
   "total": 275,
@@ -2814,9 +2814,69 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4245,
+  "commits": 4274,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "No more short lag spike every two thirds of a second, worst for long-played characters"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The Million Currant Trophy is on sale again at the Toy Vendor and the Extremely Rare Items Vendor"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The Map maker page: what it is, who can use it, its rules and pictures"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "A map maker demo to try in the browser, with no account"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A map visit starts on the map even when your character was last in their house"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Piggies stay inside the Pig Stick's range to eat"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Waterfall Hollow keeps you on its floor (The Last Pilgrimage of Esquibeth)"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A Tabletop Decoration or Table Lamp can sit on a Fireplace's hearth"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The Buy pane says how many fit in a backpack slot"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The wall no longer vanishes when a new pattern is applied on a phone"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "The loading card fills more of a wide screen"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Spindle result card names String when the Giants favour the spin"
+   },
    {
     "date": "2026-11-29",
     "kind": "new",
@@ -2851,34 +2911,9 @@
     "date": "2026-11-29",
     "kind": "new",
     "text": "Players bring their own art into a community map and share maps with testers"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "No green boxes where street art is missing, and map maker forks open clean"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "A Quarter lot's name is on a mailbox beside the house, not a sign in front of it"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "A Quarter lot's name sign stands at its own house, where its For Sale board stood"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Bags pack tightly: empty slots move to the end, a drop in the middle shifts the rest along"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "A Zoom keys switch in Settings: off, the = - and 0 keys no longer zoom"
    }
   ]
  },
- "tests": 1604,
+ "tests": 1617,
  "generatedAt": "2026-11-29"
 }
