@@ -93,6 +93,7 @@ describe('where each give class comes from (tools/build-item-sources.mjs)', () =
       npc_cubimal_fox: ['other'], // a Cubimal box's roll (js/cubimals.js)
       emblem_alph: ['other'], // Alph's shrine as the favor fills (js/features/giant-icons-feature.js)
       rooster_plume: ['other'], // the Toy Vendor on Pot Luck Day (js/pot-luck.js, js/seasons.js)
+      million_currant_trophy: ['sold'], // the Toy Vendor (js/store-catalog.js); total_quantity 0 is unlimited stock, not sold out
     };
     for (const [c, src] of Object.entries(can)) {
       assert.equal(items[c].ok, 1, c);
@@ -103,7 +104,6 @@ describe('where each give class comes from (tools/build-item-sources.mjs)', () =
       doll_ayn_rand: WHY.excluded, // a staff handout; the Rube never offers it either
       seed_strawberry: WHY.unbuilt_original, // in no seed catalog (js/garden.js SEED_CATALOG)
       fuelmaker_engine: WHY.excluded, // tagged deleted; no recipe, store or drop
-      million_currant_trophy: WHY.excluded, // sold out in Glitch; nothing in the remake gives it
       artifact_butterlfy_hair_clip_piece1: WHY.excluded, // Tiny Speck's misspelt duplicate; the real piece drops
     };
     for (const [c, why] of Object.entries(adminOnly)) assert.deepEqual([items[c].ok, items[c].src, items[c].why], [0, [], why], c);

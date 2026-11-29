@@ -16,7 +16,7 @@ import {
   vendorBuy,
   vendorSell,
   vendorSellValue,
-} from '../public/js/vendor.js?v=ab001413';
+} from '../public/js/vendor.js?v=15d30664';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');
@@ -34,7 +34,7 @@ describe('official street vendor profiles', () => {
     assert.equal(VENDOR_PROFILES.groceries.offers.length, 12);
     assert.equal(VENDOR_PROFILES.gardening.offers.length, 19); // Pumpkin Seed joined with its recovered icon
     assert.equal(VENDOR_PROFILES.produce.offers.length, 15);
-    assert.equal(VENDOR_PROFILES.toys.offers.length, 24); // 14 Party Packs joined with their icons; the Cubimal Case (G152)
+    assert.equal(VENDOR_PROFILES.toys.offers.length, 25); // 14 Party Packs joined with their icons; the Cubimal Case (G152); the Million Currant Trophy (total_quantity 0 is unlimited)
     for (const vendor of Object.values(VENDOR_PROFILES)) {
       assert.match(vendor.id, /^street_spirit_/, vendor.label);
       for (const offer of vendor.offers) {

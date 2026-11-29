@@ -40,7 +40,7 @@ import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=
 import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4156bba8';
 import { createMinnAccount } from '../minn-account.js?v=2bdcd511';
 import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=32c56cc0';
-import { ITEM_BASE_COSTS } from '../store-catalog.js?v=c6ebb2bd';
+import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
 import {
   LETTER_ROW,

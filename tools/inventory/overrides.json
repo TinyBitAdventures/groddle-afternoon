@@ -1119,11 +1119,6 @@
     "reason": "a 2010 collectible (players/player.js:1652 collectible_item_classes beside the 2010 Glitchmas Yeti) with no source anywhere in GSJS",
     "register": "G125"
   },
-  "item:million_currant_trophy": {
-    "status": "excluded",
-    "reason": "sold out: total_quantity 0 at both the Toy Vendor (catalog_stores.js:1459) and the Extremely Rare Items Vendor (1618)",
-    "register": "G125"
-  },
   "item:tree_poison": {
     "status": "excluded",
     "reason": "retired: the 2011-02 powder (tree_poison.js asset 2011-02) that the Cauldron's potion_tree_poison replaced (2012-04, recipe 237); no recipe, store or drop makes the powder, and the 40 powder files only inherit a class check for it. potion_tree_poison is obtainable",

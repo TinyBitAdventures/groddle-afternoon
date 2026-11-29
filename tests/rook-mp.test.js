@@ -204,7 +204,7 @@ describe('rook-mp: wiring', () => {
   it('the server prices every offering the browser can make, so none reads as too small (ticket 38)', { skip: skipWithoutServer }, async () => {
     const data = JSON.parse(fs.readFileSync(serverPath('data/rook.json'), 'utf8'));
     const { MUSICBLOCK_CATALOG } = await import('../public/js/musicblocks.js?v=e4a8201e');
-    const { ITEM_BASE_COSTS } = await import('../public/js/store-catalog.js?v=c6ebb2bd');
+    const { ITEM_BASE_COSTS } = await import('../public/js/store-catalog.js?v=77427d57');
     // Registered at run time in the browser, so a catalog-only build left them at the server's floor of 1.
     for (const [id, def] of Object.entries(MUSICBLOCK_CATALOG)) assert.equal(data.values[id], def.baseCost, id);
     assert.equal(data.values.upgrade_card_reshuffle, 100);

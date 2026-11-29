@@ -71,7 +71,9 @@ describe('economy table (tools/build-economy.mjs)', () => {
 
   it('gates classes nothing in the remake grants, and gives tools their points', { skip }, () => {
     const t = JSON.parse(readFileSync(join(SITE_DIR, 'data/economy.json'), 'utf8'));
-    assert.equal(t.items.million_currant_trophy.g, 'credit');
+    assert.equal(t.items.fuelmaker_engine.g, 'credit');
+    // The vendors sell the Million Currant Trophy (total_quantity 0 is unlimited, inc_stores.js 527-537): no gate.
+    assert.equal(t.items.million_currant_trophy.g, undefined);
     assert.equal(t.items.apple.g, undefined);
     assert.equal(t.items.pick.pts, 100);
     assert.equal(t.items.artifact_bee_key, undefined, 'no_trade classes are not in the ledger');
@@ -145,8 +147,8 @@ describe('ledger reconcile (LedgerMath::reconcile)', { skip }, () => {
   });
 
   it('never accepts a credit-only class as a gain', () => {
-    const r = php('reconcile', empty, counts({ million_currant_trophy: 1 }), 50_000, 50_000);
-    assert.deepEqual(r.clamped.items, { million_currant_trophy: 1 });
+    const r = php('reconcile', empty, counts({ fuelmaker_engine: 1 }), 50_000, 50_000);
+    assert.deepEqual(r.clamped.items, { fuelmaker_engine: 1 });
   });
 
   it('reads a trade not yet applied as the save before the trade, and the applied trade as the ledger', () => {

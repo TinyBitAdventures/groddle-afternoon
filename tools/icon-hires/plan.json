@@ -827,6 +827,10 @@
   "frame": 151,
   "note": "frame label \"1\" (closed); the \"iconic\" scene starts open"
  },
+ "million_currant_trophy": {
+  "swf": "~/Documents/glitch-audit/glitch-items/rare_items/million_currant_trophy/million_currant_trophy.swf",
+  "seed": true
+ },
  "mortar_barnacle": {
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/mortar_barnacle/mortar_barnacle.swf",
   "seed": true,

@@ -85,7 +85,9 @@ const VENDOR = { cell: { w: 187, h: 91 }, anchor: { x: 153 / 187, y: 90 / 91 } }
  * 1603-1631, buy_multiplier 0 (he buys nothing back). `stock` is each row's
  * total_quantity when the servers stopped (a shared, world-wide count; one
  * player cannot plausibly empty it, so it is not counted down here). The
- * Million Currant Trophy row had total_quantity 0, sold out, and is left off.
+ * Million Currant Trophy row has total_quantity 0, which is unlimited stock,
+ * not sold out: players/inc_stores.js getStoreItems 527-537 caps a sale only
+ * `if (it.total_quantity)` (tools/store-stock.mjs), so its `stock` is null.
  */
 export const RARE_STORE = Object.freeze({
   storeId: 25,
@@ -95,15 +97,17 @@ export const RARE_STORE = Object.freeze({
   offers: Object.freeze([
     Object.freeze({ classTsid: 'antique_spigot', cost: 250000, stock: 331 }),
     Object.freeze({ classTsid: 'rube_potato', cost: 500000, stock: 247 }),
+    Object.freeze({ classTsid: 'million_currant_trophy', cost: 1000000, stock: null }),
     Object.freeze({ classTsid: 'npc_cubimal_factorydefect_chick', cost: 1500000, stock: 171 }),
     Object.freeze({ classTsid: 'limited_edition_imitation_grichmas_yeti', cost: 3000000, stock: 99 }),
   ]),
 });
 
-/** items/<class>.js label, name_plural, description, base_cost (stackmax 1 for all four). */
+/** items/<class>.js label, name_plural, description, base_cost (stackmax 1 for all five). */
 export const RARE_ITEMS = Object.freeze({
   antique_spigot: Object.freeze({ label: 'Antique Spigot', namePlural: 'Antique Spigots', desc: 'Water once flowed freely through this residual, rusting spigot. Old water, from times long by. Surely, you must have it!', baseCost: 251000 }),
   rube_potato: Object.freeze({ label: 'Rube Shaped Potato', namePlural: 'Rube Shaped Potato', desc: "A spud that's a dud, with the self-evolved claim to resemble a rubbed-on Rube. Miraculous! Fries not included.", baseCost: 503000 }),
+  million_currant_trophy: Object.freeze({ label: 'Million Currant Trophy', namePlural: 'Million Currant Trophies', desc: 'Why earn, if not to display? Imagine the awe and jealousy this trophy will inspire! Sweet, sweet jealousy...', baseCost: 1000000 }),
   npc_cubimal_factorydefect_chick: Object.freeze({ label: 'Factory Defect Chick Cubimal', namePlural: 'Factory Defect Chick Cubimals', desc: 'This Factory Defect Chick Cubimal was hand-picked straight out of the garbage bin by an assembly line worker.', baseCost: 1511000 }),
   limited_edition_imitation_grichmas_yeti: Object.freeze({ label: 'Highest Quality #1 "Imported" Glitchmas Yeti', namePlural: 'Highest Quality #1 "Imported" Glitchmas Yetis', desc: 'A genuine, imitation Glitchmas Yeti. It is qualities without peer and it is always ensuring you are satisfy.', baseCost: 3001000 }),
 });

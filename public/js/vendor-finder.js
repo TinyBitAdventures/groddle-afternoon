@@ -15,7 +15,7 @@
  *
  * Pure; the panel is js/ui/topbar.js installCurrants, the game side features/vendor-finder-feature.js.
  */
-import { STORE_CATALOG } from './store-catalog.js?v=c6ebb2bd';
+import { STORE_CATALOG } from './store-catalog.js?v=77427d57';
 import { STORE_OVERRIDES, streetVendors } from './street-vendors.js?v=dd6cbcb2';
 import { storeIconUrl } from './store-icons.js?v=94487095';
 
