@@ -6,9 +6,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=c1655e12';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=3b15133b';
 import { ANIM_DECOS } from '../../public/js/deco-anim-list.js?v=e5f4d34a';
-import { SHARP_DECOS } from '../../public/js/deco-sharp-list.js?v=7d615f20';
+import { SHARP_DECOS } from '../../public/js/deco-sharp-list.js?v=a78b67b7';
 import { compileSchema } from '../../public/js/builder/schema-check.js?v=cc9d1af4';
 import { isZoneTsid, withoutZoneConnects, withoutZoneRows } from '../../public/js/zone-streets.js?v=b40010d5';
 import { setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=4a0c3b0d';

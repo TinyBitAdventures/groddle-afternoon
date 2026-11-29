@@ -867,7 +867,7 @@ export const SHARP_DECOS = new Map([
 ["hanging_clothes_6",["svg",0.5,116,154,0,0,0]],
 ["hanging_clothes_line",["webp",0.9053,1172,50,2.75,0.5273,0]],
 ["hanging_eggs_decor",["webp",1.1667,324,420,3.75,0,0]],
-["hanging_lightbulb",["webp",0.5789,40,304,2.75,0,0,0.85]],
+["hanging_lightbulb",["webp",0.5526,40,304,2.75,0,0,0.85]],
 ["hanging_vine_01",["svg",0.6033,764,900,0,0.5,0]],
 ["hanging_vine_02",["svg",0.5739,1144,514,0,1.0603,0]],
 ["hatch_hole_middleplus_building_frame",["webp",0.5,1624,38,1.75,0,0]],

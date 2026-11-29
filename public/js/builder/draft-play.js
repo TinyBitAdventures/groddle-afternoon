@@ -34,7 +34,7 @@ import { streetWithEdits, editsOn } from './zone.js?v=a6e16196';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=4a0c3b0d';
 import { createBuilderApi } from './api.js?v=60c5fe32';
 import { installNewArt } from './new-art.js?v=29f0b13e';
-import { loadDecoManifest } from '../street-render.js?v=c1655e12';
+import { loadDecoManifest } from '../street-render.js?v=3b15133b';
 import * as textureUrls from '../textures.js?v=645f0344';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 
