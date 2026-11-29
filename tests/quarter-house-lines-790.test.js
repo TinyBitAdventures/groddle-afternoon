@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=1f3a7f5a';
 import { houseLines } from '../public/js/home-house.js?v=bb25d579';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e35182e3';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=82a7351f';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
