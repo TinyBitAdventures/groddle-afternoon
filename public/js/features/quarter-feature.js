@@ -47,6 +47,7 @@ import {
   LOT_NAME_RESTRICT,
   LOT_SIGN,
   QUARTER_LOT_WORD,
+  lotSignX,
   applyLookChange,
   lookChangeLine,
   lookSlice,
@@ -54,7 +55,7 @@ import {
   lotSignLines,
   normalizeLotLook,
   withLooks,
-} from '../quarter-lot-look.js?v=c25a5b5c';
+} from '../quarter-lot-look.js?v=811940cd';
 import {
   QUARTER_TEXT,
   blockOf,
@@ -280,7 +281,7 @@ function lotView(engine, at) {
   engine.entityLayer.addChild(plate);
   // #807: the name sign, for a claimed lot with words to show.
   const words = lotSignLines(row);
-  const sign = words.length ? lotSign(PIXI, spot, words) : null;
+  const sign = words.length ? lotSign(PIXI, spot, words, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
   if (sign) engine.entityLayer.addChild(sign);
   const view = { spot: at, row, art, plate, sign, target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
@@ -302,7 +303,7 @@ function lotView(engine, at) {
  * printed as the client printed a sign deco's sign_txt (deco-sign.js, DecoRenderer.as 287-322: centred
  * on the board, wrapped at its width) in the editor's VAG mud class: the lot's name, then the owner's.
  */
-function lotSign(PIXI, spot, lines) {
+function lotSign(PIXI, spot, lines, streetW = Infinity) {
   const box = new PIXI.Container();
   box.quarterSign = true;
   box.eventMode = 'none';
@@ -335,7 +336,7 @@ function lotSign(PIXI, spot, lines) {
   if (words.height > fitH) words.scale.set(fitH / words.height);
   words.y = -LOT_SIGN.boardMid;
   box.addChild(board, words);
-  box.x = spot.x + LOT_SIGN.dx(spot.w);
+  box.x = lotSignX(spot, streetW);
   box.y = spot.y;
   box.zIndex = SIGN_Z;
   return box;

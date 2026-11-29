@@ -45,6 +45,16 @@ export const LOT_SIGN = Object.freeze({
   dx: (lotW) => Math.round((Number(lotW) || 400) / 2 + 40),
 });
 
+/**
+ * PURE: the sign's feet x in the street's screen space for lot `spot` (screen space too): LOT_SIGN.dx
+ * past the lot's middle, kept inside the street (`streetW`, bounds.r - bounds.l) with a margin, so the
+ * last lot of a block (Mien Evoke Quarter's 1195) never hangs its sign off the street's end.
+ */
+export function lotSignX(spot, streetW = Infinity) {
+  const x = Number(spot?.x) + LOT_SIGN.dx(spot?.w);
+  return Math.round(Math.min(x, streetW - LOT_SIGN.w / 2 - 8));
+}
+
 /** A lot name may hold letters, numbers, spaces and simple punctuation, starting with a letter or number. */
 const NAME_CHARS = /^[\p{L}\p{N}][\p{L}\p{N} '.,!&?-]*$/u;
 /** Characters a lot name may not take as it is typed (the prompt's input_restrict). */

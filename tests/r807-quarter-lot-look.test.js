@@ -31,9 +31,10 @@ import {
   applyLookChange,
   lotNameProblem,
   lotSignLines,
+  lotSignX,
   normalizeLotLook,
-} from '../public/js/quarter-lot-look.js?v=c25a5b5c';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b6a236b9';
+} from '../public/js/quarter-lot-look.js?v=811940cd';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2555157c';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -164,6 +165,38 @@ describe('#807 the name sign', () => {
     assert.equal(signOf(engine), undefined, 'no words, no sign');
     // Only claimed lots have one: a For Sale lot keeps its For Sale board.
     assert.equal(engine.entityLayer.children.filter((c) => c.quarterSign === true).length, 0);
+  });
+
+  it('a claimed lot never shows a For Sale sign, in either look; an unclaimed one always does', () => {
+    const forSale = (art) => [art, ...(art?.children || [])].some((c) => /forsale/.test(String(c?.texture?.label || '')));
+    for (const spot of block.quarter.lots) {
+      _resetQuarter();
+      const engine = claimed(spot.lot);
+      const others = block.quarter.lots.filter((l) => l.lot !== spot.lot);
+      assert.ok(!forSale(lotTarget(engine, spot.lot).sprite), `${spot.lot}, the owner's house`);
+      setLotLook(engine, { look: LOT_LOOK_PLAIN });
+      assert.ok(!forSale(lotTarget(engine, spot.lot).sprite), `${spot.lot}, the plain look`);
+      for (const o of others) assert.ok(forSale(lotTarget(engine, o.lot).sprite), `${o.lot} unclaimed`);
+    }
+  });
+
+  it('every block: a lot\'s sign stays clear of every other lot\'s house and inside the street', () => {
+    for (const tsid of ['GQRMM1100BLOCK1', 'GQRMM1200BLOCK1', 'GQRME1100BLOCK1']) {
+      const street = JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
+      const B = street.bounds;
+      const W = B.r - B.l;
+      for (const at of street.quarter.lots) {
+        const spot = { ...at, x: at.x - B.l };
+        const x = lotSignX(spot, W);
+        const [l, r] = [x - LOT_SIGN.w / 2, x + LOT_SIGN.w / 2];
+        assert.ok(l >= 0 && r <= W, `${tsid} ${at.lot}: inside the street (${l}..${r} of ${W})`);
+        for (const o of street.quarter.lots) {
+          if (o.lot === at.lot) continue;
+          const [ol, or] = [o.x - B.l - o.w / 2, o.x - B.l + o.w / 2];
+          assert.ok(r <= ol || l >= or, `${tsid} ${at.lot}'s sign (${l}..${r}) clear of ${o.lot} (${ol}..${or})`);
+        }
+      }
+    }
   });
 
   it('a filtered or overlong name is refused, as character names are, and the sign keeps its old name', () => {
