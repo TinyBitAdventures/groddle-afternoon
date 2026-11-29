@@ -40,7 +40,7 @@ import {
   preserveEcologyEntry,
 } from '../public/js/features/foxes-feature.js?v=94ca63c8';
 import { wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
-import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { foxesFeature } from '../public/js/features/foxes-feature.js?v=94ca63c8';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 

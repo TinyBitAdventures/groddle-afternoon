@@ -68,15 +68,15 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=fbda2f8a';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=3b15133b';
-import { addQuarterArm } from './quarter-feature.js?v=2bbc7da5';
+import { addQuarterArm } from './quarter-feature.js?v=82e5c69c';
 import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=04d2ab53';
 import { openNotePicker, openNoteView } from '../note-view.js?v=c512b345';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=3ea2a902';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=d56b8d13';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=48600459';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=aefaed52';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=dde3f41b';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=7940abfd';
-import { projectApi } from './street-jobs-feature.js?v=fad10260';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=72fd3e16';
+import { projectApi } from './street-jobs-feature.js?v=23d57c1c';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=4976ca3b';
 import { saveStore, savedThrough } from '../save-store.js?v=1ccb1d6b';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -114,7 +114,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=d84e3f18';
+} from '../home-street-mp.js?v=eeecf0d7';
 import { standOnFeet } from '../sprite-feet.js?v=532ee1e2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 

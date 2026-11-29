@@ -4,8 +4,8 @@
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cedc10bf';
-import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd407d78';
+import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=31d3106b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -574,7 +574,7 @@ import {
   inspectPlayerSave,
   serializePlayerSave,
   restorePlayerSave,
-} from './js/player-save.js?v=416a04c6';
+} from './js/player-save.js?v=1cedb6a7';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -1183,7 +1183,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=8dba0d8c';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=b63742f7';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1222,6 +1222,7 @@ import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=32c56cc
 import { holdKeepsBusy } from './js/instance-holds.js?v=ff3a63a3';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=04c3258c';
+import { sceneLocationRecord, sceneWayBack } from './js/scene-reload.js?v=0ee7081b';
 
 /** @type {object|null} assets/maps/index.json */
 let mapIndexCache = null;
@@ -18098,8 +18099,9 @@ function saveDroppedItems() {
 }
 
 /**
- * Persist current street + player position (best-effort).
- * @param {{ tsid?: string, x?: number, y?: number }} [override]
+ * Persist current street + player position (best-effort). `back` (#821, js/scene-reload.js): a
+ * feature scene's way back, kept beside the scene's id.
+ * @param {{ tsid?: string, x?: number, y?: number, back?: { tsid: string, x: number, y: number } }} [override]
  */
 function savePlayerLocation(override = {}) {
   const tsid = override.tsid ?? currentStreetTsid;
@@ -18113,6 +18115,7 @@ function savePlayerLocation(override = {}) {
         tsid,
         x: Math.round(x),
         y: Math.round(y),
+        ...(override.back?.tsid ? { back: override.back } : {}),
         savedAt: Date.now(),
       })
     );
@@ -35630,8 +35633,11 @@ async function main() {
   // The Back Alley is an instance, not a street: a save inside resumes at its way out. A save in a
   // Bureaucratic Hall (Legalize It's old private copy LIF101O8CDQ1AMU too) walks back into the shared
   // hall (features/bureaucratic-halls-feature.js reloadLocation).
+  // #821: a scene no feature claims (another player's home, ...) goes back to the street it was
+  // entered from (its saved way back), never to the starting street (js/scene-reload.js).
   const featureStart = legalizeReloadLocation(loadPlayerLocation(), questState, LEGALIZE_EXIT_FALLBACK) ||
-    features.query('reloadLocation', loadPlayerLocation(), engine);
+    features.query('reloadLocation', loadPlayerLocation(), engine) ||
+    (bootParams.has('fresh') ? null : sceneWayBack(loadPlayerLocation(), { isPlace: (tsid) => isHomePlaceTsid(tsid) || Boolean(resolveSavedLocation({ tsid, x: 0, y: 0 })) }));
   const savedLoc = featureStart
     ? resolveSavedLocation(featureStart)
     : bootParams.has('fresh') ? null : resolveSavedLocation(loadPlayerLocation());
@@ -36344,7 +36350,11 @@ async function main() {
     // #767: not halfway into a street (the new street's id with the old street's spot).
     if (streetArriving) return false;
     const back = instanceWayBack();
-    return back ? savePlayerLocation(back) : savePlayerLocation();
+    if (back) return savePlayerLocation(back);
+    // #821: in a feature scene (no street), the scene with its way back, so a reload the scene's
+    // feature does not claim goes back where it was entered from (js/scene-reload.js).
+    const scene = engine.inScene() ? sceneLocationRecord({ tsid: currentStreetTsid, x: player?.x, y: player?.y, back: engine.sceneReturnTo }) : null;
+    return scene ? savePlayerLocation(scene) : savePlayerLocation();
   };
   const maybeAutosaveLocation = (force = false) => {
     if (!player || !currentStreetTsid || !state.started) return;

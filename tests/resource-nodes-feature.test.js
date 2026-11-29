@@ -26,7 +26,7 @@ import {
   RESOURCE_NODE_CLASS_IDS,
   createResourceNode,
 } from '../public/js/resource-nodes.js?v=54b94bd4';
-import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=21e7f8b4';
+import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=b695918d';
 import { populationForStreet, planStreetPlacements } from '../public/js/street-ecology.js?v=4a0c3b0d';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=c6ebb2bd';
 

@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5568b
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=bea39213';
-import { butlerApi } from './butler-feature.js?v=25abd545';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d56b8d13';
+import { butlerApi } from './butler-feature.js?v=a8b4a65c';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=aefaed52';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=1f0297e3';
@@ -169,6 +169,7 @@ import {
   plotsSnapshot,
   possessive,
   readVisitScene,
+  visitReloadPlan,
   receivedLine,
   sharedHomeStreet,
   summonHomePlace,
@@ -182,9 +183,9 @@ import {
   forgetInside,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=3ea2a902';
+} from '../neighbours-mp.js?v=48600459';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=037562fb';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=73dc1768';
 import { takeDragged } from '../drag-stack.js?v=1f5dc05e';
 import { worldPoint } from './world-drop-feature.js?v=7fbaa1f3';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=7940abfd';
@@ -386,7 +387,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, door = false, through = '' } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '' } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -419,18 +420,19 @@ function createSession(engine, client) {
       return false;
     }
     const returnTo = returnPoint();
-    visit = { owner: view.owner.id, name: view.owner.name || name, view, room: 'street', returnTo, key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: view.owner.name || name, view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
-    if (summoned) {
+    // #821: `resume`, a reload during a visit asked for it again (visitReloadPlan): placed as a summons is.
+    if (summoned || resume) {
       // A Tower that is not built is no floor to land on: the home street then.
       const tower = room === 'tower' && visitorHomeState(view).tower;
-      if (door) await show('street', { arrive: 'door' });
+      if (door) await show('street', { arrive: 'door', through });
       // G1018: the house only when the site shows it (the summons' proof, home_inside); else its door.
-      else if (room === 'interior' && !view.inside) await show('street', { arrive: 'door' });
-      else await show(room === 'tower' && !tower ? 'street' : room, { floor, at });
+      else if (room === 'interior' && !view.inside) await show('street', { arrive: 'door', through });
+      else await show(room === 'tower' && !tower ? 'street' : room, { floor, at, through });
       // inc_teleportation.js:676 achievements_increment('teleportation_others', 'summonee').
-      engine.achievement?.('teleportation_others:summonee', 1);
+      if (summoned) engine.achievement?.('teleportation_others:summonee', 1);
       return true;
     }
     await show('street', { through });
@@ -1955,6 +1957,22 @@ function createSession(engine, client) {
       rejoin('home_private');
       return true;
     },
+    /**
+     * #821: the visit a reload left (resumeVisit, from reloadLocation), asked for once the realtime
+     * server is up, from the street the boot put you on. Refused (blocked, the tutorial, offline
+     * too long), you stay on that street, the one the visit came from. Done or given up: true.
+     */
+    tryResume(plan) {
+      if (!plan || Date.now() > plan.until) return true;
+      if (!engine.started || busy) return false;
+      plan.from ||= engine.streetTsid;
+      if (engine.streetTsid !== plan.from) return true;
+      if (client.state !== 'online') return false;
+      last = `resume:${plan.owner}:${plan.room}${plan.door ? ':door' : ''}`;
+      visitHome(plan.owner, { room: plan.room, floor: plan.floor, at: plan.at, door: plan.door, through: plan.through, resume: true })
+        .then((ok) => { last = `resume:${ok ? 'ok' : 'refused'}`; publish(); });
+      return true;
+    },
     tick(dtMs, now) {
       if (visit) {
         if (passes.owner !== visit.owner) passes.start(visit.owner, visit.view);
@@ -2016,6 +2034,22 @@ let session = null;
 let guard = false;
 /** The slice restored before the session starts (the session keeps it from then on). */
 let savedSlice = null;
+/** #821: the visit the save kept ({ owner, room, floor, returnTo, through }), for a reload during it. */
+let savedVisit = null;
+/** #821: the visit a reload asks for again (visitReloadPlan + until, through), or null. */
+let resumeVisit = null;
+
+/** A saved spot { tsid, x, y }, or null. */
+function cleanSpot(spot) {
+  if (!spot || typeof spot.tsid !== 'string' || !spot.tsid) return null;
+  return { tsid: spot.tsid, x: Number.isFinite(Number(spot.x)) ? Math.round(Number(spot.x)) : null, y: Number.isFinite(Number(spot.y)) ? Math.round(Number(spot.y)) : null };
+}
+
+/** #821: the visit going on now, as the save keeps it. */
+function visitRecord(v) {
+  if (!(Number(v?.owner) > 0)) return null;
+  return { owner: Number(v.owner), room: String(v.room || 'street'), floor: Number(v.floor) || 0, returnTo: cleanSpot(v.returnTo), through: String(v.through || '').slice(0, 80) };
+}
 
 function ensure(engine) {
   if (session) return session;
@@ -2058,19 +2092,46 @@ export const neighboursMpFeature = {
 
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;
-    ensure(engine)?.tick(dtMs, now);
+    const s = ensure(engine);
+    if (resumeVisit && s && s.tryResume(resumeVisit)) resumeVisit = null;
+    s?.tick(dtMs, now);
   },
 
-  /** Slice 2: the acts of key-holders my save has applied, and the owners I have left a package with. */
+  /**
+   * Slice 2: the acts of key-holders my save has applied, and the owners I have left a package with.
+   * #821: and the visit going on (its way back and the lot or apartment it came through).
+   */
   save() {
     const s = session?.slice || (savedSlice ? normalizeNeighboursSlice(savedSlice) : null);
-    if (!s || (!s.tended.length && !s.gifted.length && !Object.keys(s.counts).length && !Object.keys(s.visits || {}).length)) return undefined;
-    return { tended: s.tended, gifted: s.gifted, counts: s.counts, visits: s.visits || {} };
+    const visit = session ? visitRecord(session.visit) : savedVisit;
+    if (!visit && (!s || (!s.tended.length && !s.gifted.length && !Object.keys(s.counts).length && !Object.keys(s.visits || {}).length))) return undefined;
+    const out = s ? { tended: s.tended, gifted: s.gifted, counts: s.counts, visits: s.visits || {} } : {};
+    if (visit) out.visit = visit;
+    return out;
   },
 
   restore(slice, engine) {
     savedSlice = engine?.mode === 'multiplayer' ? normalizeNeighboursSlice(slice) : null;
+    savedVisit = engine?.mode === 'multiplayer' ? visitRecord(slice?.visit) : null;
   },
+
+  /**
+   * #821: a reload during a visit (the saved place MPH_<owner>[_IN<n>|_T<n>]): the street the visit
+   * came from, and the visit asked for again from there (visitReloadPlan): the site and the realtime
+   * server check it as any visit; refused, you stay where the visit came from.
+   */
+  reloadLocation(saved, engine) {
+    const scene = readVisitScene(saved?.tsid);
+    if (!scene || engine?.mode !== 'multiplayer') return null;
+    const kept = savedVisit?.owner === scene.owner ? savedVisit : null;
+    const back = cleanSpot(kept?.returnTo) || cleanSpot(saved.back);
+    const plan = visitReloadPlan(scene, { x: saved.x, through: kept?.through || '' });
+    resumeVisit = plan ? { ...plan, through: kept?.through || '', from: '', until: Date.now() + 90_000 } : null;
+    return back;
+  },
+
+  /** QA / tests (#821): the visit a reload is asking for again, or null. */
+  _resumeVisit: () => (resumeVisit ? { ...resumeVisit } : null),
 
   onStreetEnter() {
     session?.left();

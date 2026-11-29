@@ -4,7 +4,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 
 function host(features) {
   const errors = [];

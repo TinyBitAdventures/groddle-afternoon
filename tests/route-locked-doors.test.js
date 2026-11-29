@@ -20,7 +20,7 @@ import { DOOR_KEYS, DOOR_TEXT, doorKeysHeld } from '../public/js/doors.js?v=c5d2
 import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { PAPERS_BADGE } from '../public/js/subway.js?v=ea6921ff';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a2a37ad2';
-import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 
 const root = join(import.meta.dirname, '..');

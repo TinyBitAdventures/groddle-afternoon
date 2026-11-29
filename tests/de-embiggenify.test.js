@@ -170,7 +170,7 @@ test('client integration uses clean recovered room and item art', () => {
   }
   // A reload resumes at the street you came from.
   assert.match(game, /if \(deEmbiggenifyState && deEmbiggenifySourceLocation\?\.tsid\) return deEmbiggenifySourceLocation;/);
-  assert.match(game, /const back = instanceWayBack\(\);\s*return back \? savePlayerLocation\(back\) : savePlayerLocation\(\);/);
+  assert.match(game, /const back = instanceWayBack\(\);\s*if \(back\) return savePlayerLocation\(back\);/);
   assert.match(game, /dustBunnyTalk/);
   assert.match(content, /npc_dustbunny/);
   assert.match(content, /small_worthless/);

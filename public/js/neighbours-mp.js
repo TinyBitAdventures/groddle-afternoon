@@ -256,6 +256,24 @@ export function readVisitScene(tsid) {
 }
 
 /**
+ * Report #821: a reload during a visit (the saved place a visit scene, readVisitScene) asks for the
+ * visit again from the street it was entered from, as Glitch logged you out
+ * (players/inc_houses.js 6-30 houses_logout): a home street and a Tower are public (inc_houses.js
+ * 847 is_public; locations/tower.js 11), so you are back where you stood; a house is private, so you
+ * stand at its front door outside (pols_get_entrance_outside), on the owner's home street. A house
+ * reached through a Quarter lot or an apartment door (`through`) has that lot or the building's hall
+ * as its outside: the street the visit came from, so nothing is asked again.
+ * Returns { owner, room, floor, at, door } for visitHome, or null (stay on the way back).
+ */
+export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
+  if (!scene?.owner) return null;
+  const at = Number.isFinite(Number(x)) && x !== null ? Math.round(Number(x)) : null;
+  if (scene.room === 'interior') return through ? null : { owner: scene.owner, room: 'street', floor: 0, at: null, door: true };
+  if (scene.room === 'tower') return { owner: scene.owner, room: 'tower', floor: Number(scene.floor) || 0, at, door: false };
+  return { owner: scene.owner, room: 'street', floor: 0, at, door: false };
+}
+
+/**
  * The street others share with the player now (realtime-feature's
  * realtimeStreet query): someone's home they visit, or their own home when
  * they are there. A Tower floor is TOWER_<id>_<floor> for its owner and its
