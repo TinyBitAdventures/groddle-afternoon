@@ -411,8 +411,9 @@ describe('the chat app\'s header, its bell and its right-click menus (/chat/, Au
     const pages = src('src/CommunityPages.php');
     assert.match(pages, /SiteNav::nav\(SiteNav::links\(\$this->minn, 0\), \$path, \$badges, \['bell' => \$signed \? \(\$badges\[SiteNav::COMMUNITY\] \?\? 0\) : null\]\)/);
     assert.match(src('src/SiteNav.php'), /\$n = \(new Notifications\(\$minn\)\)->unread\(\$reader\);/, 'the Community link counts what the bell counts');
-    // Only /chat/ and the console (Austin 2026-11-09, tests/console-skin.test.js) take the app layout: the other pages keep the centred header.
-    for (const f of ['src/PlayerPages.php', 'src/AdminBuilderPage.php']) assert.doesNotMatch(src(f), /'bell' =>/, f);
+    // Only /chat/, the console (Austin 2026-11-09, tests/console-skin.test.js) and the editor's shell (the map maker and the
+    // level builder, Austin 2026-11-29, tests/maker-header.test.js) take the app layout: the other pages keep the centred header.
+    for (const f of ['src/PlayerPages.php', 'src/MapsPages.php', 'src/MapsAgentsPage.php']) assert.doesNotMatch(src(f), /'bell' =>/, f);
   });
 
   it('the notifications are signed-in only, the caller\'s own, and IMs are read through ChatHistory alone', () => {
