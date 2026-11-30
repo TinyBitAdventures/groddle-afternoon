@@ -75,7 +75,8 @@ describe('#474 every home names its own music', () => {
     assert.match(fnBody(game, 'async function teleportHome('), /renderHomeScene\(/);
     // engine.enter: every feature's way out (quest rooms, party spaces, races, puzzle scenes).
     const enter = methodBody(game, '  async enter(tsid, opts = {}) {');
-    assert.match(enter, /if \(tsid === HOME_STREET_TSID \|\| tsid === HOME_INTERIOR_TSID\) \{[\s\S]*renderHomeScene\(/);
+    // isHomePlaceTsid: the home street, the house and your apartment (js/apartment.js) alike.
+    assert.match(enter, /if \(isHomePlaceTsid\(tsid\)\) \{[\s\S]*renderHomeScene\(/);
     assert.match(enter, /enterStreetWithTransition\(/);
     // The instances' own ways back go by a street trip, never by drawing a street themselves.
     for (const fn of ['async function returnFromRookWoods(']) assert.match(fnBody(game, fn), /enterStreetWithTransition\(/);

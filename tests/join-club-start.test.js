@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { questSceneTsid, wayBackFrom } from '../public/js/quest-instance.js?v=dc74ba84';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=3d8e550b';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=73f9e824';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
@@ -100,7 +100,8 @@ describe('Ticket 41: Join the Club starts at home and comes back there', () => {
   it('keeps the saved street when a room starts from home', () => {
     const game = read('game.js');
     const scene = between(game, '  enterScene(scene) {', '  playEmotion(');
-    assert.match(scene, /scene\.returnTo\.tsid !== HOME_STREET_TSID && scene\.returnTo\.tsid !== HOME_INTERIOR_TSID\) savePlayerLocation\(scene\.returnTo\)/);
+    // isHomePlaceTsid: the home street, the house or your apartment (js/apartment.js).
+    assert.match(scene, /if \(scene\.returnTo\?\.tsid && !isHomePlaceTsid\(scene\.returnTo\.tsid\)\) savePlayerLocation\(scene\.returnTo\)/);
   });
 
   it('ends a run whose scene a street replaced, without failing the quest', () => {
