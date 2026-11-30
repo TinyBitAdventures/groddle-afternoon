@@ -2801,9 +2801,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4450,
+  "commits": 4452,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The Calendar shows real months, with Zilloween in October and Pot Luck Day on Thanksgiving week"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2898,16 +2903,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "On a phone, a tap low on a bag opens the bag again, not its menu (#825)"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The item menu's Info button has its own drawn icon"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The item menu's Info icon is half the size and sharper"
    }
   ]
  },
