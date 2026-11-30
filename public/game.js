@@ -2017,9 +2017,16 @@ if (typeof document !== 'undefined') {
   });
 }
 
-/** The Info button (MakingDetailsUI.as 67-84: label "Info", the making_info graphic on its left). */
-function itemInfoButtonHtml(cls, cls2 = '') {
-  return `<button type="button" class="item-info-btn${cls2 ? ` ${cls2}` : ''}" data-item-info-open="${escapeHtml(cls)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"><img src="${ITEM_INFO_ART.making_info}" alt="" width="15" height="15" />${escapeHtml(ITEM_INFO_TEXT.infoButton)}</button>`;
+/**
+ * The Info button (MakingDetailsUI.as 67-84: label "Info", the making_info graphic on its left).
+ * iconOnly drops the label where room is short (the item menu's header, Austin 2026-11-30); the
+ * button keeps "Info" as its accessible name and the tooltip.
+ */
+function itemInfoButtonHtml(cls, cls2 = '', { iconOnly = false } = {}) {
+  const label = escapeHtml(ITEM_INFO_TEXT.infoButton);
+  const classes = `item-info-btn${iconOnly ? ' item-info-btn-icon' : ''}${cls2 ? ` ${cls2}` : ''}`;
+  const name = iconOnly ? ` aria-label="${label}"` : '';
+  return `<button type="button" class="${classes}" data-item-info-open="${escapeHtml(cls)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"${name}><img src="${ITEM_INFO_ART.making_info}" alt="" width="15" height="15" />${iconOnly ? '' : label}</button>`;
 }
 
 /** A trophy's card (trophy_base verbs.examine sends get_trophy_info; TrophyGetInfoDialog.as). */
@@ -6136,7 +6143,7 @@ function renderPackPopover(classTsid, anchor = null) {
         <h3 id="pack-popover-title"${named?.wrap ? ' class="pack-pop-wrap"' : ''}>${escapeHtml(named?.label || slot.label)}${named?.wrap ? '' : ` <b>×${named?.one ? 1 : stackCount}</b>`}</h3>
         <span class="pack-pop-kind">${named ? escapeHtml(named.kind) : kind}${kindNote ? ` · ${kindNote}` : ''}</span>
       </div>
-      ${itemInfoButtonHtml(classTsid, 'pack-pop-info')}
+      ${itemInfoButtonHtml(classTsid, 'pack-pop-info', { iconOnly: true })}
       <button type="button" class="pack-pop-close" data-pack-close aria-label="Close item actions">×</button>
     </div>
     <div class="pack-pop-actions vm-rows" role="menu" aria-labelledby="pack-popover-title">${rowsMarkup}</div>

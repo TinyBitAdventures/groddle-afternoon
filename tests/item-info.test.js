@@ -113,8 +113,11 @@ describe('Get Info window: where it opens', () => {
   it('the vendor\'s Buy pane has one', () => {
     assert.match(game, /\$\{isBuy \? `\s*\$\{itemInfoButtonHtml\(vendorSelected, 'vendor-detail-info'\)\}` : ''\}/);
   });
-  it('the pack\'s item card has one', () => {
-    assert.match(game, /\$\{itemInfoButtonHtml\(classTsid, 'pack-pop-info'\)\}/);
+  it('the pack\'s item card has one, as an icon only (Austin 2026-11-30: the label took too much room)', () => {
+    assert.match(game, /\$\{itemInfoButtonHtml\(classTsid, 'pack-pop-info', \{ iconOnly: true \}\)\}/);
+    // Icon only keeps "Info" as the button's name and drops the visible label.
+    assert.match(game, /const name = iconOnly \? ` aria-label="\$\{label\}"` : ''/);
+    assert.match(game, /\$\{iconOnly \? '' : label\}<\/button>/);
   });
   it('every Info button opens the window', () => {
     assert.match(game, /closest\?\.\('\[data-item-info-open\]'\)[\s\S]{0,120}openItemInfo\(btn\.dataset\.itemInfoOpen\)/);
