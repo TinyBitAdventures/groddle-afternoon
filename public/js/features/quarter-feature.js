@@ -949,10 +949,9 @@ export const quarterFeature = {
     const apartment = isApartmentStreet(engine.street?.tsid);
     if (apartment && row.owner.id === myId(engine)) {
       // Your apartment's door opens your apartment (js/apartment.js), not your home street.
-      // Austin 2026-11-30: and Go to your home street, what the door did before, so its old trip stays.
+      // Going home stays on Home and the usual ways (Austin 2026-11-30: a home trip on this door confused).
       return [
         { id: 'quarter_apt_enter', label: APARTMENT_ROOM_TEXT.enterVerb, tooltip: APARTMENT_ROOM_TEXT.enterTip(lotName(lot, engine.street?.tsid)), enabled: true, primary: true, durationMs: 0 },
-        { id: 'quarter_visit', label: T.homeVerb, tooltip: T.homeVerb, enabled: true, durationMs: 0 },
         { id: 'quarter_release', label: T.giveUpVerb, tooltip: T.giveUpVerb, enabled: !pending, durationMs: 0 },
       ];
     }

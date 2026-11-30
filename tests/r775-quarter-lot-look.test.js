@@ -14,7 +14,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=57be1d36';
-import { lotArt, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=64d681d8';
+import { lotArt, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=a70934bd';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

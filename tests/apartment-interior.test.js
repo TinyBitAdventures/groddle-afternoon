@@ -35,7 +35,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=b29b980a');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=57be1d36');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=64d681d8');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=a70934bd');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3d3cb11b');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=32b5f9a8');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=0c8200a4');
@@ -131,25 +131,10 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     assert.equal(engine.log.toasts.at(-1), '240 Gregarious Towers is yours! Its door leads to your apartment.');
     assert.equal(quarterTextFor(GT2).claimed('240 Gregarious Towers'), '240 Gregarious Towers is yours! Its door leads to your apartment.');
     const verbs = quarterFeature.verbsFor(doorOf(engine, 240), engine);
-    // Austin 2026-11-30: Enter your apartment first (the default), and the door's old trip to the home street.
-    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', QUARTER_TEXT.homeVerb, 'Give up this apartment']);
+    // Austin 2026-11-30: Enter your apartment (the default) and Give up only; going home stays on Home.
+    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', 'Give up this apartment']);
     assert.equal(verbs[0].primary, true);
-  });
-
-  it('each of the owner\'s two trips goes where it says: the apartment, or the home street', async () => {
-    const engine = hallEngine(GT2);
-    quarterFeature.restore({ street: GT2, lot: 240 }, engine);
-    quarterFeature.onStreetEnter(engine.street, engine);
-    const door = doorOf(engine, 240);
-    const [enter, home] = quarterFeature.verbsFor(door, engine);
-    quarterFeature.runVerb(door, enter.id, engine);
-    await new Promise((r) => setTimeout(r, 0));
-    assert.deepEqual(engine.log.home.at(-1), ['teleport-inside', { door: '240 Gregarious Towers' }], 'Enter your apartment: inside');
-    assert.equal(homesFeature._state().aptAt?.lot, 240);
-    homesFeature.homeScene('street', homeEngine());
-    quarterFeature.runVerb(door, home.id, engine);
-    assert.deepEqual(engine.log.home.at(-1), ['teleport', { door: '240 Gregarious Towers' }], 'Go to your home street: the street');
-    assert.equal(homesFeature._state().aptAt, null, 'not the apartment');
+    assert.ok(!verbs.some((v) => v.id === 'quarter_visit' || v.label === QUARTER_TEXT.homeVerb), 'no home-street trip on an apartment door');
   });
 
   it('entering lands in the apartment interior (RH_HOME_APT, Apt Suite), the hall its way back', async () => {
