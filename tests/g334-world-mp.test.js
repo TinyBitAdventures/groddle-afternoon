@@ -38,7 +38,7 @@ import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=aaba94e2';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=22e59fad';
 import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=c779455c';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=63db2e34';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=50a31c9f';
 
 // ---------------------------------------------------------------------------
 // Pure helpers
