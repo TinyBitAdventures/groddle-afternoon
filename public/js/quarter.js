@@ -46,7 +46,7 @@
  * - A claimed lot leads to its owner's home street through the visit (G328): no second house, no
  *   interior. Its picture is Glitch's: the lot's own house deco, the For Sale sign gone (#775, Austin
  *   2026-11-28; quarter.js create_pols_from_markers 91-113, inc_pols.js pols_setOwner 65-123), not the
- *   owner's home-street house (G796) it showed before. One lot per player, and giving one up puts it
+ *   owner's home-street house (G796) it showed before. One lot (and one apartment) per player, and giving one up puts it
  *   back on sale.
  * - Prices (Austin 2026-11-30, research/plans/housing-prices-2026-11-30.md, "Go with your
  *   recommendations"): a lot costs currants as Glitch's houses did (pols_canBuy 15-63 no_money,
@@ -58,8 +58,10 @@
  *   Glitch's: no Your Papers (pols_canBuy no_papers; G208 dropped papers for the free home street).
  * - Mien Evoke Quarter, 1100 block (Austin 2026-11-28: players asked for a place in Bortola): its
  *   QUARTER signpost on Mien Evoke, the same claim rules.
- * - One lot per player across every block of every quarter (pols_canBuy has_other), first come
- *   first served. Both quarters have an 1100 block, so a lot is its street and its number.
+ * - One of each kind (Austin 2026-11-30): a player holds at most one Quarter lot across every block
+ *   of every quarter and one apartment across every floor (pols_canBuy has_other, one location in
+ *   all in Glitch, judged per kind: homeKind), first come first served. Both quarters have an 1100
+ *   block, so a lot is its street and its number.
  * - Solo: your own lot and the For Sale houses, no made-up neighbours.
  */
 
@@ -87,8 +89,8 @@ import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
  * - What is lost: every apartment interior and the hall templates.
  * The remake's own (inventions: tower-apartments): an apartment is a door to its owner's home street,
  * exactly as a claimed Quarter lot's front is (pick 1); Apartment 1's price since 2026-11-30 (was free,
- * pick 2); one lot across quarters and
- * apartments together (pick 4: the same judgeClaim, server and site). Glitch's: every reopened floor
+ * pick 2); one home across quarters and apartments together (pick 4) until 2026-11-30, when Austin
+ * ruled one of each: a Quarter lot and an apartment (homeKind). Glitch's: every reopened floor
  * is the live hall itself, clean, its eight doors at their bays (tower-floors.js apartmentTowerLayout,
  * Austin 2026-11-29), whatever its 2012 panorama shows. Opening another tower is one more
  * apartmentQuarter({ id, tower }) line and node tools/build-tower-floors.mjs, then the realtime
@@ -318,7 +320,8 @@ export const QUARTER_BLOCK_SIGN_ID = 'signpost_quarter_exit';
  */
 export const QUARTER_TEXT = Object.freeze({
   forSale: 'This location is for sale!', // inc_houses.js:336
-  hasOther: "This location is for sale. You already own a location, which you'll need to sell before you can buy a new one.", // inc_houses.js:344
+  // inc_houses.js:344, the kind named: one Quarter lot and one apartment each (Austin 2026-11-30).
+  hasOther: "This location is for sale. You already own a Quarter lot, which you'll need to sell before you can buy a new one.",
   noMoney: (price) => `This location is for sale for ${currantsText(price)} currants (more than you have right now!)`, // inc_houses.js:348
   notEnough: 'Not enough currants!', // inc_pols.js:83 (pols_buyHouse; the site's refusal)
   noHome: 'You need a home street first.', // ours (groddle-afternoon-site Neighbours TEXT_NO_HOME)
@@ -355,6 +358,7 @@ export const QUARTER_TEXT = Object.freeze({
  */
 export const APARTMENT_TEXT = Object.freeze({
   taken: 'Someone else has just claimed that apartment.', // ours
+  hasOther: "This location is for sale. You already own an apartment, which you'll need to sell before you can buy a new one.", // inc_houses.js:344, the kind named
   none: "You don't have an apartment here.", // ours
   claimed: (label, paid = 0) => `${label} is yours!${paid > 0 ? ` You paid ${currantsText(paid)} currants.` : ''} Its door leads to your home street.`, // ours
   claimVerb: 'Buy this apartment', // ours
@@ -362,6 +366,12 @@ export const APARTMENT_TEXT = Object.freeze({
   giveUpVerb: 'Give up this apartment', // ours
   sellVerb: 'Sell this apartment', // ours
 });
+
+/** A street's kind of home (one of each per player, Austin 2026-11-30): 'apartment' on a floor, else 'lot'. */
+export const HOME_KINDS = Object.freeze(['lot', 'apartment']);
+export function homeKind(street) {
+  return isApartmentStreet(street) ? 'apartment' : 'lot';
+}
 
 /** True on an apartment floor (either tsid prefix). */
 export function isApartmentStreet(tsid) {
@@ -496,8 +506,10 @@ const sameTsid = (a, b) => String(a || '').slice(1) === String(b || '').slice(1)
 
 /**
  * pols_canBuy for a lot here (the site and the server check the same): null when `me` may claim
- * it, else why: 'lot' (no such lot), 'taken' (owned, inc_pols.js 24-29), 'have' (has_other, 31-36:
- * one lot across every block of every quarter; `mine` is the lot `me` holds anywhere, as
+ * it, else why: 'lot' (no such lot), 'taken' (owned, inc_pols.js 24-29), 'have' (has_other, 31-36,
+ * per kind since 2026-11-30: one Quarter lot across every block of every quarter and one apartment
+ * across every floor; `mine` is the home of this street's kind `me` holds anywhere (one of the other
+ * kind is no bar), as
  * { street, lot } (or a bare number on this street), 0 or null for none; `street` this block),
  * 'currants' (fewer than its `price`: pols_canBuy no_money, 38-43; `currants` the purse, the site's
  * ledger online), 'no_home' (the front leads to a home street: none yet), 'newxp' (still in the
@@ -511,7 +523,9 @@ export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = t
   const mineLot = Number(mine && typeof mine === 'object' ? mine.lot : mine) || 0;
   // 1105 on Marylpole Mount Quarter is not 1105 on Mien Evoke Quarter.
   const here = !(mine && typeof mine === 'object' && mine.street && street) || sameTsid(mine.street, street);
-  if (lotOf(lots, me) || (mineLot && !(here && mineLot === lot))) return 'have';
+  // One of each kind (Austin 2026-11-30): an apartment held never refuses a Quarter lot, nor the other way round.
+  const otherKind = Boolean(mine && typeof mine === 'object' && mine.street && street) && homeKind(mine.street) !== homeKind(street);
+  if (lotOf(lots, me) || (mineLot && !otherKind && !(here && mineLot === lot))) return 'have';
   if (Number(currants) < Number(price)) return 'currants';
   if (tutorial) return 'newxp';
   if (!hasHome) return 'no_home';
@@ -547,15 +561,37 @@ export function normalizeHeld(row) {
   return block ? { street: block.tsid, lot } : null;
 }
 
+/** One holding as the solo slice keeps it: { street, lot, paid } (lot 0: none). */
+function normalizeHolding(row) {
+  const held = row?.lot ? normalizeHeld(row) : null;
+  const paid = Math.max(0, Math.floor(Number(row?.paid) || 0));
+  return held ? { street: held.street, lot: held.lot, paid } : { street: '', lot: 0, paid: 0 };
+}
+
 /**
- * The solo slice: the lot you hold ({ street, lot, paid }; lot 0: none). A save from before the second
- * quarter holds only { lot }: that lot is Marylpole Mount Quarter's (blockOfLot). `paid`: what it cost
- * (2026-11-30); a lot held from before has none, so it stays free (paid 0, nothing back).
+ * The solo slice: what you hold of each kind (one of each, Austin 2026-11-30), { lot, apartment },
+ * each { street, lot, paid } (lot 0: none). Saved with the Quarter lot at the top ({ street, lot,
+ * paid }, the lot's look beside it) and the apartment under `apartment`; a save from before held one
+ * home at the top, a lot or an apartment, so it goes to the kind of its street. A save from before
+ * the second quarter holds only { lot }: Marylpole Mount Quarter's (blockOfLot). `paid`: what it cost
+ * (2026-11-30); a home held from before has none, so it stays free (paid 0, nothing back).
  */
 export function normalizeQuarterSlice(slice) {
-  const held = slice?.lot ? normalizeHeld(slice) : null;
-  const paid = Math.max(0, Math.floor(Number(slice?.paid) || 0));
-  return held ? { street: held.street, lot: held.lot, paid } : { street: '', lot: 0, paid: 0 };
+  const out = { lot: normalizeHolding(null), apartment: normalizeHolding(null) };
+  const top = normalizeHolding(slice);
+  if (top.lot) out[homeKind(top.street)] = top;
+  const apt = normalizeHolding(slice?.apartment);
+  if (apt.lot && homeKind(apt.street) === 'apartment') out.apartment = apt;
+  return out;
+}
+
+/** The solo slice as it is saved (normalizeQuarterSlice reads it back): undefined when nothing is held. */
+export function quarterSliceSave(slice) {
+  const lot = slice?.lot?.lot ? slice.lot : null;
+  const apt = slice?.apartment?.lot ? slice.apartment : null;
+  if (!lot && !apt) return undefined;
+  const one = (h) => ({ street: h.street, lot: h.lot, ...(h.paid > 0 ? { paid: h.paid } : {}) });
+  return { ...(lot ? one(lot) : {}), ...(apt ? { apartment: one(apt) } : {}) };
 }
 
 /* ------------------------------------------------------------------ */

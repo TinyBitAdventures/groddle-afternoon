@@ -40,11 +40,11 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=701b3e5d';
+} from '../public/js/quarter.js?v=6758cf45';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=77db05ac';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0f9ee432';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4859c2ba';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -235,9 +235,10 @@ describe('one lot per player across every quarter (pols_canBuy has_other)', () =
     assert.deepEqual(normalizeHeld({ street: BLOCK.tsid, lot: 1205 }), null, 'no 1205 on Mien Evoke Quarter');
     assert.equal(blockOfLot(1105, BLOCK.tsid), BLOCK);
     assert.equal(blockOfLot(1105).tsid, 'GQRMM1100BLOCK1', 'no street: Marylpole Mount Quarter\'s, as before');
-    assert.deepEqual(normalizeQuarterSlice({ lot: 1135 }), { street: 'GQRMM1100BLOCK1', lot: 1135, paid: 0 }, 'an old solo save (held free, 2026-11-30)');
-    assert.deepEqual(normalizeQuarterSlice({ street: BLOCK.tsid, lot: 1135 }), { street: BLOCK.tsid, lot: 1135, paid: 0 });
-    assert.deepEqual(normalizeQuarterSlice(null), { street: '', lot: 0, paid: 0 });
+    // One of each kind since 2026-11-30: { lot, apartment }, a home held from before free (paid 0).
+    assert.deepEqual(normalizeQuarterSlice({ lot: 1135 }), { lot: { street: 'GQRMM1100BLOCK1', lot: 1135, paid: 0 }, apartment: { street: '', lot: 0, paid: 0 } }, 'an old solo save (held free, 2026-11-30)');
+    assert.deepEqual(normalizeQuarterSlice({ street: BLOCK.tsid, lot: 1135 }), { lot: { street: BLOCK.tsid, lot: 1135, paid: 0 }, apartment: { street: '', lot: 0, paid: 0 } });
+    assert.deepEqual(normalizeQuarterSlice(null), { lot: { street: '', lot: 0, paid: 0 }, apartment: { street: '', lot: 0, paid: 0 } });
   });
 
   it('solo: your Marylpole Mount lot 1135 is not Mien Evoke Quarter\'s 1135, whose For Sale houses are greyed out', () => {
@@ -289,7 +290,7 @@ describe('one lot per player across every quarter (pols_canBuy has_other)', () =
       quarterFeature.restore(undefined, engine);
       quarterFeature.onStreetEnter(block, engine);
       await new Promise((r) => setTimeout(r, 20));
-      assert.deepEqual([_quarterState().held, _quarterState().heldStreet], [1105, 'GQRMM1100BLOCK1']);
+      assert.deepEqual([_quarterState().held.lot.lot, _quarterState().held.lot.street], [1105, 'GQRMM1100BLOCK1']);
       const [verb] = quarterFeature.verbsFor(lotTarget(engine, 1105), engine);
       assert.equal(verb.enabled, false, '1105 here is not the 1105 you hold');
       assert.equal(verb.reason, QUARTER_TEXT.hasOther);
@@ -326,7 +327,7 @@ describe('the home street\'s quarter arm names the quarter the lot is in', () =>
 describe('the second quarter is data: the server and site name no block', () => {
   it('the server\'s data lists Mien Evoke Quarter\'s block from the street JSON', () => {
     const data = quartersData();
-    assert.deepEqual(data.streets[BLOCK.tsid], { label: 'Mien Evoke Quarter, 1100 block', lots: blockLots(BLOCK) });
+    assert.deepEqual(data.streets[BLOCK.tsid], { label: 'Mien Evoke Quarter, 1100 block', kind: 'lot', lots: blockLots(BLOCK) });
     assert.deepEqual(Object.keys(data.streets), QUARTER_BLOCKS.map((b) => b.tsid).sort());
     if (HAS_SERVER) {
       assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');

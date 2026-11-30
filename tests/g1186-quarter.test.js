@@ -29,11 +29,11 @@ import {
   normalizeLots,
   quarterStreet,
   refusalText,
-} from '../public/js/quarter.js?v=701b3e5d';
+} from '../public/js/quarter.js?v=6758cf45';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=8d831cfc';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0f9ee432';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4859c2ba';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -60,7 +60,8 @@ describe('Glitch\'s quarter conventions (GameServerJS)', { skip: !existsSync(gsj
   it('the familiar\'s words at a house with no owner (players/inc_houses.js 336, 344)', () => {
     assert.match(line('players/inc_houses.js', 336), new RegExp(QUARTER_TEXT.forSale));
     assert.match(line('players/inc_houses.js', 344), /You already own a location, which you'll need to sell before you can buy a new one/);
-    assert.ok(line('players/inc_houses.js', 344).includes(QUARTER_TEXT.hasOther), 'word for word, sell and buy (2026-11-30: lots cost currants again)');
+    // Word for word with sell and buy (2026-11-30: lots cost currants again), the kind named (one of each).
+    assert.ok(line('players/inc_houses.js', 344).includes(QUARTER_TEXT.hasOther.replace('a Quarter lot', 'a location')));
   });
 
   it('one house per player and not one with an owner (locations/inc_pols.js pols_canBuy)', () => {
@@ -243,7 +244,7 @@ describe('solo: your own lot and For Sale houses (features/quarter-feature.js)',
     const engine = fakeEngine();
     quarterFeature.restore({ lot: 1175 }, engine);
     quarterFeature.onStreetEnter(block, engine);
-    assert.equal(_quarterState().slice.lot, 1175);
+    assert.equal(_quarterState().slice.lot.lot, 1175);
     assert.match(lotTarget(engine, 1175).subtitle, /^Owned by Ur/);
   });
 });
@@ -318,14 +319,15 @@ describe('the site keeps the claims (src/Quarter.php)', { skip: !HAS_SITE ? 'no 
     const json = JSON.stringify(JSON.stringify(block));
     assert.deepEqual(php(`echo json_encode(Quarter::lotsOf(json_decode(${json}, true)));`), QUARTER_LOTS);
     assert.deepEqual(php('echo json_encode(Quarter::call(["op" => "quarter-00000000000000ab", "id" => 7, "street" => "GQRMM1100BLOCK1", "lot" => 1105], true));'),
-      { op: 'quarter-00000000000000ab', id: 7, street: QUARTER_TSID, lot: 1105 });
+      { op: 'quarter-00000000000000ab', id: 7, street: QUARTER_TSID, lot: 1105, kind: '' });
     assert.equal(php('echo json_encode(Quarter::call(["op" => "nope", "id" => 7], false));'), null);
     assert.equal(php('echo json_encode(Quarter::call(["op" => "quarter-00000000000000ab", "id" => 7, "street" => "x", "lot" => 1105], true));'), null);
   });
 
-  it('one lot per player and one owner per lot are the table\'s own keys', () => {
+  it('one lot per player of each kind and one owner per lot are the table\'s own keys', () => {
     const t = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8')).tables.groddle_quarter_lots;
-    assert.ok(t.includes('PRIMARY KEY  (street,lot)') && t.includes('UNIQUE KEY user_id (user_id)'));
+    // One of each kind (Austin 2026-11-30): a Quarter lot and an apartment (Quarter::migrate drops the old user_id key on a live table).
+    assert.ok(t.includes('PRIMARY KEY  (street,lot)') && t.includes('UNIQUE KEY user_kind (user_id,kind)') && !t.some((l) => /UNIQUE KEY user_id /.test(l)));
     const src = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
     for (const route of ['/groddle/v1/ledger/quarter/lots', '/groddle/v1/ledger/quarter/claim', '/groddle/v1/ledger/quarter/release', '/groddle/v1/quarter/{street']) assert.ok(src.includes(route), route);
     assert.match(readFileSync(join(SITE_DIR, 'src/Extension.php'), 'utf8'), /new Quarter\(\$minn\)/);

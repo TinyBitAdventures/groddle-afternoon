@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   APARTMENT_SLOTS,
+  APARTMENT_TEXT,
   QUARTERS,
   QUARTER_TEXT,
   QUARTER_TSID,
@@ -24,18 +25,19 @@ import {
   apartmentQuarterField,
   blockLots,
   homeArm,
+  homeKind,
   judgeClaim,
   lotArrival,
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=701b3e5d';
+} from '../public/js/quarter.js?v=6758cf45';
 import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=b557c9ec';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { polCardTitle } from '../public/js/screen-fx.js?v=6cd54eb2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0f9ee432';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=3b5c28a8';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4859c2ba';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=622bb3d3';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -190,16 +192,21 @@ describe('apartment quarters (data)', () => {
   });
 });
 
-describe('one home across Quarter lots and apartments (judgeClaim, pols_canBuy has_other)', () => {
+describe('one of each: a Quarter lot and an apartment (judgeClaim, pols_canBuy has_other per kind, Austin 2026-11-30)', () => {
   const none = new Map();
-  it('a lot, then an apartment: refused', () => {
-    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: QUARTER_TSID, lot: 1105 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), 'have');
+  it('a lot, then an apartment: allowed; a second apartment: refused', () => {
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: QUARTER_TSID, lot: 1105 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), null);
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: SD1, lot: 170 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), 'have');
+    assert.equal(homeKind(GT2), 'apartment');
+    assert.equal(homeKind(QUARTER_TSID), 'lot');
   });
-  it('an apartment, then a lot: refused', () => {
-    assert.equal(judgeClaim({ lots: none, me: 7, lot: 1115, mine: { street: GT2, lot: 240 }, street: QUARTER_TSID }), 'have');
+  it('an apartment, then a lot: allowed; a second lot: refused', () => {
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 1115, mine: { street: GT2, lot: 240 }, street: QUARTER_TSID }), null);
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 1115, mine: { street: 'GQRME1100BLOCK1', lot: 1105 }, street: QUARTER_TSID }), 'have');
   });
   it('the refusal and the claim words are an apartment\'s on an apartment floor', () => {
-    assert.equal(refusalText('have', GT2), QUARTER_TEXT.hasOther);
+    assert.equal(refusalText('have', GT2), "This location is for sale. You already own an apartment, which you'll need to sell before you can buy a new one.");
+    assert.equal(refusalText('have', QUARTER_TSID), "This location is for sale. You already own a Quarter lot, which you'll need to sell before you can buy a new one.");
     assert.equal(refusalText('taken', GT2), 'Someone else has just claimed that apartment.');
     assert.equal(refusalText('taken', QUARTER_TSID), QUARTER_TEXT.taken);
     assert.equal(quarterTextFor(GT2).claimVerb, 'Buy this apartment');
@@ -279,7 +286,7 @@ describe('claiming an apartment (solo)', () => {
     const verbs = quarterFeature.verbsFor(t, engine);
     assert.deepEqual(verbs.map((v) => [v.id, v.label, v.enabled]), [['quarter_claim', 'Buy this apartment', true]]);
     quarterFeature.runVerb(t, 'quarter_claim', engine);
-    assert.deepEqual(_quarterState().slice, { street: GT2, lot: 240, paid: 1500 });
+    assert.deepEqual(_quarterState().slice, { lot: { street: '', lot: 0, paid: 0 }, apartment: { street: GT2, lot: 240, paid: 1500 } });
     assert.equal(engine.log.toasts.at(-1), '240 Gregarious Towers is yours! You paid 1,500 currants. Its door leads to your home street.');
     assert.equal(engine.decoViews.get('apt_sale_240').visible, false, 'its For Sale plaque is gone');
     assert.equal(engine.decoViews.get('apt_sale_230').visible, true, 'its neighbours stay For Sale');
@@ -288,34 +295,33 @@ describe('claiming an apartment (solo)', () => {
     assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), [QUARTER_TEXT.homeVerb, 'Sell this apartment']);
     quarterFeature.runVerb(mine, 'quarter_visit', engine);
     assert.deepEqual(engine.log.home, [['teleport', { door: '240 Gregarious Towers' }]]);
-    // A second door is refused: one home.
+    // A second door is refused: one apartment.
     const other = quarterFeature.verbsFor(target(engine, 260), engine)[0];
     assert.equal(other.enabled, false);
-    assert.equal(other.reason, QUARTER_TEXT.hasOther);
+    assert.equal(other.reason, APARTMENT_TEXT.hasOther);
   });
 
-  it('holding an apartment refuses a Quarter lot, and a lot refuses an apartment', () => {
+  it('one of each (Austin 2026-11-30): a lot held, an apartment may be bought, and the other way round', () => {
     const apt = fakeEngine(GT2);
     quarterFeature.restore({ street: QUARTER_TSID, lot: 1105 }, apt);
     quarterFeature.onStreetEnter(apt.street, apt);
     const v = quarterFeature.verbsFor(target(apt, 210), apt)[0];
-    assert.equal(v.enabled, false);
-    assert.equal(v.reason, QUARTER_TEXT.hasOther);
+    assert.equal(v.enabled, true);
     _resetQuarter();
     const lot = fakeEngine(QUARTER_TSID);
     lot.decoViews = null;
     quarterFeature.restore({ street: GT2, lot: 240 }, lot);
     quarterFeature.onStreetEnter(lot.street, lot);
     const w = quarterFeature.verbsFor(target(lot, 1135), lot)[0];
-    assert.equal(w.enabled, false);
-    assert.equal(w.reason, QUARTER_TEXT.hasOther);
+    assert.equal(w.enabled, true);
   });
 
   it('the save keeps an apartment, and the home street\'s quarter arm names it', () => {
     const engine = fakeEngine(SD1);
     quarterFeature.restore({ street: SD1, lot: 170 }, engine);
-    assert.deepEqual(quarterFeature.save(), { street: SD1, lot: 170 });
-    assert.equal(homeArm(quarterFeature.save()).label, '170 Sabudana Drama Towers');
+    // A save from before held one home at its top; an apartment there is kept as the apartment.
+    assert.deepEqual(quarterFeature.save(), { apartment: { street: SD1, lot: 170 } });
+    assert.equal(homeArm(quarterFeature.save().apartment).label, '170 Sabudana Drama Towers');
   });
 });
 
@@ -391,7 +397,7 @@ describe('the realtime server checks claims on the floors', () => {
   it('data/quarters.json names every apartment floor and its doors', { skip: skipWithoutServer }, () => {
     const data = JSON.parse(readFileSync(serverPath('data', 'quarters.json'), 'utf8')).streets;
     for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
-      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, lots: blockLots(b) });
+      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, kind: 'apartment', lots: blockLots(b) });
     }
     execFileSync(process.execPath, ['tools/build-realtime-quarters.mjs', '--check'], { cwd: root, stdio: 'pipe' });
   });
