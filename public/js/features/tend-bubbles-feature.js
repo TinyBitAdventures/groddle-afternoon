@@ -33,6 +33,7 @@
 
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { onLoaded, textureFromUrl } from '../textures.js?v=645f0344';
+import { itemIcon } from '../inventory.js?v=3be7988a';
 import { displayTopOf } from '../overlay-art.js?v=c4b7a098';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=75228082';
@@ -275,7 +276,8 @@ function buildView(engine, e) {
 
 function iconUrlFor(b) {
   if (TEND_ACTION_ICONS[b.verb]) return TEND_ACTION_ICONS[b.verb].url;
-  return b.itemClass ? `assets/sprites/icons/${b.itemClass}.png` : '';
+  // The item's icon from the one icon path (inventory.js itemIcon: .webp); a .png here 404ed and drew an empty bubble.
+  return b.itemClass ? itemIcon(b.itemClass) : '';
 }
 
 /** Redraw when the verb, the warning or the open state changes. */
