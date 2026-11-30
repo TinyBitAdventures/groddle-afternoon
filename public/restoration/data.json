@@ -2797,13 +2797,18 @@
   ]
  },
  "release": {
-  "game": "0.85.0",
+  "game": "0.86.0",
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4533,
+  "commits": 4535,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The apartment balcony's beds lie in the dirt in front of the wall, not up on its face"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2918,11 +2923,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "An apartment door's knock is known by the hall it is knocked in"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The apartment's balcony floor, smooth sky and right edge"
    }
   ]
  },
