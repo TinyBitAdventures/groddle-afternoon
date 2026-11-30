@@ -8225,6 +8225,25 @@
    "ruling": "Austin 2026-11-30 (calls page, card maker799)",
    "noCompare": "A control panel, not a picture; Glitch had no time or weather control to set beside it.",
    "rows": []
+  },
+  {
+   "id": "pieces830-museum-donate",
+   "title": "Donate to Archaeological Museum on an artifact piece: spare pieces only, chosen with the How many chooser, gone for nothing back",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/artifacts.js",
+     "symbol": "spareArtifactPieces"
+    },
+    {
+     "file": "public/js/features/artifacts-feature.js",
+     "symbol": "museumVerbs"
+    }
+   ],
+   "why": "Live report #830: spare artifact pieces were clutter. Glitch gave a piece no way out (items/artifact_chicken_brick_piece1.js: base_cost 0, verbs pick up, give and drop only, tags artifactpiece, no_rube, no_donate), so vendors and shrines refuse them and a street drop comes back after 7 days. Ours: the verb removes the pieces and pays nothing (no currants, iMG or XP); until that artifact has been made or is held, one of each piece stays so the auto-assembly can still happen, after that every piece of its set is spare; the activity line reads \"You donated 3 pieces to the Archaeological Museum.\" Online it is a plain loss in the next save write, which the site ledger lets stand. Beads are not included.",
+   "ruling": "Austin 2026-11-30 (decision page, card pieces830): add an original verb on artifact pieces, Donate to Archaeological Museum, that removes spare pieces and gives nothing back",
+   "rows": []
   }
  ]
 }

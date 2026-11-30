@@ -15,7 +15,7 @@ import { judgeAchievements, judgeBuffs, judgeLocations, judgeItems, judgeSkills,
 import { readTsidRefs, tsidRefsFromText } from '../tools/inventory/gsjs-data.mjs';
 import { REMAKE_EMITTERS, GSJS_EMITTERS, assemblySites, dropRollEmissions, emissionsByTag, itemGrantReach, locationBuilders, openDb, writeDb, lastDiff, summary, blockerRows } from '../tools/inventory/build.mjs';
 import { CHECKLIST } from '../tools/restoration/checklist.mjs';
-import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=fc419ecf';
+import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=46fed8a9';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 

@@ -15,6 +15,9 @@
  *    artifacts are keepsakes: pick up, drop, give (no verbs of their own).
  *    One guard the source lacks: a set that stopped being whole during the
  *    1 s wait is skipped (the source would still have made the artifact).
+ *  - #830: a piece has Donate to Archaeological Museum (museumVerbs), which
+ *    takes spare pieces only and gives nothing back (js/artifacts.js
+ *    spareArtifactPieces).
  *
  * Rocks come only from Feat rewards in the original (see js/artifacts.js),
  * which the remake does not hand out yet: the register row after G122 tracks
@@ -31,6 +34,8 @@
  *     assembly earn Student of Artifactology).
  *     artifactdemo=necklace&artifactbead=<amazonite|rhyolite|onyx|redtigereye|imperial>
  *     holds one bead short; &artifactautoplay=1 adds the last bead.
+ *     artifactdemo=museum (#830) holds 3 of a Chicken-Shaped Brick piece and 1
+ *     of another, for Donate to Archaeological Museum.
  *     Canvas: artifactLast, artifactCrack, artifactCracked, artifactMade,
  *     artifactPending, artifactOverlay, artifactProgress, artifactAutoplay.
  */
@@ -50,6 +55,7 @@ import {
   CRACK_MS,
   CRACK_SOUND,
   EXTRA_ITEMS,
+  MUSEUM_COPY,
   OVERLAY_MS,
   ROCK_IDS,
   assemblyCounter,
@@ -60,12 +66,14 @@ import {
   crackMessage,
   crackStartMessage,
   createArtifactState,
+  findArtifactForPiece,
   isArtifactPiece,
   isPetrifiedRock,
   normalizeArtifactState,
   rollCrack,
+  spareArtifactPieces,
   stackMaxFor,
-} from '../artifacts.js?v=fc419ecf';
+} from '../artifacts.js?v=46fed8a9';
 
 export const ARTIFACTS_FEATURE_ID = 'artifacts';
 const WATCH_MS = 250;
@@ -323,6 +331,47 @@ function tickCrack(engine, now, dtMs) {
   publish(engine);
 }
 
+/* ----------------------------------------------------------------- museum */
+
+/**
+ * #830 (Austin 2026-11-30, card pieces830): Donate to Archaeological Museum on a piece. It asks how
+ * many through the pack's How many chooser (game.js renderPackPopover reads `count`) up to the spare
+ * pieces in the stack the menu is on; one spare acts at once; none is greyed with the reason. Online
+ * the pieces are in the site's ledger and the removal is a plain loss in the next save write, which
+ * LedgerMath::reconcile lets stand (as eating, a cracked rock or a freed Cubimal).
+ */
+function museumVerbs(classTsid, engine, opts = {}) {
+  const spare = spareArtifactPieces(engine.inv, classTsid, state.made);
+  const stack = Math.floor(Number(opts.stackCount));
+  const max = Number.isFinite(stack) && stack > 0 ? Math.min(spare, stack) : spare;
+  const artifactLabel = labelOf(ARTIFACT_MAP[findArtifactForPiece(classTsid)].artifact);
+  if (max < 1) return [{ id: 'donate:1', label: MUSEUM_COPY.label, enabled: false, reason: MUSEUM_COPY.keep(artifactLabel), tooltip: MUSEUM_COPY.tooltip }];
+  if (max === 1) return [{ id: 'donate:1', label: MUSEUM_COPY.label, enabled: true, reason: '', tooltip: MUSEUM_COPY.tooltip }];
+  return [{
+    id: 'donate:count',
+    label: MUSEUM_COPY.label,
+    enabled: true,
+    reason: '',
+    tooltip: `${MUSEUM_COPY.tooltip} Up to ${max} are spare.`,
+    count: { max, verb: MUSEUM_COPY.verb, plural: 'spare pieces', idPrefix: 'donate' },
+  }];
+}
+
+function donateToMuseum(engine, classTsid, asked) {
+  const spare = spareArtifactPieces(engine.inv, classTsid, state.made);
+  const n = Math.min(spare, Math.max(1, Math.floor(Number(asked)) || 1));
+  if (n < 1) {
+    say(engine, MUSEUM_COPY.keep(labelOf(ARTIFACT_MAP[findArtifactForPiece(classTsid)].artifact)), false);
+    return true;
+  }
+  if (!removeItem(engine.inv, classTsid, n)) return true;
+  say(engine, MUSEUM_COPY.donated(n));
+  engine.refreshPack?.();
+  engine.save?.();
+  publish(engine);
+  return true;
+}
+
 /* --------------------------------------------------------------- QA demo */
 
 function demoSetup(engine) {
@@ -343,6 +392,10 @@ function demoSetup(engine) {
     const prior = Math.max(0, Math.min(9, Number(engine.param('artifactprior')) || 0));
     const others = Object.values(ARTIFACT_MAP).map((a) => a.artifact).filter((a) => a !== ARTIFACT_MAP[type].artifact);
     for (const other of others.slice(0, prior)) engine.achievement?.(`artifacts_made:${other}`, 1);
+  } else if (mode === 'museum') {
+    // #830: three of one Chicken-Shaped Brick piece (two spare) and one of another (none spare).
+    inv.artifact_chicken_brick_piece1 = 3;
+    inv.artifact_chicken_brick_piece2 = 1;
   } else if (mode === 'necklace') {
     const bead = BEAD_IDS.find((id) => id.split('_')[2] === engine.param('artifactbead')) || BEAD_IDS[2];
     inv[bead] = ARTIFACT_NECKLACES[bead].required - 1;
@@ -398,7 +451,8 @@ export const artifactsFeature = {
     return crack || overlay ? { speed: 0, jump: 0 } : null;
   },
 
-  packVerbs(classTsid, engine) {
+  packVerbs(classTsid, engine, opts = {}) {
+    if (findArtifactForPiece(classTsid)) return museumVerbs(classTsid, engine, opts);
     if (!isPetrifiedRock(classTsid)) return [];
     const check = canCrack(engine.inv, classTsid, isWorking(engine));
     if (!check.ok) return [{ id: 'crack', label: 'Crack', enabled: false, reason: check.msg || CRACK_COPY.noTool, tooltip: CRACK_COPY.tooltip }];
@@ -417,6 +471,7 @@ export const artifactsFeature = {
   },
 
   runPackVerb(classTsid, verbId, engine) {
+    if (findArtifactForPiece(classTsid) && String(verbId).startsWith('donate:')) return donateToMuseum(engine, classTsid, String(verbId).split(':')[1]);
     if (!isPetrifiedRock(classTsid) || !String(verbId).startsWith('crack')) return false;
     return startCrack(engine, classTsid, String(verbId).split(':')[1] || '');
   },
