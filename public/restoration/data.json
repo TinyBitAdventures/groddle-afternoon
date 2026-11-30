@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4468,
+  "commits": 4470,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "An apartment door's knock is known by the hall it is knocked in"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
