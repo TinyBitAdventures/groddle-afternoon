@@ -8089,6 +8089,49 @@
     "G683",
     "G125"
    ]
+  },
+  {
+   "id": "menu822-modern-menu",
+   "title": "The Modern Menu's layout (a study row with its progress, icon tiles for the frequent actions, You, Social and trade, a footer with Settings and the account, a bottom sheet on a phone) and one tabbed Settings window (Display, Sound, Controls, Account) on the Settings row and `,` in Modern",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/topbar.js",
+     "symbol": "MODERN_MENU_ROWS"
+    },
+    {
+     "file": "public/js/ui/topbar.js",
+     "symbol": "installSettingsRow"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "createSettingsWindow"
+    },
+    {
+     "file": "public/js/classic/classic-prefs.js",
+     "symbol": "installInterfaceSettings"
+    }
+   ],
+   "why": "Live report #822: the Menu ran off the window (it capped only under 760 px tall; 910 px online with a skill being learned) and read as four columns of plain words. Glitch had no such Menu: the 2012 client's player menu (PlayerInfoButtons.as) held a few links and Preferences sat on `,` (PrefsDialog.as). Ours, from the approved mock (menu822 page): the Menu fits at every size with its own scroll; the same rows (ids, handlers, key caps) move into Modern sections; the old Settings group and the Preferences window merge into one Settings window with one short hint per control, built on the same settings objects. Classic keeps its 2012 Menu and Preferences untouched.",
+   "ruling": "Austin 2026-11-29 (report #822 mock): \"I like the redesign\"; the page's open questions decided by its own recommendations",
+   "rows": []
+  },
+  {
+   "id": "menu822-line-icons",
+   "title": "Line icons drawn for the Modern Menu where no Tiny Speck picture reads at 20 to 24 px: Projects (a sign with a cog), Upgrades, Buddies, Groups, Make, Mail, Camera Mode, Settings, Account, Switch character, Sign out, Phone page, Multiplayer, Back up",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/menu-icons/build.mjs",
+     "symbol": "OURS"
+    }
+   ],
+   "why": "Report #822 asked for an icon in front of each Menu row. Tiny Speck's client UI art and item icons are used where they read at 20 to 24 px (tools/menu-icons/build.mjs COPY, CROP, REUSED); for the rest the client has no fitting picture (upgrade_icon blurs, encyclopedia_link is a chain, contact_add_friend carries other sites' marks), so these are simple 24 px line icons in the 2012 client's UI teal and the top bar's 1.8 stroke. Projects uses our drawn sign with a cog, not the sign_stake art (Austin's one fix to the mock).",
+   "ruling": "Austin 2026-11-29 (report #822 mock): \"I like the redesign\", with Projects as the drawn sign with a cog",
+   "noCompare": "Small UI line icons drawn for the Menu; the client has no picture for these rows to set beside them.",
+   "rows": []
   }
  ]
 }

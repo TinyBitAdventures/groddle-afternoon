@@ -115,11 +115,14 @@ describe('Zoom keys in Chrome at 1440x900', { skip: !chromium && 'no playwright'
       };
       const setSwitch = async (on) => {
         if (ui === 'modern') {
-          await page.locator('#more-btn').click();
-          const box = page.locator('[data-zoom-keys-control="menu"] input');
+          // MENU822: Modern's `,` opens the Settings window; Zoom keys is on its Controls tab.
+          await page.mouse.click(5, 5);
+          await page.keyboard.press(',');
+          await page.locator('[data-settings-tab="controls"]').click();
+          const box = page.locator('[data-zoom-keys-control="settings"] input');
           if (on) await box.check(); else await box.uncheck();
-          if (!on) await page.screenshot({ path: join(shots, `zoom-keys-${ui}-menu.png`) }).catch(() => {});
-          await page.keyboard.press('Escape');
+          if (!on) await page.screenshot({ path: join(shots, `zoom-keys-${ui}-settings.png`) }).catch(() => {});
+          await page.locator('#settings-window .settings-done').click();
         } else {
           await page.mouse.click(5, 5);
           await page.keyboard.press(',');
@@ -145,8 +148,10 @@ describe('Zoom keys in Chrome at 1440x900', { skip: !chromium && 'no playwright'
         // The slider still works.
         if (ui === 'modern') {
           await page.locator('#more-btn').click();
-          await page.locator('#menu-zoom').fill('40');
-          assert.match(await page.locator('[data-menu-control="zoom"] .hud-zoom-keys').textContent(), /off/i);
+          await page.locator('#settings-btn').click();
+          await page.locator('[data-settings-tab="display"]').click();
+          await page.locator('#settings-zoom').fill('40');
+          assert.match(await page.locator('[data-zoom-control="settings"] .hud-zoom-keys').textContent(), /off/i);
           await page.keyboard.press('Escape');
         } else {
           await page.mouse.click(5, 5);

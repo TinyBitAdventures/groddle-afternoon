@@ -2014,6 +2014,10 @@
   },
   "tools/world-art/render.py": {
     "ours: G982 (ours): the keepsake Pot's Cornucopia, Tiny Speck's": "pot-luck-cornucopia"
+  },
+  "tools/menu-icons/build.mjs": {
+    "ours: * OURS set): a 24 px grid, the 2012 client's UI teal,": "menu822-line-icons",
+    "ours: * ours line icons drawn for the Menu where no Tiny": "menu822-line-icons"
   }
 }
 }

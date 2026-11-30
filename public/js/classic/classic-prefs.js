@@ -261,10 +261,10 @@ export function createPreferences(doc) {
 
 /**
  * The Menu item, the `,` key and the Classic chrome (game.js calls this once, after installMoreMenu).
- * @param {{ doc?: Document, engine?: object, avatarPortrait?: () => Promise<string|null> }} [o]
+ * @param {{ doc?: Document, engine?: object, avatarPortrait?: () => Promise<string|null>, settings?: { open(): void, isOpen(): boolean } }} [o]
  * @returns {{ prefs: ReturnType<typeof createPreferences> }}
  */
-export function installInterfaceSettings({ doc = globalThis.document, engine = null, avatarPortrait = null } = {}) {
+export function installInterfaceSettings({ doc = globalThis.document, engine = null, avatarPortrait = null, settings = null } = {}) {
   const prefs = createPreferences(doc);
   const list = doc.getElementById('more-list');
   if (list && !doc.getElementById('interface-btn')) {
@@ -281,13 +281,15 @@ export function installInterfaceSettings({ doc = globalThis.document, engine = n
   }
   doc.addEventListener('keydown', (e) => {
     if (!isPreferencesKey(e) || e.repeat || typingIn(e.target)) return;
-    if (prefs.isOpen()) return; // the window's own handler closes it
+    if (prefs.isOpen() || settings?.isOpen?.()) return; // the window's own handler closes it
     // Not while the loading card or the start card is up.
     if (doc.body?.classList.contains('is-booting')) return;
     const start = doc.getElementById('overlay');
     if (start && !start.classList.contains('hidden')) return;
     e.preventDefault();
-    prefs.open();
+    // MENU822: Modern's `,` opens its one Settings window (js/ui/settings-window.js); Classic keeps Preferences.
+    if (settings && uiState().mode === MODERN) settings.open();
+    else prefs.open();
   });
   const chrome = installClassicChrome({ doc, engine, avatarPortrait });
   return { prefs, chrome };
