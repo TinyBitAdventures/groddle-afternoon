@@ -40,6 +40,7 @@ const { homesFeature, visitorHomeScene } = await import('../public/js/features/h
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=9eed471d');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=0c8200a4');
 const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=d37e3e35');
+const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=c308420d');
 const mbMod = import('../public/js/features/moving-box-feature.js?v=c871bf97');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
@@ -224,6 +225,23 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     assert.equal(normalizeApartmentAt({ street: 'bad tsid', lot: 1 }), null);
     assert.equal(normalizeApartmentAt(null), null);
   });
+});
+
+describe('an upright phone frames the apartment with no band over it (as the house: SKY FILL)', () => {
+  // The street band an upright phone leaves the canvas between the top bar and the controls (game.js
+  // stageRoomInBand), read in the browser at 390 x 844 and 430 x 932 with touch on (2026-11-30).
+  for (const [w, h, band] of [[390, 844, 552], [430, 932, 640]]) {
+    it(`${w} x ${h}: the canvas fills the band, and the view's top lies in the drawn backdrop`, () => {
+      homesFeature.restore({ apartmentAt: { street: GT2, lot: 240, label: '240 Gregarious Towers' } }, homeEngine());
+      const bg = homesFeature.homeScene('interior', homeEngine()).background;
+      assert.equal(bg.phoneMinViewW, PHONE_HOME_MIN_VIEW_W, 'a home place\'s phone floor');
+      const stage = phoneStage({ width: w, height: band, packReserve: 132, sceneWidth: sceneViewWidthCap(bg, APARTMENT.width), sceneHeight: sceneViewCap(bg), minViewW: bg.phoneMinViewW });
+      assert.equal(stage.cssHeight, band, 'not held: no band above the canvas');
+      assert.ok(stage.viewH <= APARTMENT.height, 'the view no taller than the scene');
+      // Whatever the camera shows above the art's top (y 65) is the sky and the tower's timber, drawn from y -500.
+      assert.ok(APARTMENT.sky.y0 <= -(stage.canvasH - APARTMENT.height), 'drawn above the top the camera can reach');
+    });
+  }
 });
 
 describe('giving up an apartment brings its furniture home (Austin 2026-11-30: furniture stays yours when you move)', () => {
