@@ -514,6 +514,7 @@
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
+    "ours: floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state.": "classic-add-floor-off-look",
     "reimagined: // (reimagined); this reaches them from the": "ours-homes",
     "reimagined: HOMEMAIL: \"can I move my mail dispatcher?\"). Reimagined:": "ours-homes",
     "reimagined: Move Magic Rock; cult.mailboxRx / cult.rockRx), reimagined as well:": "ours-homes",

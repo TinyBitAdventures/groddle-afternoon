@@ -291,7 +291,13 @@ function button(doc, b, cls = '') {
     'aria-label': b.ariaLabel || false,
     'aria-pressed': b.pressed == null ? false : String(Boolean(b.pressed)),
     ...(b.attrs || {}),
-  }, b.icon ? [el(doc, 'span', { class: 'hb-btn-ic', 'aria-hidden': 'true', text: b.icon }), el(doc, 'span', { text: b.label })] : [b.label]);
+  }, [
+    // `b.art`: a Classic chrome picture (public/assets/classic/<art>.webp, drawn by the skin's CSS) over the label.
+    ...(b.art ? [el(doc, 'span', { class: 'hb-btn-ic hb-btn-art', 'data-art': b.art, 'aria-hidden': 'true' })] : b.icon ? [el(doc, 'span', { class: 'hb-btn-ic', 'aria-hidden': 'true', text: b.icon })] : []),
+    b.art || b.icon ? el(doc, 'span', { class: 'hb-btn-label', text: b.label }) : b.label,
+    // `b.chip`: a small state chip on the button's corner (#789: a floor being built).
+    ...(b.chip ? [el(doc, 'span', { class: 'hb-btn-chip', 'data-chip': '1', text: b.chip })] : []),
+  ]);
   if (b.onClick) node.addEventListener('click', (e) => b.onClick(e));
   return node;
 }
@@ -406,6 +412,47 @@ export function createHomeBuilder({ root, doc = root?.ownerDocument }) {
     const r = root.getBoundingClientRect();
     const cx = `${Math.round(r.left + r.width / 2)}px`;
     if (bar.style.getPropertyValue('--hb-cx') !== cx) bar.style.setProperty('--hb-cx', cx);
+    syncBannerRoom();
+  }
+
+  /**
+   * #789: Classic's banner keeps clear of the header's buttons (at 1710 x 1073 it covered Mail and the
+   * Menu). Glitch centred its toolbar in the header's free run and hid the Current location while
+   * decorating (DecorateToolbarUI.as 237-242, YouDisplayManager.as 803-809); here the banner stays on
+   * the world's centre and slides right by `--hb-shift` just past the last button left of it, back left
+   * if that would run it into the Current location or off the world, never back over a button.
+   */
+  function syncBannerRoom() {
+    const classic = html.dataset.ui === 'classic' && !bar.hidden;
+    if (!classic) {
+      if (bar.style.getPropertyValue('--hb-shift')) bar.style.removeProperty('--hb-shift');
+      return;
+    }
+    // The banner as it would sit unshifted (the shift now in force taken off), read once.
+    const now = parseFloat(bar.style.getPropertyValue('--hb-shift')) || 0;
+    const r0 = banner.getBoundingClientRect();
+    if (!r0.width) return;
+    const b = { left: r0.left - now, right: r0.right - now, top: r0.top, bottom: r0.bottom, width: r0.width };
+    const shown = (n) => {
+      if (!n || n.hidden) return null;
+      const r = n.getBoundingClientRect();
+      if (!r.width || r.bottom <= b.top || r.top >= b.bottom) return null;
+      return doc.defaultView?.getComputedStyle(n).visibility === 'hidden' ? null : r;
+    };
+    const gap = 8;
+    const mid = b.left + b.width / 2;
+    let leftEdge = -Infinity;
+    for (const n of doc.querySelectorAll('.top-actions > :is(button, .more-menu)')) {
+      const r = shown(n);
+      if (r && r.left + r.width / 2 < mid) leftEdge = Math.max(leftEdge, r.right + gap);
+    }
+    const host = root.getBoundingClientRect();
+    const place = shown(doc.getElementById('street-nameplate'));
+    const rightEdge = Math.min(host.right, place && place.left > mid ? place.left - gap : Infinity);
+    let shift = Math.max(0, leftEdge - b.left);
+    if (b.right + shift > rightEdge) shift = Math.max(leftEdge - b.left, rightEdge - b.right);
+    const px = `${Number.isFinite(shift) ? Math.round(shift) : 0}px`;
+    if (bar.style.getPropertyValue('--hb-shift') !== px) bar.style.setProperty('--hb-shift', px);
   }
 
   /**
@@ -623,7 +670,7 @@ export function createHomeBuilder({ root, doc = root?.ownerDocument }) {
     const close = el(doc, 'button', { type: 'button', class: 'hb-close', 'aria-label': m.closeLabel || 'Close', title: m.closeLabel || 'Close', text: '×' });
     close.addEventListener('click', () => m.onClose?.());
     // `m.bannerNote`: why a banner button is off, in words under the banner (its buttons point at it).
-    const note = m.bannerNote ? el(doc, 'p', { class: 'hb-banner-note', id: 'homes-banner-note', 'data-home-banner-note': '1', text: m.bannerNote }) : null;
+    const note = m.bannerNote ? el(doc, 'p', { class: ['hb-banner-note', m.bannerNoteClass || ''].filter(Boolean).join(' '), id: 'homes-banner-note', 'data-home-banner-note': '1', text: m.bannerNote }) : null;
     banner.replaceChildren(title, actions, close, ...(note ? [note] : []));
   }
 
@@ -857,6 +904,7 @@ export function createHomeBuilder({ root, doc = root?.ownerDocument }) {
       bar.setAttribute('aria-labelledby', 'homes-title');
       bar.setAttribute('aria-describedby', 'homes-keys-help');
       renderBanner(m);
+      syncBannerRoom();
       renderTray(m);
       syncTrayUp();
       if (hook) bar.querySelector(hook)?.focus({ preventScroll: true });

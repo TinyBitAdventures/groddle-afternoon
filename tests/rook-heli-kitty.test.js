@@ -8,8 +8,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ROOK_LOOSE_KEY_BASE, rookKeyFor } from '../public/js/rook-attack.js?v=5e62a79f';
-import { syncKeys } from '../public/js/rook-mp.js?v=dda37008';
+import { ROOK_LOOSE_KEY_BASE, rookKeyFor } from '../public/js/rook-attack.js?v=18ceb3b4';
+import { syncKeys } from '../public/js/rook-mp.js?v=444b6acb';
 import { kittyIndex } from '../public/js/features/heli-kitties-feature.js?v=9f185825';
 import { creatureOf } from '../public/js/street-creatures.js?v=19ba2b6a';
 

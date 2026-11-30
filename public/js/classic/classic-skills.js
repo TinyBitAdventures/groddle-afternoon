@@ -41,7 +41,7 @@ import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=40101
 import { skillArtFor } from '../familiar.js?v=5ef4240b';
 import { CARD_ART_LAYERS } from '../imagination-data.js?v=4a85e7fe';
 import { WINDOW_SELECTOR } from '../window-stack.js?v=0c4a6356';
-import { classicArtUrl } from './classic-art.js?v=5078749e';
+import { classicArtUrl } from './classic-art.js?v=37201593';
 
 /** The Skills cloud's icons: five at most, three to a row (ImgMenuSkills.as 120-136). */
 export const CLOUD_ICONS_MAX = 5;

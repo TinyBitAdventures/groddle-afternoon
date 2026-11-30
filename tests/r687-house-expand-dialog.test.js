@@ -99,7 +99,8 @@ describe('#687 the expand dialog states', () => {
     const btn = src.slice(at, src.indexOf('{ label: UNEXPAND_TEXT.button', at));
     assert.match(btn, /onClick: \(\) => openHouseExpandDialog\(engine\)/);
     assert.doesNotMatch(btn, /disabled:/);
-    assert.doesNotMatch(src, /bannerNote: /);
+    // #789: the only banner note is why Classic's Tower Add floor is off (no cost, and never the house's).
+    assert.doesNotMatch(src, /bannerNote: (?!towerAddFloorNote\(\),)/);
     assert.match(src, /if \(next !== 'decorate'\) closeHouseExpandDialog\(engine\);/);
     // Both skins dress it (Classic in place, the same ids and hooks).
     assert.match(read('public/style.css'), /\[data-ui="modern"\] #game-root \.hb-pop\.hb-expand \{/);
