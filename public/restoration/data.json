@@ -2814,9 +2814,24 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4436,
+  "commits": 4441,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "One drawn icon set for the Modern Menu and top bar, sharp at any size"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The Feed panel's \"Esc cancel\" hint stays inside the panel with Just One"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The community map's Time and weather pill follows the map banner as it moves"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2911,24 +2926,9 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "The trophy case and Moving Box draw as the game's rules ask"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The Get Info tips no longer lift the ledger's credit gate"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "A link to an item in chat opens its Get Info window"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The map maker tells a player not yet in what the site says"
    }
   ]
  },
- "tests": 1662,
+ "tests": 1663,
  "generatedAt": "2026-11-30"
 }
