@@ -1406,8 +1406,9 @@ function createSession(engine, client) {
     }
     aptKnock = spot;
     if (view.pass && client.state === 'online') client.send('home_pass', { token: view.pass });
-    // On the apartment's door: the server finds the owner only inside it (homes.go inApartment).
-    if (client.send('home_knock', { owner, at: 'apartment' })) knocking = owner;
+    // The server reads the door from where you stand (this hall: homes.go knockPlace) and finds the owner
+    // only inside the apartment (inApartment); a yes opens the apartment only.
+    if (client.send('home_knock', { owner })) knocking = owner;
     return true;
   }
 

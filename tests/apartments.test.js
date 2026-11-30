@@ -392,7 +392,11 @@ describe('the realtime server checks claims on the floors', () => {
   it('data/quarters.json names every apartment floor and its doors', { skip: skipWithoutServer }, () => {
     const data = JSON.parse(readFileSync(serverPath('data', 'quarters.json'), 'utf8')).streets;
     for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
-      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, lots: blockLots(b) });
+      // `apartment`: homes.go knows a knock in its hall is at an apartment door (quarter.heldOn).
+      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, lots: blockLots(b), apartment: true });
+    }
+    for (const q of QUARTERS.filter((x) => x.style !== 'apartment')) {
+      for (const b of q.blocks) assert.equal(data[b.tsid]?.apartment, undefined, `${b.tsid} is a lot block`);
     }
     execFileSync(process.execPath, ['tools/build-realtime-quarters.mjs', '--check'], { cwd: root, stdio: 'pipe' });
   });

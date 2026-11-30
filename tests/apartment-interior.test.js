@@ -38,7 +38,7 @@ const { quarterFeature, _quarterState, _resetQuarter } = await import('../public
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=85a49910');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=906cc099');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=0c8200a4');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=f1f20fcb');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=6605f375');
 const mbMod = import('../public/js/features/moving-box-feature.js?v=914f527f');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
@@ -392,7 +392,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
       await new Promise((r) => setTimeout(r, 5));
       assert.equal(neighboursMpFeature.visitApartment(7, 'Ada', engine, { door: '240 Gregarious Towers' }), true);
       await new Promise((r) => setTimeout(r, 5));
-      assert.deepEqual(sent.filter((m) => m.t === 'home_knock'), [{ t: 'home_knock', owner: 7, at: 'apartment' }], 'no key: a knock on the apartment\'s door');
+      assert.deepEqual(sent.filter((m) => m.t === 'home_knock'), [{ t: 'home_knock', owner: 7 }], 'no key: a knock (the server reads the door from the hall you stand in)');
       assert.ok(sent.some((m) => m.t === 'home_pass'), 'the pass first');
       assert.equal(scenes.length, 0);
       inside = true;
@@ -449,7 +449,10 @@ describe('the realtime server keeps the apartment\'s door as the house\'s (homes
     const go = readFileSync(serverPath('homes.go'), 'utf8');
     assert.match(go, /apartmentStreetPrefix\s*=\s*"APT_"/);
     assert.match(go, /func apartmentOwner\(street string\) int64/);
-    // A knock on the apartment's door finds its owner only inside it (TestAnApartmentKnockNeedsItsOwnerInside).
-    assert.match(go, /msg\.At == "apartment" && !inApartment\(owner\)/);
+    // A knock on the apartment's door finds its owner only inside it, the door read from where the knocker
+    // stands, and a yes opens that place only (TestAnApartmentKnockNeedsItsOwnerInside, TestALetInOpensOnlyThePlaceKnockedOn, TestAForgedDoorIsRefused).
+    assert.match(go, /place == placeApartment && !inApartment\(owner\)/);
+    assert.match(go, /func \(m \*homes\) knockPlace\(cl \*Client, owner int64\) string/);
+    assert.match(go, /m\.authed\[owner\]\[visitor\]\[place\]/);
   });
 });
