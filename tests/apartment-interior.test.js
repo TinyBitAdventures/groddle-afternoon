@@ -32,13 +32,13 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, normalizeApartmentAt } = await import('../public/js/apartment.js?v=5879cfde');
+const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, normalizeApartmentAt } = await import('../public/js/apartment.js?v=109d3fc3');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=57be1d36');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=bc18d849');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=765cd2de');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=da77144f');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=48f8b22a');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6c3d1ae9');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=7d327c60');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=0c8200a4');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=7daca05b');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=c35b600c');
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

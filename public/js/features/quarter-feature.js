@@ -44,14 +44,14 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=765cd2de';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6c3d1ae9';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=5446f557';
 import { homeStreetLayout } from '../home-cultivation.js?v=33971b6a';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=47277aae';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=5879cfde';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=109d3fc3';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,

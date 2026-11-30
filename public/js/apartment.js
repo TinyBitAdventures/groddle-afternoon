@@ -63,10 +63,11 @@ export const APARTMENT = Object.freeze({
   arriveX: 1520,
   /** Behind the balcony: the 2011 render's sky, a far mountain and the pines (guessed pieces). */
   sky: Object.freeze({ top: 0xa9d8f0, bottom: 0xd8eef6, x0: -700, x1: 700, y0: -500, y1: 700 }),
-  mountain: Object.freeze({ sprite: 'blur_mountain_01', x: 280, y: 472, w: 900, h: 400, color: 0xa4b6c7 }),
+  // Their feet stand behind the balcony's wall (its top about y 515), so no flat foot shows over it.
+  mountain: Object.freeze({ sprite: 'blur_mountain_01', x: 280, y: 540, w: 900, h: 460, color: 0xa4b6c7 }),
   pines: Object.freeze([
-    Object.freeze({ sprite: 'forestShape_pine', x: 140, y: 470, w: 420, h: 142 }),
-    Object.freeze({ sprite: 'forestShape_pine', x: 470, y: 476, w: 420, h: 142 }),
+    Object.freeze({ sprite: 'forestShape_pine', x: 140, y: 545, w: 460, h: 190 }),
+    Object.freeze({ sprite: 'forestShape_pine', x: 500, y: 552, w: 460, h: 190 }),
   ]),
 });
 
