@@ -8178,6 +8178,21 @@
    "why": "Live report #827: the slash commands refused on another player's home street. The fix lets home visits go home as Glitch did (main.js doChatCommand, inc_houses.js); the places whose exits settle prizes or party state still refuse, with our own wording, until a lane opens them. The #827 trace found Glitch stricter only for quest rooms, so this refusal is ours.",
    "ruling": "Austin to confirm the wording and the later lane (calls page 2026-11-30, card home827)",
    "rows": []
+  },
+  {
+   "id": "pack-put-in-menu",
+   "title": "Put in <bag> on a pack stack's menu: bags that take only one kind (Spice Rack, toolbox) first, every bag offered, past three under Put in another bag",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "putInRows putInMoreRow"
+    }
+   ],
+   "why": "Glitch moved a stack into a bag only by dragging (PackDisplayManager.as 725-761); the menu row is ours. Report #829: it listed bags with room first and stopped at three, so a player with eight bags never saw the Spice Rack.",
+   "ruling": "Austin 2026-11-30 (report #829): special bags first whenever the item fits them, no three-bag cap; a long list uses the menu's second level",
+   "rows": []
   }
  ]
 }

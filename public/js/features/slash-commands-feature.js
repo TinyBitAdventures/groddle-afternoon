@@ -77,7 +77,7 @@ import { minnUrls } from '../minn-account.js?v=8e1753c2';
 import { readVisitScene } from '../neighbours-mp.js?v=354a9dd8';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
+import { isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

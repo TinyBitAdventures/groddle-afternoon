@@ -41,6 +41,33 @@ export function isPhoneDevice(win = globalThis) {
   return win?.GRODDLE_DEVICE === 'phone';
 }
 
+/** The class on <html> while the player plays by touch (style.css TOUCH INPUT). */
+export const TOUCH_INPUT_CLASS = 'touch-input';
+
+/**
+ * #829 (root R60, Austin 2026-11-30): the page's touch fixes (no long-press selection or iOS callout,
+ * no page zoom or pull to reload) follow touch input, not the phone layout, so an iPad or a touch
+ * laptop gets them too. html.touch-input is on from the start where the main pointer is coarse (a
+ * phone, a tablet), and from the first real touch anywhere (a touch laptop, an iPad with a trackpad);
+ * a mouse press takes it off again, so text selects with a mouse as before. `always` (a phone) keeps it.
+ * Returns an uninstall.
+ */
+export function installTouchInput({ win = globalThis.window, doc = globalThis.document, always = false } = {}) {
+  const root = doc?.documentElement;
+  if (!root?.classList) return () => {};
+  const coarse = (() => {
+    try { return Boolean(win?.matchMedia?.('(pointer: coarse)').matches); } catch { return false; }
+  })();
+  if (always || coarse) root.classList.add(TOUCH_INPUT_CLASS);
+  const down = (event) => {
+    if (event.pointerType === 'touch') root.classList.add(TOUCH_INPUT_CLASS);
+    else if (event.pointerType === 'mouse' && !always) root.classList.remove(TOUCH_INPUT_CLASS);
+  };
+  // Capture, so the class is on before the press reaches anything (a long press selects some 500 ms in).
+  win?.addEventListener?.('pointerdown', down, { capture: true, passive: true });
+  return () => win?.removeEventListener?.('pointerdown', down, { capture: true });
+}
+
 /**
  * PURE: the arrow keys a stick offset holds (dx right, dy down, CSS px from where the thumb
  * landed). Nothing inside STICK_DEAD; mostly sideways holds Left or Right alone, mostly up or

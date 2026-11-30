@@ -728,6 +728,32 @@ function sortVerbs(engine, cls) {
   return out;
 }
 
+/** #829: Put in rows shown at once on a pack stack's menu; the rest go one level down. */
+const PUT_IN_DIRECT = 3;
+
+/** Our own words for the Put in second level (#829). */
+const PUT_IN_MORE = Object.freeze({ label: 'Put in another bag', tooltip: 'Choose a bag to put it in', back: "Back to what you can do with it" });
+
+/**
+ * Every bag that can take a pack stack of cls, as Put in rows: bags that take only one kind
+ * (a Spice Rack, a toolbox, an Alchemistry Kit) first, then the rest; bags with room before full ones in each.
+ */
+function putInRows(layout, cls) {
+  const boxes = Object.values(layout.bags).filter((box) => bagAccepts(BAG_DEFS[box.cls], cls, opts()));
+  const rank = (box) => (box.holds !== 'any' ? 0 : 2) + Number(box.used >= box.capacity);
+  boxes.sort((a, b) => rank(a) - rank(b));
+  return boxes.map((box) => {
+    const full = box.used >= box.capacity;
+    return { id: `bags_put:${box.key}`, label: `Put in ${box.label} (${box.used}/${box.capacity})`, enabled: !full, reason: full ? PACK_COPY.noRoom(box.label) : '', tooltip: PACK_COPY.moveTo(box.label) };
+  });
+}
+
+/** The "Put in another bag" row holding the bags past the first few (game.js opens a verb's sub as a second level). */
+function putInMoreRow(sub) {
+  const open = sub.some((v) => v.enabled);
+  return { id: 'bags_put_more', label: PUT_IN_MORE.label, enabled: open, reason: open ? '' : PACK_COPY.noRoom('your bags'), tooltip: PUT_IN_MORE.tooltip, backTip: PUT_IN_MORE.back, sub };
+}
+
 /** Re-order each tool class's wear after a magic sort moved its units (order[newRank] = oldRank). */
 function keepToolWear(engine, before, after, trace) {
   for (const cls of Object.keys(TOOL_CONDITION_CATALOG)) {
@@ -1127,15 +1153,13 @@ export const bagsFeature = {
     const out = [];
     const inPack = places.some((p) => p.container === 'pack');
     if (inPack) {
-      // Each bag's button names its fill, so two Bigger Bags read apart, and bags with room come first.
-      const boxes = Object.values(layout.bags).filter((box) => bagAccepts(BAG_DEFS[box.cls], cls, opts()));
-      boxes.sort((a, b) => Number(a.used >= a.capacity) - Number(b.used >= b.capacity));
-      for (const box of boxes) {
-        const full = box.used >= box.capacity;
-        const fill = `${box.used}/${box.capacity}`;
-        out.push({ id: `bags_put:${box.key}`, label: `Put in ${box.label} (${fill})`, enabled: !full, reason: full ? PACK_COPY.noRoom(box.label) : '', tooltip: PACK_COPY.moveTo(box.label) });
-        if (out.length >= 3) break;
-      }
+      // Each bag's button names its fill, so two Bigger Bags read apart. Our own menu (Glitch had drag
+      // only, PackDisplayManager.as 725). #829 (Austin 2026-11-30): a bag that takes only one kind
+      // (a Spice Rack, a toolbox: holds is not 'any') comes first whenever the item fits it, then the
+      // bags with room; every bag that can take it is offered, the ones past PUT_IN_DIRECT under
+      // "Put in another bag" (the second level a bag's Sort uses).
+      const rows = putInRows(layout, cls);
+      out.push(...(rows.length > PUT_IN_DIRECT + 1 ? [...rows.slice(0, PUT_IN_DIRECT), putInMoreRow(rows.slice(PUT_IN_DIRECT))] : rows));
     }
     for (const p of places) {
       if (p.container === 'pack' || out.some((v) => v.id === `bags_take:${p.container}`)) continue;
