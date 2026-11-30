@@ -1,15 +1,17 @@
 /**
- * ICONSK (Austin 2026-11-30, the Modern Menu at 2x: "A few of the icons like home, what's new, Encyclopedia
- * and Stuck look blurry. Should we just maybe redo the icons with our own modern illustration set?"): every
- * Modern Menu and top bar control wears one drawn SVG set (tools/menu-icons SET), built on the item menu's
- * Info icon. Before, Home was a 17 x 14 client bitmap, Encyclopedia 28 x 18, I'm stuck 20 x 21, What's new
- * 25 x 25, all shown at 20 to 24 px, beside thin line icons. Game things keep Tiny Speck's art (the Skills
- * brain, the Feat badge, Badges, Buffs, Look, the iMG cloud, the report beetle); Classic is untouched.
+ * ICONSK: Modern's icons are one hand-written set (tools/menu-icons SET).
+ * - Austin 2026-11-30, the Modern Menu at 2x: "A few of the icons like home, what's new, Encyclopedia and Stuck
+ *   look blurry." Home was a 17 x 14 client bitmap, Encyclopedia 28 x 18, I'm stuck 20 x 21, What's new 25 x 25,
+ *   shown at 20 to 24 px beside thin line icons and card art.
+ * - Then, after the preview: "For the modern interface, can we just redo all of the icons using the outline 2
+ *   color style?" Every icon in Modern's Menu and top bar is a 24 px outline icon in exactly two colours (ink =
+ *   --text, accent = --accent), game things included; only the Player card's face stays a picture. Classic is
+ *   untouched. The loading card's Qurazy Quoin is the traced vector.
  * Run: node --test tests/menu-icons-set.test.js
  */
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import '../tools/qa/playwright-env.mjs';
 
@@ -21,20 +23,26 @@ const MENU_CSS = block('/* === MENU822 (lane menuk) === */', '/* === end MENU822
 const BAR_CSS = css.indexOf('/* === ICONSK') >= 0 ? block('/* === ICONSK (lane iconsk) === */', '/* === end ICONSK === */') : '';
 const bare = (u) => u.replace(/\?v=[0-9a-f]+$/, '');
 
-/** Menu rows that are controls (not game things), by their selector in the MENU822 block. */
-const CONTROL_ROWS = ['#img-btn', ':is(#projects-btn, #menu-featured-btn)', '#encyclopedia-btn', '#stuck-btn', '#menu-quest-btn', '#menu-make-btn',
-  '#menu-map-btn', '#menu-mail-btn', '#menu-imagination-btn', '#menu-sound-btn', '#menu-camera-btn', '#player-card-btn', '#home-btn', '#snaps-btn',
-  '#buddies-btn', '#groups-btn', '#auctions-btn', '#trade-request-btn', '#keys-btn', '#settings-btn', '#whats-new-btn', '#support-btn',
-  '#switch-character-btn', '#signout-btn', '#multiplayer-btn', '#account-btn', '#phone-page-btn'];
-/** Game things: selector -> the Tiny Speck art they keep. */
-const GAME_ROWS = {
-  ':is(#skills-btn, #menu-study-btn)': 'assets/ui/menu/study.svg', // the brain card
-  '#feat-btn': 'assets/sprites/feat_badge_small.svg', // a hand trace of the client's 30 x 25 bitmap
-  '#achieve-btn': 'assets/ui/menu/badges.svg', // the achievement card
-  '#buffs-btn': 'assets/sprites/icons/spinach@3x.webp',
-  '#avatar-btn': 'assets/ui/menu/look.svg', // the walking Glitch card
-};
-const BAR_BUTTONS = ['quest-btn', 'make-btn', 'map-btn', 'mail-btn', 'sound-btn', 'more-btn'];
+/** Every Modern Menu row, by its selector in the MENU822 block (game things included). */
+const MENU_ROWS = [':is(#skills-btn, #menu-study-btn)', '#img-btn', ':is(#projects-btn, #menu-featured-btn)', '#feat-btn', '#encyclopedia-btn',
+  '#stuck-btn', '#menu-quest-btn', '#menu-make-btn', '#menu-map-btn', '#menu-mail-btn', '#menu-imagination-btn', '#menu-sound-btn',
+  '#menu-camera-btn', '#player-card-btn', '#achieve-btn', '#buffs-btn', '#avatar-btn', '#home-btn', '#snaps-btn', '#buddies-btn', '#groups-btn',
+  '#auctions-btn', '#trade-request-btn', '#keys-btn', '#settings-btn', '#whats-new-btn', '#support-btn', '#switch-character-btn', '#signout-btn',
+  '#multiplayer-btn', '#account-btn', '#phone-page-btn'];
+/** Every Modern top bar button with an icon (the iMG cloud and the report beetle included). */
+const BAR_BUTTONS = ['quest-btn', 'make-btn', 'map-btn', 'imagination-btn', 'mail-btn', 'bug-btn', 'sound-btn', 'more-btn', 'quest-pins-btn', 'fullscreen-btn', 'social-btn'];
+const BAR_SHOWN = ['quest-btn', 'make-btn', 'map-btn', 'imagination-btn', 'mail-btn', 'bug-btn', 'sound-btn', 'more-btn'];
+
+/** A token's colour, following var() into the palette. */
+function token(name) {
+  const m = css.match(new RegExp(`\\n\\s+${name}:\\s*([^;]+);`));
+  assert.ok(m, `token ${name}`);
+  const v = m[1].trim();
+  const ref = v.match(/^var\((--[\w-]+)\)$/);
+  return ref ? token(ref[1]) : v.toLowerCase();
+}
+const INK = token('--text');
+const ACCENT = token('--accent');
 
 /** The icon URL a rule in `text` gives `selector` (var `prop`). */
 function iconFor(text, selector, prop) {
@@ -42,59 +50,68 @@ function iconFor(text, selector, prop) {
   const m = text.match(new RegExp(`${esc} \\{ ${prop}: url\\("([^"]+)"\\); \\}`));
   return m ? bare(m[1]) : null;
 }
-/** True when `rel` is a file of our set: a 24 px SVG with the Info icon's make (gradient, shine, outline). */
+/** The colours a file uses. */
+const coloursOf = (svg) => new Set([...svg.matchAll(/#[0-9a-fA-F]{3,6}\b/g)].map((m) => m[0].toLowerCase()));
+/** True when `rel` is an outline icon of the set: 24 px grid, one 1.75 stroke, round, no gradient, ink and accent only. */
 function inSet(rel) {
   if (!/^assets\/ui\/menu\/[a-z]+\.svg$/.test(rel) || !existsSync(join(root, 'public', rel))) return false;
   const svg = read(`public/${rel}`);
-  return /viewBox="0 0 24 24"/.test(svg) && /<linearGradient id="w"/.test(svg) && /clip-path="url\(#c\d+\)"/.test(svg) && /stroke-width="1\.3"/.test(svg);
+  const colours = coloursOf(svg);
+  return /viewBox="0 0 24 24"/.test(svg) && /<svg [^>]*fill="none"/.test(svg) && /<svg [^>]*stroke-width="1\.75"/.test(svg)
+    && /stroke-linecap="round" stroke-linejoin="round"/.test(svg) && !/Gradient|clip-path|opacity|<image/.test(svg)
+    && colours.has(INK) && colours.has(ACCENT) && [...colours].every((c) => c === INK || c === ACCENT);
 }
 
-describe('one illustrated icon set for Modern\'s controls', () => {
-  it('every Menu control row is an SVG from the set (no client bitmap scaled up)', () => {
-    for (const sel of CONTROL_ROWS) {
-      const url = iconFor(MENU_CSS, sel, '--menu-icon');
-      assert.ok(url, `${sel} has an icon`);
-      assert.ok(inSet(url), `${sel}: ${url} is from the set`);
+describe('one two-colour outline icon set for Modern', () => {
+  it('the set is two colours across every file: Modern\'s ink and its accent', () => {
+    assert.equal(INK, '#33241a');
+    assert.equal(ACCENT, '#6b4c9e');
+    const files = readdirSync(join(root, 'public/assets/ui/menu')).filter((f) => f.endsWith('.svg'));
+    assert.ok(files.length >= 40, `${files.length} icons`);
+    const all = new Set();
+    for (const f of files) {
+      assert.ok(inSet(`assets/ui/menu/${f}`), `${f} is an outline icon in ink and accent`);
+      for (const c of coloursOf(read(`public/assets/ui/menu/${f}`))) all.add(c);
     }
-    // Nothing in the block is a raster under 48 px other than the game things.
-    const rasters = [...MENU_CSS.matchAll(/\.more-list (.+?) \{ --menu-icon: url\("([^"]+\.(?:webp|png))(?:\?v=[0-9a-f]+)?"\)/g)].map((m) => m[1]);
-    assert.deepEqual(rasters.sort(), ['#buffs-btn']);
+    assert.deepEqual([...all].sort(), [ACCENT, INK].sort());
+    assert.deepEqual(readdirSync(join(root, 'public/assets/ui/menu')).filter((f) => !f.endsWith('.svg')), [], 'no bitmaps');
   });
-  it('the game things keep Tiny Speck\'s art', () => {
-    for (const [sel, want] of Object.entries(GAME_ROWS)) assert.equal(iconFor(MENU_CSS, sel, '--menu-icon'), want, sel);
-    for (const [name, card] of [['study', 'art_brain'], ['badges', 'art_achievement'], ['look', 'art_avatar_walking']]) {
-      assert.match(read(`public/assets/ui/menu/${name}.svg`), /ffdec/, `${name}.svg is the ${card} card picture, cut`);
+  it('every Menu row is from the set, game things included (no picture but your own face)', () => {
+    for (const sel of MENU_ROWS) {
+      const url = iconFor(MENU_CSS, sel, '--menu-icon');
+      assert.ok(url && inSet(url), `${sel}: ${url} is from the set`);
     }
-    // Feat: a faithful trace of Tiny Speck's feat_badge_small.png (Austin 2026-11-30: "The Feat icon still looks
-    // blurry in the menu"), not restyled into the set; Classic keeps the bitmap.
-    const feat = read('public/assets/sprites/feat_badge_small.svg');
-    assert.match(feat, /viewBox="0 0 30 25"/);
-    assert.match(feat, /feat_badge_small\.png/);
-    assert.ok(!inSet('assets/sprites/feat_badge_small.svg'));
-    assert.ok(existsSync(join(root, 'public/assets/sprites/feat_badge_small.webp')), 'Classic and the start card keep the bitmap');
+    assert.equal(iconFor(MENU_CSS, '#feat-btn', '--menu-icon'), 'assets/ui/menu/feat.svg', 'Feat is the outline Feat');
+    const urls = [...MENU_CSS.matchAll(/url\("([^"]+)"\)/g)].map((m) => bare(m[1]));
+    assert.ok(urls.length >= 32 && urls.every(inSet), `every icon URL in the Menu block is from the set: ${urls.filter((u) => !inSet(u))}`);
     // The Player card shows your own face over its fallback icon.
     assert.match(MENU_CSS, /#player-card-btn\[data-menu-face\] \{ padding-left: var\(--space-2\); background-image: none; \}/);
   });
-  it('the top bar\'s quest log, Make, Map, Mail, Sound and Menu are the same set; the iMG cloud and the beetle stay', () => {
+  it('the top bar wears the same set at rest, the iMG cloud and the beetle included, no hover swap', () => {
     assert.ok(BAR_CSS, 'the top bar has its icon block');
     for (const id of BAR_BUTTONS) {
       const url = iconFor(BAR_CSS, `[data-ui="modern"] .top-bar #${id}`, '--bar-icon');
       assert.ok(url && inSet(url), `#${id}: ${url} is from the set`);
     }
     assert.ok(inSet(iconFor(BAR_CSS, '[data-ui="modern"] .top-bar #sound-btn[data-muted="true"]', '--bar-icon')), 'muted has its own icon');
-    // Same picture in both places.
+    assert.ok(inSet(iconFor(BAR_CSS, '[data-ui="modern"] .top-bar #fullscreen-btn[aria-pressed="true"]', '--bar-icon')), 'leave full screen');
     assert.equal(iconFor(BAR_CSS, '[data-ui="modern"] .top-bar #quest-btn', '--bar-icon'), iconFor(MENU_CSS, '#menu-quest-btn', '--menu-icon'));
-    assert.equal(iconFor(BAR_CSS, '[data-ui="modern"] .top-bar #map-btn', '--bar-icon'), iconFor(MENU_CSS, '#menu-map-btn', '--menu-icon'));
-    assert.doesNotMatch(BAR_CSS, /#imagination-btn[^\n]*\{|#bug-btn[^\n]*\{/, 'no rule repaints the iMG cloud or the beetle');
-    assert.match(read('public/play/index.html'), /id="imagination-btn"[^>]*><img src="assets\/imagination\/ui\/imagination_button\.webp/);
+    assert.doesNotMatch(BAR_CSS, /:hover|:focus-visible/, 'the icons show at rest (no grey-at-rest swap)');
+    // The Settings window's icons are the set's too.
+    for (const m of css.matchAll(/\.settings-(?:window \.set-link-icon\[data-icon="\w+"\]|icon) \{[^}]*url\("([^"]+)"\)/g)) assert.ok(inSet(bare(m[1])), m[1]);
   });
-  it('Classic keeps its own art: the line SVGs stay in the markup, every icon rule is Modern-only', () => {
+  it('Classic keeps its own art: the line SVGs and pictures stay in the markup, every icon rule is Modern-only', () => {
     const html = read('public/play/index.html');
     for (const id of ['quest-btn', 'make-btn', 'map-btn', 'mail-btn', 'more-btn']) assert.match(html, new RegExp(`id="${id}"[^>]*><svg viewBox="0 0 20 20"`), `#${id} keeps its line SVG`);
+    assert.match(html, /id="imagination-btn"[^>]*><img src="assets\/imagination\/ui\/imagination_button\.webp/);
+    assert.match(read('public/js/features/bug-report-feature.js'), /el\('img', \{ src: 'assets\/ui\/bug_icon\.webp'/);
     for (const line of BAR_CSS.split('\n').filter((l) => /\{/.test(l) && !l.startsWith('/*') && !l.startsWith(' '))) assert.match(line, /^\[data-ui="modern"\]/, line);
     assert.doesNotMatch(read('public/css/classic.css'), /assets\/ui\/menu\//);
   });
-  it('the loading card\'s Qurazy Quoin is the traced vector, written by tools/quoin-art/loading.mjs', async () => {
+  it('the Feat trace stays a file (the Menu uses the outline Feat); the loading card\'s Qurazy is the traced vector', async () => {
+    const feat = read('public/assets/sprites/feat_badge_small.svg');
+    assert.match(feat, /viewBox="0 0 30 25"/);
+    assert.match(feat, /feat_badge_small\.png/);
     // Austin 2026-11-30: "This icon on the loading screen looks blurry. In-game it looks fine." (a 31 x 33 bitmap)
     const fx = read('public/js/screen-fx.js');
     assert.match(fx, /<img class="st-qurazy" data-st-qurazy src="assets\/sprites\/loading\/qurazy_quoin\.svg"/);
@@ -102,11 +119,7 @@ describe('one illustrated icon set for Modern\'s controls', () => {
     const { loadingSvg, LOADING_URL } = await import('../tools/quoin-art/loading.mjs');
     assert.equal(LOADING_URL, 'assets/sprites/loading/qurazy_quoin.svg');
     assert.equal(read(`public/${LOADING_URL}`), loadingSvg(), 'current (node tools/quoin-art/loading.mjs)');
-    assert.match(read(`public/${LOADING_URL}`), /<path id="cloud"/);
     assert.match(css, /\.st-qurazy \{ width: calc\(31px \* var\(--st-k\)\); height: calc\(33px \* var\(--st-k\)\); \}/, 'the same box');
-  });
-  it('the old client bitmaps nothing uses any more are gone', () => {
-    for (const f of ['home', 'whatsnew', 'auctions', 'imagination', 'keys', 'support', 'trade']) assert.ok(!existsSync(join(root, `public/assets/ui/menu/${f}.webp`)), `${f}.webp`);
   });
 });
 
@@ -137,51 +150,48 @@ describe('the icons in Chrome (Modern 1372 x 801 at 2x, and Classic)', { skip: !
     await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
     const page = await ctx.newPage();
     await page.goto(`${base}/play/?autostart=1&questoffer=off&hstip=0&fresh=1&resetgame=1&qurazy=off&companions=0&ui=${ui}`);
-    await page.waitForFunction(() => window.groddlePack?.grant && document.getElementById('more-list'), null, { timeout: 60_000 });
+    await page.waitForFunction(() => window.groddlePack?.grant && document.getElementById('more-list') && document.getElementById('bug-btn'), null, { timeout: 60_000 });
     await page.waitForTimeout(1200);
     return { ctx, page };
   };
 
-  it('Modern: every shown Menu row and top bar button paints a set SVG or its game art', { timeout: 150_000 }, async () => {
+  it('Modern: every shown Menu row and top bar button paints a set icon, at rest', { timeout: 150_000 }, async () => {
     const { ctx, page } = await open('modern');
     try {
+      const bar = await page.evaluate((ids) => ids.map((id) => {
+        const b = document.getElementById(id);
+        const art = b.querySelector(':scope > svg:not(.menu-study-ring), :scope > img');
+        return [id, getComputedStyle(b, '::before').backgroundImage, art ? getComputedStyle(art).display : 'none'];
+      }), BAR_SHOWN);
+      for (const [id, bg, artShown] of bar) {
+        assert.match(bg, /\/assets\/ui\/menu\/[a-z]+\.svg/, `#${id} paints a set icon at rest`);
+        assert.equal(artShown, 'none', `#${id}'s Classic art is hidden in Modern`);
+      }
       await page.locator('#more-btn').click();
       await page.waitForTimeout(400);
       const rows = await page.evaluate(() => [...document.querySelectorAll('#more-list .menu-section > :is(button, a[href])')]
         .filter((b) => b.getClientRects().length).map((b) => [b.id, getComputedStyle(b).backgroundImage]));
       assert.ok(rows.length >= 12, `${rows.length} rows`);
-      const game = new Set(['skills-btn', 'menu-study-btn', 'feat-btn', 'achieve-btn', 'buffs-btn', 'avatar-btn']);
       for (const [id, bg] of rows) {
-        const url = (bg.match(/url\("([^"]+)"\)/) || [])[1] || '';
-        if (id === 'feat-btn') assert.match(url, /\/assets\/sprites\/feat_badge_small\.svg(\?v=[0-9a-f]+)?$/, 'Feat is the traced SVG');
-        if (game.has(id)) continue;
         if (id === 'player-card-btn' && bg === 'none') continue; // your face
-        assert.match(url, /\/assets\/ui\/menu\/[a-z]+\.svg(\?v=[0-9a-f]+)?$/, `${id}: ${bg}`);
+        assert.match(bg, /\/assets\/ui\/menu\/[a-z]+\.svg(\?v=[0-9a-f]+)?"\)$/, `${id}: ${bg}`);
       }
-      const bar = await page.evaluate((ids) => ids.map((id) => {
-        const b = document.getElementById(id);
-        const svg = b.querySelector(':scope > svg');
-        return [id, getComputedStyle(b, '::before').backgroundImage, svg ? getComputedStyle(svg).display : 'none'];
-      }), BAR_BUTTONS);
-      for (const [id, bg, svgShown] of bar) {
-        assert.match(bg, /\/assets\/ui\/menu\/[a-z]+\.svg/, `#${id} paints a set icon`);
-        assert.equal(svgShown, 'none', `#${id}'s line SVG is hidden in Modern`);
-      }
+      assert.ok(rows.some(([id]) => id === 'feat-btn'), 'Feat is shown');
     } finally {
       await ctx.close();
     }
   });
 
-  it('Classic: the top bar keeps its line SVGs and paints no set icon', { timeout: 150_000 }, async () => {
+  it('Classic: the top bar keeps its line SVGs and pictures and paints no set icon', { timeout: 150_000 }, async () => {
     const { ctx, page } = await open('classic');
     try {
-      const bar = await page.evaluate((ids) => ids.filter((id) => id !== 'sound-btn').map((id) => {
+      const bar = await page.evaluate((ids) => ids.filter((id) => !['sound-btn', 'imagination-btn'].includes(id)).map((id) => {
         const b = document.getElementById(id);
-        return [id, getComputedStyle(b, '::before').backgroundImage, getComputedStyle(b.querySelector(':scope > svg')).display];
-      }), BAR_BUTTONS);
-      for (const [id, bg, svgShown] of bar) {
+        return [id, getComputedStyle(b, '::before').backgroundImage, getComputedStyle(b.querySelector(':scope > svg, :scope > img')).display];
+      }), BAR_SHOWN);
+      for (const [id, bg, shown] of bar) {
         assert.doesNotMatch(bg, /assets\/ui\/menu\//, `#${id}`);
-        assert.notEqual(svgShown, 'none', `#${id} keeps its line SVG`);
+        assert.notEqual(shown, 'none', `#${id} keeps its own art`);
       }
     } finally {
       await ctx.close();

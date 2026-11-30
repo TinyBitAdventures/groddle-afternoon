@@ -15,7 +15,7 @@ import { MENU_ROWS, MODERN_MENU_ROWS, MODERN_MENU_SECTIONS, modernMenuRowFor } f
 import { SETTINGS_HINTS, SETTINGS_TABS, accountRows, settingsTabs } from '../public/js/ui/settings-window.js?v=bb923106';
 // Before playwright loads: its Linux build choice for WebKit (tools/qa/setup-webkit.sh).
 import '../tools/qa/playwright-env.mjs';
-import { check as iconCheck, SET, CROP, REUSED } from '../tools/menu-icons/build.mjs';
+import { check as iconCheck, SET } from '../tools/menu-icons/build.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -79,7 +79,7 @@ describe('the Menu icons', () => {
     // illustrated set, tests/menu-icons-set.test.js).
     assert.match(block, /#projects-btn, #menu-featured-btn\) \{ --menu-icon: url\("assets\/ui\/menu\/projects\.svg/);
     assert.ok(SET.projects);
-    assert.ok(Object.keys(CROP).includes('study') && REUSED.feat);
+    assert.ok(SET.study && SET.feat, 'the Skills brain and Feat are in the outline set (tests/menu-icons-set.test.js)');
   });
   it('the Menu caps its height at every size (not only under 760 px)', () => {
     const css = read('public/style.css');
