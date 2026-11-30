@@ -612,9 +612,9 @@ function applyReceipt(engine, msg, sign) {
  * A yes or no before currants move (the home's confirms, homes-feature confirmDialog: two buttons,
  * Escape is the no). Without the dialog (a test's engine) the yes is taken.
  */
-function ask(engine, { kicker, text, yes, no, onYes }) {
+function ask(engine, { title = QUARTER_TEXT.forSale, kicker, text, yes, no, onYes }) {
   if (typeof engine.scriptedDialogue !== 'function') return onYes();
-  engine.scriptedDialogue({ title: QUARTER_TEXT.forSale, kicker, beats: [{ text, response: yes }], cancelable: true, primaryLabel: yes, cancelLabel: no, onComplete: onYes });
+  engine.scriptedDialogue({ title, kicker, beats: [{ text, response: yes }], cancelable: true, primaryLabel: yes, cancelLabel: no, onComplete: onYes });
   return true;
 }
 
@@ -634,7 +634,8 @@ function askSell(engine) {
   if (!lot) return release(engine);
   const T = quarterTextFor(engine.street?.tsid);
   const paid = myPaid(engine);
-  return ask(engine, { kicker: lotName(lot, engine.street?.tsid), text: T.sellAsk(lotName(lot, engine.street?.tsid), paid), yes: T.sellYes(paid), no: T.sellNo, onYes: () => release(engine) });
+  // Your own lot isn't "for sale": the question is headed with the sell verb (review 2026-11-30).
+  return ask(engine, { title: T.sellVerb, kicker: lotName(lot, engine.street?.tsid), text: T.sellAsk(lotName(lot, engine.street?.tsid), paid), yes: T.sellYes(paid), no: T.sellNo, onYes: () => release(engine) });
 }
 
 /**
