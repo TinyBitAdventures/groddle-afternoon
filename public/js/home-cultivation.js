@@ -111,14 +111,18 @@ export const BACK_YARD_OPENING = 150;
  * half widths the bed's), each taking one of what the yard's Cultivate offers that fits a small bed
  * (`choices`: a Patch, to grow a tree in, or a small crop or herb garden), at the yard's prices
  * (cultivationCost over what the balcony holds); the 2 x 2 garden stands in the first from the
- * start, as the template held it. No Expand, no fixtures. Gardens stand at `groundY` (the bed's back,
- * under its wall: the art's y 565), a little behind the balcony's walk line (650), drawn in Tiny
+ * start, as the template held it. No Expand, no fixtures. Each spot has its own ground `y`, on the
+ * dirt (the first on the balcony's walk line, 650; the second at the dirt's front edge), drawn in Tiny
  * Speck's apartment_2 bed. Guessed: the spots' places on the art's dirt.
  */
 export const BALCONY = 'balcony';
 export const BALCONY_BED = Object.freeze({
-  groundY: 628,
-  spots: Object.freeze([Object.freeze({ x: 170, half: 78 }), Object.freeze({ x: 322, half: 78 })]),
+  groundY: 650,
+  // Each bed lies in the dirt bed in front of the wall (the art's dirt, world y 625 at the wall's foot
+  // to 685 at its front edge, is a slanted strip only about 200 px wide on the walk line): the first
+  // (Glitch's garden) with its foot on the walk line (APARTMENT.balcony.y 650), the second in front of
+  // it and to its left, its foot near the dirt's front edge, so both lie on the dirt.
+  spots: Object.freeze([Object.freeze({ x: 300, y: 650, half: 60 }), Object.freeze({ x: 236, y: 676, half: 60 })]),
   choices: Object.freeze(['proto_patch', 'proto_crop_garden_small', 'proto_herb_garden_small']),
   first: 'proto_crop_garden_small',
   gardenStyle: 'apartment_2',
@@ -137,11 +141,26 @@ export function isBalcony(state) {
   return state?.yard === BALCONY;
 }
 
-/** The balcony spot `rx` falls in ({ x, half, index }), or null. */
+/** The balcony spot `rx` falls in ({ x, y, half, index }): the nearest whose half reaches it, or null. */
 export function balconySpotAt(rx) {
   const x = Math.round(finite(rx, NaN));
-  const index = BALCONY_BED.spots.findIndex((s) => Math.abs(x - s.x) <= s.half);
+  let index = -1;
+  BALCONY_BED.spots.forEach((s, i) => {
+    if (Math.abs(x - s.x) <= s.half && (index < 0 || Math.abs(x - s.x) < Math.abs(x - BALCONY_BED.spots[index].x))) index = i;
+  });
   return index < 0 ? null : { ...BALCONY_BED.spots[index], index };
+}
+
+/** The free balcony spot nearest `rx` (none of `taken` stands in it), or null. */
+function nearestBalconySpot(rx, taken = []) {
+  const x = finite(rx, 0);
+  const free = BALCONY_BED.spots.filter((sp) => !taken.some((r) => r.rx === sp.x));
+  return free.sort((a, b) => Math.abs(x - a.x) - Math.abs(x - b.x))[0] || null;
+}
+
+/** The ground y a balcony thing at `rx` stands on: its spot's (BALCONY_BED), else the bed's. */
+export function balconySpotY(rx) {
+  return balconySpotAt(rx)?.y ?? BALCONY_BED.groundY;
 }
 
 /** The balcony's spots that nothing stands in (but `excludeId`). */
@@ -279,7 +298,8 @@ function normalizeBalconyState(seed = {}) {
   for (const row of rows) {
     if (!BALCONY_BED.choices.includes(row?.protoClass)) continue;
     const item = normalizeItem(row);
-    const spot = item ? balconySpotAt(item.rx) : null;
+    // A spot by its place; one saved at a place the spots have since left goes to the nearest free one.
+    const spot = item ? balconySpotAt(item.rx) || nearestBalconySpot(item.rx, items) : null;
     if (!item || !spot || seen.has(item.id) || items.some((r) => r.rx === spot.x)) continue;
     item.rx = spot.x;
     seen.add(item.id);
@@ -359,8 +379,8 @@ export function homeStreetLayout(state) {
   if (isBalcony(state)) {
     // The balcony: rx is the world x (the apartment's art from x 0).
     const spots = BALCONY_BED.spots;
-    const minRx = spots[0].x - spots[0].half;
-    const maxRx = spots[spots.length - 1].x + spots[spots.length - 1].half;
+    const minRx = Math.min(...spots.map((sp) => sp.x - sp.half));
+    const maxRx = Math.max(...spots.map((sp) => sp.x + sp.half));
     return { width: maxRx, houseX: 0, lotLeft: minRx, lotRight: maxRx, minRx, maxRx };
   }
   const seg = yardSegments(state);

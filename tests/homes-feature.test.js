@@ -20,7 +20,7 @@ import {
   rockItems,
   soilKeyMap,
   yardSoilInput,
-} from '../public/js/features/homes-feature.js?v=f057a3e6';
+} from '../public/js/features/homes-feature.js?v=a8f17c77';
 import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=d60a5638';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=2121e6e8';
@@ -30,7 +30,7 @@ import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOf
 import { INTERIOR } from '../public/js/home-decor.js?v=eaace33d';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import { gardenLayout, gardenStyle } from '../public/js/garden-view.js?v=04fe8467';
-import { listCultivationClasses } from '../public/js/home-cultivation.js?v=021a2878';
+import { listCultivationClasses } from '../public/js/home-cultivation.js?v=efe84dbb';
 
 const root = join(import.meta.dirname, '..', 'public');
 
@@ -338,6 +338,8 @@ describe('#117: garden beds stand on the field, not over the backdrop', () => {
     assert.match(feature, /item\.y \+ lift - \(item\.hang \|\| item\.flipY \? 0 : rise\)/);
     assert.match(feature, /const by = layer\.band\.y \+ lift - rise;/);
     // The test's bed geometry is the one the yard uses.
-    assert.match(feature, /engine\.spawnGarden\(\{\n\s+x: cultivationWorldX\(item, st\),\n\s+y: groundY \+ 2,/);
+    // itemGroundY: the yard's ground, or on the balcony the bed's own spot (BALCONY_BED spots' y).
+    assert.match(feature, /engine\.spawnGarden\(\{\n\s+x: cultivationWorldX\(item, st\),\n\s+y: itemGroundY\(st, item\) \+ 2,/);
+    assert.match(feature, /function itemGroundY\(st, item\) \{\n\s+return isBalcony\(st\) \? balconySpotY\(item\?\.rx\) : yardGroundY\(st\);/);
   });
 });

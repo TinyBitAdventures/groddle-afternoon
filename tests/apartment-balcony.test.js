@@ -43,12 +43,12 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=021a2878');
+} = await import('../public/js/home-cultivation.js?v=efe84dbb');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f057a3e6');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=a8f17c77');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=ea69be45');
 const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=bac6953c');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=f9ff15dc');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=7b4c841a');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -59,6 +59,9 @@ const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
 const AT = { street: GT2, lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' };
 const rich = () => ({ level: 60, imagination: 1_000_000 });
 const [SPOT_A, SPOT_B] = BALCONY_BED.spots;
+/** The balcony's dirt in apartment_room, world y: its front edge and the wall's foot behind it. */
+const DIRT_FRONT_Y = 685;
+const WALL_FOOT_Y = 625;
 
 /** The home scene's engine (homes-feature's own drawing on the fake Pixi), its gardens made for real. */
 function homeEngine({ pc = rich(), query = () => null } = {}) {
@@ -131,6 +134,40 @@ describe('the balcony bed (pure: home-cultivation.js)', () => {
     for (const s of BALCONY_BED.spots) assert.ok(s.x - s.half >= 60 && s.x + s.half <= APARTMENT.balcony.stepFrom, `spot ${s.x} on the bed`);
   });
 
+  it('each bed lies in the dirt in front of the wall, not up on its face (Austin 2026-11-30: "The garden is floating in the air")', () => {
+    // The first (Glitch's garden) stands on the balcony's walk line; the second in front of it, on the dirt.
+    assert.equal(SPOT_A.y, APARTMENT.balcony.y, 'the first bed\'s foot on the walk line');
+    assert.ok(SPOT_B.y > SPOT_A.y && SPOT_B.y <= DIRT_FRONT_Y, 'the second in front of it, on the dirt');
+    // The apartment_2 bed (garden_bed_apartment_2_2, 231 x 59 at the garden's 0.7) is a slanted strip like the
+    // dirt; its foot row runs from x - 80 to x + 52 and its back row starts 41 px higher. The dirt, read off
+    // apartment_room (world y = art y + 65): at y 650 it runs 185..385, at y 676 128..376, and the wall's foot
+    // is y 625. So both feet lie on the dirt, and no bed's back reaches far up the wall.
+    const DIRT_AT = { 650: [185, 385], 676: [128, 376] };
+    for (const sp of BALCONY_BED.spots) {
+      const [l, r] = DIRT_AT[sp.y];
+      assert.ok(sp.x - 80 >= l && sp.x + 52 <= r, `bed at ${sp.x} has its foot on the dirt`);
+      assert.ok(sp.y - 41 >= WALL_FOOT_Y - 16, `bed at ${sp.x} keeps its back down`);
+    }
+  });
+
+  it('draws each bed at its own spot\'s ground, for you and for a visitor', () => {
+    const eng = homeEngine();
+    enterApartment(eng);
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
+    assert.equal(eng.gardens[0].opts.y, SPOT_A.y + 2);
+    const view = {
+      owner: { id: 7, name: 'Ada' },
+      home: { owned: true, style: 'meadow' },
+      homes: { decor: { placed: [] }, cult: { items: [] }, apartment: { placed: [], balcony: { yard: 'balcony', items: [{ id: 1, protoClass: 'proto_crop_garden_small', rx: SPOT_A.x }, { id: 2, protoClass: 'proto_herb_garden_small', rx: SPOT_B.x }], gardens: {} } } },
+      key: false,
+      inside: false,
+      insideApartment: true,
+    };
+    const v = homeEngine();
+    visitorHomeScene(v, view, 'apartment').populate(v);
+    assert.deepEqual(v.gardens.map((g) => [g.opts.x, g.opts.y]), [[SPOT_A.x, SPOT_A.y + 2], [SPOT_B.x, SPOT_B.y + 2]]);
+  });
+
   it('offers what fits a small bed at the yard\'s prices: small gardens and a Patch; no Expand', () => {
     const st = createBalconyState();
     const rows = cultivationChoices(st, rich());
@@ -185,7 +222,7 @@ describe('the balcony in your apartment (homes-feature)', () => {
     assert.equal(g.opts.gardenType, 'default');
     assert.equal(g.opts.detached, true);
     assert.equal(g.opts.x, SPOT_A.x);
-    assert.equal(g.opts.y, BALCONY_BED.groundY + 2);
+    assert.equal(g.opts.y, SPOT_A.y + 2);
     // Plant and water a plot, and it grows as any garden does.
     const plot = g.state.garden.plots['1-1'];
     const t0 = Date.now();

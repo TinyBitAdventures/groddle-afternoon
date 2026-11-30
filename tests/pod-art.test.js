@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=2121e6e8';
-import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=f057a3e6';
-import { homeNodes } from '../public/js/yard-stock-mp.js?v=66d0493b';
+import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=a8f17c77';
+import { homeNodes } from '../public/js/yard-stock-mp.js?v=81a43fdb';
 import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=3bf73e1d';
 import { stageFoot, swfStage } from '../tools/swf-stage.mjs';
 
@@ -66,7 +66,9 @@ describe('pods and their nodes (#512)', () => {
     // R5: one drawing (drawPodArt) for your own yard and a visited one.
     assert.equal(draws.length, 1, 'one pod-art drawing');
     assert.match(homes, /for \(const \{ item, def \} of each\('art'\)\) drawPodArt\(engine, def, cultivationWorldX\(item, st\), groundY\);/, 'own yard');
-    assert.match(homes, /p\.part === 'art'\) \{\n\s+shown = drawPodArt\(engine, def, x, groundY\);/, 'a visited one');
+    // gy: the visited yard's ground (on a balcony, the bed's own spot; pods never stand there).
+    assert.match(homes, /p\.part === 'art'\) \{\n\s+shown = drawPodArt\(engine, def, x, gy\);/, 'a visited one');
+    assert.match(homes, /const gy = isBalcony\(st\) \? balconySpotY\(item\.rx\) : groundY;/);
     for (const m of draws) {
       assert.equal(m[2], 'standPodArt');
       assert.equal(m[4], 'groundY');

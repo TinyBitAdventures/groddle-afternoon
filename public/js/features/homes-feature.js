@@ -195,6 +195,7 @@ import { plotGivenBack } from '../garden.js?v=ea69be45';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
+  balconySpotY,
   freeBalconySpots,
   createBackYardState,
   createBalconyState,
@@ -236,7 +237,7 @@ import {
   setRadioState,
   removeCultivation,
   towerItem,
-} from '../home-cultivation.js?v=021a2878';
+} from '../home-cultivation.js?v=efe84dbb';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
@@ -340,7 +341,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=d6da3514';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=4dc70582';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=9bb09dee';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=1ed9109b';
@@ -806,6 +807,11 @@ function activeCult() {
 function yardTsid(state = activeCult()) {
   if (isBalcony(state)) return APARTMENT_TSID;
   return isBackYard(state) ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
+}
+
+/** The ground a cultivation stands on: on the balcony its spot's (BALCONY_BED spots' y), else the yard's. */
+function itemGroundY(st, item) {
+  return isBalcony(st) ? balconySpotY(item?.rx) : yardGroundY(st);
 }
 
 function yardGroundY(state = activeCult()) {
@@ -3708,7 +3714,7 @@ function playPendingPoofs(engine, st, before = null) {
     const item = st.items.find((r) => r.id === row.id);
     if (!item) continue;
     engine.playSound?.('PROTO_PUFF', { volume: 0.5 });
-    playPoofIn(engine.PIXI, { layer: engine.fxLayer || engine.entityLayer, x: cultivationWorldX(item, st), bottom: yardGroundY(st) + 6, itemH: row.itemH });
+    playPoofIn(engine.PIXI, { layer: engine.fxLayer || engine.entityLayer, x: cultivationWorldX(item, st), bottom: itemGroundY(st, item) + 6, itemH: row.itemH });
     // poofItIn's fade (LocationItemstackView.as 739, 768): whatever the redraw drew for this item (G298).
     const faded = before ? fadeInNewNear(engine.entityLayer, before, { x: cultivationWorldX(item, st), halfW: footprint(item.protoClass) }) : [];
     if (engine.setData) engine.setData('homePoofFade', String(faded.length));
@@ -3783,7 +3789,7 @@ function spawnCultivations(engine, st = activeCult()) {
     if (!engine.spawnGarden) break;
     const target = engine.spawnGarden({
       x: cultivationWorldX(item, st),
-      y: groundY + 2,
+      y: itemGroundY(st, item) + 2,
       gardenType: def.gardenType,
       cols: def.cols,
       rows: def.rows,
@@ -3817,7 +3823,7 @@ function spawnCultivations(engine, st = activeCult()) {
   }
   // Patches: the patches feature runs dig / tend / plant / seedling / tree.
   // Only live Patches: a worn-out one is drawn as its proto (spawnProtos), not as a plot (#501).
-  const { soilCounts, soilPoints } = yardSoilInput(st.items, (item) => ({ x: cultivationWorldX(item, st), y: groundY }));
+  const { soilCounts, soilPoints } = yardSoilInput(st.items, (item) => ({ x: cultivationWorldX(item, st), y: itemGroundY(st, item) }));
   if (Object.keys(soilCounts).length) {
     patchesFeature.onStreetEnter({ tsid, soilCounts }, shimEngine(engine, engine.population, soilPoints));
   }
@@ -3850,6 +3856,7 @@ function drawCultivationMarkers(engine) {
   g.zIndex = 45;
   for (const item of st.items) {
     const x = cultivationWorldX(item, st);
+    const Y = itemGroundY(st, item);
     // The balcony: each pad its spot in the bed (BALCONY_BED), not the yard's footprint.
     const half = isBalcony(st) ? BALCONY_BED.spots[0].half : footprint(item.protoClass);
     const sel = selected?.kind === 'cultivation' && selected.id === item.id;
@@ -4033,7 +4040,7 @@ function protoSubtitle(item, st = activeCult()) {
 function spawnProtos(engine, st = activeCult()) {
   protoTargets.clear();
   for (const { item, def } of yardDrawParts(st.items).filter((p) => p.part === 'proto')) {
-    const box = drawProtoBox(engine, item, cultivationWorldX(item, st), yardGroundY(st));
+    const box = drawProtoBox(engine, item, cultivationWorldX(item, st), itemGroundY(st, item));
     const target = engine.register({
       classId: item.protoClass,
       featureId: HOMES_FEATURE_ID,
@@ -4100,7 +4107,7 @@ function pourTargets(engine) {
   for (const item of st.items) {
     const def = cultivationDef(item.protoClass);
     if (!def) continue;
-    const base = { id: item.id, x: cultivationWorldX(item, st), y: yardGroundY(st) };
+    const base = { id: item.id, x: cultivationWorldX(item, st), y: itemGroundY(st, item) };
     if (def.kind === 'tower') {
       // proto_furniture_tower_chassis (name_single "Tower") with its job started.
       if (item.endClass !== TOWER_CHASSIS && towerApi.projectStarted?.()) rows.push({ ...base, kind: 'proto', tower: true, name: 'Tower' });
@@ -6499,7 +6506,7 @@ function updateGhost(engine) {
   g.ok = ok;
   // The balcony: what you carry shows in the middle of the free spot it would go in.
   g.x = Number.isFinite(fit.spotX) ? fit.spotX + homeStreetLayout(st).houseX : at.x;
-  g.y = yardGroundY(st);
+  g.y = Number.isFinite(fit.spotX) ? itemGroundY(st, { rx: fit.spotX }) : yardGroundY(st);
   const edge = trayEdgeY(engine);
   const pin = cultivationPin(g.art?.height || 0, edge == null ? 0 : g.y - edge);
   // The pack marker's pale gold where it fits (drawPackMarker), red where not; a dark rim for the grass.
@@ -7797,8 +7804,8 @@ function popAnchor(engine) {
     const item = st.items.find((row) => row.id === selected.id);
     if (!item) return null;
     const x = cultivationWorldX(item, st);
-    const top = clientPoint(engine, x, yardGroundY(st) - 150);
-    const bottom = clientPoint(engine, x, yardGroundY(st) + 24);
+    const top = clientPoint(engine, x, itemGroundY(st, item) - 150);
+    const bottom = clientPoint(engine, x, itemGroundY(st, item) + 24);
     return top && bottom ? { x: top.x, y: top.y, bottom: bottom.y } : null;
   }
   return null;
@@ -9177,22 +9184,24 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
   for (const p of yardDrawParts(st.items, now)) {
     const { item, def } = p;
     const x = houseX + item.rx;
+    // The balcony: each thing on its own spot's ground (BALCONY_BED).
+    const gy = isBalcony(st) ? balconySpotY(item.rx) : groundY;
     let shown = null;
     if (p.part === 'tower') {
       if (!opts.tower) continue;
       // MPVISIT: the owner's Tower (built: its chassis and sign; else the scaffolding).
       const built = item.endClass === TOWER_CHASSIS && opts.tower.built;
-      opts.towerSpot = { box: visitorTowerView(engine, opts.tower, { x, groundY, built }), built };
+      opts.towerSpot = { box: visitorTowerView(engine, opts.tower, { x, groundY: gy, built }), built };
       shown = opts.towerSpot.box;
     } else if (p.part === 'proto') {
-      shown = drawProtoBox(engine, item, x, groundY);
+      shown = drawProtoBox(engine, item, x, gy);
     } else if (opts.live && (p.part === 'rock' || p.part === 'node' || p.part === 'patch')) {
       // MPVISIT: the home street's rocks, nodes and Patches are yard-verbs-mp-feature's, to use on a visit.
       continue;
     } else if (p.part === 'rock') {
       shown = rockStill(PIXI, item.endClass);
       shown.x = x;
-      shown.y = groundY;
+      shown.y = gy;
       shown.zIndex = 22;
       layer.addChild(shown);
     } else if (p.part === 'garden') {
@@ -9200,7 +9209,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
       const garden = st.gardens[item.id] ? JSON.parse(JSON.stringify(st.gardens[item.id])) : null;
       shown = engine.spawnGarden({
         x,
-        y: groundY + 2,
+        y: gy + 2,
         gardenType: def.gardenType,
         cols: def.cols,
         rows: def.rows,
@@ -9211,12 +9220,12 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
       });
       if (shown) targets.push(shown);
     } else if (p.part === 'art') {
-      shown = drawPodArt(engine, def, x, groundY);
+      shown = drawPodArt(engine, def, x, gy);
     } else if (p.part === 'node') {
-      shown = resourceNodeStill(engine, { classTsid: p.node.classTsid, x: x + p.node.dx, y: groundY + p.node.dy, key: `${item.id}:${p.node.classTsid}` });
+      shown = resourceNodeStill(engine, { classTsid: p.node.classTsid, x: x + p.node.dx, y: gy + p.node.dy, key: `${item.id}:${p.node.classTsid}` });
     } else if (p.part === 'patch') {
       // The owner's plot is their game's (the site sends no back-yard plots): a fresh Patch.
-      shown = plotStill(engine, { x, y: groundY, classTsid: item.endClass });
+      shown = plotStill(engine, { x, y: gy, classTsid: item.endClass });
     }
     if (Array.isArray(opts.drawn)) opts.drawn.push({ part: p.part, protoClass: item.protoClass, shown });
   }
