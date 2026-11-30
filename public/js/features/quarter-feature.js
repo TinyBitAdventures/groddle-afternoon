@@ -19,8 +19,12 @@
  *
  * - an apartment (Austin 2026-11-29; an apartment floor, js/quarter.js apartment quarters): the
  *   floor's own door decos (tools/build-tower-floors.mjs: the door, its For Sale plaque over it and
- *   its number in the door's digits, behind the hall's props); claimed hides the plaque, and the
- *   door takes you, or a visitor, to the owner's home street as a lot's front does.
+ *   its number in the door's digits, behind the hall's props); claimed hides the plaque. Its door
+ *   opens the apartment itself (Austin 2026-11-30, js/apartment.js): the owner's "Enter your
+ *   apartment" goes in (homes-feature enterApartment, the hall being the way back); online a
+ *   visitor has the house door's verbs, Go inside with a key, else Knock on the door, and lands in
+ *   the owner's apartment as the site shows it (neighbours-mp-feature visitApartment). The owner's
+ *   home street stays theirs, reached by Home.
  *
  * Online the claims are everyone's: the realtime server (groddle-afternoon-server quarter.go)
  * checks a claim and asks the site (src/Quarter.php), which keeps it; every player on the block
@@ -50,13 +54,14 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=cd1e967d';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=77db05ac';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=748d7ecd';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=5446f557';
 import { homeStreetLayout } from '../home-cultivation.js?v=33971b6a';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=47277aae';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=b29b980a';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -101,7 +106,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=6758cf45';
+} from '../quarter.js?v=b37ec5e2';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -539,6 +544,7 @@ function ensureOnline(engine) {
       const kind = homeKind(street);
       held[kind] = released ? noHolding() : { street: blockOf(street)?.tsid || street, lot, paid: currants };
       tell(engine, released ? T.released(name, currants) : T.claimed(name, currants));
+      if (released) apartmentGone(engine, name, street);
       if (!released) settleHomestead(engine, street);
       refresh(engine, { force: true });
     } else {
@@ -724,6 +730,7 @@ function release(engine) {
     slice = { ...slice, [kind]: noHolding() };
     if (kind === 'lot') soloLook = normalizeLotLook(null);
     lots = soloLots(engine);
+    apartmentGone(engine, lotName(lot, street), street);
     engine.save?.();
     draw(engine);
     return tell(engine, QUARTER_TEXT.released(lotName(lot, street), back));
@@ -735,6 +742,20 @@ function release(engine) {
   pending = 'release';
   pendingStreet = street;
   return true;
+}
+
+/**
+ * The apartment hook (Austin 2026-11-30, js/apartment.js): an apartment you give up (here, solo, or
+ * online once the server settles it; a player may hold a Quarter lot and an apartment at once, so only
+ * a give-up on an apartment floor counts, never what the site says about the lot you hold) sends
+ * its furniture back to your furniture storage and what it held to a Moving Box in your house
+ * (homes-feature apartmentGiveBack), and says so. `street` the floor it was on (nothing for a lot).
+ */
+function apartmentGone(engine, label, street) {
+  if (street && !isApartmentStreet(street)) return;
+  const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label });
+  if (!res || !(res.pieces || res.items)) return;
+  tell(engine, APARTMENT_ROOM_TEXT.givenBack(res));
 }
 
 /**
@@ -811,6 +832,25 @@ function visit(engine, row, lot = 0) {
     return true;
   }
   if (engine.query?.('visitHome', row.owner.id, row.owner.name, engine, { door }) == null) tell(engine, QUARTER_TEXT.off);
+  return true;
+}
+
+/**
+ * An apartment's door (js/apartment.js): your own opens your apartment (homes-feature enterApartment:
+ * the trip home lands in it, the hall you stand in its way back); someone else's lets you in with a
+ * key, else knocks (neighbours-mp-feature visitApartment), and lands you in theirs.
+ */
+function enterApartmentDoor(engine, row, lot) {
+  if (!row) return false;
+  const tsid = engine.street?.tsid;
+  const label = lotName(lot, tsid);
+  const block = blockOf(tsid);
+  if (!multiplayer(engine) || row.owner.id === myId(engine)) {
+    engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
+    homesFeature.enterApartment({ street: block?.tsid || tsid, lot, label, hall: engine.street?.label || block?.label || '' }, engine);
+    return true;
+  }
+  if (engine.query?.('visitApartment', row.owner.id, row.owner.name, engine, { door: label }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -1036,6 +1076,22 @@ export const quarterFeature = {
       const price = lotPrice(engine.street, lot);
       return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip(price), enabled: !why && !pending, reason: why ? refusalText(why, engine.street?.tsid, { price }) : '', durationMs: 0 }];
     }
+    const apartment = isApartmentStreet(engine.street?.tsid);
+    if (apartment && row.owner.id === myId(engine)) {
+      // Your apartment's door opens your apartment (js/apartment.js), not your home street.
+      // Going home stays on Home and the usual ways (Austin 2026-11-30: a home trip on this door confused).
+      return [
+        { id: 'quarter_apt_enter', label: APARTMENT_ROOM_TEXT.enterVerb, tooltip: APARTMENT_ROOM_TEXT.enterTip(lotName(lot, engine.street?.tsid)), enabled: true, primary: true, durationMs: 0 },
+        // Sell (a paid apartment) or Give up (a free one), behind askSell's confirmation, as a lot's.
+        { id: 'quarter_release', label: myPaid(engine) > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(myPaid(engine)), enabled: !pending, durationMs: 0 },
+      ];
+    }
+    if (apartment) {
+      // Someone else's apartment: the house door's verbs (Go inside with a key, else Knock on the door).
+      const door = engine.query?.('apartmentDoorVerbs', row.owner.id, row.owner.name, engine);
+      if (!Array.isArray(door) || !door.length) return [{ id: 'quarter_apt_knock', label: 'Knock on the door', tooltip: QUARTER_TEXT.off, enabled: false, reason: QUARTER_TEXT.off, durationMs: 0 }];
+      return door.map((v) => ({ ...v, id: v.id === 'enter' ? 'quarter_apt_in' : 'quarter_apt_knock', primary: true, durationMs: 0 }));
+    }
     if (row.owner.id === myId(engine)) {
       const paid = myPaid(engine);
       return [
@@ -1059,6 +1115,7 @@ export const quarterFeature = {
     if (verbId === 'quarter_claim') return askBuy(engine, lot) || true;
     if (verbId === 'quarter_release') return askSell(engine) || true;
     if (verbId === 'quarter_visit') return visit(engine, lots.get(lot), lot);
+    if (verbId === 'quarter_apt_enter' || verbId === 'quarter_apt_in' || verbId === 'quarter_apt_knock') return enterApartmentDoor(engine, lots.get(lot), lot);
     const row = lots.get(lot);
     if (row && row.owner.id === myId(engine)) {
       const look = normalizeLotLook(row);

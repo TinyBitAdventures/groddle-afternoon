@@ -43,12 +43,12 @@ import { untradeableReason, addToGoods } from '../public/js/trade.js?v=d0392dcb'
 import { giveReason, boxReason } from '../public/js/gifts.js?v=23c44a6d';
 import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=40209326';
 import { shareReason } from '../public/js/drops-mp.js?v=e0d022b3';
-import { canSellClass } from '../public/js/home-street-mp.js?v=454a5a74';
+import { canSellClass } from '../public/js/home-street-mp.js?v=d0b629e1';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=80150b6d';
 import { auctionable } from '../public/js/auctions.js?v=cae0f94b';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=cd1e967d';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=e85abd02';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=748d7ecd';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=8b1b0be1';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=7ff1f95f';
 import { page } from './social-fake-dom.js';
 
@@ -258,7 +258,8 @@ describe('4. placing it in Decorate', () => {
   it('is never placed on a Tower floor, and a Tower floor\'s tray leaves it out', () => {
     const src = read('public/js/features/homes-feature.js');
     assert.match(src, /if \(classTsid === HOUSE_RADIO_CLASS && inTower\(\)\) \{\n\s+engine\.toast\?\.\(HOUSE_RADIO_TEXT\.towerNo, 2600\);\n\s+return;/);
-    assert.match(src, /filter\(\(row\) => !\(inTower\(\) && row\.classTsid === HOUSE_RADIO_CLASS\)\)/);
+    // (nor in your apartment, js/apartment.js)
+    assert.match(src, /filter\(\(row\) => !\(\(inTower\(\) \|\| inApartment\(\)\) && row\.classTsid === HOUSE_RADIO_CLASS\)/);
   });
 
   it('a house file cannot make one', () => {
@@ -328,7 +329,7 @@ describe('5. visitors let in hear it on every floor; their switch covers the who
   it('the site sends decor (and so the House Radio) only to a visitor allowed inside', () => {
     const site = (() => { try { return readFileSync(join(process.env.GRODDLE_SITE_DIR || join(root, '..', 'groddle-afternoon-site'), 'src/Neighbours.php'), 'utf8'); } catch { return null; } })();
     if (!site) return;
-    assert.match(site, /unset\(\$homes->decor, \$homes->floors, \$homes->backYard, \$homes->yardStyle\);/);
+    assert.match(site, /unset\(\$homes->decor, \$homes->floors, \$homes->backYard, \$homes->yardStyle(, \$homes->apartment)?\);/);
   });
 });
 

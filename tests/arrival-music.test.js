@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME_STYLES, createHomeState, homeMusicFile, imagineHome } from '../public/js/homes.js?v=1f0297e3';
+import { HOME_STYLES, createHomeState, homeMusicFile, imagineHome } from '../public/js/homes.js?v=0c8200a4';
 import { HUB_DEFAULT_MUSIC, resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=51b27b38';
 import { EXTERIOR_STYLES, streetStyleFor, switchStreetStyle } from '../public/js/home-styles.js?v=ec5d2f69';
 
@@ -75,7 +75,8 @@ describe('#474 every home names its own music', () => {
     assert.match(fnBody(game, 'async function teleportHome('), /renderHomeScene\(/);
     // engine.enter: every feature's way out (quest rooms, party spaces, races, puzzle scenes).
     const enter = methodBody(game, '  async enter(tsid, opts = {}) {');
-    assert.match(enter, /if \(tsid === HOME_STREET_TSID \|\| tsid === HOME_INTERIOR_TSID\) \{[\s\S]*renderHomeScene\(/);
+    // isHomePlaceTsid: the home street, the house and your apartment (js/apartment.js) alike.
+    assert.match(enter, /if \(isHomePlaceTsid\(tsid\)\) \{[\s\S]*renderHomeScene\(/);
     assert.match(enter, /enterStreetWithTransition\(/);
     // The instances' own ways back go by a street trip, never by drawing a street themselves.
     for (const fn of ['async function returnFromRookWoods(']) assert.match(fnBody(game, fn), /enterStreetWithTransition\(/);

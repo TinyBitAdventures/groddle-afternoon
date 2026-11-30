@@ -30,7 +30,8 @@ export function quartersData() {
     if (!row?.file) continue;
     const street = JSON.parse(readFileSync(join(root, 'public', row.file), 'utf8'));
     if (!street.quarter?.lots?.length) continue;
-    // kind: one Quarter lot and one apartment per player (Austin 2026-11-30); an apartment floor's style is "apartment".
+    // kind: one Quarter lot and one apartment per player (Austin 2026-11-30); an apartment floor's style is "apartment"
+    // (homes.go knows a knock at an apartment door by it too).
     streets[tsid] = { label: street.label, kind: street.quarter.style === 'apartment' ? 'apartment' : 'lot', lots: street.quarter.lots.map((l) => l.lot) };
   }
   return {

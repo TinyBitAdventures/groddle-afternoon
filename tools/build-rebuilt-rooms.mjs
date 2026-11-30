@@ -111,7 +111,7 @@ import {
   quarterIndexEntry,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=6758cf45';
+} from '../public/js/quarter.js?v=b37ec5e2';
 import { ARCHIMEDES_HALL, HALL_LAYOUT, HALL_TEMPLATE_TSID, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=fa1921ad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

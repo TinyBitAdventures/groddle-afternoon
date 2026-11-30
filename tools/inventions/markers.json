@@ -100,6 +100,15 @@
     "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
+  "public/js/apartment.js": {
+    "guess: * as the render shows them) are guessed.": "apartment-interior",
+    "guess: * to the room's floor at its door (guessed: the template's lines are": "apartment-interior",
+    "guess: 2011 render's sky, a far mountain and the pines (guessed pieces).": "apartment-interior",
+    "guess: the render's narrow door in the right side wall (guessed place).": "apartment-interior",
+    "invented: * The remake's own (inventions:": "apartment-interior",
+    "ours: The words (ours: Glitch's door had no menu, you walked through": "apartment-interior",
+    "remake-own: * The remake's own (inventions:": "apartment-interior"
+  },
   "public/js/artifacts.js": {
     "ours: * #830, ours (Austin 2026-11-30, decision page, card": "pieces830-museum-donate"
   },
@@ -506,11 +515,13 @@
   },
   "public/js/features/homes-feature.js": {
     "glitch-had-none: back of #473's floor-to-box drag (stackIntoBox). Glitch had no such verb": "decorate-box-set-down",
+    "guess: * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny": "apartment-interior",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
+    "ours: * own walls, floor and ceiling (ours: Glitch's apartments had no Decorate at": "apartment-interior",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -561,9 +572,6 @@
   "public/js/features/meteor-shower-feature.js": {
     "invented: * the drawing are js/meteor-shower.js, inventions register": "meteor-shower",
     "ours: and lone shooting stars in the night sky (ours, Austin 2026-11-27; the rules": "meteor-shower"
-  },
-  "public/js/features/moving-box-feature.js": {
-    "invented: * is exported for the move that comes (inventions: moving-box-ready) and nothing calls": "moving-box-ready"
   },
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
@@ -1300,7 +1308,7 @@
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",
     "invented: * Evoke's own art made flat (composeBlockBase; inventions:": "bortola-quarter-block",
     "invented: * The remake's own (inventions:": "shared-quarter-lots",
-    "invented: * The remake's own (inventions: tower-apartments): an apartment is a door to": "tower-apartments",
+    "invented: * The remake's own (inventions: tower-apartments): an apartment's door opens": "tower-apartments",
     "invented: * right, opposite Back to Ur (inventions:": "home-quarter-arm",
     "made-up: - Solo: your own lot and the For Sale houses, no made-up": "shared-quarter-lots",
     "ours: 'Someone else has just claimed that lot.', // ours": "shared-quarter-lots",
@@ -1326,6 +1334,7 @@
     "ours: giveUpVerb: 'Give up this apartment', // ours": "tower-apartments",
     "ours: giveUpVerb: 'Give up this lot', // ours (a lot claimed free: nothing comes": "housing-prices",
     "ours: homeVerb: 'Go to your home street', // ours": "shared-quarter-lots",
+    "ours: is yours! Its door leads to your apartment.`, // ours": "tower-apartments",
     "ours: it up brings (pols_sellHouse, factor 0.8): ours.": "housing-prices",
     "ours: lot for ${currantsText(price)} currants?`, // ours": "housing-prices",
     "ours: noHome: 'You need a home street first.', // ours (groddle-afternoon-site Neighbours": "shared-quarter-lots",
@@ -1336,7 +1345,7 @@
     "ours: sellVerb: 'Sell this lot', // ours (Glitch's word,": "housing-prices",
     "ours: the familiar's choice, inc_houses.js 333-356): ours, and its two": "housing-prices",
     "remake-own: * The remake's own (inventions:": "shared-quarter-lots",
-    "remake-own: * The remake's own (inventions: tower-apartments): an apartment is": "tower-apartments"
+    "remake-own: * The remake's own (inventions: tower-apartments): an apartment's": "tower-apartments"
   },
   "public/js/quest-armed.js": {
     "ours: * Here the row says the first half is done (ours: Glitch's log had no such line) and its bar": "order-gated-quest-rows",

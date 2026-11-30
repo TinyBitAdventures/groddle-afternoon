@@ -24,10 +24,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as walk from '../public/js/walk-surface.js?v=ba5ef893';
-import * as homes from '../public/js/features/homes-feature.js?v=cd1e967d';
+import * as homes from '../public/js/features/homes-feature.js?v=748d7ecd';
 import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=b48641b8';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
-import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=128f7319';
+import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=00febdcd';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -199,9 +199,10 @@ describe('R57: the game settles on load and draws through the one rule', () => {
 
   it('homeStackPlace: your house and Tower floors and a visit\'s are rooms; your home street and a visit\'s are the home street', () => {
     const body = fn(game, 'homeStackPlace');
-    assert.match(body, /if \(homeIsInstanced\(\)\) return tsid === HOME_INTERIOR_TSID \? 'room' : 'home-street';/);
+    // Your house, Tower floors and your apartment (RH_HOME_APT, js/apartment.js) are rooms; only the home street is not.
+    assert.match(body, /if \(homeIsInstanced\(\)\) return tsid === HOME_STREET_TSID \? 'home-street' : 'room';/);
     const re = new RegExp(/\/(\^MPH_[^/]+)\/\.exec/.exec(body)[1]);
-    for (const t of ['MPH_42_IN', 'MPH_42_IN1', 'MPH_42_IN2', 'MPH_42_T0', 'MPH_42_T3']) assert.ok(re.exec(t)?.[1], t);
+    for (const t of ['MPH_42_IN', 'MPH_42_IN1', 'MPH_42_IN2', 'MPH_42_T0', 'MPH_42_T3', 'MPH_42_APT']) assert.ok(re.exec(t)?.[1], t);
     assert.ok(re.test('MPH_42') && !re.exec('MPH_42')[1], 'a visit\'s home street');
     for (const t of ['MPH_42_IN3', 'RH_HOME_EXT', 'LIF101']) assert.ok(!re.test(t), t);
   });

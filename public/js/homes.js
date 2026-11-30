@@ -23,6 +23,8 @@ import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
 export const HOME_INTERIOR_TSID = 'RH_HOME_INT';
+/** Your apartment (js/apartment.js): a room of your home, as the house is (features/homes-feature.js apartmentScene). */
+export const HOME_APARTMENT_TSID = 'RH_HOME_APT';
 
 // The three home styles; no blurbs (Austin, desk STYLECOPY): the Selection Machine had none
 // (homestreet_ticket_dispenser.js description is empty), only "Pick <Style> Style".
@@ -205,9 +207,9 @@ export function setHomeHouse(state, house) {
   return { ok: true, house: state.house };
 }
 
-/** Ticket 67: your home street or your house (any floor of it). */
+/** Ticket 67: your home street or your house (any floor of it), or your apartment (js/apartment.js). */
 export function isHomePlaceTsid(tsid) {
-  return tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID;
+  return tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || tsid === HOME_APARTMENT_TSID;
 }
 
 /**

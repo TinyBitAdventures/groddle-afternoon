@@ -6069,7 +6069,7 @@
   },
   {
    "id": "tower-apartments",
-   "title": "Apartments: Sabudana Drama Towers and Gregarious Towers reopened, each floor eight claimable apartment doors leading to the owner's home street",
+   "title": "Apartments: Sabudana Drama Towers and Gregarious Towers reopened, each floor eight apartment doors to buy, each opening its apartment",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -6093,8 +6093,8 @@
      "file": "tools/deco-pipeline/door-plates.py"
     }
    ],
-   "why": "Glitch's 2011 apartments were quarters laid out as tower floors (groups/quarter.js 450-487: '<Name>, floor <y>', homes '<y>## <Name>'), one home per player, house or apartment (inc_pols.js pols_canBuy 31-35); every interior and hall template is lost. Kept Glitch's: the floor and home names, the live hall itself on every reopened floor (Louise Pasture Villa's 2011 picture, Austin 2026-11-29: white plaster bays between timber pilasters, the hall kit's ceiling and flag floor, end walls, arched windows in bays 3, 6, 7 and 10, the red rug on the lift, nothing in front of the doors, from the CC0 apartment hall kit), its eight doors at their fixed bays and their numbers by tens with the lift's slot left out (Louise Pasture Villa's 2011 picture: 110-140, 160-190), door_asset_apartment_pol with its For Sale plaque while unsold (DoorView.as 228-232) and its number in its own digits (its showNumber, 233-235), ELEVATOR_MUSIC over lift moves (quarter.js getConnectionData 765, getExitConnectionData 777), one home across lots and apartments (until 2026-11-30: since then one Quarter lot and one apartment each, ours). Ours: an apartment is a door to the owner's home street (no apartment interior, as a Quarter lot's front), no Your Papers (Glitch: 1,500 currants and papers; the 1,500 since 2026-11-30, housing-prices), the lift's menu notes how many doors a floor has for sale, and the home card names the door it went through ('Entering 240 Gregarious Towers', as Glitch's card named the quarter house).",
-   "ruling": "Austin 2026-11-29: the plan's four picks: an apartment is a door to your home (like a Quarter lot), free, two towers first (Sabudana Drama and Gregarious; Hauki Seeks Manor, Egret Taun and Hakusan Heaps stay abandoned, opening more a data entry), one lot across quarters and apartments; Austin 2026-11-30: Apartment 1's 1,500 currants, 80% back on selling, apartments held then stay free (housing-prices); Austin 2026-11-30: one Quarter lot and one apartment at the same time (one of each)",
+   "why": "Glitch's 2011 apartments were quarters laid out as tower floors (groups/quarter.js 450-487: '<Name>, floor <y>', homes '<y>## <Name>'), one home per player, house or apartment (inc_pols.js pols_canBuy 31-35); every interior and hall template is lost. Kept Glitch's: the floor and home names, the live hall itself on every reopened floor (Louise Pasture Villa's 2011 picture, Austin 2026-11-29: white plaster bays between timber pilasters, the hall kit's ceiling and flag floor, end walls, arched windows in bays 3, 6, 7 and 10, the red rug on the lift, nothing in front of the doors, from the CC0 apartment hall kit), its eight doors at their fixed bays and their numbers by tens with the lift's slot left out (Louise Pasture Villa's 2011 picture: 110-140, 160-190), door_asset_apartment_pol with its For Sale plaque while unsold (DoorView.as 228-232) and its number in its own digits (its showNumber, 233-235), ELEVATOR_MUSIC over lift moves (quarter.js getConnectionData 765, getExitConnectionData 777), one home across lots and apartments (until 2026-11-30: since then one Quarter lot and one apartment each, ours). Ours: no Your Papers (Glitch: 1,500 currants and papers; the 1,500 since 2026-11-30, housing-prices), the lift's menu notes how many doors a floor has for sale, and the home card names the door it went through ('Entering 240 Gregarious Towers', as Glitch's card named the quarter house). Since 2026-11-30 the door opens the apartment itself (apartment-interior), no longer the owner's home street.",
+   "ruling": "Austin 2026-11-29: the plan's four picks: an apartment is a door to your home (like a Quarter lot), free, two towers first (Sabudana Drama and Gregarious; Hauki Seeks Manor, Egret Taun and Hakusan Heaps stay abandoned, opening more a data entry), one lot across quarters and apartments; Austin 2026-11-30: Apartment 1's 1,500 currants, 80% back on selling, apartments held then stay free (housing-prices); Austin 2026-11-30: one Quarter lot and one apartment at the same time (one of each); Austin 2026-11-30: the door leading to the home street is not how Glitch worked: review the references and improve the apartment (apartment-interior)",
    "noCompare": "Tiny Speck's own apartment door and hall decos; nothing new was drawn.",
    "rows": [
     "G144",
@@ -8153,7 +8153,7 @@
   },
   {
    "id": "moving-box-ready",
-   "title": "The Moving Box is built (pack, show at home, Unpack) but nothing packs one: no move in the remake leaves things behind",
+   "title": "The Moving Box (pack, show at home, Unpack): what an apartment given up held is packed into one; no other move leaves things behind",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -8166,7 +8166,7 @@
      "symbol": "packMovingBox, unpackSpots"
     }
    ],
-   "why": "Glitch packed a home's things into Moving Boxes when a player left it (inc_pols.js pack_moving_boxes 1197-1291) and set them down in the new home (inc_houses.js houses_undo_moving_boxes). A remake Quarter lot or apartment is a door to the home street with nothing in it, and giving one up keeps the house, so there is nothing to pack. Ours: unpacked furniture goes back to furniture storage (not the floor), and a box has no Pick up or Drop (it only ever appears at home).",
+   "why": "Glitch packed a home's things into Moving Boxes when a player left it (inc_pols.js pack_moving_boxes 1197-1291) and set them down in the new home (inc_houses.js houses_undo_moving_boxes). A remake Quarter lot or apartment is a door to the home street with nothing in it, and giving one up keeps the house, so there is nothing to pack. Ours: unpacked furniture goes back to furniture storage (not the floor), and a box has no Pick up or Drop (it only ever appears at home). Since 2026-11-30 giving up an apartment packs what its cabinets and display boxes held and the stacks on its floor into one (homes-feature apartmentGiveBack), its furniture going straight back to furniture storage (Austin 2026-11-30: furniture stays the player's when moving).",
    "ruling": "",
    "rows": [
     "G683",
@@ -8529,6 +8529,40 @@
    "why": "Glitch dealt a card only when every condition it named was met (inc_imagination.js imagination_get_all), and a type 5 condition is a badge, but nothing in the client said which badge kept a card out of the deck. A player studying toward Master Gardener could not learn why Watering Whiz and Tendy Gonzales never came. Ours: the lines, read from the card data (js/imagination-data.js), never typed by hand; a secret badge not yet earned is only called a secret badge.",
    "ruling": "Austin 2026-11-30 (#828, decision page; promised to a player): name the locked cards and the badges they need in the Skills panel and Upgrades",
    "rows": []
+  },
+  {
+   "id": "apartment-interior",
+   "title": "An apartment's door opens the apartment: Apt Suite's own art, furniture as in a house room, visitors by key or knock",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apartment.js",
+     "symbol": "APARTMENT, APARTMENT_ROOM_TEXT, normalizeApartmentAt"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "apartmentScene, apartmentBackground, enterApartment, visitorHomeScene 'apartment', decorTabs"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "enterApartmentDoor"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "visitApartment, openApartmentKnock"
+    },
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "APARTMENT_TEXT.claimed"
+    }
+   ],
+   "why": "Glitch's tower apartment was a place of its own (inc_data_pols_prod.js apt01, template Apt Suite LCR13BOJ0PK1E46): the owner walked in through the door, a visitor with a key or after a knock the owner answered (inc_houses.js 434-489, inc_pols.js pols_canEnter 461-532). Kept Glitch's: the interior is Tiny Speck's own apartment_room deco (bldg_int_apt.swf, the whole suite: balcony, its door, the plaster room, the bulb and switch) at its stage size, as the 2011 render shows it (research/apartments-2026-11-30.md); no back yard, no expansions, no floors, no Cultivate; the house's key and knock rules, words and prompts. Ours: furniture and storage as in a house room through Decorate's Pack and Furniture tabs (Glitch's apartments had no Decorate; the art paints its walls and floor, so no swatch tabs), the house's furniture storage shared as a Tower floor's is, the furniture the player's whichever apartment door they hold; the door's verbs (Enter your apartment; a visitor's Go inside / Knock on the door, Glitch walked you through with no menu), Leave on the door back to the hall; guessed: the walk line in the art, the exit door's place (door_asset_apartment_room_interior), and the sky, mountain and pines behind the balcony; the balcony's 2 x 2 garden bed is drawn but not plantable.",
+   "ruling": "Austin 2026-11-30: \"I claimed an apartment however when I go into it, it takes me to my street? I don't think this is the proper flow or how it worked in Glitch.\" Then: \"Can you review references and improve the apartment experience.\" The brief: the owner's door opens their own apartment in the references' style (CC0 art only), decorated like a house floor, no back yard, no Cultivate, no Change Style, a way back to the hall; visitors by the house's key and knock rules; the home street stays reachable by Home",
+   "noCompare": "Tiny Speck's own apartment_room backdrop and decos; nothing new was drawn.",
+   "rows": [
+    "G144"
+   ]
   }
  ]
 }

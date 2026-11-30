@@ -37,12 +37,12 @@ import {
   tickGnome,
   visitGnomePlace,
 } from '../public/js/garden-gnome.js?v=f89bfc4d';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=b2e6673b';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=de52eaf1';
 import { worldArtFor } from '../public/js/world-art.js?v=a67514c8';
 import { GNOME_ART, GNOME_ART_DIR } from '../public/js/garden-gnome-art.js?v=994b7c76';
-import { HOME_STREET_TSID } from '../public/js/homes.js?v=1f0297e3';
-import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=128f7319';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=5b2d12a6';
+import { HOME_STREET_TSID } from '../public/js/homes.js?v=0c8200a4';
+import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=00febdcd';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=58ee85c7';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -514,7 +514,9 @@ describe('someone else\'s gnome, on a visit (multiplayer)', () => {
     assert.deepEqual(normalizeVisitGnomes(noKey), noKey.map((g) => ({ facingLeft: g.facingLeft, phrases: g.phrases, id: g.id, place: g.place, x: g.x, y: g.y })));
     const src = readFileSync(sitePath('src', 'Neighbours.php'), 'utf8');
     // G1018: and for someone the owner let in; anyone who may not enter gets no gnome in the house (forVisitor).
-    assert.match(src, /'gnomes' => self::gnomeRows\(\$theirs, \$key \|\| \$letIn\),/);
+    // $house: a key, or a let-in at the house's door (not the apartment's: its proof is the apartment's own).
+    assert.match(src, /\$house = \$key \|\| \$letIn === self::PLACE_HOUSE;/);
+    assert.match(src, /'gnomes' => self::gnomeRows\(\$theirs, \$house\),/);
     assert.match(src, new RegExp(`GNOMES_MAX = ${GNOME_VISIT_MAX};`));
     assert.match(src, new RegExp(`GNOME_PHRASE_MAX = ${GNOME_PHRASE_MAX};`));
   });
