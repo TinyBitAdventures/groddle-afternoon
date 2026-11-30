@@ -8169,19 +8169,23 @@
    "rows": []
   },
   {
-   "id": "menu822-line-icons",
-   "title": "Line icons drawn for the Modern Menu where no Tiny Speck picture reads at 20 to 24 px: Projects (a sign with a cog), Upgrades, Buddies, Groups, Make, Mail, Camera Mode, Settings, Account, Switch character, Sign out, Phone page, Multiplayer, Back up",
+   "id": "modern-icon-set",
+   "title": "One drawn icon set for Modern's own controls: every Menu control row (Home, What's new, Encyclopedia, I'm stuck, Quests, Make, Map, Mail, Upgrades, Projects, Imagination, Sound, Camera, Snaps, Buddies, Groups, Auctions, Trade, House Keys, Settings, Support the game, Phone page, Switch character, Sign out, Multiplayer, Back up, the Player card's fallback) and the top bar's Quests, Make, Map, Mail, Sound and Menu buttons (with the phone pill's Full screen and Social and a touch phone's pinned quests)",
    "kind": "visual",
    "status": "kept",
    "where": [
     {
      "file": "tools/menu-icons/build.mjs",
-     "symbol": "OURS"
+     "symbol": "SET"
+    },
+    {
+     "file": "public/style.css",
+     "symbol": "ICONSK"
     }
    ],
-   "why": "Report #822 asked for an icon in front of each Menu row. Tiny Speck's client UI art and item icons are used where they read at 20 to 24 px (tools/menu-icons/build.mjs COPY, CROP, REUSED); for the rest the client has no fitting picture (upgrade_icon blurs, encyclopedia_link is a chain, contact_add_friend carries other sites' marks), so these are simple 24 px line icons in the 2012 client's UI teal and the top bar's 1.8 stroke. Projects uses our drawn sign with a cog, not the sign_stake art (Austin's one fix to the mock).",
-   "ruling": "Austin 2026-11-29 (report #822 mock): \"I like the redesign\", with Projects as the drawn sign with a cog",
-   "noCompare": "Small UI line icons drawn for the Menu; the client has no picture for these rows to set beside them.",
+   "why": "The Modern Menu mixed three styles: Tiny Speck's client UI bitmaps (Home 17 x 14, Encyclopedia 28 x 18, I'm stuck 20 x 21, What's new 25 x 25, Auctions, Trade, House Keys, Imagination, Support) scaled up to 20 to 28 px, which blurred at 2x, imagination card pictures, and thin line icons drawn for report #822. Glitch's client had no picture for most of these Modern rows. Ours: one hand-written SVG family built on the item menu's approved Info icon (24 px grid, a filled shape with a two-stop gradient lit from the top left, an outline in the same hue, a soft white shine, simple white details, one small palette on the warm paper), sharp at any size. Tiny Speck's art stays on the game things (the Skills brain, the Feat badge, Badges, Buffs, Look, the iMG cloud, the report beetle), and Classic keeps its own art.",
+   "ruling": "Austin 2026-11-30: \"redo the icons with our own modern illustration set\" (the Menu at 2x: \"A few of the icons like home, what's new, Encyclopedia and Stuck look blurry\"); before that report #822 (2026-11-29, \"I like the redesign\", Projects as the drawn sign with a cog)",
+   "noCompare": "Small UI icons drawn for Modern's controls; the client has no picture for these rows to set beside them.",
    "rows": []
   },
   {

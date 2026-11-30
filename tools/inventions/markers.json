@@ -1983,8 +1983,7 @@
     "stand-in: x 1640, with the street JSON of 51a268aa9d^ (the stand-ins)": "made-maps"
   },
   "tools/menu-icons/build.mjs": {
-    "ours: * OURS set): a 24 px grid, the 2012 client's UI teal,": "menu822-line-icons",
-    "ours: * ours line icons drawn for the Menu where no Tiny": "menu822-line-icons"
+    "ours: at 2x. Austin 2026-11-30: \"redo the icons with our own modern illustration": "modern-icon-set"
   },
   "tools/old-house-storage/build.mjs": {
     "invented: * (inventions:": "old-sdb-art"
