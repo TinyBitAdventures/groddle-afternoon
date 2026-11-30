@@ -107,7 +107,7 @@
  * multiplayer.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=2bdcd511';
+import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 import { runStreetTransition } from '../screen-fx.js?v=244b7f62';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5568b
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=9f2bab74';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=8d1c3539';
+import { butlerApi } from './butler-feature.js?v=9380d91a';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=7f6ee1e9';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=1f0297e3';
@@ -183,9 +183,9 @@ import {
   forgetInside,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=c0c4257b';
+} from '../neighbours-mp.js?v=a4e25ddb';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=3b4b3322';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=5d46d4be';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=42dab115';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=7940abfd';
@@ -387,7 +387,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '' } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -435,7 +435,13 @@ function createSession(engine, client) {
       if (summoned) engine.achievement?.('teleportation_others:summonee', 1);
       return true;
     }
-    await show('street', { through });
+    // Find Sellers (Austin 2026-11-29): a seller's Tower floor, public as Glitch's Tower was
+    // (locations/tower.js is_public): the same visit (the site's houses_visit checks, the pass the
+    // realtime server's gate reads, blocks), landing on that floor by the elevator; with no such floor
+    // standing now, the home street.
+    const tw = Number.isInteger(tower) && tower >= 0 ? visitorHomeState(view).tower : null;
+    if (tw?.built && tower < (Number(tw.floors) || 0)) await show('tower', { floor: tower, via: tower > 0 ? 'elevator' : '' });
+    else await show('street', { through });
     if (view.random) engine.achievement?.(`visit_random:${view.owner.id}`, 1);
     notice(T.visited(visit.name), 3200);
     return true;
@@ -502,6 +508,8 @@ function createSession(engine, client) {
       registerTargets(room, spots);
       // HOMES3 (features/home-street-mp-feature.js): the signpost, Note Poles, furniture for sale and restorations here.
       if (room !== 'tower') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, key: visit.key, view: visit.view, built, spots }, engine);
+      // Find Sellers (Austin 2026-11-29): a Tower floor's Storage Display Boxes sell to every visitor.
+      else engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, construction: visit.construction, key: visit.key, spots }, engine);
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
       // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
       const housePiece = room === 'interior' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;
@@ -2242,9 +2250,9 @@ export const neighboursMpFeature = {
     return session && engine?.mode === 'multiplayer' ? true : null;
   },
 
-  visitHome(id, name, engine, { door = '' } = {}) {
+  visitHome(id, name, engine, { door = '', tower = null } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitHome(id, { name: String(name || ''), through: String(door || '') });
+    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null });
     return true;
   },
 

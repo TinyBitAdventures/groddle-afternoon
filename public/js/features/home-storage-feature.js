@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=7f10064b';
+import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=f1da53d8';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=0f1a92ea';
@@ -54,13 +54,15 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=3d633d10';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=c0c4257b';
-import { homesFeature } from './homes-feature.js?v=8d1c3539';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a4e25ddb';
+import { homesFeature } from './homes-feature.js?v=7f6ee1e9';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import {
   SDB_PRICE_MAX,
   STORAGE_TEXT as T,
   applyOwnerOp,
+  boxPlaceOf,
+  boxSiteUid,
   cabinetDef,
   cabinetMove,
   cabinetPut,
@@ -83,7 +85,7 @@ import {
   sdbVerbs,
   setSdbPrice,
   slotsUsed,
-} from '../home-storage.js?v=17bf7f79';
+} from '../home-storage.js?v=a3243773';
 import {
   closeStorageWindow,
   openCabinetWindow,
@@ -152,19 +154,43 @@ function notice(engine, text, ms = 3600) {
 
 // ~~ Where am I ~~
 
-/** 'own' (inside my own house, any floor), 'visit' (inside someone's house, multiplayer), or ''. */
+/**
+ * 'own' (inside my own house or Tower, any floor), 'visit' (inside someone's house or on a floor of
+ * their Tower, multiplayer), or ''.
+ */
 function where(engine) {
-  // A visit's boxes and cabinets are the ground floor's (the site's LedgerBoxes, the server's home_boxes.go).
-  if (visit && readVisitScene(engine.streetTsid)?.owner === visit.owner && readVisitScene(engine.streetTsid)?.room === 'interior' && !readVisitScene(engine.streetTsid)?.floor) return 'visit';
+  // A visit's boxes and cabinets are the house's ground floor's (the site's LedgerBoxes, the server's
+  // home_boxes.go); Find Sellers (Austin 2026-11-29): and a Tower floor's boxes, open to everyone.
+  const vs = visit ? readVisitScene(engine.streetTsid) : null;
+  if (visit && vs?.owner === visit.owner && ((visit.tower == null && vs.room === 'interior' && !vs.floor) || (visit.tower != null && vs.room === 'tower' && vs.floor === visit.tower))) return 'visit';
   if (!engine.homeContext?.()?.inHome) return '';
   const st = homesFeature._state?.();
   if (st?.scene?.room !== 'interior' || st.scene.construction) return '';
   return 'own';
 }
 
+/** A visited room whose storage the visitor reaches: the house's ground floor, or a built Tower floor (not the one going up). */
+function visitPlace(info) {
+  if (info?.room === 'interior') return !(Number(info.floor) > 0);
+  return info?.room === 'tower' && info.construction !== true && Number.isInteger(Number(info.floor)) && Number(info.floor) >= 0;
+}
+
 function ownState() {
   const st = homesFeature._state?.();
-  return { decor: st?.decor, ground: Boolean(st?.decor && st.decor === st.houseDecor), roomX: st?.scene?.background?.houseX || 0, mode: st?.mode || null };
+  const ground = Boolean(st?.decor && st.decor === st.houseDecor);
+  // A Tower floor the owner stands on (homes-feature towerFloorScene), not the one going up.
+  const tower = st?.scene?.tower != null && !st.scene.construction && Number.isInteger(Number(st.scene.tower)) ? Number(st.scene.tower) : null;
+  // shared: the boxes here sell to others online (the house's ground floor, a Tower floor).
+  return { decor: st?.decor, ground, tower, shared: ground || tower != null, roomX: st?.scene?.background?.houseX || 0, mode: st?.mode || null };
+}
+
+/** My box's uid at the site and the server (home-storage.js boxSiteUid). */
+const ownUid = (id) => boxSiteUid(id, ownState().tower);
+/** A visited box's uid at the site and the server, and back from theirs to the piece here (-1: not this room's). */
+const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null);
+function visitLocal(uid) {
+  const p = boxPlaceOf(uid);
+  return p.tower === (visit?.tower ?? null) ? p.id : -1;
 }
 
 function ownRow(uid) {
@@ -213,13 +239,13 @@ function clearDrawn(engine) {
 function boxShown(engine, row, owner) {
   if (!isSdbClass(row.classTsid)) return null;
   if (owner) {
-    if (mp(engine) && ownState().ground) {
-      const b = ownBoxes.get(row.id);
+    if (mp(engine) && ownState().shared) {
+      const b = ownBoxes.get(ownUid(row.id));
       return { selling: Boolean(b?.selling && sdbSelling({ ...row, selling: true, price: b.price })), price: b?.price || row.price || 0, income: b?.income || 0, stock: b?.stock ?? row.display?.count ?? 0 };
     }
     return { selling: sdbSelling(row), price: row.price || 0, income: 0, stock: row.display?.count || 0 };
   }
-  const b = (visit?.data?.boxes || []).find((x) => Number(x.uid) === row.id);
+  const b = visitBox(row.id);
   return b ? { selling: b.stock > 0, price: Number(b.price) || 0, income: 0, stock: Number(b.stock) || 0, class: String(b.class || '') } : { selling: false, price: 0, income: 0, stock: 0 };
 }
 
@@ -265,7 +291,7 @@ function draw(engine) {
     const shown = boxShown(engine, row, owner);
     const e = { row, owner, target: null, box: null, tag: null, coin: null, x, y };
     // A visitor who holds no key sees a cabinet but can't select it (isSelectable: isOwner).
-    const selectable = !editing && (owner || isSdbClass(row.classTsid) || visit?.key);
+    const selectable = !editing && (owner || isSdbClass(row.classTsid) || (visit?.key && visit.tower == null));
     if (selectable) {
       const box = new PIXI.Container();
       box.x = Math.round(x);
@@ -441,7 +467,10 @@ function applyOwnerOps(engine, ops) {
     // False: a load (the site's catch-up) or an earlier word applied it already.
     if (engine.query?.('ledgerReceipt', op, engine) !== true) continue;
     const cls = String(raw.class || '');
-    const left = applyOwnerOp(ground, { kind: raw.kind, uid: raw.uid, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null }, { max: stackmax });
+    // A Tower floor's box (boxPlaceOf): that floor's own room; with none kept, the pack (applyOwnerOp).
+    const place = boxPlaceOf(raw.uid);
+    const room = place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
+    const left = applyOwnerOp(room, { kind: raw.kind, uid: place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null }, { max: stackmax });
     if (left.take) removeItem(engine.inv, cls, Math.min(left.take, countItem(engine.inv, cls)));
     if (left.give) {
       ensureItem(cls);
@@ -739,6 +768,8 @@ function ownBoxInfo(engine, row) {
 
 /** Furniture listing of the box itself (home-street-mp-feature): canVend is false while it is for sale. */
 function forSale(engine, row) {
+  // The furniture sales are the house's (home-street-mp-feature); a Tower piece's id is its floor's own.
+  if (ownState().tower != null) return false;
   const verbs = engine.query?.('furnitureSaleLock', homesFeature._state?.()?.houseDecor, row.id, engine);
   return typeof verbs === 'string' && Boolean(verbs);
 }
@@ -756,7 +787,7 @@ export function depositChoices(engine, row) {
 
 function sdbOwnerVerbs(engine, row) {
   const info = ownBoxInfo(engine, row);
-  const online = mp(engine) && ownState().ground;
+  const online = mp(engine) && ownState().shared;
   const view = { ...row, selling: info.selling, price: info.price };
   const has = row.display ? countItem(engine.inv, row.display.classTsid) > 0 : true;
   const verbs = sdbVerbs(view, { owner: true, forSale: forSale(engine, row), income: info.income, has, fits: depositChoices(engine, row).length > 0, online });
@@ -787,11 +818,11 @@ async function setPrice(engine, row, price) {
   const was = { selling: row.selling, price: row.price };
   const res = setSdbPrice(row, price, { forSale: forSale(engine, row) });
   if (!res.ok) return res.msg;
-  if (mp(engine) && ownState().ground) {
+  if (mp(engine) && ownState().shared) {
     try {
       // The site reads the stored house: what is in the box now must be saved first.
       await flush(engine);
-      const a = price > 0 ? await siteApi().price(row.id, price) : await siteApi().stop(row.id);
+      const a = price > 0 ? await siteApi().price(ownUid(row.id), price) : await siteApi().stop(ownUid(row.id));
       ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, class: String(b.class || '') }]));
       applyOwnerOps(engine, a?.ops || []);
       client?.send?.('home_refresh', { what: 'boxes' });
@@ -829,10 +860,11 @@ function sdbRemove(engine, row, n) {
   addItem(engine.inv, cls, k);
   engine.refreshPack?.();
   const emptied = sdbCheckEmpty(row);
-  if (emptied && mp(engine) && ownState().ground && ownBoxes.get(row.id)?.selling) {
-    flush(engine).then(() => siteApi().stop(row.id)).then(() => client?.send?.('home_refresh', { what: 'boxes' })).catch(() => {});
+  if (emptied && mp(engine) && ownState().shared && ownBoxes.get(ownUid(row.id))?.selling) {
+    const uid = ownUid(row.id);
+    flush(engine).then(() => siteApi().stop(uid)).then(() => client?.send?.('home_refresh', { what: 'boxes' })).catch(() => {});
   }
-  if (mp(engine) && ownState().ground) flush(engine).then(() => client?.send?.('home_refresh', { what: 'boxes' }));
+  if (mp(engine) && ownState().shared) flush(engine).then(() => client?.send?.('home_refresh', { what: 'boxes' }));
   changed(engine, { scene: true });
   return k;
 }
@@ -864,19 +896,19 @@ function sdbDeposit(engine, row, cls, n) {
   row.display = { classTsid: cls, count: (row.display?.count || 0) + k };
   engine.refreshPack?.();
   engine.playSound?.('ITEM_DROP', { volume: 0.45 });
-  if (mp(engine) && ownState().ground) flush(engine).then(() => client?.send?.('home_refresh', { what: 'boxes' }));
+  if (mp(engine) && ownState().shared) flush(engine).then(() => client?.send?.('home_refresh', { what: 'boxes' }));
   changed(engine, { scene: true });
   return k;
 }
 
 /** collect_currants 804-853: the box's income, once per collection (the same op asked again on a retry). */
 async function sdbCollect(engine, row) {
-  if (!mp(engine) || !ownState().ground) return notice(engine, T.nothingToCollect, 2600);
+  if (!mp(engine) || !ownState().shared) return notice(engine, T.nothingToCollect, 2600);
   const info = ownBoxInfo(engine, row);
   if (!info.income) return notice(engine, T.nothingToCollect, 2600);
   const op = row.__collectOp || (row.__collectOp = newOpId('sdbc'));
   try {
-    const a = await siteApi().collect(row.id, op);
+    const a = await siteApi().collect(ownUid(row.id), op);
     delete row.__collectOp;
     const n = Number(a?.currants) || 0;
     if (a?.credit && engine.query?.('ledgerReceipt', String(a.credit), engine) !== false) {
@@ -897,8 +929,10 @@ async function sdbCollect(engine, row) {
 
 // ~~ A visitor's purchase (multiplayer) ~~
 
-function visitBox(uid) {
-  return (visit?.data?.boxes || []).find((b) => Number(b.uid) === Number(uid)) || null;
+/** The site's word on a visited box, by the piece's id here. */
+function visitBox(id) {
+  const uid = visitUid(id);
+  return uid ? (visit?.data?.boxes || []).find((b) => Number(b.uid) === uid) || null : null;
 }
 
 function openStore(engine, row) {
@@ -934,7 +968,7 @@ function buy(engine, uid, cls, n, price) {
   const q = sdbQuote({ classTsid: cls, cost: price, count: n }, { count: n, price, currants: engine.pc?.currants || 0 });
   if (!q.ok) return q.msg;
   if (!client || client.state !== 'online') return T.offline;
-  const frame = { owner: visit.owner, uid, op: newOpId('sdb'), count: n, price };
+  const frame = { owner: visit.owner, uid: visitUid(uid), op: newOpId('sdb'), count: n, price };
   remember({ t: 'sdb_buy', ...frame });
   client.send('sdb_buy', frame);
   return new Promise((resolve) => {
@@ -992,10 +1026,11 @@ function bought(engine, msg) {
   const name = visit?.owner === owner ? visit.name : 'them';
   notice(engine, T.bought(n, pluralOf(cls), labelOf(cls), total, name), 4200);
   if (visit?.owner === owner) {
-    const b = visitBox(msg.uid);
+    const local = visitLocal(msg.uid);
+    const b = visitBox(local);
     if (b) b.stock = Math.max(0, Number(msg.stock) || 0);
-    setVisitCount(engine, Number(msg.uid), Math.max(0, Number(msg.stock) || 0));
-    if (win?.kind === 'store' && win.uid === Number(msg.uid)) {
+    setVisitCount(engine, local, Math.max(0, Number(msg.stock) || 0));
+    if (win?.kind === 'store' && win.uid === local) {
       if (b && b.stock > 0) win.handle.update({ count: b.stock });
       else win.handle.update({ count: 0 });
     }
@@ -1050,7 +1085,7 @@ async function refreshVisit(engine) {
     if (visit?.owner !== owner) return;
     visit.data = data;
     visit.key = visit.key || data?.key === true;
-    for (const b of data?.boxes || []) setVisitCount(engine, Number(b.uid), Number(b.stock) || 0);
+    for (const b of data?.boxes || []) setVisitCount(engine, visitLocal(b.uid), Number(b.stock) || 0);
     if (win?.kind === 'store' && win.owner === owner) {
       const b = visitBox(win.uid);
       const was = win.handle.item();
@@ -1082,10 +1117,11 @@ function wire(engine) {
   });
   client.on('msg:box_changed', (msg) => {
     if (!visit || Number(msg.owner) !== visit.owner) return;
-    const b = visitBox(msg.uid);
+    const local = visitLocal(msg.uid);
+    const b = visitBox(local);
     if (b) b.stock = Math.max(0, Number(msg.stock) || 0);
-    setVisitCount(engine, Number(msg.uid), Math.max(0, Number(msg.stock) || 0));
-    if (win?.kind === 'store' && win.uid === Number(msg.uid)) win.handle.update({ count: b?.stock || 0 });
+    setVisitCount(engine, local, Math.max(0, Number(msg.stock) || 0));
+    if (win?.kind === 'store' && win.uid === local) win.handle.update({ count: b?.stock || 0 });
     redraw(engine, true);
   });
   client.on('msg:home_refresh', (msg) => {
@@ -1121,7 +1157,7 @@ function verbsFor(target, engine) {
   }
   const row = (visit?.pieces || []).map((p) => p.item).find((p) => Number(p?.id) === uid);
   if (!row) return [];
-  if (isCabinetClass(row.classTsid)) return cabinetVerbs({ canOpen: Boolean(visit?.key) });
+  if (isCabinetClass(row.classTsid)) return cabinetVerbs({ canOpen: Boolean(visit?.key && visit.tower == null) });
   if (isSdbClass(row.classTsid)) {
     const b = visitBox(uid);
     return sdbVerbs({ ...row, display: b ? { classTsid: b.class, count: b.stock } : row.display, selling: Boolean(b?.stock > 0), price: b?.price || 0 }, { owner: false });
@@ -1229,7 +1265,7 @@ export const homeStorageFeature = {
     const w = where(engine);
     if (mp(engine)) {
       wire(engine);
-      if (w === 'own' && ownState().ground && Date.now() - ownLoadedAt > 30000) loadOwn(engine);
+      if (w === 'own' && ownState().shared && Date.now() - ownLoadedAt > 30000) loadOwn(engine);
     }
     if (w !== 'visit' && visit && !readVisitScene(engine.streetTsid)) visit = null;
     // Leaving the room closes its windows (the source's dialogs ended with the location).
@@ -1249,15 +1285,18 @@ export const homeStorageFeature = {
   },
 
   /**
-   * home-street-mp-feature onVisit: a visit scene was built ({ owner, name, room, floor, key, spots }).
-   * The boxes and cabinets visitors reach are the ground floor's (LedgerBoxes): none on an upper floor.
+   * home-street-mp-feature onVisit (and neighbours-mp-feature on a Tower floor): a visit scene was
+   * built ({ owner, name, room, floor, key, spots }). The boxes and cabinets visitors reach are the
+   * house's ground floor's (LedgerBoxes): none on an upper floor. Find Sellers (Austin 2026-11-29):
+   * a Tower floor's boxes too (not its cabinets), for every visitor.
    */
   homeStorageVisit(info, engine) {
-    if (engine?.mode !== 'multiplayer' || info?.room !== 'interior' || Number(info?.floor) > 0) {
+    if (engine?.mode !== 'multiplayer' || !visitPlace(info)) {
       visit = null;
       return null;
     }
-    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [], data: null };
+    const tower = info.room === 'tower';
+    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [], data: null };
     drawnKey = '';
     refreshVisit(engine);
     return null;
@@ -1273,7 +1312,7 @@ export const homeStorageFeature = {
 
   /** homes-feature pick up (canPickup): a box with currants on it stays (online, the site's income). */
   storagePickupIncome(uid) {
-    return ownBoxes.get(Number(uid))?.income || 0;
+    return ownBoxes.get(ownUid(uid))?.income || 0;
   },
 
   /** Put in <cabinet> on a pack stack's menu while a cabinet is open (the same move as a drag). */

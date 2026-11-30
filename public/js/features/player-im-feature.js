@@ -48,7 +48,7 @@ import {
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=fa289156';
 import { imKey } from '../chat-reactions.js?v=e2c21ad4';
-import { createMinnAccount } from '../minn-account.js?v=2bdcd511';
+import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 
 export const PLAYER_IM_FEATURE_ID = 'player-im';
 

@@ -36,11 +36,11 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=8d1c3539');
-const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=7f5dfce7');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=c0c4257b');
+const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=7f6ee1e9');
+const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=8369a390');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=a4e25ddb');
 const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=52d35845');
-const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=9158a0cc');
+const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=22bbc691');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -164,7 +164,8 @@ describe('a visitor walks the owner\'s floors (homes-feature visitorHomeScene)',
 
   it('upstairs keeps the ground floor\'s own things to the ground floor: back yard, boxes, poles and sales', () => {
     assert.match(read('public/js/features/yard-verbs-mp-feature.js'), /scene\.floor > 0 \|\| loading === tsid\) return;/);
-    assert.match(read('public/js/features/home-storage-feature.js'), /info\?\.room !== 'interior' \|\| Number\(info\?\.floor\) > 0\)/);
+    // A Tower floor's boxes are for everyone (Find Sellers, Austin 2026-11-29); the house's upper floors reach none.
+    assert.match(read('public/js/features/home-storage-feature.js'), /if \(info\?\.room === 'interior'\) return !\(Number\(info\.floor\) > 0\);/);
     assert.match(read('public/js/features/home-street-mp-feature.js'), /if \(!visit\?\.data \|\| where\(\) !== 'visit' \|\| visit\.floor > 0\) return;/);
   });
 });

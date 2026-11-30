@@ -861,6 +861,7 @@
   --c-classic-slug-loss: #efc6c1;
   --c-classic-btn: #dbdbdb;               /* button fill (code fallback): FormElement.as:15-42 */
   --c-classic-btn-shade: #cecece;         /* button bottom and right edge */
+  --c-classic-sale-row: #f7f7f7;          /* every other seller row: ItemSaleUI.as 107 */
   --c-classic-scroll-track: #f5f5f5;      /* scrollbar: Dialog.as */
   --c-classic-scroll-handle: #fefefe;
   --c-classic-scroll-border: #a3a3a3;

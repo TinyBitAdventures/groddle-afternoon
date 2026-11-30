@@ -586,6 +586,33 @@ export function newOpId(prefix, rand = Math.random) {
 }
 
 /**
+ * Find Sellers (Austin 2026-11-29): a Storage Display Box on a Tower floor sells to every visitor, as
+ * Glitch's Tower was a public home location (locations/tower.js is_public) where its SDB shops stood
+ * (blog 2012-09-04 and 2012-11-01). A piece's id is its room's own (home-decor.js nextId), so the
+ * site, the realtime server and this game key a Tower box as TOWER_BOX_UID_BASE x (floor + 1) + id,
+ * and a box in the house (the ground floor) by its id. The site (src/LedgerBoxes.php) and the server
+ * (home_boxes.go) read the same number.
+ */
+export const TOWER_BOX_UID_BASE = 1000000;
+export const TOWER_BOX_FLOORS = 9; // locations/tower.js MAX_FLOORS
+
+/** The uid the site and the server know a box by: its id in the house, or on Tower floor `tower`. */
+export function boxSiteUid(id, tower = null) {
+  const n = whole(id);
+  if (!(n > 0) || n >= TOWER_BOX_UID_BASE) return 0;
+  if (tower == null) return n;
+  const f = Math.floor(Number(tower));
+  return f >= 0 && f < TOWER_BOX_FLOORS ? TOWER_BOX_UID_BASE * (f + 1) + n : 0;
+}
+
+/** Where a site uid stands: { tower: floor or null (the house), id: the room's own piece id }. */
+export function boxPlaceOf(uid) {
+  const n = whole(uid);
+  if (n < TOWER_BOX_UID_BASE) return { tower: null, id: n };
+  return { tower: Math.floor(n / TOWER_BOX_UID_BASE) - 1, id: n % TOWER_BOX_UID_BASE };
+}
+
+/**
  * The owner's side of an op someone else made on their house (the site's
  * groddle/v1/homes/boxes `ops`, or the realtime server's word): a purchase
  * from a box (kind buy) or a key-holder's take or put on a cabinet. Applied

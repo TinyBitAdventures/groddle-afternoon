@@ -421,6 +421,17 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Browsing the auctions', `auctions${query ? `?${query}` : ''}`);
     },
 
+    /**
+     * Find Sellers (src/BoxSellers.php): boxSellers({ class, page }) { class, page, per, total, more,
+     * sellers: [{ owner: { id, name }, you, uid, qty, price, street }] }, cheapest first.
+     */
+    async boxSellers(params = {}) {
+      const q = new URLSearchParams();
+      q.set('class', String(params.class || ''));
+      if (params.page > 1) q.set('page', String(Math.floor(params.page)));
+      return buddyCall('Finding sellers', `homes/sellers?${q.toString()}`);
+    },
+
     async myAuctions() {
       return buddyCall('Checking your auctions', 'auctions/mine');
     },

@@ -452,6 +452,9 @@
     "invented: (rules and sources: js/feast-day.js; all ours, inventions": "feast-day-piles",
     "ours: lie (rules and sources: js/feast-day.js; all ours,": "feast-day-piles"
   },
+  "public/js/features/find-sellers-feature.js": {
+    "ours: * - Any other item: the window's search (ours; Glitch's card opened on any item, from a store,": "find-sellers-window"
+  },
   "public/js/features/giant-icons-feature.js": {
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
@@ -724,6 +727,10 @@
     "made-up: * player's home street, built from a made-up save, with its radio playing Alakol), sheet": "ours-vine-radio",
     "made-up: another player's home street from a made-up save, its radio playing Alakol.": "ours-vine-radio",
     "ours: * Ours: Glitch had no radio a player could": "ours-vine-radio"
+  },
+  "public/js/find-sellers.js": {
+    "ours: // Ours: solo has no other players'": "find-sellers-window",
+    "ours: tip: 'See who sells these from their Tower', // ours": "find-sellers-window"
   },
   "public/js/fire-dragon.js": {
     "ours: * Tiny Speck's game: the rules and words are ours, and the art is AI-generated": "made-sprites"
@@ -1612,6 +1619,11 @@
   "public/js/ui/featured-project.js": {
     "glitch-had-none: * Glitch had no such line (Tiny Speck chose which streets": "featured-project",
     "ours: (Tiny Speck chose which streets opened); it is ours.": "featured-project"
+  },
+  "public/js/ui/find-sellers-window.js": {
+    "ours: * pager (ours: the site pages the sellers, cheapest first).": "find-sellers-window",
+    "ours: on the right. Here it is a window of its own (ours: the remake's item card is the pack": "find-sellers-window",
+    "ours: the item at the top, a search for another item (ours), the rows as Glitch laid them out, and": "find-sellers-window"
   },
   "public/js/ui/home-builder.js": {
     "no-source: * Panes for pieces of our own that no source pane fits, after the source's: the House Radio": "ours-house-radio",
