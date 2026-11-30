@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4392,
+  "commits": 4394,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Donate spare artifact pieces to the Archaeological Museum"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2919,6 +2924,6 @@
    }
   ]
  },
- "tests": 1653,
+ "tests": 1654,
  "generatedAt": "2026-11-30"
 }
