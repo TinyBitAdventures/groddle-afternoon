@@ -16426,9 +16426,9 @@ body.is-booting .touch-controls { display: none; }
 .item-info-btn { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--accent); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .item-info-btn:hover { background: var(--surface-hover); }
 .item-info-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-/* Icon only (the item menu header): a square target around the 15 px graphic, a bigger graphic. */
-.item-info-btn-icon { padding: var(--sp-2); gap: 0; }
-.item-info-btn-icon img { width: 20px; height: 20px; }
+/* Icon only (the item menu header): half the old 20 px (Austin 2026-11-30: the 15 px art blurred when enlarged), padded to keep a fair tap target. */
+.item-info-btn-icon { padding: var(--sp-3); gap: 0; }
+.item-info-btn-icon img { width: 10px; height: 10px; }
 .make-detail-info { margin: var(--sp-2) 0 var(--sp-3); }
 /* The Buy pane's Info sits under the name, in the words' column (the pane is a picture | words grid). */
 .vendor-detail-info { margin: 0 0 var(--sp-1); padding-inline: 0; }
