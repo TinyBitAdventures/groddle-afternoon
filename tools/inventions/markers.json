@@ -394,6 +394,8 @@
     "reimagined: * ours (reimagined: the pages themselves were never": "ours-auctions"
   },
   "public/js/features/bags-feature.js": {
+    "ours: Our own words for the Put in second level (#829).": "pack-put-in-menu",
+    "ours: names its fill, so two Bigger Bags read apart. Our own menu (Glitch had": "pack-put-in-menu",
     "ours: packing (js/bag-packing.js, Austin 2026-11-29, ours): the player's choice in Settings. A": "bag-packing-setting",
     "remake-own: * Remake choice (Austin 2026-11-03, \"too many sort options on": "bag-sort",
     "remake-own: * full pack still takes one (the remake's own: the source refused a full": "pack-full-bag-arrival",
