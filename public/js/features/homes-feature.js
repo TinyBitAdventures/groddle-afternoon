@@ -238,7 +238,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=eb1d181c';
+import { projectApi } from './street-jobs-feature.js?v=c2c15eb2';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=9a4d76b4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';

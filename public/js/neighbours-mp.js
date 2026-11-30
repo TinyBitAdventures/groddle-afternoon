@@ -111,6 +111,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   keyGiven: (name, place = 'house') => `${name} sent you a key to their ${place === 'apartment' ? 'apartment' : 'house'}! (Keys can be found at your Magic Rock.)`,
   // Ours: the source sent the keyring's update alone.
   keyTaken: (name, place = 'house') => `${name} took back the key to their ${place === 'apartment' ? 'apartment' : 'house'}.`,
+  /** inc_houses.js 452-457: a blocked visitor at the door. */
+  blocking: (name) => `${name || 'The owner'} is blocking you.`,
   // Ours, plain words: the door, the way back, being walked out.
   enterVerb: 'Go inside',
   outsideVerb: 'Go outside',

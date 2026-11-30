@@ -99,6 +99,7 @@ describe('a Storage Display Box sells through the ledger (LedgerBoxes)', { skip 
     }
     assert.equal(r.zero.text, "You can't buy a negative/zero amount of things!");
     assert.equal(r.blocked.why, 'blocked');
+    assert.equal(r.blocked.text, 'Ada is blocking you.', 'inc_houses.js 452-457, in the owner\'s house');
     assert.equal(r.own.why, 'own');
     assert.deepEqual(r.afterRefusals, r.afterBuy);
   });
@@ -154,6 +155,7 @@ describe('a Storage Display Box sells through the ledger (LedgerBoxes)', { skip 
     const c = r.cabinet;
     assert.equal(c.noKey.why, 'key');
     assert.equal(c.blocked.why, 'blocked');
+    assert.equal(c.blocked.text, 'Ada is blocking you.');
     assert.equal(c.take.status, 'settled');
     assert.equal(c.take.n, 2);
     assert.deepEqual(c.take.contents[0], { classTsid: 'apple', count: 1 });

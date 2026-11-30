@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=33971
 import { getPlot, tickGarden } from '../garden.js?v=14b97fb1';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=eaeaa6c6';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=f1e4b69e';
+import { butlerApi } from './butler-feature.js?v=263c079f';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=5d175c5c';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=0c8200a4';
@@ -188,9 +188,9 @@ import {
   INSIDE_APARTMENT,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=4ed07c18';
+} from '../neighbours-mp.js?v=f055e85b';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=0400a639';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=9cec439a';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=eed62c9e';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';
@@ -1409,7 +1409,9 @@ function createSession(engine, client) {
     try {
       view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), INSIDE_APARTMENT)));
     } catch (err) {
-      notice(err?.message || T.failed, 3600);
+      // inc_houses.js 452-457: at the door a blocked visitor hears who is blocking them (the site's visit
+      // refusal, "You are blocked by that player.", is admin_houses_visit's, for a visit from afar).
+      notice(err?.code === 'groddle_home_blocked' ? T.blocking(name) : err?.message || T.failed, 3600);
       return false;
     } finally {
       busy = false;

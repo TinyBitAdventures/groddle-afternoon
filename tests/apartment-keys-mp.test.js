@@ -29,8 +29,8 @@ const body = new FakeEl('body');
 const menu = new FakeEl('div');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: (id) => (id === 'more-list' ? menu : null), querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=4ed07c18');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=7b9dfbe7');
+const nmp = await import('../public/js/neighbours-mp.js?v=f055e85b');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=2c48d8ee');
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=cc97b46f');
 const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=fd060b79');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=b557c9ec');
@@ -91,6 +91,7 @@ describe('apartment keys: the rules (js/neighbours-mp.js)', () => {
     assert.equal(T.roommateApartment, 'Roommate alert! Your friend will have access to everything in your apartment, including your crops and cabinet.');
     assert.equal(T.keyGiven('Ada', 'apartment'), 'Ada sent you a key to their apartment! (Keys can be found at your Magic Rock.)');
     assert.equal(T.revokeConfirm('Bo', 'apartment'), "Are you sure you want to revoke Bo's access to your apartment? If they're currently in your apartment, they'll be kicked out.");
+    assert.equal(T.blocking('Ada'), 'Ada is blocking you.');
     assert.equal(nmp.outText('gone', 'Ada'), 'Ada gave up their apartment, so you are outside again.');
     assert.equal(nmp.outText('revoked', 'Ada', 'apartment'), "Your key to Ada's apartment was taken back, so you are outside again.");
   });
@@ -249,5 +250,12 @@ describe('apartment keys online (features/neighbours-mp-feature.js)', () => {
     client.msg({ t: 'home_out', owner: 7, at: 'apartment', why: 'revoked' });
     assert.equal(toasts.at(-1), "Your key to Ada's apartment was taken back, so you are outside again.");
     assert.equal(neighboursMpFeature.mayOpenApartment(7, engine), true, 'the keyring still lists it until it reloads');
+  });
+
+  it('a blocked visitor at the apartment door hears who is blocking them', async () => {
+    engine.streetTsid = GT2;
+    neighboursMpFeature.visitApartment(8, 'Eve', engine, { door: '250 Gregarious Towers' });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(toasts.at(-1), 'Eve is blocking you.');
   });
 });
