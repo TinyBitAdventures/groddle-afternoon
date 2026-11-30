@@ -9,7 +9,7 @@
  * Run: node --test tests/floor-above-808.test.js
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -29,11 +29,11 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { floorAbove, floorAboveIndex, interiorLook, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=178e440f');
+const { floorAbove, floorAboveIndex, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=a122d484');
 const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=7b946875');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=4454e266');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=bbc76c13');
-const { cameraTargetY } = await import('../public/js/movement.js?v=f4be1a05');
+const { GLITCH_VIEW_H, upperFloorLeadY } = await import('../public/js/movement.js?v=0b7c1646');
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const RUG = { classTsid: 'furniture_rug', upgradeId: 310 };
@@ -115,21 +115,92 @@ describe('#808: the floor above, seen from below', () => {
     assert.match(homes, /kept: kind === 'own'/);
   });
 
-  it('a jump from the ground floor looks up at the second floor\'s boards, as the tall house let it (fails before)', () => {
+  it('the camera may rise above the room, and in the air under a floor it frames as Glitch\'s taller view did', () => {
     const game = read('public/game.js');
     assert.match(game, /function cameraTopLimit\(\) \{\n  const reach = Number\(bgLayer\?\.cameraTopReach\);/);
-    assert.match(game, /cameraTargetY\(player\.y \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, cameraTopLimit\(\)\)/);
     assert.match(game, /-cameraTopLimit\(\), Math\.max\(0, activeCameraWorldHeight/);
-    const reach = -roomPieces(house(2).ground, { floorY: INTERIOR.floorY, leftOpen: true, above: house(2).fs.upper[0] }).top;
-    const upperLine = INTERIOR.floorY - 475;
-    // A plain jump's apex (js/avatar-step.js: 142.5 px) at the 408 px view (small windows) and 1440x727's 600.
-    for (const view of [408, 600]) {
-      const look = interiorLook({ view }).walk;
-      const apex = cameraTargetY(INTERIOR.floorY - 142.5 + look, 660, view, 0.75, reach);
-      const rest = cameraTargetY(INTERIOR.floorY + look, 660, view, 0.75, reach);
-      assert.ok(apex < upperLine - 20, `view ${view}: the floor above's rugs are in view at the apex (camera top ${apex})`);
-      assert.equal(rest, cameraTargetY(INTERIOR.floorY + look, 660, view, 0.75, 0), `view ${view}: standing, the framing is unchanged`);
-      assert.ok(rest - apex > 100, `view ${view}: the camera follows the jump up (${rest} to ${apex})`);
+    assert.match(game, /const leading = upperFloor && player\.onGround === false && !climb\.active;/);
+    assert.equal(GLITCH_VIEW_H, 600, 'config max_vp_h');
+    // The feet 450 px under the top (y_cam_offset 150 of 600), unless that sinks them past feetMax.
+    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 454 }), 100);
+    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 400 }), 150, 'the feet stay over the pack');
+    assert.equal(upperFloorLeadY({ playerY: 550, target: 90, anchor: 0.75, feetMax: 454 }), 90, 'never lower than the usual look');
+    assert.equal(upperFloorLeadY({ playerY: 200, target: -10, anchor: 0.75, feetMax: 454, topLimit: 120 }), -120, 'never past the top limit');
+  });
+});
+
+let chromium = null;
+try { chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
+
+describe('#808 on the real game: a plain jump from the ground floor at 1440x727 Modern (Chrome)', { skip: !chromium && 'no playwright' }, () => {
+  const LOCK_WAIT_MS = 30 * 60_000;
+  let chrome = null;
+  let server = null;
+  before(async () => {
+    const { openBrowser } = await import('../tools/qa/browser.mjs');
+    const { startServer } = await import('../tools/qa/serve.mjs');
+    chrome = await openBrowser({ label: '#808 floor above test', waitMs: LOCK_WAIT_MS });
+    server = await startServer({ root: new URL('../public', import.meta.url).pathname });
+  }, { timeout: LOCK_WAIT_MS + 60_000 });
+  after(async () => {
+    await chrome?.close();
+    await server?.stop();
+  });
+
+  it('the eased camera shows the second floor\'s boards (and its crack) at the peak, the feet over the pack row (fails before)', { timeout: 120_000 }, async () => {
+    const ctx = await chrome.browser.newContext({ viewport: { width: 1440, height: 727 }, deviceScaleFactor: 1 });
+    try {
+      const tab = await ctx.newPage();
+      // A house of three floors standing on the second, a Shortcut to Urth at room x 800 there: fall through it.
+      await tab.goto(`http://127.0.0.1:${server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&homex=600&homefloordemo=built3up&homeholedemo=310@800&awardautoclose=1`);
+      await tab.waitForFunction(() => window.groddleQA?.snapshot?.()?.player, null, { timeout: 60_000 });
+      await tab.waitForTimeout(3000);
+      const snap = () => tab.evaluate(() => {
+        const s = window.groddleQA.snapshot();
+        const d = document.querySelector('canvas').dataset;
+        return { y: s.player.y, camY: Number(d.cameraY), view: Number(d.locationViewportHeight), up: d.homeUpstairs || '', ui: document.documentElement.dataset.ui || 'modern' };
+      });
+      await tab.mouse.click(300, 400);
+      await tab.keyboard.press('Escape');
+      await tab.keyboard.down('a'); await tab.waitForTimeout(900); await tab.keyboard.up('a');
+      await tab.waitForTimeout(3000);
+      let now = await snap();
+      // Off the shelf the hole drops you on, onto the floor.
+      for (let i = 0; i < 12 && now.y < 600; i += 1) {
+        await tab.keyboard.down('d'); await tab.waitForTimeout(150); await tab.keyboard.up('d');
+        await tab.waitForTimeout(700);
+        now = await snap();
+      }
+      await tab.waitForTimeout(2500);
+      now = await snap();
+      assert.equal(now.ui, 'modern');
+      assert.equal(Math.round(now.y), INTERIOR.floorY, 'standing on the ground floor');
+      assert.ok(now.view > 0 && now.view < GLITCH_VIEW_H, `the real Modern view at 1440x727 (${now.view}), shorter than Glitch's`);
+      await tab.evaluate(() => {
+        const c = document.querySelector('canvas');
+        const k = Number(c.dataset.stageScale) || 1;
+        const pack = document.getElementById('pack-bar')?.getBoundingClientRect();
+        const box = c.getBoundingClientRect();
+        window.__jump = { min: Infinity, feet: 0, packTop: pack?.height ? (pack.top - box.top) / k : Infinity };
+        const t0 = performance.now();
+        const tick = () => {
+          const cam = Number(c.dataset.cameraY);
+          window.__jump.min = Math.min(window.__jump.min, cam);
+          window.__jump.feet = Math.max(window.__jump.feet, Number(c.dataset.playerScreenY));
+          if (performance.now() - t0 < 1600) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await tab.keyboard.down('Space'); await tab.waitForTimeout(60); await tab.keyboard.up('Space');
+      await tab.waitForTimeout(1800);
+      const got = await tab.evaluate(() => window.__jump);
+      const boards = INTERIOR.floorY - 475; // the second floor's walk line in this room (one storey up)
+      assert.ok(got.min < boards - 25, `camera top at the peak ${got.min.toFixed(1)}: the boards upstairs start at ${boards}`);
+      assert.ok(got.feet <= got.packTop - 30, `the feet stay over the pack row (lowest ${got.feet.toFixed(1)}, row at ${got.packTop.toFixed(1)})`);
+      const back = await snap();
+      assert.ok(Math.abs(back.camY - now.camY) < 2, 'after landing the camera is back where it rests');
+    } finally {
+      await ctx.close();
     }
   });
 });
