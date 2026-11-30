@@ -177,6 +177,8 @@ const CATALOGS = new Set([
   'public/js/shrine-no-donate-data.js',
   // R12 G490: the measured foot of every sprite cut (tools/sprite-feet/build.mjs): art, not a grant.
   'public/js/sprite-feet-data.js',
+  // The Get Info window's GSJS tips and warnings for every item (tools/item-info/build.mjs): words, not a grant.
+  'public/assets/content/item-info.json',
 ]);
 
 export function unitValue(classTsid) {
