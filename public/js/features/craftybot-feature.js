@@ -102,7 +102,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from 
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c4b7a098';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { countFromField, typedCount } from '../ui/count-chooser.js?v=75f69512';
+import { countFromField, typedCount } from '../ui/count-chooser.js?v=de434291';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 

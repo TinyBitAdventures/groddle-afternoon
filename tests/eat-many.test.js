@@ -214,7 +214,9 @@ describe('the pack card chooser', () => {
     assert.match(game, /attrs: 'data-pack-eat-many', cls: 'pack-eat-more', label: `\$\{eatMany\.verb\} more`, next: true, tip: `Choose how many to/);
     assert.match(game, /\$\{escapeHtml\(eatMany\.verb\)\} how many \$\{escapeHtml\(eatMany\.plural\)\}\?/);
     assert.match(game, /data-pack-eat-choice="\$\{n\}" aria-pressed=/);
-    assert.match(game, /n === 1\s*\? 'Just one'/);
+    // #832: Just One is the shared one-press button beside OK; the quick picks start past one.
+    assert.match(game, /consumeCountChoices\(eatMany\.max\)\.filter\(\(n\) => n > 1\)/);
+    assert.match(game, /justOneMarkup\(\{ max: eatMany\.max, attr: 'data-pack-eat-one', key: true \}\)/);
     assert.match(game, /data-pack-eat-confirm>\$\{escapeHtml\(eatMany\.verb\)\} \$\{qty\}<\/button>/);
     // Keyboard: arrows, -/+, Home/End and Esc stay in the chooser.
     assert.match(game, /ArrowLeft: -1, ArrowDown: -1, '-': -1, ArrowRight: 1, ArrowUp: 1, '\+': 1, '=': 1/);

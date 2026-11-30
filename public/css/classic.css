@@ -2556,6 +2556,21 @@
   font: 800 calc(var(--fs-classic-button) * var(--cu-n, 1))/1 var(--font-classic-title);
 }
 :root[data-ui="classic"] .count-pop :is([data-pack-drop-confirm], [data-pack-eat-confirm], [data-pack-count-confirm], .feed-picker-qty-go, [data-v-go], [data-rook-count-give]) { min-height: calc(34 * var(--cu)); min-width: calc(84 * var(--cu)); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
+:root[data-ui="classic"] .count-pop .count-pop-one {
+  min-height: calc(34 * var(--cu));
+  min-width: calc(40 * var(--cu));
+  padding: calc(2 * var(--cu)) calc(8 * var(--cu));
+  border: 1px solid var(--c-classic-btn-minor-border);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(180deg, var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--c-classic-ink) 15%, transparent);
+  color: var(--c-classic-btn-minor-label);
+}
+/* #832: Just One as the client drew it beside All (InteractionMenu.as 686): a count button with "Just"
+   small over "One" large (context_count_small / context_count_large), after the All button (OK). */
+:root[data-ui="classic"] .count-pop-one { order: 1; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: var(--lh-none); font-family: var(--font-classic-title); font-weight: 800; }
+:root[data-ui="classic"] .count-pop-one .count-pop-one-small { font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
+:root[data-ui="classic"] .count-pop-one .count-pop-one-large { font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
 :root[data-ui="classic"] .count-pop .count-pop-go { min-height: calc(34 * var(--cu)); min-width: calc(84 * var(--cu)); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
 :root[data-ui="classic"] .count-pop :is([data-pack-eat-choice].is-selected, .count-pop-max[aria-pressed="true"], .feed-picker-qty-max[aria-pressed="true"]) { border-color: var(--c-classic-qty-ring); box-shadow: 0 0 0 1px var(--c-classic-qty-ring); color: var(--c-classic-qty-text); }
 :root[data-ui="classic"] .count-pop button:disabled { opacity: 0.45; cursor: default; }

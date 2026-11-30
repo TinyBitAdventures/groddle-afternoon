@@ -119,7 +119,7 @@ import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
 import { wantsHiresDecos } from '../deco-hires.js?v=0f692264';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
-import { bindCountField, countFromField, countKeyValue, countStepMarkup, syncCountStep } from '../ui/count-chooser.js?v=75f69512';
+import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -1026,7 +1026,8 @@ function givePicker(engine, r, max) {
     box.append(go);
     return box;
   }
-  let n = countFromField(giveQty.get(r.id) ?? 1, top);
+  // #832: a count typed for this part stays; else where it starts is the shared rule's (COUNT_STARTS towerAdd).
+  let n = countFromField(giveQty.get(r.id) ?? countStart('towerAdd', top), top);
   const give = () => {
     giveQty.delete(r.id);
     contribute(engine, r.classId, n);
@@ -1050,6 +1051,13 @@ function givePicker(engine, r, max) {
     box.querySelector('[data-ht-qty-dec]').addEventListener('click', () => set(n - 1));
     box.querySelector('[data-ht-qty-inc]').addEventListener('click', () => set(n + 1));
     box.querySelector('[data-ht-qty-max]').addEventListener('click', () => set(top));
+    // #832: Just One adds one, in one press.
+    const justOne = () => {
+      set(1);
+      give();
+    };
+    box.insertAdjacentHTML('beforeend', justOneMarkup({ max: top, attr: 'data-ht-qty-one' }));
+    box.querySelector('[data-ht-qty-one]').addEventListener('click', justOne);
     bindCountField(input, {
       max: () => top,
       set: (v) => set(v),
@@ -1059,9 +1067,16 @@ function givePicker(engine, r, max) {
         give();
       },
       cancel: () => input.blur(),
+      one: justOne,
     });
     box.querySelector('.count-pop-step').addEventListener('keydown', (e) => {
       if (e.target === input) return;
+      if (isJustOneKey(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        justOne();
+        return;
+      }
       const next = countKeyValue(e.key, n, top);
       if (next == null) return;
       e.preventDefault();

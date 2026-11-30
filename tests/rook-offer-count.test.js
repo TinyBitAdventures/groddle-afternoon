@@ -122,9 +122,9 @@ describe('ticket 70: how many of an offering', () => {
 
   it('the panel uses the one How many chooser on its own hooks, and both skins style its OK', () => {
     const feature = src('js/features/rook-attack-feature.js');
-    assert.match(feature, /import \{ bindCountField, countKeyValue, countStepMarkup, openCountField \} from '\.\.\/ui\/count-chooser\.js/);
+    assert.match(feature, /import \{ bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField \} from '\.\.\/ui\/count-chooser\.js/);
     assert.match(feature, /countStepMarkup\(\{ value: n, max: o\.count, verb: 'Give', attrs: OFFER_COUNT_ATTRS \}\)/);
-    assert.match(feature, /const n = offerDefaultCount\(o\.count\);/);
+    assert.match(feature, /const n = countStart\('rookOffer', o\.count\);/);
     assert.match(src('style.css'), /\.count-pop :is\(\.feed-picker-qty-go, \.qty-row \.btn-glitch-primary, \[data-v-go\], \[data-rook-count-give\]\) \{/);
     assert.match(src('css/classic.css'), /\.count-pop :is\(\[data-pack-drop-confirm\], \[data-pack-eat-confirm\], \[data-pack-count-confirm\], \.feed-picker-qty-go, \[data-v-go\], \[data-rook-count-give\]\) \{/);
   });

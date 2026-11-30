@@ -42,8 +42,10 @@ describe('#806: feeding a Piggy, as Glitch', () => {
     const game = read('public/game.js');
     const at = game.indexOf('function showFeedPickerQty(food)');
     const body = game.slice(at, game.indexOf('\n}\n', at));
-    assert.match(body, /input\.value = String\(max\);/);
-    assert.match(body, /setFeedPickerQty\(max\);/);
+    // #832: the start is the shared rule's (js/ui/count-chooser.js COUNT_STARTS feed: all).
+    assert.match(body, /const start = countStart\('feed', max\);/);
+    assert.match(body, /input\.value = String\(start\);/);
+    assert.match(body, /setFeedPickerQty\(start\);/);
     assert.doesNotMatch(body, /input\.value = '1'/);
   });
 

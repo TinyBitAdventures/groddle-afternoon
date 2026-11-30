@@ -59,7 +59,7 @@
 
 import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
-import { bindCountField, countKeyValue, countStepMarkup, openCountField } from '../ui/count-chooser.js?v=75f69512';
+import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { donationValueFor } from '../shrines.js?v=83f8785b';
@@ -100,11 +100,10 @@ import {
   soloCost,
   stepRookAttack,
   streetIsRookable,
-  offerDefaultCount,
   strikeBeamFor,
   strikeDamageFor,
   useBalmPoint,
-} from '../rook-attack.js?v=5e62a79f';
+} from '../rook-attack.js?v=18ceb3b4';
 import { shrinePrimeBonus } from '../imagination-effects.js?v=70169933';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -124,7 +123,7 @@ import {
   strikeDamage as mpStrikeDamage,
   syncKeys,
   syncObjs,
-} from '../rook-mp.js?v=dda37008';
+} from '../rook-mp.js?v=444b6acb';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=357d4cbb';
 import { migrateClassValue } from '../tools.js?v=4156bba8';
@@ -1840,7 +1839,8 @@ function openOfferPanel(engine, target) {
   };
   const openCount = (o, row) => {
     closeCount();
-    const n = offerDefaultCount(o.count);
+    // #832: half the stack, by the shared How many rule (js/ui/count-chooser.js COUNT_STARTS rookOffer).
+    const n = countStart('rookOffer', o.count);
     const pop = document.createElement('li');
     pop.className = 'count-pop rook-offer-count';
     pop.dataset.rookCount = o.classTsid;
@@ -1853,6 +1853,7 @@ function openOfferPanel(engine, target) {
       <output class="count-pop-of" aria-live="polite"></output>
       <div class="count-pop-actions">
         <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
+        ${justOneMarkup({ max: o.count, attr: 'data-rook-count-one', key: true })}
         <button type="button" class="rook-offer-give" data-rook-count-give></button>
       </div>`;
     pop.querySelector('.count-pop-title').textContent = `Strike with how many ${plural}?`;
@@ -1866,6 +1867,8 @@ function openOfferPanel(engine, target) {
     pop.querySelector('[data-rook-count-inc]')?.addEventListener('click', () => setCount(chooser.n + 1));
     pop.querySelector('[data-rook-count-max]')?.addEventListener('click', () => setCount(o.count));
     pop.querySelector('[data-rook-count-give]')?.addEventListener('click', () => giveOffering(engine, target, o, chooser.n));
+    // #832: Just One gives one, in one press.
+    pop.querySelector('[data-rook-count-one]')?.addEventListener('click', () => giveOffering(engine, target, o, 1));
     bindCountField(pop.querySelector('[data-rook-count-num]'), {
       max: () => o.count,
       set: setCount,
@@ -1876,11 +1879,16 @@ function openOfferPanel(engine, target) {
       },
       confirm: (v) => giveOffering(engine, target, o, v),
       cancel: () => closeCount({ refocus: true }),
+      one: () => giveOffering(engine, target, o, 1),
     });
     pop.addEventListener('keydown', (e) => {
       if (e.target?.matches?.('[data-rook-count-num]')) return;
       const next = countKeyValue(e.key, chooser?.n ?? n, o.count);
-      if (next != null) {
+      if (isJustOneKey(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        giveOffering(engine, target, o, 1);
+      } else if (next != null) {
         e.preventDefault();
         e.stopPropagation();
         setCount(next);

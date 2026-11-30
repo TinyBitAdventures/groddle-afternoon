@@ -376,7 +376,7 @@ export function roomMachineVerbs(classTsid, tank, ctx = {}) {
     enabled: !refuelReason,
     reason: refuelReason,
     durationMs: 0,
-    ...(refuelReason ? {} : { count: { max: fit, start: 1, title: REFUEL_COUNT_TITLE, verb: 'Refuel' } }),
+    ...(refuelReason ? {} : { count: { max: fit, kind: 'refuel', title: REFUEL_COUNT_TITLE, verb: 'Refuel' } }),
   });
   verbs.push(...metalMusicVerbs(classTsid, { upgrade: ctx.musicUpgrade, musicOn: ctx.musicOn !== false }));
   return verbs;

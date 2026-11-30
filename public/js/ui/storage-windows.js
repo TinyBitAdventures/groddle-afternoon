@@ -25,7 +25,7 @@
  * original's dark blocker colour (CabinetDialog blocker 0x213036).
  */
 
-import { bindCountField, countKeyValue, countStepMarkup, keepCountCaret, openCountField } from './count-chooser.js?v=75f69512';
+import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=de434291';
 import { bindContextTrigger } from './context-menu.js?v=ca29622c';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=d5325567';
 
@@ -331,7 +331,8 @@ export function openCabinetWindow(opts) {
     }
     pick.hidden = false;
     const meta = item(s.classTsid, s);
-    let n = s.count;
+    // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS takeOut: all).
+    let n = countStart('takeOut', s.count);
     // #666: a redraw (a step, a key) gives the count field back its focus, caret and selection.
     const render = () => keepCountCaret(pick, () => {
       pick.replaceChildren();
@@ -343,7 +344,12 @@ export function openCabinetWindow(opts) {
         step.querySelector('[data-hst-dec]')?.addEventListener('click', () => { n = Math.max(1, n - 1); render(); });
         step.querySelector('[data-hst-inc]')?.addEventListener('click', () => { n = Math.min(s.count, n + 1); render(); });
         step.querySelector('[data-hst-max]')?.addEventListener('click', () => { n = s.count; render(); });
-        bindCountField(step.querySelector('[data-hst-num]'), { max: () => s.count, set: (v) => { n = v; render(); }, preview: (v) => { n = v; }, confirm: (v) => { n = v; go(); }, cancel: () => { picked = null; draw(); } });
+        // #832: Just One takes one out, in one press.
+        const justOne = () => { n = 1; go(); };
+        const one = justOneButton(document, { max: s.count, attr: 'data-hst-one', cls: 'hst-btn' });
+        pick.append(one);
+        one.addEventListener('click', justOne);
+        bindCountField(step.querySelector('[data-hst-num]'), { max: () => s.count, set: (v) => { n = v; render(); }, preview: (v) => { n = v; }, confirm: (v) => { n = v; go(); }, cancel: () => { picked = null; draw(); }, one: justOne });
       }
       const out = el('button', { type: 'button', class: 'hst-btn btn-glitch-primary', 'data-hst-take': '' }, opts.takeLabel || 'Take out');
       out.addEventListener('click', () => go());
@@ -663,7 +669,8 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
   h.root.classList.add('hst-store');
   const body = el('div', { class: 'hst-body' });
   h.root.append(body);
-  let n = 1;
+  // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS storeBuy: one).
+  let n = countStart('storeBuy');
   let busy = false;
   let cur = { ...item };
   let say = null;
@@ -687,6 +694,8 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
     const step = el('div', { class: 'count-pop' });
     step.innerHTML = countStepMarkup({ value: n, max: Math.max(1, most), verb: 'Buy', attrs: { dec: 'data-hst-dec', inc: 'data-hst-inc', num: 'data-hst-num', max: 'data-hst-max' } });
     body.append(step);
+    const one = justOneButton(document, { max: most, attr: 'data-hst-one', cls: 'hst-btn' });
+    if (one) body.append(one);
     const buy = el('button', { type: 'button', class: 'hst-btn btn-glitch-primary hst-buy', 'data-hst-buy': '' }, text.buyButton(n, n * cur.cost));
     buy.disabled = busy || most < 1;
     if (most < 1) buy.title = cur.count < 1 ? text.allOut : text.notEnough;
@@ -707,11 +716,17 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
       n = Math.max(1, Math.min(Math.max(1, most), v));
       buy.textContent = text.buyButton(n, n * cur.cost);
     };
-    bindCountField(step.querySelector('[data-hst-num]'), { max: () => Math.max(1, most), set, preview, confirm: (v) => { set(v); body.querySelector('[data-hst-buy]')?.click(); }, cancel: () => h.close() });
+    // #832: Just One buys one, in one press.
+    const justOne = () => { set(1); body.querySelector('[data-hst-buy]')?.click(); };
+    one?.addEventListener('click', justOne);
+    bindCountField(step.querySelector('[data-hst-num]'), { max: () => Math.max(1, most), set, preview, confirm: (v) => { set(v); body.querySelector('[data-hst-buy]')?.click(); }, cancel: () => h.close(), one: justOne });
     body.onkeydown = (e) => {
       if (e.target?.matches?.('[data-hst-num]')) return;
       const next = countKeyValue(e.key, n, Math.max(1, most));
-      if (next != null) {
+      if (most > 1 && isJustOneKey(e)) {
+        e.preventDefault();
+        justOne();
+      } else if (next != null) {
         e.preventDefault();
         set(next);
       }
@@ -736,12 +751,15 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
   return h;
 }
 
-/** The verb menu's How many (InteractionMenuController.as 1352-1355: "Remove how many Apples?"). */
-export function openCountDialog({ title, icon = '', label = '', max, value = null, verb, onOk, onClose }) {
+/**
+ * The verb menu's How many (InteractionMenuController.as 1352-1355: "Remove how many Apples?"). `kind`
+ * is its js/ui/count-chooser.js COUNT_STARTS kind (#832: where it starts).
+ */
+export function openCountDialog({ title, icon = '', label = '', max, kind, verb, onOk, onClose }) {
   const h = frame('count', title, '', { onClose });
   const body = el('div', { class: 'hst-body' });
   h.root.append(body);
-  let n = Math.max(1, Math.min(max, value ?? max));
+  let n = countStart(kind, max);
   function render() {
     keepCountCaret(body, paint);
   }
@@ -756,14 +774,19 @@ export function openCountDialog({ title, icon = '', label = '', max, value = nul
     const step = el('div', { class: 'count-pop' });
     step.innerHTML = countStepMarkup({ value: n, max, verb, attrs: { dec: 'data-hst-dec', inc: 'data-hst-inc', num: 'data-hst-num', max: 'data-hst-max' } });
     body.append(step);
+    const one = justOneButton(document, { max, attr: 'data-hst-one', cls: 'hst-btn' });
+    if (one) body.append(one);
     const ok = el('button', { type: 'button', class: 'hst-btn btn-glitch-primary hst-buy', 'data-hst-ok': '' }, `${verb} ${n}`);
     body.append(ok);
+    // #832: Just One does it with one, in one press.
+    const justOne = () => { n = 1; go(); };
+    one?.addEventListener('click', justOne);
     const set = (v) => { n = Math.max(1, Math.min(max, v)); render(); };
     step.querySelector('[data-hst-dec]')?.addEventListener('click', () => set(n - 1));
     step.querySelector('[data-hst-inc]')?.addEventListener('click', () => set(n + 1));
     step.querySelector('[data-hst-max]')?.addEventListener('click', () => set(max));
     const preview = (v) => { n = Math.max(1, Math.min(max, v)); ok.textContent = `${verb} ${n}`; };
-    bindCountField(step.querySelector('[data-hst-num]'), { max: () => max, set, preview, confirm: (v) => { n = Math.max(1, Math.min(max, v)); go(); }, cancel: () => h.close() });
+    bindCountField(step.querySelector('[data-hst-num]'), { max: () => max, set, preview, confirm: (v) => { n = Math.max(1, Math.min(max, v)); go(); }, cancel: () => h.close(), one: justOne });
     ok.addEventListener('click', () => go());
   }
   const go = () => {

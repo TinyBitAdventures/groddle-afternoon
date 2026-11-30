@@ -107,7 +107,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=c744bdf4';
+} from '../ui/storage-windows.js?v=1aaed6c2';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b37c63e0';
 import { anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -944,7 +944,7 @@ function openRemove(engine, row) {
   const room = engine.query?.('packRoom', cls, row.display.count, engine);
   const max = Math.max(1, Math.min(row.display.count, Number.isFinite(room) ? room : row.display.count));
   if (Number.isFinite(room) && room < 1) return notice(engine, T.noRoom, 2600);
-  openCountDialog({ title: T.removeHow(pluralOf(cls)), icon: iconOf(cls), label: labelOf(cls), max, verb: 'Remove', onOk: (n) => sdbRemove(engine, row, n) });
+  openCountDialog({ title: T.removeHow(pluralOf(cls)), icon: iconOf(cls), label: labelOf(cls), max, kind: 'storageRemove', verb: 'Remove', onOk: (n) => sdbRemove(engine, row, n) });
   return undefined;
 }
 
@@ -973,7 +973,7 @@ function openDeposit(engine, row) {
   const ask = (cls) => {
     const have = countItem(engine.inv, cls);
     if (have <= 1) return sdbDeposit(engine, row, cls, 1);
-    openCountDialog({ title: T.depositHow(pluralOf(cls)), icon: iconOf(cls), label: labelOf(cls), max: have, verb: 'Deposit', onOk: (n) => sdbDeposit(engine, row, cls, n) });
+    openCountDialog({ title: T.depositHow(pluralOf(cls)), icon: iconOf(cls), label: labelOf(cls), max: have, kind: 'storageDeposit', verb: 'Deposit', onOk: (n) => sdbDeposit(engine, row, cls, n) });
     return undefined;
   };
   // A box that already shows a class takes only that (drop_ok_code 624-636).

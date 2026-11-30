@@ -109,7 +109,7 @@ import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '.
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=4156bba8';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=c308420d';
-import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
+import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
@@ -7465,6 +7465,7 @@ function askStackCount(engine, row) {
   const chooser = createCountChooser(document, {
     title: pickupCountTitle(row.classTsid),
     max,
+    kind: 'pickup',
     verb: 'Pick up',
     hook: 'stack-count',
     back: 'Back',
@@ -7476,7 +7477,7 @@ function askStackCount(engine, row) {
     cancel: backToActions,
   });
   stackCount = { id, count: row.count, chooser };
-  say(max);
+  say(chooser.count);
   syncFloating(engine, true);
   chooser.focus();
   return null;

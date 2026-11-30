@@ -687,7 +687,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=ee0054bd';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=cbb8188d';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=72d90f93';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=e0808045';
@@ -1144,7 +1144,7 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=67d5cb70';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=bdc2848a';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=d088d29d';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=0f692264';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
@@ -1175,7 +1175,7 @@ import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visible
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
 import { createQuestTracker } from './js/ui/quest-tracker.js?v=a1820a81';
 import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=ca29622c';
-import { bindCountField, countKeyValue, countStepMarkup, createCountChooser, focusedCountField, heldPress, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=75f69512';
+import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=de434291';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setVerbMenuIcon, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=1ad4f969';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
@@ -5975,11 +5975,13 @@ function renderPackPopover(classTsid, anchor = null) {
         <output class="count-pop-of" aria-live="polite">${packDropQty} of ${stackCount}</output>
         <div class="pack-drop-confirm-row count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
+          ${justOneMarkup({ max: stackCount, attr: 'data-pack-drop-one', key: true })}
           <button type="button" class="pack-pop-primary" data-pack-drop-confirm>Drop ${packDropQty}</button>
         </div>
       </div>`
     : '';
-  // Eat how many? (js/eat-many.js): the original's count chooser, "Just one" first.
+  // Eat how many? (js/eat-many.js): the original's count chooser. #832: its "Just one" is the shared
+  // one-press Just One beside OK (js/ui/count-chooser.js justOneMarkup), so the quick picks start past one.
   const eatMany = packEatManyInfo(classTsid, useInfo, stackCount);
   if (!eatMany) packEatMode = false;
   if (eatMany) packEatQty = clampConsumeCount(packEatQty, eatMany.max);
@@ -5987,13 +5989,9 @@ function renderPackPopover(classTsid, anchor = null) {
   const eatPrompt = eatMany && packEatMode && !packDropMode
     ? (() => {
         const qty = packEatQty;
-        const choices = consumeCountChoices(eatMany.max);
+        const choices = consumeCountChoices(eatMany.max).filter((n) => n > 1);
         const chips = choices.map((n) => {
-          const label = n === 1
-            ? 'Just one'
-            : n === eatMany.max && !eatMany.cap.cappedBy
-              ? `All ${n}`
-              : String(n);
+          const label = n === eatMany.max && !eatMany.cap.cappedBy ? `All ${n}` : String(n);
           return `<button type="button" class="pack-eat-choice${n === qty ? ' is-selected' : ''}" data-pack-eat-choice="${n}" aria-pressed="${n === qty ? 'true' : 'false'}">${label}</button>`;
         }).join('');
         const { preview, note } = packEatDetail(eatMany, useInfo, qty);
@@ -6006,6 +6004,7 @@ function renderPackPopover(classTsid, anchor = null) {
         ${note ? `<p class="pack-eat-note">${note}</p>` : ''}
         <div class="pack-drop-confirm-row count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
+          ${justOneMarkup({ max: eatMany.max, attr: 'data-pack-eat-one', key: true })}
           <button type="button" class="pack-pop-primary" data-pack-eat-confirm>${escapeHtml(eatMany.verb)} ${qty}</button>
         </div>
       </div>`;
@@ -6123,6 +6122,7 @@ function renderPackPopover(classTsid, anchor = null) {
         <p class="count-pop-note${quote.ok ? '' : ' is-blocked'}" data-pack-count-note aria-live="polite">${escapeHtml(note)}</p>
         <div class="pack-drop-confirm-row count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
+          ${justOneMarkup({ max: countMax, attr: 'data-pack-count-one', key: true })}
           <button type="button" class="pack-pop-primary" data-pack-count-confirm${quote.ok ? '' : ' disabled'}>${escapeHtml(verbWord)} ${packCountQty}</button>
         </div>
       </div>`;
@@ -6252,7 +6252,8 @@ function renderPackPopover(classTsid, anchor = null) {
   pop.querySelectorAll('[data-feature-pack-count]').forEach((button) => {
     button.addEventListener('click', () => {
       packCountVerb = button.dataset.featurePackCount;
-      packCountQty = 1;
+      // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS packVerb).
+      packCountQty = countStart('packVerb');
       packDropMode = false;
       packEatMode = false;
       renderPackPopover(classTsid, sourceAnchor);
@@ -6305,8 +6306,11 @@ function renderPackPopover(classTsid, anchor = null) {
       },
       confirm: (n) => runCount(n),
       cancel: () => pop.querySelector('[data-pack-count-cancel]')?.click(),
+      one: () => runCount(1),
     });
     pop.querySelector('[data-pack-count-confirm]')?.addEventListener('click', () => runCount(packCountQty));
+    // #832: Just One does it with one, in one press.
+    pop.querySelector('[data-pack-count-one]')?.addEventListener('click', () => runCount(1));
     pop.querySelector('[data-pack-count-cancel]')?.addEventListener('click', () => {
       const from = packCountVerb;
       packCountVerb = '';
@@ -6420,7 +6424,8 @@ function renderPackPopover(classTsid, anchor = null) {
       return;
     }
     packDropMode = true;
-    packDropQty = normalizeStackQuantity(packDropQty, stackCount);
+    // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS drop).
+    packDropQty = countStart('drop', stackCount);
     renderPackPopover(classTsid, sourceAnchor);
     openCountField(pop.querySelector('[data-pack-drop-num]'), pop.querySelector('[data-pack-drop-confirm]'));
   });
@@ -6441,6 +6446,8 @@ function renderPackPopover(classTsid, anchor = null) {
   pop.querySelector('[data-pack-drop-confirm]')?.addEventListener('click', () => {
     dropPackItem(classTsid, packDropQty);
   });
+  // #832: Just One drops one, in one press.
+  pop.querySelector('[data-pack-drop-one]')?.addEventListener('click', () => dropPackItem(classTsid, 1));
   // MPANELS (js/ui/count-chooser.js): Max, the number field and the keys (arrows, Page Up / Down,
   // Home / End step; Enter drops; Esc goes back to the stack's menu). The keys stay in the chooser.
   const setDropQty = (value) => {
@@ -6462,6 +6469,7 @@ function renderPackPopover(classTsid, anchor = null) {
     },
     confirm: (n) => dropPackItem(classTsid, normalizeStackQuantity(n, stackCount)),
     cancel: () => pop.querySelector('[data-pack-drop-cancel]')?.click(),
+    one: () => dropPackItem(classTsid, 1),
   });
   pop.querySelector('[data-pack-drop-panel]')?.addEventListener('keydown', (e) => {
     const next = countKeyValue(e.key, packDropQty, stackCount);
@@ -6485,7 +6493,8 @@ function renderPackPopover(classTsid, anchor = null) {
     pop.querySelector('[data-pack-eat-many]')?.addEventListener('click', () => {
       packEatMode = true;
       packDropMode = false;
-      packEatQty = 1;
+      // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS eat).
+      packEatQty = countStart('eat', eatMany.max);
       renderPackPopover(classTsid, sourceAnchor);
       openCountField(pop.querySelector('[data-pack-eat-num]'), pop.querySelector('[data-pack-eat-confirm]'));
     });
@@ -6529,6 +6538,12 @@ function renderPackPopover(classTsid, anchor = null) {
         pop.querySelector('[data-pack-eat-confirm]')?.click();
       },
       cancel: () => pop.querySelector('[data-pack-eat-cancel]')?.click(),
+      // #832: Just One eats one, in one press.
+      one: () => pop.querySelector('[data-pack-eat-one]')?.click(),
+    });
+    pop.querySelector('[data-pack-eat-one]')?.addEventListener('click', () => {
+      packEatQty = 1;
+      pop.querySelector('[data-pack-eat-confirm]')?.click();
     });
     pop.querySelector('[data-pack-eat-cancel]')?.addEventListener('click', () => {
       packEatMode = false;
@@ -10812,11 +10827,13 @@ function showFeedPickerQty(food) {
   feedPickerQtyFood = food || null;
   if (grid) grid.hidden = Boolean(food);
   const hint = document.getElementById('feed-picker-hint');
+  // #832: how many can be more than one (Just One is offered then).
+  const qtyMax = food ? Math.max(1, pickMax(feedPickerTarget, food.classTsid)) : 1;
   if (hint) {
     // TOUCH: a phone has no Enter, arrow keys or Esc.
     hint.hidden = TOUCH_PHONE;
     hint.textContent = food
-      ? 'Enter confirms · arrow keys change how many · Esc cancels'
+      ? `Enter confirms${qtyMax > 1 ? ' · J just one' : ''} · arrow keys change how many · Esc cancels`
       : 'Enter selects · arrow keys move · Esc cancels';
   }
   // MPANELS: the question says what it asks now ("Feed how many Cherries?"), and back again.
@@ -10836,7 +10853,7 @@ function showFeedPickerQty(food) {
     placeFeedPicker();
     return;
   }
-  const max = Math.max(1, pickMax(feedPickerTarget, food.classTsid));
+  const max = qtyMax;
   const input = document.getElementById('feed-picker-qty-input');
   const icon = document.getElementById('feed-picker-qty-icon');
   const label = document.getElementById('feed-picker-qty-label');
@@ -10844,11 +10861,16 @@ function showFeedPickerQty(food) {
   if (label) label.textContent = `${food.label} · ${food.have} in your pack`;
   // #806: how many starts on the whole stack, as Pick up's does: the client put All first and focused it
   // (InteractionMenuController.as getCountChoices 1757-1761; no GSJS verb sets default_to_one_for_target).
+  // #832: that start is the shared rule's (js/ui/count-chooser.js COUNT_STARTS feed), and Just One sits
+  // beside it as Glitch's did (InteractionMenu.as 686).
+  const start = countStart('feed', max);
   if (input) {
     input.max = String(max);
-    input.value = String(max);
+    input.value = String(start);
   }
-  setFeedPickerQty(max);
+  const one = document.getElementById('feed-picker-qty-one');
+  if (one) one.hidden = max <= 1;
+  setFeedPickerQty(start);
   // MPANELS (js/ui/count-chooser.js): Enter in the field feeds what was typed; Esc cancels.
   bindCountField(input, {
     max: () => Math.max(1, pickMax(feedPickerTarget, feedPickerQtyFood?.classTsid)),
@@ -10859,6 +10881,7 @@ function showFeedPickerQty(food) {
       confirmFeedPickerQty();
     },
     cancel: () => closeFeedPicker(),
+    one: () => feedPickerJustOne(),
   });
   placeFeedPicker();
   // #666: the field opens with its number selected (a phone's OK button takes the focus instead).
@@ -10910,6 +10933,13 @@ function confirmFeedPickerQty() {
   if (!food) return false;
   const n = setFeedPickerQty(document.getElementById('feed-picker-qty-input')?.value);
   return commitFeedPick(food.classTsid, n);
+}
+
+/** #832: Just One (InteractionMenu.as 686): one press feeds one. */
+function feedPickerJustOne() {
+  const food = feedPickerQtyFood;
+  if (!food) return false;
+  return commitFeedPick(food.classTsid, setFeedPickerQty(1));
 }
 
 function chooseFeedPickerItem(classTsid) {
@@ -17740,6 +17770,7 @@ function openPickupCount(target, verb, max) {
   const chooser = createCountChooser(document, {
     title: pickupCountTitle(target.state.classTsid),
     max,
+    kind: 'pickup',
     verb: 'Pick up',
     hook: 'stack-count',
     change: say,
@@ -17752,7 +17783,7 @@ function openPickupCount(target, verb, max) {
   renderVerbMenu(target, null, { verbId: verb.id, verb, options: [], title: target.subtitle || '', chooser });
   syncVerbDetail(menu);
   placeWorldVerbMenu(target);
-  say(max);
+  say(chooser.count);
   // Deferred as openVerbMenu's focus is, so the Enter that picked the row does not also press OK.
   requestAnimationFrame(() => {
     if (menuTarget === target && !menu.hidden) chooser.focus();
@@ -17760,19 +17791,19 @@ function openPickupCount(target, verb, max) {
 }
 
 /**
- * #557: How many? for a verb row that carries `count: { max, start, title, verb }` (a machine's
- * Refuel: how many Fuel Cells). A level of the same menu, as Pick up's is; OK runs `<verb>:<n>`.
+ * #557: How many? for a verb row that carries `count: { max, kind, title, verb }` (a machine's
+ * Refuel: how many Fuel Cells; `kind` names where it starts, js/ui/count-chooser.js COUNT_STARTS). A level of the same menu, as Pick up's is; OK runs `<verb>:<n>`.
  * Nothing is spent until OK, so the press that lit or chose the row only opens the count (machine_base
  * refuel's requires_target_item step: the Fuel Cell was picked before any went in).
  */
 function openVerbCount(target, verb) {
   const menu = document.getElementById('verb-menu');
-  const { max, start = 1, title = '', verb: word = verb.label } = verb.count;
+  const { max, kind, title = '', verb: word = verb.label } = verb.count;
   const say = (n) => setCanvasData('verbCount', `${verb.id}:${n}:${max}`);
   const chooser = createCountChooser(document, {
     title: title || `${verb.label}: how many?`,
     max,
-    start,
+    kind,
     verb: word,
     hook: 'verb-count',
     change: say,
@@ -17786,7 +17817,7 @@ function openVerbCount(target, verb) {
   renderVerbMenu(target, null, { verbId: verb.id, verb, options: [], title: target.subtitle || '', chooser });
   syncVerbDetail(menu);
   placeWorldVerbMenu(target);
-  say(Math.min(Math.max(1, start), max));
+  say(chooser.count);
   // Deferred as openVerbMenu's focus is, so the Enter that picked the row does not also press OK.
   requestAnimationFrame(() => {
     if (menuTarget === target && !menu.hidden) chooser.focus();
@@ -34163,7 +34194,7 @@ function stageVendorSell(classTsid, copy = null, place = null, bag = '') {
   }
   vendorTab = 'sell';
   vendorSelected = classTsid;
-  vendorQty = quote.qty;
+  vendorQty = countStart('vendor', quote.maxQty);
   vendorSellReceipt = null;
   syncVendorTabs();
   renderVendorList();
@@ -34278,14 +34309,16 @@ function renderVendorList() {
           <button type="button" data-vq="-">−</button>
           <input type="text" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
           <button type="button" data-vq="+">+</button>
-          <button type="button" class="btn-max" data-vq="max">Max</button>
+          <button type="button" class="btn-max" data-vq="max">Max</button>${maxQ > 1 ? `
+          <span class="qty-break" aria-hidden="true"></span>
+          ${justOneMarkup({ max: maxQ, attr: 'data-v-one' })}` : ''}
           <button type="button" class="btn-glitch-primary" data-v-go>
             ${vendorGoLabel(isBuy, vendorQty, unit)}
           </button>
         </div>${vendorRefusal ? `
         <p class="vendor-refusal" role="alert">${escapeHtml(vendorRefusal.text)}</p>` : ''}${findAuctions ? `
         <p class="vendor-auctions"><button type="button" class="vendor-auctions-btn" data-v-auctions title="${escapeHtml(findAuctions.tooltip || '')}">${escapeHtml(findAuctions.label)}</button></p>` : ''}
-        <p class="count-pop-esc mp-modern-only"><span class="count-pop-key"><span class="kcap">Esc</span> back · </span>${isBuy ? `${priceText(pc.currants)} to spend` : `${have} in your pack`}</p>
+        <p class="count-pop-esc mp-modern-only"><span class="count-pop-key">${maxQ > 1 ? `<span class="kcap">J</span> just one · ` : ''}<span class="kcap">Esc</span> back · </span>${isBuy ? `${priceText(pc.currants)} to spend` : `${have} in your pack`}</p>
       </div>`;
     const applyQ = (n) => {
       vendorQty = Math.max(1, Math.min(maxQ, n));
@@ -34328,7 +34361,15 @@ function renderVendorList() {
         detail.querySelector('[data-v-go]')?.click();
       },
       cancel: backToShelf,
+      one: () => vendorJustOne(),
     });
+    // #832: Just One buys or sells one, in one press.
+    const vendorJustOne = () => {
+      vendorQty = 1;
+      renderVendorList();
+      detail.querySelector('[data-v-go]')?.click();
+    };
+    detail.querySelector('[data-v-one]')?.addEventListener('click', vendorJustOne);
     detail.onkeydown = (e) => {
       if (e.target?.matches?.('[data-vq-val]')) return;
       // #557 (R38): a held Enter or Space never presses Buy or Sell. Its repeats bought one, went back
@@ -34339,7 +34380,11 @@ function renderVendorList() {
         return;
       }
       const next = countKeyValue(e.key, vendorQty, maxQ);
-      if (next != null) {
+      if (maxQ > 1 && isJustOneKey(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        vendorJustOne();
+      } else if (next != null) {
         e.preventDefault();
         e.stopPropagation();
         applyQ(next);
@@ -34540,7 +34585,7 @@ function openVendorTileMenu(tile, { at = null, keys = false } = {}) {
       vendorToolCopy = null;
       vendorSellPlace = null;
       vendorSellBag = '';
-      vendorQty = id === 'max' ? Number.MAX_SAFE_INTEGER : 1;
+      vendorQty = id === 'max' ? Number.MAX_SAFE_INTEGER : id === 'choose' ? countStart('vendor') : 1;
       renderVendorList();
       if (id === 'choose') return;
       document.querySelector('#vendor-detail [data-v-go]')?.click();
@@ -34580,7 +34625,8 @@ function drawVendorTiles(list) {
         <span class="tile-label">${row.label}</span>`;
       tile.addEventListener('click', () => {
         vendorSelected = row.classTsid;
-        vendorQty = 1;
+        // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS vendor).
+        vendorQty = countStart('vendor');
         renderVendorList();
       });
       list.appendChild(tile);
@@ -34609,7 +34655,7 @@ function drawVendorTiles(list) {
         vendorToolCopy = null;
         vendorSellPlace = null;
         vendorSellBag = '';
-        vendorQty = 1;
+        vendorQty = countStart('vendor');
         renderVendorList();
       });
       list.appendChild(tile);
@@ -36861,6 +36907,7 @@ async function main() {
   document.getElementById('feed-picker-qty-input')?.addEventListener('change', (e) => setFeedPickerQty(e.target.value));
   document.getElementById('feed-picker-qty-back')?.addEventListener('click', () => feedPickerQtyBack());
   document.getElementById('feed-picker-qty-go')?.addEventListener('click', () => confirmFeedPickerQty());
+  document.getElementById('feed-picker-qty-one')?.addEventListener('click', () => feedPickerJustOne());
   document.getElementById('feed-picker').addEventListener('click', (e) => {
     if (e.target.id === 'feed-picker') closeFeedPicker();
   });
@@ -37064,12 +37111,19 @@ async function main() {
       if (e.key === 'Enter') {
         e.preventDefault();
         if (document.activeElement?.id === 'feed-picker-qty-back') feedPickerQtyBack();
+        else if (document.activeElement?.id === 'feed-picker-qty-one') feedPickerJustOne();
         else confirmFeedPickerQty();
         return;
       }
-      // MPANELS (js/ui/count-chooser.js): the arrows, Page Up / Page Down, Home and End.
+      // MPANELS (js/ui/count-chooser.js): the arrows, Page Up / Page Down, Home and End; #832: J is Just One.
       const was = Number(document.getElementById('feed-picker-qty-input')?.value) || 1;
-      const next = countKeyValue(e.key, was, Math.max(1, pickMax(feedPickerTarget, feedPickerQtyFood.classTsid)));
+      const most = Math.max(1, pickMax(feedPickerTarget, feedPickerQtyFood.classTsid));
+      if (most > 1 && isJustOneKey(e)) {
+        e.preventDefault();
+        feedPickerJustOne();
+        return;
+      }
+      const next = countKeyValue(e.key, was, most);
       if (next != null) {
         e.preventDefault();
         setFeedPickerQty(next);

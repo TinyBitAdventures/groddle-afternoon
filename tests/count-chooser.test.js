@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COUNT_KEYS, bindCountField, countFromField, countKeyValue, countStepMarkup, heldPress, typedCount } from '../public/js/ui/count-chooser.js?v=75f69512';
+import { COUNT_KEYS, bindCountField, countFromField, countKeyValue, countStepMarkup, heldPress, typedCount } from '../public/js/ui/count-chooser.js?v=de434291';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

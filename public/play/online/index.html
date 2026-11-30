@@ -104,7 +104,7 @@
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
-  <link rel="stylesheet" href="css/classic.css?v=1277e115" />
+  <link rel="stylesheet" href="css/classic.css?v=bf4a52a4" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
   <script src="js/data-versions.js?v=130eca95"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
@@ -759,6 +759,7 @@
             <div class="feed-picker-qty-actions count-pop-actions">
               <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> cancel</span>
               <button type="button" id="feed-picker-qty-back" class="feed-picker-qty-back">Back</button>
+              <button type="button" id="feed-picker-qty-one" class="count-pop-one feed-picker-qty-one" data-count-one aria-keyshortcuts="J" hidden><span class="count-pop-one-small">Just</span> <span class="count-pop-one-large">One</span> <span class="kcap mp-modern-only" aria-hidden="true">J</span></button>
               <button type="button" id="feed-picker-qty-go" class="feed-picker-qty-go">Feed 1</button>
             </div>
           </div>

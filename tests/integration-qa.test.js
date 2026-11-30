@@ -46,7 +46,7 @@ test.describe('integration playtest regressions', () => {
     const { createFeatureHost } = await import('../public/js/feature-host.js?v=b695918d');
     const { rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=af114854');
     const { hellFeature } = await import('../public/js/features/hell-feature.js?v=89fee329');
-    const { createRookAttack } = await import('../public/js/rook-attack.js?v=5e62a79f');
+    const { createRookAttack } = await import('../public/js/rook-attack.js?v=18ceb3b4');
     const host = createFeatureHost([rookAttackFeature, hellFeature]);
     rookAttackFeature.restore({ active: createRookAttack({ tsid: 'L1', now: Date.now() }) });
     assert.equal(host.query('holdQuestOffers', { streetTsid: 'L1' }), true);

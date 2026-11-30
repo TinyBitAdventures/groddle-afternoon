@@ -13,11 +13,13 @@
  * Home and End go to the first and the last, Enter or Space picks. In the search box Down goes to the
  * tiles and Enter picks the first match; Esc clears a search (an empty one goes on to the window).
  * The count field takes the count keys; Enter there is the window's own action (`onConfirm`).
+ * #832: Just One (beside the step row, or J in the field) is one, then the window's own action. Where the
+ * count starts is the caller's kind in js/ui/count-chooser.js COUNT_STARTS (give, butlerGive, auctionSell).
  *
  * Styles: style.css `.item-picker` (every skin + Modern), css/classic.css (Classic restyles in place).
  */
 import { packSearchMatch } from './pack-row.js?v=7c84d750';
-import { bindCountField, countFromField, countKeyValue, countStepMarkup, keepCountCaret, openCountField, syncCountStep } from './count-chooser.js?v=75f69512';
+import { bindCountField, countFromField, countKeyValue, countStepMarkup, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, syncCountStep } from './count-chooser.js?v=de434291';
 
 /**
  * PURE: the items the search leaves (all of them for an empty search), in order.
@@ -76,7 +78,7 @@ function attrs(node, map) {
  *   emptyText?: string,                   nothing to choose
  *   countLabel?: (item) => string,        "How many?" (the row's words)
  *   countVerb?: string,                   the step buttons' words ("Give one more")
- *   countHooks?: { dec?: string, inc?: string, num?: string, max?: string, of?: string },  the site's own QA hooks
+ *   countHooks?: { dec?: string, inc?: string, num?: string, max?: string, of?: string, one?: string },  the site's own QA hooks
  *   onPick: (item) => void,
  *   onCount?: (n, item) => void,
  *   onConfirm?: () => void,
@@ -230,6 +232,7 @@ export function createItemPicker(doc, opts) {
         verb: opts.countVerb || 'Choose',
         attrs: { dec: ch.dec || h('dec'), inc: ch.inc || h('inc'), num: ch.num || h('num'), max: ch.max || h('max') },
       }));
+      row.insertAdjacentHTML('beforeend', justOneMarkup({ max, attr: ch.one || h('one') }));
       const of = doc.createElement('output');
       of.className = 'count-pop-of';
       of.setAttribute('aria-live', 'polite');
@@ -251,17 +254,25 @@ export function createItemPicker(doc, opts) {
     chosen.querySelector('.count-pop-dec').addEventListener('click', () => set(count - 1));
     chosen.querySelector('.count-pop-inc').addEventListener('click', () => set(count + 1));
     chosen.querySelector('.count-pop-max').addEventListener('click', () => set(max));
+    // #832: Just One: one, then the window's own action.
+    const justOne = () => { set(1); opts.onConfirm?.(); };
+    chosen.querySelector('.count-pop-one')?.addEventListener('click', justOne);
     bindCountField(input, {
       max: () => max,
       set: (n) => set(n),
       preview: (n) => set(n, true),
       confirm: (n) => { set(n); opts.onConfirm?.(); },
       cancel: () => input.blur(),
+      one: justOne,
     });
     chosen.querySelector('.count-pop-step').addEventListener('keydown', (e) => {
       if (e.target === input) return;
       const next = countKeyValue(e.key, count, max);
-      if (next != null) {
+      if (isJustOneKey(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        justOne();
+      } else if (next != null) {
         e.preventDefault();
         e.stopPropagation();
         set(next);
