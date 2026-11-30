@@ -11,7 +11,7 @@ import { normalizeEmotionalBearState } from './emotional-bear.js?v=1c88a46a';
 import { normalizeHomeState } from './homes.js?v=1f0297e3';
 import { normalizeMailboxState } from './mailbox.js?v=40209326';
 import { normalizeFeatureSlices } from './feature-host.js?v=b695918d';
-import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=b405d2fd';
+import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=5558abda';
 import { cleanBuild } from './save-build.js?v=588eae75';
 
 export const PLAYER_SAVE_VERSION = 7;

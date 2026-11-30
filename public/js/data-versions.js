@@ -76,7 +76,7 @@
       "assets/content/making-items.json": "f307a0e0",
       "assets/content/node-spots.json": "d0c87cff",
       "assets/content/puzzle-triggers.json": "2c9b9cd2",
-      "assets/content/quests.json": "f9191ce8",
+      "assets/content/quests.json": "1d294211",
       "assets/content/quoin-spots.json": "a10e555f",
       "assets/content/recipes-skipped.json": "209c4c9c",
       "assets/content/recipes.json": "a5e99f65",

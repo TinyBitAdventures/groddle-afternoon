@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=c85843fc';
 import { createQuestState } from '../public/js/quests.js?v=1978b662';
-import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=b405d2fd';
+import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=5558abda';
 import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=9d42ca2d';
 import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=12beabf1';
 import {
@@ -27,12 +27,12 @@ import {
   recognitionBranch,
   ticketDue,
 } from '../public/js/hell-tickets.js?v=f4e8cd8e';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=79d4d7a8';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=e4893c56';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=89fee329';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=a325bd15';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=4e0e59ed';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=1a3b385c';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=d3931319';
+import { FEATURES } from '../public/js/features/index.js?v=d0c0981d';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');

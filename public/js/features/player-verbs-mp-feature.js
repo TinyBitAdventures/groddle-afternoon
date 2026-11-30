@@ -50,7 +50,7 @@
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { ensureQuestOfferState } from '../quest-offers.js?v=b405d2fd';
+import { ensureQuestOfferState } from '../quest-offers.js?v=5558abda';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=477dad11';
 import { GAME_DAY_MS } from '../game-day.js?v=72598839';
 import { playSheetOverlay } from '../overlay-art.js?v=c4b7a098';

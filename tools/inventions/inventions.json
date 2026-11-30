@@ -8178,6 +8178,36 @@
    "why": "Live report #827: the slash commands refused on another player's home street. The fix lets home visits go home as Glitch did (main.js doChatCommand, inc_houses.js); the places whose exits settle prizes or party state still refuse, with our own wording, until a lane opens them. The #827 trace found Glitch stricter only for quest rooms, so this refusal is ours.",
    "ruling": "Austin to confirm the wording and the later lane (calls page 2026-11-30, card home827)",
    "rows": []
+  },
+  {
+   "id": "offer-needs-gate",
+   "title": "Quests offered by a gate of ours wait until their steps can be done (the skill, tool or place they need)",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-11-30 (card quests, part 2): quests whose stand-in or inferred trigger offers them before they can be done wait until the player can do them",
+   "where": [
+    {
+     "file": "tools/quest-gates/table.mjs",
+     "symbol": "OFFER_NEEDS"
+    },
+    {
+     "file": "build-quests.mjs",
+     "symbol": "offerNeeds"
+    },
+    {
+     "file": "public/js/quest-offers.js",
+     "symbol": "offerNeedsMet"
+    },
+    {
+     "file": "public/js/features/quest-offers-feature.js",
+     "symbol": "questContext / shrineGiantsSeen"
+    }
+   ],
+   "why": "The quest flood research (2026-11-29): a new player was handed, by level 5, quests no 2012 giver offered and that could not be started yet (The Ultimate Smoothie, Rising Moon, Umbrian Black and White, Spreading the Love). Each quest offered by a gate of ours now names, from its own steps, the tool, skill or place it needs, and waits for it.",
+   "rows": [
+    "R18",
+    "G62"
+   ]
   }
  ]
 }

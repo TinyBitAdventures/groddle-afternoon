@@ -114,13 +114,14 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=b405d2fd';
+} from '../quest-offers.js?v=5558abda';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=1978b662';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
 import { getQuestCatalog } from '../content-catalogs.js?v=c85843fc';
+import { ecologyForStreet } from '../street-ecology.js?v=4a0c3b0d';
 
 const OFFER_CHECK_MS = 30_000;
 /** QuestElementUI.as setTryButton 247-258 and ConversationManager.as 584. */
@@ -199,6 +200,17 @@ function checkYardTrees(engine) {
 // Musicblocks and Cubimals already emit in_inventory through their badges.
 const PACK_GAIN_SKIP = /^(musicblock_|npc_cubimal_)/;
 
+/** offerNeedsMet's shrineGiants: the Giants whose shrines stand on streets you have been to (cached by visit count). */
+let shrineSeen = { visits: -1, giants: 0 };
+function shrineGiantsSeen(engine) {
+  const visited = engine.visitedStreets?.() || [];
+  if (visited.length !== shrineSeen.visits) {
+    const giants = new Set(visited.map((tsid) => ecologyForStreet(tsid)?.giantId).filter(Boolean));
+    shrineSeen = { visits: visited.length, giants: giants.size };
+  }
+  return shrineSeen.giants;
+}
+
 function questContext(engine, now = Date.now()) {
   const street = engine.street || {};
   // G329: in multiplayer, features/quests-mp-feature.js lets the quests that need other
@@ -217,6 +229,9 @@ function questContext(engine, now = Date.now()) {
     streetTsid: engine.streetTsid,
     // create_giant_icon's offer trigger (items/include/shrines.js: 4+ emblems of one Giant).
     emblemsMax: Math.max(0, ...Object.values(engine.shrineState?.emblems || {}).map((n) => Number(n) || 0)),
+    // Austin 2026-11-30: what a quest offered by a gate of ours needs (quest-offers.js offerNeedsMet).
+    homeOwned: engine.homeOwned?.() === true,
+    shrineGiantsSeen: shrineGiantsSeen(engine),
     now,
     pc: engine.pc,
     addItem,

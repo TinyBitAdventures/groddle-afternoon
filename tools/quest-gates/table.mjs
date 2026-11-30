@@ -128,3 +128,127 @@ export const GATE_DEVIATIONS = Object.freeze({
   lightgreenthumb_1: { kind: ['conditions'], row: 'G484', ruling: null, why: 'PREREQ_PROXY: the skill and Watering Can' },
   soilappreciation_1: { kind: ['conditions'], row: 'G484', ruling: null, why: 'PREREQ_PROXY: the skill and Shovel' },
 });
+
+/**
+ * What a quest's own steps need before the Magic Rock offers it (Austin 2026-11-30, card quests,
+ * part 2): a quest offered by a gate of ours (STAND_INS, an inferred `prerequisites` or `quest`
+ * trigger, or Better Learning, the 2011 skill re-added in js/better-learning.js) waits until the
+ * player can do it, so a new player is not handed quests that cannot be started. Read from the
+ * quest's steps (`steps`: its requirement ids): a skill a step needs, a tool it is done with (kept,
+ * not used up; consumables the vendors sell are not needs), or a place (`home`: your own home;
+ * `shrineGiants:N`: you have been to streets with the shrines of N different Giants). A street a
+ * step happens on is js/quest-reach.js's (a closed road holds the offer), not a row here.
+ *
+ * Each need is `any` of: 'item:<class>' (in the pack), 'skill:<id>', 'home', 'shrineGiants:<n>'.
+ * `needs: []` says the steps can be done once the gate offers it (`why` says how).
+ * build-quests.mjs copies the needs into quests.json (offerNeeds); js/quest-offers.js
+ * offerNeedsMet checks them; tests/quest-offer-needs.test.js holds every such quest to a row here.
+ */
+const HOES = ['item:hoe', 'item:high_class_hoe'];
+const MILKING = ['item:butterfly_lotion', 'skill:animalkinship_5'];
+const MACHINES = ['item:machine_stand', 'item:woodworker', 'item:metalmaker', 'item:fuelmaker', 'item:blockmaker'];
+const PICKS = ['item:pick', 'item:fancy_pick'];
+const NONE_ROOM = 'a rebuilt room or a quest of its own module; it carries what it needs';
+export const OFFER_NEEDS = Object.freeze({
+  // The five a new player met before they could do them (the quest flood research, 2026-11-29).
+  ultimate_smoothie_1: {
+    needs: [
+      { any: ['item:fruit_changing_machine', 'item:plum'], steps: ['r381'], why: 'no vendor sells Plums; cherries become them in a Fruit Changing Machine' },
+      { any: ['item:fruit_changing_machine', 'item:strawberry'], steps: ['r382'], why: 'no vendor sells Strawberries; cherries become them in a Fruit Changing Machine' },
+      { any: [...MILKING, 'item:milk_butterfly'], steps: ['r383'], why: 'Butterfly Milk is milked after a massage with Butterfly Lotion (none needed from Animal Kinship V)' },
+    ],
+  },
+  rising_moon: {
+    needs: [{ any: ['item:emotional_bear'], steps: ['r81'], why: 'mooning is the Emotional Bear\'s verb with its Moon (items/emotional_bear.js 317-385)' }],
+  },
+  umbra_black_white: {
+    needs: [
+      { any: ['item:spice_mill'], steps: ['r478', 'r480'], why: 'Black Pepper and Licorice are Spice Mill recipes (121, 125)' },
+      { any: ['item:gassifier'], steps: ['r479'], why: 'White Gas is a Gassifier recipe (136)' },
+    ],
+  },
+  betterlearning_get_favor_at_shrines: {
+    needs: [{ any: ['shrineGiants:5'], steps: ['r280'], why: 'donate at the shrines of five different Giants: offered once you have been to five' }],
+  },
+  jump_in_hole: {
+    needs: [],
+    why: 'The Great Hole to Ix is in Groddle Forest, three streets from Hechey Track; a closed road holds it (js/quest-reach.js)',
+  },
+  // The rest of the quests offered by a gate of ours, held to the same rule.
+  batterfly_bounty: { needs: [], why: 'pet and nibble need no skill (ak_piggy_nibble no_skill); Batterflies live on cave streets' },
+  batterfly_bounty_part2: {
+    needs: [{ any: ['item:awesome_pot'], steps: ['r407'], why: 'the Batterfly Bounty Booster Bar is an Awesome Pot recipe (305)' }],
+  },
+  betterlearning_collect_favor_points: { needs: [], why: 'favor at any shrine' },
+  betterlearning_donate_to_shrines: {
+    needs: [{ any: ['shrineGiants:5'], steps: ['r185'], why: 'donate to five different Giants' }],
+  },
+  betterlearning_get_giant_emblem: { needs: [], why: 'favor at any shrine' },
+  betterlearning_spend_favor_with_primary_giant: { needs: [], why: 'favor at any shrine' },
+  betterlearning_spend_huge_favor: { needs: [], why: 'favor at any shrine' },
+  cocktailcrafting_make_level3_recipes: {
+    needs: [
+      { any: ['item:cocktail_shaker'], steps: ['r391', 'r392', 'r393', 'r394', 'r395', 'r396', 'r397', 'r398', 'r399', 'r400', 'r401'], why: 'every drink is a Cocktail Shaker recipe' },
+      { any: ['skill:cocktailcrafting_1'], steps: ['r393', 'r394', 'r399'], why: 'recipes 62, 63, 64' },
+      { any: ['skill:cocktailcrafting_2'], steps: ['r395', 'r396', 'r397', 'r398'], why: 'recipes 68, 69, 71, 298' },
+    ],
+  },
+  doody_inspector: { needs: [], why: 'a Piggy fed three crops (the Produce Vendor sells them) leaves a plop' },
+  engineering_assemble_machine: {
+    needs: [{ any: MACHINES, steps: ['r323'], why: 'assembling starts from a Machine Stand (sold by Hardware and Tool vendors), or taking a machine apart' }],
+  },
+  find_shiny_intrinsic_object: { needs: [], why: 'the cheese and the shiny objects are found, no tool' },
+  fly_paradise: { needs: [], why: 'the tickets come from Imagination cards and are used up' },
+  letter_block_1: { needs: [], why: NONE_ROOM },
+  master_milker: { needs: [{ any: MILKING, steps: ['r84'], why: 'milking follows a massage with Butterfly Lotion (none needed from Animal Kinship V)' }] },
+  meditativearts_meditation_station: {
+    needs: [{ any: ['item:focusing_orb'], steps: ['r470'], why: 'meditation is done with a Focusing Orb' }],
+  },
+  mini_me_mini_you: { needs: [], why: 'Cubimal boxes are sold by the Toy Vendor; the cubimals are given away' },
+  rannacramble: {
+    needs: [
+      { any: MILKING, steps: ['r475'], why: 'milking follows a massage with Butterfly Lotion' },
+      { any: ['item:watering_can'], steps: ['r477'], why: 'trees are watered with a Watering Can' },
+    ],
+  },
+  remember_ghosts_1: { needs: [], why: NONE_ROOM },
+  rook_hall: { needs: [], why: NONE_ROOM },
+  send_mail: { needs: [], why: 'street mailboxes stand on many streets; any item makes a package' },
+  smuggle_the_smuggler_part2: { needs: [], why: NONE_ROOM },
+  smuggle_the_smuggler_part3: { needs: [], why: NONE_ROOM },
+  soilappreciation_pet_seedlings_to_trees: {
+    needs: [{ any: HOES, steps: ['r217'], why: 'a seedling grows in a patch first tended with a hoe' }],
+  },
+  soilappreciation_plant_beans_in_back_yard_patches: {
+    needs: [{ any: ['home'], steps: ['r216'], why: 'the patches are in your own back yard' }],
+  },
+  soilappreciation_tend_patch_get_drop: { needs: [{ any: HOES, steps: ['r176'], why: 'tending is done with a hoe' }] },
+  soilappreciation_tend_patches: { needs: [{ any: HOES, steps: ['r63'], why: 'tending is done with a hoe' }] },
+  sparkly_of_interest_1: { needs: [], why: 'Neva Neva is a place (js/quest-reach.js)' },
+  sparkly_of_interest_2: {
+    needs: [
+      { any: PICKS, steps: ['r495'], why: 'mining is done with a Pick' },
+      { any: ['item:ore_grinder'], steps: ['r496'], why: 'grinding is done with an Ore Grinder' },
+      { any: ['item:bag_elemental_pouch'], steps: ['r496'], why: 'grinding rock takes an Elemental Pouch (ore_grinder.js 301, 335-336)' },
+    ],
+  },
+  sparkly_of_interest_3: { needs: [], why: 'Ajaya Bliss is a place (js/quest-reach.js)' },
+  sparkly_of_interest_4: {
+    needs: [
+      { any: PICKS, steps: ['r482'], why: 'mining is done with a Pick' },
+      { any: ['item:ore_grinder'], steps: ['r499'], why: 'grinding is done with an Ore Grinder' },
+      { any: ['item:bag_elemental_pouch'], steps: ['r499'], why: 'grinding rock takes an Elemental Pouch' },
+    ],
+  },
+  spice_must_flow: { needs: [], why: 'Allspice is harvested from Spice Trees, no tool' },
+  teleportation_teleport_between_zones: { needs: [], why: 'the skill offers it; the two streets are places (js/quest-reach.js)' },
+  tend_to_your_community: { needs: [], why: 'the herb gardens are places; the seeds come from the herbalism quest before it' },
+  tinkering_repair_even_more_tools: { needs: [{ any: ['item:tinkertool'], steps: ['r197'], why: 'repairs are done with a Tinkertool' }] },
+  tinkering_repair_more_tools: { needs: [{ any: ['item:tinkertool'], steps: ['r196'], why: 'repairs are done with a Tinkertool' }] },
+  vendor_ping_pong_part1: { needs: [], why: 'no steps of its own; it sends you to the Gardening Tools Vendor' },
+  vendor_ping_pong_part2: { needs: [], why: 'the Gardening Tools Vendor sells every item asked for' },
+  vendor_ping_pong_part3: { needs: [], why: 'Butterfly Lotion is sold by vendors' },
+  vendor_ping_pong_part4: {
+    needs: [{ any: ['item:still', 'item:hooch'], steps: ['r77'], why: 'no vendor sells Hooch; a Still makes it (Beer is sold)' }],
+  },
+});
