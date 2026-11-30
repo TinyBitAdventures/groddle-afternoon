@@ -16,8 +16,9 @@
  * creatures.go askDress; the dress verb asks it first through street-objects-feature and the
  * ledger takes the costume; its "cos" comes back on the Chicken's state, js/street-creatures.js
  * applyCreatureState). Solo, this feature's save slice (dressed: { "<street>:<i>": costume }).
- * When the season ends every costume falls off (the server clears its own) and Fancy Feathers in
- * the pack rot into Lumps of Loam; a ?season= or ?seasondate= preview never does (G342).
+ * When the season ends every costume falls off (the server clears its own); Fancy Feathers in the
+ * pack rot into Lumps of Loam whenever the season is not on, even in a save that missed its end
+ * (rotFeathers); a ?season= or ?seasondate= preview never does either (G342).
  *
  * A squeeze that lands on a dressed Chicken (the chicken:squoze counter, npc_chicken.js 1557)
  * drops a Fancy Feather one time in four, five a game day (js/pot-luck.js featherDrop).
@@ -217,7 +218,24 @@ function dress(engine, target, cls) {
 
 /* -------------------------------------------------------- the season end */
 
-/** Pot Luck Day ended (not a preview): every costume off, Fancy Feathers to loam. */
+/**
+ * Live 2026-11-30: Fancy Feathers in the pack while Pot Luck Day is not on (and not a preview)
+ * become Lumps of Loam, whenever that is: a save that missed the season's end (wasOn false) still
+ * held its feathers. Online the feathers are in the site's ledger: the feathers' removal and the
+ * loam's arrival land in the same save write, as eating or cracking a rock does, so the loss pays
+ * for the gain (LedgerMath::reconcile) and the ledger agrees.
+ */
+export function rotFeathers(engine) {
+  const n = countItem(engine.inv, FANCY_FEATHER);
+  if (n <= 0) return 0;
+  if (!removeItem(engine.inv, FANCY_FEATHER, n)) return 0;
+  addItem(engine.inv, FEATHER_ROTS_TO, n);
+  say(engine, POT_LUCK_LINES.rot(n));
+  engine.save?.();
+  return n;
+}
+
+/** Pot Luck Day ended (not a preview): every costume off (the feathers rot in rotFeathers). */
 function seasonEnded(engine) {
   slice.dressed = {};
   slice.counted = {};
@@ -229,12 +247,6 @@ function seasonEnded(engine) {
     dressSprite(t.sprite, costumeOf(engine, t));
   }
   if (any) say(engine, POT_LUCK_LINES.fellOff);
-  const n = countItem(engine.inv, FANCY_FEATHER);
-  if (n > 0) {
-    removeItem(engine.inv, FANCY_FEATHER, n);
-    addItem(engine.inv, FEATHER_ROTS_TO, n);
-    say(engine, POT_LUCK_LINES.rot(n));
-  }
   engine.save?.();
 }
 
@@ -314,6 +326,7 @@ export const potLuckFeature = {
       const preview = engine.query?.('seasonPreview', engine) === true;
       if (!preview) {
         if (slice.wasOn && !on) seasonEnded(engine);
+        if (!on) rotFeathers(engine);
         slice.wasOn = on;
       }
       publish(engine);

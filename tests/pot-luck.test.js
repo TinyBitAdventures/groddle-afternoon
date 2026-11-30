@@ -30,7 +30,7 @@ import {
 } from '../public/js/pot-luck.js?v=e704c060';
 import { applyCreatureState } from '../public/js/street-creatures.js?v=19ba2b6a';
 import { dropFor } from '../public/js/world-drop.js?v=65a15d7d';
-import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=809104f1';
+import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=df8f5649';
 import { problems } from '../tools/pot-luck-art/build.mjs';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -356,6 +356,36 @@ describe('the dress flow and the feather (features/pot-luck-feature.js)', () => 
     assert.equal(e.inv.loam, 5);
     assert.deepEqual(potLuckFeature.save().dressed, {});
     assert.match(e.lines.at(-1), /5 Lumps of Loam/);
+  });
+
+  it('live 2026-11-30: a save that missed the season\'s end (wasOn false) still rots its feathers into loam, in one save write', () => {
+    for (const mode of ['solo', 'multiplayer']) {
+      potLuckFeature._reset();
+      const { e } = fakeEngine({ on: false, mode, inv: { fancy_feather: 175 } });
+      // What the ledger sees: the pack at each save write. The feathers' loss and the loam's gain go together.
+      const writes = [];
+      e.save = () => writes.push({ ...e.inv });
+      potLuckFeature.restore({ version: 1, dressed: { 'GA5101HF7F429V5:0': 'turkey_tailfan' }, counted: {}, feathers: { day: '', n: 0 }, wasOn: false });
+      // A preview (?season=) never rots them.
+      e.season = { on: false, preview: true };
+      potLuckFeature.onTick(16, 1000, e);
+      assert.equal(e.inv.fancy_feather, 175, `${mode}: a preview keeps them`);
+      e.season = { on: false, preview: false };
+      potLuckFeature.onTick(16, 5000, e);
+      assert.equal(e.inv.fancy_feather || 0, 0, mode);
+      assert.equal(e.inv.loam, 175, mode);
+      assert.deepEqual(writes.map((w) => [w.fancy_feather || 0, w.loam || 0]), [[0, 175]], `${mode}: one write holds both`);
+      assert.match(e.lines.at(-1), /175 Lumps of Loam/);
+      // The costumes-off part stays tied to the season ending, which this save never saw.
+      assert.equal(e.lines.some((l) => l === POT_LUCK_LINES.fellOff), false);
+      // Feathers that arrive later (a gift, a trade) rot too; nothing more to say when there are none.
+      e.inv.fancy_feather = 2;
+      potLuckFeature.onTick(16, 9000, e);
+      assert.equal(e.inv.loam, 177);
+      const said = e.lines.length;
+      potLuckFeature.onTick(16, 13000, e);
+      assert.equal(e.lines.length, said);
+    }
   });
 });
 
