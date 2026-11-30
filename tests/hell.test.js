@@ -61,9 +61,9 @@ import {
   shouldWarnLowEnergy,
   squishGrape,
   wineDrinkConditions,
-} from '../public/js/hell.js?v=364cdd13';
+} from '../public/js/hell.js?v=9d42ca2d';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=68c57818';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=12165c2e';
 import { Display, fakePixi } from './fake-scene.js';
 import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=72598839';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c85843fc';
@@ -422,6 +422,8 @@ describe('croak to resurrect lifecycle', () => {
     assert.equal(poop.state.pooped.expiresAt, getGameDayStartMs(DAY0) + GAME_DAY_MS);
     assert.deepEqual(hellPhysics(poop.state, DAY0 + 60000), { speed: 0.5, jump: 0.5 });
     assert.equal(canTeleport(poop.state, 'GLI2V0UN7RD1T2J', DAY0 + 60000).error, HELL_TEXT.teleportPooped);
+    // Ticket 823: only a teleport; a signpost, door, teleporter, subway or the trip home still works.
+    assert.equal(canTeleport(poop.state, 'GLI2V0UN7RD1T2J', DAY0 + 60000, '', { teleport: false }).ok, true);
     assert.equal(checkPooped(s, pc(6), DAY0).applied, null);
     const recovered = onEnergyGained(poop.state, pc(6), DAY0 + 70000);
     assert.equal(recovered.removed, 'pooped');

@@ -1329,9 +1329,13 @@ export function hellPhysics(state, now = Date.now()) {
 
 /**
  * inc_teleportation.js: the dead may only teleport within Naraka; the living
- * may never teleport into Naraka; Pooped blocks all teleports.
+ * may never teleport into Naraka; Pooped blocks a teleport (155-159).
+ * `teleport: false` is any other trip (signpost, door, collision teleporter,
+ * subway, going home): none of those runs the Pooped check (main.js
+ * doStartSignpostMove 1037-1110, doStartMove 1252+; items/subway_gate.js 55-108;
+ * players/inc_houses.js houses_teleport_to 1037-1061), ticket 823.
  */
-export function canTeleport(state, targetTsid, now = Date.now(), hubId = '') {
+export function canTeleport(state, targetTsid, now = Date.now(), hubId = '', { teleport = true } = {}) {
   const s = normalizeHellState(state);
   const toHell = isInHell(targetTsid, hubId);
   if (s.isDead) {
@@ -1339,7 +1343,7 @@ export function canTeleport(state, targetTsid, now = Date.now(), hubId = '') {
   } else if (toHell) {
     return { ok: false, error: HELL_TEXT.teleportToNaraka };
   }
-  if (isPooped(s, now) === 'pooped') return { ok: false, error: HELL_TEXT.teleportPooped };
+  if (teleport && isPooped(s, now) === 'pooped') return { ok: false, error: HELL_TEXT.teleportPooped };
   return { ok: true, error: '' };
 }
 

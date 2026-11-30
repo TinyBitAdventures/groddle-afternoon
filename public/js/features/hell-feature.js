@@ -58,7 +58,7 @@ import {
   wineDrinkConditions,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=364cdd13';
+} from '../hell.js?v=9d42ca2d';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -379,8 +379,9 @@ export const hellFeature = {
     return redirect ? { tsid: redirect.tsid, spawnX: redirect.x, spawnY: redirect.y } : null;
   },
 
-  travelGate(tsid) {
-    const gate = canTeleport(state, tsid, Date.now(), narakaStreet(tsid) ? HELL_LOCATION.hubId : '');
+  travelGate(tsid, engine, meta = {}) {
+    // Ticket 823: Pooped holds only a real teleport (teleportation-feature passes via 'teleport').
+    const gate = canTeleport(state, tsid, Date.now(), narakaStreet(tsid) ? HELL_LOCATION.hubId : '', { teleport: meta?.via === 'teleport' });
     return gate.ok ? null : { ok: false, msg: gate.error };
   },
 
