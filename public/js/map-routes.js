@@ -453,6 +453,9 @@ export function rideLine(stations, from, to) {
  * Each step carries `say` (the words after "Next: ") and `via` ('entrance'|'board'|'stairs'|'ride')
  * on top of routeStep's fields; a step with no subway leg in it is routeStep's own.
  */
+/** #839 (ours): a station's place with its region after it ("Mallos Means in Bortola"); the pill cuts it short as before. */
+const inRegion = (name, st) => (name && st?.hubName ? `${name} in ${st.hubName}` : name);
+
 export function legStep(route, graph, where = {}, { rides = null, stations = [], lines = {}, label = (t) => t } = {}) {
   const r = normalizeRoute(route);
   if (!r) return { status: 'none', index: -1, next: '', remaining: [] };
@@ -472,11 +475,11 @@ export function legStep(route, graph, where = {}, { rides = null, stations = [],
     }
     const to = stationOnStreet(stations, graph, next);
     if (!to) return { status: 'off', index: -1, next: '', remaining: path };
-    return { status: 'on', index: i, next, remaining: i > -1 ? path.slice(i) : [next], say: to.name || label(next), via: 'ride' };
+    return { status: 'on', index: i, next, remaining: i > -1 ? path.slice(i) : [next], say: to.name ? inRegion(to.name, to) : label(next), via: 'ride' };
   }
   if (where.station) {
     const here = surface(where.station);
-    if (sameStreet(here, r.destination)) return { status: 'on', index: path.length - 1, next: here, remaining: [here], say: label(here), via: 'stairs' };
+    if (sameStreet(here, r.destination)) return { status: 'on', index: path.length - 1, next: here, remaining: [here], say: inRegion(label(here), where.station), via: 'stairs' };
     const step = routeStep(r, graph, here);
     if (step.status !== 'on') return step;
     if (ride(here, step.next)) {
@@ -485,7 +488,7 @@ export function legStep(route, graph, where = {}, { rides = null, stations = [],
       if (name) return { ...step, say: `Subway ${name}`, via: 'board', line: line.direction };
       return { ...step, via: 'board' };
     }
-    return { ...step, say: label(here), via: 'stairs' };
+    return { ...step, say: inRegion(label(here), where.station), via: 'stairs' };
   }
   const step = routeStep(r, graph, where.street);
   if (step.status === 'on' && ride(where.street, step.next)) {

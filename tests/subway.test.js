@@ -40,6 +40,7 @@ import {
   SUBWAY_LINE,
   TEXT,
   announce,
+  messageText,
   badgesReached,
   boardingSpot,
   canDisembark,
@@ -61,8 +62,8 @@ import {
   stationStreet,
   stepRide,
   ticketOffer,
-} from '../public/js/subway.js?v=e588cd7b';
-import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=bee5a392';
+} from '../public/js/subway.js?v=3072975b';
+import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=ab07a241';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -147,11 +148,15 @@ describe('A Red Button (items/subway_gate.js)', () => {
 
   it('sells tickets on both lines with their next stops', () => {
     const offer = ticketOffer(3);
-    assert.equal(offer.title, 'Train tickets 50C.');
+    // #839: the price as every price is written (js/price.js priceText).
+    assert.equal(offer.title, 'Train tickets 50₡.');
     assert.equal(offer.text, 'Which line would you like to ride?');
     assert.deepEqual(offer.lines.map((l) => [l.name, l.next]), [['Red Line', 'Eastern Approach'], ['Blue Line', 'Thiruvan Thrive']]);
-    // #387: each button names where its line goes next, the price as before.
-    assert.deepEqual(offer.choices.map((c) => c.label), ['Red Line, next stop Eastern Approach (50C)', 'Blue Line, next stop Thiruvan Thrive (50C)', 'No thanks']);
+    // #839 (Austin 2026-11-30): "Red Line (50₡)" in its line's colour; the next stop is in the lines
+    // above (#387) and in each button's title, with its region.
+    assert.deepEqual(offer.choices.map((c) => c.label), ['Red Line (50₡)', 'Blue Line (50₡)', 'No thanks']);
+    assert.deepEqual(offer.choices.map((c) => c.line || ''), ['forwards', 'backwards', '']);
+    assert.match(offer.choices[0].title, /^Next stop Eastern Approach in \S/);
     assert.ok(gate.includes('<b>Train tickets 50C.</b> Which line would you like to ride?'));
   });
 
@@ -175,7 +180,7 @@ describe('The ride (locations/inc_transit.js)', () => {
     assert.equal(announce.nextStop('X').text.replace('{name}', 'X'), 'The next stop is X, arriving in 10 seconds.');
     assert.ok(transit.includes(", arriving in 10 seconds.'"));
     assert.equal(announce.arrived('X').text.replace('{name}', 'X'), 'The train has arrived at X.');
-    assert.equal(announce.getOff('X'), 'This stop is X. Get off train?');
+    assert.equal(messageText(announce.getOff('X')), 'This stop is X. Get off train?');
     assert.ok(transit.includes("txt\t\t: 'This stop is '+next_station.name+'. Get off '+cfg.vehicle+'?'"));
     assert.equal(announce.boarding(10), 'This train will be departing in 10 seconds.');
   });

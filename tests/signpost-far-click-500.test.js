@@ -25,7 +25,7 @@ describe('#500 a far signpost is walked to first', () => {
     const press = game.slice(at, game.indexOf('\n  }\n', at));
     const guard = press.indexOf("if (features.query('cameraModeActive', engine) === true) return;");
     assert.ok(guard > 0, 'the guard is not phone-only');
-    assert.ok(guard < press.indexOf('signpostBoardAt('), 'before any arm is looked at');
+    assert.ok(guard < press.indexOf('signBoardUnder('), 'before any arm is looked at');
   });
 
   it('a click on an arm goes through armWhenThere, which takes it at once only at the post', () => {

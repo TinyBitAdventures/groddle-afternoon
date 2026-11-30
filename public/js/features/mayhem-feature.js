@@ -28,7 +28,7 @@
  * screen's buttons [data-mayhem-end-again] and [data-mayhem-end-leave].
  */
 
-import { CROWNS_START_POINTS, CROWNS_STREET } from '../game-of-crowns.js?v=e32f35f5';
+import { CROWNS_START_POINTS, CROWNS_STREET } from '../game-of-crowns.js?v=44ed32e6';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import {
   MAYHEM_END,

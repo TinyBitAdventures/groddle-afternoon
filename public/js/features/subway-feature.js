@@ -45,7 +45,7 @@ import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SE
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=cd24d271';
 import { doorsFeature } from './doors-feature.js?v=725d7d32';
 import { createMapZoom } from '../map-zoom.js?v=4f0762b2';
-import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=418bd258';
+import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=bdc3528c';
 import { frameTexture, textureFromUrl } from '../textures.js?v=645f0344';
 import {
   CAR_FLOOR,
@@ -82,6 +82,8 @@ import {
   lineText,
   lineStarPoint,
   lineView,
+  messageParts,
+  messageText,
   nextStation,
   papersHint,
   payFare,
@@ -95,7 +97,7 @@ import {
   stationSpots,
   stepRide,
   ticketOffer,
-} from '../subway.js?v=e588cd7b';
+} from '../subway.js?v=3072975b';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
 
@@ -132,6 +134,24 @@ const here = (engine) => stationByTsid(engine.streetTsid);
 const inCar = (engine) => isCarTsid(engine.streetTsid);
 const artUrl = (piece) => `${SUBWAY_ART_BASE}${SUBWAY_ART[piece][0]}`;
 
+const escapeHtml = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** #839: a message (subway.js stationMessage) as DOM nodes, the station and its region in <b>. */
+function messageNodes(msg) {
+  return messageParts(msg).map((p) => {
+    if (typeof p === 'string') return document.createTextNode(p);
+    const b = document.createElement('b');
+    b.textContent = p.b;
+    return b;
+  });
+}
+
+/** The same as HTML for the activity log (escaped, the names in <b>). */
+const messageHtml = (msg) => messageParts(msg).map((p) => (typeof p === 'string' ? escapeHtml(p) : `<b>${escapeHtml(p.b)}</b>`)).join('');
+
+/** A small ticket (ours, #839) for the ticket buttons. */
+const TICKET_SVG = '<svg class="subway-ticket-icon" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true" focusable="false"><path d="M2 2h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".25"/><path d="M2 2h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 3.5v9" stroke="currentColor" stroke-width="1.3" stroke-dasharray="1.6 1.4"/></svg>';
+
 /* ------------------------------------------------------------------ */
 /* DOM: style, dialogs, announcements, the map                         */
 /* ------------------------------------------------------------------ */
@@ -154,6 +174,10 @@ function ensureStyle() {
 .subway-dialog-actions button { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-pill); padding: .45rem .95rem; cursor: pointer; background: var(--surface-sunken); color: var(--c-grey-29); }
 .subway-dialog-actions button.primary { background: var(--c-green-58); color: var(--text-inverse); }
 .subway-dialog-actions button:focus-visible { outline: 3px solid var(--c-gold-85); outline-offset: 2px; }
+/* #839 (ours): each ticket button in its line's colour (LINE_COLOURS), a ticket before the words. */
+.subway-dialog-actions button.subway-ticket { display: inline-flex; align-items: center; gap: var(--sp-3); background: var(--line-colour); color: var(--text-inverse); }
+.subway-dialog-actions button.subway-ticket:hover { filter: brightness(1.08); }
+.subway-ticket-icon { flex: none; }
 .subway-announce { position: absolute; left: 50%; top: 15%; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); z-index: calc(var(--z-notice) + 5);
   text-align: center; pointer-events: none; color: var(--text-inverse); font: 700 clamp(var(--fs-xl), 3.2vw, var(--fs-4xl))/var(--lh-tight) var(--font-ui);
   text-shadow: 0 0 3px var(--c-sand-35), 0 2px 4px color-mix(in srgb, var(--c-black) 65%, transparent), 1px 1px 0 var(--c-sand-35), -1px -1px 0 var(--c-sand-35), 1px -1px 0 var(--c-sand-35), -1px 1px 0 var(--c-sand-35); }
@@ -220,7 +244,7 @@ function ensureStyle() {
 .subway-line-stops .tag { font-size: var(--fs-xs); font-weight: 700; color: var(--line-colour); text-transform: uppercase; letter-spacing: .04em; }
 .subway-line-now { margin: .45rem 0 0; font-size: var(--fs-md); }
 .subway-line-next { margin: .2rem 0 0; color: var(--line-colour); }
-.subway-line-next b { display: block; font-size: var(--fs-lg); }
+.subway-line-next .subway-place { display: block; font-size: var(--fs-lg); }
 .subway-line-mine { margin: .45rem 0 0; font-size: var(--fs-md); }
 @media (max-width: 720px) { .subway-line-body { grid-template-columns: 1fr; } }
 `;
@@ -341,7 +365,7 @@ function openDialog(engine, opts, onChoice) {
   }
   for (const text of opts.paras || []) {
     const p = document.createElement('p');
-    p.textContent = text;
+    p.append(...messageNodes(text));
     card.appendChild(p);
   }
   if (opts.lines?.length) {
@@ -354,7 +378,7 @@ function openDialog(engine, opts, onChoice) {
       dot.style.background = LINE_COLOURS[line.direction];
       const b = document.createElement('b');
       b.textContent = line.name;
-      li.append(dot, b, ` Next Stop: ${line.next}`);
+      li.append(dot, b, ' Next Stop: ', ...messageNodes({ text: '{name}', name: line.next, hub: line.nextHub || '' }));
       ul.appendChild(li);
     }
     card.appendChild(ul);
@@ -367,6 +391,13 @@ function openDialog(engine, opts, onChoice) {
     btn.textContent = choice.label;
     btn.dataset.value = choice.value;
     if (choice.primary) btn.className = 'primary';
+    if (choice.line && LINE_COLOURS[choice.line]) {
+      btn.className = 'subway-ticket';
+      btn.style.setProperty('--line-colour', LINE_COLOURS[choice.line]);
+      btn.insertAdjacentHTML('afterbegin', TICKET_SVG);
+      btn.dataset.line = choice.line;
+    }
+    if (choice.title) btn.title = choice.title;
     btn.addEventListener('click', () => {
       closeDialog(engine);
       onChoice?.(choice.value);
@@ -390,19 +421,14 @@ function showAnnouncement(engine, msg, durationMs) {
   const el = document.createElement('div');
   el.id = 'subway-announce';
   el.className = 'subway-announce';
-  const text = typeof msg === 'string' ? { text: msg } : msg;
-  const [before, after = ''] = text.text.split('{name}');
-  el.append(before);
-  if (text.name) {
-    const b = document.createElement('b');
-    b.textContent = text.name;
-    el.append(b, after);
-  }
+  // #839: the station and its region picked out, here and in the activity log.
+  el.append(...messageNodes(msg));
   root().appendChild(el);
   announceTimer = Date.now() + durationMs;
-  const plain = text.text.replace('{name}', text.name || '');
+  const plain = messageText(msg);
   engine.setData('subwayAnnounce', plain);
-  engine.pushActivity?.(plain);
+  const html = messageHtml(msg);
+  engine.pushActivity?.(html.includes('<b>') ? { text: plain, html } : plain);
 }
 
 function clearAnnouncement() {
@@ -571,12 +597,12 @@ function drawLineMap(engine, { focus = null } = {}) {
   lineMap.star = lineMap.svg.querySelector('[data-star]');
   placeLineStar(engine, Date.now());
   bindSubwayMap(lineMap.svg, { onStop: (e, st) => chooseStop(engine, st.id) });
-  lineMap.now.textContent = view.moving ? lineText.between(view.at.name, view.next?.name || '') : lineText.at(view.at.name);
-  lineMap.next.replaceChildren(lineText.next);
-  const nb = document.createElement('b');
-  nb.textContent = view.next?.name || '';
-  lineMap.next.appendChild(nb);
-  lineMap.mine.textContent = view.chosen ? lineText.getOffAt(view.chosen.name, view.chosen.away) : lineText.pick;
+  lineMap.now.replaceChildren(...messageNodes(view.moving ? lineText.between(view.at, view.next || '') : lineText.at(view.at)));
+  const place = document.createElement('span');
+  place.className = 'subway-place';
+  if (view.next) place.append(...messageNodes({ text: '{name}', name: view.next.name, hub: view.next.hubName || '' }));
+  lineMap.next.replaceChildren(lineText.next, place);
+  lineMap.mine.replaceChildren(...(view.chosen ? messageNodes(lineText.getOffAt(view.chosen, view.chosen.away)) : [lineText.pick]));
   lineMap.list.replaceChildren(...view.stops.map((x) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -959,7 +985,7 @@ function getOffPrompt(engine, station) {
     id: 'get-off',
     // The stop you picked on the line map: the prompt says so (it asks at every stop, as the source did).
     kicker: chosenStop === station.id ? lineText.yourStop : CAR_LABEL_KICKER,
-    paras: [announce.getOff(station.name)],
+    paras: [announce.getOff(station)],
     choices: [{ label: TEXT.yes, value: 'yes', primary: true }, { label: TEXT.no, value: 'no' }],
     // #387: it pops up mid-ride, so it never takes the keyboard (a Space meant elsewhere pressed yes).
     // No answer keeps you riding, as the source's prompt timing out (inc_transit.js 378-392).
@@ -1033,7 +1059,7 @@ function runRide(engine, now) {
   for (const ev of stepRide(ride, now)) {
     if (ev.type === 'doors') {
       closeDialog(engine);
-      showAnnouncement(engine, announce.doorsClose(ev.next.name), 3000);
+      showAnnouncement(engine, announce.doorsClose(ev.next), 3000);
       engine.playSound('TRAIN_DEPARTS', { volume: 0.7 });
     } else if (ev.type === 'depart') {
       showAnnouncement(engine, announce.departing(), 2000);
@@ -1041,14 +1067,14 @@ function runRide(engine, now) {
       stopTravelSound();
       travelLoop = engine.playSoundLoop('TRAVELLING_TRAIN', { intervalMs: 1500, volume: 0.35 });
     } else if (ev.type === 'call') {
-      showAnnouncement(engine, announce.nextStop(ev.next.name), 3000);
+      showAnnouncement(engine, announce.nextStop(ev.next), 3000);
     } else if (ev.type === 'brakes') {
       stopTravelSound();
       engine.playSound('TRAIN_ARRIVES', { volume: 0.7 });
     } else if (ev.type === 'arrive') {
       setMoving(false);
       state = { ...state, stop: ev.station.id };
-      showAnnouncement(engine, announce.arrived(ev.station.name), 2000);
+      showAnnouncement(engine, announce.arrived(ev.station), 2000);
       getOffPrompt(engine, ev.station);
       engine.save();
     }

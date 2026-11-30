@@ -61,7 +61,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=f7d2dd8d';
-import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=e588cd7b';
+import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=3072975b';
 import { countItem } from '../inventory.js?v=3be7988a';
 import { hellFeature } from './hell-feature.js?v=89fee329';
 import { postReachY } from '../street-model.js?v=a9a05f9d';
@@ -92,7 +92,7 @@ import {
   startCut,
   subwayRides,
   tsidAliases,
-} from '../map-routes.js?v=1d3a9f36';
+} from '../map-routes.js?v=4fcd193b';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=d9b504f9';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
@@ -747,6 +747,8 @@ function ensureStyle() {
   max-width:min(300px,42%);padding:5px var(--sp-3) 5px var(--sp-4);border:1px solid var(--border-strong);border-radius:var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-xs);background:color-mix(in srgb, var(--surface-card) 94%, transparent);
   box-shadow:var(--shadow-2);color:var(--c-green-43);font:700 var(--fs-md)/var(--lh-snug) var(--font-ui);pointer-events:auto}
 .route-gps[hidden]{display:none}
+.route-gps.no-arrow{grid-template-columns:1fr auto}
+.route-gps.no-arrow .route-gps-arrow{display:none}
 @media (max-width:700px){.route-gps{top:46px;max-width:calc(100% - 20px)}}
 .route-gps-arrow{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--radius-round);background:${ROUTE_COLOR_CSS};box-shadow:inset 0 0 0 2px var(--c-gold-58);cursor:pointer}
 .route-gps-arrow:hover,.route-gps-arrow:focus-visible{box-shadow:inset 0 0 0 2px var(--c-gold-58),0 0 0 3px color-mix(in srgb, var(--c-yellow-93) 55%, transparent);outline:none}
@@ -847,8 +849,9 @@ function renderGps(engine, step) {
   g.next.hidden = !text.next;
   g.arrow.classList.toggle('arrived', text.arrived);
   g.arrow.innerHTML = text.arrived ? TICK_SVG : ARROW_SVG;
-  // #538: in the train nothing glows to walk to (its stop prompt asks), so no arrow.
-  g.arrow.style.visibility = text.offPath || text.noArrow ? 'hidden' : '';
+  // #538: in the train nothing glows to walk to (its stop prompt asks), so no arrow. #839: the pill drops
+  // the arrow's column too (no-arrow), so the words start at the left edge.
+  g.el.classList.toggle('no-arrow', Boolean(text.offPath || text.noArrow));
   const tip = text.arrived ? 'Close the route' : 'Walk to the next signpost';
   g.arrow.title = tip;
   g.arrow.setAttribute('aria-label', tip);

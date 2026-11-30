@@ -24,7 +24,9 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { hellFeature } from './hell-feature.js?v=89fee329';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
+import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=10923559';
+import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
+import { wallsScreen } from '../street-model.js?v=a9a05f9d';
 import {
   RUBE_CLASS,
   RUBE_FADE_MS,
@@ -65,9 +67,11 @@ const CLIPS = {
   offer_reject: { file: 'rube_offer_reject.webp', cols: 9, frames: 130, fps: 30, loop: false },
   fade_out: { file: 'rube_fade_out.webp', cols: 9, frames: 98, fps: 30, loop: false }, // OGA npc_rube fade_out: 98 cells (G276)
 };
-const WALK_SPEED = 60; // npc_walk_speed px/s
-const NEAR_PX = 100;
 const START_MOVING_MS = 8000;
+/** onPathing: how often a stopped Rube looks again for a walk to the player (ms). */
+const REPATH_MS = 1500;
+/** With no way over the walk graph to the player, the Rube comes round (the fallback) after this (ms). */
+const COME_ROUND_MS = 6000;
 
 let catalog = null;
 let catalogPromise = null;
@@ -176,13 +180,16 @@ function spawnRube(engine, { summoned = false, near = false } = {}) {
   if (rube || !engine.PIXI || !engine.player) return false;
   const { PIXI } = engine;
   const p = engine.player;
-  const worldW = engine.worldW || 2000;
-  // spawn_rube: a random x across the street on the player's platform level.
-  let x = near ? p.x + 260 : 80 + rng() * Math.max(1, worldW - 160);
-  if (!near && Math.abs(x - p.x) > 900) x = p.x + Math.sign(x - p.x) * (500 + rng() * 300);
-  x = Math.max(60, Math.min(worldW - 60, x));
-  // spawn_npc: the closest platform below the player's height, else above.
-  const ground = landingY(engine.platforms, x, p.y - 60) ?? walkSurfaceY(engine.platforms, x, p.y, { up: 400, down: 400 }) ?? p.y;
+  // spawn_rube / spawn_npc (inc_npcs.js 48-93): a floor the player can reach, or he does not come
+  // (and no notice goes out: the lure tries again in 5 s). #836: a random x with the player's own
+  // height as a fallback put him in walls and on floors he could never walk off.
+  const spot = rubeSpawnSpot(engine.platforms, engine.worldW || 2000, p, rng, { near, graph: navFor(engine) });
+  if (!spot) {
+    last = 'no-spot';
+    publish(engine);
+    return false;
+  }
+  const { x, y: ground } = spot;
   const spawnFrames = frames(engine, 'spawn_in');
   const spr = new PIXI.AnimatedSprite(spawnFrames);
   standOnFeet(spr);
@@ -212,6 +219,12 @@ function spawnRube(engine, { summoned = false, near = false } = {}) {
     stopSong: null,
     called: false,
     facing: 1,
+    stuckAt: 0,
+    repathAt: 0,
+    path: null,
+    seg: 1,
+    segT: 0,
+    goal: null,
   };
   const startSpawn = () => {
     if (!rube || rube.sprite !== spr || spr.destroyed) return;
@@ -269,6 +282,156 @@ function die(engine) {
   rube.phase = 'fading';
   setClip(engine, 'fade_out');
   rube.removeAt = Date.now() + RUBE_FADE_MS;
+}
+
+/* ------------------------------------------------------------ walk */
+
+/** The street's ladders for the walk graph (street-model.js wallsScreen: the climb zones). */
+const streetLadders = (engine) => (engine.street ? wallsScreen(engine.street) : []);
+/** The shared walk graph for this street (js/nav-graph.js, kept per street by rube-path.js). */
+const navFor = (engine) => rubeNav(engine.platforms || [], ladderCache(engine));
+let laddersFor = null;
+let ladders = [];
+function ladderCache(engine) {
+  if (laddersFor !== engine.platforms) {
+    laddersFor = engine.platforms;
+    ladders = streetLadders(engine);
+  }
+  return ladders;
+}
+
+/** He has arrived beside the player: stop, and call out the first time. */
+function arrive(engine) {
+  rube.phase = 'waiting';
+  rube.path = null;
+  rube.stuckAt = 0;
+  rube.repathAt = Date.now() + REPATH_MS;
+  setClip(engine, 'walk_end', () => rube?.phase === 'waiting' && setClip(engine, 'talk'));
+  if (!rube.called) {
+    rube.called = true;
+    engine.say?.(rube.target, RUBE_TEXT.hello(pcLabel(engine)), 20000);
+  }
+}
+
+/**
+ * pathToPlayer (npc_rube.js 596-616, apiFindPath): his steps from where he stands toward the
+ * player over the walk graph. False when no step brings him nearer.
+ */
+function planPath(engine) {
+  const spr = rube.sprite;
+  const p = engine.player;
+  const path = rubePath(navFor(engine), engine.platforms || [], { x: spr.x, y: spr.y }, p);
+  rube.path = path.length > 1 ? path : null;
+  rube.seg = 1;
+  rube.segT = 0;
+  rube.goal = { x: p.x, y: p.y };
+  return Boolean(rube.path);
+}
+
+/** Cut off from the player (no step nearer): he waits and looks again. */
+function getStuck(engine, now) {
+  rube.phase = 'stuck';
+  rube.path = null;
+  rube.stuckAt ||= now;
+  rube.repathAt = now + REPATH_MS;
+  setClip(engine, 'walk_end', () => rube?.phase === 'stuck' && setClip(engine, 'talk'));
+}
+
+/**
+ * One frame of his walk along the path: walking at npc_walk_speed, jumping up or across and dropping
+ * off ends as the Crowns stand-ins do (nav-graph.js navStepMs, navStepPoint), his walk clip all the
+ * way. onPathing: at the end of the path he calls out within 300 px of the player, else paths again;
+ * a player who moves on is followed from the next step.
+ */
+function walkTick(engine, dtMs, now) {
+  const spr = rube.sprite;
+  const p = engine.player;
+  // Never mid-step (in the air on a jump or a drop).
+  if ((!rube.path || rube.segT === 0) && rubeBeside(engine.platforms || [], { x: spr.x, y: spr.y }, p)) return arrive(engine);
+  if (!rube.path && !planPath(engine)) {
+    if (Math.hypot(p.x - spr.x, p.y - spr.y) <= RUBE_OFFER_RANGE_PX) return arrive(engine);
+    return getStuck(engine, now);
+  }
+  let left = dtMs;
+  while (left > 0 && rube.path && rube.seg < rube.path.length) {
+    const A = rube.path[rube.seg - 1];
+    const B = rube.path[rube.seg];
+    const dur = navStepMs(A, B, RUBE_PACE);
+    const take = Math.min(left, dur - rube.segT);
+    rube.segT += take;
+    left -= take;
+    const at = navStepPoint(A, B, rube.segT / dur);
+    spr.x = at.x;
+    spr.y = at.y;
+    if (B.x !== A.x) rube.facing = B.x < A.x ? -1 : 1;
+    if (rube.segT < dur) break;
+    rube.seg += 1;
+    rube.segT = 0;
+    // A step done: the player moved on (120 px from where he aimed), or he is beside them now.
+    if (rubeBeside(engine.platforms || [], { x: spr.x, y: spr.y }, p)) return arrive(engine);
+    if (Math.hypot(p.x - rube.goal.x, p.y - rube.goal.y) > 120 && now >= rube.repathAt) {
+      rube.repathAt = now + REPATH_MS;
+      planPath(engine);
+    }
+  }
+  if (rube.path && rube.seg >= rube.path.length) {
+    rube.path = null;
+    if (Math.hypot(p.x - spr.x, p.y - spr.y) <= RUBE_OFFER_RANGE_PX) return arrive(engine);
+    if (!planPath(engine)) getStuck(engine, now);
+  }
+}
+
+/**
+ * onPathing / pathToPlayer (npc_rube.js 548-616): a stopped Rube paths to the player again once
+ * the player is out of offer range; one cut off from the player (no step nearer) goes when a way
+ * opens, and after COME_ROUND_MS with none comes round (fades and steps in again on a floor that
+ * leads to the player). Never while the trade window is open or the deal is done.
+ */
+function repath(engine, now) {
+  rube.repathAt = now + REPATH_MS;
+  if (modal?.open || rube.visit.done) return;
+  const spr = rube.sprite;
+  const p = engine.player;
+  const dist = Math.hypot(p.x - spr.x, p.y - spr.y);
+  if (rube.phase === 'stuck' && (dist <= RUBE_OFFER_RANGE_PX || rubeBeside(engine.platforms || [], { x: spr.x, y: spr.y }, p))) return arrive(engine);
+  if (rube.phase === 'waiting' && dist <= RUBE_OFFER_RANGE_PX) return;
+  if (planPath(engine)) {
+    rube.phase = 'walk';
+    rube.stuckAt = 0;
+    setClip(engine, 'walk');
+    return;
+  }
+  if (rube.phase === 'waiting') return getStuck(engine, now);
+  if (now - rube.stuckAt >= COME_ROUND_MS) comeRound(engine);
+}
+
+/**
+ * The fallback when no way leads to the player: fades out where he stands and steps in again on a
+ * floor that does (none: he waits on).
+ * Ours: Glitch's server path finder had no such case to handle; the walk graph has one-way drops,
+ * so a Rube on a floor below with no way up steps in again near you instead.
+ */
+function comeRound(engine) {
+  const spot = rubeSpawnSpot(engine.platforms, engine.worldW || 2000, engine.player, rng, { graph: navFor(engine) });
+  if (!spot) return;
+  const spr = rube.sprite;
+  rube.phase = 'coming_round';
+  rube.path = null;
+  last = 'come-round';
+  setClip(engine, 'fade_out', () => {
+    if (!rube || rube.sprite !== spr || rube.phase !== 'coming_round') return;
+    spr.x = spot.x;
+    spr.y = spot.y;
+    rube.phase = 'spawn_in';
+    rube.spawnedAt = Date.now();
+    rube.stuckAt = 0;
+    setClip(engine, 'spawn_in', () => {
+      if (rube?.phase === 'spawn_in') {
+        rube.phase = 'walk';
+        setClip(engine, 'walk');
+      }
+    });
+  });
 }
 
 /* ------------------------------------------------------------ trade UI */
@@ -383,6 +546,13 @@ function talk(engine) {
   if (!rube) return;
   const p = engine.player;
   if (p) rube.facing = p.x < rube.sprite.x ? -1 : 1;
+  // onPlayerCollision / makeOffer: he stops moving to make his offer.
+  if (rube.phase === 'walk' || rube.phase === 'stuck' || rube.phase === 'coming_round') {
+    rube.phase = 'waiting';
+    rube.path = null;
+    rube.stuckAt = 0;
+    rube.repathAt = Date.now() + REPATH_MS;
+  }
   const res = rubeTalk(rube.visit, offerCtx(engine), rng);
   last = res.text;
   if (res.ok) {
@@ -529,23 +699,8 @@ export const rubeFeature = {
       rube.phase = 'walk';
       setClip(engine, 'walk');
     }
-    if (rube.phase === 'walk' && p) {
-      const dx = p.x - spr.x;
-      const nx = spr.x + Math.sign(dx) * WALK_SPEED * (dtMs / 1000);
-      const ny = walkSurfaceY(engine.platforms, nx, spr.y, { up: 46, down: 80 });
-      if (Math.abs(dx) > NEAR_PX && ny != null) {
-        rube.facing = Math.sign(dx);
-        spr.x = nx;
-        spr.y = ny;
-      } else {
-        rube.phase = 'waiting';
-        setClip(engine, 'walk_end', () => rube?.phase === 'waiting' && setClip(engine, 'talk'));
-        if (!rube.called) {
-          rube.called = true;
-          engine.say?.(rube.target, RUBE_TEXT.hello(pcLabel(engine)), 20000);
-        }
-      }
-    }
+    if (rube.phase === 'walk' && p) walkTick(engine, dtMs, now);
+    else if ((rube.phase === 'waiting' || rube.phase === 'stuck') && p && now >= rube.repathAt) repath(engine, now);
     // The sheets face right (as Tiny Speck drew him); flip when he walks or looks left.
     spr.scale.x = rube.facing > 0 ? 1 : -1;
   },

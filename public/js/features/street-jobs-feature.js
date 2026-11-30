@@ -119,7 +119,7 @@ import {
   percentCompleteText,
   jobRewardsText,
 } from '../street-jobs.js?v=f7d2dd8d';
-import { gateTerms } from '../subway.js?v=e588cd7b';
+import { gateTerms } from '../subway.js?v=3072975b';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=f5af8789';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';
@@ -162,7 +162,7 @@ import { hallStreetOf } from '../group-hall-street.js?v=fa1921ad';
 import { enterHall, enterVerb } from './group-hall-street-feature.js?v=59e2a499';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=3f13f155';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { SIGN_ARMS } from '../map-routes.js?v=1d3a9f36';
+import { SIGN_ARMS } from '../map-routes.js?v=4fcd193b';
 import { TELEPORTERS } from '../hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d13046ef';

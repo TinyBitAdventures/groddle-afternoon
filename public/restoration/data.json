@@ -2801,9 +2801,34 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4466,
+  "commits": 4473,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The Rube walks, jumps and drops across floors to reach you"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Make an ingredient straight from the recipe that needs it"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "Subway stops name their region, and the ticket buttons wear their line's colour"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The Rube only says he is here once he stands where he can walk to you"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Fertilidust Lite grows the tree beside you on stacked shelves"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2886,6 +2911,6 @@
    }
   ]
  },
- "tests": 1664,
+ "tests": 1668,
  "generatedAt": "2026-11-30"
 }

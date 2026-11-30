@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a97f1a89';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ea7aad42';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e3389099';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=16b5c9ba';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -146,7 +146,7 @@ import {
   travelToGregarious,
 } from './js/legalize-it.js?v=992c6176';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
-import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=e588cd7b';
+import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=2367cc87';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
@@ -553,8 +553,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=e2a796a6';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=e2a796a6';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=998dc2d6';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=998dc2d6';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -688,6 +688,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=ee0054bd';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=f65b8244';
+import { backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=fb01e9e8';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=e0808045';
@@ -729,7 +730,7 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=a3d9cfe8';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenStyle, plotPieces } from './js/garden-view.js?v=04fe8467';
 import { nearestPlotIndex } from './js/garden-view.js?v=04fe8467';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats } from './js/pick.js?v=a43f94f8';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=a43f94f8';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -973,7 +974,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=e2a796a6';
+} from './js/animals.js?v=998dc2d6';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1018,7 +1019,7 @@ import {
 } from './js/shrines.js?v=83f8785b';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=adf2ba15';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
-import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=b1bafb71';
+import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=20c31ce0';
 import {
   GAMESHOW_TICKET_ID,
   applySpinningWheelReward,
@@ -1093,9 +1094,9 @@ import {
 } from './js/map-graph.js?v=803cc6cd';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
-import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=418bd258';
+import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=bdc3528c';
 // MAPLOAD: a region's painting fetched ahead of the click, its thumb in its place while it loads.
-import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=6b89ad47';
+import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=259f2cac';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=f854d1dd';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { createMapZoom } from './js/map-zoom.js?v=4f0762b2';
@@ -1118,7 +1119,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=4a0c3b0d';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=19ba2b6a';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=898f16ab';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=bd141727';
@@ -1184,7 +1185,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=630a48a2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e8c1da8a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=9ab41fd0';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b3ffb74a';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=b9b64ddc';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -3438,6 +3439,12 @@ let makeKnownOnly = false;
 let makeStation = null;
 /** @type {string|null} recipe key for make detail */
 let makeSelected = null;
+/**
+ * #833: the recipes you came from by an ingredient's Make, oldest first ({ key, view, tool, query, qty }),
+ * as MakingDialog.as kept a details pane for each (startWithRecipeId, onRecipeClick). Back and the
+ * finished pane's "Back to making ..." return to the last one; a recipe opened any other way starts over.
+ */
+let makeStack = [];
 const ACHIEVEMENT_PAGE_SIZE = 40;
 const achievementBrowser = {
   status: 'all',
@@ -6400,6 +6407,7 @@ function renderPackPopover(classTsid, anchor = null) {
     closePackPopover();
     openMakePanel(null, { tool: slot.isTool ? classTsid : recipeTarget.tool });
     if (!slot.isTool && recipeTarget) {
+      makeStack = [];
       makeSelected = recipeTarget.key;
       makeQty = 1;
       renderMakePanel();
@@ -29130,6 +29138,26 @@ function signViewsHere() {
 }
 
 /**
+ * #836 (review): the thing drawn in front of a signpost arm with its art under the point, or null.
+ * Glitch's mouse took the front-most thing under it, so the Rube standing before Hauki Seeks Manor's
+ * lift takes a click on his upper body instead of the lift (js/pick.js pickExplain: solid art only).
+ */
+function thingInFrontOfBoard(signBoard, sx, sy) {
+  const view = signBoard?.view;
+  if (!view?.parent) return null;
+  const at = drawPath(view);
+  const hit = pickExplain(interactables, sx, sy, { PIXI, layer: entityLayer })
+    .find((u) => u.solid === true && u.t.sprite?.parent && drawOrderCompare(drawPath(u.t.sprite), at) > 0);
+  return hit?.t || null;
+}
+
+/** The signpost arm a pointer at (sx, sy) takes: none while a thing is drawn in front of it there. */
+function signBoardUnder(sx, sy, fallback = null) {
+  const board = signpostBoardAt(signViewsHere(), sx, sy) || (fallback ? fallback() : null);
+  return board && thingInFrontOfBoard(board, sx, sy) ? null : board;
+}
+
+/**
  * FRIENDPOST: the scene post the avatar stands at (the street posts' 140 px), its views' arms
  * together, numbered from the top (Back to Ur 1, the friends 2 on), as one post.
  */
@@ -29232,7 +29260,7 @@ function worldRightClick(e) {
     const bounds = app.canvas.getBoundingClientRect();
     const sx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
     const sy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
-    signBoard = signpostBoardAt(signViewsHere(), sx, sy);
+    signBoard = signBoardUnder(sx, sy);
     best = signBoard ? null : pickInteractableAt(sx, sy);
   }
   const outOfReach = Boolean(best && behindFloorFromPlayer(best) && !walkOverReaches(best));
@@ -32746,6 +32774,7 @@ function showMakeResult(result, key) {
 
   // G193: a pack machine hands its output over: ready, collectOpen, collectClose (js/machine-art.js).
   const machineArt = machineArtHtml(RECIPE_CATALOG[key]?.tool, { className: 'mr-machine' });
+  const parentKey = makeStack.length ? makeStack[makeStack.length - 1].key : null;
   const outIcon = manyOut
     ? `<div class="make-detail-icon make-detail-outs">${recipeOutputsHtml(gotRows)}</div>`
     : `<div class="make-detail-icon"><img src="${itemIconUrl(outId)}" alt=""/></div>`;
@@ -32763,14 +32792,19 @@ function showMakeResult(result, key) {
     </div>
     <p class="mr-used">You used</p>
     <div class="mr-used-list">${usedHtml || '<span class="mr-used">—</span>'}</div>
-    <div class="mr-actions">
+    <div class="mr-actions">${parentKey
+      // #833 MakingDialog.as 380-388: made for another recipe: one way on, back to it (no Make more).
+      ? `
+      <button type="button" class="btn-glitch-primary" data-mr-parent>${escapeHtml(backToMakingLabel(recipeOutputPlural(parentKey)))}</button>`
+      : `
       <button type="button" class="btn-glitch-primary" data-mr-more ${result.canMakeMore ? '' : 'disabled'}>
         Make more ${escapeHtml(result.recipeName)}
       </button>
-      <button type="button" class="btn-glitch-primary" data-mr-done>Done</button>
+      <button type="button" class="btn-glitch-primary" data-mr-done>Done</button>`}
     </div>`;
 
   playMachineHandOver(resEl.querySelector('[data-machine-art]'));
+  resEl.querySelector('[data-mr-parent]')?.addEventListener('click', (e) => makeBackToParent(e));
   resEl.querySelector('[data-mr-done]')?.addEventListener('click', () => {
     clearMakeFeedback();
     closeMakePanel();
@@ -32846,6 +32880,7 @@ function openMakeTool(toolId, event = null) {
   makeSearchQuery = '';
   makeKnownOnly = false;
   makeSelected = null;
+  makeStack = [];
   makeQty = 1;
   renderMakePanel();
   setMakeScroll(0);
@@ -32859,6 +32894,7 @@ function showMakeTools(event = null, { keepSearch = false } = {}) {
   const from = makeToolFilter;
   makeView = 'tools';
   makeSelected = null;
+  makeStack = [];
   makeQty = 1;
   if (!keepSearch) makeSearchQuery = '';
   renderMakePanel();
@@ -32874,11 +32910,100 @@ function makeStepBack() {
   return true;
 }
 
+/**
+ * #833 MakingComponentUI.as onMakeClick, MakingDialog.as startWithRecipeId / onRecipeClick: an
+ * ingredient's Make opens its recipe over this one, on its own tool's screen when another tool you
+ * carry makes it. Back (and the finished pane's "Back to making ...") returns here.
+ */
+function makeIngredient(subKey, event = null) {
+  const sub = RECIPE_CATALOG[subKey];
+  if (!sub || !makeSelected || activeCraftSession || testTubePanel.busy()) return;
+  makeStack.push({ key: makeSelected, view: makeView, tool: makeToolFilter, query: makeSearchQuery, qty: makeQty });
+  const tool = recipeToolFor(sub.tool);
+  if (tool && tool !== makeToolFilter && TOOL_CATALOG[tool]) {
+    makeView = 'tool';
+    makeToolFilter = tool;
+    makeSearchQuery = '';
+  }
+  clearMakeFeedback();
+  makeSelected = subKey;
+  makeQty = 1;
+  renderMakePanel();
+  setMakeScroll(0);
+  makeKeyFocus(event, '[data-make-go]:not(:disabled)');
+  if (event?.detail === 0 && !document.querySelector('#make-panel [data-make-go]:not(:disabled)')) makeKeyFocus(event, '#make-tools-back');
+}
+
+/** #833: back to the recipe the open one was made for, on its tool's screen, with its count. */
+function makeBackToParent(event = null) {
+  const back = makeStack.pop();
+  if (!back) return;
+  const from = makeSelected;
+  makeView = back.view;
+  makeToolFilter = back.tool;
+  makeSearchQuery = back.query || '';
+  makeSelected = back.key;
+  makeQty = back.qty || 1;
+  clearMakeFeedback();
+  renderMakePanel();
+  setMakeScroll(0);
+  makeKeyFocus(event, `[data-make-ingredient-make="${from}"]`);
+  if (event?.detail === 0 && !document.querySelector(`#make-panel [data-make-ingredient-make="${from}"]`)) makeKeyFocus(event, '[data-make-go]:not(:disabled)');
+}
+
+/** #833: the plural name of what a recipe makes (MakingDetailsUI recipe.outputs[0], label_plural). */
+function recipeOutputPlural(key) {
+  const cls = recipeOutputRows(RECIPE_CATALOG[key])[0]?.classTsid;
+  return cls ? pluralName(ITEM_CATALOG[cls], cls) : RECIPE_CATALOG[key]?.name || '';
+}
+
+/** #833 MakingComponentUI: one ingredient row: icon, its name (Get Info), what you carry, and its Make or the reason not. */
+function makeIngredientRowHtml(recipe, input, recipeOpts) {
+  const have = recipeInputHave(inv, input, recipeOpts(recipe).toolState);
+  const lab = recipeInputLabel(recipe, input);
+  const hv = haveLine(have, input.qty);
+  const skip = [...makeStack.map((e) => e.key), makeSelected];
+  const candidates = ingredientRecipes(input.classTsid, RECIPE_CATALOG, skip).filter((c) => c.recipe.tool);
+  const sub = pickIngredientRecipe(candidates, (r) => canCraft(inv, r, recipeOpts(r)));
+  let side = '';
+  if (sub) {
+    const act = ingredientAction(sub.check, {
+      have: countItem(inv, input.classTsid),
+      toolLabel: (id) => TOOL_CATALOG[id]?.label || ITEM_CATALOG[id]?.label || id,
+      skillName: makeSkillName,
+    });
+    const toolIcon = `<img class="make-ing-tool" src="${escapeHtml(itemIconUrl(sub.recipe.tool))}" alt="" width="26" height="26" title="${escapeHtml(TOOL_CATALOG[sub.recipe.tool]?.label || sub.recipe.tool)}"/>`;
+    if (act.make) {
+      side = `<span class="make-ing-side"><button type="button" class="make-ing-make" data-make-ingredient-make="${escapeHtml(sub.key)}" aria-label="${escapeHtml(`${act.make}: ${sub.recipe.name}`)}">${escapeHtml(act.make)}</button>${toolIcon}</span>`;
+    } else {
+      const words = act.reason.map((part) => {
+        if (typeof part === 'string') return escapeHtml(part);
+        if (part.item) return `<button type="button" class="make-why-link" data-item-info-open="${escapeHtml(part.item)}">${escapeHtml(part.text)}</button>`;
+        if (part.skill) return `<button type="button" class="make-why-link" data-make-ingredient-skill="${escapeHtml(part.skill)}">${escapeHtml(part.text)}</button>`;
+        return '';
+      }).join('');
+      side = `<span class="make-ing-side"><span class="make-ing-why" data-make-ingredient-why>${words}</span>${toolIcon}</span>`;
+    }
+  }
+  // MakingComponentUI 64-82: the name is a button that opens Get Info, the making_info mark beside it.
+  return `<div class="make-ingredient${hv.short ? ' is-short' : ''}" data-make-ingredient="${escapeHtml(input.classTsid)}">
+    ${makeRowIconHtml(input.classTsid)}
+    <span class="make-ing-text"><button type="button" class="make-ing-name" data-item-info-open="${escapeHtml(input.classTsid)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"><strong>${escapeHtml(`${input.qty} ${lab}`)}</strong><img src="${ITEM_INFO_ART.making_info}" alt="" width="13" height="13"/></button>
+    <span class="make-ing-have">${escapeHtml(hv.text)}</span></span>
+    ${side}
+  </div>`;
+}
+
 /** The pill over the panel (#make-tools-back) and Backspace: a recipe or its result back to the list, where it was; else the tools. */
 function makeNavBack(event = null) {
   if (activeCraftSession || testTubePanel.busy()) return;
   if (testTubePanel.isOpen()) {
     testTubePanel.back();
+    return;
+  }
+  // #833: an ingredient's recipe (or what it made) goes back to the recipe it was made for (MakingDialog.as onBackClick, onDoneClick).
+  if (makeSelected && makeStack.length) {
+    makeBackToParent(event);
     return;
   }
   if (makeSelected) {
@@ -33024,10 +33149,12 @@ function renderMakePanel() {
   if (backEl) {
     backEl.disabled = false;
     backEl.hidden = !inTool && !makeSelected;
+    // #833: an ingredient's recipe goes back to the recipe it is for, named.
+    const parent = makeSelected && makeStack.length ? RECIPE_CATALOG[makeStack[makeStack.length - 1].key] : null;
     // Where it goes: the tool's list, a search's results, or (a recipe opened from the pack) the tools.
-    const to = makeSelected && inTool ? toolLabel : makeSelected && query ? 'Recipes' : 'Tools';
+    const to = parent ? parent.name : makeSelected && inTool ? toolLabel : makeSelected && query ? 'Recipes' : 'Tools';
     backEl.innerHTML = `<span aria-hidden="true">←</span> ${escapeHtml(to)}`;
-    backEl.setAttribute('aria-label', `Back to ${to === 'Tools' ? 'the tools' : to === 'Recipes' ? 'the recipes' : `the ${to} recipes`} (Backspace)`);
+    backEl.setAttribute('aria-label', parent ? `Back to making ${to} (Backspace)` : `Back to ${to === 'Tools' ? 'the tools' : to === 'Recipes' ? 'the recipes' : `the ${to} recipes`} (Backspace)`);
   }
 
   syncMakePanelIcon();
@@ -33151,13 +33278,10 @@ function renderMakePanel() {
         return Math.max(0, m);
       })();
       makeQty = Math.max(1, Math.min(makeQty, Math.max(1, maxMake || 1)));
-      const inputsHtml = (recipe.inputs || [])
-        .map((i) => {
-          const have = recipeInputHave(inv, i, recipeOpts(recipe).toolState);
-          const lab = recipeInputLabel(recipe, i);
-          return `<div class="q-req">${makeRowIconHtml(i.classTsid)} <strong>${i.qty} ${lab}</strong> · you have ${have}</div>`;
-        })
-        .join('');
+      // #833: each ingredient as Glitch's MakingComponentUI drew it (Get Info, Make or why not).
+      const inputsHtml = (recipe.inputs || []).map((i) => makeIngredientRowHtml(recipe, i, recipeOpts)).join('');
+      // MakingDialog.as onRecipeClick: "Making Buns for Sammiches" under the title.
+      const forLine = makeStack.length ? makingForLine(recipeOutputPlural(key), recipeOutputPlural(makeStack[makeStack.length - 1].key)) : '';
       // #365: how many of the product you already carry, as the ingredient lines say it.
       const haveHtml = productHaveRows(outRows, (cls) => countItem(inv, cls), (cls) => ITEM_CATALOG[cls]?.label || cls)
         .map((h) => `<div class="q-req" data-make-have="${escapeHtml(h.classTsid)}">${makeRowIconHtml(h.classTsid)} <strong>${escapeHtml(h.name)}</strong> · you have ${h.have}</div>`)
@@ -33170,13 +33294,14 @@ function renderMakePanel() {
         ${outId ? itemInfoButtonHtml(outId, 'make-detail-info') : ''}
         <div class="make-detail-body">
           <h3>${recipe.name}</h3>
+          ${forLine ? `<p class="make-for" data-make-for>${escapeHtml(forLine)}</p>` : ''}
           ${haveHtml}
           ${makesLine ? `<p class="make-outs-line" data-make-outs>${escapeHtml(makesLine)}</p>` : ''}
           ${blockedLine ? `<p class="make-why" data-make-why>${recipeBlockedHtml(blockedLine, check, { achievementName: makeAchievementName, skillName: makeSkillName, escape: escapeHtml })}</p>` : ''}
           <p>${blockedLine ? '' : `You can make up to ${maxMake}. `}Uses ${recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades)} energy each.</p>
           ${fuelOne ? `<p class="make-fuel${fuelAt(makeQty).short ? ' is-short' : ''}" data-make-fuel>${escapeHtml(fuelAt(makeQty).text)}</p>` : ''}
           ${makingSkillAdjustments(recipe, skillState.learned).note ? `<p class="make-skill-note">${makingSkillAdjustments(recipe, skillState.learned).note}</p>` : ''}
-          ${inputsHtml}
+          <div class="make-ingredients" data-make-ingredients>${inputsHtml}</div>
           <div class="qty-row">
             <button type="button" data-mq="-">−</button>
             <input type="number" min="1" max="${Math.max(1, maxMake)}" value="${makeQty}" data-mq-val />
@@ -33202,6 +33327,9 @@ function renderMakePanel() {
       detail.querySelector('[data-make-achievement]')?.addEventListener('click', (e) => openAchievementCard(e.currentTarget.dataset.makeAchievement));
       // inc_making.js 1708 skills_linkify: the skill opens in the Skills panel, focused on it.
       detail.querySelector('[data-make-skill]')?.addEventListener('click', (e) => engine.openSkillTree(e.currentTarget.dataset.makeSkill));
+      // #833: an ingredient's Make opens its recipe; its skill opens in the Skills panel.
+      for (const btn of detail.querySelectorAll('[data-make-ingredient-make]')) btn.addEventListener('click', (e) => makeIngredient(e.currentTarget.dataset.makeIngredientMake, e));
+      for (const btn of detail.querySelectorAll('[data-make-ingredient-skill]')) btn.addEventListener('click', (e) => engine.openSkillTree(e.currentTarget.dataset.makeIngredientSkill));
       detail.querySelector('[data-mq="-"]')?.addEventListener('click', () => applyQty(makeQty - 1));
       detail.querySelector('[data-mq="+"]')?.addEventListener('click', () => applyQty(makeQty + 1));
       detail.querySelector('[data-mq="max"]')?.addEventListener('click', () => applyQty(maxMake || 1));
@@ -33296,6 +33424,7 @@ function renderMakePanel() {
     tile.addEventListener('click', (event) => {
       // G554: the recipe opens at its top, with Back in view, and Back returns to this place in the list.
       makeListScroll = makeScroller()?.scrollTop || 0;
+      makeStack = [];
       makeSelected = key;
       makeQty = 1;
       renderMakePanel();
@@ -33352,6 +33481,7 @@ function openMakePanel(station = null, { tool = null } = {}) {
   closeBuffsPanel();
   closeVendor();
   makeSelected = null;
+  makeStack = [];
   makeQty = 1;
   clearMakeFeedback();
   const panel = document.getElementById('make-panel');
@@ -37513,12 +37643,14 @@ async function main() {
   document.getElementById('make-search')?.addEventListener('input', (event) => {
     makeSearchQuery = event.target.value || '';
     makeSelected = null;
+    makeStack = [];
     renderMakePanel();
   });
   document.getElementById('make-canmake')?.addEventListener('change', (event) => {
     makeCanMakeOnly = Boolean(event.target.checked);
     makeKnownOnly = false;
     makeSelected = null;
+    makeStack = [];
     renderMakePanel();
   });
   // A checkbox is no text box: Esc on it closes Make, as Esc anywhere in the sheet does.
@@ -37645,7 +37777,7 @@ async function main() {
     const bounds = app.canvas.getBoundingClientRect();
     const wx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
     const wy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
-    const signBoard = signpostBoardAt(signViewsHere(), wx, wy);
+    const signBoard = signBoardUnder(wx, wy);
     // A held post keeps its lit arm under a passing pointer (a click on an arm still goes).
     if (!signpostFocus) setSignpostBoardHover(signBoard);
     if (signBoard) {
@@ -37696,8 +37828,7 @@ async function main() {
     // Each road-name board owns its own hover/click target; the post and the
     // other destination arms are deliberately inert for this click.
     // SIGNTAP (phone): a finger is wider than a pointer, so an arm takes a tap a little outside its board.
-    const signBoard = signpostBoardAt(signViewsHere(), sx, sy)
-      || (TOUCH_PHONE && e.pointerType === 'touch' ? touchSignBoard(sx, sy) : null);
+    const signBoard = signBoardUnder(sx, sy, TOUCH_PHONE && e.pointerType === 'touch' ? () => touchSignBoard(sx, sy) : null);
     // FRIENDPOST: a scene post's arm (the home street's signpost) runs its own verb.
     if (signBoard?.board?.scene) {
       takeSceneArm(signBoard);

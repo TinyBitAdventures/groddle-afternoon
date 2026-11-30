@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STATIONS, createRide, lineText, lineView, nextStation, rideTiming, stepRide } from '../public/js/subway.js?v=e588cd7b';
+import { STATIONS, createRide, lineText, lineView, messageText, nextStation, rideTiming, stepRide } from '../public/js/subway.js?v=3072975b';
 import { applyTrain } from '../public/js/subway-mp.js?v=ffd57d82';
 
 const root = join(import.meta.dirname, '..');
@@ -48,8 +48,9 @@ describe('lineView: the line being ridden', () => {
     assert.equal(v.moving, true);
     assert.equal(v.at.id, 3);
     assert.equal(v.stops.at(-1).away, STATIONS.length);
-    assert.deepEqual(v.chosen, { id: third.id, name: third.name, away: 3 });
-    assert.equal(lineText.getOffAt(v.chosen.name, v.chosen.away), `You get off at ${third.name}, 3 stops from here.`);
+    assert.deepEqual(v.chosen, { id: third.id, name: third.name, hubName: third.hubName, away: 3 });
+    // #839: the stop with its region.
+    assert.equal(messageText(lineText.getOffAt(v.chosen, v.chosen.away)), `You get off at ${third.name} in ${third.hubName}, 3 stops from here.`);
     stepRide(ride, ride.arriveAt + 1);
     v = lineView(ride, third.id);
     assert.equal(v.at.id, nextStation(3, 'forwards').id);
@@ -69,9 +70,9 @@ describe('lineView: the line being ridden', () => {
   });
 
   it('player copy: plain words, no em dashes', () => {
-    const copy = [lineText.title('Red Line'), lineText.at('X'), lineText.between('X', 'Y'), lineText.next, lineText.pick, lineText.getOffAt('X', 0), lineText.getOffAt('X', 1), lineText.yourStop, lineText.mark('X'), lineText.unmark];
+    const copy = [lineText.title('Red Line'), lineText.at('X'), lineText.between('X', 'Y'), lineText.next, lineText.pick, lineText.getOffAt('X', 0), lineText.getOffAt('X', 1), lineText.yourStop, lineText.mark('X'), lineText.unmark].map(messageText);
     for (const c of copy) assert.doesNotMatch(c, /—|Glitch/);
-    assert.equal(lineText.getOffAt('X', 1), 'You get off at X, 1 stop from here.');
+    assert.equal(messageText(lineText.getOffAt('X', 1)), 'You get off at X, 1 stop from here.');
   });
 });
 

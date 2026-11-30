@@ -688,6 +688,9 @@
      "file": "public/js/game-of-crowns.js"
     },
     {
+     "file": "public/js/nav-graph.js"
+    },
+    {
      "file": "public/js/features/races-feature.js"
     },
     {
@@ -8393,6 +8396,64 @@
    "rows": [
     "G800"
    ]
+  },
+  {
+   "id": "rube-comes-round",
+   "title": "When no way over the floors leads to you, the Rube fades out and steps in again on a floor that does",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/rube-feature.js",
+     "symbol": "comeRound"
+    }
+   ],
+   "why": "Glitch's Rube found his way to the player with the server's path finder (npc_rube.js pathToPlayer, apiFindPath). The remake's Rube walks the walk graph Game of Crowns' stand-ins run (js/nav-graph.js: walking, jumping up or across, dropping off ends, climbing ladders), so he walks round to you as Glitch's did. The graph's drops are one way, so a player who moves to a floor he has no way up to would leave him waiting for good: only then, after 6 s, he fades out (his fade_out clip) and spawns in (spawn_in) on a floor that leads to the player. Glitch had no such fallback.",
+   "ruling": "Coordinator for Austin (2026-11-30): walk round over the Crowns graph, fade only as the fallback when no route exists; no ruling on the fallback yet",
+   "rows": []
+  },
+  {
+   "id": "subway-station-regions",
+   "title": "Subway stations named with their region, both in bold (\"The next stop is Mallos Means in Bortola\")",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/subway.js",
+     "symbol": "stationMessage"
+    },
+    {
+     "file": "public/js/features/subway-feature.js",
+     "symbol": "messageNodes"
+    },
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "inRegion"
+    }
+   ],
+   "why": "Glitch named only the station (inc_transit.js transit_make_announcement, the Get off prompt). Ours: the announcements, their activity log line, the Get off train? prompt, the ticket window's Next Stop lines, the line map's footer and the GPS pill's Next line add the station's region (subway-line.js hubName), the station and region in bold where the words can be bold (the GPS pill stays plain and short).",
+   "ruling": "Austin's /groddle-check direction 2026-11-30 (player request #839)",
+   "rows": []
+  },
+  {
+   "id": "subway-ticket-buttons",
+   "title": "Ticket buttons \"Red Line (50₡)\" and \"Blue Line (50₡)\" in their line's colour, with a small ticket",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/subway.js",
+     "symbol": "ticketOffer"
+    },
+    {
+     "file": "public/js/features/subway-feature.js",
+     "symbol": "TICKET_SVG"
+    }
+   ],
+   "why": "Glitch's gate offered plain buttons naming the line (subway_gate.js). Ours: each button in its line's colour (LINE_COLOURS, the --subway-red and --subway-blue tokens) with cream words over 4.5:1, a small inline ticket drawn for it, the fare as every price is written (priceText), and the line's next stop in the button's title.",
+   "ruling": "Austin's /groddle-check direction 2026-11-30 (player request #839)",
+   "noCompare": "A button colour and a small ticket glyph in the ticket window; Tiny Speck drew no such button to set beside it.",
+   "rows": []
   }
  ]
 }

@@ -21,8 +21,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SIGN_FIRST_ARM_Y, SIGN_SCALE, addSignBoard, setSignpostHover, setSignpostKeys, signpostBoardAt } from '../public/js/street-render.js?v=77db05ac';
-import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=cdc6ddf5';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=1e6dba6e';
+import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=cd1e967d';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=8dda5278';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
@@ -124,7 +124,7 @@ describe('FRIENDPOST: each arm of the home street\'s signpost is its own sign', 
 
   it('a click or tap on an arm runs that arm\'s verb as the menu would (walking over first); the post keeps its menu', () => {
     const down = game.slice(game.indexOf("app.canvas.addEventListener('pointerdown'"), game.indexOf('async function beginGame()'));
-    assert.match(down, /const signBoard = signpostBoardAt\(signViewsHere\(\), sx, sy\)(?:\n\s*\|\|[^\n]*touchSignBoard\(sx, sy\)[^\n]*\))?;\n\s*\/\/ FRIENDPOST[^\n]*\n\s*if \(signBoard\?\.board\?\.scene\) \{\n\s*takeSceneArm\(signBoard\);\n\s*return;/);
+    assert.match(down, /const signBoard = signBoardUnder\(sx, sy(?:, [^\n]*touchSignBoard\(sx, sy\)[^\n]*)?\);\n\s*\/\/ FRIENDPOST[^\n]*\n\s*if \(signBoard\?\.board\?\.scene\) \{\n\s*takeSceneArm\(signBoard\);\n\s*return;/);
     // Not a mouse-only path: touch and pen reach it (only a mouse's other buttons are left out).
     assert.match(down, /if \(e\.pointerType === 'mouse' && e\.button !== 0\) return;/);
     // Anything else on the post (pickInteractableAt) opens its verb menu.
@@ -134,7 +134,7 @@ describe('FRIENDPOST: each arm of the home street\'s signpost is its own sign', 
     assert.match(take, /const verbs = menuVerbsFor\(target\) \|\| \[\];/);
     assert.match(take, /requestVerb\(target, verb\);/);
     const move = game.slice(game.indexOf("app.canvas.addEventListener('pointermove'"), game.indexOf("app.canvas.addEventListener('pointerleave'"));
-    assert.match(move, /signpostBoardAt\(signViewsHere\(\), wx, wy\)/);
+    assert.match(move, /signBoardUnder\(wx, wy\)/);
     // The scene's posts are the registered targets' sprites with scene boards.
     assert.match(game, /if \(v && !v\.destroyed && v\.parent && v\.signBoards\?\.some\(\(b\) => b\.scene\) && !out\.includes\(v\)\) out\.push\(v\);/);
   });

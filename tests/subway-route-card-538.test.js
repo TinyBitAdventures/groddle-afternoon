@@ -12,10 +12,10 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gpsText, legStep, planRoute, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=1d3a9f36';
+import { gpsText, legStep, planRoute, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=4fcd193b';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=f7d2dd8d';
-import { CAR_TSID, STATIONS, SUBWAY_LINE, findStation, stationByTsid } from '../public/js/subway.js?v=e588cd7b';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=01a9eaa7';
+import { CAR_TSID, STATIONS, SUBWAY_LINE, findStation, stationByTsid } from '../public/js/subway.js?v=3072975b';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=abfff06d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 
@@ -63,24 +63,26 @@ describe('#538 the route card reads the subway leg in every view (legStep)', () 
   it('in the train: the stop to get off at, at every stop on the way, with no arrow', () => {
     for (const stop of [JUTUAN, findStation('Onto Parada'), SUMP, null]) {
       const text = card(route, { car: true, stop });
-      assert.equal(text.next, 'Next: Groddle Forest Junction', stop?.name || 'no stop known');
+      // #839: the stop with its region after it.
+      assert.equal(text.next, 'Next: Groddle Forest Junction in Groddle Forest', stop?.name || 'no stop known');
       assert.equal(text.offPath, undefined);
       assert.equal(text.noArrow, true);
     }
   });
 
   it('off at the route\'s stop: the street up the steps, then the street after it', () => {
-    assert.equal(card(route, { station: GFJ }).next, 'Next: Groddle Forest Junction');
+    assert.equal(card(route, { station: GFJ }).next, 'Next: Groddle Forest Junction in Groddle Forest');
     assert.equal(card(route, { street: surface(GFJ) }).next, 'Next: Adanac');
     // Back down the steps: the steps still lead up to Groddle Forest Junction (not "Next: Adanac").
-    assert.equal(card(route, { station: GFJ }).next, 'Next: Groddle Forest Junction');
+    assert.equal(card(route, { station: GFJ }).next, 'Next: Groddle Forest Junction in Groddle Forest');
   });
 
   it('the destination\'s own station names its street, not "You Have Arrived!"', () => {
     const toGrange = planRoute({}, graph, { from: surface(JUTUAN), to: surface(GRANGE), rides: RIDES }).route;
-    assert.equal(card(toGrange, { car: true, stop: findStation('Eastern Approach') }).next, 'Next: Gregarious Grange');
+    const hub = GRANGE.hubName;
+    assert.equal(card(toGrange, { car: true, stop: findStation('Eastern Approach') }).next, `Next: Gregarious Grange in ${hub}`);
     const text = card(toGrange, { station: GRANGE });
-    assert.equal(text.next, 'Next: Gregarious Grange');
+    assert.equal(text.next, `Next: Gregarious Grange in ${hub}`);
     assert.equal(text.arrived, false);
   });
 
@@ -135,11 +137,12 @@ describe('#538 the route feature walks a route through the subway', () => {
     assert.equal(mapRoutesFeature.mapRoute('set', { to: BLUE_MOUNTAIN_BORE }, engine).ok, true);
     assert.deepEqual(go(surface(JUTUAN)), ['on', 'Jutuan Central Subway Station']);
     assert.deepEqual(go(JUTUAN.streetTsid), ['on', 'Subway Red Line']);
-    assert.deepEqual(go(CAR_TSID, JUTUAN), ['on', 'Groddle Forest Junction']);
-    assert.deepEqual(go(CAR_TSID, SUMP), ['on', 'Groddle Forest Junction'], 'between stops, not "Return to world for directions"');
-    assert.deepEqual(go(GFJ.streetTsid), ['on', 'Groddle Forest Junction'], 'off at the stop: up the steps');
+    const gfj = 'Groddle Forest Junction in Groddle Forest';
+    assert.deepEqual(go(CAR_TSID, JUTUAN), ['on', gfj]);
+    assert.deepEqual(go(CAR_TSID, SUMP), ['on', gfj], 'between stops, not "Return to world for directions"');
+    assert.deepEqual(go(GFJ.streetTsid), ['on', gfj], 'off at the stop: up the steps');
     assert.deepEqual(go(surface(GFJ)), ['on', 'Adanac']);
-    assert.deepEqual(go(GFJ.streetTsid), ['on', 'Groddle Forest Junction'], 'back down: the steps still');
+    assert.deepEqual(go(GFJ.streetTsid), ['on', gfj], 'back down: the steps still');
   });
 
   it('a route set on a platform starts from the station\'s street', () => {
@@ -156,6 +159,6 @@ describe('#538 the route feature walks a route through the subway', () => {
     const [status, next] = go(SUMP.streetTsid);
     assert.equal(status, 'on', 'not "Return to world for directions"');
     assert.equal(mapRoutesFeature.mapRoute('get', null, engine).path[0], surface(SUMP));
-    assert.ok(['Subway Red Line', 'Subway Blue Line', 'Somewhat Sump'].includes(next), next);
+    assert.ok(['Subway Red Line', 'Subway Blue Line', `Somewhat Sump in ${SUMP.hubName}`].includes(next), next);
   });
 });

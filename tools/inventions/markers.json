@@ -670,6 +670,10 @@
     "invented: * G1203 (an invention, Austin 2026-11-23): a click or a tap on a": "winter-walk-icicle-chime",
     "ours: the dark letters readable where a trunk passes (ours: the snaps": "ours-rebuilt-rooms"
   },
+  "public/js/features/rube-feature.js": {
+    "ours: * Ours: Glitch's server path finder had no such case to": "rube-comes-round",
+    "stand-in: * off ends as the Crowns stand-ins do (nav-graph.js navStepMs, navStepPoint), his": "solo-stand-ins"
+  },
   "public/js/features/seasons-feature.js": {
     "ours: // G1195 (ours):": "new-ur-countdown",
     "ours: // G982 (ours):": "pot-luck-costumes",
@@ -722,8 +726,10 @@
     "stand-in: Hide the stand-in body and put the region's spirit in its place,": "not-an-invention"
   },
   "public/js/features/subway-feature.js": {
+    "ours: #839 (ours): each ticket button in its line's colour": "subway-ticket-buttons",
     "ours: * G1127 (#606, ours): drawn by the Map's Subway view": "subway-map-one-look",
-    "ours: // Ours: no seat (the platform changed under the": "ours-subway"
+    "ours: // Ours: no seat (the platform changed under the": "ours-subway",
+    "ours: A small ticket (ours, #839) for the ticket buttons.": "subway-ticket-buttons"
   },
   "public/js/features/supply-feature.js": {
     "ours: // Ours (the bag verbs, Austin 2026-11-29: kept):": "machine-bag-verbs"
@@ -765,8 +771,7 @@
     "reimagined: * reimagined: the source sold credits for money and never": "ours-furniture-upgrades"
   },
   "public/js/game-of-crowns.js": {
-    "stand-in: Navigation graph for the stand-in players": "solo-stand-ins",
-    "stand-in: The stand-ins' own reach model (not the avatar's stepper,": "solo-stand-ins"
+    "stand-in: Navigation graph for the stand-in players": "solo-stand-ins"
   },
   "public/js/game-splash.js": {
     "stand-in: += ' is-standin'; // the art failed: the CSS stand-in": "not-an-invention"
@@ -1025,6 +1030,7 @@
     "ours: // RIGHTCLICK: a street has a menu of ours (game.js openMapStreetMenu), never the": "right-click-menus"
   },
   "public/js/map-routes.js": {
+    "ours: #839 (ours): a station's place with its region after it": "subway-station-regions",
     "remake-own: * PURE (#104, a remake addition: GpsUI.as showed only To and Next): the Map's": "map-route-line",
     "remake-own: * The remake's own (R24): only the subway gets there, and the gate": "subway-ride-cost",
     "remake-own: * the subway (a remake addition, subwayRides): the path holds the two surface": "subway-route-card",
@@ -1062,6 +1068,11 @@
   },
   "public/js/name-colours.js": {
     "ours: * Ours (Austin 2026-11-26, #709): one fixed colour per": "name-colours-per-player"
+  },
+  "public/js/nav-graph.js": {
+    "stand-in: * js/game-of-crowns.js, #836). Game of Crowns' stand-in players run it": "solo-stand-ins",
+    "stand-in: * stand-ins move (crowns-feature": "solo-stand-ins",
+    "stand-in: The stand-ins' own reach model (not the avatar's stepper,": "solo-stand-ins"
   },
   "public/js/neighbours-mp.js": {
     "glitch-had-none: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
@@ -1427,6 +1438,10 @@
     "ours: route, the Crusher spots and the nest's spot are ours.": "ours-rook-woods",
     "stand-in: * G892 (stand-ins audit A10): the birds over the wood are rooks,": "ours-rook-woods"
   },
+  "public/js/rube-path.js": {
+    "stand-in: Hz frame on a walk; a jump flies at the Crowns stand-ins' 3.7.": "solo-stand-ins",
+    "stand-in: graph (js/nav-graph.js, the one Game of Crowns' stand-ins run): he walks along": "solo-stand-ins"
+  },
   "public/js/save-store.js": {
     "ours: * (ours: Glitch kept one copy per player on its server).": "save-takeover-reloads-stored-save",
     "stand-in: /** The opt-in stand-in Glitches (?companions=1|0, remembered): a solo": "solo-stand-ins"
@@ -1609,7 +1624,9 @@
     "ours: * Ours: a lone rider (nobody else on the platform)": "ours-subway"
   },
   "public/js/subway.js": {
+    "ours: * #839 (ours, Austin's /groddle-check direction 2026-11-30):": "subway-station-regions",
     "ours: * PURE (#538, our own touch; Glitch's star stayed on the station it": "subway-line-star-slides",
+    "ours: // #839 (ours, Austin 2026-11-30): \"Red Line (50₡)\" in the": "subway-ticket-buttons",
     "ours: reference only), each piece found by matching our own CC0 subway1.swf": "ours-subway",
     "remake-adds: * current_tsid / next_tsid / is_moving). The remake adds the stops in order and the stop": "ours-subway",
     "remake-own: G1139: /stuck off a train car with no ride (the remake's own words).": "stuck-command",
