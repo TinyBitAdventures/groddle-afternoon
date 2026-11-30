@@ -4135,6 +4135,7 @@
 :root[data-ui="classic"] #game-root .hb-tile:hover:not([disabled]) { box-shadow: 0 0 0 2px var(--c-classic-focus); }
 :root[data-ui="classic"] #game-root .hb-tile.on { box-shadow: 0 0 7px 2px var(--c-classic-focus); }
 :root[data-ui="classic"] #game-root .hb-tile[disabled] { opacity: 0.5; }
+:root[data-ui="classic"] #game-root .hb-tile[disabled] img { filter: grayscale(1); }
 :root[data-ui="classic"] #game-root .hb-tile img { width: calc(58 * var(--cu)); height: calc(54 * var(--cu)); }
 :root[data-ui="classic"] #game-root .hb-tile:not(.hb-tile-cult) .hb-tile-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root[data-ui="classic"] #game-root .hb-tile .hb-count { position: absolute; right: calc(3 * var(--cu)); bottom: calc(1 * var(--cu)); color: var(--c-classic-count); font: 700 calc(var(--fs-classic-count) * var(--cu-n, 1))/1 var(--font-classic-count); text-shadow: 0 0 2px var(--c-classic-panel), 0 0 2px var(--c-classic-panel); }

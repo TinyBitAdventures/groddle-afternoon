@@ -33,6 +33,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const {
   BALCONY_BED,
+  BALCONY_TEXT,
   createBalconyState,
   cultivate,
   cultivationChoices,
@@ -44,7 +45,7 @@ const {
   removeCultivation,
 } = await import('../public/js/home-cultivation.js?v=021a2878');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
-const { homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c2e7130e');
+const { BALCONY_CULT_TEXT, cultivateModel, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c2e7130e');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=ea69be45');
 const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=bac6953c');
 const mbMod = await import('../public/js/features/moving-box-feature.js?v=5bc9c460');
@@ -259,6 +260,29 @@ describe("who tends the balcony's garden (one rule: neighbours-mp.js mayTendBalc
     const src = readFileSync(join(import.meta.dirname, '../public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(src, /if \(session\.inApartment\(\)\) \{\n\s+if \(mayTendBalcony\(session\.me\(\), session\.ownerId\(\), \{ aptKey: session\.aptKey\(\), letIn: session\.letIn\(\) \}\)\) return null;/);
     assert.match(src, /const yard = room === 'apartment' \? 'balcony'/);
+  });
+});
+
+describe('the Cultivate shelf on the balcony', () => {
+  it('a free spot: its note and live cards; the bed full: the note says so and every card is off, saying Full', () => {
+    const eng = homeEngine();
+    enterApartment(eng);
+    let m = cultivateModel(eng);
+    assert.equal(m.note, BALCONY_CULT_TEXT.note);
+    assert.ok(m.tiles.every((t) => !t.disabled), 'one spot free');
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
+    m = cultivateModel(eng);
+    assert.equal(m.note, "Your balcony's bed is full. Remove something to grow something else.");
+    assert.deepEqual(m.tiles.map((t) => [t.disabled, t.cost, t.title]), m.tiles.map(() => [true, 'Full', BALCONY_TEXT.full]));
+    assert.ok(m.tiles.every((t) => t.ariaLabel.endsWith(BALCONY_TEXT.full)));
+  });
+
+  it('a card that can\'t be had looks off, not only on hover (Modern and Classic)', () => {
+    const css = readFileSync(join(import.meta.dirname, '../public/style.css'), 'utf8');
+    const classic = readFileSync(join(import.meta.dirname, '../public/css/classic.css'), 'utf8');
+    assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile\[disabled\] img \{ filter: grayscale\(1\); \}/);
+    assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile\[disabled\] \{ background: var\(--surface-sunken\); \}/);
+    assert.match(classic, /:root\[data-ui="classic"\] #game-root \.hb-tile\[disabled\] img \{ filter: grayscale\(1\); \}/);
   });
 });
 

@@ -194,6 +194,8 @@ import { RECIPE_CATALOG } from '../making.js?v=ee0054bd';
 import { plotGivenBack } from '../garden.js?v=ea69be45';
 import {
   BALCONY_BED,
+  BALCONY_TEXT,
+  freeBalconySpots,
   createBackYardState,
   createBalconyState,
   isBalcony,
@@ -941,6 +943,9 @@ export const BALCONY_CULT_TEXT = Object.freeze({
   choose: 'Choose one to see where it fits in your balcony\'s bed.',
   carry: 'Walk or point to a free spot in the bed, then Place it. Esc cancels.',
   note: 'Your balcony\'s bed has room for two. A tree grows in a Patch. Each one costs a little more than the last.',
+  /** The bed full: said in the shelf's note, and on each card (disabled, BALCONY_TEXT.full on hover). */
+  full: 'Your balcony\'s bed is full. Remove something to grow something else.',
+  fullCost: 'Full',
   placed: (label, cost) => `You imagined a ${label} onto your balcony for ${cost.toLocaleString()} iMG.`,
   removed: (label) => `You removed the ${label} from your balcony.`,
 });
@@ -5498,11 +5503,12 @@ function displayableItems(engine) {
  * Cultivation Mode's tray (CultPickerUI): the hint and your iMG on the left, each choice with its
  * name, art and cost, and the yard's expansions (HouseExpandYardDialog) on the right.
  */
-function cultivateModel(engine) {
+export function cultivateModel(engine) {
   const st = activeCult();
   const back = isBackYard(st);
   const balcony = isBalcony(st);
   const choices = cultivationChoices(st, engine.pc);
+  const balconyFull = balcony && !freeBalconySpots(st).length;
   const model = {
     mode: 'cultivate',
     title: BUILDER_TEXT.cultivateTitle,
@@ -5521,14 +5527,16 @@ function cultivateModel(engine) {
       balance: `You have ◉ ${Math.floor(engine.pc.imagination || 0).toLocaleString('en-US')} iMG`,
     },
     note: balcony
-      ? BALCONY_CULT_TEXT.note
+      ? balconyFull ? BALCONY_CULT_TEXT.full : BALCONY_CULT_TEXT.note
       : back
         ? 'Anything in your yard is private. Each one costs a little more than the last.'
         : 'Anything on your street can be used by visitors. Each one costs a little more than the last.',
     tiles: choices.map((row) => {
       const on = placing?.kind === 'cultivation' && !placing.moveId && placing.protoClass === row.protoClass;
-      // The balcony's bed full: its price still shows (the level is not what stops it).
-      const cost = row.canPlace || row.reason.startsWith('Needs') || (balcony && !row.reason.startsWith('Requires')) ? `◉ ${row.cost.toLocaleString('en-US')}` : `Lv ${row.minLevel}`;
+      // The balcony's bed full: the card says Full (its hover the reason); short of iMG its price shows.
+      const cost = balconyFull && row.reason === BALCONY_TEXT.full
+        ? BALCONY_CULT_TEXT.fullCost
+        : row.canPlace || row.reason.startsWith('Needs') || (balcony && !row.reason.startsWith('Requires')) ? `◉ ${row.cost.toLocaleString('en-US')}` : `Lv ${row.minLevel}`;
       return {
         kind: 'cult',
         img: cultivationIcon(row.protoClass),
