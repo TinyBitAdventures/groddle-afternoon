@@ -2801,9 +2801,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4537,
+  "commits": 4539,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "On the apartment balcony a tree in the front bed stands in front of the garden behind it"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2918,11 +2923,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "Fertilidust Lite grows the tree beside you on stacked shelves"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "An apartment visit reads the owner's home with the apartment's own let-in proof"
    }
   ]
  },
