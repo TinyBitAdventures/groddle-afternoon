@@ -4,13 +4,13 @@
   "releases": [
     {
       "version": "v0.85.0",
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "lines": [
-        "A new Menu that always fits your screen, and a Get Info window for any item in your pack, Make or a shop.",
-        "Tend bubbles show which animals and trees want feeding, petting or watering, red when it's urgent.",
-        "Find Sellers searches the shops in Towers for an item, and Tower display boxes sell to every visitor.",
-        "The New Day screen looks back at yesterday, and Street Upgrade! shows when a project upgrades your street.",
-        "I've added trophy cases, leaderboards and map voting, and teleports and reloads land where they should."
+        "A new Menu that always fits your screen, with a clean new set of icons.",
+        "Get Info shows any item's card, and food and drink say what they give before you cook.",
+        "Tend bubbles show which animals and trees want feeding, petting or watering.",
+        "Quests arrive one at a time, every How many has Just One, and the Calendar shows real dates.",
+        "Find Sellers searches the shops in Towers, and Tower floors show the floor above them."
       ]
     },
     {
