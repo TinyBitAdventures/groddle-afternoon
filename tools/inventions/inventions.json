@@ -8619,6 +8619,24 @@
    "rows": [
     "G144"
    ]
+  },
+  {
+   "id": "patch-remove-tree-warning",
+   "title": "Removing a Patch with a seedling or tree in it says that it will be lost",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "REMOVE_TEXT.treeLost, patchGrowing, confirmRemove"
+    }
+   ],
+   "why": "Glitch's proto_patch.js remove asked only \"Are you really sure you want to remove this Patch?\" and removeResource took the Patch and whatever grew on it. Kept Glitch's: the prompt, Yes and Nevermind, and the loss. Ours: one more sentence when a seedling or tree stands in the Patch (\"The seedling growing in it will be lost.\", \"The Bean Tree growing in it will be lost.\"), on the home street, the back yard and the apartment balcony alike.",
+   "ruling": "Review 2026-11-30 (the apartment balcony): warn that the tree is lost before confirming, in Glitch's words where it had some, else plain words",
+   "noCompare": "Words in a prompt; nothing was drawn.",
+   "rows": [
+    "G144"
+   ]
   }
  ]
 }

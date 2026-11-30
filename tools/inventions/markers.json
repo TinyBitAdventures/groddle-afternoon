@@ -531,6 +531,8 @@
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
+    "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
+    "ours: all on it; Glitch's prompt said nothing of it, ours says": "patch-remove-tree-warning",
     "ours: floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state.": "classic-add-floor-off-look",
     "reimagined: // (reimagined); this reaches them from the": "ours-homes",
     "reimagined: HOMEMAIL: \"can I move my mail dispatcher?\"). Reimagined:": "ours-homes",

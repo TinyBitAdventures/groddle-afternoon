@@ -6214,6 +6214,20 @@ function growYard(engine, side) {
   return result;
 }
 
+/** The remove prompt's own words (ours). */
+export const REMOVE_TEXT = Object.freeze({
+  treeLost: (what) => `The ${what} growing in it will be lost.`,
+});
+
+/** A Patch cultivation's seedling or tree, by its plot (patches.js plotLabel: 'Seedling', 'Bean Tree'...), lower-cased; else null. */
+function patchGrowing(engine, st, item) {
+  if (cultivationDef(item?.protoClass)?.kind !== 'patch') return null;
+  const key = soilKeyMap(st.items).get(item.id)?.[0];
+  const plot = key ? engine.streetSlot?.('patches', yardTsid(st))?.plots?.[key] : null;
+  if (plot?.stage !== 'seedling' && plot?.stage !== 'tree') return null;
+  return plot.stage === 'seedling' ? 'seedling' : plotLabel(plot);
+}
+
 /**
  * verbs.remove on a proto: "Please Confirm!" / "Are you really sure you want to remove this
  * <name>?" with Yes and Nevermind (items/proto_crop_garden_large.js 66-79, every proto_*.js),
@@ -6225,10 +6239,14 @@ function confirmRemove(engine) {
   const item = activeCult().items.find((row) => row.id === id);
   if (!item) return false;
   const label = cultivationDef(item.protoClass)?.label || 'thing';
+  // A Patch with a seedling or a tree in it: what grows there goes with it (proto_patch.js remove ->
+  // removeResource takes the patch and all on it; Glitch's prompt said nothing of it, ours says so).
+  const growing = patchGrowing(engine, activeCult(), item);
+  const lost = growing ? ` ${REMOVE_TEXT.treeLost(growing)}` : '';
   confirmDialog(engine, {
     title: 'Please Confirm!',
     kicker: label,
-    beats: [{ text: `Are you really sure you want to remove this ${label}?`, response: 'Yes' }],
+    beats: [{ text: `Are you really sure you want to remove this ${label}?${lost}`, response: 'Yes' }],
     yes: 'Yes',
     no: 'Nevermind',
     onYes: () => {
@@ -11174,6 +11192,13 @@ export const homesFeature = {
    * back yard, your apartment's balcony), with your own level and iMG, as carrying it there and
    * pressing Place does. Returns cultivate's answer ({ ok, item, cost } or { ok: false, msg }).
    */
+  /** QA / tests: the Remove button on cultivation `id` (its Please Confirm! prompt, as the pop's Remove). */
+  confirmRemoveCultivation(id, engine) {
+    if (!activeCult().items.some((row) => row.id === Number(id))) return false;
+    selected = { kind: 'cultivation', id: Number(id) };
+    return confirmRemove(engine);
+  },
+
   cultivateAt(protoClass, x, engine) {
     if (!scene || !inYard() || !cultivationDef(protoClass)) return { ok: false, reason: 'here' };
     beginCultivate(engine, protoClass, { confirmed: true });

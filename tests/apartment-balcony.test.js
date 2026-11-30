@@ -45,7 +45,7 @@ const {
   removeCultivation,
 } = await import('../public/js/home-cultivation.js?v=021a2878');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
-const { BALCONY_CULT_TEXT, cultivateModel, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c2e7130e');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c2e7130e');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=ea69be45');
 const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=bac6953c');
 const mbMod = await import('../public/js/features/moving-box-feature.js?v=5bc9c460');
@@ -283,6 +283,29 @@ describe('the Cultivate shelf on the balcony', () => {
     assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile\[disabled\] img \{ filter: grayscale\(1\); \}/);
     assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tile\[disabled\] \{ background: var\(--surface-sunken\); \}/);
     assert.match(classic, /:root\[data-ui="classic"\] #game-root \.hb-tile\[disabled\] img \{ filter: grayscale\(1\); \}/);
+  });
+});
+
+describe('removing a balcony Patch with something growing in it', () => {
+  it('the prompt says the seedling or tree will be lost; a bare Patch asks as before', () => {
+    const eng = homeEngine();
+    const said = [];
+    eng.scriptedDialogue = (d) => said.push(d.beats.map((b) => b.text).join(' '));
+    enterApartment(eng);
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
+    const st = homesFeature._state().aptCult;
+    const patch = st.items.find((r) => r.protoClass === 'proto_patch');
+    const key = soilKeyMap(st.items).get(patch.id)[0];
+    const slot = eng.streetSlot('patches', APARTMENT_TSID);
+    slot.plots = {};
+    homesFeature.confirmRemoveCultivation(patch.id, eng);
+    assert.equal(said.at(-1), 'Are you really sure you want to remove this Patch?', 'bare: proto_patch.js remove, as written');
+    slot.plots[key] = { stage: 'seedling', seedling: { trantClass: 'trant_bean' } };
+    homesFeature.confirmRemoveCultivation(patch.id, eng);
+    assert.equal(said.at(-1), 'Are you really sure you want to remove this Patch? The seedling growing in it will be lost.');
+    slot.plots[key] = { stage: 'tree', tree: { classId: 'trant_bean' } };
+    homesFeature.confirmRemoveCultivation(patch.id, eng);
+    assert.equal(said.at(-1), `Are you really sure you want to remove this Patch? ${REMOVE_TEXT.treeLost('Bean Tree')}`);
   });
 });
 
