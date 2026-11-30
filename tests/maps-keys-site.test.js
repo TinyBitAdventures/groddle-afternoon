@@ -52,8 +52,11 @@ describe('map keys and the agents\' helpers in the site\'s source', { skip: !HAS
     const p = site('src/PlayerMaps.php');
     for (const fn of ['me', 'drafts', 'create', 'draft', 'ops', 'archive', 'play', 'upload', 'art', 'shared', 'guide', 'validate']) {
       const body = p.slice(p.indexOf(`public function ${fn}(`));
-      assert.match(body.slice(0, body.indexOf('{') + 80), /\$this->(gate\(\$request\)|status\(\$request\))/, `${fn} gates first, keys included`);
+      assert.match(body.slice(0, body.indexOf('{') + 80), /\$this->(gate\(\$request\)|status\(\$request\)|looker\(\$request\))/, `${fn} gates first, keys included`);
     }
+    // looker() (play and shared: open to anyone) still sends a keyed request through the testers' gate.
+    const looker = p.slice(p.indexOf('private function looker('));
+    assert.match(looker.slice(0, 400), /MapKeys::tokenOf\(\$request\) !== null\) \{\s*return \[\$this->gate\(\$request\), 'key'\];/);
     for (const fn of ['share', 'unshare']) {
       const body = p.slice(p.indexOf(`public function ${fn}(`));
       assert.match(body.slice(0, body.indexOf('{') + 80), /\$this->gate\(\$request, false\)/, `${fn} refuses a key`);

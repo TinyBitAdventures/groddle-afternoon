@@ -205,7 +205,7 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
 
   it('the owner\'s play bundle: AdminBuilder::bundle\'s shape with no edits (and no art: this map has none)', () => {
     assert.equal(r.play.status, 200);
-    assert.deepEqual(r.play.draft, { id: r.create.id, title: 'Mossy Hollow', rev: r.play.draft.rev, basedOn: null, shared: false, mine: true, author: { id: 920, name: 'Zz Ada' } });
+    assert.deepEqual(r.play.draft, { id: r.create.id, title: 'Mossy Hollow', rev: r.play.draft.rev, basedOn: null, shared: false, mine: true, author: { id: 920, name: 'Zz Ada' }, vote: null });
     assert.equal(r.play.keys.lane, 'GZLANE000000001');
     assert.deepEqual(r.play.art, {});
     assert.deepEqual(r.play.edits, []);
