@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4284,
+  "commits": 4287,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "improve",
+    "text": "Encyclopedia home heads its categories and spaces its cards"
+   },
    {
     "date": "2026-11-29",
     "kind": "improve",

@@ -56,6 +56,23 @@ describe('#668 How do I… pages', () => {
     for (const g of GUIDES) assert.ok(home.includes(`href="how/${g.slug}/"`), g.slug);
   });
 
+  it('the home heads its section cards "Categories", in the same heading as "How do I…", and spaces the more-ways lines off the cards', () => {
+    const home = read('encyclopedia/index.html');
+    const cats = home.indexOf('<section class="ency-cats" id="categories" aria-labelledby="cats-h">');
+    assert.ok(cats > home.indexOf('<section class="how-strip" id="how"'), 'Categories comes after the guides');
+    assert.ok(home.includes('<div class="how-strip-head"><h2 id="cats-h">Categories</h2></div>'), 'the same heading row as How do I…');
+    assert.ok(cats < home.indexOf('<ul class="ency-cards" id="cards">'), 'the cards sit inside the Categories section');
+    assert.ok(home.indexOf('<div class="ency-more-ways">') > home.indexOf('</section>', cats), 'the street and subway lines follow the section');
+    const css = read('encyclopedia/items/catalog.css');
+    assert.match(css, /\.how-strip h2, \.ency-cats h2 \{/, 'one rule draws both headings');
+    assert.match(css, /\.how-strip \+ \.ency-cats \{ margin-top: 45px; \}/);
+    assert.match(css, /\.ency-more-ways \{ margin-top: \d+px; \}/);
+    // A long title wraps its count below it; the card's text starts at the top, as its neighbours' does.
+    assert.match(css, /\.ency-card \{\s*display: flex; align-items: flex-start;/);
+    // Search hides the Categories heading with its cards.
+    assert.ok(read('encyclopedia/encyclopedia.js').includes("$('categories').hidden = Boolean(q)"));
+  });
+
   it('every guide page is in the site frame: the header nav, the theme script and button', () => {
     for (const rel of [`${HOW_PATH}index.html`, ...GUIDES.map((g) => `${HOW_PATH}${g.slug}/index.html`)]) {
       const html = read(rel);
