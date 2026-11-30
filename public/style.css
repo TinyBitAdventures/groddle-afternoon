@@ -15050,6 +15050,10 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #feed-picker .feed-picker-qty-icon { width: 44px; height: 44px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface); }
 [data-ui="modern"] #feed-picker .feed-picker-qty-label { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--fs-s); font-weight: var(--fw-bold); }
 [data-ui="modern"] #feed-picker .feed-picker-qty-actions { margin-top: var(--space-1); }
+/* #832: with Just One the button row outgrows the panel and pushed "Esc cancel" off its left edge
+   (review 2026-11-30, 1372x801): the buttons keep the row and the hint drops under them, right-aligned. */
+[data-ui="modern"] #feed-picker .feed-picker-qty-actions:has(.count-pop-one:not([hidden])) { flex-wrap: wrap; row-gap: var(--space-1); }
+[data-ui="modern"] #feed-picker .feed-picker-qty-actions:has(.count-pop-one:not([hidden])) .count-pop-esc { order: 1; flex: 1 0 100%; justify-content: flex-end; margin: 0; }
 [data-ui="modern"] #feed-picker:has(.feed-picker-qty:not([hidden])) :is(.verb-menu-sub, .verb-menu-hint) { display: none; }
 [data-ui="modern"] #feed-picker .vm-ptr { display: none; }
 /* Buy and Sell: a popover under its tile on the shelf, its tail pointing at the tile. */
