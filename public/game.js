@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2488cc16';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8454e14e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=64a41a2a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1100,7 +1100,7 @@ import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSu
 import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=259f2cac';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=f854d1dd';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
-import { createMapZoom } from './js/map-zoom.js?v=4f0762b2';
+import { createMapZoom } from './js/map-zoom.js?v=6c01a35b';
 import {
   loadStreetEcologyCatalog,
   ecologyForStreet,
@@ -30191,13 +30191,26 @@ function showMapView(which, { panel, canvas, title, sub, spot, mapIndex }) {
 /**
  * MAPZOOM (ticket 76, Austin 2026-11-04; G521): the Map's zoom and pan, one for the Map's canvas
  * (js/map-zoom.js). QA: canvas data mapZoom "<zoom>@<cx>,<cy>" (map units).
+ * G691 (#270, #842): on an upright phone the Map's box is taller than a region's frame: the map opens
+ * zoomed to fill its height, centred across on the You star, and pans sideways; Fit (0) shows the
+ * whole region (map-zoom.js fillTall). QA: the map canvas's data-map-fill (the zoom that fills it).
  */
 let mapZoom = null;
 function mapZoomFor(canvas) {
   mapZoom ||= createMapZoom(canvas, {
     onChange: (v) => setCanvasData('mapZoom', `${v.zoom.toFixed(2)}@${Math.round(v.cx)},${Math.round(v.cy)}`),
+    fillTall: true,
+    startAt: () => mapYouAt(canvas),
   });
   return mapZoom;
+}
+
+/** G691: where the You star stands on the Map now drawn (map units), or null when it is not on it. */
+function mapYouAt(canvas) {
+  const you = canvas.querySelector('svg .map-you');
+  if (!you?.getBBox) return null;
+  const b = you.getBBox();
+  return b.width > 0 ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : null;
 }
 
 /** Where a street sits on the Map now drawn (its line's middle), or the route's pin for a room behind a door. */

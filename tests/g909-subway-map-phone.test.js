@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { clampMapView, fitMapView, mapViewBox, viewWithPointAt } from '../public/js/map-zoom.js?v=4f0762b2';
+import { clampMapView, fitMapView, mapViewBox, viewWithPointAt } from '../public/js/map-zoom.js?v=6c01a35b';
 import { renderSubwayMapSvg } from '../public/js/map-views.js?v=bdc3528c';
 
 const root = join(import.meta.dirname, '..');

@@ -1351,10 +1351,11 @@
      "file": "public/js/map-zoom.js"
     }
    ],
-   "why": "Glitch's map was a fixed 760 x 460; a player asked (ticket 76).",
+   "why": "Glitch's map was a fixed 760 x 460; a player asked (ticket 76). On an upright phone it opens zoomed to fill the box's height and pans sideways (G691, #270, #842).",
    "ruling": "Austin 2026-11-04 (MAPZOOM, G521)",
    "rows": [
-    "G521"
+    "G521",
+    "G691"
    ]
   },
   {

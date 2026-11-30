@@ -15,6 +15,12 @@
  *   press that moves less than MAP_DRAG_SLOP is still a click: a street's menu, a GO button.
  * - Past 2x the names grow more slowly than the map, the GO buttons, star and icons past 1.25x, the
  *   street lines past 1.5x (mapInkScale), so nothing gets huge.
+ * - G691 (#270, #842): a box taller than the frame (an upright phone; createMapZoom's fillTall) shows the
+ *   frame widened to the box's shape (`aspect`, its width over its height), so the map is never a band
+ *   across the middle of it: it opens zoomed to fill the box's height (mapFillZoom), centred across on
+ *   where you are, and pans sideways; Fit (zoom 1) still shows the whole region, and zoom goes up to
+ *   MAP_ZOOM_MAX times the filled view. Every function below takes `aspect` last; without it (or for a
+ *   box of the frame's shape or wider) the view is the frame's shape, as before.
  *
  * The pure math first (tests/map-zoom.test.js), then the controller (DOM).
  */
@@ -29,6 +35,25 @@ export const MAP_FOCUS_ZOOM = 2;
 export const MAP_DRAG_SLOP = Object.freeze({ mouse: 4, pen: 6, touch: 10 });
 
 const EPS = 1e-6;
+/** G691: a box this much narrower than the frame (or less) is the frame's shape (a pixel's rounding). */
+export const MAP_TALL_SLACK = 0.02;
+
+/** PURE: the box's shape the views take: `aspect` (width over height) when the box is taller than the frame, else the frame's. */
+function viewAspect(frame, aspect) {
+  const fa = frame[2] / frame[3];
+  const a = Number(aspect);
+  return Number.isFinite(a) && a > 0 && a < fa * (1 - MAP_TALL_SLACK) ? a : fa;
+}
+
+/** PURE (G691): the zoom at which a view fills the box's height (1 for a box of the frame's shape or wider). */
+export function mapFillZoom(frame, aspect) {
+  return frame[2] / frame[3] / viewAspect(frame, aspect);
+}
+
+/** PURE (G691): the closest zoom: MAP_ZOOM_MAX times the filled view. */
+export function mapZoomMax(frame, aspect, max = MAP_ZOOM_MAX) {
+  return max * mapFillZoom(frame, aspect);
+}
 
 /** PURE: a zoom kept in [1, max]. */
 export function clampMapZoom(zoom, max = MAP_ZOOM_MAX) {
@@ -43,58 +68,70 @@ export function fitMapView(frame) {
   return { zoom: 1, cx: fx + fw / 2, cy: fy + fh / 2 };
 }
 
-/** PURE: the view's zoom clamped and its centre kept so the box it shows stays inside the frame. */
-export function clampMapView(frame, view, max = MAP_ZOOM_MAX) {
+/** PURE: the size [w, h] of the box a view at `zoom` shows (the frame's shape, or the box's: G691). */
+function viewSize(frame, zoom, aspect) {
+  return [frame[2] / zoom, (frame[3] * mapFillZoom(frame, aspect)) / zoom];
+}
+
+/**
+ * PURE: the view's zoom clamped and its centre kept so the box it shows stays inside the frame (G691:
+ * a box taller than the region, at fit, stays centred on it).
+ */
+export function clampMapView(frame, view, max = MAP_ZOOM_MAX, aspect) {
   const [fx, fy, fw, fh] = frame;
   const zoom = clampMapZoom(view?.zoom, max);
-  const w = fw / zoom;
-  const h = fh / zoom;
+  const [w, h] = viewSize(frame, zoom, aspect);
   const cx = Number.isFinite(view?.cx) ? view.cx : fx + fw / 2;
   const cy = Number.isFinite(view?.cy) ? view.cy : fy + fh / 2;
-  return {
-    zoom,
-    cx: Math.min(Math.max(cx, fx + w / 2), fx + fw - w / 2),
-    cy: Math.min(Math.max(cy, fy + h / 2), fy + fh - h / 2),
-  };
+  const keep = (c, lo, size, span) => (size >= span - EPS ? lo + span / 2 : Math.min(Math.max(c, lo + size / 2), lo + span - size / 2));
+  return { zoom, cx: keep(cx, fx, w, fw), cy: keep(cy, fy, h, fh) };
 }
 
 /** PURE: the viewBox [x, y, w, h] a view shows. */
-export function mapViewBox(frame, view) {
-  const [, , fw, fh] = frame;
-  const w = fw / view.zoom;
-  const h = fh / view.zoom;
+export function mapViewBox(frame, view, aspect) {
+  const [w, h] = viewSize(frame, view.zoom, aspect);
   return [view.cx - w / 2, view.cy - h / 2, w, h];
 }
 
 /** PURE: the map point at fraction (px, py) of the drawn map (0 to 1 across, 0 to 1 down). */
-export function mapPointAt(frame, view, px, py) {
-  const [x, y, w, h] = mapViewBox(frame, view);
+export function mapPointAt(frame, view, px, py, aspect) {
+  const [x, y, w, h] = mapViewBox(frame, view, aspect);
   return { x: x + px * w, y: y + py * h };
 }
 
 /** PURE: the view at `zoom` that puts map point (mx, my) at fraction (px, py) of the drawn map, clamped. */
-export function viewWithPointAt(frame, zoom, mx, my, px, py, max = MAP_ZOOM_MAX) {
+export function viewWithPointAt(frame, zoom, mx, my, px, py, max = MAP_ZOOM_MAX, aspect) {
   const z = clampMapZoom(zoom, max);
-  const w = frame[2] / z;
-  const h = frame[3] / z;
-  return clampMapView(frame, { zoom: z, cx: mx - px * w + w / 2, cy: my - py * h + h / 2 }, max);
+  const [w, h] = viewSize(frame, z, aspect);
+  return clampMapView(frame, { zoom: z, cx: mx - px * w + w / 2, cy: my - py * h + h / 2 }, max, aspect);
 }
 
 /** PURE: zoom to `zoom` about the pointer at fraction (px, py): the map point under it stays under it. */
-export function zoomMapAt(frame, view, zoom, px = 0.5, py = 0.5, max = MAP_ZOOM_MAX) {
-  const m = mapPointAt(frame, view, px, py);
-  return viewWithPointAt(frame, zoom, m.x, m.y, px, py, max);
+export function zoomMapAt(frame, view, zoom, px = 0.5, py = 0.5, max = MAP_ZOOM_MAX, aspect) {
+  const m = mapPointAt(frame, view, px, py, aspect);
+  return viewWithPointAt(frame, zoom, m.x, m.y, px, py, max, aspect);
 }
 
 /** PURE: the view moved as a drag of (dx, dy) CSS px over a map drawn sizeW x sizeH px moves it. */
-export function panMapBy(frame, view, dx, dy, sizeW, sizeH, max = MAP_ZOOM_MAX) {
-  const [, , w, h] = mapViewBox(frame, view);
-  return clampMapView(frame, { zoom: view.zoom, cx: view.cx - (dx * w) / (sizeW || 1), cy: view.cy - (dy * h) / (sizeH || 1) }, max);
+export function panMapBy(frame, view, dx, dy, sizeW, sizeH, max = MAP_ZOOM_MAX, aspect) {
+  const [, , w, h] = mapViewBox(frame, view, aspect);
+  return clampMapView(frame, { zoom: view.zoom, cx: view.cx - (dx * w) / (sizeW || 1), cy: view.cy - (dy * h) / (sizeH || 1) }, max, aspect);
 }
 
 /** PURE: centred on map point (x, y) (as near as the frame allows), at `zoom` or closer as it is. */
-export function focusMapView(frame, view, x, y, zoom = MAP_FOCUS_ZOOM, max = MAP_ZOOM_MAX) {
-  return clampMapView(frame, { zoom: Math.max(clampMapZoom(view?.zoom, max), zoom), cx: x, cy: y }, max);
+export function focusMapView(frame, view, x, y, zoom = MAP_FOCUS_ZOOM, max = MAP_ZOOM_MAX, aspect) {
+  return clampMapView(frame, { zoom: Math.max(clampMapZoom(view?.zoom, max), zoom), cx: x, cy: y }, max, aspect);
+}
+
+/**
+ * PURE (G691): the view the Map opens at: fit, or in a box taller than the frame the region's full
+ * height, centred across on `at` (where you are; the middle without it) as near as the frame allows.
+ */
+export function mapStartView(frame, aspect, at = null) {
+  const fill = mapFillZoom(frame, aspect);
+  if (fill <= 1 + EPS) return fitMapView(frame);
+  const cx = Number.isFinite(at?.x) ? at.x : frame[0] + frame[2] / 2;
+  return clampMapView(frame, { zoom: fill, cx, cy: frame[1] + frame[3] / 2 }, mapZoomMax(frame, aspect), aspect);
 }
 
 /** PURE: has a press moved far enough (dx, dy CSS px) to be a drag rather than a click? */
@@ -194,16 +231,22 @@ const caf = (id) => (typeof globalThis.cancelAnimationFrame === 'function' ? glo
  * The Map's zoom and pan on `canvas` (#map-canvas, which keeps its listeners while openMap redraws
  * the SVG inside it). Call attach(svg, key) after each render: the same key (the region) keeps the
  * view while the Map stays open; a new one, or reset(), starts at fit.
+ * G691: with `fillTall`, a box taller than the frame shows the frame widened to its shape, and the start
+ * fills its height (mapStartView), centred across on `startAt()` (a map point, or null). The start is
+ * taken again when the box changes size (placeControls) until the player zooms, pans or a street is
+ * focused.
  * @param {HTMLElement} canvas
- * @param {{ onChange?: (view: { zoom:number, cx:number, cy:number }) => void, doc?: Document }} [opts]
+ * @param {{ onChange?: (view: { zoom:number, cx:number, cy:number }) => void, doc?: Document, fillTall?: boolean, startAt?: () => ({ x:number, y:number } | null) }} [opts]
  */
-export function createMapZoom(canvas, { onChange = null, doc = globalThis.document } = {}) {
+export function createMapZoom(canvas, { onChange = null, doc = globalThis.document, fillTall = false, startAt = null } = {}) {
   let svg = null;
   let frame = null;
   let view = null;
   let key = null;
   let ctl = null;
   let anim = 0;
+  /** G691: the view is still the one the Map opened at (taken again on a resize). */
+  let auto = false;
   /** Where a running ease ends, and its backstop timer. */
   let easeTo = null;
   let finish = 0;
@@ -218,13 +261,25 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     const r = rect();
     return { px: (clientX - r.left) / (r.width || 1), py: (clientY - r.top) / (r.height || 1) };
   };
+  /** G691: the drawn box's shape (width over height), with fillTall and a box laid out; else none (the frame's). */
+  const aspect = () => {
+    if (!fillTall) return undefined;
+    const r = rect();
+    return r.width > 0 && r.height > 0 ? r.width / r.height : undefined;
+  };
+  const maxZoom = () => (frame ? mapZoomMax(frame, aspect()) : MAP_ZOOM_MAX);
+  const startView = () => mapStartView(frame, aspect(), fillTall && startAt ? startAt() : null);
 
   function apply(next) {
     if (!svg || !frame) return;
-    view = clampMapView(frame, next);
-    const vb = mapViewBox(frame, view);
+    const a = aspect();
+    const fill = mapFillZoom(frame, a);
+    const max = mapZoomMax(frame, a);
+    view = clampMapView(frame, next, max, a);
+    const vb = mapViewBox(frame, view, a);
     svg.setAttribute('viewBox', vb.map((n) => +n.toFixed(3)).join(' '));
-    const ink = mapInkScale(view.zoom);
+    // The marks as big at the filled start as at a computer's fit (G691), growing as they do from there.
+    const ink = mapInkScale(view.zoom / fill);
     svg.style.setProperty('--map-text-k', ink.text.toFixed(4));
     svg.style.setProperty('--map-mark-k', ink.mark.toFixed(4));
     svg.style.setProperty('--map-line-k', ink.line.toFixed(4));
@@ -232,13 +287,14 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     svg.toggleAttribute('data-zoomed', zoomed);
     canvas.toggleAttribute('data-zoomed', zoomed);
     canvas.dataset.mapZoom = view.zoom.toFixed(2);
+    canvas.dataset.mapFill = fill.toFixed(2);
     // MAPSIZE: a 1x screen takes the Retina painting once a map unit draws over one device pixel
     // (a region's painting, the Subway paper, the World view's two charts).
     if ((rect().width / vb[2]) * (Number(globalThis.devicePixelRatio) || 1) > 1.01) {
       for (const soft of svg.querySelectorAll('image[data-hi]')) soft.setAttribute('href', soft.dataset.hi);
     }
     if (ctl) {
-      ctl.querySelector('[data-zoom="in"]').disabled = view.zoom >= MAP_ZOOM_MAX - EPS;
+      ctl.querySelector('[data-zoom="in"]').disabled = view.zoom >= max - EPS;
       ctl.querySelector('[data-zoom="out"]').disabled = !zoomed;
       ctl.querySelector('[data-zoom="fit"]').disabled = !zoomed;
     }
@@ -257,7 +313,8 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
   function animateTo(target, ms = 180) {
     stop();
     if (!frame) return;
-    const to = clampMapView(frame, target);
+    const a0 = aspect();
+    const to = clampMapView(frame, target, maxZoom(), a0);
     const from = view || fitMapView(frame);
     if (reducedMotion() || sameMapView(from, to)) {
       apply(to);
@@ -271,8 +328,8 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
       apply(to);
     }, ms + 120);
     const t0 = now();
-    const a = mapViewBox(frame, from);
-    const b = mapViewBox(frame, to);
+    const a = mapViewBox(frame, from, a0);
+    const b = mapViewBox(frame, to, a0);
     const pan = Math.abs(from.zoom - to.zoom) < EPS;
     // A zoom eases in log space about the one map point both views show at the same place, so a zoom
     // about the pointer keeps that point still all the way; a pan moves the centre evenly.
@@ -287,7 +344,7 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
       else {
         const zoom = Math.exp(Math.log(from.zoom) + (Math.log(to.zoom) - Math.log(from.zoom)) * e);
         const w = frame[2] / zoom;
-        const h = frame[3] / zoom;
+        const h = (frame[3] * mapFillZoom(frame, a0)) / zoom;
         apply({ zoom, cx: fixed.x - px * w + w / 2, cy: fixed.y - py * h + h / 2 });
       }
       if (u >= 1) {
@@ -302,11 +359,13 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
 
   function zoomStep(dir, at = null) {
     if (!frame) return;
+    auto = false;
     // A press while one step is still easing steps on from where that one ends.
     const cur = easeTo || view || fitMapView(frame);
-    const z = stepMapZoom(cur.zoom, dir);
+    const max = maxZoom();
+    const z = stepMapZoom(cur.zoom, dir, max);
     const p = at || { px: 0.5, py: 0.5 };
-    animateTo(dir === 'reset' ? fitMapView(frame) : zoomMapAt(frame, cur, z, p.px, p.py));
+    animateTo(dir === 'reset' ? fitMapView(frame) : zoomMapAt(frame, cur, z, p.px, p.py, max, aspect()));
   }
 
   function controls() {
@@ -338,14 +397,16 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     // Safari pinches with its gesture events (below); a ctrlKey wheel beside one is the same pinch.
     if (safariPinch && e.ctrlKey) return;
     stop();
+    auto = false;
     const cur = view || fitMapView(frame);
     const p = fracAt(e.clientX, e.clientY);
-    apply(zoomMapAt(frame, cur, cur.zoom * wheelZoomFactor(e), p.px, p.py));
+    apply(zoomMapAt(frame, cur, cur.zoom * wheelZoomFactor(e), p.px, p.py, maxZoom(), aspect()));
   }, { passive: false });
   canvas.addEventListener('gesturestart', (e) => {
     if (!frame) return;
     e.preventDefault();
     stop();
+    auto = false;
     safariPinch = { zoom: (view || fitMapView(frame)).zoom };
   });
   canvas.addEventListener('gesturechange', (e) => {
@@ -354,7 +415,7 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     // iPhone and iPad send these beside the touches, which the pinch below already follows.
     if (pointers.size >= 2) return;
     const p = fracAt(e.clientX, e.clientY);
-    apply(zoomMapAt(frame, view || fitMapView(frame), safariPinch.zoom * (Number(e.scale) || 1), p.px, p.py));
+    apply(zoomMapAt(frame, view || fitMapView(frame), safariPinch.zoom * (Number(e.scale) || 1), p.px, p.py, maxZoom(), aspect()));
   });
   canvas.addEventListener('gestureend', (e) => {
     e.preventDefault();
@@ -366,16 +427,17 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     try { canvas.setPointerCapture?.(id); } catch { /* the pointer is gone */ }
   };
   const startGesture = () => {
+    auto = false;
     const pts = [...pointers.values()];
     const cur = view || fitMapView(frame);
     if (pts.length >= 2) {
       const [a, b] = pts;
       const mid = fracAt((a.x + b.x) / 2, (a.y + b.y) / 2);
-      gesture = { kind: 'pinch', zoom: cur.zoom, dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, anchor: mapPointAt(frame, cur, mid.px, mid.py) };
+      gesture = { kind: 'pinch', zoom: cur.zoom, dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, anchor: mapPointAt(frame, cur, mid.px, mid.py, aspect()) };
     } else if (pts.length === 1) {
       const [a] = pts;
       const f = fracAt(a.x, a.y);
-      gesture = { kind: 'pan', zoom: cur.zoom, anchor: mapPointAt(frame, cur, f.px, f.py), trail: [{ x: a.x, y: a.y, t: now() }] };
+      gesture = { kind: 'pan', zoom: cur.zoom, anchor: mapPointAt(frame, cur, f.px, f.py, aspect()), trail: [{ x: a.x, y: a.y, t: now() }] };
     } else gesture = null;
   };
 
@@ -412,10 +474,10 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
       const [a, b] = pts;
       const mid = fracAt((a.x + b.x) / 2, (a.y + b.y) / 2);
       const z = gesture.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / gesture.dist);
-      apply(viewWithPointAt(frame, z, gesture.anchor.x, gesture.anchor.y, mid.px, mid.py));
+      apply(viewWithPointAt(frame, z, gesture.anchor.x, gesture.anchor.y, mid.px, mid.py, maxZoom(), aspect()));
     } else if (gesture.kind === 'pan') {
       const f = fracAt(e.clientX, e.clientY);
-      apply(viewWithPointAt(frame, gesture.zoom, gesture.anchor.x, gesture.anchor.y, f.px, f.py));
+      apply(viewWithPointAt(frame, gesture.zoom, gesture.anchor.x, gesture.anchor.y, f.px, f.py, maxZoom(), aspect()));
       gesture.trail.push({ x: e.clientX, y: e.clientY, t: now() });
       if (gesture.trail.length > 6) gesture.trail.shift();
     }
@@ -436,7 +498,7 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
       const d = Math.min(48, tt - t0);
       t0 = tt;
       const r = rect();
-      apply(panMapBy(frame, view, vx * d, vy * d, r.width, r.height));
+      apply(panMapBy(frame, view, vx * d, vy * d, r.width, r.height, maxZoom(), aspect()));
       const decay = 0.9 ** (d / 16);
       vx *= decay;
       vy *= decay;
@@ -501,9 +563,10 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
       svg.dataset.frame = f.join(' ');
       const keep = key !== null && String(nextKey) === key && view;
       key = String(nextKey);
+      if (!keep) auto = true;
       ctl = controls();
       canvas.appendChild(ctl);
-      apply(keep ? view : fitMapView(frame));
+      apply(keep ? view : startView());
     },
     /**
      * The buttons take the corner that covers the least of the map as drawn now (pickMapZoomCorner, in
@@ -514,6 +577,11 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
       if (!ctl || !svg || !frame) return null;
       const r = canvas.getBoundingClientRect();
       if (!(r.width > 0 && r.height > 0)) return null;
+      // G691: the box has its size now: the start view for it (until the player moves the map), else the view kept inside it.
+      if (fillTall) {
+        stop();
+        apply(auto ? startView() : view);
+      }
       const cs = getComputedStyle(ctl);
       const inset = Math.min(...[cs.top, cs.right, cs.bottom, cs.left].map(parseFloat).filter((n) => Number.isFinite(n) && n >= 0), 8);
       // Measured stacked (whichever way they lie now).
@@ -542,6 +610,7 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
       stop();
       key = null;
       view = null;
+      auto = false;
     },
     /** = / + , - and 0 (game.js, while the Map is open). */
     step(dir) {
@@ -550,7 +619,8 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     /** Centre on map point (x, y), zoomed to at least `zoom`. */
     focus(x, y, zoom = MAP_FOCUS_ZOOM, { animate = true } = {}) {
       if (!frame) return;
-      const to = focusMapView(frame, view || fitMapView(frame), x, y, zoom);
+      auto = false;
+      const to = focusMapView(frame, view || fitMapView(frame), x, y, zoom, maxZoom(), aspect());
       if (animate) animateTo(to, 260);
       else apply(to);
     },
