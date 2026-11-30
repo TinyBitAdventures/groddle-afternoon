@@ -3,7 +3,7 @@
  * location's own keys (locations/inc_acl_keys.js acl_keys_player_has_key), so a house key opens the
  * house and an apartment key the apartment. This runs the site's side on a throwaway database
  * (tests/fixtures/apartment-keys/apartment-keys.php): keys by place (groddle_house_keys,
- * groddle_apartment_keys), the limits per place (config_prod.js:48-49), a key-holder at a cabinet in
+ * groddle_apartment_keys), the limits (config_prod.js:48-49: per place for giving, one keyring for holding), a key-holder at a cabinet in
  * the apartment (bag_cabinet_crap_2_3.js isOwner 88-96), the balcony's gardens tended by the
  * apartment's key (main.js doGardenAction 6513-6518), and giving the apartment up clearing its keys
  * (inc_pols.js 161). Without the site, the engine, php or a database it skips.
@@ -71,6 +71,14 @@ describe('apartment keys at the site (Neighbours, LedgerBoxes, HomeTending)', { 
   it('holds Glitch\'s key limits per place', () => {
     assert.equal(r.limits.aptFull, "groddle_key_apartment_full: You've already given out the maximum number of keys for your apartment.");
     assert.equal(r.limits.houseOpen, null, 'a full apartment keyring leaves the house\'s open');
+  });
+
+  it('counts one keyring across the house and the apartment, as Glitch\'s acl_keys_count_received', () => {
+    assert.equal(r.ring.count, 100);
+    const full = 'groddle_key_ring_full: They already have too many keys on their keyring!';
+    assert.equal(r.ring.aptAfterHouses, full, '100 house keys leave no room for an apartment key');
+    assert.equal(r.ring.houseAfterApts, full, '100 apartment keys leave no room for a house key');
+    assert.equal(r.ring.roomAgain, null);
   });
 
   it('opens the apartment\'s cabinet to its key-holder only, standing for the apartment\'s uid', () => {

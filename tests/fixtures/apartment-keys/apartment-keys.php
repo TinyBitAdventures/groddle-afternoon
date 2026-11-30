@@ -120,6 +120,24 @@ try {
     N::revokeKey($db, OWNER, STRANGER, N::PLACE_HOUSE);
     $db->execute('DELETE FROM ' . N::keysTable($db, N::PLACE_APARTMENT) . ' WHERE holder_id >= 1000');
 
+    // One keyring for every key (players/inc_acl_keys.js:33 acl_keys_count_received): a holder with 100
+    // house keys has no room for an apartment key, and the other way round.
+    for ($i = 0; $i < N::PLAYER_LIMIT; $i++) {
+        $db->execute('INSERT INTO ' . N::keysTable($db, N::PLACE_HOUSE) . ' (owner_id, holder_id, granted_at) VALUES (?, ?, ?)', [2000 + $i, STRANGER, $stamp(30)]);
+    }
+    $out['ring'] = [
+        'count' => N::receivedKeys($db, STRANGER),
+        'aptAfterHouses' => $refusal(fn () => N::grantKey($db, OWNER, STRANGER, N::PLACE_APARTMENT, true, $stamp(0))),
+    ];
+    $db->execute('DELETE FROM ' . N::keysTable($db, N::PLACE_HOUSE) . ' WHERE owner_id >= 2000');
+    for ($i = 0; $i < N::PLAYER_LIMIT; $i++) {
+        $db->execute('INSERT INTO ' . N::keysTable($db, N::PLACE_APARTMENT) . ' (owner_id, holder_id, granted_at) VALUES (?, ?, ?)', [2000 + $i, STRANGER, $stamp(30)]);
+    }
+    $out['ring']['houseAfterApts'] = $refusal(fn () => N::grantKey($db, OWNER, STRANGER, N::PLACE_HOUSE, true, $stamp(0)));
+    $db->execute('DELETE FROM ' . N::keysTable($db, N::PLACE_APARTMENT) . ' WHERE owner_id >= 2000');
+    $out['ring']['roomAgain'] = $refusal(fn () => N::grantKey($db, OWNER, STRANGER, N::PLACE_APARTMENT, true, $stamp(0)));
+    N::revokeKey($db, OWNER, STRANGER, N::PLACE_APARTMENT);
+
     // —— A key-holder at the apartment's cabinet ——
     $ledger = new Ledger($db, Economy::shared(), Ledger::RATE, Ledger::CAPACITY);
     $run = static fn (callable $fn) => Ledger::atomically($db, $fn);
