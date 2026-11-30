@@ -15,12 +15,12 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=1e2248f3';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=f475f0dd';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=0e6f5e34';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=656a88a4';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=f0172cdc';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=50b5ff81';
 import { SIGN_FIRST_ARM_Y } from '../public/js/street-render.js?v=77db05ac';
-import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=04d2ab53';
+import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=701b3e5d';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -88,7 +88,7 @@ describe('the home street\'s signpost (home-street-mp-feature, the real session)
       streetTsid: 'GLI32N0F1UD114O',
       player: { x: 100, y: 870 },
       inv: [],
-      pc: { name: ME.name },
+      pc: { name: ME.name, currants: 100000 },
       query: (hook, ...args) => {
         if (hook === 'realtimeClient') return client;
         if (hook === 'quarterGo') { went.push(args[0]); return true; }
@@ -228,7 +228,7 @@ describe('solo: your own lot\'s arm on your home street (features/quarter-featur
     const targets = new Set();
     const data = {};
     const engine = {
-      mode: 'solo', started: true, PIXI: fakePixi, entityLayer, data, targets, inv: [], pc: { name: 'Ur' },
+      mode: 'solo', started: true, PIXI: fakePixi, entityLayer, data, targets, inv: [], pc: { name: 'Ur', currants: 100000 },
       streetTsid: 'RH_HOME_EXT', player: { x: 100, y: 870 },
       homeContext: () => ({ inHome: true, room: 'street', style: 'meadow', owned: true }),
       query: () => null, param: () => null, setData(k, v) { data[k] = v; }, toast() {}, pushActivity() {}, save() {}, achievement() {},

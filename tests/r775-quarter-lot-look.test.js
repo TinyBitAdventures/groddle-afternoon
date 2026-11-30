@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=04d2ab53';
-import { lotArt, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=656a88a4';
+import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=701b3e5d';
+import { lotArt, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=f0172cdc';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -39,7 +39,7 @@ function fakeEngine() {
     entityLayer: new Display(),
     streetTsid: QUARTER_TSID,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData() {},
     param: () => null,
     save() {},

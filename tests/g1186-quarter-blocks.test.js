@@ -34,13 +34,13 @@ import {
   normalizeLots,
   quarterInfo,
   quarterStreet,
-} from '../public/js/quarter.js?v=04d2ab53';
+} from '../public/js/quarter.js?v=701b3e5d';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=8d831cfc';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=77db05ac';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=656a88a4';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0172cdc';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -186,7 +186,7 @@ function fakeEngine(block, { mode = 'solo', client = null } = {}) {
     entityLayer: new Display(),
     streetTsid: block.tsid,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData() {},
     param: () => null,
     save() {},
@@ -285,7 +285,8 @@ describe('the site: one lot across blocks and the owner\'s lot (src/Quarter.php,
 
   it('the block\'s answer names your lot on any block; the home street\'s answer the owner\'s', () => {
     const q = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
-    assert.match(q, /'mine' => self::held\(\$db, \(int\) \$this->minn->reader->userId\)/);
+    // With what the owner paid (2026-11-30: heldRow, told only to that player; held, without it, to visitors).
+    assert.match(q, /'mine' => self::heldRow\(\$db, \(int\) \$this->minn->reader->userId\)/);
     assert.match(q, /public static function held\(Db \$db, int \$id\): \?array/);
     assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::held\(\$db, \$owner\),/);
   });

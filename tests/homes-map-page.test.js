@@ -156,6 +156,20 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
     assert.doesNotMatch(html, /—/, 'no em dashes');
   });
 
+  it('2026-11-30: a For sale box names its price, the street JSON\'s (Quarter::priceOf); a claimed one never does', () => {
+    const html = draw('false');
+    assert.match(html, /data-state="free"><span class="homes-lot-no">1125<\/span>.*?<span class="homes-lot-who">For sale<\/span><span class="homes-lot-price">4,000 currants<\/span><\/li>/);
+    assert.match(html, /<span class="homes-lot-no">1105<\/span>(?:(?!<\/li>).)*<\/li>/);
+    assert.doesNotMatch(html.match(/<span class="homes-lot-no">1105<\/span>(?:(?!<\/li>).)*<\/li>/)[0], /currants/, 'a claimed lot shows no price');
+    assert.match(html, /Floor 2 <span class="homes-count">1 of 8<\/span> <span class="homes-floor-price">1,500 currants each<\/span>/);
+    assert.doesNotMatch(html, /Floor 1 <span class="homes-count">8 of 8<\/span> <span class="homes-floor-price">/, 'a full floor has nothing for sale');
+    assert.match(html, /<li class="homes-door" data-state="free" title="For sale, 1,500 currants">/);
+    assert.match(html, /For sale<\/li>/, 'the key no longer says free');
+    assert.doesNotMatch(html, /For sale \(free\)/);
+    const places = php('echo json_encode($places);');
+    for (const a of places.areas) for (const p of a.parts) for (const l of p.lots) assert.equal(l.price, a.kind === 'tower' ? 1500 : 4000, `${p.street} ${l.lot}`);
+  });
+
   it('administrators: each area\'s share marked from 80%, claims a day, the note, the closed towers', () => {
     const html = draw('true');
     assert.match(html, /<h2 id="homes-admin-h">For administrators<\/h2>/);

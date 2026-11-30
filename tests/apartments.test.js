@@ -29,13 +29,13 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=04d2ab53';
+} from '../public/js/quarter.js?v=701b3e5d';
 import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=b557c9ec';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { polCardTitle } from '../public/js/screen-fx.js?v=6cd54eb2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=656a88a4';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=1ce3ef84';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0172cdc';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=3b5c28a8';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -202,7 +202,7 @@ describe('one home across Quarter lots and apartments (judgeClaim, pols_canBuy h
     assert.equal(refusalText('have', GT2), QUARTER_TEXT.hasOther);
     assert.equal(refusalText('taken', GT2), 'Someone else has just claimed that apartment.');
     assert.equal(refusalText('taken', QUARTER_TSID), QUARTER_TEXT.taken);
-    assert.equal(quarterTextFor(GT2).claimVerb, 'Claim this apartment');
+    assert.equal(quarterTextFor(GT2).claimVerb, 'Buy this apartment');
     assert.equal(quarterTextFor(QUARTER_TSID).claimVerb, QUARTER_TEXT.claimVerb);
   });
 });
@@ -240,7 +240,7 @@ function fakeEngine(tsid, { mode = 'solo', me = -1 } = {}) {
     entityLayer: new Display(),
     decoViews,
     street: s,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     me,
     setData: (k, v) => { log.data[k] = v; },
     param: () => null,
@@ -262,7 +262,7 @@ after(() => { globalThis.PIXI = savedPixi; });
 beforeEach(() => _resetQuarter());
 
 describe('claiming an apartment (solo)', () => {
-  it('every door For Sale; "Claim this apartment" hides its plaque and its door leads home, named on the card', () => {
+  it('every door For Sale; "Buy this apartment" hides its plaque and its door leads home, named on the card', () => {
     const engine = fakeEngine(GT2);
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(engine.street, engine);
@@ -277,15 +277,15 @@ describe('claiming an apartment (solo)', () => {
     assert.equal(t.sprite.y, engine.decoViews.get('apt_door_240').y);
     assert.equal(t.sprite.parent, engine.entityLayer);
     const verbs = quarterFeature.verbsFor(t, engine);
-    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.enabled]), [['quarter_claim', 'Claim this apartment', true]]);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.enabled]), [['quarter_claim', 'Buy this apartment', true]]);
     quarterFeature.runVerb(t, 'quarter_claim', engine);
-    assert.deepEqual(_quarterState().slice, { street: GT2, lot: 240 });
-    assert.equal(engine.log.toasts.at(-1), '240 Gregarious Towers is yours! Its door leads to your home street.');
+    assert.deepEqual(_quarterState().slice, { street: GT2, lot: 240, paid: 1500 });
+    assert.equal(engine.log.toasts.at(-1), '240 Gregarious Towers is yours! You paid 1,500 currants. Its door leads to your home street.');
     assert.equal(engine.decoViews.get('apt_sale_240').visible, false, 'its For Sale plaque is gone');
     assert.equal(engine.decoViews.get('apt_sale_230').visible, true, 'its neighbours stay For Sale');
     const mine = target(engine, 240);
     assert.equal(mine.subtitle, 'Owned by Ur');
-    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), [QUARTER_TEXT.homeVerb, 'Give up this apartment']);
+    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), [QUARTER_TEXT.homeVerb, 'Sell this apartment']);
     quarterFeature.runVerb(mine, 'quarter_visit', engine);
     assert.deepEqual(engine.log.home, [['teleport', { door: '240 Gregarious Towers' }]]);
     // A second door is refused: one home.

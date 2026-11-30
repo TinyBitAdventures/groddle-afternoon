@@ -39,8 +39,8 @@ import {
 } from '../public/js/old-house-storage.js?v=47277aae';
 import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=732cc756';
 import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=b48641b8';
-import { QUARTERS } from '../public/js/quarter.js?v=04d2ab53';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=656a88a4';
+import { QUARTERS } from '../public/js/quarter.js?v=701b3e5d';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0172cdc';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -265,7 +265,7 @@ function fakeEngine({ mode = 'solo', owned = true, client = null } = {}) {
     entityLayer: new Display(),
     streetTsid: block.tsid,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData: (k, v) => { log.data[k] = v; },
     param: () => null,
     save() {},

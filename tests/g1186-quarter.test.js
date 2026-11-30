@@ -29,11 +29,11 @@ import {
   normalizeLots,
   quarterStreet,
   refusalText,
-} from '../public/js/quarter.js?v=04d2ab53';
+} from '../public/js/quarter.js?v=701b3e5d';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=8d831cfc';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=656a88a4';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0172cdc';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -60,7 +60,7 @@ describe('Glitch\'s quarter conventions (GameServerJS)', { skip: !existsSync(gsj
   it('the familiar\'s words at a house with no owner (players/inc_houses.js 336, 344)', () => {
     assert.match(line('players/inc_houses.js', 336), new RegExp(QUARTER_TEXT.forSale));
     assert.match(line('players/inc_houses.js', 344), /You already own a location, which you'll need to sell before you can buy a new one/);
-    assert.match(QUARTER_TEXT.hasOther, /You already own a location, which you'll need to give up before you can claim a new one/);
+    assert.ok(line('players/inc_houses.js', 344).includes(QUARTER_TEXT.hasOther), 'word for word, sell and buy (2026-11-30: lots cost currants again)');
   });
 
   it('one house per player and not one with an owner (locations/inc_pols.js pols_canBuy)', () => {
@@ -173,7 +173,7 @@ function fakeEngine({ mode = 'solo', owned = true, client = null } = {}) {
     entityLayer: new Display(),
     streetTsid: QUARTER_TSID,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData: (k, v) => { log.data[k] = v; },
     param: () => null,
     save() { log.saved = (log.saved || 0) + 1; },
@@ -212,7 +212,7 @@ describe('solo: your own lot and For Sale houses (features/quarter-feature.js)',
     assert.equal(verb.id, 'quarter_claim');
     assert.equal(verb.enabled, true);
     assert.equal(quarterFeature.runVerb(t, 'quarter_claim', engine), true);
-    assert.deepEqual(quarterFeature.save(), { street: 'GQRMM1100BLOCK1', lot: 1135 }, 'the lot and its street (two quarters both have an 1135)');
+    assert.deepEqual(quarterFeature.save(), { street: 'GQRMM1100BLOCK1', lot: 1135, paid: 4000 }, 'the lot, its street (two quarters both have an 1135) and its price');
     assert.match(engine.log.toasts.at(-1), /1135 Marylpole Mount Quarter is yours/);
     // Redrawn: the lot now shows your house, owned.
     assert.match(lotTarget(engine, 1135).subtitle, /^Owned by /);

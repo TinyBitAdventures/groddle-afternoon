@@ -38,7 +38,7 @@ import {
   mailboxLine,
   normalizeLotLook,
 } from '../public/js/quarter-lot-look.js?v=673c6d7d';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=656a88a4';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0172cdc';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -63,7 +63,7 @@ function fakeEngine({ home = HOMINID, mode = 'solo', client = null, name = 'Ur' 
   const log = { toasts: [], home: [] };
   return {
     log, targets, mode, started: true, PIXI: testPixi, entityLayer: new Display(), platforms: [],
-    streetTsid: TSID, street: block, pc: { name }, setData() {}, param: () => null, save() {},
+    streetTsid: TSID, street: block, pc: { name, currants: 100000 }, setData() {}, param: () => null, save() {},
     toast: (t) => log.toasts.push(t), pushActivity() {},
     homeContext: () => ({ owned: true, style: 'firebog', house: home }),
     homeTravel: (a) => { log.home.push(a); return Promise.resolve(true); },
@@ -129,7 +129,7 @@ describe('#807 the owner switches the lot\'s look', () => {
     setLotLook(engine, { look: LOT_LOOK_PLAIN });
     setLotLook(engine, { name: 'The Burrow' });
     const saved = quarterFeature.save();
-    assert.deepEqual(saved, { street: TSID, lot: 1205, look: 'plain', name: 'The Burrow' });
+    assert.deepEqual(saved, { street: TSID, lot: 1205, paid: 4000, look: 'plain', name: 'The Burrow' });
     _resetQuarter();
     const again = claimed(1205, { saved });
     assert.ok(lotTarget(again, 1205).sprite instanceof FakeSprite, 'still plain after a reload');
