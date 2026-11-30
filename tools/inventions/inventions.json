@@ -8358,7 +8358,7 @@
   },
   {
    "id": "real-world-calendar",
-   "title": "The Calendar window is a real-world calendar: real months and weekdays in your own time zone, today marked, the events the game runs on real dates (Zilloween, Pot Luck Day, Glitchmas, Happy New Ur, Pi Day) and the Feats on their real days, with today's Ur date as one small line",
+   "title": "The Calendar window is a real-world calendar: real months and weekdays in your own time zone, today marked, the events the game runs on real dates (Zilloween, Pot Luck Day, Glitchmas, Happy New Ur, Pi Day) and the Feats on their real days, with today's Ur date as one small line; an \"Ur's calendar\" tab shows Ur's year (Ur's months in eight-day weeks, today marked, Glitch's Ur holidays) for browsing only",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -8369,10 +8369,18 @@
     {
      "file": "public/js/features/calendar-feature.js",
      "symbol": "openCalendar"
+    },
+    {
+     "file": "public/js/ur-calendar.js",
+     "symbol": "urYear"
+    },
+    {
+     "file": "public/js/features/calendar-feature.js",
+     "symbol": "renderUr"
     }
    ],
-   "why": "Glitch's calendar page showed Ur's year: Ur's months in eight-day weeks, Ur's own holidays (AlphCon, Croppaday, Belabor Day and the rest) and Zilloween on 37 Remember. Ur's year runs about seven times a real year, so its Zilloween fell in December and players read the calendar as out of sync with the real Zilloween.",
-   "ruling": "Austin 2026-11-30 (in-game calendar window): \"the calendar should show only the events by real times. Zilloween in Oct, Thanksgiving on Thanksgiving week and Glitchmas during Christmas and so forth. The current one is confusing.\"",
+   "why": "Glitch's calendar page showed Ur's year: Ur's months in eight-day weeks, Ur's own holidays (AlphCon, Croppaday, Belabor Day and the rest) and Zilloween on 37 Remember. Ur's year runs about seven times a real year, so its Zilloween fell in December and players read the calendar as out of sync with the real Zilloween. The Ur's calendar tab keeps Glitch's page within reach as a second view: Ur's year as the page laid it out, its holidays (UR_HOLIDAYS) on their days, without Ur's Zilloween and without the events or Feats, which the game runs on real dates.",
+   "ruling": "Austin 2026-11-30 (in-game calendar window): \"the calendar should show only the events by real times. Zilloween in Oct, Thanksgiving on Thanksgiving week and Glitchmas during Christmas and so forth. The current one is confusing.\" Austin 2026-11-30 (#838, decision page): add an Ur's calendar tab for browsing, real dates stay the default, Zilloween stays only in October.",
    "rows": [
     "G800"
    ]

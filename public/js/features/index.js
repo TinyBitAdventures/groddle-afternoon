@@ -234,7 +234,7 @@ import { potLuckFeature } from './pot-luck-feature.js?v=df8f5649'; FEATURES.push
 import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=e38dd209'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=df1c6f0d'; FEATURES.push(feastDayFeature);
-import { calendarFeature } from './calendar-feature.js?v=ebeab701'; FEATURES.push(calendarFeature);
+import { calendarFeature } from './calendar-feature.js?v=13eb6f8e'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=80149cf5'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=b27f1968'; FEATURES.push(newUrPartyFeature);

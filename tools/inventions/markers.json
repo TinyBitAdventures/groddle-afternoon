@@ -1735,6 +1735,10 @@
     "glitch-had-none: * in the game said so. Glitch never listed a card's badge gates anywhere; the lines": "upgrade-card-badge-locks",
     "ours: a card's badge gates anywhere; the lines are ours.": "upgrade-card-badge-locks"
   },
+  "public/js/ur-calendar.js": {
+    "invented: * Zilloween runs only in October (inventions": "real-world-calendar",
+    "invented: default is the real calendar (js/calendar.js, inventions real-world-calendar).": "real-world-calendar"
+  },
   "public/js/vendor-finder.js": {
     "remake-own: * The remake's own: Glitch's currants opened nothing (glitch-client": "vendor-finder",
     "remake-own: The panel's words (the remake's own).": "vendor-finder"
