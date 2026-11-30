@@ -459,8 +459,6 @@ async function refresh(engine, { force = false } = {}) {
       const mineRow = normalizeHeld(answer?.mine);
       held = mineRow?.lot || 0;
       heldStreet = mineRow?.street || '';
-      // No apartment held any more (given up from another page): its furniture comes home.
-      if (answer && Object.hasOwn(answer, 'mine') && !isApartmentStreet(heldStreet)) apartmentGone(engine, '', '', { quiet: true });
       // A lot claimed before Homesteader came back (the site's word that it is held).
       if (held && heldStreet) settleHomestead(engine, heldStreet);
       draw(engine);
@@ -629,15 +627,16 @@ function release(engine) {
 }
 
 /**
- * The apartment hook (Austin 2026-11-30, js/apartment.js): an apartment that is no longer yours (given
- * up here, solo or online once the server settles it, or the site answering that you hold none) sends
+ * The apartment hook (Austin 2026-11-30, js/apartment.js): an apartment you give up (here, solo, or
+ * online once the server settles it; a player may hold a Quarter lot and an apartment at once, so only
+ * a give-up on an apartment floor counts, never what the site says about the lot you hold) sends
  * its furniture back to your furniture storage and what it held to a Moving Box in your house
  * (homes-feature apartmentGiveBack), and says so. `street` the floor it was on (nothing for a lot).
  */
-function apartmentGone(engine, label, street, { quiet = false } = {}) {
+function apartmentGone(engine, label, street) {
   if (street && !isApartmentStreet(street)) return;
   const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label });
-  if (quiet || !res || !(res.pieces || res.items)) return;
+  if (!res || !(res.pieces || res.items)) return;
   tell(engine, APARTMENT_ROOM_TEXT.givenBack(res));
 }
 
@@ -950,8 +949,10 @@ export const quarterFeature = {
     const apartment = isApartmentStreet(engine.street?.tsid);
     if (apartment && row.owner.id === myId(engine)) {
       // Your apartment's door opens your apartment (js/apartment.js), not your home street.
+      // Austin 2026-11-30: and Go to your home street, what the door did before, so its old trip stays.
       return [
         { id: 'quarter_apt_enter', label: APARTMENT_ROOM_TEXT.enterVerb, tooltip: APARTMENT_ROOM_TEXT.enterTip(lotName(lot, engine.street?.tsid)), enabled: true, primary: true, durationMs: 0 },
+        { id: 'quarter_visit', label: T.homeVerb, tooltip: T.homeVerb, enabled: true, durationMs: 0 },
         { id: 'quarter_release', label: T.giveUpVerb, tooltip: T.giveUpVerb, enabled: !pending, durationMs: 0 },
       ];
     }
