@@ -238,14 +238,14 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=15da4947';
+import { projectApi } from './street-jobs-feature.js?v=a551ca28';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=db8becd5';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=e62725c2';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=0f692264';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=dcfc36a1';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=617c61c5';
 import { patchesFeature, plotStill } from './patches-feature.js?v=aaba94e2';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=8ad68d90';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';

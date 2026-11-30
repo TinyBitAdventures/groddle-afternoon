@@ -15,10 +15,11 @@ import {
   filterSkillTree,
   skillTreeCounts,
   skillTitle,
-} from './skill-tree.js?v=4010102f';
+} from './skill-tree.js?v=53e947d1';
 import { formatStudyTime, listStudyQueue } from './skills.js?v=1756272c';
 import { getSkillCatalog } from './content-catalogs.js?v=b96bca5e';
 import { learningTimeModifier } from './imagination-effects.js?v=70169933';
+import { cardBadgeLine } from './upgrade-badge-locks.js?v=2451c138';
 
 const ui = {
   query: '',
@@ -308,6 +309,8 @@ function prereqList(entry, rerender) {
       item.appendChild(el('span', '', row.label));
     }
     item.appendChild(el('span', 'skill-sr', row.met ? ' (done)' : ' (needed)'));
+    // #828: an upgrade card that waits on badges names them, and which you have.
+    if (row.badgeLock) item.appendChild(el('span', 'skill-prereq-badges', cardBadgeLine(row.badgeLock, { withName: false })));
     list.appendChild(item);
   }
   return list;
@@ -344,7 +347,7 @@ function rowHint(entry) {
             : missing.kind === 'quest'
               ? `Quest: ${missing.label}`
               : missing.kind === 'upgrade'
-                ? 'Needs an upgrade'
+                ? `Needs the ${missing.label.replace(/^Upgrade card: /, '')} card`
                 : `Needs the ${missing.label} badge`;
       return { kind: 'locked', text };
     }

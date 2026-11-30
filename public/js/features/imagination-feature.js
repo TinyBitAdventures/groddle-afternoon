@@ -61,6 +61,9 @@ import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination
 import { hellFeature } from './hell-feature.js?v=89fee329';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=4356662d';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
+import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=2451c138';
+import { skillTitle } from '../skill-tree.js?v=53e947d1';
+import { getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
 
@@ -97,6 +100,8 @@ let flipped = -1;
 /** Report 135: Your upgrades' search and kind, while the window is open. */
 let ownedQuery = '';
 let ownedKind = '';
+/** #828: whether the Cards waiting on badges list is open (kept across redraws). */
+let locksOpen = false;
 let busyAnim = false;
 let lastResult = '';
 let autoplayDone = false;
@@ -384,6 +389,10 @@ const PANEL_CSS = `
 .img-back .img-buy:disabled{background:var(--c-grey-84);color:var(--c-slate-58b);box-shadow:0 3px 0 var(--c-slate-74b);cursor:not-allowed;text-shadow:none}
 .img-back .img-back-cost{align-self:flex-end;margin-top:var(--sp-3);font-weight:800;font-size:var(--fs-lg);color:var(--c-navy-36);text-shadow:0 1px 0 var(--c-white)}
 .img-help{position:relative;text-align:center;font-size:var(--fs-md);color:var(--c-violet-88);margin:var(--sp-2) 0 var(--sp-5)}
+.img-locks{position:relative;margin:0 0 var(--sp-5);font-size:var(--fs-sm);line-height:var(--lh-normal);color:var(--c-violet-88)}
+.img-locks summary{cursor:pointer;text-align:center;font-weight:700}
+.img-locks ul{list-style:none;margin:var(--sp-3) 0 0;padding:0;display:grid;gap:var(--sp-2);text-align:left}
+.img-locks b{color:var(--text-inverse)}
 .img-foot{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--sp-7);flex-wrap:wrap}
 .img-foot button{font:inherit;font-size:var(--fs-md);font-weight:700;display:inline-flex;align-items:center;gap:7px;color:var(--text-inverse);
   background:linear-gradient(var(--c-violet-59),var(--c-violet-48b));border:1px solid color-mix(in srgb, var(--c-white) 25%, transparent);border-radius:var(--radius-pill);padding:var(--sp-3) var(--sp-7);cursor:pointer;
@@ -698,6 +707,8 @@ function render(dealing = false) {
   } else {
     body.append(hand, el('p', { class: 'img-help' }, 'Select a card above to learn about the upgrade'));
   }
+  const locks = badgeLocksBlock(ctx);
+  if (locks) body.append(locks);
   const foot = el('div', { class: 'img-foot' });
   const free = canFreeReshuffle(state, dayKey());
   const redeal = el('button', { type: 'button', dataset: { imgRedeal: '1' }, disabled: !free });
@@ -712,6 +723,30 @@ function render(dealing = false) {
   foot.append(el('small', {}, free ? 'You can re-deal once a day' : "You've already re-dealt today"));
   footBar.append(foot);
   escHint();
+}
+
+/**
+ * #828 (ours, Austin 2026-11-30): the cards still waiting on a badge, each with the badges it needs
+ * and which you have (js/upgrade-badge-locks.js reads the gates from the card data). Glitch never
+ * said why a card was missing from the deck; Watering Whiz and Tendy Gonzales wait on two
+ * gardening badges, and Master Gardener waits on them.
+ */
+function badgeLocksBlock(ctx) {
+  const list = lockedBadgeCards(ctx, { names: { skill: (id) => skillTitle(getSkillCatalog()[id]) || id.replace(/_/g, ' ') } });
+  if (!list.length) return null;
+  const box = el('details', { class: 'img-locks', dataset: { imgLocks: String(list.length) } });
+  box.open = locksOpen;
+  box.addEventListener('toggle', () => { locksOpen = box.open; });
+  box.append(el('summary', {}, `Cards waiting on badges (${list.length})`));
+  const ul = el('ul');
+  for (const lock of list) {
+    const li = el('li', { dataset: { imgLock: lock.id } });
+    const line = cardBadgeLine(lock, { withName: false });
+    li.append(el('b', {}, lock.name), document.createTextNode(`: ${line.charAt(0).toLowerCase()}${line.slice(1)}`));
+    ul.append(li);
+  }
+  box.append(ul);
+  return box;
 }
 
 function renderOwned(body, list) {

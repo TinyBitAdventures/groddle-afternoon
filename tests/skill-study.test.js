@@ -21,7 +21,7 @@ import {
   tickSkillStudy,
 } from '../public/js/skills.js?v=1756272c';
 import { brainCapacityRescale } from '../public/js/imagination-effects.js?v=70169933';
-import { studyPillName } from '../public/js/skill-tree.js?v=4010102f';
+import { studyPillName } from '../public/js/skill-tree.js?v=53e947d1';
 
 const root = join(import.meta.dirname, '..', 'public');
 

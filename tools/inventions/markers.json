@@ -525,6 +525,8 @@
     "remake-own: 495-575 went only to the pack), so this is the remake's own Decoration Mode button. The": "decorate-box-set-down"
   },
   "public/js/features/imagination-feature.js": {
+    "glitch-had-none: reads the gates from the card data). Glitch never": "upgrade-card-badge-locks",
+    "ours: * #828 (ours, Austin 2026-11-30): the cards still waiting on": "upgrade-card-badge-locks",
     "remake-own: * Where a card jump under x1 counts as x1: the remake's own layouts, built for the": "ours-imagination"
   },
   "public/js/features/index.js": {
@@ -1728,6 +1730,10 @@
     "glitch-had-none: to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card",
     "ours: start card too (js/window-stack.js isTopWindow). Ours.": "whats-new-fast-boot-link",
     "ours: want to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card"
+  },
+  "public/js/upgrade-badge-locks.js": {
+    "glitch-had-none: * in the game said so. Glitch never listed a card's badge gates anywhere; the lines": "upgrade-card-badge-locks",
+    "ours: a card's badge gates anywhere; the lines are ours.": "upgrade-card-badge-locks"
   },
   "public/js/vendor-finder.js": {
     "remake-own: * The remake's own: Glitch's currants opened nothing (glitch-client": "vendor-finder",

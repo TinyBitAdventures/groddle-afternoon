@@ -17,6 +17,7 @@
 
 import { getSkillCatalog } from './content-catalogs.js?v=b96bca5e';
 import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=1756272c';
+import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=2451c138';
 
 export const SKILL_CATEGORIES = Object.freeze({
   6: 'Alchemy',
@@ -450,7 +451,16 @@ export function prerequisiteRows(state, classTsid, ctx = {}) {
     });
   }
   for (const id of def.reqUpgrades || []) {
-    rows.push({ kind: 'upgrade', id, label: `Upgrade: ${id.replace(/_/g, ' ')}`, met: upgrades.has(id) });
+    // #828: the card by its name, and the badges it waits on before it is dealt (upgrade-badge-locks.js).
+    const met = upgrades.has(id);
+    const lock = met ? null : cardBadgeLock(id, {
+      achievements: [...badges],
+      owned: [...upgrades],
+      learned: [...learned],
+      questsDone: [...quests],
+      level: ctx.level ?? 1,
+    }, { names: { skill: (sid) => skillTitle(catalog()[sid]) || sid.replace(/_/g, ' '), ...(ctx.questName ? { quest: ctx.questName } : {}) } });
+    rows.push({ kind: 'upgrade', id, label: `Upgrade card: ${upgradeCardName(id)}`, met, ...(lock ? { badgeLock: lock } : {}) });
   }
   return rows;
 }

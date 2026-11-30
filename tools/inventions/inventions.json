@@ -8408,6 +8408,29 @@
    "why": "Glitch's makingFindBestMatch (players/inc_making.js 1359) skipped recipes the player knew, so mixing a known compound's exact ingredients read as \"That recipe didn't make anything!\" with no hint that the mix was right. Ours: only the words change; the failure's outcome stays Glitch's (half the time the ingredients come back, otherwise they go for 75% of their base cost as iMG), and only a compound the player already knows is ever named.",
    "ruling": "Austin 2026-11-30 (#834, decision page): say the mix makes a compound you already know and point at the recipe list",
    "rows": []
+  },
+  {
+   "id": "upgrade-card-badge-locks",
+   "title": "The Skills panel and the Upgrades window name the badges an upgrade card waits on, and which of them you have (Watering Whiz and Tendy Gonzales for Master Gardener; every badge-gated card in a Cards waiting on badges list under the hand)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/upgrade-badge-locks.js",
+     "symbol": "cardBadgeLock"
+    },
+    {
+     "file": "public/js/skill-tree.js",
+     "symbol": "prerequisiteRows"
+    },
+    {
+     "file": "public/js/features/imagination-feature.js",
+     "symbol": "badgeLocksBlock"
+    }
+   ],
+   "why": "Glitch dealt a card only when every condition it named was met (inc_imagination.js imagination_get_all), and a type 5 condition is a badge, but nothing in the client said which badge kept a card out of the deck. A player studying toward Master Gardener could not learn why Watering Whiz and Tendy Gonzales never came. Ours: the lines, read from the card data (js/imagination-data.js), never typed by hand; a secret badge not yet earned is only called a secret badge.",
+   "ruling": "Austin 2026-11-30 (#828, decision page; promised to a player): name the locked cards and the badges they need in the Skills panel and Upgrades",
+   "rows": []
   }
  ]
 }
