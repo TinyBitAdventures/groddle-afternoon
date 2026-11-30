@@ -24,7 +24,7 @@ import {
   parallaxLayerOffset,
   wholeTexels,
 } from '../public/js/street-render.js?v=62543a18';
-import { cameraTargetX } from '../public/js/movement.js?v=f4be1a05';
+import { cameraTargetX } from '../public/js/movement.js?v=0b7c1646';
 
 describe('edge mirror widths', () => {
   it('covers the reserve past the middleground end and nothing more without one', () => {

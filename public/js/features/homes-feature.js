@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=18966f3a';
+import { showWorldDropTip } from './world-drop-feature.js?v=42dab115';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=3d633d10';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -237,15 +237,15 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=808a03f0';
+import { projectApi } from './street-jobs-feature.js?v=7d5fafbc';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=7940abfd';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=477f6746';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=bbc76c13';
 import { renderHomeLocation } from '../home-shot-render.js?v=fda69a74';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=70ce7d29';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=66bc5b87';
-import { patchesFeature, plotStill } from './patches-feature.js?v=2b921562';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=c274becf';
+import { patchesFeature, plotStill } from './patches-feature.js?v=c50f0a77';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=7ee9bd2f';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
@@ -289,8 +289,8 @@ import {
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=531ead45';
 import { pickFront } from '../pick.js?v=a43f94f8';
-import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=f4be1a05';
-import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2f2d7cb3';
+import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=0b7c1646';
+import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a0dc8843';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=17bf7f79';
 import {
@@ -332,7 +332,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
-import { YARD_WALL_DX } from '../yard-wander.js?v=dfbea0c9';
+import { YARD_WALL_DX } from '../yard-wander.js?v=93ebf329';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=a2df41b7';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -1001,10 +1001,16 @@ export const HOME_OUTSIDE_SKY = `#${HOME_OUTSIDE_FILL.toString(16).padStart(6, '
  * and adding a floor (homes_add_floor_at 189-217) put the new floor where the attic was. PURE.
  */
 export function floorAbove(fs, ground, state) {
-  if (!fs || !state || state.layout === 'tower') return null;
+  const index = floorAboveIndex(fs, ground, state);
+  return index ? floorDecor(fs, ground, index) || null : null;
+}
+
+/** #808: the index of the house floor over `state` (1 or 2), or 0 when there is none (floorAbove). PURE. */
+export function floorAboveIndex(fs, ground, state) {
+  if (!fs || !state || state.layout === 'tower') return 0;
   const index = state === ground ? 0 : (Array.isArray(fs.upper) ? fs.upper.indexOf(state) + 1 : 0);
-  if (!index && state !== ground) return null;
-  return floorDecor(fs, ground, index + 1) || null;
+  if (!index && state !== ground) return 0;
+  return floorDecor(fs, ground, index + 1) ? index + 1 : 0;
 }
 
 /** The room drawRoomShell draws for `opts` (its pieces and bounds). */
@@ -1299,6 +1305,15 @@ function interiorBackground(engine, opts = {}) {
   root.homePlace = opts.yard ? 'yard' : 'room';
   root.addChild(house);
   root.room = drawRoomShell(engine, shell, opts);
+  // #808: what stands on the floor above, over its shell (upstairsLayer); the camera may rise to see it.
+  const upstairs = opts.upstairs ? upstairsLayer(engine, root.room, opts.upstairs) : null;
+  if (upstairs) {
+    house.addChildAt(upstairs, house.children.indexOf(shell) + 1);
+    root.upstairs = upstairs;
+    root.cameraTopReach = Math.max(0, -Math.floor(root.room.top));
+  }
+  // QA: the floor drawn over this one and how many things stand on it ('' when none).
+  if (opts.upstairs && typeof engine.setData === 'function') engine.setData('homeUpstairs', upstairs ? `${upstairs.upstairsFloor}:${upstairs.children.length}` : '');
   root.shell = shell;
   root.marks = marks;
   root.house = house;
@@ -1327,6 +1342,34 @@ function interiorBackground(engine, opts = {}) {
     { alive: () => !shell.destroyed },
   );
   return root;
+}
+
+/**
+ * Report #808 (Austin's ruling, 2026-11-29): from a lower floor of a house, the floor above as Glitch
+ * showed it. In Glitch the house was one tall location with its floors a storey apart
+ * (locations/inc_homes.js homes_get_floor_bounds 373-400), so whatever stood on the floor above (its
+ * rugs, a Shortcut to Urth, its Doors, machines and stacks) was on screen from below whenever the
+ * camera reached it. Here each floor is a room of its own (js/home-floors.js), whose shell already
+ * draws the floor above's walls and boards (home-wallpaper.js roomPieces `above`, #762); this draws
+ * what stands on that floor, one storey (`room.pitch`) up in this room, as the whole-house picture
+ * draws a floor nobody stands on (floorShotContainer): its furniture in order, its Doors in their art,
+ * and, at your own home (`kind` 'own'), the stacks, machines and Crafty Bot the save keeps there.
+ * Drawn once with the room (the sprites stay; nothing is rebuilt each frame) and never a target: a
+ * click from below reaches nothing up there. Players upstairs are in a place of their own online
+ * (HOUSE_<id>_<floor>), whose positions this page is not sent, so they are not drawn.
+ * Returns null when there is no floor above (the top floor, a Tower floor).
+ */
+function upstairsLayer(engine, room, kind = 'own') {
+  const index = floorAboveIndex(floors, houseDecor, decor);
+  const state = index ? floorDecor(floors, houseDecor, index) : null;
+  if (!state || !Number.isFinite(room?.pitch)) return null;
+  const layer = floorShotContainer(engine, { floorDecor: state, x0: 0, houseFloor: index, dropTsid: `${HOUSE_FLOOR_DROP_PREFIX}${index}`, shell: false, kept: kind === 'own' });
+  layer.y = -room.pitch;
+  layer.label = 'home-upstairs';
+  layer.eventMode = 'none';
+  layer.interactiveChildren = false;
+  layer.upstairsFloor = index;
+  return layer;
 }
 
 /**
@@ -8875,7 +8918,7 @@ function drawVisitorDoors(engine, floorDecorNow, stairs, floor, x0 = 0) {
 function visitorUpperFloor(shim, v, floorNo, opts = {}) {
   decor = v.floors.upper[floorNo - 1];
   const floorDecorNow = decor;
-  const background = interiorBackground(shim, {});
+  const background = interiorBackground(shim, { upstairs: 'visit' });
   const width = interiorWidth(floorDecorNow);
   const furniture = renderOrder(floorDecorNow).map((item) => ({ ...item }));
   const stairs = visitorDoors(v, floorNo);
@@ -8974,7 +9017,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
     const floorNo = asked > 0 && v.floors.upper[asked - 1] ? asked : 0;
     if (floorNo > 0) return withOwnersHome(v, () => visitorUpperFloor(shim, v, floorNo, opts));
     return withOwnersHome(v, () => {
-      const background = interiorBackground(shim, { yard: true });
+      const background = interiorBackground(shim, { yard: true, upstairs: 'visit' });
       const x0 = background.houseX;
       const roomW = interiorWidth(v.decor);
       const width = x0 + roomW;
@@ -9166,7 +9209,7 @@ function towerFloorScene(engine, floor) {
  */
 function houseFloorScene(engine, index) {
   decor = houseFloorDecor(index);
-  const background = interiorBackground(engine, {});
+  const background = interiorBackground(engine, { upstairs: 'own' });
   const width = interiorWidth(decor);
   const arriveX = floorArrivalX;
   floorArrivalX = null;
@@ -9524,7 +9567,7 @@ function homeScene(room, engine) {
     keepStacksInHouse(engine);
     qaYardStyle(engine);
     qaRockFlags(engine);
-    const background = interiorBackground(engine, { yard: true });
+    const background = interiorBackground(engine, { yard: true, upstairs: 'own' });
     const x0 = background.houseX;
     const roomW = interiorWidth(decor);
     const width = x0 + roomW;
@@ -9635,7 +9678,7 @@ function afterEnter(engine) {
  * stacks kept for that floor (engine.drawOwnStacks). Players and shared stacks on a floor nobody
  * here stands on are not known to this page, so they are not drawn.
  */
-function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construction = false, towerFloor = null, houseFloor = null, dropTsid = '' }) {
+function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construction = false, towerFloor = null, houseFloor = null, dropTsid = '', shell: withShell = true, kept = true }) {
   const { PIXI } = engine;
   const root = new PIXI.Container();
   root.sortableChildren = true;
@@ -9643,8 +9686,11 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
   const keep = decor;
   try {
     decor = floorDecor;
-    let room;
-    if (yard) {
+    let room = null;
+    // #808: the floor above seen from below has its shell drawn already (roomPieces `above`).
+    if (!withShell) {
+      // nothing: only what stands on that floor
+    } else if (yard) {
       // The ground floor opens onto the back yard: its landscape shows through the way out, as in the scene.
       const bg = interiorBackground(engine, { yard: true });
       bg.zIndex = -1000;
@@ -9684,7 +9730,7 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
       view.zIndex = i;
       furnitureHolder(layers, item).addChild(view);
     });
-    if (houseFloor === 0 && room.door) {
+    if (houseFloor === 0 && room?.door) {
       const door = new PIXI.Sprite(textureFromUrl(pieceUrl(room.door.piece, wantsHiresPieces(engine))));
       anchorBottomCentre(door, 'deco');
       door.width = room.door.w;
@@ -9699,6 +9745,8 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
       if (towerFloor === 0) drawTowerExit(shim, { doorX: TOWER_GEO.exitX, groundY: GROUND_Y });
       if (construction) drawTowerBench(shim, { groundY: GROUND_Y });
     }
+    // #808: `kept` false on a visit, where the save's own stacks, machines and bot are the visitor's, not the owner's.
+    if (!kept) return root;
     if (dropTsid) engine.drawOwnStacks?.(dropTsid, root);
     // G1290 (#669): the machines and the Crafty Bot that floor keeps, from the saved home.
     const place = towerFloor != null ? towerPlace(towerFloor) : houseFloor != null ? housePlace(houseFloor) : '';

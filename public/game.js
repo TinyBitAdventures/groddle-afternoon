@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e166678f';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2dc6fe51';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=21e7f8b4';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d8310de7';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3ca10aea';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -146,7 +146,7 @@ import {
   travelToGregarious,
 } from './js/legalize-it.js?v=7e498da3';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
-import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=ea6921ff';
+import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=c4eebc95';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=40a0a20d';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
@@ -552,8 +552,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=fd56915a';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=fd56915a';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=efc458c8';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=efc458c8';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -846,11 +846,12 @@ import {
   cameraLocationViewWidth,
   cameraOverlayCenterX,
   cameraTargetY,
+  upperFloorLeadY,
   yCamOffsetAnchor,
   cameraBottomSlack,
   cameraWorldHeightForGround,
   MIN_GROUND_CLEARANCE,
-} from './js/movement.js?v=f4be1a05';
+} from './js/movement.js?v=0b7c1646';
 import { easeCameraAxis } from './js/camera-feel.js?v=e668afc5';
 import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution } from './js/render-density.js?v=74c6f5f9';
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
@@ -969,7 +970,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=fd56915a';
+} from './js/animals.js?v=efc458c8';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1089,9 +1090,9 @@ import {
 } from './js/map-graph.js?v=803cc6cd';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
-import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=7ff57fbc';
+import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=cdc0b907';
 // MAPLOAD: a region's painting fetched ahead of the click, its thumb in its place while it loads.
-import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=759755f5';
+import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=1fb6dafb';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=f854d1dd';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { createMapZoom } from './js/map-zoom.js?v=4f0762b2';
@@ -1114,7 +1115,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=4a0c3b0d';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4aa45e17';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4cb7f3a6';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=e4faf4d1';
@@ -1179,7 +1180,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=f4e236a3';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=fa2ceca7';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=46b3cf91';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=618b06f0';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=b9b64ddc';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -2786,7 +2787,7 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
   // CameraMan scales y_cam_offset with loc_vp_h: the avatar keeps its share of the view.
   if (world && Number.isFinite(camY)) {
     const anchor = streetCameraAnchor();
-    camY = clamp(camY - grew * anchor, -cameraTopSlack(), Math.max(0, activeCameraWorldHeight(anchor) - LOCATION_VIEW_H));
+    camY = clamp(camY - grew * anchor, -cameraTopLimit(), Math.max(0, activeCameraWorldHeight(anchor) - LOCATION_VIEW_H));
     world.y = -Math.round(camY * 2) / 2;
   }
   if (world && player && Number.isFinite(WORLD_W)) {
@@ -3035,6 +3036,28 @@ function cameraTopSlack() {
     cameraTopHudCss = measureTopHudCss();
   }
   return cameraTopHudCss > 0 && STAGE_SCALE > 0 ? cameraTopHudCss / STAGE_SCALE : 0;
+}
+
+/**
+ * How far above the scene's top (world y 0) the camera may rise: the top bar's slack (cameraTopSlack)
+ * plus what the scene draws up there for the camera to reach (report #808: a lower floor of a house
+ * draws the floor above one storey up, homes-feature upstairsLayer `cameraTopReach`; Glitch's house
+ * was one tall location, so CameraMan's location bound let a jump look up into it).
+ */
+function cameraTopLimit() {
+  const reach = Number(bgLayer?.cameraTopReach);
+  return cameraTopSlack() + (Number.isFinite(reach) && reach > 0 ? reach : 0);
+}
+
+/**
+ * #808: the lowest the feet may stand on the screen (world px from the view's top): over what covers the
+ * canvas's bottom (the pack row as measured, else the pack's reserve), MIN_GROUND_CLEARANCE kept, and
+ * never higher than the location view's own bottom rule.
+ */
+const UPPER_FLOOR_LEAD_DAMPING = 0.2;
+function cameraFeetMaxScreenY() {
+  const cover = Number.isFinite(cameraPackCoverCss) && STAGE_SCALE > 0 ? cameraPackCoverCss / STAGE_SCALE : PACK_VIEW_RESERVE;
+  return Math.max(LOCATION_VIEW_H, VIEW_H - Math.max(0, cover)) - MIN_GROUND_CLEARANCE;
 }
 
 /** G928: CSS px of the canvas's top the top bar and the street's name cover (measured at most twice a second). */
@@ -19178,10 +19201,22 @@ function physics(dt) {
   // Vertical follow for tall original streets
   const anchor = streetCameraAnchor();
   const streetH = activeCameraWorldHeight(anchor);
-  const targetY = cameraTargetY(player.y + cameraLook.y, streetH, LOCATION_VIEW_H, anchor, cameraTopSlack());
+  const topLimit = cameraTopLimit();
+  let targetY = cameraTargetY(player.y + cameraLook.y, streetH, LOCATION_VIEW_H, anchor, topLimit);
+  // #808: under a house's upper floor a jump looks up as Glitch's taller view did, the feet kept over the pack.
+  const upperFloor = Number(bgLayer?.cameraTopReach) > 0 && !cameraLook.x;
+  const feetMax = upperFloor ? cameraFeetMaxScreenY() : 0;
+  const leading = upperFloor && player.onGround === false && !climb.active;
+  if (leading) targetY = upperFloorLeadY({ playerY: player.y, target: targetY, anchor, feetMax, topLimit });
   if (camY === undefined || Number.isNaN(camY)) camY = targetY;
-  cameraRest.y = easeCameraAxis(camY, targetY, dampingAlpha(0.12, dt), camRes, cameraRest.y);
+  // A jump is short: the lead closes its gap a little faster than the usual follow, so the peak is in view at the peak.
+  cameraRest.y = easeCameraAxis(camY, targetY, dampingAlpha(leading && targetY < camY ? UPPER_FLOOR_LEAD_DAMPING : 0.12, dt), camRes, cameraRest.y);
   camY = cameraRest.y.value;
+  // ...and while the eased camera comes back down after the peak, the feet never sink under the pack row.
+  if (upperFloor && camY < player.y - feetMax) {
+    camY = player.y - feetMax;
+    cameraRest.y = { ...cameraRest.y, value: camY, rest: false };
+  }
   world.y = -camY;
   if (app?.canvas) {
     app.canvas.dataset.cameraY = camY.toFixed(2);
