@@ -13,7 +13,7 @@ import {
   resetContentCatalogs,
   getQuestCatalog,
   getContentMeta,
-} from '../public/js/content-catalogs.js?v=c85843fc';
+} from '../public/js/content-catalogs.js?v=b96bca5e';
 import {
   createQuestState,
   assignQuest,
@@ -23,7 +23,7 @@ import {
   applyQuestRewards,
   questRewardSummary,
   listQuestLog,
-} from '../public/js/quests.js?v=1978b662';
+} from '../public/js/quests.js?v=054956be';
 import { builtInstanceQuests } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import {
   OFFER_INTERVAL_MS,
@@ -53,7 +53,7 @@ import {
   tickQuestTimers,
   restartTimedQuest,
   questTimerStatus,
-} from '../public/js/quest-offers.js?v=b405d2fd';
+} from '../public/js/quest-offers.js?v=5e819c41';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../public/assets/content');
@@ -234,7 +234,8 @@ describe('pendingQuestOffers triggers', () => {
 
   it('puts emergency quests first', () => {
     const state = createQuestState();
-    const pending = pendingQuestOffers(state, freshPc(), { level: 6, skills: ['blending_1'] });
+    // Austin 2026-11-30: The Ultimate Smoothie waits for a Fruit Changing Machine and Lotion (offerNeedsMet).
+    const pending = pendingQuestOffers(state, freshPc(), { level: 6, skills: ['blending_1'], inv: { fruit_changing_machine: 1, butterfly_lotion: 1 } });
     // G979: buy_bag is no longer offered; the first skill starts it (claimFirstSkillQuest).
     assert.deepEqual(ids(pending.slice(0, 2)).sort(), ['send_mail', 'ultimate_smoothie_1']);
     assert.ok(pending.slice(0, 2).every((row) => row.emergency));
@@ -337,9 +338,10 @@ describe('familiar delivery, decline and accept', () => {
     assert.equal(inv.small_worthless, 0);
     assert.ok(!ids(pendingQuestOffers(state, pc, {})).includes('find_shiny_intrinsic_object'));
     state.completed.push('meditativearts_get_max_relax');
-    assert.ok(ids(pendingQuestOffers(state, pc, {})).includes('meditativearts_meditation_station'), 'offered once');
+    const orb = { inv: { focusing_orb: 1 } }; // Austin 2026-11-30: its steps need a Focusing Orb (offerNeedsMet)
+    assert.ok(ids(pendingQuestOffers(state, pc, orb)).includes('meditativearts_meditation_station'), 'offered once');
     state.completed.push('meditativearts_meditation_station');
-    assert.ok(!ids(pendingQuestOffers(state, pc, {})).includes('meditativearts_meditation_station'));
+    assert.ok(!ids(pendingQuestOffers(state, pc, orb)).includes('meditativearts_meditation_station'));
     assert.equal(acceptOffer(state, 'find_shiny_intrinsic_object', {}).reason, 'repeat');
     assert.equal(ensureQuestOfferState(state).repeats.find_shiny_intrinsic_object, 1);
   });

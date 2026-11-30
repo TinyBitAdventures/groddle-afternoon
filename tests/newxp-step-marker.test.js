@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { markStage, markStep, normalizeNewxpSave, startNewxp } from '../public/js/newxp.js?v=c4de1a3c';
+import { markStage, markStep, normalizeNewxpSave, startNewxp } from '../public/js/newxp.js?v=7f32e92c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');

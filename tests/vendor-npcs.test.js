@@ -32,8 +32,8 @@ import {
   vendorSheet,
 } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=15d30664';
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
-import { createQuestState } from '../public/js/quests.js?v=1978b662';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
+import { createQuestState } from '../public/js/quests.js?v=054956be';
 import {
   REMAKE_QUEST_NPCS,
   acceptOffer,
@@ -43,7 +43,7 @@ import {
   pendingQuestOffers,
   syncItemRequirements,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=b405d2fd';
+} from '../public/js/quest-offers.js?v=5e819c41';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -246,9 +246,14 @@ describe('Meet the Merchants', () => {
     const steps = [
       ['vendor_ping_pong_part2', 'npc_tool_vendor', { seed_tomato: 1, seed_onion: 1, hoe: 1, watering_can: 1 }],
       ['vendor_ping_pong_part3', 'npc_cooking_vendor', { butterfly_lotion: 3 }],
-      ['vendor_ping_pong_part4', 'npc_jabba1', { beer: 6, hooch: 1 }],
+      ['vendor_ping_pong_part4', 'npc_jabba1', { beer: 6, hooch: 1 }, 'still'],
     ];
-    for (const [quest, endNpc, goods] of steps) {
+    for (const [quest, endNpc, goods, need] of steps) {
+      if (need) {
+        // Austin 2026-11-30: no vendor sells Hooch, so part 4 waits for a Still (offerNeedsMet).
+        assert.ok(!ids(npcQuestOffers(state, 'npc_gardening_vendor', pc(), ctx).offered).includes(quest), `${quest} before a ${need}`);
+        inv[need] = 1;
+      }
       // Offered by the scarecrow only, never by the familiar.
       assert.ok(!ids(pendingQuestOffers(state, pc(), ctx)).includes(quest), quest);
       assert.ok(ids(npcQuestOffers(state, 'npc_gardening_vendor', pc(), ctx).offered).includes(quest), quest);

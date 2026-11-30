@@ -22,8 +22,8 @@ import {
 import { createMinnAccount } from '../public/js/minn-account.js?v=8e1753c2';
 import { FEATURES } from '../public/js/features/index.js?v=2988f36c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=c85843fc';
-import { skillTitle } from '../public/js/skill-tree.js?v=ef623982';
+import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=b96bca5e';
+import { skillTitle } from '../public/js/skill-tree.js?v=4010102f';
 import { skillArtFor } from '../public/js/familiar.js?v=5ef4240b';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { PHP } from './php.js';

@@ -2,6 +2,7 @@
 "about": "Which inventions.json entry claims each invention marker in the code (tools/inventions/scan.mjs). Key: the marker and the words around it. Written by node tools/inventions/scan.mjs --claim <id> and --prune; not-an-invention marks a hit that only uses the word.",
 "claims": {
   "build-quests.mjs": {
+    "ours: Austin 2026-11-30: a quest offered by a gate of ours waits for what its steps need (table.mjs": "offer-needs-gate",
     "remake-own: the file has no conditions; the stand-in is the remake's own": "ours-quests",
     "stand-in: 'hogtie_piggy', // hog-haul.js (solo rival stand-in)": "ours-quests",
     "stand-in: * inferred the remake's stand-in for a quest with no giver and no": "ours-quests",
@@ -629,6 +630,9 @@
   "public/js/features/quest-instances-feature.js": {
     "no-source: tower chain, location.js 443-456). Three have no source fail": "ours-quest-instances"
   },
+  "public/js/features/quest-offers-feature.js": {
+    "ours: 2026-11-30: what a quest offered by a gate of ours needs (quest-offers.js": "offer-needs-gate"
+  },
   "public/js/features/quest-plate-feature.js": {
     "ours: An owner that rewrites its card's classes drops ours: put them": "not-an-invention"
   },
@@ -1097,6 +1101,7 @@
   },
   "public/js/newxp.js": {
     "glitch-had-none: * step when they choose. Glitch had no such case: a player left the island only through": "ours-back-to-gentle-island",
+    "ours: // newxp_training2.js 714, with one page of ours after \"change your mind\" (Austin 2026-11-30,": "rock-ticket-house-line",
     "ours: 9-22 held the rest), so this is ours. `exited` is never paused: its 15 s on": "ours-back-to-gentle-island",
     "remake-own: * remake's own (G310,": "ours-newxp"
   },
@@ -1316,6 +1321,8 @@
     "ours: // G1245 (ours): a world crab offers Tunes for Crabs, the Vine": "ours-vine-radio",
     "ours: // def.ours: our own quest that moves you runs it in its own": "ours-back-to-gentle-island",
     "ours: G571: the nudge for a ready offered quest (ours).": "ours-quest-offers",
+    "ours: part 2): what a quest offered by a gate of ours needs before it": "offer-needs-gate",
+    "ours: pc, ctx) what a quest offered by a gate of ours needs first (Austin": "offer-needs-gate",
     "stand-in: // social stand-ins (emotional-bear.js with local companions;": "ours-quest-offers"
   },
   "public/js/quest-rooms/an-autumn-day.js": {
@@ -1997,6 +2004,8 @@
     "ours: timeline holding `els` (to draw a part, or our own shapes, alone).": "pot-luck-costumes"
   },
   "tools/quest-gates/table.mjs": {
+    "ours: * part 2): a quest offered by a gate of ours (STAND_INS, an inferred `prerequisites` or": "offer-needs-gate",
+    "ours: // The rest of the quests offered by a gate of ours, held to the same": "offer-needs-gate",
     "remake-own: them outside `seenOnlyIn`), so any gate is the remake's own: each row says why, what": "ours-tools-quest-gates",
     "stand-in: no conditions in the quest file: the remake's stand-in gate. `seenOnlyIn` lists": "ours-tools-quest-gates"
   },

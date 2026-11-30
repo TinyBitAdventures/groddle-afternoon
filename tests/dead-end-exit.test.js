@@ -16,7 +16,7 @@ import { DEAD_END_EXIT_CLASS, deadEndActive, deadEndsFeature as de } from '../pu
 import { loadStreetIndexObject } from '../public/js/street-loader.js?v=b8ea30df';
 import { STRAY_FALLBACK_TSID, streetsReachingUr } from '../public/js/quest-instance.js?v=dc74ba84';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
-import { FIRST_SKILLS } from '../public/js/newxp.js?v=c4de1a3c';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=7f32e92c';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=221b67a9';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=a86422d8';
 import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=1bef8dde';

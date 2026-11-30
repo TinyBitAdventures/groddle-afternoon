@@ -1147,6 +1147,11 @@
     "inferred": true
    }
   ],
+  "offerNeeds": [
+   [
+    "item:awesome_pot"
+   ]
+  ],
   "solo": true
  },
  "beer_guzzle": {
@@ -1302,6 +1307,11 @@
     "why": "Better Learning favor series"
    }
   ],
+  "offerNeeds": [
+   [
+    "shrineGiants:5"
+   ]
+  ],
   "solo": true
  },
  "betterlearning_get_favor_at_shrines": {
@@ -1346,6 +1356,11 @@
     "type": "skill",
     "skill": "betterlearning_1"
    }
+  ],
+  "offerNeeds": [
+   [
+    "shrineGiants:5"
+   ]
   ],
   "solo": true
  },
@@ -3219,6 +3234,17 @@
     "inferred": true
    }
   ],
+  "offerNeeds": [
+   [
+    "item:cocktail_shaker"
+   ],
+   [
+    "skill:cocktailcrafting_1"
+   ],
+   [
+    "skill:cocktailcrafting_2"
+   ]
+  ],
   "solo": true
  },
  "create_giant_icon": {
@@ -4253,6 +4279,15 @@
     ],
     "why": "Engineering intro quest"
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:machine_stand",
+    "item:woodworker",
+    "item:metalmaker",
+    "item:fuelmaker",
+    "item:blockmaker"
+   ]
   ],
   "solo": true
  },
@@ -29092,6 +29127,12 @@
     "why": "milking quest after the Animal Kinship milking quest"
    }
   ],
+  "offerNeeds": [
+   [
+    "item:butterfly_lotion",
+    "skill:animalkinship_5"
+   ]
+  ],
   "solo": true
  },
  "masterchef_make_level1_recipes": {
@@ -29439,6 +29480,11 @@
     ],
     "why": "Meditative Arts series; no giver survives (familiar turn-in)"
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:focusing_orb"
+   ]
   ],
   "solo": true
  },
@@ -31436,6 +31482,15 @@
     "why": "\"Take a hike through Aranna\""
    }
   ],
+  "offerNeeds": [
+   [
+    "item:butterfly_lotion",
+    "skill:animalkinship_5"
+   ],
+   [
+    "item:watering_can"
+   ]
+  ],
   "solo": true
  },
  "refining_grind_ore_to_elements": {
@@ -31731,6 +31786,11 @@
     "level": 5,
     "why": "emotional bear + moon, both sold by street spirits"
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:emotional_bear"
+   ]
   ],
   "solo": true
  },
@@ -32826,6 +32886,12 @@
     "why": "Soil Appreciation series"
    }
   ],
+  "offerNeeds": [
+   [
+    "item:hoe",
+    "item:high_class_hoe"
+   ]
+  ],
   "solo": true
  },
  "soilappreciation_plant_beans_in_back_yard_patches": {
@@ -32880,6 +32946,11 @@
     ],
     "why": "Soil Appreciation series"
    }
+  ],
+  "offerNeeds": [
+   [
+    "home"
+   ]
   ],
   "solo": true
  },
@@ -32987,6 +33058,12 @@
     "why": "Soil Appreciation series"
    }
   ],
+  "offerNeeds": [
+   [
+    "item:hoe",
+    "item:high_class_hoe"
+   ]
+  ],
   "solo": true
  },
  "soilappreciation_tend_patches": {
@@ -33041,6 +33118,12 @@
     ],
     "why": "Soil Appreciation series"
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:hoe",
+    "item:high_class_hoe"
+   ]
   ],
   "solo": true
  },
@@ -33209,6 +33292,18 @@
     "inferred": true
    }
   ],
+  "offerNeeds": [
+   [
+    "item:pick",
+    "item:fancy_pick"
+   ],
+   [
+    "item:ore_grinder"
+   ],
+   [
+    "item:bag_elemental_pouch"
+   ]
+  ],
   "solo": true
  },
  "sparkly_of_interest_3": {
@@ -33320,6 +33415,18 @@
     "quest": "sparkly_of_interest_3",
     "inferred": true
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:pick",
+    "item:fancy_pick"
+   ],
+   [
+    "item:ore_grinder"
+   ],
+   [
+    "item:bag_elemental_pouch"
+   ]
   ],
   "solo": true
  },
@@ -34467,6 +34574,11 @@
     "inferred": true
    }
   ],
+  "offerNeeds": [
+   [
+    "item:tinkertool"
+   ]
+  ],
   "solo": true
  },
  "tinkering_repair_for_time_period": {
@@ -34571,6 +34683,11 @@
     "quest": "tinkering_repair_tinkertool",
     "inferred": true
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:tinkertool"
+   ]
   ],
   "solo": true
  },
@@ -35122,6 +35239,21 @@
     "why": "smoothie ingredients; Blending"
    }
   ],
+  "offerNeeds": [
+   [
+    "item:fruit_changing_machine",
+    "item:plum"
+   ],
+   [
+    "item:fruit_changing_machine",
+    "item:strawberry"
+   ],
+   [
+    "item:butterfly_lotion",
+    "skill:animalkinship_5",
+    "item:milk_butterfly"
+   ]
+  ],
   "solo": true
  },
  "ultimate_smoothie_2": {
@@ -35318,6 +35450,14 @@
     "type": "prerequisites",
     "inferred": true
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:spice_mill"
+   ],
+   [
+    "item:gassifier"
+   ]
   ],
   "solo": true
  },
@@ -35582,6 +35722,12 @@
     ],
     "why": "offer is the Gardening Tools Vendor speaking"
    }
+  ],
+  "offerNeeds": [
+   [
+    "item:still",
+    "item:hooch"
+   ]
   ],
   "solo": true
  },

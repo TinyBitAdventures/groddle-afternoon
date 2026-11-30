@@ -52,7 +52,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { QUEST_ROOMS, OFFER_OVERRIDES, isBuiltRoom } from './public/js/quest-rooms/catalog.js';
-import { SPECIAL_TRIGGERS, STAND_INS } from './tools/quest-gates/table.mjs';
+import { OFFER_NEEDS, SPECIAL_TRIGGERS, STAND_INS } from './tools/quest-gates/table.mjs';
 
 const CHECK = process.argv.includes('--check');
 
@@ -555,6 +555,8 @@ for (const def of Object.values(catalog)) {
     list = def.prereqQuests.map((quest) => ({ type: 'quest', quest, inferred: true }));
   }
   def.offerTriggers = list;
+  // Austin 2026-11-30: a quest offered by a gate of ours waits for what its steps need (table.mjs OFFER_NEEDS).
+  if (OFFER_NEEDS[id]?.needs.length) def.offerNeeds = OFFER_NEEDS[id].needs.map((n) => [...n.any]);
   if (PREREQ_PROXY[id]) def.prereqProxy = PREREQ_PROXY[id];
   // Rebuilt instance rooms (public/js/quest-rooms/catalog.js): solo once built,
   // with offer sources the remake cannot reproduce swapped for familiar ones.

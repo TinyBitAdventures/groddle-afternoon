@@ -49,8 +49,8 @@ import {
   streetTreeIndex,
   treeDeathFeature,
 } from '../public/js/features/tree-death-feature.js?v=3cb3570f';
-import { skillRemakeNote } from '../public/js/skill-tree.js?v=ef623982';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c85843fc';
+import { skillRemakeNote } from '../public/js/skill-tree.js?v=4010102f';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b96bca5e';
 
 const T0 = 1_000_000;
 

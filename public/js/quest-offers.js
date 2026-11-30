@@ -49,6 +49,7 @@
  *   classifyQuests(catalog) / questOfferIndex(catalog)
  *   questStatus(questState, id)
  *   prerequisitesMet(def, questState, pc, ctx) / triggerMet(trigger, def, questState, pc, ctx)
+ *   offerNeedsMet(def, pc, ctx)  what a quest offered by a gate of ours needs first (Austin 2026-11-30)
  *   pendingQuestOffers(questState, pc, ctx) / nextQuestOffer(questState, pc, ctx)
  *   npcQuestOffers(questState, npcClass, pc, ctx)
  *   enqueueQuestOffer(questState, id) / markOffered / declineOffer / putOffOffer / acceptOffer
@@ -63,6 +64,7 @@
  *
  * ctx (all optional): { level, xp, skills, achievements, inv, buffs, hub,
  *   region, street, events, streetsVisited, emblemsMax, recipes, now,
+ *   homeOwned, shrineGiantsSeen (offerNeedsMet),
  *   includeCustom, addItem, removeItem, countItem, learnRecipe,
  *   customPrereq(id, prereq),
  *   multiplayer, mpFacts, mpReady }  multiplayer only (G329, js/quests-mp.js):
@@ -71,7 +73,7 @@
  */
 
 import { VENDOR_NPCS, VENDOR_NPC_CLASSES } from './vendor-npcs.js?v=90b0c123';
-import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=c85843fc';
+import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=b96bca5e';
 import { levelInfoForXp } from './progression.js?v=05ff0260';
 import { brokenToolCopies } from './tools.js?v=4156bba8';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=e697cec3';
@@ -83,7 +85,7 @@ import {
   parseQuestConversation,
   cleanQuestMarkup,
   eventToCounter,
-} from './quests.js?v=1978b662';
+} from './quests.js?v=054956be';
 
 /** Original: only one offer every 5 minutes (quests_offer delay = 60 * 5). */
 export const OFFER_INTERVAL_MS = 5 * 60 * 1000;
@@ -489,6 +491,32 @@ export function prerequisitesMet(def, questState, pc = null, ctx = {}) {
   return { ok: true, missing: null };
 }
 
+/**
+ * Austin 2026-11-30 (card quests, part 2): what a quest offered by a gate of ours needs before it is
+ * offered, read from its own steps (tools/quest-gates/table.mjs OFFER_NEEDS, copied into quests.json
+ * as offerNeeds by build-quests.mjs). Each need is met by any of its atoms: 'item:<class>' in the
+ * pack, 'skill:<id>' learned, 'home' (ctx.homeOwned), 'shrineGiants:<n>' (ctx.shrineGiantsSeen: the
+ * Giants whose shrines stand on streets you have been to). Returns { ok, missing } (missing: the
+ * first unmet need's atoms). A quest with no offerNeeds is always ok.
+ */
+export function offerNeedsMet(def, pc = null, ctx = {}) {
+  const skills = asSet(ctx.skills);
+  const atomMet = (atom) => {
+    const [kind, value] = String(atom).split(':');
+    switch (kind) {
+      case 'item': return countIn(ctx.inv, value, ctx) > 0;
+      case 'skill': return skills.has(value);
+      case 'home': return ctx.homeOwned === true;
+      case 'shrineGiants': return (Number(ctx.shrineGiantsSeen) || 0) >= Number(value || 0);
+      default: return false;
+    }
+  };
+  for (const any of def?.offerNeeds || []) {
+    if (!(any || []).some(atomMet)) return { ok: false, missing: [...any] };
+  }
+  return { ok: true, missing: null };
+}
+
 /** Is one offer trigger satisfied right now? (NPC triggers need ctx.npc.) */
 export function triggerMet(trigger, def, questState, pc = null, ctx = {}) {
   const t = trigger || {};
@@ -587,6 +615,7 @@ function eligibleTrigger(def, questState, pc, ctx, { npc = false } = {}) {
   const met = triggers.filter((t) => triggerMet(t, def, questState, pc, ctx));
   if (!met.length) return null;
   if (!prerequisitesMet(def, questState, pc, ctx).ok) return null;
+  if (!offerNeedsMet(def, pc, ctx).ok) return null;
   return met.sort((a, b) => (TRIGGER_RANK[a.type] ?? 9) - (TRIGGER_RANK[b.type] ?? 9))[0];
 }
 

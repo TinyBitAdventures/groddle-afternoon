@@ -22,10 +22,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const making = await import('../public/js/making.js?v=ee0054bd');
 const { SEED_CATALOG } = await import('../public/js/garden.js?v=b482214b');
-const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=c85843fc');
+const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=b96bca5e');
 const inventory = await import('../public/js/inventory.js?v=3be7988a');
-const buffs = await import('../public/js/buffs.js?v=9bbfae99');
-const { stockUseVerb } = await import('../public/js/stock-use.js?v=fa192888');
+const buffs = await import('../public/js/buffs.js?v=3e7ebcd1');
+const { stockUseVerb } = await import('../public/js/stock-use.js?v=ffe10eb3');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b695918d');
 const { FEATURES } = await import('../public/js/features/index.js?v=2988f36c');
 const { snoConesFeature } = await import('../public/js/features/sno-cones-feature.js?v=5d790323');

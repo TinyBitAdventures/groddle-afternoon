@@ -27,9 +27,9 @@ import {
 import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=f9182403';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=648e37bf';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=0c2d45cc';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=2851af3c';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=af114854';
 import { rubeFeature } from '../public/js/features/rube-feature.js?v=724fe364';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=c25cd04d';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=8177e70a';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=6ddd7d59';
 import {
   BUFF_ITEM_CATALOG,
@@ -41,14 +41,14 @@ import {
   hasBuff,
   removeBuff,
   tickBuffs,
-} from '../public/js/buffs.js?v=9bbfae99';
+} from '../public/js/buffs.js?v=3e7ebcd1';
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=7ecaa572';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=eaa3a6f2';
 import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=ee0054bd';
 import { sessionPackage } from '../public/js/meditation.js?v=96f23682';
-import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=d8072a50';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c85843fc';
+import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=1756272c';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b96bca5e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const T0 = 1_800_000_000_000;

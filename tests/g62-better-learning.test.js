@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
+import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
 import {
   BETTER_LEARNING_BASE_SECONDS,
   BETTER_LEARNING_DISCOUNTS,
@@ -16,12 +16,12 @@ import {
   betterLearningDiscount,
   betterLearningRank,
 } from '../public/js/better-learning.js?v=044ff9ff';
-import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkillStudy } from '../public/js/skills.js?v=d8072a50';
+import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkillStudy } from '../public/js/skills.js?v=1756272c';
 import { skillTimeFactor } from '../public/js/imagination-effects.js?v=70169933';
 import { learnTimeReductions } from '../public/js/imagination.js?v=1bdfd77c';
-import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=ef623982';
-import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=b405d2fd';
-import { createQuestState } from '../public/js/quests.js?v=1978b662';
+import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=4010102f';
+import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=5e819c41';
+import { createQuestState } from '../public/js/quests.js?v=054956be';
 import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { skillArtFor } from '../public/js/familiar.js?v=5ef4240b';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=4a85e7fe';
@@ -163,7 +163,8 @@ describe('G62 learn times and discounts', () => {
 });
 
 describe('G62 Better Learning quests and street work', () => {
-  const offered = (state, skills) => pendingQuestOffers(state, null, { skills, level: 30 })
+  // Austin 2026-11-30: Spreading the Love waits until you have been to five Giants' shrines (offerNeedsMet).
+  const offered = (state, skills, shrineGiantsSeen = 5) => pendingQuestOffers(state, null, { skills, level: 30, shrineGiantsSeen })
     .map((row) => row.classTsid)
     .filter((id) => id.startsWith('betterlearning_'));
 
@@ -171,6 +172,7 @@ describe('G62 Better Learning quests and street work', () => {
     const state = createQuestState();
     assert.deepEqual(offered(state, []), []);
     assert.deepEqual(offered(state, ['betterlearning_1']), ['betterlearning_get_favor_at_shrines']);
+    assert.deepEqual(offered(state, ['betterlearning_1'], 4), [], 'not before the shrines of five Giants');
     assert.deepEqual(offered(state, ['betterlearning_1', 'betterlearning_2']), ['betterlearning_get_favor_at_shrines']);
     assert.deepEqual(
       offered(state, ['betterlearning_1', 'betterlearning_2', 'betterlearning_3']).sort(),

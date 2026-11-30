@@ -114,13 +114,14 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=b405d2fd';
+} from '../quest-offers.js?v=5e819c41';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
-import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=1978b662';
+import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=054956be';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
-import { getQuestCatalog } from '../content-catalogs.js?v=c85843fc';
+import { getQuestCatalog } from '../content-catalogs.js?v=b96bca5e';
+import { ecologyForStreet } from '../street-ecology.js?v=4a0c3b0d';
 
 const OFFER_CHECK_MS = 30_000;
 /** QuestElementUI.as setTryButton 247-258 and ConversationManager.as 584. */
@@ -199,6 +200,17 @@ function checkYardTrees(engine) {
 // Musicblocks and Cubimals already emit in_inventory through their badges.
 const PACK_GAIN_SKIP = /^(musicblock_|npc_cubimal_)/;
 
+/** offerNeedsMet's shrineGiants: the Giants whose shrines stand on streets you have been to (cached by visit count). */
+let shrineSeen = { visits: -1, giants: 0 };
+function shrineGiantsSeen(engine) {
+  const visited = engine.visitedStreets?.() || [];
+  if (visited.length !== shrineSeen.visits) {
+    const giants = new Set(visited.map((tsid) => ecologyForStreet(tsid)?.giantId).filter(Boolean));
+    shrineSeen = { visits: visited.length, giants: giants.size };
+  }
+  return shrineSeen.giants;
+}
+
 function questContext(engine, now = Date.now()) {
   const street = engine.street || {};
   // G329: in multiplayer, features/quests-mp-feature.js lets the quests that need other
@@ -217,6 +229,9 @@ function questContext(engine, now = Date.now()) {
     streetTsid: engine.streetTsid,
     // create_giant_icon's offer trigger (items/include/shrines.js: 4+ emblems of one Giant).
     emblemsMax: Math.max(0, ...Object.values(engine.shrineState?.emblems || {}).map((n) => Number(n) || 0)),
+    // Austin 2026-11-30: what a quest offered by a gate of ours needs (quest-offers.js offerNeedsMet).
+    homeOwned: engine.homeOwned?.() === true,
+    shrineGiantsSeen: shrineGiantsSeen(engine),
     now,
     pc: engine.pc,
     addItem,
@@ -385,80 +400,6 @@ export function putOffCards(engine) {
       engine.updateHud?.();
     });
     card.appendChild(go);
-    return card;
-  });
-}
-
-/**
- * #300 (G699): the Offered tab's cards for offers that went into the log unanswered (G225, the
- * Magic Rock's "You have N new quests"), oldest first, so the tab holds every quest the count
- * says. Each has Accept, and "Not right now" when the quest can wait (G229: only a startable
- * one, offerCard). The original had no such list: QuestsDialog.as updateCountToast 241-252 kept
- * only the count and "Show me", which opens one offer at a time; "Show me one" still does.
- * Emergencies pop on the street and are not counted, so they are not drawn here either.
- */
-export function waitingOfferCards(engine) {
-  if (typeof document === 'undefined') return [];
-  const qs = engine.questState;
-  const declined = ensureQuestOfferState(qs).declined || {};
-  const rows = waitingOffers(qs).filter((row) => !row.emergency && !declined[row.classTsid]);
-  return rows.map(({ classTsid, def }) => {
-    const offer = questOfferCard(classTsid);
-    const card = document.createElement('div');
-    card.className = 'q-card q-put-off q-waiting';
-    card.dataset.questPutOff = classTsid;
-    card.dataset.questWaiting = classTsid;
-    const title = document.createElement('div');
-    title.className = 'q-title';
-    title.textContent = def.title;
-    const state = document.createElement('div');
-    state.className = 'q-req';
-    state.textContent = 'New. Not accepted yet.';
-    card.append(title, state);
-    for (const r of def.requirements || []) {
-      const row = document.createElement('div');
-      row.className = 'q-req';
-      renderQuestText(row, questRequirementText(r.desc, 0, r.num));
-      card.appendChild(row);
-    }
-    if (offer?.moveNote) {
-      const note = document.createElement('div');
-      note.className = 'q-req';
-      note.textContent = offer.moveNote;
-      card.appendChild(note);
-    }
-    const blocked = def.needsStart ? startBlockedReason(engine) : '';
-    const go = document.createElement('button');
-    go.type = 'button';
-    go.className = 'content-action-btn';
-    go.dataset.questAccept = classTsid;
-    go.textContent = 'Accept';
-    go.title = offer?.acceptLabel || '';
-    go.disabled = offerOpen || Boolean(blocked);
-    if (blocked) go.title = blocked;
-    go.addEventListener('click', () => {
-      if (offerOpen || engine.questDialogueOpen?.() || (def.needsStart && startBlockedReason(engine))) return;
-      acceptCard(engine, classTsid, def);
-      engine.updateHud?.();
-    });
-    card.appendChild(go);
-    if (offer?.startable) {
-      const later = document.createElement('button');
-      later.type = 'button';
-      later.className = 'content-action-btn';
-      later.dataset.questLater = classTsid;
-      later.textContent = offer.declineLabel || 'Not right now';
-      later.disabled = offerOpen;
-      later.addEventListener('click', () => {
-        if (offerOpen || engine.questDialogueOpen?.()) return;
-        const result = putOffOffer(qs, classTsid, Date.now());
-        engine.setData('questOfferResult', result.ok ? 'putoff' : result.reason || 'failed');
-        engine.save();
-        engine.updateHud?.();
-        syncWaiting(engine);
-      });
-      card.appendChild(later);
-    }
     return card;
   });
 }
@@ -752,10 +693,14 @@ function runDemo(engine, mode) {
 export const questOffersFeature = {
   id: 'quest-offers',
 
-  /** G229: game.js quest log asks for the put-off quests' cards. */
+  /**
+   * G229: game.js quest log asks for the put-off quests' cards. Offers left waiting are not drawn
+   * (Austin 2026-11-30, one at a time as 2012): QuestListUI.as 155-156 leaves an unaccepted quest out
+   * of the log, and the count's "Show me one" (QuestsDialog.as 222-252) opens them one by one. #300
+   * had drawn every waiting offer here as a card.
+   */
   questLogCards(engine) {
-    // #300: the offers waiting unanswered first (newest quests), then the ones put off.
-    return [...waitingOfferCards(engine), ...putOffCards(engine)];
+    return putOffCards(engine);
   },
 
   /** G255: game.js asks for each active quest card's extra buttons (the Try button). */

@@ -19,7 +19,7 @@ import {
   rockTicketBeats,
   ticketCount,
   useHomeTicket,
-} from '../public/js/home-ticket.js?v=531ead45';
+} from '../public/js/home-ticket.js?v=96a89e95';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { createHomeState } from '../public/js/homes.js?v=1f0297e3';
 
@@ -60,17 +60,26 @@ describe('Home Street Ticket text (GSJS)', () => {
 
   it('gives the rock talk page by page, as newxp_training2.js 714 and 727', () => {
     const beats = rockTicketBeats('Pim');
-    assert.deepEqual(beats.map((b) => b.response), ['Good', 'OK', 'Right', 'OK', 'Yes …']);
+    assert.deepEqual(beats.map((b) => b.response), ['Good', 'OK', 'Right', 'Got it', 'OK', 'Yes …']);
     assert.equal(beats[0].text, 'Pim, my new chum. I have a ticket for you.');
     assert.equal(rockTicketBeats()[0].text, 'Friend, my new chum. I have a ticket for you.');
-    assert.equal(beats[4].text, 'Oh right, the ticket.');
+    assert.equal(beats[5].text, 'Oh right, the ticket.');
     const training = src('locations/newxp_training2.js');
-    for (const b of beats.slice(1, 4)) {
+    for (const b of [...beats.slice(1, 3), beats[4]]) {
       const words = b.text.split(' ').slice(0, 4).join(' ');
       assert.ok(training.replace(/<br>/g, ' ').replace(/\\'/g, "'").includes(words), words);
     }
     assert.ok(training.includes("'Oh right, the ticket.', {ok:'Yes …'}"));
     for (const b of beats) assert.doesNotMatch(b.text, /<|—/);
+  });
+
+  it('says the street style picks the house too, and where each is changed (Austin 2026-11-30, card quests)', () => {
+    // One page of ours after "change your mind later": the house follows the style (js/home-house.js
+    // HOUSE_FROM_HOME_STYLE); the style changes at the Magic Rock, the house at its door (house-picker.js).
+    const beats = rockTicketBeats('Pim');
+    assert.equal(beats[3].text, 'Oh, and that style picks your house too. You can change the style with me, and the house at its door.');
+    assert.ok(beats[3].text.length <= 120, 'short');
+    assert.equal(src('locations/newxp_training2.js').includes('picks your house'), false, 'not a line of the source');
   });
 });
 
@@ -126,7 +135,7 @@ describe('the ticket flow', () => {
     assert.equal(offerHomeTicket(host), true);
     assert.equal(dialog.title, 'Magic Rock');
     assert.equal(dialog.kicker, 'Magic Rock');
-    assert.equal(dialog.beats.length, 5);
+    assert.equal(dialog.beats.length, 6);
     assert.equal(ticketCount(inv), 0, 'the ticket comes at the end of the talk');
     dialog.onComplete();
     assert.equal(ticketCount(inv), 1);

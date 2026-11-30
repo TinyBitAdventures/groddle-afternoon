@@ -324,7 +324,11 @@ export const LINES = Object.freeze({
   t2FindRock: 'Go and find your magic rock. Should be over on the right …',
   t2Bye: 'Good luck, {name} — enjoy your new home!',
   rockUpHere: '{name}! Up here!',
-  rockTicket: '{name}, my new chum.<br>I have a ticket for you.<split butt_txt="Good">You can use it to pick the home street<br>style that fits your vibe the best.<split butt_txt="OK">It\'s pretty easy to change your mind<br>later - just need a little imagination.<split butt_txt="Right">So make your choice and I\'ll meet you<br>at your new place.',
+  // newxp_training2.js 714, with one page of ours after "change your mind" (Austin 2026-11-30, card
+  // quests): the house follows the street style here (home-house.js HOUSE_FROM_HOME_STYLE), where 2012
+  // asked a second time (magic_rock.js showChassisPicker 1075-1171); the style changes at the Magic
+  // Rock (home-styles.js), the house at its door (ui/house-picker.js).
+  rockTicket: '{name}, my new chum.<br>I have a ticket for you.<split butt_txt="Good">You can use it to pick the home street<br>style that fits your vibe the best.<split butt_txt="OK">It\'s pretty easy to change your mind<br>later - just need a little imagination.<split butt_txt="Right">Oh, and that style picks your house too.<br>You can change the style with me,<br>and the house at its door.<split butt_txt="Got it">So make your choice and I\'ll meet you<br>at your new place.',
   rockOhRight: 'Oh right, the ticket.',
   // newxp_training2.js 844 first_inv_overlay: its own art was in the lost
   // template, so Tiny Speck's inventory overlay of the same month stands in

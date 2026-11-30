@@ -26,7 +26,7 @@ import { join } from 'node:path';
 
 import { createStreetCopy, snapshotPlace, takeObjs } from '../public/js/street-objects.js?v=778579ed';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=0f6389ef';
-import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=d067763f';
+import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=aa123505';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=e7ddc7b0';
 import { createMineRock } from '../public/js/mining.js?v=7ecaa572';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
