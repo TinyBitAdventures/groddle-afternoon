@@ -670,6 +670,9 @@
     "invented: * G1203 (an invention, Austin 2026-11-23): a click or a tap on a": "winter-walk-icicle-chime",
     "ours: the dark letters readable where a trunk passes (ours: the snaps": "ours-rebuilt-rooms"
   },
+  "public/js/features/rube-feature.js": {
+    "ours: * Ours: Glitch's server paths (apiFindPath) took him": "rube-comes-round"
+  },
   "public/js/features/seasons-feature.js": {
     "ours: // G1195 (ours):": "new-ur-countdown",
     "ours: // G982 (ours):": "pot-luck-costumes",
