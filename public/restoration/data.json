@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-29"
  },
  "git": {
-  "commits": 4284,
+  "commits": 4287,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "Vote for this map from its banner, once you have played it"
+   },
    {
     "date": "2026-11-29",
     "kind": "improve",
@@ -2909,6 +2914,6 @@
    }
   ]
  },
- "tests": 1617,
+ "tests": 1620,
  "generatedAt": "2026-11-29"
 }
