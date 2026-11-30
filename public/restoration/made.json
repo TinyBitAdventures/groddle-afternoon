@@ -2,6 +2,55 @@
   "note": "Written by tools/made-art/build-data.mjs from the provenance lists in tools/provenance/, tools/made-art/showcase.json, tools/made-art/pieces.json and (ours) tools/made-art/compare.json. Edit those, never this file.",
   "pieces": [
     {
+      "id": "decos:gss",
+      "anchor": "made-the-greedy-street-spirit-s-story-screens",
+      "name": "The Greedy Street Spirit's story screens",
+      "made": "2026-11-29",
+      "madeLabel": "29 November 2026",
+      "caption": "The Greedy Street Spirit is a bedtime story told on painted screens in a little wooden theatre. Tiny Speck's file with the screens' skies, hills, grass and river was never saved, so four of the screens showed bare brick behind the story. Five pictures were drawn again from players' 2012 pictures of the story: a blue sky, a violet sky, a rolling hill, a tuft of grass and a river, each placed, stretched and turned exactly where the street has always put them.",
+      "display": {
+        "w": 289,
+        "h": 167
+      },
+      "image": {
+        "src": "/assets/made-art/gss-screen.webp",
+        "w": 720,
+        "h": 416,
+        "label": "With the pictures made for Groddle",
+        "alt": "A story screen in a grey frame: a violet sky fading to lavender, rolling green hills with small grass tufts, and a pale blue river with white streaks crossing the hills, behind the story's trees and crate of stars."
+      },
+      "original": {
+        "src": "/assets/made-art/gss-screen-before.webp",
+        "w": 720,
+        "h": 416,
+        "kind": "original",
+        "alt": "The same screen before: the theatre's brick wall shows through the frame, with the story's trees and crate standing on nothing.",
+        "label": "Before: bare brick behind the story"
+      },
+      "facts": [
+        {
+          "label": "What the 2012 screens had",
+          "text": "A sky panel behind each screen, cyan or violet, green hills made of one hill crest stacked and turned many ways, little bright tufts of grass on them, and a pale river running across two of the screens, as players' pictures of the story show."
+        },
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model (GPT Image 2.6 Sunburst) for Austin from a written brief for each piece, Tiny Speck's own trees, sun, flower and cloud from the same story for the look, and crops of players' 2012 pictures of the screens. The skies were matched to the colours in those pictures, and the hill and the grass were asked for again in plain flat colours, the hill set to the olive of the 2012 hills."
+        },
+        {
+          "label": "How it was checked",
+          "text": "Each piece was sized to the largest box the street gives it and laid in the game beside the 2012 pictures, screen by screen."
+        },
+        {
+          "label": "In the game",
+          "text": "The Greedy Street Spirit, the bedtime story a Piggy tells you about from level 4, and the Emotional Bear's Reminisce."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
       "id": "house_radio_cutting",
       "anchor": "made-house-radio",
       "name": "House Radio",

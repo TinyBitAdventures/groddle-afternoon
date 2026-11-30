@@ -66,8 +66,9 @@ describe('Made for Groddle data (tools/made-art/build-data.mjs)', () => {
     // G1160 (lane paradk): Cloud Rings' cloud hoop (made 2026-11-17, Grok Bot pack 2) follows Harvest Stuffing in the curated order.
     // G982: Pot Luck Day's badge pictures and Harvest Stuffing's icon lead the curated list; (2026-11-17, after them in the curated order): Pot Luck Day's two chicken costumes, a parts edit of Tiny Speck's Chicken.
     // G1195 (2026-11-23): Happy New Ur's party hat on the street Chickens.
-    // #782 (2026-11-28, newest): the House Radio, the Vine Radio cutting.
-    assert.deepEqual(made.pieces.map((p) => p.id), ['house_radio_cutting', 'chicken_party_hat', 'decos:cc', 'pld_badge_feast_bringer', 'pld_badge_plume_fluffer', 'pld_badge_good_neighbor', 'harvest_stuffing', 'decos:cr', 'decos:vv', 'decos:om', 'chicken_turkey_tailfan', 'chicken_rooster_plume', 'decos:ww', 'decos:ww:room', 'decos:wh', 'decos:lp', 'decos:lp:room', 'decos:rg', 'decos:rg:room', 'map:58', 'decos:ezc', 'decos:ezc:room', 'subway:paper', 'world:2x', 'quest_book_award']);
+    // #782 (2026-11-28): the House Radio, the Vine Radio cutting.
+    // Lane gssart (2026-11-29, newest, proposed): The Greedy Street Spirit's story screens.
+    assert.deepEqual(made.pieces.map((p) => p.id), ['decos:gss', 'house_radio_cutting', 'chicken_party_hat', 'decos:cc', 'pld_badge_feast_bringer', 'pld_badge_plume_fluffer', 'pld_badge_good_neighbor', 'harvest_stuffing', 'decos:cr', 'decos:vv', 'decos:om', 'chicken_turkey_tailfan', 'chicken_rooster_plume', 'decos:ww', 'decos:ww:room', 'decos:wh', 'decos:lp', 'decos:lp:room', 'decos:rg', 'decos:rg:room', 'map:58', 'decos:ezc', 'decos:ezc:room', 'subway:paper', 'world:2x', 'quest_book_award']);
     const book = made.pieces.find((p) => p.id === 'quest_book_award');
     assert.equal(book.madeLabel, '12 November 2026');
     assert.deepEqual([book.original.src, book.original.w, book.original.h, book.original.pixelated], ['/assets/ui/quest-book.webp', 86, 58, true]);
@@ -109,7 +110,7 @@ describe('Made for Groddle data (tools/made-art/build-data.mjs)', () => {
     assert.ok(ez.facts.some((f) => f.label === 'What the 2012 street had' && /glass-topped serving counters/.test(f.text)));
     assert.deepEqual([piece('decos:ezc:room').original.src, piece('decos:ezc:room').image.src], ['/assets/made-art/ezc-room-stand-ins.webp', '/assets/made-art/ezc-room.webp']);
     // And the light-puzzle rooms' eleven (lane art01, 2026-11-16): one composed sheet each for gz_ai_lp_* and gz_ai_rg_*.
-    assert.deepEqual(Object.keys(more.decos.art).filter((n) => /^gz_ai_(ezc|lp|rg|ww|wh|om|vv|cc|cr)_/.test(n)).sort(), Object.keys(more.decos.art).sort());
+    assert.deepEqual(Object.keys(more.decos.art).filter((n) => /^gz_ai_(ezc|lp|rg|ww|wh|om|vv|cc|cr|gss)_/.test(n)).sort(), Object.keys(more.decos.art).sort());
     // Winter Walk's three (lane art03, 2026-11-16, G912): one sheet of the arch and a plant of each kind, and the walk before and after.
     assert.equal(piece('decos:ww').image.src, '/assets/made-art/ww-props.webp');
     assert.deepEqual([piece('decos:ww:room').original.src, piece('decos:ww:room').image.src], ['/assets/made-art/ww-room-before.webp', '/assets/made-art/ww-room.webp']);
@@ -129,6 +130,9 @@ describe('Made for Groddle data (tools/made-art/build-data.mjs)', () => {
     // Cloud Rings' cloud hoop (lane paradk, G1160): the course before (coloured lobes, night sky) and after (the hoop, the sunset).
     assert.deepEqual([piece('decos:cr').original.src, piece('decos:cr').image.src], ['/assets/made-art/cr-course-vectors.webp', '/assets/made-art/cr-course.webp']);
     assert.ok(piece('decos:cr').made === '2026-11-17' && /2012/.test(piece('decos:cr').caption));
+    // The Greedy Street Spirit's five (lane gssart, proposed): its Act III screen before (bare brick) and after.
+    assert.deepEqual([piece('decos:gss').original.src, piece('decos:gss').image.src], ['/assets/made-art/gss-screen-before.webp', '/assets/made-art/gss-screen.webp']);
+    assert.ok(piece('decos:gss').made === '2026-11-29' && /2012/.test(piece('decos:gss').caption));
     assert.equal(piece('decos:lp').image.src, '/assets/made-art/lp-props.webp');
     assert.equal(piece('decos:rg').image.src, '/assets/made-art/rg-props.webp');
     for (const r of ['lp', 'rg']) assert.deepEqual([piece(`decos:${r}:room`).original.src, piece(`decos:${r}:room`).image.src], [`/assets/made-art/${r}-room-vectors.webp`, `/assets/made-art/${r}-room.webp`]);

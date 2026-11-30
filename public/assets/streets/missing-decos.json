@@ -1,7 +1,7 @@
 {
-  "referenced": 2905,
-  "present": 2870,
-  "missingCount": 35,
+  "referenced": 2906,
+  "present": 2876,
+  "missingCount": 30,
   "missing": [
     "House_back_Large_noWindows_01",
     "House_back_Large_noWindows_02",
@@ -11,8 +11,6 @@
     "House_back_Small_noWindows_03",
     "bush_ribbon_2",
     "cloud_vpuff2",
-    "corey2_sky_borealis",
-    "corey2_sky_purpleGradient",
     "door_asset_market_ext_1",
     "door_asset_market_ext_4",
     "door_asset_market_hall_2",
@@ -20,7 +18,6 @@
     "flower_2",
     "freeny_grass_1_bg",
     "freeny_grass_2_bg",
-    "gPatch_g1",
     "gd7",
     "groddle_cloud_1",
     "ground_horizon_1",
@@ -35,8 +32,13 @@
     "patch_grass_2",
     "patch_grass_4",
     "patch_grass_6",
-    "patch_hill4",
-    "sky_ceruleanGradient",
     "sky_pinkGradient"
-  ]
+  ],
+  "madeStandIns": {
+    "corey2_sky_borealis": "gz_ai_gss_river",
+    "corey2_sky_purpleGradient": "gz_ai_gss_sky_purple",
+    "gPatch_g1": "gz_ai_gss_tuft",
+    "patch_hill4": "gz_ai_gss_hill",
+    "sky_ceruleanGradient": "gz_ai_gss_sky_cerulean"
+  }
 }

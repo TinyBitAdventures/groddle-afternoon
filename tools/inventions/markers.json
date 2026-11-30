@@ -1541,6 +1541,7 @@
   "public/js/street-render.js": {
     "glitch-had-none: * about it) lies over the street's top. Glitch never showed one: CameraMan kept the view inside": "not-an-invention",
     "glitch-had-none: art parked wholly over the street's top, which Glitch never": "not-an-invention",
+    "invented: (tools/provenance/made-decos.json `standsFor`; inventions": "made-greedy-street-decos",
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: frame instead, empty, its plaque blank (CUTS, ours).": "stoot-shrine-empty-frame"
   },

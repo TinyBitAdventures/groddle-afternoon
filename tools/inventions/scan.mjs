@@ -239,8 +239,17 @@ export const FAMILIES = Object.freeze({
   },
   'made-decos': {
     source: 'tools/provenance/made-decos.json',
-    about: 'new decos made for rebuilt streets and rooms (AI-generated or own work, CC0)',
-    members: async (root) => (has(root, 'tools/provenance/made-decos.json') ? Object.keys(readJson(root, 'tools/provenance/made-decos.json').art) : null),
+    about: 'new decos made for rebuilt streets and rooms (AI-generated or own work, CC0), not those standing in for a lost class',
+    members: async (root) => (has(root, 'tools/provenance/made-decos.json')
+      ? Object.entries(readJson(root, 'tools/provenance/made-decos.json').art).filter(([, r]) => !r.standsFor).map(([k]) => k)
+      : null),
+  },
+  'made-stand-ins': {
+    source: 'tools/provenance/made-decos.json',
+    about: 'made decos drawn in place of a Tiny Speck class the street places but no CC0 source holds (rows with standsFor; street-render.js DECO_TWINS)',
+    members: async (root) => (has(root, 'tools/provenance/made-decos.json')
+      ? Object.entries(readJson(root, 'tools/provenance/made-decos.json').art).filter(([, r]) => r.standsFor).map(([k]) => k)
+      : null),
   },
   'made-sprites': {
     source: 'tools/provenance/made-sprites.json',

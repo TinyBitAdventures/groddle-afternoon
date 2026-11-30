@@ -242,6 +242,15 @@ def missing_now(place, manifest, twins):
     return sorted(n for n in place if n not in have and twins.get(n) not in have)
 
 
+def made_stand_ins(place, manifest, twins):
+    """{lost class: made deco} for placed classes with no Tiny Speck art that a made deco stands in for
+    (street-render.js DECO_TWINS to a gz_ file; tools/provenance/made-decos.json `standsFor`). The game
+    draws them, so they are not missing, but the level builder's library still has no art for them:
+    a fork leaves them out with the missing ones (js/builder/zone.js forkStreet)."""
+    have, made = set(manifest), made_decos()
+    return {n: twins[n] for n in sorted(place) if n not in have and twins.get(n) in made}
+
+
 def sources(n, place, index, cands):
     """[(label, kind)] for n: placing bundles first (most placements first), other bundles, source/."""
     used = [b for b in (place.get(n) or {}).get('bundles', {}) if b != 'None']
@@ -371,7 +380,8 @@ def write_missing(place=None):
     miss = missing_now(place, manifest, sharp.deco_twins())
     inv = read_json(MISSING_JSON, {})
     raw = open(MISSING_JSON).read() if os.path.exists(MISSING_JSON) else ''
-    inv.update({'referenced': len(place), 'present': len(place) - len(miss), 'missingCount': len(miss), 'missing': miss})
+    inv.update({'referenced': len(place), 'present': len(place) - len(miss), 'missingCount': len(miss), 'missing': miss,
+                'madeStandIns': made_stand_ins(place, manifest, sharp.deco_twins())})
     open(MISSING_JSON, 'w').write(json.dumps(inv, indent=2) + ('\n' if raw.endswith('\n') or not raw else ''))
     open(MISSING_TXT, 'w').write('\n'.join(miss) + '\n')
 
@@ -425,7 +435,7 @@ def cmd_check(args):
     place = audit.placements()
     miss = missing_now(place, sorted(manifest), sharp.deco_twins())
     inv = read_json(MISSING_JSON, {})
-    if inv.get('missing') != miss:
+    if inv.get('missing') != miss or inv.get('madeStandIns', {}) != made_stand_ins(place, sorted(manifest), sharp.deco_twins()):
         problems.append('missing-decos.json is stale (run --write-missing)')
     txt = [l for l in open(MISSING_TXT).read().split('\n') if l] if os.path.exists(MISSING_TXT) else []
     if txt != miss:

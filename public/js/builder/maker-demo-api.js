@@ -17,7 +17,7 @@ import { applyOps } from './ops.js?v=27c7796f';
 import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=120f126a';
 import { PLAYER_LIMITS } from './limits.js?v=f8eb9de1';
 import { streetRows } from './api.js?v=c91d917f';
-import { forkStreet, newTsid, streetKeyFrom } from './zone.js?v=a6e16196';
+import { forkStreet, newTsid, streetKeyFrom } from './zone.js?v=cddeed9c';
 
 /** The maps one player may have (site PlayerMaps::MAX_DRAFTS). */
 export const DEMO_MAX_DRAFTS = 5;

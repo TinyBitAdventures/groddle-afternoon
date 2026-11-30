@@ -191,6 +191,44 @@
       ]
     },
     {
+      "id": "decos:gss",
+      "name": "The Greedy Street Spirit's story screens",
+      "caption": "The Greedy Street Spirit is a bedtime story told on painted screens in a little wooden theatre. Tiny Speck's file with the screens' skies, hills, grass and river was never saved, so four of the screens showed bare brick behind the story. Five pictures were drawn again from players' 2012 pictures of the story: a blue sky, a violet sky, a rolling hill, a tuft of grass and a river, each placed, stretched and turned exactly where the street has always put them.",
+      "display": {
+        "w": 289,
+        "h": 167
+      },
+      "image": {
+        "file": "public/assets/made-art/gss-screen.webp",
+        "label": "With the pictures made for Groddle",
+        "alt": "A story screen in a grey frame: a violet sky fading to lavender, rolling green hills with small grass tufts, and a pale blue river with white streaks crossing the hills, behind the story's trees and crate of stars."
+      },
+      "original": {
+        "file": "public/assets/made-art/gss-screen-before.webp",
+        "kind": "original",
+        "label": "Before: bare brick behind the story",
+        "alt": "The same screen before: the theatre's brick wall shows through the frame, with the story's trees and crate standing on nothing."
+      },
+      "facts": [
+        {
+          "label": "What the 2012 screens had",
+          "text": "A sky panel behind each screen, cyan or violet, green hills made of one hill crest stacked and turned many ways, little bright tufts of grass on them, and a pale river running across two of the screens, as players' pictures of the story show."
+        },
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) for Austin from a written brief for each piece, Tiny Speck's own trees, sun, flower and cloud from the same story for the look, and crops of players' 2012 pictures of the screens. The skies were matched to the colours in those pictures, and the hill and the grass were asked for again in plain flat colours, the hill set to the olive of the 2012 hills."
+        },
+        {
+          "label": "How it was checked",
+          "text": "Each piece was sized to the largest box the street gives it and laid in the game beside the 2012 pictures, screen by screen."
+        },
+        {
+          "label": "In the game",
+          "text": "The Greedy Street Spirit, the bedtime story a Piggy tells you about from level 4, and the Emotional Bear's Reminisce."
+        }
+      ]
+    },
+    {
       "id": "decos:cr",
       "name": "Cloud Rings' cloud hoops",
       "caption": "Cloud Rings, a Ticket to Paradise course: you fly through a sunset sky, over purple mountains and a sea of lavender cloud, and through tall hoops of cloud standing on their edge. The course itself was never saved, only players' pictures of it from 2012. Its clouds and mountains are Tiny Speck's own pieces from other streets, but nothing in Tiny Speck's files matches the hoops, so one was drawn again. The game tints it lavender, and gold once you have flown through.",

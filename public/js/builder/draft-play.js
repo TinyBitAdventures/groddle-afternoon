@@ -47,11 +47,11 @@
  * no button. Pressing it is the only write a map play makes.
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { streetWithEdits, editsOn } from './zone.js?v=a6e16196';
+import { streetWithEdits, editsOn } from './zone.js?v=cddeed9c';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=4a0c3b0d';
 import { createBuilderApi } from './api.js?v=c91d917f';
 import { installNewArt } from './new-art.js?v=e13c0169';
-import { loadDecoManifest } from '../street-render.js?v=62543a18';
+import { loadDecoManifest } from '../street-render.js?v=bf49342d';
 import * as textureUrls from '../textures.js?v=645f0344';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';

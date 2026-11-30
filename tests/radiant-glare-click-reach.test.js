@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=4a16bf56';
 import { avatarHeadReach } from '../public/js/street-model.js?v=a9a05f9d';
 import { inVerbReach, verbRange } from '../public/js/walk-over.js?v=277ab977';
-import { litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=13713c4a';
+import { litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=f83c4968';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
