@@ -283,8 +283,21 @@ export function mountMapViewPanel(doc, host = {}) {
   place();
   render();
   win?.addEventListener?.('resize', place);
-  // The banner settles over the pack row a moment after it is made (showDraftBanner's 1.5 s check).
+  // The banner settles over the pack row a moment after it is made (showDraftBanner's 1.5 s check), and moves
+  // again when the pack row or the phone's buttons do: follow its own moves, so the closed pill sits over it too
+  // (review 2026-11-30: on a computer in Modern the closed pill stayed under the banner until it was opened).
   const settle = win?.setTimeout?.(place, 1700);
+  let moves = null;
+  const bannerNow = doc.getElementById('draft-banner');
+  if (bannerNow && typeof win?.MutationObserver === 'function') {
+    moves = new win.MutationObserver(place);
+    moves.observe(bannerNow, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+  }
+  let sizes = null;
+  if (bannerNow && typeof win?.ResizeObserver === 'function') {
+    sizes = new win.ResizeObserver(place);
+    sizes.observe(bannerNow);
+  }
   return {
     el: wrap,
     open,
@@ -293,6 +306,8 @@ export function mountMapViewPanel(doc, host = {}) {
     destroy() {
       clearInterval(ticker);
       clearTimeout(settle);
+      moves?.disconnect();
+      sizes?.disconnect();
       win?.removeEventListener?.('resize', place);
       wrap.remove();
     },

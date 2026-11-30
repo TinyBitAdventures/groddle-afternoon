@@ -31,7 +31,7 @@ import {
   resetMapView,
   setMapViewMinute,
   setMapViewWeather,
-} from '../public/js/map-view-panel.js?v=f2890ae2';
+} from '../public/js/map-view-panel.js?v=6f6d6ca4';
 import { WEATHER_NAMES, WEATHER_PRESETS } from '../public/js/weather.js?v=077baf98';
 import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=03d054b2';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
@@ -89,6 +89,15 @@ describe('#799 the view panel (pure)', () => {
     for (const v of [...Object.values(MAP_VIEW_COPY), ...MAP_VIEW_WEATHER.map(([, l]) => l)]) assert.doesNotMatch(v, /—/);
   });
 
+  it('the closed pill follows the banner when it moves (review 2026-11-30: it sat under the banner on a computer)', () => {
+    const src = read('public/js/map-view-panel.js');
+    // showDraftBanner moves the banner by its style.bottom (js/builder/draft-play.js clearPack): watch that, not only resize.
+    assert.match(src, /new win\.MutationObserver\(place\)/);
+    assert.match(src, /observe\(bannerNow, \{ attributes: true, attributeFilter: \['style', 'class', 'hidden'\] \}\)/);
+    assert.match(src, /moves\?\.disconnect\(\);/);
+    assert.match(read('public/js/builder/draft-play.js'), /note\.style\.bottom = /);
+  });
+
   it('game.js: the panel only on a community map, its minute drives the clock, the weather through the one gate', () => {
     const game = read('public/game.js');
     const display = game.match(/function dametimeDisplayNow\(\) \{[\s\S]*?\n\}/)[0];
@@ -129,6 +138,8 @@ describe('#799 in Chrome: phone 390x844 and laptop 1352x802, Modern and Classic'
       for (const [name, viewport, ui] of [
         ['phone', { width: 390, height: 844 }, 'modern'],
         ['laptop', { width: 1352, height: 802 }, 'classic'],
+        // Review 2026-11-30: on a computer in Modern the closed pill sat under the banner until opened.
+        ['laptop-modern', { width: 1352, height: 802 }, 'modern'],
       ]) {
         const chrome = await openBrowser({ label: `map view 799 ${name}`, waitMs: 1_500_000 });
         try {
@@ -218,6 +229,7 @@ describe('#799 in Chrome: phone 390x844 and laptop 1352x802, Modern and Classic'
     for (const { name, plain, first, night, auto, now, again, writes, errors } of out) {
       assert.equal(plain.panel, false, `${name}: no panel off a map`);
       assert.equal(first.panel, true, `${name}: the panel on the map`);
+      assert.ok(first.toggle && first.banner && first.toggle.b <= first.banner.t + 1, `${name}: the closed pill sits over the banner (${first.toggle?.b} vs ${first.banner?.t})`);
       assert.equal(first.minute, 'now');
       assert.equal(first.chosen, 'auto');
       assert.equal(first.weather, '', `${name}: nothing loaded until a preset is picked`);

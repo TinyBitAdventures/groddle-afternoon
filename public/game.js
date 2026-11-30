@@ -757,7 +757,7 @@ import {
 } from './js/street-loader.js?v=b8ea30df';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=52cc220e';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
-import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=f2890ae2';
+import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=6f6d6ca4';
 import { bootHouseFile } from './js/house-file-loader.js?v=72313011';
 import {
   ladderTopDeck,
