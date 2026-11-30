@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=daaddce1';
 import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=3c805cc4';
 import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=534fed7d';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=401d994d';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=1516bfed';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

@@ -936,6 +936,7 @@
   },
   "public/js/item-info.js": {
     "ours: * - the use row (ours, report #812 and the Ideas thread \"Energy/mood": "get-info-use-row",
+    "ours: // Ours (Austin 2026-11-30): a vector \"i\" for the": "info-icon-svg",
     "ours: classProps): the tooltip left it out; ours.": "get-info-use-row"
   },
   "public/js/item-transforms.js": {
@@ -1453,6 +1454,8 @@
   },
   "public/js/slash-commands.js": {
     "no-source: /stuck's words (the remake's own, no source line).": "stuck-command",
+    "ours: * #827, ours: a Party Space, a race, Crowns, Mayhem and the": "home827-own-way-out",
+    "ours: and location.js lines, verbatim (ownWayOut is ours, #827).": "home827-own-way-out",
     "ours: doChatCommand 1842-1934 has neither): both are ours.": "stuck-command",
     "remake-own: * /stuck is the remake's own (Austin 2026-11-01; the source had no": "stuck-command",
     "remake-own: * what it does. The remake's own, like": "stuck-command",
@@ -1959,6 +1962,10 @@
     "stand-in: name = 'ezc-room-stand-ins' if which == 'before' else": "made-maps",
     "stand-in: x 1640, with the street JSON of 51a268aa9d^ (the stand-ins)": "made-maps"
   },
+  "tools/menu-icons/build.mjs": {
+    "ours: * OURS set): a 24 px grid, the 2012 client's UI teal,": "menu822-line-icons",
+    "ours: * ours line icons drawn for the Menu where no Tiny": "menu822-line-icons"
+  },
   "tools/old-house-storage/build.mjs": {
     "invented: * (inventions:": "old-sdb-art"
   },
@@ -2018,10 +2025,6 @@
   },
   "tools/world-art/render.py": {
     "ours: G982 (ours): the keepsake Pot's Cornucopia, Tiny Speck's": "pot-luck-cornucopia"
-  },
-  "tools/menu-icons/build.mjs": {
-    "ours: * OURS set): a 24 px grid, the 2012 client's UI teal,": "menu822-line-icons",
-    "ours: * ours line icons drawn for the Menu where no Tiny": "menu822-line-icons"
   }
 }
 }

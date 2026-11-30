@@ -13,7 +13,7 @@
  * (.item-info), Classic restyles the same elements in css/classic.css. role=dialog with
  * aria-modal, so js/window-stack.js puts it over the window it opened from.
  */
-import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=fa2ceca7';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=e8c1da8a';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 

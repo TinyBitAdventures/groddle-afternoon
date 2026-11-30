@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.85.0",
+  "release": "v0.84.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 3,
     "known": 26,
-    "unreleased": 0,
-    "fixed": 742,
+    "unreleased": 13,
+    "fixed": 729,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -489,6 +489,12 @@
           "state": "known"
         },
         {
+          "id": "F271",
+          "text": "Symphonious Maximus was missing sounds a 2012 visit heard.",
+          "report": 824,
+          "state": "unreleased"
+        },
+        {
           "id": "G678",
           "text": "In Thornfad Layers, the letter or heart that shows over your head by the locked door is not drawn yet.",
           "state": "fixed",
@@ -911,13 +917,6 @@
           "text": "Streets whose original art is lost, like The Greedy Street Spirit's, showed green boxes where it should be.",
           "state": "fixed",
           "version": "v0.83.0"
-        },
-        {
-          "id": "F271",
-          "text": "Symphonious Maximus was missing sounds a 2012 visit heard.",
-          "report": 824,
-          "state": "fixed",
-          "version": "v0.85.0"
         }
       ]
     },
@@ -1254,6 +1253,12 @@
           "state": "known"
         },
         {
+          "id": "F260",
+          "text": "There was no Get Info window for reading about an item from the pack, the Make window or the Buy pop-up, and the Buy pop-up could squeeze its words into a narrow column.",
+          "report": 812,
+          "state": "unreleased"
+        },
+        {
           "id": "F83",
           "text": "The top line over a picked-up Musicblock vanished too fast to read.",
           "report": 311,
@@ -1298,13 +1303,6 @@
           "version": "v0.77.0"
         },
         {
-          "id": "F260",
-          "text": "There was no Get Info window for reading about an item from the pack, the Make window or the Buy pop-up, and the Buy pop-up could squeeze its words into a narrow column.",
-          "report": 812,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -1328,6 +1326,42 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
+        },
+        {
+          "id": "F259",
+          "text": "In a house of more floors, a plain jump from a lower floor showed nothing of the floor above.",
+          "report": 808,
+          "state": "unreleased"
+        },
+        {
+          "id": "F261",
+          "text": "A wallpaper you picked did not stay picked, and on a phone there was no preview before it applied.",
+          "report": 813,
+          "state": "unreleased"
+        },
+        {
+          "id": "F262",
+          "text": "Papering one wall section said it changed your one wall.",
+          "report": 813,
+          "state": "unreleased"
+        },
+        {
+          "id": "F264",
+          "text": "Tabletop decorations and table lamps could not sit on a wall shelf.",
+          "report": 815,
+          "state": "unreleased"
+        },
+        {
+          "id": "F265",
+          "text": "The Butler's croak was loud and came about twice a minute.",
+          "report": 816,
+          "state": "unreleased"
+        },
+        {
+          "id": "F268",
+          "text": "Reloading while visiting someone's home put you on Hechey Track.",
+          "report": 821,
+          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -1870,48 +1904,6 @@
           "report": 815,
           "state": "fixed",
           "version": "v0.84.0"
-        },
-        {
-          "id": "F259",
-          "text": "In a house of more floors, a plain jump from a lower floor showed nothing of the floor above.",
-          "report": 808,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
-          "id": "F261",
-          "text": "A wallpaper you picked did not stay picked, and on a phone there was no preview before it applied.",
-          "report": 813,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
-          "id": "F262",
-          "text": "Papering one wall section said it changed your one wall.",
-          "report": 813,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
-          "id": "F264",
-          "text": "Tabletop decorations and table lamps could not sit on a wall shelf.",
-          "report": 815,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
-          "id": "F265",
-          "text": "The Butler's croak was loud and came about twice a minute.",
-          "report": 816,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
-          "id": "F268",
-          "text": "Reloading while visiting someone's home put you on Hechey Track.",
-          "report": 821,
-          "state": "fixed",
-          "version": "v0.85.0"
         },
         {
           "id": "G48",
@@ -2735,6 +2727,12 @@
           "state": "known"
         },
         {
+          "id": "F269",
+          "text": "On a phone held sideways, the Settings tabs could shrink out of reach, and the Menu could run past a small window.",
+          "report": 822,
+          "state": "unreleased"
+        },
+        {
           "id": "G673",
           "text": "Zoomed in on a phone, your Glitch sits high in the view.",
           "state": "fixed",
@@ -3303,13 +3301,6 @@
           "report": 813,
           "state": "fixed",
           "version": "v0.84.0"
-        },
-        {
-          "id": "F269",
-          "text": "On a phone held sideways, the Settings tabs could shrink out of reach, and the Menu could run past a small window.",
-          "report": 822,
-          "state": "fixed",
-          "version": "v0.85.0"
         }
       ]
     },
@@ -4810,6 +4801,24 @@
       "name": "Travel",
       "items": [
         {
+          "id": "F266",
+          "text": "A shrine picture that loaded slowly could send you back to the street you left.",
+          "report": 818,
+          "state": "unreleased"
+        },
+        {
+          "id": "F267",
+          "text": "A teleport that failed still said you teleported, counted toward badges and said the cooldown had started.",
+          "report": 819,
+          "state": "unreleased"
+        },
+        {
+          "id": "F270",
+          "text": "A Pooped player could not walk out by signposts or doors.",
+          "report": 823,
+          "state": "unreleased"
+        },
+        {
           "id": "G1129",
           "text": "Pressing Enter on the travel screen started another trip, so you could bounce between two streets.",
           "state": "fixed",
@@ -4826,27 +4835,6 @@
           "text": "The loading card between some regions showed one colour instead of the region you leave on the left and the new one on the right.",
           "state": "fixed",
           "version": "v0.74.0"
-        },
-        {
-          "id": "F266",
-          "text": "A shrine picture that loaded slowly could send you back to the street you left.",
-          "report": 818,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
-          "id": "F267",
-          "text": "A teleport that failed still said you teleported, counted toward badges and said the cooldown had started.",
-          "report": 819,
-          "state": "fixed",
-          "version": "v0.85.0"
-        },
-        {
-          "id": "F270",
-          "text": "A Pooped player could not walk out by signposts or doors.",
-          "report": 823,
-          "state": "fixed",
-          "version": "v0.85.0"
         }
       ]
     },
@@ -5298,8 +5286,7 @@
           "id": "F263",
           "text": "Meditation kept going through other actions, such as a repair; in Glitch any action ends it.",
           "report": 814,
-          "state": "fixed",
-          "version": "v0.85.0"
+          "state": "unreleased"
         }
       ]
     }

@@ -22,10 +22,10 @@ import {
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=bb2569aa';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=401d994d';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=59ee939a';
-import { FEATURES } from '../public/js/features/index.js?v=85f1ba14';
+} from '../public/js/slash-commands.js?v=b506f1e8';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=1516bfed';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=c220ce11';
+import { FEATURES } from '../public/js/features/index.js?v=a22f635b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=fa289156';
 

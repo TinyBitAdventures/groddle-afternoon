@@ -2814,9 +2814,44 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4380,
+  "commits": 4392,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "In Modern a mouse click low on a bag opens the bag, not its menu"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "/home, /house and /tower work from another player's home (#827)"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "On a phone, a tap low on a bag opens the bag again, not its menu (#825)"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The item menu's Info button has its own drawn icon"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The item menu's Info icon is half the size and sharper"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The item menu's Info button is just its icon"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The trophy case and Moving Box draw as the game's rules ask"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2881,29 +2916,9 @@
     "date": "2026-11-29",
     "kind": "improve",
     "text": "Encyclopedia home heads its categories and spaces its cards"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Vote for this map from its banner, once you have played it"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "A Menu that always fits, with icons, and one Settings window"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Storage Display Boxes in a Tower sell to every visitor, and Find Sellers lists Tower shops"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "Tend bubbles on touch screens, near the player"
    }
   ]
  },
- "tests": 1652,
- "generatedAt": "2026-11-29"
+ "tests": 1653,
+ "generatedAt": "2026-11-30"
 }

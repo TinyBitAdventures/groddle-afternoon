@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { STRAY_FALLBACK_TSID, normalizeInstanceSave, strayWayOut } from '../public/js/quest-instance.js?v=dc74ba84';
 import { BUILT_ROOMS, ROOM_STREETS, roomForStreet, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=c4de1a3c';
-import { slashPlan } from '../public/js/slash-commands.js?v=bb2569aa';
+import { slashPlan } from '../public/js/slash-commands.js?v=b506f1e8';
 import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=b9e0c12f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
