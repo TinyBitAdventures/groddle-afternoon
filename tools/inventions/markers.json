@@ -232,6 +232,10 @@
     "remake-own: BUTLER.NAME_MAX)); // the remake's own word filter": "word-filter",
     "remake-own: line = filterText(cleanLine(txt, 140)); // the remake's own word filter": "word-filter"
   },
+  "public/js/calendar.js": {
+    "invented: the remake shows instead (Austin 2026-11-30, inventions register real-world-calendar):": "real-world-calendar",
+    "ours: Day from Glitch, Pot Luck Day and Happy New Ur ours,": "designed-seasons"
+  },
   "public/js/cave-pit.js": {
     "our-design: * OUR OWN DESIGN, not the original's: two boxes where the source": "teleporter-stand-ins",
     "ours: * OUR OWN DESIGN, not the original's: two boxes where the": "teleporter-stand-ins",
@@ -1440,6 +1444,7 @@
   "public/js/seasons.js": {
     "glitch-had-none: // G982 (Austin 2026-11-17): ours, an event Glitch never ran (inventions register": "designed-seasons",
     "invented: 2026-11-17): ours, an event Glitch never ran (inventions register": "designed-seasons",
+    "invented: is off (Austin 2026-11-30: \"Zilloween in Oct\"; inventions": "zilloween-real-dates-only",
     "invented: ours, a New Year countdown on Groddle midnights (inventions": "new-ur-countdown",
     "no-source: * 'designed' = no source event, written for the remake in Glitch's": "designed-seasons",
     "ours: // G1195 (Austin 2026-11-23): ours, a New Year countdown on Groddle midnights": "new-ur-countdown",

@@ -29,17 +29,17 @@
  */
 
 import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
-import { dametimeParts, getGameDayKey } from '../game-day.js?v=72598839';
+import { getGameDayKey } from '../game-day.js?v=72598839';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=ee0054bd';
-import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=5d8f545a';
+import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=005baff1';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=645f0344';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { SEED_CATALOG } from '../garden.js?v=b482214b';
+import { SEED_CATALOG } from '../garden.js?v=14b97fb1';
 import { openListDialog } from '../ui/storage-windows.js?v=1aaed6c2';
-import { feastDayKey, servingsText } from '../feast-day.js?v=4609da69';
+import { feastDayKey, servingsText } from '../feast-day.js?v=7aa12410';
 import {
   DISHES_NEEDED,
   DISH_BOX,
@@ -118,7 +118,7 @@ function refreshSeason(engine, force = false) {
   if (!force && now - seasonCheckAt < 2000) return false;
   seasonCheckAt = now;
   const was = seasonOn();
-  season = activeSeasons(nowForCalendar(engine), { override: engine.param?.('season') || '', dametime: dametimeParts(now) });
+  season = activeSeasons(nowForCalendar(engine), { override: engine.param?.('season') || '' });
   const key = seasonOn() ? yearKey(engine) : '';
   // Solo: a table from a season that is over, or another year's, is packed away.
   if (table.key !== key) {

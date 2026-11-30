@@ -13,8 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { EGG_HUNT, SEASONS, SEASON_IDS, calendarSeasons, isDametimeZilloween } from '../public/js/seasons.js?v=5d8f545a';
-import { dametimeParts } from '../public/js/game-day.js?v=72598839';
+import { EGG_HUNT, SEASONS, SEASON_IDS, calendarSeasons } from '../public/js/seasons.js?v=005baff1';
 import { seasonsData } from '../tools/restoration/seasons.mjs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
@@ -68,7 +67,7 @@ describe('restoration Seasons section (tools/restoration/seasons.mjs, Seasons.ph
       assert.equal(s.blurb, src.blurb);
       assert.equal(s.icon.id, src.icon);
       assert.ok(data.status[s.status], `${s.id} status ${s.status}`);
-      assert.equal(s.dametime, s.id === 'zilloween');
+      assert.equal('dametime' in s, false, 'Zilloween runs on its real dates only (Austin 2026-11-30)');
     }
   });
 
@@ -150,21 +149,9 @@ describe('restoration Seasons section (tools/restoration/seasons.mjs, Seasons.ph
     });
   });
 
-  it('knows when Ur\'s own calendar is in Zilloween, as isDametimeZilloween does (Seasons.php dametime)', { skip: skipWithoutSite }, (t) => {
-    if (!php()) return t.skip('no php on PATH');
-    const moments = [];
-    for (let ms = Date.UTC(2026, 9, 1); ms < Date.UTC(2027, 3, 1); ms += 37 * 60_000) moments.push(ms);
-    const got = runPhp('$out = []; foreach ($in["t"] as $ms) { $r = Groddle\\Minn\\Seasons::dametime($in["dt"], (int) $ms); $out[] = [$r["on"], $r["ms"]]; } echo json_encode($out);', { t: moments, dt: data.dametime });
-    let changes = 0;
-    moments.forEach((ms, i) => {
-      const [on, left] = got[i];
-      assert.equal(on, isDametimeZilloween(dametimeParts(ms)), new Date(ms).toISOString());
-      // The time it names is when the state flips.
-      assert.equal(isDametimeZilloween(dametimeParts(ms + left)), !on, `${new Date(ms).toISOString()} + ${left}`);
-      assert.equal(isDametimeZilloween(dametimeParts(ms + left - 1)), on);
-      if (i && got[i - 1][0] !== on) changes += 1;
-    });
-    assert.ok(changes >= 6, `Ur's Zilloween came and went ${changes} times in six months`);
+  it('names no Ur-calendar Zilloween, so the page draws no Dametime line (Seasons.php dametime)', () => {
+    assert.equal('dametime' in data, false);
+    assert.doesNotMatch(data.seasons.find((s) => s.id === 'zilloween').window, /Remember|Dametime/);
   });
 
   it('draws a card per season with the report\'s pill, the On now mark and the play link (Seasons.php, Restoration.php)', { skip: skipWithoutSite }, () => {

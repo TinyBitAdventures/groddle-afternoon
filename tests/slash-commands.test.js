@@ -18,8 +18,8 @@ import {
   slashWords,
   unknownLine,
 } from '../public/js/slash-commands.js?v=b506f1e8';
-import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=fc9cdb05';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=e962d930';
+import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=19fdbf4e';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=637f2dfc';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=db8becd5';
 import { BUTLER_STRINGS } from '../public/js/butler.js?v=8aebae35';
 import { butlerFeature } from '../public/js/features/butler-feature.js?v=83695477';

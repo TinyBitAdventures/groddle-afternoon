@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GARDEN_SPEEDUP, GARDEN_WATER_MS, SEED_CATALOG, createGarden, tickGarden } from '../public/js/garden.js?v=b482214b';
+import { GARDEN_SPEEDUP, GARDEN_WATER_MS, SEED_CATALOG, createGarden, tickGarden } from '../public/js/garden.js?v=14b97fb1';
 import {
   GARDEN_CROP_LINE,
   GARDEN_DRY_LINE,
@@ -16,8 +16,8 @@ import {
   noticeAllowed,
   plotMarks,
 } from '../public/js/garden-notices.js?v=dc26dd82';
-import { gardenNoticesFeature } from '../public/js/features/garden-notices-feature.js?v=89d630c7';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=0e6f5e34';
+import { gardenNoticesFeature } from '../public/js/features/garden-notices-feature.js?v=372084d8';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cdc6ddf5';
 
 const T0 = 1_000_000;
 

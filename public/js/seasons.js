@@ -24,8 +24,10 @@
  * The remake drives each event from the real-world date instead (windows
  * below), one date for every player: the date on Ur's own clock, Pacific
  * time, as the source's cut-offs were written (isGlitchmas "2012-01-03 10AM
- * PST", isZilloween "6pm PST"), never the device's time zone (audit M40), and keeps the source's Dametime Zilloween (Remember 25-37,
- * about two real days in every 51) and the exact Pi Day test, and accepts a
+ * PST", isZilloween "6pm PST"), never the device's time zone (audit M40), and keeps the exact Pi Day
+ * test. Zilloween runs only in its real-world window: the source's Dametime Zilloween (Remember 25-37,
+ * about two real days in every 51) is off (Austin 2026-11-30: "Zilloween in Oct"; inventions register
+ * zilloween-real-dates-only). The remake accepts a
  * `?season=<id>` QA override (`none` forces every event off; an id that is
  * not a dated event, such as egg_hunt, overrides nothing) and
  * `?seasondate=YYYY-MM-DD` to preview a calendar date (Happy New Ur's midnights also take
@@ -54,7 +56,7 @@ export const SEASONS = Object.freeze({
     giant: 'zille',
     icon: 'pumpkin_lit_1',
     source: 'source',
-    window: 'October 17 to November 1, and Remember 25-37 on the Dametime calendar',
+    window: 'October 17 to November 1',
     blurb: 'Jack-O-Lanterns glow on every street. Carve pumpkins with a Pick and a Knife & Board, light them with a full Firefly Jar, eat candy for a Sugar Rush, and give candy away.',
   }),
   glitchmas: Object.freeze({
@@ -154,18 +156,15 @@ export const REAL_WINDOWS = Object.freeze({
   new_ur: Object.freeze({ from: [12, 26], to: [1, 3] }),
 });
 
+/** Pi Day: March 14 in UTC with twelve hours of slack either side ("wherever it is still March 14"). */
+export const PI_DAY = Object.freeze({ month: 3, day: 14, slackHours: 12 });
+
 /** Source isPiDay(): March 14 in UTC, or the 15th before noon UTC, or the 13th from noon UTC. */
 export function isPiDay(now = Date.now()) {
   const date = new Date(now);
-  if (date.getUTCMonth() + 1 !== 3) return false;
-  const day = date.getUTCDate();
-  const hour = date.getUTCHours();
-  return day === 14 || (day === 15 && hour < 12) || (day === 13 && hour >= 12);
-}
-
-/** Source isZilloween() calendar test on Dametime parts ({ month, monthDay }). */
-export function isDametimeZilloween(parts) {
-  return Boolean(parts && parts.month === 'Remember' && Number(parts.monthDay) >= 25);
+  const start = Date.UTC(date.getUTCFullYear(), PI_DAY.month - 1, PI_DAY.day) - PI_DAY.slackHours * 3_600_000;
+  const t = date.getTime();
+  return t >= start && t < start + (24 + 2 * PI_DAY.slackHours) * 3_600_000;
 }
 
 /**
@@ -210,21 +209,16 @@ export function parseSeasonDate(text) {
 }
 
 /**
- * Every event on right now: { ids, primary, via } where via is
- * 'override' | 'calendar' | 'dametime' | 'none'.
- * opts: { override: '' | 'none' | id, dametime: dametimeParts(now) }
+ * Every event on right now: { ids, primary, via } where via is 'override' | 'calendar' | 'none'.
+ * opts: { override: '' | 'none' | id }. The source also turned Zilloween on for Remember 25-37 on
+ * Ur's calendar (common.js isZilloween); the remake does not (Austin 2026-11-30, header).
  */
 export function activeSeasons(now = Date.now(), opts = {}) {
   const override = String(opts.override || '').trim().toLowerCase();
   if (override === 'none' || override === 'off') return { ids: [], primary: null, via: 'override' };
   if (SEASONS[override]) return { ids: [override], primary: override, via: 'override' };
   const ids = calendarSeasons(now);
-  let via = ids.length ? 'calendar' : 'none';
-  if (!ids.includes('zilloween') && isDametimeZilloween(opts.dametime)) {
-    ids.push('zilloween');
-    if (via === 'none') via = 'dametime';
-  }
-  return { ids, primary: ids[0] || null, via };
+  return { ids, primary: ids[0] || null, via: ids.length ? 'calendar' : 'none' };
 }
 
 /** A stable key for one occurrence of an event (resets yearly flags). */

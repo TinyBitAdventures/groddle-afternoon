@@ -36,9 +36,9 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
-import { dametimeParts, getGameDayKey } from '../game-day.js?v=72598839';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=b482214b';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=b482214b';
+import { getGameDayKey } from '../game-day.js?v=72598839';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=14b97fb1';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=14b97fb1';
 import { setSeasonalRecipeCheck } from '../making.js?v=ee0054bd';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
@@ -138,7 +138,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=5d8f545a';
+} from '../seasons.js?v=005baff1';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { playOverlay } from '../overlays.js?v=cd24d271';
 import { itemZ } from '../item-bands.js?v=ec366be3';
@@ -320,10 +320,7 @@ function refreshSeason(engine, force = false) {
   if (!force && now - lastCheck < 2000) return false;
   lastCheck = now;
   const calendarNow = nowForCalendar(engine);
-  const next = activeSeasons(calendarNow, {
-    override: engine.param?.('season') || '',
-    dametime: dametimeParts(now),
-  });
+  const next = activeSeasons(calendarNow, { override: engine.param?.('season') || '' });
   const before = season.ids.join(',');
   season = next;
   if (before === next.ids.join(',') && !force) return false;
@@ -407,7 +404,7 @@ function renderChip(engine) {
   const def = SEASONS[id];
   const left = daysLeft(id, nowForCalendar(engine));
   chip.dataset.season = id;
-  chip.title = `${def.label}${season.via === 'dametime' ? ' (Dametime)' : ''}${left != null ? `: ${left === 0 ? 'last day' : `${left} day${left === 1 ? '' : 's'} left`}` : ''}. Click for what is on.`;
+  chip.title = `${def.label}${left != null ? `: ${left === 0 ? 'last day' : `${left} day${left === 1 ? '' : 's'} left`}` : ''}. Click for what is on.`;
   chip.innerHTML = `<img src="assets/sprites/icons/${def.icon}.webp" alt=""><span>${def.label}</span>`;
 }
 

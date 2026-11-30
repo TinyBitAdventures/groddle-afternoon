@@ -21,10 +21,10 @@ import {
   seedInSeason,
   seedSeasonLine,
   setSeasonalSeedCheck,
-} from '../public/js/garden.js?v=b482214b';
-import { getVerbsFor } from '../public/content.js?v=4f2edd10';
-import { activeSeasons, parseSeasonDate } from '../public/js/seasons.js?v=5d8f545a';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=58b94642';
+} from '../public/js/garden.js?v=14b97fb1';
+import { getVerbsFor } from '../public/content.js?v=a97f1a89';
+import { activeSeasons, parseSeasonDate } from '../public/js/seasons.js?v=005baff1';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=be712580';
 import { createInventory, addItem } from '../public/js/inventory.js?v=3be7988a';
 
 const LINE = 'Pumpkins grow only during Zilloween and Pot Luck Day.';
@@ -32,9 +32,9 @@ const POT_LUCK = '2026-11-22';
 const ZILLOWEEN = '2026-10-20';
 const SUMMER = '2026-07-04';
 
-/** The season test seasons-feature installs, for a calendar date (no Dametime Zilloween). */
+/** The season test seasons-feature installs, for a calendar date. */
 function onDate(date) {
-  const { ids } = activeSeasons(parseSeasonDate(date), { dametime: null });
+  const { ids } = activeSeasons(parseSeasonDate(date));
   setSeasonalSeedCheck((seedId, seasonId) => ids.includes(seasonId));
   return ids;
 }

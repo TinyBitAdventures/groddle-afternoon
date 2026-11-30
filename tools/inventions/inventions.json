@@ -8355,6 +8355,44 @@
    "why": "Live report #789: in Classic a player could not find how to build more Tower floors. Glitch's Add floor button (DecorateToolbarUI.as 125-144) had no off state: it always opened HouseExpandDialog, which said why. The button and its dialog are Glitch's; ours are the off look, the Building chip, the reason line under the banner (report #182's note) and the banner's slide past the last header button (Glitch centred its toolbar in the header's free run).",
    "ruling": "Austin 2026-11-30 (#789): a clearly different look when it can't be used, with the reason; a small chip on it while a floor is being built; the Classic Decoration bar no longer covering Mail and Menu",
    "rows": []
+  },
+  {
+   "id": "real-world-calendar",
+   "title": "The Calendar window is a real-world calendar: real months and weekdays in your own time zone, today marked, the events the game runs on real dates (Zilloween, Pot Luck Day, Glitchmas, Happy New Ur, Pi Day) and the Feats on their real days, with today's Ur date as one small line",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/calendar.js",
+     "symbol": "realMonth"
+    },
+    {
+     "file": "public/js/features/calendar-feature.js",
+     "symbol": "openCalendar"
+    }
+   ],
+   "why": "Glitch's calendar page showed Ur's year: Ur's months in eight-day weeks, Ur's own holidays (AlphCon, Croppaday, Belabor Day and the rest) and Zilloween on 37 Remember. Ur's year runs about seven times a real year, so its Zilloween fell in December and players read the calendar as out of sync with the real Zilloween.",
+   "ruling": "Austin 2026-11-30 (in-game calendar window): \"the calendar should show only the events by real times. Zilloween in Oct, Thanksgiving on Thanksgiving week and Glitchmas during Christmas and so forth. The current one is confusing.\"",
+   "rows": [
+    "G800"
+   ]
+  },
+  {
+   "id": "zilloween-real-dates-only",
+   "title": "Zilloween runs only in its real-world window (October 17 to November 1), not also on Remember 25-37 of Ur's calendar",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/seasons.js",
+     "symbol": "activeSeasons"
+    }
+   ],
+   "why": "Glitch's isZilloween (common.js) was on from Remember 25 to the end of Remember on Ur's calendar, about two real days in every 51, so carving, candy, pumpkin planting and the carved-pumpkin rot came round about seven times a real year.",
+   "ruling": "Austin 2026-11-30: \"Zilloween has already passed. That's an Oct event not a December event.\"",
+   "rows": [
+    "G800"
+   ]
   }
  ]
 }

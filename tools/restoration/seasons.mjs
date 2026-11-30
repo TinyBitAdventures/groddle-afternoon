@@ -10,9 +10,10 @@
  * the numbers from the rules in seasons.js; the badges from achievements.json;
  * the Pi recipe from recipes.json; the Egg Plant's odds from its skill package
  * (skill-packages-data.js). The page decides which season is on now
- * from `when` (real-world windows the PHP evaluates on each request) and
- * `dametime` (Zilloween on Ur's own calendar), so nothing has to be rebuilt
- * for the "On now" mark to move.
+ * from `when` (real-world windows the PHP evaluates on each request), so
+ * nothing has to be rebuilt for the "On now" mark to move. Zilloween runs
+ * only on its real dates (Austin 2026-11-30), so no card carries a `dametime`
+ * window any more (Seasons.php draws that line only when one is there).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -28,14 +29,14 @@ import {
   LIGHT,
   LIT_CLASSES,
   NOG,
+  PI_DAY,
   REAL_WINDOWS,
   SEASONAL_STOCK,
   SEASONS,
   SEASON_IDS,
-} from '../../public/js/seasons.js?v=5d8f545a';
+} from '../../public/js/seasons.js?v=005baff1';
 import { SEASON_DATA } from '../../public/js/seasons-data.js?v=b5174bc9';
-import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS, MONTH_LENGTHS, MONTH_NAMES } from '../../public/js/game-day.js?v=72598839';
-import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=b482214b';
+import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=14b97fb1';
 import { SEASONAL_RECIPES } from '../../public/js/making.js?v=ee0054bd';
 import { SKILL_PACKAGES } from '../../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { TRANT_META } from '../../public/js/trants.js?v=cf0fe1a3';
@@ -70,7 +71,7 @@ const BADGE_MATCH = {
 const WHEN = {
   zilloween: { kind: 'dates', from: [...REAL_WINDOWS.zilloween.from], to: [...REAL_WINDOWS.zilloween.to] },
   glitchmas: { kind: 'dates', from: [...REAL_WINDOWS.glitchmas.from], to: [...REAL_WINDOWS.glitchmas.to] },
-  pi_day: { kind: 'utc-day', month: 3, day: 14, slackHours: 12 },
+  pi_day: { kind: 'utc-day', month: PI_DAY.month, day: PI_DAY.day, slackHours: PI_DAY.slackHours },
   egg_hunt: { kind: 'always' },
 };
 
@@ -96,21 +97,6 @@ function item(id) {
 }
 
 const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
-
-/** Zilloween on the Dametime calendar (isDametimeZilloween: Remember 25 to the month's end), as offsets into a game year. */
-export function dametimeWindow() {
-  const month = MONTH_NAMES.indexOf('Remember');
-  const before = MONTH_LENGTHS.slice(0, month).reduce((a, b) => a + b, 0);
-  return {
-    month: 'Remember',
-    fromDay: 25,
-    toDay: MONTH_LENGTHS[month],
-    epochMs: GAME_EPOCH_MS,
-    yearMs: GAME_YEAR_MS,
-    fromMs: (before + 24) * GAME_DAY_MS,
-    toMs: (before + MONTH_LENGTHS[month]) * GAME_DAY_MS,
-  };
-}
 
 function piRecipe() {
   const id = Object.entries(SEASONAL_RECIPES).find(([, season]) => season === 'pi_day')?.[0];
@@ -194,11 +180,10 @@ export function seasonsData() {
       window: s.window,
       blurb: s.blurb,
       when: WHEN[id],
-      dametime: id === 'zilloween',
       facts: facts(id),
       ...badges(id, achievements),
       play: play(id),
     };
   });
-  return { status: SEASON_STATUS, dametime: dametimeWindow(), seasons };
+  return { status: SEASON_STATUS, seasons };
 }

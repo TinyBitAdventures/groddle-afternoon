@@ -1,6 +1,6 @@
 /**
- * The Calendar (register G800): Ur's calendar with its holidays and Feats, and what is coming up,
- * as Glitch's Calendar page showed them. Pure (no DOM); js/features/calendar-feature.js draws it.
+ * The Calendar (register G800): the events the game runs on real dates and the Feats, on a real-world
+ * calendar. Pure (no DOM); js/features/calendar-feature.js draws it.
  *
  * What Glitch had:
  *  - A Calendar button in the clock's dialog (glitch-client DateTimeDialog.as 131-160: "Calendar",
@@ -11,171 +11,141 @@
  *    butler_hints.js:101).
  *  - The page (glitch.com/calendar/, Wayback 2012-10-25) showed one Ur year: "Right at this very
  *    moment, it's 9:15pm, Hairday, the 16th of Fever, Year 25", then each month as a grid of
- *    eight-day weeks (Hairday to Fabday), each day with a tip "About 14 real world days ago" /
- *    "About 12 real world days from now", the holidays named on their days ("Pot Twoday (About 14
- *    real world days ago)"), each Feat as a bar across the six Ur days of its 24 real hours with
- *    its name, and "Today". Year links went back to Year 1. An upcoming Feat read "This feat begins
- *    in ... (real time)".
- *  - Its holidays came from the web side (API calendar.getHolidays; the developer docs' time page,
- *    research/wayback/raw/developer/gtg_developer_docs_time_.txt 130-149, lists them: UR_HOLIDAYS).
- *    Only Zilloween had game code (common.js isZilloween); the others were days on the calendar.
+ *    eight-day weeks (Hairday to Fabday), each day with a tip "About 14 real world days ago", the
+ *    holidays of Ur's calendar on their days (AlphCon, Lemadan, Pot Twoday, Root, Sprinkling,
+ *    Croppaday, Belabor Day, Recurse Eve and Zilloween on 37 Remember: API calendar.getHolidays, the
+ *    developer docs' time page, research/wayback/raw/developer/gtg_developer_docs_time_.txt 130-149),
+ *    each Feat as a bar across the six Ur days of its 24 real hours, and "Today".
  *
- * The remake fills it from its own data: Ur's days (js/game-day.js), Glitch's holidays as the
- * calendar named them, the events the remake runs on real dates (js/seasons.js SEASONS: Zilloween,
- * Glitchmas and Pi Day from Glitch, Pot Luck Day and Happy New Ur the remake's, with Happy New Ur's
- * countdown day and its six Groddle midnights: newUrEve) and in Ur's own Zilloween (Remember 25-37,
- * isDametimeZilloween), and the Feats: online the shared Feat's turns (js/feats-mp.js runAt, one a
- * real day, six Ur days, as Glitch's), solo your own Feats (js/solo-feats.js). Real times are shown
- * in the player's own time zone (fmtLocal), as the page linked "Find out when the feat starts in
- * your timezone".
+ * What the remake shows instead (Austin 2026-11-30, inventions register real-world-calendar): "the
+ * calendar should show only the events by real times. Zilloween in Oct, Thanksgiving on Thanksgiving
+ * week and Glitchmas during Christmas and so forth." Ur's months run about seven times a real year, so
+ * the Ur grid put Zilloween in December. So the window is a real calendar: real months and weekdays in
+ * the player's own time zone (fmtLocal), today marked, and on their real days the events the game runs
+ * on real dates (js/seasons.js SEASONS with REAL_WINDOWS, PI_DAY and potLuckWindow, the one source of
+ * the dates: Zilloween, Glitchmas and Pi Day from Glitch, Pot Luck Day and Happy New Ur ours, with
+ * Happy New Ur's countdown day and its six Groddle midnights: newUrEve), and the Feats: online the
+ * shared Feat's turns (js/feats-mp.js runAt, one a real day), solo your own Feats (js/solo-feats.js)
+ * on the day each opens again. Ur's own holidays and Ur's own Zilloween are not on it (Ur's Zilloween
+ * no longer runs either: seasons.js). Today's Ur date stays as one small line (urLine), as the clock
+ * shows Ur time.
  */
 
-import {
-  DAY_NAMES,
-  GAME_DAY_MS,
-  GAME_EPOCH_MS,
-  GAME_YEAR_MS,
-  MONTH_LENGTHS,
-  MONTH_NAMES,
-  dametimeParts,
-} from './game-day.js?v=72598839';
-import { SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=5d8f545a';
+import { dametimeParts } from './game-day.js?v=72598839';
+import { PI_DAY, REAL_WINDOWS, SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=005baff1';
 import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=695611da';
 import { FEAT_BY_ID } from './solo-feats.js?v=c6d920c4';
-import { NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=a0894138';
+import { EVE as NEW_UR_EVE, NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=7eb8f29c';
 
 export const CALENDAR_TEXT = Object.freeze({
   title: 'Calendar',
   button: 'Calendar',
-  clockTip: 'Calendar: holidays and Feats',
-  now: (p) => `Right at this very moment, it's ${p.time}${p.ampm.toLowerCase()}, ${p.stringDayMonth}, Year ${p.year}`,
+  clockTip: 'Calendar: events and Feats',
+  ur: (p) => `On Ur: ${p.monthDay} ${p.month}, Year ${p.year}`,
   today: 'Today',
   onNow: 'On now',
   comingUp: 'Coming up',
   feats: 'Feats',
   featNow: "Today's Feat",
   featNext: 'Next Feats',
+  featDay: (title) => `Feat: ${title}`,
+  featOpens: (title) => `Feat opens again: ${title}`,
   soloFeats: 'In solo your Feats are your own: every Feat is open until you finish it, and a finished one opens again a game week later.',
   soloOpen: (n) => `${n} Feat${n === 1 ? '' : 's'} open now.`,
   soloDone: 'Opens again',
   allOpen: 'All of them are open now.',
-  year: (y) => `Year ${y}`,
+  earlier: 'Earlier months',
+  later: 'Later months',
   fromGlitch: 'From Glitch',
   ours: 'A Groddle original',
-  urDay: "A holiday on Ur's calendar",
-  urDays: "Ur's calendar",
-  yourTime: 'Times are in your own time zone.',
+  yourTime: 'Dates and times are in your own time zone.',
+  tapDay: 'Tap a day to see what is on.',
+  starts: (time) => `from ${time}`,
+  ends: (time) => `until ${time}`,
   close: 'Close',
 });
-
-/**
- * Glitch's holidays as its calendar named them (developer docs, time: 130-149; the 2012 page agrees),
- * [month, first day, last day, label]. Zilloween's day is 37 Remember there; the game ran Zilloween
- * from the 25th (common.js isZilloween), which is how the remake marks it (DAMETIME_ZILLOWEEN).
- */
-export const UR_HOLIDAYS = Object.freeze([
-  Object.freeze({ month: 'Primuary', from: 5, to: 5, label: 'AlphCon' }),
-  Object.freeze({ month: 'Spork', from: 2, to: 2, label: 'Lemadan' }),
-  Object.freeze({ month: 'Bruise', from: 3, to: 3, label: 'Pot Twoday' }),
-  Object.freeze({ month: 'Candy', from: 2, to: 4, label: 'Root' }),
-  Object.freeze({ month: 'Candy', from: 11, to: 11, label: 'Sprinkling' }),
-  Object.freeze({ month: 'Junuary', from: 17, to: 17, label: 'Croppaday' }),
-  Object.freeze({ month: 'Septa', from: 1, to: 1, label: 'Belabor Day' }),
-  Object.freeze({ month: 'Eleventy', from: 11, to: 11, label: 'Recurse Eve' }),
-]);
-
-/** Ur's own Zilloween, the days isDametimeZilloween is true: Remember 25 to 37. */
-export const DAMETIME_ZILLOWEEN = Object.freeze({ month: 'Remember', from: 25, to: 37 });
 
 const DAY_MS = 86_400_000;
 const whole = (v) => Math.floor(Number(v) || 0);
 
-/** The 0-based day of the Ur year a month's day falls on. */
-export function urDayOfYear(month, day) {
-  const i = MONTH_NAMES.indexOf(month);
-  if (i < 0) return -1;
-  let d = 0;
-  for (let k = 0; k < i; k += 1) d += MONTH_LENGTHS[k];
-  return d + day - 1;
-}
-
-/** When Ur year `year` begins (real ms), and when one of its days does. */
-export const urYearStart = (year) => GAME_EPOCH_MS + whole(year) * GAME_YEAR_MS;
-export const urDayStart = (year, dayOfYear) => urYearStart(year) + dayOfYear * GAME_DAY_MS;
-
-/**
- * One Ur year as the page laid it out: twelve months, each a list of its days with the weekday
- * column (0 Hairday .. 7 Fabday; TimeController's 307-day weekday turn) and real start and end.
- */
-export function urYear(year) {
-  const y = whole(year);
-  const months = [];
-  let doy = 0;
-  for (let m = 0; m < MONTH_NAMES.length; m += 1) {
-    const days = [];
-    for (let d = 1; d <= MONTH_LENGTHS[m]; d += 1, doy += 1) {
-      const start = urDayStart(y, doy);
-      const weekDay = (((doy + 307 * y) % DAY_NAMES.length) + DAY_NAMES.length) % DAY_NAMES.length;
-      days.push({ month: MONTH_NAMES[m], day: d, dayOfYear: doy, weekDay, start, end: start + GAME_DAY_MS });
-    }
-    months.push({ name: MONTH_NAMES[m], number: m + 1, days });
-  }
-  return { year: y, start: urYearStart(y), end: urYearStart(y + 1), months };
-}
-
-/** Glitch's holidays on a day ({ month, day }), by label. */
-export function urHolidaysOn(day) {
-  return UR_HOLIDAYS.filter((h) => h.month === day.month && day.day >= h.from && day.day <= h.to).map((h) => h.label);
+/** The small line under the header: "On Ur: 8 Remember, Year 125" (the clock shows Ur time). */
+export function urLine(t = Date.now()) {
+  return CALENDAR_TEXT.ur(dametimeParts(t));
 }
 
 /* ------------------------------------------------------------ real-world dates */
 
-let laFormat = null;
-function laParts(t) {
-  laFormat ||= new Intl.DateTimeFormat('en-US', { timeZone: SEASON_TIME_ZONE, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' });
-  const p = Object.fromEntries(laFormat.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
-  return { y: Number(p.year), m: Number(p.month), d: Number(p.day), h: Number(p.hour) % 24 };
+const zoneFormats = new Map();
+/** Calendar parts of a real time in a time zone: { y, m, d, h, mi, s, wd (0 Sunday .. 6 Saturday) }. */
+function zoneParts(t, timeZone) {
+  let f = zoneFormats.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'short' });
+    zoneFormats.set(timeZone, f);
+  }
+  const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+  return { y: Number(p.year), m: Number(p.month), d: Number(p.day), h: Number(p.hour) % 24, mi: Number(p.minute), s: Number(p.second), wd };
+}
+
+/** The player's own time zone (opts.timeZone for tests). */
+export function zoneOf(opts = {}) {
+  if (opts.timeZone) return opts.timeZone;
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+/** Midnight starting a calendar date in a time zone, in ms (the date may overflow: Nov 31 is Dec 1). */
+export function zoneMidnight(y, m, d, timeZone) {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const want = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  let t = want;
+  for (let i = 0; i < 4; i += 1) {
+    const p = zoneParts(t, timeZone);
+    const diff = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - want;
+    if (!diff) return t;
+    t -= diff;
+  }
+  return t;
 }
 
 /** Midnight starting a calendar date on Ur's clock (Pacific: seasons.js SEASON_TIME_ZONE), in ms. */
-export function urMidnight(y, m, d) {
-  const date = new Date(Date.UTC(y, m - 1, d));
-  const [yy, mm, dd] = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()];
-  for (const h of [7, 8, 6, 9]) {
-    const t = Date.UTC(yy, mm - 1, dd, h);
-    const p = laParts(t);
-    if (p.h === 0 && p.d === dd && p.m === mm) return t;
-  }
-  return Date.UTC(yy, mm - 1, dd, 8);
-}
+export const urMidnight = (y, m, d) => zoneMidnight(y, m, d, SEASON_TIME_ZONE);
 
-const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+/** A whole-day window on Ur's clock from [m, d] to [m, d] inclusive (may wrap the year), starting in year y. */
+function urDays(y, from, to) {
+  const wraps = to[0] * 100 + to[1] < from[0] * 100 + from[1];
+  return { start: urMidnight(y, from[0], from[1]), end: urMidnight(wraps ? y + 1 : y, to[0], to[1] + 1) };
+}
 
 /**
  * Each dated event's window in calendar year y, [start, end) in ms, as seasons.js turns it on:
- * whole days on Ur's clock (inWindow / isPotLuckDay), Pi Day by its UTC test (isPiDay).
+ * whole days on Ur's clock (REAL_WINDOWS, potLuckWindow), Pi Day by its UTC test (PI_DAY, isPiDay).
  */
 export function eventWindow(id, y) {
-  if (id === 'zilloween') return { start: urMidnight(y, 10, 17), end: urMidnight(y, 11, 2) };
-  if (id === 'glitchmas') return { start: urMidnight(y, 12, 12), end: urMidnight(y + 1, 1, 4) };
-  if (id === 'new_ur') return { start: urMidnight(y, 12, 26), end: urMidnight(y + 1, 1, 4) };
-  if (id === 'pi_day') return { start: Date.UTC(y, 2, 13, 12), end: Date.UTC(y, 2, 15, 12) };
+  if (REAL_WINDOWS[id]) return urDays(y, REAL_WINDOWS[id].from, REAL_WINDOWS[id].to);
   if (id === 'pot_luck_day') {
     const w = potLuckWindow(y);
-    return { start: urMidnight(y, 11, w.from[1]), end: urMidnight(y, 11, Math.min(w.to[1], daysIn(y, 11)) + 1) };
+    return urDays(y, w.from, w.to);
+  }
+  if (id === 'pi_day') {
+    const start = Date.UTC(y, PI_DAY.month - 1, PI_DAY.day) - PI_DAY.slackHours * 3_600_000;
+    return { start, end: start + (24 + 2 * PI_DAY.slackHours) * 3_600_000 };
   }
   return null;
 }
 
-/** Ur's own Zilloween in Ur year `year`, [start, end). */
-export function dametimeZilloween(year) {
-  const z = DAMETIME_ZILLOWEEN;
-  return { start: urDayStart(year, urDayOfYear(z.month, z.from)), end: urDayStart(year, urDayOfYear(z.month, z.to)) + GAME_DAY_MS };
-}
+const eventRow = (id, w, t) => {
+  const def = SEASONS[id];
+  return { id, label: def.label, start: w.start, end: w.end, on: w.start <= t && t < w.end, glitch: def.source !== 'designed', blurb: def.blurb };
+};
 
 /**
- * The events on now or coming next, one row each, soonest first: { id, label, start, end, on,
- * glitch (from Glitch, or the remake's), blurb, ur (true for Ur's own Zilloween) }.
+ * The events on now or coming next, one row each, on now first, then soonest: { id, label, start,
+ * end, on, glitch (from Glitch, or the remake's), blurb } (Happy New Ur's countdown day adds midnights).
  */
 export function calendarEvents(now = Date.now()) {
   const t = whole(now);
@@ -187,19 +157,21 @@ export function calendarEvents(now = Date.now()) {
       const w = eventWindow(id, yy);
       if (w && w.end > t && (!pick || w.start < pick.start)) pick = w;
     }
-    if (!pick) continue;
-    const def = SEASONS[id];
-    rows.push({ id, label: def.label, start: pick.start, end: pick.end, on: pick.start <= t, glitch: def.source !== 'designed', blurb: def.blurb, ur: false });
+    if (pick) rows.push(eventRow(id, pick, t));
   }
-  const p = dametimeParts(t);
-  let z = dametimeZilloween(p.year);
-  if (z.end <= t) z = dametimeZilloween(p.year + 1);
-  rows.push({ id: 'zilloween_ur', label: 'Zilloween', start: z.start, end: z.end, on: z.start <= t, glitch: true, blurb: "Zilloween on Ur's own calendar, Remember 25 to 37: pumpkins and candy as in the real-world Zilloween.", ur: true });
   // G1195: Happy New Ur's countdown day, December 31, with its six Groddle midnights (js/new-ur.js).
   const eve = newUrEve(t);
   if (eve) rows.push(eve);
   rows.sort((a, b) => Number(b.on) - Number(a.on) || a.start - b.start);
   return rows;
+}
+
+/** The countdown day's row for the one in calendar year yy (December 31 on Ur's clock). */
+function eveRow(yy, t) {
+  const start = urMidnight(yy, NEW_UR_EVE.m, NEW_UR_EVE.d);
+  const end = urMidnight(yy, NEW_UR_EVE.m, NEW_UR_EVE.d + 1);
+  const midnights = newUrMidnights(yy).map(({ index, at, big }) => ({ index, at, big }));
+  return { id: 'new_ur_eve', label: NEW_UR_TEXT.calendarLabel, start, end, on: start <= t && t < end, glitch: false, blurb: SEASONS.new_ur.blurb, midnights };
 }
 
 /**
@@ -210,11 +182,8 @@ export function newUrEve(now = Date.now()) {
   const t = whole(now);
   const y = urDate(t).y;
   for (const yy of [y - 1, y]) {
-    const start = urMidnight(yy, 12, 31);
-    const end = urMidnight(yy + 1, 1, 1);
-    if (end <= t) continue;
-    const midnights = newUrMidnights(yy).map(({ index, at, big }) => ({ index, at, big }));
-    return { id: 'new_ur_eve', label: NEW_UR_TEXT.calendarLabel, start, end, on: start <= t, glitch: false, blurb: SEASONS.new_ur.blurb, ur: false, midnights };
+    const row = eveRow(yy, t);
+    if (row.end > t) return row;
   }
   return null;
 }
@@ -225,9 +194,65 @@ export function midnightsLine(midnights, opts = {}) {
   return `${NEW_UR_TEXT.calendarMidnights}: ${midnights.map((m) => `${f.format(new Date(m.at))}${m.big ? ` (${NEW_UR_TEXT.calendarBig})` : ''}`).join(', ')}`;
 }
 
-/** The events (calendarEvents rows) that touch an Ur day, for the grid. */
-export function eventsOn(day, rows) {
-  return rows.filter((r) => r.start < day.end && r.end > day.start);
+/** Every occurrence of every event (and Happy New Ur's countdown day) that touches [from, to), soonest first. */
+export function eventsBetween(from, to, now = Date.now()) {
+  const t = whole(now);
+  const y0 = urDate(from).y - 1;
+  const y1 = urDate(to).y;
+  const rows = [];
+  for (let yy = y0; yy <= y1; yy += 1) {
+    for (const id of Object.keys(SEASONS)) {
+      const w = eventWindow(id, yy);
+      if (w && w.start < to && w.end > from) rows.push(eventRow(id, w, t));
+    }
+    const eve = eveRow(yy, t);
+    if (eve.start < to && eve.end > from) rows.push(eve);
+  }
+  return rows.sort((a, b) => a.start - b.start);
+}
+
+/** "2026-11" for a month, "2026-11-22" for a day. */
+const pad = (n) => String(n).padStart(2, '0');
+export const monthKey = (y, m) => `${y}-${pad(m)}`;
+export const dayKey = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+
+/** The month `offset` months after the one holding real time t in the zone: { y, m }. */
+export function monthAt(t, offset = 0, opts = {}) {
+  const p = zoneParts(whole(t), zoneOf(opts));
+  const i = p.y * 12 + (p.m - 1) + whole(offset);
+  return { y: Math.floor(i / 12), m: (i % 12) + 1 };
+}
+
+/**
+ * One real month in the player's zone: { y, m, key, name ("November 2026"), lead (blank cells before
+ * the 1st, weeks from Sunday), days: [{ y, m, d, key, weekDay (0 Sunday), start, end }] }.
+ */
+export function realMonth(y, m, opts = {}) {
+  const tz = zoneOf(opts);
+  const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const days = [];
+  for (let d = 1; d <= n; d += 1) {
+    const start = zoneMidnight(y, m, d, tz);
+    days.push({ y, m, d, key: dayKey(y, m, d), weekDay: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), start, end: zoneMidnight(y, m, d + 1, tz) });
+  }
+  const name = new Intl.DateTimeFormat(opts.locale || undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15)));
+  return { y, m, key: monthKey(y, m), name, lead: days[0].weekDay, days, start: days[0].start, end: days[n - 1].end };
+}
+
+/** The weekday heads, Sunday first, in the player's locale ("Sun".."Sat"). */
+export function weekdayNames(opts = {}) {
+  const f = new Intl.DateTimeFormat(opts.locale || undefined, { weekday: 'short', timeZone: 'UTC' });
+  return Array.from({ length: 7 }, (_, i) => f.format(new Date(Date.UTC(2026, 10, 1 + i))));
+}
+
+/**
+ * The events (eventsBetween rows) on a day ({ start, end }): { row, whole (on all day), from (it starts
+ * during the day), to (it ends during the day) }.
+ */
+export function dayEvents(day, rows) {
+  return rows
+    .filter((r) => r.start < day.end && r.end > day.start)
+    .map((row) => ({ row, whole: row.start <= day.start && row.end >= day.end, from: row.start > day.start ? row.start : null, to: row.end < day.end ? row.end : null }));
 }
 
 /* ------------------------------------------------------------------- Feats */
@@ -297,8 +322,7 @@ export function fmtLocal(t, opts = {}) {
 /** "Sun, Nov 22, 12:00 AM to Mon, Nov 30, 12:00 AM". */
 export const fmtSpan = (start, end, opts) => `${fmtLocal(start, opts)} to ${fmtLocal(end, opts)}`;
 
-/** The Ur date of a real time, as the clock says it: "Hairday, the 16th of Fever, Year 25". */
-export function urDateLine(t) {
-  const p = dametimeParts(t);
-  return `${p.stringDayMonth}, Year ${p.year}`;
+/** A time of day in the player's own zone: "3:00 AM". */
+export function fmtTime(t, opts = {}) {
+  return new Intl.DateTimeFormat(opts.locale || undefined, { hour: 'numeric', minute: '2-digit', ...(opts.timeZone ? { timeZone: opts.timeZone } : {}) }).format(new Date(whole(t)));
 }
