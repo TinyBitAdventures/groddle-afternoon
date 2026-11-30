@@ -7289,6 +7289,140 @@
         "game:5c6505886be",
         "site:d71fd94"
       ]
+    },
+    {
+      "id": "F259",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "In a house of more floors, a plain jump from a lower floor showed nothing of the floor above.",
+      "report": 808,
+      "commits": [
+        "game:0749a8adbf9",
+        "game:8234ff35019"
+      ]
+    },
+    {
+      "id": "F260",
+      "area": "Items",
+      "show": "fixing",
+      "text": "There was no Get Info window for reading about an item from the pack, the Make window or the Buy pop-up, and the Buy pop-up could squeeze its words into a narrow column.",
+      "report": 812,
+      "commits": [
+        "game:e9c9c49a0db",
+        "game:4028e2a25ed"
+      ]
+    },
+    {
+      "id": "F261",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A wallpaper you picked did not stay picked, and on a phone there was no preview before it applied.",
+      "report": 813,
+      "commits": [
+        "game:7347c82ce4f"
+      ]
+    },
+    {
+      "id": "F262",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Papering one wall section said it changed your one wall.",
+      "report": 813,
+      "commits": [
+        "game:680bbc2c414"
+      ]
+    },
+    {
+      "id": "F263",
+      "area": "Meditation",
+      "show": "fixing",
+      "text": "Meditation kept going through other actions, such as a repair; in Glitch any action ends it.",
+      "report": 814,
+      "commits": [
+        "game:73ff0a166c7"
+      ]
+    },
+    {
+      "id": "F264",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Tabletop decorations and table lamps could not sit on a wall shelf.",
+      "report": 815,
+      "commits": [
+        "game:9ddc9070069"
+      ]
+    },
+    {
+      "id": "F265",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Butler's croak was loud and came about twice a minute.",
+      "report": 816,
+      "commits": [
+        "game:9d389d14e73"
+      ]
+    },
+    {
+      "id": "F266",
+      "area": "Travel",
+      "show": "fixing",
+      "text": "A shrine picture that loaded slowly could send you back to the street you left.",
+      "report": 818,
+      "commits": [
+        "game:3c902e13373"
+      ]
+    },
+    {
+      "id": "F267",
+      "area": "Travel",
+      "show": "fixing",
+      "text": "A teleport that failed still said you teleported, counted toward badges and said the cooldown had started.",
+      "report": 819,
+      "commits": [
+        "game:7646e2f3963",
+        "game:f86b03498b4"
+      ]
+    },
+    {
+      "id": "F268",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Reloading while visiting someone's home put you on Hechey Track.",
+      "report": 821,
+      "commits": [
+        "game:d65a4408d08"
+      ]
+    },
+    {
+      "id": "F269",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone held sideways, the Settings tabs could shrink out of reach, and the Menu could run past a small window.",
+      "report": 822,
+      "commits": [
+        "game:73fe457c5ca",
+        "game:cff65dc552c"
+      ]
+    },
+    {
+      "id": "F270",
+      "area": "Travel",
+      "show": "fixing",
+      "text": "A Pooped player could not walk out by signposts or doors.",
+      "report": 823,
+      "commits": [
+        "game:f0e96e246e7"
+      ]
+    },
+    {
+      "id": "F271",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Symphonious Maximus was missing sounds a 2012 visit heard.",
+      "report": 824,
+      "commits": [
+        "game:0bb6ebbfd7f"
+      ]
     }
   ]
 }
