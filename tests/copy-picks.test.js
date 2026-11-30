@@ -25,7 +25,7 @@ import {
 } from '../public/js/tools.js?v=4156bba8';
 import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=32c56cc0';
 import { scriptTag } from '../public/js/teleportation.js?v=8668892e';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=186ba6d3';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=1f452113';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=40209326';
 
 const root = join(import.meta.dirname, '..');

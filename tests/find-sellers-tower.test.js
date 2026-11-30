@@ -23,8 +23,8 @@ describe('a Tower box\'s uid (js/home-storage.js)', () => {
     assert.equal(boxSiteUid(4, 8), 9000004);
     assert.equal(boxSiteUid(4, 9), 0, 'nine floors at most (locations/tower.js MAX_FLOORS)');
     assert.equal(boxSiteUid(0, 1), 0);
-    assert.deepEqual(boxPlaceOf(4), { tower: null, id: 4 });
-    assert.deepEqual(boxPlaceOf(3000005), { tower: 2, id: 5 });
+    assert.deepEqual(boxPlaceOf(4), { tower: null, apartment: false, id: 4 });
+    assert.deepEqual(boxPlaceOf(3000005), { tower: 2, apartment: false, id: 5 });
   });
   it('the site and the server read the same number', () => {
     const site = process.env.GRODDLE_SITE_DIR;

@@ -581,6 +581,7 @@
   },
   "public/js/features/neighbours-mp-feature.js": {
     "ours: // Ours: a gift from before that the site could not take": "ours-neighbours",
+    "ours: // one who holds an apartment (ours: Glitch's keyring gave the one location's": "apartment-keys",
     "reimagined: * give_bag_butler (reimagined: GSJS never counts": "ours-neighbours"
   },
   "public/js/features/new-ur-feature.js": {
@@ -1092,10 +1093,12 @@
   },
   "public/js/neighbours-mp.js": {
     "glitch-had-none: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
+    "ours: \"apartment\". The place choice and its labels are ours (one keyring, two": "apartment-keys",
     "ours: * both are shown, locked to the owner. Ours: the second were not locked in the original": "ours-neighbours",
     "ours: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
     "ours: // Ours, plain words: the door, the way back, being": "ours-neighbours",
     "ours: // Ours: no friends to give a key to, nothing": "ours-neighbours",
+    "ours: // Ours: the owner gave the apartment up (inc_pols.js": "apartment-keys",
     "ours: // Ours: the owner hears at once (the source's Butler": "ours-neighbours",
     "ours: // Ours: the picker, the box, nothing to": "ours-neighbours",
     "ours: // Ours: the save's gift from before waits until the": "ours-neighbours",

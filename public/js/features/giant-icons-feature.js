@@ -95,7 +95,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=c03b73c1';
+} from '../giant-icons.js?v=95a58cd3';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { playSheetOverlay } from '../overlay-art.js?v=c4b7a098';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';

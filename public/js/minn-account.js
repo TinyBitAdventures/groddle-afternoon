@@ -222,12 +222,13 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Loading your keys', 'keys');
     },
 
-    async giveKey(id) {
-      return buddyCall('Giving a key', 'keys', { method: 'POST', body: { id: Number(id) } });
+    /** A key to your house, or (at 'apartment') your apartment (the site's Neighbours: keys are per place). */
+    async giveKey(id, at = 'house') {
+      return buddyCall('Giving a key', 'keys', { method: 'POST', body: at === 'apartment' ? { id: Number(id), at: 'apartment' } : { id: Number(id) } });
     },
 
-    async revokeKey(id) {
-      return buddyCall('Revoking the key', `keys/${Number(id)}`, { method: 'DELETE' });
+    async revokeKey(id, at = 'house') {
+      return buddyCall('Revoking the key', `keys/${Number(id)}${at === 'apartment' ? '?at=apartment' : ''}`, { method: 'DELETE' });
     },
 
     /**

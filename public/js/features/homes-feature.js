@@ -165,7 +165,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=b48641b8';
+} from '../home-decor.js?v=eaace33d';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=8a59296d';
 import { grantFurnishings } from '../old-house-storage.js?v=47277aae';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
@@ -297,7 +297,7 @@ import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=732cc756';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=cc97b46f';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -329,7 +329,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=66f88f7a';
+} from '../home-floors.js?v=3ba006fd';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=140f01a8';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';

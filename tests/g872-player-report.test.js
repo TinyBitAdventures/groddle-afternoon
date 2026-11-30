@@ -16,7 +16,7 @@ import { SITE_DIR, HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithou
 import { BUDDY_VERBS, buddyVerbs, normalizeList } from '../public/js/buddies.js?v=1f136f8a';
 import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=c860eae4';
 import { PLAYER_REPORT_NOTE_MAX, PLAYER_REPORT_TEXT, playerReportView } from '../public/js/player-report.js?v=8d7e5653';
-import { createMinnAccount } from '../public/js/minn-account.js?v=8e1753c2';
+import { createMinnAccount } from '../public/js/minn-account.js?v=226d259c';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

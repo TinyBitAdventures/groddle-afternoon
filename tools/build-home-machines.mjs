@@ -46,7 +46,7 @@ export async function homeMachinesJson() {
   const hm = await import('../public/js/home-machines.js?v=b0986f3c');
   const { MACHINE_SKILLS } = await import('../public/js/machine-rooms.js?v=d088d29d');
   const { FRESH_FUEL, MACHINE_IDS, MACHINE_ASSEMBLIES, MACHINE_STAND } = await import('../public/js/machines.js?v=93a736f2');
-  const decor = await import('../public/js/home-decor.js?v=b48641b8');
+  const decor = await import('../public/js/home-decor.js?v=eaace33d');
   const { HOME_LIMITS } = await import('../public/js/homes-catalog.js?v=2121e6e8');
   const { houseCostTable } = await import('../public/js/home-costs.js?v=9da8e9f3');
   const tower = decor.interiorBounds({ layout: 'tower' });
