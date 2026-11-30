@@ -1,9 +1,15 @@
 /**
- * #300 (G699): the Quests panel said "You have 41 new quests" while the Offered tab held one card:
- * offers made by the Magic Rock and left unanswered (G225) were only a count. They are cards in the
- * Offered tab now, with Accept and (a quest that can wait, G229) "Not right now", so the count and
- * the tab agree. The original kept only the count and "Show me" (QuestsDialog.as updateCountToast
- * 241-252, onToastStarted 222-238), which still opens one offer.
+ * New quests one at a time, as 2012 (Austin 2026-11-30, card quests, part 1; was #300 / G699).
+ *
+ * The Magic Rock's offers that wait unanswered (G225) are a count and "Show me one", not a list:
+ * glitch-client QuestsDialog.as updateCountToast 241-252 says "You have N new quests" with "Show me
+ * one" ("Show me" for one), and onToastStarted 222-238 opens a single offer, the oldest
+ * (getUnacceptedQuests is sorted newest first by QuestManager.as sortQuests 404-410, and the dialog
+ * takes quests[quests.length-1]). QuestListUI.as 155-156 leaves a quest out of the log until it is
+ * accepted (or its offer is open). #300 (11-13) had put every waiting offer in the Offered tab as a
+ * card; with 40 of them that read as a flood. The log of accepted quests (and quests put off with
+ * "Not right now", which are accepted, quest.js 1101-1124) is unchanged. Emergencies still pop on
+ * the street and are not counted.
  * Run: node --test tests/quest-offered-tab300.test.js
  */
 import { before, describe, it } from 'node:test';
@@ -15,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
 import { createQuestState } from '../public/js/quests.js?v=1978b662';
 import { listDeclinedOffers, markOffered, offerCanWait, putOffOffer, waitingOffers } from '../public/js/quest-offers.js?v=b405d2fd';
-import { questOffersFeature, waitingOfferCards } from '../public/js/features/quest-offers-feature.js?v=cfe18929';
+import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=4e0e59ed';
 import { questCardTab } from '../public/js/ui/quest-sheet.js?v=1a7d92aa';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
@@ -53,8 +59,10 @@ before(async () => {
 
 function engine() {
   const data = {};
+  const opened = [];
   return {
     data,
+    opened,
     started: true,
     pc: { level: 5, xp: 0, energy: 50, mood: 50, currants: 0, giantFavor: {} },
     inv: {},
@@ -65,7 +73,7 @@ function engine() {
     param: () => null,
     activeBuffIds: () => [],
     questDialogueOpen: () => false,
-    offerQuestDialogue() {},
+    offerQuestDialogue(card) { opened.push(card); },
     playSound() {},
     setData: (k, v) => { data[k] = v; },
     updateHud() {},
@@ -89,51 +97,47 @@ function withDocument(fn) {
   }
 }
 
-describe('#300: every new quest is a card in the Offered tab', () => {
-  it('each waiting offer draws a card the sheet files under Offered, oldest first', () => {
+const ordinary = (n) => Object.values(getQuestCatalog()).filter((d) => !d.isEmergency && (d.requirements || []).length).slice(0, n);
+
+describe('new quests one at a time: a count and "Show me one", as 2012', () => {
+  it('waiting offers are not cards in the log; the count says how many', () => {
     const e = engine();
-    const ordinary = Object.values(getQuestCatalog()).filter((d) => !d.isEmergency && (d.requirements || []).length).slice(0, 5);
-    ordinary.forEach((d, i) => markOffered(e.questState, d.classTsid, 1000 + i));
-    const waiting = waitingOffers(e.questState).filter((r) => !r.emergency);
-    assert.equal(waiting.length, 5);
+    ordinary(5).forEach((d, i) => markOffered(e.questState, d.classTsid, 1000 + i));
+    assert.equal(waitingOffers(e.questState).filter((r) => !r.emergency).length, 5);
     const cards = withDocument(() => questOffersFeature.questLogCards(e));
-    assert.equal(cards.length, 5, 'the count and the cards agree');
-    assert.deepEqual(cards.map((c) => c.dataset.questWaiting), waiting.map((r) => r.classTsid));
-    for (const c of cards) {
-      assert.equal(questCardTab(c), 'offered');
-      assert.equal(c.dataset.questPutOff, c.dataset.questWaiting, 'the Encyclopedia link and the sheet read this id');
-      assert.equal(c.children[1].textContent, 'New. Not accepted yet.');
-      assert.ok(c.find((n) => n.dataset?.questAccept), 'Accept');
-    }
+    assert.equal(cards.length, 0, 'QuestListUI.as 155-156: not in the log until accepted');
+    assert.deepEqual(questCountToast(5), { count: 5, text: 'You have 5 new quests', button: 'Show me one' });
+    assert.deepEqual(questCountToast(1), { count: 1, text: 'You have 1 new quest', button: 'Show me' });
   });
 
-  it('Accept takes the quest; the card leaves the tab', () => {
+  it('"Show me one" opens one offer, the oldest, and the next waits its turn', () => {
     const e = engine();
-    const def = Object.values(getQuestCatalog()).find((d) => !d.isEmergency && !d.needsStart && (d.requirements || []).length && !d.instanceRoom);
-    markOffered(e.questState, def.classTsid, 1000);
-    const [card] = withDocument(() => waitingOfferCards(e));
-    assert.equal(card.find((n) => n.dataset?.questLater), undefined, 'a quest that cannot wait has no "Not right now" (G229)');
-    withDocument(() => card.find((n) => n.dataset?.questAccept).click());
-    assert.equal(e.data.questOfferResult, 'accepted');
-    assert.ok(e.questState.active[def.classTsid]);
-    assert.equal(withDocument(() => waitingOfferCards(e)).length, 0);
+    const defs = ordinary(3);
+    defs.forEach((d, i) => markOffered(e.questState, d.classTsid, 1000 + i));
+    assert.equal(withDocument(() => showWaitingOffer(e)), true);
+    assert.equal(e.opened.length, 1, 'one card at a time');
+    assert.equal(e.opened[0].title, defs[0].title, 'the oldest first (QuestsDialog.as 225-228)');
+    assert.equal(e.opened[0].inLog, true);
+    assert.equal(withDocument(() => showWaitingOffer(e)), false, 'not a second while one is open');
+    e.opened[0].onAccept();
+    assert.ok(e.questState.active[defs[0].classTsid], 'accepted from its card');
+    assert.equal(e.data.questOffersWaiting, '2');
+    assert.equal(withDocument(() => showWaitingOffer(e)), true);
+    assert.equal(e.opened[1].title, defs[1].title);
   });
 
-  it('"Not right now" puts a startable quest off: one card, now with Try it', () => {
+  it('a quest put off with "Not right now" is in the log (accepted, not started), drawn once', () => {
     const e = engine();
     const def = Object.values(getQuestCatalog()).find((d) => !d.isEmergency && offerCanWait(d));
     markOffered(e.questState, def.classTsid, 1000);
-    const [card] = withDocument(() => waitingOfferCards(e));
-    const later = card.find((n) => n.dataset?.questLater);
-    assert.equal(later.textContent, def.declineLabel || 'Not right now');
-    withDocument(() => later.click());
-    assert.equal(e.data.questOfferResult, 'putoff');
+    putOffOffer(e.questState, def.classTsid, 2000);
     assert.equal(listDeclinedOffers(e.questState).length, 1);
-    assert.equal(e.data.questOffersWaiting, '0');
-    const after = withDocument(() => questOffersFeature.questLogCards(e));
-    assert.equal(after.length, 1, 'never drawn twice');
-    assert.equal(after[0].dataset.questWaiting, undefined);
-    assert.equal(after[0].className, 'q-card q-put-off');
+    const cards = withDocument(() => questOffersFeature.questLogCards(e));
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].className, 'q-card q-put-off');
+    assert.equal(questCardTab(cards[0]), 'offered');
+    markOffered(e.questState, def.classTsid, 3000);
+    assert.equal(withDocument(() => questOffersFeature.questLogCards(e)).length, 1, 'offered again: still one card');
   });
 
   it('emergencies pop on the street and are neither counted nor drawn', () => {
@@ -141,21 +145,14 @@ describe('#300: every new quest is a card in the Offered tab', () => {
     const em = Object.values(getQuestCatalog()).find((d) => d.isEmergency);
     if (!em) return;
     markOffered(e.questState, em.classTsid, 1000);
-    assert.equal(withDocument(() => waitingOfferCards(e)).length, 0);
+    assert.equal(withDocument(() => questOffersFeature.questLogCards(e)).length, 0);
+    assert.equal(withDocument(() => showWaitingOffer(e)), false);
   });
 
-  it('a quest put off and offered again is drawn once', () => {
-    const e = engine();
-    const def = Object.values(getQuestCatalog()).find((d) => !d.isEmergency && offerCanWait(d));
-    markOffered(e.questState, def.classTsid, 1000);
-    putOffOffer(e.questState, def.classTsid, 2000);
-    markOffered(e.questState, def.classTsid, 3000);
-    assert.equal(withDocument(() => questOffersFeature.questLogCards(e)).length, 1);
-  });
-
-  it('the log asks for these cards with the put-off ones, and "Show me one" still opens one offer', () => {
+  it('the log asks only for the put-off cards; the toast button opens one offer', () => {
     const feature = readFileSync(join(PUBLIC, 'js/features/quest-offers-feature.js'), 'utf8');
-    assert.match(feature, /return \[\.\.\.waitingOfferCards\(engine\), \.\.\.putOffCards\(engine\)\];/);
+    assert.match(feature, /return putOffCards\(engine\);/);
+    assert.doesNotMatch(feature, /waitingOfferCards/);
     assert.match(feature, /addEventListener\('click', \(\) => showWaitingOffer\(engine\)\)/);
   });
 });
