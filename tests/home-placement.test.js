@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=2121e6e8';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
 import {
   INTERIOR,
   PLACEMENT_INSET,
@@ -17,7 +17,7 @@ import {
   placementRoom,
   placementSpan,
   snapPlacement,
-} from '../public/js/home-decor.js?v=eaace33d';
+} from '../public/js/home-decor.js?v=71b24c8b';
 
 const GS = join(import.meta.dirname, '..', '..', 'glitch-GameServerJS');
 const haveGs = existsSync(GS);

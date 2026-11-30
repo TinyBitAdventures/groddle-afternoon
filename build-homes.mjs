@@ -177,8 +177,8 @@ const BASE_ART = join(root, 'tools/furniture-upgrades/base.json');
  * Where a plain piece with a surface rests things, from the source: { platY,
  * itemLines (with more than one plat to set things on, furniture-upgrades/build.mjs itemLines),
  * art: { foot, top } } in its art's px, or { art: { top } } when its art is not
- * the base SWF's frame (height within 2 px, width 8: bag_furniture_largecabinet has no
- * base SWF), so its hand-set surface stands.
+ * the base SWF's frame (height within 2 px, width 8), so its hand-set surface stands. (The Large
+ * Cabinet's base SWF is furniture_largecabinet.swf in its folder: render.py base_swf finds it.)
  */
 function baseSurface(classTsid, artW, artH, slot = 'floor') {
   // G1136: every floor and rug piece keeps its foot, so it stands on its placement plat the way the

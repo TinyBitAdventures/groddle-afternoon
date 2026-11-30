@@ -49,7 +49,7 @@
 
 import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=ea9333a0';
 import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=8a59296d';
-import { FURNITURE_CATALOG } from './homes-catalog.js?v=2121e6e8';
+import { FURNITURE_CATALOG } from './homes-catalog.js?v=9b699005';
 
 export { OLD_CABINETS, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID, MOVING_BOX };
 

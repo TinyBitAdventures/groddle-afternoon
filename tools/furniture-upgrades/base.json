@@ -9,7 +9,13 @@
   "cx": -2
  },
  "bag_furniture_largecabinet": {
-  "top": 0
+  "top": 0,
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_furniture_cabinet_base/bag_furniture_largecabinet/furniture_largecabinet.swf",
+  "sha": "11a26ea2576afa3b",
+  "w": 159,
+  "h": 169,
+  "foot": -14,
+  "cx": 0
  },
  "bag_furniture_sdb": {
   "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_base/bag_furniture_sdb/bag_furniture_sdb.swf",

@@ -38,8 +38,8 @@ import {
   snapPlacement,
   standSetAt,
   standingSets,
-} from '../public/js/home-decor.js?v=eaace33d';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=2121e6e8';
+} from '../public/js/home-decor.js?v=71b24c8b';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9dd8e06';
 
 const root = join(import.meta.dirname, '..');
@@ -72,7 +72,7 @@ const CLASSES = [
   ['furniture_cabinet', ['bookshelf'], -14],
   ['furniture_fireplace', ['bookshelf'], -24],
   ['bag_furniture_cabinet', ['bookshelf'], -25],
-  ['bag_furniture_largecabinet', ['bookshelf'], 0],
+  ['bag_furniture_largecabinet', ['bookshelf'], -14], // its base SWF is furniture_largecabinet.swf (render.py base_swf, 2026-11-30)
   ['furniture_door', ['bookshelf'], -4],
   ['furniture_table', ['chair'], -25],
   ['furniture_floorlamp', ['bookshelf', 'chair', 'front'], -15],

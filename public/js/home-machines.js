@@ -114,10 +114,10 @@ import {
 } from './machine-rooms.js?v=d088d29d';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=93a736f2';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=70169933';
-import { INTERIOR, interiorBounds } from './home-decor.js?v=eaace33d';
+import { INTERIOR, interiorBounds } from './home-decor.js?v=71b24c8b';
 import { machineRoomLayout } from './machine-rooms.js?v=d088d29d';
-import { housePlace, isHousePlace } from './home-floors.js?v=3ba006fd';
-import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=efe84dbb';
+import { housePlace, isHousePlace } from './home-floors.js?v=5b6ad73c';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=515a52cd';
 
 export const HOME_MACHINES_ID = 'home-machines';
 
