@@ -176,7 +176,7 @@ try {
         'cyCreate' => $short($create(CY, ['title' => 'Nope'])),
         'deeCreate' => $short($create(DEE, ['title' => 'Nope'])),
         'pageSignedOut' => [$pageOut['status'], str_contains($pageOut['html'], 'Sign in to make your own maps'), str_contains($pageOut['html'], 'href="/play/online/"'), str_contains($pageOut['html'], 'data-builder-mode')],
-        'pageCy' => [$pageCy['status'], str_contains($pageCy['html'], 'The map maker is with a few testers for now.'), str_contains($pageCy['html'], 'data-builder-mode')],
+        'pageCy' => [$pageCy['status'], str_contains($pageCy['html'], htmlspecialchars(PlayerMaps::NOT_ALLOWED, ENT_QUOTES)) || str_contains($pageCy['html'], PlayerMaps::NOT_ALLOWED), str_contains($pageCy['html'], 'data-builder-mode')],
         'pageAda' => [$pageAda['status'], str_contains($pageAda['html'], 'data-builder-mode="player"'), str_contains($pageAda['html'], 'js/builder/editor.js?v='), $pageAda['headers']['cache-control'] ?? null],
     ];
     $adaMe = $me(ADA);
