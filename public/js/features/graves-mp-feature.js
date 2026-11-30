@@ -39,13 +39,13 @@ import {
   graveVerbs,
   normalizeGraveDone,
   normalizeGraveMourned,
-} from '../graves-mp.js?v=ba22db51';
-import { HELL_SPRITES } from '../hell.js?v=364cdd13';
+} from '../graves-mp.js?v=960d763c';
+import { HELL_SPRITES } from '../hell.js?v=9d42ca2d';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=645f0344';
 import { standOnFeet } from '../sprite-feet.js?v=f6a8ed75';
-import { hellFeature } from './hell-feature.js?v=68c57818';
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=20b2763a';
+import { hellFeature } from './hell-feature.js?v=12165c2e';
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=a9d92c71';
 
 export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';

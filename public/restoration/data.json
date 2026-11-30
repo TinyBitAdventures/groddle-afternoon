@@ -2811,12 +2811,17 @@
  },
  "release": {
   "game": "0.84.0",
-  "deployed": "2026-11-29"
+  "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4284,
+  "commits": 4289,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Pooped players can walk out by signposts and doors again"
+   },
    {
     "date": "2026-11-29",
     "kind": "improve",
@@ -2909,6 +2914,6 @@
    }
   ]
  },
- "tests": 1617,
+ "tests": 1618,
  "generatedAt": "2026-11-29"
 }

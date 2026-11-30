@@ -108,7 +108,7 @@
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c4b7a098';
-import { isInHell } from '../hell.js?v=364cdd13';
+import { isInHell } from '../hell.js?v=9d42ca2d';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { animalStatusLabel } from '../animals.js?v=fd56915a';
