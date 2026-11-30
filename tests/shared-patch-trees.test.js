@@ -31,11 +31,11 @@ import {
 import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=7aa50c76';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=9df15bce';
 import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=3cb3570f';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=657a86c9';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=c8cb4a2a';
 import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=20b4b87b';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=0f6389ef';
-import { rookKeyFor } from '../public/js/rook-attack.js?v=5e62a79f';
-import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=dda37008';
+import { rookKeyFor } from '../public/js/rook-attack.js?v=18ceb3b4';
+import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=444b6acb';
 import { runVerb } from '../public/content.js?v=06c88569';
 import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=646d1bc1';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4a0c3b0d';
