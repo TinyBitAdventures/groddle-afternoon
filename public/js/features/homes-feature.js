@@ -5646,12 +5646,17 @@ function toggleStore(engine) {
   else openStore(engine);
 }
 
+/** #813: the line a new pattern says; one papered wall section says "a section", not "your one wall". */
+export function swatchLine(kind, result) {
+  if (kind === 'wall' && result?.segment != null) return `You changed a section of your wall to ${result.name}.`;
+  return `You changed your ${kind === 'wall' ? 'wallpaper' : kind} to ${result?.name}.`;
+}
+
 function applySwatch(engine, kind, key, opts = {}) {
   const result = setHomeTexture(decor, kind, key, opts);
   if (!result.ok) return result;
   engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
-  const what = kind === 'wall' ? (result.segment != null ? 'one wall' : 'wallpaper') : kind;
-  engine.pushActivity(`You changed your ${what} to ${result.name}.`);
+  engine.pushActivity(swatchLine(kind, result));
   scene?.background?.redraw?.();
   renderBar(engine);
   publish(engine);
