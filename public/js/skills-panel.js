@@ -15,9 +15,9 @@ import {
   filterSkillTree,
   skillTreeCounts,
   skillTitle,
-} from './skill-tree.js?v=ef623982';
-import { formatStudyTime, listStudyQueue } from './skills.js?v=d8072a50';
-import { getSkillCatalog } from './content-catalogs.js?v=c85843fc';
+} from './skill-tree.js?v=4010102f';
+import { formatStudyTime, listStudyQueue } from './skills.js?v=1756272c';
+import { getSkillCatalog } from './content-catalogs.js?v=b96bca5e';
 import { learningTimeModifier } from './imagination-effects.js?v=70169933';
 
 const ui = {

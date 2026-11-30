@@ -8208,6 +8208,21 @@
     "R18",
     "G62"
    ]
+  },
+  {
+   "id": "rock-ticket-house-line",
+   "title": "The Magic Rock's ticket talk says the street style picks your house too, and where each is changed later",
+   "kind": "content",
+   "status": "kept",
+   "ruling": "Austin 2026-11-30 (card quests, part 3): one line in the Rock's home speech, short, in the Rock's voice",
+   "where": [
+    {
+     "file": "public/js/newxp.js",
+     "symbol": "LINES.rockTicket"
+    }
+   ],
+   "why": "2012 asked twice, a home street style and then a house (newxp_training2.js 165-178, magic_rock.js showChassisPicker 1075-1171); here the house follows the style (js/home-house.js HOUSE_FROM_HOME_STYLE), and nothing said so. The page says the style picks the house, that the style changes at the Magic Rock and the house at its door.",
+   "rows": []
   }
  ]
 }

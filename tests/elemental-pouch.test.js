@@ -26,18 +26,18 @@ import {
   shakePouch,
 } from '../public/js/elemental-pouch.js?v=ca401704';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=afd5f1db';
-import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=5fa3bacf';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=fe70085f';
-import { FEATURES } from '../public/js/features/index.js?v=d0c0981d';
+import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=9125d1a2';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=b439bf0d';
+import { FEATURES } from '../public/js/features/index.js?v=e44dbe67';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=15d30664';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=1bdfd77c';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=ef623982';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c85843fc';
-import { createQuestState } from '../public/js/quests.js?v=1978b662';
-import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=5558abda';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=4010102f';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
+import { createQuestState } from '../public/js/quests.js?v=054956be';
+import { acceptOffer, pendingQuestOffers, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=5e819c41';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = decodeURIComponent(new URL('../../glitch-GameServerJS', import.meta.url).pathname);

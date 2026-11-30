@@ -66,7 +66,7 @@ import {
   training2MeterFull,
   tutorialPhysics,
   vogPages,
-} from '../public/js/newxp.js?v=c4de1a3c';
+} from '../public/js/newxp.js?v=7f32e92c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, 'assets/streets', `${tsid}.json`), 'utf8'));
@@ -163,7 +163,7 @@ describe('newxp source data', () => {
     assert.match(pages[0].text, /Thank you very much, Pip\./);
     assert.equal(pages[0].button, 'No problem');
     assert.equal(pages[1].button, 'OK');
-    assert.equal(talkPages(LINES.rockTicket, { name: 'Pip' }).length, 4);
+    assert.equal(talkPages(LINES.rockTicket, { name: 'Pip' }).length, 5, 'four source pages and the house line (Austin 2026-11-30)');
     assert.deepEqual(vogPages(LINES.currants).length, 2);
   });
 });
