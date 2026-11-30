@@ -27,7 +27,7 @@ import {
 } from '../public/js/chat-game-links.js?v=de87fe7b';
 import { GAME_LINK_EVENT, appendLinkedText, bindChatLinks, setGameLinkLabels } from '../public/js/chat-links.js?v=edeb8d65';
 import { chatBubbleText } from '../public/js/ui/chat-input.js?v=5289fa8a';
-import { chatGameLinksFeature, expandForSend, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=0e29829a';
+import { chatGameLinksFeature, expandForSend, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=338601f5';
 import { page } from './social-fake-dom.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -163,5 +163,19 @@ describe('drawing and following a link', () => {
     followChatLink(engine(false), { kind: 'location', id: '56#GA5101HF7F429V5' });
     assert.equal(followChatLink(engine(false), { kind: 'external', id: 'x' }), false);
     assert.deepEqual(calls, [['info', 'apple'], ['encyclopedia', 'apple', 'Apple'], ['map', 'location|56#GA5101HF7F429V5']]);
+  });
+
+  it('an item link opens the Get Info window (engine.openItemInfo) once both have landed', () => {
+    const calls = [];
+    const engine = {
+      setData() {},
+      query: () => null,
+      openItemInfo: (cls) => calls.push(['getinfo', cls]),
+      openEncyclopedia: (s) => calls.push(['encyclopedia', s.id]),
+    };
+    assert.equal(followChatLink(engine, { kind: 'item', id: 'apple' }), true);
+    // An id the game has no item for still goes to its Encyclopedia page.
+    followChatLink(engine, { kind: 'item', id: 'no_such_item_zz' });
+    assert.deepEqual(calls, [['getinfo', 'apple'], ['encyclopedia', 'no_such_item_zz']]);
   });
 });

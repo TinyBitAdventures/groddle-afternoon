@@ -10,7 +10,7 @@
  *   becomes the link's wire text, for Local, the party, Global, the channels and groups. Not in an IM:
  *   a link asked for with an IM open goes to Local, and an IM's words go as typed.
  * - A click on a link in chat (js/chat-links.js bindChatLinks sends groddle:chat-game-link): an item
- *   opens its Get Info window where the game has one (the showItemInfo query), else its Encyclopedia
+ *   opens its Get Info window (engine.openItemInfo, or a feature answering showItemInfo), else its Encyclopedia
  *   page; a place opens the Map on its region with the street found (game.js openLocationLink, as a
  *   quest's place link does: TSLinkedTextField.as 141-162).
  *
@@ -105,6 +105,11 @@ export function followChatLink(engine, detail) {
   if (link.kind === 'item') {
     // TSLinkedTextField.as 88-91: showItemInfo. A Get Info window answers showItemInfo; else the page.
     if (engine.query?.('showItemInfo', link.id, engine)) return true;
+    // The Get Info window (game.js openItemInfo, lane sys-getinfo) for any item the game knows.
+    if (ITEM_CATALOG[link.id] && typeof engine.openItemInfo === 'function') {
+      engine.openItemInfo(link.id);
+      return true;
+    }
     const name = ITEM_CATALOG[link.id]?.label || String(detail?.label || link.id);
     engine.openEncyclopedia?.({ id: link.id, name });
     return true;
