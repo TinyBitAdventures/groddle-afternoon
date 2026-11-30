@@ -8563,6 +8563,28 @@
    "rows": [
     "G144"
    ]
+  },
+  {
+   "id": "apartment-keys",
+   "title": "Apartment keys: one keyring giving a key to the house or the apartment",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/neighbours-mp.js",
+     "symbol": "NEIGHBOURS_TEXT roommateApartment, yourApartment, outGone; mayOpenApartment"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "renderPlaceKeys, the keys-place choice"
+    }
+   ],
+   "why": "Glitch kept each location's own keys (locations/inc_acl_keys.js acl_keys_player_has_key; players/inc_houses_keys.js), and a player held one location, so its keyring gave that one place's keys. The remake lets a player hold a house and an apartment, so Glitch's: a key per place, the limits per place (config_prod.js 48-49), a key-holder opens the place's cabinets and tends its garden, taking a key back walks its holder out, giving the apartment up takes its keys back (inc_pols.js 161). Ours: the keyring's choice of place (Your house / Your apartment, shown only with an apartment), the roommate warning's \"house\" read as \"apartment\" for an apartment key (the client has one line, ACLCreateKeyUI.as 81-82), the words when the owner gives the apartment up, and no backup of the apartment's keys (Glitch's acl_keys_backup was for moving house).",
+   "ruling": "Austin 2026-11-30 (Groddle Afternoon decisions): apartment keys from the same keyring, choosing the house or the apartment (only shown when you own an apartment), with Glitch's warning words; giving up the apartment clears its keys",
+   "noCompare": "Words and a choice in the keyring; nothing was drawn.",
+   "rows": [
+    "G144"
+   ]
   }
  ]
 }
