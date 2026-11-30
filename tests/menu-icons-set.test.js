@@ -163,10 +163,18 @@ describe('the icons in Chrome (Modern 1372 x 801 at 2x, and Classic)', { skip: !
         const svg = b.querySelector(':scope > svg');
         return [id, getComputedStyle(b, '::before').backgroundImage, svg ? getComputedStyle(svg).display : 'none'];
       }), BAR_BUTTONS);
+      // Austin 2026-11-30: at rest the bar keeps its grey line icons; the coloured set icon shows on hover, focus or open.
       for (const [id, bg, svgShown] of bar) {
-        assert.match(bg, /\/assets\/ui\/menu\/[a-z]+\.svg/, `#${id} paints a set icon`);
-        assert.equal(svgShown, 'none', `#${id}'s line SVG is hidden in Modern`);
+        assert.match(bg, /\/assets\/ui\/menu\/[a-z]+\.svg/, `#${id} has a set icon for hover`);
+        if (id !== 'more-btn') assert.notEqual(svgShown, 'none', `#${id} shows its grey line SVG at rest`); // the Menu is open here: coloured
       }
+      await page.hover('#map-btn');
+      const hovered = await page.evaluate(() => {
+        const b = document.getElementById('map-btn');
+        return [getComputedStyle(b, '::before').display, getComputedStyle(b.querySelector(':scope > svg')).display];
+      });
+      assert.notEqual(hovered[0], 'none', 'hovered: the coloured icon shows');
+      assert.equal(hovered[1], 'none', 'hovered: the line SVG steps aside');
     } finally {
       await ctx.close();
     }
