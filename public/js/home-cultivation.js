@@ -102,6 +102,53 @@ const MAX_ITEMS = 60;
 export const BACK_YARD = 'back';
 /** inc_homes.js homes_rebuild_floor left-open: the ramp in through the house's open end (x -20..56). */
 export const BACK_YARD_OPENING = 150;
+/**
+ * Your apartment's balcony (js/apartment.js; Austin 2026-11-30: "Can we allow for a garden/tree and
+ * etc placements on the outside of the apartment?"). A state with yard: 'balcony'.
+ * Glitch's: the Apt Suite balcony's dirt held a 2 x 2 garden (items/garden_new.js 44 style
+ * apartment_2, 198 its columns in twos; the 2011 render shows its 4 plots), tended as any garden.
+ * Ours (inventions: apartment-balcony): the bed has two fixed spots (`spots`, world x = rx, their
+ * half widths the bed's), each taking one of what the yard's Cultivate offers that fits a small bed
+ * (`choices`: a Patch, to grow a tree in, or a small crop or herb garden), at the yard's prices
+ * (cultivationCost over what the balcony holds); the 2 x 2 garden stands in the first from the
+ * start, as the template held it. No Expand, no fixtures. Gardens stand at `groundY` (the bed's back,
+ * under its wall: the art's y 565), a little behind the balcony's walk line (650), drawn in Tiny
+ * Speck's apartment_2 bed. Guessed: the spots' places on the art's dirt.
+ */
+export const BALCONY = 'balcony';
+export const BALCONY_BED = Object.freeze({
+  groundY: 628,
+  spots: Object.freeze([Object.freeze({ x: 170, half: 78 }), Object.freeze({ x: 322, half: 78 })]),
+  choices: Object.freeze(['proto_patch', 'proto_crop_garden_small', 'proto_herb_garden_small']),
+  first: 'proto_crop_garden_small',
+  gardenStyle: 'apartment_2',
+});
+
+/** The balcony's words (ours). */
+export const BALCONY_TEXT = Object.freeze({
+  full: 'Your balcony has no room left. Remove something first.',
+  bed: "Set it in your balcony's bed.",
+  notHere: "That won't fit on your balcony.",
+  taken: (label) => `Your ${label} is there.`,
+  expand: "Your balcony can't be expanded.",
+});
+
+export function isBalcony(state) {
+  return state?.yard === BALCONY;
+}
+
+/** The balcony spot `rx` falls in ({ x, half, index }), or null. */
+export function balconySpotAt(rx) {
+  const x = Math.round(finite(rx, NaN));
+  const index = BALCONY_BED.spots.findIndex((s) => Math.abs(x - s.x) <= s.half);
+  return index < 0 ? null : { ...BALCONY_BED.spots[index], index };
+}
+
+/** The balcony's spots that nothing stands in (but `excludeId`). */
+export function freeBalconySpots(state, excludeId = null) {
+  return BALCONY_BED.spots.filter((s) => !(state?.items || []).some((row) => row.id !== excludeId && row.rx === s.x));
+}
+
 /** quest.js doJobEffects: setMaxWearMultiplier(multiplier + 0.05) per restore. */
 export const LIFESPAN_STEP = 0.05;
 /** include/cultivation.js setMaxWearMultiplier: capped at 2.0. */
@@ -174,6 +221,7 @@ export function isBackYard(state) {
 }
 
 export function normalizeCultivationState(seed = {}) {
+  if (seed?.yard === BALCONY) return normalizeBalconyState(seed);
   const back = seed?.yard === BACK_YARD;
   const items = [];
   const seen = new Set();
@@ -218,6 +266,46 @@ export function normalizeCultivationState(seed = {}) {
   return state;
 }
 
+/**
+ * The balcony's state (BALCONY_BED): each thing in a spot of its own, kept to the spot's middle, and
+ * only what the bed takes; a seed with no `items` (a new apartment, or one from before 2026-11-30)
+ * starts with the template's 2 x 2 garden in the first spot. No expansions, no fixtures.
+ */
+function normalizeBalconyState(seed = {}) {
+  const fresh = !Array.isArray(seed?.items);
+  const rows = fresh ? [{ id: 1, protoClass: BALCONY_BED.first, rx: BALCONY_BED.spots[0].x, placedAt: 0, wear: 0 }] : seed.items;
+  const items = [];
+  const seen = new Set();
+  for (const row of rows) {
+    if (!BALCONY_BED.choices.includes(row?.protoClass)) continue;
+    const item = normalizeItem(row);
+    const spot = item ? balconySpotAt(item.rx) : null;
+    if (!item || !spot || seen.has(item.id) || items.some((r) => r.rx === spot.x)) continue;
+    item.rx = spot.x;
+    seen.add(item.id);
+    items.push(item);
+  }
+  const keep = new Set(items.map((r) => String(r.id)));
+  const gardens = {};
+  if (!fresh && seed?.gardens && typeof seed.gardens === 'object' && !Array.isArray(seed.gardens)) {
+    for (const [id, g] of Object.entries(seed.gardens)) if (keep.has(id) && g && typeof g === 'object') gardens[id] = JSON.parse(JSON.stringify(g));
+  }
+  return {
+    yard: BALCONY,
+    items,
+    nextId: Math.max(items.reduce((m, r) => Math.max(m, r.id), 0) + 1, Math.floor(finite(seed?.nextId, 1))),
+    yardLeft: 0,
+    yardRight: 0,
+    gardens,
+    timesRestored: Math.max(0, Math.floor(finite(seed?.timesRestored, 0))),
+  };
+}
+
+/** Your apartment's balcony (BALCONY_BED): the template's 2 x 2 garden unless `seed` says otherwise. */
+export function createBalconyState(seed = {}) {
+  return normalizeCultivationState({ ...(seed || {}), yard: BALCONY });
+}
+
 /** The placementCheck reasons that are a fixture on the ground (groundFixtures). */
 const FIXTURE_REASONS = new Set(['signpost', 'rock', 'butler_box']);
 
@@ -255,6 +343,7 @@ export function createBackYardState(seed = {}) {
 /** Yard segments on each side of the house lot (the back yard: all on the left). */
 export function yardSegments(state) {
   if (isBackYard(state)) return { left: HOME_LIMITS.START_BACKYARD_SEGMENTS + (state.yardLeft || 0), right: 0 };
+  if (isBalcony(state)) return { left: 0, right: 0 };
   return {
     left: HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS + (state?.yardLeft || 0),
     right: HOME_LIMITS.START_FRONTYARD_RIGHT_SEGMENTS + (state?.yardRight || 0),
@@ -267,6 +356,13 @@ export function yardSegments(state) {
  * left end (source x 0), so `rx` is the source x and every spot is left of it.
  */
 export function homeStreetLayout(state) {
+  if (isBalcony(state)) {
+    // The balcony: rx is the world x (the apartment's art from x 0).
+    const spots = BALCONY_BED.spots;
+    const minRx = spots[0].x - spots[0].half;
+    const maxRx = spots[spots.length - 1].x + spots[spots.length - 1].half;
+    return { width: maxRx, houseX: 0, lotLeft: minRx, lotRight: maxRx, minRx, maxRx };
+  }
   const seg = yardSegments(state);
   if (isBackYard(state)) {
     const width = seg.left * YARD_SEGMENT_W;
@@ -315,14 +411,17 @@ export function cultivationCost(state, protoClass) {
 
 /** cultivation_get_available + level/imagination gates for the Cultivate menu. */
 export function cultivationChoices(state, pc = {}) {
+  const balcony = isBalcony(state);
   // cultivation_get_available: no Tower choice once one is cultivated or built, and none off the street (38: !is_public).
-  return listCultivationClasses().filter((def) => def.kind !== 'tower' || (!towerItem(state) && !isBackYard(state))).map((def) => {
+  // The balcony: only what fits its bed (BALCONY_BED.choices).
+  return listCultivationClasses().filter((def) => (balcony ? BALCONY_BED.choices.includes(def.protoClass) : def.kind !== 'tower' || (!towerItem(state) && !isBackYard(state)))).map((def) => {
     const cost = cultivationCost(state, def.protoClass);
     const level = Math.floor(finite(pc.level, 1));
     const img = Math.floor(finite(pc.imagination, 0));
     let reason = '';
     if (level < def.minLevel) reason = `Requires level ${def.minLevel}.`;
     else if (img < cost) reason = `Needs ${cost.toLocaleString()} iMG.`;
+    else if (balcony && !freeBalconySpots(state).length) reason = BALCONY_TEXT.full;
     else if (countCultivations(state) >= MAX_ITEMS) reason = 'Your yard cannot hold any more.';
     return {
       protoClass: def.protoClass,
@@ -405,6 +504,7 @@ export function groundFixtures(layout, state = null, { moved = true } = {}) {
 export function placementCheck(state, protoClass, rx, excludeId = null, { dispatcher = true, machines = [] } = {}) {
   const def = cultivationDef(protoClass);
   if (!def) return { ok: false, reason: 'unknown' };
+  if (isBalcony(state)) return balconyCheck(state, def, rx, excludeId);
   const layout = homeStreetLayout(state);
   const half = footprint(protoClass);
   const x = Math.round(finite(rx, 0));
@@ -445,6 +545,16 @@ export function placementCheck(state, protoClass, rx, excludeId = null, { dispat
     if (Math.abs(finite(m?.rx, NaN) - x) < half + finite(m?.half, 0)) return { ok: false, reason: 'machine', msg: `Keep it clear of your ${m.label || 'machine'}.` };
   }
   return { ok: true };
+}
+
+/** placementCheck on the balcony: one of its spots, free (but `excludeId`), for what fits its bed; `spotX` its middle. */
+function balconyCheck(state, def, rx, excludeId) {
+  if (!BALCONY_BED.choices.includes(def.protoClass)) return { ok: false, reason: 'balcony', msg: BALCONY_TEXT.notHere };
+  const spot = balconySpotAt(rx);
+  if (!spot) return { ok: false, reason: 'edge', msg: BALCONY_TEXT.bed };
+  const other = (state?.items || []).find((row) => row.id !== excludeId && row.rx === spot.x);
+  if (other) return { ok: false, reason: 'overlap', msg: BALCONY_TEXT.taken(cultivationDef(other.protoClass)?.label || 'garden') };
+  return { ok: true, spotX: spot.x };
 }
 
 /**
@@ -491,7 +601,7 @@ export function fixtureObstacles(state, id, { excludeId = null, at = {} } = {}) 
  * art (G796) and could land on a saved garden; an unmoved Mailbox steps aside like a moved one.
  */
 export function fixtureRx(state, id, { excludeId = null, at = {} } = {}) {
-  if (isBackYard(state) || !MOVABLE_FIXTURES[id]) return null;
+  if (isBackYard(state) || isBalcony(state) || !MOVABLE_FIXTURES[id]) return null;
   if (id === 'dispatcher' && dispatcherAway(state)) return null;
   if (id === 'radio' && !radioOut(state)) return null;
   const layout = homeStreetLayout(state);
@@ -615,6 +725,8 @@ export function cultivate(state, pc, protoClass, rx, opts = {}) {
   if (def.kind === 'tower' && (towerItem(state) || isBackYard(state))) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
   const fit = placementCheck(state, protoClass, rx, null, { machines: opts.machines });
   if (!fit.ok) return fit;
+  // The balcony: in the middle of its spot.
+  if (Number.isFinite(fit.spotX)) rx = fit.spotX;
   const rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
   // cultivation_purchase: the Tower places its proto; everything else picks an end item.
   const endClass = def.kind === 'tower'
@@ -652,7 +764,7 @@ export function nudgeCultivation(state, id, rx, learnedSkills = [], { machines =
   }
   const fit = placementCheck(state, item.protoClass, rx, item.id, { machines });
   if (!fit.ok) return fit;
-  item.rx = Math.round(finite(rx, item.rx));
+  item.rx = Number.isFinite(fit.spotX) ? fit.spotX : Math.round(finite(rx, item.rx));
   return { ok: true, item };
 }
 
@@ -721,7 +833,7 @@ export function depleteCultivation(state, id, opts = {}) {
 
 /** The proto's project id (items/proto_*.js setJobData 'proto-'+tsid); the back yard's have their own. */
 export function restoreJobId(item, state = null) {
-  return `home-proto-${isBackYard(state) ? 'back-' : ''}${item.id}-${item.cycle || 1}`;
+  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? 'apt-' : ''}${item.id}-${item.cycle || 1}`;
 }
 
 /** Reward multiplier the restore pays (quest.js: spirit.getMaxWearMultiplier()). */
@@ -768,6 +880,8 @@ export function restoreCultivation(state, id, opts = {}) {
  * way only (to the left), `count` expansions left (houses_expand_yard).
  */
 export function quoteYardExpansion(state, pc = {}, side = 'right') {
+  // The balcony is the size of its art.
+  if (isBalcony(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'balcony', msg: BALCONY_TEXT.expand };
   const seg = yardSegments(state);
   if (isBackYard(state)) {
     const costs = HOME_LIMITS.BACKYARD_EXPAND_COSTS;
