@@ -35,7 +35,7 @@ const CARDS = join(SPIKE, 'public/assets/imagination/cards');
 
 /** Pictures the game already ships for game things (pointed at, never copied twice). */
 export const REUSED = Object.freeze({
-  feat: 'assets/sprites/feat_badge_small.webp', // client feat_badge_small (G-Feat)
+  feat: 'assets/sprites/feat_badge_small.svg', // a hand trace of the client's feat_badge_small (Classic keeps the bitmap)
   buffs: 'assets/sprites/icons/spinach@3x.webp', // the Spinach item icon
 });
 

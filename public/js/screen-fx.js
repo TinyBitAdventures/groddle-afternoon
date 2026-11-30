@@ -701,7 +701,7 @@ const CARD_HTML = `
     <p class="st-hub-welcome" data-st-welcoming hidden><span>Welcome to</span><b data-st-welcome-hub></b></p>
   </div>
   <div class="screen-transition-inner st-card">
-    <p class="st-last" data-st-last><span data-st-last-text></span><img class="st-qurazy" data-st-qurazy src="assets/sprites/loading/qurazy_quoin.webp" alt="Qurazy Quoin" hidden /></p>
+    <p class="st-last" data-st-last><span data-st-last-text></span><img class="st-qurazy" data-st-qurazy src="assets/sprites/loading/qurazy_quoin.svg" alt="Qurazy Quoin" hidden /></p>
     <div class="st-snap-wrap" data-st-snap-wrap hidden><img class="st-snap" data-st-snap alt="" /></div>
     <div class="st-title">
       <p class="st-entering">Entering</p>
