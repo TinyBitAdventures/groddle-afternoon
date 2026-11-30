@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=87aeb606';
+import { showWorldDropTip } from './world-drop-feature.js?v=d7edcdad';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=3d633d10';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -290,8 +290,8 @@ import {
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=96a89e95';
 import { pickFront } from '../pick.js?v=a43f94f8';
-import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=0b7c1646';
-import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a0dc8843';
+import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
+import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=732cc756';
 import {
@@ -333,7 +333,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
-import { YARD_WALL_DX } from '../yard-wander.js?v=f651f600';
+import { YARD_WALL_DX } from '../yard-wander.js?v=50b874c6';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=cbb8188d';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';

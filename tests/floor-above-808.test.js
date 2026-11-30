@@ -126,6 +126,18 @@ describe('#808: the floor above, seen from below', () => {
     assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 400 }), 150, 'the feet stay over the pack');
     assert.equal(upperFloorLeadY({ playerY: 550, target: 90, anchor: 0.75, feetMax: 454 }), 90, 'never lower than the usual look');
     assert.equal(upperFloorLeadY({ playerY: 200, target: -10, anchor: 0.75, feetMax: 454, topLimit: 120 }), -120, 'never past the top limit');
+    // Third round: the view Glitch framed starts under what covers the canvas's top (Modern's top bar and button row).
+    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 600, topCover: 88 }), 12);
+    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 484, topCover: 88 }), 66, 'still never with the feet under feetMax');
+  });
+
+  it('third round: in Modern on a computer the jump counts the HUD over the canvas and lets the feet near the pack row', () => {
+    const game = read('public/game.js');
+    assert.match(game, /const UPPER_FLOOR_LEAD_CLEARANCE = 8;/);
+    assert.match(game, /function desktopModernCamera\(\) \{\n  return !TOUCH_PHONE && PINNED_VIEW_H <= 0 && modernUi\(\);/, 'not Classic, not the phone');
+    assert.match(game, /leadTopCoverCss = measureTopHudCss\(\['homes-modes'\]\);/, 'the home\'s button row counts');
+    assert.match(game, /const feetMax = upperFloor \? upperFloorFeetMax\(\) : 0;/);
+    assert.match(game, /topCover: upperFloorTopCover\(\) \}\);/);
   });
 });
 
@@ -181,7 +193,11 @@ describe('#808 on the real game: a plain jump from the ground floor at 1440x727 
         const k = Number(c.dataset.stageScale) || 1;
         const pack = document.getElementById('pack-bar')?.getBoundingClientRect();
         const box = c.getBoundingClientRect();
-        window.__jump = { min: Infinity, feet: 0, packTop: pack?.height ? (pack.top - box.top) / k : Infinity };
+        // What covers the canvas's top in Modern: the top bar, the street's name and the home's button row.
+        const low = ['#wrap > header.top-bar', '#street-nameplate', '#homes-modes'].map((sel) => document.querySelector(sel)?.getBoundingClientRect())
+          .filter((r) => r && r.height > 0).map((r) => (r.bottom - box.top) / k);
+        const bar = document.querySelector('#wrap > header.top-bar')?.getBoundingClientRect();
+        window.__jump = { min: Infinity, feet: 0, packTop: pack?.height ? (pack.top - box.top) / k : Infinity, hud: Math.max(0, ...low), bar: bar?.height ? (bar.bottom - box.top) / k : 0 };
         const t0 = performance.now();
         const tick = () => {
           const cam = Number(c.dataset.cameraY);
@@ -196,7 +212,17 @@ describe('#808 on the real game: a plain jump from the ground floor at 1440x727 
       const got = await tab.evaluate(() => window.__jump);
       const boards = INTERIOR.floorY - 475; // the second floor's walk line in this room (one storey up)
       assert.ok(got.min < boards - 25, `camera top at the peak ${got.min.toFixed(1)}: the boards upstairs start at ${boards}`);
-      assert.ok(got.feet <= got.packTop - 30, `the feet stay over the pack row (lowest ${got.feet.toFixed(1)}, row at ${got.packTop.toFixed(1)})`);
+      assert.ok(got.feet <= got.packTop - 4, `the feet stay over the pack row (lowest ${got.feet.toFixed(1)}, row at ${got.packTop.toFixed(1)})`);
+      // Third round (fails before): the Shortcut to Urth's crack runs through the upper floor's boards, from 65 px
+      // behind its walk line to its front edge 43 px in front, one storey up. At the peak it must show under
+      // Modern's HUD, not behind it: its middle below the top bar, its near edge well below the button row.
+      const crackBack = INTERIOR.floorY - 65 - 475;
+      const crackNear = INTERIOR.floorFront - 475;
+      const middle = (crackBack + crackNear) / 2 - got.min;
+      const near = crackNear - got.min;
+      assert.ok(got.hud > got.bar && got.bar > 0, `the top bar (${got.bar.toFixed(1)}) and the button row under it (${got.hud.toFixed(1)}) measured`);
+      assert.ok(middle > got.bar + 10, `the crack's middle at ${middle.toFixed(1)} on screen, under the top bar's bottom edge at ${got.bar.toFixed(1)}`);
+      assert.ok(near > got.hud + 20, `the crack's near edge at ${near.toFixed(1)} on screen, clear of the HUD's bottom edge at ${got.hud.toFixed(1)}`);
       const back = await snap();
       assert.ok(Math.abs(back.camY - now.camY) < 2, 'after landing the camera is back where it rests');
     } finally {

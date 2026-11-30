@@ -119,7 +119,7 @@ import {
   percentCompleteText,
   jobRewardsText,
 } from '../street-jobs.js?v=f7d2dd8d';
-import { gateTerms } from '../subway.js?v=c4eebc95';
+import { gateTerms } from '../subway.js?v=e588cd7b';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=f5af8789';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';

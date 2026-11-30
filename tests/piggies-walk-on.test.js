@@ -36,7 +36,7 @@ import {
   streetReservedSpots,
   walkInScenery,
 } from '../public/js/street-ecology.js?v=4a0c3b0d';
-import { walkerAt } from '../public/js/street-creatures.js?v=465e61c6';
+import { walkerAt } from '../public/js/street-creatures.js?v=19ba2b6a';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
 
