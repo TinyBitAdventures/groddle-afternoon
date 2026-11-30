@@ -662,7 +662,7 @@ function askSell(engine) {
   const T = quarterTextFor(engine.street?.tsid);
   const paid = myPaid(engine);
   // Your own lot isn't "for sale": the question is headed with the sell verb (review 2026-11-30).
-  return ask(engine, { title: T.sellVerb, kicker: lotName(lot, engine.street?.tsid), text: T.sellAsk(lotName(lot, engine.street?.tsid), paid), yes: T.sellYes(paid), no: T.sellNo, onYes: () => release(engine) });
+  return ask(engine, { title: paid > 0 ? T.sellVerb : T.giveUpVerb, kicker: lotName(lot, engine.street?.tsid), text: T.sellAsk(lotName(lot, engine.street?.tsid), paid), yes: T.sellYes(paid), no: T.sellNo, onYes: () => release(engine) });
 }
 
 /**
