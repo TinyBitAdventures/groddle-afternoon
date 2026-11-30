@@ -7,7 +7,7 @@
  */
 
 import { inPracticeBox, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { standOnFeet } from '../sprite-feet.js?v=f6a8ed75';
+import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 
 const FLAMINGO_ART = 'assets/sprites/newxp/';
 /** features/newxp-feature.js SHEETS.flamingo: the npc_flamingo x1 sheets. */

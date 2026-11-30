@@ -7,7 +7,7 @@
 // houses_teleport_to 1037-1061: dead and busy making only) never checked it.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=12165c2e';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=89fee329';
 import { HELL_TEXT } from '../public/js/hell.js?v=9d42ca2d';
 
 const NOW = Date.now();

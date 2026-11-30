@@ -33,15 +33,15 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=f6a8ed75';
+import { anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
 import { doorSaleArt } from '../door-sign-art.js?v=579bfc10';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=645f0344';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=8e90c9dd';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=bf49342d';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=26a4abee';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=77db05ac';
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';

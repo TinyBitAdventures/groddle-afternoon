@@ -2342,11 +2342,11 @@
   "hubs": 60
  },
  "sounds": {
-  "keys": 650,
+  "keys": 661,
   "deadKeys": 3,
-  "withFile": 491,
-  "playable": 579,
-  "soundsZip": 208,
+  "withFile": 506,
+  "playable": 594,
+  "soundsZip": 223,
   "archiveorgSfx": 214,
   "recoveredWayback": 38,
   "downloadsBestFit": 27,
@@ -2814,9 +2814,59 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4289,
+  "commits": 4380,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The Get Info tips no longer lift the ledger's credit gate"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "A link to an item in chat opens its Get Info window"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The map maker tells a player not yet in what the site says"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A failed jump no longer says Teleportation Cooldown kicks in"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Papering one wall section says a section, not \"your one wall\""
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Symphonious Maximus plays the sounds a 2012 visit hears"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "The Buy pop-up keeps its text beside the picture, and the \"You made N\" screen has Info"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "new",
+    "text": "The Get Info window: an item's card from the pack, Make, the Buy pane and trophies"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "Settings on a phone held sideways keeps its tabs, and its sheet reaches the right edge"
+   },
+   {
+    "date": "2026-11-29",
+    "kind": "fix",
+    "text": "A plain jump from a lower floor looks up at the floor above"
+   },
    {
     "date": "2026-11-29",
     "kind": "fix",
@@ -2830,95 +2880,30 @@
    {
     "date": "2026-11-29",
     "kind": "improve",
-    "text": "The Random Hole's catalog page says plainly what it is"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "No more short lag spike every two thirds of a second, worst for long-played characters"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The Million Currant Trophy is on sale again at the Toy Vendor and the Extremely Rare Items Vendor"
+    "text": "Encyclopedia home heads its categories and spaces its cards"
    },
    {
     "date": "2026-11-29",
     "kind": "new",
-    "text": "The Map maker page: what it is, who can use it, its rules and pictures"
+    "text": "Vote for this map from its banner, once you have played it"
    },
    {
     "date": "2026-11-29",
     "kind": "new",
-    "text": "A map maker demo to try in the browser, with no account"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "A map visit starts on the map even when your character was last in their house"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Piggies stay inside the Pig Stick's range to eat"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Waterfall Hollow keeps you on its floor (The Last Pilgrimage of Esquibeth)"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "A Tabletop Decoration or Table Lamp can sit on a Fireplace's hearth"
+    "text": "A Menu that always fits, with icons, and one Settings window"
    },
    {
     "date": "2026-11-29",
     "kind": "new",
-    "text": "The Buy pane says how many fit in a backpack slot"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "The wall no longer vanishes when a new pattern is applied on a phone"
+    "text": "Storage Display Boxes in a Tower sell to every visitor, and Find Sellers lists Tower shops"
    },
    {
     "date": "2026-11-29",
     "kind": "improve",
-    "text": "The loading card fills more of a wide screen"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Spindle result card names String when the Giants favour the spin"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Visit a community map as your online character"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Community maps and drafts play with the classic 142 px jump"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "The agents' readme names no real player in its examples"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "Agent access in the map maker: a key for your AI agent"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "A readme for players' AI agents, and the builder CLI's maps mode"
+    "text": "Tend bubbles on touch screens, near the player"
    }
   ]
  },
- "tests": 1618,
+ "tests": 1652,
  "generatedAt": "2026-11-29"
 }
