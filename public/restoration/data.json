@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4407,
+  "commits": 4411,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Donate spare artifact pieces to the Archaeological Museum"
+   },
    {
     "date": "2026-11-30",
     "kind": "new",
@@ -2901,19 +2906,9 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "The Buy pop-up keeps its text beside the picture, and the \"You made N\" screen has Info"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "new",
-    "text": "The Get Info window: an item's card from the pack, Make, the Buy pane and trophies"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Settings on a phone held sideways keeps its tabs, and its sheet reaches the right edge"
    }
   ]
  },
- "tests": 1656,
+ "tests": 1657,
  "generatedAt": "2026-11-30"
 }

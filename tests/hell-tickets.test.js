@@ -32,7 +32,7 @@ import { hellFeature } from '../public/js/features/hell-feature.js?v=89fee329';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=a325bd15';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=cfe18929';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=a0f581a9';
+import { FEATURES } from '../public/js/features/index.js?v=2988f36c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');
