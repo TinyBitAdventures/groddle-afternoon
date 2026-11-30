@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4422,
+  "commits": 4426,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "A jump under an upper floor looks higher in Modern on a computer, so the floor above shows under the top bar"
+   },
    {
     "date": "2026-11-30",
     "kind": "new",
