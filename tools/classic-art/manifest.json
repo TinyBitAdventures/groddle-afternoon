@@ -113,7 +113,8 @@
     { "name": "action_pet", "path": "assets/ui/tend/action_pet.webp", "src": "graphics/action_pet.png" },
     { "name": "action_water", "path": "assets/ui/tend/action_water.webp", "src": "graphics/action_water.png" },
     { "name": "close_x_small_gray", "path": "assets/ui/familiar/close_x_small_gray.webp", "src": "graphics/close_x_small_gray.png" },
-    { "name": "familiar_dialog_quests_small", "path": "assets/ui/familiar/quests_small.webp", "src": "graphics/familiar_dialog_quests_small.png" }
+    { "name": "familiar_dialog_quests_small", "path": "assets/ui/familiar/quests_small.webp", "src": "graphics/familiar_dialog_quests_small.png" },
+    { "name": "familiar_dialog_quests", "path": "assets/ui/familiar/quests.webp", "src": "graphics/familiar_dialog_quests.png" }
   ],
   "svg": [
     { "name": "cloud_upgrades", "swf": "swfs/imagination_clouds.swf", "sprite": 3, "use": "hub cloud: Upgrades" },

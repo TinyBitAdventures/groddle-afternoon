@@ -11083,6 +11083,7 @@
       "assets/streets/missing-decos.json": "73aee23b",
       "assets/ui/buff-debuff.svg": "12f5a1d0",
       "assets/ui/buff_bang_white.png": "cda911c4",
+      "assets/ui/familiar/quests.webp": "ce1e5237",
       "assets/ui/minimap/door_look_dino.webp": "74a24cf5",
       "assets/ui/minimap/door_look_dino_hd.webp": "7262aa51",
       "assets/ui/minimap/door_look_door.webp": "acbce87c",

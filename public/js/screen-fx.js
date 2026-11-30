@@ -126,6 +126,8 @@ export const AWARD_BUTTON_LABELS = Object.freeze({
   level: 'Sweet sweetness...',
   collection: 'Alllllright!',
   newDay: 'Onwards and upwards!',
+  // StreetUpgradeView.as 73.
+  streetUpgrade: 'Fantastic!',
 });
 
 /**
@@ -140,6 +142,8 @@ export const AWARD_BUTTON_IN = Object.freeze({
   level: Object.freeze({ delay: 1.2, time: 0.5, rise: 0 }),
   collection: Object.freeze({ delay: 1.3, time: 0.4, rise: 40 }),
   newDay: Object.freeze({ delay: 1.3, time: 0.4, rise: 40 }),
+  // StreetUpgradeView.as 150-157.
+  streetUpgrade: Object.freeze({ delay: 1.3, time: 0.4, rise: 40 }),
   other: Object.freeze({ delay: 1.5, time: 0.4, rise: 40 }),
 });
 

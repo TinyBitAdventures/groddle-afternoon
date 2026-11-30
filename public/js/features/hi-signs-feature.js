@@ -66,7 +66,7 @@
  */
 
 import { isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
-import { butlerApi } from './butler-feature.js?v=fb6801d9';
+import { butlerApi } from './butler-feature.js?v=0e41b1ac';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=645f0344';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -1255,6 +1255,10 @@ export const hiSignsFeature = {
     if (held) engine.achievement?.('daily_evasion_record:held', held);
     save(engine);
     publish(engine, true);
+    // player.js 923-925: the new_day message carried the Hi leaderboard (hi_variants_tracker get_all_counts:
+    // how many players hold each sign), which refreshed the clock's leaderboard (NCMsgHandler.as 2759-2761).
+    // Online the server keeps those counts; ask for them now (solo the board is this page's own).
+    if (ensureMp(engine)) mpc?.send('hi_board');
   },
 
   onTick(dtMs, _t, engine) {

@@ -26,7 +26,7 @@ import {
   screenInput,
   showAwardScreen,
   showNewDayScreen,
-} from '../public/js/screen-fx.js?v=1c6f3241';
+} from '../public/js/screen-fx.js?v=244b7f62';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');
@@ -148,6 +148,7 @@ describe('award screen timings and buttons (BaseScreenView and its views)', () =
       'LevelUpView.as': 'Sweet sweetness...',
       'CollectionCompleteView.as': 'Alllllright!',
       'NewDayView.as': 'Onwards and upwards!',
+      'StreetUpgradeView.as': 'Fantastic!',
     };
     for (const [file, label] of Object.entries(labels)) {
       assert.match(readFileSync(join(CLIENT, file), 'utf8'), new RegExp(`label: '${label.replace(/[.]/g, '\\.')}'`), file);
@@ -157,6 +158,7 @@ describe('award screen timings and buttons (BaseScreenView and its views)', () =
       level: 'Sweet sweetness...',
       collection: 'Alllllright!',
       newDay: 'Onwards and upwards!',
+      streetUpgrade: 'Fantastic!',
     });
     assert.equal(awardButtonLabel({ kind: 'achievement', classTsid: 'gardener' }), 'OK, Good!');
     assert.equal(awardButtonLabel({ kind: 'achievement', title: 'Quoin Limit Reached!' }), 'OK, Good!');

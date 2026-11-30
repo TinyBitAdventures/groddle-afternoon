@@ -5,13 +5,13 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2dc6fe51';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3f0ac44d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5e50e41e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=02f04426';
-import { createPromptStack } from './js/prompt-stack.js?v=c37cfa38';
+import { createPromptStack } from './js/prompt-stack.js?v=b883d4ee';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=116ecc96';
 import {
@@ -546,6 +546,7 @@ import { stockUseVerb } from './js/stock-use.js?v=fa192888';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=8a59296d';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=0f1a92ea';
+import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
@@ -883,7 +884,7 @@ import {
   streetCardUp,
   STREET_CARD_UP,
   POL_OWNER_SIZE,
-} from './js/screen-fx.js?v=1c6f3241';
+} from './js/screen-fx.js?v=244b7f62';
 import { momentMoreText } from './js/ui/moment-card.js?v=b383144f';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=8f2479a3';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -899,7 +900,7 @@ import { mountImaginationHub } from './js/ui/imagination-hub.js?v=6928c5b7';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=986699bb';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=0aa6a9a0';
 import {
   planTravel,
   listMapDestinations,
@@ -1180,7 +1181,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=f4e236a3';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=fa2ceca7';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=3955c839';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=5b0f47c0';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=b9b64ddc';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1220,7 +1221,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3b9c4502';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=d81b8b64';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=f6a8ed75';
@@ -4287,9 +4288,10 @@ function enqueueAward(payload) {
   if (payload.kind === 'achievement' && payload.classTsid && !payload.iconUrl) {
     payload.iconUrl = badgeIconFor(payload.classTsid);
   }
+  // `sound: null`: a screen with no sound of its own (Street Upgrade!: StreetUpgradeView plays none).
   return queueScreen(async () => {
     const el = document.getElementById('award-screen');
-    playSound(payload.sound || soundForAward(payload.kind), { volume: 0.7 });
+    if (payload.sound !== null) playSound(payload.sound || soundForAward(payload.kind), { volume: 0.7 });
     await showAwardScreen(el, payload);
   });
 }
@@ -15285,6 +15287,10 @@ const engine = {
   get questState() {
     return questState;
   },
+  /** The badges earned, by class (achieveState.unlocked, read only): features/daily-history-feature.js. */
+  get badgesUnlocked() {
+    return achieveState.unlocked || [];
+  },
   /** Giant favor, earned emblems and daily shrine caps (js/shrines.js state). */
   get shrineState() {
     return shrineState;
@@ -18087,6 +18093,28 @@ let newDayBusy = false;
 let newDayMessages = null;
 let newDayMessageIndex = 0;
 
+/** inc_achievements.js 421-424: a collection trophy goes in the day's collections, not its badges. */
+function newDayIsCollection(id) {
+  return getAchievementCatalog()[id]?.category === 'trophies';
+}
+
+/** The names in a New Day box's tooltip (NewDayView.as buildElements: skill, collection, badge and quest names). */
+function newDayRecapName(kind, id) {
+  if (kind === 'skills') return getSkillCatalog()[id]?.name || id.replace(/_/g, ' ');
+  if (kind === 'quests') return cleanQuestMarkup(getQuestCatalog()[id]?.title || '') || id.replace(/_/g, ' ');
+  return getAchievementCatalog()[id]?.name || id.replace(/_/g, ' ');
+}
+
+/** A New Day box's pictures: the skill's card art, the collection's trophy (player.js 952), the badge. */
+function newDayRecapIcon(kind, id) {
+  if (kind === 'skills') return skillArtFor(id, CARD_ART_LAYERS) || '';
+  if (kind === 'collections') {
+    const trophy = COLLECTION_TROPHIES[id]?.trophy;
+    return (trophy && itemIconUrl(trophy)) || badgeIconFor(id) || '';
+  }
+  return badgeIconFor(id) || '';
+}
+
 /**
  * G364: once the new-day screen has gone, the day's line and its stats in a
  * bubble over you (NewDayView.as onDoneTweenComplete 216-225, showChatBubble
@@ -18406,6 +18434,10 @@ async function maybeNewDay(opts = {}) {
   const el = showScreen ? document.getElementById('new-day-screen') : null;
   // G1195: a day that starts at a Happy New Ur midnight is dressed as "Happy New Ur!" (features/new-ur-feature.js).
   const dress = features.query('newDayDress', engine) || null;
+  // player.js 908-971: the screen looks back at the day just ended (stats_yesterday, new_level, the quests,
+  // skills, badges and collections), read before the refill and the day key move on; the record is emptied
+  // once read (970 daily_history_reset). A day turned with no screen keeps it (features/daily-history-feature.js).
+  const recap = el ? features.query('newDayRecap', engine, { level: levelInfoForXp(pc.xp)?.level || 0, isCollection: newDayIsCollection }) : null;
   const refill = introDone
     ? applyNewDayRefill(pc, { energyMax: energyCap(), moodMax: moodMax(pc) })
     : { energyGained: 0, moodGained: 0, energyBefore: pc.energy, moodBefore: pc.mood };
@@ -18448,6 +18480,11 @@ async function maybeNewDay(opts = {}) {
         refill.energyGained > 0 || refill.moodGained > 0
           ? `Energy ${Math.round(refill.energyBefore)} → ${energyCap()} · Mood restored`
           : 'You were already full. Still, a new day!';
+    }
+    const shown = fillNewDayRecap(el, recap, { name: newDayRecapName, icon: newDayRecapIcon });
+    if (app?.canvas) {
+      app.canvas.dataset.newDayYesterday = shown.line;
+      app.canvas.dataset.newDayElements = shown.elements.join(',');
     }
     // G364: through the screen queue, without its focus gate (NCMsgHandler.as do_NEW_DAY 2764-2768).
     // #357: the line waits in the queue with the screen and its fanfare (it came first, the screen

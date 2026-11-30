@@ -74,7 +74,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Groddle Afternoon</title>
-    <link rel="stylesheet" href="style.css?v=21a19584" />
+    <link rel="stylesheet" href="style.css?v=56b03e30" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
@@ -1031,6 +1031,9 @@
           <h2 class="new-day-title">A NEW DAY</h2>
           <p class="new-day-refill">Complete energy refill</p>
           <p class="new-day-stats" data-nd-stats></p>
+          <!-- NewDayView.as 296-430: yesterday's line and its boxes (js/new-day-recap-view.js) -->
+          <p class="new-day-yesterday" data-nd-yesterday hidden></p>
+          <div class="new-day-elements" data-nd-elements hidden></div>
           <button type="button" class="new-day-btn" data-nd-ok>Onwards and upwards!</button>
         </div>
       </div>
@@ -1041,6 +1044,6 @@
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script type="module" src="js/boot-progress.js?v=b9b64ddc"></script>
-  <script type="module" src="game.js?v=a2035ac2"></script>
+  <script type="module" src="game.js?v=4bba5d7f"></script>
 </body>
 </html>

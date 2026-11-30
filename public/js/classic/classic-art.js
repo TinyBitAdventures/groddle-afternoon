@@ -53,6 +53,7 @@ export const CLASSIC_ART = Object.freeze({
   empty_making_slot_white: {"url":"assets/classic/empty_making_slot_white.webp","w":67,"h":67,"bytes":332,"sha1":"59f4c63c329c90b45d3c91b4bd3f6738e0c6b14c","kind":"copy","src":"graphics/empty_making_slot_white.png"},
   empty_making_slot_wide: {"url":"assets/classic/empty_making_slot_wide.webp","w":150,"h":67,"bytes":388,"sha1":"9b712e0f0f567275723f47914dc19f91520c736f","kind":"copy","src":"graphics/empty_making_slot_wide.png"},
   energy_bolt: {"url":"assets/classic/energy_bolt.webp","w":9,"h":15,"bytes":226,"sha1":"92d18ccdf8f035041f353409ac7759420b734ff3","kind":"copy","src":"graphics/energy_bolt.png"},
+  familiar_dialog_quests: {"url":"assets/ui/familiar/quests.webp","w":60,"h":40,"bytes":2678,"sha1":"4a6bbbf33939b0954e70d72e7bef23dc889f16f0","kind":"reuse","src":"graphics/familiar_dialog_quests.png"},
   familiar_dialog_quests_small: {"url":"assets/ui/familiar/quests_small.webp","w":32,"h":22,"bytes":1464,"sha1":"85720703c832b3196139666542eba9d8fe8fd385","kind":"reuse","src":"graphics/familiar_dialog_quests_small.png"},
   familiar_dialog_teleport: {"url":"assets/classic/familiar_dialog_teleport.webp","w":60,"h":40,"bytes":2546,"sha1":"4a80fc9a502bd9c0bd161558b5afee060aaeb972","kind":"copy","src":"graphics/familiar_dialog_teleport.png"},
   filled_making_slot: {"url":"assets/classic/filled_making_slot.webp","w":67,"h":67,"bytes":154,"sha1":"133e8c33642ff3ea40ab54e4650eacab119bec80","kind":"copy","src":"graphics/filled_making_slot.png"},

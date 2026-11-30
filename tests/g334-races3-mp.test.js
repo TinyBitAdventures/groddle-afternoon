@@ -170,7 +170,7 @@ describe('the dead do not race', () => {
   });
 
   it('a race_match that reaches a dead page is left at once (races-feature)', async () => {
-    const { racesFeature } = await import('../public/js/features/races-feature.js?v=89a36669');
+    const { racesFeature } = await import('../public/js/features/races-feature.js?v=eb3ecea6');
     const client = fakeClient(7);
     const toasts = [];
     const engine = {
