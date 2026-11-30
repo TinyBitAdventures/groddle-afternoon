@@ -24,7 +24,7 @@
  */
 
 import { imKey } from './chat-reactions.js?v=e2c21ad4';
-import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=8f2479a3';
+import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5289fa8a';
 
 /** A conversation's id in the Social drawer: im:<player id>. */
 export const IM_PREFIX = 'im:';

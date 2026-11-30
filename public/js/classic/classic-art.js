@@ -47,6 +47,7 @@ export const CLASSIC_ART = Object.freeze({
   contact_trade: {"url":"assets/classic/contact_trade.webp","w":10,"h":10,"bytes":62,"sha1":"e20f89178f970d8de5c58b23aa39b88f78262772","kind":"copy","src":"graphics/contact_trade.png"},
   contact_trade_hover: {"url":"assets/classic/contact_trade_hover.webp","w":10,"h":10,"bytes":62,"sha1":"6eab89d84dd0db6bd4aabac9b953fbdc7b0890ff","kind":"copy","src":"graphics/contact_trade_hover.png"},
   currants_icon: {"url":"assets/classic/currants_icon.webp","w":36,"h":36,"bytes":1800,"sha1":"b3210e53182d326595a56b098cb724e767395e05","kind":"copy","src":"graphics/currants_icon.png"},
+  daily_coin_icon: {"url":"assets/classic/daily_coin_icon.webp","w":47,"h":45,"bytes":2204,"sha1":"4ab74a887917b616033802385268c142b5498339","kind":"copy","src":"graphics/daily_coin_icon.png"},
   dialog_gripper: {"url":"assets/classic/dialog_gripper.webp","w":40,"h":5,"bytes":76,"sha1":"fef44d7e7868d7ee6ae5a1cc479d40143d523297","kind":"copy","src":"graphics/dialog_gripper.png"},
   empty_making_slot: {"url":"assets/classic/empty_making_slot.webp","w":67,"h":67,"bytes":332,"sha1":"216c0817852abb4761d0f29daa0180831aebe862","kind":"copy","src":"graphics/empty_making_slot.png"},
   empty_making_slot_small: {"url":"assets/classic/empty_making_slot_small.webp","w":47,"h":47,"bytes":562,"sha1":"13ab37f9161c8ff75d6244484604847db50c5144","kind":"copy","src":"graphics/empty_making_slot_small.png"},

@@ -19,9 +19,17 @@
  *   ("This link goes to example.com. Open it?"), so the words of a line cannot pass one site off as
  *   another (the host is the browser's own reading of the address, punycode for look-alike letters).
  *
+ * Links to an item or a place (Glitch's client links, js/chat-game-links.js) are drawn here too: a
+ * line's `!##TS##!item|...!##TS##!` is an <a data-game-link> named by the game, which the game follows.
+ *
  * linkSegments(text) is the pure part (tests/chat-links.test.js); appendLinkedText(parent, text)
  * draws a line; bindChatLinks(root) answers clicks on the links under root.
  */
+
+import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=de87fe7b';
+
+/** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
+export const GAME_LINK_EVENT = 'groddle:chat-game-link';
 
 /** The longest address that becomes a link. */
 export const LINK_MAX = 400;
@@ -132,8 +140,20 @@ export function leaveText(host) {
  * Appends a chat line's words to `parent`, its addresses as links (text nodes and textContent only).
  * Returns the number of links made.
  */
-export function appendLinkedText(parent, text, { doc = globalThis.document, homeHosts = homeHostsFor() } = {}) {
+export function appendLinkedText(parent, text, { doc = globalThis.document, homeHosts = homeHostsFor(), gameLabel = gameLinkLabel } = {}) {
   let n = 0;
+  // Links to an item or a place (js/chat-game-links.js): their wire text is drawn as the link, the rest as below.
+  if (hasGameLink(text)) {
+    for (const seg of gameLinkSegments(text)) {
+      if (!seg.link) {
+        n += appendLinkedText(parent, seg.text, { doc, homeHosts, gameLabel });
+        continue;
+      }
+      parent.append(gameLinkElement(doc, seg, gameLabel));
+      n += 1;
+    }
+    return n;
+  }
   for (const seg of linkSegments(text, { homeHosts })) {
     if (!seg.href) {
       parent.append(doc.createTextNode(seg.text));
@@ -153,6 +173,38 @@ export function appendLinkedText(parent, text, { doc = globalThis.document, home
   }
   return n;
 }
+
+/**
+ * How a link to an item or a place is named: the game's own name where it knows it (set once by the
+ * game, setGameLinkLabels), else the label the line carries.
+ */
+let gameNames = null;
+export function setGameLinkLabels(fn) {
+  gameNames = typeof fn === 'function' ? fn : null;
+}
+function gameLinkLabel(link, fallback) {
+  try {
+    return (gameNames && gameNames(link)) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** A link to an item or a place: an <a> the game follows (bindChatLinks), never the browser. */
+function gameLinkElement(doc, seg, gameLabel) {
+  const a = doc.createElement('a');
+  a.setAttribute('href', '#');
+  a.setAttribute('role', 'link');
+  a.setAttribute('class', 'chat-link chat-game-link');
+  a.setAttribute('data-game-link', seg.link.kind);
+  a.setAttribute('data-game-id', seg.link.id);
+  a.setAttribute('title', seg.link.kind === 'item' ? GAME_LINK_TIPS.item : GAME_LINK_TIPS.location);
+  a.textContent = gameLabel(seg.link, seg.text);
+  return a;
+}
+
+/** The tips on links to items and places (ours: what a click does). */
+export const GAME_LINK_TIPS = Object.freeze({ item: 'Get info', location: 'Show on the map' });
 
 /**
  * Makes the addresses in `root`'s text links, in place (an Activity entry that repeats what someone
@@ -300,6 +352,17 @@ export function linkConfirmOpen(link = null) {
 export function bindChatLinks(root, { doc = globalThis.document, win = globalThis } = {}) {
   if (!root?.addEventListener) return false;
   const hold = (e) => {
+    // A link to an item or a place (js/chat-game-links.js): the game opens it (features/chat-game-links-feature.js).
+    const g = e.target?.closest?.('a[data-game-link]');
+    if (g && root.contains(g)) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type === 'click') {
+        const detail = { kind: g.getAttribute('data-game-link'), id: g.getAttribute('data-game-id'), label: g.textContent };
+        win.dispatchEvent?.(new (win.CustomEvent || globalThis.CustomEvent)(GAME_LINK_EVENT, { detail }));
+      }
+      return;
+    }
     const a = e.target?.closest?.('a[data-chat-link]');
     if (!a || !root.contains(a)) return;
     // A link home, and anything that is not a chat link of ours, the browser follows.
@@ -316,7 +379,7 @@ export function bindChatLinks(root, { doc = globalThis.document, win = globalThi
   });
   // A press on a link never takes the keyboard from the world (as the drawer's other buttons).
   root.addEventListener('pointerdown', (e) => {
-    if (e.button === 0 && e.target?.closest?.('a[data-chat-link]')) e.preventDefault?.();
+    if (e.button === 0 && e.target?.closest?.('a[data-chat-link], a[data-game-link]')) e.preventDefault?.();
   });
   return true;
 }

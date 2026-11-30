@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=c85843fc';
 import { listRecipesProducing } from '../making.js?v=ee0054bd';
 import { GIANTS } from '../shrines.js?v=42ac3ae8';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=585ee0de';
+import { teleportationFeature } from './teleportation-feature.js?v=9ce40827';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -154,7 +154,7 @@ import {
 } from '../street-jobs-mp.js?v=515760fb';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=2bdcd511';
-import { normalizeGroups } from '../groups.js?v=a38b67b4';
+import { normalizeGroups } from '../groups.js?v=fa289156';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=f236b907';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';

@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2dc6fe51';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5e50e41e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=208de1a7';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -575,7 +575,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=8d0bf402';
+} from './js/player-save.js?v=2516b814';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -886,7 +886,7 @@ import {
   POL_OWNER_SIZE,
 } from './js/screen-fx.js?v=244b7f62';
 import { momentMoreText } from './js/ui/moment-card.js?v=b383144f';
-import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=8f2479a3';
+import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=1678b715';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
@@ -1163,9 +1163,10 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=d7c296c6';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=a525c56f';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=b7d755c0';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=3082f64a';
-import { bindChatLinks } from './js/chat-links.js?v=b717fac7';
+import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
+import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=5efb38c6';
 import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=1a7d92aa';
@@ -1181,7 +1182,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=f4e236a3';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=fa2ceca7';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=5b0f47c0';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d2d8edb9';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=b9b64ddc';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1189,7 +1190,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=ed0ecb22';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=579112ae';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1221,7 +1222,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=d81b8b64';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=40123795';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=f6a8ed75';
@@ -4041,6 +4042,13 @@ const socialDrawer = MODERN_UI
   : null;
 // LINKS (js/chat-links.js): an address in a chat line is a link; one to another site asks first.
 bindChatLinks(document.getElementById('game-root'));
+// Links to an item or a place in chat (js/chat-game-links.js) read as the game names them: the item's
+// name, or "<street> in <region>" (InteractionMenuController.as 465), whatever label the line carried.
+setGameLinkLabels((link) => {
+  if (link.kind === 'item') return ITEM_CATALOG[link.id]?.label || '';
+  const st = STREET_INDEX.streets?.[link.tsid];
+  return st?.label ? (st.hubName ? `${st.label} in ${st.hubName}` : st.label) : '';
+});
 // #349: "You start on <street>." follows the nameplate of the street loading under the start card.
 const stopStartStreet = mountStartStreet();
 
@@ -15200,6 +15208,10 @@ const engine = {
   },
   /** ENCYC (js/encyclopedia-links.js): a subject's "In the Encyclopedia" <a>, null when it has no page or the index is not in yet. */
   encyclopediaLink: (subject, className = '') => encyclopedia.link(document, subject, className),
+  /** ENCYC: open the Encyclopedia on a subject ({ id, name }, null: its home page); a chat link to an item (chat-game-links-feature). */
+  openEncyclopedia: (subject) => openEncyclopedia(subject),
+  /** A place link ("location|<hub>#<street>") opens the Map on it, as a quest's does (chat-game-links-feature). */
+  openLocationLink: (link) => openLocationLink(link),
   encyclopediaLoad: () => encyclopedia.load(),
   get encyclopediaReady() {
     return encyclopedia.ready;
@@ -18414,6 +18426,8 @@ let playedTickAt = 0;
  */
 function notePlayedTime(now = Date.now()) {
   if (!state.started) return;
+  // The character's day of making (pc.ts), for its Ur-day (js/ur-birthday.js): the first time it is played.
+  if (!(Number(pc.imaginedAt) > 0)) pc.imaginedAt = now;
   if (playedTickAt) {
     const s = Math.min(10, Math.max(0, (now - playedTickAt) / 1000));
     pc.playedSeconds = Math.min(1e9, Math.round(((Number(pc.playedSeconds ?? NEW_DAY_SCREEN_PLAYED_S) || 0) + s) * 10) / 10);
@@ -30188,7 +30202,17 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
   const tp = here
     ? { ok: false, error: MAP_ALREADY_HERE }
     : features.query('mapTeleport', 'check', street, engine) || { ok: false, error: 'You cannot teleport from here.' };
+  // InteractionMenuController.as 160-166: Create Link for Chat first, greyed where the street is no
+  // destination (not_a_destination); it puts "[street in region]" in the chat box (chat-game-links-feature).
+  const chatLink = features.query('chatLinkForStreet', { ...street, hubName: street.hubName || STREET_INDEX.streets?.[street.tsid]?.hubName || '' }, engine);
   const rows = [
+    ...(chatLink ? [{
+      id: 'chat_link',
+      label: GAME_LINK_TEXT.placeVerb,
+      tip: GAME_LINK_TEXT.placeTip,
+      disabled: Boolean(building),
+      reason: building ? GAME_LINK_TEXT.placeNoNav : '',
+    }] : []),
     {
       id: 'destination',
       label: 'Set as Destination',
@@ -30212,6 +30236,11 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
     onPick: (id) => {
       if (id === 'teleport') {
         features.query('mapTeleport', 'go', street, engine);
+        return;
+      }
+      if (id === 'chat_link') {
+        closeMap();
+        features.query('insertStreetChatLink', { ...street, hubName: street.hubName || STREET_INDEX.streets?.[street.tsid]?.hubName || '' }, engine);
         return;
       }
       if (id !== 'destination') return;

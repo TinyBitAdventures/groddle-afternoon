@@ -245,6 +245,7 @@
     "remake-own: * remake's own: Glitch's channels had no": "chat-moderation"
   },
   "public/js/chat-links.js": {
+    "ours: The tips on links to items and places (ours: what a click does).": "chat-game-links-rules",
     "ours: home, and anything that is not a chat link of ours, the browser": "not-an-invention"
   },
   "public/js/chat-purge.js": {
@@ -317,6 +318,9 @@
   },
   "public/js/cubimals.js": {
     "remake-own: = filterText(sanitizeCubimalName(value)); // the remake's own word filter": "word-filter"
+  },
+  "public/js/daily-limits.js": {
+    "ours: // Ours: the top is gone (see above), so the row says so": "daily-limits-meditation-no-limit"
   },
   "public/js/data-versions.js": {
     "stand-in: \"assets/made-art/ezc-room-stand-ins.webp\":": "not-an-invention"

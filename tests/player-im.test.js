@@ -21,10 +21,10 @@ import {
   imVerb,
   normalState,
   refusalText,
-} from '../public/js/player-im.js?v=2c6339e8';
-import { playerImFeature } from '../public/js/features/player-im-feature.js?v=d29bb1f1';
-import { FEATURES } from '../public/js/features/index.js?v=5e50e41e';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a525c56f';
+} from '../public/js/player-im.js?v=f2570c54';
+import { playerImFeature } from '../public/js/features/player-im-feature.js?v=5dfd6c78';
+import { FEATURES } from '../public/js/features/index.js?v=208de1a7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b7d755c0';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { memoryStore, page } from './social-fake-dom.js';
 import { serverPath, sitePath, skipWithoutSite } from '../tools/repos.mjs';

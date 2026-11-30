@@ -44,6 +44,7 @@
       "assets/badges/pld_plume_fluffer_2.webp": "109312b7",
       "assets/badges/pld_plume_fluffer_3.webp": "c1b65138",
       "assets/classic/avatar_rain.svg": "43206daa",
+      "assets/classic/daily_coin_icon.webp": "423ea707",
       "assets/classic/map_icon_subway_hd.svg": "4ed4cb04",
       "assets/classic/teensy_signpost_hd.svg": "3f27f279",
       "assets/content/achievements.json": "af2fc915",

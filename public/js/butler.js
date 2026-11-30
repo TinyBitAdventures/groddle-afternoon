@@ -67,6 +67,7 @@ import { pluralize } from './words.js?v=274023af';
 import { getGameDayKey } from './game-day.js?v=72598839';
 import { normalizeButlerHi } from './hi-signs.js?v=c58595e6';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=7cab3889';
 
 /** classProps and onCreate numbers. */
 export const BUTLER = Object.freeze({
@@ -563,6 +564,8 @@ export function normalizeButlerState(seed = {}) {
     /** The Rook attacks already announced ("<street>@<since>", rookAlert; given_hints held the line). */
     rookAlerted: (Array.isArray(s.rookAlerted) ? s.rookAlerted : []).map((k) => String(k || '').replace(/[^a-zA-Z0-9_@-]/g, '').slice(0, 64)).filter(Boolean).slice(-ROOK_ALERTS_KEPT),
     lastSpokeAt: whole(s.lastSpokeAt),
+    /** The game day it last wished its owner a happy Ur-day (butler_convos.js birthday_notification, js/ur-birthday.js). */
+    birthdayDay: typeof s.birthdayDay === 'string' ? s.birthdayDay.replace(/[^0-9:-]/g, '').slice(0, 24) : '',
     /** Its hi sign (items/include/butler_emotes.js; rules in js/hi-signs.js). */
     hi: normalizeButlerHi(s.hi),
   };
@@ -1127,8 +1130,23 @@ export const BUTLER_HINTS = Object.freeze([
   { id: 'fiber_arts', when: (c) => !c.fiberArts, text: 'String, sirmadam, is not to be sniffed at. Very useful, and you can spin it yourself out of fiber. My left arm is feeling a little loose, perhaps, if you learned Fiber Arts, you might one day fix it for me?' },
   { id: 'high_class_hoe', when: (c) => c.hasHoe && !c.hasHighClassHoe, text: "Have you considered trading that common Hoe for something more refined? Top players prefer employing the services of a High-Class Hoe. You can't just pick them up at any old Street Spirit, though, you'll need to ask around. Oh DO get a High Class Hoe, I shall be the envy of all the butlers!" },
   { id: 'near_level', when: (c) => c.nearLevel != null, text: (c) => `Goodness Gracious, madamsir! Have you noticed that you're only about ${c.nearLevel.xp.toLocaleString('en-US')} iMG away from Level ${c.nearLevel.next}?!? Oh to be the butler of a Level ${c.nearLevel.next} Glitch! I will be the toast of the buttling community! I cannot wait!` },
+  // butler_hints.js 286-324: a buddy's Ur-day (js/ur-birthday.js buddyOnUrDay; online, from the site's buddy list).
+  { id: 'buddy_birthday', when: (c) => Boolean(c.buddyBirthday), text: (c) => buddyBirthdayHint(c.buddyBirthday?.name || 'a friend', c.buddyBirthday?.age || 1) },
   { id: 'sdb', when: (c) => (c.hasTower && !c.sdbPlaced) || (!c.hasTower && c.level > 10 && !c.sdbPlaced), text: (c) => `Speaking as a butler (and qualified neatfreak), I can highly recommend Storage Display Boxes. They're very handy for storing a lot of the same thing, and you can use them to sell things too. ${c.sdbOwned ? 'It looks like you have one already. Why don\'t you give it a try?' : 'You can make them, or buy one in auction.'}` },
 ].map((h) => Object.freeze(h)));
+
+/**
+ * doConvo (items/include/butler_convos.js 5-27): on the owner's Ur-day, once a game day, the age to wish
+ * them a happy one for (and the day is marked), else 0. `imagined`: when the character was made.
+ */
+export function butlerBirthday(state, imagined, now = Date.now()) {
+  const day = getGameDayKey(now);
+  if (state.birthdayDay === day) return 0;
+  const age = urBirthdayAge(imagined, now);
+  if (!age) return 0;
+  state.birthdayDay = day;
+  return age;
+}
 
 /** giveHint's interval for this level. */
 export function hintInterval(level) {

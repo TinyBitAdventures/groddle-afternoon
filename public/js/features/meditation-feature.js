@@ -54,11 +54,13 @@ import {
   FOCUS_POCUS_FLAG,
   FOCUS_POCUS_NEED,
   FOCUS_POCUS_QUEST,
+  MEDITATION_DAILY_LIMIT,
   MEDITATION_TEXT,
   ORB_CLASS,
   ORB_ITEM,
   ORB_TOOL_SHEET,
   bestFocusGain,
+  dailyEnergyLimit,
   endLevitation,
   finishMeditation,
   focusPocusHint,
@@ -102,7 +104,7 @@ import {
   radiatorLine,
 } from '../radiance-mp.js?v=b3137af4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f6a8ed75';
-import { readVisitScene } from '../neighbours-mp.js?v=7d67b4e0';
+import { readVisitScene } from '../neighbours-mp.js?v=c0c4257b';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);
@@ -991,6 +993,16 @@ export const meditationFeature = {
   onStreetEnter(street, engine) {
     demoSetup(engine);
     publish(engine, true);
+  },
+
+  /**
+   * The clock window's meditation row (js/daily-limits.js; DateTimeDialog.as 250-257): the energy
+   * gained by meditation this game day (inc_stats.js meditation_today), its top (get_meditation_bonus
+   * x the tank) and whether that top applies (MEDITATION_DAILY_LIMIT: gone since 2012-10-31).
+   */
+  meditationToday(engine) {
+    const day = rollMeditationDay(state, dayKey());
+    return { value: Math.floor(day.energyToday), max: dailyEnergyLimit(tankOf(engine), upgrades(engine)), limited: MEDITATION_DAILY_LIMIT };
   },
 
   /** A quest offer would break the meditation; wait until it ends. */

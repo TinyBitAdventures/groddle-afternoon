@@ -7952,6 +7952,42 @@
    "ruling": "Austin 2026-11-29",
    "rows": [],
    "noCompare": "a rule for when bubbles show, no picture of its own (same art as the mouse bubble)"
+  },
+  {
+   "id": "daily-limits-meditation-no-limit",
+   "title": "The clock window's meditation row says the energy gained today by meditation and that there is no daily limit, with no bar to fill",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/daily-limits.js",
+     "symbol": "dailyLimitRows"
+    }
+   ],
+   "why": "Glitch's clock dialog drew a meditation bar against the meditation top (DateTimeDialog.as 250-257, meditation_today) only while its max was above 0. The top was taken out on 2012-10-31 (@glitchlog), and js/meditation.js MEDITATION_DAILY_LIMIT is false, so a remaining count would be untrue. The row keeps the source's count line and says in our words that there is no daily limit.",
+   "rows": []
+  },
+  {
+   "id": "chat-game-links-rules",
+   "title": "Chat links to items and places: named by the game's own catalog, tips saying what a click does, an item link opening its Encyclopedia page where no Get Info window answers, and never made in an IM",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/chat-links.js",
+     "symbol": "GAME_LINK_TIPS"
+    },
+    {
+     "file": "public/js/features/chat-game-links-feature.js",
+     "symbol": "followChatLink"
+    },
+    {
+     "file": "public/js/features/chat-game-links-feature.js",
+     "symbol": "showingIm"
+    }
+   ],
+   "why": "Glitch drew a client link with the label the line carried (RightSideManager.as parseClientLink 1349-1376) and a click on an item link opened its Get Info (TSLinkedTextField.as 88-91). Here the label drawn is the game's own name for the item or street, so a forged label cannot pass one thing off as another; the links carry tips ('Get info', 'Show on the map'); an item link opens its Encyclopedia page until a Get Info window answers showItemInfo; and links are never made in an IM (Austin's brief: IMs are not ours to read), though a line that holds one draws it.",
+   "rows": []
   }
  ]
 }

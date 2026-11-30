@@ -993,6 +993,10 @@
   --c-classic-bar-bottom: #95b101;
   --c-classic-bar-tip-top: #9db52e;
   --c-classic-bar-tip-bottom: #879f08;
+  /* The clock window's daily limit bars (js/daily-limits.js): DailyProgress.as 31 setFrameColors(0xc3cace, 0xaab0b3)
+     over ProgressBar's green bar; its rule under each holder (DateTimeDialog.as 87-88). */
+  --c-classic-daily-frame-top: #c3cace;
+  --c-classic-daily-frame: #aab0b3;
   --c-classic-plot-water-top: #47a7bd;
   --c-classic-plot-water-bottom: #218ea6;
   --c-classic-plot-water-tip-top: #4195a9;

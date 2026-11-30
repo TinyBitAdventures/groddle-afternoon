@@ -15,6 +15,7 @@
  *
  * QA: ?autostart=1&questoffer=off&calendaropen=1 opens it; &calendaryear=<n> shows Ur year n.
  * Canvas: calendarOpen (0 | 1), calendarYear, calendarEvents (ids on now and coming), calendarFeat.
+ * Solo the window starts with the clock window's daily limit bars (js/daily-limits.js, [data-daily-limits]).
  */
 
 import { DAY_NAMES, dametimeParts } from '../game-day.js?v=72598839';
@@ -33,6 +34,7 @@ import {
   urHolidaysOn,
   urYear,
 } from '../calendar.js?v=944df828';
+import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 
 export const CALENDAR_FEATURE_ID = 'calendar';
 export const CALENDAR_EVENT = 'groddle:calendar';
@@ -87,6 +89,9 @@ let shownYear = null;
 let clockBound = false;
 let listening = false;
 let lastData = '';
+/** The clock window's daily limit bars (js/daily-limits.js), solo, where the clock opens this window. */
+let limits = null;
+let limitsEngine = null;
 
 function now() {
   return Date.now();
@@ -157,6 +162,14 @@ function render(engine, t) {
   close.setAttribute('aria-label', CALENDAR_TEXT.close);
   close.addEventListener('click', () => closeCalendar(engine));
   parts.push(close, el('h2', '', CALENDAR_TEXT.title), el('p', 'cal-now', CALENDAR_TEXT.now(dametimeParts(t))));
+  // DateTimeDialog.as 76-105, 240-258: solo the clock opens this window, so its daily limit bars are here
+  // (online they are on the clock's own window, the hi sign board).
+  if (engine?.mode !== 'multiplayer') {
+    limitsEngine = engine || engineRef;
+    if (!limits) limits = mountDailyLimits(document, () => dailyLimitRowsFor(limitsEngine));
+    else limits.refresh();
+    parts.push(limits);
+  }
 
   // On now and coming up: the events, soonest first.
   const on = events.filter((r) => r.on);
@@ -349,6 +362,11 @@ export const calendarFeature = {
     engineRef = engine;
     listen();
     bindClock(engine);
+  },
+
+  /** The bars follow the quoins grabbed while the window is open. */
+  onTick(_dtMs, _now, engine) {
+    if (limits && box && !box.hidden && engine?.mode !== 'multiplayer') limits.tick(performance.now());
   },
 
   onStreetEnter(_street, engine) {

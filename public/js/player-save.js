@@ -192,6 +192,9 @@ export function normalizePlayerSnapshot(seed = {}, fallback = PLAYER_DEFAULTS) {
     ...(source.recipeXpToday && typeof source.recipeXpToday.day === 'string'
       ? { recipeXpToday: { day: source.recipeXpToday.day, recipes: Object.fromEntries(Object.entries(cleanScalarRecord(source.recipeXpToday.recipes)).filter(([, v]) => typeof v === 'number' && v >= 0)) } }
       : {}),
+    // When this character was first played (pc.ts, GSJS common.js isBirthday): its Ur-day (js/ur-birthday.js).
+    ...(source.imaginedAt != null && Number.isFinite(Number(source.imaginedAt)) && Number(source.imaginedAt) > 0
+      ? { imaginedAt: Math.floor(Number(source.imaginedAt)) } : {}),
     // Seconds played in all (player.js getTimePlayed), for the New Day screen's hour (game.js notePlayedTime).
     ...(source.playedSeconds != null && Number.isFinite(Number(source.playedSeconds))
       ? { playedSeconds: clamp(Math.round(Number(source.playedSeconds) * 10) / 10, 0, 1e9) } : {}),

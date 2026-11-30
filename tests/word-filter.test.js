@@ -32,14 +32,14 @@ import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=c6afe3da';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { nameCubimal } from '../public/js/cubimals.js?v=b83d6145';
-import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=73331abb';
+import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=8aebae35';
 import { cleanTowerName } from '../public/js/home-tower.js?v=7940abfd';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=071203fc';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=40209326';
 import { teachPhrase } from '../public/js/seasons.js?v=5d8f545a';
 import { cleanCaption } from '../public/js/snaps.js?v=b5be8bff';
 import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=4f4c996d';
-import { groupNameProblem } from '../public/js/groups.js?v=a38b67b4';
+import { groupNameProblem } from '../public/js/groups.js?v=fa289156';
 import { characterNameProblem } from '../public/js/account-forms.js?v=683e1475';
 import { HAS_PHP, PHP } from './php.js';
 

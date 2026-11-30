@@ -38,6 +38,10 @@
  *    attacking a street (the rook feature's rookAttacksUnderWay), the owner
  *    above level 4 who comes near hears where, once an attack (js/butler.js
  *    rookAlert).
+ *  - Ur-days (js/ur-birthday.js, butler_convos.js doConvo): on its owner's
+ *    Ur-day the owner who comes near hears happyBirthday0-2 a line at a time
+ *    (once a game day, st.birthdayDay), before any hint; online its hints also
+ *    name a buddy whose Ur-day it is (the buddies feature's buddyUrDays).
  *  - Hi signs (butler_emotes.js): its sign is saved here (st.hi); the far
  *    hit box calls hiHooks.far and butlerApi.hi* serve
  *    js/features/hi-signs-feature.js, which runs the flow.
@@ -54,6 +58,7 @@
  *   &butlerautoplay=greet|parcel|parceldone|rename|look|customize|discard|
  *                   offer|offeraccept|box|talk|joke|dance|
  *                   hint|rook (G799: the Rook alert, an attack under way needed)|tower|gift|visitors|mailbox|
+ *                   birthday (the Ur-day wishes now: &butlerborn=<ms when made>, else today a game year ago)|
  *                   turn (back to you, then lookAtPlayer: turnBack, turnFront)|
  *                   walk (220 px right on walk4 and back)
  *   &butlerhint=<id>     the next hint is that one, if its conditions hold
@@ -73,7 +78,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=5568b5eb';
-import { homesFeature } from './homes-feature.js?v=61ef1613';
+import { homesFeature } from './homes-feature.js?v=8d1c3539';
 import { towerApi } from './home-tower-feature.js?v=7dd41f98';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
@@ -105,6 +110,7 @@ import {
   BUTLER_TEACH,
   afterGreetingForOwner,
   boxDue,
+  butlerBirthday,
   butlerCounts,
   butlerInfoText,
   butlerName,
@@ -144,12 +150,13 @@ import {
   takeVisitorDelivery,
   teachButler,
   visitorsReport,
-} from '../butler.js?v=73331abb';
+} from '../butler.js?v=8aebae35';
+import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-birthday.js?v=7cab3889';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=b2cdb7c6';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=f3234363';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=3b4b3322';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=42dab115';
 import { standOnFeet } from '../sprite-feet.js?v=f6a8ed75';
@@ -938,7 +945,38 @@ export function ownerHintCtx(engine) {
     usedTowerCommand: engine.query?.('usedCommand', 'tower') === true,
     houseVisits: homesFeature.houseVisits?.() || 0,
     towerVisits: towerApi.visits?.() || 0,
+    // butler_hints.js 286-306: a buddy whose Ur-day it is (online; the site's buddy list).
+    buddyBirthday: buddyOnUrDay(engine.query?.('buddyUrDays', engine) || [], now()),
   };
+}
+
+/** When the owner's character was made: the site's day online (Player::describe imagined), else the save's. */
+export function ownerImagined(engine) {
+  const site = engine?.mode === 'multiplayer' ? whenMs(globalThis.GRODDLE_MP_BOOT?.player?.imagined) : 0;
+  return site || whenMs(engine?.pc?.imaginedAt);
+}
+
+/**
+ * doConvo (butler_convos.js 5-40, continueConvo 49-66): on the owner's Ur-day, once a game day,
+ * happyBirthday0-2 one at a time, each with its button ("Thanks!", "Wow!", "You're forgiven.").
+ */
+function maybeBirthday(engine, imagined = ownerImagined(engine)) {
+  const age = butlerBirthday(st, imagined, now());
+  if (!age) return false;
+  engine.save?.();
+  birthdayStep(engine, age, 0);
+  engine.setData?.('butlerBirthday', `${age}:${st.birthdayDay}`);
+  return true;
+}
+
+function birthdayStep(engine, age, step) {
+  if (reactionAllowedLoose()) oneOff(engine, 'talk');
+  openDialog(engine, {
+    key: `birthday:${step}`,
+    text: BIRTHDAY_LINES[step](age),
+    choices: [{ value: 'ok', txt: BIRTHDAY_REPLIES[step], primary: true }],
+    onChoice: () => (step + 1 < BIRTHDAY_LINES.length ? birthdayStep(engine, age, step + 1) : closeDialog(engine)),
+  });
 }
 
 function maybeHint(engine, force = false) {
@@ -1058,8 +1096,9 @@ function secondTick(engine, t) {
     }
     // Not while greeting (onPlayerCollision skips hints in the greeting state).
     // giveHint: a Rook out comes first (rook_interval 5 min), else the hint when one is due.
-    if (!st.hintsOff && st.introDone && !rt.greeting && t - (rt.greetedAt || 0) > 12_000) {
-      if (!maybeRookAlert(engine)) maybeHint(engine);
+    // doConvo first (the Ur-day wishes, even with hints muffled: bag_butler.js 4032-4040), then giveHint.
+    if (st.introDone && !rt.greeting && t - (rt.greetedAt || 0) > 12_000) {
+      if (!maybeBirthday(engine) && !st.hintsOff && !maybeRookAlert(engine)) maybeHint(engine);
     }
   }
   // onPlayerLeavingCollisionArea (4382-4430): leaving "near", look at the player; leaving
@@ -2221,6 +2260,13 @@ function autoplayStep(engine) {
     case 'hint':
       maybeHint(engine, true);
       return done('hint', said());
+    case 'birthday': {
+      // A game year (308 game days) before today, or &butlerborn=<ms>: today is its Ur-day.
+      const born = Number(engine.param?.('butlerborn')) || Date.now() - 4_435_200_000;
+      st.birthdayDay = '';
+      maybeBirthday(engine, born);
+      return done('birthday', dialogOpen());
+    }
     case 'rook':
       // G799: the Rook alert now, whatever the clocks (an attack must be under way: &rookdemo=attack elsewhere).
       maybeRookAlert(engine, true);
