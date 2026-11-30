@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4461,
+  "commits": 4464,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Quarter lots and apartments cost currants, and selling one back pays 80%"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2896,16 +2901,6 @@
     "date": "2026-11-30",
     "kind": "new",
     "text": "Donate spare artifact pieces to the Archaeological Museum"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "Set the time of day and the weather for yourself on a community map"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "iPads and touch laptops get the phone's touch fixes"
    }
   ]
  },
