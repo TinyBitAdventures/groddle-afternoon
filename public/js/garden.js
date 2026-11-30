@@ -1154,6 +1154,23 @@ export function harvestLostBeds(gardens, keep) {
 }
 
 /**
+ * What one plot of an apartment balcony's garden gives back when the apartment is given up (ours;
+ * Glitch's pols_reset just reset a place's gardens, inc_pols.js 792-854): an unripe plot (seeds or
+ * shoots) its seed, one as planted; a ripe one what a plain hand harvest picks, with no skill
+ * (harvestPlot without Croppery I / Herbalism I: half, rounded; no Super Harvest). Never more than
+ * tending it would have given, so buying, planting and giving up grows nothing. { classTsid, count }
+ * or null.
+ */
+export function plotGivenBack(plot, gardenType = 'default') {
+  const seed = SEED_CATALOG[plot?.seed];
+  if (!seed) return null;
+  if (plot.state === 'seeds' || plot.state === 'shoots') return { classTsid: plot.seed, count: 1 };
+  if (plot.state !== 'crop' || !(seed.produces > 0)) return null;
+  const profile = gardenActionProfile(gardenType, 'harvest', []);
+  return { classTsid: seed.cropId, count: profile.halfHarvest ? Math.round(seed.produces / 2) : seed.produces };
+}
+
+/**
  * Report #252: a saved street bed laid out again at another size (the Herb Gardens beds moved into
  * their planter boxes: herb2 from four plots by two to a 3x4 box). New plots come in empty; a plot
  * past the new size goes only when it is bare (clean, nothing sown), and one holding anything keeps

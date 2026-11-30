@@ -44,10 +44,10 @@ const {
   removeCultivation,
 } = await import('../public/js/home-cultivation.js?v=021a2878');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
-const { homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=88805a9f');
-const { createGarden, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=14b97fb1');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=4343e892');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=9eddfde8');
+const { homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c2e7130e');
+const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=ea69be45');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=bac6953c');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=5bc9c460');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -262,8 +262,28 @@ describe("who tends the balcony's garden (one rule: neighbours-mp.js mayTendBalc
   });
 });
 
+describe('what a balcony plot gives back (garden.js plotGivenBack)', () => {
+  it('seeds or shoots: the seed, one as planted; ripe: a plain hand harvest (half, no skill); bare: nothing', () => {
+    const p = (state, seed) => ({ state, seed });
+    assert.deepEqual(plotGivenBack(p('seeds', 'seed_carrot')), { classTsid: 'seed_carrot', count: 1 });
+    assert.deepEqual(plotGivenBack(p('shoots', 'seed_carrot')), { classTsid: 'seed_carrot', count: 1 });
+    assert.deepEqual(plotGivenBack(p('crop', 'seed_carrot')), { classTsid: 'carrot', count: 7 }, '14 carrots a plot, 7 by hand without Croppery');
+    assert.deepEqual(plotGivenBack(p('crop', 'herb_seed_purple_flower'), 'herb'), { classTsid: 'purple_flower', count: 2 });
+    assert.equal(plotGivenBack(p('clean', null)), null);
+    assert.equal(plotGivenBack(p('dirty', null)), null);
+    // The same count harvestPlot gives a player with no garden skill.
+    const g = createGarden({ cols: 1, rows: 1 });
+    const plot = g.plots['1-1'];
+    sowPlot(plot, 'seed_carrot', Date.now());
+    plot.state = 'crop';
+    const inv = {};
+    harvestPlot(g, '1-1', inv, { energy: 100, mood: 50 }, { learned: [], rng: () => 0 });
+    assert.equal(inv.carrot, plotGivenBack({ state: 'crop', seed: 'seed_carrot' }).count);
+  });
+});
+
 describe('giving up the apartment: the balcony goes back to its 2 x 2 garden, what grew comes home', () => {
-  it('crops in the ground are picked into the Moving Box; the next apartment starts with a fresh garden', () => {
+  it('an unripe plot gives its seed back, a ripe one a plain hand harvest; the next apartment starts with a fresh garden', () => {
     mbMod._resetMovingBox();
     const eng = homeEngine();
     eng.query = (hook, ...args) => (hook === 'movingBoxPack' ? mbMod.movingBoxFeature.movingBoxPack(args[0], eng) : null);
@@ -278,7 +298,9 @@ describe('giving up the apartment: the balcony goes back to its 2 x 2 garden, wh
     assert.equal(out.plantings, 2, 'the garden and the Patch');
     const boxes = mbMod._movingBoxState().boxes;
     assert.equal(boxes.length, 1);
-    assert.deepEqual(boxes[0].items.map((i) => [i.classTsid, i.count]).sort(), [['onion', 12], ['spinach', 12]]);
+    // Never more than tending gives: the sown spinach comes back as its seed, the ripe onions as a hand
+    // harvest without Croppery (12 / 2), so buying, planting and giving up is no farm.
+    assert.deepEqual(boxes[0].items.map((i) => [i.classTsid, i.count]).sort(), [['onion', 6], ['seed_spinach', 1]]);
     // The balcony is the template's again (pols_reset): its one garden, empty, the next time.
     assert.equal(homesFeature._state().aptCult, null);
     assert.equal(homesFeature.save().apartment?.balcony, undefined);

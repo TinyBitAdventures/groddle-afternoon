@@ -191,7 +191,7 @@ import {
   trayFilters,
 } from '../ui/home-builder.js?v=3205fe83';
 import { RECIPE_CATALOG } from '../making.js?v=ee0054bd';
-import { SEED_CATALOG } from '../garden.js?v=14b97fb1';
+import { plotGivenBack } from '../garden.js?v=ea69be45';
 import {
   BALCONY_BED,
   createBackYardState,
@@ -242,7 +242,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=47e0b903';
+import { projectApi } from './street-jobs-feature.js?v=91a45f60';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=9a4d76b4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -9785,9 +9785,9 @@ function apartmentScene(engine) {
  * and the stacks left on its floor (RH_HOME_APT) go into a Moving Box that waits in your house
  * (features/moving-box-feature.js). Everything stays in the save, so the ledger counts it as before.
  * The balcony (BALCONY_BED) goes back to the template's 2 x 2 garden, as pols_reset reset a POL's
- * gardens and turned its trees back to Patches (inc_pols.js 792-854); what was growing in its gardens
- * (seeds, shoots and ripe crops) is picked into the same Moving Box at each seed's yield, as a street
- * bed laid out again loses no crop (garden.js harvestLostBeds), so no seed a player sowed is lost.
+ * gardens and turned its trees back to Patches (inc_pols.js 792-854); what was in its gardens goes into
+ * the same Moving Box as garden.js plotGivenBack says: an unripe plot its seed back, a ripe one a plain
+ * hand harvest (no skill bonus), so no seed a player sowed is lost and nothing grows by giving up.
  * A tree grown in a balcony Patch and the iMG its cultivations cost are not given back (Glitch kept
  * neither; a call for Austin, 2026-11-30).
  * Returns { pieces, items, plantings } moved (zeros when nothing was there).
@@ -9800,9 +9800,8 @@ export function apartmentGiveBack(engine, { where = '' } = {}) {
     const grown = {};
     for (const garden of Object.values(aptCult.gardens || {})) {
       for (const plot of Object.values(garden?.plots || {})) {
-        const seed = SEED_CATALOG[plot?.seed];
-        if (!seed || !['seeds', 'shoots', 'crop'].includes(plot.state) || !(seed.produces > 0)) continue;
-        grown[seed.cropId] = (grown[seed.cropId] || 0) + seed.produces;
+        const back = plotGivenBack(plot, garden?.gardenType);
+        if (back) grown[back.classTsid] = (grown[back.classTsid] || 0) + back.count;
       }
     }
     for (const [cls, n] of Object.entries(grown)) stacks.push({ classTsid: cls, count: n });

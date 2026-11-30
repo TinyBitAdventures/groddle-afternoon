@@ -8585,9 +8585,13 @@
     {
      "file": "public/js/apartment.js",
      "symbol": "APARTMENT_ROOM_TEXT.givenBack"
+    },
+    {
+     "file": "public/js/garden.js",
+     "symbol": "plotGivenBack"
     }
    ],
-   "why": "Glitch's Apt Suite balcony held one 2 x 2 garden on its dirt (items/garden_new.js 44 style apartment_2, 198 columns in twos; the 2011 render's 4 plots), tended as any garden, by the owner or a key-holder (main.js doGardenAction 6513-6518); its apartments had no Cultivate. Kept Glitch's: that garden, drawn in Tiny Speck's apartment_2 bed, in the bed from the start, tended, worn and restored as a yard's; pols_reset's give-up (inc_pols.js 792-854: gardens reset, trees back to Patches). Ours: the bed's two fixed spots (guessed on the art's dirt) take what the yard's Cultivate offers that fits a small bed (a Patch, to grow a tree in, or a small crop or herb garden) at the yard's prices and level gates, with Remove and Nudge between the spots and no Expand; on giving the apartment up, what was growing in its gardens is picked into the Moving Box (as harvestLostBeds), the balcony back to its one garden; a visitor let in sees the balcony as the owner keeps it; the owner and a holder of the apartment's key tend it (mayTendBalcony = mayOpenApartment, the site's HomeTending yard \"balcony\"), a visitor let in by a knock only looks.",
+   "why": "Glitch's Apt Suite balcony held one 2 x 2 garden on its dirt (items/garden_new.js 44 style apartment_2, 198 columns in twos; the 2011 render's 4 plots), tended as any garden, by the owner or a key-holder (main.js doGardenAction 6513-6518); its apartments had no Cultivate. Kept Glitch's: that garden, drawn in Tiny Speck's apartment_2 bed, in the bed from the start, tended, worn and restored as a yard's; pols_reset's give-up (inc_pols.js 792-854: gardens reset, trees back to Patches). Ours: the bed's two fixed spots (guessed on the art's dirt) take what the yard's Cultivate offers that fits a small bed (a Patch, to grow a tree in, or a small crop or herb garden) at the yard's prices and level gates, with Remove and Nudge between the spots and no Expand; on giving the apartment up, its gardens go into the Moving Box as plotGivenBack says (an unripe plot its seed back, a ripe one a plain hand harvest with no skill bonus, so giving up grows nothing), a Patch's seedling or tree is lost, the balcony back to its one garden; a visitor let in sees the balcony as the owner keeps it; the owner and a holder of the apartment's key tend it (mayTendBalcony = mayOpenApartment, the site's HomeTending yard \"balcony\"), a visitor let in by a knock only looks.",
    "ruling": "Austin 2026-11-30: \"Can we allow for a garden/tree and etc placements on the outside of the apartment?\": the balcony's garden as Glitch, and placements beyond it as an invention (ours beyond Glitch)",
    "noCompare": "Tiny Speck's own garden beds, Patch and cultivation art; nothing new was drawn.",
    "rows": [
