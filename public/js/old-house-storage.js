@@ -47,7 +47,7 @@
  *   packs a Moving Box yet: packMovingBox and unpackMovingBox are here for when a move does.
  */
 
-import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=64ba8fee';
+import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=93264939';
 import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=8a59296d';
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=9b699005';
 

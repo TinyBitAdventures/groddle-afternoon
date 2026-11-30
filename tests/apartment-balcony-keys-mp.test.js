@@ -29,8 +29,8 @@ const docBefore = globalThis.document;
 const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=45bfc90d');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=d12ed1fd');
+const nmp = await import('../public/js/neighbours-mp.js?v=5ff92bd7');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=d7ea0281');
 const { createBalconyState } = await import('../public/js/home-cultivation.js?v=515a52cd');
 const { createGarden } = await import('../public/js/garden.js?v=ea69be45');
 const { visitGardenPlots } = await import('../public/js/home-live.js?v=c3741080');

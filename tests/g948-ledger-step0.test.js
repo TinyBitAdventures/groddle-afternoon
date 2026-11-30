@@ -15,9 +15,9 @@ import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=fea4661d';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=b5be8bff';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=7f32e92c';
-import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=66beb8af';
-import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=3165c46e';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=09dae06a';
+import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=0435790e';
+import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=66621d86';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=93ef4243';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=b319d4e9';
 import { HAS_PHP, PHP } from './php.js';

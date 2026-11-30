@@ -11,9 +11,17 @@
  * tools/furniture-upgrades/render.py --base measures the 2012 pieces (tools/old-house-storage/feet.py:
  * frame 1 at zoom 1, trimmed): how far the art's bottom sits above the SWF stage's bottom centre, the
  * point the original stood a piece by (LocationItemstackView.as _positionViewDO 853-854). The trimmed
- * art loses that point, so js/home-decor.js restY stands a cabinet `foot` under its plat line, as it
- * does every 2012 piece (report: an OK cabinet looked like it floated). The measurements are kept in
- * feet.json beside this file (with each SWF's hash), so --check needs no Java.
+ * art loses that point, so js/home-decor.js restY stands a piece `foot` under its plat line, as it
+ * does every 2012 piece. The measurements are kept in feet.json beside this file (with each SWF's
+ * hash), so --check needs no Java. The trophy cases take theirs.
+ *
+ * The cabinets stand by the 2012 Cabinet's foot instead (ours, Austin 2026-11-30, inventions
+ * old-cabinet-foot): read from bag_furniture_cabinet's art in js/homes-catalog.js (its base SWF's
+ * foot, tools/furniture-upgrades/base.json), so the two stay one number. Their own SWFs measure 0 to
+ * 6 (art.swfFoot): drawn for the 2011 houses, they stood their art's bottom on their point, and
+ * Glitch never put one on a 2012 house's bookshelf line, where that bottom sat on the wall's base and
+ * the cabinet looked like it floated (global chat 2026-11-30). By the 2012 Cabinet's foot an old
+ * cabinet stands against the wall where a 2012 Cabinet does.
  *
  *   node tools/old-house-storage/build.mjs           measure the feet, write the module and the art
  *   node tools/old-house-storage/build.mjs --check   exit 1 when the module or feet.json is stale
@@ -36,6 +44,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadItem } from '../../build-recipes.mjs';
+import { FURNITURE_CATALOG } from '../../public/js/homes-catalog.js?v=9b699005';
 import { encodeLosslessWebp } from '../webp-lossless.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -129,6 +138,9 @@ export function buildOldHouseStorage({ art = false, measureSwfs = false } = {}) 
   const { feet, problems } = readFeet(sizes);
   if (problems.length) throw new Error(`feet.json: ${problems.join('; ')} (node tools/old-house-storage/build.mjs measures them again)`);
   const piece = (cls) => ({ ...sizes[cls], foot: feet[cls].foot });
+  // Ours (Austin 2026-11-30, inventions old-cabinet-foot): the cabinets stand by the 2012 Cabinet's foot.
+  const cabinetFoot = Number(FURNITURE_CATALOG.bag_furniture_cabinet?.art?.foot);
+  if (!Number.isFinite(cabinetFoot)) throw new Error('the 2012 Cabinet (bag_furniture_cabinet) has no foot in js/homes-catalog.js');
   const cases = {};
   for (const cls of CASES) {
     const row = need(cls);
@@ -151,7 +163,7 @@ export function buildOldHouseStorage({ art = false, measureSwfs = false } = {}) 
       cols: Number(row.classProps.width),
       rows: Number(row.classProps.height),
       rowsDisplay: Number(row.classProps.rows_display),
-      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h, foot },
+      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h, foot: cabinetFoot, swfFoot: foot },
     };
   }
   const sdbRow = need('bag_sdb');
@@ -171,15 +183,19 @@ export function oldHouseStorageModule(data) {
 
 /**
  * items/bag_trophycase_*.js: label, classProps width x height (the slots it shows) and its art. art.foot
- * (here and on the cabinets) is how far the art's bottom sits above its SWF stage's bottom centre,
- * the point Glitch stood a piece by (tools/old-house-storage/feet.json).
+ * is how far the art's bottom sits above its SWF stage's bottom centre, the point Glitch stood a
+ * piece by (tools/old-house-storage/feet.json).
  */
 export const OLD_TROPHY_CASES = Object.freeze(${j(data.cases)});
 
 /** bag_trophycase_base verbs.open trophy_start: the Private Trophy Storage's grid. */
 export const PRIVATE_TROPHY_GRID = Object.freeze({ cols: 7, rows: 10 });
 
-/** items/bag_cabinet_*.js: label, classProps style, width (cols), height (rows), rows_display, and its art. */
+/**
+ * items/bag_cabinet_*.js: label, classProps style, width (cols), height (rows), rows_display, and its
+ * art. art.foot is the 2012 Cabinet's (ours, Austin 2026-11-30: they stand against the wall where it
+ * does); art.swfFoot is the cabinet's own SWF's (feet.json).
+ */
 export const OLD_CABINETS = Object.freeze(${j(data.cabinets)});
 
 /** items/bag_sdb.js. */

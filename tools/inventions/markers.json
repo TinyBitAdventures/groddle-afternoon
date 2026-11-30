@@ -2046,7 +2046,13 @@
     "stand-in: x 1640, with the street JSON of 51a268aa9d^ (the stand-ins)": "made-maps"
   },
   "tools/old-house-storage/build.mjs": {
-    "invented: * (inventions:": "old-sdb-art"
+    "glitch-had-none: * Glitch never put one on a 2012 house's bookshelf line, where": "old-cabinet-foot",
+    "invented: * (inventions:": "old-sdb-art",
+    "invented: // Ours (Austin 2026-11-30, inventions old-cabinet-foot): the cabinets stand by the": "old-cabinet-foot",
+    "invented: Cabinet's foot instead (ours, Austin 2026-11-30, inventions": "old-cabinet-foot",
+    "ours: * art. art.foot is the 2012 Cabinet's (ours, Austin 2026-11-30: they stand against the wall": "old-cabinet-foot",
+    "ours: // Ours (Austin 2026-11-30, inventions": "old-cabinet-foot",
+    "ours: stand by the 2012 Cabinet's foot instead (ours, Austin 2026-11-30,": "old-cabinet-foot"
   },
   "tools/overlay-art/build.mjs": {
     "stand-in: // G251: the hand-drawn stand-ins swapped for the real": "hand-drawn-overlays"

@@ -21,7 +21,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_MACHINE_TEXT } from '../public/js/home-machines.js?v=65fe44e8';
+import { HOME_MACHINE_TEXT } from '../public/js/home-machines.js?v=f05a830f';
 import { STAND_MARK_SIZE, drawStandMark, standMarkStyle } from '../public/js/home-stack-marks.js?v=67b44287';
 import { Display, fakePixi } from './fake-scene.js';
 
