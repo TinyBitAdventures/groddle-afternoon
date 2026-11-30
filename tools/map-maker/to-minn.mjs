@@ -109,7 +109,7 @@ export function makerContent() {
       limits(),
     ]),
     band('agents', true, 'Build with an AI agent', [
-      p('section-lead', 'Testers can turn on Agent access in the map maker and get a key for their AI agent. The agent then builds in your maps through the same routes you use: lays out streets, uploads pictures made with an image generator, checks the map and gives you a link to play it.'),
+      p('section-lead', 'The map maker is open to every player whose reports have helped the game: send a report from the game, and once it leads to a change, you’re in. Then turn on Agent access in the map maker and get a key for your AI agent. The agent builds in your maps through the same routes you use: lays out streets, uploads pictures made with an image generator, checks the map and gives you a link to play it.'),
       points('maker-points', [
         ['One guide tells the agent everything.', 'Point it at <a href="/maps/agents/">the guide for AI agents</a>: what a map is made of, every route with an example, the art rules, and a worked loop from an empty map to a play link.'],
         ['It works for you, on your maps.', 'A key reaches only your own maps, with the same limits and rules as the map maker. It can never share or publish anything; you do that yourself.'],

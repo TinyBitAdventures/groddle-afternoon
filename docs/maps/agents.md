@@ -4,7 +4,7 @@ This page is for an AI agent (or a person) building a community map for Groddle 
 
 Groddle Afternoon is a web game made from Tiny Speck's art, which they gave to the public domain (CC0). Players can make their own maps of streets in the map maker at `/maps/make/`. With a map key, an agent can do the same work over plain HTTP: make a map, lay out streets, upload its own pictures, check the map and hand back a link to play it.
 
-Community maps are with a few testers for now. A key works only while its player is on the tester list and the map maker is on. Nothing you make is public: a map is the player's own until they share it with the other testers in the map maker.
+The map maker is open to every player whose reports have helped the game, plus a few players on a tester list. A key works only while its player can use the map maker and the map maker is on. Nothing you make is public: a map is the player's own until they share it in the map maker, and shared maps are listed at `/maps/`, where anyone can see them and vote.
 
 Two ways to work, used side by side on this page:
 
