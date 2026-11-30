@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4417,
+  "commits": 4422,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "A one-time hint for Tower owners that visitors can pick up what is left on the floor"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Tower floors show the floor above, and a dark ceiling over the top floor, not sky"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2919,6 +2929,6 @@
    }
   ]
  },
- "tests": 1658,
+ "tests": 1660,
  "generatedAt": "2026-11-30"
 }
