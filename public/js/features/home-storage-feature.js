@@ -48,7 +48,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
 import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b48641b8';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
-import { textureFromUrl } from '../textures.js?v=645f0344';
+import { onLoaded, textureFromUrl } from '../textures.js?v=645f0344';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
@@ -394,7 +394,7 @@ function drawCaseTrophies(engine, row, x, y, w, h) {
       spr.height = Math.round(th * k);
     };
     fit();
-    spr.texture?.source?.once?.('update', fit);
+    onLoaded(spr.texture, fit);
     spr.x = Math.round(x + dx);
     spr.y = Math.round(y - h + footBelowTop - CASE_ICON / 2);
     spr.zIndex = 40;
@@ -622,7 +622,7 @@ function openTrophyCase(engine, uid) {
   win = { kind: 'trophycase', uid: row.id, owner: 0, cls: row.classTsid, handle: null };
   const handle = openTrophyCaseWindow({
     title: pieceLabel(row, furnitureDef(row.classTsid)?.label) || furnitureDef(row.classTsid)?.label || 'Trophy Case',
-    art: furnitureDef(row.classTsid)?.art?.path || '',
+    art: pieceArt(row.classTsid, row.upgradeId)?.path || '',
     ...state(),
     item: caseView,
     text: OLD_STORAGE_TEXT,

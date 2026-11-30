@@ -38,6 +38,8 @@ function sources(dir = root) {
 const NOT_STACKS = {
   'js/ui/reports-sheet.js': 'pictures dropped from the desktop onto a report',
   'js/builder/editor.js': "the level builder's art picker onto its canvas",
+  // G683 (sys-trophy): TrophyCaseDialog.as moves a case's own trophies inside its window (its own drag type), never a pack stack.
+  'js/ui/storage-windows.js': "a trophy case's trophies moved between its shelf and its private storage",
 };
 
 describe('one registry (R9, G967)', () => {

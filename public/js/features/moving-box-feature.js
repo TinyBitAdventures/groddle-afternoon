@@ -27,6 +27,7 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { INTERIOR } from '../home-decor.js?v=b48641b8';
 import { textureFromUrl } from '../textures.js?v=645f0344';
+import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 import { homesFeature } from './homes-feature.js?v=26a4abee';
 import {
   MOVING_BOX,
@@ -109,7 +110,7 @@ function draw(engine) {
   for (const b of boxes) {
     const holder = new PIXI.Container();
     const spr = new PIXI.Sprite(textureFromUrl(ART.path));
-    spr.anchor.set(0.5, 1);
+    standOnFeet(spr, ART.path);
     spr.width = ART.w;
     spr.height = ART.h;
     holder.addChild(spr);
