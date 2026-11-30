@@ -29,7 +29,7 @@ import { normalizeParcelBox, stackCopy } from './butler.js?v=8aebae35';
 import { normalizeVisitGnomes } from './garden-gnome.js?v=cd0a4d73';
 import { normalizeVisitIcons } from './giant-icons.js?v=95a58cd3';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=e0d022b3';
-import { housePlace, isHousePlace } from './home-floors.js?v=66f88f7a';
+import { housePlace, isHousePlace } from './home-floors.js?v=3ba006fd';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=1ed9109b';
 
 /** The realtime server's street for a player's home street (homes.go). */
@@ -135,22 +135,24 @@ export const NEIGHBOURS_TEXT = Object.freeze({
  * doGardenAction 6513-6518 asks no key of a public garden): any visitor plants, waters, Guanos,
  * clears and picks it. The back yard's (the house) need a key.
  */
-export function mayTendYard(yard, key) {
+export function mayTendYard(yard, key, aptKey = false) {
+  // The apartment balcony's gardens: the apartment's key alone (mayTendBalcony; keys are per place).
+  if (yard === 'balcony') return aptKey === true;
   return key === true || yard === 'street';
 }
 
 /**
  * Who may tend the gardens on an apartment's balcony (home-cultivation.js BALCONY_BED). Glitch's: the
  * owner or a key-holder (garden_new.js tend; main.js doGardenAction 6513-6518 asks the place's key,
- * acl_keys_player_has_key, of a garden that is not public). The remake keeps a visitor's garden acts
- * only for the home street and the back yard (the site's HomeTending yard 'street' | 'back'), so today
- * the owner alone: a visitor let in, or holding the house's key, sees "That belongs to <name>." This is
- * the one place to switch once apartment keys (and the site keeping a balcony act) arrive.
- * `viewer` and `owner` are player ids; `letIn` is a knock answered at the apartment's door.
+ * acl_keys_player_has_key, of a garden that is not public). Keys are per place (apartment keys,
+ * 2026-11-30): the apartment's key tends it (mayOpenApartment, the site's HomeTending yard "balcony"),
+ * the house's does not, and a visitor let in by a knock only looks ("That belongs to <name>.").
+ * `viewer` and `owner` are player ids; `aptKey` the visit's apartment key (Neighbours::visit aptKey);
+ * `letIn` (a knock answered at the apartment's door) opens no garden.
  */
-export function mayTendBalcony(viewer, owner, { letIn = false } = {}) {
+export function mayTendBalcony(viewer, owner, { aptKey = false, letIn = false } = {}) {
   void letIn;
-  return viewer != null && viewer === owner;
+  return mayOpenApartment({ me: viewer, owner, aptKey });
 }
 
 /** include/garden.js 1045: pushEvent(plot, 0.0167 h, 'unlock'): the planter's minute on a ripe public crop. */

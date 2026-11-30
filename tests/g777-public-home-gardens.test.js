@@ -20,7 +20,7 @@ import {
   homePlotHeld,
   mayTendYard,
   normalizeTendActs,
-} from '../public/js/neighbours-mp.js?v=9eed471d';
+} from '../public/js/neighbours-mp.js?v=4343e892';
 import { LOCK_LINE } from '../public/js/shared-gardens.js?v=464472e5';
 import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=14b97fb1';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -138,7 +138,7 @@ describe('G777: the home street\'s gardens are public (game)', () => {
   it('lets visitors tend a home-street bed without a key, refuses the crop in its planter\'s minute', () => {
     const src = read('public/js/features/neighbours-mp-feature.js');
     assert.match(src, /if \(session\.mayTend\(\) \|\| session\.publicBed\(target\)\) return null;/);
-    assert.match(src, /if \(!mayTendYard\(bed\.yard, visit\.key\)\) continue;/);
+    assert.match(src, /if \(!mayTendYard\(bed\.yard, visit\.key, visit\.aptKey === true\)\) continue;/);
     assert.match(src, /verbRefusedNow\(target, verbId, engine\) \{\n\s+if \(verbId !== 'harvest'/);
     assert.match(src, /normalizeTendActs\(msg\.acts, msg\.from\)/);
     assert.doesNotMatch(src, /if \(!visit\?\.key \|\| !visit\.beds\.size/);

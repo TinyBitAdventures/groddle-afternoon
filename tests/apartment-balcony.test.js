@@ -44,10 +44,10 @@ const {
   removeCultivation,
 } = await import('../public/js/home-cultivation.js?v=021a2878');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
-const { homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1637c633');
+const { homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=88805a9f');
 const { createGarden, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=14b97fb1');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=9eed471d');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=c871bf97');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=4343e892');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=9eddfde8');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -244,19 +244,21 @@ describe('the balcony in your apartment (homes-feature)', () => {
     assert.equal(eng.gardens.length, 1);
     assert.equal(eng.gardens[0].opts.style, 'apartment_2');
     assert.equal(eng.gardens[0].opts.x, SPOT_A.x);
-    assert.equal(spots.gardens.length, 1, 'the garden is the owner\'s (neighbours-mp-feature: not the visitor\'s to tend)');
+    assert.equal(spots.gardens.length, 1, 'the garden, for the owner or the apartment\'s key-holder to tend (neighbours-mp-feature mapBeds)');
   });
 });
 
 describe("who tends the balcony's garden (one rule: neighbours-mp.js mayTendBalcony)", () => {
-  it('the owner; a visitor let in (or with the house key) is told it belongs to the owner, for now', () => {
+  it('the owner or the apartment\'s key-holder; a visitor let in only looks', () => {
     assert.equal(mayTendBalcony(7, 7), true);
+    assert.equal(mayTendBalcony(9, 7, { aptKey: true }), true);
     assert.equal(mayTendBalcony(9, 7, { letIn: true }), false);
     assert.equal(mayTendBalcony(null, 7), false);
-    // The visit's garden verbs ask that rule in the apartment, and nothing from a balcony bed goes to the site.
+    // The visit's garden verbs ask that rule in the apartment, and its beds go to the site as yard 'balcony'
+    // (tests/apartment-balcony-keys-mp.test.js drives a visit).
     const src = readFileSync(join(import.meta.dirname, '../public/js/features/neighbours-mp-feature.js'), 'utf8');
-    assert.match(src, /if \(session\.inApartment\(\)\) \{\n\s+if \(mayTendBalcony\(session\.me\(\), session\.ownerId\(\), \{ letIn: session\.letIn\(\) \}\)\) return null;/);
-    assert.match(src, /if \(room === 'apartment'\) return new Map\(\);/);
+    assert.match(src, /if \(session\.inApartment\(\)\) \{\n\s+if \(mayTendBalcony\(session\.me\(\), session\.ownerId\(\), \{ aptKey: session\.aptKey\(\), letIn: session\.letIn\(\) \}\)\) return null;/);
+    assert.match(src, /const yard = room === 'apartment' \? 'balcony'/);
   });
 });
 

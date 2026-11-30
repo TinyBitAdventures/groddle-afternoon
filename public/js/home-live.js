@@ -175,16 +175,16 @@ export function visitSceneKey(view) {
   };
   return stablePrint({
     home: view?.home || null,
-    homes: { ...homes, cult: strip(homes.cult), backYard: strip(homes.backYard) },
+    homes: { ...homes, cult: strip(homes.cult), backYard: strip(homes.backYard), ...(obj(homes.apartment) ? { apartment: { ...homes.apartment, balcony: strip(homes.apartment.balcony) } } : {}) },
     butler: view?.butler || null,
     gnomes: view?.gnomes || null,
     key: view?.key === true,
   });
 }
 
-/** The plots of a garden in a home view: yard 'street' (cult) or 'back' (backYard), by its id. */
+/** The plots of a garden in a home view: yard 'street' (cult), 'back' (backYard) or 'balcony' (apartment.balcony), by its id. */
 export function visitGardenPlots(view, yard, id) {
   const homes = obj(view?.homes) || {};
-  const st = yard === 'back' ? obj(homes.backYard) : obj(homes.cult);
+  const st = yard === 'balcony' ? obj(obj(homes.apartment)?.balcony) : yard === 'back' ? obj(homes.backYard) : obj(homes.cult);
   return obj(obj(st?.gardens)?.[id]?.plots);
 }
