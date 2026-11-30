@@ -78,7 +78,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=e07de448';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft } from '../drops-mp.js?v=52d35845';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=e0d022b3';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
 const TABLE_URL = 'assets/content/trade-items.json';
@@ -97,6 +97,8 @@ const SHIFT_AGAIN_MS = 1000;
 export { PLAY_HERE_STATES };
 
 let multiplayer = false;
+/** #831: the owner was told once that visitors can pick up what is left on their Tower floor (kept in the save). */
+let towerHintShown = false;
 
 function itemLabel(c, n = 1) {
   const meta = ITEM_CATALOG[c];
@@ -181,6 +183,8 @@ function createSession(engine, client) {
     engine.setData?.('dropEaten', lastEaten);
     engine.setData?.('dropPending', String(pending.filter((q) => !q.done).length));
     engine.setData?.('dropShift', shiftLast);
+    // #831: QA, whether this save was told the Tower floor hint.
+    engine.setData?.('dropTowerHint', towerHintShown ? '1' : '0');
   }
 
   /** The pack's view of what the drops shown take out of it ({ class: n }), or null. */
@@ -547,9 +551,20 @@ function createSession(engine, client) {
     const it = normalizeItem(msg.item);
     const joined = msg.into ? stacks.get(String(msg.into)) : null;
     apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q) });
+    towerHint();
     pendingChanged();
     pump();
   });
+
+  /** #831: the first stack the owner drops for everyone on their own Tower floor brings the hint, once a save. */
+  function towerHint() {
+    if (!towerHintDue(here(), towerHintShown)) return;
+    towerHintShown = true;
+    engine.toast?.(DROP_TEXT.towerHint, 7000);
+    engine.pushActivity?.(DROP_TEXT.towerHint);
+    engine.save?.();
+    publish();
+  }
 
   // G1327: the server's word on an un-expand's shift (drops_shift.go); the stacks moved come as ground_state.
   // Busy (one still waiting there): asked again shortly. Any other refusal leaves them where they were, as before.
@@ -1175,6 +1190,16 @@ export const dropsMpFeature = {
 
   init(engine) {
     multiplayer = engine?.mode === 'multiplayer';
+  },
+
+  /** #831: the Tower floor hint, told once per save (the character's, online). Solo keeps nothing here. */
+  save() {
+    return multiplayer && towerHintShown ? { towerHint: 1 } : undefined;
+  },
+
+  restore(slice, engine) {
+    multiplayer = engine?.mode === 'multiplayer';
+    towerHintShown = multiplayer && slice?.towerHint === 1;
   },
 
   onTick(dtMs, now, engine) {

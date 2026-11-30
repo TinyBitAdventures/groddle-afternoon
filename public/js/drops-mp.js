@@ -88,7 +88,23 @@ export const DROP_TEXT = Object.freeze({
   // The drop verb's tooltip on every item (e.g. items/apple.js:84): the pack's drop prompt when the
   // stack is dropped for everyone (on a street those never merge; a house floor's do: drops.go).
   prompt: 'Drop it on the ground.',
+  // #831, ours (Austin's ruling 2026-11-30): told once, the first time the owner drops something on
+  // their own Tower floor online (towerHintDue). Glitch had no such line; its rules stay (takeable.js
+  // 29-44: the first pickup wins on the floor). What stays the owner's alone there: a stack set on a
+  // shelf or table (house_lock, takeable.js 179-198; homes-feature's pack drag and Decoration Mode)
+  // and a cabinet's slots (visitors reach a Tower floor's boxes, never its cabinets: home-storage-feature).
+  towerHint: 'Visitors can pick up things left on your Tower floor. To keep them safe, put them in a cabinet or on a shelf or table.',
 });
+
+/**
+ * #831: whether the owner's Tower floor hint is due for a drop that just settled at place `p`
+ * (drops-mp-feature here(): { street, ownHome }) when `shown` says it was told already: only at
+ * your own home, only on a Tower floor (never the house, its back yard or the home street), once. PURE.
+ */
+export function towerHintDue(p, shown) {
+  if (shown || p?.ownHome !== true) return false;
+  return homePlaceOf(p.street)?.room === 'tower';
+}
 
 /**
  * drops.go allow (dropBurst 6, dropEvery 1 s, party.go bucket.take): every ground_drop and

@@ -345,10 +345,12 @@
     "stand-in: A plain drawn stand-in for a door deco with no recovered art: tone from": "drawn-door-stand-ins"
   },
   "public/js/drops-mp.js": {
+    "glitch-had-none: // their own Tower floor online (towerHintDue). Glitch had no such line; its rules stay": "tower-floor-pickup-hint",
     "ours: ${label}, so it came back to your pack.`, // ours": "remake-copy",
     "ours: 'Only the owner can set that down here.', // ours: Decoration Mode is the": "home-stack-marks",
     "ours: * Ours: a class the ledger does not carry (the trade": "ours-drops",
     "ours: * there. Ours there: a stack's x is kept from the house (the": "ours-drops",
+    "ours: // #831, ours (Austin's ruling 2026-11-30): told once, the": "tower-floor-pickup-hint",
     "ours: a moment, you are still moving something.', // ours, one move at a time": "ours-drops",
     "ours: by: (name) => `Dropped by ${name}`, // ours": "remake-copy",
     "ours: moment, you are still picking something up.', // ours, one pickup at a time": "home-stack-marks"

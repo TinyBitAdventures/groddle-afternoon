@@ -7913,6 +7913,25 @@
    "rows": []
   },
   {
+   "id": "tower-floor-pickup-hint",
+   "title": "The first time an owner drops something for everyone on their own Tower floor online, one line says visitors can pick it up and how to keep things safe (once per save)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/drops-mp.js",
+     "symbol": "towerHintDue"
+    },
+    {
+     "file": "public/js/features/drops-mp-feature.js",
+     "symbol": "towerHint"
+    }
+   ],
+   "why": "Report #831: a visitor picked up a Spice Rack the owner had left on their Tower floor, as Glitch's rules allow (items/include/takeable.js 29-44; house_lock, 179-198, kept only what stood on a furniture plat). Glitch had no such line; its rules stay.",
+   "ruling": "Austin 2026-11-30 (report #831): rules stay as Glitch; show the owner a one-line hint once, the first time they drop something on their own Tower floor; never to visitors or in a house",
+   "rows": []
+  },
+  {
    "id": "butler-idle2-croak-quiet",
    "title": "The Butler's idle2 croak plays on half of its arm drops, at a quarter volume",
    "kind": "behaviour",
