@@ -23,7 +23,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=6fbcf7f1';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=8a1bab3e';
 import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=b695918d';
 import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=13e710c3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

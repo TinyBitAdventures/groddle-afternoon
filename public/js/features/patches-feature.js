@@ -1066,6 +1066,12 @@ export const patchesFeature = {
     }
   },
 
+  /** Tend bubbles (js/tend-status.js): a seedling's petted count (patch_seedling.js onStatus warns at 2). */
+  tendState(target) {
+    const entity = entities.find((row) => row.target === target);
+    return entity?.plot?.stage === 'seedling' ? { petted: Number(entity.plot.seedling?.petted) || 0 } : null;
+  },
+
   verbsFor(target, engine) {
     const entity = entities.find((row) => row.target === target);
     if (!entity) return [];

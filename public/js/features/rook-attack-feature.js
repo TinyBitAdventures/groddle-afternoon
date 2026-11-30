@@ -3390,6 +3390,16 @@ export const rookAttackFeature = {
     arm = createRookArm();
   },
 
+  /**
+   * Tend bubbles (features/tend-bubbles-feature.js): none while this street is rooked, from the
+   * attack's start until the Rook has gone (AIVManager.as 236 rooked_status.rooked; the herald's
+   * warning is not yet an attack).
+   */
+  tendBubblesHidden(engine) {
+    const a = here(engine);
+    return a && a.phase !== 'herald' && a.phase !== 'departed' ? true : null;
+  },
+
   /** QA / tests. */
   _state() {
     return { save, tracked: tracked.size, orb: Boolean(orb), lastAction, arm: { ...arm }, armState };

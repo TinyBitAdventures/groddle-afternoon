@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from '../public/js/fx-z.js?v=18dda7e3';
+import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from '../public/js/fx-z.js?v=913488da';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

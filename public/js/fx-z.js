@@ -6,3 +6,5 @@
  */
 export const SPEECH_BUBBLE_Z = 99999;
 export const FLOAT_TEXT_Z = SPEECH_BUBBLE_Z + 1;
+/** A tend-verb bubble (features/tend-bubbles-feature.js) stays under a balloon (it hides under its own thing's anyway). */
+export const TEND_BUBBLE_Z = SPEECH_BUBBLE_Z - 1;

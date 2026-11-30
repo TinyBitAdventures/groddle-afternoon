@@ -25,7 +25,7 @@
  * Everything here shows only under Classic (inline display, so Modern is untouched).
  */
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=1678b715';
-import { classicArtUrl } from './classic-art.js?v=0f6f02a3';
+import { classicArtUrl } from './classic-art.js?v=bf2a6ccf';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=8f2479a3';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 

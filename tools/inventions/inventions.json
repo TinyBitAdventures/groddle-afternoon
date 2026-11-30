@@ -7932,6 +7932,26 @@
    "why": "Glitch was played with a mouse: the glow under the cursor showed what a click would paper, one section in its centre or the whole wall (HandOfDecorator.as 2144-2151, by the 45 px rule of home-wallpaper.js wallTargetAt), and the click applied it. A finger has no hover, so on a phone the tap papered with no warning (#813). The first tap now does what the hover did and the second applies; a tap elsewhere moves the preview. The mouse is unchanged.",
    "ruling": "Austin 2026-11-29 (calls page, #813): preview",
    "rows": []
+  },
+  {
+   "id": "tend-bubbles-touch",
+   "title": "Tend bubbles on touch screens: the nearest of each kind on screen shows its bubble, tap it to tend",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/tend-status.js",
+     "symbol": "nearestTendPerClass"
+    },
+    {
+     "file": "public/js/features/tend-bubbles-feature.js",
+     "symbol": "touchTargets"
+    }
+   ],
+   "why": "Glitch's 2012 client showed a tend bubble only under the mouse (AIVManager.as 229); a phone has no mouse-over. The rule used for touch is the 2011 client's own (one bubble per item class, the nearest on screen; LocationRenderer.as 1201-1227, left commented out), applied only where there is no hover. Choosing it for touch is ours.",
+   "ruling": "Austin 2026-11-29",
+   "rows": [],
+   "noCompare": "a rule for when bubbles show, no picture of its own (same art as the mouse bubble)"
   }
  ]
 }

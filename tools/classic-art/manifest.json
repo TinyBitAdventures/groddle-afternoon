@@ -108,6 +108,10 @@
     { "name": "quest_book", "path": "assets/ui/quest-book.webp", "src": "graphics/quest_book.png" },
     { "name": "prompt_check", "path": "assets/ui/prompt/prompt_check.webp", "src": "graphics/prompt_check.png" },
     { "name": "prompt_x", "path": "assets/ui/prompt/prompt_x.webp", "src": "graphics/prompt_x.png" },
+    { "name": "action_feed", "path": "assets/ui/tend/action_feed.webp", "src": "graphics/action_feed.png" },
+    { "name": "action_massage", "path": "assets/ui/tend/action_massage.webp", "src": "graphics/action_massage.png" },
+    { "name": "action_pet", "path": "assets/ui/tend/action_pet.webp", "src": "graphics/action_pet.png" },
+    { "name": "action_water", "path": "assets/ui/tend/action_water.webp", "src": "graphics/action_water.png" },
     { "name": "close_x_small_gray", "path": "assets/ui/familiar/close_x_small_gray.webp", "src": "graphics/close_x_small_gray.png" },
     { "name": "familiar_dialog_quests_small", "path": "assets/ui/familiar/quests_small.webp", "src": "graphics/familiar_dialog_quests_small.png" }
   ],
