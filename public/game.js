@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2488cc16';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8454e14e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7d7a1167';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -16086,6 +16086,10 @@ const engine = {
   transientInstance: () => anyTransientInstance() || engine.inScene() || Boolean(engine.instanceHold),
   /** #827: why the trip home can't start here ({ reason, msg }), or null: Teleport home's own checks (homeTripBlock). */
   homeTripBlock: () => homeTripBlock(),
+  /** apartment-shortcut: the site named the apartment you hold; the Home window and the Map's home card draw it. */
+  homeShortcutsChanged() {
+    homeShortcutsChangedNow();
+  },
   /** #827: a quest's own street or room here (not a Ticket to Paradise, a Party Space, a race, Crowns or Mayhem). */
   questInstanceHere: () => (anyTransientInstance() && !paradiseIsInstanced()) || engine.instanceHold === 'quest-instances',
   homeContext() {
@@ -27427,6 +27431,9 @@ function renderHomePanel() {
       : 'You are on your home street.'
     : 'Your home is one thought away.';
   const unread = unreadMailCount(mailboxState, Date.now());
+  // Ours (apartment-shortcut, Austin 2026-11-30): beside Teleport home, your apartment's floor at its
+  // door (features/quarter-feature.js), only while you hold one and Teleport home is on offer.
+  const apartment = atHome ? null : features.query('apartmentShortcut', engine);
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
@@ -27440,7 +27447,9 @@ function renderHomePanel() {
         ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
            <button type="button" data-home-action="return">Return to Ur</button>`
-        : '<button type="button" class="btn-glitch-primary" data-home-action="teleport">Teleport home</button>'}
+        : `<button type="button" class="btn-glitch-primary" data-home-action="teleport">Teleport home</button>${apartment
+          ? `<button type="button" data-home-action="apartment" title="${escapeHtml(apartment.tip)}">${escapeHtml(apartment.label)}</button>`
+          : ''}`}
       <span class="home-owned-meta">${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread</span>
     </div>
   `;
@@ -27453,6 +27462,7 @@ function renderHomePanel() {
       else if (action === 'inside') await switchHomeRoom('interior');
       else if (action === 'outside') await switchHomeRoom('street');
       else if (action === 'mail') openMailboxPanel();
+      else if (action === 'apartment') features.query('apartmentShortcutGo', engine);
     });
   });
 }
@@ -29811,11 +29821,44 @@ function renderHomeMapCallout(panel) {
     });
     actions.append(extra);
   }
+  // Ours (apartment-shortcut, Austin 2026-11-30): after House, your apartment's floor at its door, run by
+  // features/quarter-feature.js under Teleport home's rules; only away from home, as Teleport home.
+  const apartment = !atHome && homeState.owned ? features.query('apartmentShortcut', engine) : null;
+  if (apartment) actions.append(mapApartmentButton(apartment));
   box.append(copy, actions);
   const card = panel.querySelector('.map-card');
   const mapCanvas = panel.querySelector('.map-canvas');
   if (card && mapCanvas) card.insertBefore(box, mapCanvas);
   else card?.appendChild(box);
+}
+
+/** The Map home card's apartment button (renderHomeMapCallout; homeShortcutsChanged redraws it in place). */
+function mapApartmentButton(apartment) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'content-action-btn';
+  button.textContent = apartment.label;
+  button.title = apartment.tip;
+  button.dataset.mapHomeApartment = '1';
+  button.addEventListener('click', () => {
+    closeMap();
+    features.query('apartmentShortcutGo', engine);
+  });
+  return button;
+}
+
+/**
+ * Online the site says which apartment you hold after the Home window or the Map has opened
+ * (features/quarter-feature.js askHeld): the window draws again, the Map card's button in place.
+ */
+function homeShortcutsChangedNow() {
+  if (isHomePanelOpen() && homeState.owned) renderHomePanel();
+  const panel = document.getElementById('map-panel');
+  const actions = panel && !panel.hidden ? panel.querySelector('.map-home-card:not(.map-home-return) .map-home-actions') : null;
+  if (!actions) return;
+  actions.querySelector('[data-map-home-apartment]')?.remove();
+  const apartment = homeState.owned && !homeIsInstanced() ? features.query('apartmentShortcut', engine) : null;
+  if (apartment) actions.append(mapApartmentButton(apartment));
 }
 
 /**

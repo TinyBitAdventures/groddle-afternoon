@@ -6681,6 +6681,27 @@
    "rows": []
   },
   {
+   "id": "apartment-shortcut",
+   "title": "An apartment button beside Teleport home and House, to your apartment's floor at its door",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "apartmentShortcut, apartmentShortcutGo, askHeld"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderHomePanel, renderHomeMapCallout, mapApartmentButton, homeShortcutsChangedNow"
+    }
+   ],
+   "why": "Glitch had no home buttons on its map and no command for an apartment (inc_houses.js had /home and /house only). Ours: for a player who holds an apartment, the Home window (beside Teleport home) and the Map's home card (after House) have a button named for it ('240 Gregarious Towers', generate_pol_label), taking them to that floor at the door's x on the floor line in front of it, so one click on the door goes in. It follows Teleport home's rules: free, no cooldown, refused where Teleport home is (homeTripBlock, its words), and not offered at home, where Teleport home is not. Solo the save's apartment; online the site's held apartment.",
+   "ruling": "Austin 2026-11-30, looking at the Home window and the Map's Shortcuts home card: \"For apartment owners, can we extend these teleport areas for our apartment?\" His pick: the shortcut lands you on your apartment's floor hallway beside your apartment door (not the lobby, not inside), the same teleport rules as Teleport home",
+   "rows": [
+    "G144"
+   ]
+  },
+  {
    "id": "whos-here-online-link",
    "title": "Who's here's online count line, a link to the website's chat (\"8 other players online. See who\")",
    "kind": "UI",

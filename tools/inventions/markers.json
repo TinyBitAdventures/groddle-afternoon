@@ -51,6 +51,8 @@
     "ours: // #745 (Austin 2026-11-28, ours): the card's What's new lines stop here; a first": "whats-new-fast-boot-link",
     "ours: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: // Only ours (important): Pixi's own inline size stays, under": "not-an-invention",
+    "ours: // Ours (apartment-shortcut, Austin 2026-11-30): after": "apartment-shortcut",
+    "ours: // Ours (apartment-shortcut, Austin 2026-11-30): beside": "apartment-shortcut",
     "ours: // menu of ours ([data-ctx]) or a plain HUD button; text fields,": "right-click-menus",
     "ours: 117-119); fixed by the player's id (ours), yours violet (Classic: Glitch's": "name-colours-per-player",
     "ours: Q+V render switch, 1916-1921), so this one is ours.": "ours-game-js-walkinput",
@@ -641,10 +643,13 @@
     "stand-in: // moveAvatar stand-in: ease the avatar to the trigger's centre (a": "not-an-invention"
   },
   "public/js/features/quarter-feature.js": {
+    "glitch-had-none: * is not either. Glitch had no such button (its map had no home": "apartment-shortcut",
     "invented: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's street": "quarter-lot-name-sign",
     "invented: * Our reading (inventions: quarter-house-lines): the quarter templates are": "quarter-house-lines",
+    "invented: * Ours (Austin 2026-11-30, inventions apartment-shortcut): \"For apartment owners, can": "apartment-shortcut",
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): an arm": "home-quarter-arm",
     "ours: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's": "quarter-lot-name-sign",
+    "ours: * Ours (Austin 2026-11-30, inventions": "apartment-shortcut",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature): to the block of": "home-quarter-arm",
     "ours: * doors are for sale (ours; Glitch's lift listed the floors only,": "tower-apartments",
