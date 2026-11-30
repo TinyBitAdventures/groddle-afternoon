@@ -259,3 +259,37 @@ describe('apartment keys online (features/neighbours-mp-feature.js)', () => {
     assert.equal(toasts.at(-1), 'Eve is blocking you.');
   });
 });
+
+describe('the lift plays its music between every floor of an apartment tower', () => {
+  it('ELEVATOR_MUSIC on every lift move between the lobby and the floors, and floor to floor (groups/quarter.js 765, 777)', () => {
+    const want = 'assets/audio/ambient/elevator_music_1344997334.mp3';
+    const apt = QUARTERS.filter((q) => q.style === 'apartment').map((q) => TOWERS.find((t) => t.id === q.tower));
+    assert.deepEqual(apt.map((t) => t.id).sort(), ['gregarious', 'sabudana']);
+    let moves = 0;
+    for (const t of apt) {
+      const stops = [t.lobby, ...t.floors.map((f) => f.tsid)];
+      for (const a of stops) {
+        for (const b of stops) {
+          if (a === b) continue;
+          assert.equal(towerLoadingMusic(a, b), want, `${t.id}: ${a} -> ${b}`);
+          moves += 1;
+        }
+      }
+    }
+    assert.ok(moves > 20);
+    assert.match(read('public/game.js'), /features\.query\('loadingMusic', currentStreetTsid, plan\.toTsid, engine\)/, 'every trip asks the features for its loading music');
+  });
+
+  it('the apartment lobbies are hidden on the map, as Glitch\'s (location.js 4124-4140 is_apartment_lobby)', () => {
+    for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
+      const t = TOWERS.find((x) => x.id === q.tower);
+      const hub = JSON.parse(read(`public/assets/maps/hubs/hub-${t.hub.hubId}.json`));
+      const rows = [];
+      const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.tsid === `L${t.lobby.slice(1)}`) rows.push(o); Object.values(o).forEach(walk); } };
+      walk(hub);
+      assert.ok(rows.length >= 1, t.label);
+      assert.ok(rows.every((r) => r.invisible_to_outsiders === true), `${t.label} is off the map`);
+    }
+    assert.match(read('public/js/map-graph.js'), /hidden: !!s\.invisible_to_outsiders && !isCurrent/);
+  });
+});
