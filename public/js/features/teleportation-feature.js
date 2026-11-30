@@ -707,6 +707,11 @@ export const teleportationFeature = {
     return state;
   },
 
+  /** A jump on its way (its warp, or its arrival not yet entered): its cooldown may still be given back (R46). */
+  inFlight() {
+    return Boolean(pending || arrival);
+  },
+
   restore(slice, engine) {
     state = normalizeTeleportState(slice || {});
     settleScripts(engine || engineRef);

@@ -60,10 +60,10 @@ import { husbandryPack } from '../animal-husbandry.js?v=6ddd7d59';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
 import { meditationFeature } from './meditation-feature.js?v=9ef2b58c';
-import { teleportationFeature } from './teleportation-feature.js?v=a22a3666';
+import { teleportationFeature } from './teleportation-feature.js?v=5842d7d7';
 import { rookAttackFeature } from './rook-attack-feature.js?v=c9217ff7';
 import { rubeFeature } from './rube-feature.js?v=f9c8a4e3';
-import { smugglingFeature } from './smuggling-feature.js?v=0d8ac69a';
+import { smugglingFeature } from './smuggling-feature.js?v=3e48c565';
 import { hellFeature } from './hell-feature.js?v=12165c2e';
 import { isPooped } from '../hell.js?v=9d42ca2d';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
@@ -322,7 +322,11 @@ function syncMirrors(engine) {
   mirror(engine, 'levitation_by_meditation', med.levitateUntil);
   // Levitating's on_remove starts the 20 s cooldown; show one at a time.
   mirror(engine, 'meditation_cooldown', (Number(med.levitateUntil) || 0) > now() ? 0 : med.cooldownUntil);
-  mirror(engine, 'teleportation_cooldown', sliceOf(teleportationFeature).cooldownUntil);
+  // #819: a jump in flight may still fail and give its cooldown back (R46), so its buff and the
+  // buff's "kicks in" line wait for the landing; a cooldown already shown stays.
+  if (!(teleportationFeature.inFlight?.() && !mirrored.has('teleportation_cooldown'))) {
+    mirror(engine, 'teleportation_cooldown', sliceOf(teleportationFeature).cooldownUntil);
+  }
   mirror(engine, 'rook_armor', sliceOf(rookAttackFeature).armorUntil);
   mirror(engine, 'rube_lure', sliceOf(rubeFeature).lureActive === true);
   // contraband.js:158 on pickup, removed on delivery (npc_smuggler.js).
