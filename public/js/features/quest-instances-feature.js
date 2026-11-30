@@ -143,7 +143,7 @@ import { parseQuestConversation } from '../quests.js?v=1978b662';
 import { getQuestCatalog } from '../content-catalogs.js?v=c85843fc';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { runStreetTransition } from '../screen-fx.js?v=1c6f3241';
-import { tripSound } from '../street-trip.js?v=04c3258c';
+import { tripSound } from '../street-trip.js?v=4167dd6b';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=1f0297e3';
 import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=986699bb';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
@@ -224,7 +224,7 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=8f026fc9'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=633d3498'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=ab721faa'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=62bd12f0'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=1a381239'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=b2ae1710'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=9a7d2522'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=f439728e'),

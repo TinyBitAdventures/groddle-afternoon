@@ -431,6 +431,13 @@ function readAloud(engine, copy = null) {
   return true;
 }
 
+/** #819: is `street` (the street just entered) the jump's target? A street's G and L names are one street. */
+export function arrivedAt(street, target) {
+  const key = (tsid) => String(tsid || '').replace(/^[GL]/, '');
+  const here = key(street?.tsid);
+  return Boolean(here) && here === key(target?.tsid);
+}
+
 async function land(engine) {
   const warp = pending;
   pending = null;
@@ -713,9 +720,15 @@ export const teleportationFeature = {
     if (arrival) {
       const done = arrival;
       arrival = null;
-      engine.pushActivity(`You teleported to ${done.label}.`);
-      for (const event of done.events || []) engine.achievement(event.counter, event.amount);
-      engine.save();
+      // #819: only the street the jump was for is an arrival. A trip that failed rebuilt the street
+      // you left (R46's restore, js/street-trip.js) and that entry came here too: it said "You
+      // teleported to <place>." and counted the badge events before "Couldn't reach <place>." (Map
+      // teleports, teleport points, scripts and summons all land here.)
+      if (arrivedAt(street, done.target)) {
+        engine.pushActivity(`You teleported to ${done.label}.`);
+        for (const event of done.events || []) engine.achievement(event.counter, event.amount);
+        engine.save();
+      }
     }
     demoOnEnter(engine);
     publish(engine);

@@ -20,6 +20,19 @@
 /** Tries a trip's load gets: the first and one more. */
 export const TRIP_TRIES = 2;
 
+/**
+ * #818: the wait before the trip's second try. Tried again at once, a picture that had just failed
+ * was still inside js/textures.js's wait before it may be asked for again (RETRY_WAITS_MS[0], 1 s:
+ * retryIfDue), so the second try got the same failure back and the player was put back where they
+ * stood. This wait runs past it, so the second try asks for the picture afresh.
+ */
+export const TRIP_RETRY_WAIT_MS = 1_500;
+
+/** Resolves after `ms` (a plain timer: a trip under test waits for it too). */
+function tripPause(ms) {
+  return new Promise((resolve) => setTimeout(resolve, Math.max(0, Number(ms) || 0)));
+}
+
 /** The line a failed trip says (plain, short). */
 export function tripFailedLine(label) {
   const place = String(label || '').trim();
@@ -41,13 +54,15 @@ export class TripFailed extends Error {
  * Runs a trip's load under the contract. `load(attempt)` builds the new street (throws on a failed
  * fetch); `snapshot()` notes where you are before it; `undo()` puts back what the caller changed
  * before the trip; `changed(snap)` says whether a failed load had begun replacing that place;
- * `restore(snap)` puts it back; `say(line)` tells the player; `warn(err, step)` logs. Resolves
- * with load's answer, or throws a TripFailed once the player is back where they were and told.
+ * `restore(snap)` puts it back; `say(line)` tells the player; `warn(err, step)` logs. A try after
+ * a failed one waits `retryWaitMs` first (#818, `wait(ms)` for tests). Resolves with load's
+ * answer, or throws a TripFailed once the player is back where they were and told.
  */
-export async function tripWithRetry({ load, snapshot, undo, changed, restore, say, warn, label = '', tries = TRIP_TRIES } = {}) {
+export async function tripWithRetry({ load, snapshot, undo, changed, restore, say, warn, label = '', tries = TRIP_TRIES, retryWaitMs = TRIP_RETRY_WAIT_MS, wait = tripPause } = {}) {
   const was = snapshot?.();
   let last = null;
   for (let attempt = 0; attempt < Math.max(1, tries); attempt += 1) {
+    if (attempt > 0 && retryWaitMs > 0) await wait(retryWaitMs);
     try {
       return await load(attempt);
     } catch (err) {
