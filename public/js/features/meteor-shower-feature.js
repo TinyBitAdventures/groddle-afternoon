@@ -4,9 +4,9 @@
  *
  * One shower each Glitch night (Austin 2026-11-28; js/meteor-shower.js nightlyMeteor). Online the
  * server sends it a game hour before it starts ("nightly":true); solo, the page picks the same one
- * for the same night from its own clock (nightlyMeteorAt), no server needed. Either way the activity
- * feed says meteorWarningText once a night as it comes (remembered on this device, so a reload in
- * those 10 minutes does not say it again).
+ * for the same night from its own clock (nightlyMeteorAt), no server needed. Either way it comes
+ * quietly: no activity feed line, toast or chat line (Austin 2026-11-30: "While pretty, it really
+ * doesn't need to be bugging people about it"); only an administrator's hinted shower is announced.
  *
  * Online the realtime server owns the event (meteor.go): the night's own, or one an administrator
  * starts from the console, and every game online gets {"t":"meteor","id","kind","seed","start","dur","hint","now"};
@@ -35,13 +35,12 @@ import {
   drawMeteorStreaks,
   meteorEventOf,
   meteorOnScreen,
-  meteorWarningText,
   nightlyMeteorAt,
   meteorPhase,
   meteorSchedule,
   meteorStrength,
   meteorStreaksAt,
-} from '../meteor-shower.js?v=018f0dc1';
+} from '../meteor-shower.js?v=93f4f1eb';
 
 export const METEOR_FEATURE_ID = 'meteor-shower';
 
@@ -52,7 +51,6 @@ const run = {
   clock: 'local',
   hinted: new Set(),
   pendingHint: '',
-  pendingWarn: false,
   nightlySec: NaN,
   startedAt: -Infinity,
   layer: null,
@@ -74,36 +72,13 @@ function setEvent(ev, engine, now = clockNow()) {
   run.event = ev;
   run.schedule = ev ? meteorSchedule(ev) : [];
   if (!ev) clearLayer();
-  const warn = Boolean(ev?.nightly);
-  if ((ev?.hint || warn) && now < ev.start && !run.hinted.has(ev.id) && !(warn && warnedHere(ev.id))) {
+  // Only an administrator's hinted shower is announced; the night's own (ev.nightly, hint false) says nothing.
+  if (ev?.hint && now < ev.start && !run.hinted.has(ev.id)) {
     run.hinted.add(ev.id);
-    if (warn) rememberWarned(ev.id);
     // On a page just loaded, after its own first notices (the featured street project's 4.2 s toast).
-    if (Date.now() - run.startedAt >= HINT_SETTLE_MS) engine?.pushActivity?.(warn ? meteorWarningText(ev, now) : METEOR_TEXT.hint);
-    else {
-      run.pendingHint = ev.id;
-      run.pendingWarn = warn;
-    }
+    if (Date.now() - run.startedAt >= HINT_SETTLE_MS) engine?.pushActivity?.(METEOR_TEXT.hint);
+    else run.pendingHint = ev.id;
   }
-}
-
-/** This device's last warned night (localStorage): the warning is said once a night, a reload too. */
-const WARNED_KEY = 'groddle.meteorWarned';
-
-function storage() {
-  try {
-    return globalThis.localStorage || null;
-  } catch {
-    return null;
-  }
-}
-
-function warnedHere(id) {
-  try { return storage()?.getItem(WARNED_KEY) === id; } catch { return false; }
-}
-
-function rememberWarned(id) {
-  try { storage()?.setItem(WARNED_KEY, id); } catch { /* private mode: this page only */ }
 }
 
 /**
@@ -128,9 +103,8 @@ const HINT_SETTLE_MS = 5000;
 
 function settleHint(engine) {
   if (!run.pendingHint || Date.now() - run.startedAt < HINT_SETTLE_MS) return;
-  if (run.event?.id === run.pendingHint && clockNow() < run.event.start) engine.pushActivity?.(run.pendingWarn ? meteorWarningText(run.event, clockNow()) : METEOR_TEXT.hint);
+  if (run.event?.id === run.pendingHint && clockNow() < run.event.start) engine.pushActivity?.(METEOR_TEXT.hint);
   run.pendingHint = '';
-  run.pendingWarn = false;
 }
 
 function clearLayer() {
@@ -309,7 +283,7 @@ export const meteorShowerFeature = {
 /** Tests: the run state back to a fresh page. */
 export function resetMeteorRun() {
   viewCache = { at: -1e9, key: '', view: null };
-  Object.assign(run, { event: null, schedule: [], offset: 0, clock: 'local', hinted: new Set(), pendingHint: '', pendingWarn: false, nightlySec: NaN, startedAt: -Infinity, layer: null, drawn: 0, strength: 0, demo: null, demoN: 0, client: null, last: '' });
+  Object.assign(run, { event: null, schedule: [], offset: 0, clock: 'local', hinted: new Set(), pendingHint: '', nightlySec: NaN, startedAt: -Infinity, layer: null, drawn: 0, strength: 0, demo: null, demoN: 0, client: null, last: '' });
 }
 
 /** Tests: the run state. */
