@@ -2801,9 +2801,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4539,
+  "commits": 4541,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The apartment button shows at home too"
+   },
    {
     "date": "2026-11-30",
     "kind": "new",
@@ -2918,11 +2923,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The Rube only says he is here once he stands where he can walk to you"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Fertilidust Lite grows the tree beside you on stacked shelves"
    }
   ]
  },
