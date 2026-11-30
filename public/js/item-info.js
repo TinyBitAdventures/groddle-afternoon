@@ -29,6 +29,8 @@ export const ITEM_INFO_ART = Object.freeze({
   warn: 'assets/ui/item-info/info_warn.png',
   tip: 'assets/ui/item-info/info_tip.png',
   making_info: 'assets/ui/item-info/making_info.png',
+  // Ours (Austin 2026-11-30): a vector "i" for the icon-only button, sharp at any size.
+  info_icon: 'assets/ui/item-info/info-icon.svg',
 });
 
 /** The window's words (GetInfoDialog.as, ItemInfoUI.as, TrophyGetInfoDialog.as). */

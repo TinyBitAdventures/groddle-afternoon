@@ -2026,7 +2026,7 @@ function itemInfoButtonHtml(cls, cls2 = '', { iconOnly = false } = {}) {
   const label = escapeHtml(ITEM_INFO_TEXT.infoButton);
   const classes = `item-info-btn${iconOnly ? ' item-info-btn-icon' : ''}${cls2 ? ` ${cls2}` : ''}`;
   const name = iconOnly ? ` aria-label="${label}"` : '';
-  return `<button type="button" class="${classes}" data-item-info-open="${escapeHtml(cls)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"${name}><img src="${ITEM_INFO_ART.making_info}" alt="" width="15" height="15" />${iconOnly ? '' : label}</button>`;
+  return `<button type="button" class="${classes}" data-item-info-open="${escapeHtml(cls)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"${name}>${iconOnly ? `<img src="${ITEM_INFO_ART.info_icon}" alt="" width="18" height="18" />` : `<img src="${ITEM_INFO_ART.making_info}" alt="" width="15" height="15" />`}${iconOnly ? '' : label}</button>`;
 }
 
 /** A trophy's card (trophy_base verbs.examine sends get_trophy_info; TrophyGetInfoDialog.as). */

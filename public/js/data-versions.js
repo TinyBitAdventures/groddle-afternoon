@@ -11136,6 +11136,7 @@
       "assets/ui/buff_bang_white.png": "cda911c4",
       "assets/ui/familiar/quests.webp": "ce1e5237",
       "assets/ui/item-info/energy_bolt.png": "5f43803a",
+      "assets/ui/item-info/info-icon.svg": "06c80865",
       "assets/ui/item-info/info_tip.png": "7d45174a",
       "assets/ui/item-info/info_warn.png": "671f8313",
       "assets/ui/item-info/item_info_currants.png": "8cabd13e",
