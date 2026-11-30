@@ -14,9 +14,9 @@ import { readZip } from '../tools/avatar-compositor/xfl.mjs';
 import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.js?v=7d7a2ac7';
 import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=b63467e9';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=44783638';
-import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=126b4ec8';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=eb6a5c0c';
-import { FEATURES } from '../public/js/features/index.js?v=2988f36c';
+import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=b3cc2c26';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=6285a640';
+import { FEATURES } from '../public/js/features/index.js?v=b5f52982';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LINES, TOUCH_LINES, instructionFor } from '../public/js/newxp.js?v=c4de1a3c';
+import { LINES, TOUCH_LINES, instructionFor } from '../public/js/newxp.js?v=7f32e92c';
 import { touchPrompt } from '../public/js/touch-controls.js?v=8f3e1ad7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
