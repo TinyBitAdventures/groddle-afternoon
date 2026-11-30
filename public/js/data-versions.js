@@ -11209,7 +11209,7 @@
       "encyclopedia/facts/achievements.json": "5f781dc9",
       "encyclopedia/facts/animals.json": "200439d9",
       "encyclopedia/facts/buffs.json": "455b9612",
-      "encyclopedia/facts/feats.json": "9bbb54e3",
+      "encyclopedia/facts/feats.json": "f4e8d910",
       "encyclopedia/facts/giants.json": "700ac43f",
       "encyclopedia/facts/how.json": "8e6a196f",
       "encyclopedia/facts/imagination.json": "d8d04582",

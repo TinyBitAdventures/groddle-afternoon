@@ -2801,9 +2801,19 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4537,
+  "commits": 4540,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Door Drinks show their uses left in the pack, and a first door says how to link it"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The Lucky Streak card says how far to walk, not pixels"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2913,19 +2923,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The Rube only says he is here once he stands where he can walk to you"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Fertilidust Lite grows the tree beside you on stacked shelves"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "An apartment visit reads the owner's home with the apartment's own let-in proof"
    }
   ]
  },
- "tests": 1677,
+ "tests": 1679,
  "generatedAt": "2026-11-30"
 }
