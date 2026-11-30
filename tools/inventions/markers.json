@@ -918,6 +918,10 @@
     "ours: // Ours: the hall's plaster (bureaucratic_hall_bg's wall": "ours-interrogation-room",
     "ours: The door out (ours): the hall's interior door, at the left past the": "ours-interrogation-room"
   },
+  "public/js/item-info.js": {
+    "ours: * - the use row (ours, report #812 and the Ideas thread \"Energy/mood": "get-info-use-row",
+    "ours: classProps): the tooltip left it out; ours.": "get-info-use-row"
+  },
   "public/js/item-transforms.js": {
     "ours: pc) (cheese_very_stinky.js 333) said nothing; our own": "ours-item-transforms"
   },

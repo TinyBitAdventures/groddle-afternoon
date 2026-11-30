@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=c85843fc';
 import { listRecipesProducing } from '../making.js?v=ee0054bd';
 import { GIANTS } from '../shrines.js?v=42ac3ae8';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=7ec9be98';
+import { teleportationFeature } from './teleportation-feature.js?v=664aae01';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -168,7 +168,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d13046ef';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=2def2ea9';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=5efb38c6';
-import { trophyGotText } from '../home-trophies.js?v=649b111e';
+import { trophyGotText } from '../home-trophies.js?v=8a59296d';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=c1cf482c';
 import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=10433957';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=4b65f7ac';

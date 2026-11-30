@@ -1,0 +1,190 @@
+/**
+ * The Get Info window (DOM): Glitch's item card, GetInfoDialog.as with ItemInfoUI.as inside it
+ * (glitch-client com/tinyspeck/engine/port/), and the trophy card, TrophyGetInfoDialog.as.
+ *
+ * GetInfoDialog (540 wide): the item's picture on the left (100 px, 142-163 "See in Encyclopedia"
+ * under it), the title and ItemInfoUI's body on the right, an OK! button (269-273). Item links in
+ * a card open that item's card (TSLinkedTextField.as 90), and the window keeps the cards seen
+ * (StateModel addToGetInfoHistory): Back returns to the one before. TrophyGetInfoDialog (430 wide):
+ * the description and the date acquired beside the picture, then the collection's pieces as icons,
+ * a Musicblock's playing its tune on a click (addPlayButton 236-252).
+ *
+ * Pure lines come from js/item-info.js; this file only draws them. Modern styles in style.css
+ * (.item-info), Classic restyles the same elements in css/classic.css. role=dialog with
+ * aria-modal, so js/window-stack.js puts it over the window it opened from.
+ */
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=fa2ceca7';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/**
+ * deps: { host(), iconUrl(cls), linkMarkup(cls) -> html (the Encyclopedia link), onSkill(id),
+ *         playSound(key), card(cls) -> itemInfoCard answer (or a Promise of one), label(cls) }
+ */
+export function createItemInfoWindow(deps = {}) {
+  let root = null;
+  let history = [];
+  let opener = null;
+  let keyHandler = null;
+  let shownToken = 0;
+
+  function ensure() {
+    if (root?.isConnected) return root;
+    const host = deps.host?.() || document.body;
+    root = document.createElement('section');
+    root.id = 'item-info';
+    root.className = 'item-info';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-labelledby', 'item-info-title');
+    root.hidden = true;
+    host.appendChild(root);
+    root.addEventListener('click', onClick);
+    return root;
+  }
+
+  function onClick(e) {
+    if (e.target === root) {
+      close();
+      return;
+    }
+    const link = e.target.closest?.('[data-gi]');
+    if (link) {
+      e.preventDefault();
+      const [kind, id] = String(link.dataset.gi).split(':');
+      if (kind === 'item') openItem(id, { push: true });
+      else if (kind === 'skill') {
+        close();
+        deps.onSkill?.(id);
+      }
+      return;
+    }
+    if (e.target.closest?.('[data-item-info-close], [data-item-info-ok]')) {
+      close();
+      return;
+    }
+    if (e.target.closest?.('[data-item-info-back]')) {
+      history.pop();
+      const prev = history[history.length - 1];
+      if (prev) draw(prev);
+      return;
+    }
+    const piece = e.target.closest?.('[data-trophy-sound]');
+    if (piece?.dataset.trophySound) deps.playSound?.(piece.dataset.trophySound);
+  }
+
+  /** A link to an item the game has no card for (a vendor's class) reads as plain words. */
+  function links(html) {
+    return String(html).replace(/<a data-gi="item:([a-z0-9_]+)">([\s\S]*?)<\/a>/g, (whole, cls, words) => (deps.hasItem?.(cls) === false ? words : whole));
+  }
+
+  function rowsHtml(card) {
+    const block = (html, warn) => `<li class="item-info-block ${warn ? 'is-warn' : 'is-tip'}"><img src="${warn ? ITEM_INFO_ART.warn : ITEM_INFO_ART.tip}" alt="" class="item-info-block-icon" /><span>${links(html)}</span></li>`;
+    const warnings = card.warnings?.length ? `<ul class="item-info-blocks item-info-warnings">${card.warnings.map((w) => block(w, true)).join('')}</ul>` : '';
+    const tips = card.tips?.length ? `<ul class="item-info-blocks item-info-tips">${card.tips.map((t) => block(t, false)).join('')}</ul>` : '';
+    const rows = card.rows?.length
+      ? `<ul class="item-info-rows">${card.rows.map((r) => `<li class="item-info-row" data-info-row="${esc(r.kind)}"><img src="${ITEM_INFO_ART[r.kind] || ''}" alt="" width="20" height="20" /><span>${r.html}</span></li>`).join('')}</ul>`
+      : '';
+    return `${warnings}${tips}${rows}`;
+  }
+
+  function frame({ cls, title, main, side, kind }) {
+    const back = history.length > 1 ? '<button type="button" class="item-info-back" data-item-info-back aria-label="Back to the card before">‹</button>' : '';
+    return `<div class="item-info-card" data-info-kind="${kind}" data-info-class="${esc(cls)}">
+      <div class="item-info-head">${back}<h2 id="item-info-title" tabindex="-1">${esc(title)}</h2><button type="button" class="item-info-x verb-menu-x" data-item-info-close aria-label="Close (Esc)">×</button></div>
+      <div class="item-info-cols">
+        <div class="item-info-side">${side}</div>
+        <div class="item-info-main">${main}</div>
+      </div>
+      <div class="item-info-foot"><button type="button" class="item-info-ok btn-glitch-primary" data-item-info-ok>${ITEM_INFO_TEXT.ok}</button></div>
+    </div>`;
+  }
+
+  function draw(entry) {
+    const el = ensure();
+    const token = ++shownToken;
+    const put = (html) => {
+      if (token !== shownToken) return;
+      el.innerHTML = html;
+      el.dataset.itemInfo = entry.cls;
+      el.dataset.infoKind = entry.kind;
+    };
+    const pic = `<div class="item-info-pic"><img src="${esc(deps.iconUrl?.(entry.cls) || '')}" alt="" /></div>`;
+    if (entry.kind === 'trophy') {
+      const t = entry.card;
+      const pieces = t.pieces.length
+        ? `<ul class="item-info-pieces">${t.pieces.map((p) => `<li${p.sound ? ` data-trophy-sound="${esc(p.sound)}" class="has-sound"` : ''} title="${esc(p.label)}"><img src="${esc(deps.iconUrl?.(p.classTsid) || '')}" alt="${esc(p.label)}" /></li>`).join('')}</ul>`
+        : '';
+      put(frame({
+        cls: entry.cls,
+        kind: 'trophy',
+        title: entry.title,
+        side: pic,
+        main: `<div class="item-info-body"><p>${esc(t.body)}</p><p class="item-info-date">${esc(t.date)}</p></div>${pieces}`,
+      }));
+      return;
+    }
+    const show = (card) => {
+      const body = card ? `<div class="item-info-body"><p>${esc(card.body || ITEM_INFO_TEXT.noInfo)}</p></div>${rowsHtml(card)}` : `<div class="item-info-body"><p>${ITEM_INFO_TEXT.noInfo}</p></div>`;
+      put(frame({ cls: entry.cls, kind: 'item', title: entry.title, side: `${pic}${deps.linkMarkup?.(entry.cls) || ''}`, main: body }));
+    };
+    const got = deps.card?.(entry.cls);
+    if (got && typeof got.then === 'function') {
+      put(frame({ cls: entry.cls, kind: 'item', title: entry.title, side: pic, main: `<div class="item-info-body"><p>${ITEM_INFO_TEXT.loading}</p></div>` }));
+      got.then(show, () => show(null));
+    } else show(got);
+  }
+
+  function opened() {
+    if (!root.hidden) return;
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    root.hidden = false;
+    keyHandler = (e) => {
+      if (e.key !== 'Escape' || root.hidden) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      close();
+    };
+    document.addEventListener('keydown', keyHandler, true);
+    requestAnimationFrame(() => root?.querySelector('[data-item-info-ok]')?.focus({ preventScroll: true }));
+  }
+
+  /** Open an item's card; `push` keeps the card before it for Back (an item link). */
+  function openItem(cls, { push = false } = {}) {
+    if (!cls) return;
+    ensure();
+    const entry = { kind: 'item', cls, title: deps.label?.(cls) || cls };
+    if (!push || root.hidden) history = [];
+    history.push(entry);
+    draw(entry);
+    opened();
+  }
+
+  /** Open a trophy's card: { cls, title, card } with card from item-info.js trophyInfoCard. */
+  function openTrophy({ cls, title, card }) {
+    ensure();
+    history = [{ kind: 'trophy', cls, title, card }];
+    draw(history[0]);
+    opened();
+  }
+
+  function close() {
+    if (!root || root.hidden) return;
+    root.hidden = true;
+    history = [];
+    if (keyHandler) document.removeEventListener('keydown', keyHandler, true);
+    keyHandler = null;
+    const back = opener;
+    opener = null;
+    if (back?.isConnected) back.focus?.({ preventScroll: true });
+    deps.onClose?.();
+  }
+
+  return {
+    openItem,
+    openTrophy,
+    close,
+    isOpen: () => Boolean(root && !root.hidden),
+    current: () => (root && !root.hidden ? root.dataset.itemInfo || '' : ''),
+  };
+}

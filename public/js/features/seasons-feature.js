@@ -144,7 +144,7 @@ import { playOverlay } from '../overlays.js?v=cd24d271';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
-import { trophyGotText } from '../home-trophies.js?v=649b111e';
+import { trophyGotText } from '../home-trophies.js?v=8a59296d';
 
 export const SEASONS_FEATURE_ID = 'seasons';
 const LANTERN_GROUP = 'seasons:lantern';

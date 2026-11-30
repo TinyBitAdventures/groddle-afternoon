@@ -4459,3 +4459,82 @@
     linear-gradient(var(--c-classic-plot-water-top), var(--c-classic-plot-water-bottom));
 }
 :root[data-ui="classic"] #game-root .plot-card-label { margin-top: calc(2 * var(--cu)) !important; font: 700 var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body); color: var(--c-classic-text); }
+
+/* == GETINFO: the Get Info window in the 2012 window shell (GetInfoDialog.as 111: 540 wide, picture at
+   100 px; TrophyGetInfoDialog.as 48: 430 wide; Dialog.as 34-488): a white panel, the 1 px black .37
+   outline and the 6 px black .15 halo, no shade over the world, the red cross in a white square.
+   ItemInfoUI.as 361-409: a warning is a #89181b block with white words, a tip a #dfdabd one, both
+   round 10 (drawRoundRect), the info_warn / info_tip graphic on the left; the info rows carry the
+   item_info_* graphics. The Info button is MakingDetailsUI.as 67-84's: the label #2c7487, bold 11. */
+:root[data-ui="classic"] #game-root .item-info { background: none; }
+:root[data-ui="classic"] #game-root .item-info-card {
+  position: relative;
+  width: min(calc(540 * var(--cu)), 100%);
+  gap: calc(10 * var(--cu));
+  padding: calc(10 * var(--cu)) calc(20 * var(--cu)) calc(15 * var(--cu));
+  border: 0;
+  border-radius: 4px;
+  background: var(--c-classic-panel);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-classic-ink) 37%, transparent),
+    0 0 1px 7px color-mix(in srgb, var(--c-classic-ink) 15%, transparent);
+  color: var(--c-classic-text);
+  font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body);
+  animation: classic-fade 0.2s linear;
+}
+:root[data-ui="classic"] #game-root .item-info-card[data-info-kind="trophy"] { width: min(calc(430 * var(--cu)), 100%); }
+:root[data-ui="classic"] #game-root .item-info-head { min-height: calc(35 * var(--cu)); padding-right: calc(40 * var(--cu)); }
+:root[data-ui="classic"] #game-root .item-info-head h2 { color: var(--c-classic-title); font: 800 calc(var(--fs-classic-window) * var(--cu-n, 1))/var(--lh-tight) var(--font-classic-title); }
+:root[data-ui="classic"] #game-root .item-info-back { color: var(--c-classic-title); }
+:root[data-ui="classic"] #game-root .item-info-x {
+  position: absolute;
+  top: calc(6 * var(--cu));
+  right: calc(16 * var(--cu));
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-classic-panel);
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+}
+:root[data-ui="classic"] #game-root .item-info-x::before,
+:root[data-ui="classic"] #game-root .item-info-x::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 3px;
+  background: var(--c-classic-close);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+:root[data-ui="classic"] #game-root .item-info-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+:root[data-ui="classic"] #game-root .item-info-x:hover { box-shadow: inset 0 0 6px var(--c-classic-close-hover); }
+:root[data-ui="classic"] #game-root .item-info-x:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+:root[data-ui="classic"] #game-root .item-info-pic { background: none; border: 0; border-radius: 0; }
+:root[data-ui="classic"] #game-root .item-info-body p { font: var(--fs-classic-row)/var(--lh-normal) var(--font-classic-body); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root .item-info-block { border-radius: 5px; font: var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .item-info-block.is-warn { background: var(--c-classic-info-warn); color: var(--c-classic-panel); }
+:root[data-ui="classic"] #game-root .item-info-block.is-tip { background: var(--c-classic-info-tip); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root .item-info-row { font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root .item-info-pieces li { background: none; border: 0; border-radius: 0; }
+:root[data-ui="classic"] #game-root .item-info-ok {
+  min-width: calc(70 * var(--cu));
+  padding: calc(5 * var(--cu)) calc(14 * var(--cu));
+  border: 1px solid var(--c-classic-btn-minor-border);
+  border-radius: 4px;
+  background: linear-gradient(var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom));
+  box-shadow: none;
+  color: var(--c-classic-btn-minor-label);
+  font: 800 var(--fs-classic-button)/1 var(--font-classic-title);
+  cursor: pointer;
+}
+:root[data-ui="classic"] #game-root .item-info-ok:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+:root[data-ui="classic"] .item-info-btn { color: var(--c-classic-info-label); font: 800 var(--fs-classic-energy)/1 var(--font-classic-title); border-radius: 0; }
+:root[data-ui="classic"] .item-info-btn:hover { background: none; text-decoration: underline; }

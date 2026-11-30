@@ -7812,6 +7812,24 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "get-info-use-row",
+   "title": "The Get Info window says what eating or drinking an item gives, and the pack card's Info sits in its head",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/item-info.js",
+     "symbol": "useHtml"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "itemInfoButtonHtml"
+    }
+   ],
+   "why": "Live report #812 and the Ideas thread \"Energy/mood visible on recipes\". Glitch's item card (ItemInfoUI.as 184-246) had no use line; its words come from the verb tooltips (include/food.js food_eat_tooltip 232-258, include/drink.js drink_get_tooltip 1-15), with the whole amount where the tooltip gave only what the tank had room for, and a drink's iMG (drink_xp) the tooltip left out. Glitch's pack Info was the first verb row (Item.as 582-597 CLIENT_INFO, sort_on 0); here it is a button in the card's head, so the rows keep their number keys.",
+   "rows": []
   }
  ]
 }
