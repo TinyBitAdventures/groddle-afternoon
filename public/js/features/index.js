@@ -170,7 +170,7 @@ import { dropsMpFeature } from './drops-mp-feature.js?v=7aa24138'; FEATURES.push
 import { gravesMpFeature } from './graves-mp-feature.js?v=32d5512f'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=feb9ad8d'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=e62d7869'; FEATURES.push(spiceStacksFeature);
-import { boardsMpFeature } from './boards-mp-feature.js?v=dac162e5'; FEATURES.push(boardsMpFeature);
+import { boardsMpFeature } from './boards-mp-feature.js?v=95b4c6ba'; FEATURES.push(boardsMpFeature);
 import { bugReportFeature } from './bug-report-feature.js?v=7bafaac4'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=10619c3b'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=4e51b774'; FEATURES.push(snapsFeature);
@@ -225,7 +225,7 @@ import { gutBurpFeature } from './gut-burp-feature.js?v=b1c2944a'; FEATURES.push
 // The New Day screen's look back at yesterday (inc_daily_history.js): the day's record, kept in the save.
 import { dailyHistoryFeature } from './daily-history-feature.js?v=2c105ce5'; FEATURES.push(dailyHistoryFeature);
 // Tend-verb bubbles (AIVManager.as): Feed, Pet, Water... over the animal or tree the mouse is on.
-import { tendBubblesFeature } from './tend-bubbles-feature.js?v=634191f7'; FEATURES.push(tendBubblesFeature);
+import { tendBubblesFeature } from './tend-bubbles-feature.js?v=f862e4a1'; FEATURES.push(tendBubblesFeature);
 import { chickenScareFeature } from './chicken-scare-feature.js?v=91fabf60'; FEATURES.push(chickenScareFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=7a2592ab'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
