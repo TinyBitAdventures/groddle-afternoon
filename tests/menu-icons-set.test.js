@@ -29,7 +29,7 @@ const CONTROL_ROWS = ['#img-btn', ':is(#projects-btn, #menu-featured-btn)', '#en
 /** Game things: selector -> the Tiny Speck art they keep. */
 const GAME_ROWS = {
   ':is(#skills-btn, #menu-study-btn)': 'assets/ui/menu/study.svg', // the brain card
-  '#feat-btn': 'assets/sprites/feat_badge_small.webp',
+  '#feat-btn': 'assets/sprites/feat_badge_small.svg', // a hand trace of the client's 30 x 25 bitmap
   '#achieve-btn': 'assets/ui/menu/badges.svg', // the achievement card
   '#buffs-btn': 'assets/sprites/icons/spinach@3x.webp',
   '#avatar-btn': 'assets/ui/menu/look.svg', // the walking Glitch card
@@ -58,13 +58,20 @@ describe('one illustrated icon set for Modern\'s controls', () => {
     }
     // Nothing in the block is a raster under 48 px other than the game things.
     const rasters = [...MENU_CSS.matchAll(/\.more-list (.+?) \{ --menu-icon: url\("([^"]+\.(?:webp|png))(?:\?v=[0-9a-f]+)?"\)/g)].map((m) => m[1]);
-    assert.deepEqual(rasters.sort(), ['#buffs-btn', '#feat-btn']);
+    assert.deepEqual(rasters.sort(), ['#buffs-btn']);
   });
   it('the game things keep Tiny Speck\'s art', () => {
     for (const [sel, want] of Object.entries(GAME_ROWS)) assert.equal(iconFor(MENU_CSS, sel, '--menu-icon'), want, sel);
     for (const [name, card] of [['study', 'art_brain'], ['badges', 'art_achievement'], ['look', 'art_avatar_walking']]) {
       assert.match(read(`public/assets/ui/menu/${name}.svg`), /ffdec/, `${name}.svg is the ${card} card picture, cut`);
     }
+    // Feat: a faithful trace of Tiny Speck's feat_badge_small.png (Austin 2026-11-30: "The Feat icon still looks
+    // blurry in the menu"), not restyled into the set; Classic keeps the bitmap.
+    const feat = read('public/assets/sprites/feat_badge_small.svg');
+    assert.match(feat, /viewBox="0 0 30 25"/);
+    assert.match(feat, /feat_badge_small\.png/);
+    assert.ok(!inSet('assets/sprites/feat_badge_small.svg'));
+    assert.ok(existsSync(join(root, 'public/assets/sprites/feat_badge_small.webp')), 'Classic and the start card keep the bitmap');
     // The Player card shows your own face over its fallback icon.
     assert.match(MENU_CSS, /#player-card-btn\[data-menu-face\] \{ padding-left: var\(--space-2\); background-image: none; \}/);
   });
@@ -86,6 +93,17 @@ describe('one illustrated icon set for Modern\'s controls', () => {
     for (const id of ['quest-btn', 'make-btn', 'map-btn', 'mail-btn', 'more-btn']) assert.match(html, new RegExp(`id="${id}"[^>]*><svg viewBox="0 0 20 20"`), `#${id} keeps its line SVG`);
     for (const line of BAR_CSS.split('\n').filter((l) => /\{/.test(l) && !l.startsWith('/*') && !l.startsWith(' '))) assert.match(line, /^\[data-ui="modern"\]/, line);
     assert.doesNotMatch(read('public/css/classic.css'), /assets\/ui\/menu\//);
+  });
+  it('the loading card\'s Qurazy Quoin is the traced vector, written by tools/quoin-art/loading.mjs', async () => {
+    // Austin 2026-11-30: "This icon on the loading screen looks blurry. In-game it looks fine." (a 31 x 33 bitmap)
+    const fx = read('public/js/screen-fx.js');
+    assert.match(fx, /<img class="st-qurazy" data-st-qurazy src="assets\/sprites\/loading\/qurazy_quoin\.svg"/);
+    assert.ok(!existsSync(join(root, 'public/assets/sprites/loading/qurazy_quoin.webp')), 'the bitmap is gone');
+    const { loadingSvg, LOADING_URL } = await import('../tools/quoin-art/loading.mjs');
+    assert.equal(LOADING_URL, 'assets/sprites/loading/qurazy_quoin.svg');
+    assert.equal(read(`public/${LOADING_URL}`), loadingSvg(), 'current (node tools/quoin-art/loading.mjs)');
+    assert.match(read(`public/${LOADING_URL}`), /<path id="cloud"/);
+    assert.match(css, /\.st-qurazy \{ width: calc\(31px \* var\(--st-k\)\); height: calc\(33px \* var\(--st-k\)\); \}/, 'the same box');
   });
   it('the old client bitmaps nothing uses any more are gone', () => {
     for (const f of ['home', 'whatsnew', 'auctions', 'imagination', 'keys', 'support', 'trade']) assert.ok(!existsSync(join(root, `public/assets/ui/menu/${f}.webp`)), `${f}.webp`);
@@ -135,6 +153,7 @@ describe('the icons in Chrome (Modern 1372 x 801 at 2x, and Classic)', { skip: !
       const game = new Set(['skills-btn', 'menu-study-btn', 'feat-btn', 'achieve-btn', 'buffs-btn', 'avatar-btn']);
       for (const [id, bg] of rows) {
         const url = (bg.match(/url\("([^"]+)"\)/) || [])[1] || '';
+        if (id === 'feat-btn') assert.match(url, /\/assets\/sprites\/feat_badge_small\.svg(\?v=[0-9a-f]+)?$/, 'Feat is the traced SVG');
         if (game.has(id)) continue;
         if (id === 'player-card-btn' && bg === 'none') continue; // your face
         assert.match(url, /\/assets\/ui\/menu\/[a-z]+\.svg(\?v=[0-9a-f]+)?$/, `${id}: ${bg}`);

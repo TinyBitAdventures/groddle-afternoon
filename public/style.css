@@ -16518,7 +16518,7 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .more-list :is(#skills-btn, #menu-study-btn) { --menu-icon: url("assets/ui/menu/study.svg?v=9cdf03b0"); }
 [data-ui="modern"] .more-list #img-btn { --menu-icon: url("assets/ui/menu/upgrades.svg?v=ff059310"); }
 [data-ui="modern"] .more-list :is(#projects-btn, #menu-featured-btn) { --menu-icon: url("assets/ui/menu/projects.svg?v=a70c5ae6"); }
-[data-ui="modern"] .more-list #feat-btn { --menu-icon: url("assets/sprites/feat_badge_small.webp?v=4774a7f0"); }
+[data-ui="modern"] .more-list #feat-btn { --menu-icon: url("assets/sprites/feat_badge_small.svg?v=2a9b11dd"); }
 [data-ui="modern"] .more-list #encyclopedia-btn { --menu-icon: url("assets/ui/menu/encyclopedia.svg?v=164a994f"); }
 [data-ui="modern"] .more-list #stuck-btn { --menu-icon: url("assets/ui/menu/stuck.svg?v=2c7419e9"); }
 [data-ui="modern"] .more-list #menu-quest-btn { --menu-icon: url("assets/ui/menu/quests.svg?v=23f507fd"); }
