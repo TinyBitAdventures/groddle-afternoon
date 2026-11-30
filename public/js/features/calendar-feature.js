@@ -2,51 +2,59 @@
  * The Calendar window (register G800; rules and the source in js/calendar.js).
  *
  * Glitch put a Calendar button in the clock's dialog (DateTimeDialog.as 131-160), which opened the
- * calendar page: Ur's year, month by month in eight-day weeks, its holidays and its Feats, "Right at
- * this very moment, it's ...", and a tip on every day saying how far off it is in real time. Here:
+ * calendar page of Ur's year. Here (Austin 2026-11-30) it is a real-world calendar:
  *  - Multiplayer: the clock's dialog is the hi sign board (features/hi-signs-feature.js), and its
  *    Calendar button opens this window (the groddle:calendar event).
  *  - Solo: the clock has no dialog of its own (the board is the multiplayer one), so the clock
  *    itself opens the Calendar; in Classic the date block passes its click on (classic-topbar.js).
- * The window lists what is on now and coming up (the events with their real dates and times in
- * your own time zone, the Feats), then the Ur year: Glitch's holidays, the remake's events on the
- * days they cover, the shared Feat's turns online, and Today. A tap on a day writes its tip under
- * its month (phones have no hover).
+ * The window says today's Ur date in one small line, lists what is on now and coming up (the events
+ * with their real dates and times in your own time zone, the Feats), then three real months from this
+ * one (back two and on ten with the arrows), a key to the colours, weeks from Sunday, today marked, each event on the days
+ * it covers in your zone (a strip on a day it only starts or ends in), the shared Feat's turns online
+ * and solo the day each finished Feat opens again. A day's tip has each event's blurb; a tap writes
+ * it under its month (phones have no hover). Classic keeps its skin and shows the same window.
  *
- * QA: ?autostart=1&questoffer=off&calendaropen=1 opens it; &calendaryear=<n> shows Ur year n.
- * Canvas: calendarOpen (0 | 1), calendarYear, calendarEvents (ids on now and coming), calendarFeat.
- * Solo the window starts with the clock window's daily limit bars (js/daily-limits.js, [data-daily-limits]).
+ * QA: ?autostart=1&questoffer=off&calendaropen=1 opens it; &calendarmonth=<n> starts n months from now.
+ * Canvas: calendarOpen (0 | 1), calendarMonth (the first month shown, 2026-11), calendarEvents (ids on
+ * now and coming), calendarFeat. Solo the window starts with the clock window's daily limit bars
+ * (js/daily-limits.js, [data-daily-limits]).
  */
 
-import { DAY_NAMES, dametimeParts } from '../game-day.js?v=72598839';
 import {
   CALENDAR_TEXT,
   aboutWhen,
   calendarEvents,
-  eventsOn,
-  featAnchor,
-  featRunAt,
+  dayEvents,
+  eventsBetween,
   featTurns,
   fmtLocal,
   fmtSpan,
+  fmtTime,
   midnightsLine,
-  urDateLine,
-  urHolidaysOn,
-  urYear,
-} from '../calendar.js?v=944df828';
+  monthAt,
+  realMonth,
+  urLine,
+  weekdayNames,
+} from '../calendar.js?v=c21cb076';
+import { FEAT_BY_ID } from '../solo-feats.js?v=c6d920c4';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 
 export const CALENDAR_FEATURE_ID = 'calendar';
 export const CALENDAR_EVENT = 'groddle:calendar';
 
+/** Three months from this one; the arrows go back two and on ten. */
+export const MONTHS_SHOWN = 3;
+export const MONTHS_BACK = 2;
+export const MONTHS_ON = 12;
+
 const STYLE = `
 .ur-calendar { position: fixed; z-index: var(--z-dialog); top: calc(3rem + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); width: min(44rem, calc(100vw - 1rem)); max-height: calc(100vh - 4rem - var(--safe-t, 0px) - var(--safe-b, 0px)); overflow: auto; box-sizing: border-box;
   border-radius: var(--radius-xl); padding: 0.8rem 0.9rem var(--sp-7); background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-md)/var(--lh-normal) var(--font-system); }
 .ur-calendar[hidden] { display: none; }
-.ur-calendar h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); }
+.ur-calendar h2 { margin: 0; font-size: var(--fs-lg); }
 .ur-calendar h3 { margin: var(--sp-6) 0 var(--sp-3); font-size: var(--fs-base); }
 .ur-calendar .cal-close { float: right; border: 0; background: transparent; font-size: var(--fs-xl); line-height: var(--lh-none); cursor: pointer; color: var(--c-sand-28); }
-.ur-calendar .cal-now { margin: 0; color: var(--c-sand-39); }
+.ur-calendar .cal-ur { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--c-sand-39); }
 .ur-calendar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
 .ur-calendar li { padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-lg); background: var(--surface-parchment); }
 .ur-calendar li b { margin-right: var(--sp-3); }
@@ -56,45 +64,57 @@ const STYLE = `
 .ur-calendar .cal-feats li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-4); }
 .ur-calendar .cal-feats li small { display: inline; }
 .ur-calendar .cal-tz { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); color: var(--c-sand-39); }
-.ur-calendar .cal-yearbar { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-7); }
-.ur-calendar .cal-yearbar h3 { margin: 0; }
-.ur-calendar .cal-yearbar button { border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; padding: 0 var(--sp-5); cursor: pointer; }
+.ur-calendar .cal-monthbar { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-7); }
+.ur-calendar .cal-monthbar h3 { margin: 0; flex: 1; }
+.ur-calendar .cal-monthbar button { border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; padding: 0 var(--sp-5); cursor: pointer; }
+.ur-calendar .cal-monthbar button:disabled { opacity: 0.4; cursor: default; }
+.ur-calendar .cal-key { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: var(--sp-3) 0 0; padding: 0; font-size: var(--fs-sm); color: var(--c-sand-39); }
+.ur-calendar .cal-key span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.ur-calendar .cal-key i { display: inline-block; width: 0.9em; height: 0.9em; border-radius: var(--radius-sm); }
+.ur-calendar .cal-key i[data-ev="feat"] { background: var(--c-sky-54); }
 .ur-calendar .cal-pick { min-height: 1.4em; margin: var(--sp-3) 0 0; font-size: var(--fs-sm); color: var(--c-brown-46); }
 .ur-calendar h4 { margin: var(--sp-6) 0 var(--sp-2); font-size: var(--fs-base); }
-.ur-calendar .cal-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+.ur-calendar .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .ur-calendar .cal-head { font-size: var(--fs-xs); text-align: center; color: var(--c-sand-39); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ur-calendar .cal-day { position: relative; min-height: 2.9rem; padding: 2px 3px 9px; border-radius: var(--radius-sm); background: var(--surface-sunken); font-size: var(--fs-xs); line-height: 1.15; overflow: hidden; cursor: pointer; }
+.ur-calendar .cal-day { position: relative; min-height: 2.9rem; padding: 7px 3px 9px; border-radius: var(--radius-sm); background: var(--surface-sunken); font-size: var(--fs-xs); line-height: 1.15; overflow: hidden; cursor: pointer; }
 .ur-calendar .cal-day.blank { background: transparent; cursor: default; }
 .ur-calendar .cal-day .date { display: block; font-weight: 700; }
 .ur-calendar .cal-day .lbl { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ur-calendar .cal-day.holiday .lbl.hol { color: var(--c-red-46); font-weight: 700; }
 .ur-calendar .cal-day.past { opacity: 0.6; }
 .ur-calendar .cal-day.today { outline: 2px solid var(--c-gold-63); }
-.ur-calendar .cal-day[data-ev~="zilloween"], .ur-calendar .cal-day[data-ev~="zilloween_ur"] { background: var(--c-orange-81); }
-.ur-calendar .cal-day[data-ev~="glitchmas"] { background: var(--c-blue-79); }
-.ur-calendar .cal-day[data-ev~="pi_day"] { background: var(--surface-moss); }
-.ur-calendar .cal-day[data-ev~="pot_luck_day"] { background: var(--c-gold-84); }
-.ur-calendar .cal-day[data-ev~="new_ur"] { background: var(--c-slate-98); }
-.ur-calendar .cal-day[data-ev~="new_ur_eve"] { background: var(--c-gold-84b); }
+.ur-calendar .cal-day.today .date::after { content: ' ${CALENDAR_TEXT.today}'; font-weight: 400; }
+.ur-calendar .cal-day[data-fill="zilloween"], .ur-calendar .cal-strip[data-ev="zilloween"], .ur-calendar .cal-key i[data-ev="zilloween"] { background: var(--c-orange-81); }
+.ur-calendar .cal-day[data-fill="glitchmas"], .ur-calendar .cal-strip[data-ev="glitchmas"], .ur-calendar .cal-key i[data-ev="glitchmas"] { background: var(--c-blue-79); }
+.ur-calendar .cal-day[data-fill="pi_day"], .ur-calendar .cal-strip[data-ev="pi_day"], .ur-calendar .cal-key i[data-ev="pi_day"] { background: var(--surface-moss); }
+.ur-calendar .cal-day[data-fill="pot_luck_day"], .ur-calendar .cal-strip[data-ev="pot_luck_day"], .ur-calendar .cal-key i[data-ev="pot_luck_day"] { background: var(--c-gold-84); }
+.ur-calendar .cal-day[data-fill="new_ur"], .ur-calendar .cal-strip[data-ev="new_ur"], .ur-calendar .cal-key i[data-ev="new_ur"] { background: var(--c-plum-86); }
+.ur-calendar .cal-day[data-fill="new_ur_eve"], .ur-calendar .cal-strip[data-ev="new_ur_eve"], .ur-calendar .cal-key i[data-ev="new_ur_eve"] { background: var(--c-gold-84b); }
+.ur-calendar .cal-bars { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; }
+.ur-calendar .cal-strip { display: block; height: 3px; }
 .ur-calendar .cal-party { margin-top: var(--sp-2); border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; padding: 0 var(--sp-5); cursor: pointer; }
 .ur-calendar .cal-day .feat { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: var(--c-sky-54); }
 .ur-calendar .cal-day .feat.odd { background: var(--c-green-57); }
 .ur-calendar .cal-day.picked { outline: 2px solid var(--c-brown-46); }
-@media (max-width: 520px) { .ur-calendar { top: calc(2.6rem + var(--safe-t, 0px)); padding: 0.6rem 0.55rem var(--sp-6); } .ur-calendar .cal-day { min-height: 2.5rem; padding: 1px 2px 8px; } }
+@media (max-width: 520px) { .ur-calendar { top: calc(2.6rem + var(--safe-t, 0px)); padding: 0.6rem 0.55rem var(--sp-6); } .ur-calendar .cal-day { min-height: 2.5rem; padding: 6px 2px 8px; } .ur-calendar .cal-day.today .date::after { content: none; } }
 `;
 
 let engineRef = null;
 let box = null;
-let shownYear = null;
+/** The first month shown, in months from this one (-MONTHS_BACK .. MONTHS_ON - MONTHS_SHOWN + 1). */
+let monthOffset = 0;
+/** The clock and zone the window draws with (tests pass a fixed moment and zone). */
+let fixedAt = null;
+let zoneOpts = {};
 let clockBound = false;
 let listening = false;
 let lastData = '';
+let lastMonth = '';
 /** The clock window's daily limit bars (js/daily-limits.js), solo, where the clock opens this window. */
 let limits = null;
 let limitsEngine = null;
 
 function now() {
-  return Date.now();
+  return fixedAt ?? Date.now();
 }
 
 function el(tag, cls, text) {
@@ -105,7 +125,10 @@ function el(tag, cls, text) {
 }
 
 function ensureBox() {
-  if (box || typeof document === 'undefined') return box;
+  if (typeof document === 'undefined') return null;
+  if (box && box.ownerDocument && box.ownerDocument !== document) box = null;
+  if (box && !document.body.contains?.(box)) box = null;
+  if (box) return box;
   if (!document.getElementById('ur-calendar-css')) {
     const style = document.createElement('style');
     style.id = 'ur-calendar-css';
@@ -127,14 +150,20 @@ function featsInfo(engine) {
   return engine?.query?.('calendarFeats', engine) || (engine?.mode === 'multiplayer' ? { mode: 'world', run: null } : { mode: 'solo', rows: [] });
 }
 
-export function openCalendar(engine = engineRef, year = null) {
+const clampOffset = (n) => Math.max(-MONTHS_BACK, Math.min(MONTHS_ON - MONTHS_SHOWN + 1, Math.floor(Number(n) || 0)));
+
+/**
+ * Open the window. opts: { month (first month shown, in months from this one), at (a fixed moment,
+ * tests), timeZone (tests; else the player's own) }.
+ */
+export function openCalendar(engine = engineRef, opts = {}) {
   if (!ensureBox()) return;
-  const t = now();
-  shownYear = Number.isFinite(Number(year)) && year !== null ? Math.floor(Number(year)) : dametimeParts(t).year;
+  const o = opts && typeof opts === 'object' ? opts : {};
+  fixedAt = Number.isFinite(Number(o.at)) && o.at !== null ? Number(o.at) : null;
+  zoneOpts = o.timeZone ? { timeZone: o.timeZone } : {};
+  monthOffset = clampOffset(o.month);
   box.hidden = false;
-  render(engine, t);
-  const today = box.querySelector('.cal-day.today');
-  today?.closest('.cal-month')?.scrollIntoView?.({ block: 'nearest' });
+  render(engine, now());
   box.scrollTop = 0;
   publish(engine);
 }
@@ -145,28 +174,24 @@ export function closeCalendar(engine = engineRef) {
   publish(engine);
 }
 
-function eventTag(r) {
-  if (r.ur) return CALENDAR_TEXT.urDays;
-  return r.glitch ? CALENDAR_TEXT.fromGlitch : CALENDAR_TEXT.ours;
-}
+const eventTag = (r) => (r.glitch ? CALENDAR_TEXT.fromGlitch : CALENDAR_TEXT.ours);
 
 function render(engine, t) {
   const events = calendarEvents(t);
   const feats = featsInfo(engine);
   const world = feats.mode === 'world';
-  const anchor = world ? featAnchor(t, feats.run) : null;
   const parts = [];
 
   const close = el('button', 'cal-close', '×');
   close.type = 'button';
   close.setAttribute('aria-label', CALENDAR_TEXT.close);
   close.addEventListener('click', () => closeCalendar(engine));
-  parts.push(close, el('h2', '', CALENDAR_TEXT.title), el('p', 'cal-now', CALENDAR_TEXT.now(dametimeParts(t))));
+  parts.push(close, el('h2', '', CALENDAR_TEXT.title), el('p', 'cal-ur', urLine(t)));
   // DateTimeDialog.as 76-105, 240-258: solo the clock opens this window, so its daily limit bars are here
   // (online they are on the clock's own window, the hi sign board).
   if (engine?.mode !== 'multiplayer') {
     limitsEngine = engine || engineRef;
-    if (!limits) limits = mountDailyLimits(document, () => dailyLimitRowsFor(limitsEngine));
+    if (!limits || limits.ownerDocument !== document) limits = mountDailyLimits(document, () => dailyLimitRowsFor(limitsEngine));
     else limits.refresh();
     parts.push(limits);
   }
@@ -181,10 +206,10 @@ function render(engine, t) {
       li.dataset.event = r.id;
       if (r.on) li.dataset.on = '';
       li.append(el('b', '', r.label), el('span', 'cal-tag', eventTag(r)));
-      li.append(el('small', '', `${fmtSpan(r.start, r.end)} (${r.on ? `ends ${aboutWhen(r.end, t).replace(/^About/, 'about')}` : aboutWhen(r.start, t)})`));
+      li.append(el('small', '', `${fmtSpan(r.start, r.end, zoneOpts)} (${r.on ? `ends ${aboutWhen(r.end, t).replace(/^About/, 'about')}` : aboutWhen(r.start, t)})`));
       // G1195: Happy New Ur's six Groddle midnights in your own time, and the free trip while it is open.
       if (r.midnights) {
-        li.append(el('small', 'cal-midnights', midnightsLine(r.midnights)));
+        li.append(el('small', 'cal-midnights', midnightsLine(r.midnights, zoneOpts)));
         const trip = engine?.query?.('newUrPartyTrip', engine);
         if (trip?.open) {
           const go = el('button', 'cal-party', trip.label);
@@ -205,9 +230,11 @@ function render(engine, t) {
   if (on.length) parts.push(el('h3', '', CALENDAR_TEXT.onNow), evList(on));
   parts.push(el('h3', '', CALENDAR_TEXT.comingUp), evList(coming));
 
-  // The Feats.
+  // The Feats, as a list and as marks on their days: online the turns listed, solo the reopenings.
   parts.push(el('h3', '', CALENDAR_TEXT.feats));
   const fl = el('ul', 'cal-feats');
+  /** { at (a moment on the day), label, tip, feat, odd } for the month grid. */
+  const featMarks = [];
   if (world) {
     const turns = featTurns(t, feats.run, 6);
     turns.forEach((f, i) => {
@@ -215,8 +242,11 @@ function render(engine, t) {
       li.dataset.feat = f.feat;
       if (i === 0) li.dataset.on = '';
       li.append(el('b', '', i === 0 ? `${CALENDAR_TEXT.featNow}: ${f.title}` : f.title));
-      li.append(el('small', '', i === 0 ? `ends ${fmtLocal(f.end)} (${aboutWhen(f.end, t).replace(/^About/, 'about')})` : `${fmtLocal(f.start)} (${aboutWhen(f.start, t)})`));
+      li.append(el('small', '', i === 0 ? `ends ${fmtLocal(f.end, zoneOpts)} (${aboutWhen(f.end, t).replace(/^About/, 'about')})` : `${fmtLocal(f.start, zoneOpts)} (${aboutWhen(f.start, t)})`));
+      const what = FEAT_BY_ID[f.feat]?.what || '';
+      li.title = what;
       fl.append(li);
+      featMarks.push({ start: f.start, end: f.end, label: f.title, tip: `${CALENDAR_TEXT.featDay(f.title)}, ${fmtSpan(f.start, f.end, zoneOpts)}${what ? `: ${what}` : ''}`, feat: f.feat, odd: f.n % 2 === 1 });
     });
   } else {
     const rows = feats.rows || [];
@@ -228,91 +258,131 @@ function render(engine, t) {
     for (const r of done.sort((a, b) => a.reopensAt - b.reopensAt)) {
       const li = el('li');
       li.dataset.feat = r.id;
-      li.append(el('b', '', r.title), el('small', '', `${CALENDAR_TEXT.soloDone} ${fmtLocal(r.reopensAt)} (${aboutWhen(r.reopensAt, t)})`));
+      const what = FEAT_BY_ID[r.id]?.what || '';
+      li.title = what;
+      li.append(el('b', '', r.title), el('small', '', `${CALENDAR_TEXT.soloDone} ${fmtLocal(r.reopensAt, zoneOpts)} (${aboutWhen(r.reopensAt, t)})`));
       fl.append(li);
+      featMarks.push({ start: r.reopensAt, end: r.reopensAt + 1, label: r.title, tip: `${CALENDAR_TEXT.featOpens(r.title)}, ${fmtLocal(r.reopensAt, zoneOpts)}${what ? `: ${what}` : ''}`, feat: r.id, odd: false });
     }
   }
-  parts.push(fl, el('p', 'cal-tz', CALENDAR_TEXT.yourTime));
+  parts.push(fl, el('p', 'cal-tz', `${CALENDAR_TEXT.yourTime} ${CALENDAR_TEXT.tapDay}`));
 
-  // The Ur year, as the page drew it.
-  const year = urYear(shownYear);
-  const bar = el('div', 'cal-yearbar');
+  // Real months, from this one.
+  const months = Array.from({ length: MONTHS_SHOWN }, (_, i) => {
+    const { y, m } = monthAt(t, monthOffset + i, zoneOpts);
+    return realMonth(y, m, zoneOpts);
+  });
+  const rows = eventsBetween(months[0].start, months[months.length - 1].end, t);
+  const bar = el('div', 'cal-monthbar');
   const prev = el('button', '', '‹');
   prev.type = 'button';
-  prev.setAttribute('aria-label', CALENDAR_TEXT.year(year.year - 1));
-  prev.addEventListener('click', () => { shownYear -= 1; render(engine, now()); publish(engine); });
+  prev.setAttribute('aria-label', CALENDAR_TEXT.earlier);
+  prev.disabled = monthOffset <= -MONTHS_BACK;
+  prev.addEventListener('click', () => { monthOffset = clampOffset(monthOffset - 1); render(engine, now()); publish(engine); });
   const next = el('button', '', '›');
   next.type = 'button';
-  next.setAttribute('aria-label', CALENDAR_TEXT.year(year.year + 1));
-  next.addEventListener('click', () => { shownYear += 1; render(engine, now()); publish(engine); });
-  bar.append(prev, el('h3', '', CALENDAR_TEXT.year(year.year)), next);
-  const pick = el('p', 'cal-pick');
-  pick.setAttribute('aria-live', 'polite');
-  parts.push(bar, pick);
+  next.setAttribute('aria-label', CALENDAR_TEXT.later);
+  next.disabled = monthOffset >= MONTHS_ON - MONTHS_SHOWN + 1;
+  next.addEventListener('click', () => { monthOffset = clampOffset(monthOffset + 1); render(engine, now()); publish(engine); });
+  bar.append(prev, el('h3', '', `${months[0].name} to ${months[months.length - 1].name}`), next);
+  // A key to the colours: the events in these months (their names are cut short in a narrow day).
+  const key = el('p', 'cal-key');
+  const seen = new Set();
+  for (const r of rows) {
+    if (seen.has(r.id)) continue;
+    seen.add(r.id);
+    const item = el('span');
+    const sw = el('i');
+    sw.dataset.ev = r.id;
+    item.append(sw, r.label);
+    key.append(item);
+  }
+  if (featMarks.length && world) {
+    const item = el('span');
+    const sw = el('i');
+    sw.dataset.ev = 'feat';
+    item.append(sw, CALENDAR_TEXT.feats);
+    key.append(item);
+  }
+  parts.push(bar, key);
 
-  const shortDays = DAY_NAMES.map((d) => d.slice(0, 3));
-  for (const m of year.months) {
+  const heads = weekdayNames();
+  const wrap = el('div', 'cal-months');
+  for (const month of months) {
     const sec = el('div', 'cal-month');
-    sec.dataset.month = m.name;
-    sec.append(el('h4', '', m.name));
+    sec.dataset.month = month.key;
+    sec.append(el('h4', 'cal-month-name', month.name));
     const grid = el('div', 'cal-grid');
-    for (const d of shortDays) grid.append(el('span', 'cal-head', d));
-    for (let i = 0; i < m.days[0].weekDay; i += 1) grid.append(el('span', 'cal-day blank'));
-    let prevRun = null;
-    for (const day of m.days) {
+    for (const d of heads) grid.append(el('span', 'cal-head', d));
+    for (let i = 0; i < month.lead; i += 1) grid.append(el('span', 'cal-day blank'));
+    const pick = el('p', 'cal-pick');
+    pick.setAttribute('aria-live', 'polite');
+    for (const day of month.days) {
       const cell = el('div', 'cal-day');
-      cell.dataset.day = `${m.name}-${day.day}`;
-      cell.append(el('span', 'date', String(day.day)));
-      const labels = [];
+      cell.dataset.day = day.key;
+      cell.append(el('span', 'date', String(day.d)));
       const isToday = day.start <= t && t < day.end;
       if (isToday) cell.classList.add('today');
       else if (day.end <= t) cell.classList.add('past');
-      const hols = urHolidaysOn(day);
-      if (hols.length) {
-        cell.classList.add('holiday');
-        for (const h of hols) cell.append(el('span', 'lbl hol', h));
-        labels.push(...hols);
-      }
-      const evs = eventsOn(day, events);
+      const lines = [];
+      const evs = dayEvents(day, rows);
+      // An event fills the days whose midday it holds; a day it only starts or ends in gets a strip.
+      const noon = day.start + (day.end - day.start) / 2;
+      const prevNoon = noon - (day.end - day.start);
+      const holds = (r, at) => r.start <= at && at < r.end;
       if (evs.length) {
-        cell.dataset.ev = evs.map((r) => r.id).join(' ');
-        for (const r of evs) {
-          const first = day.start <= r.start || day.day === 1 || day.weekDay === 0;
-          if (first) cell.append(el('span', 'lbl', r.label));
-          labels.push(r.label);
+        cell.dataset.ev = evs.map((e) => e.row.id).join(' ');
+        const filled = evs.filter((e) => holds(e.row, noon));
+        const fill = filled.find((e) => e.row.id === 'new_ur_eve') || filled[0];
+        if (fill) cell.dataset.fill = fill.row.id;
+        // Each other event on the day is a strip along the top: one that also fills it, or only touches it.
+        const bars = el('span', 'cal-bars');
+        for (const e of evs) {
+          const r = e.row;
+          // Its name on its first day, the 1st of the month and Sundays.
+          if (holds(r, noon) && (day.d === 1 || day.weekDay === 0 || !holds(r, prevNoon))) cell.append(el('span', 'lbl', r.label));
+          if (e !== fill) {
+            const strip = el('i', 'cal-strip');
+            strip.dataset.ev = r.id;
+            bars.append(strip);
+          }
+          const when = [e.from ? CALENDAR_TEXT.starts(fmtTime(e.from, zoneOpts)) : '', e.to ? CALENDAR_TEXT.ends(fmtTime(e.to, zoneOpts)) : ''].filter(Boolean).join(', ');
+          const mid = r.midnights ? ` ${midnightsLine(r.midnights, zoneOpts)}.` : '';
+          lines.push(`${r.label}${when ? ` (${when})` : ''}: ${r.blurb}${mid}`);
         }
+        if (bars.children.length) cell.append(bars);
       }
-      if (world) {
-        const run = featRunAt(day.start, anchor);
-        const bar = el('i', `feat${run.n % 2 ? ' odd' : ''}`);
-        bar.dataset.feat = run.feat;
-        cell.append(bar);
-        if (run.n !== prevRun) cell.append(el('span', 'lbl', run.title));
-        prevRun = run.n;
-        labels.push(`Feat: ${run.title}`);
+      // A Feat on the day whose midday its turn holds (online); solo the day a Feat opens again.
+      for (const f of featMarks) {
+        const here = world ? f.start <= noon && noon < f.end : f.start >= day.start && f.start < day.end;
+        if (!here) continue;
+        const mark = el('i', `feat${f.odd ? ' odd' : ''}`);
+        mark.dataset.feat = f.feat;
+        cell.append(mark, el('span', 'lbl', f.label));
+        lines.push(f.tip);
       }
       const when = isToday ? CALENDAR_TEXT.today : aboutWhen(day.start, t);
-      const tip = `${labels.length ? `${labels.join(', ')} (${when})` : when}. ${fmtLocal(day.start)}.`;
+      const tip = lines.length ? `${lines.join(' ')} (${when})` : `${when}.`;
       cell.title = tip;
       cell.addEventListener('click', () => {
         for (const n of box.querySelectorAll('.cal-day.picked')) n.classList.remove('picked');
         cell.classList.add('picked');
-        pick.textContent = `${day.day} ${m.name}: ${tip}`;
-        // Under the month tapped, so a phone shows it where the finger is.
-        if (pick.previousElementSibling !== sec) sec.after(pick);
+        pick.textContent = `${fmtLocal(day.start, { ...zoneOpts }).replace(/,[^,]*$/, '')}: ${tip}`;
       });
       grid.append(cell);
     }
-    sec.append(grid);
-    parts.push(sec);
+    sec.append(grid, pick);
+    wrap.append(sec);
   }
+  parts.push(wrap);
   box.replaceChildren(...parts);
   lastData = [...on, ...coming].map((r) => `${r.id}${r.on ? ':on' : ''}`).join(',');
+  lastMonth = months[0].key;
 }
 
 function publish(engine) {
   engine?.setData?.('calendarOpen', box && !box.hidden ? '1' : '0');
-  engine?.setData?.('calendarYear', shownYear == null ? '' : String(shownYear));
+  engine?.setData?.('calendarMonth', lastMonth);
   engine?.setData?.('calendarEvents', lastData);
   const f = featsInfo(engine);
   engine?.setData?.('calendarFeat', f.mode === 'world' ? featTurns(now(), f.run, 0)[0].feat : 'solo');
@@ -372,9 +442,6 @@ export const calendarFeature = {
   onStreetEnter(_street, engine) {
     engineRef = engine;
     bindClock(engine);
-    if (engine.param?.('calendaropen') === '1' && !box) {
-      const y = engine.param?.('calendaryear');
-      openCalendar(engine, y != null && y !== '' ? Number(y) : null);
-    }
+    if (engine.param?.('calendaropen') === '1' && !box) openCalendar(engine, { month: engine.param?.('calendarmonth') });
   },
 };

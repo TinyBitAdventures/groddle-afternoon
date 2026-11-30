@@ -36,7 +36,7 @@ import { createButlerState, renameButler, teachButler } from '../public/js/butle
 import { cleanTowerName } from '../public/js/home-tower.js?v=b29407df';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=071203fc';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=40209326';
-import { teachPhrase } from '../public/js/seasons.js?v=5d8f545a';
+import { teachPhrase } from '../public/js/seasons.js?v=005baff1';
 import { cleanCaption } from '../public/js/snaps.js?v=b5be8bff';
 import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=4f4c996d';
 import { groupNameProblem } from '../public/js/groups.js?v=fa289156';

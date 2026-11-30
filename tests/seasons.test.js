@@ -28,7 +28,6 @@ import {
   createSeasonState,
   crackerNote,
   estimatePi,
-  isDametimeZilloween,
   isPiDay,
   lightCheck,
   nogCheck,
@@ -50,7 +49,8 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../public/js/seasons.js?v=5d8f545a';
+} from '../public/js/seasons.js?v=005baff1';
+import * as seasonsModule from '../public/js/seasons.js?v=005baff1';
 import { SEASON_DATA } from '../public/js/seasons-data.js?v=b5174bc9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -86,12 +86,10 @@ describe('seasonal calendar', () => {
     assert.equal(isPiDay(Date.UTC(2027, 2, 13, 11)), false);
   });
 
-  it('runs the source Dametime Zilloween from Remember 25 and honours the QA override', () => {
-    assert.equal(isDametimeZilloween({ month: 'Remember', monthDay: 25 }), true);
-    assert.equal(isDametimeZilloween({ month: 'Remember', monthDay: 24 }), false);
-    assert.equal(isDametimeZilloween({ month: 'Doom', monthDay: 30 }), false);
+  it('runs Zilloween only on its real dates, not on Remember 25-37 (Austin 2026-11-30), and honours the QA override', () => {
+    assert.equal('isDametimeZilloween' in seasonsModule, false);
     const quiet = at(2026, 6, 1);
-    assert.deepEqual(activeSeasons(quiet, { dametime: { month: 'Remember', monthDay: 37 } }), { ids: ['zilloween'], primary: 'zilloween', via: 'dametime' });
+    assert.deepEqual(activeSeasons(quiet, { dametime: { month: 'Remember', monthDay: 37 } }), { ids: [], primary: null, via: 'none' });
     assert.deepEqual(activeSeasons(at(2026, 10, 20), { override: 'none' }).ids, []);
     assert.deepEqual(activeSeasons(quiet, { override: 'glitchmas' }), { ids: ['glitchmas'], primary: 'glitchmas', via: 'override' });
     // ?season=egg_hunt names no dated event, so it overrides nothing.
@@ -317,7 +315,7 @@ describe('Egg Hunt and Pi Day', () => {
   });
 
   it('counts each egg into the collection however it arrives, then gives the trophy for them (seasons-feature)', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=58b94642');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=be712580');
     const { createInventory, addItem, countItem, removeItem } = await import('../public/js/inventory.js?v=3be7988a');
     const unlocked = [];
     const counted = {};
@@ -391,7 +389,7 @@ describe('supply paths', () => {
 
 describe('a ?season= preview leaves the save alone (G342)', () => {
   it('a carved pumpkin survives previewing another season, and the save still remembers Zilloween', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=58b94642');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=be712580');
     const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=3be7988a');
     const inv = createInventory();
     addItem(inv, 'pumpkin_carved_1', 2);
