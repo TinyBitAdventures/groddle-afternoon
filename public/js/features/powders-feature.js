@@ -111,7 +111,7 @@ import {
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../powders.js?v=b1bafb71';
+} from '../powders.js?v=20c31ce0';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=357d4cbb';
 import { migrateClassValue } from '../tools.js?v=4156bba8';
@@ -196,6 +196,12 @@ function sniffsToday(now = Date.now()) {
 
 function nearestPlayerX(engine) {
   return Number(engine.player?.x) || 0;
+}
+
+/** The player's feet y, or null with no player (findCloseStack then measures x only). */
+function playerY(engine) {
+  const y = Number(engine.player?.y);
+  return Number.isFinite(y) ? y : null;
 }
 
 /** Street trees and animals, from the live targets (game.js, patches, resource nodes). */
@@ -473,8 +479,8 @@ const RUNNERS = {
     const trees = [
       ...treeTargets(engine, { shared: true }),
       ...streetTargets(engine, (t) => t.classId === 'paper_tree'),
-    ].map((t) => ({ classId: t.classId, x: t.sprite.x, target: t }));
-    const out = fertilidustLiteTarget(trees, nearestPlayerX(engine));
+    ].map((t) => ({ classId: t.classId, x: t.sprite.x, y: t.sprite.y, target: t }));
+    const out = fertilidustLiteTarget(trees, nearestPlayerX(engine), playerY(engine));
     if (out.ok && askDust(engine, classTsid, [out.tree.target], true)) return 'asked';
     // G564: the closest tree grows in a shared Patch, but no go-ahead to be had (connecting): the jar is not used.
     const shared = out.ok && inSharedPatch(out.tree?.target);
@@ -501,7 +507,7 @@ const RUNNERS = {
     const shrines = streetTargets(engine, (t) => /^npc_shrine/.test(String(t.classId)));
     if (shrines.length) {
       later(2000, () => engine.playSound?.(out.sound, { volume: 0.6 }));
-      const closest = closestTarget(shrines, Number(engine.player?.x) || 0);
+      const closest = closestTarget(shrines, nearestPlayerX(engine), playerY(engine));
       const useKey = classTsid === 'extremely_hallowed_shrine_powder' ? 'powder_extremely_hallowed' : 'powder_fairly_hallowed';
       powderBurst(engine, OVERLAY_USES[useKey].key, [closest], useKey);
     }

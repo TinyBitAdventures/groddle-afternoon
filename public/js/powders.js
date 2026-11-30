@@ -187,9 +187,25 @@ export function fecundityScatter(kind, animals = []) {
   return { ok: true, count, drops, message, achievementCounters, sound: kind === 'startling' ? 'EFFECT_EXTREME' : 'EFFECT_MILD' };
 }
 
-/** findCloseStack: the target nearest to x (by its sprite). */
-export function closestTarget(targets, x = 0) {
-  return (targets || []).reduce((best, t) => (!best || Math.abs(t.sprite.x - x) < Math.abs(best.sprite.x - x) ? t : best), null);
+/**
+ * findCloseStack (players/player.js 1169-1171): straight-line distance from
+ * the player, so x and y both count (#835). Without a y it measures x only.
+ */
+export function stackDistance(x0, y0, x = 0, y = null) {
+  const dx = (Number(x0) || 0) - x;
+  const dy = y == null || y0 == null ? 0 : (Number(y0) || 0) - y;
+  return Math.hypot(dx, dy);
+}
+
+/** findCloseStack: the target nearest to (x, y) (by its sprite). */
+export function closestTarget(targets, x = 0, y = null) {
+  let best = null;
+  let bestD = Infinity;
+  for (const t of targets || []) {
+    const d = stackDistance(t.sprite.x, t.sprite.y, x, y);
+    if (d < bestD) { best = t; bestD = d; }
+  }
+  return best;
 }
 
 // ---------------------------------------------------------------------------
@@ -256,14 +272,16 @@ export function fertilidustOutcome({ trants = 0, dead = 0, paper = 0 } = {}) {
 }
 
 /**
- * fertilidust_lite.js onUse: the closest of the street's trees (paper trees
- * included in the search, and refused).
+ * fertilidust_lite.js onUse (274, pc.findCloseStack(isTrant)): the closest of
+ * the street's trees in a straight line, x and y (paper trees included in the
+ * search, and refused). On stacked shelves the tree beside you wins over one
+ * above or below at the same x (#835).
  */
-export function fertilidustLiteTarget(trees = [], x = 0) {
+export function fertilidustLiteTarget(trees = [], x = 0, y = null) {
   let best = null;
   for (const tree of trees || []) {
     if (!isFertileTree(tree?.classId) && tree?.classId !== 'paper_tree') continue;
-    const d = Math.abs((Number(tree.x) || 0) - x);
+    const d = stackDistance(tree.x, tree.y, x, y);
     if (!best || d < best.d) best = { tree, d };
   }
   if (!best) return { ok: false, message: POWDER_TEXT.liteNone };
