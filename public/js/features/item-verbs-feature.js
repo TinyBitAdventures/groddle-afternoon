@@ -46,7 +46,7 @@ import {
   runItemVerb,
 } from '../item-verbs.js?v=ecade42e';
 import { homesFeature } from './homes-feature.js?v=cd1e967d';
-import { CROWNS_STREET } from '../game-of-crowns.js?v=e32f35f5';
+import { CROWNS_STREET } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { isRaceSceneTsid } from '../races.js?v=ab22a079';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../winter-walk.js?v=faad1d46';

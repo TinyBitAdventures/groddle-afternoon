@@ -671,7 +671,8 @@
     "ours: the dark letters readable where a trunk passes (ours: the snaps": "ours-rebuilt-rooms"
   },
   "public/js/features/rube-feature.js": {
-    "ours: * Ours: Glitch's server paths (apiFindPath) took him": "rube-comes-round"
+    "ours: * Ours: Glitch's server path finder had no such case to": "rube-comes-round",
+    "stand-in: * off ends as the Crowns stand-ins do (nav-graph.js navStepMs, navStepPoint), his": "solo-stand-ins"
   },
   "public/js/features/seasons-feature.js": {
     "ours: // G1195 (ours):": "new-ur-countdown",
@@ -770,8 +771,7 @@
     "reimagined: * reimagined: the source sold credits for money and never": "ours-furniture-upgrades"
   },
   "public/js/game-of-crowns.js": {
-    "stand-in: Navigation graph for the stand-in players": "solo-stand-ins",
-    "stand-in: The stand-ins' own reach model (not the avatar's stepper,": "solo-stand-ins"
+    "stand-in: Navigation graph for the stand-in players": "solo-stand-ins"
   },
   "public/js/game-splash.js": {
     "stand-in: += ' is-standin'; // the art failed: the CSS stand-in": "not-an-invention"
@@ -1068,6 +1068,11 @@
   },
   "public/js/name-colours.js": {
     "ours: * Ours (Austin 2026-11-26, #709): one fixed colour per": "name-colours-per-player"
+  },
+  "public/js/nav-graph.js": {
+    "stand-in: * js/game-of-crowns.js, #836). Game of Crowns' stand-in players run it": "solo-stand-ins",
+    "stand-in: * stand-ins move (crowns-feature": "solo-stand-ins",
+    "stand-in: The stand-ins' own reach model (not the avatar's stepper,": "solo-stand-ins"
   },
   "public/js/neighbours-mp.js": {
     "glitch-had-none: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
@@ -1432,6 +1437,10 @@
     "ours: * (spawnRookEgg); the size is ours.": "ours-rook-woods",
     "ours: route, the Crusher spots and the nest's spot are ours.": "ours-rook-woods",
     "stand-in: * G892 (stand-ins audit A10): the birds over the wood are rooks,": "ours-rook-woods"
+  },
+  "public/js/rube-path.js": {
+    "stand-in: Hz frame on a walk; a jump flies at the Crowns stand-ins' 3.7.": "solo-stand-ins",
+    "stand-in: graph (js/nav-graph.js, the one Game of Crowns' stand-ins run): he walks along": "solo-stand-ins"
   },
   "public/js/save-store.js": {
     "ours: * (ours: Glitch kept one copy per player on its server).": "save-takeover-reloads-stored-save",

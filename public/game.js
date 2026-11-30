@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ea7aad42';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f3a4b3cd';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=16b5c9ba';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -730,7 +730,7 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=a3d9cfe8';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenStyle, plotPieces } from './js/garden-view.js?v=04fe8467';
 import { nearestPlotIndex } from './js/garden-view.js?v=04fe8467';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats } from './js/pick.js?v=a43f94f8';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=a43f94f8';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -29138,6 +29138,26 @@ function signViewsHere() {
 }
 
 /**
+ * #836 (review): the thing drawn in front of a signpost arm with its art under the point, or null.
+ * Glitch's mouse took the front-most thing under it, so the Rube standing before Hauki Seeks Manor's
+ * lift takes a click on his upper body instead of the lift (js/pick.js pickExplain: solid art only).
+ */
+function thingInFrontOfBoard(signBoard, sx, sy) {
+  const view = signBoard?.view;
+  if (!view?.parent) return null;
+  const at = drawPath(view);
+  const hit = pickExplain(interactables, sx, sy, { PIXI, layer: entityLayer })
+    .find((u) => u.solid === true && u.t.sprite?.parent && drawOrderCompare(drawPath(u.t.sprite), at) > 0);
+  return hit?.t || null;
+}
+
+/** The signpost arm a pointer at (sx, sy) takes: none while a thing is drawn in front of it there. */
+function signBoardUnder(sx, sy, fallback = null) {
+  const board = signpostBoardAt(signViewsHere(), sx, sy) || (fallback ? fallback() : null);
+  return board && thingInFrontOfBoard(board, sx, sy) ? null : board;
+}
+
+/**
  * FRIENDPOST: the scene post the avatar stands at (the street posts' 140 px), its views' arms
  * together, numbered from the top (Back to Ur 1, the friends 2 on), as one post.
  */
@@ -29240,7 +29260,7 @@ function worldRightClick(e) {
     const bounds = app.canvas.getBoundingClientRect();
     const sx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
     const sy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
-    signBoard = signpostBoardAt(signViewsHere(), sx, sy);
+    signBoard = signBoardUnder(sx, sy);
     best = signBoard ? null : pickInteractableAt(sx, sy);
   }
   const outOfReach = Boolean(best && behindFloorFromPlayer(best) && !walkOverReaches(best));
@@ -37757,7 +37777,7 @@ async function main() {
     const bounds = app.canvas.getBoundingClientRect();
     const wx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
     const wy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
-    const signBoard = signpostBoardAt(signViewsHere(), wx, wy);
+    const signBoard = signBoardUnder(wx, wy);
     // A held post keeps its lit arm under a passing pointer (a click on an arm still goes).
     if (!signpostFocus) setSignpostBoardHover(signBoard);
     if (signBoard) {
@@ -37808,8 +37828,7 @@ async function main() {
     // Each road-name board owns its own hover/click target; the post and the
     // other destination arms are deliberately inert for this click.
     // SIGNTAP (phone): a finger is wider than a pointer, so an arm takes a tap a little outside its board.
-    const signBoard = signpostBoardAt(signViewsHere(), sx, sy)
-      || (TOUCH_PHONE && e.pointerType === 'touch' ? touchSignBoard(sx, sy) : null);
+    const signBoard = signBoardUnder(sx, sy, TOUCH_PHONE && e.pointerType === 'touch' ? () => touchSignBoard(sx, sy) : null);
     // FRIENDPOST: a scene post's arm (the home street's signpost) runs its own verb.
     if (signBoard?.board?.scene) {
       takeSceneArm(signBoard);

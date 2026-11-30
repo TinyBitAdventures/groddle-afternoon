@@ -39,8 +39,8 @@ import { persist as persistGarden } from '../public/js/features/shared-gardens-f
 import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=c97e076d';
 import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=50fb65fe';
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=6e1a50b9';
-import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=1d8d06fe';
-import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=40a8f149';
+import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=ee49c5b7';
+import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=94d52ed8';
 import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=8dda5278';
 import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=554b3cd5';
 import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=e1f0c90e';

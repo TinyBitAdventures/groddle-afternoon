@@ -58,10 +58,11 @@ import {
   playLineScreenY,
   tagCrowns,
   tickCrowns,
-} from '../game-of-crowns.js?v=e32f35f5';
+} from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=ab22a079';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=1d8d06fe';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=ee49c5b7';
 import { wallsScreen } from '../street-model.js?v=a9a05f9d';
+import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
@@ -88,7 +89,7 @@ const ICON = 'assets/sprites/races/';
 const CROWN_DIR = 'assets/sprites/races/crowns/';
 const RIVAL_SCALE = 1.35 * 0.4;
 /** game-of-crowns.js buildNavGraph's jump in its own 9.6 / 0.42 model: a 145 px peak (123 px with its 0.85 margin), about the player's 142. */
-const RIVAL_JUMP_SCALE = 1.15;
+const RIVAL_JUMP_SCALE = NAV_AVATAR_JUMP_SCALE;
 const AI_SPEED = 3.7; // px per 60 Hz frame (the avatar runs 4.4)
 
 
@@ -330,14 +331,7 @@ function plan(a, engine, now) {
   a.planIn = (game.itId === a.id ? 1700 : 700) + Math.random() * 400;
 }
 
-function segDuration(a, b) {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  if (b.mode === 'climb') return Math.max(120, (Math.hypot(dx, dy) / 2.2) * (1000 / 60));
-  if (b.mode === 'jump') return Math.max(420, (Math.abs(dx) / AI_SPEED) * (1000 / 60));
-  if (b.mode === 'drop') return Math.max(260, Math.sqrt((2 * Math.max(0, dy)) / 0.42) * (1000 / 60));
-  return Math.max(30, (Math.hypot(dx, dy) / AI_SPEED) * (1000 / 60));
-}
+const segDuration = (a, b) => navStepMs(a, b, { walk: AI_SPEED });
 
 function stepActor(a, dtMs, engine, now) {
   if (new URLSearchParams(location.search).get('raceassist') === '1') return;
@@ -353,9 +347,7 @@ function stepActor(a, dtMs, engine, now) {
   const dur = segDuration(A, B);
   a.segT += dtMs;
   const u = Math.min(1, a.segT / dur);
-  a.x = A.x + (B.x - A.x) * u;
-  a.y = A.y + (B.y - A.y) * u;
-  if (B.mode === 'jump') a.y -= Math.max(30, A.y - B.y + 40) * 4 * u * (1 - u);
+  ({ x: a.x, y: a.y } = navStepPoint(A, B, u));
   a.mode = B.mode === 'start' ? 'walk' : B.mode;
   if (B.x !== A.x) a.facing = B.x < A.x ? -1 : 1;
   if (u >= 1) {

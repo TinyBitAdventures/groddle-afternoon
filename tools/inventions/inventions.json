@@ -688,6 +688,9 @@
      "file": "public/js/game-of-crowns.js"
     },
     {
+     "file": "public/js/nav-graph.js"
+    },
+    {
      "file": "public/js/features/races-feature.js"
     },
     {
@@ -8396,7 +8399,7 @@
   },
   {
    "id": "rube-comes-round",
-   "title": "A Rube cut off from you by a gap fades out and steps in again on your floor",
+   "title": "When no way over the floors leads to you, the Rube fades out and steps in again on a floor that does",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -8405,8 +8408,8 @@
      "symbol": "comeRound"
     }
    ],
-   "why": "Glitch's Rube found his way to the player with the server's path finder (npc_rube.js pathToPlayer, apiFindPath), which could take him round by other floors. The remake's walker keeps to one floor (a gentle step up or a short step down), so when the player moves to a floor he cannot walk to, he waits 6 s, then fades out (his fade_out clip) and spawns in (spawn_in) on a floor the player can reach, instead of waiting forever.",
-   "ruling": "Lead's brief for #836 (2026-11-30): let him re-path or come round a gap instead of waiting forever; no ruling from Austin yet",
+   "why": "Glitch's Rube found his way to the player with the server's path finder (npc_rube.js pathToPlayer, apiFindPath). The remake's Rube walks the walk graph Game of Crowns' stand-ins run (js/nav-graph.js: walking, jumping up or across, dropping off ends, climbing ladders), so he walks round to you as Glitch's did. The graph's drops are one way, so a player who moves to a floor he has no way up to would leave him waiting for good: only then, after 6 s, he fades out (his fade_out clip) and spawns in (spawn_in) on a floor that leads to the player. Glitch had no such fallback.",
+   "ruling": "Coordinator for Austin (2026-11-30): walk round over the Crowns graph, fade only as the fallback when no route exists; no ruling on the fallback yet",
    "rows": []
   },
   {

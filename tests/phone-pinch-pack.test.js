@@ -123,7 +123,8 @@ describe('signpost arms take a phone tap a little outside their boards', () => {
     assert.equal(signpostBoardAt(views, 140, 200 - 25, { pad: 14 })?.index, 1, 'inside still wins');
   });
   it('game.js pads it on a phone only, when nothing else is under the finger', () => {
-    assert.match(game, /\|\| \(TOUCH_PHONE && e\.pointerType === 'touch' \? touchSignBoard\(sx, sy\) : null\);/);
+    // #836: through signBoardUnder, so a thing drawn in front of the arm keeps the tap.
+    assert.match(game, /signBoardUnder\(sx, sy, TOUCH_PHONE && e\.pointerType === 'touch' \? \(\) => touchSignBoard\(sx, sy\) : null\);/);
     const fn = game.slice(game.indexOf('function touchSignBoard('), game.indexOf('\n}\n', game.indexOf('function touchSignBoard(')));
     assert.match(fn, /signpostBoardAt\(signViewsHere\(\), sx, sy, \{ pad: SIGN_TOUCH_PAD_PX \/ \(STAGE_SCALE \|\| 1\) \}\)/);
     assert.match(fn, /if \(under && under !== near\.board\?\.target && under\.sprite !== near\.view\) return null;/);
