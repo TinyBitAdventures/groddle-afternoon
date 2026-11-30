@@ -3,13 +3,6 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
-      "version": "v0.86.1",
-      "date": "2026-11-30",
-      "lines": [
-        "What's new says plainly what changed in each update."
-      ]
-    },
-    {
       "version": "v0.86.0",
       "date": "2026-11-30",
       "lines": [
