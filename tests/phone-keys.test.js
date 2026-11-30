@@ -40,7 +40,8 @@ describe('PHONEKEYS: no key letters on a phone', () => {
     }
   });
   it('the vendor count pop keeps its purse line without the key', () => {
-    assert.match(game, /<p class="count-pop-esc mp-modern-only"><span class="count-pop-key"><span class="kcap">Esc<\/span> back · <\/span>\$\{isBuy/);
+    // #832 put "J just one" in the key span too; the purse line stays outside it, so a phone still shows it.
+    assert.match(game, /<p class="count-pop-esc mp-modern-only"><span class="count-pop-key">[^\n]{0,160}<span class="kcap">Esc<\/span> back · <\/span>\$\{isBuy/);
   });
   it('the street toast names no keys on a phone', () => {
     assert.match(game, /toast\(`\$\{currentStreet\?\.label \|\| 'Hechey Track'\} loaded\.\$\{TOUCH_PHONE \? '' : ' Press L for look · G for map\.'\}`\);/);

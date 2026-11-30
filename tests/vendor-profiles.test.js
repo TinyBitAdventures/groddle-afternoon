@@ -156,7 +156,9 @@ describe('profile-aware vendor UI wiring', () => {
     assert.match(game, /activeVendor = selectVendorProfile/);
     assert.match(game, /listBuyOffers\(activeVendor\.offers[,)]/);
     assert.match(game, /vendorBuy\(pc, inv, activeVendor\.offers/);
-    assert.match(game, /tile\.addEventListener\('click', \(\) => \{\s*vendorSelected = row\.classTsid;\s*vendorQty = 1;/);
+    // #832: the start comes from the shared rule, which starts a vendor's How many on one.
+    assert.match(game, /tile\.addEventListener\('click', \(\) => \{\s*vendorSelected = row\.classTsid;\s*(?:\/\/[^\n]*\n\s*)?vendorQty = countStart\('vendor'\);/);
+    assert.match(readFileSync(join(publicDir, 'js/ui/count-chooser.js'), 'utf8'), /\bvendor: 'one',/);
     assert.doesNotMatch(game, /listBuyOffers\([^)]*\)[\s\S]{0,800}stageVendorSell\(row\.classTsid\)/);
     assert.match(game, /assets\/decos\/groddle\/vendor\.png/);
   });

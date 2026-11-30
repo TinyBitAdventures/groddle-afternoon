@@ -14,6 +14,13 @@
       ]
     },
     {
+      "version": "v0.84.1",
+      "date": "2026-11-29",
+      "lines": [
+        "The Encyclopedia home has a Categories heading between the guides and the category cards."
+      ]
+    },
+    {
       "version": "v0.84.0",
       "date": "2026-11-29",
       "lines": [
@@ -203,17 +210,6 @@
         "Sparkly of Interest shows its count on each step and finishes at 100.",
         "A quest's place link opens the Map on the way into its region, with a Show the way button.",
         "Quest steps read as words, not the quest editor's placeholders."
-      ]
-    },
-    {
-      "version": "v0.67.0",
-      "date": "2026-11-24",
-      "lines": [
-        "The Vine Radio: play 6 tunes for the Music Crabs and get a radio for your home street.",
-        "Sorted bags show a small badge with what they are sorted for.",
-        "The Bookcase can be made again on the Construction Tool.",
-        "Machines and the Crafty Bot work on every floor of your house, as in Glitch.",
-        "Encyclopedia How do I guides give short answers to questions players asked."
       ]
     }
   ]

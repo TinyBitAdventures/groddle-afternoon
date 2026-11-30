@@ -137,7 +137,7 @@ export function mountMapViewPanel(doc, host = {}) {
     if (text) e.textContent = text;
     return e;
   };
-  const font = 'font:600 12px/1.4 Nunito,"Trebuchet MS",system-ui,sans-serif';
+  const font = 'font:600 12px/1.4 var(--font-ui)'; // the game's own UI font (R17), both interfaces
   const ink = 'color:#fbfaf2';
   const wrap = make('div', { id: 'map-view', 'data-map-view': '' });
   // Bottom left with the banner (draft-play.js showDraftBanner): placed just over it by place().
