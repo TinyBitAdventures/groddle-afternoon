@@ -32,7 +32,7 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, normalizeApartmentAt } = await import('../public/js/apartment.js?v=b29b980a');
+const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=b29b980a');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=57be1d36');
 const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=f3a82de0');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=85a49910');
@@ -192,6 +192,25 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     homesFeature.onStreetEnter({ tsid: GT2 }, { ...homeEngine(), homeContext: () => ({ inHome: false }), setData() {} });
     assert.equal(homesFeature._state().aptAt, null);
     assert.equal(homesFeature.save().apartmentAt, undefined);
+  });
+
+  it('the balcony floor lies in its bed, a step down from the room; the sky has no hard edge; the art runs on past its edge', () => {
+    const lines = apartmentFloorLines(620);
+    assert.deepEqual(lines.map((l) => [l.id, l.y1, l.y2]), [['apartment-balcony', 650, 650], ['apartment-step', 650, 620], ['home-floor', 620, 620]]);
+    assert.equal(lines.at(-1).x2, APARTMENT.width);
+    assert.ok(lines[1].x2 <= APARTMENT.x0 + 20, 'the room\'s floor from its door on');
+    const bands = skyBands(0x000000, 0x202020, 0, 320, 32);
+    assert.equal(bands.length, 32);
+    for (let i = 1; i < bands.length; i += 1) {
+      assert.ok(bands[i].y <= bands[i - 1].y + bands[i - 1].h, 'no gap');
+      assert.ok((bands[i].color & 255) - (bands[i - 1].color & 255) <= 2, 'no step a band can see');
+    }
+    const bg = homesFeature.homeScene('street', homeEngine()) && (() => {
+      homesFeature.restore({ apartmentAt: { street: GT2, lot: 240, label: 'x' } }, homeEngine());
+      return homesFeature.homeScene('interior', homeEngine()).background;
+    })();
+    assert.ok(bg.children.some((c) => c.label === 'apartment-room-edge'));
+    assert.ok(bg.platformsScreen.some((l) => l.id === 'apartment-balcony' && l.y1 === APARTMENT.balcony.y));
   });
 
   it('a room of your home as the house is, and the save reads back', () => {

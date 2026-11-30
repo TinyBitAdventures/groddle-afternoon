@@ -102,6 +102,7 @@
   },
   "public/js/apartment.js": {
     "guess: * as the render shows them) are guessed.": "apartment-interior",
+    "guess: * to the room's floor at its door (guessed: the template's lines are": "apartment-interior",
     "guess: 2011 render's sky, a far mountain and the pines (guessed pieces).": "apartment-interior",
     "guess: the render's narrow door in the right side wall (guessed place).": "apartment-interior",
     "invented: * The remake's own (inventions:": "apartment-interior",

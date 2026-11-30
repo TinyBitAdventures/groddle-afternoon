@@ -337,7 +337,7 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=50b874c6';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=f65b8244';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, normalizeApartmentAt } from '../apartment.js?v=b29b980a';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=b29b980a';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -9559,10 +9559,10 @@ function apartmentBackground(engine, state) {
   root.sortableChildren = true;
   const back = new PIXI.Container();
   back.zIndex = -10;
+  // The render's sky lightens toward the hills: bands from its blue to the pale horizon, no hard edge.
   const sky = new PIXI.Graphics();
-  sky.rect(A.sky.x0, A.sky.y0, A.sky.x1 - A.sky.x0, A.sky.y1 - A.sky.y0).fill(A.sky.top);
-  // A paler band toward the horizon, as the render's sky lightens over the hills.
-  sky.rect(A.sky.x0, A.mountain.y - 260, A.sky.x1 - A.sky.x0, A.sky.y1 - (A.mountain.y - 260)).fill({ color: A.sky.bottom, alpha: 0.55 });
+  for (const band of skyBands(A.sky.top, A.sky.bottom, A.sky.y0, A.mountain.y)) sky.rect(A.sky.x0, band.y, A.sky.x1 - A.sky.x0, band.h).fill(band.color);
+  sky.rect(A.sky.x0, A.mountain.y, A.sky.x1 - A.sky.x0, A.sky.y1 - A.mountain.y).fill(A.sky.bottom);
   back.addChild(sky);
   // blur_mountain_01 is a black silhouette the streets recolour (their layer matrix); here one small
   // matrix makes it the render's blue-grey mountain (its alpha kept; offsets in 0..1, as street-render.js).
@@ -9596,6 +9596,24 @@ function apartmentBackground(engine, state) {
   art.zIndex = 0;
   art.label = 'apartment-room';
   root.addChild(art);
+  // Past its right edge (the camera's rail clearance looks there): the art's own last columns drawn on,
+  // the side wall and floor running out of sight, not a dark strip.
+  const edge = new PIXI.Sprite(PIXI.Texture.EMPTY);
+  edge.label = 'apartment-room-edge';
+  edge.x = A.width - 1;
+  edge.y = A.artTop;
+  edge.zIndex = 0;
+  const stretch = () => {
+    const src = art.texture?.source;
+    if (edge.destroyed || !src?.width || !src?.height || !PIXI.Rectangle) return;
+    const col = src.width / A.artW;
+    edge.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(src.width - 3 * col, 0, 2 * col, src.height) });
+    edge.width = A.edgeW;
+    edge.height = A.artH;
+  };
+  if (art.texture?.source && isLoaded(art.texture.source)) stretch();
+  else if (art.texture?.source) onLoaded(art.texture.source, stretch);
+  root.addChild(edge);
   // The marks Decorate draws (drawStampMarks) and an empty shell, where a house room has its pieces.
   const house = new PIXI.Container();
   house.x = A.x0;
@@ -9616,7 +9634,8 @@ function apartmentBackground(engine, state) {
   root.worldH = A.height;
   root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
   root.platformsScreen = [
-    { id: 'home-floor', x1: 0, y1: GROUND_Y, x2: A.width, y2: GROUND_Y, pc_perm: -1 },
+    // The balcony's floor lies lower, in its bed and on its path, a step down from the room's.
+    ...apartmentFloorLines(GROUND_Y),
     ...shellLines({ ceilingY: INTERIOR.ceilingY }, A.x0, A.width),
     ...furniturePlatforms(state, A.x0),
   ];

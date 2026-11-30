@@ -402,8 +402,8 @@ describe('delivery and wiring', () => {
 
 describe('craftybot feature: the ingredient source and the job menu', async () => {
   // The feature imports these with their browser cache tags; load the same module instances.
-  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=a0157985');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=6c3d1ae9');
+  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=cf21e6ae');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=85a49910');
   const cbMod = await import('../public/js/craftybot.js?v=f599007e');
   const making = await import('../public/js/making.js?v=ee0054bd');
 
@@ -685,7 +685,7 @@ describe('the quantity box follows the count as it is typed', () => {
 // sheet still loading draws nothing until it arrives. The original client had the whole SWF at
 // once, so the bot keeps its frame until the next sheet is in.
 describe('G538: the bot never draws a sheet that is still loading', async () => {
-  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=a0157985');
+  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=cf21e6ae');
   const fakeIo = () => {
     const loaded = new Set();
     const waiting = [];

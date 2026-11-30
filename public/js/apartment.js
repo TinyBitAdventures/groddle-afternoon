@@ -54,6 +54,14 @@ export const APARTMENT = Object.freeze({
   height: 65 + 727,
   x0: 600,
   wallSegments: 7,
+  /**
+   * The balcony's floor: lower than the room's, in the dirt bed and on the stone path in front of its
+   * wall (the art's y 585, between the wall's foot at 565 and the bed's front at 615), up a short step
+   * to the room's floor at its door (guessed: the template's lines are lost).
+   */
+  balcony: Object.freeze({ y: 650, stepFrom: 540, stepTo: 612 }),
+  /** Past the art's right edge the camera can look (its rail clearance): the art's own edge drawn on, this wide. */
+  edgeW: 320,
   /** How far you walk: the balcony's railing end at the left, the side wall's foot at the right. */
   walkLeft: 40,
   walkRight: 1592,
@@ -70,6 +78,33 @@ export const APARTMENT = Object.freeze({
     Object.freeze({ sprite: 'forestShape_pine', x: 500, y: 552, w: 460, h: 190 }),
   ]),
 });
+
+/**
+ * The walk lines (screen = world here): the balcony's floor, the step up at its door, and the room's
+ * floor at y 620 (home-decor.js INTERIOR.floorY) to the art's right edge. PURE.
+ */
+export function apartmentFloorLines(floorY = 620) {
+  const A = APARTMENT;
+  const B = A.balcony;
+  return [
+    { id: 'apartment-balcony', x1: 0, y1: B.y, x2: B.stepFrom, y2: B.y, pc_perm: -1 },
+    { id: 'apartment-step', x1: B.stepFrom, y1: B.y, x2: B.stepTo, y2: floorY, pc_perm: -1 },
+    { id: 'home-floor', x1: B.stepTo, y1: floorY, x2: A.width, y2: floorY, pc_perm: -1 },
+  ];
+}
+
+/** A sky running from `top` to `bottom` over y0..y1 in `steps` bands (no hard edge), as [{ y, h, color }]. PURE. */
+export function skyBands(top, bottom, y0, y1, steps = 32) {
+  const mix = (a, b, t) => Math.round(a + (b - a) * t);
+  const out = [];
+  const h = (y1 - y0) / steps;
+  for (let i = 0; i < steps; i += 1) {
+    const t = steps > 1 ? i / (steps - 1) : 0;
+    const color = (mix((top >> 16) & 255, (bottom >> 16) & 255, t) << 16) | (mix((top >> 8) & 255, (bottom >> 8) & 255, t) << 8) | mix(top & 255, bottom & 255, t);
+    out.push({ y: Math.floor(y0 + i * h), h: Math.ceil(h) + 1, color });
+  }
+  return out;
+}
 
 /** The seed of an apartment's decor (home-decor.js): a house room seven segments wide, no starter kit of its own. */
 export function apartmentDecorSeed() {
