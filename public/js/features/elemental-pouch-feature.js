@@ -31,7 +31,7 @@
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { acceptOffer, ensureQuestOfferState } from '../quest-offers.js?v=5e819c41';
-import { VENDOR_PROFILES } from '../vendor.js?v=d575707b';
+import { VENDOR_PROFILES } from '../vendor.js?v=97e6214f';
 import {
   ELEMENT_STACKMAX,
   POUCH_CLASS,

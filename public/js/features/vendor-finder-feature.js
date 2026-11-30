@@ -10,7 +10,7 @@
  * `where` (the street and how far), query('vendorFinderFind', key, engine) -> the route's answer.
  * QA canvas data: vendorFinder (`<key>@<street>`, `<key>@here`, `<key>:<error>`).
  */
-import { getStreetEcologyCatalog } from '../street-ecology.js?v=4a0c3b0d';
+import { getStreetEcologyCatalog } from '../street-ecology.js?v=f15a4db3';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { VENDOR_FINDER_TEXT, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=c6ce46b5';
 

@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadStreetArrivals } from '../public/js/street-arrival.js?v=03257272';
+import { loadStreetArrivals } from '../public/js/street-arrival.js?v=ce93fbc1';
 import { LoadTimeout } from '../public/js/load-retry.js?v=477aa7a7';
 import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=3c385ba1';
 

@@ -78,3 +78,25 @@ export function itemZ(classTsid, offset = 0) {
 export function knownItemClass(classTsid) {
   return BAND_OF.has(bandClass(classTsid));
 }
+
+/**
+ * Things of one holder that stand at different depths, their feet on different walk lines (the
+ * apartment balcony's two beds, home-cultivation.js BALCONY_BED), draw the nearer over the farther
+ * whatever their classes' offsets: a tree in front stands over the garden behind it at every stage,
+ * and a garden in front hides the tree behind it. Glitch's yards set every cultivation on one line, so
+ * its holders never met this; the balcony (inventions: apartment-balcony) puts one bed in front of the other.
+ * `depth` is { rank, of }: rank 0 the farthest of `of` depths. Each depth gets its own slice of the
+ * band, back to front, and `z` keeps its place (the site's itemZ offset) inside its slice, so a
+ * garden's plants still stand over its bed. One depth (every street: its walk line is one depth)
+ * leaves `z` as it is; your avatar (50) and other players stay over every band below them.
+ */
+export function depthZ(z, depth) {
+  const of = Math.floor(Number(depth?.of) || 0);
+  if (!Number.isFinite(z) || of <= 1) return z;
+  const rank = Math.max(0, Math.min(of - 1, Math.floor(Number(depth.rank) || 0)));
+  const band = Object.keys(BAND_Z).find((b) => z >= BAND_Z[b] && z < BAND_TOP[b]);
+  if (!band) return z;
+  const lo = BAND_Z[band];
+  const width = BAND_TOP[band] - lo;
+  return lo + (rank * width + (z - lo)) / of;
+}

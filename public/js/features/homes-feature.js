@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=eed62c9e';
+import { showWorldDropTip } from './world-drop-feature.js?v=baf58271';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=3d633d10';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -191,10 +191,11 @@ import {
   trayFilters,
 } from '../ui/home-builder.js?v=3205fe83';
 import { RECIPE_CATALOG } from '../making.js?v=ee0054bd';
-import { plotGivenBack } from '../garden.js?v=ea69be45';
+import { plotGivenBack } from '../garden.js?v=4f2f3547';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
+  balconySpotDepth,
   balconySpotY,
   freeBalconySpots,
   createBackYardState,
@@ -237,7 +238,7 @@ import {
   setRadioState,
   removeCultivation,
   towerItem,
-} from '../home-cultivation.js?v=efe84dbb';
+} from '../home-cultivation.js?v=7617e23d';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
@@ -245,15 +246,16 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=91a45f60';
+import { projectApi } from './street-jobs-feature.js?v=7275587e';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=9a4d76b4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=e62725c2';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=4593fd21';
-import { patchesFeature, plotStill } from './patches-feature.js?v=d60a5638';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=01487472';
+import { patchesFeature, plotStill } from './patches-feature.js?v=b3262351';
+import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=8ad68d90';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
@@ -340,8 +342,8 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
-import { YARD_WALL_DX } from '../yard-wander.js?v=d6da3514';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=9bb09dee';
+import { YARD_WALL_DX } from '../yard-wander.js?v=fc2bd006';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=0a2a5863';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=1ed9109b';
@@ -812,6 +814,15 @@ function yardTsid(state = activeCult()) {
 /** The ground a cultivation stands on: on the balcony its spot's (BALCONY_BED spots' y), else the yard's. */
 function itemGroundY(st, item) {
   return isBalcony(st) ? balconySpotY(item?.rx) : yardGroundY(st);
+}
+
+/**
+ * How near the viewer a cultivation stands (item-bands.js depthZ): on the balcony its spot's depth, so
+ * the bed in front draws over the one behind (a tree in a front Patch over the garden, at every stage);
+ * a yard's cultivations stand on one line (null).
+ */
+function itemDepth(st, item) {
+  return isBalcony(st) ? balconySpotDepth(item?.rx) : null;
 }
 
 function yardGroundY(state = activeCult()) {
@@ -3738,13 +3749,13 @@ function drawPodArt(engine, def, x, groundY) {
 }
 
 /** A worn-out cultivation's proto art (PROTO_DEPLETED_ART) in its box, on the owner's yard and a visitor's. */
-function drawProtoBox(engine, item, x, groundY) {
+function drawProtoBox(engine, item, x, groundY, depth = null) {
   const { PIXI } = engine;
   const art = PROTO_DEPLETED_ART[item.protoClass];
   const box = new PIXI.Container();
   box.x = x;
   box.y = groundY + 6;
-  box.zIndex = 14;
+  box.zIndex = depthZ(14, depth);
   if (art) {
     const [file, ox, oy, w, h] = art;
     const spr = new PIXI.Sprite(textureFromUrl(`assets/sprites/cultivation/proto/${file}`));
@@ -3790,6 +3801,7 @@ function spawnCultivations(engine, st = activeCult()) {
     const target = engine.spawnGarden({
       x: cultivationWorldX(item, st),
       y: itemGroundY(st, item) + 2,
+      depth: itemDepth(st, item),
       gardenType: def.gardenType,
       cols: def.cols,
       rows: def.rows,
@@ -3823,7 +3835,7 @@ function spawnCultivations(engine, st = activeCult()) {
   }
   // Patches: the patches feature runs dig / tend / plant / seedling / tree.
   // Only live Patches: a worn-out one is drawn as its proto (spawnProtos), not as a plot (#501).
-  const { soilCounts, soilPoints } = yardSoilInput(st.items, (item) => ({ x: cultivationWorldX(item, st), y: itemGroundY(st, item) }));
+  const { soilCounts, soilPoints } = yardSoilInput(st.items, (item) => ({ x: cultivationWorldX(item, st), y: itemGroundY(st, item), depth: itemDepth(st, item) }));
   if (Object.keys(soilCounts).length) {
     patchesFeature.onStreetEnter({ tsid, soilCounts }, shimEngine(engine, engine.population, soilPoints));
   }
@@ -4040,7 +4052,7 @@ function protoSubtitle(item, st = activeCult()) {
 function spawnProtos(engine, st = activeCult()) {
   protoTargets.clear();
   for (const { item, def } of yardDrawParts(st.items).filter((p) => p.part === 'proto')) {
-    const box = drawProtoBox(engine, item, cultivationWorldX(item, st), itemGroundY(st, item));
+    const box = drawProtoBox(engine, item, cultivationWorldX(item, st), itemGroundY(st, item), itemDepth(st, item));
     const target = engine.register({
       classId: item.protoClass,
       featureId: HOMES_FEATURE_ID,
@@ -9184,8 +9196,9 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
   for (const p of yardDrawParts(st.items, now)) {
     const { item, def } = p;
     const x = houseX + item.rx;
-    // The balcony: each thing on its own spot's ground (BALCONY_BED).
+    // The balcony: each thing on its own spot's ground (BALCONY_BED), the bed in front over the one behind.
     const gy = isBalcony(st) ? balconySpotY(item.rx) : groundY;
+    const depth = itemDepth(st, item);
     let shown = null;
     if (p.part === 'tower') {
       if (!opts.tower) continue;
@@ -9194,7 +9207,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
       opts.towerSpot = { box: visitorTowerView(engine, opts.tower, { x, groundY: gy, built }), built };
       shown = opts.towerSpot.box;
     } else if (p.part === 'proto') {
-      shown = drawProtoBox(engine, item, x, gy);
+      shown = drawProtoBox(engine, item, x, gy, depth);
     } else if (opts.live && (p.part === 'rock' || p.part === 'node' || p.part === 'patch')) {
       // MPVISIT: the home street's rocks, nodes and Patches are yard-verbs-mp-feature's, to use on a visit.
       continue;
@@ -9210,6 +9223,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
       shown = engine.spawnGarden({
         x,
         y: gy + 2,
+        depth,
         gardenType: def.gardenType,
         cols: def.cols,
         rows: def.rows,
@@ -9225,7 +9239,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
       shown = resourceNodeStill(engine, { classTsid: p.node.classTsid, x: x + p.node.dx, y: gy + p.node.dy, key: `${item.id}:${p.node.classTsid}` });
     } else if (p.part === 'patch') {
       // The owner's plot is their game's (the site sends no back-yard plots): a fresh Patch.
-      shown = plotStill(engine, { x, y: gy, classTsid: item.endClass });
+      shown = plotStill(engine, { x, y: gy, classTsid: item.endClass, depth });
     }
     if (Array.isArray(opts.drawn)) opts.drawn.push({ part: p.part, protoClass: item.protoClass, shown });
   }

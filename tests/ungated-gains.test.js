@@ -15,12 +15,12 @@ import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createInventory, useItem } from '../public/js/inventory.js?v=3be7988a';
 import { ITEM_VERBS, crunchIce, runItemVerb } from '../public/js/item-verbs.js?v=ecade42e';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=eaa3a6f2';
-import { createAnimalState } from '../public/js/animals.js?v=998dc2d6';
+import { createAnimalState } from '../public/js/animals.js?v=5cba3558';
 import { performTrantCare } from '../public/js/trant-care.js?v=63846e5e';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
-import { createGarden, plantPlot, plotKey } from '../public/js/garden.js?v=ea69be45';
-import { potionTendGarden } from '../public/js/master-garden.js?v=a0bb1c60';
+import { createGarden, plantPlot, plotKey } from '../public/js/garden.js?v=4f2f3547';
+import { potionTendGarden } from '../public/js/master-garden.js?v=e7cf741e';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

@@ -29,16 +29,16 @@ import {
   stateFor,
   streetPigIndex,
   takeObjs,
-} from '../public/js/street-objects.js?v=d176bb1f';
+} from '../public/js/street-objects.js?v=5c45477c';
 import { HELP_DIG_COUNTER, HELP_DIG_LABEL, IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST, digHelpFrom, helpDigMessage, othersDigging } from '../public/js/help-dig.js?v=7a854b00';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, creditedMultiplayerQuests, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=e7ddc7b0';
 import { isPoisoned, TREE_ANTIDOTE, TREE_POISON, BOTANY_SKILL } from '../public/js/tree-poison.js?v=646d1bc1';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=c519acfb';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=d60a5638';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=49c8b8b2';
-import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=3a2c24f6';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=0be318f1';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=c83fde1a';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=b3262351';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=63416ef9';
+import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=1b40b770';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=c5d4250a';
 
 // ---------------------------------------------------------------------------
 // Pure helpers

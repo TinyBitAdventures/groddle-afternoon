@@ -49,7 +49,7 @@ import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=7f32e92c';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=4156bba8';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=357d4cbb';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=8b980266';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=2d12a7e1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=645f0344';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
@@ -117,7 +117,7 @@ import {
   vvSniffButton,
   JUJU_POWDER,
 } from '../item-verbs-more.js?v=377f760a';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 

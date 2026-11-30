@@ -37,8 +37,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ea69be45';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ea69be45';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=4f2f3547';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=4f2f3547';
 import { setSeasonalRecipeCheck } from '../making.js?v=ee0054bd';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
@@ -78,12 +78,12 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=8b980266';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=2d12a7e1';
 import { emblemCostFor } from '../shrines.js?v=dec743db';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
 import { payDrop } from './drops-feature.js?v=06a35934';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=4593fd21';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=01487472';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -141,7 +141,7 @@ import {
 } from '../seasons.js?v=005baff1';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { playOverlay } from '../overlays.js?v=cd24d271';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { trophyGotText } from '../home-trophies.js?v=8a59296d';

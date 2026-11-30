@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2488cc16';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=05b92333';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8454e14e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=13410139';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -553,8 +553,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=998dc2d6';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=998dc2d6';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=5cba3558';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=5cba3558';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -688,7 +688,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=ee0054bd';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=9bb09dee';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=0a2a5863';
 import { backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=fb01e9e8';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
@@ -727,10 +727,10 @@ import {
   hasHoe,
   plantSeedChoices,
   PLANT_PICK_TITLE,
-} from './js/garden.js?v=ea69be45';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=bbb15960';
-import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenStyle, plotPieces } from './js/garden-view.js?v=04fe8467';
-import { nearestPlotIndex } from './js/garden-view.js?v=04fe8467';
+} from './js/garden.js?v=4f2f3547';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=b9904f52';
+import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
+import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=a43f94f8';
 import {
   ROCK_CATALOG,
@@ -757,10 +757,10 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1af9fac0';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=29128e5c';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=bc70ae3b';
+import { bootHouseFile } from './js/house-file-loader.js?v=26112a16';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -779,8 +779,8 @@ import {
   stuckWay,
 } from './js/street-model.js?v=a9a05f9d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=0192e447';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=03257272';
-import { tripStartSpot } from './js/trip-save.js?v=ddb21977';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=ce93fbc1';
+import { tripStartSpot } from './js/trip-save.js?v=c2b0b9d7';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -970,12 +970,12 @@ import {
   vendorBuyUnitPrice,
   VENDOR_BAG_HOLDS,
   itemBaseCost,
-} from './js/vendor.js?v=d575707b';
+} from './js/vendor.js?v=97e6214f';
 import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=998dc2d6';
+} from './js/animals.js?v=5cba3558';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1119,8 +1119,8 @@ import {
   gardenPlacementRequest,
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
-} from './js/street-ecology.js?v=4a0c3b0d';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=898f16ab';
+} from './js/street-ecology.js?v=f15a4db3';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=343136f5';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=bd141727';
@@ -1186,7 +1186,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=630a48a2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e8c1da8a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=baa94d48';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=5df2adab';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1194,7 +1194,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=6afd508e';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=fb4ab3c8';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1218,7 +1218,7 @@ import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newP
 import { SPEECH_HOLD_MARGIN, clearSpeechOfBox, deepestSpeechTip, giveArtHeight, holdSpeechSide, hudColumnBox, limitSpeechShift, limitSpeechTip, placeSpeechTail, placeSpeechTip, settleSpeechMove, slideOffAvatars, speechBubbleOutline, speechOffsetFor, speechPushLimit, speechTipOnSide, standingFeet } from './js/speech-placement.js?v=0371ea0c';
 import { shrineDonationResponseKey, verbResponse } from './js/verb-responses.js?v=97df8351';
 import { RESULT_FLOAT_MAX_CHARS, resultLineRoute } from './js/verb-result-route.js?v=61b4fc9d';
-import { SUMMONED_Z, itemZ } from './js/item-bands.js?v=ec366be3';
+import { SUMMONED_Z, itemZ } from './js/item-bands.js?v=66a98f62';
 import { outlinePoints } from './js/outline-points.js?v=c9edb089';
 import { STAT_PAINTS } from './js/stat-icons.js?v=36d17f30';
 import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlugs, formatSlugList, layoutSlugRow, slugBox, slugNumber, slugPaint, slugPillPath, slugSign, speechSlugList } from './js/speech-slugs.js?v=d5cc8b6f';
@@ -35093,7 +35093,10 @@ function spawnGarden(opts = {}) {
   const root = new PIXI.Container();
   root.x = left;
   root.y = top;
-  root.zIndex = itemZ('garden_new', 8);
+  // opts.depth: a bed at one of several depths (the apartment balcony's, item-bands.js depthZ) draws over
+  // what stands behind it and under what stands in front, its plants still over its bed.
+  const depth = opts.depth || null;
+  root.zIndex = gardenPartZ('bed', { depth });
   root.eventMode = 'none';
   for (const bed of layout.beds) {
     const spr = gardenPiece(bed.name, layout.scale);
@@ -35122,7 +35125,7 @@ function spawnGarden(opts = {}) {
   const bedFoot = new PIXI.Container();
   bedFoot.x = originX;
   bedFoot.y = originY;
-  bedFoot.zIndex = itemZ('garden_new', 7);
+  bedFoot.zIndex = gardenPartZ('foot', { depth });
   const footGfx = new PIXI.Graphics();
   footGfx.rect(-bedW / 2, -10, bedW, 12).fill({ color: 0xffffff, alpha: 0.001 });
   bedFoot.addChild(footGfx);
@@ -35148,7 +35151,7 @@ function spawnGarden(opts = {}) {
     // The cell's point is the bottom centre of the plot's base; the pieces hang off it.
     cell.x = left + plotPos.x + layout.plotW / 2;
     cell.y = top + plotPos.y + layout.plotH;
-    cell.zIndex = itemZ('garden_plot', 9 + plotPos.r * 0.3);
+    cell.zIndex = gardenPartZ('plot', { r: plotPos.r, depth });
     cell._gardenHitW = layout.plotW;
     // The base alone (nearestPlotIndex picks among overlapping plots by it); the hit box adds the back row's reach.
     cell._gardenBaseH = layout.plotH;
@@ -38820,7 +38823,7 @@ async function main() {
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (new URLSearchParams(location.search).has('gardentalkdemo')) {
-    import('./js/garden-talk-qa.js?v=30842b8f').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
+    import('./js/garden-talk-qa.js?v=2929b481').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
   }
   // MEMQA (ticket 21, Safari's memory reload in Naraka): ?memqa=1 lets a probe walk streets through the
   // real street trip (tools/qa/street-memory.mjs). Solo pages only: online pages drop their params.

@@ -14,11 +14,11 @@ import { formatInfoTime, guardHolds, itemInfoCard, trophyInfoCard, useHtml } fro
 import { slotFitHtml } from '../public/js/pack-slots.js?v=0f1a92ea';
 import { ITEM_CATALOG, getItemUseInfo } from '../public/js/inventory.js?v=3be7988a';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4156bba8';
-import { SEED_CATALOG } from '../public/js/garden.js?v=ea69be45';
-import { itemBaseCost } from '../public/js/vendor.js?v=d575707b';
+import { SEED_CATALOG } from '../public/js/garden.js?v=4f2f3547';
+import { itemBaseCost } from '../public/js/vendor.js?v=97e6214f';
 import { COLLECTION_TROPHIES } from '../public/js/collection-trophies.js?v=e45565a7';
 import { badgeOfTrophy } from '../public/js/home-trophies.js?v=8a59296d';
-import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=baa94d48';
+import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=5df2adab';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

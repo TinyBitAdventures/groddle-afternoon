@@ -8,7 +8,7 @@
  * the realtime builders and the level builder all put them in the same place.
  */
 import { GARDEN_SPOTS } from './garden-spots-data.js?v=3c5d4164';
-import { gardenLayout } from './garden-view.js?v=04fe8467';
+import { gardenLayout } from './garden-view.js?v=2fbeb9cc';
 
 /**
  * The streets whose 2012 gardens were all crop gardens: Zog's Glitchy Tools 2012 snapshot

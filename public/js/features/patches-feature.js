@@ -49,7 +49,7 @@
 
 import { ensureItem } from '../inventory.js?v=3be7988a';
 import { isItemFloor, platformYAt } from '../street-model.js?v=a9a05f9d';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=4a0c3b0d';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=f15a4db3';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantLook } from '../trant-looks.js?v=92e2d99c';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
@@ -77,8 +77,9 @@ import {
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../textures.js?v=645f0344';
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=4156bba8';
 import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
-import { plotSignature, replayRng } from '../shared-patches.js?v=f87a257a';
+import { plotSignature, replayRng } from '../shared-patches.js?v=c32febba';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
+import { depthZ } from '../item-bands.js?v=66a98f62';
 
 export const PATCHES_FEATURE_ID = 'patches';
 export const SOIL_GROUP_PREFIX = 'soil:';
@@ -138,7 +139,8 @@ export function soilSpawnPlan(counts, placement, opts = {}) {
     const points = (typeof placement === 'function' ? placement(group.key) : []) || [];
     points.slice(0, group.count).forEach((point, index) => {
       if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return;
-      plan.push({ key: `${classTsid}:${index}`, classTsid, x: point.x, y: point.y });
+      // A spot at one of several depths (the apartment balcony's, item-bands.js depthZ) keeps it.
+      plan.push({ key: `${classTsid}:${index}`, classTsid, x: point.x, y: point.y, ...(point.depth ? { depth: point.depth } : {}) });
     });
   }
   return plan;
@@ -367,9 +369,11 @@ function treeSubtitle(tree) {
 /**
  * A plot's art on its spot as the Patch draws it: a grown tree on its foot (scaled, facing
  * `direction`), else the soil, Seedling or dead trant on the soil line. Adds the sprite to the
- * entity layer and returns it with the tree's scale (`s`).
+ * entity layer and returns it with the tree's scale (`s`). `depth`: a spot at one of several depths
+ * (the apartment balcony's beds): soil, Seedling and tree draw over what stands behind and under what
+ * stands in front (item-bands.js depthZ).
  */
-function plotSprite(engine, plot, { x, y, direction = 1 }, tex) {
+function plotSprite(engine, plot, { x, y, direction = 1, depth = null }, tex) {
   const { PIXI } = engine;
   const sprite = new PIXI.Sprite(tex || PIXI.Texture.EMPTY);
   sprite.x = x;
@@ -383,11 +387,11 @@ function plotSprite(engine, plot, { x, y, direction = 1 }, tex) {
     s = treeScale(tex, isWood);
     sprite._woodDirection = direction;
     sprite.scale.set(direction * s, s);
-    sprite.zIndex = Z.tree;
+    sprite.zIndex = depthZ(Z.tree, depth);
   } else {
     const dead = plot.stage === 'dead';
     sprite.anchor.set(0.5, dead ? 1 : plot.stage === 'seedling' ? SEEDLING_ANCHOR_Y : SOIL_ANCHOR_Y);
-    sprite.zIndex = dead ? Z.tree : Z.soil;
+    sprite.zIndex = depthZ(dead ? Z.tree : Z.soil, depth);
     if (!dead) {
       sprite._worldHitW = 130;
       sprite._worldHitH = plot.stage === 'seedling' ? 70 : 56;
@@ -406,9 +410,9 @@ function plotSprite(engine, plot, { x, y, direction = 1 }, tex) {
  * known), with no target: display only, for the Patches of another player's back yard
  * (homes-feature drawVisitorYard). The art fills in once it loads.
  */
-export function plotStill(engine, { x, y, plot = null, classTsid = 'patch', direction = 1 } = {}) {
+export function plotStill(engine, { x, y, plot = null, classTsid = 'patch', direction = 1, depth = null } = {}) {
   const shown = plot || createPlot(classTsid, { now: Date.now() });
-  const { sprite } = plotSprite(engine, shown, { x, y, direction }, null);
+  const { sprite } = plotSprite(engine, shown, { x, y, direction, depth }, null);
   texturesForPlot(engine, shown).then((tex) => {
     if (!tex || sprite.destroyed) return;
     sprite.texture = tex;
@@ -426,7 +430,7 @@ async function buildView(engine, entity, myGeneration, { grow = false } = {}) {
   if (myGeneration !== generation || !entities.includes(entity)) return;
   dropView(engine, entity);
   const plot = entity.plot;
-  const { sprite, s } = plotSprite(engine, plot, { x: entity.x, y: entity.y, direction: entity.direction }, tex);
+  const { sprite, s } = plotSprite(engine, plot, { x: entity.x, y: entity.y, direction: entity.direction, depth: entity.depth }, tex);
   if (plot.stage === 'tree') {
     const isWood = plot.tree.classId === 'wood_tree';
     entity.sprite = sprite;
@@ -1253,6 +1257,6 @@ export const patchesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { entities: entities.length, demo: demoEntity?.plot?.stage || null, lastVerb };
+    return { entities: entities.length, demo: demoEntity?.plot?.stage || null, lastVerb, planned: plannedItems.map((e) => ({ key: e.key, x: e.x, y: e.y, depth: e.depth || null })) };
   },
 };

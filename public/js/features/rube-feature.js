@@ -48,7 +48,7 @@ import {
   streetCanHostRube,
 } from '../rube.js?v=0b98cc11';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=645f0344';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 

@@ -124,7 +124,7 @@ import {
   syncKeys,
   syncObjs,
 } from '../rook-mp.js?v=444b6acb';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=357d4cbb';
 import { migrateClassValue } from '../tools.js?v=4156bba8';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=dc3981d9';
