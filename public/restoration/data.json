@@ -2801,9 +2801,29 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4466,
+  "commits": 4471,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "The Calendar has an Ur's calendar tab to browse Ur's year"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "The Skills panel and Upgrades name the badges an upgrade card waits on"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "A Test Tube mix of a compound you already know says so"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Fancy Feathers turn into loam even in a save that missed Pot Luck Day's end"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2886,6 +2906,6 @@
    }
   ]
  },
- "tests": 1664,
+ "tests": 1666,
  "generatedAt": "2026-11-30"
 }
