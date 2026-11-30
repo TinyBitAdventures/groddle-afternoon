@@ -62,8 +62,12 @@ export const APARTMENT = Object.freeze({
   balcony: Object.freeze({ y: 650, stepFrom: 540, stepTo: 612 }),
   /** Past the art's right edge the camera can look (its rail clearance): the art's own edge drawn on, this wide. */
   edgeW: 320,
-  /** How far you walk: the balcony's railing end at the left, the side wall's foot at the right. */
-  walkLeft: 40,
+  /**
+   * How far you walk: at the left, the dirt bed's end on the balcony's walk line (the art's x 170 at y 585;
+   * left of it is the wall's stone end, Austin 2026-11-30: "the walk path needs to end sooner"), with the
+   * avatar's half width inside it; at the right, the side wall's foot.
+   */
+  walkLeft: 200,
   walkRight: 1592,
   /** The way back to the hall: the render's narrow door in the right side wall (guessed place). */
   door: Object.freeze({ sprite: 'door_asset_apartment_room_interior', x: 1590, y: 655, w: 86, h: 257 }),
