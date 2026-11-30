@@ -217,6 +217,13 @@ SCENE_DECOS.update({
     'tree_floor_stump_01a_et1': 'the root stump on the floor or a shelf of an Enchanted Forest',
     'tree_cracklight_01b_et1': 'a lit crack in the trunk wall with a short beam',
 })
+# The apartment itself (Austin 2026-11-30): Apt Suite (template LCR13BOJ0PK1E46) is lost, but its whole
+# backdrop is one deco in bldg_int_apt.swf: the balcony with its railing and bed, the balcony door, the
+# plaster room, the bulb on its wire and the light switch (the 2011 render research/wayback/raw/
+# street-images/june-2010-pols/LCR13BOJ0PK1E46_main_1304980882.jpg, reference only). js/apartment.js lays it.
+SCENE_DECOS.update({
+    'apartment_room': 'the Apt Suite backdrop: balcony, its door, the room, the bulb and the switch (js/apartment.js)',
+})
 
 
 def sha(path):

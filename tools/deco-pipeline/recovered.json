@@ -1,6 +1,26 @@
 {
  "about": "G431: decos recovered by tools/deco-pipeline/recover.py",
  "decos": {
+  "apartment_room": {
+   "swf": "bundle:bldg_int_apt.swf#apartment_room",
+   "swf_sha": "51fd9f28135e4532",
+   "stage": [
+    1656.9,
+    726.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the Apt Suite backdrop: balcony, its door, the room, the bulb and the switch (js/apartment.js)",
+   "png": [
+    3314,
+    1454
+   ],
+   "png_sha": "482523f4e89581a0"
+  },
   "bench_01_anautumnsday": {
    "swf": "bundle:quest01.swf#bench_01_anautumnsday",
    "swf_sha": "c00d6bf344cbce89",

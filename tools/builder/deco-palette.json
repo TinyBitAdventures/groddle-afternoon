@@ -1,4 +1,4 @@
-{"format":"groddle-deco-palette/1","count":2996,"decos":[
+{"format":"groddle-deco-palette/1","count":2997,"decos":[
 {"name":"Brain_stem_large","bytes":81734,"w":1580,"h":916,"l":0.451,"s":0.402,"hue":[0,0,0,0,0,0.084,0.915,0,0,0,0,0],"cover":0.116},
 {"name":"Brain_stem_single","bytes":24482,"w":954,"h":510,"l":0.46,"s":0.289,"hue":[0,0,0,0,0,0.279,0.721,0,0,0,0,0],"cover":0.024},
 {"name":"Brain_stem_single_blur","bytes":15950,"w":954,"h":510,"l":0.455,"s":0.265,"hue":[0,0,0,0,0,0.385,0.615,0,0,0,0,0],"cover":0.024},
@@ -74,6 +74,7 @@
 {"name":"apartment_lobby_door_separated","bytes":8404,"w":190,"h":504,"l":0.178,"s":0.33,"hue":[0.003,0.994,0.003,0,0,0,0,0,0,0,0,0],"cover":0.756},
 {"name":"apartment_lobby_stairs_separated","bytes":8996,"w":400,"h":196,"l":0.612,"s":0.081,"hue":[0.057,0.901,0.033,0.001,0.005,0,0,0,0.002,0,0,0],"cover":0.637},
 {"name":"apartment_poster_discover_ix","bytes":34814,"w":620,"h":358,"l":0.612,"s":0.38,"hue":[0.145,0.85,0.004,0,0,0,0,0,0,0,0,0],"cover":0.822},
+{"name":"apartment_room","bytes":824358,"w":3314,"h":1454,"l":0.543,"s":0.198,"hue":[0.088,0.908,0.003,0,0,0,0,0,0,0,0,0],"cover":0.782},
 {"name":"apartment_rug_red","bytes":279200,"w":2108,"h":152,"l":0.315,"s":0.451,"hue":[0.929,0.069,0.002,0,0,0,0,0,0,0,0,0],"cover":0.8},
 {"name":"apartment_xsection_bottom_1","bytes":7464,"w":4662,"h":62,"l":0.242,"s":0.223,"hue":[0.022,0.954,0.024,0,0,0,0,0,0,0,0,0],"cover":1},
 {"name":"apartment_xsection_top_1","bytes":7276,"w":4656,"h":62,"l":0.241,"s":0.221,"hue":[0.022,0.975,0.002,0,0,0,0,0,0,0,0,0],"cover":0.997},
