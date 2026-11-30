@@ -40,6 +40,11 @@
  * is saved to your character." instead (above the pack row at phone widths). The way back is the
  * /maps/ page the player came from when there was one (the list's Play as buttons), else the map
  * maker as above.
+ *
+ * Votes (lane mapvote): loading a shared map's bundle as a signed-in player records the play on the
+ * site, and the bundle's draft.vote says whether they may vote; the banner then offers "Vote for
+ * this map" (js/map-vote.js), reading "You voted" once pressed. A guest, or the map's owner, gets
+ * no button. Pressing it is the only write a map play makes.
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { streetWithEdits, editsOn } from './zone.js?v=a6e16196';
@@ -52,6 +57,7 @@ import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=ddca2938';
+import { voteButton, voteOffer } from '../map-vote.js?v=097c4987';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -183,7 +189,9 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const back = from || (author ? MAPS_MAKER : mapMakerUrl(info.id));
   setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back });
   const visit = mapVisit();
-  return { ...info, kind: 'map', ...(from ? { back: from } : {}), ...(author ? { author } : {}), ...(visit ? { visitAs: visit.name } : {}) };
+  // The site recorded this play when the bundle loaded; the banner offers the vote it allows (js/map-vote.js).
+  const vote = voteOffer(bundle.draft?.vote);
+  return { ...info, kind: 'map', ...(from ? { back: from } : {}), ...(author ? { author } : {}), ...(visit ? { visitAs: visit.name } : {}), ...(vote ? { vote } : {}) };
 }
 
 /**
@@ -224,7 +232,7 @@ export async function applyZoneEdits(edits, { load = loadStreetData, register = 
 }
 
 /** The banner (or the refusal), a small status line over the game. */
-export function showDraftBanner(doc, info) {
+export function showDraftBanner(doc, info, { voteApi = null } = {}) {
   if (!doc?.body || !info) return null;
   doc.getElementById('draft-banner')?.remove();
   const note = doc.createElement('div');
@@ -235,8 +243,8 @@ export function showDraftBanner(doc, info) {
     'position:fixed', 'left:12px', 'bottom:12px', 'z-index:9999',
     'display:flex', 'gap:10px', 'align-items:center', 'padding:4px 12px', 'border-radius:999px',
     'font:600 12px/1.4 Nunito,"Trebuchet MS",system-ui,sans-serif', 'background:rgba(48,70,44,0.88)', 'color:#fbfaf2',
-    // A visit's words are longer: they wrap inside the window (phone width included).
-    info.visitAs ? 'white-space:normal;max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:14px' : 'white-space:nowrap',
+    // A visit's words are longer, and a vote button adds to the line: they wrap inside the window (phone width included).
+    info.visitAs || info.vote ? 'white-space:normal;flex-wrap:wrap;row-gap:4px;max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:14px' : 'white-space:nowrap',
   ].join(';');
   const words = doc.createElement('span');
   const map = info.kind === 'map';
@@ -254,15 +262,29 @@ export function showDraftBanner(doc, info) {
     back.textContent = map ? (info.back === '/maps/' || /^\/maps\/\?/.test(info.back || '') ? 'Back to community maps' : info.author ? 'Back to shared maps' : 'Back to the map maker') : 'Back to the builder';
     back.style.cssText = 'color:#ffe7a0;text-decoration:underline';
     note.append(back);
+    // "Vote for this map" once played (never a guest's, never on your own map: the site decides).
+    const vote = map && info.vote ? voteButton(doc, { id: info.id, offer: info.vote, api: voteApi }) : null;
+    if (vote) note.append(vote);
   }
   doc.body.append(note);
-  // At phone widths the pack row spans the bottom: the banner sits just above it, never over its slots.
+  // The banner sits just above the pack row whenever it would reach under the row's slots (at phone
+  // widths the row spans the bottom; on a laptop a long banner, a vote button say, reaches it too).
   const win = doc.defaultView;
+  // On a phone the stick and the Jump and Act buttons (js/touch-controls.js) sit over the pack row: the
+  // banner clears them too, so a thumb on Jump never lands on the banner.
   const clearPack = () => {
-    const pack = doc.getElementById('pack-bar');
+    const pack = doc.getElementById('pack-row') || doc.getElementById('pack-bar');
     const r = pack?.getBoundingClientRect?.();
+    note.style.bottom = '12px';
+    const b = note.getBoundingClientRect?.();
     const narrow = (win?.innerWidth || 0) < 700;
-    note.style.bottom = narrow && r && r.height > 0 ? `${Math.max(12, Math.round(win.innerHeight - r.top + 8))}px` : '12px';
+    const under = r && b && r.width > 0 && b.right > r.left && b.left < r.right;
+    let top = r && r.height > 0 && (narrow || under) ? r.top : Infinity;
+    for (const c of doc.querySelectorAll?.('#touch-controls [data-touch-stick], #touch-controls [data-touch-act], #touch-controls [data-touch-jump]') || []) {
+      const t = c.getBoundingClientRect?.();
+      if (t && t.width > 0 && t.height > 0 && b && t.right > b.left && t.left < b.right) top = Math.min(top, t.top);
+    }
+    note.style.bottom = Number.isFinite(top) ? `${Math.max(12, Math.round(win.innerHeight - top + 8))}px` : '12px';
   };
   clearPack();
   win?.addEventListener?.('resize', clearPack);

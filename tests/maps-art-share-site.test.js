@@ -41,9 +41,14 @@ describe('players\' art, sharing and the import in the site\'s source', { skip: 
 
   it('the new player routes gate first; the art route is a page route with /builder-art/\'s closed headers; the import is an administrator\'s', () => {
     const s = site('src/PlayerMaps.php');
-    for (const fn of ['upload', 'art', 'share', 'unshare', 'shared', 'play']) {
+    for (const fn of ['upload', 'art', 'share', 'unshare']) {
       const body = s.slice(s.indexOf(`public function ${fn}(`));
       assert.match(body.slice(0, body.indexOf('{') + 60), /\$this->gate\(\$request(, false)?\)/, `${fn} gates first`);
+    }
+    // The two routes that only look answer anyone while the maps are on (lane mapvote): looker() first.
+    for (const fn of ['shared', 'play']) {
+      const body = s.slice(s.indexOf(`public function ${fn}(`));
+      assert.match(body.slice(0, body.indexOf('{') + 80), /\$this->looker\(\$request\)/, `${fn} looks first`);
     }
     // Every route is in the header, in its style.
     for (const line of ['POST maps/drafts/{id}/art', 'GET  maps/drafts/{id}/art', 'POST maps/drafts/{id}/share', 'POST maps/drafts/{id}/unshare', 'GET  maps/shared', 'GET  /maps-art/{id}/{sha256}', 'POST admin/maps/import/art', 'POST admin/maps/import', 'GET  admin/builder/assets?origin=player', 'DELETE admin/builder/assets/{name}']) {
@@ -163,7 +168,7 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.deepEqual(r.list.bea, [404, 'maps_not_found']);
     const id = r.play.draft.id;
     assert.deepEqual(r.play.art, { gz_u920_lava_rock: { sha256: r.play.lavaSha, url: `/maps-art/${id}/${r.play.lavaSha}` } });
-    assert.deepEqual({ ...r.play.draft, rev: 0 }, { id, title: 'Lava Lane', rev: 0, basedOn: null, shared: false, mine: true, author: { id: 920, name: 'Zz Ada' } });
+    assert.deepEqual({ ...r.play.draft, rev: 0 }, { id, title: 'Lava Lane', rev: 0, basedOn: null, shared: false, mine: true, author: { id: 920, name: 'Zz Ada' }, vote: null });
   });
 
   it('/maps-art/: the WebP with the closed CSP to the owner and administrators; a 404 to everyone else before sharing', () => {
@@ -175,7 +180,7 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     for (const k of ['bea', 'cy', 'signedOut', 'three', 'wrongMap']) assert.deepEqual(r.file[k], miss, k);
   });
 
-  it('sharing: the owner shares; other testers list it and play it with its art, never edit it; the owner leaving the testers takes it away; unshare and the option off hide it', () => {
+  it('sharing: the owner shares; everyone lists it and plays it with its art (other testers, players who are not testers), never edits it; the owner leaving the testers takes it away; unshare and the option off hide it', () => {
     const s = r.share;
     const ok = [200, 'image/webp', true, "default-src 'none'; sandbox"];
     const miss = [404, 'route_miss', null, null];
@@ -185,16 +190,17 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.equal(s.meShared, true);
     assert.equal(s.listed.length, 1);
     const m = s.listed[0];
-    assert.deepEqual(Object.keys(m), ['id', 'title', 'author', 'basedOn', 'streets', 'updatedAt']);
+    assert.deepEqual(Object.keys(m), ['id', 'title', 'author', 'basedOn', 'streets', 'updatedAt', 'votes', 'mine']);
+    assert.equal(m.votes, 0);
     assert.deepEqual([m.title, m.author, m.basedOn, m.streets], ['Lava Lane', { id: 920, name: 'Zz Ada' }, null, [{ key: 'lane', tsid: 'GZLANE000000001', label: 'Lane' }]]);
     assert.equal(s.beaPlay[0], 200);
     assert.deepEqual([s.beaPlay[1].shared, s.beaPlay[1].mine, s.beaPlay[1].author], [true, false, { id: 920, name: 'Zz Ada' }]);
     assert.deepEqual(s.beaPlay[2], ['gz_u920_lava_rock']);
     assert.deepEqual(s.beaFile, ok);
     assert.deepEqual(s.beaUnplaced, miss, 'only art the map names');
-    assert.deepEqual(s.cyFile, miss);
+    assert.deepEqual(s.cyFile, ok, 'a shared map\'s art is anyone\'s to see (lane mapvote)');
     for (const k of ['beaZone', 'beaOps', 'beaArtList', 'beaUpload']) assert.deepEqual(s[k], [404, 'maps_not_found'], k);
-    assert.deepEqual(s.cyShared, [403, 'maps_not_allowed']);
+    assert.deepEqual(s.cyShared, [200, null], 'the shared list is open to every player (lane mapvote)');
     assert.deepEqual(s.ownerGone, { list: [], play: [404, 'maps_not_found'], file: miss });
     assert.deepEqual(s.off, [200, { id: m.id, shared: false, sharedAt: null }, [404, 'maps_not_found'], []]);
     assert.deepEqual(s.disabled, [[404, 'maps_disabled'], miss]);
