@@ -566,9 +566,6 @@
     "invented: * the drawing are js/meteor-shower.js, inventions register": "meteor-shower",
     "ours: and lone shooting stars in the night sky (ours, Austin 2026-11-27; the rules": "meteor-shower"
   },
-  "public/js/features/moving-box-feature.js": {
-    "invented: * is exported for the move that comes (inventions: moving-box-ready) and nothing calls": "moving-box-ready"
-  },
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
     "remake-own: * leaves the pack stays counted: the remake's own rule (Glitch wanted all five held at": "collection-count-on-arrival"

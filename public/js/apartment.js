@@ -88,6 +88,11 @@ export const APARTMENT_ROOM_TEXT = Object.freeze({
   visitLabel: (name) => `${name}'s Apartment`,
   /** A visitor's door: the house door's verbs (neighbours-mp.js doorVerbs), into the apartment. */
   visitTip: (name) => `Into ${name ? `${name}'s` : 'their'} apartment`,
+  /** Giving an apartment up: its furniture back in storage, what it held in a Moving Box (inc_pols.js pack_moving_boxes). */
+  givenBack: ({ pieces = 0, items = 0 } = {}) => [
+    pieces ? 'Its furniture is back in your Furniture tab.' : '',
+    items ? 'What it held waits in a Moving Box in your house.' : '',
+  ].filter(Boolean).join(' '),
   /** Decorate's note in the apartment: the art paints its own walls and floor. */
   decorateNote: 'The walls and floor are the apartment\'s own: set out your furniture.',
 });

@@ -8155,7 +8155,7 @@
   },
   {
    "id": "moving-box-ready",
-   "title": "The Moving Box is built (pack, show at home, Unpack) but nothing packs one: no move in the remake leaves things behind",
+   "title": "The Moving Box (pack, show at home, Unpack): what an apartment given up held is packed into one; no other move leaves things behind",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -8168,7 +8168,7 @@
      "symbol": "packMovingBox, unpackSpots"
     }
    ],
-   "why": "Glitch packed a home's things into Moving Boxes when a player left it (inc_pols.js pack_moving_boxes 1197-1291) and set them down in the new home (inc_houses.js houses_undo_moving_boxes). A remake Quarter lot or apartment is a door to the home street with nothing in it, and giving one up keeps the house, so there is nothing to pack. Ours: unpacked furniture goes back to furniture storage (not the floor), and a box has no Pick up or Drop (it only ever appears at home).",
+   "why": "Glitch packed a home's things into Moving Boxes when a player left it (inc_pols.js pack_moving_boxes 1197-1291) and set them down in the new home (inc_houses.js houses_undo_moving_boxes). A remake Quarter lot or apartment is a door to the home street with nothing in it, and giving one up keeps the house, so there is nothing to pack. Ours: unpacked furniture goes back to furniture storage (not the floor), and a box has no Pick up or Drop (it only ever appears at home). Since 2026-11-30 giving up an apartment packs what its cabinets and display boxes held and the stacks on its floor into one (homes-feature apartmentGiveBack), its furniture going straight back to furniture storage (Austin 2026-11-30: furniture stays the player's when moving).",
    "ruling": "",
    "rows": [
     "G683",

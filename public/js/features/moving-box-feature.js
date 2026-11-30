@@ -9,9 +9,10 @@
  * 'er up", for the owner at home: verbs.unpack conditions 105-108) spread what a box held across the
  * floor around it and the box was gone (unpack 220-239, handler 129-140).
  *
- * The remake has no move that leaves things behind: a Quarter lot or an apartment is a door to the
- * home street (js/quarter.js), and giving one up keeps everything in the house. So packIntoMovingBoxes
- * is exported for the move that comes (inventions: moving-box-ready) and nothing calls it.
+ * The remake's one move that leaves things behind is giving up an apartment (js/apartment.js): its
+ * furniture goes back into furniture storage, and what its cabinets and display boxes held and the
+ * stacks on its floor are packed here (homes-feature apartmentGiveBack asks movingBoxPack). A Quarter
+ * lot is a door to the home street (js/quarter.js), and giving one up keeps everything in the house.
  * Here: the slice keeps the packed boxes (systems.features['moving-box'].boxes; the site's ledger
  * counts what they hold, LedgerMath::holdings), each is drawn in your house's ground floor room the
  * next time you are in it, and Unpack sets its things down as floor stacks (engine.dropWorldStack, the
@@ -28,7 +29,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { INTERIOR } from '../home-decor.js?v=b48641b8';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
-import { homesFeature } from './homes-feature.js?v=6c3d1ae9';
+import { homesFeature } from './homes-feature.js?v=85a49910';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,
@@ -79,7 +80,7 @@ function clearDrawn(engine) {
 /**
  * Packs what a place held into boxes kept for the owner's next walk into their house
  * (pack_moving_boxes; js/old-house-storage.js packMovingBox). `trophies` go straight back to furniture
- * storage (inc_pols.js 200-210). Returns the boxes made. Nothing calls it yet (see the header).
+ * storage (inc_pols.js 200-210). Returns the boxes made (giving up an apartment: see the header).
  */
 export function packIntoMovingBoxes(engine, spec = {}) {
   const { boxes: made, trophies } = packMovingBox(spec);
@@ -205,6 +206,11 @@ export const movingBoxFeature = {
     const res = unpackBox(engine, target.boxId);
     if (!res.ok && res.msg) engine.toast?.(res.msg, 2600);
     return true;
+  },
+
+  /** homes-feature apartmentGiveBack: what an apartment given up held, packed for the house ({ where, stacks }). */
+  movingBoxPack(spec, engine) {
+    return packIntoMovingBoxes(engine, { ...spec, where: spec?.where || '' });
   },
 
   save() {

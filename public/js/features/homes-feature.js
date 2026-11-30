@@ -104,7 +104,7 @@
 
 import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=e07de448';
-import { groundKey, groundStacks, ownGroundRows, ownGroundState } from '../ground-stacks.js?v=22792362';
+import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=4156bba8';
@@ -238,7 +238,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=89dc290f';
+import { projectApi } from './street-jobs-feature.js?v=8c9bb721';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=9a4d76b4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -337,7 +337,7 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=50b874c6';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=f65b8244';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, normalizeApartmentAt } from '../apartment.js?v=109d3fc3';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, normalizeApartmentAt } from '../apartment.js?v=b29b980a';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -9701,6 +9701,54 @@ function apartmentScene(engine) {
 }
 
 /**
+ * Your apartment is no longer yours (given up, or the site says you hold none): what was set out in it
+ * comes home, as Glitch packed a place you left (inc_pols.js pack_moving_boxes 1197-1291). Its pieces
+ * go back into your furniture storage (the Furniture tab), styles and all (pickUpFurniture), and a
+ * trophy case's trophies with them (inc_pols.js 200-210); what the cabinets and display boxes held
+ * and the stacks left on its floor (RH_HOME_APT) go into a Moving Box that waits in your house
+ * (features/moving-box-feature.js). Everything stays in the save, so the ledger counts it as before.
+ * Returns { pieces, items } moved (zeros when nothing was there).
+ */
+export function apartmentGiveBack(engine, { where = '' } = {}) {
+  const out = { pieces: 0, items: 0 };
+  if (!aptDecor) return out;
+  const state = apartmentDecor();
+  const stacks = [];
+  const trophies = {};
+  for (const row of state.placed) {
+    for (const slot of Array.isArray(row.contents) ? row.contents : []) {
+      if (!slot) continue;
+      stacks.push({ classTsid: slot.classTsid, count: slot.count, ...(Array.isArray(slot.points) ? { points: slot.points } : {}) });
+      for (const held of Array.isArray(slot.contents) ? slot.contents : []) if (held) stacks.push({ classTsid: held.classTsid, count: held.count });
+    }
+    if (row.display?.classTsid) stacks.push({ classTsid: row.display.classTsid, count: row.display.count });
+    for (const t of Array.isArray(row.trophies) ? row.trophies : []) if (t) trophies[t] = (trophies[t] || 0) + 1;
+    delete row.contents;
+    delete row.display;
+    delete row.trophies;
+  }
+  // Riders come up with their piece; a loop takes whatever is left.
+  for (let guard = 0; state.placed.length && guard < 1000; guard += 1) {
+    const res = pickUpFurniture(state, state.placed[0].id);
+    if (!res.ok) state.placed.shift();
+    else out.pieces += res.lifted.length;
+  }
+  for (const [cls, n] of Object.entries(trophies)) state.storage[cls] = (state.storage[cls] || 0) + n;
+  const rows = ownGroundRows(engine, APARTMENT_TSID);
+  for (const r of rows) if (r && Number(r.count) > 0) stacks.push({ classTsid: r.classTsid, count: r.count, ...(Array.isArray(r.points) ? { points: r.points } : {}) });
+  if (rows.length) {
+    for (const r of rows) r.count = 0;
+    pruneOwnGround(engine, APARTMENT_TSID);
+    engine.droppedItemsChanged?.();
+  }
+  out.items = stacks.length;
+  if (stacks.length) engine.query?.('movingBoxPack', { where, stacks }, engine);
+  engine.setData?.('homeApartmentGiveBack', `${out.pieces}:${out.items}`);
+  if (out.pieces || out.items) engine.save?.();
+  return out;
+}
+
+/**
  * Into your apartment through its door (features/quarter-feature.js): where you are is noted
  * ({ street, lot, label, hall }), then the trip home lands in the apartment, the hall you stood in
  * being the home's way back (teleportHome's source). False when it can't start (no home, a trip
@@ -10539,6 +10587,11 @@ export const homesFeature = {
   /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers"), else null. */
   homeRoomLabel(room) {
     return room === 'interior' && aptAt ? aptAt.label || APARTMENT_ROOM_TEXT.fallbackLabel : null;
+  },
+
+  /** features/quarter-feature.js: your apartment is no longer yours; its furniture comes home ({ pieces, items }). */
+  homeApartmentGiveBack(engine, opts = {}) {
+    return apartmentGiveBack(engine, opts);
   },
 
   /** features/quarter-feature.js: through your apartment door ({ street, lot, label, hall }); resolves true once in. */

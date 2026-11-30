@@ -116,12 +116,12 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=33971
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=e2dcf268';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=6c3d1ae9';
+import { butlerApi } from './butler-feature.js?v=19cbeb2e';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=85a49910';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=0c8200a4';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=109d3fc3';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=b29b980a';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=d63ad27d';
 import {
@@ -184,9 +184,9 @@ import {
   forgetInside,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=7d327c60';
+} from '../neighbours-mp.js?v=906cc099';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=18939bc5';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=27e3cca0';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=d7edcdad';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';
@@ -1406,7 +1406,8 @@ function createSession(engine, client) {
     }
     aptKnock = spot;
     if (view.pass && client.state === 'online') client.send('home_pass', { token: view.pass });
-    if (client.send('home_knock', { owner })) knocking = owner;
+    // On the apartment's door: the server finds the owner only inside it (homes.go inApartment).
+    if (client.send('home_knock', { owner, at: 'apartment' })) knocking = owner;
     return true;
   }
 

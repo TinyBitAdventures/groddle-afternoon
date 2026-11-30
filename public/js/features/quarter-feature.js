@@ -44,14 +44,14 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6c3d1ae9';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=85a49910';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=5446f557';
 import { homeStreetLayout } from '../home-cultivation.js?v=33971b6a';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=47277aae';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=109d3fc3';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=b29b980a';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -459,6 +459,8 @@ async function refresh(engine, { force = false } = {}) {
       const mineRow = normalizeHeld(answer?.mine);
       held = mineRow?.lot || 0;
       heldStreet = mineRow?.street || '';
+      // No apartment held any more (given up from another page): its furniture comes home.
+      if (answer && Object.hasOwn(answer, 'mine') && !isApartmentStreet(heldStreet)) apartmentGone(engine, '', '', { quiet: true });
       // A lot claimed before Homesteader came back (the site's word that it is held).
       if (held && heldStreet) settleHomestead(engine, heldStreet);
       draw(engine);
@@ -499,6 +501,7 @@ function ensureOnline(engine) {
       const name = lotName(lot, street);
       const T = quarterTextFor(street);
       tell(engine, msg.t === 'quarter_released' ? T.released(name) : T.claimed(name));
+      if (msg.t === 'quarter_released') apartmentGone(engine, name, street);
       if (msg.t === 'quarter_claimed') settleHomestead(engine, street);
       refresh(engine, { force: true });
     } else {
@@ -612,6 +615,7 @@ function release(engine) {
     slice = { street: '', lot: 0 };
     soloLook = normalizeLotLook(null);
     lots = soloLots(engine);
+    apartmentGone(engine, lotName(lot, street), street);
     engine.save?.();
     draw(engine);
     return tell(engine, QUARTER_TEXT.released(lotName(lot, street)));
@@ -622,6 +626,19 @@ function release(engine) {
   pending = 'release';
   pendingStreet = street;
   return true;
+}
+
+/**
+ * The apartment hook (Austin 2026-11-30, js/apartment.js): an apartment that is no longer yours (given
+ * up here, solo or online once the server settles it, or the site answering that you hold none) sends
+ * its furniture back to your furniture storage and what it held to a Moving Box in your house
+ * (homes-feature apartmentGiveBack), and says so. `street` the floor it was on (nothing for a lot).
+ */
+function apartmentGone(engine, label, street, { quiet = false } = {}) {
+  if (street && !isApartmentStreet(street)) return;
+  const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label });
+  if (quiet || !res || !(res.pieces || res.items)) return;
+  tell(engine, APARTMENT_ROOM_TEXT.givenBack(res));
 }
 
 /**
