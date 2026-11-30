@@ -5,12 +5,12 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=06c88569';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7e18d517';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a0f581a9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
-import { createVogOverlay } from './js/vog-overlay.js?v=02f04426';
+import { createVogOverlay } from './js/vog-overlay.js?v=ff0f7fc2';
 import { createPromptStack } from './js/prompt-stack.js?v=b883d4ee';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=116ecc96';
@@ -914,7 +914,7 @@ import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=9af1e505';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, coastX, frameSteps, stepAvatar, steerAccel, steerX, streetPhysicsExtras } from './js/avatar-step.js?v=8415ee96';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
-import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=8bc690ac';
+import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=8f3e1ad7';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=277ab977';
 import { hellBuffDesc, isInHell } from './js/hell.js?v=9d42ca2d';
@@ -2327,6 +2327,8 @@ function installPlayerMenu() {
 const TOUCH_PHONE = isPhoneDevice(window);
 // html.touch-phone from the first paint (the start card's Keys list and the phone CSS), not only once the controls are built.
 if (TOUCH_PHONE) document.documentElement.classList.add('touch-phone');
+// #829: html.touch-input (style.css TOUCH INPUT) follows touch itself, so a tablet or a touch laptop gets the phone's touch fixes.
+installTouchInput({ win: window, doc: document, always: TOUCH_PHONE });
 const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new URLSearchParams(location.search).get('density') });
 /**
  * G663 LITE MODE (#767): a phone keeps only what the street in front of it draws. Sheets load when

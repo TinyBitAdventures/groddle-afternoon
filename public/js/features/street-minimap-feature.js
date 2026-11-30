@@ -74,7 +74,7 @@ import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorM
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=5078749e';
 import { onUiModeChange } from '../classic/ui-mode.js?v=1678b715';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
-import { isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
+import { isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
 import { isFailed, isLoaded, onFailed, onLoaded } from '../textures.js?v=645f0344';
 
 export const STREET_MINIMAP_FEATURE_ID = 'street-minimap';

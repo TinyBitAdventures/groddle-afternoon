@@ -1,5 +1,5 @@
 /**
- * TOUCH: on a phone the page itself never zooms, reloads or selects under the game's UI (the mobile QA,
+ * TOUCH: under a finger (a phone, and since #829 a tablet or a touch laptop: html.touch-input) the page itself never zooms, reloads or selects under the game's UI (the mobile QA,
  * 2026-11-12: only the canvas had touch-action none; a double tap or pinch on the HUD, pack or panels
  * could zoom the page, a pull down reload it on Chrome for Android, a long press select HUD words or
  * open the iOS callout).
@@ -14,12 +14,12 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');
 
-describe('page gestures on a phone', () => {
+describe('page gestures under touch input', () => {
   it('no overscroll (pull to refresh), pans only (no pinch or double tap zoom), no selection or callout', () => {
-    assert.match(css, /:root\.touch-phone, :root\.touch-phone body \{ overscroll-behavior: none; \}/);
-    assert.match(css, /:root\.touch-phone body \{ touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;/);
+    assert.match(css, /:root\.touch-input, :root\.touch-input body \{ overscroll-behavior: none; \}/);
+    assert.match(css, /:root\.touch-input body \{ touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;/);
   });
   it('typing fields and the logs still select', () => {
-    assert.match(css, /:root\.touch-phone :is\(input, textarea, select, \[contenteditable="true"\], \[contenteditable=""\], \.activity-log, \.social-log, #local-chat-log\) \{ -webkit-user-select: text; user-select: text;/);
+    assert.match(css, /:root\.touch-input :is\(input, textarea, select, \[contenteditable="true"\], \[contenteditable=""\], \.activity-log, \.social-log, #local-chat-log\) \{ -webkit-user-select: text; user-select: text;/);
   });
 });
