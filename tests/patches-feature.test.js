@@ -72,7 +72,9 @@ describe('G270: plots still loading count on the loading card', () => {
 
   it('game.js adds them to both loading cards, and the feature answers the hook', async () => {
     const game = await readFile(new URL('../public/game.js', import.meta.url), 'utf8');
-    assert.equal((game.match(/targets: \[\.\.\.interactables, \.\.\.features\.collect\('pendingTargets', engine\)\]/g) || []).length, 2);
+    // #818 (tripk): the street card's list also counts a shrine whose art is coming (pendingStreetTargets).
+    assert.equal((game.match(/targets: \[\.\.\.interactables, \.\.\.(?:features\.collect\('pendingTargets', engine\)|pendingStreetTargets\(\))\]/g) || []).length, 2);
+    assert.match(game, /function pendingStreetTargets\(\) \{\n\s*return \[\.\.\.features\.collect\('pendingTargets', engine\)/);
     assert.equal(typeof patchesFeature.pendingTargets, 'function');
     patchesFeature.onStreetClear();
     assert.deepEqual(patchesFeature.pendingTargets(), []);

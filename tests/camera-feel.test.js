@@ -213,9 +213,11 @@ describe('parallax layers while the avatar stops (Guillermo Gamera Way)', () => 
 describe('game.js wiring', () => {
   it('eases both camera axes with easeCameraAxis, one position per frame, drawn as is', () => {
     assert.match(game, /cameraRest\.x = easeCameraAxis\(camTarget, target, dampingAlpha\(0\.08, dt\), camRes, cameraRest\.x\)/);
-    assert.match(game, /cameraRest\.y = easeCameraAxis\(camY, targetY, dampingAlpha\(0\.12, dt\), camRes, cameraRest\.y\)/);
+    // #808 (upstairk): under a house's upper floor a jump's lead closes a little faster; else the usual 0.12.
+    assert.match(game, /cameraRest\.y = easeCameraAxis\(camY, targetY, dampingAlpha\(leading && targetY < camY \? UPPER_FLOOR_LEAD_DAMPING : 0\.12, dt\), camRes, cameraRest\.y\)/);
     assert.match(game, /camTarget = cameraRest\.x\.value;\n\s*world\.x = -camTarget;/);
-    assert.match(game, /camY = cameraRest\.y\.value;\n\s*world\.y = -camY;/);
+    // #808: the one exception between them keeps the feet over the pack row as the camera comes down after the peak.
+    assert.match(game, /camY = cameraRest\.y\.value;\n(?:\s*\/\/[^\n]*\n\s*if \(upperFloor && camY < player\.y - feetMax\) \{\n[\s\S]*?\n {2}\}\n)?\s*world\.y = -camY;/);
     assert.doesNotMatch(game, /camTarget \+= \(target - camTarget\)/);
   });
 

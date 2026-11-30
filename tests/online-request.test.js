@@ -225,7 +225,10 @@ const NOT_A_REQUEST = Object.freeze([
   'public/js/online-request.js ANSWER_WAIT_MIN_MS',
   // #676: the socket's own liveness check (a ping's answer), not a request's.
   'public/js/realtime-client.js PROBE_TIMEOUT_MS',
+  // #818 (tripk): a street waits for a slow shrine picture, and a trip's second try waits past its retry: pictures, not a server.
+  'public/js/late-art.js STREET_ART_WAIT_MS',
   'public/js/street-move.js MAX_QUEUE_WAIT_MS',
+  'public/js/street-trip.js TRIP_RETRY_WAIT_MS',
   'public/js/test-tube.js EXPERIMENT_WAIT_MS',
   'public/js/ui/reports-sheet.js PICTURE_WAIT_MS',
   'public/js/winter-walk.js WINTER_WALK_OFFER_WAIT_MS',
