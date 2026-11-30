@@ -619,20 +619,29 @@ export function newOpId(prefix, rand = Math.random) {
 export const TOWER_BOX_UID_BASE = 1000000;
 export const TOWER_BOX_FLOORS = 9; // locations/tower.js MAX_FLOORS
 
-/** The uid the site and the server know a box by: its id in the house, or on Tower floor `tower`. */
-export function boxSiteUid(id, tower = null) {
+/**
+ * Apartment keys (Austin 2026-11-30): a cabinet in the owner's apartment (js/apartment.js) is keyed
+ * APARTMENT_BOX_UID_BASE + its piece id, past every Tower floor's numbers (the site's LedgerBoxes::place,
+ * the realtime server's home_boxes.go cabinetStreet); its key-holders open it.
+ */
+export const APARTMENT_BOX_UID_BASE = 100000000;
+
+/** The uid the site and the server know a box by: its id in the house, on Tower floor `tower`, or (`apartment`) in the apartment. */
+export function boxSiteUid(id, tower = null, { apartment = false } = {}) {
   const n = whole(id);
   if (!(n > 0) || n >= TOWER_BOX_UID_BASE) return 0;
+  if (apartment) return APARTMENT_BOX_UID_BASE + n;
   if (tower == null) return n;
   const f = Math.floor(Number(tower));
   return f >= 0 && f < TOWER_BOX_FLOORS ? TOWER_BOX_UID_BASE * (f + 1) + n : 0;
 }
 
-/** Where a site uid stands: { tower: floor or null (the house), id: the room's own piece id }. */
+/** Where a site uid stands: { tower: floor or null, apartment: true in the apartment, id: the room's own piece id }. */
 export function boxPlaceOf(uid) {
   const n = whole(uid);
-  if (n < TOWER_BOX_UID_BASE) return { tower: null, id: n };
-  return { tower: Math.floor(n / TOWER_BOX_UID_BASE) - 1, id: n % TOWER_BOX_UID_BASE };
+  if (n >= APARTMENT_BOX_UID_BASE) return { tower: null, apartment: true, id: n - APARTMENT_BOX_UID_BASE };
+  if (n < TOWER_BOX_UID_BASE) return { tower: null, apartment: false, id: n };
+  return { tower: Math.floor(n / TOWER_BOX_UID_BASE) - 1, apartment: false, id: n % TOWER_BOX_UID_BASE };
 }
 
 /**

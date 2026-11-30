@@ -20,7 +20,7 @@ import {
   homePlotHeld,
   mayTendYard,
   normalizeTendActs,
-} from '../public/js/neighbours-mp.js?v=ec890700';
+} from '../public/js/neighbours-mp.js?v=4ed07c18';
 import { LOCK_LINE } from '../public/js/shared-gardens.js?v=464472e5';
 import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=14b97fb1';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -150,7 +150,8 @@ describe('G777: the site takes a visitor\'s tending on the home street', { skip:
     const out = php(`echo json_encode([HomeTending::mayTend('street', false), HomeTending::mayTend('back', false), HomeTending::mayTend('back', true)]);`);
     assert.deepEqual(out, [true, false, true]);
     const src = readFileSync(join(SITE_DIR, 'src/HomeTending.php'), 'utf8');
-    assert.match(src, /if \(!self::mayTend\(\$act\['yard'\], \$key\)\)/);
+    // Apartment keys (2026-11-30): the balcony's yard takes the apartment's key as a third argument.
+    assert.match(src, /if \(!self::mayTend\(\$act\['yard'\], \$key, \$aptKey\)\)/);
     assert.doesNotMatch(src, /\$owner === \$me \|\| !\(new Neighbours/);
   });
 

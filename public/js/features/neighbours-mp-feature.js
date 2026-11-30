@@ -107,7 +107,7 @@
  * multiplayer.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
+import { createMinnAccount } from '../minn-account.js?v=226d259c';
 import { runStreetTransition } from '../screen-fx.js?v=6cd54eb2';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=33971
 import { getPlot, tickGarden } from '../garden.js?v=14b97fb1';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=5e340992';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=11cd81a0';
+import { butlerApi } from './butler-feature.js?v=eaeaa6c6';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=f1e4b69e';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=0c8200a4';
@@ -140,6 +140,9 @@ import {
   doorVerbs,
   givenLine,
   holdsKeyFrom,
+  keysGivenTo,
+  mayOpenApartment,
+  tendGardensFor,
   HOME_PLANTER_HOLD_LINE,
   homePlotHeld,
   homeStreetFor,
@@ -185,9 +188,9 @@ import {
   INSIDE_APARTMENT,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=ec890700';
+} from '../neighbours-mp.js?v=4ed07c18';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=2f08a2fd';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=0400a639';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=eed62c9e';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';
@@ -230,6 +233,9 @@ const STYLE = `
 .keys-panel button.key-act { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-md); padding: 0.3rem var(--sp-5); cursor: pointer; color: var(--text-moss); background: var(--surface-moss); box-shadow: inset 0 0 0 2px var(--c-lime-85); }
 .keys-panel button.key-act:disabled { opacity: 0.55; cursor: default; }
 .keys-panel .keys-none { opacity: 0.75; font-style: italic; }
+.keys-panel .keys-place { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0; }
+.keys-panel .keys-place button { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-pill); padding: 0.25rem 0.75rem; cursor: pointer; color: var(--text-heading); background: var(--surface-parchment); }
+.keys-panel .keys-place button[aria-pressed="true"] { color: var(--text-inverse); background: var(--c-lime-60); }
 .keys-panel .keys-roommate { padding: 0.45rem var(--sp-5); border-radius: var(--radius-md); background: var(--status-warn-soft); }
 .keys-panel .keys-note { min-height: 1.4em; margin-top: var(--sp-5); font-weight: 600; color: var(--c-lime-49); }
 .keys-panel .keys-note[data-tone="bad"] { color: var(--text-danger); }
@@ -270,6 +276,8 @@ function createSession(engine, client) {
   let needRejoin = false;
   let last = '';
   let tab = 'received';
+  /** Apartment keys: the place the "Your house" tab gives keys to, 'house' or 'apartment' (shown only with an apartment). */
+  let keyPlaceTab = 'house';
   let choosing = false;
   let note = '';
   let noteTone = 'good';
@@ -300,6 +308,8 @@ function createSession(engine, client) {
   function publish() {
     engine.setData?.('neighboursVisit', visit ? `${visit.owner}:${visit.room}${visit.room === 'tower' || (visit.room === 'interior' && visit.floor) ? `:${visit.floor}` : ''}` : '');
     engine.setData?.('neighboursKeys', keys ? `${keys.given.length}/${keys.received.length}` : '');
+    engine.setData?.('neighboursKeyPlace', keys?.hasApartment ? keyPlaceTab : '');
+    engine.setData?.('neighboursAptKey', visit ? String(visit.aptKey === true) : '');
     engine.setData?.('neighboursLast', last);
     engine.setData?.('neighboursAllow', visitors ? String(visitors.allow === true) : '');
     engine.setData?.('neighboursButler', vb?.target ? `${vb.name}@${Math.round(vb.box.x)}` : '');
@@ -324,7 +334,12 @@ function createSession(engine, client) {
     } catch (err) {
       console.warn('[neighbours]', err?.message || err);
     }
-    if (visit) visit.key = visit.key || holdsKeyFrom(keys, visit.owner);
+    if (visit) {
+      visit.key = visit.key || holdsKeyFrom(keys, visit.owner);
+      visit.aptKey = visit.aptKey || holdsKeyFrom(keys, visit.owner, 'apartment');
+    }
+    // No apartment (given up, or never): the keyring's place is the house again.
+    if (keys && !keys.hasApartment) keyPlaceTab = 'house';
     render();
     publish();
     return keys;
@@ -519,6 +534,8 @@ function createSession(engine, client) {
       if (room === 'street' || room === 'interior') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, key: visit.key, view: visit.view, built, spots }, engine);
       // Find Sellers (Austin 2026-11-29): a Tower floor's Storage Display Boxes sell to every visitor.
       else if (room === 'tower') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, construction: visit.construction, key: visit.key, spots }, engine);
+      // Apartment keys: the apartment's cabinets open to its key-holders (features/home-storage-feature.js).
+      else if (room === 'apartment') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: 0, key: visit.aptKey === true, spots }, engine);
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
       // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
       const housePiece = room === 'interior' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;
@@ -803,8 +820,7 @@ function createSession(engine, client) {
     const fresh = take.fresh;
     const changed = new Set();
     for (const a of fresh) {
-      const where = a.yard === 'back' ? st.backCult : st.cult;
-      const garden = where?.gardens?.[a.garden];
+      const garden = tendGardensFor(st, a.yard)?.gardens?.[a.garden];
       if (garden && applyTendAct(garden, a, tickGarden)) changed.add(garden);
     }
     // Every act still waiting is applied now: the save names each once, until the site lets it go.
@@ -1404,7 +1420,8 @@ function createSession(engine, client) {
     }
     const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
     const spot = { owner, name: view.owner.name || name, through: String(through || ''), returnTo };
-    // Let in at this door already (the apartment's own proof): a house key is the house's, so it is no way in here.
+    // In with the apartment's key ("Go inside": apartment keys, 2026-11-30) or let in at this door already
+    // (the apartment's own proof); a house key is the house's, so it is no way in here.
     if (view.insideApartment) return enterApartmentVisit(view, spot);
     // No key: knock (the site's pass first, so the server knows whose door this is).
     if (knocking === owner) {
@@ -1422,7 +1439,7 @@ function createSession(engine, client) {
   async function enterApartmentVisit(view, { name, through, returnTo }) {
     aptKnock = null;
     knocking = 0;
-    visit = { owner: view.owner.id, name: view.owner.name || name, view, room: 'apartment', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: view.owner.name || name, view, room: 'apartment', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
@@ -1594,23 +1611,48 @@ function createSession(engine, client) {
       else {
         const ul = el('ul', { 'data-keys-received': '' });
         for (const k of keys.received) {
+          // An apartment key opens its door in the apartment's hall (no Visit from here: the keyring visits a home street).
+          if (k.place === 'apartment') {
+            ul.append(row(k, `${T.keyToApartment}. ${receivedLine(k.at)}`, []));
+            continue;
+          }
           const here = visit?.owner === k.id;
           ul.append(row(k, receivedLine(k.at), [{ kind: 'visit', label: T.visit, disabled: here, title: here ? T.alreadyHere : '', run: () => { closeKeys(); visitHome(k.id, { name: k.name }); } }]));
         }
         panel.append(ul);
       }
-    } else if (!keys.hasHouse) {
-      panel.append(el('p', { class: 'keys-none' }, T.noHouse));
+    } else {
+      // Apartment keys (Austin 2026-11-30): which place's key, the house's or the apartment's, shown only to
+      // one who holds an apartment (ours: Glitch's keyring gave the one location's keys).
+      if (keys.hasApartment) {
+        const pick = el('div', { class: 'keys-place', role: 'group', 'aria-label': T.keyPlaceLabel, 'data-keys-place': keyPlaceTab });
+        for (const [id, label] of [['house', T.yourHouse], ['apartment', T.yourApartment]]) {
+          const b = el('button', { type: 'button', 'data-keys-place-pick': id, 'aria-pressed': String(keyPlaceTab === id) }, label);
+          b.addEventListener('click', () => { keyPlaceTab = id; choosing = false; note = ''; render(); });
+          pick.append(b);
+        }
+        panel.append(pick);
+      }
+      renderPlaceKeys(keys.hasApartment ? keyPlaceTab : 'house');
+    }
+    panel.append(el('p', { class: 'keys-note', role: 'status', 'aria-live': 'polite', 'data-tone': noteTone }, note));
+  }
+
+  /** The "Your house" tab for one place: Give out a key, the keys given, or the friends to choose from. */
+  function renderPlaceKeys(place) {
+    const apartment = place === 'apartment';
+    if (apartment ? !keys.hasApartment : !keys.hasHouse) {
+      panel.append(el('p', { class: 'keys-none' }, apartment ? T.noApartment : T.noHouse));
     } else if (choosing) {
       panel.append(el('p', {}, T.chooseFriend));
-      const friends = keyCandidates(globalThis.groddleBuddies?.list?.buddies || [], keys);
+      const friends = keyCandidates(globalThis.groddleBuddies?.list?.buddies || [], keys, place);
       if (!friends.length) panel.append(el('p', { class: 'keys-none' }, T.noFriends));
       else {
         const ul = el('ul', { 'data-keys-friends': '' });
-        for (const f of friends) ul.append(row(f, '', [{ kind: 'give', label: T.sendKey, run: () => give(f) }]));
+        for (const f of friends) ul.append(row(f, '', [{ kind: 'give', label: T.sendKey, run: () => give(f, place) }]));
         panel.append(ul);
       }
-      panel.append(el('p', { class: 'keys-roommate' }, T.roommate));
+      panel.append(el('p', { class: 'keys-roommate' }, apartment ? T.roommateApartment : T.roommate));
       const back = el('button', { type: 'button', class: 'key-act', 'data-keys-back': '' }, T.backToKeyring);
       back.addEventListener('click', () => { choosing = false; render(); });
       panel.append(back);
@@ -1620,14 +1662,14 @@ function createSession(engine, client) {
       give.disabled = busy;
       give.addEventListener('click', () => { choosing = true; note = ''; render(); });
       panel.append(give, el('h3', {}, T.givenHeader));
-      if (!keys.given.length) panel.append(el('p', { class: 'keys-none' }, T.givenEmpty));
+      const given = keysGivenTo(keys, place);
+      if (!given.length) panel.append(el('p', { class: 'keys-none' }, T.givenEmpty));
       else {
         const ul = el('ul', { 'data-keys-given': '' });
-        for (const k of keys.given) ul.append(row(k, givenLine(k.at), [{ kind: 'revoke', label: T.revoke, run: () => confirmRevoke(k) }]));
+        for (const k of given) ul.append(row(k, givenLine(k.at), [{ kind: 'revoke', label: T.revoke, run: () => confirmRevoke(k) }]));
         panel.append(ul);
       }
     }
-    panel.append(el('p', { class: 'keys-note', role: 'status', 'aria-live': 'polite', 'data-tone': noteTone }, note));
   }
 
   async function act(run, ok) {
@@ -1650,21 +1692,23 @@ function createSession(engine, client) {
     }
   }
 
-  function give(friend) {
-    return act(() => account.giveKey(friend.id), () => {
+  function give(friend, place = 'house') {
+    const where = place === 'apartment' ? 'apartment' : 'house';
+    return act(() => account.giveKey(friend.id, where), () => {
       choosing = false;
-      say(`${T.success} ${friend.name} has a key to your house.`);
-      engine.pushActivity?.(`You gave ${friend.name} a key to your house.`);
+      say(`${T.success} ${friend.name} has a key to your ${where}.`);
+      engine.pushActivity?.(`You gave ${friend.name} a key to your ${where}.`);
     });
   }
 
   function confirmRevoke(k) {
-    const yes = () => act(() => account.revokeKey(k.id), () => {
+    const where = k.place === 'apartment' ? 'apartment' : 'house';
+    const yes = () => act(() => account.revokeKey(k.id, where), () => {
       say(`You took back ${k.name}'s key.`);
-      engine.pushActivity?.(`You took back ${k.name}'s key to your house.`);
+      engine.pushActivity?.(`You took back ${k.name}'s key to your ${where}.`);
     });
     if (!engine.prompt) return yes();
-    engine.prompt({ modal: true, text: T.revokeConfirm(k.name), choices: [{ label: T.yes, value: true }, { label: T.no, value: false }], onChoice: (v) => { if (v === true) yes(); } });
+    engine.prompt({ modal: true, text: T.revokeConfirm(k.name, where), choices: [{ label: T.yes, value: true }, { label: T.no, value: false }], onChoice: (v) => { if (v === true) yes(); } });
     return true;
   }
 
@@ -1684,6 +1728,7 @@ function createSession(engine, client) {
     if (!visit || Number(msg.owner) !== visit.owner) return;
     passes.accepted();
     visit.key = visit.key || msg.key === true;
+    visit.aptKey = visit.aptKey || msg.aptKey === true;
     if (needRejoin && client.wanted && engine.player) {
       needRejoin = false;
       client.join({ street: client.wanted, x: engine.player.x, y: engine.player.y, dir: engine.player.facing === 'left' ? -1 : 1, anim: engine.player.glitchState || 'stand', look: { v: 1, vector: engine.playerAppearance?.vector || {} } });
@@ -1767,6 +1812,17 @@ function createSession(engine, client) {
     forgetInside(msg.owner);
     if (!visit || Number(msg.owner) !== visit.owner) return;
     visit.letIn = false;
+    const place = msg.at === 'apartment' ? 'apartment' : 'house';
+    // Out of the apartment (its key taken back, or the apartment given up): the apartment leaves this copy.
+    if (place === 'apartment') {
+      visit.aptKey = false;
+      const homes = { ...(visit.view.homes || {}) };
+      delete homes.apartment;
+      visit.view = { ...visit.view, homes, insideApartment: false };
+      notice(outText(msg.why, visit.name, place), 4200);
+      if (visit.room === 'apartment') goBack();
+      return;
+    }
     // G1018: no longer let in (or the key taken back): the house and back yard leave this copy of the
     // home (the site would not send them now), and the door asks the site again.
     if (!visit.key || msg.why === 'revoked') {
@@ -1779,21 +1835,24 @@ function createSession(engine, client) {
       visit.view = { ...visit.view, homes, inside: false, insideApartment: false, backYardLive: false };
     }
     if (msg.why === 'revoked') visit.key = false;
-    notice(outText(msg.why, visit.name), 4200);
+    notice(outText(msg.why, visit.name, place), 4200);
     if (visit.room === 'interior') goOutside();
     // Out of an apartment: back to its hall (js/apartment.js).
     else if (visit.room === 'apartment') goBack();
   });
   client.on('msg:home_key', (msg) => {
     const from = { id: Number(msg.from?.id) || 0, name: String(msg.from?.name || 'Someone') };
+    // Apartment keys: the key's place (none: the house's, a server from before).
+    const place = msg.at === 'apartment' ? 'apartment' : 'house';
+    const flag = place === 'apartment' ? 'aptKey' : 'key';
     if (msg.on) {
-      last = String(msg.text || T.keyGiven(from.name));
+      last = String(msg.text || T.keyGiven(from.name, place));
       engine.pushActivity?.(last);
       engine.prompt?.({ text: last, choices: [{ label: 'OK', value: 'ok' }] });
-      if (visit?.owner === from.id) visit.key = true;
+      if (visit?.owner === from.id) visit[flag] = true;
     } else {
-      notice(T.keyTaken(from.name), 3600);
-      if (visit?.owner === from.id) visit.key = false;
+      notice(T.keyTaken(from.name, place), 3600);
+      if (visit?.owner === from.id) visit[flag] = false;
     }
     loadKeys();
   });
@@ -1952,9 +2011,18 @@ function createSession(engine, client) {
     get visitors() { return visitors; },
     visitHome,
     visitApartment,
-    /** An apartment door's verbs for a visitor (neighbours-mp.js doorVerbs: Go inside with a key, else Knock on the door). */
+    /**
+     * Apartment keys: may I tend or open owner's apartment (neighbours-mp.js mayOpenApartment): mine, or
+     * the visit's apartment key; `letIn` also counts a knock answered at its door.
+     */
+    mayOpenApartment(owner, { letIn = false } = {}) {
+      const o = Number(owner) || 0;
+      const here = visit?.owner === o ? visit : null;
+      return mayOpenApartment({ me: me(), owner: o, aptKey: here?.aptKey === true || holdsKeyFrom(keys, o, 'apartment'), letIn: letIn && (here?.letIn === true || here?.view?.insideApartment === true) });
+    },
+    /** An apartment door's verbs for a visitor (neighbours-mp.js doorVerbs: Go inside with the apartment's key, else Knock on the door). */
     apartmentDoorVerbs(owner, name) {
-      return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? APARTMENT_ROOM_TEXT.visitTip(name) : v.tooltip }));
+      return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0, 'apartment'), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? APARTMENT_ROOM_TEXT.visitTip(name) : v.tooltip }));
     },
     goBack,
     goInside,
@@ -2399,6 +2467,16 @@ export const neighboursMpFeature = {
   },
 
   /** features/quarter-feature.js: a visitor's verbs at someone's apartment door, or null outside multiplayer. */
+  /**
+   * Apartment keys (Austin 2026-11-30): THE check for "may this player tend or open this owner's
+   * apartment" (the owner, a holder of its key; with { letIn: true } also one let in at its door). Solo
+   * there are no visits, so the apartment in front of you is your own: true.
+   */
+  mayOpenApartment(owner, engine, opts = {}) {
+    if (!session || engine?.mode !== 'multiplayer') return true;
+    return session.mayOpenApartment(owner, opts);
+  },
+
   apartmentDoorVerbs(id, name, engine) {
     if (!session || engine?.mode !== 'multiplayer') return null;
     return session.apartmentDoorVerbs(id, String(name || ''));

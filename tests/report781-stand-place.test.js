@@ -26,10 +26,10 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState } from '../public/js/quests.js?v=054956be';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=5e819c41';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=18d8f59e';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=d60817e5';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=11cd81a0';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=0f595aba';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=f1e4b69e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=f65b8244';
+import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=fb95daad';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

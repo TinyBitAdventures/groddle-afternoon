@@ -26,10 +26,10 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=14b97fb1';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=8aebae35';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=f89bfc4d';
-import { normalizeVisitIcons } from './giant-icons.js?v=c03b73c1';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=cd0a4d73';
+import { normalizeVisitIcons } from './giant-icons.js?v=95a58cd3';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=e0d022b3';
-import { housePlace, isHousePlace } from './home-floors.js?v=66f88f7a';
+import { housePlace, isHousePlace } from './home-floors.js?v=3ba006fd';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=b025be5b';
 
 /** The realtime server's street for a player's home street (homes.go). */
@@ -76,12 +76,19 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   givenEmpty: 'Keys that you give out will show up here',
   chooseFriend: "Choose a friend you'd like to give a key to:",
   roommate: 'Roommate alert! Your friend will have access to everything in your house, including your crops and cabinet.',
+  // Apartment keys (Austin 2026-11-30): the client has one roommate line (ACLCreateKeyUI.as 81-82), so for an
+  // apartment key its "house" says "apartment". The place choice and its labels are ours (one keyring, two places).
+  roommateApartment: 'Roommate alert! Your friend will have access to everything in your apartment, including your crops and cabinet.',
+  yourApartment: 'Your apartment',
+  keyPlaceLabel: 'Which key?',
+  keyToApartment: 'A key to their apartment',
+  noApartment: "You can't give out keys because you don't have an apartment!",
   success: 'Success!',
   // ACLKeyGivenElementUI.as 34, 48-49, 64-65; ACLKeyReceivedElementUI.as 40, 69, 78.
   revoke: 'Revoke key',
   yes: 'Yes',
   no: 'No',
-  revokeConfirm: (name) => `Are you sure you want to revoke ${possessive(name)} access to your house? If they're currently in your house, they'll be kicked out.`,
+  revokeConfirm: (name, place = 'house') => `Are you sure you want to revoke ${possessive(name)} access to your ${place === 'apartment' ? 'apartment' : 'house'}? If they're currently in your ${place === 'apartment' ? 'apartment' : 'house'}, they'll be kicked out.`,
   visit: 'Visit',
   alreadyHere: 'You are already here!',
   // Ours: no friends to give a key to, nothing received.
@@ -101,15 +108,17 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   /** G1018: the site would not show the house (the server's homes.go homeTextLocked, the remake's line). */
   houseLocked: 'That house is locked.',
   veryWell: 'Very well',
-  keyGiven: (name) => `${name} sent you a key to their house! (Keys can be found at your Magic Rock.)`,
+  keyGiven: (name, place = 'house') => `${name} sent you a key to their ${place === 'apartment' ? 'apartment' : 'house'}! (Keys can be found at your Magic Rock.)`,
   // Ours: the source sent the keyring's update alone.
-  keyTaken: (name) => `${name} took back the key to their house.`,
+  keyTaken: (name, place = 'house') => `${name} took back the key to their ${place === 'apartment' ? 'apartment' : 'house'}.`,
   // Ours, plain words: the door, the way back, being walked out.
   enterVerb: 'Go inside',
   outsideVerb: 'Go outside',
   goBackVerb: 'Go back',
   noAnswer: (name) => `${name} didn't answer the door.`,
-  outRevoked: (name) => `Your key to ${possessive(name)} house was taken back, so you are outside again.`,
+  outRevoked: (name, place = 'house') => `Your key to ${possessive(name)} ${place === 'apartment' ? 'apartment' : 'house'} was taken back, so you are outside again.`,
+  // Ours: the owner gave the apartment up (inc_pols.js 178-191 walked everyone out to the door).
+  outGone: (name) => `${name} gave up their apartment, so you are outside again.`,
   outOwnerLeft: (name) => `${name} went offline, so you are outside again.`,
   belongs: (name) => `That belongs to ${name}.`,
   visited: (name) => `You visited ${homeStreetName(name)}.`,
@@ -499,6 +508,8 @@ export function normalizeHomeView(answer) {
     home: { owned: true, style, house: visitHouse(answer.home.house) },
     homes: answer.homes && typeof answer.homes === 'object' && !Array.isArray(answer.homes) ? answer.homes : {},
     key: answer.key === true,
+    // Apartment keys (2026-11-30): a key to the owner's apartment (Neighbours::visit aptKey), never the house's.
+    aptKey: answer.aptKey === true,
     // G1018: whether this answer shows the house and back yard (Neighbours::forVisitor): the owner, a
     // key-holder, or someone let in. A site from before it sends no `inside` and shows everything.
     inside: answer.inside !== false,
@@ -591,7 +602,7 @@ export function ownerStacksFor(view, room, { floor = 0, roomX = 0, tsid = '' } =
 /** The keyring answer, checked. */
 export function normalizeKeys(answer) {
   const rows = (list) => (Array.isArray(list) ? list : [])
-    .map((r) => ({ id: positiveId(r?.id), name: String(r?.name || '').slice(0, 40), at: typeof r?.at === 'string' ? r.at : '' }))
+    .map((r) => ({ id: positiveId(r?.id), name: String(r?.name || '').slice(0, 40), at: typeof r?.at === 'string' ? r.at : '', place: keyPlace(r?.place) }))
     .filter((r) => r.id && r.name);
   return {
     given: rows(answer?.given),
@@ -599,12 +610,49 @@ export function normalizeKeys(answer) {
     houseLimit: positiveId(answer?.houseLimit) || 100,
     playerLimit: positiveId(answer?.playerLimit) || 100,
     hasHouse: answer?.hasHouse === true,
+    // Apartment keys: the keyring offers the apartment's only to one who holds an apartment.
+    hasApartment: answer?.hasApartment === true,
   };
 }
 
-/** Whether the keyring says holder has a key to owner's house, from my side. */
-export function holdsKeyFrom(keys, ownerId) {
-  return Boolean(keys?.received?.some((r) => r.id === positiveId(ownerId)));
+/** A key's place: 'apartment', else the house's (a site from before apartment keys names none). */
+export function keyPlace(place) {
+  return place === 'apartment' ? 'apartment' : 'house';
+}
+
+/** Whether the keyring says I hold a key to owner's house (or, with place 'apartment', apartment). */
+export function holdsKeyFrom(keys, ownerId, place = 'house') {
+  const want = keyPlace(place);
+  return Boolean(keys?.received?.some((r) => r.id === positiveId(ownerId) && keyPlace(r.place) === want));
+}
+
+/** The keys I gave to one place, newest first. */
+export function keysGivenTo(keys, place = 'house') {
+  const want = keyPlace(place);
+  return (keys?.given || []).filter((r) => keyPlace(r.place) === want);
+}
+
+/**
+ * Apartment keys (Austin 2026-11-30): THE check for "may this player tend or open this owner's
+ * apartment", for anything in the apartment that Glitch kept to the owner and key-holders (its cabinets,
+ * bag_cabinet_crap_2_3.js isOwner 88-96; its balcony's gardens, main.js doGardenAction 6513-6518:
+ * acl_keys_player_has_key of the place). The owner, or a holder of the apartment's key; with `letIn`
+ * (a knock answered at its door) also one let in, for what a let-in visitor may do there (walk in and
+ * look). Tending and cabinets pass no `letIn`: in Glitch only a key opened them ("Nacho garden!"), as
+ * the site's HomeTending (yard "balcony") and LedgerBoxes check. PURE.
+ * `me` and `owner` are player ids; `aptKey` the visit's (Neighbours::visit aptKey, home_pass_ok aptKey).
+ */
+export function mayOpenApartment({ me = 0, owner = 0, aptKey = false, letIn = false } = {}) {
+  const o = positiveId(owner);
+  if (!o) return false;
+  return positiveId(me) === o || aptKey === true || letIn === true;
+}
+
+/** The owner's gardens a waiting tend act is on (src/HomeTending.php yard): the back yard, the apartment balcony, else the home street. */
+export function tendGardensFor(st, yard) {
+  if (yard === 'back') return st?.backCult || null;
+  if (yard === 'balcony') return st?.aptCult || null;
+  return st?.cult || null;
 }
 
 /**
@@ -625,9 +673,9 @@ export function keyAge(at, now = Date.now()) {
 export const givenLine = (at, now) => `Given a key ${keyAge(at, now)} ago`;
 export const receivedLine = (at, now) => `Gave you a key ${keyAge(at, now)} ago`;
 
-/** Buddies you could give a key to: not already holding one. */
-export function keyCandidates(buddies = [], keys = null) {
-  const held = new Set((keys?.given || []).map((r) => r.id));
+/** Buddies you could give a key to: not already holding one to that place. */
+export function keyCandidates(buddies = [], keys = null, place = 'house') {
+  const held = new Set(keysGivenTo(keys, place).map((r) => r.id));
   return (Array.isArray(buddies) ? buddies : []).filter((b) => positiveId(b?.id) && !held.has(Number(b.id)));
 }
 
@@ -642,8 +690,9 @@ export function doorVerbs({ key = false, letIn = false, ownerName = '' } = {}) {
 }
 
 /** The home_out reason, as the visitor reads it. */
-export function outText(why, ownerName) {
-  return why === 'revoked' ? NEIGHBOURS_TEXT.outRevoked(ownerName) : NEIGHBOURS_TEXT.outOwnerLeft(ownerName);
+export function outText(why, ownerName, place = 'house') {
+  if (why === 'gone') return NEIGHBOURS_TEXT.outGone(ownerName);
+  return why === 'revoked' ? NEIGHBOURS_TEXT.outRevoked(ownerName, place) : NEIGHBOURS_TEXT.outOwnerLeft(ownerName);
 }
 
 // ---------------------------------------------------------------------------
@@ -906,7 +955,8 @@ export function normalizeTendActs(list, from = null) {
     id: String(a?.id || ''),
     // The realtime server's home_tended names who tended once for all its acts (homes_help.go).
     from: { id: positiveId(a?.from?.id ?? from?.id), name: String(a?.from?.name || from?.name || 'Someone').slice(0, 40) },
-    yard: a?.yard === 'back' ? 'back' : 'street',
+    // The apartment balcony's gardens too (yard "balcony": apartment keys).
+    yard: a?.yard === 'back' || a?.yard === 'balcony' ? a.yard : 'street',
     garden: String(a?.garden || a?.g || ''),
     plot: String(a?.plot || a?.p || ''),
     act: String(a?.act || a?.a || ''),

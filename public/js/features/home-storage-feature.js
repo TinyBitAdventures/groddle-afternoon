@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b48641b8';
+import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=eaace33d';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
 import { onLoaded, textureFromUrl } from '../textures.js?v=645f0344';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=0f1a92ea';
@@ -54,8 +54,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=3d633d10';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ec890700';
-import { homesFeature } from './homes-feature.js?v=11cd81a0';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=4ed07c18';
+import { homesFeature } from './homes-feature.js?v=f1e4b69e';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import {
   SDB_PRICE_MAX,
@@ -85,7 +85,7 @@ import {
   sdbVerbs,
   setSdbPrice,
   slotsUsed,
-} from '../home-storage.js?v=732cc756';
+} from '../home-storage.js?v=cc97b46f';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -177,6 +177,8 @@ function where(engine) {
   // A visit's boxes and cabinets are the house's ground floor's (the site's LedgerBoxes, the server's
   // home_boxes.go); Find Sellers (Austin 2026-11-29): and a Tower floor's boxes, open to everyone.
   const vs = visit ? readVisitScene(engine.streetTsid) : null;
+  // Apartment keys (2026-11-30): and the owner's apartment, whose cabinets its key-holders open.
+  if (visit?.apartment) return vs?.owner === visit.owner && vs.room === 'apartment' ? 'visit' : '';
   if (visit && vs?.owner === visit.owner && ((visit.tower == null && vs.room === 'interior' && !vs.floor) || (visit.tower != null && vs.room === 'tower' && vs.floor === visit.tower))) return 'visit';
   if (!engine.homeContext?.()?.inHome) return '';
   const st = homesFeature._state?.();
@@ -186,6 +188,7 @@ function where(engine) {
 
 /** A visited room whose storage the visitor reaches: the house's ground floor, or a built Tower floor (not the one going up). */
 function visitPlace(info) {
+  if (info?.room === 'apartment') return true;
   if (info?.room === 'interior') return !(Number(info.floor) > 0);
   return info?.room === 'tower' && info.construction !== true && Number.isInteger(Number(info.floor)) && Number(info.floor) >= 0;
 }
@@ -202,10 +205,10 @@ function ownState() {
 /** My box's uid at the site and the server (home-storage.js boxSiteUid). */
 const ownUid = (id) => boxSiteUid(id, ownState().tower);
 /** A visited box's uid at the site and the server, and back from theirs to the piece here (-1: not this room's). */
-const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null);
+const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true });
 function visitLocal(uid) {
   const p = boxPlaceOf(uid);
-  return p.tower === (visit?.tower ?? null) ? p.id : -1;
+  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) ? p.id : -1;
 }
 
 function ownRow(uid) {
@@ -308,7 +311,8 @@ function draw(engine) {
     // G683: a trophy case's trophies, on show to everyone (is_public), as placeTrophies stood them.
     if (isTrophyCaseClass(row.classTsid)) e.trophies = drawCaseTrophies(engine, row, x, y, bw, h);
     // A visitor who holds no key sees a cabinet but can't select it (isSelectable: isOwner).
-    const selectable = !editing && (owner || isSdbClass(row.classTsid) || (visit?.key && visit.tower == null));
+    // In the apartment its key opens the cabinets (visit.key is the apartment's there); its boxes sell to nobody.
+    const selectable = !editing && (owner || (isSdbClass(row.classTsid) && !visit?.apartment) || (visit?.key && visit.tower == null));
     // G683: a trophy case only its owner arranges (bag_trophycase_base isOwner, no key).
     if (selectable && (owner || !isTrophyCaseClass(row.classTsid))) {
       const box = new PIXI.Container();
@@ -525,7 +529,8 @@ function applyOwnerOps(engine, ops) {
     const cls = String(raw.class || '');
     // A Tower floor's box (boxPlaceOf): that floor's own room; with none kept, the pack (applyOwnerOp).
     const place = boxPlaceOf(raw.uid);
-    const room = place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
+    // Apartment keys: a key-holder's move on a cabinet in my apartment (homes-feature aptDecor).
+    const room = place.apartment ? st?.aptDecor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
     const left = applyOwnerOp(room, { kind: raw.kind, uid: place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null }, { max: stackmax });
     if (left.take) removeItem(engine.inv, cls, Math.min(left.take, countItem(engine.inv, cls)));
     if (left.give) {
@@ -573,7 +578,7 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
   win = { kind: 'cabinet', uid: row.id, owner, slots, cls: row.classTsid, handle: null };
   const handle = openCabinetWindow({
     title: cabinetTitle(row),
-    sub: owner ? `${possessive(visit?.name || 'Someone')} house` : T.slots(d.capacity),
+    sub: owner ? `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : 'house'}` : T.slots(d.capacity),
     // The styled frame, as the title names it (CabinetDialog.as 276 draws the cabinet's own swf_url).
     art: pieceArt(row.classTsid, row.upgradeId)?.path || '',
     cols: d.cols,
@@ -643,7 +648,8 @@ async function refreshVisitCabinet(engine) {
   if (!win || win.kind !== 'cabinet' || !win.owner) return;
   const { owner, uid } = win;
   try {
-    const a = await siteApi().cabinet(owner, uid);
+    // The site's uid for the piece (in the apartment: APARTMENT_BOX_UID_BASE + its id).
+    const a = await siteApi().cabinet(owner, visitUid(uid));
     if (win?.owner === owner && win.uid === uid) {
       win.slots = normalizeContents(win.cls, a?.contents, stackmax);
       win.handle.update(win.slots);
@@ -850,7 +856,7 @@ function keyHolderMove(engine, kind, cls, n, slot) {
     win?.handle.note(T.ownerTools, true);
     return 0;
   }
-  const frame = { owner: win.owner, uid: win.uid, op: newOpId('cab'), kind, class: cls, n };
+  const frame = { owner: win.owner, uid: visitUid(win.uid), op: newOpId('cab'), kind, class: cls, n };
   if (Number.isInteger(slot)) frame.slot = slot;
   remember({ t: 'cabinet_move', ...frame });
   client.send('cabinet_move', frame);
@@ -1166,7 +1172,7 @@ function cabinetMoved(engine, msg) {
     engine.refreshPack?.();
     flush(engine);
   }
-  if (win?.kind === 'cabinet' && win.owner === Number(msg.owner) && win.uid === Number(msg.uid)) {
+  if (win?.kind === 'cabinet' && win.owner === Number(msg.owner) && win.uid === visitLocal(msg.uid)) {
     if (Array.isArray(msg.contents)) {
       win.slots = normalizeContents(win.cls, msg.contents, stackmax);
       win.handle.update(win.slots);
@@ -1182,7 +1188,8 @@ async function refreshVisit(engine) {
     const data = await siteApi().street(owner);
     if (visit?.owner !== owner) return;
     visit.data = data;
-    visit.key = visit.key || data?.key === true;
+    // The site's street answer names the house's key: in the apartment the key is the apartment's alone.
+    if (!visit.apartment) visit.key = visit.key || data?.key === true;
     for (const b of data?.boxes || []) setVisitCount(engine, visitLocal(b.uid), Number(b.stock) || 0);
     if (win?.kind === 'store' && win.owner === owner) {
       const b = visitBox(win.uid);
@@ -1210,7 +1217,7 @@ function wire(engine) {
   client.on('msg:cabinet_changed', (msg) => {
     if (Number(msg.owner) === Number(client.me?.id)) loadOwn(engine, { force: true });
     else if (visit && Number(msg.owner) === visit.owner) {
-      if (win?.kind === 'cabinet' && win.owner === visit.owner && win.uid === Number(msg.uid)) refreshVisitCabinet(engine);
+      if (win?.kind === 'cabinet' && win.owner === visit.owner && win.uid === visitLocal(msg.uid)) refreshVisitCabinet(engine);
     }
   });
   client.on('msg:box_changed', (msg) => {
@@ -1401,7 +1408,8 @@ export const homeStorageFeature = {
       return null;
     }
     const tower = info.room === 'tower';
-    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [], data: null };
+    // Apartment keys: in the apartment `key` is its key (neighbours-mp-feature passes visit.aptKey).
+    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [], data: null };
     drawnKey = '';
     refreshVisit(engine);
     return null;
