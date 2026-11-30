@@ -4262,7 +4262,7 @@
 :root[data-ui="classic"] #game-root .hb-tray .hb-foot .hb-foot-mirror.hb-skin-modern { display: none !important; }
 :root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray) .hb-bt.hb-art-bt { position: relative; justify-content: flex-start; gap: calc(1 * var(--cu)); min-width: calc(68 * var(--cu)); height: calc(35 * var(--cu)); padding: calc(3 * var(--cu)) calc(6 * var(--cu)) 0; line-height: 1; }
 :root[data-ui="classic"] #game-root .hb-tray .hb-foot .hb-foot-mirror.hb-art-bt { flex-direction: column; }
-:root[data-ui="classic"] #game-root .hb-bt .hb-btn-art { display: block; flex: 0 0 auto; width: calc(25 * var(--cu)); height: calc(18 * var(--cu)); background: url("../assets/classic/expand_floor.webp?v=4774a7f0") center / contain no-repeat; opacity: 0.7; }
+:root[data-ui="classic"] #game-root .hb-bt .hb-btn-art { display: block; flex: 0 0 auto; width: calc(25 * var(--cu)); height: calc(18 * var(--cu)); background: url("../assets/classic/expand_floor.webp?v=a1a6006b") center / contain no-repeat; opacity: 0.7; }
 :root[data-ui="classic"] #game-root .hb-bt.hb-art-bt:is(:hover, :focus-visible):not([aria-disabled="true"]) .hb-btn-art { opacity: 0.9; }
 :root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray) .hb-bt.hb-art-bt[aria-disabled="true"],
 :root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray) .hb-bt.hb-art-bt[aria-disabled="true"]:hover { border-style: dashed; border-color: var(--c-classic-disabled); background: var(--c-classic-page); color: var(--c-classic-disabled); box-shadow: none; }
