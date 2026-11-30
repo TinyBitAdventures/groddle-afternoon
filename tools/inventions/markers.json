@@ -1638,6 +1638,9 @@
     "stand-in: * return null: a synthesized stand-in for a song or a person would": "synth-stand-in-sounds",
     "stand-in: Each recipe here is a short, soft, whimsical stand-in": "ours-synth-sfx"
   },
+  "public/js/test-tube.js": {
+    "ours: * #834 (ours, Austin 2026-11-30): a mix that exactly matches": "test-tube-known-compound-line"
+  },
   "public/js/tools.js": {
     "ours: * Ours: a whole Tinkertool dropped onto a broken one": "ours-tools"
   },
