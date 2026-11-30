@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4432,
+  "commits": 4436,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "In Classic the Tower's Add floor is Glitch's icon button with a cost dialog, and the Decoration bar no longer covers Mail and Menu"
+   },
    {
     "date": "2026-11-30",
     "kind": "new",
@@ -2921,19 +2926,9 @@
     "date": "2026-11-29",
     "kind": "fix",
     "text": "The map maker tells a player not yet in what the site says"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "A failed jump no longer says Teleportation Cooldown kicks in"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "fix",
-    "text": "Papering one wall section says a section, not \"your one wall\""
    }
   ]
  },
- "tests": 1661,
+ "tests": 1662,
  "generatedAt": "2026-11-30"
 }
