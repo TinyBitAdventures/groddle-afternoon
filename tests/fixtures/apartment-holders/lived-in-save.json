@@ -1,0 +1,835 @@
+{
+ "version": 7,
+ "inventory": {
+  "apple": 3,
+  "cherry": 12,
+  "watering_can": 1
+ },
+ "player": {
+  "energyMax": 100,
+  "energy": 100,
+  "mood": 100,
+  "imagination": 120000,
+  "currants": 2345,
+  "xp": 400000,
+  "level": 40,
+  "rewardMultiplier": 1,
+  "imaginationUpgrades": [],
+  "miningDropScale": {}
+ },
+ "systems": {
+  "quests": {
+   "active": {},
+   "completed": [],
+   "story": {},
+   "offers": {
+    "offered": {},
+    "declined": {},
+    "failed": {},
+    "repeats": {},
+    "managed": {},
+    "queue": [],
+    "lastOfferAt": 0,
+    "timers": {},
+    "distinct": {}
+   }
+  },
+  "achievements": {
+   "progress": {},
+   "unlocked": [
+    "homesteader"
+   ],
+   "groups": {}
+  },
+  "skills": {
+   "learned": [],
+   "queue": {},
+   "accelerationStopAt": 0
+  },
+  "buffs": {
+   "active": {},
+   "totalActivated": 0,
+   "ticksApplied": 0
+  },
+  "tools": {
+   "condition": {},
+   "totalUses": 0,
+   "totalBreaks": 0,
+   "totalRepairs": 0
+  },
+  "musicblocks": {
+   "heardAt": {},
+   "plays": 0,
+   "lastPlayed": null
+  },
+  "shrines": {
+   "favor": {
+    "alph": 0,
+    "cosma": 0,
+    "friendly": 0,
+    "grendaline": 0,
+    "humbaba": 0,
+    "lem": 0,
+    "mab": 0,
+    "pot": 0,
+    "spriggan": 0,
+    "ti": 0,
+    "zille": 0
+   },
+   "emblems": {
+    "alph": 0,
+    "cosma": 0,
+    "friendly": 0,
+    "grendaline": 0,
+    "humbaba": 0,
+    "lem": 0,
+    "mab": 0,
+    "pot": 0,
+    "spriggan": 0,
+    "ti": 0,
+    "zille": 0
+   },
+   "dailyFavor": {
+    "alph": 0,
+    "cosma": 0,
+    "friendly": 0,
+    "grendaline": 0,
+    "humbaba": 0,
+    "lem": 0,
+    "mab": 0,
+    "pot": 0,
+    "spriggan": 0,
+    "ti": 0,
+    "zille": 0
+   },
+   "dailyXp": 0,
+   "donations": 0,
+   "donationsByGiant": {
+    "alph": 0,
+    "cosma": 0,
+    "friendly": 0,
+    "grendaline": 0,
+    "humbaba": 0,
+    "lem": 0,
+    "mab": 0,
+    "pot": 0,
+    "spriggan": 0,
+    "ti": 0,
+    "zille": 0
+   },
+   "giantTipIndex": 0
+  },
+  "quoins": {
+   "collectedToday": 0,
+   "dailyLimit": 100,
+   "totalCollected": 0,
+   "multiplier": 1,
+   "studyCredit": 0,
+   "qurazyFound": 0,
+   "limitStreak": 0,
+   "bestLimitStreak": 0,
+   "byType": {},
+   "dailyByType": {}
+  },
+  "food": {
+   "history": {},
+   "foodToday": 0,
+   "itemsEaten": 0,
+   "mealsEaten": 0,
+   "varietyBonuses": 0,
+   "varietyImg": 0
+  },
+  "paradise": {
+   "dayKey": "game-125-08-10",
+   "ticketsToday": 0,
+   "visits": {
+    "cloud_rings": 0,
+    "radial_heights": 0,
+    "starlit_night": 0,
+    "slip_n_slide": 0,
+    "aerial_boost": 0,
+    "mountain_scaling": 0,
+    "abysmal_thrill": 0,
+    "arbor_hollow": 0,
+    "bippity_bop": 0,
+    "cloud_flight": 0,
+    "updraft": 0,
+    "sky_plunge": 0,
+    "drafty_uplift": 0
+   },
+   "completions": {
+    "cloud_rings": 0,
+    "radial_heights": 0,
+    "starlit_night": 0,
+    "slip_n_slide": 0,
+    "aerial_boost": 0,
+    "mountain_scaling": 0,
+    "abysmal_thrill": 0,
+    "arbor_hollow": 0,
+    "bippity_bop": 0,
+    "cloud_flight": 0,
+    "updraft": 0,
+    "sky_plunge": 0,
+    "drafty_uplift": 0
+   }
+  },
+  "feats": {
+   "featId": "makeup_feat_redux",
+   "totalPoints": 0,
+   "personalPoints": 0,
+   "contributions": 0,
+   "chainsCompleted": 0,
+   "nextStep": 1,
+   "participants": [],
+   "activeSince": 0
+  },
+  "emotionalBear": {
+   "upgrades": [],
+   "anthropomorphizedDay": "",
+   "companionMood": {
+    "Amp": 70,
+    "Bumbishfish": 70,
+    "Lily Linguistic": 70
+   },
+   "interactions": {
+    "hug": {},
+    "high_five": {},
+    "kiss": {},
+    "moon": {}
+   },
+   "totalEmotes": 0
+  },
+  "home": {
+   "owned": true,
+   "style": "meadow",
+   "house": {
+    "chassis": "cottage",
+    "config": {
+     "chimney": 2,
+     "door": 2,
+     "entrance": 3,
+     "siding": 6,
+     "roof": 6,
+     "window": 1
+    },
+    "facingRight": false
+   },
+   "purchasedAt": 1762372000000,
+   "visits": 40,
+   "inHome": false,
+   "room": "street",
+   "returnLocation": null
+  },
+  "mailbox": {
+   "messages": [],
+   "nextId": 1,
+   "totalSent": 0,
+   "totalReceived": 0
+  },
+  "features": {
+   "homes": {
+    "decor": {
+     "geo": 2,
+     "layout": "house",
+     "starterKit": true,
+     "storage": {
+      "bag_trophycase_crap": 1,
+      "bag_cabinet_crap_3_3": 1
+     },
+     "placed": [
+      {
+       "id": 1,
+       "classTsid": "furniture_chair",
+       "slot": "floor",
+       "x": 176,
+       "y": 607,
+       "facingRight": true,
+       "z": 1,
+       "on": null,
+       "plat": "chair"
+      },
+      {
+       "id": 2,
+       "classTsid": "furniture_armchair",
+       "slot": "floor",
+       "x": 212,
+       "y": 580,
+       "facingRight": true,
+       "z": 2,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 3,
+       "classTsid": "furniture_bench",
+       "slot": "floor",
+       "x": 274,
+       "y": 575,
+       "facingRight": true,
+       "z": 3,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 4,
+       "classTsid": "furniture_sofa",
+       "slot": "floor",
+       "x": 336,
+       "y": 577,
+       "facingRight": true,
+       "z": 4,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 5,
+       "classTsid": "furniture_bed",
+       "slot": "floor",
+       "x": 398,
+       "y": 600,
+       "facingRight": true,
+       "z": 5,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 6,
+       "classTsid": "furniture_table",
+       "slot": "floor",
+       "x": 460,
+       "y": 615,
+       "facingRight": true,
+       "z": 6,
+       "on": null,
+       "plat": "chair"
+      },
+      {
+       "id": 7,
+       "classTsid": "furniture_coffeetable",
+       "slot": "floor",
+       "x": 522,
+       "y": 582,
+       "facingRight": true,
+       "z": 7,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 8,
+       "classTsid": "furniture_sidetable",
+       "slot": "floor",
+       "x": 584,
+       "y": 573,
+       "facingRight": true,
+       "z": 8,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 9,
+       "classTsid": "furniture_desk",
+       "slot": "floor",
+       "x": 646,
+       "y": 576,
+       "facingRight": true,
+       "z": 9,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 10,
+       "classTsid": "furniture_bookcase",
+       "slot": "floor",
+       "x": 708,
+       "y": 575,
+       "facingRight": true,
+       "z": 10,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 11,
+       "classTsid": "bag_furniture_cabinet",
+       "slot": "floor",
+       "x": 770,
+       "y": 580,
+       "facingRight": true,
+       "z": 11,
+       "on": null,
+       "plat": "bookshelf",
+       "contents": [
+        {
+         "classTsid": "plum",
+         "count": 4
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+       ]
+      },
+      {
+       "id": 12,
+       "classTsid": "furniture_floorlamp",
+       "slot": "floor",
+       "x": 832,
+       "y": 570,
+       "facingRight": true,
+       "z": 12,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 13,
+       "classTsid": "furniture_fireplace",
+       "slot": "floor",
+       "x": 894,
+       "y": 579,
+       "facingRight": true,
+       "z": 13,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 14,
+       "classTsid": "furniture_rug",
+       "slot": "rug",
+       "x": 956,
+       "y": 644,
+       "facingRight": true,
+       "z": 14,
+       "on": null
+      },
+      {
+       "id": 15,
+       "classTsid": "furniture_painting",
+       "slot": "wall",
+       "x": 1018,
+       "y": 488,
+       "facingRight": true,
+       "z": 15,
+       "on": null
+      },
+      {
+       "id": 16,
+       "classTsid": "furniture_smallwindow",
+       "slot": "wall",
+       "x": 1080,
+       "y": 470,
+       "facingRight": true,
+       "z": 16,
+       "on": null
+      },
+      {
+       "id": 17,
+       "classTsid": "furniture_largewindow",
+       "slot": "wall",
+       "x": 1142,
+       "y": 490,
+       "facingRight": true,
+       "z": 17,
+       "on": null
+      },
+      {
+       "id": 18,
+       "classTsid": "furniture_walllamp",
+       "slot": "wall",
+       "x": 1204,
+       "y": 468,
+       "facingRight": true,
+       "z": 18,
+       "on": null
+      },
+      {
+       "id": 19,
+       "classTsid": "furniture_shelf",
+       "slot": "wall",
+       "x": 1266,
+       "y": 455,
+       "facingRight": true,
+       "z": 19,
+       "on": null
+      },
+      {
+       "id": 20,
+       "classTsid": "furniture_ceilinglamp",
+       "slot": "ceiling",
+       "x": 1328,
+       "y": 207,
+       "facingRight": true,
+       "z": 20,
+       "on": null
+      },
+      {
+       "id": 21,
+       "classTsid": "furniture_tablelamp",
+       "slot": "floor",
+       "x": 1390,
+       "y": 555,
+       "facingRight": true,
+       "z": 21,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 22,
+       "classTsid": "furniture_smalltabledeco",
+       "slot": "floor",
+       "x": 1452,
+       "y": 561,
+       "facingRight": true,
+       "z": 22,
+       "on": null,
+       "plat": "bookshelf"
+      },
+      {
+       "id": 23,
+       "classTsid": "bag_furniture_sdb",
+       "slot": "wall",
+       "x": 1514,
+       "y": 467,
+       "facingRight": true,
+       "z": 23,
+       "on": null
+      },
+      {
+       "id": 24,
+       "classTsid": "furniture_largefrontfloordeco",
+       "slot": "floor",
+       "x": 1572,
+       "y": 564,
+       "facingRight": true,
+       "z": 24,
+       "on": null,
+       "plat": "bookshelf"
+      }
+     ],
+     "nextId": 25,
+     "wallSegments": 12,
+     "wall": "grey_unfinished",
+     "floor": "starter_crappy",
+     "ceiling": "starter_crappy_ceiling",
+     "walls": [
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished",
+      "grey_unfinished"
+     ]
+    },
+    "cult": {
+     "items": [
+      {
+       "id": 1,
+       "protoClass": "proto_crop_garden_small",
+       "endClass": "garden_new",
+       "rx": 900,
+       "placedAt": 1764100000000,
+       "wear": 0
+      },
+      {
+       "id": 2,
+       "protoClass": "proto_furniture_tower_chassis",
+       "endClass": "furniture_tower_chassis",
+       "rx": 600,
+       "placedAt": 1764100000000,
+       "wear": 0
+      }
+     ],
+     "nextId": 3,
+     "yardLeft": 0,
+     "yardRight": 0,
+     "gardens": {
+      "1": {
+       "classId": "garden_new",
+       "label": "Crop Garden",
+       "gardenType": "default",
+       "cols": 2,
+       "rows": 2,
+       "plots": {
+        "1-1": {
+         "state": "crop",
+         "seed": "seed_onion",
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1,
+         "ripeAt": 1764100000000
+        },
+        "2-1": {
+         "state": "clean",
+         "seed": null,
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1
+        },
+        "1-2": {
+         "state": "clean",
+         "seed": null,
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1
+        },
+        "2-2": {
+         "state": "clean",
+         "seed": null,
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1
+        }
+       },
+       "source": "GSJS garden_new + include/garden.js (simplified)"
+      }
+     },
+     "timesRestored": 0
+    },
+    "towerDecor": [
+     {
+      "geo": 2,
+      "layout": "tower",
+      "starterKit": true,
+      "placed": [
+       {
+        "id": 1,
+        "classTsid": "furniture_chair",
+        "slot": "floor",
+        "x": 300,
+        "y": 607,
+        "facingRight": true,
+        "z": 1,
+        "on": null,
+        "plat": "chair"
+       },
+       {
+        "id": 2,
+        "classTsid": "furniture_painting",
+        "slot": "wall",
+        "x": 500,
+        "y": 488,
+        "facingRight": true,
+        "z": 2,
+        "on": null
+       }
+      ],
+      "nextId": 3,
+      "wallSegments": 7,
+      "wall": "grey_unfinished",
+      "floor": "starter_crappy",
+      "ceiling": "starter_crappy_ceiling",
+      "walls": [
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished"
+      ]
+     },
+     {
+      "geo": 2,
+      "layout": "tower",
+      "starterKit": true,
+      "placed": [
+       {
+        "id": 1,
+        "classTsid": "furniture_chair",
+        "slot": "floor",
+        "x": 340,
+        "y": 607,
+        "facingRight": true,
+        "z": 1,
+        "on": null,
+        "plat": "chair"
+       },
+       {
+        "id": 2,
+        "classTsid": "furniture_painting",
+        "slot": "wall",
+        "x": 500,
+        "y": 488,
+        "facingRight": true,
+        "z": 2,
+        "on": null
+       }
+      ],
+      "nextId": 3,
+      "wallSegments": 7,
+      "wall": "grey_unfinished",
+      "floor": "starter_crappy",
+      "ceiling": "starter_crappy_ceiling",
+      "walls": [
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished",
+       "grey_unfinished"
+      ]
+     }
+    ],
+    "floors": {
+     "upper": [],
+     "links": [],
+     "pending": null,
+     "at": 0,
+     "built": []
+    },
+    "streetGround": 870,
+    "houseVisits": 12,
+    "streetStyle": null,
+    "backYard": {
+     "yard": "back",
+     "items": [
+      {
+       "id": 1,
+       "protoClass": "proto_herb_garden_small",
+       "endClass": "garden_new",
+       "rx": -300,
+       "placedAt": 1764100000000,
+       "wear": 0
+      }
+     ],
+     "nextId": 2,
+     "yardLeft": 0,
+     "yardRight": 0,
+     "gardens": {
+      "1": {
+       "classId": "garden_new",
+       "label": "Herb Garden",
+       "gardenType": "herb",
+       "cols": 2,
+       "rows": 2,
+       "plots": {
+        "1-1": {
+         "state": "clean",
+         "seed": null,
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1
+        },
+        "2-1": {
+         "state": "clean",
+         "seed": null,
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1
+        },
+        "1-2": {
+         "state": "clean",
+         "seed": null,
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1
+        },
+        "2-2": {
+         "state": "clean",
+         "seed": null,
+         "wet": false,
+         "wetAt": null,
+         "stageStartedAt": 1764100000000,
+         "growthMs": 0,
+         "growModifier": 1
+        }
+       },
+       "source": "GSJS garden_new + include/garden.js (simplified)"
+      }
+     },
+     "timesRestored": 0
+    },
+    "yardStyle": null,
+    "houseX": 0,
+    "magicRock": {},
+    "streetHouseX": 810,
+    "rockImgDay": null
+   },
+   "quarter": {
+    "street": "GDOBRNDMU2V2Q34",
+    "lot": 240
+   },
+   "home-tower": {
+    "built": true,
+    "builtAt": 1764100000000,
+    "floors": 4,
+    "expanding": false,
+    "project": {},
+    "expansion": {},
+    "style": "base",
+    "config": {
+     "floor_top": 1,
+     "floor_7": 1,
+     "floor_6": 1,
+     "floor_5": 1,
+     "floor_4": 1,
+     "floor_3": 1,
+     "floor_2": 1,
+     "floor_1": 1,
+     "floor_ground": 1,
+     "deco_ground": 1,
+     "deco_side": 1
+    },
+    "facingRight": true,
+    "name": "Lookout",
+    "floorLabels": {
+     "1": "Study"
+    },
+    "visited": false,
+    "secrets": [],
+    "floor": null
+   }
+  }
+ },
+ "world": {
+  "animals": {},
+  "streets": {}
+ },
+ "savedAt": 1764100000000
+}
