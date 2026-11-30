@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { LARGE_PLACES, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES } from '../public/js/feats-mp.js?v=695611da';
 import { featTable } from '../tools/build-realtime-feats.mjs';
-import { CRACK_STEPS } from '../public/js/artifacts.js?v=fc419ecf';
+import { CRACK_STEPS } from '../public/js/artifacts.js?v=46fed8a9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

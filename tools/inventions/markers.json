@@ -99,6 +99,9 @@
     "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
+  "public/js/artifacts.js": {
+    "ours: * #830, ours (Austin 2026-11-30, decision page, card": "pieces830-museum-donate"
+  },
   "public/js/auctions.js": {
     "ours: // Ours (#362): tradeable, but the site has not counted": "ours-auctions",
     "ours: // Ours (#84): Your auctions splits what ended; the 2012": "ours-auctions",

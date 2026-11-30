@@ -175,6 +175,34 @@ export function assemblyFor(inv, classTsid) {
   return { kind: 'artifact', type, artifact: def.artifact, pieces: [...def.pieces] };
 }
 
+/**
+ * #830, ours (Austin 2026-11-30, decision page, card pieces830): "Donate to Archaeological Museum"
+ * on an artifact piece removes spare pieces and gives nothing back (no currants, iMG or XP). Glitch
+ * had no way out for a piece (items/artifact_chicken_brick_piece1.js: base_cost 0, verbs pick up /
+ * give / drop, tags artifactpiece, no_rube, no_donate).
+ */
+export const MUSEUM_COPY = Object.freeze({
+  label: 'Donate to Archaeological Museum',
+  verb: 'Donate',
+  tooltip: 'Give spare pieces to the museum. You get nothing back.',
+  keep: (artifactLabel) => `Keep this one: it goes into the ${artifactLabel}.`,
+  donated: (n) => `You donated ${n} ${n === 1 ? 'piece' : 'pieces'} to the Archaeological Museum.`,
+});
+
+/**
+ * #830: how many of a piece are spare. The auto-assembly takes one of each piece (artifactPieceAdded),
+ * so until the player has made that artifact (`made`, the feature's saved artifacts made) or holds it,
+ * one of each piece stays; after that every piece of the set is spare. Beads are not pieces here.
+ */
+export function spareArtifactPieces(inv, pieceId, made = {}) {
+  const type = findArtifactForPiece(pieceId);
+  if (!type) return 0;
+  const n = Math.max(0, Math.floor(Number(inv?.[pieceId]) || 0));
+  const artifact = ARTIFACT_MAP[type].artifact;
+  const done = (Number(made?.[artifact]) || 0) > 0 || have(inv, artifact);
+  return done ? n : Math.max(0, n - 1);
+}
+
 /** Pieces held towards each artifact and beads towards each necklace (for the pack card and QA). */
 export function collectionProgress(inv) {
   const artifacts = Object.entries(ARTIFACT_MAP).map(([type, def]) => ({
