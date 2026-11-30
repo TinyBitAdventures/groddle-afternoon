@@ -12,8 +12,9 @@
  * #825 (a v0.83.0 regression from the strip above): on a phone Modern's strip is 18 of the bag's 44 px,
  * so taps meant to open or switch bags opened the bag's menu. A Modern tap on the strip opens the menu
  * only on the open bag (or closes its own menu); on a closed bag it opens that bag. The iPad's way to
- * Drop stays: open the bag, then tap its strip (or the tray's "..."). A mouse click and Classic's drawn
- * strip keep Glitch's click. The browser checks below tap a real WebKit at 430x932 and on an iPad.
+ * Drop stays: open the bag, then tap its strip (or the tray's "..."). Classic's drawn strip keeps Glitch's
+ * click; in Modern a mouse click low on a bag opens it like the rest of it (right-click opens its menu, Austin
+ * 2026-11-30). The browser checks below tap a real WebKit at 430x932 and on an iPad.
  * `PACK_BAG_SHOTS=<dir>` saves their screenshots there.
  * Run: node --test tests/pack-bag-touch.test.js
  */
@@ -69,8 +70,9 @@ describe('a bag on touch', () => {
     // The press says what pointed (WebKit's click after a tap doesn't).
     assert.match(row, /slot\.addEventListener\('pointerdown', \(event\) => \{ packBagPointer = event\.pointerType \|\| 'mouse'; \}\);/);
     const opens = fnSource('packStripOpensMenu');
-    assert.match(opens, /if \(pointer !== 'touch' && pointer !== 'pen'\) return true;/);
+    assert.match(opens, /if \(pointer !== 'touch' && pointer !== 'pen'\) return false;/);
     assert.match(opens, /dataset\.ui === 'classic'\) return true;/);
+    assert.ok(opens.indexOf("=== 'classic'") < opens.indexOf("pointer !== 'touch'"), 'Classic is asked first');
     assert.match(opens, /return features\.query\('packOpenBag'\) === key \|\| \(isPackPopoverOpen\(\) && packSelectedBag === key\);/);
   });
 
@@ -98,7 +100,7 @@ try {
 /**
  * #825 in a real WebKit: taps on the bags of the default save (the Red Toolbox and three Bigger Bags), at
  * the strip's height (the slot's lower part), on a phone 430 px wide and on an iPad, Modern; Classic on
- * an iPad on its side and a mouse on a desktop keep Glitch's strip click.
+ * an iPad on its side keeps Glitch's strip click, and a mouse in Modern opens the bag from anywhere on it.
  */
 describe('#825: taps on the bags in WebKit', { skip: !webkit && 'no playwright' }, () => {
   const SHOTS = process.env.PACK_BAG_SHOTS || '';
@@ -217,17 +219,22 @@ describe('#825: taps on the bags in WebKit', { skip: !webkit && 'no playwright' 
     }
   });
 
-  it('a mouse on a desktop, Modern: a click on a closed bag\'s strip still opens its menu', { timeout: 150_000 }, async () => {
+  it('a mouse on a desktop, Modern: a click low on a bag opens and closes it like the rest of it', { timeout: 150_000 }, async () => {
+    // Austin 2026-11-30: clicks low on a bag kept opening its menu instead of the bag; right-click opens it.
     const { ctx, tab, errors } = await open({ viewport: { width: 1280, height: 800 } });
     try {
       const low = await tap(tab, 0, 0.85, 'mouse');
       assert.ok(low.onStrip, 'the click is on the strip');
-      assert.equal(low.menu, low.key, 'the bag\'s menu');
-      assert.equal(low.open, '', 'the bag stays closed');
+      assert.equal(low.menu, '', 'no menu');
+      assert.equal(low.open, low.key, 'the bag opens');
       const again = await tap(tab, 0, 0.85, 'mouse');
-      assert.equal(again.menu, '', 'again, it closes');
+      assert.equal(again.menu, '', 'still no menu on the open bag');
+      assert.equal(again.open, '', 'again, it closes');
       const top = await tap(tab, 0, 0.3, 'mouse');
-      assert.equal(top.open, top.key, 'a click on the bag opens it');
+      assert.equal(top.open, top.key, 'a click higher up opens it too');
+      const other = await tap(tab, 1, 0.85, 'mouse');
+      assert.equal(other.open, other.key, 'a click low on another bag switches to it');
+      assert.equal(other.menu, '', 'no menu');
       await shot(tab, 'desktop-mouse');
       assert.deepEqual(errors, []);
     } finally {

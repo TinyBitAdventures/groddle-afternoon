@@ -6728,7 +6728,8 @@ function renderPackRow(box, slots, opts = {}) {
       // Touch had them only behind the open tray's "..."; a long press still lifts the bag to drag.
       // #825: on a phone Modern's strip is 18 of the bag's 44 px, so a tap there meant to open or switch bags
       // opened the menu. A Modern tap on the strip opens the menu only on the open bag (or closes its menu);
-      // on any other bag it opens that bag. A mouse and Classic's drawn strip keep Glitch's click.
+      // on any other bag it opens that bag. A Modern mouse click there opens the bag too; Classic's drawn strip
+      // keeps Glitch's click.
       if (s.bag && event.target?.closest?.('[data-pack-opener]') && packStripOpensMenu(s.bag.key, event)) {
         if (isPackPopoverOpen() && packSelectedBag === s.bag.key) closePackPopover();
         else openPackBagOptions(s, slot, { keys: event.detail === 0 });
@@ -6964,14 +6965,16 @@ let packMenuSwallowClickUntil = 0;
 let packBagPointer = 'mouse';
 
 /**
- * #825: whether a click or tap on the bag `key`'s opener strip opens its Options. A mouse click does, and
- * so does any tap in Classic (its strip is a drawn tab under the box, PackSlot.as 119-170). A Modern tap
- * does only on the open bag, or on the bag whose menu is up (to close it); on a closed bag it opens the bag.
+ * #825: whether a click or tap on the bag `key`'s opener strip opens its Options. Classic's does, mouse or
+ * tap (its strip is a drawn tab under the box, PackSlot.as 119-170). Modern draws no tab, only the fill bar,
+ * so a mouse click there opens or closes the bag like the rest of it (Austin 2026-11-30: clicks low on a bag
+ * kept opening its menu; right-click opens it). A Modern tap opens the menu only on the open bag, or on the
+ * bag whose menu is up (to close it): a phone or iPad has no right-click, and that is its way to Drop.
  */
 function packStripOpensMenu(key, event) {
-  const pointer = event?.detail === 0 ? 'keys' : packBagPointer;
-  if (pointer !== 'touch' && pointer !== 'pen') return true;
   if (document.documentElement.dataset.ui === 'classic') return true;
+  const pointer = event?.detail === 0 ? 'keys' : packBagPointer;
+  if (pointer !== 'touch' && pointer !== 'pen') return false;
   return features.query('packOpenBag') === key || (isPackPopoverOpen() && packSelectedBag === key);
 }
 

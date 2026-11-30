@@ -29,7 +29,7 @@ function fnSource(name) {
 describe('a bag slot opens its Options', () => {
   const row = fnSource('renderPackRow');
   const open = fnSource('openPackBagOptions');
-  const bagBlock = row.slice(row.indexOf('    if (s.bag) {\n      // Austin 2026-11-03'), row.indexOf("    if (canDragToVendor || inLayout) {"));
+  const bagBlock = row.slice(row.indexOf('      // Austin 2026-11-03: right-click'), row.indexOf("    if (canDragToVendor || inLayout) {"));
 
   it('right-click and the menu keys are wired on bag slots only', () => {
     assert.ok(bagBlock.length > 100, 'the bag-only block is there');
@@ -56,7 +56,8 @@ describe('a bag slot opens its Options', () => {
 
   it('a left click still opens the bag, and a Mac Ctrl+click\'s click does not', () => {
     assert.match(row, /if \(Date\.now\(\) < packMenuSwallowClickUntil\) \{[\s\S]*?return;\n      \}/);
-    assert.match(row, /if \(s\.bag && !event\.target\?\.closest\?\.\('\[data-pack-opener\]'\)\) \{[\s\S]*?features\.query\('packToggleBag', s\.bag\.key, engine\)/);
+    // The strip's menu (when packStripOpensMenu says so) returns first; tests/pack-bag-touch.test.js covers it.
+    assert.match(row, /if \(s\.bag\) \{\s*closePackPopover\(\);[\s\S]*?features\.query\('packToggleBag', s\.bag\.key, engine\)/);
     assert.match(bagBlock, /swallowClick: event\.ctrlKey === true && event\.button === 0/);
   });
 
