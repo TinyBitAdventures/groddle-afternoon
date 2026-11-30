@@ -756,6 +756,8 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=52cc220e';
+import { communityMap } from './js/community-map.js?v=b19fffb9';
+import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=f2890ae2';
 import { bootHouseFile } from './js/house-file-loader.js?v=787c3b55';
 import {
   ladderTopDeck,
@@ -3858,8 +3860,13 @@ const DAMETIME_DEMO_HOURS = {
   dusk: 19,
 };
 
-/** Visual-only Dametime override. Daily mechanics always use the real clock. */
+/**
+ * Visual-only Dametime override. Daily mechanics always use the real clock. #799: on a community
+ * map the viewer's own Time and weather panel (js/map-view-panel.js) wins over ?timedemo=.
+ */
 function dametimeDisplayNow() {
+  const viewMinute = mapViewMinute(communityMap());
+  if (viewMinute !== null) return timestampForGameHour(Date.now(), Math.floor(viewMinute / 60), viewMinute % 60);
   const demo = new URLSearchParams(location.search).get('timedemo');
   const hour = DAMETIME_DEMO_HOURS[String(demo || '').toLowerCase()];
   return Number.isFinite(hour)
@@ -38504,9 +38511,13 @@ async function main() {
     } }));
   }
   // WEATHER (#796): ?weather=<name>|auto on a solo page loads js/weather-view.js; nothing otherwise.
-  const weatherAsk = weatherRequest(location.search, GAME_MODE, globalThis);
-  if (weatherAsk) {
-    import('./js/weather-view.js?v=a36f846b').then((m) => {
+  // #799: a community map's Time and weather panel loads it the first time its viewer picks a preset.
+  /** The one way js/weather-view.js loads: resolves the running preview (or null), never twice. */
+  let weatherLoading = null;
+  function loadWeatherView(request) {
+    if (weatherPreview) return Promise.resolve(weatherPreview);
+    if (weatherLoading) return weatherLoading;
+    weatherLoading = import('./js/weather-view.js?v=27b328a2').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,
@@ -38515,7 +38526,7 @@ async function main() {
         atmosphere,
         canvas: app.canvas,
         mode: GAME_MODE,
-        request: weatherAsk,
+        request,
         phone: TOUCH_PHONE,
         view: () => ({
           w: VIEW_W / (world.scale.x || 1),
@@ -38536,7 +38547,44 @@ async function main() {
         audio: () => ({ ctx: audio.ctx, destination: audio.sfxGain, volume: audio.board?.volume }),
         pushActivity: (text) => pushActivity(text),
       });
-    }).catch((err) => console.warn('weather preview', err));
+      return weatherPreview;
+    }).catch((err) => {
+      console.warn('weather preview', err);
+      weatherLoading = null;
+      return null;
+    });
+    return weatherLoading;
+  }
+  const weatherAsk = weatherRequest(location.search, GAME_MODE, globalThis);
+  if (weatherAsk) {
+    loadWeatherView(weatherAsk);
+  }
+  // TIME AND WEATHER (#799, js/map-view-panel.js): anyone playing a community map (and the map
+  // maker's Play) sets the time of day and the weather for their own view only. Solo pages only:
+  // draft-play.js never starts a map on a multiplayer page, and weatherRequest's gate holds here too.
+  if (draftStart?.kind === 'map' && communityMap()) {
+    let weatherWant = 'auto';
+    mountMapViewPanel(document, {
+      map: communityMap,
+      nowMinute: () => {
+        const p = dametimeParts(Date.now());
+        return p.hour24 * 60 + p.minute;
+      },
+      onTime: () => updateDametimeChrome(),
+      onWeather: async (name) => {
+        weatherWant = name;
+        if (!weatherPreview && name === 'auto') return null; // nothing loaded: the street's own weather already
+        if (!weatherRequest('?weather=auto', GAME_MODE, globalThis)) return null;
+        const run = await loadWeatherView({ name, seed: 0 });
+        run?.set(weatherWant);
+        return run;
+      },
+      status: () => {
+        if (!nightTintOn()) return MAP_VIEW_COPY.noTint;
+        const w = weatherPreview?.state?.();
+        return w && w.name !== 'clear' && !w.shown ? MAP_VIEW_COPY.noWeather : '';
+      },
+    });
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (new URLSearchParams(location.search).has('gardentalkdemo')) {

@@ -1,6 +1,8 @@
 /**
  * WEATHER (#796, ours): the drawing side of js/weather.js, loaded only by a solo page with
- * `?weather=<name>` or `?weather=auto` (game.js startWeatherPreview). Never on /play/online/.
+ * `?weather=<name>` or `?weather=auto`, or when a community map's viewer picks a preset in the
+ * Time and weather panel (#799, js/map-view-panel.js); game.js loadWeatherView is the one gate.
+ * Never on /play/online/.
  *
  * Layers, all in the world container just under the day/night atmosphere (game.js world: bgLayer,
  * entityLayer, streetFrontLayer, [weather], atmosphere, [flash], fxLayer), so rain, snow and
@@ -29,7 +31,7 @@
  * QA: canvas data weather (the preset, clear or none), weatherMode (fixed | auto), weatherWhere
  * (why it shows or not), weatherRegion, weatherParticles (drawn now), weatherFog (fog puffs), weatherBudget, weatherFlashes,
  * weatherSound (AMBIENT_FIREPLACE, bed:<name>, both joined by +, or none), weatherThunder (rumbles
- * started), weatherSoundCandidate (a | b | c). window.groddleWeather: state(), set(name), flash().
+ * started), weatherSoundCandidate (a | b | c). window.groddleWeather: state(), set(name | 'auto'), flash().
  */
 
 import { dametimeParts } from './game-day.js?v=72598839';
@@ -131,7 +133,8 @@ export function startWeather(host) {
   if (!PIXI || !world || !atmosphere) return null;
   if (host.mode === 'multiplayer' || globalThis.GRODDLE_WEATHER === 'off') return null;
   const request = String(host.request?.name || '').trim().toLowerCase();
-  const auto = request === 'auto';
+  // #799: a community map's Time and weather panel switches between Auto and a preset (set('auto')).
+  let auto = request === 'auto';
   if (!auto && !weatherPreset(request)) return null;
   const seed = Number(host.request?.seed) || 0;
 
@@ -497,8 +500,16 @@ export function startWeather(host) {
       run.flashAt = run.t * 1000;
       return true;
     },
+    /** A preset, 'clear', or 'auto' (the region's roll again, #799). */
     set(name) {
+      if (name === 'auto') {
+        auto = true;
+        run.autoSec = NaN;
+        checkAuto(Date.now());
+        return true;
+      }
       if (name !== 'clear' && !weatherPreset(name)) return false;
+      auto = false;
       setPreset(name);
       return true;
     },

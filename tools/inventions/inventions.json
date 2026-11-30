@@ -8193,6 +8193,38 @@
    "why": "Glitch moved a stack into a bag only by dragging (PackDisplayManager.as 725-761); the menu row is ours. Report #829: it listed bags with room first and stopped at three, so a player with eight bags never saw the Spice Rack.",
    "ruling": "Austin 2026-11-30 (report #829): special bags first whenever the item fits them, no three-bag cap; a long list uses the menu's second level",
    "rows": []
+  },
+  {
+   "id": "map-view-799",
+   "title": "Time and weather on a community map: anyone playing a player's map (and the map maker's Play) sets the time of day on a slider over the whole day and the weather (Auto or a preset) for their own view only, back to now and Auto when they leave the map",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-view-panel.js",
+     "symbol": "mountMapViewPanel"
+    },
+    {
+     "file": "public/js/map-view-panel.js",
+     "symbol": "mapViewMinute"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "dametimeDisplayNow"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "loadWeatherView"
+    },
+    {
+     "file": "public/js/builder/editor.js",
+     "symbol": "startPanels"
+    }
+   ],
+   "why": "Report #799: a map tester asked for a time slider (12:00am to 11:59pm) and weather choices to test their maps. Austin 2026-11-30: \"I actually think this user just wanted to test out different times of day on their creations. Maybe anyone playing on a community map could have a panel to control the weather and time of day.\" Glitch had one clock for everyone and no weather at all, so there is no original to follow. Ours: a Time and weather pill over the map's banner on /play/?mapdraft= (solo pages only); the chosen minute drives the street clock, the world tint and the day/night sky through dametimeDisplayNow (the picture only, as ?timedemo=; daily mechanics keep the real clock); a preset loads the weather preview (#796) on that page; Auto is the map's own weather (hub 899 has no weather region, so clear). Nothing is stored, sent or saved to the map. The maker's two side panels now start closed at phone width (both open were wider than a 384 px screen).",
+   "ruling": "Austin 2026-11-30 (calls page, card maker799)",
+   "noCompare": "A control panel, not a picture; Glitch had no time or weather control to set beside it.",
+   "rows": []
   }
  ]
 }
