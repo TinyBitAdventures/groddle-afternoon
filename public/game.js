@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2488cc16';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8454e14e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=cef5ba2d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -15569,9 +15569,11 @@ const engine = {
   /**
    * Player verbs: a block another player played for you shows as your own Play does (musicblock_*.js
    * play_for 124-164): the block and its notes over you, and the block in a bubble over you for everyone else.
+   * opts.durationMs shows another item the same way (the Conch, conch.js play_for 166-205, #847).
    */
-  showMusicblockFx(classTsid) {
-    const def = getMusicblock(classTsid);
+  showMusicblockFx(classTsid, opts = {}) {
+    const ms = Number(opts?.durationMs) || 0;
+    const def = getMusicblock(classTsid) || (classTsid && ms > 0 ? { classTsid: String(classTsid), durationMs: ms } : null);
     if (def) showMusicblockFx(def);
     return Boolean(def);
   },

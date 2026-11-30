@@ -231,7 +231,7 @@ const ROOM_MODULES = {
   gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=699a6045'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=8bd07080'),
   penalty: () => import('../quest-rooms/penalty.js?v=fea4661d'),
-  esquibeth: () => import('../quest-rooms/esquibeth.js?v=3289114a'),
+  esquibeth: () => import('../quest-rooms/esquibeth.js?v=921470a3'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=ac1ec2d3'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=e3dd2582'),
   firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=bdc836ee'),
@@ -2177,6 +2177,17 @@ export const questInstancesFeature = {
       if (def.world.runPackVerb?.(worldContext(engine), classTsid, verbId) === true) return true;
     }
     return false;
+  },
+
+  /**
+   * A quest's memory row for another feature (engine.query): player-verbs-mp's Conch Play for
+   * (#847) reads conchBlown and keeps the listener's conchHeard in the row the Play uses
+   * (items/conch.js: one conch_heard). Null when there is none, unless opts.create.
+   */
+  questMemory(questId, engine, opts = {}) {
+    const id = String(questId || '');
+    if (!id || !save?.memory) return null;
+    return opts?.create ? (save.memory[id] ||= {}) : save.memory[id] || null;
   },
 
   // G313: no map card. The source's map (HubMapDialog) has no list of quest places to go back to;

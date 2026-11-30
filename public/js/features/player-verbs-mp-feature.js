@@ -11,7 +11,8 @@
  *   (main.js:3547-3580): Splank with a Plank, Hug and High five with an
  *   Emotional Bear, Kiss and Moon with its Lips and Moon upgrades. Off in a
  *   race with the source's reasons.
- * - The pack: Soak (Watering Can), Play for (any musicblock) and Bestow
+ * - The pack: Soak (Watering Can), Play for (any musicblock, and the Conch:
+ *   items/conch.js 130-288, #847, behind the Play's own gate) and Bestow
  *   (Random Kindness, G432) ask whom, from the players on the street, and so
  *   do the Emotional Bear's own Hug, High five, Kiss and Moon (report #201:
  *   game.js asks bearEmoteRow and bearEmote before the solo companions).
@@ -52,6 +53,7 @@ import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { ensureQuestOfferState } from '../quest-offers.js?v=5e819c41';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=477dad11';
+import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=72598839';
 import { playSheetOverlay } from '../overlay-art.js?v=c4b7a098';
 import { showRainbow, rainbowSound } from '../overlays.js?v=cd24d271';
@@ -81,7 +83,7 @@ import {
   normalizeVerbsSlice,
   targetSide,
   underTheInfluence,
-} from '../player-verbs-mp.js?v=4d0315f5';
+} from '../player-verbs-mp.js?v=44bd6c24';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';
@@ -286,7 +288,7 @@ function createSession(engine, client) {
     const to = { id: Number(m.to?.id) || p?.to || 0, name: cleanName(m.to?.name || p?.name) };
     const block = String(m.block || p?.block || '');
     const garlic = m.garlic === true;
-    const side = doerSide(verbId, { name: to.name, garlic, blockLabel: getMusicblock(block)?.label || '' });
+    const side = doerSide(verbId, { name: to.name, garlic, block, blockLabel: getMusicblock(block)?.label || '' });
     if (!side || !to.id) return;
     const player = pc();
     if (verbId === 'bestow') bestowed(m, p);
@@ -369,7 +371,8 @@ function createSession(engine, client) {
     if (side.xp) grantMoodXp(player, side.xp);
     if (verbId === 'play_for') {
       const block = String(m.block || '');
-      if (isMusicblock(block)) {
+      if (block === CONCH_CLASS) heardConch(from, player, mood);
+      else if (isMusicblock(block)) {
         const heard = hearMusicblock(engine.musicblockHeard?.() || {}, block, { now: Date.now(), from: from.name, dayOf: gameDayIndex });
         const xp = heard.xp ? grantMoodXp(player, heard.xp) : 0;
         const label = engine.playMusicblockAudio?.(block) || getMusicblock(block)?.label || 'a musicblock';
@@ -388,6 +391,25 @@ function createSession(engine, client) {
     note(`${verbId}:got:${from.id}`);
     engine.updateHud?.();
     engine.save?.();
+  }
+
+  /**
+   * The Conch someone played for you (items/conch.js play_for 160-266): the Conch and the notes over
+   * you for its 45 s, its sound, +2 mood (already in), iMG by your own last hearing (conch_heard,
+   * the row the Play keeps too), and the line.
+   */
+  function heardConch(from, player, mood) {
+    const mem = engine.query?.('questMemory', CONCH_QUEST, engine, { create: true }) || {};
+    const now = Date.now();
+    const last = Number(mem.conchHeard) || 0;
+    const heard = conchHeardFor(last, now, from.name, last ? gameDayIndex(last) === gameDayIndex(now) : false);
+    mem.conchHeard = now;
+    const xp = heard.xp ? grantMoodXp(player, heard.xp) : 0;
+    if (engine.playCue) engine.playCue('assets/audio/sfx/CONCH.mp3', { volume: 0.6 });
+    else engine.playSound?.('CONCH', { volume: 0.6 });
+    engine.showMusicblockFx?.(CONCH_CLASS, { durationMs: CONCH.musicMs });
+    const fx = [mood ? `+${mood} mood` : '', xp ? `+${xp} iMG` : ''].filter(Boolean).join(', ');
+    say(`${VERB_TEXT.heard('a Conch', heard.lines)}${fx ? ` ${fx}` : ''}`, 4200);
   }
 
   // —— Charades ——
@@ -651,6 +673,13 @@ export const playerVerbsMpFeature = {
     if (c === RANDOM_KINDNESS) {
       return [{ id: PACK_BESTOW, label: PLAYER_VERBS.bestow.label, enabled: anyone, reason: anyone ? '' : VERB_TEXT.nobody, tooltip: PLAYER_VERBS.bestow.tooltip }];
     }
+    if (c === CONCH_CLASS) {
+      // conch.js 141-147: the Play's gate (blown, or the quest not done); hidden otherwise.
+      const mem = engine.query?.('questMemory', CONCH_QUEST, engine) || {};
+      const done = (engine.questState?.completed || []).includes(CONCH_QUEST);
+      if (!conchVerbsOpen({ done, blown: Boolean(mem.conchBlown) })) return null;
+      return [{ id: PACK_PLAY_FOR, label: PLAYER_VERBS.play_for.label, enabled: anyone, reason: anyone ? '' : VERB_TEXT.nobody, tooltip: PLAYER_VERBS.play_for.tooltip }];
+    }
     if (isMusicblock(c)) {
       return [{ id: PACK_PLAY_FOR, label: PLAYER_VERBS.play_for.label, enabled: anyone, reason: anyone ? '' : VERB_TEXT.nobody, tooltip: PLAYER_VERBS.play_for.tooltip }];
     }
@@ -661,7 +690,7 @@ export const playerVerbsMpFeature = {
     if (!session) return false;
     if (verbId === PACK_BESTOW) return session.pickPlayer('bestow', Number.isInteger(opts?.copy) ? { copy: opts.copy } : {});
     if (verbId === PACK_SOAK) return session.pickPlayer('soak');
-    if (verbId === PACK_PLAY_FOR && isMusicblock(classTsid)) return session.pickPlayer('play_for', { block: String(classTsid) });
+    if (verbId === PACK_PLAY_FOR && (isMusicblock(classTsid) || classTsid === CONCH_CLASS)) return session.pickPlayer('play_for', { block: String(classTsid) });
     return false;
   },
 

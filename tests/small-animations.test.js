@@ -17,7 +17,7 @@ import { POWDERS } from '../public/js/powders.js?v=20c31ce0';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=10eb43f2';
 import { itemOverlayPlacement } from '../public/js/item-overlay.js?v=bd141727';
-import { PLAYER_VERBS } from '../public/js/player-verbs-mp.js?v=4d0315f5';
+import { PLAYER_VERBS } from '../public/js/player-verbs-mp.js?v=44bd6c24';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
