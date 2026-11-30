@@ -16,11 +16,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, ROLL_UP_MS, SEEN_KEY, SHOW_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, compareVersions, nextSeen, startWhatsNew, validateWhatsNew, whatsNewFor,
-} from '../public/js/whats-new.js?v=988ec58d';
+} from '../public/js/whats-new.js?v=1b0e7bb9';
 import {
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
-import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=84fae9bc';
+import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=f4083a27';
 import { menuRowFor } from '../public/js/ui/topbar.js?v=ee7919af';
 import { FakeEl, page } from './social-fake-dom.js';
 
@@ -213,6 +213,13 @@ describe('#745: What\'s new on the loading card', () => {
     const problems = validateWhatsNew(bad).join('\n');
     for (const want of ['dash', 'longer than', 'more than 5 lines', 'not newest first', 'date is not', 'a path']) assert.match(problems, new RegExp(want));
     assert.match(validateWhatsNew({ format: 'groddle-whats-new/1', releases: [{ version: 'v0.1.0', date: '2026-10-27', lines: ['Fixed (#123).'] }] }).join('\n'), /ticket number/);
+    // Austin 2026-11-30: What's new states plainly what's new; "I" and "we" are for replies.
+    for (const line of ["I've opened up apartments.", 'We fixed the lift.', 'Our gardens grow faster.']) {
+      assert.match(validateWhatsNew({ format: 'groddle-whats-new/1', releases: [{ version: 'v0.1.0', date: '2026-10-27', lines: [line] }] }).join('\n'), /written as I or we/, line);
+    }
+    for (const line of ['The Menu has an "I\'m stuck" row.', 'Press I to open the Encyclopedia.', 'Mining I to IV is faster.', "Legalize It and We're Off to See the Lizard run again."]) {
+      assert.deepEqual(validateWhatsNew({ format: 'groddle-whats-new/1', releases: [{ version: 'v0.1.0', date: '2026-10-27', lines: [line] }] }), [], line);
+    }
     const many = { format: 'groddle-whats-new/1', releases: Array.from({ length: 30 }, (_, i) => ({ version: `v0.${30 - i}.0`, date: '2026-11-01', lines: ['x.'] })) };
     assert.match(validateWhatsNew(many).join('\n'), /more than 20 releases/);
     assert.deepEqual(validateWhatsNew(many, { all: true }), []);
@@ -450,7 +457,7 @@ describe('#745: the What\'s new window, opened only when asked', () => {
   it('a click after the window is installed opens it at once when the game is ready', async () => {
     const { doc, fetch } = gamePage();
     const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
-    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=988ec58d');
+    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=1b0e7bb9');
     requestWhatsNew(doc);
     await tick();
     assert.equal(win.isOpen(), true);

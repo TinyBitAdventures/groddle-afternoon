@@ -13,7 +13,7 @@
  * #745: it also starts What's new (js/whats-new.js), the newest update's lines the card shows on every
  * load, so they come up as early as the card does.
  */
-import { startWhatsNew } from './whats-new.js?v=988ec58d';
+import { startWhatsNew } from './whats-new.js?v=1b0e7bb9';
 
 export const BOOT_STEPS = Object.freeze(['code', 'screen', 'pictures', 'sounds', 'catalogs', 'recipes', 'world', 'street', 'look']);
 

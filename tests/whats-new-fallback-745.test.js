@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import {
   FALLBACK_KEY, FALLBACK_MIN_MS, SEEN_KEY, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, WHATS_NEW_TEXT, fallbackVersion, firstLookVersion, noteWhatsNewBootEnd,
   offerWhatsNewFallback, startWhatsNew, whatsNewLinkHtml, whatsNewShownMs,
-} from '../public/js/whats-new.js?v=988ec58d';
-import { installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=84fae9bc';
+} from '../public/js/whats-new.js?v=1b0e7bb9';
+import { installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=f4083a27';
 import { isTopWindow } from '../public/js/window-stack.js?v=0c4a6356';
 import { FakeEl, page } from './social-fake-dom.js';
 

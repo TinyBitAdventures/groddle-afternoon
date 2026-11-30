@@ -3,11 +3,18 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.86.1",
+      "date": "2026-11-30",
+      "lines": [
+        "What's new says plainly what changed in each update."
+      ]
+    },
+    {
       "version": "v0.86.0",
       "date": "2026-11-30",
       "lines": [
-        "I've opened up apartments: each has its own room to decorate and a balcony with a garden to grow.",
-        "I've made room for you to own a Quarter lot and an apartment at the same time.",
+        "Apartments open up: each has its own room to decorate and a balcony with a garden to grow.",
+        "You can own a Quarter lot and an apartment at the same time.",
         "Quarter lots cost 4,000 currants, apartments 1,500, and selling one back pays 80%. Homes you hold stay free.",
         "The Rube now walks, jumps and drops down from ledges to reach you wherever you stand.",
         "In Make, each ingredient links to its own recipe, so you can make what's missing right there."
@@ -200,17 +207,6 @@
         "A dead connection is found in seconds and says \"Reconnecting...\".",
         "A Subway ticket plays the teleport chime, and stations play their region's music.",
         "A gem found while mining shows in the activity log."
-      ]
-    },
-    {
-      "version": "v0.69.0",
-      "date": "2026-11-24",
-      "lines": [
-        "Butterflies and Batterflies wander their whole street at random, and everyone sees them in the same place.",
-        "Your first shrine donation offers Respect for the Beginnings again.",
-        "Show the way never sends you through a locked door you have no key for.",
-        "Music and sounds pause while you are in another app or tab, and pick up where they left off.",
-        "Firebog street spirits' flames flicker and their vines sway."
       ]
     }
   ]

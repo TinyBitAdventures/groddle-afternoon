@@ -196,6 +196,8 @@ export function validateWhatsNew(data, { all = false } = {}) {
       else if (/[–—]/.test(line)) out.push(`${v}: a dash a player should not see: ${line}`);
       else if (/\/Users\/|\/home\/|https?:|\(\w{7,12}\)$/.test(line)) out.push(`${v}: a path, link or commit: ${line}`);
       else if (/#\d/.test(line)) out.push(`${v}: a ticket number: ${line}`);
+      // Austin 2026-11-30: What's new states plainly what's new; the first person ("I") is for replies and other messages.
+      else if (/(^|[^\w'])I(?:'ve|'ll|'d)\b|^I |\b[Ww]e(?:'ve|'ll)?(?![\w'])|\b(?:[Oo]urs?|[Mm]y)\b/.test(line)) out.push(`${v}: written as I or we, not plainly: ${line}`);
     }
   });
   return out;
