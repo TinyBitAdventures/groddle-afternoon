@@ -46,6 +46,7 @@
 import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
 import { SUBWAY_ART } from './subway-art.js?v=789979e3';
 import { MIN_GROUND_CLEARANCE } from './movement.js?v=fb03196e';
+import { priceText } from './price.js?v=35cd2331';
 
 export { SUBWAY_LINE, SUBWAY_ART };
 
@@ -94,6 +95,46 @@ export const CAR_TSID = SUBWAY_LINE.car.streetTsid;
 export const CAR_LABEL = SUBWAY_LINE.car.label;
 
 export const stationById = (id) => BY_ID.get(Number(id)) || null;
+
+/* ------------------------------------------------------------------ */
+/* Stations named with their region (#839)                             */
+/* ------------------------------------------------------------------ */
+
+/** A station's name: a station ({ id?, name, hubName? }) or a plain name. */
+const nameOf = (st) => (st && typeof st === 'object' ? String(st.name || '') : String(st || ''));
+/** A station's region (subway-line.js hubName): only for a station given as one, never for a plain name. */
+const hubOf = (st) => (st && typeof st === 'object' ? String(st.hubName || stationById(st.id)?.hubName || '') : '');
+
+/**
+ * #839 (ours, Austin's /groddle-check direction 2026-11-30): wherever a station is named, its region
+ * follows ("Mallos Means in Bortola"), both picked out where the words can be bold. A message is
+ * { text, name, hub, name2, hub2 }: {name} and {name2} in text stand for a station and its region.
+ */
+export function stationMessage(text, st, st2 = null) {
+  const msg = { text, name: nameOf(st), hub: hubOf(st) };
+  if (st2 != null) Object.assign(msg, { name2: nameOf(st2), hub2: hubOf(st2) });
+  return msg;
+}
+
+/** A message as parts: plain strings and { b } (picked out). A plain string is one part. */
+export function messageParts(msg) {
+  if (msg == null) return [];
+  if (typeof msg === 'string') return [msg];
+  const place = (name, hub) => (hub ? [{ b: name }, ' in ', { b: hub }] : [{ b: name }]);
+  const parts = [];
+  for (const piece of String(msg.text || '').split(/(\{name2?\})/)) {
+    if (piece === '{name}') parts.push(...place(msg.name || '', msg.hub || ''));
+    else if (piece === '{name2}') parts.push(...place(msg.name2 || '', msg.hub2 || ''));
+    else if (piece) parts.push(piece);
+  }
+  return parts;
+}
+
+/** A message's plain words ("The next stop is Mallos Means in Bortola, arriving in 10 seconds."). */
+export const messageText = (msg) => messageParts(msg).map((p) => (typeof p === 'string' ? p : p.b)).join('');
+
+/** "Mallos Means in Bortola": a station and its region in plain words (the GPS, button titles). */
+export const stationPlace = (st) => messageText(stationMessage('{name}', st));
 /** A station by its L or G tsid. */
 export const stationByTsid = (tsid) => BY_TSID.get(String(tsid || '')) || null;
 export const isCarTsid = (tsid) => !!tsid && (tsid === CAR_TSID || tsid === SUBWAY_LINE.template_tsid);
@@ -156,16 +197,17 @@ export function ticketOffer(stationId) {
   const back = nextStation(stationId, 'backwards');
   if (!fwd || !back) return null;
   return {
-    title: `Train tickets ${FARE}C.`,
+    title: `Train tickets ${priceText(FARE)}.`,
     text: 'Which line would you like to ride?',
     lines: [
-      { direction: 'forwards', name: SUBWAY_LINE.forwards_name, next: fwd.name },
-      { direction: 'backwards', name: SUBWAY_LINE.backwards_name, next: back.name },
+      { direction: 'forwards', name: SUBWAY_LINE.forwards_name, next: fwd.name, nextHub: fwd.hubName || '' },
+      { direction: 'backwards', name: SUBWAY_LINE.backwards_name, next: back.name, nextHub: back.hubName || '' },
     ],
+    // #839 (ours, Austin 2026-11-30): "Red Line (50₡)" in the line's colour with a ticket; where each
+    // line goes next is in the lines above them (#387), with its region.
     choices: [
-      // #387: each button says where its line goes next (the source's buttons named only the line).
-      { value: 'pay-forwards', label: `${SUBWAY_LINE.forwards_name}, next stop ${fwd.name} (${FARE}C)` },
-      { value: 'pay-backwards', label: `${SUBWAY_LINE.backwards_name}, next stop ${back.name} (${FARE}C)` },
+      { value: 'pay-forwards', label: `${SUBWAY_LINE.forwards_name} (${priceText(FARE)})`, line: 'forwards', title: `Next stop ${stationPlace(fwd)}` },
+      { value: 'pay-backwards', label: `${SUBWAY_LINE.backwards_name} (${priceText(FARE)})`, line: 'backwards', title: `Next stop ${stationPlace(back)}` },
       { value: 'no-pay', label: TEXT.noThanks },
     ],
   };
@@ -213,11 +255,12 @@ export function payFare(pc) {
 export const announce = Object.freeze({
   // Solo: the source's "when N more players board, or in S seconds" has no players to wait for.
   boarding: (seconds) => `This train will be departing in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`,
-  doorsClose: (next) => ({ text: 'This train will depart for {name} in a few seconds.', name: next }),
+  // A station given as one ({ name, hubName }) is named with its region (#839); a plain name stays plain.
+  doorsClose: (next) => stationMessage('This train will depart for {name} in a few seconds.', next),
   departing: () => ({ text: 'This train is departing.' }),
-  nextStop: (next) => ({ text: 'The next stop is {name}, arriving in 10 seconds.', name: next }),
-  arrived: (here) => ({ text: 'The train has arrived at {name}.', name: here }),
-  getOff: (here) => `This stop is ${here}. Get off train?`,
+  nextStop: (next) => stationMessage('The next stop is {name}, arriving in 10 seconds.', next),
+  arrived: (here) => stationMessage('The train has arrived at {name}.', here),
+  getOff: (here) => stationMessage('This stop is {name}. Get off train?', here),
 });
 
 /** Badges a ride count has reached (for tests and QA). */
@@ -372,7 +415,7 @@ export function lineView(ride, chosen = null) {
     moving,
     next: stops[0] ? { ...stops[0] } : null,
     stops,
-    chosen: pick ? { id: pick.id, name: pick.name, away: pick.away } : null,
+    chosen: pick ? { id: pick.id, name: pick.name, hubName: pick.hubName, away: pick.away } : null,
   };
 }
 
@@ -498,11 +541,11 @@ export function lineStarPoint(view, p = 0) {
 /** The line map's footer: where you get off, if you picked a stop. */
 export const lineText = Object.freeze({
   title: (line) => `${line} map`,
-  at: (name) => `The train is at ${name}.`,
-  between: (from, to) => `The train is between ${from} and ${to}.`,
+  at: (st) => stationMessage('The train is at {name}.', st),
+  between: (from, to) => stationMessage('The train is between {name} and {name2}.', from, to),
   next: 'Next stop:',
   pick: 'Pick a stop to mark where you get off. The train still asks at every stop.',
-  getOffAt: (name, away) => (away === 0 ? `You get off here, at ${name}.` : `You get off at ${name}, ${away} ${away === 1 ? 'stop' : 'stops'} from here.`),
+  getOffAt: (st, away) => stationMessage(away === 0 ? 'You get off here, at {name}.' : `You get off at {name}, ${away} ${away === 1 ? 'stop' : 'stops'} from here.`, st),
   yourStop: 'Your stop',
   mark: (name) => `Get off at ${name}`,
   unmark: 'Clear your stop',

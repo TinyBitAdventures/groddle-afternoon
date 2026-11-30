@@ -8408,6 +8408,49 @@
    "why": "Glitch's Rube found his way to the player with the server's path finder (npc_rube.js pathToPlayer, apiFindPath), which could take him round by other floors. The remake's walker keeps to one floor (a gentle step up or a short step down), so when the player moves to a floor he cannot walk to, he waits 6 s, then fades out (his fade_out clip) and spawns in (spawn_in) on a floor the player can reach, instead of waiting forever.",
    "ruling": "Lead's brief for #836 (2026-11-30): let him re-path or come round a gap instead of waiting forever; no ruling from Austin yet",
    "rows": []
+  },
+  {
+   "id": "subway-station-regions",
+   "title": "Subway stations named with their region, both in bold (\"The next stop is Mallos Means in Bortola\")",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/subway.js",
+     "symbol": "stationMessage"
+    },
+    {
+     "file": "public/js/features/subway-feature.js",
+     "symbol": "messageNodes"
+    },
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "inRegion"
+    }
+   ],
+   "why": "Glitch named only the station (inc_transit.js transit_make_announcement, the Get off prompt). Ours: the announcements, their activity log line, the Get off train? prompt, the ticket window's Next Stop lines, the line map's footer and the GPS pill's Next line add the station's region (subway-line.js hubName), the station and region in bold where the words can be bold (the GPS pill stays plain and short).",
+   "ruling": "Austin's /groddle-check direction 2026-11-30 (player request #839)",
+   "rows": []
+  },
+  {
+   "id": "subway-ticket-buttons",
+   "title": "Ticket buttons \"Red Line (50₡)\" and \"Blue Line (50₡)\" in their line's colour, with a small ticket",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/subway.js",
+     "symbol": "ticketOffer"
+    },
+    {
+     "file": "public/js/features/subway-feature.js",
+     "symbol": "TICKET_SVG"
+    }
+   ],
+   "why": "Glitch's gate offered plain buttons naming the line (subway_gate.js). Ours: each button in its line's colour (LINE_COLOURS, the --subway-red and --subway-blue tokens) with cream words over 4.5:1, a small inline ticket drawn for it, the fare as every price is written (priceText), and the line's next stop in the button's title.",
+   "ruling": "Austin's /groddle-check direction 2026-11-30 (player request #839)",
+   "noCompare": "A button colour and a small ticket glyph in the ticket window; Tiny Speck drew no such button to set beside it.",
+   "rows": []
   }
  ]
 }

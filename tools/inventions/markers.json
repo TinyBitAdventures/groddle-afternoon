@@ -725,8 +725,10 @@
     "stand-in: Hide the stand-in body and put the region's spirit in its place,": "not-an-invention"
   },
   "public/js/features/subway-feature.js": {
+    "ours: #839 (ours): each ticket button in its line's colour": "subway-ticket-buttons",
     "ours: * G1127 (#606, ours): drawn by the Map's Subway view": "subway-map-one-look",
-    "ours: // Ours: no seat (the platform changed under the": "ours-subway"
+    "ours: // Ours: no seat (the platform changed under the": "ours-subway",
+    "ours: A small ticket (ours, #839) for the ticket buttons.": "subway-ticket-buttons"
   },
   "public/js/features/supply-feature.js": {
     "ours: // Ours (the bag verbs, Austin 2026-11-29: kept):": "machine-bag-verbs"
@@ -1028,6 +1030,7 @@
     "ours: // RIGHTCLICK: a street has a menu of ours (game.js openMapStreetMenu), never the": "right-click-menus"
   },
   "public/js/map-routes.js": {
+    "ours: #839 (ours): a station's place with its region after it": "subway-station-regions",
     "remake-own: * PURE (#104, a remake addition: GpsUI.as showed only To and Next): the Map's": "map-route-line",
     "remake-own: * The remake's own (R24): only the subway gets there, and the gate": "subway-ride-cost",
     "remake-own: * the subway (a remake addition, subwayRides): the path holds the two surface": "subway-route-card",
@@ -1612,7 +1615,9 @@
     "ours: * Ours: a lone rider (nobody else on the platform)": "ours-subway"
   },
   "public/js/subway.js": {
+    "ours: * #839 (ours, Austin's /groddle-check direction 2026-11-30):": "subway-station-regions",
     "ours: * PURE (#538, our own touch; Glitch's star stayed on the station it": "subway-line-star-slides",
+    "ours: // #839 (ours, Austin 2026-11-30): \"Red Line (50₡)\" in the": "subway-ticket-buttons",
     "ours: reference only), each piece found by matching our own CC0 subway1.swf": "ours-subway",
     "remake-adds: * current_tsid / next_tsid / is_moving). The remake adds the stops in order and the stop": "ours-subway",
     "remake-own: G1139: /stuck off a train car with no ride (the remake's own words).": "stuck-command",

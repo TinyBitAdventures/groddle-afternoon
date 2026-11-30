@@ -23,12 +23,12 @@ import { createQuestState } from '../public/js/quests.js?v=054956be';
 import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=5e819c41';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=515760fb';
-import { routeGraph } from '../public/js/map-routes.js?v=1d3a9f36';
+import { routeGraph } from '../public/js/map-routes.js?v=4fcd193b';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=f5af8789';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=15da4947';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=c6f042c1';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
