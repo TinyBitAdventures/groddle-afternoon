@@ -122,6 +122,7 @@ async function search(input) {
     chips.hidden = !q;
     $('cards').hidden = Boolean(q);
     if ($('how')) $('how').hidden = Boolean(q);
+    if ($('categories')) $('categories').hidden = Boolean(q);
     if (!q) { $('results').innerHTML = ''; $('count').textContent = ''; return; }
     const { hits, fuzzy } = find(index, q, { section });
     const groups = new Map();
