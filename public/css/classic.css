@@ -2148,7 +2148,7 @@
 :root[data-ui="classic"] #game-root :is(#quest-panel, #projects-panel, #vine-radio-panel, #make-panel) .ui-sheet-foot .panel-meta { margin: 0; color: var(--c-classic-offline); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
 :root[data-ui="classic"] #game-root :is(#quest-panel, #projects-panel, #vine-radio-panel, #make-panel) .ui-sheet-esc { display: none; }
 /* Minor buttons (PROPOSED colours, build-plan §3; 29 px tall and Nunito 800 13 FROM FRAME). */
-:root[data-ui="classic"] #game-root :is(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel, #map-panel, #make-panel) :is(.content-action-btn, [data-mr-back], [data-mr-more], [data-mr-done], [data-make-back], [data-make-go], [data-mq], .qc-pin, .badge-load-more, .make-tools-back) {
+:root[data-ui="classic"] #game-root :is(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel, #map-panel, #make-panel) :is(.content-action-btn, [data-mr-back], [data-mr-more], [data-mr-done], [data-mr-parent], [data-make-back], [data-make-go], [data-make-ingredient-make], [data-mq], .qc-pin, .badge-load-more, .make-tools-back) {
   min-height: calc(29 * var(--cu));
   padding: 0 calc(16 * var(--cu));
   border: 1px solid var(--c-classic-btn-minor-border);
@@ -2160,7 +2160,7 @@
   text-shadow: none;
   cursor: pointer;
 }
-:root[data-ui="classic"] #game-root :is(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel, #map-panel, #make-panel) :is(.content-action-btn, [data-mr-back], [data-mr-more], [data-mr-done], [data-make-back], [data-make-go], [data-mq], .qc-pin, .badge-load-more, .make-tools-back):is(:hover, :focus-visible) { background: linear-gradient(180deg, var(--c-classic-panel), var(--c-classic-btn-minor-top)); outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+:root[data-ui="classic"] #game-root :is(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel, #map-panel, #make-panel) :is(.content-action-btn, [data-mr-back], [data-mr-more], [data-mr-done], [data-mr-parent], [data-make-back], [data-make-go], [data-make-ingredient-make], [data-mq], .qc-pin, .badge-load-more, .make-tools-back):is(:hover, :focus-visible) { background: linear-gradient(180deg, var(--c-classic-panel), var(--c-classic-btn-minor-top)); outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
 /* The footer's "Done" (and Make's go) is the large one at the right (ref/video-2011-make-result.jpg: 84 x 34). */
 :root[data-ui="classic"] #game-root #make-panel :is([data-mr-done], [data-make-go]) { min-height: calc(34 * var(--cu)); min-width: calc(84 * var(--cu)); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
 :root[data-ui="classic"] #game-root #make-panel [data-mr-done] { margin-left: auto; }
@@ -3423,6 +3423,10 @@
 /* === chk4 (lane) === */
 /* #324: the achievement link in the Make window's why line keeps the line's own font and colour. */
 :root[data-ui="classic"] #game-root #make-panel .make-detail-body .make-why-link { font: inherit; color: inherit; text-decoration: underline; }
+/* #833 MakingComponentUI.as: the ingredient's name in the client's bold blue-green (label_c 0x005c73, the classic link colour), "You don't have any!" in making_component_missing red. */
+:root[data-ui="classic"] #game-root #make-panel .make-ing-name { color: var(--c-classic-link); font-family: var(--font-classic-title); }
+:root[data-ui="classic"] #game-root #make-panel .make-ingredient.is-short .make-ing-have { color: var(--text-danger); }
+:root[data-ui="classic"] #game-root #make-panel :is(.make-ing-why, .make-ing-have) { font-family: var(--font-classic-body); }
 /* === end chk4 === */
 
 /* === saves (lane) === */

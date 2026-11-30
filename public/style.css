@@ -6364,6 +6364,30 @@ body.buff-purple-pulse::after {
   cursor: pointer;
 }
 .make-detail-body .make-why-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* #833: an ingredient row (MakingComponentUI.as): its icon, its name (opens Get Info, the making_info
+   mark beside it), what you carry, and on the right its Make button or why not, then the tool that makes it.
+   A short row is ruled above and below, as the client's 0xcfb0b0 lines. */
+.make-detail-body .make-for { font-weight: 700; color: var(--text); }
+.make-ingredients { display: grid; gap: var(--sp-1); margin: var(--sp-3) 0 var(--sp-4); }
+.make-ingredient { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) 0; border-block: 1px solid transparent; }
+.make-ingredient.is-short { border-block-color: var(--status-danger-soft); }
+.make-ingredient > img { flex: none; }
+.make-ing-text { display: grid; flex: 1 1 9rem; min-width: 0; }
+.make-ing-name { display: inline-flex; align-items: center; gap: var(--sp-2); justify-self: start; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.make-ing-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.make-ing-name img { flex: none; opacity: .3; }
+.make-ing-name:is(:hover, :focus-visible) img { opacity: 1; }
+.make-ing-name:hover strong { text-decoration: underline; text-underline-offset: 2px; }
+.make-ing-name:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.make-ing-have { font-size: var(--fs-sm); color: var(--text-muted); }
+.make-ingredient.is-short .make-ing-have { font-weight: 700; color: var(--text-danger); }
+.make-ing-side { display: flex; align-items: center; gap: var(--sp-3); margin-left: auto; max-width: 100%; }
+.make-ing-why { font-size: var(--fs-sm); color: var(--text-muted); text-align: right; }
+.make-ing-why .make-why-link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.make-ing-make { flex: none; padding: var(--sp-1) var(--sp-5); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-bright); font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--text); cursor: pointer; }
+.make-ing-make:hover { border-color: var(--border-strong); }
+.make-ing-make:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.make-ing-tool { flex: none; width: 26px; height: 26px; object-fit: contain; }
 .qty-row {
   display: flex;
   align-items: center;

@@ -229,7 +229,8 @@ describe('the window: tools first, a tool\'s screen with a way back, two searche
     // Austin 2026-11-11: one way back, the pill over the panel, named after where it goes.
     assert.ok(!body.includes('data-make-back') && !game.includes('data-mr-back'), 'no second Back in the recipe or its result');
     assert.match(body, /backEl\.hidden = !inTool && !makeSelected;/);
-    assert.match(body, /const to = makeSelected && inTool \? toolLabel : makeSelected && query \? 'Recipes' : 'Tools';/);
+    // #833: an ingredient's recipe names the recipe it is for.
+    assert.match(body, /const to = parent \? parent\.name : makeSelected && inTool \? toolLabel : makeSelected && query \? 'Recipes' : 'Tools';/);
     assert.match(body, /tile\.className = 'make-tile'/);
     assert.match(body, /<span class="tile-label">\$\{recipe\.name\}<\/span>/);
   });
