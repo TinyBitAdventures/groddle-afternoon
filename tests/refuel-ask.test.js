@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=bdc2848a';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=cbb8188d';
+import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=d088d29d';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=72d90f93';
 import { refuelMachine } from '../public/js/machines.js?v=93a736f2';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=4156bba8';
@@ -32,7 +32,7 @@ describe('#557: Refuel asks how many before a Fuel Cell goes in', () => {
     assert.equal(verbs.find((v) => v.id === 'use').enabled, false);
     const first = lit(verbs);
     assert.equal(first.id, 'refuel');
-    assert.deepEqual(first.count, { max: 3, start: 1, title: REFUEL_COUNT_TITLE, verb: 'Refuel' });
+    assert.deepEqual(first.count, { max: 3, kind: 'refuel', title: REFUEL_COUNT_TITLE, verb: 'Refuel' });
     assert.ok(!verbs.some((v) => v.id === 'refuel_all' || /Refuel with/.test(v.label)), 'no row spends cells on one press');
     // Even one cell asks (the step is the safety, as Glitch's target-item step was).
     const one = roomMachineVerbs('metalmaker', empty('metalmaker'), { learned: ['metalwork_1'], fuelCells: 1 });

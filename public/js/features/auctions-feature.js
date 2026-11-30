@@ -51,7 +51,8 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4156bba8';
 import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
-import { createItemPicker } from '../ui/item-picker.js?v=b2cdb7c6';
+import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
+import { countStart } from '../ui/count-chooser.js?v=de434291';
 import { copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=32c56cc0';
 import {
   AUCTION_TEXT as T,
@@ -672,7 +673,9 @@ function createSession(engine) {
       render();
       return;
     }
-    pick = { c, n: s.have, cost: suggestedPrice(s.have, s.v), touched: false, ...copy };
+    // #832: a sale starts on the whole stack, by the shared rule (js/ui/count-chooser.js COUNT_STARTS auctionSell).
+    const n = countStart('auctionSell', s.have);
+    pick = { c, n, cost: suggestedPrice(n, s.v), touched: false, ...copy };
     lowest = null;
     render();
     const r = await call(() => account.auctions({ c, sort: 'unit' }));

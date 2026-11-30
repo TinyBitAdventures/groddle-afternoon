@@ -78,8 +78,8 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=5568b5eb';
-import { homesFeature } from './homes-feature.js?v=26a4abee';
-import { towerApi } from './home-tower-feature.js?v=e1d4732b';
+import { homesFeature } from './homes-feature.js?v=853fcac3';
+import { towerApi } from './home-tower-feature.js?v=21addc5b';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
@@ -155,7 +155,8 @@ import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-bi
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
-import { createItemPicker } from '../ui/item-picker.js?v=b2cdb7c6';
+import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
+import { countStart } from '../ui/count-chooser.js?v=de434291';
 import { registerOwnButlerDrop } from '../butler-drop.js?v=fcf35a76';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=87aeb606';
@@ -1773,7 +1774,8 @@ function giveMenu(engine, pre = null) {
   const dropped = droppedAt.find((it) => Number.isInteger(pre?.copy) && it.copies?.includes(pre.copy)) || droppedAt[0];
   let pick = dropped || items[0];
   let chosen = pick.c;
-  let count = dropped ? Math.max(1, Math.min(dropped.max || 1, Math.floor(Number(pre.count) || 1))) : 1;
+  // A dropped stack keeps the count dragged; else the shared rule's start (js/ui/count-chooser.js COUNT_STARTS butlerGive, #832).
+  let count = dropped ? Math.max(1, Math.min(dropped.max || 1, Math.floor(Number(pre.count) || 1))) : countStart('butlerGive', pick.max);
   // #141: the shared item picker (js/ui/item-picker.js), the one Give and the Auction House use: this
   // grid was its model; it adds a search and the count badge, How many stays right under it.
   const render = (el) => {
@@ -1786,7 +1788,7 @@ function giveMenu(engine, pre = null) {
       onPick: (it) => {
         pick = it;
         chosen = it.c;
-        count = 1;
+        count = countStart('butlerGive', it.max);
         picker.update({ selected: it.key, count });
       },
       onCount: (n) => { count = n; },

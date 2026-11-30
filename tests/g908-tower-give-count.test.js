@@ -29,7 +29,7 @@ describe('G908: How many for a Tower part (#435)', () => {
     const picker = body('givePicker');
     assert.match(picker, /countStepMarkup\(/);
     assert.match(picker, /bindCountField\(/);
-    assert.match(picker, /giveQty\.get\(r\.id\) \?\? 1/, 'it starts at 1, as JobDetailsUI.as 131');
+    assert.match(picker, /giveQty\.get\(r\.id\) \?\? countStart\('towerAdd', top\)/, 'it starts at 1 (the shared rule, #832), as JobDetailsUI.as 131');
     assert.match(picker, /contribute\(engine, r\.classId, n\)/, 'it gives the chosen count');
     assert.match(picker, /go\.textContent = `Add \$\{n\}`/, 'the button says the count');
   });

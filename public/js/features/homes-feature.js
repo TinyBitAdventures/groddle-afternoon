@@ -109,7 +109,7 @@ import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '.
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=4156bba8';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=c308420d';
-import { createCountChooser } from '../ui/count-chooser.js?v=75f69512';
+import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
@@ -240,7 +240,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
 import { projectApi } from './street-jobs-feature.js?v=9f4379a4';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=7940abfd';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e1d4732b';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=21addc5b';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=bbc76c13';
 import { renderHomeLocation } from '../home-shot-render.js?v=9a65ac49';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=0f692264';
@@ -334,7 +334,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=f651f600';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=cbb8188d';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=72d90f93';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -7415,6 +7415,7 @@ function askStackCount(engine, row) {
   const chooser = createCountChooser(document, {
     title: pickupCountTitle(row.classTsid),
     max,
+    kind: 'pickup',
     verb: 'Pick up',
     hook: 'stack-count',
     back: 'Back',
@@ -7426,7 +7427,7 @@ function askStackCount(engine, row) {
     cancel: backToActions,
   });
   stackCount = { id, count: row.count, chooser };
-  say(max);
+  say(chooser.count);
   syncFloating(engine, true);
   chooser.focus();
   return null;

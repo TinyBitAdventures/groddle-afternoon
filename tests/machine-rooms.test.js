@@ -39,7 +39,7 @@ import {
   renderX,
   roomMachineVerbs,
   tankFuel,
-} from '../public/js/machine-rooms.js?v=bdc2848a';
+} from '../public/js/machine-rooms.js?v=d088d29d';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=5f7e4589';
 import { FRESH_FUEL, MAX_FUEL, refuelMachine } from '../public/js/machines.js?v=93a736f2';
 import { DROP_TABLES, applyDropResult, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
@@ -50,7 +50,7 @@ import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/str
 import { worldToScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=8e8f9c45';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=bceb94fe';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');
@@ -176,7 +176,7 @@ describe('room machines: fixed, fuelled, usable', () => {
     assert.equal(all[0].reason, 'You need to know Fuelmaking to use this.');
     // #557: one Refuel row that asks how many (up to what fits: 3 cells at 50/200), no one-press fill.
     assert.deepEqual(all.map((v) => v.id), ['use', 'refuel']);
-    assert.deepEqual(all[1].count, { max: 3, start: 1, title: 'How many Fuel Cells?', verb: 'Refuel' });
+    assert.deepEqual(all[1].count, { max: 3, kind: 'refuel', title: 'How many Fuel Cells?', verb: 'Refuel' });
     assert.ok(!all.some((v) => /pick|disassemble/i.test(v.id + v.label)));
   });
 

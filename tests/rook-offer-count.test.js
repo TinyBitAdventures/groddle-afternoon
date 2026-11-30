@@ -13,8 +13,8 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FakeEl, FakeText } from './social-fake-dom.js';
-import { offerDefaultCount, strikeDamageFor } from '../public/js/rook-attack.js?v=5e62a79f';
-import { strikeDamage as mpStrikeDamage } from '../public/js/rook-mp.js?v=dda37008';
+import { offerDefaultCount, strikeDamageFor } from '../public/js/rook-attack.js?v=18ceb3b4';
+import { strikeDamage as mpStrikeDamage } from '../public/js/rook-mp.js?v=444b6acb';
 import { donationValueFor } from '../public/js/shrines.js?v=7765b076';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
@@ -122,9 +122,9 @@ describe('ticket 70: how many of an offering', () => {
 
   it('the panel uses the one How many chooser on its own hooks, and both skins style its OK', () => {
     const feature = src('js/features/rook-attack-feature.js');
-    assert.match(feature, /import \{ bindCountField, countKeyValue, countStepMarkup, openCountField \} from '\.\.\/ui\/count-chooser\.js/);
+    assert.match(feature, /import \{ bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField \} from '\.\.\/ui\/count-chooser\.js/);
     assert.match(feature, /countStepMarkup\(\{ value: n, max: o\.count, verb: 'Give', attrs: OFFER_COUNT_ATTRS \}\)/);
-    assert.match(feature, /const n = offerDefaultCount\(o\.count\);/);
+    assert.match(feature, /const n = countStart\('rookOffer', o\.count\);/);
     assert.match(src('style.css'), /\.count-pop :is\(\.feed-picker-qty-go, \.qty-row \.btn-glitch-primary, \[data-v-go\], \[data-rook-count-give\]\) \{/);
     assert.match(src('css/classic.css'), /\.count-pop :is\(\[data-pack-drop-confirm\], \[data-pack-eat-confirm\], \[data-pack-count-confirm\], \.feed-picker-qty-go, \[data-v-go\], \[data-rook-count-give\]\) \{/);
   });

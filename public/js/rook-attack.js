@@ -58,6 +58,7 @@
  *   check nor move the clock. Saves from before the rule count the day from
  *   their first load (applyDailyRule).
  */
+import { countStart } from './ui/count-chooser.js?v=de434291';
 
 export const ROOK_SOURCE = Object.freeze({
   maxStun: 1000,
@@ -638,8 +639,8 @@ export function strikeDamageFor({ baseCost = 0, count = 1, emblem = false, solo 
  * 1724-1730, `value: Math.round(max_count/2)`), one to the stack.
  */
 export function offerDefaultCount(max) {
-  const hi = Math.max(1, Math.floor(Number(max)) || 1);
-  return Math.max(1, Math.min(hi, Math.round(hi / 2)));
+  // #832: the shared How many rule's (js/ui/count-chooser.js COUNT_STARTS rookOffer: half).
+  return countStart('rookOffer', max);
 }
 
 /** Shrine laser size (shrine_laser_beam_1/2/3). */

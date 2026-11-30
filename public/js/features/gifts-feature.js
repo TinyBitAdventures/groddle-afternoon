@@ -40,9 +40,10 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=32c56cc0';
 import { unitRankAt } from '../pack-slots.js?v=0f1a92ea';
 import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
-import { createItemPicker } from '../ui/item-picker.js?v=b2cdb7c6';
+import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
+import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7b300d3a';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=2953fa0f';
 import {
   BOX_KEEP,
   BOX_SLOTS,
@@ -349,7 +350,8 @@ function createSession(engine, client) {
     const t = givables().find((x) => thingKey(x) === it.key);
     if (!t || !give) return;
     if (t.reason) return say(t.reason, 'error');
-    const keep = sameThing(give.pick, t) ? give.pick.n : 1;
+    // #832: the same stack keeps its count; a new one starts by the shared rule (COUNT_STARTS give).
+    const keep = sameThing(give.pick, t) ? give.pick.n : countStart('give', t.max);
     give.pick = { ...t, n: Math.min(keep, t.max || 1) };
     say('');
     render();
@@ -376,7 +378,7 @@ function createSession(engine, client) {
       const at = from?.cls === classTsid ? from : engine.query?.('packFocused', classTsid, engine);
       if (at?.count > 0) give.from = at;
       const t = givables().find((x) => x.c === classTsid);
-      if (t && !t.reason) give.pick = { ...t, n: t.kind === 'stack' ? Math.min(t.max || 1, 1) : 1 };
+      if (t && !t.reason) give.pick = { ...t, n: t.kind === 'stack' ? countStart('give', t.max) : 1 };
     }
     say('');
     picker.clearSearch();

@@ -11,7 +11,97 @@
  *
  * A stack's Pick up (the street's verb menu, Decoration Mode) asks with createCountChooser, the same
  * parts with the count kept here.
+ *
+ * #832: every How many starts where its kind says (countStart, COUNT_STARTS) and offers Just One
+ * (justOneMarkup), a one-press do-it-with-one beside OK, as Glitch's count menu did.
  */
+
+/**
+ * #832: where every How many starts, in one place (root R5: the start was worked out at each chooser,
+ * so eight verbs opened on the whole stack, others on one and the Rook offer on half, with no rule).
+ * Each chooser names its kind here and asks countStart; none picks its own start. The starts are the
+ * ones each verb had (Austin 2026-11-30: keep them), Glitch's All first where they were All (#806,
+ * InteractionMenuController.as getCountChoices 1757-1761: All first unless default_to_one).
+ * - all: Feed a Piggy or a Batterfly, Deposit into the Piggy Feeder, Distill (the feed picker), a
+ *   stack's Pick up (street and home), Take out of a storage window, Storage Remove and Deposit, an
+ *   Auction House sale;
+ * - one: Drop, Eat more, the pack's other count verbs, a machine's Refuel, Give, the Butler's Give,
+ *   the Tower's Add, a vendor's Buy and Sell, a storage shop's Buy;
+ * - half: a Rook offering at a primed shrine (InteractionMenuController.as 1338-1343).
+ */
+export const COUNT_STARTS = Object.freeze({
+  feed: 'all',
+  pickup: 'all',
+  takeOut: 'all',
+  storageRemove: 'all',
+  storageDeposit: 'all',
+  auctionSell: 'all',
+  drop: 'one',
+  eat: 'one',
+  packVerb: 'one',
+  refuel: 'one',
+  give: 'one',
+  butlerGive: 'one',
+  towerAdd: 'one',
+  vendor: 'one',
+  storeBuy: 'one',
+  rookOffer: 'half',
+});
+
+/** PURE (#832): the count a How many of `kind` opens on, one to `max`. An unknown kind throws. */
+export function countStart(kind, max = 1) {
+  const rule = COUNT_STARTS[kind];
+  if (!rule) throw new Error(`countStart: no How many rule for "${kind}"`);
+  const hi = Math.max(1, Math.floor(Number(max)) || 1);
+  if (rule === 'all') return hi;
+  if (rule === 'half') return Math.max(1, Math.min(hi, Math.round(hi / 2)));
+  return 1;
+}
+
+/**
+ * #832: Glitch's "Just One" (InteractionMenu.as 686, beside All: getCountChoices 1757-1761): one press
+ * does the verb with one. Every How many offers it when the count can be more than one. `key` shows
+ * its key (J) where the chooser shows key hints; the key works in every count field (bindCountField's
+ * `one`). Classic draws it as the client's two-line count button ("Just" over "One").
+ */
+export const JUST_ONE_KEY = 'J';
+
+export function justOneMarkup({ max, attr = '', key = false, cls = '' }) {
+  if (!(Math.floor(Number(max)) > 1)) return '';
+  return `<button type="button" class="count-pop-one${cls ? ` ${cls}` : ''}" ${attr} data-count-one aria-keyshortcuts="${JUST_ONE_KEY}"><span class="count-pop-one-small">Just</span> <span class="count-pop-one-large">One</span>${key ? ` <span class="kcap mp-modern-only" aria-hidden="true">${JUST_ONE_KEY}</span>` : ''}</button>`;
+}
+
+/**
+ * justOneMarkup as an element (null for a count of one), for a window drawn with createElement. `attr`
+ * is the site's data attribute's name.
+ */
+export function justOneButton(doc, { max, attr = '', key = false, cls = '' }) {
+  if (!(Math.floor(Number(max)) > 1)) return null;
+  const b = doc.createElement('button');
+  b.setAttribute('type', 'button');
+  b.setAttribute('class', `count-pop-one${cls ? ` ${cls}` : ''}`);
+  if (attr) b.setAttribute(attr, '');
+  b.setAttribute('data-count-one', '');
+  b.setAttribute('aria-keyshortcuts', JUST_ONE_KEY);
+  const part = (c, text) => {
+    const s = doc.createElement('span');
+    s.setAttribute('class', c);
+    s.textContent = text;
+    return s;
+  };
+  b.append(part('count-pop-one-small', 'Just'), ' ', part('count-pop-one-large', 'One'));
+  if (key) {
+    const k = part('kcap mp-modern-only', JUST_ONE_KEY);
+    k.setAttribute('aria-hidden', 'true');
+    b.append(' ', k);
+  }
+  return b;
+}
+
+/** PURE: is this key press Just One's key (J, no Ctrl, Alt or Meta, not held)? */
+export function isJustOneKey(e) {
+  return Boolean(e && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat && String(e.key || '').toUpperCase() === JUST_ONE_KEY);
+}
 
 /** The keys that step a count, and by how much. */
 export const COUNT_KEYS = Object.freeze({
@@ -182,10 +272,17 @@ export function heldPress(e) {
   return Boolean(e?.repeat && (e.key === 'Enter' || e.key === ' '));
 }
 
-export function bindCountField(input, { max, set, confirm, cancel, preview = null }) {
+export function bindCountField(input, { max, set, confirm, cancel, preview = null, one = null }) {
   if (!input || input.dataset.countBound) return;
   input.dataset.countBound = '1';
   input.addEventListener('keydown', (e) => {
+    // #832: J is Just One (the field takes digits only, so the letter is free).
+    if (typeof one === 'function' && isJustOneKey(e) && max() > 1) {
+      e.preventDefault();
+      e.stopPropagation();
+      one();
+      return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();
@@ -238,14 +335,15 @@ export function bindCountField(input, { max, set, confirm, cancel, preview = nul
 /**
  * A chooser that keeps its own count and redraws in place, for a menu that isn't redrawn around it (a
  * stack's Pick up: the world's verb menu, Decoration Mode's actions): the title, the step row, "3 of 5"
- * and OK, all with the shared keys. `hook` names the data attributes (`data-<hook>-panel`, -dec, -inc,
- * -num, -max, -of, -confirm, -back); `back` is a Back button's words, for a menu with no back row of
+ * and OK, all with the shared keys. `kind` is its COUNT_STARTS kind (where it starts). `hook` names the
+ * data attributes (`data-<hook>-panel`, -dec, -inc, -num, -max, -of, -one, -confirm, -back); `back` is a Back button's words, for a menu with no back row of
  * its own. `change(n)` follows the count, `confirm(n)` is OK, `cancel()` is Esc or Back.
  * Returns { panel, focus, count }: the caller puts the panel where it goes.
  */
-export function createCountChooser(doc, { title, max, start = max, verb, hook, back = '', change = null, confirm, cancel }) {
+export function createCountChooser(doc, { title, max, kind, verb, hook, back = '', change = null, confirm, cancel }) {
   const most = Math.max(1, Math.floor(Number(max)) || 1);
-  let n = countFromField(start, most);
+  // #832: where it starts is the kind's (COUNT_STARTS), never the caller's.
+  let n = countStart(kind, most);
   const attr = (part) => `data-${hook}-${part}`;
   const panel = doc.createElement('div');
   panel.className = 'count-pop';
@@ -258,6 +356,7 @@ export function createCountChooser(doc, { title, max, start = max, verb, hook, b
         <div class="count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
           ${back ? `<button type="button" class="count-pop-back" ${attr('back')}>${esc(back)}</button>` : ''}
+          ${justOneMarkup({ max: most, attr: attr('one'), key: true })}
           <button type="button" class="count-pop-go" ${attr('confirm')}>${esc(verb)} ${n}</button>
         </div>`;
   const q = (part) => panel.querySelector(`[${attr(part)}]`);
@@ -276,17 +375,27 @@ export function createCountChooser(doc, { title, max, start = max, verb, hook, b
   q('max').addEventListener('click', () => show(most));
   q('confirm').addEventListener('click', () => confirm(n));
   q('back')?.addEventListener('click', () => cancel());
+  const justOne = () => {
+    show(1);
+    confirm(1);
+  };
+  q('one')?.addEventListener('click', justOne);
   bindCountField(input, {
     max: () => most,
     set: (v) => show(v),
     preview: (v) => show(v, true),
     confirm: (v) => confirm(v),
     cancel: () => cancel(),
+    one: justOne,
   });
   panel.addEventListener('keydown', (e) => {
     if (e.target === input) return;
     const next = countKeyValue(e.key, n, most);
-    if (next != null) {
+    if (most > 1 && isJustOneKey(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      justOne();
+    } else if (next != null) {
       e.preventDefault();
       e.stopPropagation();
       show(next);

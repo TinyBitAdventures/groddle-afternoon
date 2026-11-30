@@ -119,7 +119,9 @@ describe('the street', () => {
   });
 
   it('the chooser starts on the whole stack, with the shared keys, and says so for tests', () => {
-    assert.match(chooser, /export function createCountChooser\(doc, \{ title, max, start = max, verb, hook/);
+    // #832: where it starts is its kind's (COUNT_STARTS pickup: the whole stack).
+    assert.match(chooser, /export function createCountChooser\(doc, \{ title, max, kind, verb, hook/);
+    assert.match(game, /max,\n\s+kind: 'pickup',\n\s+verb: 'Pick up',/);
     assert.match(chooser, /bindCountField\(input, \{/);
     assert.match(game, /hook: 'stack-count'/);
     assert.match(game, /setCanvasData\('stackPickCount', `\$\{id\}:\$\{n\}:\$\{max\}`\)/);
