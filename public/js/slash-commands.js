@@ -47,7 +47,7 @@
  * on that street, so it skips nothing the street gates.
  */
 
-/** main.js doChatCommand, inc_houses.js and location.js lines, verbatim. */
+/** main.js doChatCommand, inc_houses.js and location.js lines, verbatim (ownWayOut is ours, #827). */
 export const SLASH_TEXT = Object.freeze({
   /** main.js:1855. */
   makegod: "Don't go getting delusions of grandeur on us now. We need you to keep a level head!",
@@ -61,6 +61,11 @@ export const SLASH_TEXT = Object.freeze({
   noTower: "You don't have a tower!",
   /** inc_houses.js:903, :923 (the player is in a skill quest instance). */
   finishQuest: "Just finish the quest first! It's easy!",
+  /**
+   * #827, ours: a Party Space, a race, Crowns, Mayhem and the other places with their own way out
+   * (Glitch went home from those; features/teleportation-feature.js NO_EXIT's words).
+   */
+  ownWayOut: 'This place has its own way out. Going home will have to wait.',
   /** inc_houses.js:1039. */
   dead: 'You are dead.',
   /** inc_houses.js:1041. */
@@ -81,6 +86,8 @@ export const STUCK_TEXT = Object.freeze({
   /** G887: off a puzzle street with no road out (puzzles-feature questRoomLeave), unsolved. */
   donePuzzle: "You're off the puzzle street, back where you came in.",
   leave: "/stuck doesn't work here. Use Leave to get out.",
+  /** #827: another player's home has no Leave: the Back to Ur sign out front goes back (neighbours-mp-feature's gate). */
+  homeVisit: "/stuck doesn't work here. Use the Back to Ur sign outside to go back.",
   dead: "You are dead. Squish Hellish Grapes to get out of Naraka.",
   /** G528: once, on a floor a plain jump doesn't get off. */
   hint: "Can't get back up? Choose I'm stuck in the Menu, or type /stuck in chat, to go back to where you arrived on this street.",
@@ -236,9 +243,17 @@ export function unknownLine(text) {
   return `${SLASH_TEXT.unknown}${String(text || '').trim()}`;
 }
 
-/** inc_houses.js houses_teleport_to (:1037-1061) checks, before any home travel. */
+/**
+ * inc_houses.js houses_go_to_new_house (:900-904) and houses_teleport_to (:1037-1061) checks, before
+ * any home travel. #827: first Teleport home's own refusal (game.js homeTripBlock, ctx.homeTrip), a
+ * quest's in the source's words; then the other places with their own way out. Another player's home
+ * (ctx.homeVisit) is a scene the trip home leaves, as Teleport home does (homeTripSource keeps the
+ * street before the visit as the way back).
+ */
 function travelBlock(ctx) {
-  if (ctx.instance) return SLASH_TEXT.finishQuest;
+  const trip = ctx.homeTrip;
+  if (trip) return trip.reason === 'quest' ? SLASH_TEXT.finishQuest : trip.msg || SLASH_TEXT.ownWayOut;
+  if (ctx.instance && !ctx.homeVisit) return ctx.quest || ctx.questRoom ? SLASH_TEXT.finishQuest : SLASH_TEXT.ownWayOut;
   if (ctx.dead) return SLASH_TEXT.dead;
   if (ctx.busy) return SLASH_TEXT.busy;
   return '';
@@ -248,6 +263,8 @@ function travelBlock(ctx) {
  * What one slash line does. `ctx` is the remake's state:
  *   { who: string[], home: { owned, inHome, room }, onTowerFloor, towerBuilt,
  *     dead, busy, instance, butlerOwned }
+ * #827: ctx.homeTrip, Teleport home's refusal ({ reason, msg } or null); ctx.quest, a quest's place
+ * here; ctx.homeVisit, another player's home.
  * ctx.stuckWaitMs: what is left of /stuck's cooldown (0 when it is ready).
  * Returns null for a line this module does not answer (/beans and unknown
  * lines), else one of
@@ -300,7 +317,7 @@ export function slashPlan(text, ctx = {}) {
       if (ctx.busy) return { command, say: SLASH_TEXT.busy };
       // A quest room: out the way its "Are you stuck?" prompt's Yes did (header), no cooldown.
       if (ctx.questRoom) return { command, stuck: 'quest-room' };
-      if (ctx.instance) return { command, say: STUCK_TEXT.leave };
+      if (ctx.instance) return { command, say: ctx.homeVisit && !ctx.questRoom ? STUCK_TEXT.homeVisit : STUCK_TEXT.leave };
       if (ctx.stuckWaitMs > 0) return { command, say: STUCK_TEXT.wait(ctx.stuckWaitMs) };
       if (home.inHome) return { command, stuck: ctx.onTowerFloor ? 'tower-door' : 'home-door' };
       return { command, stuck: 'arrival' };

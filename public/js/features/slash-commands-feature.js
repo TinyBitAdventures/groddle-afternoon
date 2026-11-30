@@ -74,6 +74,7 @@ import { platformYAt, platformsScreen } from '../street-model.js?v=a9a05f9d';
 import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=bb2569aa';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=8e1753c2';
+import { readVisitScene } from '../neighbours-mp.js?v=354a9dd8';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { isPhoneDevice } from '../touch-controls.js?v=8bc690ac';
@@ -132,6 +133,10 @@ export function slashContext(engine) {
     dead: hellFeature.isDead?.() === true,
     busy: engine.acting?.() === true,
     instance: engine.transientInstance?.() === true,
+    // #827: Teleport home's own refusal (game.js homeTripBlock), a quest's place here, another player's home.
+    homeTrip: engine.homeTripBlock?.() || null,
+    quest: engine.questInstanceHere?.() === true,
+    homeVisit: readVisitScene(engine.streetTsid) != null,
     questRoom: engine.query?.('questRoomHere', engine) || null,
     butlerOwned: butlerApi.owned?.() === true,
     stuckWaitMs: Math.max(0, stuckAt + STUCK_COOLDOWN_MS - now()),

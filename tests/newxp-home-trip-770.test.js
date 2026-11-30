@@ -57,10 +57,14 @@ describe('#770 no trip home before the tutorial sends you there', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     const start = game.indexOf('async function teleportHome(');
     const body = game.slice(start, game.indexOf('\n}\n', start));
-    const gate = body.indexOf("features.query('homeTripGate', engine)");
-    assert.ok(gate > 0, 'teleportHome asks homeTripGate');
+    // #827: through homeTripBlock, the refusals teleportHome and the slash commands share.
+    const gate = body.indexOf('homeTripBlock()');
+    assert.ok(gate > 0, 'teleportHome asks homeTripBlock');
     assert.ok(gate < body.indexOf('beginHomeVisit('), 'before the visit begins');
-    assert.match(body, /reason: 'tutorial'/);
+    assert.match(body, /reason: blocked\.reason === 'tutorial' \? 'tutorial'/);
+    const bs = game.indexOf('\nfunction homeTripBlock(');
+    const block = game.slice(bs, game.indexOf('\n}\n', bs));
+    assert.match(block, /const held = features\.query\('homeTripGate', engine\);\s*if \(held && held\.ok === false\) return \{ reason: 'tutorial'/);
     // The Home panel, the Map, the ticket and the slash commands all travel by teleportHome.
     assert.match(game, /homeTravel\(action(, \{ door = '' \} = \{\})?\) \{\n(\s+\/\/.*\n)?\s+if \(action === 'teleport' \|\| action === 'teleport-inside'\) return teleportHome\(/);
   });

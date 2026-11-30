@@ -16005,6 +16005,10 @@ const engine = {
     return w?.user ? { kind: w.kind, id: w.id, x: w.x, y: w.y } : null;
   },
   transientInstance: () => anyTransientInstance() || engine.inScene() || Boolean(engine.instanceHold),
+  /** #827: why the trip home can't start here ({ reason, msg }), or null: Teleport home's own checks (homeTripBlock). */
+  homeTripBlock: () => homeTripBlock(),
+  /** #827: a quest's own street or room here (not a Ticket to Paradise, a Party Space, a race, Crowns or Mayhem). */
+  questInstanceHere: () => (anyTransientInstance() && !paradiseIsInstanced()) || engine.instanceHold === 'quest-instances',
   homeContext() {
     return {
       inHome: homeIsInstanced(),
@@ -28186,25 +28190,34 @@ function instanceSourceHere(here) {
   return back?.tsid ? { tsid: back.tsid, x: back.x, y: back.y } : here;
 }
 
+/**
+ * #827: why the trip home can't start here, or null: { reason, msg }. Teleport home (teleportHome)
+ * stops on these, and /home, /house and /tower ask the same (engine.homeTripBlock,
+ * features/slash-commands-feature.js), so the two can't drift. A home visit or a quest room is a
+ * scene the trip leaves (homeTripSource keeps the street before it as the way back).
+ *   'tutorial': #770, the tutorial holds the trip until its go-home step (newxp-feature homeTripGate);
+ *   'quest':    a quest's own street (Glitch refused /home only there: inc_houses.js 900-904, is_skillquest);
+ *   'instance': a Ticket to Paradise course.
+ */
+function homeTripBlock() {
+  const held = features.query('homeTripGate', engine);
+  if (held && held.ok === false) return { reason: 'tutorial', msg: held.msg || 'You cannot go home right now.' };
+  const quest = greedyStreetIsInstanced() || legalizeIsInstanced() || summersDayIsInstanced() ||
+    deEmbiggenifyIsInstanced() || rookWoodsIsInstanced() || winterWalkIsInstanced() || fourLetterIsInstanced();
+  if (quest || paradiseIsInstanced()) return { reason: quest ? 'quest' : 'instance', msg: 'Finish or leave this instance before teleporting home.' };
+  return null;
+}
+
 async function teleportHome({ room = 'street', door = '' } = {}) {
   if (!homeState.owned) {
     openHomePanel();
     return { ok: false, reason: 'not_owned' };
   }
   if (homeIsInstanced()) return { ok: false, reason: 'already_home' };
-  // #770: the tutorial holds the trip home until its go-home step (newxp-feature homeTripGate).
-  const held = features.query('homeTripGate', engine);
-  if (held && held.ok === false) {
-    toast(held.msg || 'You cannot go home right now.');
-    return { ok: false, reason: 'tutorial' };
-  }
-  if (
-    greedyStreetIsInstanced() || legalizeIsInstanced() || summersDayIsInstanced() ||
-    deEmbiggenifyIsInstanced() || rookWoodsIsInstanced() || winterWalkIsInstanced() ||
-    fourLetterIsInstanced() || paradiseIsInstanced()
-  ) {
-    toast('Finish or leave this instance before teleporting home.');
-    return { ok: false, reason: 'instance' };
+  const blocked = homeTripBlock();
+  if (blocked) {
+    toast(blocked.msg);
+    return { ok: false, reason: blocked.reason === 'tutorial' ? 'tutorial' : 'instance' };
   }
   const source = homeTripSource();
   // Ticket 57: a stay at home a scene left behind (it leads back home) is over once you teleport.

@@ -129,7 +129,7 @@ describe('slash command lines (main.js doChatCommand)', () => {
   });
 
   it('home travel checks: a quest instance, the dead, work in progress (inc_houses.js)', () => {
-    assert.equal(slashPlan('/home', { home: AWAY, instance: true }).say, "Just finish the quest first! It's easy!");
+    assert.equal(slashPlan('/home', { home: AWAY, instance: true, quest: true }).say, "Just finish the quest first! It's easy!");
     assert.equal(slashPlan('/house', { home: AWAY, dead: true }).say, 'You are dead.');
     assert.equal(slashPlan('/home', { home: AWAY, busy: true }).say, "You need to finish up what you're working on first.");
     assert.equal(slashPlan('/tower', { home: AWAY, towerBuilt: true, dead: true }).say, 'You are dead.');
