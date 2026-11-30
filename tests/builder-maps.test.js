@@ -14,7 +14,7 @@ import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=506
 import {
   PLAYER_HUB_ID, PLAYER_IDLE_MS, PLAYER_REFUSED_OPS, createIdleSaver, draftFromQuery, isPlayerMode, mapPlayUrl,
   mirrorHubName, notAllowedWords, playerRefusal, quotaFull, quotaWords, shippedStreetRows, titleRefusal,
-} from '../public/js/builder/player-mode.js?v=120f126a';
+} from '../public/js/builder/player-mode.js?v=45eb1024';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -188,7 +188,7 @@ describe('player mode (js/builder/player-mode.js)', () => {
   });
 
   it('says why the map maker is closed, from maps/me\'s reason', () => {
-    assert.equal(notAllowedWords({ enabled: true, allowed: false, reason: 'not_allowed' }), 'The map maker is with a few testers for now.');
+    assert.equal(notAllowedWords({ enabled: true, allowed: false, reason: 'not_allowed' }), "I've opened the map maker to everyone whose reports have helped the game. Send me a report from the game, and once it leads to a change, you're in.");
     assert.equal(notAllowedWords({ enabled: true, allowed: false, reason: 'signed_out' }), 'Sign in to make your own maps.');
     assert.equal(notAllowedWords({ error: { status: 401 } }), 'Sign in to make your own maps.');
     assert.match(notAllowedWords({ reason: 'not_player' }), /character/);

@@ -141,3 +141,14 @@ describe('the map maker for scored players, on a throwaway database', { skip: sk
     });
   });
 });
+
+describe('the map maker page says what the site says to a player not yet in', () => {
+  it('player-mode.js notAllowedWords matches PlayerMaps::NOT_ALLOWED', { skip: !HAS_SCORED && NOT_SCORED }, async () => {
+    const { notAllowedWords } = await import('../public/js/builder/player-mode.js?v=45eb1024');
+    const m = /NOT_ALLOWED = '((?:[^'\\]|\\.)*)';/.exec(site('src/PlayerMaps.php'));
+    assert.ok(m, 'PlayerMaps::NOT_ALLOWED');
+    const words = m[1].replace(/\\'/g, "'");
+    assert.equal(notAllowedWords({ enabled: true, allowed: false, reason: 'not_allowed' }), words);
+    assert.doesNotMatch(readFileSync(join(GAME_DIR, 'public/js/builder/player-mode.js'), 'utf8'), /with a few testers/);
+  });
+});

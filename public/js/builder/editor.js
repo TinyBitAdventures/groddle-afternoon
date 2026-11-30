@@ -47,8 +47,8 @@ import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight,
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=4a0c3b0d';
 import { createBuilderApi, createMapsApi } from './api.js?v=c91d917f';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=120f126a';
-import { mountPlayerMode } from './editor-player.js?v=96873e92';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=45eb1024';
+import { mountPlayerMode } from './editor-player.js?v=a2cb7ce1';
 import { mountPlayerArt } from './editor-player-art.js?v=a55ec4ea';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
 import { shownArtName } from './player-art.js?v=f7426e2d';

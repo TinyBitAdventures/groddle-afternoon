@@ -231,7 +231,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   });
 
   it('the player editor validates with the community profile, the draft\'s basedOn and the other maps\' street names', async () => {
-    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=120f126a');
+    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=45eb1024');
     const drafts = [
       { id: 'm7-aaaaaa', title: 'Hechey Remix', basedOn: { tsid: 'GLI2V0UN7RD1T2J', name: 'Hechey Track', street: 'GZFWF1FT852YY5A' }, streets: [{ key: 'hechey-remix', tsid: 'GZFWF1FT852YY5A', label: 'Hechey Remix' }] },
       { id: 'm7-bbbbbb', title: 'Mossy Hollow', basedOn: null, streets: [{ key: 'lane', tsid: 'GZ1', label: 'Mossy Lane' }, { key: 'dell', tsid: 'GZ2', label: 'Deep Dell' }] },

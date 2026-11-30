@@ -164,7 +164,8 @@ export function notAllowedWords(me) {
   if (reason === 'signed_out') return 'Sign in to make your own maps.';
   if (reason === 'not_player') return 'Make a character in the game first, then come back to make maps.';
   if (reason === 'disabled') return 'The map maker is not open yet.';
-  return 'The map maker is with a few testers for now.';
+  // The site's PlayerMaps::NOT_ALLOWED words (maptesters: scored players are in).
+  return "I've opened the map maker to everyone whose reports have helped the game. Send me a report from the game, and once it leads to a change, you're in.";
 }
 
 /** PURE: whether the player already has as many maps as they may (archive one to make another). */

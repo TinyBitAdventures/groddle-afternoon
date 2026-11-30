@@ -25,7 +25,7 @@ import {
   CC0_TICK, PLAYER_ART_ORIGIN, artOwner, artQuota, artQuotaWords, isPlayerArt, isPlayerArtName, mapArtUsage, partName,
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
 } from '../public/js/builder/player-art.js?v=f7426e2d';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=120f126a';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=45eb1024';
 import { validateZone } from '../public/js/builder/validate.js?v=b04a11df';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=b4e73dd8';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=e13c0169';
