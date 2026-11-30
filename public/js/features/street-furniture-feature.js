@@ -122,12 +122,12 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=95128897';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=a373863b';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=c512b345';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ba766683';
 import { textureFromUrl } from '../textures.js?v=645f0344';
-import { butlerApi } from './butler-feature.js?v=83695477';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=588693a0';
+import { butlerApi } from './butler-feature.js?v=1f41d6b1';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=7daca05b';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';

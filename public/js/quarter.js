@@ -77,9 +77,10 @@ import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
  *   (research/wayback/raw/blog-images/player_info_1306935526.png).
  * - locations/inc_pols.js pols_canBuy 31-35 (has_other): one home, a house or an apartment.
  * - location.js is_apartment_lobby 4124: the lobby is hidden on the map (the floors are noMap here).
- * - What is lost: every apartment interior and the hall templates.
- * The remake's own (inventions: tower-apartments): an apartment is a door to its owner's home street,
- * exactly as a claimed Quarter lot's front is (pick 1); free (pick 2); one lot across quarters and
+ * - What is lost: every apartment interior's geometry and the hall templates (the interior's art is
+ *   not: js/apartment.js, Austin 2026-11-30).
+ * The remake's own (inventions: tower-apartments): an apartment's door opens the apartment itself
+ * (js/apartment.js; it led to its owner's home street until 2026-11-30, pick 1); free (pick 2); one lot across quarters and
  * apartments together (pick 4: the same judgeClaim, server and site). Glitch's: every reopened floor
  * is the live hall itself, clean, its eight doors at their bays (tower-floors.js apartmentTowerLayout,
  * Austin 2026-11-29), whatever its 2012 panorama shows. Opening another tower is one more
@@ -296,7 +297,7 @@ export const QUARTER_TEXT = Object.freeze({
 export const APARTMENT_TEXT = Object.freeze({
   taken: 'Someone else has just claimed that apartment.', // ours
   none: "You don't have an apartment here.", // ours
-  claimed: (label) => `${label} is yours! Its door leads to your home street.`, // ours
+  claimed: (label) => `${label} is yours! Its door leads to your apartment.`, // ours (js/apartment.js)
   claimVerb: 'Claim this apartment', // ours
   claimTip: 'This location is for sale! It is free, one home per player: a Quarter lot or an apartment.', // ours (inc_houses.js:336)
   giveUpVerb: 'Give up this apartment', // ours

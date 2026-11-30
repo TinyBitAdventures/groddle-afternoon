@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4f2edd10';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6f804cf1';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e5583f67';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -147,7 +147,7 @@ import {
 } from './js/legalize-it.js?v=992c6176';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=e588cd7b';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=2367cc87';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=04bdd99c';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -575,8 +575,9 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=aaf8b110';
+} from './js/player-save.js?v=afb2d081';
 import {
+  HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
   HOME_STYLES,
@@ -590,8 +591,8 @@ import {
   imagineHome,
   isHomePlaceTsid,
   setHomeHouse,
-} from './js/homes.js?v=1f0297e3';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=96a89e95';
+} from './js/homes.js?v=0c8200a4';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=ca12e4e4';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -755,7 +756,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=52cc220e';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1af9fac0';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=72313011';
@@ -793,7 +794,7 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=77db05ac';
+} from './js/street-render.js?v=5446f557';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1146,7 +1147,7 @@ import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=d088d29d';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=0f692264';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c9f';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
@@ -1184,7 +1185,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=630a48a2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e8c1da8a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ae22e753';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=6a0cd3c2';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=b9b64ddc';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1192,11 +1193,11 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=187f582f';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=c3ff583d';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=763cde67';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=3f450f48';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=c4b7a098';
 import * as textureUrls from './js/textures.js?v=645f0344';
@@ -16379,7 +16380,7 @@ const engine = {
   /** Stop the timed verb running now (G605: the server refused a revive dose's start). */
   cancelCurrentAction: (opts) => cancelCurrentAction(opts),
   streetExists(tsid) {
-    if (tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID) return homeState.owned === true;
+    if (isHomePlaceTsid(tsid)) return homeState.owned === true;
     return Boolean(resolveIndexTsid(tsid));
   },
   /** Every feature's travel gate (Hell: dead / Naraka / Pooped) for a destination. */
@@ -16578,7 +16579,7 @@ const engine = {
     engine.sceneReturnTo = scene.returnTo?.tsid ? { ...scene.returnTo } : null;
     // Ticket 57: a scene that leads back to the world, not to your home (another player's home
     // entered from yours: its way out is your home's own way back), ends your stay at home.
-    if (homeState.inHome && scene.returnTo?.tsid && scene.returnTo.tsid !== HOME_STREET_TSID && scene.returnTo.tsid !== HOME_INTERIOR_TSID) homeState.inHome = false;
+    if (homeState.inHome && scene.returnTo?.tsid && !isHomePlaceTsid(scene.returnTo.tsid)) homeState.inHome = false;
     currentStreet = {
       tsid: scene.tsid,
       label: scene.label || scene.tsid,
@@ -16622,7 +16623,7 @@ const engine = {
       name.dataset.tsid = scene.tsid;
     }
     // A room entered from home keeps the saved street (home is resumed from homeState at boot).
-    if (scene.returnTo?.tsid && scene.returnTo.tsid !== HOME_STREET_TSID && scene.returnTo.tsid !== HOME_INTERIOR_TSID) savePlayerLocation(scene.returnTo);
+    if (scene.returnTo?.tsid && !isHomePlaceTsid(scene.returnTo.tsid)) savePlayerLocation(scene.returnTo);
     updateHud();
   },
   /**
@@ -16644,7 +16645,7 @@ const engine = {
     if (!parked?.bg || parked.bg.destroyed || !world) return false;
     resumeWorld(parked, spot, { scene: true });
     const back = engine.sceneReturnTo;
-    if (back?.tsid && back.tsid !== HOME_STREET_TSID && back.tsid !== HOME_INTERIOR_TSID) savePlayerLocation(back);
+    if (back?.tsid && !isHomePlaceTsid(back.tsid)) savePlayerLocation(back);
     updateHud();
     return true;
   },
@@ -16728,10 +16729,11 @@ const engine = {
   async enter(tsid, opts = {}) {
     const say = (line) => toast(line, 4000);
     const warn = (err) => console.warn('engine.enter', tsid, err);
-    if (tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID) {
+    if (isHomePlaceTsid(tsid)) {
       const was = { inHome: homeState.inHome, room: homeState.room };
       homeState.inHome = true;
-      homeState.room = tsid === HOME_INTERIOR_TSID ? 'interior' : 'street';
+      // Your apartment is a room of your home as the house is (features/homes-feature.js apartmentScene).
+      homeState.room = tsid === HOME_STREET_TSID ? 'street' : 'interior';
       const load = () => renderHomeScene(homeState.room, { spawnX: opts.spawnX });
       // G249: a feature's own door into a home place (the Tower's) shows the home card.
       const ok = await enterResult(() => (opts.pol ? showLocationTransition({ pol: opts.pol, load }) : load()), { say, warn, label: 'your home' });
@@ -17446,8 +17448,9 @@ function restingStackY(x, y, stack = null) {
  */
 function homeStackPlace() {
   const tsid = String(currentStreetTsid || '');
-  if (homeIsInstanced()) return tsid === HOME_INTERIOR_TSID ? 'room' : 'home-street';
-  const visit = /^MPH_\d+(_IN[12]?|_T\d+)?$/.exec(tsid);
+  if (homeIsInstanced()) return tsid === HOME_STREET_TSID ? 'home-street' : 'room';
+  // An apartment visited (MPH_<id>_APT, js/apartment.js) is a room too.
+  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_APT)?$/.exec(tsid);
   if (!visit) return '';
   return visit[1] ? 'room' : 'home-street';
 }
@@ -17621,7 +17624,7 @@ function dropPackItem(classTsid, requested = 1) {
     { x, y },
     // A script is one to a stack on the ground too (js/tools.js ownStack). In the house (any floor, a Tower
     // floor too) a pile has no stack limit (Austin 2026-11-24; js/world-items.js pileMaxOf).
-    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
+    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
   );
   closePackPopover();
   if (!result.ok) {
@@ -27337,7 +27340,7 @@ function releasePackedIlmenskieJones() {
 
 function homeIsInstanced() {
   return homeState.inHome === true &&
-    [HOME_STREET_TSID, HOME_INTERIOR_TSID].includes(currentStreetTsid);
+    [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID].includes(currentStreetTsid);
 }
 
 function updateHomeChrome() {
@@ -28085,7 +28088,6 @@ function spawnHomeSceneTargets(room) {
 async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   // G1208: a street load still under way stops; the home's scene is the newest.
   streetLoads.begin();
-  const targetTsid = room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
   clearWorldEntities({ keepWindows: opts.inPlace === true });
   if (bgLayer && world) {
     world.removeChild(bgLayer);
@@ -28093,6 +28095,8 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   }
   // The homes feature (js/features/homes-feature.js) builds the scene.
   const homeScene = features.query('homeScene', room, engine);
+  // Your apartment (js/apartment.js) is a room of your home with a scene of its own: the scene names it.
+  const targetTsid = room === 'interior' ? (homeScene?.tsid || HOME_INTERIOR_TSID) : HOME_STREET_TSID;
   WORLD_W = homeScene?.width || 1500;
   GROUND_Y = Number(homeScene?.groundY) || 620;
   bgLayer = homeScene?.background || drawHomeBackground(homeState.style, room);
@@ -28103,7 +28107,7 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   currentStreetTsid = targetTsid;
   currentStreet = {
     tsid: targetTsid,
-    label: room === 'interior' ? 'Your House' : 'Your Home Street',
+    label: homeScene?.label || (room === 'interior' ? 'Your House' : 'Your Home Street'),
     hubId: 'home',
     hubName: 'Homes',
     // #474: the home's own music (its street style's music_file, js/homes.js homeMusicFile).
@@ -28150,7 +28154,7 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   refreshDroppedWorldItems();
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = `${currentStreet.label} · ${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`;
+    name.textContent = `${currentStreet.label} · ${homeScene?.hubName || `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`}`;
     name.dataset.tsid = targetTsid;
   }
   if (app?.canvas) app.canvas.dataset.homeScene = room;
@@ -28235,7 +28239,7 @@ async function showLocationTransition({
  */
 async function arriveInHome(tsid, opts = {}) {
   homeState.inHome = true;
-  homeState.room = tsid === HOME_INTERIOR_TSID ? 'interior' : 'street';
+  homeState.room = tsid === HOME_STREET_TSID ? 'street' : 'interior';
   // #767: saved as the trip starts (the stay at home is in the player state).
   savePlayerState();
   const at = Number.isFinite(opts.spawnX) ? { spawnX: opts.spawnX, arrive: 'exact' } : {};
@@ -28244,7 +28248,7 @@ async function arriveInHome(tsid, opts = {}) {
   return showLocationTransition({
     fromLabel: currentStreet?.label || '',
     fromHub: currentStreet?.hubName || '',
-    toLabel: homeState.room === 'interior' ? 'Your House' : 'Your Home Street',
+    toLabel: homeRoomLabel(homeState.room),
     toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior' },
     load,
@@ -28279,6 +28283,11 @@ function homeTripBlock() {
   return null;
 }
 
+/** The loading card's name for a home room: your apartment's own (homes-feature homeRoomLabel), else Your House / Your Home Street. */
+function homeRoomLabel(room) {
+  return features.query('homeRoomLabel', room, engine) || (room === 'interior' ? 'Your House' : 'Your Home Street');
+}
+
 async function teleportHome({ room = 'street', door = '' } = {}) {
   if (!homeState.owned) {
     openHomePanel();
@@ -28305,13 +28314,18 @@ async function teleportHome({ room = 'street', door = '' } = {}) {
   await showLocationTransition({
     fromLabel: source.label,
     fromHub: source.hubName,
-    toLabel: homeState.room === 'interior' ? 'Your House' : 'Your Home Street',
+    toLabel: homeRoomLabel(homeState.room),
     pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}) },
     toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
-  pushActivity(`Teleported home from ${source.label}.`);
-  toast('Welcome home. Your mailbox is waiting.', 3000);
+  // Your apartment's door (homes-feature): in through it, no trip home and no mailbox there.
+  const apartment = homeState.room === 'interior' ? features.query('homeRoomLabel', 'interior', engine) : null;
+  if (apartment) pushActivity(`You went into ${apartment}.`);
+  else {
+    pushActivity(`Teleported home from ${source.label}.`);
+    toast('Welcome home. Your mailbox is waiting.', 3000);
+  }
   savePlayerState();
   return result;
 }
@@ -28396,6 +28410,8 @@ async function returnFromHome() {
 }
 
 async function returnFromHomeTrip() {
+  // Out of your apartment by its door (homes-feature): back into its hall, no "Back in Ur".
+  const apartment = currentStreetTsid === HOME_APARTMENT_TSID ? currentStreet?.label || '' : '';
   const result = endHomeVisit(homeState);
   if (!result.ok) return false;
   const destination = homeReturnDestination(result.returnLocation);
@@ -28407,8 +28423,11 @@ async function returnFromHomeTrip() {
     spawnY: destination.y,
     quiet: true,
   });
-  pushActivity(`Returned from home to ${currentStreet?.label || destination.label}.`);
-  toast('Back in Ur.', 2200);
+  if (apartment) pushActivity(`You left ${apartment}.`);
+  else {
+    pushActivity(`Returned from home to ${currentStreet?.label || destination.label}.`);
+    toast('Back in Ur.', 2200);
+  }
   savePlayerState();
   savePlayerLocation({ tsid: destination.tsid, x: player?.x, y: player?.y });
   return true;
@@ -36343,7 +36362,7 @@ async function main() {
     // beside it, so the street named and the scene drawn are the same street.
     await streetMove.run(() => enterStreet(startTsid, startOpts));
     if (resumeHomeAtBoot || resumeHomeAt || houseFileBoot?.entered || ['home', 'interior', 'decorate', 'cultivate'].includes(homeDemo)) {
-      if (resumeHomeAt) homeState.room = resumeHomeAt === HOME_INTERIOR_TSID ? 'interior' : 'street';
+      if (resumeHomeAt) homeState.room = resumeHomeAt === HOME_STREET_TSID ? 'street' : 'interior';
       if (!homeState.returnLocation) {
         homeState.returnLocation = {
           tsid: currentStreetTsid,

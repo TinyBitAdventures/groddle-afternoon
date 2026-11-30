@@ -8,7 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9993f5f8';
+import * as kit from '../public/js/quest-rooms/kit.js?v=e96a1a82';
 import * as mod from '../public/js/quest-rooms/juju-camp.js?v=3862ca45';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

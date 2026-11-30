@@ -30,6 +30,7 @@ import { normalizeVisitGnomes } from './garden-gnome.js?v=f89bfc4d';
 import { normalizeVisitIcons } from './giant-icons.js?v=c03b73c1';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=e0d022b3';
 import { housePlace, isHousePlace } from './home-floors.js?v=66f88f7a';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=5879cfde';
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';
@@ -202,6 +203,8 @@ export function homeStreetFor(ownerId, room = 'street', floor = 0) {
   const id = positiveId(ownerId);
   if (!id) return '';
   if (room === 'tower') return `${TOWER_STREET_PREFIX}${id}_${towerFloorOf(floor)}`;
+  // The owner's apartment (js/apartment.js): APT_<id>, a place of the house's (homes.go apartmentOwner).
+  if (room === 'apartment') return `${APARTMENT_STREET_PREFIX}${id}`;
   if (room !== 'interior') return `${HOME_STREET_PREFIX}${id}`;
   const f = houseFloorOf(floor);
   return f ? `${HOUSE_STREET_PREFIX}${id}_${f}` : `${HOUSE_STREET_PREFIX}${id}`;
@@ -241,6 +244,7 @@ export function visitSceneTsid(ownerId, room = 'street', floor = 0) {
   const id = positiveId(ownerId);
   if (!id) return '';
   if (room === 'tower') return `${VISIT_SCENE_PREFIX}${id}_T${towerFloorOf(floor)}`;
+  if (room === 'apartment') return `${VISIT_SCENE_PREFIX}${id}${APARTMENT_SCENE_SUFFIX}`;
   if (room !== 'interior') return `${VISIT_SCENE_PREFIX}${id}`;
   const f = houseFloorOf(floor);
   return `${VISIT_SCENE_PREFIX}${id}_IN${f || ''}`;
@@ -248,8 +252,9 @@ export function visitSceneTsid(ownerId, room = 'street', floor = 0) {
 
 /** { owner, room, floor } a visit scene tsid names (floor 0 on the street and the house's ground floor), or null. */
 export function readVisitScene(tsid) {
-  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d)?$/.exec(String(tsid || ''));
+  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d|_APT)?$/.exec(String(tsid || ''));
   if (!m) return null;
+  if (m[2] === APARTMENT_SCENE_SUFFIX) return { owner: Number(m[1]), room: 'apartment', floor: 0 };
   if (m[2]?.startsWith('_T')) return { owner: Number(m[1]), room: 'tower', floor: Number(m[2].slice(2)) };
   if (m[2]) return { owner: Number(m[1]), room: 'interior', floor: Number(m[2].slice(3)) || 0 };
   return { owner: Number(m[1]), room: 'street', floor: 0 };
@@ -269,6 +274,8 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
   if (!scene?.owner) return null;
   const at = Number.isFinite(Number(x)) && x !== null ? Math.round(Number(x)) : null;
   if (scene.room === 'interior') return through ? null : { owner: scene.owner, room: 'street', floor: 0, at: null, door: true };
+  // An apartment's outside is its hall, the street the visit came from: nothing is asked again.
+  if (scene.room === 'apartment') return null;
   if (scene.room === 'tower') return { owner: scene.owner, room: 'tower', floor: Number(scene.floor) || 0, at, door: false };
   return { owner: scene.owner, room: 'street', floor: 0, at, door: false };
 }
@@ -279,9 +286,11 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
  * they are there. A Tower floor is TOWER_<id>_<floor> for its owner and its
  * visitors alike (MPVISIT), and so is an upper house floor, HOUSE_<id>_<floor> (G1249; R5, G1313).
  */
-export function sharedHomeStreet({ visit = null, me = 0, inHome = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0 } = {}) {
+export function sharedHomeStreet({ visit = null, me = 0, inHome = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false } = {}) {
   if (visit?.owner) return homeStreetFor(visit.owner, visit.room, visit.floor);
   if (!inHome || !positiveId(me)) return '';
+  // Your own apartment (js/apartment.js): APT_<id>, shared with those you let in.
+  if (apartment) return homeStreetFor(me, 'apartment');
   if (Number.isInteger(ownTowerFloor) && ownTowerFloor >= 0) return homeStreetFor(me, 'tower', ownTowerFloor);
   // G1249: an upper house floor is a street of its own, shared as the ground floor is (R5, G1313).
   if (Number(houseFloor) > 0) return houseFloorStreet(me, Number(houseFloor));

@@ -16,7 +16,7 @@ import {
   homeStayAfterArrival,
   imagineHome,
   isHomePlaceTsid,
-} from '../public/js/homes.js?v=1f0297e3';
+} from '../public/js/homes.js?v=0c8200a4';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -51,7 +51,8 @@ describe('67: the stay at home follows where you are', () => {
     assert.match(body('async function streetTripTo(', '\n}\n'), /^async function streetTripTo\(tsid, opts = \{\}\) \{\s*\/\/[^\n]*\n\s*if \(isHomePlaceTsid\(tsid\) && homeState\.owned\) return arriveInHome\(tsid, opts\);/);
     assert.match(body('async function enterStreet(', '\n}\n'), /^async function enterStreet\(tsid, opts = \{\}\) \{\s*\/\/[^\n]*\n\s*if \(isHomePlaceTsid\(tsid\) && homeState\.owned\) return arriveInHome\(tsid, \{ \.\.\.opts, useTransition: false \}\);/);
     const arrive = body('async function arriveInHome(', '\n}\n');
-    assert.match(arrive, /homeState\.inHome = true;\s*homeState\.room = tsid === HOME_INTERIOR_TSID \? 'interior' : 'street';/);
+    // The house or your apartment (js/apartment.js) is the interior; only the home street is the street.
+    assert.match(arrive, /homeState\.inHome = true;\s*homeState\.room = tsid === HOME_STREET_TSID \? 'street' : 'interior';/);
     assert.match(arrive, /\{ spawnX: opts\.spawnX, arrive: 'exact' \}/);
     assert.match(arrive, /showLocationTransition\(\{/);
   });
@@ -93,6 +94,6 @@ describe('67: the stay at home follows where you are', () => {
     // A community map or draft play never resumes in the house (tests/map-visit-home.test.js).
     assert.match(game, /const resumeHomeAt = homeState\.owned && !resumeHomeAtBoot && !draftStart\?\.tsid && isHomePlaceTsid\(bootHomeTsid\) \? bootHomeTsid : null;/);
     // G1285: a house file just laid in (houseFileBoot) enters the house too; a reload still resumes where you were.
-    assert.match(game, /if \(resumeHomeAtBoot \|\| resumeHomeAt \|\| houseFileBoot\?\.entered \|\| \['home', 'interior', 'decorate', 'cultivate'\]\.includes\(homeDemo\)\) \{\s*if \(resumeHomeAt\) homeState\.room = resumeHomeAt === HOME_INTERIOR_TSID \? 'interior' : 'street';/);
+    assert.match(game, /if \(resumeHomeAtBoot \|\| resumeHomeAt \|\| houseFileBoot\?\.entered \|\| \['home', 'interior', 'decorate', 'cultivate'\]\.includes\(homeDemo\)\) \{\s*if \(resumeHomeAt\) homeState\.room = resumeHomeAt === HOME_STREET_TSID \? 'street' : 'interior';/);
   });
 });

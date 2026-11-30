@@ -5,7 +5,7 @@
  * Villa's 2011 picture), numbered y10..y40, y60..y90 (groups/quarter.js generate_pol_label 'apartment'
  * "y## <Name>" with the hall's tens markers), drawn as Tiny Speck's door_asset_apartment_pol with its
  * For Sale plaque and its number in its own digits; claimed free, one home across lots and apartments
- * (inc_pols.js pols_canBuy has_other); the door leads to the owner's home street; the lift plays
+ * (inc_pols.js pols_canBuy has_other); the door opens the apartment itself (tests/apartment-interior.test.js); the lift plays
  * ELEVATOR_MUSIC and notes how many doors a floor has for sale.
  *
  * Run: node --test tests/apartments.test.js
@@ -29,13 +29,13 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=04d2ab53';
+} from '../public/js/quarter.js?v=57be1d36';
 import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=b557c9ec';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { polCardTitle } from '../public/js/screen-fx.js?v=6cd54eb2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=656a88a4';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=1ce3ef84';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=bc18d849';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=4aeb04e5';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -262,7 +262,7 @@ after(() => { globalThis.PIXI = savedPixi; });
 beforeEach(() => _resetQuarter());
 
 describe('claiming an apartment (solo)', () => {
-  it('every door For Sale; "Claim this apartment" hides its plaque and its door leads home, named on the card', () => {
+  it('every door For Sale; "Claim this apartment" hides its plaque and its door opens the apartment, named on the card', () => {
     const engine = fakeEngine(GT2);
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(engine.street, engine);
@@ -280,14 +280,14 @@ describe('claiming an apartment (solo)', () => {
     assert.deepEqual(verbs.map((v) => [v.id, v.label, v.enabled]), [['quarter_claim', 'Claim this apartment', true]]);
     quarterFeature.runVerb(t, 'quarter_claim', engine);
     assert.deepEqual(_quarterState().slice, { street: GT2, lot: 240 });
-    assert.equal(engine.log.toasts.at(-1), '240 Gregarious Towers is yours! Its door leads to your home street.');
+    assert.equal(engine.log.toasts.at(-1), '240 Gregarious Towers is yours! Its door leads to your apartment.');
     assert.equal(engine.decoViews.get('apt_sale_240').visible, false, 'its For Sale plaque is gone');
     assert.equal(engine.decoViews.get('apt_sale_230').visible, true, 'its neighbours stay For Sale');
     const mine = target(engine, 240);
     assert.equal(mine.subtitle, 'Owned by Ur');
-    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), [QUARTER_TEXT.homeVerb, 'Give up this apartment']);
-    quarterFeature.runVerb(mine, 'quarter_visit', engine);
-    assert.deepEqual(engine.log.home, [['teleport', { door: '240 Gregarious Towers' }]]);
+    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), ['Enter your apartment', 'Give up this apartment']);
+    quarterFeature.runVerb(mine, 'quarter_apt_enter', engine);
+    assert.deepEqual(engine.log.home, [['teleport-inside', { door: '240 Gregarious Towers' }]]);
     // A second door is refused: one home.
     const other = quarterFeature.verbsFor(target(engine, 260), engine)[0];
     assert.equal(other.enabled, false);
@@ -320,14 +320,15 @@ describe('claiming an apartment (solo)', () => {
 });
 
 describe('a visitor at an owned apartment door (online)', () => {
-  it('sees the owner\'s name, no plaque, and Visit Home Street, named on the card', async () => {
+  it('sees the owner\'s name, no plaque, and the house door\'s verbs into the apartment, named on the card', async () => {
     const engine = fakeEngine(GT2, { mode: 'multiplayer' });
     globalThis.GRODDLE_MP_BOOT = { player: { id: 9 }, nonce: '' };
     globalThis.document = globalThis.document || { baseURI: 'https://groddle.localhost/play/online/' };
     const client = { me: { id: 9 }, on: () => () => {}, send: () => true };
     engine.query = (hook, ...args) => {
       if (hook === 'realtimeClient') return client;
-      if (hook === 'visitHome') { engine.log.visits.push(args); return true; }
+      if (hook === 'apartmentDoorVerbs') return [{ id: 'knock', label: 'Knock on the door', tooltip: '', enabled: true, reason: '' }];
+      if (hook === 'visitApartment') { engine.log.visits.push(args); return true; }
       return null;
     };
     const fetchSaved = globalThis.fetch;
@@ -340,8 +341,8 @@ describe('a visitor at an owned apartment door (online)', () => {
       assert.equal(t.subtitle, 'Owned by Ada');
       assert.equal(engine.decoViews.get('apt_sale_240').visible, false);
       const verbs = quarterFeature.verbsFor(t, engine);
-      assert.deepEqual(verbs.map((v) => v.label), ['Visit Home Street']);
-      quarterFeature.runVerb(t, 'quarter_visit', engine);
+      assert.deepEqual(verbs.map((v) => v.label), ['Knock on the door']);
+      quarterFeature.runVerb(t, verbs[0].id, engine);
       assert.equal(engine.log.visits.length, 1);
       assert.equal(engine.log.visits[0][0], 7);
       assert.deepEqual(engine.log.visits[0][3], { door: '240 Gregarious Towers' });

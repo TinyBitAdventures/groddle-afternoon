@@ -11,8 +11,8 @@ import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=38aa44e4';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=3205fe83';
 import { listTextures } from '../public/js/home-decor.js?v=b48641b8';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=60fb9014';
-import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=1f0297e3';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=c2df393b';
+import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=0c8200a4';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -173,7 +173,8 @@ describe('57: a visit to a friend\'s home from yours ends your stay at home', ()
   });
 
   it('a scene that leads back to the world clears it; one that leads home keeps it', () => {
-    assert.match(game, /if \(homeState\.inHome && scene\.returnTo\?\.tsid && scene\.returnTo\.tsid !== HOME_STREET_TSID && scene\.returnTo\.tsid !== HOME_INTERIOR_TSID\) homeState\.inHome = false;/);
+    // isHomePlaceTsid: the home street, the house, or your apartment (js/apartment.js).
+    assert.match(game, /if \(homeState\.inHome && scene\.returnTo\?\.tsid && !isHomePlaceTsid\(scene\.returnTo\.tsid\)\) homeState\.inHome = false;/);
   });
 
   it('any trip to a world street clears it, from a scene too', () => {

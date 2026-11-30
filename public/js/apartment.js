@@ -1,0 +1,114 @@
+/**
+ * The apartment behind a claimed apartment door (Austin 2026-11-30: "I claimed an apartment however
+ * when I go into it, it takes me to my street? I don't think this is the proper flow or how it worked
+ * in Glitch."). Pure: the room's geometry, its words, and where the game keeps it. The research is
+ * research/apartments-2026-11-30.md; features/homes-feature.js draws it (apartmentScene, and
+ * visitorHomeScene 'apartment' for a visitor), features/quarter-feature.js opens the door,
+ * features/neighbours-mp-feature.js lets a visitor in.
+ *
+ * What Glitch had (GameServerJS, CC0):
+ * - A tower apartment was a place of its own: inc_data_pols_prod.js uid apt01 "Apartment 1"
+ *   (door_asset_apartment_pol, 1,500 currants), its interior the template "Apt Suite"
+ *   (LCR13BOJ0PK1E46), entered from the 8-unit hall (Apt Hallway - 8 Unit, LCR10BHEGRK1HV4).
+ * - The owner walked straight in through the door; a visitor needed a key or a knock the owner
+ *   answered (inc_houses.js 434-489, inc_pols.js pols_canEnter 461-532), the house's rules.
+ * - Inside (the 2011 render research/wayback/raw/street-images/june-2010-pols/
+ *   LCR13BOJ0PK1E46_main_1304980882.jpg, reference only): one plaster room in a timber frame with a
+ *   stone floor, a bulb on a wire and a light switch, and an open balcony with a log railing and a
+ *   dirt bed looking out on mountains and pines; the way back to the hall a narrow door at the
+ *   room's right. No windows. No yard, no expansions, no floors, no mailbox inside.
+ * - The whole backdrop is one CC0 deco, apartment_room (bldg_int_apt.swf, its stage 1656.9 x
+ *   726.75), drawn here at its stage size. The template's geometry is lost (register G144).
+ *
+ * The remake's own (inventions: apartment-interior):
+ * - Furniture and storage as in a house room (Austin 2026-11-30): Glitch's apartments had no
+ *   Decorate (location.js 2699-2707 turns it on for new-style homes only). The art paints its own
+ *   walls and floor, so Decorate here has the Pack and Furniture tabs, not the swatch tabs.
+ * - Where the walk line lies in the art (the room's floor 60% of its depth from the back wall, as a
+ *   house room's), the exit door's place (the render's right-hand door, door_asset_apartment_room_
+ *   interior, CC0), and the sky, mountain and pines behind the balcony (Tiny Speck's own pieces,
+ *   as the render shows them) are guessed.
+ * - The room's furniture is the player's own, whichever apartment door they hold; the furniture
+ *   storage is the house's, as a Tower floor's is.
+ */
+
+/** The scene the game builds for your own apartment (game.js renderHomeScene; js/homes.js). */
+import { HOME_APARTMENT_TSID } from './homes.js?v=0c8200a4';
+
+export const APARTMENT_TSID = HOME_APARTMENT_TSID;
+
+/**
+ * The room. World px: the art's top-left at (0, artTop); the floor's walk line at the room's 620
+ * (home-decor.js INTERIOR.floorY) is the art's y 555, 60% down the floor from the back wall's foot
+ * (466) to its front edge (614), as a house room's walk line is (65 of 108). The back wall runs from
+ * x 753 to 1499 in the art: five 150 px segments, so the room (seven segments, its two end walls
+ * the thick left wall and the right side wall) starts at x0 600 and furniture stands from 750 to
+ * 1500 (home-decor.js placementRoom), on the art's back wall.
+ */
+export const APARTMENT = Object.freeze({
+  art: 'apartment_room',
+  artW: 1657,
+  artH: 727,
+  artTop: 65,
+  width: 1657,
+  height: 65 + 727,
+  x0: 600,
+  wallSegments: 7,
+  /** How far you walk: the balcony's railing end at the left, the side wall's foot at the right. */
+  walkLeft: 40,
+  walkRight: 1592,
+  /** The way back to the hall: the render's narrow door in the right side wall (guessed place). */
+  door: Object.freeze({ sprite: 'door_asset_apartment_room_interior', x: 1590, y: 655, w: 86, h: 257 }),
+  /** Where you stand coming in: beside that door. */
+  arriveX: 1520,
+  /** Behind the balcony: the 2011 render's sky, a far mountain and the pines (guessed pieces). */
+  sky: Object.freeze({ top: 0xa9d8f0, bottom: 0xd8eef6, x0: -700, x1: 700, y0: -500, y1: 700 }),
+  mountain: Object.freeze({ sprite: 'blur_mountain_01', x: 280, y: 472, w: 900, h: 400, color: 0xa4b6c7 }),
+  pines: Object.freeze([
+    Object.freeze({ sprite: 'forestShape_pine', x: 140, y: 470, w: 420, h: 142 }),
+    Object.freeze({ sprite: 'forestShape_pine', x: 470, y: 476, w: 420, h: 142 }),
+  ]),
+});
+
+/** The seed of an apartment's decor (home-decor.js): a house room seven segments wide, no starter kit of its own. */
+export function apartmentDecorSeed() {
+  return { layout: 'house', wallSegments: APARTMENT.wallSegments, starterKit: true };
+}
+
+/** The words (ours: Glitch's door had no menu, you walked through it, TSFrontController.as 3600-3607). */
+export const APARTMENT_ROOM_TEXT = Object.freeze({
+  enterVerb: 'Enter your apartment',
+  enterTip: (label) => `Into ${label}`,
+  doorLabel: 'Door',
+  leaveVerb: 'Leave',
+  leaveTip: (hall) => `Back to ${hall}`,
+  /** The nameplate and the loading card when no apartment name is known. */
+  fallbackLabel: 'Your Apartment',
+  visitLabel: (name) => `${name}'s Apartment`,
+  /** A visitor's door: the house door's verbs (neighbours-mp.js doorVerbs), into the apartment. */
+  visitTip: (name) => `Into ${name ? `${name}'s` : 'their'} apartment`,
+  /** Decorate's note in the apartment: the art paints its own walls and floor. */
+  decorateNote: 'The walls and floor are the apartment\'s own: set out your furniture.',
+});
+
+/**
+ * Where you are in your apartment as the save keeps it: { street, lot, label, hall } (the floor's
+ * tsid, the door's number, its name "240 Gregarious Towers" and the hall's "Gregarious Towers,
+ * floor 2"), or null for anything that is not one.
+ */
+export function normalizeApartmentAt(row) {
+  if (!row || typeof row !== 'object') return null;
+  const street = typeof row.street === 'string' && /^[A-Z0-9]{1,24}$/.test(row.street) ? row.street : '';
+  const lot = Math.floor(Number(row.lot));
+  if (!street || !Number.isInteger(lot) || lot <= 0 || lot > 99999) return null;
+  const clean = (s, n = 80) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f]/g, '').slice(0, n) : '');
+  return { street, lot, label: clean(row.label) || `${lot}`, hall: clean(row.hall) };
+}
+
+/**
+ * Where a visitor's apartment lands (realtime and visit scene names, js/neighbours-mp.js): the owner's
+ * apartment is APT_<owner> on the realtime server, a place of the house's (homes.go apartmentOwner),
+ * and MPH_<owner>_APT as the scene a visitor stands in.
+ */
+export const APARTMENT_STREET_PREFIX = 'APT_';
+export const APARTMENT_SCENE_SUFFIX = '_APT';

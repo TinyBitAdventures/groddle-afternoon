@@ -45,7 +45,7 @@ import {
 } from '../public/js/conversations.js?v=8b5536cc';
 import { assignQuest, completeQuest, questDoneAt } from '../public/js/quests.js?v=054956be';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=aaf8b110';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=afb2d081';
 import { SPIRIT_CONVERSATIONS, TALK_CLASSES, TALK_ORDER, UNBUILT_GATES, canOffer as spiritCanOffer, offerNext } from '../public/js/street-spirit-talks.js?v=080cb1a2';
 import { GIANT_ICON_DATA } from '../public/js/giant-icons-data.js?v=5026b09c';
 import { buildConversations } from '../tools/build-conversations.mjs';
@@ -386,7 +386,7 @@ test.describe('the Street Spirits’ saved ledger moves onto the record', () => 
   });
 
   test('the spirit feature hands over an old slice once and saves a marker', async () => {
-    const { streetSpiritsFeature } = await import('../public/js/features/street-spirits-feature.js?v=6f2bf2ab');
+    const { streetSpiritsFeature } = await import('../public/js/features/street-spirits-feature.js?v=c3be391a');
     resetConversationRecord();
     streetSpiritsFeature.restore(OLD);
     assert.equal(hasCompleted(conversationRecord(), 'when_down_was_up_1'), true);

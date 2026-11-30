@@ -238,12 +238,12 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=8f265f68';
+import { projectApi } from './street-jobs-feature.js?v=dfaf3fda';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=db8becd5';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=9a4d76b4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=e62725c2';
-import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=0f692264';
+import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=dcfc36a1';
 import { patchesFeature, plotStill } from './patches-feature.js?v=aaba94e2';
@@ -269,7 +269,7 @@ import {
 } from '../home-styles.js?v=ec5d2f69';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a67514c8';
-import { oneArmSignpost } from '../street-render.js?v=77db05ac';
+import { oneArmSignpost } from '../street-render.js?v=5446f557';
 import { ROCK_CATALOG } from '../mining.js?v=7ecaa572';
 import {
   HOUSE_SIGN,
@@ -288,7 +288,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=96a89e95';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=ca12e4e4';
 import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
@@ -337,6 +337,7 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=50b874c6';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=f65b8244';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, normalizeApartmentAt } from '../apartment.js?v=5879cfde';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -668,6 +669,18 @@ let houseDecor = createHomeDecorState();
 let towerDecor = [];
 /** The house's floors above the ground floor and their Doors (js/home-floors.js). */
 let floors = createFloorsState();
+/**
+ * Your apartment's furniture (js/apartment.js): a room of its own, made on the first visit, its
+ * furniture storage the house's (as a Tower floor's). Null until then.
+ */
+let aptDecor = null;
+/** Where you are in your apartment, or going into it ({ street, lot, label, hall }: js/apartment.js), else null. */
+let aptAt = null;
+/**
+ * The apartment has been on screen since the game loaded: leaving home then ends it. A game loading
+ * into a stay in the apartment first loads a world street under it (game.js boot), which must not.
+ */
+let aptLive = false;
 /** Where to stand after a Door between floors: room x, used once. */
 let floorArrivalX = null;
 /**
@@ -744,14 +757,19 @@ let rockSubtitleAt = 0;
 // G226: the home street's house x the street's stacks and piles were saved against.
 let savedStreetHouseX = null;
 
-/** The house itself (not a Tower floor): its back yard is left of it. */
+/** The house itself (not a Tower floor, not your apartment): its back yard is left of it. */
 function inHouse() {
-  return scene?.room === 'interior' && scene.tower == null && !scene.houseFloor;
+  return scene?.room === 'interior' && scene.tower == null && !scene.houseFloor && !scene.apartment;
 }
 
-/** The house floor shown now: 0 the ground floor, null on a Tower floor or outside. */
+/** Your apartment (js/apartment.js), shown now. */
+function inApartment() {
+  return scene?.room === 'interior' && scene.apartment === true;
+}
+
+/** The house floor shown now: 0 the ground floor, null on a Tower floor, in your apartment or outside. */
 function houseFloorHere() {
-  if (scene?.room !== 'interior' || scene.tower != null) return null;
+  if (scene?.room !== 'interior' || scene.tower != null || scene.apartment) return null;
   return scene.houseFloor || 0;
 }
 
@@ -897,6 +915,16 @@ function houseFloorDecor(index) {
   slice.wallSegments = houseDecor.wallSegments;
   slice.layout = 'house';
   return slice;
+}
+
+/** Your apartment's decor (js/apartment.js), made the first time: the house's furniture storage, its fixed width. */
+function apartmentDecor() {
+  if (!aptDecor) aptDecor = createHomeDecorState(apartmentDecorSeed());
+  aptDecor.storage = houseDecor.storage;
+  aptDecor.styles = houseDecor.styles ||= {};
+  aptDecor.wallSegments = APARTMENT.wallSegments;
+  aptDecor.layout = 'house';
+  return aptDecor;
 }
 
 /** Bridge the Tower feature uses onto the cultivation state (it never imports this file). */
@@ -4884,8 +4912,18 @@ function renderBar(engine) {
 /** The tray tabs while decorating (PackTabberUI: Inventory, Furniture, Walls, Floors, Ceilings). */
 const DECOR_TABS = Object.freeze([['pack', 'Pack'], ['furniture', 'Furniture'], ['wall', 'Walls'], ['floor', 'Floors'], ['ceiling', 'Ceilings']]);
 
+/**
+ * The tabs here: your apartment (js/apartment.js) has the Pack and Furniture only, its art painting its
+ * own walls, floor and ceiling (ours: Glitch's apartments had no Decorate at all).
+ */
+function decorTabs() {
+  return inApartment() ? DECOR_TABS.filter(([id]) => id === 'pack' || id === 'furniture') : DECOR_TABS;
+}
+
 /** The banner's buttons while decorating: DecorateToolbarUI Expand / Un-expand, the Tower's floors, the store. */
 function decorateBannerActions(engine) {
+  // Your apartment: no Expand (its size is its art's), no floors.
+  if (inApartment()) return [];
   if (inTower()) {
     const state = towerApi.state();
     const costs = towerApi.expandCosts();
@@ -4955,12 +4993,13 @@ function towerAddFloorNote() {
 }
 
 function decorateModel(engine) {
-  const tabId = DECOR_TABS.some(([id]) => id === tab) ? tab : 'furniture';
+  const tabs = decorTabs();
+  const tabId = tabs.some(([id]) => id === tab) ? tab : 'furniture';
   const model = {
     mode: 'decorate',
     title: BUILDER_TEXT.decorateTitle,
     // The Pack tab's hint line says how things go down and come back up (Austin 2026-11-01).
-    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : BUILDER_TEXT.decorateHint,
+    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : inApartment() ? APARTMENT_ROOM_TEXT.decorateNote : BUILDER_TEXT.decorateHint,
     closeLabel: 'Leave Decoration Mode',
     onClose: () => setMode(engine, null),
     bannerActions: decorateBannerActions(engine),
@@ -4969,7 +5008,7 @@ function decorateModel(engine) {
     bannerNote: towerAddFloorNote(),
     bannerNoteClass: 'hb-skin-classic',
     // The Pack tab's tooltip says what it is for, as its footer does.
-    tabs: DECOR_TABS.map(([id, label]) => ({ id, label, title: id === 'pack' ? BUILDER_TEXT.packNote : '' })),
+    tabs: tabs.map(([id, label]) => ({ id, label, title: id === 'pack' ? BUILDER_TEXT.packNote : '' })),
     tab: tabId,
     tabsLabel: 'Decorate with',
     onTab: (id) => {
@@ -5005,7 +5044,8 @@ function decorateModel(engine) {
 /** The furniture bag: every piece you can place (storage, then the pack), its filter row and counts. */
 function furnitureTray(engine) {
   // #782: a Tower floor's tray leaves the House Radio out (it stands in the house only).
-  const list = listPlaceable(decor, engine.inv).filter((row) => !(inTower() && row.classTsid === HOUSE_RADIO_CLASS));
+  // Your apartment: no Door (it builds a house floor) and no House Radio (it plays in the house).
+  const list = listPlaceable(decor, engine.inv).filter((row) => !((inTower() || inApartment()) && row.classTsid === HOUSE_RADIO_CLASS) && !(inApartment() && row.classTsid === DOOR_CLASS));
   const filters = trayFilters(list);
   if (!filters.some((f) => f.id === trayFilter)) trayFilter = 'all';
   const rows = filterTiles(list, trayFilter);
@@ -5846,6 +5886,8 @@ function boxToFloor(engine, id) {
 }
 
 function expandHouse(engine) {
+  // Your apartment (js/apartment.js) is the size its art is: Glitch's apartments had no expansions.
+  if (inApartment()) return { ok: false, reason: 'apartment' };
   const result = inTower() ? expandInterior(decor, engine.inv) : expandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || 'You cannot expand right now.');
@@ -5873,7 +5915,7 @@ function expandHouse(engine) {
  */
 function openHouseExpandDialog(engine, kind = 'house') {
   // #789: in a Tower, Classic's Add floor opens the dialog's TYPE_FLOOR (towerFloorView); Expand is the house's.
-  if (!ensureUi(engine) || (kind === 'tower') !== inTower()) return false;
+  if (!ensureUi(engine) || (kind === 'tower') !== inTower() || inApartment()) return false;
   expandKind = kind;
   if (!ui.expand) {
     ui.expand = el('section', { class: 'hb-pop hb-expand', id: 'homes-expand', hidden: true, role: 'dialog', 'aria-labelledby': 'homes-expand-title' });
@@ -6056,6 +6098,7 @@ function shiftUnexpandedStacks(engine, edge) {
 
 /** DecorateToolbarUI Un-expand -> HouseExpandDialog -> its confirm dialog -> houses_unexpand. */
 function confirmUnexpand(engine) {
+  if (inApartment()) return { ok: false, reason: 'apartment' };
   const quote = inTower() ? quoteInteriorUnexpand(decor) : quoteHouseUnexpand(floors, houseDecor);
   if (!quote.ok) {
     engine.toast(quote.msg, 2400);
@@ -6076,6 +6119,7 @@ function confirmUnexpand(engine) {
 }
 
 function unexpandHouse(engine) {
+  if (inApartment()) return { ok: false, reason: 'apartment' };
   const result = inTower() ? unexpandInterior(decor, engine.inv) : unexpandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || UNEXPAND_TEXT.min);
@@ -8426,8 +8470,9 @@ function keepInsideWalls(engine) {
       p.vx = 0;
     }
   }
-  const lo = room.leftOpen ? 12 : x0 + room.innerLeft + 12;
-  const hi = x0 + room.innerRight - 12;
+  // Your apartment (js/apartment.js): its balcony's end to its side wall's foot (room x).
+  const lo = Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
+  const hi = Number.isFinite(room.walkRight) ? x0 + room.walkRight : x0 + room.innerRight - 12;
   if (p.x < lo) {
     p.x = lo;
     if (p.vx < 0) p.vx = 0;
@@ -8984,6 +9029,8 @@ export function visitorHomeState(view = {}) {
     // R5 (G1313): the upper floors and the Doors joining them (Neighbours::homesSlice floors), as the
     // owner's own house reads them; none for a viewer the site keeps outside (forVisitor).
     floors: visitorFloors(slice.floors, slice.decor),
+    // The owner's apartment (js/apartment.js; Neighbours::homesSlice `apartment`), for one let in.
+    apartment: normalizeHomeDecorState({ ...(slice.apartment && typeof slice.apartment === 'object' ? slice.apartment : {}), ...apartmentDecorSeed() }),
     cult: normalizeCultivationState(slice.cult || {}),
     backCult: createBackYardState(slice.backYard || {}),
     streetStyle: STREET_STYLE_BY_KEY[slice.streetStyle]?.built ? slice.streetStyle : null,
@@ -9187,6 +9234,37 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
   const shim = Object.create(engine, {
     homeContext: { value: () => ({ inHome: false, room, owned: true, style: v.style, house: v.house, returnLabel: opts.returnLabel || '', unread: 0 }) },
   });
+  if (room === 'apartment') {
+    // The owner's apartment (js/apartment.js), as they keep it: display only, its door back to the hall.
+    return withOwnersHome({ ...v, decor: v.apartment }, () => {
+      const A = APARTMENT;
+      const background = apartmentBackground(shim, v.apartment);
+      const furniture = renderOrder(v.apartment).map((item) => ({ ...item }));
+      return {
+        width: A.width,
+        height: background.worldH,
+        groundY: GROUND_Y,
+        background,
+        platforms: background.platformsScreen,
+        spawnX: A.arriveX,
+        floor: 0,
+        populate(eng) {
+          const { PIXI } = eng;
+          const layers = addFurnitureLayers(eng, A.x0);
+          const pieces = [];
+          furniture.forEach((item, i) => {
+            const box = furnitureView(PIXI, item);
+            box.zIndex = i;
+            furnitureHolder(layers, item).addChild(box);
+            pieces.push({ item, box });
+          });
+          const exit = apartmentDoorSprite(eng);
+          eng.entityLayer.addChild(exit);
+          return { exit, gardens: [], pieces, roomX: A.x0 };
+        },
+      };
+    });
+  }
   if (room === 'tower') {
     // MPVISIT: a floor of the owner's Tower (towerFloorScene, read-only: furniture_base's verbs are the owner's).
     // G795: the floor under construction too, with its Workbench (items/tower_expander.js: anyone may help build).
@@ -9460,6 +9538,189 @@ function houseFloorScene(engine, index) {
       afterEnter(engine);
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Your apartment (js/apartment.js; Austin 2026-11-30)
+// ---------------------------------------------------------------------------
+
+/**
+ * The apartment's backdrop, for you or a visitor (js/apartment.js APARTMENT): behind the balcony the
+ * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny Speck's
+ * apartment_room, the whole Apt Suite at its stage size. Its lines: the walk line across the whole
+ * place, the ceiling over the room (shellLines), and `state`'s furniture plats in room x (from x0).
+ * `room` is the house room the decor's geometry is laid out in (roomPieces), never drawn: the art
+ * paints the apartment's own walls and floor, and keeps `walkLeft` / `walkRight` (keepInsideWalls).
+ */
+function apartmentBackground(engine, state) {
+  const { PIXI } = engine;
+  const A = APARTMENT;
+  const root = new PIXI.Container();
+  root.sortableChildren = true;
+  const back = new PIXI.Container();
+  back.zIndex = -10;
+  const sky = new PIXI.Graphics();
+  sky.rect(A.sky.x0, A.sky.y0, A.sky.x1 - A.sky.x0, A.sky.y1 - A.sky.y0).fill(A.sky.top);
+  // A paler band toward the horizon, as the render's sky lightens over the hills.
+  sky.rect(A.sky.x0, A.mountain.y - 260, A.sky.x1 - A.sky.x0, A.sky.y1 - (A.mountain.y - 260)).fill({ color: A.sky.bottom, alpha: 0.55 });
+  back.addChild(sky);
+  // blur_mountain_01 is a black silhouette the streets recolour (their layer matrix); here one small
+  // matrix makes it the render's blue-grey mountain (its alpha kept; offsets in 0..1, as street-render.js).
+  const M = A.mountain;
+  const hill = decoSprite(PIXI, { s: M.sprite, w: M.w, h: M.h, scale: 1 }, M.x, M.y);
+  if (PIXI.ColorMatrixFilter) {
+    const f = new PIXI.ColorMatrixFilter();
+    const c = (shift) => ((M.color >> shift) & 0xff) / 255;
+    f.matrix = [0, 0, 0, 0, c(16), 0, 0, 0, 0, c(8), 0, 0, 0, 0, c(0), 0, 0, 0, 1, 0];
+    hill.filters = [f];
+  }
+  back.addChild(hill);
+  for (const P of A.pines) back.addChild(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y));
+  // Past the art: the tower's own timber dark over the room (the floor above), at its right and under it.
+  const outside = new PIXI.Graphics();
+  outside.rect(A.x0, A.sky.y0, A.width + 700 - A.x0, A.artTop + 2 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
+  outside.rect(A.width - 2, A.sky.y0, 700, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
+  outside.rect(A.sky.x0, A.height - 2, A.width + 700 - A.sky.x0, 400).fill(0x6e6c69);
+  back.addChild(outside);
+  root.addChild(back);
+  const art = new PIXI.Sprite(textureFromUrl(decoUrl(A.art)));
+  const fit = () => {
+    if (art.destroyed) return;
+    art.width = A.artW;
+    art.height = A.artH;
+  };
+  fit();
+  if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, fit);
+  art.x = 0;
+  art.y = A.artTop;
+  art.zIndex = 0;
+  art.label = 'apartment-room';
+  root.addChild(art);
+  // The marks Decorate draws (drawStampMarks) and an empty shell, where a house room has its pieces.
+  const house = new PIXI.Container();
+  house.x = A.x0;
+  house.zIndex = 1;
+  const shell = new PIXI.Container();
+  const marks = new PIXI.Graphics();
+  house.addChild(shell, marks);
+  root.addChild(house);
+  const room = { ...roomPieces(state, { floorY: INTERIOR.floorY }), walkLeft: A.walkLeft - A.x0, walkRight: A.walkRight - A.x0, apartment: true };
+  room.pieces = [];
+  root.room = room;
+  root.shell = shell;
+  root.marks = marks;
+  root.house = house;
+  root.houseX = A.x0;
+  root.homePlace = 'room';
+  root.skyTop = HOME_OUTSIDE_SKY;
+  root.worldH = A.height;
+  root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
+  root.platformsScreen = [
+    { id: 'home-floor', x1: 0, y1: GROUND_Y, x2: A.width, y2: GROUND_Y, pc_perm: -1 },
+    ...shellLines({ ceilingY: INTERIOR.ceilingY }, A.x0, A.width),
+    ...furniturePlatforms(state, A.x0),
+  ];
+  root.barriers = [];
+  root.redraw = () => true;
+  root.apartment = true;
+  return root;
+}
+
+/** The apartment's door back to the hall (js/apartment.js APARTMENT.door), a sprite at its place. */
+function apartmentDoorSprite(engine) {
+  const { PIXI } = engine;
+  const D = APARTMENT.door;
+  const door = new PIXI.Sprite(textureFromUrl(decoUrl(D.sprite)));
+  anchorBottomCentre(door, 'deco');
+  door.width = D.w;
+  door.height = D.h;
+  const tex = door.texture;
+  if (tex?.source && !isLoaded(tex.source)) {
+    onLoaded(tex.source, () => {
+      if (door.destroyed) return;
+      door.width = D.w;
+      door.height = D.h;
+    });
+  }
+  door.x = D.x;
+  door.y = D.y;
+  door.zIndex = 8;
+  door.label = 'apartment-door';
+  return door;
+}
+
+/**
+ * Your apartment (js/apartment.js): the room behind your apartment door, its furniture yours (the
+ * house's storage), Decorate as in a house room (its furniture, not its swatches: the art paints its
+ * walls and floor), no back yard, no Cultivate; its door back to the hall you came from (Leave: the
+ * home's way back, homeState.returnLocation, is the hall at your door).
+ */
+function apartmentScene(engine) {
+  decor = apartmentDecor();
+  const background = apartmentBackground(engine, decor);
+  const A = APARTMENT;
+  return {
+    tsid: APARTMENT_TSID,
+    label: aptAt?.label || APARTMENT_ROOM_TEXT.fallbackLabel,
+    hubName: aptAt?.hall || '',
+    width: A.width,
+    groundY: GROUND_Y,
+    background,
+    apartment: true,
+    spawnFor(opts = {}) {
+      if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return Math.max(A.walkLeft, Math.min(A.walkRight, opts.spawnX));
+      if (homeX(engine) != null) return Math.max(A.walkLeft, Math.min(A.walkRight, A.x0 + homeX(engine)));
+      return A.arriveX;
+    },
+    spawnTargets() {
+      scene = { room: 'interior', apartment: true, background, furnitureLayer: null, furnitureFrontLayer: null, ghost: null, markers: null };
+      lastWallX = null;
+      aptLive = true;
+      const door = apartmentDoorSprite(engine);
+      engine.entityLayer.addChild(door);
+      const target = engine.register({
+        classId: 'apartment_door',
+        featureId: HOMES_FEATURE_ID,
+        label: APARTMENT_ROOM_TEXT.doorLabel,
+        subtitle: APARTMENT_ROOM_TEXT.leaveTip(aptAt?.hall || aptAt?.label || 'the hall'),
+        sprite: door,
+        state: { room: 'apartment' },
+      });
+      rockTarget = null;
+      return { door: target };
+    },
+    enter() {
+      const layers = addFurnitureLayers(engine, A.x0);
+      scene.furnitureLayer = layers.back;
+      scene.furnitureFrontLayer = layers.front;
+      renderFurniture(engine);
+      afterEnter(engine);
+      engine.setData?.('homeApartment', aptAt ? `${aptAt.street}:${aptAt.lot}` : 'in');
+    },
+  };
+}
+
+/**
+ * Into your apartment through its door (features/quarter-feature.js): where you are is noted
+ * ({ street, lot, label, hall }), then the trip home lands in the apartment, the hall you stood in
+ * being the home's way back (teleportHome's source). False when it can't start (no home, a trip
+ * home refused); the note goes again then.
+ */
+export async function enterApartment(engine, at) {
+  const spot = normalizeApartmentAt(at);
+  if (!spot || typeof engine?.homeTravel !== 'function') return false;
+  const was = aptAt;
+  aptAt = spot;
+  let res = null;
+  try {
+    res = await engine.homeTravel('teleport-inside', { door: spot.label });
+  } catch (err) {
+    console.warn('[homes] apartment', err?.message || err);
+  }
+  const ok = res === true || res?.ok === true;
+  if (!ok) aptAt = was;
+  engine.setData?.('homeApartmentLast', ok ? `in:${spot.lot}` : `refused:${res?.reason || 'no'}`);
+  return ok;
 }
 
 /** The style a Door draws in: the one the picker previews on it, else its own (G1137). */
@@ -9765,6 +10026,18 @@ function homeScene(room, engine) {
   if (room !== 'street' && housePickerOpen()) closeHousePicker();
   const ctx = engine.homeContext?.() || {};
   const style = ctx.style || 'meadow';
+  // Your apartment (js/apartment.js): its door brought you in (enterApartment); the house's door,
+  // the Home button and every way to the home street leave it.
+  if (room !== 'interior') {
+    aptAt = null;
+    aptLive = false;
+  }
+  if (room === 'interior' && aptAt) {
+    towerApi.clearFloor();
+    floors.at = 0;
+    floorArrivalX = null;
+    return apartmentScene(engine);
+  }
   const floor = room === 'interior' ? towerApi.currentFloor() : null;
   countHouseVisit(engine, floor != null ? 'tower' : room === 'interior' ? 'house' : 'street');
   if (floor != null) return towerFloorScene(engine, floor);
@@ -10204,6 +10477,9 @@ export const homesFeature = {
       towerDecor: towerDecor.map(({ storage, styles, ...rest }) => rest),
       // G153: the floors above the ground floor, their Doors, and the floor you are on.
       floors: { ...floors, upper: floors.upper.map(({ storage, styles, ...rest }) => rest) },
+      // Your apartment's furniture (js/apartment.js; storage is the house's), and where you are in it.
+      ...(aptDecor ? { apartment: (({ storage, styles, ...rest }) => rest)(aptDecor) } : {}),
+      ...(aptAt ? { apartmentAt: aptAt } : {}),
       streetGround: savedStreetGround,
       houseVisits,
       streetStyle,
@@ -10247,6 +10523,9 @@ export const homesFeature = {
     houseFileFrom = typeof slice?.houseFile === 'string' && slice.houseFile ? slice.houseFile.slice(0, 2048) : null;
     floorArrivalX = null;
     doorLast = '';
+    aptDecor = slice?.apartment && typeof slice.apartment === 'object' ? normalizeHomeDecorState({ ...slice.apartment, ...apartmentDecorSeed() }) : null;
+    aptAt = normalizeApartmentAt(slice?.apartmentAt);
+    aptLive = false;
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
       .map((row) => normalizeHomeDecorState({ ...row, wallSegments: TOWER_GEO.wallSegments, layout: 'tower', starterKit: true }));
@@ -10255,6 +10534,16 @@ export const homesFeature = {
   /** renderHomeScene: the scene for 'interior' or 'street'. */
   homeScene(room, engine) {
     return homeScene(room, engine);
+  },
+
+  /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers"), else null. */
+  homeRoomLabel(room) {
+    return room === 'interior' && aptAt ? aptAt.label || APARTMENT_ROOM_TEXT.fallbackLabel : null;
+  },
+
+  /** features/quarter-feature.js: through your apartment door ({ street, lot, label, hall }); resolves true once in. */
+  enterApartment(at, engine) {
+    return enterApartment(engine, at);
   },
 
   /** #661: renderHomeScene's music: the street style you have now (Change Style changes it). */
@@ -10297,6 +10586,11 @@ export const homesFeature = {
     if (!engine.homeContext?.().inHome) {
       if (housePickerOpen()) closeHousePicker();
       lastHomeRoom = null;
+      // Back in the hall (or anywhere): no longer in your apartment.
+      if (aptLive) {
+        aptAt = null;
+        aptLive = false;
+      }
       stylePreview = null;
       stylePick = null;
       if (ui?.styles) ui.styles.hidden = true;
@@ -10405,6 +10699,9 @@ export const homesFeature = {
 
   /** Protos on the home street (items/proto_*.js restore / remove verbs). */
   verbsFor(target, engine) {
+    if (target?.classId === 'apartment_door') {
+      return [{ id: 'apartment_leave', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
+    }
     if (target?.classId === 'magic_rock') return magicRockVerbs(target, engine);
     if (target?.classId === DOOR_CLASS) return doorVerbs(target, engine);
     const id = target?.state?.cultivationId;
@@ -10414,6 +10711,12 @@ export const homesFeature = {
   },
 
   runVerb(target, verbId, engine) {
+    if (target?.classId === 'apartment_door' && verbId === 'apartment_leave') {
+      // The home's way back is the hall at your door (teleportHome's source).
+      engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
+      engine.homeTravel?.('return');
+      return true;
+    }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);
     if (target?.classId === 'magic_rock' && (ROCK_VERB_IDS.includes(verbId) || verbId === 'talk_to')) {
       return runRockVerb(target, verbId, engine);
@@ -10445,7 +10748,7 @@ export const homesFeature = {
   homeFurnitureHeld(classTsid) {
     const cls = String(classTsid || '');
     let n = Math.max(0, Math.floor(Number(houseDecor.storage?.[cls]) || 0));
-    for (const room of [houseDecor, ...(floors.upper || []), ...towerDecor]) {
+    for (const room of [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : [])]) {
       for (const row of Array.isArray(room?.placed) ? room.placed : []) if (row?.classTsid === cls) n += 1;
     }
     return n;
@@ -10454,7 +10757,7 @@ export const homesFeature = {
   ledgerTakeBack(want, engine) {
     // Ticket 51: a cabinet taken away leaves what was in it in the pack, as the site's remove does.
     const spill = {};
-    const taken = takeFromHouse([houseDecor, ...(floors.upper || []), ...towerDecor], want, spill);
+    const taken = takeFromHouse([houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : [])], want, spill);
     for (const [c, n] of Object.entries(spill)) engine.inv[c] = (Number(engine.inv[c]) || 0) + n;
     if (Object.keys(spill).length) engine.refreshPack?.();
     if (Object.keys(taken).length && engine?.homeContext?.()?.inHome) engine.refreshHomeScene?.();
@@ -10612,7 +10915,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { decor, houseDecor, towerDecor, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { decor, houseDecor, towerDecor, aptDecor, aptAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
 
   /**

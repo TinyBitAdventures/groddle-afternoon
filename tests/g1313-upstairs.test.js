@@ -36,9 +36,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=0e6f5e34');
+const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=765cd2de');
 const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=66f88f7a');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=50b5ff81');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=da77144f');
 const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=e0d022b3');
 const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=f89bfc4d');
 
@@ -220,7 +220,8 @@ describe('the realtime server: every floor of the house is the house (homes.go)'
     const homes = readFileSync(serverPath('homes.go'), 'utf8');
     assert.match(homes, /func homeOwner\(street string\) \(owner int64, house bool\) \{\n\tif o, _ := houseFloorOwner\(street\); o > 0 \{\n\t\treturn o, true/);
     assert.doesNotMatch(homes, /An upper house floor is the owner's own room \(G153\): nobody else joins it/);
-    assert.match(homes, /for _, street := range houseStreets\(id\) \{/);
+    // (and the apartment's street, js/apartment.js: the owner's walk-outs reach it too)
+    assert.match(homes, /for _, street := range (houseStreets\(id\)|append\(houseStreets\(id\), apartmentStreet\(id\)\)) \{/);
     const drops = readFileSync(serverPath('drops.go'), 'utf8');
     assert.match(drops, /dropFloorSiteRe = regexp\.MustCompile\(`\^HOUSE-\(\[1-9\]\[0-9\]\{0,17\}\)-\(\[12\]\)\$`\)/);
     // The Go tests: TestEveryFloorOfTheHouseIsTheHouse, TestLetInAndSummonedVisitorsGoUpstairs,

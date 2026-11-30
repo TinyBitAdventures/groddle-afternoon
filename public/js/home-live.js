@@ -123,6 +123,8 @@ export function homeLiveParts(save, stacks = null) {
       streetStyle: homes.streetStyle || '',
       yardStyle: homes.yardStyle || '',
       towerDecor: towerDecor.map(decorLook),
+      // The apartment (js/apartment.js), so a visitor in it sees each change.
+      ...(obj(homes.apartment) ? { apartment: decorLook(homes.apartment) } : {}),
       tower: tower.built === true ? Object.fromEntries(TOWER_LOOK.filter((k) => k in tower).map((k) => [k, tower[k]])) : null,
       ...(stacks ? { stacks: stackLook(stacks) } : {}),
     },
