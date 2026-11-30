@@ -36,7 +36,7 @@ import {
   weatherRegionOf,
 } from '../public/js/weather.js?v=077baf98';
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from '../public/js/game-day.js?v=72598839';
-import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=a36f846b';
+import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=27b328a2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -227,8 +227,15 @@ describe('#796: never in the multiplayer game', () => {
     const imports = [...game.matchAll(/import\(['"]\.\/js\/weather[^'"]*['"]\)/g)];
     assert.equal(imports.length, 1, 'one dynamic import');
     const at = game.indexOf(imports[0][0]);
+    // #799: the import sits in loadWeatherView, which runs only from the ?weather= gate or a
+    // community map's Time and weather panel, each behind weatherRequest's solo check.
     const before = game.slice(Math.max(0, at - 400), at);
-    assert.match(before, /const weatherAsk = weatherRequest\(location\.search, GAME_MODE, globalThis\);\s*if \(weatherAsk\) \{\s*$/);
+    assert.match(before, /function loadWeatherView\(request\) \{[\s\S]*weatherLoading = $/);
+    const calls = [...game.matchAll(/loadWeatherView\(/g)].map((m) => m.index).filter((i) => !game.slice(i - 9, i).includes('function'));
+    assert.equal(calls.length, 2, 'two callers');
+    assert.match(game.slice(calls[0] - 200, calls[0]), /const weatherAsk = weatherRequest\(location\.search, GAME_MODE, globalThis\);\s*if \(weatherAsk\) \{\s*$/);
+    assert.match(game.slice(calls[1] - 300, calls[1]), /if \(!weatherRequest\('\?weather=auto', GAME_MODE, globalThis\)\) return null;[\s\S]*const run = await $/);
+    assert.match(game.slice(calls[1] - 2000, calls[1]), /if \(draftStart\?\.kind === 'map' && communityMap\(\)\) \{/);
     const files = [];
     const walk = (dir) => {
       for (const e of readdirSync(join(root, dir), { withFileTypes: true })) {

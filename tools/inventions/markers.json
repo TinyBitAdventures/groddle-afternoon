@@ -1017,6 +1017,10 @@
     "remake-own: /** The remake's own (Austin 2026-11-25): the way in needs Your": "region-way-in",
     "remake-own: /** The remake's own (check 2026-11-25, regionWayIn): the Map card's": "region-way-in"
   },
+  "public/js/map-view-panel.js": {
+    "glitch-had-none: * ever sees it. Glitch had no such panel (it had no weather at all, and one": "map-view-799",
+    "ours: * TIME AND WEATHER on a community map (#799, ours; Austin 2026-11-30: \"Maybe anyone playing on": "map-view-799"
+  },
   "public/js/map-zoom.js": {
     "remake-own: MAP_W / MAP_ACTUAL_W): this is the remake's own.": "map-zoom"
   },

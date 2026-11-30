@@ -8178,6 +8178,38 @@
    "why": "Live report #827: the slash commands refused on another player's home street. The fix lets home visits go home as Glitch did (main.js doChatCommand, inc_houses.js); the places whose exits settle prizes or party state still refuse, with our own wording, until a lane opens them. The #827 trace found Glitch stricter only for quest rooms, so this refusal is ours.",
    "ruling": "Austin to confirm the wording and the later lane (calls page 2026-11-30, card home827)",
    "rows": []
+  },
+  {
+   "id": "map-view-799",
+   "title": "Time and weather on a community map: anyone playing a player's map (and the map maker's Play) sets the time of day on a slider over the whole day and the weather (Auto or a preset) for their own view only, back to now and Auto when they leave the map",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-view-panel.js",
+     "symbol": "mountMapViewPanel"
+    },
+    {
+     "file": "public/js/map-view-panel.js",
+     "symbol": "mapViewMinute"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "dametimeDisplayNow"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "loadWeatherView"
+    },
+    {
+     "file": "public/js/builder/editor.js",
+     "symbol": "startPanels"
+    }
+   ],
+   "why": "Report #799: a map tester asked for a time slider (12:00am to 11:59pm) and weather choices to test their maps. Austin 2026-11-30: \"I actually think this user just wanted to test out different times of day on their creations. Maybe anyone playing on a community map could have a panel to control the weather and time of day.\" Glitch had one clock for everyone and no weather at all, so there is no original to follow. Ours: a Time and weather pill over the map's banner on /play/?mapdraft= (solo pages only); the chosen minute drives the street clock, the world tint and the day/night sky through dametimeDisplayNow (the picture only, as ?timedemo=; daily mechanics keep the real clock); a preset loads the weather preview (#796) on that page; Auto is the map's own weather (hub 899 has no weather region, so clear). Nothing is stored, sent or saved to the map. The maker's two side panels now start closed at phone width (both open were wider than a 384 px screen).",
+   "ruling": "Austin 2026-11-30 (calls page, card maker799)",
+   "noCompare": "A control panel, not a picture; Glitch had no time or weather control to set beside it.",
+   "rows": []
   }
  ]
 }

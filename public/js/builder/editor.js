@@ -83,6 +83,18 @@ export const ZOOM_MIN = 0.05;
 export const ZOOM_MAX = 4;
 export const CLIPBOARD_KEY = 'groddle.builder.clipboard';
 export const PANELS_KEY = 'groddle.builder.panels';
+/** #799: at or under this window width (CSS px) the two side panels start closed (both open are wider than a phone). */
+export const PHONE_PANELS_MAX = 700;
+
+/**
+ * PURE: which side panels start open. At phone width both start closed whatever was kept (17rem and
+ * 18rem side by side are wider than a 384 px screen, so the street had no room); the Layers and
+ * Inspector buttons still open each one. Wider, as kept (both open the first time).
+ */
+export function startPanels(kept, width) {
+  if (Number.isFinite(width) && width > 0 && width <= PHONE_PANELS_MAX) return { left: false, right: false };
+  return { left: true, right: true, ...(kept && typeof kept === 'object' ? kept : {}) };
+}
 export const OVERLAYS_KEY = 'groddle.builder.overlays';
 export const SNAP_KEY = 'groddle.builder.snap';
 const HANDLE_PX = 7;
@@ -358,7 +370,7 @@ async function boot() {
     hubs: null, // [{ id, name }] Tiny Speck's hubs (assets/maps/index.json)
     validateMod: null, // js/builder/validate.js (placementRequests), loaded with the populations overlay
   };
-  const panels = store.get(PANELS_KEY, { left: true, right: true });
+  const panels = startPanels(store.get(PANELS_KEY, null), globalThis.innerWidth);
   // Player mode's chrome (editor-player.js) and its idle autosave; null for administrators.
   let playerUi = null;
   const saver = player ? createIdleSaver({ flush: () => (S.drag ? saver.touch() : S.session?.flush()) }) : null;
