@@ -39,7 +39,7 @@ describe('#491: a fixed-box icon keeps its shape', () => {
 
   it('the Make rows draw their icons through one helper', () => {
     assert.match(game, /function makeRowIconHtml\(classTsid\) \{/);
-    assert.equal((game.match(/\$\{makeRowIconHtml\((i|h)\.classTsid\)\}/g) || []).length, 2);
+    assert.equal((game.match(/\$\{makeRowIconHtml\((input|h)\.classTsid\)\}/g) || []).length, 2);
     assert.doesNotMatch(game, /<div class="q-req"[^`]*<img src="\$\{itemIconUrl/);
   });
 
