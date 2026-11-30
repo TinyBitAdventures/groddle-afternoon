@@ -15,7 +15,7 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=83407ea5';
+import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=8d1b94db';
 import { communityMap, setCommunityMap, travelAllowed, LEAVE_FROM_BANNER } from '../public/js/community-map.js?v=b19fffb9';
 import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=6713dc8a';
 import { clearStreetCache, clearStreetIndex, isDraftStreet } from '../public/js/street-loader.js?v=b8ea30df';

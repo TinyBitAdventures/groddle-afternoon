@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } from '../public/js/map-vote.js?v=111e1790';
-import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=83407ea5';
+import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } from '../public/js/map-vote.js?v=097c4987';
+import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=8d1b94db';
 import { setCommunityMap } from '../public/js/community-map.js?v=b19fffb9';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4a0c3b0d';
@@ -46,7 +46,7 @@ describe('the vote the banner offers (js/map-vote.js)', () => {
   it('offers a button only when the player may vote or has voted', () => {
     assert.deepEqual(voteOffer(VOTE), { votes: 3, voted: false });
     assert.deepEqual(voteOffer({ votes: 4, voted: true, played: true, canVote: true, why: null }), { votes: 4, voted: true });
-    for (const why of ['signed_out', 'not_player', 'suspended', 'own', 'not_played']) {
+    for (const why of ['signed_out', 'not_player', 'suspended', 'own', 'level_new', 'level', 'new', 'not_played']) {
       assert.equal(voteOffer({ votes: 2, voted: false, played: why !== 'not_played', canVote: false, why }), null, why);
     }
     assert.equal(voteOffer(null), null, 'a map that is not listed, or an older site');

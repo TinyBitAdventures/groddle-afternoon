@@ -29,7 +29,8 @@ const MAP_ID = /^[a-z][a-z0-9-]{2,47}$/;
 
 /**
  * PURE: the vote the banner offers from a bundle's draft.vote, or null (no button): the player may
- * vote (they have played it, it is not theirs, they are signed in with a character) or has voted.
+ * vote (they have played it, it is not theirs, they are signed in with a character, and their login
+ * meets the minimum: level 5 and an account 3 days old) or has voted.
  */
 export function voteOffer(vote) {
   if (!vote || typeof vote !== 'object') return null;

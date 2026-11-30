@@ -57,7 +57,7 @@ import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=ddca2938';
-import { voteButton, voteOffer } from '../map-vote.js?v=111e1790';
+import { voteButton, voteOffer } from '../map-vote.js?v=097c4987';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';

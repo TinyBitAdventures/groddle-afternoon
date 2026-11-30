@@ -11,7 +11,8 @@
  *   smoke cleanup sweeps a throwaway's votes and plays by user_id, the button's script.
  * - On a throwaway MariaDB database (tests/fixtures/maps/map-votes.php): who sees the list; who
  *   plays (guests too, a shared map only); the vote rules (not before playing, not your own login,
- *   one a login across its characters, take back, players only, no keys, the rate); Top; the
+ *   one a login across its characters, the minimum (level 5 and 3 days), take back, players only,
+ *   no keys, the rate); Top; the
  *   form without JavaScript; the administrators' voters; the owner leaving the testers and the
  *   option off.
  *
@@ -129,7 +130,7 @@ describe('map votes on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(l.guestMine[a], { voted: false, played: false, canVote: false, why: 'signed_out' });
   });
 
-  it('/maps/ signed out: the cards, read only, a fresh-character Play, no vote button, a line to sign in; the maker says testers only', () => {
+  it('/maps/ signed out: the cards, read only, a fresh-character Play, no vote button, a line to sign in; the maker says who it is open to', () => {
     const [status, cache, cardA, cardB, secret, online, fresh, voteForm, signIn, makerTesters] = r.list.pageGuest;
     assert.deepEqual([status, cache, cardA, cardB, secret], [200, 'no-store', true, true, false]);
     assert.equal(online, false, 'no Play as without a character');
@@ -142,7 +143,7 @@ describe('map votes on a throwaway database', { skip: skipDb }, () => {
 
   it('/maps/ signed in: Play as <character> and Fresh character for a player who is not a tester; the vote waits for a play; the owner sees "(you)" and no vote', () => {
     assert.deepEqual(r.list.pageCy, [200, true, true, true, false]);
-    assert.deepEqual(r.list.pageAda, [200, true, true, false], 'a tester gets no "testers only" line');
+    assert.deepEqual(r.list.pageAda, [200, true, true, false], 'a tester gets no line about who the maker is open to');
   });
 
   it('playing: a shared map\'s bundle and art answer anyone, a guest too (no play recorded); an unshared map only its owner', () => {
@@ -188,6 +189,20 @@ describe('map votes on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(v.unshared, [404, 'maps_not_found']);
   });
 
+  it('the minimum (Austin): a character of the login at level 5 or more and an account 3 days old; below it the card says why', () => {
+    const m = r.minimum;
+    const level = 'You can vote once you reach level 5.';
+    const age = 'You can vote once your account is 3 days old.';
+    const both = 'You can vote once you reach level 5 and your account is 3 days old.';
+    assert.deepEqual(m.low, ['level', [403, 'maps_vote_minimum', 'level', level], false, 'level', level]);
+    assert.deepEqual(m.fresh, ['new', [403, 'maps_vote_minimum', 'new', age], false, 'new', age]);
+    assert.deepEqual(m.both, ['level_new', [403, 'maps_vote_minimum', 'level_new', both], false, 'level_new', both]);
+    for (const text of [level, age, both]) assert.ok(!/\u2014/.test(text));
+    // Both met: Cy votes (above); Cy's new level 1 character votes for the login, which meets it (alt, above).
+    assert.equal(r.vote.first[0], 200);
+    assert.deepEqual(r.vote.alt.slice(0, 3), [200, null, 1]);
+  });
+
   it('take back: any of the login\'s characters takes the login\'s vote back; again is the same; then it can vote again', () => {
     const v = r.vote;
     const off = { voted: false, played: true, canVote: true, why: null };
@@ -224,7 +239,7 @@ describe('map votes on a throwaway database', { skip: skipDb }, () => {
   });
 
   it('who voted: the administrators\' list names each voter, their login and the plays', () => {
-    assert.deepEqual(r.admin.maps, [[a, 2, 4, [[921, 'Zz Bea', 921], [925, 'Zz Cyan', 922]]], [b, 1, 2, [[922, 'Zz Cy', 922]]]]);
+    assert.deepEqual(r.admin.maps, [[a, 2, 7, [[921, 'Zz Bea', 921], [925, 'Zz Cyan', 922]]], [b, 1, 2, [[922, 'Zz Cy', 922]]]]);
     assert.deepEqual(r.admin.one, [b]);
   });
 

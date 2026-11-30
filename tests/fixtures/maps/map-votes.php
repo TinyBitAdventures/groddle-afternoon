@@ -57,6 +57,9 @@ const ADA2 = 926;   // Ada's second character (one login with Ada)
 const SAM = 927;    // a suspended player
 const NOBODY = 928; // signed in, no character
 const DEE = 929;    // a player, not a tester (the rate check)
+const LOW = 930;    // level 4, account 10 days old: below the minimum level
+const FRESH = 931;  // level 9, account 2 days old: too new
+const BOTH = 932;   // level 2, account an hour old: both
 const KEY = 'gmk_0123456789abcdef_' . 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
@@ -109,16 +112,21 @@ try {
     $now = time();
     $at = static fn (int $t): string => gmdate('Y-m-d H:i:s', $t);
 
-    $person = static function (int $id, string $character, string $role = 'subscriber') use ($db, $at, $now): void {
-        $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
+    // Every player is level 6 with an account 10 days old unless said otherwise (the minimum to vote: level 5, 3 days).
+    $person = static function (int $id, string $character, string $role = 'subscriber', int $level = 6, int $age = 10 * 86400) use ($db, $at, $now): void {
+        $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - $age), "player-{$id}"]);
         $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize([$role => true])]);
-        $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - 86400)]);
+        $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - $age)]);
+        $db->execute('INSERT INTO ' . $db->table('groddle_mp_saves') . ' (user_id, data, version, updated_at, level) VALUES (?, ?, 1, ?, ?)', [$id, '{}', $at($now), $level]);
     };
     $person(ADA, 'Zz Ada');
     $person(BEA, 'Zz Bea');
     $person(CY, 'Zz Cy');
     $person(ROOT, 'Zz Root', 'administrator');
-    $person(CY2, 'Zz Cyan');
+    $person(CY2, 'Zz Cyan', 'subscriber', 1, 3600);   // a new low character: Cy's login meets the minimum
+    $person(LOW, 'Zz Low', 'subscriber', 4);
+    $person(FRESH, 'Zz Fresh', 'subscriber', 9, 2 * 86400);
+    $person(BOTH, 'Zz Both', 'subscriber', 2, 3600);
     $person(ADA2, 'Zz Adair');
     $person(SAM, 'Zz Sam');
     $person(DEE, 'Zz Dee');
@@ -237,9 +245,9 @@ try {
         'sam' => $ids($shared(SAM)),
         'guestMine' => array_column($shared(0)['body']['maps'] ?? [], 'mine', 'id'),
         'pageGuest' => [$pageOut['status'], $pageOut['headers']['cache-control'] ?? null, $card($html($pageOut), $a) !== '', $card($html($pageOut), $b) !== '', str_contains($html($pageOut), 'Ada Secret'),
-            str_contains($card($html($pageOut), $a), 'data-map-play="online"'), str_contains($card($html($pageOut), $a), 'href="/play/?mapdraft=' . $a . '"'), str_contains($card($html($pageOut), $a), 'data-map-vote '), str_contains($html($pageOut), 'Sign in to play as your own character and to vote'), str_contains($html($pageOut), 'The map maker is with a few testers for now.')],
+            str_contains($card($html($pageOut), $a), 'data-map-play="online"'), str_contains($card($html($pageOut), $a), 'href="/play/?mapdraft=' . $a . '"'), str_contains($card($html($pageOut), $a), 'data-map-vote '), str_contains($html($pageOut), 'Sign in to play as your own character and to vote'), str_contains($html($pageOut), 'opened the map maker to everyone whose reports have helped the game')],
         'pageCy' => [$pageCy['status'], str_contains($card($html($pageCy), $a), 'Play as Zz Cy'), str_contains($card($html($pageCy), $a), 'href="/play/?mapdraft=' . $a . '&amp;as=online"'), str_contains($card($html($pageCy), $a), 'data-map-votes="not_played"'), str_contains($card($html($pageCy), $a), 'data-map-vote ')],
-        'pageAda' => [$pageAda['status'], str_contains($card($html($pageAda), $a), 'data-map-votes="own"'), str_contains($card($html($pageAda), $a), '(you)'), str_contains($html($pageAda), 'The map maker is with a few testers for now.')],
+        'pageAda' => [$pageAda['status'], str_contains($card($html($pageAda), $a), 'data-map-votes="own"'), str_contains($card($html($pageAda), $a), '(you)'), str_contains($html($pageAda), 'opened the map maker to everyone whose reports have helped the game')],
     ];
 
     // == Playing: the bundle and the art, for anyone, on a shared map only ==
@@ -293,6 +301,15 @@ try {
         'missing' => $short($vote(CY, 'm1-000000')),
         'unshared' => $short($vote(CY, $u)),
     ];
+    // The minimum: a character at level 5 or more and an account 3 days old, across the login.
+    $minimum = static function (int $who) use ($play, $vote, $listing, $card, $html, $a): array {
+        $p = $play($who, $a);
+        $v = $vote($who, $a);
+        $c = $card($html($listing($who)), $a);
+        preg_match('/data-map-vote-why="([a-z_]+)">([^<]*)</', $c, $m);
+        return [$p['body']['draft']['vote']['why'] ?? null, [$v['status'], $v['code'] ?? null, $v['extra']['why'] ?? null, $v['message'] ?? null], str_contains($c, 'data-map-vote '), $m[1] ?? null, $m[2] ?? null];
+    };
+    $out['minimum'] = ['low' => $minimum(LOW), 'fresh' => $minimum(FRESH), 'both' => $minimum(BOTH)];
     $back = $vote(CY2, $a, false);   // Cy's other character takes the login's vote back
     $backAgain = $vote(CY, $a, false);
     $again = $vote(CY, $a);
