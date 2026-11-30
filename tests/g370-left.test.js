@@ -30,8 +30,8 @@ import { createQuestState } from '../public/js/quests.js?v=054956be';
 import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=5e819c41';
 import { applyBuff, createBuffState } from '../public/js/buffs.js?v=3e7ebcd1';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=9fd877c4';
-import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=c6d920c4';
-import { MP_ACTS, MP_ORDER, MP_PACE, mpGoals, reportFor } from '../public/js/feats-mp.js?v=695611da';
+import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=a4799e40';
+import { MP_ACTS, MP_ORDER, MP_PACE, mpGoals, reportFor } from '../public/js/feats-mp.js?v=c355e797';
 import { featTable } from '../tools/build-realtime-feats.mjs';
 import { endComedian } from '../public/js/features/funpickle-feature.js?v=b319d4e9';
 

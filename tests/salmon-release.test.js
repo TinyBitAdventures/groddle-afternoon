@@ -22,7 +22,7 @@ import {
 } from '../public/js/resource-nodes.js?v=e7ddc7b0';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=e311b45c';
 import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=4593fd21';
-import { eventIncrements } from '../public/js/solo-feats.js?v=c6d920c4';
+import { eventIncrements } from '../public/js/solo-feats.js?v=a4799e40';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
