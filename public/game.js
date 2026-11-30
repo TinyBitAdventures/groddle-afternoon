@@ -28360,10 +28360,10 @@ function closeStreetBoundWindows() {
 }
 
 function clearWorldEntities({ keepWindows = false } = {}) {
-  worldClears += 1;
-  pendingShrine = null;
   cancelCurrentAction({ quiet: true });
   endStreetOverlays();
+  worldClears += 1;
+  pendingShrine = null;
   // A home room rebuilt in place (decorating) is no move: its windows stay.
   if (!keepWindows) closeStreetBoundWindows();
   // Player report 23: a new street starts with no key held (a real one comes back on its next repeat).
@@ -36829,10 +36829,10 @@ async function main() {
     if (!isPackPopoverOpen()) return;
     const pop = document.getElementById('pack-popover');
     if (pop?.contains(e.target) || e.target?.closest?.('.pack-slot[data-tsid]')) return;
-    // GETINFO: the item card it opened sits over it; a press there keeps the menu.
-    if (e.target?.closest?.('#item-info')) return;
     // G851 (ACTPRESS): the phone's Act chooses in the stack's menu, so its press keeps it open.
     if (e.target?.closest?.('[data-touch-act]')) return;
+    // GETINFO: the item card it opened sits over it; a press there keeps the menu.
+    if (e.target?.closest?.('#item-info')) return;
     closePackPopover();
   });
 
