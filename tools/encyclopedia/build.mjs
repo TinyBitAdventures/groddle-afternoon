@@ -1004,11 +1004,16 @@ function homePage(bySection, items, info, nameOf, stations = 0) {
       <p class="cat-count" id="count" aria-live="polite"></p>
       <div id="results"></div>
       ${howStrip((key) => P.img(info(key)?.icon, 'how-tile-ic', 56))}
-      <ul class="ency-cards" id="cards">
-        ${cards.join('\n        ')}
-      </ul>
-      <p class="ency-lead-small ency-subway-link">Looking for a street? <a href="streets/with/">Streets with…</a> lists every street with a community garden, a shrine, each kind of vendor, a subway station, or each rock, tree and animal.</p>
-      <p class="ency-lead-small ency-subway-link">Riding the subway? <a href="subway/">The subway map</a> shows its ${fmt(stations)} stations, both lines and the street each one comes up on.</p>
+      <section class="ency-cats" id="categories" aria-labelledby="cats-h">
+        <div class="how-strip-head"><h2 id="cats-h">Categories</h2></div>
+        <ul class="ency-cards" id="cards">
+          ${cards.join('\n          ')}
+        </ul>
+      </section>
+      <div class="ency-more-ways">
+        <p class="ency-lead-small ency-subway-link">Looking for a street? <a href="streets/with/">Streets with…</a> lists every street with a community garden, a shrine, each kind of vendor, a subway station, or each rock, tree and animal.</p>
+        <p class="ency-lead-small ency-subway-link">Riding the subway? <a href="subway/">The subway map</a> shows its ${fmt(stations)} stations, both lines and the street each one comes up on.</p>
+      </div>
     </div>
   </main>
 `;
