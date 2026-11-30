@@ -3,8 +3,8 @@
  * randomly per Glitch night"; js/meteor-shower.js nightlyMeteor, features/meteor-shower-feature.js,
  * the realtime server's meteor.go meteorNightly). Night n picks its shower from n alone, so a solo page
  * and the server pick the same one; it starts on a whole game minute from 21:30 to 4:00 on Ur's clock,
- * and a game hour (10 real minutes) ahead the activity feed says "Look up tonight: a meteor shower is
- * on its way." once a night.
+ * and the page takes it up a game hour (10 real minutes) ahead. It says nothing (Austin 2026-11-30:
+ * no announcement for the regular shower; an administrator's hinted shower keeps its hint).
  *
  * Run: GRODDLE_SERVER_DIR=<server> node --test tests/meteor-nightly.test.js
  */
@@ -17,12 +17,11 @@ import {
   NIGHTLY,
   gameDayOf,
   meteorEventOf,
-  meteorWarningText,
   mix32,
   nightlyMeteor,
   nightlyMeteorAt,
-} from '../public/js/meteor-shower.js?v=018f0dc1';
-import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=e70db38c';
+} from '../public/js/meteor-shower.js?v=93f4f1eb';
+import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=72b6a591';
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_HOUR_MS, GAME_MINUTE_MS, dametimeParts } from '../public/js/game-day.js?v=72598839';
 import { skyLook } from '../public/js/sky-clock.js?v=dbd21266';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs?v=00000000';
@@ -38,7 +37,7 @@ describe('the night picks its shower', () => {
     assert.equal(NIGHTLY.epochMs, GAME_EPOCH_MS);
     assert.equal(NIGHTLY.dayMs, GAME_DAY_MS);
     assert.equal(NIGHTLY.minuteMs, GAME_MINUTE_MS);
-    assert.equal(NIGHTLY.warnMs, GAME_HOUR_MS, 'the warning is a game hour ahead');
+    assert.equal(NIGHTLY.warnMs, GAME_HOUR_MS, 'the event comes a game hour ahead');
   });
 
   it('the same picks as the server (meteor_nightly_test.go golden)', () => {
@@ -94,14 +93,13 @@ describe('the night picks its shower', () => {
     assert.fail('no shower after midnight in 400 nights');
   });
 
-  it('the server\'s frame keeps nightly; the warning is plain, with no dashes', () => {
+  it('the server\'s frame keeps nightly; there is no warning text left', () => {
     const e = nightlyMeteor(DAY);
     assert.equal(meteorEventOf({ t: 'meteor', ...e }).nightly, true);
     assert.equal(meteorEventOf({ t: 'meteor', ...e, nightly: false }).nightly, undefined);
-    assert.equal(meteorWarningText(e, e.warn), 'Look up tonight: a meteor shower is on its way. It starts in about 10 minutes.');
-    assert.equal(meteorWarningText(e, e.start - 50000), 'Look up tonight: a meteor shower is on its way. It starts in about a minute.');
-    assert.equal(METEOR_TEXT.warning, 'Look up tonight: a meteor shower is on its way.');
-    assert.doesNotMatch(meteorWarningText(e, e.warn), /—|–/);
+    assert.deepEqual(Object.keys(METEOR_TEXT).sort(), ['hint', 'tag']);
+    const feature = readFileSync(new URL('../public/js/features/meteor-shower-feature.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(feature, /Look up tonight|meteorWarned|localStorage/, 'no warning and no device memory of one');
   });
 
   it('the server\'s constants are these (meteor.go)', { skip: skipWithoutServer }, () => {
@@ -113,7 +111,10 @@ describe('the night picks its shower', () => {
   });
 });
 
-describe('the warning on a page', () => {
+describe('the night\'s own shower says nothing on a page', () => {
+  // Austin 2026-11-30: "Let's remove the announcement of the regular meteor shower ... The admin
+  // triggered meteor shower should still have the announcement." The night's own shower still comes
+  // and draws, solo and online, but puts nothing in the activity feed (no toast, no chat line).
   let store;
   const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   beforeEach(() => {
@@ -134,7 +135,7 @@ describe('the warning on a page', () => {
     const data = {};
     const engine = {
       started: true, mode, param: () => null, setData: (k, v) => { data[k] = v; }, pushActivity: (t) => said.push(t),
-      meteorSky: () => ({ look: null, layer: null }), query: () => null,
+      toast: (t) => said.push(t), meteorSky: () => ({ look: null, layer: null }), query: () => null,
     };
     return { engine, said, data };
   }
@@ -144,64 +145,41 @@ describe('the warning on a page', () => {
     meteorRun().startedAt = Date.now() - 60000;
   };
 
-  it('solo: the page picks the night\'s shower itself, warns once a game hour ahead, then runs it', () => {
+  it('solo: the page picks the night\'s shower itself a game hour ahead and runs it, saying nothing', () => {
     const e = nightlyMeteor(DAY);
     const { engine, said, data } = page('solo');
     at(e.warn - 2000);
     meteorShowerFeature.onTick(16, 0, engine);
-    assert.equal(meteorRun().event, null, 'nothing before the warning');
-    assert.deepEqual(said, []);
+    assert.equal(meteorRun().event, null, 'nothing before its warning time');
     at(e.warn + 500);
     meteorShowerFeature.onTick(16, 0, engine);
     assert.equal(meteorRun().event?.id, e.id);
     assert.equal(data.meteor, 'soon');
     assert.equal(data.meteorClock, 'local');
-    assert.deepEqual(said, ['Look up tonight: a meteor shower is on its way. It starts in about 10 minutes.']);
-    at(e.warn + 3000);
-    meteorShowerFeature.onTick(16, 0, engine);
     at(e.start + 5000);
     meteorShowerFeature.onTick(16, 0, engine);
-    assert.equal(data.meteor, 'on');
-    assert.equal(said.length, 1, 'once');
+    assert.equal(data.meteor, 'on', 'it still happens');
     at(e.start + e.dur + METEOR.tailMs + 1000);
     meteorShowerFeature.onTick(16, 0, engine);
     assert.equal(meteorRun().event, null, 'over');
+    assert.deepEqual(said, [], 'no announcement');
+    assert.equal(store.size, 0, 'nothing kept on the device');
   });
 
-  it('a reload in those 10 minutes does not say it again; the next night does', () => {
-    const e = nightlyMeteor(DAY);
-    let p = page('solo');
-    at(e.warn + 1000);
-    meteorShowerFeature.onTick(16, 0, p.engine);
-    assert.equal(p.said.length, 1);
-    resetMeteorRun();
-    p = page('solo');
-    at(e.warn + 120000);
-    meteorShowerFeature.onTick(16, 0, p.engine);
-    assert.equal(meteorRun().event?.id, e.id, 'the reloaded page still runs it');
-    assert.deepEqual(p.said, []);
-    const next = nightlyMeteor(DAY + 1);
-    at(next.warn + 1000);
-    meteorShowerFeature.onTick(16, 0, p.engine);
-    assert.equal(meteorRun().event?.id, next.id);
-    assert.equal(p.said.length, 1);
-  });
-
-  it('a page just loaded waits 5 s, then says how long is left', () => {
+  it('a page just loaded says nothing either, even after 5 s', () => {
     const e = nightlyMeteor(DAY);
     const { engine, said } = page('solo');
     meteorRun().offset = e.warn + 1000 - Date.now();
     meteorShowerFeature.onTick(16, 0, engine);
-    assert.deepEqual(said, [], 'not at once');
     meteorRun().startedAt = Date.now() - 5001;
     meteorShowerFeature.onTick(16, 0, engine);
-    assert.equal(said.length, 1);
-    assert.match(said[0], /^Look up tonight: a meteor shower is on its way\. It starts in about (10|9) minutes\.$/);
+    assert.equal(meteorRun().event?.id, e.id);
+    assert.deepEqual(said, []);
   });
 
-  it('online: the server\'s nightly frame brings the warning once; the page never picks one itself', () => {
+  it('online: the server\'s nightly frame runs the shower with no announcement; an administrator\'s hinted shower keeps its hint', () => {
     const e = nightlyMeteor(DAY);
-    const { engine, said } = page('multiplayer');
+    const { engine, said, data } = page('multiplayer');
     at(e.warn + 1000);
     meteorShowerFeature.onTick(16, 0, engine);
     assert.equal(meteorRun().event, null, 'online the server decides (an administrator may have turned it off)');
@@ -209,10 +187,16 @@ describe('the warning on a page', () => {
     const frame = { t: 'meteor', id: e.id, kind: 'shower', seed: e.seed, start: e.start, dur: e.dur, hint: false, nightly: true, now: e.warn };
     assert.equal(takeMeteorFrame(frame, engine, now), 'started');
     assert.equal(takeMeteorFrame({ ...frame, now: e.warn + 5000 }, engine, now + 5000), 'same');
-    assert.deepEqual(said, ['Look up tonight: a meteor shower is on its way. It starts in about 10 minutes.']);
-    // A hand-started shower (no nightly) gives no warning, and a hint only when it has one.
+    meteorShowerFeature.onTick(16, 0, engine);
+    assert.equal(data.meteor, 'soon');
+    assert.deepEqual(said, [], 'the night\'s own: no announcement');
+    // A hand-started shower with no hint says nothing; one with the console's hint says it once.
     meteorRun().event = null;
     takeMeteorFrame({ ...frame, id: 'mt-00000000000000b2', nightly: undefined, now: e.warn }, engine, now);
-    assert.equal(said.length, 1);
+    assert.deepEqual(said, []);
+    meteorRun().event = null;
+    takeMeteorFrame({ ...frame, id: 'mt-00000000000000b3', nightly: undefined, hint: true, now: e.warn }, engine, now);
+    takeMeteorFrame({ ...frame, id: 'mt-00000000000000b3', nightly: undefined, hint: true, now: e.warn + 5000 }, engine, now + 5000);
+    assert.deepEqual(said, [METEOR_TEXT.hint]);
   });
 });

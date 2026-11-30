@@ -18,9 +18,10 @@
  * start, length and seed from n alone (a hash, the same as the realtime server's meteor.go
  * meteorNightly), on a whole game minute from 21:30 to 4:00 on Ur's clock (NIGHTLY: never in full
  * night's first or last quarter hour, 21:15 to 4:45, and a 4 minute shower is over by 4:24). One game
- * hour (10 real minutes) before it starts, everyone online gets the event from the server and the
- * activity feed says METEOR_TEXT.warning (meteorWarningText), once a night. A solo page needs no
- * server: it picks the same shower for the same night from its own clock and warns the same way.
+ * hour (10 real minutes) before it starts, everyone online gets the event from the server. A solo
+ * page needs no server: it picks the same shower for the same night from its own clock. It comes
+ * quietly, with no activity feed line, toast or chat line (Austin 2026-11-30: "While pretty, it really
+ * doesn't need to be bugging people about it"); only an administrator's hinted shower is announced.
  * An administrator can also start one from the console (the site's AdminSky, the realtime server's
  * meteor.go), now or in two minutes with a hint in the activity feed first; one started in a night's
  * sky before that night's own takes its place online. Lone shooting stars come only from the console.
@@ -91,9 +92,8 @@ export const METEOR_KINDS = Object.freeze(['shower', 'star']);
 
 /** Our words (plain, no dashes). */
 export const METEOR_TEXT = Object.freeze({
+  /** An administrator's shower in two minutes; the night's own shower says nothing. */
   hint: 'The sky feels restless tonight. Look up in a couple of minutes.',
-  /** The night's own shower, a game hour ahead (meteorWarningText adds when). */
-  warning: 'Look up tonight: a meteor shower is on its way.',
   tag: 'Shooting star',
 });
 
@@ -101,7 +101,7 @@ export const METEOR_TEXT = Object.freeze({
  * The night's own shower (meteor.go meteorNightFrom, meteorNightSpan, meteorWarnLead, meteorNightSalt):
  * Ur's clock (js/game-day.js GAME_EPOCH_MS, GAME_DAY_MS, GAME_MINUTE_MS), the earliest start after the
  * game day's start (21:30), how many game minutes later it may start (to 4:00 the next day), the
- * warning's lead (one game hour, 10 real minutes) and the hash's salt.
+ * lead the event comes with (one game hour, 10 real minutes; meteorWarnLead, though nothing is said now) and the hash's salt.
  */
 export const NIGHTLY = Object.freeze({
   epochMs: 1_238_562_000_000,
@@ -153,7 +153,7 @@ export function nightlyMeteor(n) {
 }
 
 /**
- * PURE: the night's own shower at `now`, from its warning (a game hour before it starts) to the end
+ * PURE: the night's own shower at `now`, from its lead (a game hour before it starts, when the page takes it up) to the end
  * of its last fade (METEOR.tailMs), else null: tonight's, or last evening's in the small hours.
  */
 export function nightlyMeteorAt(now) {
@@ -165,19 +165,13 @@ export function nightlyMeteorAt(now) {
   return null;
 }
 
-/** PURE: the warning for the night's own shower at `now`, with about how many real minutes are left. */
-export function meteorWarningText(ev, now) {
-  const mins = Math.max(1, Math.round(((ev?.start ?? now) - now) / 60000));
-  return `${METEOR_TEXT.warning} It starts in about ${mins === 1 ? 'a minute' : `${mins} minutes`}.`;
-}
-
 const ID_RE = /^mt-[0-9a-f]{16}$/;
 const SEED_MAX = 2147483646;
 
 /**
  * PURE: the server's meteor frame as an event, or null when it is not a good one.
  * { t:'meteor', id:'mt-<16 hex>', kind:'shower'|'star', seed:1..2^31-2, start:ms, dur:ms, hint?, nightly? }
- * (nightly: the night's own shower, which the page warns of itself).
+ * (nightly: the night's own shower, which comes with no announcement).
  * A shower runs METEOR.showerMinMs..showerMaxMs, a lone star METEOR.starDurMs.
  */
 export function meteorEventOf(frame) {
