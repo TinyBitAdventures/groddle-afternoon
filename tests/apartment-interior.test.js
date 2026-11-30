@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
@@ -34,12 +35,12 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=b29b980a');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=57be1d36');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=f3a82de0');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=85a49910');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=906cc099');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=2a61fdb2');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3d3cb11b');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=32b5f9a8');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=0c8200a4');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=6605f375');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=914f527f');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=be01081d');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=e70b85f8');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -325,6 +326,21 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
     assert.equal(engine.log.queries.filter(([hook]) => hook === 'visitHome').length, 0, 'never the home street');
   });
 
+  it('keeps a let-in proof per place: the apartment\'s never reads as the house\'s', async () => {
+    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=32b5f9a8');
+    const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const exp = Math.floor(Date.now() / 1000) + 600;
+    const apt = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp })}.sig`;
+    const house = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'house', exp })}.sig`;
+    assert.equal(rememberInside(7, apt), true);
+    assert.equal(insideProof(7), '', 'no house proof: the yard, machines and street reads go without one');
+    assert.equal(insideProof(7, Date.now(), 'apartment'), apt);
+    rememberInside(7, house);
+    assert.equal(insideProof(7), house);
+    forgetInside(7);
+    assert.equal(insideProof(7, Date.now(), 'apartment'), '');
+  });
+
   it('names the apartment a place of the house: APT_<owner> on the server, MPH_<owner>_APT for the visitor', () => {
     assert.equal(homeStreetFor(7, 'apartment'), 'APT_7');
     assert.equal(visitSceneTsid(7, 'apartment'), 'MPH_7_APT');
@@ -350,9 +366,15 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
     const saved = { fetch: globalThis.fetch, boot: globalThis.GRODDLE_MP_BOOT };
     globalThis.GRODDLE_MP_BOOT = { nonce: 'abcdef0123' };
     let inside = false;
+    const asked = [];
+    // The realtime server's let-in proof for the apartment (homes.go insideProof "at": "apartment").
+    const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const aptProof = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp: Math.floor(Date.now() / 1000) + 600 })}.sig`;
     globalThis.fetch = async (url) => {
       const path = String(url).replace('https://groddle.localhost/wp-json/groddle/v1/', '').split('?')[0];
-      const out = path === 'homes/7' ? { ...VIEW, key: false, inside, homes: inside ? VIEW.homes : { decor: {}, cult: { items: [] } } } : { given: [], received: [] };
+      if (path === 'homes/7') asked.push(String(url));
+      // Let in at the apartment's door: the site shows the apartment (insideApartment), not the house (inside).
+      const out = path === 'homes/7' ? { ...VIEW, key: false, inside: false, insideApartment: inside, homes: inside ? { cult: { items: [] }, apartment: VIEW.homes.apartment } : { cult: { items: [] } } } : { given: [], received: [] };
       return { status: 200, ok: true, headers: { get: () => null }, json: async () => out };
     };
     const listeners = new Map();
@@ -396,7 +418,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
       assert.ok(sent.some((m) => m.t === 'home_pass'), 'the pass first');
       assert.equal(scenes.length, 0);
       inside = true;
-      client.msg({ t: 'home_let_in', owner: { id: 7, name: 'Ada' }, text: 'Ada has let you into their house.', inside: 'in.sig' });
+      client.msg({ t: 'home_let_in', owner: { id: 7, name: 'Ada' }, at: 'apartment', text: 'Ada has let you into their house.', inside: aptProof });
       assert.equal(prompts.at(-1)?.text, 'Ada has let you into their house.');
       prompts.at(-1).onChoice('ok');
       await new Promise((r) => setTimeout(r, 10));
@@ -404,6 +426,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
       assert.equal(scenes[0].tsid, 'MPH_7_APT');
       assert.equal(scenes[0].label, '240 Gregarious Towers');
       assert.deepEqual(scenes[0].returnTo, { tsid: GT2, x: 900, y: 500 }, 'its way out is the hall at the door');
+      assert.ok(asked.at(-1).includes(`in=${encodeURIComponent(aptProof)}`), 'the site is asked with the apartment\'s own proof');
     } finally {
       globalThis.fetch = saved.fetch;
       if (saved.boot === undefined) delete globalThis.GRODDLE_MP_BOOT;
@@ -430,7 +453,28 @@ describe('the site keeps the apartment with the house (Neighbours.php, LedgerMat
     const view = { homes: { decor: { placed: [] }, apartment: { placed: [] }, cult: { items: [] } } };
     const answer = (inside) => php(['Neighbours'], `use Groddle\\Minn\\Neighbours as N; $v = json_decode(${JSON.stringify(JSON.stringify(view))}, true); $v['homes'] = json_decode(json_encode($v['homes'])); echo json_encode(N::forVisitor($v, ${inside ? 'true' : 'false'}));`);
     assert.equal(answer(false).homes.apartment, undefined, 'a visitor without a key or a let-in sees none');
-    assert.ok(answer(true).homes.apartment, 'inside: the apartment');
+    assert.equal(answer(true).homes.apartment, undefined, 'inside the house (a key, a let-in at its door): still none');
+  });
+
+  it('a let-in proof reads its own place only: the house\'s never the apartment, the apartment\'s never the house', () => {
+    const secret = 'test-secret-test-secret-test-secret-12';
+    const now = 1_700_000_000;
+    const sign = (claims) => {
+      const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
+      return `${body}.${createHmac('sha256', secret).update(body).digest('base64url')}`;
+    };
+    const proof = (at) => sign({ k: 'house_in', sub: 9, o: 7, ...(at ? { at } : {}), iat: now, exp: now + 300 });
+    const read = (token) => php(['Neighbours'], `use Groddle\\Minn\\Neighbours as N; echo json_encode([N::insidePlace(${JSON.stringify(token)}, ${JSON.stringify(secret)}, 9, 7, ${now}), N::insideProof(${JSON.stringify(token)}, ${JSON.stringify(secret)}, 9, 7, ${now})]);`);
+    assert.deepEqual(read(proof('house')), ['house', true]);
+    assert.deepEqual(read(proof('apartment')), ['apartment', false], 'an apartment proof is no way into the house, its yard or its machines');
+    assert.deepEqual(read(proof(null)), ['house', true], 'a proof from before "at" meant the house');
+    assert.deepEqual(read(proof('tower')), [null, false]);
+    const view = { homes: { decor: { placed: [{ id: 1 }] }, apartment: { placed: [{ id: 2 }] }, cult: { items: [] } } };
+    const answer = (house, apartment) => php(['Neighbours'], `use Groddle\\Minn\\Neighbours as N; $v = json_decode(${JSON.stringify(JSON.stringify(view))}, true); $v['homes'] = json_decode(json_encode($v['homes'])); echo json_encode(N::forVisitor($v, ${house}, ${apartment}));`);
+    const byHouse = answer('true', 'false');
+    assert.ok(byHouse.homes.decor && byHouse.homes.apartment === undefined && byHouse.insideApartment === false, 'a house let-in or key: the house, no apartment');
+    const byApt = answer('false', 'true');
+    assert.ok(byApt.homes.apartment && byApt.homes.decor === undefined && byApt.inside === false && byApt.insideApartment === true, 'an apartment let-in: the apartment, no house');
   });
 
   it('counts its furniture as the house\'s: a piece set out there is a move, not a loss', () => {

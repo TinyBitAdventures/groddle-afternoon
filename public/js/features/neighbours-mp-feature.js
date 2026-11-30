@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=33971
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=19cbeb2e';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=85a49910';
+import { butlerApi } from './butler-feature.js?v=596ec624';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=3d3cb11b';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=0c8200a4';
@@ -182,11 +182,12 @@ import {
   visitedTowerName,
   visitSceneTsid,
   forgetInside,
+  INSIDE_APARTMENT,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=906cc099';
+} from '../neighbours-mp.js?v=32b5f9a8';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=27e3cca0';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=968a5edd';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=d7edcdad';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';
@@ -345,7 +346,7 @@ function createSession(engine, client) {
 
   // R31 (#522): a fresh pass from the site before this one runs out, and whenever the server refuses one.
   const passes = createVisitPassKeeper({
-    fetchView: async (owner) => normalizeHomeView(await account.home(owner, insideProof(owner))),
+    fetchView: async (owner) => normalizeHomeView(await account.home(owner, visitProof(owner))),
     onView: (owner, view) => {
       if (visit?.owner !== owner) return;
       visit.view.pass = view.pass;
@@ -375,6 +376,11 @@ function createSession(engine, client) {
     if (engine.transientInstance?.() && !readVisitScene(engine.streetTsid)) return T.cantFromHere;
     if (client.state !== 'online') return T.offline;
     return '';
+  }
+
+  /** The let-in proof a read of owner's home goes with: the apartment's while visiting their apartment, else the house's. */
+  function visitProof(owner) {
+    return visit?.owner === owner && visit.room === 'apartment' ? insideProof(owner, Date.now(), INSIDE_APARTMENT) : insideProof(owner);
   }
 
   /** Where Go back returns to: the street you left (your home's own way back, from your home). */
@@ -600,7 +606,7 @@ function createSession(engine, client) {
       // My own garden acts not yet sent go first, so the site's copy has them.
       lastGardenScan = 0;
       scanGardens(Date.now());
-      const view = normalizeHomeView(await account.home(owner, insideProof(owner)));
+      const view = normalizeHomeView(await account.home(owner, visitProof(owner)));
       if (!view || visit?.owner !== owner || !readVisitScene(engine.streetTsid)) return false;
       const same = !rebuild && visitSceneKey(view) === visitSceneKey(visit.view);
       visit.view = view;
@@ -1385,7 +1391,7 @@ function createSession(engine, client) {
     busy = true;
     let view;
     try {
-      view = normalizeHomeView(await account.home(owner, insideProof(owner)));
+      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), INSIDE_APARTMENT)));
     } catch (err) {
       notice(err?.message || T.failed, 3600);
       return false;
@@ -1398,7 +1404,8 @@ function createSession(engine, client) {
     }
     const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
     const spot = { owner, name: view.owner.name || name, through: String(through || ''), returnTo };
-    if (view.inside) return enterApartmentVisit(view, spot);
+    // Let in at this door already (the apartment's own proof): a house key is the house's, so it is no way in here.
+    if (view.insideApartment) return enterApartmentVisit(view, spot);
     // No key: knock (the site's pass first, so the server knows whose door this is).
     if (knocking === owner) {
       notice(`You've already asked ${spot.name} if you can enter - be patient!`, 3000);
@@ -1430,7 +1437,7 @@ function createSession(engine, client) {
     knocking = 0;
     let view = null;
     try {
-      view = normalizeHomeView(await account.home(owner, insideProof(owner)));
+      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), INSIDE_APARTMENT)));
     } catch (err) {
       console.warn('[neighbours]', err?.message || err);
     }
@@ -1440,7 +1447,7 @@ function createSession(engine, client) {
       aptKnock = null;
       return true;
     }
-    if (!view?.inside) {
+    if (!view?.insideApartment) {
       aptKnock = null;
       notice(T.houseLocked, 3200);
       return true;
@@ -1672,6 +1679,8 @@ function createSession(engine, client) {
   });
   client.on('msg:home_pass_ok', (msg) => {
     if (msg.inside) rememberInside(msg.owner, msg.inside);
+    // The apartment's own let-in proof (homes.go: a let-in at its door).
+    if (msg.insideApt) rememberInside(msg.owner, msg.insideApt);
     if (!visit || Number(msg.owner) !== visit.owner) return;
     passes.accepted();
     visit.key = visit.key || msg.key === true;
@@ -1766,7 +1775,8 @@ function createSession(engine, client) {
       delete homes.floors;
       delete homes.backYard;
       delete homes.yardStyle;
-      visit.view = { ...visit.view, homes, inside: false, backYardLive: false };
+      delete homes.apartment;
+      visit.view = { ...visit.view, homes, inside: false, insideApartment: false, backYardLive: false };
     }
     if (msg.why === 'revoked') visit.key = false;
     notice(outText(msg.why, visit.name), 4200);
