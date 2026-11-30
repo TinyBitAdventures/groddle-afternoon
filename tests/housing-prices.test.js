@@ -527,6 +527,14 @@ describe('the site keeps one of each, and moves live\'s table to it (Quarter::mi
     assert.deepEqual(r.again, { indexes: ['PRIMARY', 'user_kind'], count: 8, rowsKept: true }, 'run again: nothing changes');
   });
 
+  it('a street it can\'t read (the deploy\'s game swap) leaves the keys and the done flag for the next request', () => {
+    const src = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
+    const m = src.slice(src.indexOf('public function migrate('), src.indexOf('private function table('));
+    assert.match(m, /if \(\$block === null\) \{\s*\$unread = true;\s*continue;\s*\}/);
+    assert.ok(m.indexOf('if ($unread) {') < m.indexOf('ADD UNIQUE KEY user_kind'), 'returns before touching the keys');
+    assert.ok(m.indexOf('if ($unread) {') < m.indexOf('setOption(self::MIGRATED'), 'and before the done flag');
+  });
+
   it('hold one of each: a lot from before and an apartment bought; a second of either kind refused, naming it', () => {
     assert.deepEqual(r.lotThenApartment, { http: 200, status: 'settled', lot: 210, currants: 1500 });
     assert.equal(r.secondApartment.why, 'have');
