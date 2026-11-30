@@ -37,7 +37,7 @@ import { partySpacesFeature } from './party-spaces-feature.js?v=af8e2618';
 import { seasonsFeature } from './seasons-feature.js?v=58b94642';
 import { cameraModeFeature } from './camera-mode-feature.js?v=0ee2abee';
 import { newxpFeature } from './newxp-feature.js?v=933e07f3';
-import { streetMinimapFeature } from './street-minimap-feature.js?v=31cf77c7';
+import { streetMinimapFeature } from './street-minimap-feature.js?v=36c2ea75';
 
 export { questFlagsFeature };
 

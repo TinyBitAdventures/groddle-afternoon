@@ -687,7 +687,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=ee0054bd';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=72d90f93';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=f65b8244';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=e0808045';
@@ -1224,7 +1224,7 @@ import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=4b0eb19b';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=c4ba24bf';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=84fae9bc';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=988ec58d';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=140f01a8';

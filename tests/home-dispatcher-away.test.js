@@ -22,7 +22,7 @@ import {
   placementCheck,
   putAwayDispatcher,
   putOutDispatcher,
-} from '../public/js/home-cultivation.js?v=5568b5eb';
+} from '../public/js/home-cultivation.js?v=33971b6a';
 import {
   DISPATCHER_HALF,
   DISPATCHER_TEXT,

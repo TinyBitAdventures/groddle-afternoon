@@ -26,7 +26,7 @@ import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=1a7d92aa';
 import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=d088d29d';
-import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=72d90f93';
+import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=f65b8244';
 import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=ce0c43b3';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

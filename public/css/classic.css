@@ -4001,7 +4001,7 @@
   position: fixed;
   top: 0;
   /* The world's centre, a little right: the header's left cluster (face, iMG, the menu icons) is wider than its right. */
-  left: calc(var(--hb-cx, 50%) + 24 * var(--cu));
+  left: calc(var(--hb-cx, 50%) + 24 * var(--cu) + var(--hb-shift, 0px));
   height: var(--cf-header-h);
   gap: calc(10 * var(--cu));
   padding: 0;
@@ -4250,6 +4250,24 @@
 :root[data-ui="classic"] #game-root .hb-place:focus-visible { outline: 2px solid var(--c-classic-focus); outline-offset: 1px; }
 :root[data-ui="classic"][data-home-builder] #game-root .pack-bar { visibility: hidden; }
 :root[data-ui="classic"][data-home-builder="decorate"][data-home-tray="pack"] #game-root .pack-bar { visibility: visible; }
+/* #789: the Tower's "Add floor" as DecorateToolbarUI drew it (125-144): a Button.TYPE_DECORATE 68 wide and
+   header_h - 5 tall, the expand_floor art over the label at 70% (90% under the pointer). Modern's own button
+   (its skin class) is never shown here, nor mirrored in the tray. It always opens the floor dialog, which
+   says why; when it can't start a floor it is plainly off: flat, a dashed edge, the art greyed out, the
+   reason in the note under the banner. While a floor is being built a chip sits on its corner. */
+/* The 2012 client hid the Current location while decorating or cultivating (YouDisplayManager.as 803-809), which
+   left the toolbar the header's whole free run (#789: at 1352 x 802 it met the location's map icon). */
+:root[data-ui="classic"][data-home-builder] #game-root .street-nameplate { visibility: hidden; }
+:root[data-ui="classic"] #game-root .hb-skin-modern,
+:root[data-ui="classic"] #game-root .hb-tray .hb-foot .hb-foot-mirror.hb-skin-modern { display: none !important; }
+:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray) .hb-bt.hb-art-bt { position: relative; justify-content: flex-start; gap: calc(1 * var(--cu)); min-width: calc(68 * var(--cu)); height: calc(35 * var(--cu)); padding: calc(3 * var(--cu)) calc(6 * var(--cu)) 0; line-height: 1; }
+:root[data-ui="classic"] #game-root .hb-tray .hb-foot .hb-foot-mirror.hb-art-bt { flex-direction: column; }
+:root[data-ui="classic"] #game-root .hb-bt .hb-btn-art { display: block; flex: 0 0 auto; width: calc(25 * var(--cu)); height: calc(18 * var(--cu)); background: url("../assets/classic/expand_floor.webp?v=a1a6006b") center / contain no-repeat; opacity: 0.7; }
+:root[data-ui="classic"] #game-root .hb-bt.hb-art-bt:is(:hover, :focus-visible):not([aria-disabled="true"]) .hb-btn-art { opacity: 0.9; }
+:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray) .hb-bt.hb-art-bt[aria-disabled="true"],
+:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray) .hb-bt.hb-art-bt[aria-disabled="true"]:hover { border-style: dashed; border-color: var(--c-classic-disabled); background: var(--c-classic-page); color: var(--c-classic-disabled); box-shadow: none; }
+:root[data-ui="classic"] #game-root .hb-bt.hb-art-bt[aria-disabled="true"] .hb-btn-art { filter: grayscale(1); opacity: 0.35; }
+:root[data-ui="classic"] #game-root .hb-bt .hb-btn-chip { position: absolute; top: calc(-2 * var(--cu)); right: calc(-8 * var(--cu)); padding: calc(1 * var(--cu)) calc(4 * var(--cu)); border: 1px solid var(--c-classic-page); border-radius: calc(8 * var(--cu)); background: var(--c-classic-quest-badge); color: var(--c-classic-btn-dark-label); font: 800 calc(var(--fs-classic-count) * var(--cu-n, 1))/1 var(--font-classic-title); pointer-events: none; }
 @media (max-width: 1100px) {
   :root[data-ui="classic"] #game-root .hb-banner .hb-hint { display: none; }
   /* The header has no room for the toolbar's buttons here: they sit in the tray's footer. */

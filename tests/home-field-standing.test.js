@@ -17,7 +17,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=2121e6e8';
-import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=5568b5eb';
+import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=33971b6a';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import {
   FIELD_DEPTH,

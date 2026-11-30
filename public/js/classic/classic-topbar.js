@@ -20,7 +20,7 @@
  * - the face's avatar, and the player's name over it online.
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=1678b715';
-import { classicArtUrl } from './classic-art.js?v=5078749e';
+import { classicArtUrl } from './classic-art.js?v=37201593';
 
 /** PURE: a ring's share 0..1 from its stroke-dasharray ("63.5 100"). */
 export function shareFromDash(dash) {

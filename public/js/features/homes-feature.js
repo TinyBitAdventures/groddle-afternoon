@@ -189,7 +189,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=72d8cb96';
+} from '../ui/home-builder.js?v=3205fe83';
 import { RECIPE_CATALOG } from '../making.js?v=ee0054bd';
 import {
   createBackYardState,
@@ -230,7 +230,7 @@ import {
   setRadioState,
   removeCultivation,
   towerItem,
-} from '../home-cultivation.js?v=5568b5eb';
+} from '../home-cultivation.js?v=33971b6a';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
@@ -239,10 +239,10 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
 import { projectApi } from './street-jobs-feature.js?v=8f265f68';
-import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=7940abfd';
+import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=7940abfd';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=39d93e9c';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=9a65ac49';
+import { renderHomeLocation } from '../home-shot-render.js?v=e62725c2';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=0f692264';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=dcfc36a1';
@@ -719,6 +719,8 @@ let ui = null;
 /** #687: HouseExpandDialog is open (Decoration Mode's Expand), and what it last drew. */
 let expandOpen = false;
 let expandDrawn = '';
+/** #789: which HouseExpandDialog is open: 'house' (Expand) or 'tower' (Classic's Add floor). */
+let expandKind = 'house';
 /** The chosen street style (inc_homes.js cfg.style on the exterior); null: the purchase look's. */
 let streetStyle = null;
 let stylePick = null; // the style highlighted in the Change Style dialog
@@ -4889,9 +4891,31 @@ function decorateBannerActions(engine) {
     const costs = towerApi.expandCosts();
     const items = Object.entries(costs.items || {}).map(([cls, n]) => `${n} ${ITEM_CATALOG[cls]?.label || cls.replace(/_/g, ' ')}`);
     const workRows = Object.entries(costs.work || {}).map(([cls, n]) => `${n} units with a ${ITEM_CATALOG[cls]?.label || cls.replace(/_/g, ' ')}`);
+    // #789 (Austin 2026-11-30): Classic draws Glitch's own button, Modern keeps its own; the skin's
+    // stylesheet shows one (style.css / classic.css .hb-skin-*), so a skin switch needs no redraw.
+    const off = !costs.count || costs.locked;
+    const classic = {
+      // DecorateToolbarUI.as 125-144: "Add floor" with the expand_floor art over it, opening
+      // HouseExpandDialog TYPE_FLOOR (322-336) whatever the tower's state: the dialog says why.
+      label: TOWER_FLOOR_DIALOG.button,
+      art: 'expand_floor',
+      chip: costs.locked ? TOWER_FLOOR_DIALOG.chip : '',
+      className: 'hb-skin-classic hb-art-bt',
+      title: costs.locked ? TOWER_FLOOR_DIALOG.buildingNote : !costs.count ? `${TOWER_FLOOR_DIALOG.max} ${TOWER_FLOOR_DIALOG.maxCount}` : `${towerApi.label()} has ${state.floors} of ${TOWER_CONFIG.MAX_FLOORS} floors. Add one: see what it takes.`,
+      attrs: {
+        'data-tower-expand': '1',
+        'data-tower-add-floor': costs.locked ? 'building' : costs.count ? 'ready' : 'max',
+        'aria-disabled': off ? 'true' : false,
+        'aria-describedby': off ? 'homes-banner-note' : false,
+        'aria-haspopup': 'dialog',
+        'aria-controls': 'homes-expand',
+      },
+      onClick: () => openHouseExpandDialog(engine, 'tower'),
+    };
     return [{
       label: costs.locked ? 'A floor is under construction' : costs.count ? 'Build a New Floor' : 'As tall as it gets',
       primary: true,
+      className: 'hb-skin-modern',
       disabled: !costs.count || costs.locked,
       title: `${towerApi.label()} has ${state.floors} of ${TOWER_CONFIG.MAX_FLOORS} floors. Each new floor is a project at the Workbench on the floor under construction.${costs.count && !costs.locked ? ` The next floor will cost ${[...items, ...workRows].join(', ')}.` : ''}`,
       attrs: { 'data-tower-expand': '1' },
@@ -4901,7 +4925,7 @@ function decorateBannerActions(engine) {
         // tower_move_players: the feature takes the owner up to the floor under construction.
         if (res.ok) engine.toast('Up to the new floor: the Workbench is there.', 2600);
       },
-    }];
+    }, classic];
   }
   const quote = quoteHouseExpansion(floors, houseDecor, engine.inv);
   const many = floorCount(floors) > 1;
@@ -4922,6 +4946,14 @@ function decorateBannerActions(engine) {
   ];
 }
 
+/** #789: the reason Classic's Add floor can't start a floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state. */
+function towerAddFloorNote() {
+  if (!inTower()) return '';
+  const costs = towerApi.expandCosts();
+  if (costs.locked) return TOWER_FLOOR_DIALOG.buildingNote;
+  return costs.count ? '' : TOWER_FLOOR_DIALOG.maxCount;
+}
+
 function decorateModel(engine) {
   const tabId = DECOR_TABS.some(([id]) => id === tab) ? tab : 'furniture';
   const model = {
@@ -4932,6 +4964,10 @@ function decorateModel(engine) {
     closeLabel: 'Leave Decoration Mode',
     onClose: () => setMode(engine, null),
     bannerActions: decorateBannerActions(engine),
+    // #789: why Classic's Add floor is off, hung under the banner (report #182's note); Modern's own
+    // button says it in its label, so the note is Classic's only.
+    bannerNote: towerAddFloorNote(),
+    bannerNoteClass: 'hb-skin-classic',
     // The Pack tab's tooltip says what it is for, as its footer does.
     tabs: DECOR_TABS.map(([id, label]) => ({ id, label, title: id === 'pack' ? BUILDER_TEXT.packNote : '' })),
     tab: tabId,
@@ -5835,8 +5871,10 @@ function expandHouse(engine) {
  * cost (HouseManager.as onExpandReply leaves it open; the server's new costs redraw it), and it
  * redraws while open as the pack changes (registerChangeSubscriber). Every floor grows together.
  */
-function openHouseExpandDialog(engine) {
-  if (!ensureUi(engine) || inTower()) return false;
+function openHouseExpandDialog(engine, kind = 'house') {
+  // #789: in a Tower, Classic's Add floor opens the dialog's TYPE_FLOOR (towerFloorView); Expand is the house's.
+  if (!ensureUi(engine) || (kind === 'tower') !== inTower()) return false;
+  expandKind = kind;
   if (!ui.expand) {
     ui.expand = el('section', { class: 'hb-pop hb-expand', id: 'homes-expand', hidden: true, role: 'dialog', 'aria-labelledby': 'homes-expand-title' });
     ui.expand.addEventListener('keydown', (e) => {
@@ -5867,8 +5905,12 @@ function houseExpandKey(engine) {
 
 function drawHouseExpandDialog(engine, force = false) {
   if (!expandOpen || !ui?.expand) return;
-  if (mode !== 'decorate' || inTower()) {
+  if (mode !== 'decorate' || (expandKind === 'tower') !== inTower()) {
     closeHouseExpandDialog(engine);
+    return;
+  }
+  if (expandKind === 'tower') {
+    drawTowerFloorDialog(engine, force);
     return;
   }
   const key = houseExpandKey(engine);
@@ -5918,6 +5960,61 @@ function drawHouseExpandDialog(engine, force = false) {
   box.replaceChildren(...parts);
   box.hidden = false;
   engine.setData?.('homeExpandDialog', view.maxed ? 'max' : view.ok ? 'ready' : view.button.tip === EXPAND_DIALOG.lockedTip ? 'locked' : 'short');
+}
+
+/**
+ * #789: Classic's Add floor dialog in a Tower (HouseExpandDialog TYPE_FLOOR away from home): what the
+ * next floor takes, with what you hold of each (HouseExpandReqUI), the work, and "Click here to get
+ * going!" (LINK_ADD_TOWER_FLOOR -> houses_expand_tower, inc_houses.js 1579-1589), which starts the
+ * floor project; full or already building, it says so over an Okay button.
+ */
+function drawTowerFloorDialog(engine, force = false) {
+  const costs = towerApi.expandCosts();
+  const inv = engine.inv || {};
+  const key = `tower:${costs.count}:${costs.locked ? 1 : 0}:${Object.keys(costs.items || {}).map((cls) => inv[cls] || 0).join(',')}`;
+  if (!force && key === expandDrawn) return;
+  expandDrawn = key;
+  // As the house's rows: "8x" over the item's own name (HouseExpandReqUI).
+  const name = (cls) => ITEM_CATALOG[cls]?.label || ITEM_NAMES[cls]?.[0] || cls.replace(/_/g, ' ');
+  const view = towerFloorView(costs, inv, name);
+  const box = ui.expand;
+  const parts = [el('div', { class: 'hb-pop-head hb-expand-head' }, [
+    el('strong', { id: 'homes-expand-title', text: view.title }),
+    el('button', { type: 'button', class: 'hb-close', 'aria-label': 'Close', title: 'Close', text: '×', onclick: () => closeHouseExpandDialog(engine) }),
+  ])];
+  if (view.rows.length) {
+    parts.push(el('ul', { class: 'hb-expand-reqs' }, view.rows.map((row) => el('li', { class: `hb-expand-req${row.need > 0 ? ' is-short' : ''}`, 'data-expand-item': row.classTsid }, [
+      el('img', { class: 'hb-expand-ic', src: `assets/sprites/icons/${row.classTsid}.webp`, alt: '', width: 40, height: 40 }),
+      el('span', { class: 'hb-expand-count', text: `${row.count}x` }),
+      el('span', { class: 'hb-expand-name', text: row.label }),
+      el('span', { class: 'hb-expand-status', text: expandRowStatus(row) }),
+    ]))));
+  }
+  for (const line of view.work) parts.push(el('p', { class: 'hb-expand-made hb-expand-work', text: line }));
+  const actions = el('div', { class: 'hb-actions hb-expand-actions' });
+  if (view.button.start) {
+    actions.append(el('button', {
+      type: 'button',
+      class: 'hb-bt primary',
+      'data-home-expand-go': 'tower',
+      text: view.button.label,
+      onclick: () => {
+        const res = towerApi.beginExpansion(engine);
+        engine.playSound?.(res?.ok ? 'CLICK_SUCCESS' : 'CLICK_FAILURE', { volume: 0.32 });
+        closeHouseExpandDialog(engine);
+        renderBar(engine);
+        // tower_move_players: the feature takes the owner up to the floor under construction.
+        if (res?.ok) engine.toast('Up to the new floor: the Workbench is there.', 2600);
+      },
+    }));
+  } else {
+    actions.append(el('button', { type: 'button', class: 'hb-bt', 'data-home-expand-ok': '1', text: view.button.label, onclick: () => closeHouseExpandDialog(engine) }));
+  }
+  parts.push(actions);
+  parts.push(el('p', { class: 'hb-expand-left', text: view.count }));
+  box.replaceChildren(...parts);
+  box.hidden = false;
+  engine.setData?.('homeExpandDialog', `tower-${view.state}`);
 }
 
 const ITEM_NAMES = Object.freeze({

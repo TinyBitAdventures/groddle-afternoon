@@ -884,6 +884,55 @@ export function expandCosts(state) {
   return out;
 }
 
+/**
+ * #789 (Austin 2026-11-30, Classic): Decoration Mode's "Add floor" (DecorateToolbarUI.as 125-144,
+ * the expand_floor art over the label) opened HouseExpandDialog TYPE_FLOOR (DecorateToolbarUI.as
+ * 322-336), which in a tower read the next floor's costs from tower_get_expand_costs (tower.js
+ * 1190-1222). Its words: the title (HouseExpandDialog.as 249-250), the work line (558), the start
+ * link (332), the count lines (460, 463), the tower-in-progress line (468), the full tower's title
+ * (406) and the Okay button (120). `building` and `buildingNote` are the remake's: the client's
+ * full-tower title also showed while a floor was being built (its else branch at 402-408 took both).
+ */
+export const TOWER_FLOOR_DIALOG = Object.freeze({
+  button: 'Add floor',
+  title: 'To add another floor, you’ll need:',
+  start: 'Click here to get going!',
+  max: 'Your tower is already sooo tall!',
+  maxCount: 'This building can’t have any more floors added.',
+  building: 'A floor is being built',
+  inProgress: 'Head to the top floor of your tower to work on the expansion that’s already in progress.',
+  buildingNote: 'A floor is being built. Its Workbench is on the top floor.',
+  chip: 'Building',
+  okay: 'Okay',
+});
+
+/** HouseExpandDialog setCountText, TYPE_FLOOR: "This building can have N more floors added." */
+export function towerFloorCountText(count) {
+  return count > 0 ? `This building can have ${count} more ${count === 1 ? 'floor' : 'floors'} added.` : TOWER_FLOOR_DIALOG.maxCount;
+}
+
+/**
+ * What the Classic Add floor dialog shows for `costs` (expandCosts): { state: 'ready'|'building'|'max',
+ * title, rows: [{ classTsid, label, count, have, need }], work: ['and 25 work units with a ...'],
+ * button: { label, start }, count }. `inv` counts what the player holds (HouseExpandReqUI's have/need);
+ * `labelOf(cls, n)` names an item. Starting needs nothing in hand: tower_start_expand checks only the
+ * floors (tower.js 57-79); the Workbench then takes the items.
+ */
+export function towerFloorView(costs, inv = {}, labelOf = (cls) => cls) {
+  const count = Math.max(0, Math.floor(Number(costs?.count) || 0));
+  if (count < 1) return { state: 'max', title: TOWER_FLOOR_DIALOG.max, rows: [], work: [], button: { label: TOWER_FLOOR_DIALOG.okay, start: false }, count: TOWER_FLOOR_DIALOG.maxCount };
+  if (costs.locked) return { state: 'building', title: TOWER_FLOOR_DIALOG.building, rows: [], work: [], button: { label: TOWER_FLOOR_DIALOG.okay, start: false }, count: TOWER_FLOOR_DIALOG.inProgress };
+  const rows = Object.entries(costs.items || {}).map(([cls, n]) => {
+    const have = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
+    return { classTsid: cls, label: labelOf(cls, n), count: n, have, need: Math.max(0, n - have) };
+  });
+  const work = Object.entries(costs.work || {}).map(([cls, n]) => {
+    const tool = labelOf(cls, 1);
+    return `and ${n} work ${n === 1 ? 'unit' : 'units'} with ${/^[aeiou]/i.test(tool) ? 'an' : 'a'} ${tool}`;
+  });
+  return { state: 'ready', title: TOWER_FLOOR_DIALOG.title, rows, work, button: { label: TOWER_FLOOR_DIALOG.start, start: true }, count: towerFloorCountText(count) };
+}
+
 /** furniture_tower_chassis setExtraFloors: floors between the top and ground. */
 export function extraFloors(state) {
   return state?.built ? Math.max(0, state.floors - 2) : 0;

@@ -33,7 +33,7 @@ import {
   quoteYardExpansion,
   restoreJobId,
   yardSegments,
-} from '../public/js/home-cultivation.js?v=5568b5eb';
+} from '../public/js/home-cultivation.js?v=33971b6a';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=2121e6e8';
 import {
   INTERIOR_STYLES,

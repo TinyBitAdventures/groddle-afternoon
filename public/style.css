@@ -14515,6 +14515,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 #game-root .hb-banner-text { min-width: 0; }
 #game-root .hb-banner .hb-title, #game-root .hb-banner .hb-hint { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #game-root .hb-banner-actions { display: flex; align-items: center; flex-wrap: nowrap; }
+/* #789: a banner button drawn for one skin only (Classic's Add floor, Modern's Build a New Floor): css/classic.css hides .hb-skin-modern. */
+:root:not([data-ui="classic"]) #game-root .hb-skin-classic { display: none !important; }
 /* Why a banner button is off (report #182): one short line hung under the banner, centred on it. Clicks pass through to the room. */
 #game-root .hb-banner .hb-banner-note { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(760px, calc(100vw - 32px)); margin: 0; text-align: center; text-wrap: balance; pointer-events: none; }
 #game-root .hb-tray { position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "tabs tabs" "panel panel" "filters foot"; }
