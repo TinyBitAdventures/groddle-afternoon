@@ -18,7 +18,7 @@
  * page is in view (the realtime server has no per-player channel to push it
  * on). A reply email's link (/play/online/#report=<id>) opens that thread.
  * Solo has no account to send from and stays offline (G879, #425): where the icon sits, solo shows a
- * plain link to the website's Bugs board instead (bugsBoardHref, mountSoloBugsLink), and the game
+ * plain link to the website's Support board instead (bugsBoardHref, mountSoloBugsLink), and the game
  * itself sends nothing.
  *
  * A picture of the game (Austin 2026-10-30): New report draws the game as it
@@ -1151,21 +1151,21 @@ function createSession(engine, errors) {
   return { ...sheet, takeNow, holdNow, get shutter() { return Boolean(shutter); }, get held() { return sheet.held; }, get pictures() { return sheet.pictures; }, get room() { return sheet.room; }, stop: () => { clearInterval(timer); }, get state() { return sheet.state; }, get view() { return sheet.view; }, get unread() { return sheet.unread; } };
 }
 
-/** G879: the community Bugs board, on the live site. */
-export const BUGS_BOARD_URL = 'https://groddleafternoon.com/chat/bugs/';
+/** G879: the community Support board, on the live site (Austin 2026-11-30: Support, not Bugs). */
+export const BUGS_BOARD_URL = 'https://groddleafternoon.com/chat/support/';
 /** G879: the solo link's tip (the bar shows it as data-tip). */
-export const SOLO_BUGS_TIP = 'Bugs board on the website';
+export const SOLO_BUGS_TIP = 'Support board on the website';
 /** G879: hosts whose site serves /chat/ itself (the live site and the local one). */
 const SITE_HOSTS = new Set(['groddleafternoon.com', 'www.groddleafternoon.com', 'groddle.localhost']);
 
-/** PURE (G879): the Bugs board's address from a page on `hostname`: relative where the site serves it, else the live one. */
+/** PURE (G879): the Support board's address from a page on `hostname`: relative where the site serves it, else the live one. */
 export function bugsBoardHref(hostname) {
-  return SITE_HOSTS.has(String(hostname || '').toLowerCase()) ? '/chat/bugs/' : BUGS_BOARD_URL;
+  return SITE_HOSTS.has(String(hostname || '').toLowerCase()) ? '/chat/support/' : BUGS_BOARD_URL;
 }
 
 /**
  * G879 (#425): solo's way to report: a link where the Report icon sits (same id, so the bar's
- * layout, the phone's three buttons and R hold), opening the Bugs board in a new tab. Solo stays
+ * layout, the phone's three buttons and R hold), opening the Support board in a new tab. Solo stays
  * offline: the link is the player's to follow, the game sends nothing.
  */
 function mountSoloBugsLink() {

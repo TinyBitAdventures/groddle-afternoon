@@ -246,3 +246,18 @@ describe('tend bubbles: art and wiring', () => {
     assert.ok(game.includes('speakingOver: (target)'));
   });
 });
+
+describe('tend bubbles: every item icon a bubble draws exists', () => {
+  // Austin 2026-11-30: a Chicken's Squeeze bubble drew empty; it asked for assets/sprites/icons/grain.png, and the
+  // item icons are .webp (inventory.js itemIcon). Every item class a status row names must have its icon file.
+  it('the feature takes the one icon path, and each named item icon is on disk', () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const feature = readFileSync(join(root, 'public/js/features/tend-bubbles-feature.js'), 'utf8');
+    assert.match(feature, /return b\.itemClass \? itemIcon\(b\.itemClass\) : '';/);
+    assert.doesNotMatch(feature, /icons\/\$\{b\.itemClass\}\.png/);
+    const status = readFileSync(join(root, 'public/js/tend-status.js'), 'utf8');
+    const named = [...status.matchAll(/row\((?:[^,()]+), '([a-z_0-9]+)'\)/g)].map((m) => m[1]);
+    assert.ok(named.length >= 4, `item icons named: ${named.join(', ')}`);
+    for (const cls of new Set(named)) assert.ok(existsSync(join(root, `public/assets/sprites/icons/${cls}.webp`)), `${cls}.webp`);
+  });
+});

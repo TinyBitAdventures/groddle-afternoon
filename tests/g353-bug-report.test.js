@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUGS_BOARD_URL, BUG_TEXT, MAX_MESSAGE, SOLO_BUGS_TIP, benignError, bugReportFeature, bugsBoardHref, buildKey, pageErrorLine, realtimeLine, rememberError, reportContext } from '../public/js/features/bug-report-feature.js?v=534fed7d';
+import { BUGS_BOARD_URL, BUG_TEXT, MAX_MESSAGE, SOLO_BUGS_TIP, benignError, bugReportFeature, bugsBoardHref, buildKey, pageErrorLine, realtimeLine, rememberError, reportContext } from '../public/js/features/bug-report-feature.js?v=7bafaac4';
 import { createMinnAccount } from '../public/js/minn-account.js?v=8e1753c2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -148,10 +148,10 @@ describe('Report a bug (G353)', () => {
     assert.equal(globalThis.groddleBugReport, undefined);
   });
 
-  it('G879 (#425): solo shows a plain link to the Bugs board where the icon sits, and stays offline', () => {
-    assert.equal(BUGS_BOARD_URL, 'https://groddleafternoon.com/chat/bugs/');
-    assert.equal(bugsBoardHref('groddleafternoon.com'), '/chat/bugs/');
-    assert.equal(bugsBoardHref('groddle.localhost'), '/chat/bugs/');
+  it('G879 (#425): solo shows a plain link to the Support board where the icon sits, and stays offline', () => {
+    assert.equal(BUGS_BOARD_URL, 'https://groddleafternoon.com/chat/support/'); // Austin 2026-11-30: Support, not Bugs
+    assert.equal(bugsBoardHref('groddleafternoon.com'), '/chat/support/');
+    assert.equal(bugsBoardHref('groddle.localhost'), '/chat/support/');
     assert.equal(bugsBoardHref('127.0.0.1'), BUGS_BOARD_URL, 'a page the site does not serve links to the live board');
     assert.equal(bugsBoardHref(''), BUGS_BOARD_URL);
     // A small page: the sound button in the bar's right pill.
