@@ -14,10 +14,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=18f9fb9d';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=8bbe5a04';
 // A namespace import, so the file loads (and fails on its assertions) on a build without the drums.
-import * as SM from '../public/js/symphonious-maximus.js?v=448a493d';
-import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=a9e5e890';
+import * as SM from '../public/js/symphonious-maximus.js?v=3c61f67b';
+import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=b8764345';
 
 /** A stand-in PIXI for js/textures.js: every object takes any property and call (sprites are made, never drawn). */
 function stub() {
@@ -53,7 +53,7 @@ const catalog = JSON.parse(readFileSync(join(pub, 'assets/content/sound-keys.jso
 const zipMap = JSON.parse(readFileSync(join(spike, 'tools/sound/sounds-zip-map.json'), 'utf8'));
 const md5 = (p) => createHash('md5').update(readFileSync(p)).digest('hex');
 const { CRATERS, GLOW_ORBS, LADDER, SYMPHONIOUS_BOUNDS, SYMPHONIOUS_TSID, touchesStar } = SM;
-const { DRUM_AREA_X, HEARD_DRUMS = [], ORB_DRUMS = {} } = SM;
+const { DRUM_AREA_X, HEARD_DRUMS = [], ORB_DRUMS = {}, ORB_TONES = {} } = SM;
 const ORB_DRUM_COOLDOWN_MS = SM.ORB_DRUM_COOLDOWN_MS ?? 400;
 const L = SYMPHONIOUS_BOUNDS.l;
 const sym = JSON.parse(readFileSync(join(pub, `assets/streets/${SYMPHONIOUS_TSID}.json`), 'utf8'));
@@ -102,13 +102,24 @@ function tickAt(e, ms) {
 }
 
 describe('orb drums: data', () => {
-  it('every orb has a drum from the July 2012 set, shipped byte for byte from Sounds.zip', () => {
+  it('every orb has a sound from the July 2012 set, shipped byte for byte from Sounds.zip', () => {
     assert.equal(sym.glowOrbs.orbs.length, 18);
     const set = new Set(Object.keys(ORB_DRUMS));
     assert.equal(set.size, 11, 'four low drums, three congas, four bongos');
+    // Report #824 (video QsV4XRlJ-mI): the orbs by c7 play bluips and the two at the left end beeps.
+    const tones = new Set(Object.keys(ORB_TONES));
+    assert.deepEqual([...tones].sort(), ['BEEP1_3', 'BEEP_1_2', 'BLUIP_2_2', 'BLUIP_3_2', 'BLUIP_4_2', 'BLUIP_6_2', 'BLUIP_7_2']);
     for (const o of sym.glowOrbs.orbs) {
-      assert.ok(set.has(o.sound), `${o.id} ${o.sound}`);
+      assert.ok(set.has(o.sound) || tones.has(o.sound), `${o.id} ${o.sound}`);
       assert.ok(o.r > 0, o.id);
+    }
+    for (const [key, zip] of Object.entries(ORB_TONES)) {
+      const row = zipMap.files.find((r) => r.key === key);
+      assert.ok(row, `${key} ships`);
+      assert.equal(row.zip, zip, key);
+      assert.equal(row.match, 'footage', key);
+      assert.equal(md5(join(pub, SOUND_FILES[key])), row.md5, key);
+      assert.ok(GLOW_ORBS.some((o) => o.sound === key), `${key} is on an orb`);
     }
     assert.deepEqual(sym.glowOrbs.orbs.map((o) => o.sound), GLOW_ORBS.map((o) => o.sound), 'street JSON from the module');
     for (const [key, zip] of Object.entries(ORB_DRUMS)) {
@@ -124,17 +135,20 @@ describe('orb drums: data', () => {
       assert.equal(catalog[key].origin, 'sounds-zip', key);
       assert.match(catalog[key].moment, /Symphonious Maximus/, key);
     }
-    // Every drum in the set is on some orb.
-    assert.deepEqual([...new Set(GLOW_ORBS.map((o) => o.sound))].sort(), [...set].sort());
+    // Every drum in the set is on some orb or crater (report #824 moved low_drum_1.2 and 2.2 to craters c6
+    // and c7), except two: low_drum_4.2 (heard only in 7SzDOzodeDQ) and bongo_high_1.2 (heard in neither video;
+    // its two orbs play report #824's beep and bluip now) play nowhere until a recording shows what played them.
+    const played = new Set([...GLOW_ORBS.map((o) => o.sound), ...CRATERS.map((c) => c.sound).filter(Boolean)]);
+    assert.deepEqual([...set].filter((k) => !played.has(k)).sort(), ['BONGO_HIGH_1_2', 'LOW_DRUM_4_2']);
   });
 
-  it('the six drums heard in the video sit on orbs in the drum area (craters c6, c7 and the ladder)', () => {
+  it('the drums heard in the video sit on orbs or craters in the drum area (craters c6, c7 and the ladder)', () => {
     assert.deepEqual([...HEARD_DRUMS].sort(), ['BONGO_LOW_1_3', 'CONGA_HIGH_1_2', 'CONGA_LOW_1_2', 'LOW_DRUM_1_2', 'LOW_DRUM_2_2', 'LOW_DRUM_4_2']);
     const c6 = CRATERS.find((c) => c.id === 'c6');
     const right = (LADDER.x + LADDER.w / 2) + 200;
     assert.equal(GLOW_ORBS.filter((o) => o.x >= DRUM_AREA_X).length, 16, '16 of the 18 orbs');
-    for (const key of HEARD_DRUMS) {
-      const on = GLOW_ORBS.filter((o) => o.sound === key);
+    for (const key of HEARD_DRUMS.filter((k) => k !== 'LOW_DRUM_4_2')) {
+      const on = [...GLOW_ORBS, ...CRATERS].filter((o) => o.sound === key);
       assert.ok(on.length >= 1, key);
       for (const o of on) assert.ok(o.x >= c6.x - c6.w / 2 - 50 && o.x <= right, `${key} on ${o.id} at ${o.x}`);
     }
@@ -155,7 +169,7 @@ describe('orb drums: data', () => {
 });
 
 describe('orb drums: touching', () => {
-  // orb_5: the big orb over crater c6, low_drum_1.2's pad.
+  // orb_5: the big orb over crater c6, conga_low_1.2's pad (low_drum_1.2 until report #824 gave it to the crater).
   const drumOrb = () => sym.glowOrbs.orbs.find((o) => o.id === 'orb_5');
 
   it('walking into a drum-area orb plays its drum', () => {
@@ -165,7 +179,7 @@ describe('orb drums: touching', () => {
     assert.ok(o.x + L >= -2000 + 2400, 'right of crater c6\'s left edge: the drum area');
     Object.assign(e.player, feetOn(o));
     tickAt(e, 10_000);
-    assert.deepEqual(e.played.map((p) => p.key), ['LOW_DRUM_1_2'], 'touching the orb plays its drum');
+    assert.deepEqual(e.played.map((p) => p.key), ['CONGA_LOW_1_2'], 'touching the orb plays its drum');
     symphoniousMaximusFeature.onStreetClear();
   });
 
@@ -185,7 +199,7 @@ describe('orb drums: touching', () => {
     tickAt(e, 20_000 + ORB_DRUM_COOLDOWN_MS + 10);
     Object.assign(e.player, feetOn(o));
     tickAt(e, 20_000 + ORB_DRUM_COOLDOWN_MS + 60);
-    assert.deepEqual(e.played.map((p) => p.key), ['LOW_DRUM_1_2', 'LOW_DRUM_1_2']);
+    assert.deepEqual(e.played.map((p) => p.key), ['CONGA_LOW_1_2', 'CONGA_LOW_1_2']);
     symphoniousMaximusFeature.onStreetClear();
   });
 

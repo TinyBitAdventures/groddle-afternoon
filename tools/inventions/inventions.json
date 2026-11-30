@@ -7366,7 +7366,7 @@
   },
   {
    "id": "symphonious-star-notes",
-   "title": "Symphonious Maximus: each Star-Jingler's own note laid out like an instrument, the big stars' variations on a touch, and the keys for them",
+   "title": "Symphonious Maximus: the notes of the Star-Jinglers the footage does not show, the outer big stars' variations, and the keys for them",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -7385,15 +7385,19 @@
     {
      "file": "build-sound-keys.mjs",
      "symbol": "LOST_KEYS"
+    },
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "FOOTAGE_NOTES"
     }
    ],
-   "why": "Report #787 (Austin's pick). Glitch's Star-Jinglers fixed one note per star by item class (toy_star_1.js BIG_STAR_3 mid, toy_star_2.js BIG_STAR_1 low), but the street's star list is lost and its video (7SzDOzodeDQ, matched against the note files) plays other notes: chords BIG_STAR_4, 5, 6 and 11 and single notes LITTLE_STAR_1, 3, 4, 5, 7, 8, 12, 13 and 17, the same star the same chord each time, the grid rising in pitch with height and the island stars low. Ours: which star plays which note (the grid's seven heights run LITTLE_STAR_7, 9, 11, 13, 15, 17, 19 bottom to top, the eight tree stars BIG_STAR_4 to 11 left to right, each island row a LITTLE_STAR run left to right from its own first note). The three big stars play Sounds.zip's Uralia_Big_Star_1-3, which forum general/29544 names \"Symphonious Maximus large star variations 1, 2, 3\"; ours: that a touch plays them (the video never touches one), which star plays which (low, middle, high from left to right), and the key names URALIA_BIG_STAR_1-3 (the original keys are lost).",
+   "why": "Report #787 (Austin's pick), footage-backed in part since report #824. Glitch's Star-Jinglers fixed one note per star by item class (toy_star_1.js BIG_STAR_3 mid, toy_star_2.js BIG_STAR_1 low), but the street's star list is lost. Footage-backed now (video QsV4XRlJ-mI, every sound matched against Sounds.zip at NCC 0.97-1.00, who touched what read off its frames): the teal island plays the wm_ notes e2, c3, a2, e3 left to right, the first yellow island a1, b1, c2, e2 on its low row and g2, a2 on the middle and right of its high row (FOOTAGE_NOTES), and the middle big star plays Uralia_Big_Star_2.2. Still ours, for the stars that footage never touches: the grid's seven heights run LITTLE_STAR_7, 9, 11, 13, 15, 17, 19 bottom to top, the eight tree stars BIG_STAR_4 to 11 left to right, the lilac and ladder island rows and the yellow island's left high star LITTLE_STAR runs left to right (from the note sets video 7SzDOzodeDQ plays: chords BIG_STAR_4, 5, 6 and 11, single notes LITTLE_STAR_1, 3, 4, 5, 7, 8, 12, 13 and 17). The outer big stars' variations (2.2 left, 3.1 right; forum general/29544 names \"Symphonious Maximus large star variations 1, 2, 3\"), and the key names URALIA_BIG_STAR_1-3, WM_B1, WM_C3 and WM_E3 (the file names; the original keys are lost).",
    "noCompare": "a sound behaviour: nothing to draw beside an original",
    "rows": []
   },
   {
    "id": "symphonious-orb-drums",
-   "title": "Symphonious Maximus: the glow orbs are drum pads, which orb plays which drum, the drum keys, and a 0.4 s cooldown per orb",
+   "title": "Symphonious Maximus: which orb in an area plays which sound, the ladder and c8 orbs' drums, the keys, and a 0.4 s cooldown per orb",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -7416,9 +7420,17 @@
     {
      "file": "build-sound-keys.mjs",
      "symbol": "ORB_DRUM_KEYS"
+    },
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "ORB_TONES"
+    },
+    {
+     "file": "public/js/symphonious-maximus.js",
+     "symbol": "soundPads"
     }
    ],
-   "why": "Austin approved building the street's drums from the evidence (2026-11-28). The street's reference video (7SzDOzodeDQ) plays drum one-shots that are not in its music, matched to Sounds.zip's July 2012 percussion set, which forum general/29544 lists beside the street's stars: low_drum_1.2, low_drum_4.2, low_drum_2.2, conga_low_1.2, conga_high_1.2 and bongo_low_1.3, while the avatar bounces out of craters c6 and c7 among the glow orbs (t0067-t0086) and climbs the ladder (t0135). The street's location file and the sounds XML are lost and 8 fps frames cannot say what was hit, so ours: that the 18 glow orbs are drum pads played by a touch (the orb's own size, through the Star-Jinglers' touch path, heard by everyone on the street, no change on screen), which orb plays which (the six heard drums on orbs around c6, c7 and the ladder, a conga on the orb by the ladder, the rest of the set on the others, bigger orbs deeper drums), the key names (the file names, LOW_DRUM_1_2 for low_drum_1.2), and a 0.4 s cooldown per orb so standing or bobbing in one does not machine-gun.",
+   "why": "Austin approved building the street's drums from the evidence (2026-11-28); footage-backed by area since report #824. Video 7SzDOzodeDQ plays drum one-shots not in the music, matched to Sounds.zip's July 2012 percussion set (forum general/29544 lists it beside the street's stars). Video QsV4XRlJ-mI (report #824, NCC 0.97-1.00) places them: a bounce out of crater c6 sounds low_drum_1.2 and out of c7 low_drum_2.2 every time (CRATERS sound, played on the bounce box by the feature's sound pads); the orbs around c6 play bongos and congas, those around c7 the bluip tones 2.2, 3.2, 4.2, 6.2 and 7.2, the two at the left end beep1.3 and beep_1.2 (ORB_TONES); passing through the oval of light over the blue mushroom tree (Tiny Speck's portal_wintry deco, where the 2012 template draws it) plays guiro_short_1.2 (SHIMMER). Still ours: which orb within an area plays which sound (the frames show the area, not the orb), the drums on the ladder and c8 orbs (not in that footage), that the touch box is the orb's own size or the pad's box, the key names (the file names, LOW_DRUM_1_2 for low_drum_1.2), and a 0.4 s cooldown per orb or pad so bobbing in one does not machine-gun. low_drum_4.2 and bongo_high_1.2 ship but play nowhere until a recording shows what played them.",
    "noCompare": "a sound behaviour: nothing to draw beside an original",
    "rows": []
   },

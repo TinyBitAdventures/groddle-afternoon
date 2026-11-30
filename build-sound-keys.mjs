@@ -550,8 +550,8 @@ for (const [key, moment] of Object.entries(REMAKE)) {
 // —— Tiny Speck files whose keys are lost with their street (no location file, no sounds XML) ——
 // The key names are ours; the files are the server's own (tools/sound/sounds-zip-map.json says why each is the one).
 const LOST_KEYS = {
-  URALIA_BIG_STAR_1: 'Symphonious Maximus: a touch on the middle big star (Uralia_Big_Star_1.3)',
-  URALIA_BIG_STAR_2: 'Symphonious Maximus: a touch on the left big star (Uralia_Big_Star_2.2, the low one)',
+  URALIA_BIG_STAR_1: 'Symphonious Maximus large star variation 1 (Uralia_Big_Star_1.3): no big star plays it since report #824 showed the middle one plays 2.2',
+  URALIA_BIG_STAR_2: 'Symphonious Maximus: a touch on the left or middle big star (Uralia_Big_Star_2.2, the low one; the middle from video QsV4XRlJ-mI)',
   URALIA_BIG_STAR_3: 'Symphonious Maximus: a touch on the right big star (Uralia_Big_Star_3.1, the high one)',
 };
 for (const [key, moment] of Object.entries(LOST_KEYS)) {
@@ -583,6 +583,29 @@ const ORB_DRUM_KEYS = {
 for (const [key, file] of Object.entries(ORB_DRUM_KEYS)) {
   note(key, { category: 'event', where: 'forum:general/29544', context: 'Bongo sounds (4 total), Conga (3 total), Low Drum (4 total)', via: 'lost key' });
   keys.get(key).moment = `Symphonious Maximus: a touch on a glow orb that plays ${file}`;
+}
+// Report #824: what video QsV4XRlJ-mI hears on Symphonious Maximus beside those (js/symphonious-maximus.js
+// FOOTAGE_NOTES, ORB_TONES, CRATERS, SHIMMER); keys from the file names, where no key survives.
+const SYMPHONIOUS_FOOTAGE_KEYS = {
+  WM_B1: 'Symphonious Maximus: the first yellow island\'s second low star (wm_b1)',
+  WM_C3: 'Symphonious Maximus: the teal island\'s second star (wm_c3)',
+  WM_E3: 'Symphonious Maximus: the teal island\'s right star (wm_e3)',
+  BLUIP_2_2: 'Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_2.2)',
+  BLUIP_3_2: 'Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_3.2)',
+  BLUIP_4_2: 'Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_4.2)',
+  BLUIP_6_2: 'Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_6.2)',
+  BLUIP_7_2: 'Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_7.2)',
+  BEEP1_3: 'Symphonious Maximus: a touch on a glow orb at the left end (beep1.3)',
+  BEEP_1_2: 'Symphonious Maximus: a touch on a glow orb at the left end (beep_1.2)',
+  GUIRO_SHORT_1_2: 'Symphonious Maximus: passing through the oval of light over the blue mushroom tree (guiro_short_1.2)',
+};
+for (const [key, moment] of Object.entries(SYMPHONIOUS_FOOTAGE_KEYS)) {
+  note(key, { category: 'event', where: 'video:QsV4XRlJ-mI', context: 'report #824', via: 'lost key' });
+  keys.get(key).moment = moment;
+}
+// GSJS keys (Ding a Lingers, Lotha Harte) the same footage hears on the street's island stars.
+for (const key of ['WM_A1', 'WM_A2', 'WM_C2', 'WM_E2', 'WM_G2']) {
+  note(key, { category: 'event', where: 'video:QsV4XRlJ-mI', context: 'report #824, Symphonious Maximus island stars', via: 'footage' });
 }
 
 // —— Recovered files ——

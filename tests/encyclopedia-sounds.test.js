@@ -129,7 +129,8 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
         synth += 1;
       }
     }
-    assert.ok(audio > 500 && synth > 50, `${audio} players, ${synth} synth buttons`);
+    // The synth floor drops as recordings come back (report #824's Symphonious Maximus files took it from 51 to 47).
+    assert.ok(audio > 500 && synth > 40, `${audio} players, ${synth} synth buttons`);
     const index = read('encyclopedia/sounds/index.html');
     assert.ok(!index.includes('<audio'), 'the index stays light: players are on the pages');
     const js = read('encyclopedia/encyclopedia.js');

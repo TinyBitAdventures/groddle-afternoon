@@ -20,7 +20,7 @@ import {
 } from '../public/js/street-toys.js?v=09630452';
 import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=b6a55ff0';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=48938c8f';
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=18f9fb9d';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=8bbe5a04';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

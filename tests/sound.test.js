@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=18f9fb9d';
+import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=8bbe5a04';
 import {
   SYNTH_KEY_RECIPES,
   SYNTH_RECIPE_NAMES,
@@ -12,7 +12,7 @@ import {
   playSynthRecipe,
   recipeForKey,
 } from '../public/js/synth-sfx.js?v=c30a1709';
-import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=965a3a96';
+import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=a8f74d49';
 import {
   LEGACY_SFX_KEYS,
   actionLoopFor,
@@ -128,7 +128,8 @@ describe('sound-key catalog', () => {
           // Sounds.zip (2026-11-02): the zip's file name, md5 and how the key was matched.
           assert.match(catalog.keys[key].zipMd5, /^[0-9a-f]{32}$/, key);
           // same-take: the key's archive.org copy measured as this very take, so the server's file plays (tests/still-sounds.test.js).
-          assert.ok(['music_map', 'client-url', 'filename', 'note-set', 'batch', 'forum', 'same-take'].includes(catalog.keys[key].zipMatch), key);
+          // footage: heard in a recording of where it played, matched by waveform (Symphonious Maximus, report #824).
+          assert.ok(['music_map', 'client-url', 'filename', 'note-set', 'batch', 'forum', 'same-take', 'footage'].includes(catalog.keys[key].zipMatch), key);
           // music_map and client-url rows are the url's own file; the others are matched on evidence (no url survives).
           const exact = ['music_map', 'client-url'].includes(catalog.keys[key].zipMatch);
           if (exact) assert.match(catalog.keys[key].url, /^http:\/\/c2\.glitch\.bz\/sounds\/20\d\d-\d\d\//);

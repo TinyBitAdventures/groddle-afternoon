@@ -2,21 +2,21 @@
  "generatedBy": "build-sound-keys.mjs",
  "soundsXml": "http://c2.glitch.bz/sounds/2012-12/sounds_1354665929.xml (not archived)",
  "counts": {
-  "keys": 653,
-  "original": 617,
+  "keys": 664,
+  "original": 628,
   "music": 209,
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
   "downloadsBestFit": 27,
   "archiveorgSfx": 214,
-  "soundsZip": 208,
+  "soundsZip": 223,
   "overlayFla": 3,
-  "withFile": 491,
+  "withFile": 506,
   "aliases": 88,
-  "playable": 579,
+  "playable": 594,
   "dead": 3,
-  "live": 650
+  "live": 661
  },
  "keys": {
   "11_SECRET_LOCATIONS_BEACON_LOOP": {
@@ -1676,6 +1676,42 @@
    "archiveFile": "harvest been tree.mp3",
    "why": "trants.js:327 onHarvestingComplete. Unused take; no released file."
   },
+  "BEEP_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb at the left end (beep_1.2)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/BEEP_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.99): heard at the street's left end while the other player bobs at the glow orbs over the small islands (t0020, t0024, t0030, t0034); one of the two orbs there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of the two orbs plays which beep.",
+   "zipFile": "1341866294-beep_1.2.mp3",
+   "zipMd5": "e98787a22a99458f6416973192923bd8",
+   "zipMatch": "footage"
+  },
+  "BEEP1_3": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb at the left end (beep1.3)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/BEEP1_3.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.99): heard at the street's left end while the other player bobs at the glow orbs over the small islands (t0017, t0022, t0027, t0032); one of the two orbs there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of the two orbs plays which beep.",
+   "zipFile": "1342023905-beep1.3.mp3",
+   "zipMd5": "7696c0ce5c0010003726adef2f46e351",
+   "zipMatch": "footage"
+  },
   "BEGIN_LEARNING_SKILL": {
    "category": "ui",
    "moment": "Start learning a skill",
@@ -1965,6 +2001,96 @@
    "zipFile": "1335837087-Blue_Quest_Ambient_Loop_1.1.mp3",
    "zipMd5": "80d1344e680a1fc098e6e3142181ac61",
    "zipMatch": "music_map"
+  },
+  "BLUIP_2_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_2.2)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/BLUIP_2_2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0246, t0258, t0261, t0272, t0306); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb).",
+   "zipFile": "1341866292-bluip_2.2.mp3",
+   "zipMd5": "8ed003340e95cadaeac9f4d8a4c0b662",
+   "zipMatch": "footage"
+  },
+  "BLUIP_3_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_3.2)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/BLUIP_3_2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0138, t0251, t0288); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb).",
+   "zipFile": "1341866292-bluip_3.2.mp3",
+   "zipMd5": "cee373988257292ac379745d0e2a40bd",
+   "zipMatch": "footage"
+  },
+  "BLUIP_4_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_4.2)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/BLUIP_4_2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0293); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb).",
+   "zipFile": "1341866293-bluip_4.2.mp3",
+   "zipMd5": "744ad353768b9148b0b72146935190fb",
+   "zipMatch": "footage"
+  },
+  "BLUIP_6_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_6.2)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/BLUIP_6_2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0256, t0291, t0296, t0298); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb).",
+   "zipFile": "1341866293-bluip_6.2.mp3",
+   "zipMd5": "1a96a19bf550624b6629db16a0b41bce",
+   "zipMatch": "footage"
+  },
+  "BLUIP_7_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: a touch on a glow orb by crater c7 (bluip_7.2)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/BLUIP_7_2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0255, t0265, t0285, t0303, t0311); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb).",
+   "zipFile": "1341866294-bluip_7.2.mp3",
+   "zipMd5": "cbd6c02de1490f4f3abc92dbe2f17e5c",
+   "zipMatch": "footage"
   },
   "BONGO_HIGH_1_2": {
    "category": "event",
@@ -4744,6 +4870,24 @@
    "zipFile": "1305665080-Groddle_Ambient_Test_1.6.mp3",
    "zipMd5": "74fe0d26e6c58ecf19625be840fe0f89",
    "zipMatch": "music_map"
+  },
+  "GUIRO_SHORT_1_2": {
+   "category": "event",
+   "moment": "Symphonious Maximus: passing through the oval of light over the blue mushroom tree (guiro_short_1.2)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/GUIRO_SHORT_1_2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97): an avatar flying through the pale oval of light over the blue mushroom tree (t0139.5, t0267, t0313, t0325); the oval (Tiny Speck's portal_wintry deco) plays it on a pass (js/symphonious-maximus.js SHIMMER).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost.",
+   "zipFile": "1341865885-guiro_short_1.2.mp3",
+   "zipMd5": "f3b5c5873dd79fa99cbe694172cae9e3",
+   "zipMatch": "footage"
   },
   "HAND_PULL_DOWN": {
    "category": "ui",
@@ -9953,7 +10097,7 @@
   },
   "URALIA_BIG_STAR_1": {
    "category": "event",
-   "moment": "Symphonious Maximus: a touch on the middle big star (Uralia_Big_Star_1.3)",
+   "moment": "Symphonious Maximus large star variation 1 (Uralia_Big_Star_1.3): no big star plays it since report #824 showed the middle one plays 2.2",
    "uses": 1,
    "via": [
     "lost key"
@@ -9971,7 +10115,7 @@
   },
   "URALIA_BIG_STAR_2": {
    "category": "event",
-   "moment": "Symphonious Maximus: a touch on the left big star (Uralia_Big_Star_2.2, the low one)",
+   "moment": "Symphonious Maximus: a touch on the left or middle big star (Uralia_Big_Star_2.2, the low one; the middle from video QsV4XRlJ-mI)",
    "uses": 1,
    "via": [
     "lost key"
@@ -10322,24 +10466,58 @@
   "WM_A1": {
    "category": "event",
    "moment": "street:GHFIEG6R1JD30UH (Ding a Lingers note_2)",
-   "uses": 1,
+   "uses": 2,
    "via": [
+    "footage",
     "street event"
    ],
    "sources": [
-    "street:GHFIEG6R1JD30UH (Ding a Lingers note_2)"
-   ]
+    "street:GHFIEG6R1JD30UH (Ding a Lingers note_2)",
+    "video:QsV4XRlJ-mI (report #824, Symphonious Maximus island stars)"
+   ],
+   "file": "assets/audio/sfx/WM_A1.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's low row, left star on Symphonious Maximus plays it (t0105, t0107; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars.",
+   "zipFile": "1342025874-wm_a1.mp3",
+   "zipMd5": "064df2cb5888c0e316ba74b22ebf9088",
+   "zipMatch": "footage"
   },
   "WM_A2": {
    "category": "event",
    "moment": "street:GHFIEG6R1JD30UH (Ding a Lingers note_6)",
-   "uses": 1,
+   "uses": 2,
    "via": [
+    "footage",
     "street event"
    ],
    "sources": [
-    "street:GHFIEG6R1JD30UH (Ding a Lingers note_6)"
-   ]
+    "street:GHFIEG6R1JD30UH (Ding a Lingers note_6)",
+    "video:QsV4XRlJ-mI (report #824, Symphonious Maximus island stars)"
+   ],
+   "file": "assets/audio/sfx/WM_A2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the teal island's third star and the first yellow island's high row, right star on Symphonious Maximus plays it (t0058-t0087, t0115; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars.",
+   "zipFile": "1342025966-wm_a2.mp3",
+   "zipMd5": "d0c4e3bf8ec3a8535fe7960b61fe7d32",
+   "zipMatch": "footage"
+  },
+  "WM_B1": {
+   "category": "event",
+   "moment": "Symphonious Maximus: the first yellow island's second low star (wm_b1)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/WM_B1.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's low row, second star on Symphonious Maximus plays it (t0119, t0128; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set.",
+   "doubt": "The key is ours (the file name, as WM_E2 and the Ding a Lingers keys): the street's location file and the sounds XML are lost.",
+   "zipFile": "1342025874-wm_b1.mp3",
+   "zipMd5": "ca4143156d8797c97c4230a3bec7cb69",
+   "zipMatch": "footage"
   },
   "WM_B2": {
    "category": "event",
@@ -10355,13 +10533,39 @@
   "WM_C2": {
    "category": "event",
    "moment": "street:GHFIEG6R1JD30UH (Ding a Lingers note_3)",
-   "uses": 1,
+   "uses": 2,
    "via": [
+    "footage",
     "street event"
    ],
    "sources": [
-    "street:GHFIEG6R1JD30UH (Ding a Lingers note_3)"
-   ]
+    "street:GHFIEG6R1JD30UH (Ding a Lingers note_3)",
+    "video:QsV4XRlJ-mI (report #824, Symphonious Maximus island stars)"
+   ],
+   "file": "assets/audio/sfx/WM_C2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's low row, third star on Symphonious Maximus plays it (t0111, t0128; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars.",
+   "zipFile": "1342025874-wm_c2.mp3",
+   "zipMd5": "cca050c9aa902921826e8d0f75999f19",
+   "zipMatch": "footage"
+  },
+  "WM_C3": {
+   "category": "event",
+   "moment": "Symphonious Maximus: the teal island's second star (wm_c3)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/WM_C3.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the teal island's second star on Symphonious Maximus plays it (t0055-t0080; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set.",
+   "doubt": "The key is ours (the file name, as WM_E2 and the Ding a Lingers keys): the street's location file and the sounds XML are lost.",
+   "zipFile": "1342027225-wm_c3.mp3",
+   "zipMd5": "efc3f672b577419850eb38fef866c9fb",
+   "zipMatch": "footage"
   },
   "WM_D1": {
    "category": "event",
@@ -10400,13 +10604,15 @@
   "WM_E2": {
    "category": "event",
    "moment": "street:GHFIEG6R1JD30UH (Ding a Lingers note_4)",
-   "uses": 2,
+   "uses": 3,
    "via": [
+    "footage",
     "street event"
    ],
    "sources": [
     "street:GHFIEG6R1JD30UH (Ding a Lingers note_4)",
-    "street:GHV88RQU60B3Q0G (Lotha Harte third_note)"
+    "street:GHV88RQU60B3Q0G (Lotha Harte third_note)",
+    "video:QsV4XRlJ-mI (report #824, Symphonious Maximus island stars)"
    ],
    "file": "assets/audio/sfx/WM_E2.mp3",
    "origin": "sounds-zip",
@@ -10414,6 +10620,24 @@
    "zipFile": "1342025965-wm_e2.mp3",
    "zipMd5": "a9fd0525d07c1411f4a71ff7af8847a7",
    "zipMatch": "filename"
+  },
+  "WM_E3": {
+   "category": "event",
+   "moment": "Symphonious Maximus: the teal island's right star (wm_e3)",
+   "uses": 1,
+   "via": [
+    "lost key"
+   ],
+   "sources": [
+    "video:QsV4XRlJ-mI (report #824)"
+   ],
+   "file": "assets/audio/sfx/WM_E3.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the teal island's right star on Symphonious Maximus plays it (t0060-t0076, t0104; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set.",
+   "doubt": "The key is ours (the file name, as WM_E2 and the Ding a Lingers keys): the street's location file and the sounds XML are lost.",
+   "zipFile": "1342026044-wm_e3.mp3",
+   "zipMd5": "7d46c2d95130f8fefb872627c98010bd",
+   "zipMatch": "footage"
   },
   "WM_G1": {
    "category": "event",
@@ -10429,13 +10653,21 @@
   "WM_G2": {
    "category": "event",
    "moment": "street:GHFIEG6R1JD30UH (Ding a Lingers note_5)",
-   "uses": 1,
+   "uses": 2,
    "via": [
+    "footage",
     "street event"
    ],
    "sources": [
-    "street:GHFIEG6R1JD30UH (Ding a Lingers note_5)"
-   ]
+    "street:GHFIEG6R1JD30UH (Ding a Lingers note_5)",
+    "video:QsV4XRlJ-mI (report #824, Symphonious Maximus island stars)"
+   ],
+   "file": "assets/audio/sfx/WM_G2.mp3",
+   "origin": "sounds-zip",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's high row, middle star on Symphonious Maximus plays it (t0116, t0119; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars.",
+   "zipFile": "1342025966-wm_g2.mp3",
+   "zipMd5": "a190b485000e9de27d56f3181f10ed90",
+   "zipMatch": "footage"
   },
   "XAVIER_CARNIVOROUS_PLANTS": {
    "category": "music",

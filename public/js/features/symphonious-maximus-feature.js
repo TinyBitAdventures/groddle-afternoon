@@ -18,6 +18,12 @@
  *   player walks or bounces into and sets its glow, as announce_sound_to_all
  *   and setAndBroadcastState did; nothing new goes over the wire.
  * - The craters' bounce is street event data (location-events feature).
+ * - Sound pads (report #824, js/symphonious-maximus.js soundPads): craters c6
+ *   and c7's bowls sound their low drum on a bounce, and the oval of light
+ *   over the blue mushroom tree plays guiro_short_1.2 when an avatar passes
+ *   through it; on the same touch path, yours or another player's, with the
+ *   drums' cooldown and no change on screen. Data: symphoniousPads,
+ *   symphoniousPadHits.
  * - Glow orbs and soil notes (G104, from four player Snaps): the street's
  *   `glowOrbs` are clean vector discs (white disc, dark gap, pale ring; no
  *   CC0 art has them) drawn into the middleground behind the trees and
@@ -37,13 +43,13 @@
  */
 
 import { textureFromUrl } from '../textures.js?v=645f0344';
-import { ORB_DRUM_COOLDOWN_MS, STAR_JINGLER, SYMPHONIOUS_LABEL, SYMPHONIOUS_SOURCE_TSID, glowAlpha, isSymphoniousTsid, touchesStar } from '../symphonious-maximus.js?v=448a493d';
+import { ORB_DRUM_COOLDOWN_MS, STAR_JINGLER, SYMPHONIOUS_LABEL, SYMPHONIOUS_SOURCE_TSID, glowAlpha, isSymphoniousTsid, touchesPad, touchesStar } from '../symphonious-maximus.js?v=3c61f67b';
 
 export const SYMPHONIOUS_FEATURE_ID = 'symphonious-maximus';
 const STAR_Z = 12;
 const DATA_MS = 250;
 
-let views = []; // { star, base, glow, touching, remote; orbs: drum, orb, rungAt }
+let views = []; // { star, base, glow, touching, remote; orbs: drum, orb, rungAt; pads: pad, rungAt }
 let orbs = []; // { g, x, y, phase }
 let extras = []; // soil sprites
 let orbDrift = { amp: 0, periodMs: 1 };
@@ -56,6 +62,7 @@ let lastSound = '';
 let starSound = STAR_JINGLER.sound;
 let drumCooldownMs = ORB_DRUM_COOLDOWN_MS;
 let drumHits = 0;
+let padHits = 0;
 let lastData = 0;
 
 export const isSymphonious = isSymphoniousTsid;
@@ -75,9 +82,11 @@ function clear() {
 function publish(engine, now = Date.now(), force = false) {
   if (!force && now - lastData < DATA_MS) return;
   lastData = now;
-  engine.setData('symphoniousStars', active ? views.filter((v) => !v.big && !v.drum).length : 0);
+  engine.setData('symphoniousStars', active ? views.filter((v) => !v.big && !v.drum && !v.pad).length : 0);
   engine.setData('symphoniousDrums', active ? views.filter((v) => v.drum).length : 0);
   engine.setData('symphoniousDrumHits', drumHits);
+  engine.setData('symphoniousPads', active ? views.filter((v) => v.pad).length : 0);
+  engine.setData('symphoniousPadHits', padHits);
   engine.setData('symphoniousGlowing', active ? Object.keys(slot?.glowing || {}).length : 0);
   engine.setData('symphoniousTouches', touches);
   engine.setData('symphoniousLast', last);
@@ -148,17 +157,20 @@ function remotePlayers(engine) {
   return Array.isArray(list) ? list : [];
 }
 
-/** Ids of the other players touching a star. */
-function remotesIn(star, engine) {
-  return remotePlayers(engine).filter((r) => touchesStar(star, r.x, r.y)).map((r) => r.id);
+/** Does feet (x, y) touch a view's star, orb or pad? */
+const hits = (v, x, y) => (v.pad ? touchesPad(v.star, x, y) : touchesStar(v.star, x, y));
+
+/** Ids of the other players touching a view. */
+function remotesIn(v, engine) {
+  return remotePlayers(engine).filter((r) => hits(v, r.x, r.y)).map((r) => r.id);
 }
 
 /**
  * onPlayerCollision: announce_sound_to_all(<the star's note>), setAndBroadcastState('glow').
- * An orb drum (ours, ORB_DRUMS) plays the same way but sets no glow, and not again inside its cooldown.
+ * An orb drum (ours, ORB_DRUMS) or a sound pad plays the same way but sets no glow, and not again inside its cooldown.
  */
 function ring(v, engine, t, remote) {
-  if (v.drum) {
+  if (v.drum || v.pad) {
     if (t - v.rungAt < drumCooldownMs) return;
     v.rungAt = t;
   }
@@ -166,6 +178,7 @@ function ring(v, engine, t, remote) {
   engine.playSound(sound, { volume: remote ? 0.45 : 0.6, allowMultiple: true });
   // Setting the state again restarts the glow from its first frame.
   if (v.drum) drumHits += 1;
+  else if (v.pad) padHits += 1;
   else slot.glowing[v.star.id] = t;
   if (remote) remoteTouches += 1;
   else touches += 1;
@@ -202,8 +215,8 @@ export const symphoniousMaximusFeature = {
       glow.zIndex = STAR_Z + 1;
       glow.visible = Boolean(slot.glowing[star.id]);
       // Arriving inside a star is not a touch; nor is another player standing in one when you arrive.
-      const inside = new Set(remotesIn(star, engine));
-      views.push({ star, big: k > 1, base, glow, touching: Boolean(p && touchesStar(star, p.x, p.y)), remote: inside });
+      const v = { star, big: k > 1, base, glow };
+      views.push(Object.assign(v, { touching: Boolean(p && hits(v, p.x, p.y)), remote: new Set(remotesIn(v, engine)) }));
     }
     drawExtras(street, engine);
     // Orb drums: the orbs join the stars' touch path, their box following the drawn (drifting) orb.
@@ -211,8 +224,14 @@ export const symphoniousMaximusFeature = {
     for (const o of orbs) {
       if (!o.data?.sound) continue;
       const star = { id: o.data.id, x: o.x, y: o.y, r: o.data.r, sound: o.data.sound };
-      views.push({ star, drum: true, orb: o, base: null, glow: null, rungAt: -Infinity,
-        touching: Boolean(p && touchesStar(star, p.x, p.y)), remote: new Set(remotesIn(star, engine)) });
+      const v = { star, drum: true, orb: o, base: null, glow: null, rungAt: -Infinity };
+      views.push(Object.assign(v, { touching: Boolean(p && hits(v, p.x, p.y)), remote: new Set(remotesIn(v, engine)) }));
+    }
+    // Sound pads (report #824): the drum craters and the shimmer, as boxes.
+    for (const pad of street.soundPads || []) {
+      if (!pad?.sound) continue;
+      const v = { star: { ...pad }, pad: true, base: null, glow: null, rungAt: -Infinity };
+      views.push(Object.assign(v, { touching: Boolean(p && hits(v, p.x, p.y)), remote: new Set(remotesIn(v, engine)) }));
     }
     publish(engine, Date.now(), true);
   },
@@ -236,12 +255,12 @@ export const symphoniousMaximusFeature = {
         v.star.x = v.orb.g.x;
         v.star.y = v.orb.g.y;
       }
-      const inside = Boolean(p && touchesStar(v.star, p.x, p.y));
+      const inside = Boolean(p && hits(v, p.x, p.y));
       if (inside && !v.touching) ring(v, engine, t, false);
       v.touching = inside;
       const now = new Set();
       for (const r of others) {
-        if (!touchesStar(v.star, r.x, r.y)) continue;
+        if (!hits(v, r.x, r.y)) continue;
         now.add(r.id);
         if (!v.remote.has(r.id)) ring(v, engine, t, true);
       }

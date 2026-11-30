@@ -22,7 +22,7 @@ import {
   stackQuoinText,
 } from '../public/js/quoin-shards.js?v=121156a0';
 import { QUOIN_TYPES, collectQuoin, createQuoinState, creditQuoinStat } from '../public/js/quoins.js?v=4d75aec0';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=18f9fb9d';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=8bbe5a04';
 
 const here = import.meta.dirname;
 const pub = join(here, '../public');

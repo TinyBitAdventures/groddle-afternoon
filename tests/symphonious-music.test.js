@@ -14,9 +14,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setAmbientMusicConfig, resolveAmbientTheme, tracksForTheme, ambientPlaylist } from '../public/js/ambient-music.js?v=51b27b38';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=18f9fb9d';
-import { BIG_STARS, STARS, SYMPHONIOUS_MUSIC, SYMPHONIOUS_TSID, touchesStar } from '../public/js/symphonious-maximus.js?v=448a493d';
-import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=a9e5e890';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=8bbe5a04';
+import { BIG_STARS, FOOTAGE_NOTES, STARS, SYMPHONIOUS_MUSIC, SYMPHONIOUS_TSID, touchesStar } from '../public/js/symphonious-maximus.js?v=3c61f67b';
+import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=b8764345';
 
 /** A stand-in PIXI for js/textures.js: every object takes any property and call (sprites are made, never drawn). */
 function stub() {
@@ -77,7 +77,8 @@ describe('Star-Jingler notes', () => {
   it('every star has its own fixed note from the star note sets, each a shipped file', () => {
     assert.equal(sym.starJinglers.stars.length, 48);
     for (const s of sym.starJinglers.stars) {
-      assert.match(s.sound, /^(BIG|LITTLE)_STAR_\d+$/, s.id);
+      // The wm_ notes are the island stars report #824's footage hears (tests/symphonious-footage.test.js).
+      assert.match(s.sound, /^((BIG|LITTLE)_STAR_\d+|WM_[A-G]\d)$/, s.id);
       assert.ok(SOUND_FILES[s.sound] && existsSync(join(pub, SOUND_FILES[s.sound])), `${s.id} ${s.sound}`);
       assert.equal(catalog[s.sound].origin, 'sounds-zip', s.sound);
     }
@@ -90,7 +91,9 @@ describe('Star-Jingler notes', () => {
     const rows = new Map();
     for (const s of STARS) (rows.get(s.where) || rows.set(s.where, []).get(s.where)).push(s);
     for (const [where, row] of rows) {
-      if (where === 'grid') continue;
+      // Report #824: the footage shows what the teal and first yellow islands play (the teal row does not
+      // climb: e2 c3 a2 e3), so the climbing runs (ours) are only for the rows it never reaches.
+      if (where === 'grid' || FOOTAGE_NOTES[where]) continue;
       const xs = [...row].sort((a, b) => a.x - b.x).map((s) => noteNo(s.sound));
       for (let i = 1; i < xs.length; i += 1) assert.ok(xs[i] > xs[i - 1], `${where}: ${xs}`);
     }
@@ -103,8 +106,9 @@ describe('Star-Jingler notes', () => {
     for (const k of ['BIG_STAR_4', 'BIG_STAR_5', 'BIG_STAR_6', 'BIG_STAR_11', 'LITTLE_STAR_7', 'LITTLE_STAR_13', 'LITTLE_STAR_17']) assert.ok(all.has(k), k);
   });
 
-  it('the three big stars play Uralia_Big_Star_1-3 (forum 29544: large star variations 1, 2, 3), byte for byte', () => {
-    assert.deepEqual(BIG_STARS.map((s) => s.sound).sort(), ['URALIA_BIG_STAR_1', 'URALIA_BIG_STAR_2', 'URALIA_BIG_STAR_3']);
+  it('the big stars play Uralia_Big_Star variations (forum 29544: large star variations 1, 2, 3), byte for byte', () => {
+    // Report #824's footage hears the middle star play 2.2 (it was 1.3, ours); the outer two keep theirs.
+    assert.deepEqual(BIG_STARS.map((s) => s.sound), ['URALIA_BIG_STAR_2', 'URALIA_BIG_STAR_2', 'URALIA_BIG_STAR_3']);
     assert.deepEqual(sym.starJinglers.bigStars.map((s) => s.sound), BIG_STARS.map((s) => s.sound));
     const zips = { URALIA_BIG_STAR_1: '1341949648-Uralia_Big_Star_1.3.mp3', URALIA_BIG_STAR_2: '1342110498-Uralia_Big_Star_2.2.mp3', URALIA_BIG_STAR_3: '1342036246-Uralia_Big_Star_3.1.mp3' };
     for (const [key, zip] of Object.entries(zips)) {

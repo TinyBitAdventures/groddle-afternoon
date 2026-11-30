@@ -38,15 +38,15 @@
  */
 
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=fd56915a';
+import { createAnimalState } from './animals.js?v=4d06d88d';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=63846e5e';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
 import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=9e9af511';
-import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=7ee9bd2f';
+import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=8ad68d90';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=72598839';
 import { isNodeId, isRockId } from './yard-stock-mp.js?v=b9a00abb';
-import { STICK_ANIMAL } from './yard-wander.js?v=dfbea0c9';
+import { STICK_ANIMAL } from './yard-wander.js?v=5aaaa73b';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=75228082';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=5568b5eb';
