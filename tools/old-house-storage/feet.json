@@ -1,0 +1,178 @@
+{
+ "bag_trophycase_crap": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_crap/bag_trophycase_crap.swf",
+  "sha": "6be78bb97938b784",
+  "w": 286,
+  "h": 59,
+  "foot": 71,
+  "cx": -1
+ },
+ "bag_trophycase_ok": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_ok/bag_trophycase_ok.swf",
+  "sha": "a9e27732746ec497",
+  "w": 283,
+  "h": 34,
+  "foot": 91,
+  "cx": 2
+ },
+ "bag_trophycase_nice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_nice/bag_trophycase_nice.swf",
+  "sha": "d6b3c795fa2fb698",
+  "w": 282,
+  "h": 50,
+  "foot": 71,
+  "cx": -3
+ },
+ "bag_trophycase_fancy": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_fancy/bag_trophycase_fancy.swf",
+  "sha": "e65f1b35d57ac6b2",
+  "w": 284,
+  "h": 47,
+  "foot": 72,
+  "cx": -2
+ },
+ "bag_trophycase_alakol": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_alakol/bag_trophycase_alakol.swf",
+  "sha": "f4af664fc32fd4e2",
+  "w": 281,
+  "h": 31,
+  "foot": 88,
+  "cx": -3
+ },
+ "bag_trophycase_bottletree": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_bottletree/bag_trophycase_bottletree.swf",
+  "sha": "5c8d533390140c32",
+  "w": 285,
+  "h": 47,
+  "foot": 85,
+  "cx": 7
+ },
+ "bag_trophycase_heights": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_heights/bag_trophycase_heights.swf",
+  "sha": "589e67bf76d1326f",
+  "w": 317,
+  "h": 46,
+  "foot": 88,
+  "cx": -21
+ },
+ "bag_trophycase_treehouse": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_trophycase_treehouse/bag_trophycase_treehouse.swf",
+  "sha": "05d458c7645ce6e8",
+  "w": 303,
+  "h": 81,
+  "foot": 50,
+  "cx": -2
+ },
+ "bag_cabinet_crap_2_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_crap_2_3/bag_cabinet_crap_2_3.swf",
+  "sha": "3f3fbbc615c29234",
+  "w": 105,
+  "h": 191,
+  "foot": 1,
+  "cx": 1
+ },
+ "bag_cabinet_crap_3_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_crap_3_3/bag_cabinet_crap_3_3.swf",
+  "sha": "4ea18406a452079a",
+  "w": 196,
+  "h": 190,
+  "foot": 1,
+  "cx": 4
+ },
+ "bag_cabinet_ok_2_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_ok_2_3/bag_cabinet_ok_2_3.swf",
+  "sha": "1ae3d9d6d7420bde",
+  "w": 100,
+  "h": 170,
+  "foot": 4,
+  "cx": 3
+ },
+ "bag_cabinet_ok_3_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_ok_3_3/bag_cabinet_ok_3_3.swf",
+  "sha": "320f714f361d0ad7",
+  "w": 188,
+  "h": 170,
+  "foot": 0,
+  "cx": 4
+ },
+ "bag_cabinet_ok_3_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_ok_3_4/bag_cabinet_ok_3_4.swf",
+  "sha": "764cd308e9cbbd43",
+  "w": 187,
+  "h": 227,
+  "foot": 0,
+  "cx": 6
+ },
+ "bag_cabinet_ok_4_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_ok_4_4/bag_cabinet_ok_4_4.swf",
+  "sha": "62eedc737a441f96",
+  "w": 254,
+  "h": 229,
+  "foot": 1,
+  "cx": 5
+ },
+ "bag_cabinet_nice_3_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_nice_3_4/bag_cabinet_nice_3_4.swf",
+  "sha": "c8a67bea192d8ba4",
+  "w": 193,
+  "h": 258,
+  "foot": 2,
+  "cx": 0
+ },
+ "bag_cabinet_nice_4_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_nice_4_4/bag_cabinet_nice_4_4.swf",
+  "sha": "f967f4afdcdada69",
+  "w": 269,
+  "h": 271,
+  "foot": 0,
+  "cx": -2
+ },
+ "bag_cabinet_fancy_4_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_fancy_4_4/bag_cabinet_fancy_4_4.swf",
+  "sha": "8fb5e6a9d72b38e1",
+  "w": 216,
+  "h": 264,
+  "foot": 0,
+  "cx": 2
+ },
+ "bag_cabinet_alakol_4_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_alakol_4_4/bag_cabinet_alakol_4_4.swf",
+  "sha": "623f489f0aeb5812",
+  "w": 210,
+  "h": 251,
+  "foot": 1,
+  "cx": 3
+ },
+ "bag_cabinet_bottletree_3_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_bottletree_3_3/bag_cabinet_bottletree_3_3.swf",
+  "sha": "490ae8bd5b1351df",
+  "w": 174,
+  "h": 208,
+  "foot": 6,
+  "cx": 8
+ },
+ "bag_cabinet_heights_3_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_heights_3_3/bag_cabinet_heights_3_3.swf",
+  "sha": "99c08d86e326a06a",
+  "w": 172,
+  "h": 187,
+  "foot": 6,
+  "cx": 3
+ },
+ "bag_cabinet_treehouse_3_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_treehouse_3_3/bag_cabinet_treehouse_3_3.swf",
+  "sha": "0b783c11bc079aea",
+  "w": 189,
+  "h": 195,
+  "foot": 1,
+  "cx": 8
+ },
+ "bag_cabinet_barrel": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_barrel/bag_cabinet_barrel.swf",
+  "sha": "2396fad29216d022",
+  "w": 61,
+  "h": 69,
+  "foot": 0,
+  "cx": 0
+ }
+}

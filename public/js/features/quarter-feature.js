@@ -54,13 +54,13 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=226d259c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=9b14f588';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=b8d1ec56';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=5446f557';
 import { homeStreetLayout } from '../home-cultivation.js?v=515a52cd';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=9d5b14fe';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=b987ed36';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=1ed9109b';
 import {
   LOT_LOOK_PLAIN,

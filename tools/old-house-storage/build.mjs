@@ -7,8 +7,16 @@
  * state; glitch-assets/<class>/<class>__x1_1_png_*.png, opengameart glitch-assets-1.7z, extracted
  * to opengameart/extracted_g174) trimmed to what is drawn, so its bottom is where it stands.
  *
- *   node tools/old-house-storage/build.mjs           write the module and the art
- *   node tools/old-house-storage/build.mjs --check   exit 1 when the module is stale
+ * Each piece's `foot` comes from its SWF (glitch-items/furniture/<class>/<class>.swf), measured as
+ * tools/furniture-upgrades/render.py --base measures the 2012 pieces (tools/old-house-storage/feet.py:
+ * frame 1 at zoom 1, trimmed): how far the art's bottom sits above the SWF stage's bottom centre, the
+ * point the original stood a piece by (LocationItemstackView.as _positionViewDO 853-854). The trimmed
+ * art loses that point, so js/home-decor.js restY stands a cabinet `foot` under its plat line, as it
+ * does every 2012 piece (report: an OK cabinet looked like it floated). The measurements are kept in
+ * feet.json beside this file (with each SWF's hash), so --check needs no Java.
+ *
+ *   node tools/old-house-storage/build.mjs           measure the feet, write the module and the art
+ *   node tools/old-house-storage/build.mjs --check   exit 1 when the module or feet.json is stale
  *
  * What each file gives:
  * - bag_trophycase_base: classProps width 5, height 1 (the case shows 5), and verbs.open's
@@ -22,6 +30,7 @@
  *   (tools/world-art, assets/sprites/world/bag_moving_box/1@3x.webp).
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -35,6 +44,10 @@ const GSJS = process.env.GLITCH_GSJS || join(AUDIT, 'glitch-GameServerJS');
 const OGA = process.env.OGA_OLD_STORAGE || join(AUDIT, 'opengameart/extracted_g174/glitch-assets');
 const OUT = join(root, 'public/js/old-house-storage-data.js');
 const ART_DIR = join(root, 'public/assets/sprites/furniture');
+const FEET = join(root, 'tools/old-house-storage/feet.json');
+const SWF_DIR = process.env.GLITCH_ITEMS_FURNITURE || join(AUDIT, 'glitch-items/furniture');
+/** How far (px) a SWF's trimmed frame 1 may differ from its OGA frame (edge antialiasing) before it is the wrong SWF. */
+const SIZE_SLACK = 3;
 
 const CASES = ['bag_trophycase_crap', 'bag_trophycase_ok', 'bag_trophycase_nice', 'bag_trophycase_fancy', 'bag_trophycase_alakol', 'bag_trophycase_bottletree', 'bag_trophycase_heights', 'bag_trophycase_treehouse'];
 const CABINETS = [
@@ -62,36 +75,75 @@ function writeArt(cls, file, tmp) {
   encodeLosslessWebp(png, join(ART_DIR, `${cls}.webp`));
 }
 
+/** sha256 (16 hex) of a class's SWF, or null when the SWF is not beside the game. */
+function swfSha(cls) {
+  const file = join(SWF_DIR, cls, `${cls}.swf`);
+  return existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16) : null;
+}
+
+/** Measure every piece's foot from its SWF (feet.py, Java + FFDec) into feet.json. */
+function measureFeet() {
+  const tmp = join(mkdtempSync(join(tmpdir(), 'old-storage-feet-')), 'feet.json');
+  execFileSync('python3', ['-I', join(root, 'tools/old-house-storage/feet.py'), tmp, ...CASES, ...CABINETS], { stdio: ['ignore', 'inherit', 'inherit'] });
+  const rows = JSON.parse(readFileSync(tmp, 'utf8'));
+  rmSync(dirname(tmp), { recursive: true, force: true });
+  const sorted = Object.fromEntries([...CASES, ...CABINETS].map((cls) => [cls, rows[cls]]));
+  writeFileSync(FEET, `${JSON.stringify(sorted, null, 1)}\n`);
+  return sorted;
+}
+
+/** feet.json, checked against the SWFs (when they are here) and the OGA frames' sizes. */
+function readFeet(sizes) {
+  const feet = existsSync(FEET) ? JSON.parse(readFileSync(FEET, 'utf8')) : {};
+  const problems = [];
+  for (const cls of [...CASES, ...CABINETS]) {
+    const row = feet[cls];
+    if (!row || !Number.isFinite(row.foot)) { problems.push(`${cls}: no foot in feet.json`); continue; }
+    const sha = swfSha(cls);
+    if (sha && sha !== row.sha) problems.push(`${cls}: its SWF changed since feet.json was measured`);
+    const oga = sizes[cls];
+    if (oga && (Math.abs(oga.w - row.w) > SIZE_SLACK || Math.abs(oga.h - row.h) > SIZE_SLACK)) {
+      problems.push(`${cls}: the SWF's frame 1 is ${row.w}x${row.h}, its OGA frame ${oga.w}x${oga.h}`);
+    }
+  }
+  return { feet, problems };
+}
+
 function need(cls) {
   const row = loadItem(cls, GSJS);
   if (!row) throw new Error(`no GameServerJS item ${cls}`);
   return row;
 }
 
-export function buildOldHouseStorage({ art = false } = {}) {
+export function buildOldHouseStorage({ art = false, measureSwfs = false } = {}) {
   const tmp = art ? mkdtempSync(join(tmpdir(), 'old-storage-')) : null;
   if (art) mkdirSync(ART_DIR, { recursive: true });
-  const piece = (cls) => {
+  const sizes = {};
+  for (const cls of [...CASES, ...CABINETS]) {
     const file = ogaFrame(cls);
     if (!file) throw new Error(`no OGA frame for ${cls} under ${OGA}`);
     if (art) writeArt(cls, file, tmp);
-    return measure(file);
-  };
+    sizes[cls] = measure(file);
+  }
+  if (measureSwfs) measureFeet();
+  const { feet, problems } = readFeet(sizes);
+  if (problems.length) throw new Error(`feet.json: ${problems.join('; ')} (node tools/old-house-storage/build.mjs measures them again)`);
+  const piece = (cls) => ({ ...sizes[cls], foot: feet[cls].foot });
   const cases = {};
   for (const cls of CASES) {
     const row = need(cls);
-    const { w, h } = piece(cls);
+    const { w, h, foot } = piece(cls);
     cases[cls] = {
       label: row.label,
       cols: Number(row.classProps.width),
       rows: Number(row.classProps.height),
-      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h },
+      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h, foot },
     };
   }
   const cabinets = {};
   for (const cls of CABINETS) {
     const row = need(cls);
-    const { w, h } = piece(cls);
+    const { w, h, foot } = piece(cls);
     cabinets[cls] = {
       label: row.label,
       ...(row.description ? { desc: row.description } : {}),
@@ -99,7 +151,7 @@ export function buildOldHouseStorage({ art = false } = {}) {
       cols: Number(row.classProps.width),
       rows: Number(row.classProps.height),
       rowsDisplay: Number(row.classProps.rows_display),
-      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h },
+      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h, foot },
     };
   }
   const sdbRow = need('bag_sdb');
@@ -117,7 +169,11 @@ export function oldHouseStorageModule(data) {
  * Do not edit by hand: the rules are js/old-house-storage.js.
  */
 
-/** items/bag_trophycase_*.js: label, classProps width x height (the slots it shows) and its art. */
+/**
+ * items/bag_trophycase_*.js: label, classProps width x height (the slots it shows) and its art. art.foot
+ * (here and on the cabinets) is how far the art's bottom sits above its SWF stage's bottom centre,
+ * the point Glitch stood a piece by (tools/old-house-storage/feet.json).
+ */
 export const OLD_TROPHY_CASES = Object.freeze(${j(data.cases)});
 
 /** bag_trophycase_base verbs.open trophy_start: the Private Trophy Storage's grid. */
@@ -136,7 +192,13 @@ export const MOVING_BOX = Object.freeze(${j(data.box)});
 
 function main() {
   const check = process.argv.includes('--check');
-  const text = oldHouseStorageModule(buildOldHouseStorage({ art: !check }));
+  let text;
+  try {
+    text = oldHouseStorageModule(buildOldHouseStorage({ art: !check, measureSwfs: !check }));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
   if (check) {
     const had = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
     if (had !== text) {
