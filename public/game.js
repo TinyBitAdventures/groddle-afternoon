@@ -5,7 +5,7 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2488cc16';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7d7a1167';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7b48f968';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=8ff6ed59';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -27431,9 +27431,12 @@ function renderHomePanel() {
       : 'You are on your home street.'
     : 'Your home is one thought away.';
   const unread = unreadMailCount(mailboxState, Date.now());
-  // Ours (apartment-shortcut, Austin 2026-11-30): beside Teleport home, your apartment's floor at its
-  // door (features/quarter-feature.js), only while you hold one and Teleport home is on offer.
-  const apartment = atHome ? null : features.query('apartmentShortcut', engine);
+  // Ours (apartment-shortcut, Austin 2026-11-30): beside Teleport home (at home, beside Return to Ur), your
+  // apartment's floor at its door (features/quarter-feature.js), only while you hold one.
+  const apartment = features.query('apartmentShortcut', engine);
+  const apartmentButton = apartment
+    ? `<button type="button" data-home-action="apartment" title="${escapeHtml(apartment.tip)}">${escapeHtml(apartment.label)}</button>`
+    : '';
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
@@ -27446,10 +27449,8 @@ function renderHomePanel() {
       ${atHome
         ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
-           <button type="button" data-home-action="return">Return to Ur</button>`
-        : `<button type="button" class="btn-glitch-primary" data-home-action="teleport">Teleport home</button>${apartment
-          ? `<button type="button" data-home-action="apartment" title="${escapeHtml(apartment.tip)}">${escapeHtml(apartment.label)}</button>`
-          : ''}`}
+           <button type="button" data-home-action="return">Return to Ur</button>${apartmentButton}`
+        : `<button type="button" class="btn-glitch-primary" data-home-action="teleport">Teleport home</button>${apartmentButton}`}
       <span class="home-owned-meta">${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread</span>
     </div>
   `;
@@ -29822,8 +29823,8 @@ function renderHomeMapCallout(panel) {
     actions.append(extra);
   }
   // Ours (apartment-shortcut, Austin 2026-11-30): after House, your apartment's floor at its door, run by
-  // features/quarter-feature.js under Teleport home's rules; only away from home, as Teleport home.
-  const apartment = !atHome && homeState.owned ? features.query('apartmentShortcut', engine) : null;
+  // features/quarter-feature.js under Teleport home's rules; at home too (beside Return to Ur).
+  const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
   if (apartment) actions.append(mapApartmentButton(apartment));
   box.append(copy, actions);
   const card = panel.querySelector('.map-card');
@@ -29854,10 +29855,10 @@ function mapApartmentButton(apartment) {
 function homeShortcutsChangedNow() {
   if (isHomePanelOpen() && homeState.owned) renderHomePanel();
   const panel = document.getElementById('map-panel');
-  const actions = panel && !panel.hidden ? panel.querySelector('.map-home-card:not(.map-home-return) .map-home-actions') : null;
+  const actions = panel && !panel.hidden ? panel.querySelector('.map-home-card .map-home-actions') : null;
   if (!actions) return;
   actions.querySelector('[data-map-home-apartment]')?.remove();
-  const apartment = homeState.owned && !homeIsInstanced() ? features.query('apartmentShortcut', engine) : null;
+  const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
   if (apartment) actions.append(mapApartmentButton(apartment));
 }
 

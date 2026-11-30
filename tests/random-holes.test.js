@@ -31,7 +31,7 @@ import {
 } from '../public/js/random-holes.js?v=e979c4ae';
 import { randomHolesFeature } from '../public/js/features/random-holes-feature.js?v=707a793f';
 import { teleportWithinStreet } from '../public/js/within-street.js?v=5ce33cdf';
-import { FEATURES } from '../public/js/features/index.js?v=7d7a1167';
+import { FEATURES } from '../public/js/features/index.js?v=7b48f968';
 import { createTrack, pushSample, sampleTrack, INTERP_DELAY_MS, MOVE_EVERY_MS } from '../public/js/realtime-client.js?v=7d7a2ac7';
 import { AVATAR_BODY_H, NORMAL_BUFF, stepAvatar } from '../public/js/avatar-step.js?v=8415ee96';
 

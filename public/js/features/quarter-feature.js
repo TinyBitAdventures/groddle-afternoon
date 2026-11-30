@@ -882,8 +882,10 @@ async function goToLot(engine, heldRow) {
  * card), a button named for the apartment you hold ("240 Gregarious Towers"): it takes you to that
  * apartment's floor at its door's x, on the floor line in front of it (lotArrival), so one click on
  * the door goes in. Teleport home's own rules (game.js teleportHome): free, no cooldown, refused by
- * what refuses it (engine.homeTripBlock, with its words), and not offered at home, where Teleport home
- * is not either. Glitch had no such button (its map had no home buttons).
+ * what refuses it (engine.homeTripBlock, with its words). At home too (Austin 2026-11-30, a second
+ * ruling): from your house, your home street or your apartment it takes you to the hallway by your
+ * door (engine.enter ends the stay at home, as Back to Ur does). Glitch had no such button (its map
+ * had no home buttons).
  */
 const APARTMENT_SHORTCUT_TEXT = Object.freeze({
   tip: (label) => `Teleport to the door of ${label}`,
@@ -937,22 +939,23 @@ function myApartment(engine) {
   return { street: block.tsid, lot: h.lot, label, tip: APARTMENT_SHORTCUT_TEXT.tip(label) };
 }
 
-/** The button, when Teleport home is on offer (a home street, away from it) and you hold an apartment. */
+/** The button, once you have a home street (as Teleport home) and hold an apartment: away or at home. */
 function apartmentShortcut(engine) {
   const home = engine.homeContext?.() || {};
-  if (home.owned !== true || home.inHome) return null;
+  if (home.owned !== true) return null;
   return myApartment(engine);
 }
 
 /**
- * The trip: Teleport home's checks first (not owned or at home: no trip; its refusals, in its words),
- * then to the floor at the door. True once under way, false when refused, null with no apartment.
+ * The trip: Teleport home's checks first (no home street: no trip; its refusals, in its words), then
+ * to the floor at the door, from anywhere at home too. True once under way, false when refused, null
+ * with no apartment.
  */
 function apartmentShortcutGo(engine) {
   const apt = myApartment(engine);
   if (!apt) return null;
   const home = engine.homeContext?.() || {};
-  if (home.owned !== true || home.inHome) return false;
+  if (home.owned !== true) return false;
   const blocked = engine.homeTripBlock?.();
   if (blocked) {
     engine.toast?.(blocked.msg);

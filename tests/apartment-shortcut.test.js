@@ -7,7 +7,8 @@
  * button named for it ("240 Gregarious Towers") beside Teleport home / House. It takes you to that
  * floor at the door's x, on the floor line in front of it (js/quarter.js lotArrival), under Teleport
  * home's own rules: free, no cooldown, and stopped by whatever stops Teleport home (game.js
- * homeTripBlock, with its words; at home, as Teleport home is not offered there). Glitch had no
+ * homeTripBlock, with its words). At home too (Austin 2026-11-30, a second ruling): from your
+ * house, your home street or your apartment, it takes you to the hallway by your door. Glitch had no
  * such button (its map had no home buttons; inc_houses.js had /home and /house only).
  *
  * Run: node --test tests/apartment-shortcut.test.js
@@ -16,7 +17,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a459f5a1';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=08e5bb07';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 
 const root = join(import.meta.dirname, '..');
@@ -145,16 +146,30 @@ describe('the trip', () => {
     const tutorial = fakeEngine({ block: { reason: 'tutorial', msg: 'Not yet: finish the tour first.' } });
     assert.equal(quarterFeature.apartmentShortcutGo(tutorial), false);
     assert.deepEqual(tutorial.log.toasts, ['Not yet: finish the tour first.']);
-    // At home Teleport home is not offered (already home): nor is this.
-    const home = fakeEngine({ home: { owned: true, inHome: true, room: 'street' } });
-    assert.equal(quarterFeature.apartmentShortcut(home), null);
-    assert.equal(quarterFeature.apartmentShortcutGo(home), false);
+    // At home a block still stops it (the tutorial's go-home step holds every trip).
+    const heldHome = fakeEngine({ home: { owned: true, inHome: true, room: 'interior' }, block: { reason: 'tutorial', msg: 'Not yet: finish the tour first.' } });
+    assert.equal(quarterFeature.apartmentShortcutGo(heldHome), false);
     await wait(20);
-    for (const e of [quest, tutorial, home]) assert.deepEqual(e.log.trips, []);
+    for (const e of [quest, tutorial, heldHome]) assert.deepEqual(e.log.trips, []);
     _resetQuarter();
     const none = fakeEngine();
     quarterFeature.restore(undefined, none);
     assert.equal(quarterFeature.apartmentShortcutGo(none), null, 'no apartment: not this feature\'s');
+  });
+
+  it('at home too (Austin 2026-11-30): from the house, the home street or the apartment, to the hallway by the door', async () => {
+    const s = street(GT2);
+    const door = s.quarter.lots.find((l) => l.lot === 240);
+    for (const room of ['interior', 'street']) {
+      _resetQuarter();
+      const engine = fakeEngine({ home: { owned: true, inHome: true, room } });
+      quarterFeature.restore({ apartment: { street: GT2, lot: 240 } }, engine);
+      assert.equal(quarterFeature.apartmentShortcut(engine)?.label, '240 Gregarious Towers', `offered at home (${room})`);
+      assert.equal(quarterFeature.apartmentShortcutGo(engine), true);
+      await wait(30);
+      assert.deepEqual(engine.log.trips, [[GT2, { spawnX: Math.round(door.x - s.bounds.l), spawnY: Math.round(door.ground - s.bounds.t) }]]);
+      assert.deepEqual(engine.log.toasts, []);
+    }
   });
 
   it('game.js asks homeTripBlock for Teleport home and gives it to the feature', () => {
@@ -172,10 +187,13 @@ describe('where it shows', () => {
     assert.match(panel, /features\.query\('apartmentShortcut', engine\)/);
     assert.match(panel, /data-home-action="teleport">Teleport home<\/button>\$\{/);
     assert.match(panel, /data-home-action="apartment"/);
+    // At home too: beside Return to Ur (Austin 2026-11-30), not only away.
+    assert.match(panel, /const apartment = features\.query\('apartmentShortcut', engine\);/);
+    assert.match(panel, /data-home-action="return">Return to Ur<\/button>\s*\$\{apartmentButton\}/);
     assert.match(panel, /action === 'apartment'\) features\.query\('apartmentShortcutGo', engine\)/);
   });
 
-  it('the Map\'s home card: after Teleport home and House, away from home only', () => {
+  it('the Map\'s home card: after Teleport home and House, at home too', () => {
     const card = part(src, 'function renderHomeMapCallout(panel) {', '\n}\n');
     assert.match(card, /features\.query\('apartmentShortcut', engine\)/);
     assert.match(card, /actions\.append\(mapApartmentButton\(apartment\)\)/);
@@ -184,6 +202,9 @@ describe('where it shows', () => {
     assert.match(button, /dataset\.mapHomeApartment/);
     assert.match(button, /closeMap\(\);\s+features\.query\('apartmentShortcutGo', engine\);/);
     assert.ok(card.indexOf("'mapHomeShortcuts'") < card.indexOf("'apartmentShortcut'"), 'after House and Tower');
+    assert.match(card, /const apartment = homeState\.owned \? features\.query\('apartmentShortcut', engine\) : null;/);
+    // The redraw finds the card at home too (the Return to Ur card).
+    assert.doesNotMatch(part(src, 'function homeShortcutsChangedNow() {', '\n}\n'), /map-home-return|homeIsInstanced/);
   });
 
   it('online the site\'s answer redraws both (engine.homeShortcutsChanged)', () => {
