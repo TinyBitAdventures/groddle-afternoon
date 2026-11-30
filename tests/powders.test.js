@@ -24,8 +24,8 @@ import {
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../public/js/powders.js?v=20c31ce0';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=92e23e9f';
+} from '../public/js/powders.js?v=2aef2617';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=871ae77e';
 import {
   applyAchievementProgress,
   createAchievementState,

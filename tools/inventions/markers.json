@@ -353,6 +353,9 @@
   "public/js/deco-sign.js": {
     "invented: the game already prints recovered signs at (inventions.json": "deco-sign-styles"
   },
+  "public/js/door-drink.js": {
+    "ours: // #845 (ours, Austin 2026-11-30): the line after Glitch's": "door-drink-link-hint"
+  },
   "public/js/door-key-spawns.js": {
     "ours: words name. Where the words give no spot (`at: 'ours'`) the key lies near the door or": "door-key-spots"
   },

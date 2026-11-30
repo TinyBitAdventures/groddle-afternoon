@@ -38,11 +38,11 @@ import {
   takeObjs,
   treeReady,
   treeSkill,
-} from '../public/js/street-objects.js?v=d176bb1f';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=49c8b8b2';
-import { FEATURES } from '../public/js/features/index.js?v=28b02a00';
-import { createMineRock, mineRock } from '../public/js/mining.js?v=7ecaa572';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=e7ddc7b0';
+} from '../public/js/street-objects.js?v=a2688e1e';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ed877aa7';
+import { FEATURES } from '../public/js/features/index.js?v=05e94453';
+import { createMineRock, mineRock } from '../public/js/mining.js?v=60c19186';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=318de075';
 import { createTrantState, fruitCapacityAt, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { placementRequests, ruleTables, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=b8ea30df';

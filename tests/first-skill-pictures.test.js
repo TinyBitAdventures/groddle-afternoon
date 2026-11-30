@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=7f32e92c';
-import { skillPictureUrl } from '../public/js/features/newxp-feature.js?v=f2eb3318';
+import { skillPictureUrl } from '../public/js/features/newxp-feature.js?v=87877d41';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

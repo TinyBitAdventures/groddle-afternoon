@@ -35,11 +35,12 @@ import {
   canEnter,
   canPour,
   createPortalGroup,
+  doorDrinkMeter,
   normalizePortalGroup,
   portalsOn,
   prunePortals,
   useDoorDrink,
-} from '../door-drink.js?v=15add3b8';
+} from '../door-drink.js?v=a75153b7';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 
@@ -80,11 +81,12 @@ function publish(engine) {
   engine.setData('doorDrinkHere', [...views.keys()].join(',') || 'none');
 }
 
-function say(engine, msg, ok = true) {
+function say(engine, msg, ok = true, hint = '') {
   if (!msg) return;
   last = msg;
   engine.pushActivity?.(msg);
-  engine.toast?.(msg, ok ? 3200 : 2600);
+  if (hint) engine.pushActivity?.(hint);
+  engine.toast?.(hint ? `${msg} ${hint}` : msg, hint ? 4400 : ok ? 3200 : 2600);
 }
 
 function pourContext(engine) {
@@ -184,7 +186,7 @@ function travel(engine, target) {
 function enterDoor(engine, id) {
   const portal = group.portals[id];
   const check = canEnter(portal);
-  if (!check.ok) return say(engine, check.msg, false), true;
+  if (!check.ok) return say(engine, check.msg, false, check.hint), true;
   const v = views.get(id);
   const now = Date.now();
   if (v && v.mode !== 'open') {
@@ -379,7 +381,8 @@ export const doorDrinkFeature = {
   verbsFor(target) {
     if (target?.classId !== PORTAL_CLASS) return null;
     const check = canEnter(group.portals[target.portalId]);
-    return [{ id: 'enter', label: 'Enter', enabled: check.ok, reason: check.ok ? '' : check.msg, tooltip: DOOR_DRINK_COPY.enterTooltip }];
+    const reason = check.ok ? '' : check.hint ? `${check.msg} ${check.hint}` : check.msg;
+    return [{ id: 'enter', label: 'Enter', enabled: check.ok, reason, tooltip: DOOR_DRINK_COPY.enterTooltip }];
   },
 
   runVerb(target, verbId, engine) {
@@ -399,6 +402,15 @@ export const doorDrinkFeature = {
       tooltip: `${DOOR_DRINK_COPY.pourTooltip} · ${uses}`,
       primary: true,
     }];
+  },
+
+  /**
+   * #845: the pack's uses bar for a Door Drink, read from the one count kept here (game.js
+   * packCondition). opts.unit: the slot's place among the Door Drinks in pack order.
+   */
+  packMeter(classTsid, engine, opts = {}) {
+    if (classTsid !== DOOR_DRINK) return null;
+    return doorDrinkMeter(group, Number(engine?.inv?.[DOOR_DRINK]) || 0, opts?.unit);
   },
 
   runPackVerb(classTsid, verbId, engine) {

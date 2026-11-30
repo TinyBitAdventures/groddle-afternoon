@@ -455,6 +455,24 @@
    "rows": []
   },
   {
+   "id": "door-drink-link-hint",
+   "title": "A line after a first Door Drink door's \"destination has yet to be created\", saying to pour another to link the doors",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/door-drink.js",
+     "symbol": "DOOR_DRINK_COPY.linkDoors"
+    },
+    {
+     "file": "public/js/features/door-drink-feature.js"
+    }
+   ],
+   "why": "Players poured one Door Drink and could not tell how its door ever leads anywhere (#845). Glitch's own line stays first.",
+   "ruling": "Austin 2026-11-30 (#845, lane wordsk brief): keep Glitch's words, add one plain line after them",
+   "rows": []
+  },
+  {
    "id": "gem-hints",
    "title": "A line telling players how gems are found, under a project's gem ask",
    "kind": "content",

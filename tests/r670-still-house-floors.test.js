@@ -26,10 +26,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEPT_OWN, shareReason } from '../public/js/drops-mp.js?v=e0d022b3';
+import { KEPT_OWN, shareReason } from '../public/js/drops-mp.js?v=64429710';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r670';
-import { copyTags, createToolConditionState, keepsOwnStack } from '../public/js/tools.js?v=4156bba8';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=e07de448';
+import { copyTags, createToolConditionState, keepsOwnStack } from '../public/js/tools.js?v=e147c237';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=e3643d5f';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP as PHP_BIN } from './php.js';
 
