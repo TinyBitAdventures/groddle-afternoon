@@ -1011,6 +1011,9 @@
   "public/js/mining.js": {
     "ours: it at 1.8 s x that, v0.41.0 gave it Glitch's). Ours": "remake-pace"
   },
+  "public/js/movement.js": {
+    "ours: * Report #808 (ours): while the avatar is in the air on a floor with": "upper-floor-jump-lead"
+  },
   "public/js/musicblocks.js": {
     "no-source: * uncollected street\" had no source and is gone. Blocks come": "musicblock-street-blocks",
     "remake-own: * block waiting on every street: the remake's own \"one unowned block on": "musicblock-street-blocks"

@@ -7812,6 +7812,25 @@
    "rows": [
     "G443"
    ]
+  },
+  {
+   "id": "upper-floor-jump-lead",
+   "title": "Under a house's upper floor, a jump's camera frames as Glitch's 600 px view did (the feet 450 px under the view's top, kept over the pack row) and closes the gap a little faster, so a plain jump from a lower floor shows the floor above in the shorter Modern view",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/movement.js",
+     "symbol": "upperFloorLeadY"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "UPPER_FLOOR_LEAD_DAMPING"
+    }
+   ],
+   "why": "Report #808 follow-up: at 1440x727 Modern the location view is 408 px, so CameraMan's own rule (y_cam_offset 150 of max_vp_h 600) left the floor above out of view at a jump's peak; Glitch's taller view, in its one tall house (inc_homes.js homes_get_floor_bounds 373-400), showed it.",
+   "ruling": "Austin 2026-11-29 (report #808): draw the floor above from below and let a jump look up; the lead's review asked for the player's own case, a plain jump from the floor in Modern",
+   "rows": []
   }
  ]
 }
