@@ -41,7 +41,11 @@ echo "deploying game $GAME_REF, site $SITE_REF"
 
 # The real path: macOS hands out /var/... for /private/var/..., and the build tools only run as main
 # when the path they were started by matches their own (they did nothing at all from /var).
-work=$(cd "$(mktemp -d)" && pwd -P)
+# The build copy is several GB: keep it on the main disk, never a RAM-backed /tmp (Austin 2026-11-30;
+# a deploy failed with "disk quota exceeded" on a 16 GB tmpfs). GRODDLE_DEPLOY_TMP overrides.
+tmp_root="${GRODDLE_DEPLOY_TMP:-$HOME/.cache/groddle/tmp}"
+mkdir -p "$tmp_root"
+work=$(cd "$(mktemp -d "$tmp_root/deploy.XXXXXX")" && pwd -P)
 trap 'git -C "$here" worktree remove --force "$work/game" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 
 echo "1/6 export and build"
