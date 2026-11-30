@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4472,
+  "commits": 4474,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "Your apartment door also offers Go to your home street"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2921,11 +2926,6 @@
     "date": "2026-11-30",
     "kind": "improve",
     "text": "The Magic Rock says your street style picks your house too"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "Quests from our own offer gates wait until you can do them"
    }
   ]
  },
