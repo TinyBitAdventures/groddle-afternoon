@@ -8010,6 +8010,20 @@
    ],
    "why": "Glitch drew its sellers inside the item card's Find Sellers tab (GetInfoDialog.as 340-356, 811-820) with ItemSaleUI.as rows, and the web API answered a randomly picked five of the eight lowest prices in towers (blog 2012-11-01, The Abstrixian Releases). The remake has no Get Info card (the pack popover stands in), so the rows sit in a window of their own reached from the popover, with a name search to look for an item not in the pack, and the site (src/BoxSellers.php) lists every Tower seller cheapest first, ten a page. Solo has no other players' shops, so the popover's Find Sellers is off with a reason. Tower boxes selling to every visitor follow Glitch (Austin 2026-11-29); the uid scheme for them (TOWER_BOX_UID_BASE) is plumbing, not a player-facing change.",
    "rows": []
+  },
+  {
+   "id": "players-leaderboards-details",
+   "title": "The Players page's leaderboards: four boards (adding Most quests to Glitch's web three), 50 a page, kept numbers refreshed every 10 minutes, coloured discs for the top three ranks",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "tests/players-leaderboards.test.js",
+     "symbol": "Leaderboards on the Players page"
+    }
+   ],
+   "why": "Glitch's website had three player boards (glitch.com/leaderboards/xp/, /achievements/, /travellers/, Wayback 2011-09-30), ten a page, plus favor boards per Giant; its server's admin_get_leaderboards (inc_admin.js 936-951) also gave currants and quests completed. Ours (groddle-afternoon-site src/Leaderboards.php, the board view in src/PlayerPages.php): Most quests is a board too, 50 rows a page, the numbers kept in groddle_leaderboard and refreshed at most every 10 minutes on a board's view (the site has no scheduled job; Glitch's refresh rate is not recorded), only players with more than none of the count, administrators standing in for Glitch's staff (is_god, is_help), and the top three ranks drawn on coloured discs. No currants board (Austin 2026-11-29: \"Let's not publish currant totals\"). The per-Giant favor boards are not built.",
+   "rows": []
   }
  ]
 }
