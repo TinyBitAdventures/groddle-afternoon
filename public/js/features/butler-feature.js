@@ -73,7 +73,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=5568b5eb';
-import { homesFeature } from './homes-feature.js?v=1936c878';
+import { homesFeature } from './homes-feature.js?v=8da40fae';
 import { towerApi } from './home-tower-feature.js?v=477f6746';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
@@ -149,7 +149,7 @@ import { itemZ } from '../item-bands.js?v=ec366be3';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=b2cdb7c6';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=251b3446';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=f65f36d6';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=42dab115';
 import { standOnFeet } from '../sprite-feet.js?v=f6a8ed75';
@@ -397,9 +397,22 @@ function setClip(engine, clip, { loop = BUTLER_LOOPERS.includes(clip), then = nu
     if (length > 1) v.anim.gotoAndPlay(0);
     else v.anim.gotoAndStop(0);
   }
-  if (clip === 'idle2') engine.playSound?.('BUTLER_DOLL_IDLE_2', { volume: 0.5 });
+  if (clip === 'idle2' && idle2Croaks()) engine.playSound?.('BUTLER_DOLL_IDLE_2', { volume: BUTLER_IDLE2_SOUND.volume });
   if (clip === 'fall') engine.playSound?.('BUTLER_DOLL_FALL', { volume: 0.6 });
   publish(engine, true);
+}
+
+/**
+ * The idle2 arm-drop croak (#816, Austin 2026-11-29: "quiet"). bag_butler.js 5210-5212 announced
+ * BUTLER_DOLL_IDLE_2 on every idle2 at full volume; ours plays it on half of the idle2s, at half the
+ * old 0.5 volume. The arm drop itself still plays every time. The recording is archive.org's unused
+ * Tiny Speck take (tools/sound/archiveorg-sfx-map.json, butler-idle.mp3).
+ */
+export const BUTLER_IDLE2_SOUND = Object.freeze({ volume: 0.25, chance: 0.5 });
+
+/** Whether this idle2 croaks (one roll per idle2). */
+export function idle2Croaks(roll = Math.random()) {
+  return roll < BUTLER_IDLE2_SOUND.chance;
 }
 
 /** Step the rig Butler's clip at the SWF's 30 fps. */

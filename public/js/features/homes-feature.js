@@ -165,7 +165,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=22a8bb5d';
+} from '../home-decor.js?v=7f10064b';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=8a59296d';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f7725d29';
@@ -237,7 +237,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=7d5fafbc';
+import { projectApi } from './street-jobs-feature.js?v=86c59f06';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=7940abfd';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=477f6746';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=bbc76c13';
@@ -324,7 +324,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=f7f16ec7';
+} from '../home-floors.js?v=7f5dfce7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=f6a8ed75';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -333,7 +333,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=93ebf329';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=a2df41b7';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=25978067';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -4450,15 +4450,58 @@ function drawStampMarks(engine) {
   }
 }
 
+/**
+ * Apply the picked swatch where the pointer is. #813 (Austin 2026-11-29: "keep"): the swatch stays
+ * picked after a stamp, until another is picked, Esc, a tab change or Decorate closes, so a room can
+ * be papered segment after segment. Glitch dropped it after every stamp (HandOfDecorator.as 750-766
+ * setWall -> stopStamping); inventions entry decorate-swatch-stays-picked.
+ */
 function stampAt(engine, p) {
   const hit = stampTargetAt(p);
+  if (!hit) return null;
   const { kind, key } = stamping;
-  stopStamping(engine);
+  return applySwatch(engine, kind, key, hit.kind === 'wall' && hit.center ? { segment: hit.segment } : {});
+}
+
+/** Two stamp targets paper the same thing: one segment's centre, the whole room's walls, the floor or the ceiling. */
+function sameStampTarget(a, b) {
+  if (!a || !b || a.kind !== b.kind) return false;
+  if (a.kind !== 'wall') return true;
+  if (Boolean(a.center) !== Boolean(b.center)) return false;
+  return !a.center || a.segment === b.segment;
+}
+
+/**
+ * A tap with a swatch picked (#813, Austin 2026-11-29: "preview"). A touch screen has no hover, so
+ * the first tap lights the target the way the cursor's glow did (HandOfDecorator.as 2144-2151: the
+ * one section, or the whole wall, by wallTargetAt's 45 px rule) and shows the paper on it; a second
+ * tap on the same target applies it, a tap elsewhere moves the preview (off the target, it goes). The mouse
+ * still stamps on the click. Returns 'preview', 'applied' or null (not a target).
+ */
+function tapStamp(engine, p) {
+  const hit = stampTargetAt(p);
   if (!hit) {
-    renderBar(engine);
+    // Off the target: the preview goes, the swatch stays picked.
+    if (stampHover) {
+      stampHover = null;
+      drawStampMarks(engine);
+      redrawPreview(engine);
+    }
     return null;
   }
-  return applySwatch(engine, kind, key, hit.kind === 'wall' && hit.center ? { segment: hit.segment } : {});
+  if (sameStampTarget(hit, stampHover)) {
+    stampAt(engine, p);
+    stampHover = null;
+    drawStampMarks(engine);
+    redrawPreview(engine);
+    engine.setData('homeStampTap', 'applied');
+    return 'applied';
+  }
+  stampHover = hit;
+  drawStampMarks(engine);
+  redrawPreview(engine);
+  engine.setData('homeStampTap', 'preview');
+  return 'preview';
 }
 
 // ---------------------------------------------------------------------------
@@ -4919,6 +4962,15 @@ function furnitureTray(engine) {
   };
 }
 
+/** What the swatch strip says while a swatch is picked: a phone taps twice (tapStamp), a mouse clicks once. */
+function stampNote(name) {
+  let touch = false;
+  try { touch = Boolean(globalThis.matchMedia?.('(hover: none)').matches); } catch { /* no media queries */ }
+  return touch
+    ? `Tap the room to see ${name} there, then tap the same spot again to apply it. It stays picked until you choose another. Esc cancels.`
+    : `Click the room to apply ${name}. It stays picked until you choose another. Esc cancels.`;
+}
+
 /** The Walls / Floors / Ceilings tabs (SwatchBagUI): pick one, then click the room. */
 function swatchTray(engine, kind) {
   const current = decor[kind];
@@ -4961,7 +5013,7 @@ function swatchTray(engine, kind) {
       swatchFilter[kind] = id;
       renderBar(engine);
     },
-    note: stamping ? `Click the room to apply ${textureConfig(stamping.kind, stamping.key)?.name}. Esc cancels.` : `Now: ${now}. ${how} Swatches are free to apply.`,
+    note: stamping ? stampNote(textureConfig(stamping.kind, stamping.key)?.name) : `Now: ${now}. ${how} Swatches are free to apply.`,
   };
 }
 
@@ -7580,6 +7632,8 @@ function bindPointer(engine) {
     pointer = { ...p, inside: true };
     if (placing && carryBy !== 'pointer' && e.pointerType === 'mouse' && (e.movementX || e.movementY)) carryBy = 'pointer';
     if (stamping) {
+      // A finger has no hover: its taps light the target (tapStamp); a pen that hovers previews as the mouse does.
+      if (e.pointerType === 'touch') return;
       const hit = stampTargetAt(toRoom(p));
       if (JSON.stringify(hit) !== JSON.stringify(stampHover)) {
         stampHover = hit;
@@ -7735,7 +7789,8 @@ function bindPointer(engine) {
       return;
     }
     if (stamping) {
-      stampAt(engine, toRoom(p));
+      if (e.pointerType === 'mouse') stampAt(engine, toRoom(p));
+      else tapStamp(engine, toRoom(p));
       return;
     }
     if (mode === 'decorate' && stackCarry) {

@@ -16,7 +16,7 @@ import { HIRES_DECOS } from '../public/js/deco-hires-list.js?v=ba003d60';
 import { NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=e9cba68f';
 import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=70ce7d29';
 import { resolutionOfUrl } from '../public/js/textures.js?v=645f0344';
-import { landscapeArt } from '../public/js/features/homes-feature.js?v=1936c878';
+import { landscapeArt } from '../public/js/features/homes-feature.js?v=8da40fae';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import { layoutArtPath } from '../public/js/home-layout.js?v=a1e3ce46';
 

@@ -407,6 +407,7 @@
     "ours: opening, its left end at the helpers' limit (ours):": "ours-bureaucratic-halls"
   },
   "public/js/features/butler-feature.js": {
+    "ours: on every idle2 at full volume; ours plays it on half of the idle2s, at half": "butler-idle2-croak-quiet",
     "stand-in: // A stand-in shorter than the clip holds for the clip's own": "not-an-invention",
     "stand-in: Start loading the rig; respawn the stand-in Butler on the rig when it arrives.": "not-an-invention"
   },
@@ -486,6 +487,7 @@
   },
   "public/js/features/homes-feature.js": {
     "glitch-had-none: back of #473's floor-to-box drag (stackIntoBox). Glitch had no such verb": "decorate-box-set-down",
+    "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
