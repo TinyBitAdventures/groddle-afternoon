@@ -26,7 +26,7 @@ import { join } from 'node:path';
 import { STACK_SINK_PX, underFloorRestY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=c5c4e6f1';
 import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=b48641b8';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=bbc76c13';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=4a16bf56';
 
 const root = join(import.meta.dirname, '..');

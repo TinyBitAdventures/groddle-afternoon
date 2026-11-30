@@ -169,12 +169,14 @@ function add(out, layer, piece, x, bottom, w, h, extra = {}) {
  *   above: (a house floor) the decor of the floor over this one, or null on the top floor. #762:
  *   Glitch built one attic, over the top floor (inc_homes.js homes_rebuild_rooms 588-590); over a
  *   lower floor stood the next floor, so its floor tiles are drawn there instead.
+ *   #826: on a Tower floor, the decor of the built floor over it (towerPieces).
+ *   cap: (a Tower floor with no built floor over it) a plain dark ceiling over its top frame.
  * @returns {{ width: number, pieces: object[], walls: object[], floor: object, ceiling: object,
  *             door: object|null, elevator: object|null, top: number, bottom: number }}
  */
-export function roomPieces(state, { floorY = 620, construction = false, leftOpen = false, above = null } = {}) {
+export function roomPieces(state, { floorY = 620, construction = false, leftOpen = false, above = null, cap = false } = {}) {
   return state?.layout === 'tower'
-    ? towerPieces(state, floorY, construction)
+    ? towerPieces(state, floorY, construction, above, cap)
     : housePieces(state, floorY, leftOpen, above);
 }
 
@@ -302,7 +304,7 @@ function housePieces(state, W, leftOpen = false, above = null) {
   };
 }
 
-function towerPieces(state, W, construction) {
+function towerPieces(state, W, construction, above = null, cap = false) {
   const T = TOWER_FRAME;
   const fh = T.frameHeight;
   const width = T.leftOffset + (T.wallSegments + 1) * SEG - 17;
@@ -359,6 +361,21 @@ function towerPieces(state, W, construction) {
   // frame of the finished floor below (tower_build_floor is_top).
   add(out, 'frame_h', T.hz, 0, B, width, fh, { tile: T.hzW });
   if (!construction) add(out, 'frame_h', T.hz, 0, B - 458 - fh, width, fh, { tile: T.hzW });
+  // #826 (Austin's ruling, 2026-11-30): Glitch's Tower was one location, its floors a storey apart
+  // (tower.js tower_get_bounds 537-556), so from a floor the camera saw the floor over it. Over a
+  // floor with a built floor above, that floor's pieces from its boards up (without the frame both
+  // share, which is this floor's top frame); over the top floor (and while a new floor is going up,
+  // until it is built) a plain dark ceiling, never the sky (`cap`, drawn by homes-feature drawRoomShell).
+  const pitch = 458 + fh;
+  const frameTop = B - 458 - 2 * fh;
+  const upper = above && !construction ? towerPieces({ ...above, layout: 'tower' }, W - pitch, false, null, false) : null;
+  if (upper) {
+    for (const row of upper.pieces) {
+      if (row.y + row.h > frameTop) continue;
+      const { segment, target, ...piece } = row;
+      out.push({ ...piece, above: true });
+    }
+  }
   const order = new Map(LAYERS.map((name, i) => [name, i]));
   const pieces = out.map((row, i) => ({ row, i })).sort((a, b) => order.get(a.row.layer) - order.get(b.row.layer) || a.i - b.i).map(({ row }) => row);
   return {
@@ -370,11 +387,13 @@ function towerPieces(state, W, construction) {
     door: null,
     // tower_build_elevator: the signpost deco at x 90 (centre), standing on the floor's bound.
     elevator: { piece: T.elevator, x: T.elevatorX, y: B, w: T.elevatorW, h: T.elevatorH },
-    top: B - 458 - 2 * fh,
+    top: upper ? frameTop - pitch : frameTop,
     bottom: B,
-    frameTop: B - 458 - 2 * fh,
+    frameTop,
+    // #826: the plain dark ceiling over a top floor: from the top frame up as far as a camera reaches.
+    ...(cap && !upper ? { cap: { x: 0, w: width, bottom: frameTop } } : {}),
     bound: B,
-    pitch: 458 + fh,
+    pitch,
     innerLeft: 130,
     innerRight: width - 76,
     // #762: tower.js tower_build_floor 283-288: the ceiling plat 413 px over the walk line (the floor

@@ -37,7 +37,7 @@
  *                       &towerconfig=floor_top:6,floor_1:10,... picks articles
  *                       (facing_right:0 flips it; or &towerfacing=left|right),
  *                       &towerpanel=customize opens the Customize panel)
- *   &towerdemo=inside   built, standing on its ground floor
+ *   &towerdemo=inside   built, standing on its ground floor (&towerfloor=<n>: on floor n, 0 the ground)
  *   &towerdemo=expand   built, expanding, on the construction floor with the floor items
  *   &towerdemo=quest    level 19, no Tower: the Magic Rock offers Build a Tower
  *   &towerautoplay=1    runs the route (quest: accept, cultivate, build, complete;
@@ -116,7 +116,7 @@ import {
 } from '../home-tower.js?v=7940abfd';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { pieceUrl } from '../home-wallpaper.js?v=bbc76c13';
+import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
 import { wantsHiresDecos } from '../deco-hires.js?v=0f692264';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStepMarkup, syncCountStep } from '../ui/count-chooser.js?v=75f69512';
@@ -1502,7 +1502,7 @@ function demoStreet(engine) {
   engine.save();
   setTimeout(() => {
     const go = kind === 'inside' || kind === 'expand'
-      ? goToFloor(engine, kind === 'expand' ? tower.floors : 0, kind === 'expand' ? 'elevator' : 'door')
+      ? goToFloor(engine, kind === 'expand' ? tower.floors : insideFloor(engine), kind === 'expand' || insideFloor(engine) ? 'elevator' : 'door')
       : engine.refreshHomeScene?.();
     Promise.resolve(go).then(() => {
       // QA &towerlook=<dy>: look up the street the way Camera Mode does (engine.setCameraLook).
@@ -1515,6 +1515,12 @@ function demoStreet(engine) {
       startAutoplay(engine);
     });
   }, 0);
+}
+
+/** QA &towerfloor=<n> with towerdemo=inside: the built floor to stand on (0 the ground floor). */
+function insideFloor(engine) {
+  const n = Math.floor(Number(engine.param('towerfloor')));
+  return Number.isFinite(n) ? Math.max(0, Math.min(tower.floors - 1, n)) : 0;
 }
 
 function startAutoplay(engine) {

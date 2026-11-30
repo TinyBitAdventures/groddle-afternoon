@@ -7875,7 +7875,7 @@
   },
   {
    "id": "upper-floor-jump-lead",
-   "title": "Under a house's upper floor, a jump's camera frames as Glitch's 600 px view did (the feet 450 px under the view's top, kept over the pack row) and closes the gap a little faster, so a plain jump from a lower floor shows the floor above in the shorter Modern view",
+   "title": "Under a house's upper floor (and a Tower floor, #826), a jump's camera frames as Glitch's 600 px view did (the feet 450 px under the view's top, kept over the pack row) and closes the gap a little faster, so a plain jump from a lower floor shows the floor above in the shorter Modern view",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -7890,6 +7890,45 @@
    ],
    "why": "Report #808 follow-up: at 1440x727 Modern the location view is 408 px, so CameraMan's own rule (y_cam_offset 150 of max_vp_h 600) left the floor above out of view at a jump's peak; Glitch's taller view, in its one tall house (inc_homes.js homes_get_floor_bounds 373-400), showed it.",
    "ruling": "Austin 2026-11-29 (report #808): draw the floor above from below and let a jump look up; the lead's review asked for the player's own case, a plain jump from the floor in Modern",
+   "rows": []
+  },
+  {
+   "id": "tower-top-dark-ceiling",
+   "title": "Over a Tower's top floor, and over a floor going up until it is built, a plain dark ceiling instead of the sky",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-wallpaper.js",
+     "symbol": "towerPieces"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "TOWER_CAP_FILL"
+    }
+   ],
+   "why": "Report #826: the camera looks above a Tower floor's top frame in the remake's taller views. Glitch's Tower was one location ending at the top frame (locations/tower.js tower_get_geo_config attic_h 0, tower_get_bounds 537-556), so nothing over the top floor was ever drawn; the floors under it now show the floor above as Glitch did.",
+   "ruling": "Austin 2026-11-30 (report #826): the floor above on every Tower floor that has one; over the top floor a plain dark ceiling like an attic, not sky; a floor under construction stays plain dark until built",
+   "noCompare": "A plain dark fill over the room, not a picture; Tiny Speck drew nothing above a Tower's top frame to set beside it.",
+   "rows": []
+  },
+  {
+   "id": "tower-floor-pickup-hint",
+   "title": "The first time an owner drops something for everyone on their own Tower floor online, one line says visitors can pick it up and how to keep things safe (once per save)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/drops-mp.js",
+     "symbol": "towerHintDue"
+    },
+    {
+     "file": "public/js/features/drops-mp-feature.js",
+     "symbol": "towerHint"
+    }
+   ],
+   "why": "Report #831: a visitor picked up a Spice Rack the owner had left on their Tower floor, as Glitch's rules allow (items/include/takeable.js 29-44; house_lock, 179-198, kept only what stood on a furniture plat). Glitch had no such line; its rules stay.",
+   "ruling": "Austin 2026-11-30 (report #831): rules stay as Glitch; show the owner a one-line hint once, the first time they drop something on their own Tower floor; never to visitors or in a house",
    "rows": []
   },
   {

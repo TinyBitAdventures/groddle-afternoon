@@ -36,7 +36,7 @@ const { atticDropSpot, floorAbove, housePlatforms, settleStacksOntoFloor, visito
 const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=b48641b8');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=66f88f7a');
 const { floorRestY } = await import('../public/js/home-decor.js?v=b48641b8');
-const { roomPieces } = await import('../public/js/home-wallpaper.js?v=bbc76c13');
+const { roomPieces } = await import('../public/js/home-wallpaper.js?v=efeff56a');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=ba5ef893');
 
 const FLOOR = INTERIOR.floorY;

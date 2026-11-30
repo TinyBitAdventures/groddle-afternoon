@@ -46,7 +46,7 @@ installPixiFixes(PIXI);
 
 const { PLACE_TEXT, giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=aa7069ca');
 const { GIANT_ICON_IDS, applyIconAct, bestowCheck, createIconState, homePlaceKey, normalizeVisitIcons, pickUpIcon, placeIcon, shiftHomeIcons } = await import('../public/js/giant-icons.js?v=c03b73c1');
-const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=354a9dd8');
+const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=50b5ff81');
 
 const HOME_STREET = 'RH_HOME_EXT';
 const HOME_HOUSE = 'RH_HOME_INT';
