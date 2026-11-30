@@ -54,6 +54,29 @@ export const FAILED_XP_SHARE = 0.75;
 export const NOTHING_LINE = "That recipe didn't make anything!";
 export const RETURNED_LINE = 'But, you got all your ingredients back at least.';
 export const DESTROYED_LINE = 'And wow, all of your ingredients were destroyed in the process.';
+/**
+ * #834 (ours, Austin 2026-11-30): a mix that exactly matches a compound the player already knows says
+ * so, in place of Glitch's plain "That recipe didn't make anything!". Glitch skipped known recipes
+ * (makingFindBestMatch 1359) and treated the mix as a failure; the remake keeps that failure's
+ * outcome (half the time the ingredients come back, otherwise they go for 75% of their cost as iMG)
+ * and only changes the words. Only a known compound is ever named.
+ */
+export const knownCompoundLine = (name) => `That mix makes ${name}, which you already know. Make it from the recipe list.`;
+
+/**
+ * PURE: the known compound a mix exactly matches (every ingredient, its exact count, nothing else),
+ * or null. Only compounds in `known` are looked at, so an unknown one is never named.
+ * @param {[string, number][]} given
+ */
+export function knownExactMatch(given, { known = [], catalog = RECIPE_CATALOG } = {}) {
+  const have = new Set((known || []).map(String));
+  for (const { key, recipe } of compoundRecipes(catalog)) {
+    if (!have.has(String(recipe.id))) continue;
+    if (inputsMatch(recipe.inputs, given, true) === 0) return { key, recipe };
+  }
+  return null;
+}
+
 /** MakingDialog.as 525 subtitle, said for buttons instead of dragging. */
 export const EXPERIMENT_SUBTITLE = 'Add elements from your pouch to make something new!';
 /** MakingToolAnimator.as 69. */
@@ -196,7 +219,7 @@ export function hasInputs(inv, given) {
  * @param {[string, number][]} given
  * @param {{ known?: string[], learned?: string[]|null, rng?: () => number, catalog?: object }} [opts]
  * @returns {{ ok: false, reason: 'ingredients'|'energy', lines: string[] }
- *   | { ok: false, reason: 'nothing', returned: boolean, xp: number, destroyed: [string, number][], lines: string[] }
+ *   | { ok: false, reason: 'nothing', returned: boolean, xp: number, destroyed: [string, number][], lines: string[], known?: string }
  *   | { ok: true, key: string, recipe: object, energy: number, xp: number, used: { classTsid: string, qty: number }[],
  *       outputs: { classTsid: string, qty: number }[], destroyed: [string, number][], extraLine: string, activityLine: string }}
  */
@@ -206,8 +229,12 @@ export function runExperiment(inv, pc, given, opts = {}) {
   const key = findBestMatch(given, { known: opts.known || [], learned: opts.learned ?? null, catalog });
   if (!key) {
     const rng = opts.rng || Math.random;
+    // #834: the same failure, said as what it is when the mix is a compound already known.
+    const knownMatch = knownExactMatch(given, { known: opts.known || [], catalog });
+    const head = knownMatch ? knownCompoundLine(knownMatch.recipe.name) : NOTHING_LINE;
+    const known = knownMatch ? { known: knownMatch.key } : {};
     if (rng() < RETURN_CHANCE) {
-      return { ok: false, reason: 'nothing', returned: true, xp: 0, destroyed: [], lines: [NOTHING_LINE, RETURNED_LINE] };
+      return { ok: false, reason: 'nothing', returned: true, xp: 0, destroyed: [], lines: [head, RETURNED_LINE], ...known };
     }
     let worth = 0;
     for (const [cls, n] of given) {
@@ -215,9 +242,9 @@ export function runExperiment(inv, pc, given, opts = {}) {
       removeItem(inv, cls, n);
     }
     const xp = grantMoodXp(pc, Math.round(worth * FAILED_XP_SHARE));
-    const lines = [NOTHING_LINE, DESTROYED_LINE];
+    const lines = [head, DESTROYED_LINE];
     if (xp) lines.push(`That was a learning experience: +${xp} iMG.`);
-    return { ok: false, reason: 'nothing', returned: false, xp, destroyed: given.map(([c, n]) => [c, n]), lines };
+    return { ok: false, reason: 'nothing', returned: false, xp, destroyed: given.map(([c, n]) => [c, n]), lines, ...known };
   }
 
   const recipe = catalog[key];

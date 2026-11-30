@@ -14,9 +14,15 @@
  * and solo the day each finished Feat opens again. A day's tip has each event's blurb; a tap writes
  * it under its month (phones have no hover). Classic keeps its skin and shows the same window.
  *
- * QA: ?autostart=1&questoffer=off&calendaropen=1 opens it; &calendarmonth=<n> starts n months from now.
+ * #838 (Austin 2026-11-30): a second tab, "Ur's calendar", shows Ur's year as Glitch's page did, for
+ * browsing only (js/ur-calendar.js): Ur's months in eight-day weeks, today's Ur date marked, Glitch's
+ * Ur holidays (Croppaday, Belabor Day and the rest) on their days, a year at a time. The real calendar
+ * stays the default each time the window opens; Ur's own Zilloween stays off (October only).
+ *
+ * QA: ?autostart=1&questoffer=off&calendaropen=1 opens it; &calendarmonth=<n> starts n months from now;
+ * &calendarview=ur opens Ur's calendar (&calendaryear=<n> on Ur year n).
  * Canvas: calendarOpen (0 | 1), calendarMonth (the first month shown, 2026-11), calendarEvents (ids on
- * now and coming), calendarFeat. Solo the window starts with the clock window's daily limit bars
+ * now and coming), calendarFeat, calendarView (real | ur), calendarYear (the Ur year shown on that tab). Solo the window starts with the clock window's daily limit bars
  * (js/daily-limits.js, [data-daily-limits]).
  */
 
@@ -37,6 +43,7 @@ import {
   weekdayNames,
 } from '../calendar.js?v=c21cb076';
 import { FEAT_BY_ID } from '../solo-feats.js?v=c6d920c4';
+import { UR_CALENDAR_TEXT, urHolidaysOn, urNowLine, urWeekdayHeads, urYear, urYearAt } from '../ur-calendar.js?v=610777d0';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 
 export const CALENDAR_FEATURE_ID = 'calendar';
@@ -95,6 +102,18 @@ const STYLE = `
 .ur-calendar .cal-day .feat { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: var(--c-sky-54); }
 .ur-calendar .cal-day .feat.odd { background: var(--c-green-57); }
 .ur-calendar .cal-day.picked { outline: 2px solid var(--c-brown-46); }
+.ur-calendar .cal-tabs { display: flex; gap: var(--sp-2); margin: var(--sp-4) 0 0; }
+.ur-calendar .cal-tabs button { flex: 1 1 0; min-width: 0; border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; padding: var(--sp-1) var(--sp-4); cursor: pointer; }
+.ur-calendar .cal-tabs button[aria-selected="true"] { background: var(--c-brown-46); border-color: var(--c-brown-46); color: var(--text-inverse); }
+.ur-calendar .cal-now { margin: var(--sp-5) 0 0; color: var(--c-sand-39); }
+.ur-calendar .cal-urnote { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--c-sand-39); }
+.ur-calendar .cal-yearbar { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-7); }
+.ur-calendar .cal-yearbar h3 { margin: 0; flex: 1; }
+.ur-calendar .cal-yearbar button { border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; padding: 0 var(--sp-5); cursor: pointer; }
+.ur-calendar .cal-yearbar button:disabled { opacity: 0.4; cursor: default; }
+.ur-calendar .cal-grid.is-ur { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.ur-calendar .cal-grid.is-ur .cal-day { padding-top: 2px; }
+.ur-calendar .cal-day.holiday .lbl.hol { color: var(--c-red-46); font-weight: 700; }
 @media (max-width: 520px) { .ur-calendar { top: calc(2.6rem + var(--safe-t, 0px)); padding: 0.6rem 0.55rem var(--sp-6); } .ur-calendar .cal-day { min-height: 2.5rem; padding: 6px 2px 8px; } .ur-calendar .cal-day.today .date::after { content: none; } }
 `;
 
@@ -109,6 +128,9 @@ let clockBound = false;
 let listening = false;
 let lastData = '';
 let lastMonth = '';
+/** #838: which tab is shown ('real', the default each time the window opens, or 'ur') and the Ur year on it. */
+let view = 'real';
+let urShown = null;
 /** The clock window's daily limit bars (js/daily-limits.js), solo, where the clock opens this window. */
 let limits = null;
 let limitsEngine = null;
@@ -162,10 +184,27 @@ export function openCalendar(engine = engineRef, opts = {}) {
   fixedAt = Number.isFinite(Number(o.at)) && o.at !== null ? Number(o.at) : null;
   zoneOpts = o.timeZone ? { timeZone: o.timeZone } : {};
   monthOffset = clampOffset(o.month);
+  view = o.view === 'ur' ? 'ur' : 'real';
+  urShown = Number.isFinite(Number(o.year)) && o.year !== null && o.year !== '' ? Math.max(0, Math.floor(Number(o.year))) : null;
   box.hidden = false;
   render(engine, now());
   box.scrollTop = 0;
   publish(engine);
+}
+
+/** #838: switch tabs (the window stays open; the real calendar is the default at each opening). */
+export function showCalendarView(engine = engineRef, next = 'real') {
+  if (!box || box.hidden) return;
+  view = next === 'ur' ? 'ur' : 'real';
+  render(engine, now());
+  box.scrollTop = 0;
+  box.querySelector?.(`[data-cal-tab="${view}"]`)?.focus?.({ preventScroll: true });
+  publish(engine);
+}
+
+/** Today's Ur day into view (the Ur tab's Today button). */
+function scrollToUrToday() {
+  box?.querySelector?.('.cal-day.today')?.scrollIntoView?.({ block: 'center' });
 }
 
 export function closeCalendar(engine = engineRef) {
@@ -194,6 +233,25 @@ function render(engine, t) {
     if (!limits || limits.ownerDocument !== document) limits = mountDailyLimits(document, () => dailyLimitRowsFor(limitsEngine));
     else limits.refresh();
     parts.push(limits);
+  }
+
+  // #838: the real calendar and Ur's, as two tabs.
+  const tabs = el('div', 'cal-tabs');
+  tabs.setAttribute('role', 'tablist');
+  for (const [id, label] of [['real', UR_CALENDAR_TEXT.tabReal], ['ur', UR_CALENDAR_TEXT.tabUr]]) {
+    const b = el('button', '', label);
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(view === id));
+    b.dataset.calTab = id;
+    b.addEventListener('click', () => { if (view !== id) showCalendarView(engine, id); });
+    tabs.append(b);
+  }
+  parts.push(tabs);
+  if (view === 'ur') {
+    renderUr(engine, t, parts);
+    box.replaceChildren(...parts);
+    return;
   }
 
   // On now and coming up: the events, soonest first.
@@ -380,8 +438,84 @@ function render(engine, t) {
   lastMonth = months[0].key;
 }
 
+/**
+ * #838: Ur's year as Glitch's page laid it out, for browsing: "Right at this very moment, it's ...",
+ * the year's twelve months in eight-day weeks, today marked, Glitch's Ur holidays on their days, and
+ * each day's tip how far off it is in real time and its real date in your zone. No events or Feats:
+ * the game runs those on real dates (the other tab).
+ */
+function renderUr(engine, t, parts) {
+  const current = urYearAt(t);
+  if (urShown == null) urShown = current;
+  const year = urYear(urShown);
+  parts.push(el('p', 'cal-now', urNowLine(t)), el('p', 'cal-urnote', UR_CALENDAR_TEXT.note));
+  const bar = el('div', 'cal-yearbar');
+  const prev = el('button', '', '‹');
+  prev.type = 'button';
+  prev.setAttribute('aria-label', UR_CALENDAR_TEXT.year(year.year - 1));
+  prev.disabled = year.year <= 0;
+  prev.addEventListener('click', () => { urShown = Math.max(0, urShown - 1); render(engine, now()); publish(engine); });
+  const next = el('button', '', '›');
+  next.type = 'button';
+  next.setAttribute('aria-label', UR_CALENDAR_TEXT.year(year.year + 1));
+  next.addEventListener('click', () => { urShown += 1; render(engine, now()); publish(engine); });
+  // Today: back to this year, with today's Ur day in view.
+  const todayBtn = el('button', 'cal-today', CALENDAR_TEXT.today);
+  todayBtn.type = 'button';
+  todayBtn.dataset.calUrToday = '';
+  todayBtn.addEventListener('click', () => {
+    urShown = current;
+    render(engine, now());
+    publish(engine);
+    scrollToUrToday();
+  });
+  bar.append(prev, el('h3', '', `${UR_CALENDAR_TEXT.year(year.year)}${year.year === current ? ` (${UR_CALENDAR_TEXT.thisYear.toLowerCase()})` : ''}`), todayBtn, next);
+  parts.push(bar);
+
+  const heads = urWeekdayHeads();
+  const wrap = el('div', 'cal-months');
+  for (const m of year.months) {
+    const sec = el('div', 'cal-month');
+    sec.dataset.urMonth = m.name;
+    sec.append(el('h4', 'cal-month-name', m.name));
+    const grid = el('div', 'cal-grid is-ur');
+    for (const d of heads) grid.append(el('span', 'cal-head', d));
+    for (let i = 0; i < m.days[0].weekDay; i += 1) grid.append(el('span', 'cal-day blank'));
+    const pick = el('p', 'cal-pick');
+    pick.setAttribute('aria-live', 'polite');
+    for (const day of m.days) {
+      const cell = el('div', 'cal-day');
+      cell.dataset.urDay = `${m.name}-${day.day}`;
+      cell.append(el('span', 'date', String(day.day)));
+      const isToday = day.start <= t && t < day.end;
+      if (isToday) cell.classList.add('today');
+      else if (day.end <= t) cell.classList.add('past');
+      const hols = urHolidaysOn(day);
+      if (hols.length) {
+        cell.classList.add('holiday');
+        cell.dataset.holiday = hols.join(' / ');
+        for (const h of hols) cell.append(el('span', 'lbl hol', h));
+      }
+      const when = isToday ? CALENDAR_TEXT.today : aboutWhen(day.start, t);
+      const tip = `${hols.length ? `${hols.join(', ')}: ${UR_CALENDAR_TEXT.holiday} (${when})` : when}. ${fmtLocal(day.start, zoneOpts)}.`;
+      cell.title = tip;
+      cell.addEventListener('click', () => {
+        for (const n of box.querySelectorAll('.cal-day.picked')) n.classList.remove('picked');
+        cell.classList.add('picked');
+        pick.textContent = `${day.day} ${m.name}: ${tip}`;
+      });
+      grid.append(cell);
+    }
+    sec.append(grid, pick);
+    wrap.append(sec);
+  }
+  parts.push(wrap);
+}
+
 function publish(engine) {
   engine?.setData?.('calendarOpen', box && !box.hidden ? '1' : '0');
+  engine?.setData?.('calendarView', view);
+  engine?.setData?.('calendarYear', urShown == null ? '' : String(urShown));
   engine?.setData?.('calendarMonth', lastMonth);
   engine?.setData?.('calendarEvents', lastData);
   const f = featsInfo(engine);
@@ -442,6 +576,8 @@ export const calendarFeature = {
   onStreetEnter(_street, engine) {
     engineRef = engine;
     bindClock(engine);
-    if (engine.param?.('calendaropen') === '1' && !box) openCalendar(engine, { month: engine.param?.('calendarmonth') });
+    if (engine.param?.('calendaropen') === '1' && !box) {
+      openCalendar(engine, { month: engine.param?.('calendarmonth'), view: engine.param?.('calendarview'), year: engine.param?.('calendaryear') });
+    }
   },
 };

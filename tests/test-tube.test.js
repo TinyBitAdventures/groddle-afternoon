@@ -23,16 +23,18 @@ import {
   experimentTooltip,
   findBestMatch,
   inputsMatch,
+  knownCompoundLine,
+  knownExactMatch,
   normalizeKnownCompounds,
   runExperiment,
   setSlotCount,
   slotsToInputs,
   stampKnownCompounds,
-} from '../public/js/test-tube.js?v=50319dba';
-import { COMPOUND_DISCOVERY_FEATURE_ID, compoundDiscoveryFeature } from '../public/js/features/compound-discovery-feature.js?v=96f9c1f9';
+} from '../public/js/test-tube.js?v=2a7a41ac';
+import { COMPOUND_DISCOVERY_FEATURE_ID, compoundDiscoveryFeature } from '../public/js/features/compound-discovery-feature.js?v=a228005c';
 import { RECIPE_CATALOG, TOOL_CATALOG, canCraft, compoundKnown, ensureMakingItems, loadRecipeCatalogFromFile, recipeBlockedLine, recipeKnown, searchRecipes } from '../public/js/making.js?v=ee0054bd';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b96bca5e';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=aaf8b110';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=13541b7b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -159,6 +161,43 @@ describe('an experiment (finishMakingUnknown)', () => {
     const inv = tube({ [RED]: 1, [GREEN]: 1, [BLUE]: 1 });
     const out = runExperiment(inv, pc(), [[RED, 1], [GREEN, 1], [BLUE, 1]], { known: ['161'], rng: () => 0.1 });
     assert.equal(out.reason, 'nothing');
+  });
+
+  it('#834: a mix that is exactly a known compound says so, with the same failure outcome as Glitch', () => {
+    // 2 red + 1 blue is exactly Tiite (153), already known: the ingredients come back half the time...
+    let inv = tube({ [RED]: 5, [BLUE]: 5 });
+    let p = pc();
+    let out = runExperiment(inv, p, [[RED, 2], [BLUE, 1]], { known: ['153'], rng: () => 0.1 });
+    assert.equal(out.reason, 'nothing');
+    assert.equal(out.known, 'tiite');
+    assert.deepEqual(out.lines, ['That mix makes Tiite, which you already know. Make it from the recipe list.', RETURNED_LINE]);
+    assert.deepEqual([inv[RED], inv[BLUE], inv.tiite || 0, p.imagination], [5, 5, 0, 0]);
+    // ...otherwise they go for 75% of their base cost, as any failed mix (inc_making.js 1153-1185).
+    inv = tube({ [RED]: 5, [BLUE]: 5 });
+    p = pc();
+    out = runExperiment(inv, p, [[RED, 2], [BLUE, 1]], { known: ['153'], rng: () => 0.9 });
+    assert.equal(out.returned, false);
+    assert.equal(out.lines[0], knownCompoundLine('Tiite'));
+    assert.equal(out.lines[1], DESTROYED_LINE);
+    assert.deepEqual([inv[RED], inv[BLUE], inv.tiite || 0], [3, 4, 0]);
+  });
+
+  it('#834: only an exact match with a known compound is named; a near mix or an unknown compound never is', () => {
+    // One red over Tiite: not exact, the plain failure.
+    let out = runExperiment(tube({ [RED]: 5, [BLUE]: 5 }), pc(), [[RED, 3], [BLUE, 1]], { known: COMPOUND_RECIPE_IDS.slice(), rng: () => 0.1 });
+    assert.equal(out.lines[0], NOTHING_LINE);
+    assert.equal(knownExactMatch([[RED, 3], [BLUE, 1]], { known: COMPOUND_RECIPE_IDS.slice() }), null);
+    // Tiite not known: the mix discovers it, as before.
+    out = runExperiment(tube({ [RED]: 5, [BLUE]: 5 }), pc(), [[RED, 2], [BLUE, 1]], { known: [] });
+    assert.equal(out.ok, true);
+    // A mix that fits no compound at all, with none known: nothing is named.
+    assert.equal(knownExactMatch([[RED, 2], [BLUE, 1]], { known: [] }), null);
+    for (const id of COMPOUND_RECIPE_IDS) {
+      const r = compoundRecipes().find((c) => String(c.recipe.id) === id).recipe;
+      const given = r.inputs.map((i) => [i.classTsid, i.qty]);
+      assert.equal(knownExactMatch(given, { known: [id] })?.recipe.id, r.id, `${r.name} is found when known`);
+      assert.equal(knownExactMatch(given, { known: COMPOUND_RECIPE_IDS.filter((x) => x !== id) })?.recipe.id ?? null, null, `${r.name} is never named when unknown`);
+    }
   });
 
   it('refuses a mix the pack no longer holds', () => {

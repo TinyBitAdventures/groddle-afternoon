@@ -5560,10 +5560,12 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
 .skill-remake-label { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-sand-47); }
 .skill-sub { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-sand-60); }
 .skill-prereqs { list-style: none; margin: var(--sp-1) 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-1); }
-.skill-prereqs li { display: flex; gap: var(--sp-3); align-items: baseline; }
+.skill-prereqs li { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); align-items: baseline; }
 .skill-prereqs li.is-met { color: var(--c-lime-49); }
 .skill-prereqs li.is-missing { color: var(--c-brown-48); }
 .skill-prereq-mark { width: 0.8rem; text-align: center; font-weight: 700; }
+/* #828: the badges an upgrade card waits on, under its row. */
+.skill-prereq-badges { flex-basis: 100%; padding-left: calc(0.8rem + var(--sp-3)); font-size: var(--fs-xs); line-height: 1.35; color: var(--c-sand-47); }
 .skill-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .skill-path { margin-bottom: 0.3rem; }
 .skill-links { color: var(--c-sand-60); }
@@ -14280,6 +14282,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 }
 [data-ui="modern"] #imagination-panel .img-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 [data-ui="modern"] #imagination-panel .img-help { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-s); }
+/* #828: the cards waiting on badges, under the hand. */
+[data-ui="modern"] #imagination-panel .img-locks { margin: var(--space-2) 0 var(--space-3); color: var(--text-muted); font-size: var(--fs-s); }
+[data-ui="modern"] #imagination-panel .img-locks b { color: var(--text); }
 [data-ui="modern"] #imagination-panel .img-empty { padding: var(--space-6) var(--space-3); color: var(--text-muted); font-size: var(--fs-m); }
 [data-ui="modern"] #imagination-panel .img-owned { gap: var(--space-3); padding: var(--space-2) 0; }
 [data-ui="modern"] #imagination-panel .img-mini { color: var(--text-muted); font-size: var(--fs-s); }

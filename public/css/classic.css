@@ -2208,6 +2208,8 @@
   color: var(--c-classic-text);
   font: calc(var(--fs-classic-row) * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-body);
 }
+/* #828: the badges an upgrade card waits on, in the row's own type, a step quieter. */
+:root[data-ui="classic"] #game-root #skills-panel .skill-prereq-badges { color: var(--c-classic-text); font-size: inherit; }
 :root[data-ui="classic"] #game-root #skills-panel .skill-row-head { padding: 0; background: none; border: 0; font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
 :root[data-ui="classic"] #game-root #skills-panel :is(.skill-row-time, .skill-cat-title) { color: var(--c-classic-offline); font: 700 calc(var(--fs-classic-body) * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-body); }
 :root[data-ui="classic"] #game-root #skills-panel .skill-cat-title { padding-top: calc(10 * var(--cu)); text-transform: none; }
