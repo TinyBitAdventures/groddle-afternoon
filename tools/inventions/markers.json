@@ -517,6 +517,7 @@
     "glitch-had-none: back of #473's floor-to-box drag (stackIntoBox). Glitch had no such verb": "decorate-box-set-down",
     "guess: * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny": "apartment-interior",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
+    "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
@@ -529,6 +530,7 @@
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
+    "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state.": "classic-add-floor-off-look",
     "reimagined: // (reimagined); this reaches them from the": "ours-homes",
     "reimagined: HOMEMAIL: \"can I move my mail dispatcher?\"). Reimagined:": "ours-homes",
@@ -862,7 +864,11 @@
     "not-source: * Inferred, not in source: every teleporter's box and landing point": "ours-hidden-floors"
   },
   "public/js/home-cultivation.js": {
+    "guess: * Speck's apartment_2 bed. Guessed: the spots' places on the art's": "apartment-balcony",
+    "invented: * Ours (inventions: apartment-balcony): the bed has two fixed spots": "apartment-balcony",
     "ours: * G1245: the Vine Radio (ours, js/vine-radio.js) once its owner has it: out": "ours-vine-radio",
+    "ours: * Ours (inventions: apartment-balcony): the bed has two": "apartment-balcony",
+    "ours: The balcony's words (ours).": "apartment-balcony",
     "ours: features/home-machines-feature homeYardMachines; ours: Glitch kept": "machine-back-yard-clearances"
   },
   "public/js/home-decor.js": {

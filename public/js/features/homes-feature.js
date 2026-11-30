@@ -191,8 +191,12 @@ import {
   trayFilters,
 } from '../ui/home-builder.js?v=3205fe83';
 import { RECIPE_CATALOG } from '../making.js?v=ee0054bd';
+import { SEED_CATALOG } from '../garden.js?v=14b97fb1';
 import {
+  BALCONY_BED,
   createBackYardState,
+  createBalconyState,
+  isBalcony,
   fixtureObstacles,
   fixtureRx,
   isBackYard,
@@ -230,7 +234,7 @@ import {
   setRadioState,
   removeCultivation,
   towerItem,
-} from '../home-cultivation.js?v=33971b6a';
+} from '../home-cultivation.js?v=021a2878';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
@@ -238,7 +242,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=72d96a67';
+import { projectApi } from './street-jobs-feature.js?v=82c54fa9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=9a4d76b4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -334,10 +338,10 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=d6da3514';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=f65b8244';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=b0986f3c';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=b025be5b';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=1ed9109b';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -674,6 +678,12 @@ let floors = createFloorsState();
  * furniture storage the house's (as a Tower floor's). Null until then.
  */
 let aptDecor = null;
+/**
+ * Your apartment's balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what grows
+ * in its bed, made the first time (the template's 2 x 2 garden), kept with the apartment in the save.
+ */
+let aptCult = null;
+let aptDemoDone = false;
 /** Where you are in your apartment, or going into it ({ street, lot, label, hall }: js/apartment.js), else null. */
 let aptAt = null;
 /**
@@ -780,16 +790,24 @@ function yardMachinesFor(engine, state = activeCult()) {
   return Array.isArray(rows) ? rows : [];
 }
 
-/** The yard Cultivate works on here: the back yard in the house, else the home street. */
+/** Where Cultivate works: the home street, the house (its back yard) or your apartment (its balcony). */
+function inYard() {
+  return scene?.room === 'street' || inHouse() || inApartment();
+}
+
+/** The yard Cultivate works on here: the back yard in the house, the balcony in your apartment, else the home street. */
 function activeCult() {
+  if (inApartment()) return balconyCult();
   return inHouse() ? backCult : cult;
 }
 
 function yardTsid(state = activeCult()) {
+  if (isBalcony(state)) return APARTMENT_TSID;
   return isBackYard(state) ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
 }
 
 function yardGroundY(state = activeCult()) {
+  if (isBalcony(state)) return BALCONY_BED.groundY;
   return isBackYard(state) ? BACK_YARD_GROUND_Y : STREET_GROUND_Y;
 }
 
@@ -915,6 +933,22 @@ function houseFloorDecor(index) {
   slice.wallSegments = houseDecor.wallSegments;
   slice.layout = 'house';
   return slice;
+}
+
+/** Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate). */
+export const BALCONY_CULT_TEXT = Object.freeze({
+  strip: 'Things to grow on your balcony',
+  choose: 'Choose one to see where it fits in your balcony\'s bed.',
+  carry: 'Walk or point to a free spot in the bed, then Place it. Esc cancels.',
+  note: 'Your balcony\'s bed has room for two. A tree grows in a Patch. Each one costs a little more than the last.',
+  placed: (label, cost) => `You imagined a ${label} onto your balcony for ${cost.toLocaleString()} iMG.`,
+  removed: (label) => `You removed the ${label} from your balcony.`,
+});
+
+/** Your apartment's balcony (BALCONY_BED), made the first time with its 2 x 2 garden. */
+function balconyCult() {
+  if (!aptCult) aptCult = createBalconyState();
+  return aptCult;
 }
 
 /** Your apartment's decor (js/apartment.js), made the first time: the house's furniture storage, its fixed width. */
@@ -3738,7 +3772,7 @@ function spawnCultivations(engine, st = activeCult()) {
   rocks.forEach((item, index) => {
     engine.spawnMineRock?.(rockClassFor(item.endClass), cultivationWorldX(item, st), groundY, index);
   });
-  if (world) world.rocks.length = rocks.length;
+  if (Array.isArray(world?.rocks)) world.rocks.length = rocks.length;
   // Gardens: their plots live with the cultivation.
   for (const { item, def } of each('garden')) {
     if (!engine.spawnGarden) break;
@@ -3751,6 +3785,8 @@ function spawnCultivations(engine, st = activeCult()) {
       label: def.label.replace(/^S\. |^M\. |^L\. /, ''),
       garden: st.gardens[item.id] || null,
       detached: true,
+      // The balcony's gardens sit in Tiny Speck's apartment bed (garden_new.js style apartment_2).
+      ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
     });
     if (target?.state?.garden) st.gardens[item.id] = target.state.garden;
     // The profile's diorama names the garden by its kind (js/home-layout.js).
@@ -3784,8 +3820,8 @@ function spawnCultivations(engine, st = activeCult()) {
   spawnProtos(engine, st);
   if (pendingPoofs.length) playPendingPoofs(engine, st, poofBefore);
   if (mode === 'cultivate') drawCultivationMarkers(engine);
-  // The back yard has no Tower (cultivation_get_available: street only).
-  if (isBackYard(st)) return;
+  // The back yard and the balcony have no Tower (cultivation_get_available: street only) and no street rock.
+  if (isBackYard(st) || isBalcony(st)) return;
   // The street's Magic Rock (G231), then the Tower (proto or built); the
   // Tower's quest talk goes through that rock (towerBridge.rock).
   syncStreetRock(engine);
@@ -3802,14 +3838,15 @@ function drawCultivationMarkers(engine) {
   if (!scene) return;
   scene.markers?.destroy({ children: true });
   scene.markers = null;
-  if (scene.room !== 'street' && !inHouse()) return;
+  if (!inYard()) return;
   const st = activeCult();
   const Y = yardGroundY(st);
   const g = new PIXI.Container();
   g.zIndex = 45;
   for (const item of st.items) {
     const x = cultivationWorldX(item, st);
-    const half = footprint(item.protoClass);
+    // The balcony: each pad its spot in the bed (BALCONY_BED), not the yard's footprint.
+    const half = isBalcony(st) ? BALCONY_BED.spots[0].half : footprint(item.protoClass);
     const sel = selected?.kind === 'cultivation' && selected.id === item.id;
     const pad = new PIXI.Graphics();
     pad.roundRect(x - half, Y - 4, half * 2, 14, 7).fill({ color: sel ? 0xffd76a : 0xffffff, alpha: sel ? 0.28 : 0.14 });
@@ -3886,7 +3923,7 @@ function uncultivate(engine, id) {
   if (!result?.ok) return result;
   if (gone?.depleted) projectApi.unregister(restoreJobId(gone, st), { dropRow: true });
   if (selected?.kind === 'cultivation' && selected.id === Number(id)) selected = null;
-  engine.pushActivity(`You removed the ${result.label} from your yard.`);
+  engine.pushActivity(isBalcony(st) ? BALCONY_CULT_TEXT.removed(result.label) : `You removed the ${result.label} from your yard.`);
   engine.save();
   return result;
 }
@@ -3948,12 +3985,14 @@ function registerRestore(engine, item, st = cult) {
   const job = restoreJob(item);
   if (!job) return false;
   const back = isBackYard(st);
+  const balcony = isBalcony(st);
   // HOMES3 (multiplayer): the realtime server's id makes the project one everyone at your home shares.
-  const wire = engine.query?.('homeRestoreWire', item, back ? 'back' : 'street', engine);
+  // The balcony's is yours alone (the server keeps no apartment projects).
+  const wire = balcony ? null : engine.query?.('homeRestoreWire', item, back ? 'back' : 'street', engine);
   if (typeof wire === 'string' && wire) job.wire = wire;
   return projectApi.register(jobId, job, {
-    kicker: back ? 'Your yard' : 'Your home street',
-    place: back ? 'in your yard' : 'on your home street',
+    kicker: balcony ? 'Your balcony' : back ? 'Your yard' : 'Your home street',
+    place: balcony ? 'on your balcony' : back ? 'in your yard' : 'on your home street',
     iconUrl: protoIcon(item.protoClass),
     note: item.wotd ? 'Wine of the Dead wore this one out, so restoring it will not lengthen its life.' : `Restoring it brings it back with ${Math.round(Math.min(2, lifespanMultiplier(item) + 0.05) * 100)}% of its lifespan.`,
     target: () => protoTargets.get(jobId) || null,
@@ -3964,10 +4003,10 @@ function registerRestore(engine, item, st = cult) {
 /** Register every proto's project, in both yards (the street-jobs catalog loads asynchronously). */
 function registerRestores(engine) {
   return projectApi.ready().then(() => {
-    for (const st of [cult, backCult]) {
+    for (const st of [cult, backCult, ...(aptCult ? [aptCult] : [])]) {
       for (const item of st.items) if (item.depleted && !projectApi.registered(restoreJobId(item, st))) registerRestore(engine, item, st);
     }
-    if (scene?.room === 'street' || inHouse()) {
+    if (inYard()) {
       const st = activeCult();
       for (const item of st.items) {
         const target = item.depleted ? protoTargets.get(restoreJobId(item, st)) : null;
@@ -4032,7 +4071,7 @@ function finishRestore(engine, id, jobId, st = cult) {
   // After the panel shows "Finished", drop the spent project and redraw the yard.
   setTimeout(() => {
     projectApi.unregister(jobId, { dropRow: true });
-    if ((scene?.room === 'street' || inHouse()) && activeCult() === st) engine.refreshHomeScene?.();
+    if (inYard() && activeCult() === st) engine.refreshHomeScene?.();
   }, 0);
   const pct = Math.round(result.after * 100);
   return result.after > result.before
@@ -4886,6 +4925,8 @@ function renderModes(engine) {
         el('button', { type: 'button', id: 'homes-decorate-btn', text: 'Decorate', onclick: () => setMode(engine, 'decorate') }),
         // The house's back yard: cultivate it and change its style from inside (not on Tower floors).
         ...(inHouse() ? yardButtons : []),
+        // Your apartment: Cultivate its balcony's bed (no style to change).
+        ...(inApartment() ? [yardButtons[0]] : []),
       ]
       : yardButtons)
   );
@@ -5460,6 +5501,7 @@ function displayableItems(engine) {
 function cultivateModel(engine) {
   const st = activeCult();
   const back = isBackYard(st);
+  const balcony = isBalcony(st);
   const choices = cultivationChoices(st, engine.pc);
   const model = {
     mode: 'cultivate',
@@ -5471,19 +5513,22 @@ function cultivateModel(engine) {
     // (reimagined); this reaches them from the keys.
     bannerActions: back || scene?.room !== 'street' ? [] : fixtureBannerActions(engine),
     trayLabel: 'Cultivation tray',
-    stripLabel: back ? 'Things to grow in your yard' : 'Things to grow on your street',
-    stripKey: `cult:${back ? 'yard' : 'street'}`,
+    stripLabel: balcony ? BALCONY_CULT_TEXT.strip : back ? 'Things to grow in your yard' : 'Things to grow on your street',
+    stripKey: `cult:${balcony ? 'balcony' : back ? 'yard' : 'street'}`,
     // magic_rock.js howto_cultivate: "anything you cultivate on your home street will be usable by visitors; anything in your yard is private."
     aside: {
-      text: placing?.kind === 'cultivation' ? 'Walk or point to where it goes, then Place it. Esc cancels.' : cultChooseText(back),
+      text: placing?.kind === 'cultivation' ? (balcony ? BALCONY_CULT_TEXT.carry : 'Walk or point to where it goes, then Place it. Esc cancels.') : balcony ? BALCONY_CULT_TEXT.choose : cultChooseText(back),
       balance: `You have ◉ ${Math.floor(engine.pc.imagination || 0).toLocaleString('en-US')} iMG`,
     },
-    note: back
-      ? 'Anything in your yard is private. Each one costs a little more than the last.'
-      : 'Anything on your street can be used by visitors. Each one costs a little more than the last.',
+    note: balcony
+      ? BALCONY_CULT_TEXT.note
+      : back
+        ? 'Anything in your yard is private. Each one costs a little more than the last.'
+        : 'Anything on your street can be used by visitors. Each one costs a little more than the last.',
     tiles: choices.map((row) => {
       const on = placing?.kind === 'cultivation' && !placing.moveId && placing.protoClass === row.protoClass;
-      const cost = row.canPlace || row.reason.startsWith('Needs') ? `◉ ${row.cost.toLocaleString('en-US')}` : `Lv ${row.minLevel}`;
+      // The balcony's bed full: its price still shows (the level is not what stops it).
+      const cost = row.canPlace || row.reason.startsWith('Needs') || (balcony && !row.reason.startsWith('Requires')) ? `◉ ${row.cost.toLocaleString('en-US')}` : `Lv ${row.minLevel}`;
       return {
         kind: 'cult',
         img: cultivationIcon(row.protoClass),
@@ -5513,6 +5558,8 @@ function cultivateModel(engine) {
       };
     }),
   };
+  // The balcony: no Expand (its size is its art's).
+  if (balcony) return model;
   if (back) {
     // HouseExpandYardDialog inside the house: "Expand your yard", one way (left), "Expand for Ni".
     const quote = quoteYardExpansion(st, engine.pc);
@@ -5672,7 +5719,7 @@ function toggleCultivateKey(engine) {
     return 'off';
   }
   const ctx = engine.homeContext?.() || {};
-  if (!ctx.inHome || !ctx.owned || !scene || scene.construction || (scene.room !== 'street' && !inHouse())) {
+  if (!ctx.inHome || !ctx.owned || !scene || scene.construction || !inYard()) {
     engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
     return 'failed';
   }
@@ -6256,7 +6303,7 @@ function placeAtPointer(engine, at) {
   } else {
     result = cultivate(st, engine.pc, placing.protoClass, rx, { machines: yardMachinesFor(engine, st) });
     if (result.ok) {
-      engine.pushActivity(`You imagined a ${result.label} into your yard for ${result.cost.toLocaleString()} iMG.`);
+      engine.pushActivity(isBalcony(st) ? BALCONY_CULT_TEXT.placed(result.label, result.cost) : `You imagined a ${result.label} into your yard for ${result.cost.toLocaleString()} iMG.`);
       if (cultivationDef(result.item.protoClass)?.kind === 'tower') towerApi.onCultivated(engine, result.item);
       engine.floatText?.(at.x, yardGroundY(st) - 120, `-${result.cost} iMG`, 0xb38cff);
     }
@@ -6421,9 +6468,11 @@ function updateGhost(engine) {
   }
   const st = activeCult();
   const rx = Math.round(at.x - homeStreetLayout(st).houseX);
-  const ok = placementCheck(st, placing.protoClass, rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) }).ok;
+  const fit = placementCheck(st, placing.protoClass, rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) });
+  const ok = fit.ok;
   g.ok = ok;
-  g.x = at.x;
+  // The balcony: what you carry shows in the middle of the free spot it would go in.
+  g.x = Number.isFinite(fit.spotX) ? fit.spotX + homeStreetLayout(st).houseX : at.x;
   g.y = yardGroundY(st);
   const edge = trayEdgeY(engine);
   const pin = cultivationPin(g.art?.height || 0, edge == null ? 0 : g.y - edge);
@@ -8488,7 +8537,7 @@ function keepInsideWalls(engine) {
 // ---------------------------------------------------------------------------
 
 function wearFromEvent(engine, counter) {
-  if (!scene || (scene.room !== 'street' && !inHouse())) return;
+  if (!scene || !inYard()) return;
   let kinds = null;
   // G778 (#360): a rock wears once each time it is mined out, not each swing (include/mining.js
   // 388-389: addWear only when chunks_remaining reaches 0; game.js emits rocks_depleted then).
@@ -8536,7 +8585,7 @@ export function wearHomeCultivation(engine, itemId, n = 1, yard = 'street') {
 }
 
 function wearFromNodes(engine, now) {
-  if (!scene || (scene.room !== 'street' && !inHouse()) || now - lastNodeCheck < 2000) return;
+  if (!scene || !inYard() || now - lastNodeCheck < 2000) return;
   lastNodeCheck = now;
   const st = activeCult();
   const slot = engine.streetSlot('resource-nodes', yardTsid(st));
@@ -9031,6 +9080,8 @@ export function visitorHomeState(view = {}) {
     floors: visitorFloors(slice.floors, slice.decor),
     // The owner's apartment (js/apartment.js; Neighbours::homesSlice `apartment`), for one let in.
     apartment: normalizeHomeDecorState({ ...(slice.apartment && typeof slice.apartment === 'object' ? slice.apartment : {}), ...apartmentDecorSeed() }),
+    // Its balcony's bed (BALCONY_BED), or the template's 2 x 2 garden when the save holds none yet.
+    aptBalcony: createBalconyState(slice.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? slice.apartment.balcony : {}),
     cult: normalizeCultivationState(slice.cult || {}),
     backCult: createBackYardState(slice.backYard || {}),
     streetStyle: STREET_STYLE_BY_KEY[slice.streetStyle]?.built ? slice.streetStyle : null,
@@ -9130,6 +9181,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
         label: def.label.replace(/^S\. |^M\. |^L\. /, ''),
         garden,
         detached: true,
+        ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
       });
       if (shown) targets.push(shown);
     } else if (p.part === 'art') {
@@ -9260,7 +9312,9 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           });
           const exit = apartmentDoorSprite(eng);
           eng.entityLayer.addChild(exit);
-          return { exit, gardens: [], pieces, roomX: A.x0 };
+          // The balcony as the owner keeps it: its gardens are the owner's (neighbours-mp-feature: not the visitor's to tend).
+          const gardens = drawVisitorYard(eng, v.aptBalcony, BALCONY_BED.groundY, 0, { drawn: opts.drawn });
+          return { exit, gardens, pieces, roomX: A.x0 };
         },
       };
     });
@@ -9671,7 +9725,8 @@ function apartmentDoorSprite(engine) {
 /**
  * Your apartment (js/apartment.js): the room behind your apartment door, its furniture yours (the
  * house's storage), Decorate as in a house room (its furniture, not its swatches: the art paints its
- * walls and floor), no back yard, no Cultivate; its door back to the hall you came from (Leave: the
+ * walls and floor), no back yard; Cultivate on the balcony's bed (BALCONY_BED: its two spots, no
+ * Expand); its door back to the hall you came from (Leave: the
  * home's way back, homeState.returnLocation, is the hall at your door).
  */
 function apartmentScene(engine) {
@@ -9713,8 +9768,11 @@ function apartmentScene(engine) {
       scene.furnitureLayer = layers.back;
       scene.furnitureFrontLayer = layers.front;
       renderFurniture(engine);
+      // The balcony's bed: its 2 x 2 garden and what you have cultivated there (BALCONY_BED).
+      spawnCultivations(engine, balconyCult());
       afterEnter(engine);
       engine.setData?.('homeApartment', aptAt ? `${aptAt.street}:${aptAt.lot}` : 'in');
+      engine.setData?.('homeBalcony', balconyCult().items.map((r) => `${r.protoClass.replace('proto_', '')}@${r.rx}`).join(','));
     },
   };
 }
@@ -9726,13 +9784,41 @@ function apartmentScene(engine) {
  * trophy case's trophies with them (inc_pols.js 200-210); what the cabinets and display boxes held
  * and the stacks left on its floor (RH_HOME_APT) go into a Moving Box that waits in your house
  * (features/moving-box-feature.js). Everything stays in the save, so the ledger counts it as before.
- * Returns { pieces, items } moved (zeros when nothing was there).
+ * The balcony (BALCONY_BED) goes back to the template's 2 x 2 garden, as pols_reset reset a POL's
+ * gardens and turned its trees back to Patches (inc_pols.js 792-854); what was growing in its gardens
+ * (seeds, shoots and ripe crops) is picked into the same Moving Box at each seed's yield, as a street
+ * bed laid out again loses no crop (garden.js harvestLostBeds), so no seed a player sowed is lost.
+ * A tree grown in a balcony Patch and the iMG its cultivations cost are not given back (Glitch kept
+ * neither; a call for Austin, 2026-11-30).
+ * Returns { pieces, items, plantings } moved (zeros when nothing was there).
  */
 export function apartmentGiveBack(engine, { where = '' } = {}) {
-  const out = { pieces: 0, items: 0 };
-  if (!aptDecor) return out;
-  const state = apartmentDecor();
+  const out = { pieces: 0, items: 0, plantings: 0 };
   const stacks = [];
+  if (aptCult) {
+    out.plantings = aptCult.items.length;
+    const grown = {};
+    for (const garden of Object.values(aptCult.gardens || {})) {
+      for (const plot of Object.values(garden?.plots || {})) {
+        const seed = SEED_CATALOG[plot?.seed];
+        if (!seed || !['seeds', 'shoots', 'crop'].includes(plot.state) || !(seed.produces > 0)) continue;
+        grown[seed.cropId] = (grown[seed.cropId] || 0) + seed.produces;
+      }
+    }
+    for (const [cls, n] of Object.entries(grown)) stacks.push({ classTsid: cls, count: n });
+    for (const item of aptCult.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, aptCult), { dropRow: true });
+    aptCult = null;
+    // Its Patches' plots and trees, and any resource node, are the place's: the next apartment starts bare.
+    for (const id of ['patches', 'resource-nodes']) {
+      const slot = engine.streetSlot?.(id, APARTMENT_TSID);
+      if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
+    }
+  }
+  if (!aptDecor && !stacks.length) {
+    if (out.plantings) engine.save?.();
+    return out;
+  }
+  const state = apartmentDecor();
   const trophies = {};
   for (const row of state.placed) {
     for (const slot of Array.isArray(row.contents) ? row.contents : []) {
@@ -9763,7 +9849,7 @@ export function apartmentGiveBack(engine, { where = '' } = {}) {
   out.items = stacks.length;
   if (stacks.length) engine.query?.('movingBoxPack', { where, stacks }, engine);
   engine.setData?.('homeApartmentGiveBack', `${out.pieces}:${out.items}`);
-  if (out.pieces || out.items) engine.save?.();
+  if (out.pieces || out.items || out.plantings) engine.save?.();
   return out;
 }
 
@@ -10099,6 +10185,20 @@ function homeScene(room, engine) {
     aptAt = null;
     aptLive = false;
   }
+  // QA &homeapt=1 (with &homedemo=interior): inside an apartment (240 Gregarious Towers) once, its
+  // balcony's bed included; &homeapt=balcony (or =herb) also seeds a Patch (an herb garden) in its free
+  // spot and opens Cultivate.
+  if (room === 'interior' && !aptAt && !aptDemoDone && engine.param?.('homeapt')) {
+    aptDemoDone = true;
+    aptAt = normalizeApartmentAt({ street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
+    const seedProto = { balcony: 'proto_patch', herb: 'proto_herb_garden_small' }[engine.param('homeapt')];
+    if (seedProto) {
+      const st = balconyCult();
+      const free = BALCONY_BED.spots.find((sp) => !st.items.some((r) => r.rx === sp.x));
+      if (free) cultivate(st, { level: 60, imagination: 1e9 }, seedProto, free.x, { now: Date.now() });
+      setTimeout(() => { if (inApartment() && !mode) setMode(engine, 'cultivate'); }, 1200);
+    }
+  }
   if (room === 'interior' && aptAt) {
     towerApi.clearFloor();
     floors.at = 0;
@@ -10216,7 +10316,7 @@ function afterEnter(engine) {
   arriveFromFall(engine);
   // #470: at home a pack stack may go into a Storage Display Box without Decorate (R9: every home drop target).
   wireDropTargets(engine);
-  if ((mode === 'decorate' && scene.room !== 'interior') || (mode === 'cultivate' && scene.room !== 'street' && !inHouse())) {
+  if ((mode === 'decorate' && scene.room !== 'interior') || (mode === 'cultivate' && !inYard())) {
     mode = null;
     placing = null;
     selected = null;
@@ -10545,7 +10645,8 @@ export const homesFeature = {
       // G153: the floors above the ground floor, their Doors, and the floor you are on.
       floors: { ...floors, upper: floors.upper.map(({ storage, styles, ...rest }) => rest) },
       // Your apartment's furniture (js/apartment.js; storage is the house's), and where you are in it.
-      ...(aptDecor ? { apartment: (({ storage, styles, ...rest }) => rest)(aptDecor) } : {}),
+      // Its balcony's bed (BALCONY_BED) rides with it, so a visitor let in sees it (the site sends `apartment` whole).
+      ...(aptDecor || aptCult ? { apartment: { ...(aptDecor ? (({ storage, styles, ...rest }) => rest)(aptDecor) : {}), ...(aptCult ? { balcony: aptCult } : {}) } } : {}),
       ...(aptAt ? { apartmentAt: aptAt } : {}),
       streetGround: savedStreetGround,
       houseVisits,
@@ -10591,6 +10692,7 @@ export const homesFeature = {
     floorArrivalX = null;
     doorLast = '';
     aptDecor = slice?.apartment && typeof slice.apartment === 'object' ? normalizeHomeDecorState({ ...slice.apartment, ...apartmentDecorSeed() }) : null;
+    aptCult = slice?.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? createBalconyState(slice.apartment.balcony) : null;
     aptAt = normalizeApartmentAt(slice?.apartmentAt);
     aptLive = false;
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
@@ -10987,7 +11089,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { decor, houseDecor, towerDecor, aptDecor, aptAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
 
   /**
@@ -11058,6 +11160,22 @@ export const homesFeature = {
     const out = toggleCultivateKey(engine);
     engine.setData?.('homeCultivateKey', out);
     return true;
+  },
+
+  /**
+   * QA and tests: cultivate `protoClass` at world x in the yard you stand in (the home street, the
+   * back yard, your apartment's balcony), with your own level and iMG, as carrying it there and
+   * pressing Place does. Returns cultivate's answer ({ ok, item, cost } or { ok: false, msg }).
+   */
+  cultivateAt(protoClass, x, engine) {
+    if (!scene || !inYard() || !cultivationDef(protoClass)) return { ok: false, reason: 'here' };
+    beginCultivate(engine, protoClass, { confirmed: true });
+    const res = placeAtPointer(engine, { x: Math.round(Number(x) || 0), y: yardGroundY() }) || { ok: false };
+    if (!res.ok) {
+      placing = null;
+      destroyGhost();
+    }
+    return res;
   },
 
   /**
