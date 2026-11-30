@@ -2801,13 +2801,53 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4473,
+  "commits": 4508,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-11-30",
     "kind": "improve",
+    "text": "The apartment door no longer offers Go to your home street"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Giving up a lot you got free is headed \"Give up this lot\", matching its button"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "A player may hold one Quarter lot and one apartment at once"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
     "text": "The Rube walks, jumps and drops across floors to reach you"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "The Calendar has an Ur's calendar tab to browse Ur's year"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "Your apartment door also offers Go to your home street"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "The Skills panel and Upgrades name the badges an upgrade card waits on"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "A Test Tube mix of a compound you already know says so"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Fancy Feathers turn into loam even in a save that missed Pot Luck Day's end"
    },
    {
     "date": "2026-11-30",
@@ -2831,6 +2871,51 @@
    },
    {
     "date": "2026-11-30",
+    "kind": "fix",
+    "text": "An apartment visit reads the owner's home with the apartment's own let-in proof"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "An apartment door's knock is known by the hall it is knocked in"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The apartment's balcony floor, smooth sky and right edge"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Giving up an apartment brings its furniture home"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Selling your own lot or apartment is headed with the sell verb, not \"for sale\""
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The apartment's pines and mountain stand behind its balcony wall"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "An apartment's door opens the apartment, not the home street"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "The Apt Suite backdrop, Tiny Speck's own apartment_room art"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Quarter lots and apartments cost currants, and selling one back pays 80%"
+   },
+   {
+    "date": "2026-11-30",
     "kind": "improve",
     "text": "The Calendar shows real months, with Zilloween in October and Pot Luck Day on Thanksgiving week"
    },
@@ -2838,79 +2923,9 @@
     "date": "2026-11-30",
     "kind": "improve",
     "text": "Solo's report link opens the website's Support board, not Bugs"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "Modern's Menu and top bar icons are one two-colour outline set"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "A tend bubble that asks for an item shows the item's icon, not an empty bubble"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The Modern top bar keeps its grey line icons at rest and shows the coloured icon on hover"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The Feat badge in the Modern Menu and the loading card's Qurazy Quoin are sharp at any size"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "One drawn icon set for the Modern Menu and top bar, sharp at any size"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The Feed panel's \"Esc cancel\" hint stays inside the panel with Just One"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The community map's Time and weather pill follows the map banner as it moves"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "In Classic the Tower's Add floor is Glitch's icon button with a cost dialog, and the Decoration bar no longer covers Mail and Menu"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "Just One on every How many, and one rule for where each starts"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "A jump under an upper floor looks higher in Modern on a computer, so the floor above shows under the top bar"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "A one-time hint for Tower owners that visitors can pick up what is left on the floor"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Tower floors show the floor above, and a dark ceiling over the top floor, not sky"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The Magic Rock says your street style picks your house too"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "Quests from our own offer gates wait until you can do them"
    }
   ]
  },
- "tests": 1668,
+ "tests": 1672,
  "generatedAt": "2026-11-30"
 }
