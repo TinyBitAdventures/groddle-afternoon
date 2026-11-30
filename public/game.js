@@ -32468,6 +32468,7 @@ function showMakeResult(result, key) {
     ${machineArt ? `<div class="mr-machine-stage"><span class="mr-machine-box">${machineArt}${result.lowFuel ? `<span class="mr-machine-say" role="status">${LOW_FUEL_LINE}</span>` : ''}</span>${outIcon}</div>` : outIcon}
     <p class="mr-kicker">${result.made < result.qtyRequested ? 'Stopped' : 'Nice'}</p>
     <p class="mr-headline">${escapeHtml(result.headline)}</p>
+    ${outId ? `<p class="mr-info">${itemInfoButtonHtml(outId, 'mr-info')}</p>` : ''}
     ${gotLine ? `<p class="mr-got" data-mr-got>${escapeHtml(gotLine)}</p>` : ''}
     ${haveLine ? `<p class="mr-used" data-mr-have>${escapeHtml(haveLine)}</p>` : ''}
     <div class="mr-deltas">
@@ -34006,10 +34007,10 @@ function renderVendorList() {
     detail.setAttribute('aria-label', `${isBuy ? 'Buy' : 'Sell'} how many ${label}?`);
     detail.innerHTML = `
       <button type="button" class="btn-glitch-back" data-v-back>← Back</button>
-      <div class="vendor-detail-icon"><img src="${itemIconUrl(vendorSelected)}" alt=""/></div>${isBuy ? `
-      ${itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')}` : ''}
+      <div class="vendor-detail-icon"><img src="${itemIconUrl(vendorSelected)}" alt=""/></div>
       <div class="vendor-detail-body">
-        <h3>${label}</h3>
+        <h3>${label}</h3>${isBuy ? `
+        ${itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')}` : ''}
         <p>${
           isBuy
             ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
