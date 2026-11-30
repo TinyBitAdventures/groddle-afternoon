@@ -1365,6 +1365,122 @@
    "match": "forum",
    "why": "forum general/29544 (the thread whose 789 files are Sounds.zip) lists, beside \"Symphonious Maximus large star variations 1, 2, 3\", \"Bongo sounds (4 total)\", \"Conga (3 total)\" and \"Low Drum (4 total)\": the zip's July 2012 percussion set (2012-07-09 to 07-12, the days of the street's big-star files). This file is not heard in video 7SzDOzodeDQ; one of the set's \"Bongo sounds (4 total)\". Symphonious Maximus's glow orbs play it on a touch (js/symphonious-maximus.js ORB_DRUMS)",
    "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost, so the original key and what played it are not known (the video's 8 fps frames cannot say what was hit). Ours too: that the orbs play the drums and which orb plays which"
+  },
+  {
+   "key": "WM_A1",
+   "zip": "1342025874-wm_a1.mp3",
+   "md5": "064df2cb5888c0e316ba74b22ebf9088",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's low row, left star on Symphonious Maximus plays it (t0105, t0107; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars."
+  },
+  {
+   "key": "WM_B1",
+   "zip": "1342025874-wm_b1.mp3",
+   "md5": "ca4143156d8797c97c4230a3bec7cb69",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's low row, second star on Symphonious Maximus plays it (t0119, t0128; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set.",
+   "doubt": "The key is ours (the file name, as WM_E2 and the Ding a Lingers keys): the street's location file and the sounds XML are lost."
+  },
+  {
+   "key": "WM_C2",
+   "zip": "1342025874-wm_c2.mp3",
+   "md5": "cca050c9aa902921826e8d0f75999f19",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's low row, third star on Symphonious Maximus plays it (t0111, t0128; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars."
+  },
+  {
+   "key": "WM_G2",
+   "zip": "1342025966-wm_g2.mp3",
+   "md5": "a190b485000e9de27d56f3181f10ed90",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the first yellow island's high row, middle star on Symphonious Maximus plays it (t0116, t0119; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars."
+  },
+  {
+   "key": "WM_A2",
+   "zip": "1342025966-wm_a2.mp3",
+   "md5": "d0c4e3bf8ec3a8535fe7960b61fe7d32",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the teal island's third star and the first yellow island's high row, right star on Symphonious Maximus plays it (t0058-t0087, t0115; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set. Ding a Lingers' note events name the same key (GHFIEG6R1JD30UH), but nothing fires them in the remake; it was held for that until the footage put it on these stars."
+  },
+  {
+   "key": "WM_C3",
+   "zip": "1342027225-wm_c3.mp3",
+   "md5": "efc3f672b577419850eb38fef866c9fb",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the teal island's second star on Symphonious Maximus plays it (t0055-t0080; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set.",
+   "doubt": "The key is ours (the file name, as WM_E2 and the Ding a Lingers keys): the street's location file and the sounds XML are lost."
+  },
+  {
+   "key": "WM_E3",
+   "zip": "1342026044-wm_e3.mp3",
+   "md5": "7d46c2d95130f8fefb872627c98010bd",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.98-1.00, who touched what read off its frames): the teal island's right star on Symphonious Maximus plays it (t0060-t0076, t0104; js/symphonious-maximus.js FOOTAGE_NOTES). The wm_ note set (2012-07-11) is the street's island-star set.",
+   "doubt": "The key is ours (the file name, as WM_E2 and the Ding a Lingers keys): the street's location file and the sounds XML are lost."
+  },
+  {
+   "key": "BLUIP_2_2",
+   "zip": "1341866292-bluip_2.2.mp3",
+   "md5": "8ed003340e95cadaeac9f4d8a4c0b662",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0246, t0258, t0261, t0272, t0306); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb)."
+  },
+  {
+   "key": "BLUIP_3_2",
+   "zip": "1341866292-bluip_3.2.mp3",
+   "md5": "cee373988257292ac379745d0e2a40bd",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0138, t0251, t0288); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb)."
+  },
+  {
+   "key": "BLUIP_4_2",
+   "zip": "1341866293-bluip_4.2.mp3",
+   "md5": "744ad353768b9148b0b72146935190fb",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0293); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb)."
+  },
+  {
+   "key": "BLUIP_6_2",
+   "zip": "1341866293-bluip_6.2.mp3",
+   "md5": "1a96a19bf550624b6629db16a0b41bce",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0256, t0291, t0296, t0298); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb)."
+  },
+  {
+   "key": "BLUIP_7_2",
+   "zip": "1341866294-bluip_7.2.mp3",
+   "md5": "cbd6c02de1490f4f3abc92dbe2f17e5c",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97-1.00): heard among the glow orbs by crater c7 (t0255, t0265, t0285, t0303, t0311); an orb there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of c7's orbs plays which bluip (the frames show the area, not the orb)."
+  },
+  {
+   "key": "BEEP1_3",
+   "zip": "1342023905-beep1.3.mp3",
+   "md5": "7696c0ce5c0010003726adef2f46e351",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.99): heard at the street's left end while the other player bobs at the glow orbs over the small islands (t0017, t0022, t0027, t0032); one of the two orbs there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of the two orbs plays which beep."
+  },
+  {
+   "key": "BEEP_1_2",
+   "zip": "1341866294-beep_1.2.mp3",
+   "md5": "e98787a22a99458f6416973192923bd8",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.99): heard at the street's left end while the other player bobs at the glow orbs over the small islands (t0020, t0024, t0030, t0034); one of the two orbs there plays it on a touch (js/symphonious-maximus.js ORB_TONES).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost. Ours too: which of the two orbs plays which beep."
+  },
+  {
+   "key": "GUIRO_SHORT_1_2",
+   "zip": "1341865885-guiro_short_1.2.mp3",
+   "md5": "f3b5c5873dd79fa99cbe694172cae9e3",
+   "match": "footage",
+   "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97): an avatar flying through the pale oval of light over the blue mushroom tree (t0139.5, t0267, t0313, t0325); the oval (Tiny Speck's portal_wintry deco) plays it on a pass (js/symphonious-maximus.js SHIMMER).",
+   "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost."
   }
  ],
  "aliases": {
@@ -1447,39 +1563,15 @@
    "why": "TRIPLE_JUMP already plays the downloads page's triple_jump.mp3, the same recording (cos 0.93, 1.06 vs 1.12 s); the client's url for the key is unknown, so the shipped take stays"
   },
   {
-   "key": "WM_A1",
-   "zip": "1342025874-wm_a1.mp3",
-   "md5": "064df2cb5888c0e316ba74b22ebf9088",
-   "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
-  },
-  {
-   "key": "WM_A2",
-   "zip": "1342025966-wm_a2.mp3",
-   "md5": "d0c4e3bf8ec3a8535fe7960b61fe7d32",
-   "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
-  },
-  {
    "key": "WM_B2",
    "zip": "1342025966-wm_b2.mp3",
    "md5": "d285dcf87bb6770a7d78f52aa4b00a6d",
    "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
   },
   {
-   "key": "WM_C2",
-   "zip": "1342025874-wm_c2.mp3",
-   "md5": "cca050c9aa902921826e8d0f75999f19",
-   "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
-  },
-  {
    "key": "WM_G1",
    "zip": "1342025874-wm_g1.mp3",
    "md5": "9de8efb962de50d1b2b6b5d6132eaacf",
-   "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
-  },
-  {
-   "key": "WM_G2",
-   "zip": "1342025966-wm_g2.mp3",
-   "md5": "a190b485000e9de27d56f3181f10ed90",
    "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
   }
  ]

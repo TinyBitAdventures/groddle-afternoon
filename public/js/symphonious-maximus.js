@@ -151,6 +151,18 @@ const grid = [
  *
  * Drums: the same video also plays drum one-shots that are not in the music;
  * the glow orbs play them (ORB_DRUMS, below).
+ *
+ * Report #824: a second 2012 visit (video QsV4XRlJ-mI, no music, every
+ * sound matched against Sounds.zip at normalised cross-correlation 0.97-1.00,
+ * who stood where read off its frames), shows what the island stars really
+ * played: not LITTLE_STAR but the `wm_` note set (Sounds.zip
+ * 1342025874-wm_a1.mp3 ... 1342027225-wm_c3.mp3, 2012-07-11). The teal
+ * island left to right is e2, c3, a2, e3 (t0054-t0081); the first yellow
+ * island's low row a1, b1, c2, e2 and its high row's middle and right stars
+ * g2 and a2 (t0104-t0130). Those stars are FOOTAGE_NOTES below. Its left
+ * high star is never touched, and the footage never reaches the lilac and
+ * ladder islands' stars: they keep the earlier LITTLE_STAR runs (ours). The
+ * grid and the tree stars are not in the footage either and keep theirs.
  */
 const GRID_NOTES = [7, 9, 11, 13, 15, 17, 19];
 const TREE_CHORD_FIRST = 4;
@@ -161,6 +173,15 @@ const ROW_FIRST_NOTE = Object.freeze({
   'lilac island': 2,
   'ladder island': 3,
   'ladder island, high': 6,
+});
+/**
+ * Footage-backed notes (report #824, QsV4XRlJ-mI), by row, left to right; null keeps the row's
+ * earlier note (a star nobody touches in the footage).
+ */
+export const FOOTAGE_NOTES = Object.freeze({
+  'teal island': Object.freeze(['WM_E2', 'WM_C3', 'WM_A2', 'WM_E3']),
+  'first yellow island': Object.freeze(['WM_A1', 'WM_B1', 'WM_C2', 'WM_E2']),
+  'first yellow island, high': Object.freeze([null, 'WM_G2', 'WM_A2']),
 });
 
 /** Each star's sound key (see STAR_NOTES above). */
@@ -175,6 +196,7 @@ function withNotes(stars) {
     let sound;
     if (s.where === 'grid') sound = `LITTLE_STAR_${GRID_NOTES[gridYs.indexOf(s.y)]}`;
     else if (s.where === 'mushroom trees') sound = `BIG_STAR_${TREE_CHORD_FIRST + rank.get(s)}`;
+    else if (FOOTAGE_NOTES[s.where]?.[rank.get(s)]) sound = FOOTAGE_NOTES[s.where][rank.get(s)];
     else if (ROW_FIRST_NOTE[s.where]) sound = `LITTLE_STAR_${ROW_FIRST_NOTE[s.where] + rank.get(s)}`;
     else throw new Error(`no note for the ${s.where} stars`);
     return { ...s, sound };
@@ -203,13 +225,16 @@ export const STARS = Object.freeze(withNotes([
  * Maximus large star variations 1, 2, 3": Sounds.zip's
  * Uralia_Big_Star_1.3, _2.2 and _3.1 (2012-07-10 to 07-12), long A minor
  * swells, 2 the low one, 1 the middle, 3 the high. That they sound on a
- * touch, and which star plays which (low to high, left to right), are ours:
- * the video never touches a big star. Their keys are lost; URALIA_BIG_STAR_1-3
- * are ours too.
+ * touch is footage-backed for the middle one (report #824, video
+ * QsV4XRlJ-mI t0179.6-t0186: the big star between the first yellow and lilac
+ * islands plays Uralia_Big_Star_2.2, NCC 0.97). The left and right ones are
+ * never touched there and keep the earlier choice (ours: 2.2 and 3.1), so
+ * nothing plays Uralia_Big_Star_1.3 now. Their keys are lost;
+ * URALIA_BIG_STAR_1-3 are ours too.
  */
 export const BIG_STARS = Object.freeze([
   Object.freeze({ id: 'big_star_1', x: tx(1707), y: ty(472), scale: 2.4, sound: 'URALIA_BIG_STAR_2' }),
-  Object.freeze({ id: 'big_star_2', x: tx(2330), y: ty(495), scale: 2.4, sound: 'URALIA_BIG_STAR_1' }),
+  Object.freeze({ id: 'big_star_2', x: tx(2330), y: ty(495), scale: 2.4, sound: 'URALIA_BIG_STAR_2' }),
   Object.freeze({ id: 'big_star_3', x: tx(3044), y: ty(493), scale: 2.4, sound: 'URALIA_BIG_STAR_3' }),
 ]);
 
@@ -246,15 +271,21 @@ export const CRATER_DEPTH = 56;
 /** Bounce: the fungal shroom recipe (gravity x -7.5) held long enough to clear the star grid. */
 export const CRATER_BOUNCE = Object.freeze({ param: 'gravity', value: -7.5, duration: 1400 });
 
-/** The template's eight craters, each under a pale shaft of light: centre and width (template x in `why`). */
+/**
+ * The template's eight craters, each under a pale shaft of light: centre and width (template x in `why`).
+ * `sound`: the drum a bounce out of the crater plays, for everyone on the street (report #824, video
+ * QsV4XRlJ-mI: every bounce out of c6 sounds low_drum_1.2, t0140-t0244, and out of c7 low_drum_2.2,
+ * t0246-t0311, NCC 0.999, the hit landing as the avatar leaves the bowl). The footage never bounces in
+ * c1-c5 or c8, which stay silent as before.
+ */
 export const CRATERS = Object.freeze([
   { id: 'c1', x: tx(362), w: 395, why: 'under the star grid (template x 165-560): the first bounce lands in the grid' },
   { id: 'c2', x: tx(784), w: 232, why: 'right of the shelf tree, under the small teal island (template x 668-900)' },
   { id: 'c3', x: tx(1217), w: 225, why: 'in front of the green mushroom stumps, under the teal island (template x 1105-1330)' },
   { id: 'c4', x: tx(1652), w: 215, why: 'under the big star (template x 1545-1760)' },
   { id: 'c5', x: tx(2095), w: 220, why: 'under the first yellow island (template x 1985-2205)' },
-  { id: 'c6', x: tx(2607), w: 385, why: 'under the lilac island (template x 2415-2800)' },
-  { id: 'c7', x: tx(3185), w: 370, why: 'under the ladder island, by the arch (template x 3000-3370)' },
+  { id: 'c6', x: tx(2607), w: 385, sound: 'LOW_DRUM_1_2', why: 'under the lilac island (template x 2415-2800)' },
+  { id: 'c7', x: tx(3185), w: 370, sound: 'LOW_DRUM_2_2', why: 'under the ladder island, by the arch (template x 3000-3370)' },
   { id: 'c8', x: tx(3826), w: 228, why: 'under the signpost island (template x 3712-3940)' },
 ].map((c) => Object.freeze(c)));
 
@@ -464,6 +495,7 @@ function propDeco([sprite, cx, bottom, w, z, flip, h]) {
 function middlegroundDecos() {
   const out = [];
   for (const row of [...PROPS, ...VINES, ...LOWER_FRONT]) out.push(propDeco(row));
+  out.push(shimmerDeco());
   for (const isl of ISLANDS) {
     const [lw, lh] = DECO_SIZE[isl.sprite];
     out.push(deco(isl.sprite, isl.x, isl.top + lh * isl.s, lw * isl.s, lh * isl.s, 60, { id: `island_${isl.id}`, ...(isl.flip ? { flip: true } : {}) }));
@@ -682,13 +714,14 @@ export const ORB_DRIFT = Object.freeze({ amp: 10, periodMs: 7000 });
  * The fourth value is the orb's drum (ORB_DRUMS).
  */
 const ORB_ROWS = [
-  [739, 381, 15, 'BONGO_HIGH_1_2'], [939, 262, 21, 'BONGO_LOW_1_2'],
-  // Crater c6, under the lilac island (template x 2415-2800).
-  [2436, 985, 32, 'LOW_DRUM_2_2'], [2513, 842, 15, 'BONGO_HIGH_1_3'], [2599, 949, 38, 'LOW_DRUM_1_2'], [2687, 843, 21, 'BONGO_LOW_1_3'],
-  // Between c6 and c7, and crater c7 by the arch (template x 3000-3370).
-  [2968, 693, 32, 'LOW_DRUM_3_2'], [3038, 950, 15, 'BONGO_HIGH_1_2'], [3121, 599, 21, 'BONGO_LOW_1_2'], [3128, 783, 26, 'CONGA_HIGH_1_2'],
-  [3234, 946, 38, 'LOW_DRUM_4_2'], [3279, 686, 26, 'CONGA_SLAP_1_2'],
-  // By the ladder (template x 3520-3585), then crater c8 under the signpost island.
+  // The left end (report #824: beeps, below).
+  [739, 381, 15, 'BEEP_1_2'], [939, 262, 21, 'BEEP1_3'],
+  // Crater c6, under the lilac island (template x 2415-2800): bongos and congas (report #824).
+  [2436, 985, 32, 'CONGA_HIGH_1_2'], [2513, 842, 15, 'BONGO_HIGH_1_3'], [2599, 949, 38, 'CONGA_LOW_1_2'], [2687, 843, 21, 'BONGO_LOW_1_3'],
+  // Between c6 and c7 (conga slap), then crater c7 by the arch (template x 3000-3370): the bluips (report #824).
+  [2968, 693, 32, 'CONGA_SLAP_1_2'], [3038, 950, 15, 'BLUIP_2_2'], [3121, 599, 21, 'BLUIP_3_2'], [3128, 783, 26, 'BLUIP_4_2'],
+  [3234, 946, 38, 'BLUIP_6_2'], [3279, 686, 26, 'BLUIP_7_2'],
+  // By the ladder (template x 3520-3585), then crater c8 under the signpost island: not in the report #824 footage, kept.
   [3685, 755, 38, 'CONGA_LOW_1_2'], [3726, 938, 32, 'LOW_DRUM_3_2'], [3810, 638, 21, 'BONGO_LOW_1_2'], [3816, 850, 43, 'LOW_DRUM_3_2'],
   [3921, 942, 26, 'CONGA_SLAP_1_2'], [3946, 760, 15, 'BONGO_HIGH_1_3'],
 ];
@@ -718,12 +751,42 @@ const ORB_ROWS = [
  * deeper drums. The keys are ours (the file names: LOW_DRUM_1_2 is
  * low_drum_1.2), and so is the cooldown: an orb plays at most once in
  * ORB_DRUM_COOLDOWN_MS, so bobbing in and out of one does not machine-gun.
+ *
+ * Report #824 (a 2012 visit, video QsV4XRlJ-mI, NCC 0.97-1.00) heard the
+ * same street long enough to place most of these by area:
+ * - the low drums are the craters' (CRATERS `sound`): low_drum_1.2 on every
+ *   bounce out of c6, low_drum_2.2 out of c7. They come off the orbs.
+ * - around c6 (t0140-t0244) the other hits are bongos and congas:
+ *   bongo_low_1.3 and 1.2, bongo_high_1.3, conga_high_1.2, conga_low_1.2 and
+ *   conga_slap_1.2. c6's four orbs and the one between c6 and c7 take five
+ *   of them; bongo_low_1.2 stays on its orb by c8.
+ * - around c7 (t0246-t0312) the orbs play the bluip set, bluip_2.2, 3.2,
+ *   4.2, 6.2 and 7.2 (bluip_5.2 is never heard and does not ship): ORB_TONES.
+ * - at the left end (t0017-t0034) the hits are beep1.3 and beep_1.2,
+ *   alternating while the other player bobs at the upper of the two orbs
+ *   there. Which of the two orbs plays which is ours.
+ * Which orb in an area plays which sound is still ours (the frames show
+ * the area, not the orb). The ladder and c8 orbs are not in that footage
+ * and keep the choices above. Two files of the set now play nowhere until
+ * a recording shows what played them: low_drum_4.2 (heard only in
+ * 7SzDOzodeDQ) and bongo_high_1.2 (heard in neither video; its two orbs
+ * play a beep and a bluip now).
  */
 export const ORB_DRUM_COOLDOWN_MS = 400;
 /** The drum area: the right part of the street, from crater c6 on (template x 2400), where 16 of the 18 orbs sit. */
 export const DRUM_AREA_X = tx(2400);
-/** The six drums the video plays. */
+/** The six drums video 7SzDOzodeDQ plays. */
 export const HEARD_DRUMS = Object.freeze(['LOW_DRUM_1_2', 'LOW_DRUM_4_2', 'LOW_DRUM_2_2', 'CONGA_LOW_1_2', 'CONGA_HIGH_1_2', 'BONGO_LOW_1_3']);
+/** Report #824's orb tones (QsV4XRlJ-mI): the bluips by c7 and the beeps at the left end, Sounds.zip file of each key. */
+export const ORB_TONES = Object.freeze({
+  BLUIP_2_2: '1341866292-bluip_2.2.mp3',
+  BLUIP_3_2: '1341866292-bluip_3.2.mp3',
+  BLUIP_4_2: '1341866293-bluip_4.2.mp3',
+  BLUIP_6_2: '1341866293-bluip_6.2.mp3',
+  BLUIP_7_2: '1341866294-bluip_7.2.mp3',
+  BEEP1_3: '1342023905-beep1.3.mp3',
+  BEEP_1_2: '1341866294-beep_1.2.mp3',
+});
 /** Sounds.zip file of each drum key (tools/sound/sounds-zip-map.json ships them). */
 export const ORB_DRUMS = Object.freeze({
   LOW_DRUM_1_2: '1341866011-low_drum_1.2.mp3',
@@ -816,6 +879,76 @@ export function craterEventBoxes() {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* The shimmer over the blue mushroom tree (report #824)               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A pale vertical oval with snowflake glints over the blue mushroom tree
+ * between craters c6 and c7 (template centre x 2892, y 790-852, ~32 px
+ * wide): Tiny Speck's own portal_wintry deco (groddle1.swf, CC0; a soft oval
+ * of light with twinkling flakes), drawn squeezed to the template's oval.
+ * Passing through it plays guiro_short_1.2 (video QsV4XRlJ-mI t0139.5,
+ * t0267, t0313, t0325, NCC 0.97, each time an avatar flies through this one
+ * oval: it is the only one on the template). Heard by everyone on the
+ * street, as the stars are (soundPads); its key is ours (the file name).
+ */
+export const SHIMMER = Object.freeze({
+  id: 'sym_shimmer_1',
+  sprite: 'portal_wintry',
+  x: tx(2892),
+  top: ty(790),
+  bottom: ty(852),
+  w: 32,
+  sound: 'GUIRO_SHORT_1_2',
+  why: 'the oval of light over the blue mushroom tree (template x 2877-2908, y 790-852)',
+});
+/** portal_wintry.png (200 x 260): its oval's alpha bounds, x 22-154 and y 31-243. */
+const SHIMMER_ART = Object.freeze({ w: 200, h: 260, x0: 22, x1: 154, y0: 31, y1: 243 });
+
+/** The shimmer deco (middleground, world space): the art's oval stretched over the template's. */
+function shimmerDeco() {
+  const a = SHIMMER_ART;
+  const sx = SHIMMER.w / (a.x1 - a.x0);
+  const sy = (SHIMMER.bottom - SHIMMER.top) / (a.y1 - a.y0);
+  const ovalMid = (a.x0 + a.x1) / 2;
+  const x = SHIMMER.x - (ovalMid - a.w / 2) * sx;
+  const bottom = SHIMMER.bottom + (a.h - a.y1) * sy;
+  return deco(SHIMMER.sprite, x, bottom, a.w * sx, a.h * sy, 6, { id: SHIMMER.id });
+}
+
+/**
+ * Sound pads (report #824): boxes whose sound plays when an avatar's feet enter
+ * them, for everyone on the street, through the stars' touch path (the
+ * feature sees other players' positions; nothing new goes over the wire).
+ * Screen space, bottom-centre, as event boxes (touchesPad).
+ * - c6 and c7's bowls, the same boxes as their bounce: a bounce sounds the
+ *   crater's drum (CRATERS `sound`).
+ * - the shimmer: feet inside while any part of the body is in the oval.
+ */
+export function soundPads() {
+  const craters = craterEventBoxes()
+    .map((b, i) => ({ b, c: CRATERS[i] }))
+    .filter(({ c }) => c.sound)
+    .map(({ b, c }) => ({ id: `drum_${c.id}`, kind: 'crater', x: b.x, y: b.y, w: b.w, h: b.h, sound: c.sound }));
+  const p = screen(SHIMMER.x, SHIMMER.bottom + AVATAR_BODY.h);
+  const shimmer = {
+    id: SHIMMER.id,
+    kind: 'shimmer',
+    x: p.x,
+    y: p.y,
+    w: SHIMMER.w + AVATAR_BODY.w,
+    h: SHIMMER.bottom - SHIMMER.top + AVATAR_BODY.h,
+    sound: SHIMMER.sound,
+  };
+  return [...craters, shimmer];
+}
+
+/** Feet (screen x, y) inside a sound pad: the event-box test (location-events.js inEventBox). */
+export function touchesPad(pad, x, y) {
+  return Math.abs(x - pad.x) <= pad.w / 2 && y <= pad.y + 4 && y >= pad.y - pad.h;
+}
+
 export function symphoniousEvents() {
   return {
     crater_bounce: [{ type: 'physics', param: CRATER_BOUNCE.param, value: CRATER_BOUNCE.value, duration: CRATER_BOUNCE.duration, all: false }],
@@ -871,17 +1004,19 @@ export function symphoniousStreet({ cebarkulArrive = null } = {}) {
     ladders: [{ id: lad.id, x: lad.x, y: lad.y, w: lad.w, h: lad.h }],
     events: symphoniousEvents(),
     eventBoxes: craterEventBoxes(),
+    soundPads: soundPads(),
     starJinglers: { classTsid: STAR_JINGLER.classTsid, sound: STAR_JINGLER.sound, stars, bigStars },
     glowOrbs: { shape: { ...ORB_SHAPE }, drift: { ...ORB_DRIFT }, drumCooldownMs: ORB_DRUM_COOLDOWN_MS, orbs: GLOW_ORBS.map((o) => ({ id: o.id, ...screen(o.x, o.y), r: o.r, sound: o.sound })) },
     soilArt: SOIL_NOTES.map((n) => ({ file: SOIL_NOTE_ART.file, ...screen(n.x, SOIL_TOP_Y + SOIL_NOTE_ART.dy), w: SOIL_NOTE_ART.w, h: SOIL_NOTE_ART.h })),
     why: {
       street: 'inc_data_maps_prod.js 16034 (hub 51); no location XML. Cebarkul door_1354232290656 (2012-11-30) arrives at -1925,-312.',
       layout: 'The stitched 2012 full-street template (FullStreetTemplates/Uralia/Symphonious Maximus.png, 4000 x 1500 at 1:1): every star, crater, island, tree, orb and peak, and the lower tier of ground chunks.',
-      stars: 'items/toy_star_1.js Star-Jingler-mid: a touch plays the star\'s one note and sets state glow (the SWF\'s 29-frame cycle); the 48 placements off the template. Each star\'s note is ours (lost), from the note sets video 7SzDOzodeDQ plays: grid by height, tree stars chords, island rows climbing. The big stars play Uralia_Big_Star_1-3 (forum general/29544 "large star variations 1, 2, 3"; on touch, ours).',
+      stars: 'items/toy_star_1.js Star-Jingler-mid: a touch plays the star\'s one note and sets state glow (the SWF\'s 29-frame cycle); the 48 placements off the template. The teal island and the first yellow island play the wm_ note set as video QsV4XRlJ-mI shows (report #824: e2 c3 a2 e3; a1 b1 c2 e2, then g2 a2 above); the other stars\' notes are ours (lost), from the note sets video 7SzDOzodeDQ plays: grid by height, tree stars chords, island rows climbing. The middle big star plays Uralia_Big_Star_2.2 on a touch (QsV4XRlJ-mI); the outer two are ours (2.2 and 3.1, forum general/29544 "large star variations 1, 2, 3").',
       music: 'MUSICAL_PARTY_SPACE_URALIA (inc_data_sounds.js 138): no location file names it; video 7SzDOzodeDQ\'s sound track is that file from t0035 (looping at t0156), uploaded 5 minutes after the large-star sound Uralia_Big_Star_1.',
-      craters: 'Inferred from the video: walking into a crater throws the avatar into the sky. Rebuilt as event boxes with the fungal bounce recipe.',
+      craters: 'Inferred from the video: walking into a crater throws the avatar into the sky. Rebuilt as event boxes with the fungal bounce recipe. A bounce out of c6 plays low_drum_1.2 and out of c7 low_drum_2.2, for everyone (video QsV4XRlJ-mI, report #824); the others stay silent (not in that footage).',
+      shimmer: `${SHIMMER.why}: Tiny Speck's portal_wintry deco; passing through it plays guiro_short_1.2 for everyone (video QsV4XRlJ-mI, report #824).`,
       orbs: 'Snaps 248938/248947/248953 (Dec 2012): white discs with a pale ring halo; clean vectors (no CC0 art), drawn by the feature; the 18 placements off the template.',
-      drums: 'Each orb is a drum pad: a touch plays its one-shot for everyone on the street, at most once in 0.4 s, with no change on screen. The drums are Sounds.zip\'s July 2012 low drums, congas and bongos (forum general/29544), six of them heard in video 7SzDOzodeDQ around craters c6 and c7 and the ladder; that orbs play them, which orb plays which and the cooldown are ours.',
+      drums: 'Each orb is a drum pad: a touch plays its one-shot for everyone on the street, at most once in 0.4 s, with no change on screen. The drums are Sounds.zip\'s July 2012 low drums, congas and bongos (forum general/29544), six of them heard in video 7SzDOzodeDQ around craters c6 and c7 and the ladder. Video QsV4XRlJ-mI (report #824) places them by area: bongos and congas around c6, the bluip tones around c7, beeps at the left end, the low drums on the craters. Which orb in an area plays which, the ladder and c8 orbs, and the cooldown are ours.',
       soil: 'Snap 248938: purple hexagon soil under the mint floor with a music-note burrow (zutto1 ground_large_2) and a striped caterpillar (ground_caterpillar).',
       ladder: LADDER.why,
       signpost: SIGNPOST.why,

@@ -715,7 +715,7 @@
     "stand-in: // the play_glitch overlay sprite (or the icon stand-in)": "not-an-invention"
   },
   "public/js/features/symphonious-maximus-feature.js": {
-    "ours: * An orb drum (ours, ORB_DRUMS) plays the same way but sets no glow,": "symphonious-orb-drums"
+    "ours: * An orb drum (ours, ORB_DRUMS) or a sound pad plays the same way": "symphonious-orb-drums"
   },
   "public/js/features/teleportation-feature.js": {
     "glitch-had-none: * arrival, which Glitch never": "ours-teleportation",
@@ -1595,12 +1595,16 @@
     "stand-in: vendors. The art is the Swoonerfly's own, not a stand-in:": "not-an-invention"
   },
   "public/js/symphonious-maximus.js": {
-    "ours: * are ours": "symphonious-star-notes",
+    "ours: * URALIA_BIG_STAR_1-3 are ours": "symphonious-star-notes",
     "ours: * deeper drums. The keys are ours (the file names: LOW_DRUM_1_2": "symphonious-orb-drums",
     "ours: * the notes below are ours, laid out from that: one fixed note a star,": "symphonious-star-notes",
+    "ours: * there. Which of the two orbs plays which is ours.": "symphonious-orb-drums",
     "ours: * which is ours too: the six heard sounds sit on orbs around c6,": "symphonious-orb-drums",
+    "ours: Which orb in an area plays which sound is still ours (the frames": "symphonious-orb-drums",
     "ours: cannot say which thing was hit, so the drums are ours: every": "symphonious-orb-drums",
-    "ours: plays which (low to high, left to right), are ours:": "symphonious-star-notes"
+    "ours: never touched there and keep the earlier choice (ours: 2.2 and 3.1),": "symphonious-star-notes",
+    "ours: stars: they keep the earlier LITTLE_STAR runs (ours).": "symphonious-star-notes",
+    "ours: street, as the stars are (soundPads); its key is ours (the file": "symphonious-orb-drums"
   },
   "public/js/synth-sfx.js": {
     "stand-in: * return null: a synthesized stand-in for a song or a person would": "synth-stand-in-sounds",

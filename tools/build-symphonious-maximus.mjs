@@ -20,7 +20,7 @@ import {
   SYMPHONIOUS_TSID,
   symphoniousIndexEntry,
   symphoniousStreet,
-} from '../public/js/symphonious-maximus.js?v=448a493d';
+} from '../public/js/symphonious-maximus.js?v=3c61f67b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

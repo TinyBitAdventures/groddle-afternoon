@@ -3,9 +3,9 @@
 // (no food while rooked), npc_piggy.js onRevived 1090-1095 (startMoving).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAnimalState } from '../public/js/animals.js?v=efc458c8';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=f3dd28ba';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=43267544';
+import { createAnimalState } from '../public/js/animals.js?v=b1181b2d';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=4b81ca17';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=c9217ff7';
 
 const TSID = 'GLI2HVHUM4F16B0'; // Pasha's Place, Groddle Forest: where Austin met it
 
