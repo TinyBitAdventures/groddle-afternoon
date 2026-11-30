@@ -557,6 +557,7 @@
         "enchantedForest": { "type": "string", "description": "Feature-owned (tools/build-enchanted-forests.mjs)." },
         "starJinglers": { "type": "object", "description": "Feature-owned." },
         "glowOrbs": { "type": "object", "description": "Feature-owned." },
+        "soundPads": { "type": "array", "description": "Feature-owned (tools/build-symphonious-maximus.mjs: sound pads on the bounce boxes, report #824)." },
         "soilArt": { "type": "array", "description": "Feature-owned." },
         "quarter": {
           "description": "Feature-owned (G1186, public/js/quarter.js, features/quarter-feature.js): a quarter block's house lots, each a number on its door, a foot in world space and the meadow house deco it shows while for sale; or (style apartment, js/quarter.js apartmentQuarterField) an apartment floor's doors, each with the floor line in front of it (ground).",
@@ -627,6 +628,7 @@
                 "enchantedForest": false,
                 "starJinglers": false,
                 "glowOrbs": false,
+                "soundPads": false,
                 "soilArt": false,
                 "walls": false,
                 "bounds": {
