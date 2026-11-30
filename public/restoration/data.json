@@ -2801,9 +2801,24 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4508,
+  "commits": 4516,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "A blocked visitor at an apartment door hears \"<Name> is blocking you.\""
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Apartment keys: give a friend a key to your apartment, and they walk in and open its cabinets"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The apartment balcony's walk ends at the dirt bed, not on the wall's stone end"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2908,24 +2923,9 @@
     "date": "2026-11-30",
     "kind": "new",
     "text": "The Apt Suite backdrop, Tiny Speck's own apartment_room art"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "Quarter lots and apartments cost currants, and selling one back pays 80%"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The Calendar shows real months, with Zilloween in October and Pot Luck Day on Thanksgiving week"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "Solo's report link opens the website's Support board, not Bugs"
    }
   ]
  },
- "tests": 1672,
+ "tests": 1674,
  "generatedAt": "2026-11-30"
 }
