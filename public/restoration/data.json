@@ -2801,9 +2801,19 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4508,
+  "commits": 4514,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "The apartment balcony's garden can be planted, and Cultivate adds a garden or a Patch beside it"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The apartment balcony's walk ends at the dirt bed, not on the wall's stone end"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2913,19 +2923,9 @@
     "date": "2026-11-30",
     "kind": "new",
     "text": "Quarter lots and apartments cost currants, and selling one back pays 80%"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The Calendar shows real months, with Zilloween in October and Pot Luck Day on Thanksgiving week"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "Solo's report link opens the website's Support board, not Bugs"
    }
   ]
  },
- "tests": 1672,
+ "tests": 1673,
  "generatedAt": "2026-11-30"
 }
