@@ -57,7 +57,8 @@ describe('home confirms have two buttons and are not quest offers', () => {
     // The five questions: pour, style, the placement warning, un-expand, and a proto's remove
     // (proto_crop_garden_large.js 66-79: "Please Confirm!", Yes / Nevermind).
     assert.equal((src.match(/^\s+confirmDialog\(engine, \{/gm) || []).length, 5);
-    assert.match(src, /title: 'Please Confirm!',[\s\S]{0,80}text: `Are you really sure you want to remove this \$\{label\}\?`, response: 'Yes' \}\],\n\s+yes: 'Yes',\n\s+no: 'Nevermind',/);
+    // A Patch with a seedling or tree adds that it will be lost (REMOVE_TEXT.treeLost, ours).
+    assert.match(src, /title: 'Please Confirm!',[\s\S]{0,80}text: `Are you really sure you want to remove this \$\{label\}\?\$\{lost\}`, response: 'Yes' \}\],\n\s+yes: 'Yes',\n\s+no: 'Nevermind',/);
     assert.match(src, /onClick: \(\) => confirmRemove\(engine\),/);
     // A carried cultivation or piece goes down on the main button only (CultCarryUI.as 38, 49-50).
     assert.match(src, /if \(\(placing \|\| stamping\) && e\.pointerType === 'mouse' && \(e\.button !== 0 \|\| e\.ctrlKey\)\) return;/);
