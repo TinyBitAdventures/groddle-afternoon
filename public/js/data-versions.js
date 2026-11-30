@@ -11223,7 +11223,7 @@
       "encyclopedia/facts/streets.json": "87eedf49",
       "encyclopedia/items/data.json": "6c395bf4",
       "encyclopedia/items/facts.json": "74b5fabf",
-      "encyclopedia/search.json": "19a7df3d",
+      "encyclopedia/search.json": "73dc7927",
       "landing/card-explore.webp": "7a2c1124",
       "landing/full/card-explore.webp": "cbce4e96",
       "map-maker/shots/ashomel-editor.webp": "03de9917",
