@@ -62,10 +62,10 @@ import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import { meditationFeature } from './meditation-feature.js?v=13fbf308';
 import { teleportationFeature } from './teleportation-feature.js?v=7ec9be98';
 import { rookAttackFeature } from './rook-attack-feature.js?v=501c2629';
-import { rubeFeature } from './rube-feature.js?v=c57911a9';
-import { smugglingFeature } from './smuggling-feature.js?v=261a0926';
-import { hellFeature } from './hell-feature.js?v=68c57818';
-import { isPooped } from '../hell.js?v=364cdd13';
+import { rubeFeature } from './rube-feature.js?v=f9c8a4e3';
+import { smugglingFeature } from './smuggling-feature.js?v=75f21cc6';
+import { hellFeature } from './hell-feature.js?v=12165c2e';
+import { isPooped } from '../hell.js?v=9d42ca2d';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 
 export const BUFF_TRIGGERS_FEATURE_ID = 'buff-triggers';

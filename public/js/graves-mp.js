@@ -22,7 +22,7 @@
  *         {t:'grave_mourned', verb, by, croak}                         to the owner
  */
 
-import { GRAVE_MARKER_FADE_MS, HELL_SPRITES, graveMarkerLabel, graveRecognitionText } from './hell.js?v=364cdd13';
+import { GRAVE_MARKER_FADE_MS, HELL_SPRITES, graveMarkerLabel, graveRecognitionText } from './hell.js?v=9d42ca2d';
 import { formatDametime } from './game-day.js?v=72598839';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 

@@ -23,7 +23,7 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { hellFeature } from './hell-feature.js?v=68c57818';
+import { hellFeature } from './hell-feature.js?v=12165c2e';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import {
   RUBE_CLASS,
