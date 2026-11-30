@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=845b7b75';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=2e411c3f';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, LOT_TEXT, floorYAt, lotFit, lotHeadline, lotJobIds, lotVerb } from '../public/js/group-hall-lot.js?v=045c799a';
 import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=b960c59e';
 import { imageSize } from '../tools/image-size.mjs';

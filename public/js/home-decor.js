@@ -880,8 +880,8 @@ export const PLACED_NORMALLY = Object.freeze(['furniture_tabledeco', 'furniture_
 
 /**
  * Whether a Tabletop Decoration or Table Lamp may also sit on a wall Shelf or wall cabinet. Glitch allowed
- * it (the shelf's item plat, items/furniture_shelf.js 387 platform_item_perm -1, as trophies use, #203);
- * Austin's call, so off until he says: with it off these pieces take only floor-standing surfaces.
+ * it (the shelf's item plat, items/furniture_shelf.js 387 platform_item_perm -1, as trophies use, #203),
+ * and Austin said yes (2026-11-29, the #815 calls); off, these pieces would take only floor-standing surfaces.
  */
 export const PLACED_NORMALLY_ON_WALL_SHELVES = true; // Austin 2026-11-29 (#815 calls): yes, as in Glitch
 
