@@ -67,7 +67,7 @@ import {
   scionWords,
 } from '../purple-journey.js?v=5e078ed8';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=c65d6e2d';
-import { homesFeature } from './homes-feature.js?v=8da40fae';
+import { homesFeature } from './homes-feature.js?v=85e100dd';
 
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */
@@ -82,6 +82,11 @@ let cursor = 0; // next TIMELINE row
 let run = null; // { returnTo, enteredAt, nextScionAt, nextQuoinAt, scions, feelingBetter }
 let journeyOn = false; // the purple_journey buff, last tick
 let counterAt = 0;
+/**
+ * #821: what a reload in Le Voyage Violet does on the first ticks: 'room' (the journey still runs:
+ * back into the room) or 'ended' (it ran out while away: its end now), '' when nothing.
+ */
+let reloadInto = '';
 let scions = []; // { sprite, label, born, spoke, talkUntil, idleAt, vanishing, state, idleKind, held, sharp }
 let quoins = []; // { sprite, x, y, type, amount }
 let last = '';
@@ -272,7 +277,7 @@ function tickCountdown(engine, t) {
 const toScreen = (gx, gy) => ({ x: gx + VOYAGE_OFFSET.x, y: gy + VOYAGE_OFFSET.y });
 const toGeo = (sx, sy) => ({ x: sx - VOYAGE_OFFSET.x, y: sy - VOYAGE_OFFSET.y });
 
-export function enterVoyage(engine) {
+export function enterVoyage(engine, { resume = false } = {}) {
   const scene = buildVoyageScene(engine.PIXI);
   const spawn = toScreen(VOYAGE_ARRIVAL.x, VOYAGE_ARRIVAL.y);
   const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
@@ -296,15 +301,18 @@ export function enterVoyage(engine) {
   const t = now();
   // purple_emperor.js onPlayerEnter.
   run = { returnTo, enteredAt: t, nextScionAt: t + EMPEROR.firstScionMs, nextQuoinAt: t + EMPEROR.firstQuoinMs, scions: 0, feelingBetter: false };
-  if (engine.hasBuff(JOURNEY_BUFF)) engine.removeBuff(JOURNEY_BUFF);
-  engine.applyBuff(JOURNEY_BUFF);
-  // purple_journey on_apply: delete pc.taken_purple.
-  taken = false;
+  // #821: a reload's way back in keeps the journey's own time (the buff runs on, is_offline).
+  if (!resume) {
+    if (engine.hasBuff(JOURNEY_BUFF)) engine.removeBuff(JOURNEY_BUFF);
+    engine.applyBuff(JOURNEY_BUFF);
+    // purple_journey on_apply: delete pc.taken_purple.
+    taken = false;
+  }
   journeyOn = true;
   // The room's music (inc_data_sounds.js music_map PURPLE_LOCATION, ZeGroupTheme.mp3) is recovered
   // (assets/audio/sfx/PURPLE_LOCATION.mp3, Sounds.zip) but this room does not play it yet.
   haze([{ alpha: 0.5, secs: 0.2 }, { alpha: 0, secs: 1.2 }]);
-  last = 'room:enter';
+  last = resume ? 'room:resumed' : 'room:enter';
   engine.save?.();
   publish(engine);
   return true;
@@ -649,6 +657,29 @@ function tickRoom(engine, t) {
 }
 
 /** catalog_buffs.js purple_journey on_remove. */
+/**
+ * #821: after a reload in the room. Glitch kept you in the purple_journey instance over a logout,
+ * and the buff (is_offline, catalog_buffs.js 2013-2031) ran on; once it ran out its on_remove took
+ * you out (instances_exit), applied Purpled Out and counted the journey. So: the journey still on,
+ * back into the room (the boot put you on the street you came from, its way back); run out, its end
+ * here, on that street.
+ */
+function tickReload(engine) {
+  if (reloadInto === 'room' && engine.hasBuff(JOURNEY_BUFF)) {
+    if (!canEnterRoom(engine)) return; // a screen up at boot: wait (the journey may run out meanwhile)
+    reloadInto = '';
+    enterVoyage(engine, { resume: true });
+    return;
+  }
+  reloadInto = '';
+  run = null;
+  if (engine.hasBuff(PURPLED_OUT_BUFF)) engine.removeBuff(PURPLED_OUT_BUFF);
+  engine.applyBuff(PURPLED_OUT_BUFF);
+  counterAt = now() + COUNTER_DELAY_MS;
+  last = 'journey:over:away';
+  engine.save?.();
+}
+
 async function journeyOver(engine) {
   const back = run?.returnTo;
   const inside = engine.streetTsid === VOYAGE_SCENE;
@@ -712,6 +743,7 @@ export const purpleJourneyFeature = {
   onTick(dtMs, t, engine) {
     if (!engine.started) return;
     if (autoplay && t >= autoplay.at && !engine.busy?.()) runAutoplay(engine);
+    if (reloadInto) tickReload(engine);
     if (startedAt) tickCountdown(engine, t);
     tickRoom(engine, t);
     const on = engine.hasBuff(JOURNEY_BUFF);
@@ -726,7 +758,22 @@ export const purpleJourneyFeature = {
     publish(engine);
   },
 
-  /** The scene keeps no ordinary signposts; a reload resumes where you came from (enterScene's returnTo). */
+  /**
+   * #821: a reload in the room starts on the street it was entered from (the saved way back, the
+   * scene's returnTo kept by game.js's autosave), then goes back in while the journey runs
+   * (tickReload); the room is never a place the boot starts on.
+   */
+  reloadLocation(saved, engine) {
+    if (saved?.tsid !== VOYAGE_SCENE) return null;
+    reloadInto = engine?.hasBuff?.(JOURNEY_BUFF) ? 'room' : 'ended';
+    const back = saved.back;
+    return back?.tsid && back.tsid !== VOYAGE_SCENE ? { tsid: back.tsid, x: back.x, y: back.y } : null;
+  },
+
+  /** QA / tests (#821): what a reload in the room does next ('room', 'ended' or ''). */
+  _reloadInto: () => reloadInto,
+
+  /** The scene keeps no ordinary signposts. */
   labelFor(tsid) {
     return tsid === VOYAGE_SCENE ? { street: VOYAGE_LABEL, hub: '', hubId: 'scene' } : null;
   },

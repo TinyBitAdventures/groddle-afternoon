@@ -308,7 +308,7 @@ describe('rooked things and cures', () => {
 
 describe('rook attack feature', async () => {
   const { ROOK_SHEETS, rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=501c2629');
-  const { createFeatureHost } = await import('../public/js/feature-host.js?v=21e7f8b4');
+  const { createFeatureHost } = await import('../public/js/feature-host.js?v=b695918d');
 
   /** Pixel size from a PNG IHDR or a WebP VP8/VP8L/VP8X header. */
   function imageSize(file) {

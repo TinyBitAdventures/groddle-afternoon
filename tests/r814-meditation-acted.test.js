@@ -12,10 +12,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4156bba8';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=83d95c11';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=161ee827';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const body = (name) => {

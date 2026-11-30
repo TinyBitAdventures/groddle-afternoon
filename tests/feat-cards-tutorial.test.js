@@ -16,8 +16,8 @@ import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalize
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=df5a32ab';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=f3b01cd4';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=c4de1a3c';
-import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
-import { FEATURES } from '../public/js/features/index.js?v=96aa4438';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
+import { FEATURES } from '../public/js/features/index.js?v=4b59b873';
 
 const ROOT = join(import.meta.dirname, '..');
 const host = createFeatureHost(FEATURES);

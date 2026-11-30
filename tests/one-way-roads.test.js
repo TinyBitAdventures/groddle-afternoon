@@ -22,7 +22,7 @@ import {
 } from '../public/js/map-routes.js?v=1d3a9f36';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=90525ca5';
-import { createFeatureHost } from '../public/js/feature-host.js?v=21e7f8b4';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { buildOneWay } from '../tools/routes/build-one-way.mjs';
 

@@ -25,6 +25,8 @@
  *   placementGroups(population, street)   // -> [{ key, count, clearance }] extra planner groups;
  *                                         //    read the points with engine.placement(key)
  *   reloadLocation(saved, engine)         // -> { tsid, x, y } overrides the saved start
+ *                                         //    (#821: a scene's saved.back is its way back; a scene
+ *                                         //    nobody claims starts there, js/scene-reload.js)
  *   metabolicGate(stat, direction, engine)// -> { ok:false, msg } blocks a gain/loss
  *   physics(engine)                       // -> { speed, jump, gravity } multipliers, plus optional
  *                                         //    vyMax (terminal-speed multiplier, min wins), accel,
