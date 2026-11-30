@@ -265,7 +265,7 @@ function fakeEngine({ mode = 'solo', owned = true, client = null } = {}) {
     entityLayer: new Display(),
     streetTsid: block.tsid,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData: (k, v) => { log.data[k] = v; },
     param: () => null,
     save() {},

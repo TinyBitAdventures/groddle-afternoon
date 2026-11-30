@@ -39,7 +39,7 @@ function fakeEngine() {
     entityLayer: new Display(),
     streetTsid: QUARTER_TSID,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData() {},
     param: () => null,
     save() {},

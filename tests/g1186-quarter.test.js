@@ -29,7 +29,7 @@ import {
   normalizeLots,
   quarterStreet,
   refusalText,
-} from '../public/js/quarter.js?v=04d2ab53';
+} from '../public/js/quarter.js?v=6758cf45';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=8d831cfc';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
@@ -60,7 +60,8 @@ describe('Glitch\'s quarter conventions (GameServerJS)', { skip: !existsSync(gsj
   it('the familiar\'s words at a house with no owner (players/inc_houses.js 336, 344)', () => {
     assert.match(line('players/inc_houses.js', 336), new RegExp(QUARTER_TEXT.forSale));
     assert.match(line('players/inc_houses.js', 344), /You already own a location, which you'll need to sell before you can buy a new one/);
-    assert.match(QUARTER_TEXT.hasOther, /You already own a location, which you'll need to give up before you can claim a new one/);
+    // Word for word with sell and buy (2026-11-30: lots cost currants again), the kind named (one of each).
+    assert.ok(line('players/inc_houses.js', 344).includes(QUARTER_TEXT.hasOther.replace('a Quarter lot', 'a location')));
   });
 
   it('one house per player and not one with an owner (locations/inc_pols.js pols_canBuy)', () => {
@@ -173,7 +174,7 @@ function fakeEngine({ mode = 'solo', owned = true, client = null } = {}) {
     entityLayer: new Display(),
     streetTsid: QUARTER_TSID,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData: (k, v) => { log.data[k] = v; },
     param: () => null,
     save() { log.saved = (log.saved || 0) + 1; },
@@ -212,7 +213,7 @@ describe('solo: your own lot and For Sale houses (features/quarter-feature.js)',
     assert.equal(verb.id, 'quarter_claim');
     assert.equal(verb.enabled, true);
     assert.equal(quarterFeature.runVerb(t, 'quarter_claim', engine), true);
-    assert.deepEqual(quarterFeature.save(), { street: 'GQRMM1100BLOCK1', lot: 1135 }, 'the lot and its street (two quarters both have an 1135)');
+    assert.deepEqual(quarterFeature.save(), { street: 'GQRMM1100BLOCK1', lot: 1135, paid: 4000 }, 'the lot, its street (two quarters both have an 1135) and its price');
     assert.match(engine.log.toasts.at(-1), /1135 Marylpole Mount Quarter is yours/);
     // Redrawn: the lot now shows your house, owned.
     assert.match(lotTarget(engine, 1135).subtitle, /^Owned by /);
@@ -243,7 +244,7 @@ describe('solo: your own lot and For Sale houses (features/quarter-feature.js)',
     const engine = fakeEngine();
     quarterFeature.restore({ lot: 1175 }, engine);
     quarterFeature.onStreetEnter(block, engine);
-    assert.equal(_quarterState().slice.lot, 1175);
+    assert.equal(_quarterState().slice.lot.lot, 1175);
     assert.match(lotTarget(engine, 1175).subtitle, /^Owned by Ur/);
   });
 });
@@ -318,14 +319,15 @@ describe('the site keeps the claims (src/Quarter.php)', { skip: !HAS_SITE ? 'no 
     const json = JSON.stringify(JSON.stringify(block));
     assert.deepEqual(php(`echo json_encode(Quarter::lotsOf(json_decode(${json}, true)));`), QUARTER_LOTS);
     assert.deepEqual(php('echo json_encode(Quarter::call(["op" => "quarter-00000000000000ab", "id" => 7, "street" => "GQRMM1100BLOCK1", "lot" => 1105], true));'),
-      { op: 'quarter-00000000000000ab', id: 7, street: QUARTER_TSID, lot: 1105 });
+      { op: 'quarter-00000000000000ab', id: 7, street: QUARTER_TSID, lot: 1105, kind: '' });
     assert.equal(php('echo json_encode(Quarter::call(["op" => "nope", "id" => 7], false));'), null);
     assert.equal(php('echo json_encode(Quarter::call(["op" => "quarter-00000000000000ab", "id" => 7, "street" => "x", "lot" => 1105], true));'), null);
   });
 
-  it('one lot per player and one owner per lot are the table\'s own keys', () => {
+  it('one lot per player of each kind and one owner per lot are the table\'s own keys', () => {
     const t = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8')).tables.groddle_quarter_lots;
-    assert.ok(t.includes('PRIMARY KEY  (street,lot)') && t.includes('UNIQUE KEY user_id (user_id)'));
+    // One of each kind (Austin 2026-11-30): a Quarter lot and an apartment (Quarter::migrate drops the old user_id key on a live table).
+    assert.ok(t.includes('PRIMARY KEY  (street,lot)') && t.includes('UNIQUE KEY user_kind (user_id,kind)') && !t.some((l) => /UNIQUE KEY user_id /.test(l)));
     const src = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
     for (const route of ['/groddle/v1/ledger/quarter/lots', '/groddle/v1/ledger/quarter/claim', '/groddle/v1/ledger/quarter/release', '/groddle/v1/quarter/{street']) assert.ok(src.includes(route), route);
     assert.match(readFileSync(join(SITE_DIR, 'src/Extension.php'), 'utf8'), /new Quarter\(\$minn\)/);

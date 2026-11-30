@@ -34,7 +34,7 @@ import {
   normalizeLots,
   quarterInfo,
   quarterStreet,
-} from '../public/js/quarter.js?v=04d2ab53';
+} from '../public/js/quarter.js?v=6758cf45';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=8d831cfc';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
@@ -186,7 +186,7 @@ function fakeEngine(block, { mode = 'solo', client = null } = {}) {
     entityLayer: new Display(),
     streetTsid: block.tsid,
     street: block,
-    pc: { name: 'Ur' },
+    pc: { name: 'Ur', currants: 100000 }, // enough for a lot (2026-11-30: lots cost currants)
     setData() {},
     param: () => null,
     save() {},
@@ -241,7 +241,8 @@ describe('one lot per player across blocks (pols_canBuy has_other)', () => {
       quarterFeature.restore(undefined, engine);
       quarterFeature.onStreetEnter(block, engine);
       await new Promise((r) => setTimeout(r, 20));
-      assert.equal(_quarterState().held, 1105);
+      assert.equal(_quarterState().held.lot.lot, 1105);
+      assert.equal(_quarterState().held.lot.street, 'GQRMM1100BLOCK1');
       const [verb] = quarterFeature.verbsFor(lotTarget(engine, 1215), engine);
       assert.equal(verb.enabled, false);
       assert.equal(verb.reason, QUARTER_TEXT.hasOther);
@@ -259,7 +260,7 @@ describe('the next block is data, not code', () => {
   it('the server and site name no block; the server\'s data lists both from the street JSON', () => {
     const data = quartersData();
     assert.deepEqual(Object.keys(data.streets), QUARTER_BLOCKS.map((b) => b.tsid).sort());
-    assert.deepEqual(data.streets[B1200.tsid], { label: 'Marylpole Mount Quarter, 1200 block', lots: blockLots(B1200) });
+    assert.deepEqual(data.streets[B1200.tsid], { label: 'Marylpole Mount Quarter, 1200 block', kind: 'lot', lots: blockLots(B1200) });
     if (HAS_SERVER) {
       assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');
       assert.doesNotMatch(readFileSync(serverPath('quarter.go'), 'utf8'), /GQRMM\d/);
@@ -280,12 +281,15 @@ describe('the site: one lot across blocks and the owner\'s lot (src/Quarter.php,
     const json = JSON.stringify(JSON.stringify(street(B1200.tsid)));
     assert.deepEqual(php(`echo json_encode(Quarter::lotsOf(json_decode(${json}, true)));`), blockLots(B1200));
     assert.deepEqual(php('echo json_encode(Quarter::call(["op" => "quarter-00000000000000ab", "id" => 7, "street" => "GQRMM1200BLOCK1", "lot" => 1205], true));'),
-      { op: 'quarter-00000000000000ab', id: 7, street: B1200.tsid, lot: 1205 });
+      { op: 'quarter-00000000000000ab', id: 7, street: B1200.tsid, lot: 1205, kind: '' });
   });
 
   it('the block\'s answer names your lot on any block; the home street\'s answer the owner\'s', () => {
     const q = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
-    assert.match(q, /'mine' => self::held\(\$db, \(int\) \$this->minn->reader->userId\)/);
+    // With what the owner paid (2026-11-30: heldRow, told only to that player; held, without it, to
+    // visitors), one of each kind: `mine` the block's kind, `held` both.
+    assert.match(q, /'mine' => \$held\[self::kindOf\(\$json\)\], 'held' => \$held/);
+    assert.match(q, /self::heldRow\(\$db, \$id, self::KIND_LOT\) \?\? self::heldRow\(\$db, \$id, self::KIND_APARTMENT\)/, 'the home street\'s arm: the Quarter lot, else the apartment');
     assert.match(q, /public static function held\(Db \$db, int \$id\): \?array/);
     assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::held\(\$db, \$owner\),/);
   });
