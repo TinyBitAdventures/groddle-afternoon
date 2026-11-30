@@ -3,16 +3,21 @@
  * the player is not standing on, from the saved home (homes-feature floorShotContainer asks
  * home-machines-feature drawHomeShotMachines and craftybot-feature drawHomeShotBot). It left them
  * out before, so a picture taken downstairs lost the machines upstairs.
+ * #846 (online): the machines are the site's there, not the save's; the picture reads them for every
+ * floor first (homeShotPrepare, awaited by home-shot-render renderHomeLocation) and draws those.
  * Run: node --test tests/g1290-whole-house-machines.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=99475d75';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=fe9d9c3b';
+import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=4d11ee42';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=5a6eb322';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
-import { INTERIOR } from '../public/js/home-decor.js?v=eaace33d';
+import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=eaace33d';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
+import { renderHomeLocation } from '../public/js/home-shot-render.js?v=507117be';
+import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class Obj {
   constructor(texture) {
@@ -99,5 +104,104 @@ describe('homes-feature asks for them on every floor it draws from the saved hom
     assert.match(body, /engine\.query\?\.\('drawHomeShotMachines', place, root, x0, engine\)/);
     assert.match(body, /engine\.query\?\.\('drawHomeShotBot', houseFloor, root, INTERIOR\.floorY, engine\)/);
     assert.match(body, /towerFloor != null \? towerPlace\(towerFloor\) : houseFloor != null \? housePlace\(houseFloor\)/);
+  });
+});
+
+describe('#846 online: the machines come from the site, read before the picture', () => {
+  const OWNER = 41;
+  const site = [
+    { id: 'hm-00000000000000a1', class: 'woodworker', place: 'tower:0', rx: 300, fuel: 10 },
+    { id: 'hm-00000000000000a2', class: 'fuelmaker', place: 'house:1', rx: 420, fuel: 10 },
+    { id: 'hm-00000000000000a3', class: 'blockmaker', place: 'street', rx: 900, fuel: 10 },
+  ];
+  function online(t) {
+    const saved = {};
+    for (const k of ['document', 'fetch', 'GRODDLE_MP_BOOT', 'groddleHomeMachines', 'PIXI']) saved[k] = globalThis[k];
+    t.after(() => {
+      homeMachinesFeature._reset();
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete globalThis[k];
+        else globalThis[k] = v;
+      }
+    });
+    globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (tag) => new FakeEl(tag), body: new FakeEl('body'), head: new FakeEl('head'), getElementById: () => null, querySelector: () => null };
+    globalThis.GRODDLE_MP_BOOT = { nonce: 'abcdef0123' };
+    globalThis.PIXI = fakePixi;
+    const asked = [];
+    let release = () => {};
+    const gate = new Promise((r) => { release = r; });
+    globalThis.fetch = async (url) => {
+      const path = String(url).replace('https://groddle.localhost/wp-json/groddle/v1/', '');
+      asked.push(path);
+      if (path.startsWith(`homes/${OWNER}/machines`)) await gate;
+      const body = path.startsWith(`homes/${OWNER}/machines`) ? { now: Date.now(), machines: site, mayTake: true } : { placed: site.map((m) => ({ id: m.id, class: m.class })), taken: [] };
+      return { status: 200, ok: true, headers: { get: () => null }, json: async () => body };
+    };
+    const client = { state: 'online', me: { id: OWNER, name: 'Owner' }, on() { return () => {}; }, send() { return true; } };
+    homeMachinesFeature._reset();
+    // The save's solo store holds a machine the site does not: online it is never drawn.
+    homeMachinesFeature.restore({ machines: [row('hm-9', 'woodworker', 'tower:0', 777)] });
+    const engine = {
+      mode: 'multiplayer', started: true,
+      PIXI: { ...PIXI, Sprite: Display, Container: Display },
+      entityLayer: new Display(),
+      streetTsid: 'LA5TESTSTREET00', platforms: [], inv: {},
+      query: (hook) => (hook === 'realtimeClient' ? client : null),
+      param: () => null, transientInstance: () => false, homeContext: () => ({ inHome: false }),
+      setData() {}, toast() {}, register(x) { return x; }, unregister() {},
+    };
+    homeMachinesFeature.onTick(16, Date.now(), engine);
+    return { engine, asked, release };
+  }
+
+  it('drawn from the site\'s list for every place, never from the solo store', async (t) => {
+    const { engine, release, asked } = online(t);
+    const pending = homeMachinesFeature.homeShotPrepare(engine);
+    assert.equal(pending.length, 1);
+    release();
+    await Promise.all(pending);
+    assert.ok(asked.includes(`homes/${OWNER}/machines`), 'the owner\'s route answers every place to the owner');
+    const tower0 = new Display();
+    assert.equal(homeMachinesFeature.drawHomeShotMachines('tower:0', tower0, 0, engine), 1);
+    assert.deepEqual(tower0.children.map((s) => s.x), [300], 'the site\'s, not the save\'s at 777');
+    const house1 = new Display();
+    assert.equal(homeMachinesFeature.drawHomeShotMachines('house:1', house1, 0, engine), 1);
+    assert.equal(homeMachinesFeature.drawHomeShotMachines('tower:1', new Display(), 0, engine), 0);
+  });
+
+  it('solo asks for nothing, and keeps drawing the save', () => withPixi(() => {
+    homeMachinesFeature._reset();
+    homeMachinesFeature.restore({ machines: [row('hm-7', 'woodworker', 'tower:0', 210)] });
+    assert.deepEqual(homeMachinesFeature.homeShotPrepare({ mode: 'solo', PIXI }), []);
+    assert.equal(homeMachinesFeature.drawHomeShotMachines('tower:0', new Obj(), 0, { PIXI }), 1);
+    homeMachinesFeature._reset();
+  }));
+
+  it('renderHomeLocation waits for the site\'s list before it draws a floor nobody stands on', async (t) => {
+    const { engine, release } = online(t);
+    const state = createHomeDecorState({ layout: 'tower', wallSegments: 6, wall: 'grey_unfinished', floor: 'starter_crappy', ceiling: 'starter_crappy_ceiling' });
+    const room = roomPieces(state, { floorY: INTERIOR.floorY });
+    let drawnMachines = -1;
+    let drawnAt = [];
+    const floor = {
+      index: 0, top: room.top, bottom: room.bottom, frameTop: room.frameTop, bound: room.bound, pitch: room.pitch, width: room.width, x0: 0,
+      build: () => {
+        const c = new Display();
+        drawnMachines = homeMachinesFeature.drawHomeShotMachines('tower:0', c, 0, engine);
+        drawnAt = c.children.map((m) => m.x);
+        return c;
+      },
+    };
+    const canvas = (w, h) => ({ width: w, height: h, getContext: () => ({ fillRect() {}, drawImage() {} }) });
+    const shotEngine = Object.assign(Object.create(engine), {
+      query: (hook, ...args) => (hook === 'homeShotSource' ? { kind: 'tower', width: room.width, floors: [floor] } : engine.query(hook, ...args)),
+      collect: (hook, ...args) => (hook === 'homeShotPrepare' ? homeMachinesFeature.homeShotPrepare(...args) : []),
+      homeShotIo: { read: (c, o) => canvas(Math.round(o.width * o.resolution), Math.round(o.height * o.resolution)), canvas },
+    });
+    setTimeout(release, 20);
+    const shot = await renderHomeLocation(shotEngine, { kind: 'tower', width: 720, timeoutMs: 2000 });
+    assert.ok(shot?.canvas, 'drawn');
+    assert.equal(drawnMachines, 1, 'the floor was drawn after the site answered, with its machine');
+    assert.deepEqual(drawnAt, [300], 'the site\'s machine, not the solo store\'s');
   });
 });

@@ -249,7 +249,7 @@ import { projectApi } from './street-jobs-feature.js?v=91a45f60';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=9a4d76b4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=e62725c2';
+import { renderHomeLocation } from '../home-shot-render.js?v=507117be';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=4593fd21';
@@ -10444,7 +10444,8 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
     // #808: `kept` false on a visit, where the save's own stacks, machines and bot are the visitor's, not the owner's.
     if (!kept) return root;
     if (dropTsid) engine.drawOwnStacks?.(dropTsid, root);
-    // G1290 (#669): the machines and the Crafty Bot that floor keeps, from the saved home.
+    // G1290 (#669): the machines and the Crafty Bot that floor keeps, from the saved home (#846: online
+    // the machines from the site's list, read before the picture: home-shot-render prepareHomeShot).
     const place = towerFloor != null ? towerPlace(towerFloor) : houseFloor != null ? housePlace(houseFloor) : '';
     if (place) engine.query?.('drawHomeShotMachines', place, root, x0, engine);
     if (houseFloor != null) engine.query?.('drawHomeShotBot', houseFloor, root, INTERIOR.floorY, engine);
