@@ -2814,9 +2814,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4392,
+  "commits": 4395,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Just One on every How many, and one rule for where each starts"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2911,14 +2916,9 @@
     "date": "2026-11-29",
     "kind": "improve",
     "text": "The nightly meteor shower comes quietly"
-   },
-   {
-    "date": "2026-11-29",
-    "kind": "improve",
-    "text": "Encyclopedia home heads its categories and spaces its cards"
    }
   ]
  },
- "tests": 1653,
+ "tests": 1654,
  "generatedAt": "2026-11-30"
 }
