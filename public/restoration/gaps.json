@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.85.0",
+  "release": "v0.86.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 3,
     "known": 26,
     "unreleased": 0,
-    "fixed": 742,
+    "fixed": 748,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -1914,6 +1914,12 @@
           "version": "v0.85.0"
         },
         {
+          "id": "F277",
+          "text": "An apartment's door led to its owner's home street instead of into the apartment.",
+          "state": "fixed",
+          "version": "v0.86.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2460,6 +2466,13 @@
           "text": "The Faded Heart's Remember counts haunts on streets that have none, and hints at a later story that does not exist.",
           "state": "fixed",
           "version": "v0.36.0"
+        },
+        {
+          "id": "F276",
+          "text": "An upgrade card waiting on badges never said which badges it needed.",
+          "report": 828,
+          "state": "fixed",
+          "version": "v0.86.0"
         }
       ]
     },
@@ -4409,6 +4422,13 @@
           "report": 809,
           "state": "fixed",
           "version": "v0.84.0"
+        },
+        {
+          "id": "F275",
+          "text": "A Test Tube mix that makes a compound you already know only said it made nothing.",
+          "report": 834,
+          "state": "fixed",
+          "version": "v0.86.0"
         }
       ]
     },
@@ -4677,6 +4697,13 @@
           "text": "A Paper Tree's menu put Harvest first, so pressing Enter harvested it when you meant to pet it.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F272",
+          "text": "Fertilidust Lite could grow a tree on another shelf above or below you instead of the small tree beside you.",
+          "report": 835,
+          "state": "fixed",
+          "version": "v0.86.0"
         }
       ]
     },
@@ -4894,6 +4921,12 @@
           "text": "At the Pot Luck Day feast, drinks offered only Eat and then could not be had.",
           "state": "fixed",
           "version": "v0.76.0"
+        },
+        {
+          "id": "F274",
+          "text": "Fancy Feathers could stay in the pack after Pot Luck Day instead of turning into loam.",
+          "state": "fixed",
+          "version": "v0.86.0"
         }
       ]
     },
@@ -5271,6 +5304,13 @@
           "text": "Other players stood frozen on your screen instead of playing their idle animations.",
           "state": "fixed",
           "version": "v0.81.0"
+        },
+        {
+          "id": "F273",
+          "text": "The Rube could say he was here while stuck where he could not reach you, and stopped at the first gap.",
+          "report": 836,
+          "state": "fixed",
+          "version": "v0.86.0"
         }
       ]
     },

@@ -7423,6 +7423,66 @@
       "commits": [
         "game:0bb6ebbfd7f"
       ]
+    },
+    {
+      "id": "F272",
+      "area": "Trees",
+      "show": "fixing",
+      "text": "Fertilidust Lite could grow a tree on another shelf above or below you instead of the small tree beside you.",
+      "report": 835,
+      "commits": [
+        "game:588b7f11673"
+      ]
+    },
+    {
+      "id": "F273",
+      "area": "Players",
+      "show": "fixing",
+      "text": "The Rube could say he was here while stuck where he could not reach you, and stopped at the first gap.",
+      "report": 836,
+      "commits": [
+        "game:2b3fa46dd35",
+        "game:9b6271b66c6"
+      ]
+    },
+    {
+      "id": "F274",
+      "area": "Seasons",
+      "show": "fixing",
+      "text": "Fancy Feathers could stay in the pack after Pot Luck Day instead of turning into loam.",
+      "commits": [
+        "game:07ddd1d4766"
+      ]
+    },
+    {
+      "id": "F275",
+      "area": "Making",
+      "show": "fixing",
+      "text": "A Test Tube mix that makes a compound you already know only said it made nothing.",
+      "report": 834,
+      "commits": [
+        "game:c4c4cebaa63"
+      ]
+    },
+    {
+      "id": "F276",
+      "area": "Levels and imagination",
+      "show": "fixing",
+      "text": "An upgrade card waiting on badges never said which badges it needed.",
+      "report": 828,
+      "commits": [
+        "game:3c25f26841d"
+      ]
+    },
+    {
+      "id": "F277",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "An apartment's door led to its owner's home street instead of into the apartment.",
+      "commits": [
+        "game:8f0a4788804",
+        "game:bf16c845cc9"
+      ]
     }
   ]
 }
