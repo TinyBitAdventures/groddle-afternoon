@@ -32,7 +32,7 @@ import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=1872379
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=36d17f30';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=845a40b2';
-import { createSettingsWindow } from './settings-window.js?v=af4e6eb0';
+import { createSettingsWindow } from './settings-window.js?v=bb923106';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

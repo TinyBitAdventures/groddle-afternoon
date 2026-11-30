@@ -16407,6 +16407,8 @@ body.is-booting .touch-controls { display: none; }
   background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-3);
   font: var(--fw-regular) var(--fs-md)/var(--lh-normal) var(--font-round);
 }
+.settings-window.has-handle { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+.settings-tabs { min-height: max-content; }
 .settings-handle { width: 40px; height: 5px; margin: var(--space-2) auto 0; border-radius: var(--radius-pill); background: var(--border-strong); }
 .settings-head { display: flex; align-items: center; gap: var(--space-3); padding: 14px 16px 8px; }
 .settings-head h2 { margin: 0; color: var(--text); font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
@@ -16473,6 +16475,8 @@ body.is-booting .touch-controls { display: none; }
 .settings-window :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* A phone: a bottom sheet the screen's width, inside the home indicator. */
 :root.touch-phone .settings-shade { place-items: end stretch; padding: calc(var(--space-4) + var(--safe-t)) 0 0; }
+/* Edge to edge: the phone's dialogs keep 8 px from the screen's sides (PHONE PANELS max-width); this sheet does not. */
+:root.touch-phone #settings-window { max-width: none; }
 :root.touch-phone .settings-window { width: 100%; max-height: calc(100dvh - 24px - var(--safe-t)); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border-bottom: 0; }
 :root.touch-phone .settings-foot { padding-bottom: calc(14px + var(--safe-b)); }
 :root.touch-phone .settings-window :is(.set-segs button, .set-link) { min-height: 40px; }

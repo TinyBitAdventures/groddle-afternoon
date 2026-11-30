@@ -285,7 +285,8 @@ export function createSettingsWindow(doc, opts = {}) {
   const buildControls = (box) => {
     if (opts.zoomKeys && !phone) {
       const label = opts.labels?.zoomKeys || 'Zoom keys';
-      const s = switchInput(doc, 'settings-zoom-keys', label, opts.zoomKeys);
+      // Not settings-zoom-keys: the Zoom slider's key line has that id (topbar.js zoomSlider `${id}-keys`).
+      const s = switchInput(doc, 'settings-zoom-keys-switch', label, opts.zoomKeys);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: label, hint: SETTINGS_HINTS.zoomKeys, control: s.input, data: { zoomKeysControl: 'settings' } }));
     }
@@ -324,7 +325,8 @@ export function createSettingsWindow(doc, opts = {}) {
 
   const build = () => {
     shade = el(doc, 'div', { id: 'settings-shade', class: 'settings-shade', hidden: true });
-    win = el(doc, 'section', { id: 'settings-window', class: 'settings-window', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' });
+    // A phone's sheet has a grab handle: one more grid row (style.css), or the tabs get the body's 1fr and shrink away.
+    win = el(doc, 'section', { id: 'settings-window', class: `settings-window${phone ? ' has-handle' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' });
     if (phone) win.append(el(doc, 'div', { class: 'settings-handle', 'aria-hidden': 'true' }));
     const head = el(doc, 'div', { class: 'settings-head' });
     head.append(el(doc, 'span', { class: 'settings-icon', 'aria-hidden': 'true' }), el(doc, 'h2', { id: 'settings-title' }, SETTINGS_TITLE));

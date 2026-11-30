@@ -11,8 +11,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MENU_ROWS, MODERN_MENU_ROWS, MODERN_MENU_SECTIONS, modernMenuRowFor } from '../public/js/ui/topbar.js?v=1059d797';
-import { SETTINGS_HINTS, SETTINGS_TABS, accountRows, settingsTabs } from '../public/js/ui/settings-window.js?v=af4e6eb0';
+import { MENU_ROWS, MODERN_MENU_ROWS, MODERN_MENU_SECTIONS, modernMenuRowFor } from '../public/js/ui/topbar.js?v=b5f3409e';
+import { SETTINGS_HINTS, SETTINGS_TABS, accountRows, settingsTabs } from '../public/js/ui/settings-window.js?v=bb923106';
+// Before playwright loads: its Linux build choice for WebKit (tools/qa/setup-webkit.sh).
+import '../tools/qa/playwright-env.mjs';
 import { check as iconCheck, OURS, COPY, CROP, REUSED } from '../tools/menu-icons/build.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -237,6 +239,19 @@ describe('the Modern Menu in Chrome', { skip: !chromium && 'no playwright' }, ()
       await page.mouse.click(700, 420);
       await page.keyboard.press(',');
       await page.waitForSelector('#settings-shade:not([hidden])');
+      // One id once in the page (a second settings-zoom-keys made the words "Zoom keys" dead), and every
+      // title's words reach its control.
+      const dupes = await page.evaluate(() => {
+        const ids = [...document.querySelectorAll('#settings-shade [id]')].map((e) => e.id);
+        return ids.filter((id) => document.querySelectorAll(`[id="${id}"]`).length > 1);
+      });
+      assert.deepEqual(dupes, [], 'unique ids across the Settings window');
+      await page.locator('[data-settings-tab="controls"]').click();
+      const keysWas = await page.locator('[data-zoom-keys-control="settings"] input').isChecked();
+      await page.locator('[data-zoom-keys-control="settings"] label.set-title').click();
+      assert.equal(await page.locator('[data-zoom-keys-control="settings"] input').isChecked(), !keysWas, 'tapping "Zoom keys" flips it');
+      await page.locator('[data-zoom-keys-control="settings"] label.set-title').click();
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll('#settings-window label[for]')].filter((l) => !document.getElementById(l.htmlFor)).length), 0, 'no title points at nothing');
       // Night tint, Street map: the Settings switch and the Menu's own move together (one setting).
       for (const [ctl, menuId] of [['night-tint', 'menu-night-tint'], ['street-map', 'menu-street-map']]) {
         await page.locator('[data-settings-tab="display"]').click();
@@ -278,4 +293,67 @@ describe('the Modern Menu in Chrome', { skip: !chromium && 'no playwright' }, ()
       await ctx.close();
     }
   });
+});
+
+describe('the Settings sheet on a phone (WebKit)', { skip: !chromium && 'no playwright' }, () => {
+  let server = null;
+  let chrome = null;
+  let base = '';
+  before(async () => {
+    const { openBrowser } = await import('../tools/qa/browser.mjs');
+    const { startServer } = await import('../tools/qa/serve.mjs');
+    server = await startServer({ root: join(root, 'public') });
+    base = `http://127.0.0.1:${server.address().port}`;
+    chrome = await openBrowser({ engine: 'webkit', label: 'menu822 phone settings test', waitMs: 30 * 60_000 });
+  }, { timeout: 31 * 60_000 });
+  after(async () => {
+    await chrome?.close();
+    await server?.stop?.();
+  });
+
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    it(`${w}x${h}: every tab stays reachable, after a reopen too, and the sheet runs edge to edge`, { timeout: 150_000 }, async () => {
+      const ctx = await chrome.browser.newContext({ ...PHONE, viewport: { width: w, height: h } });
+      await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      try {
+        await page.goto(`${base}/play/?autostart=1&questoffer=off&hstip=0&fresh=1&resetgame=1&qurazy=off&companions=0&ui=modern`);
+        await page.waitForFunction(() => window.groddlePack?.grant && document.getElementById('settings-btn'), null, { timeout: 60_000 });
+        await page.waitForTimeout(1500);
+        // Online-sized: the account rows give the Account tab something.
+        await page.evaluate((rows) => {
+          const list = document.getElementById('more-list');
+          for (const [id, label] of rows) if (!document.getElementById(id)) list.append(Object.assign(document.createElement('button'), { type: 'button', id, className: 'chrome-btn', textContent: label }));
+        }, ONLINE_ROWS);
+        const openSettings = async () => {
+          await page.evaluate(() => { document.getElementById('more-btn').click(); document.getElementById('settings-btn').click(); });
+          await page.waitForSelector('#settings-shade:not([hidden])');
+        };
+        const tabsHeight = () => page.evaluate(() => document.querySelector('#settings-window .settings-tabs').getBoundingClientRect().height);
+        await openSettings();
+        const edge = await page.evaluate(() => { const r = document.getElementById('settings-window').getBoundingClientRect(); return { left: r.left, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight }; });
+        assert.equal(edge.left, 0, 'from the left edge');
+        assert.ok(Math.abs(edge.right - edge.w) < 0.5, `to the right edge (${edge.right} of ${edge.w})`);
+        for (const tab of ['display', 'sound', 'controls', 'account']) {
+          await page.locator(`[data-settings-tab="${tab}"]`).tap({ timeout: 5000 });
+          assert.ok(await tabsHeight() >= 30, `${tab}: the tabs keep their height (${await tabsHeight()})`);
+        }
+        // Settings reopens on the tab it was on (Sound was the one that hid the tabs): the others are a tap away.
+        await page.locator('[data-settings-tab="sound"]').tap();
+        await page.locator('#settings-window .settings-done').tap();
+        await page.waitForSelector('#settings-shade', { state: 'hidden' });
+        await openSettings();
+        assert.equal(await page.locator('[data-settings-tab="sound"]').getAttribute('aria-selected'), 'true');
+        for (const tab of ['controls', 'account', 'display']) {
+          await page.locator(`[data-settings-tab="${tab}"]`).tap({ timeout: 5000 });
+          assert.equal(await page.locator(`[data-settings-tab="${tab}"]`).getAttribute('aria-selected'), 'true', `${tab} after a reopen`);
+        }
+        assert.deepEqual(errors, []);
+      } finally {
+        await ctx.close();
+      }
+    });
+  }
 });
