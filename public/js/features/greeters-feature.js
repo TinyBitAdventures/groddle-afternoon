@@ -56,9 +56,9 @@ import {
 } from '../greeters.js?v=7f1571ee';
 import { createMinnAccount } from '../minn-account.js?v=226d259c';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { readHomeStreet } from '../neighbours-mp.js?v=9eed471d';
+import { readHomeStreet } from '../neighbours-mp.js?v=bac6953c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=6d8528d4';
+import { giveCarriedNote } from './street-furniture-feature.js?v=316db33b';
 
 export const GREETERS_FEATURE_ID = 'greeters';
 

@@ -45,10 +45,10 @@ const {
   removeCultivation,
 } = await import('../public/js/home-cultivation.js?v=021a2878');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c2e7130e');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f057a3e6');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=ea69be45');
 const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=bac6953c');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=5bc9c460');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=f9ff15dc');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

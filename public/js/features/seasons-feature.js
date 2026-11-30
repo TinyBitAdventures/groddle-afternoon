@@ -37,8 +37,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=14b97fb1';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=14b97fb1';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ea69be45';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ea69be45';
 import { setSeasonalRecipeCheck } from '../making.js?v=ee0054bd';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4156bba8';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';

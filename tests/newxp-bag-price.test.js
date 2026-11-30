@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 
 import { BAGS_NEEDED, CHEAP_BAG_PRICE, ISLAND_CURRANTS, cheapBagPrice } from '../public/js/newxp.js?v=7f32e92c';
 import { __newxpTest } from '../public/js/features/newxp-feature.js?v=f2eb3318';
-import { vendorBuy } from '../public/js/vendor.js?v=80150b6d';
+import { vendorBuy } from '../public/js/vendor.js?v=d575707b';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
 
 describe('1. cheapBagPrice never strands a new player', () => {

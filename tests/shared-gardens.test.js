@@ -10,11 +10,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=14b97fb1';
+import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=ea69be45';
 import { GARDEN_LOCK_MS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=464472e5';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=49c4e074';
-import { FEATURES } from '../public/js/features/index.js?v=b4b9dbd2';
-import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=0b6d5bfa';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=d654b223';
+import { FEATURES } from '../public/js/features/index.js?v=5420ea49';
+import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=a0bb1c60';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer } from '../tools/repos.mjs';
@@ -230,8 +230,8 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=ea7aad42');
-    const { gardenActionProfile } = await import('../public/js/garden.js?v=14b97fb1');
+    const { getVerbsFor } = await import('../public/content.js?v=2488cc16');
+    const { gardenActionProfile } = await import('../public/js/garden.js?v=ea69be45');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);
     for (const [energy, dry, sentN] of [[500, 0, 0], [500, 1, 1], [500, 5, 5], [3 * cost + 1, 5, 3]]) {
@@ -502,7 +502,7 @@ function rig({ street = COMMUNITY }) {
 
 describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
   it('streetGardenBed gives two herb beds there (herb2, herb) and crop then herb everywhere else', async () => {
-    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=14b97fb1');
+    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=ea69be45');
     assert.deepEqual([...HERB_GARDEN_STREETS].sort(), ['GA95U14319524O9', 'GA97L62229522GS', 'GA99U5PI39524GN']);
     for (const tsid of HERB_GARDEN_STREETS) {
       assert.deepEqual(streetGardenBed(tsid, 0), { bed: 'herb2', gardenType: 'herb', cols: 4 });

@@ -33,8 +33,8 @@
 import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=01009c8b';
 import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { isNewxpSceneTsid } from '../newxp.js?v=7f32e92c';
-import { homesFeature } from './homes-feature.js?v=1637c633';
-import { meditationFeature } from './meditation-feature.js?v=b094aaa1';
+import { homesFeature } from './homes-feature.js?v=f057a3e6';
+import { meditationFeature } from './meditation-feature.js?v=994a815f';
 import { newxpFeature } from './newxp-feature.js?v=f2eb3318';
 
 export const ENERGY_DECAY_FEATURE_ID = 'energy-decay';

@@ -17,7 +17,7 @@ import { join } from 'node:path';
 
 import { populationForStreet } from '../public/js/street-ecology.js?v=4a0c3b0d';
 import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=407cda9c';
-import { getVerbsFor } from '../public/content.js?v=ea7aad42';
+import { getVerbsFor } from '../public/content.js?v=2488cc16';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 
 const root = join(import.meta.dirname, '..');

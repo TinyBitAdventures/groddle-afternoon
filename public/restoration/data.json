@@ -2801,9 +2801,39 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4516,
+  "commits": 4530,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "Removing a Patch warns that the seedling or tree in it will be lost"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "A full balcony bed says so on the Cultivate shelf, and its cards look off"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Giving up an apartment gives a sown plot's seed back and a ripe one's hand harvest, never a full crop"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "An apartment key-holder tends its balcony garden"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "A blocked visitor at an apartment door hears \"<Name> is blocking you.\""
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Apartment keys: give a friend a key to your apartment, and they walk in and open its cabinets"
+   },
    {
     "date": "2026-11-30",
     "kind": "new",
@@ -2893,39 +2923,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The apartment's balcony floor, smooth sky and right edge"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Giving up an apartment brings its furniture home"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Selling your own lot or apartment is headed with the sell verb, not \"for sale\""
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The apartment's pines and mountain stand behind its balcony wall"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "An apartment's door opens the apartment, not the home street"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "The Apt Suite backdrop, Tiny Speck's own apartment_room art"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "Quarter lots and apartments cost currants, and selling one back pays 80%"
    }
   ]
  },
- "tests": 1673,
+ "tests": 1677,
  "generatedAt": "2026-11-30"
 }

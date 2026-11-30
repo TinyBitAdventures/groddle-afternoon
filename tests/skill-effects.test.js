@@ -30,7 +30,7 @@ import {
   clearPlot,
   SEED_CATALOG,
   GARDEN_HARVEST_FAILED_LINES,
-} from '../public/js/garden.js?v=14b97fb1';
+} from '../public/js/garden.js?v=ea69be45';
 import {
   loadRecipeCatalogFromFile,
   ensureMakingItems,
