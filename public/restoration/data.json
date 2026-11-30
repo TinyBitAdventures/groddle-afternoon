@@ -2814,13 +2814,23 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4456,
+  "commits": 4460,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-11-30",
     "kind": "improve",
+    "text": "Solo's report link opens the website's Support board, not Bugs"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
     "text": "Modern's Menu and top bar icons are one two-colour outline set"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "A tend bubble that asks for an item shows the item's icon, not an empty bubble"
    },
    {
     "date": "2026-11-30",
@@ -2901,11 +2911,6 @@
     "date": "2026-11-30",
     "kind": "improve",
     "text": "New quests wait as a count with \"Show me one\", one card at a time"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Put in offers the Spice Rack and every bag"
    }
   ]
  },
