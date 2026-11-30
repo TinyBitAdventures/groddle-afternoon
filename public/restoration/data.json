@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4464,
+  "commits": 4467,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "A player may hold one Quarter lot and one apartment at once"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Selling your own lot or apartment is headed with the sell verb, not \"for sale\""
+   },
    {
     "date": "2026-11-30",
     "kind": "new",
@@ -2896,11 +2906,6 @@
     "date": "2026-11-30",
     "kind": "improve",
     "text": "Quests from our own offer gates wait until you can do them"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "Donate spare artifact pieces to the Archaeological Museum"
    }
   ]
  },
