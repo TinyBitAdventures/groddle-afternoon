@@ -2814,9 +2814,19 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4449,
+  "commits": 4456,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "Modern's Menu and top bar icons are one two-colour outline set"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The Modern top bar keeps its grey line icons at rest and shows the coloured icon on hover"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2896,36 +2906,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "Put in offers the Spice Rack and every bag"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "In Modern a mouse click low on a bag opens the bag, not its menu"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "/home, /house and /tower work from another player's home (#827)"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "On a phone, a tap low on a bag opens the bag again, not its menu (#825)"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The item menu's Info button has its own drawn icon"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The item menu's Info icon is half the size and sharper"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The item menu's Info button is just its icon"
    }
   ]
  },
