@@ -6726,14 +6726,18 @@ function renderPackRow(box, slots, opts = {}) {
       // Chat 2026-11-29 (an iPad couldn't drop a Spice Rack): a click or tap on a bag's opener strip opens its
       // Options (Rename, Give, auctions, Drop), as Glitch's did (PackSlot.as 84, 185-189); again, it closes.
       // Touch had them only behind the open tray's "..."; a long press still lifts the bag to drag.
-      if (s.bag && event.target?.closest?.('[data-pack-opener]')) {
+      // #825: on a phone Modern's strip is 18 of the bag's 44 px, so a tap there meant to open or switch bags
+      // opened the menu. A Modern tap on the strip opens the menu only on the open bag (or closes its menu);
+      // on any other bag it opens that bag. A mouse and Classic's drawn strip keep Glitch's click.
+      if (s.bag && event.target?.closest?.('[data-pack-opener]') && packStripOpensMenu(s.bag.key, event)) {
         if (isPackPopoverOpen() && packSelectedBag === s.bag.key) closePackPopover();
         else openPackBagOptions(s, slot, { keys: event.detail === 0 });
         return;
       }
       if (currentAction) cancelCurrentAction({ quiet: true });
-      // G152: clicking a bag opens or closes it (one at a time); its opener strip opens its Options (above).
-      if (s.bag && !event.target?.closest?.('[data-pack-opener]')) {
+      // G152: clicking a bag opens or closes it (one at a time); its opener strip opens its Options (above),
+      // and a Modern tap on a closed bag's strip opens the bag (#825).
+      if (s.bag) {
         closePackPopover();
         // From the keyboard the tray takes the keys; a click leaves them with the world (Space jumps).
         packTrayFocusOnOpen = event.detail === 0;
@@ -6765,6 +6769,7 @@ function renderPackRow(box, slots, opts = {}) {
       }
     });
     if (s.bag) {
+      slot.addEventListener('pointerdown', (event) => { packBagPointer = event.pointerType || 'mouse'; });
       // Austin 2026-11-03: right-click (Ctrl+click on a Mac) on a bag's own slot, or the Menu key or
       // Shift+F10 with it focused, opens its Options: the menu its tray's "..." opens (Rename, Give,
       // auctions, Drop and its description), in either skin. A left click still opens the bag, a drag
@@ -6955,6 +6960,20 @@ let packBagMenuEchoUntil = 0;
 let packMenuEchoUntil = 0;
 /** The click a Mac sends after a Ctrl+click opened a bag's Options or a stack's menu (it is not a click on it). */
 let packMenuSwallowClickUntil = 0;
+/** #825: the pointer of the last press on a bag ('mouse', 'touch' or 'pen'): WebKit's click after a tap says 'mouse'. */
+let packBagPointer = 'mouse';
+
+/**
+ * #825: whether a click or tap on the bag `key`'s opener strip opens its Options. A mouse click does, and
+ * so does any tap in Classic (its strip is a drawn tab under the box, PackSlot.as 119-170). A Modern tap
+ * does only on the open bag, or on the bag whose menu is up (to close it); on a closed bag it opens the bag.
+ */
+function packStripOpensMenu(key, event) {
+  const pointer = event?.detail === 0 ? 'keys' : packBagPointer;
+  if (pointer !== 'touch' && pointer !== 'pen') return true;
+  if (document.documentElement.dataset.ui === 'classic') return true;
+  return features.query('packOpenBag') === key || (isPackPopoverOpen() && packSelectedBag === key);
+}
 
 /**
  * A bag slot's Options (its right-click, the Menu key or Shift+F10): the same pack popover the open
