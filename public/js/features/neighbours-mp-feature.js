@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5568b
 import { getPlot, tickGarden } from '../garden.js?v=b482214b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=9380d91a';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=7f6ee1e9';
+import { butlerApi } from './butler-feature.js?v=6bdfb7be';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=e48a466d';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=1f0297e3';
@@ -183,9 +183,9 @@ import {
   forgetInside,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=a4e25ddb';
+} from '../neighbours-mp.js?v=675237a2';
 import { itemZ } from '../item-bands.js?v=ec366be3';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=5d46d4be';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=54ab7a78';
 import { takeDragged } from '../drag-stack.js?v=3d633d10';
 import { worldPoint } from './world-drop-feature.js?v=42dab115';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=7940abfd';

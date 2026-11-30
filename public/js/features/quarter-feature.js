@@ -29,6 +29,8 @@
  * line); window.groddleQuarter { claim(lot), release(), refresh(), state } on a local host.
  * Solo demo: ?autostart=1&questoffer=off&streetdemo=GQRMM1100BLOCK1 (or GQRME1100BLOCK1, Mien
  * Evoke Quarter; &quarterlot=1135 claims that lot for you first).
+ * Returning holder (solo): &homesteaderdemo=1 with a home (&homedemo=interior): a lot held from before, then
+ * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=f6a8ed75';
@@ -38,12 +40,13 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=8e1753c2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=7f6ee1e9';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=e48a466d';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=bf49342d';
 import { homeStreetLayout } from '../home-cultivation.js?v=5568b5eb';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=47277aae';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -71,6 +74,8 @@ import {
   isApartmentStreet,
   liftFloorNote,
   isQuarterTsid,
+  quarterOfStreet,
+  QUARTERS,
   judgeClaim,
   lotName,
   lotOf,
@@ -162,6 +167,7 @@ let pending = '';
 /** The block a claim or give-up was sent from, for naming the lot in the answer. */
 let pendingStreet = '';
 let qaExposed = false;
+let homesteaderDemoDone = false;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer' && typeof document !== 'undefined';
 
@@ -448,6 +454,8 @@ async function refresh(engine, { force = false } = {}) {
       const mineRow = normalizeHeld(answer?.mine);
       held = mineRow?.lot || 0;
       heldStreet = mineRow?.street || '';
+      // A lot claimed before Homesteader came back (the site's word that it is held).
+      if (held && heldStreet) settleHomestead(engine, heldStreet);
       draw(engine);
     } catch (err) {
       console.warn('[quarter]', err?.message || err);
@@ -486,6 +494,7 @@ function ensureOnline(engine) {
       const name = lotName(lot, street);
       const T = quarterTextFor(street);
       tell(engine, msg.t === 'quarter_released' ? T.released(name) : T.claimed(name));
+      if (msg.t === 'quarter_claimed') settleHomestead(engine, street);
       refresh(engine, { force: true });
     } else {
       tell(engine, msg?.text || refusalText(msg?.why, street));
@@ -554,6 +563,20 @@ function claimWhy(engine, lot) {
   return judgeClaim({ lots, me: myId(engine), lot, mine, street: engine.street?.tsid, hasHome: home.owned === true, all: blockLotNumbers(engine.street) });
 }
 
+/**
+ * Homesteader (achievements/homesteader.js, "Took the big plunge and purchased first home"; the
+ * purchase granted it outside the surviving files) on a character's first claim, solo at once and
+ * online when the server says the claim settled (or the site says a lot is held). With it, once, the
+ * trophy case and cabinet that place's houses came with (G683, js/old-house-storage.js).
+ */
+function settleHomestead(engine, street) {
+  if (engine.homeContext?.()?.owned !== true || !engine.grantAchievement?.(HOMESTEADER)) return false;
+  const given = engine.query?.('homeFurnish', quarterOfStreet(street)?.id || '', engine) || [];
+  if (given.length) engine.pushActivity?.(furnishedText(given));
+  engine.save?.();
+  return true;
+}
+
 function claim(engine, lot) {
   const why = claimWhy(engine, lot);
   if (why) return tell(engine, refusalText(why, engine.street?.tsid));
@@ -564,7 +587,9 @@ function claim(engine, lot) {
     lots = soloLots(engine);
     engine.save?.();
     draw(engine);
-    return tell(engine, quarterTextFor(street).claimed(lotName(lot, street)));
+    tell(engine, quarterTextFor(street).claimed(lotName(lot, street)));
+    settleHomestead(engine, street);
+    return true;
   }
   if (!ensureOnline(engine)) return tell(engine, QUARTER_TEXT.off);
   if (pending) return tell(engine, QUARTER_TEXT.busy);
@@ -817,6 +842,14 @@ export const quarterFeature = {
       ensureOnline(engine);
       refreshTowerFloors(engine);
     }
+    // QA (solo): &homesteaderdemo=1 plays a returning lot holder's first visit after Homesteader came
+    // back: a lot (1105 Marylpole Mount Quarter) held from before, then the badge and the furnishings.
+    if (!multiplayer(engine) && !homesteaderDemoDone && engine.param?.('homesteaderdemo') && engine.homeContext?.()?.owned === true) {
+      homesteaderDemoDone = true;
+      if (!slice.lot) slice = { street: QUARTERS[0].blocks[0].tsid, lot: blockLots(QUARTERS[0].blocks[0])[0] };
+    }
+    // Solo: a lot claimed before Homesteader came back.
+    if (!multiplayer(engine) && slice.lot && slice.street) settleHomestead(engine, slice.street);
     if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
     // QA: &quarterlot=<lot> claims that lot (solo) before the block is drawn.
     const want = Number(engine.param?.('quarterlot'));

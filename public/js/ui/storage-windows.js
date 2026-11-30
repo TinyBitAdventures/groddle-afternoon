@@ -139,6 +139,21 @@ const CSS = `
   .hst-listwin header small { order: 0; flex: 1 1 auto; flex-basis: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
   .hst-listwin .hst-foot { padding-top: var(--sp-2); padding-bottom: var(--sp-3); }
 }
+.hst-case { flex-direction: column; align-items: stretch; }
+.hst-case h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.hst-case .hst-art img { max-height: 64px; }
+.hst-case-show { display: grid; grid-template-columns: repeat(var(--cols), 70px); gap: 4px; padding: 6px 18px 14px; justify-content: center; }
+.hst-case-show .hst-slot { width: 70px; height: 72px; }
+.hst-case-show .hst-slot img { width: 56px; height: 56px; }
+.hst-case-private { display: grid; grid-template-columns: repeat(7, 50px); column-gap: 4px; row-gap: 18px; padding: 6px 18px 12px; max-height: calc(3 * 52px + 2 * 18px + 18px); overflow-y: auto; justify-content: center; }
+.hst-case-private .hst-slot { cursor: pointer; }
+.hst-case-empty { margin: 0; padding: var(--sp-3) var(--sp-5); color: var(--text-muted); font-weight: 700; }
+@media (max-width: 480px) {
+  .hst-case-show { grid-template-columns: repeat(auto-fill, 56px); }
+  .hst-case-show .hst-slot { width: 56px; height: 60px; }
+  .hst-case-show .hst-slot img { width: 44px; height: 44px; }
+  .hst-case-private { grid-template-columns: repeat(auto-fill, 50px); }
+}
 :root[data-ui="classic"] .hst-win { background: var(--c-navy-30); color: var(--c-grey-94); border-color: var(--c-navy-20); border-radius: 20px; }
 :root[data-ui="classic"] .hst-win header { background: var(--c-navy-34b); border-bottom-color: var(--c-navy-20); }
 :root[data-ui="classic"] .hst-win header small, :root[data-ui="classic"] .hst-foot .hst-note, :root[data-ui="classic"] .hst-dialog .hst-sub,
@@ -146,6 +161,7 @@ const CSS = `
 :root[data-ui="classic"] .hst-slot { background: var(--c-navy-34b); }
 :root[data-ui="classic"] .hst-slot.is-full { background: color-mix(in srgb, var(--c-navy-34b) 80%, var(--c-grey-94)); }
 :root[data-ui="classic"] .hst-pick, :root[data-ui="classic"] .hst-list button { background: var(--c-navy-34b); color: var(--c-grey-94); }
+:root[data-ui="classic"] .hst-case h3, :root[data-ui="classic"] .hst-case-empty { color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-read li { background: var(--c-navy-34b); color: var(--c-grey-94); }
 :root[data-ui="classic"] .hst-read .hst-who, :root[data-ui="classic"] .hst-read li.hst-last { color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-read li.hst-last { background: transparent; }
@@ -173,7 +189,7 @@ function ensureCss() {
 
 let open = null; // the one storage window open now: { kind, root, close }
 
-/** The storage window open now ('cabinet' | 'price' | 'store' | 'count' | 'pick' | 'list'), or ''. */
+/** The storage window open now ('cabinet' | 'trophycase' | 'price' | 'store' | 'count' | 'pick' | 'list'), or ''. */
 export function storageWindowKind() {
   return open?.kind || '';
 }
@@ -491,6 +507,116 @@ export function openCabinetWindow(opts) {
   h.note = note;
   h.update(opts.slots);
   setTimeout(() => grid.querySelector('.hst-slot')?.focus({ preventScroll: true }), 0);
+  return h;
+}
+
+/**
+ * G683: a 2011 trophy case (glitch-client TrophyCaseDialog.as): the trophies on show, cols display
+ * slots of 70 x 72 (display_size), and the Private Trophy Storage under them (7 a row, private_size 50
+ * x 52), Done under both. A stored trophy's click (or a drag onto a display slot) puts it on show; a
+ * shown one's click (or a drag down to storage) takes it down; a drag between display slots moves it.
+ *   display: [cls | null]   stored: [{ classTsid, count }]   item(cls) -> { label, icon }
+ *   put(cls, slot|null), take(slot), move(from, to): each answers { ok, msg? }
+ */
+export function openTrophyCaseWindow(opts) {
+  const { title, art = '', item, text = {}, put, take, move, onClose } = opts;
+  const h = frame('trophycase', title, '', { dialog: false, onClose });
+  const body = el('div', { class: 'hst-body hst-case' });
+  if (art) {
+    const a = el('div', { class: 'hst-art' });
+    a.append(el('img', { src: art, alt: '' }));
+    body.append(a);
+  }
+  body.append(el('h3', {}, text.onShow || 'On show'));
+  const show = el('div', { class: 'hst-case-show', role: 'grid', 'aria-label': text.onShow || 'On show', 'data-hst-case-show': '' });
+  body.append(show);
+  body.append(el('h3', {}, text.privateTitle || 'Private Trophy Storage'));
+  const priv = el('div', { class: 'hst-case-private', role: 'grid', 'aria-label': text.privateTitle || 'Private Trophy Storage', 'data-hst-case-private': '' });
+  body.append(priv);
+  const empty = el('p', { class: 'hst-case-empty', hidden: true }, text.noTrophies || '');
+  body.append(empty);
+  h.root.append(body);
+  const foot = el('div', { class: 'hst-foot' });
+  const note = noteLine(foot);
+  const done = el('button', { type: 'button', class: 'hst-btn', 'data-hst-done': '' }, text.done || 'Done');
+  done.addEventListener('click', () => h.close());
+  foot.append(done);
+  h.root.append(foot);
+
+  let display = [];
+  let stored = [];
+  const answer = (res) => {
+    if (res && res.ok === false && res.msg) note(res.msg, true);
+    return res;
+  };
+
+  function slotButton(cls, attrs, count = 0) {
+    const meta = cls ? item(cls) : null;
+    const b = el('button', { type: 'button', class: `hst-slot${cls ? ' is-full' : ''}`, role: 'gridcell', draggable: cls ? 'true' : 'false', ...attrs,
+      'aria-label': cls ? `${meta.label}${count > 1 ? ` × ${count}` : ''}` : 'Empty slot' });
+    if (cls) {
+      b.title = meta.label;
+      b.dataset.cls = cls;
+      if (meta.icon) b.append(el('img', { src: meta.icon, alt: '' }));
+      if (count > 1) b.append(el('b', {}, String(count)));
+    }
+    return b;
+  }
+
+  function draw() {
+    show.style.setProperty('--cols', String(display.length || 5));
+    show.replaceChildren(...display.map((cls, i) => slotButton(cls, { 'data-hst-case-slot': String(i) })));
+    priv.replaceChildren(...stored.map((s) => slotButton(s.classTsid, { 'data-hst-case-stored': s.classTsid }, s.count)));
+    empty.hidden = stored.length > 0;
+    priv.hidden = stored.length === 0;
+  }
+
+  show.addEventListener('click', (e) => {
+    const b = e.target?.closest?.('[data-hst-case-slot]');
+    if (!b || !b.dataset.cls) return;
+    answer(take(Number(b.dataset.hstCaseSlot)));
+  });
+  priv.addEventListener('click', (e) => {
+    const b = e.target?.closest?.('[data-hst-case-stored]');
+    if (b) answer(put(b.dataset.hstCaseStored, null));
+  });
+  // The drags (TrophyCaseDialog.as onDragEnd: display to display, private to display, display to private).
+  const DRAG = 'application/x-groddle-trophy';
+  body.addEventListener('dragstart', (e) => {
+    const b = e.target?.closest?.('[data-hst-case-slot], [data-hst-case-stored]');
+    if (!b?.dataset.cls) return;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData(DRAG, b.dataset.hstCaseSlot != null ? `slot:${b.dataset.hstCaseSlot}` : `stored:${b.dataset.cls}`);
+  });
+  body.addEventListener('dragover', (e) => {
+    if (![...(e.dataTransfer?.types || [])].includes(DRAG)) return;
+    if (e.target?.closest?.('[data-hst-case-slot], [data-hst-case-private], .hst-case-empty')) e.preventDefault();
+  });
+  body.addEventListener('drop', (e) => {
+    const from = e.dataTransfer?.getData(DRAG) || '';
+    if (!from) return;
+    e.preventDefault();
+    const slotB = e.target?.closest?.('[data-hst-case-slot]');
+    if (slotB) {
+      const to = Number(slotB.dataset.hstCaseSlot);
+      if (from.startsWith('slot:')) answer(move(Number(from.slice(5)), to));
+      else answer(put(from.slice(7), to));
+    } else if (from.startsWith('slot:') && e.target?.closest?.('[data-hst-case-private], .hst-case-empty')) {
+      answer(take(Number(from.slice(5))));
+    }
+  });
+
+  h.update = (next = {}, words = '', bad = false) => {
+    display = Array.isArray(next.display) ? next.display : display;
+    stored = Array.isArray(next.stored) ? next.stored : stored;
+    draw();
+    note(words, bad);
+  };
+  h.note = note;
+  h.put = (cls, slot = null) => answer(put(cls, slot));
+  h.take = (slot) => answer(take(slot));
+  h.update({ display: opts.display, stored: opts.stored });
+  setTimeout(() => (priv.querySelector('.hst-slot') || show.querySelector('.hst-slot'))?.focus({ preventScroll: true }), 0);
   return h;
 }
 
