@@ -240,8 +240,8 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
 import { projectApi } from './street-jobs-feature.js?v=9f4379a4';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState } from '../home-tower.js?v=7940abfd';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e1d4732b';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=bbc76c13';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=cc82eeeb';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=9a65ac49';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=0f692264';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
@@ -994,6 +994,9 @@ const HOME_OUTSIDE_BOARD = 0x221a14;
  * floors), not the page's sky blue; the ground floor's yard keeps its sky.
  */
 export const HOME_OUTSIDE_SKY = `#${HOME_OUTSIDE_FILL.toString(16).padStart(6, '0')}`;
+/** #826: the plain dark ceiling over a Tower's top floor (the attic's darkest boards), and how far up it runs. */
+export const TOWER_CAP_FILL = 0x211b15;
+const TOWER_CAP_REACH = 2000;
 
 /**
  * #762: the decor of the house floor over `state` (`fs` the floors, `ground` the ground floor's decor),
@@ -1014,11 +1017,30 @@ export function floorAboveIndex(fs, ground, state) {
   return floorDecor(fs, ground, index + 1) ? index + 1 : 0;
 }
 
+/**
+ * #826: the index of the Tower floor drawn over Tower floor `floor` (`tower` the Tower's state), or -1
+ * when none is: the top floor, and the floor under construction and the one under it, which stay
+ * under a plain dark ceiling until the new floor is built (Austin's ruling, 2026-11-30). PURE.
+ */
+export function towerFloorAboveIndex(tower, floor) {
+  const built = Math.floor(Number(tower?.floors) || 0);
+  if (!tower?.built || !Number.isInteger(floor) || floor < 0) return -1;
+  return floor + 1 < built ? floor + 1 : -1;
+}
+
 /** The room drawRoomShell draws for `opts` (its pieces and bounds). */
 function shellRoom(opts = {}) {
   // BUILDER: a swatch preview draws the room as it would look (HandOfDecorator startPreviewingSwatch).
   // #762: the attic only over the top floor (floorAbove, by the floor shown: a preview is a copy of it).
-  return roomPieces(opts.preview || decor, { floorY: INTERIOR.floorY, construction: Boolean(opts.construction), leftOpen: Boolean(opts.yard), above: floorAbove(floors, houseDecor, decor) });
+  // #826: a Tower floor's scene names the floor over it (`towerAbove`: its decor, or null under the dark ceiling).
+  const tower = opts.towerAbove !== undefined;
+  return roomPieces(opts.preview || decor, {
+    floorY: INTERIOR.floorY,
+    construction: Boolean(opts.construction),
+    leftOpen: Boolean(opts.yard),
+    above: tower ? opts.towerAbove?.state || null : floorAbove(floors, houseDecor, decor),
+    cap: tower && !opts.towerAbove,
+  });
 }
 
 /** The textures of the room's pieces for `opts`, asked for (so they start loading). */
@@ -1065,6 +1087,14 @@ function drawRoomShell(engine, container, opts = {}) {
     for (let x = x0; x < x1; x += 46) outside.rect(x, top, 4, bottom - top).fill(HOME_OUTSIDE_BOARD);
   }
   outside.rect(0, room.bottom, width, 200).fill(0x3b2a1e);
+  // #826, ours (Austin's ruling): over a Tower's top floor (and a floor going up) a plain dark ceiling, never the sky,
+  // as far up as a camera can look. Glitch's Tower location ended at the top frame (tower.js attic_h 0).
+  if (room.cap) {
+    const capTop = Math.min(top, room.cap.bottom - TOWER_CAP_REACH);
+    outside.rect(-OUTSIDE_W, capTop, OUTSIDE_W, top - capTop).fill(HOME_OUTSIDE_FILL);
+    outside.rect(width, capTop, OUTSIDE_W, top - capTop).fill(HOME_OUTSIDE_FILL);
+    outside.rect(room.cap.x, capTop, room.cap.w, room.cap.bottom - capTop).fill(TOWER_CAP_FILL);
+  }
   container.addChild(outside);
   const hires = wantsHiresPieces(engine);
   // #508: a room with a clip box (the Tower's floors) draws its pieces inside it, never over the
@@ -1307,14 +1337,17 @@ function interiorBackground(engine, opts = {}) {
   root.addChild(house);
   root.room = drawRoomShell(engine, shell, opts);
   // #808: what stands on the floor above, over its shell (upstairsLayer); the camera may rise to see it.
-  const upstairs = opts.upstairs ? upstairsLayer(engine, root.room, opts.upstairs) : null;
+  // #826: on a Tower floor, the floor above's furniture and elevator (towerUpstairsLayer).
+  const upstairs = opts.towerAbove ? towerUpstairsLayer(engine, root.room, opts.towerAbove) : opts.upstairs ? upstairsLayer(engine, root.room, opts.upstairs) : null;
   if (upstairs) {
     house.addChildAt(upstairs, house.children.indexOf(shell) + 1);
     root.upstairs = upstairs;
     root.cameraTopReach = Math.max(0, -Math.floor(root.room.top));
   }
   // QA: the floor drawn over this one and how many things stand on it ('' when none).
-  if (opts.upstairs && typeof engine.setData === 'function') engine.setData('homeUpstairs', upstairs ? `${upstairs.upstairsFloor}:${upstairs.children.length}` : '');
+  if ((opts.upstairs || opts.towerAbove !== undefined) && typeof engine.setData === 'function') engine.setData('homeUpstairs', upstairs ? `${opts.towerAbove ? 'tower' : ''}${upstairs.upstairsFloor}:${upstairs.children.length}` : '');
+  // #826: QA, the plain dark ceiling over a Tower's top floor.
+  if (opts.towerAbove !== undefined && typeof engine.setData === 'function') engine.setData('homeTowerCap', root.room.cap ? '1' : '0');
   root.shell = shell;
   root.marks = marks;
   root.house = house;
@@ -1370,6 +1403,23 @@ function upstairsLayer(engine, room, kind = 'own') {
   layer.eventMode = 'none';
   layer.interactiveChildren = false;
   layer.upstairsFloor = index;
+  return layer;
+}
+
+/**
+ * #826: from a Tower floor, what stands on the built floor over it (`above`: { index, state, kind }),
+ * one storey up, as upstairsLayer does for a house (#808): its furniture, its elevator and, at your
+ * own Tower (`kind` 'own'), the stacks and machines the save keeps there. Never a target.
+ */
+function towerUpstairsLayer(engine, room, above) {
+  if (!above?.state || !Number.isFinite(room?.pitch) || !Number.isInteger(above.index)) return null;
+  const own = above.kind === 'own';
+  const layer = floorShotContainer(engine, { floorDecor: above.state, x0: 0, towerFloor: above.index, dropTsid: own ? towerDropTsid(above.index) : '', shell: false, kept: own });
+  layer.y = -room.pitch;
+  layer.label = 'home-upstairs';
+  layer.eventMode = 'none';
+  layer.interactiveChildren = false;
+  layer.upstairsFloor = above.index;
   return layer;
 }
 
@@ -8806,6 +8856,18 @@ function visitorFloors(seed, ground) {
   return fs;
 }
 
+/** MPVISIT: a floor of the owner's Tower as their save keeps it (the starting textures for a floor never decorated). */
+function visitorTowerFloorDecor(v, floor) {
+  return v.towerDecor[floor] || createHomeDecorState({
+    wall: TOWER_CONFIG.START_TEXTURE_WALL,
+    floor: TOWER_CONFIG.START_TEXTURE_FLOOR,
+    ceiling: TOWER_CONFIG.START_TEXTURE_CEILING,
+    wallSegments: TOWER_GEO.wallSegments,
+    layout: 'tower',
+    starterKit: true,
+  });
+}
+
 /** G328: the homes slice a visitor is shown, normalized as restore() does (no rock; MPVISIT: the Tower and its floors). */
 export function visitorHomeState(view = {}) {
   const slice = view?.homes && typeof view.homes === 'object' ? view.homes : {};
@@ -9034,16 +9096,12 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
     const construction = v.tower.built && v.tower.expanding && asked === v.tower.floors;
     const floor = construction ? v.tower.floors : Math.max(0, Math.min(Math.max(0, v.tower.floors - 1), asked));
     return withOwnersHome(v, () => {
-      decor = construction ? constructionDecor() : v.towerDecor[floor] || createHomeDecorState({
-        wall: TOWER_CONFIG.START_TEXTURE_WALL,
-        floor: TOWER_CONFIG.START_TEXTURE_FLOOR,
-        ceiling: TOWER_CONFIG.START_TEXTURE_CEILING,
-        wallSegments: TOWER_GEO.wallSegments,
-        layout: 'tower',
-        starterKit: true,
-      });
+      decor = construction ? constructionDecor() : visitorTowerFloorDecor(v, floor);
       const floorDecorNow = decor;
-      const background = interiorBackground(shim, construction ? { construction } : {});
+      // #826: the owner's built floor over this one, or a plain dark ceiling over the top floor.
+      const aboveIndex = towerFloorAboveIndex(v.tower, floor);
+      const towerAbove = aboveIndex >= 0 ? { index: aboveIndex, state: visitorTowerFloorDecor(v, aboveIndex), kind: 'visit' } : null;
+      const background = interiorBackground(shim, construction ? { construction, towerAbove } : { towerAbove });
       const width = interiorWidth(floorDecorNow);
       const furniture = renderOrder(floorDecorNow).map((item) => ({ ...item }));
       return {
@@ -9234,7 +9292,10 @@ export function settleHomeStreetSave(engine, lines) {
 function towerFloorScene(engine, floor) {
   const construction = towerApi.isConstructionFloor(floor);
   decor = construction ? constructionDecor() : towerFloorDecor(floor);
-  const background = interiorBackground(engine, { construction });
+  // #826: the built floor over this one, or a plain dark ceiling over the top floor.
+  const aboveIndex = towerFloorAboveIndex(towerApi.state(), floor);
+  const towerAbove = aboveIndex >= 0 ? { index: aboveIndex, state: towerShotDecor(aboveIndex), kind: 'own' } : null;
+  const background = interiorBackground(engine, { construction, towerAbove });
   const width = interiorWidth(decor);
   const via = towerApi.takeFloorArrival();
   return {
