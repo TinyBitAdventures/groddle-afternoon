@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=77db05ac';
 import { phoneGroundWorldHeight, reachableFloorY, sceneBottomLine } from '../public/js/location-view.js?v=c308420d';
-import { cameraWorldHeightForGround, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=0b7c1646';
+import { cameraWorldHeightForGround, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=fb03196e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PACK = 132;

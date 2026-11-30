@@ -306,13 +306,15 @@ export const GLITCH_VIEW_H = 600;
 /**
  * Report #808 (ours): while the avatar is in the air on a floor with a floor above, the camera's vertical
  * target as Glitch's taller view framed it (the feet `anchor` of GLITCH_VIEW_H under the view's top), but
- * never with the feet lower on the screen than `feetMax` (world px from the view's top: over the pack row,
- * MIN_GROUND_CLEARANCE kept) and never lower than the usual `target` would look. PURE.
+ * never with the feet lower on the screen than `feetMax` (world px from the view's top: over the pack row)
+ * and never lower than the usual `target` would look. `topCover` (world px) is how much of the canvas's
+ * top the HUD covers (Modern's top bar and the home's button row stand over the canvas; Glitch drew its
+ * view below its header): the view Glitch framed starts under it. PURE.
  */
-export function upperFloorLeadY({ playerY, target, anchor = 0.75, feetMax = 368, topLimit = 0 } = {}) {
+export function upperFloorLeadY({ playerY, target, anchor = 0.75, feetMax = 368, topLimit = 0, topCover = 0 } = {}) {
   const y = finite(playerY);
   const usual = finite(target, y);
-  const glitch = y - clamp(finite(anchor, 0.75), 0, 1) * GLITCH_VIEW_H;
+  const glitch = y - clamp(finite(anchor, 0.75), 0, 1) * GLITCH_VIEW_H - Math.max(0, finite(topCover));
   const keepFeet = y - Math.max(1, finite(feetMax, 368));
   const lead = Math.max(glitch, keepFeet);
   return Math.max(-Math.max(0, finite(topLimit)), Math.min(usual, lead));

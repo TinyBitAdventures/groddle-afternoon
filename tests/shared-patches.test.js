@@ -33,10 +33,10 @@ import {
   sharedPatchesOn,
   soilRolls,
   stripSharedPlots,
-} from '../public/js/shared-patches.js?v=7a69db13';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=7aa50c76';
-import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=9df15bce';
-import { FEATURES } from '../public/js/features/index.js?v=a22f635b';
+} from '../public/js/shared-patches.js?v=1862e1af';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=e7ad248a';
+import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=aaba94e2';
+import { FEATURES } from '../public/js/features/index.js?v=5c7630e1';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4a0c3b0d';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

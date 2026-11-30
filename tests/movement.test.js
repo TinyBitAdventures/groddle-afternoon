@@ -25,7 +25,7 @@ import {
   yCamOffsetAnchor,
   cameraBottomSlack,
   cameraWorldHeightForGround,
-} from '../public/js/movement.js?v=0b7c1646';
+} from '../public/js/movement.js?v=fb03196e';
 import { streetHeight, platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { MIN_VP_H, MAX_VP_H, VIEW_CEIL_H, VIEW_FLOOR_H, locationViewHeightFor } from '../public/js/location-view.js?v=c308420d';
 
