@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=226d259c';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { readHomeStreet } from '../neighbours-mp.js?v=515a9f5b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=5070967e';
+import { giveCarriedNote } from './street-furniture-feature.js?v=23e91d4d';
 
 export const GREETERS_FEATURE_ID = 'greeters';
 

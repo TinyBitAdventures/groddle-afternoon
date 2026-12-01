@@ -30,8 +30,8 @@ import {
   measuredTreeSpots,
 } from '../public/js/street-ecology.js?v=f15a4db3';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=adf2ba15';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=9304a078';
+import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=6ad38d92';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=c11b879b';
 import { createPlot } from '../public/js/patches.js?v=d2a50c0d';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

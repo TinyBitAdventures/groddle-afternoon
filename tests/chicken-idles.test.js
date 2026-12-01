@@ -22,7 +22,7 @@ import {
   chickenWaitPose,
 } from '../public/js/chicken-idles.js?v=eef0279b';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
-import { packedCell, packedDurationMs, packedFrameAt, packedRect } from '../public/js/packed-sheets.js?v=10eb43f2';
+import { packedCell, packedDurationMs, packedFrameAt, packedRect } from '../public/js/packed-sheets.js?v=1c513e3d';
 import { CHICKEN_PAUSE, chickenPlan, chickenSeed, chickenWalkAt } from '../public/js/street-creatures.js?v=343136f5';
 import { yardPlan, yardWanderAt, followYardPath } from '../public/js/yard-wander.js?v=fc2bd006';
 import { imageSize } from '../tools/image-size.mjs';

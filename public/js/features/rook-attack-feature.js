@@ -127,7 +127,7 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=ac13fd9f';
 import { migrateClassValue } from '../tools.js?v=e147c237';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=dc3981d9';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=a2d5880d';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';

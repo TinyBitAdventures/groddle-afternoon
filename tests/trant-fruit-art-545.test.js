@@ -14,9 +14,9 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { TRANT_META, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { trantLook } from '../public/js/trant-looks.js?v=92e2d99c';
-import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=9304a078';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=c1bcff21';
+import { trantLook } from '../public/js/trant-looks.js?v=77ebf2ca';
+import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=c11b879b';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bec7423d';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
