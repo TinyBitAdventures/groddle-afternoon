@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4708,
+  "commits": 4711,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Selling an apartment can't lose what is in it"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Bags keep their contents and names through a Moving Box"
+   },
    {
     "date": "2026-12-01",
     "kind": "improve",
@@ -2896,6 +2906,6 @@
    }
   ]
  },
- "tests": 1705,
+ "tests": 1707,
  "generatedAt": "2026-12-01"
 }
