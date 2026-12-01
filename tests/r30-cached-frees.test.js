@@ -47,6 +47,7 @@ const ALLOW = {
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],
   'js/weather-view.js': [3, 'the weather atlas, puff and glow ramp: canvases it painted itself (drawAtlas, drawPuff, drawRamp)'],
+  'game.js': [2, "the scene edge mirror's RenderTexture (#875 buildSceneEdgeMirror, dropSceneMirror), made for the strip"],
   'js/street-render.js': [12, 'tiles, recolour copies, edge fades and bakes: canvases and render textures it made'],
 };
 

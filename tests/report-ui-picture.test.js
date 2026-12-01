@@ -69,7 +69,7 @@ describe('the picture with the game UI', () => {
     assert.doesNotMatch(f, /^import .*modern-screenshot/m);
     // The canvas comes from the stage (render then extract), not the WebGL buffer.
     assert.match(f, /engine\?\.snapshotCanvas\?\.\(\{ width: cssW \}\)/);
-    assert.match(read('public/game.js'), /snapshotCanvas\(\{ width = VIEW_W \} = \{\}\) \{[\s\S]*?return stageCanvas\(VIEW_W, VIEW_H, resolution\);/);
+    assert.match(read('public/game.js'), /snapshotCanvas\(\{ width = VIEW_W \} = \{\}\) \{[\s\S]*?const canvas = stageCanvas\(VIEW_W, VIEW_H, resolution\);[\s\S]*?return canvas;/);
   });
 
   it('lets the player choose the world only, and opens over other windows', () => {

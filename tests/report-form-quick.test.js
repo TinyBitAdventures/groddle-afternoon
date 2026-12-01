@@ -131,7 +131,8 @@ describe('the picture with the UI is quick and never blank (tickets 30, 32)', ()
   it('draws the canvas in as a JPEG, caps WebKit\'s redraws and short-waits closed windows\' images', () => {
     const f = read('public/js/features/bug-report-feature.js');
     const fn = f.slice(f.indexOf('export async function capturePictureWithUi('), f.indexOf('const STYLE = `'));
-    assert.match(fn, /world\.toDataURL\('image\/jpeg', 0\.92\)/);
+    // #875: over the screen's clear colour (filledCanvas), or a transparent strip turns black in the JPEG.
+    assert.match(fn, /filledCanvas\(world, doc\)\.toDataURL\('image\/jpeg', 0\.92\)/);
     assert.match(fn, /filter: \(node\) => !leftOut\(node\)/);
     // #496: redrawCount keeps WebKit's cap (REDRAWS) and draws at least MIN_REDRAWS more in every engine.
     assert.match(fn, /context\.drawImageCount = redrawCount\(context\.drawImageCount\)/);

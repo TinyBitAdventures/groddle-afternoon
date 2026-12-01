@@ -28,7 +28,7 @@ describe('#380b report pictures keep clipped layers', () => {
     assert.match(read, /rt\?\.destroy\(true\);/);
   });
   it('the report picture and the view snapshot both draw through it', () => {
-    assert.match(game, /return stageCanvas\(VIEW_W, VIEW_H, resolution\);/);
+    assert.match(game, /const canvas = stageCanvas\(VIEW_W, VIEW_H, resolution\);/);
     assert.match(game, /const shot = \(w, h\) => stageCanvas\(w, h, resolution\);/);
     assert.doesNotMatch(game, /extract\.canvas\(\{ target: app\.stage/);
   });
