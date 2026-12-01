@@ -18,7 +18,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { GAP, boxesOverlap, phoneRegions } from '../public/js/ui/phone-layout.js?v=3082f64a';
+import { GAP, boxesOverlap, phoneRegions } from '../public/js/ui/phone-layout.js?v=f245d279';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -35,9 +35,9 @@ describe('#743 the phone layout docks the Furniture Store and Make, clear of the
     assert.ok(r.sheet.bottom <= tray.top - GAP, `sheet ends at ${r.sheet.bottom}, the tray starts at ${tray.top}`);
     assert.ok(r.sheet.top >= r.homes.bottom + GAP, `sheet starts at ${r.sheet.top}, the banner's row ends at ${r.homes.bottom}`);
     assert.equal(boxesOverlap(r.sheet, r.homes), false);
-    // Without the builder the sheet keeps its old place (down to the floor).
+    // Without the builder the sheet runs to the home bar (FULL SHEETS, Austin's iPhone 2026-12-01).
     const plain = phoneRegions({ ...at, sheet: 'half' });
-    assert.equal(plain.sheet.bottom, 812 - 34 - GAP);
+    assert.equal(plain.sheet.bottom, 812 - 34);
   });
 
   it('sideways the column keeps its height (the tray steps aside instead: the pack row\'s reach rule)', () => {

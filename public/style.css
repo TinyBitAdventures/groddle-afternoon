@@ -11430,14 +11430,6 @@ html:not(.stage-pinned) #game-root[data-stage-sky-fill]::before {
   /* 0, first in the root: over the canvas (not positioned), under every positioned piece after it. */
   z-index: 0;
 }
-/* STREET BAND (#654, Austin's ruling 2026-11-25): upright on the phone layout the canvas stands between
-   the top bar and the controls (game.js activeStageFrame, js/ui/phone-layout.js streetBandOf), as
-   Glitch's viewport stood under its header and over its pack. The room under it, where the stick, Act,
-   Jump and the pack row stand, is the dark band (G880), not more sky: the root's own background, so
-   it stands under every HUD piece. */
-html:not(.stage-pinned) #game-root[data-stage-framed] {
-  background-image: linear-gradient(to top, var(--c-grey-29) var(--stage-foot, 0px), transparent var(--stage-foot, 0px));
-}
 /* The band's colour follows the scene's top edge as the camera moves (game.js sampleStageSkyEdge): a soft change, not a flick. */
 html:not(.stage-pinned) #game-root[data-stage-sky-fill] { transition: background-color 0.4s ease; }
 /* Over a light sky the caption's white letters need a darker halo than the street's own art gives them. */
@@ -16440,6 +16432,19 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"][data-phone-pin="off"] #game-root #quest-pins { visibility: hidden; }
 /* A sheet or an open bag covers the street's floor: the controls and the pinned quest wait. */
 :root.phone-layout[data-ui="modern"]:is([data-phone-sheet="map"], [data-phone-sheet="half"], [data-phone-sheet="bag"]) #game-root :is(.touch-controls, #quest-pins) { visibility: hidden; }
+/* FULL SHEETS (Austin's iPhone 2026-12-01): upright a half sheet runs from under the top bar to the home
+   bar (js/ui/phone-layout.js data-phone-sheet-full), so the pack row steps aside under it too and comes
+   back when it closes. */
+:root.phone-layout[data-ui="modern"][data-phone-sheet-full] #pack-bar { visibility: hidden; }
+/* The Social drawer is a HUD piece (--z-hud) elsewhere; as a full sheet it stands with the other sheets
+   (--z-panel), so a world announcement (the Qurazy banner, --z-overlay) stays under it, as under every panel. */
+:root.phone-layout[data-ui="modern"][data-phone-sheet-full] #game-root #local-chat-dock.is-open { z-index: var(--z-panel); }
+/* Typing in the Social drawer upright: the drawer fills the room above the keyboard (--kbd-top, --kbd-h from
+   the visual viewport, js/touch-controls.js watchPhoneKeyboard; CHAT ABOVE THE KEYBOARD, #5). The sheet's
+   own room (below) is set with !important, so without this the chat box sat under the keyboard. */
+:root.phone-layout.kbd-up[data-ui="modern"][data-phone-sheet-full] #game-root #local-chat-dock.is-open:focus-within {
+  top: var(--kbd-top, var(--pr-sheet-t)) !important; height: var(--kbd-h, var(--pr-sheet-h)) !important; z-index: var(--z-dialog);
+}
 
 /* The sheets: Quests, the side sheets from the Menu, Social and the Menu itself, in the room the
    layout pass gives them (above the pack row upright, a column at the left sideways). */

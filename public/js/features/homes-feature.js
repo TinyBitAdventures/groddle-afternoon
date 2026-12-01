@@ -108,7 +108,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=e147c237';
-import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=c308420d';
+import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=00e0bcb2';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
@@ -250,7 +250,7 @@ import { projectApi } from './street-jobs-feature.js?v=9eec3baa';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e3d5a38c';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=1e343140';
+import { renderHomeLocation } from '../home-shot-render.js?v=6d69cdcd';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=da96f062';

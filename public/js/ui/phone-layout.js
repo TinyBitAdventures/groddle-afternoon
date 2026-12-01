@@ -33,21 +33,25 @@
  *   (style.css), clear of Done and the whole-house button in the middle; the notices keep above it;
  * - pack: the pack row (measured where js/ui/pack-row.js centres it);
  * - sheet: the room one open sheet takes. The Map takes the whole height (sideways the whole
- *   screen, its header floating over it); Quests, Social, the Menu and the other side sheets dock
- *   above the pack row upright and in a column at the left sideways (inside the left safe-area inset,
- *   #738); upright the task windows (Quests, Make, a vendor: TASK_SHEETS) take more of that room than
- *   the others (TASK_SHARE, HALF_SHARE); an open bag's tray is a sheet
- *   too. Only one is open at a time: one that opens closes the others.
+ *   screen, its header floating over it); upright Quests, Make, Social, the Menu and the other side
+ *   sheets take the whole height too (FULL SHEETS, Austin's iPhone 2026-12-01): from under the top bar
+ *   down to the home bar, the stick, Act, Jump and the pack row stepping aside while one is open;
+ *   sideways they stay a column at the left (inside the left safe-area inset, #738); an open bag's
+ *   tray is a sheet too. Only one is open at a time: one that opens closes the others.
  *
- * While a sheet or an open bag covers the bottom of the street, the street fits the room it leaves
- * (engine.setStageDock, generalised from the house picker, G1178), so the avatar stays in view.
+ * While a sideways column or an open bag covers part of the street, the street fits the room it leaves
+ * (engine.setStageDock, generalised from the house picker, G1178), so the avatar stays in view. Upright
+ * the street runs the whole screen under the top bar and the controls (Austin's iPhone 2026-12-01:
+ * the band #654 gave it left a dark strip a third of the screen tall under the street); the camera
+ * keeps the feet over the controls (streetFloorOf, game.js cameraFloorCoverCss).
  *
  * Phones only (html.touch-phone), Modern only: the Classic interface keeps its own phone look, and
  * computers and tablets never mount this. The sheets keep their own buttons, closers and ids (every
  * QA hook keeps working); this module only watches them. A new idea, not Glitch's: Glitch had no
  * phone layout.
  *
- * QA: html.phone-layout, data-phone-sheet (map | half | bag | ""), data-phone-sheet-size ("task" for a task window, TASK_SHEETS), canvas data phoneRegions (the
+ * QA: html.phone-layout, data-phone-sheet (map | half | bag | ""), data-phone-sheet-size ("task" for a task window, TASK_SHEETS),
+ * data-phone-sheet-full (an upright half sheet, the whole height: FULL SHEETS), canvas data phoneRegions (the
  * regions as JSON) and phoneDock.
  */
 
@@ -62,17 +66,10 @@ export const TAP_H = 44;
 /** The gap between regions, and the edge inset. */
 export const GAP = 6;
 export const EDGE = 8;
-/** An upright half sheet takes this share of the room between the caption and the pack row. */
-export const HALF_SHARE = 0.6;
-/**
- * Austin's pick (2026-11-28): upright, a task window takes this share of the same room, so its lists and
- * buttons have space and a strip of street still shows above it. Chat, the Social drawer, the Menu and
- * the side sheets opened from it keep HALF_SHARE.
- */
-export const TASK_SHARE = 0.85;
 /**
  * The task windows (by element id), the one list: Quests, Make, and a vendor's store (the Furniture
- * Store too, which is the vendor panel). mountPhoneLayout reads it for the sheets and the others.
+ * Store too, which is the vendor panel). Upright every sheet takes the whole height now (FULL SHEETS);
+ * the list still marks a task window for QA (data-phone-sheet-size "task").
  */
 export const TASK_SHEETS = Object.freeze(['quest-panel', 'make-panel', 'vendor-panel']);
 /** A sideways column's width, leaving the street at least STREET_MIN_W beside it. */
@@ -121,15 +118,14 @@ const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
  * banner), null when none shows: its slot `homes` is under the caption at the left, the buff strip
  * under it (null in the result when none shows). `snap` the measured box of Camera Mode's Snap button
  * (G1314) while it shows: the notices keep above it (`snap` in the result, null under a sheet).
- * `street` (#654) is the street's band upright, { top, bottom } between the top bar and the controls
- * (streetBandOf), the canvas's room (engine.setStageFrame); null sideways. `tray` the measured box of
+ * `tray` the measured box of
  * Decoration or Cultivation Mode's tray (js/ui/home-builder.js) while it shows: upright a half sheet
  * (the Furniture Store, Make) ends above it and starts under the home's row (Decoration Mode's banner),
  * so the tray's Furniture Store button and the banner's Expand and Un-expand keep their taps (#743).
- * `task` (a half sheet that is a task window, TASK_SHEETS): upright it takes TASK_SHARE of the room,
- * not HALF_SHARE; sideways the column is the same.
+ * Upright a half sheet takes the whole height (FULL SHEETS): from under the top bar (the caption's taps)
+ * to the home bar's safe area, the controls and the pack row covered (null in the result), no dock.
  */
-export function phoneRegions({ width, height, safe = {}, sheet = '', task = false, pack = null, packShown = true, bagTop = NaN, caption = null, captionUnder = null, pin = null, controls = null, buffs = null, homes = null, play = [], snap = null, tray = null } = {}) {
+export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null, packShown = true, bagTop = NaN, caption = null, captionUnder = null, pin = null, controls = null, buffs = null, homes = null, play = [], snap = null, tray = null } = {}) {
   const W = Math.max(0, num(width));
   const H = Math.max(0, num(height));
   const st = Math.max(0, num(safe.t));
@@ -210,21 +206,20 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', task = fals
     }
   }
 
-  // #654 (G1229 follow-up, Austin's ruling 2026-11-25): upright the street stands between the top bar
-  // (the strip and the caption under it) and the controls (the stick, Act, Jump and the pack row), as
-  // Glitch drew its viewport under the header and over the pack (TSMainView.as resizeToStage 1229-1257).
-  // Worked out before a sheet covers the controls, so the street keeps its band while one is open.
-  let streetBand = upright ? streetBandOf({ strip, caption: captionBox, pack: packBox, stick, act, jump, height: H, safeB: sb }) : null;
-
   let sheetBox = null;
   if (kind === 'map') sheetBox = upright ? box(0, strip.bottom + GAP, W, H) : box(0, 0, W, H);
   else if (kind === 'half') {
     if (upright) {
+      // FULL SHEETS (Austin's iPhone 2026-12-01, a player too: "the window to do stuff in (eg Make or
+      // Quests) is now painfully small"): the sheet took a share of the room above the pack row, a strip
+      // of street over it and the controls' band under it left empty while it was open. It runs from
+      // under the top bar (clear of the caption's taps, G1222) to the home bar's safe area; the stick,
+      // Act, Jump and the pack row step aside (style.css), as walking can't happen behind it anyway.
       // #743: above the builder's tray and under the home's row (Decoration Mode's banner), not over them.
-      const foot = real(tray) && tray.top > under + GAP ? Math.min(floor, tray.top) : floor;
-      let sheetTop = foot - GAP - Math.round((foot - GAP - under - GAP) * (task ? TASK_SHARE : HALF_SHARE));
+      const foot = real(tray) && tray.top > rowTop ? tray.top - GAP : H - Math.max(sb, GAP);
+      let sheetTop = rowTop;
       if (homesBox) sheetTop = Math.max(sheetTop, homesBox.bottom + GAP);
-      sheetBox = box(0, sheetTop, W, foot - GAP);
+      sheetBox = box(0, sheetTop, W, foot);
     }
     // #738 (an iPhone sideways, the Home Screen app): the column's card starts at the safe-area inset, as
     // the stats pill and the pack row do, not under the camera cut-out. The street still docks beside the
@@ -242,6 +237,8 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', task = fals
   }
   // The Map covers the caption (and, sideways, the strip and the pack row: the whole screen).
   let stripBox = strip;
+  // FULL SHEETS: upright a half sheet covers the pack row too (it steps aside, style.css).
+  if (kind === 'half' && upright) packBox = null;
   if (kind === 'map') {
     captionBox = null;
     if (!upright) {
@@ -286,7 +283,6 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', task = fals
     pinBox = null;
     if (stickUp) stick = box(stick.left, stick.top + stickUp, stick.right, stick.bottom + stickUp);
     stickUp = 0;
-    if (upright) streetBand = streetBandOf({ strip, caption: captionBox, pack: packBox, stick, act, jump, height: H, safeB: sb });
   }
   let bottom = floor - GAP;
   if (kind === 'map') bottom = top;
@@ -300,13 +296,14 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', task = fals
   // The street fits the room the open sheet or bag leaves (G1178's dock), keeping the pinch level.
   let dock = null;
   // #740: a half sheet keeps the zoom the street has with it closed (`keep`, game.js undockedStageRoom).
-  if (sheetBox && kind !== 'map') {
+  // FULL SHEETS: an upright half sheet leaves no street to fit (as the Map), so nothing docks.
+  if (sheetBox && kind !== 'map' && !(kind === 'half' && upright)) {
     dock = upright || kind === 'bag'
       ? { side: 'bottom', css: H - sheetBox.top, zoom: true }
       : { side: 'left', css: sheetBox.right, zoom: true };
     if (kind === 'half') dock.keep = true;
   }
-  return { upright, strip: stripBox, caption: captionBox, homes: homesBox, buffs: buffBox, play: playBox, playAt, notices, pin: pinBox, stick, stickUp, act, jump, snap: snapBox, pack: packBox, sheet: sheetBox, dock, street: streetBand };
+  return { upright, strip: stripBox, caption: captionBox, homes: homesBox, buffs: buffBox, play: playBox, playAt, notices, pin: pinBox, stick, stickUp, act, jump, snap: snapBox, pack: packBox, sheet: sheetBox, dock };
 }
 
 /**
@@ -381,23 +378,6 @@ export function streetFloorOf(regions) {
   if (regions.upright) tops.push(regions.stick, regions.act, regions.jump);
   const shown = tops.filter((b) => b && b.bottom > b.top).map((b) => b.top);
   return shown.length ? Math.min(...shown) - GAP : NaN;
-}
-
-/**
- * PURE (#654, Austin's ruling 2026-11-25): an upright phone's street band in the root's px, { top,
- * bottom }: under the top bar (the strip, and the caption where it shows) and over the controls (the
- * stick as it stands, Act, Jump and the pack row), GAP clear of each. The canvas fits this band
- * (game.js stageArgs), so the top bar and the controls sit outside the street, as Glitch's header and
- * pack sat outside its viewport (TSMainView.as resizeToStage 1229-1257). null when the band would be
- * empty. Sideways and on computers there is none (phoneRegions gives it upright only).
- */
-export function streetBandOf({ strip, caption, pack, stick, act, jump, height, safeB = 0 } = {}) {
-  const real = (b) => b && b.bottom > b.top;
-  const tops = [strip, caption].filter(real).map((b) => b.bottom);
-  const lows = [pack, stick, act, jump].filter(real).map((b) => b.top);
-  const top = Math.round((tops.length ? Math.max(...tops) : 0) + GAP);
-  const bottom = Math.round(lows.length ? Math.min(...lows) - GAP : num(height) - Math.max(0, num(safeB)));
-  return bottom - top > 0 ? { top, bottom } : null;
 }
 
 /** PURE: true when two boxes share any area. */
@@ -555,9 +535,7 @@ export function installPhonePill(doc, { standalone = false, canTip = true, showT
 /**
  * Mount the layout pass. `sheets` maps a sheet id (map, quests, social, menu) to { isOpen(), close() }
  * with its kind ('map' or 'half') and its element id `panel` (a task window when it is in TASK_SHEETS); `others()` lists any other open side sheet (Skills, Make, Mail...)
- * as { id, close() }. `engine` takes the dock (setStageDock(dock, 'phone')) and, upright, the street's
- * band (setStageFrame({ top, bottom }), #654). `onBand(px)` hears the
- * bottom band the controls stand on. Returns { frame(), layout(), regions(), noticeRegion(),
+ * as { id, close() }. `engine` takes the dock (setStageDock(dock, 'phone')). Returns { frame(), layout(), regions(), noticeRegion(),
  * isActive(), destroy() }.
  * @param {{ doc?: Document, root: HTMLElement, sheets?: Record<string, { kind: 'map'|'half', panel?: string, isOpen: () => boolean, close: () => void }>,
  *   others?: () => { id: string, close: () => void }[], engine?: any, setData?: (k: string, v: string) => void,
@@ -662,8 +640,8 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     html.classList.remove('phone-layout');
     delete html.dataset.phoneSheet;
     delete html.dataset.phoneSheetSize;
+    delete html.dataset.phoneSheetFull;
     engine?.setStageDock?.(null, 'phone');
-    engine?.setStageFrame?.(null);
     html.style.removeProperty('--pr-stick-up');
     for (const k of ['t', 'l', 'r', 'b']) html.style.removeProperty(`--pr-chooser-${k}`);
     stickUp = 0;
@@ -722,7 +700,6 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
       height: rr.height,
       safe: safeInsets(),
       sheet: s.kind,
-      task: Boolean(s.task),
       pack: packShown ? shift(rectOf(packEl)) : null,
       packShown,
       bagTop: Number.isFinite(s.top) ? s.top - rr.top : NaN,
@@ -756,9 +733,12 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     last = key;
     current = regions;
     html.dataset.phoneSheet = s.kind;
-    // QA: a task window's taller sheet (TASK_SHEETS).
+    // QA: a task window (TASK_SHEETS).
     if (s.task) html.dataset.phoneSheetSize = 'task';
     else delete html.dataset.phoneSheetSize;
+    // FULL SHEETS: upright a half sheet runs to the home bar, and the pack row steps aside (style.css).
+    if (s.kind === 'half' && regions.upright) html.dataset.phoneSheetFull = '';
+    else delete html.dataset.phoneSheetFull;
     // The pinned quest waits (hidden) where it has no room clear of the controls.
     if (pins && !pins.hidden) html.dataset.phonePin = regions.pin ? 'on' : 'off';
     else delete html.dataset.phonePin;
@@ -815,8 +795,6 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
       set('--pr-stick-up', stickUp);
     }
     engine?.setStageDock?.(regions.dock, 'phone');
-    // #654: upright the street fits the band between the top bar and the controls (in the root's px).
-    engine?.setStageFrame?.(regions.street);
     setData('phoneRegions', JSON.stringify(regions));
     setData('phoneDock', regions.dock ? `${regions.dock.side}:${regions.dock.css}` : '');
   }

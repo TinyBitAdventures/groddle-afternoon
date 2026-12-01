@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-import { HOME_LAYOUT_LIMITS, HOME_STREET_LIMITS, HOME_STREET_VERSION, buildHomeLayout, homeLayoutJson, homeLayoutKeyOf } from '../public/js/home-layout.js?v=66a570b8';
-import { walkHomeScene } from '../public/js/home-layout-scene.js?v=e9138cc9';
+import { HOME_LAYOUT_LIMITS, HOME_STREET_LIMITS, HOME_STREET_VERSION, buildHomeLayout, homeLayoutJson, homeLayoutKeyOf } from '../public/js/home-layout.js?v=62b17b19';
+import { walkHomeScene } from '../public/js/home-layout-scene.js?v=3a2981d9';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=9b699005';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from '../public/js/home-cultivation.js?v=259ad435';
 import { CAMERA_RANGE } from '../public/js/features/camera-mode-feature.js?v=675291b8';

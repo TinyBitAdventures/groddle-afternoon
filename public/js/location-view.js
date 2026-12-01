@@ -274,8 +274,6 @@ export function stageFor(args = {}) {
     topBand,
     minViewW,
     sceneDrop,
-    streetBand = false,
-    fullHeight,
     undocked,
   } = args;
   const W = finite(width);
@@ -283,23 +281,11 @@ export function stageFor(args = {}) {
   const pack = finite(packReserve, MIN_PACK_HEIGHT);
   const pinned = finite(pinnedHeight);
   // #740 (Austin's ruling 2026-11-26): beside a docked half sheet the phone keeps the stage it has
-  // with nothing docked (`undocked`: that room's width, height, band and top strip), cut to the room
+  // with nothing docked (`undocked`: that room's width, height and top strip), cut to the room
   // the window leaves (dockedStage), so the level the player chose looks the same with the Menu open.
   if (undocked && phone && !(pinned > 0) && W > 0 && H > 0) {
     const free = stageFor({ ...args, ...undocked, sceneDrop: 0, undocked: null });
     return dockedStage(free, { width: W, height: H, packReserve: pack, sceneDrop });
-  }
-  // STREET BAND (#654): cut to the band, at a scale between the band's own Whole street and the whole
-  // room's closest (streetBandScale).
-  if (streetBand && phone && !(pinned > 0) && W > 0 && H > 0) {
-    const fullH = Math.max(H, finite(fullHeight, H));
-    const full = stageFor({ width: W, height: fullH, packReserve: pack, sceneWidth, sceneHeight, zoom, phone, closeup, fitViewH, groundLine, topBand, minViewW });
-    if (full.landscape) return streetBandStage(full, { width: W, height: H, packReserve: pack, sceneDrop });
-    // The pack row stands under the band, so the reserve's rows are street too: the band's whole height holds the scene.
-    const fit = phoneStage({ width: W, height: H, packReserve: 0, sceneWidth, sceneHeight, groundLine, minViewW });
-    const near = finite(closeup, 0) >= 1 ? full : stageFor({ width: W, height: fullH, packReserve: pack, sceneWidth, sceneHeight, zoom, phone, closeup: 1, fitViewH, groundLine, topBand, minViewW });
-    const scale = streetBandScale({ fit: fit.scale, closest: near.scale, closeup });
-    return streetBandStage({ scale, viewH: fit.viewH }, { width: W, height: H, packReserve: pack, sceneDrop });
   }
   if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop });
   if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH });
@@ -636,45 +622,25 @@ export function stageRoomBeside(width, height, dock) {
 }
 
 /**
- * PURE (#654, Austin's ruling 2026-11-25): the canvas's room inside an upright phone's street band.
- * The band ({ top, bottom } in the root's px, js/ui/phone-layout.js streetBandOf) runs from under the
- * top bar to over the stick, Act, Jump and the pack row, so neither bar stands over the street:
- * Glitch drew its location viewport under the header and over the pack (TSMainView.as resizeToStage
- * 1229-1257: loc_vp_h is the stage less the header and the pack). `room` is stageRoomBeside's; a
- * window docked at the bottom (a sheet, an open bag) ends the band at its top edge too. With no band
- * (sideways, computers, Classic) the room is as given, at the top. The stage is worked out for the
- * room (stageFor) and the canvas laid `top` px down the root.
- * @returns {{ width: number, height: number, left: number, top: number }}
+ * PURE (#740, Austin's ruling 2026-11-26): a phone's stage beside a docked window (a sideways half sheet:
+ * the Menu, Quests, Social, the side sheets, G1194; upright they take the whole height and nothing docks,
+ * FULL SHEETS; an open bag refits, game.js undockedStageRoom). `free` is the stage for the room with
+ * nothing docked; the canvas keeps its scale and shows the part of it the window leaves (`width` x
+ * `height`), the camera scrolling the rest. Fitting the street anew into the docked room flipped a
+ * sideways phone to a computer's 960 px floor (452 x 402 beside the column), so opening the Menu zoomed
+ * the street out. A scene shorter than the room left is held in it, on its foot (`sceneDrop`, #681).
+ * Glitch fitted its viewport beside the house's Customize window (ChassisManager.as
+ * scaleVP), which keeps its own fit (a dock without `zoom`); ours: a phone's sheets dock the street.
  */
-export function stageRoomInBand(room, band) {
-  const r = { width: finite(room?.width, 0), height: finite(room?.height, 0), left: finite(room?.left, 0) };
-  const t = finite(band?.top);
-  const b = finite(band?.bottom);
-  if (!(b > t)) return { ...r, top: 0 };
-  const foot = Math.min(b, r.height);
-  const top = Math.max(0, Math.min(t, foot - 1));
-  return { ...r, top, height: Math.max(1, foot - top) };
-}
-
-/**
- * PURE (#654, Austin's ruling 2026-11-25): an upright phone's stage cut to its street band. `full` is
- * the stage the phone takes for its whole room (phoneStage, or landscapePhoneStage beside a docked
- * window), worked out as before; `height` is the band's (stageRoomInBand). The scale stays the whole
- * room's, so the avatar is as big as it was and a pinch reaches as close (Glitch's viewport kept its
- * scale and its camera scrolled a street taller than it, CameraMan.as): only the view gets shorter,
- * the camera scrolling the street up and down in it. The pack reserve's rows (132 world px) are
- * street the canvas shows, the pack row standing under the canvas now, not over its foot. A scene
- * shorter than the band is held in it, on its foot, as before (`sceneDrop`, #681).
- */
-export function streetBandStage(full, { width, height, packReserve = MIN_PACK_HEIGHT, sceneDrop = 0 } = {}) {
+export function dockedStage(free, { width, height, packReserve = MIN_PACK_HEIGHT, sceneDrop = 0 } = {}) {
   const W = finite(width);
   const H = finite(height);
   const pack = finite(packReserve, MIN_PACK_HEIGHT);
-  const scale = finite(full?.scale);
-  if (!(scale > 0) || !(W > 0) || !(H > 0)) return full;
+  const scale = finite(free?.scale);
+  if (!(scale > 0) || !(W > 0) || !(H > 0)) return free;
   const room = Math.floor(H / scale + 1e-6) - pack;
   const drop = Math.max(0, Math.ceil(finite(sceneDrop, 0)));
-  const viewH = Math.max(1, Math.min(room, finite(full.viewH, room) + drop));
+  const viewH = Math.max(1, Math.min(room, finite(free.viewH, room) + drop));
   const held = viewH < room;
   return {
     scale,
@@ -685,44 +651,9 @@ export function streetBandStage(full, { width, height, packReserve = MIN_PACK_HE
     cssHeight: held ? (viewH + pack) * scale : H,
     pinned: false,
     phone: true,
-    streetBand: true,
-    ...(full.landscape ? { landscape: true } : {}),
+    ...(free.landscape ? { landscape: true } : {}),
+    docked: true,
   };
-}
-
-/**
- * PURE (#740, Austin's ruling 2026-11-26: keep the band, make Whole street fit it): an upright phone's
- * scale in its street band. #654 kept the whole screen's scale in the shorter band, so Whole street
- * (closeup 0) showed about two thirds of a 1000 px street at 402 x 874. Here level 0 is the band's own
- * whole-street fit (`fit`: phoneStage for the band with no pack reserve, since the pack row stands
- * under the band: the scene's height, or its ground line, fills the band's) and level 1 the
- * whole room's closest (`closest`), so a pinch still reaches as close as it did; between them
- * geometrically, as every phone zoom moves. A fit already as close: the fit.
- */
-export function streetBandScale({ fit, closest, closeup = 0 } = {}) {
-  const far = finite(fit);
-  const near = finite(closest);
-  if (!(far > 0)) return near;
-  if (!(near > far)) return far;
-  const c = Math.min(1, Math.max(0, finite(closeup, 0)));
-  return far * (near / far) ** c;
-}
-
-/**
- * PURE (#740, Austin's ruling 2026-11-26): a phone's stage beside a docked half sheet (the Menu, Quests,
- * Social, the side sheets: G1194; an open bag refits, game.js undockedStageRoom). `free` is the stage for the room with nothing docked (the band upright,
- * the whole screen sideways); the canvas keeps its scale and shows the part of it the window leaves
- * (`width` x `height`), the camera scrolling the rest. Fitting the street anew into the docked room
- * flipped an upright phone to the sideways rule (the Menu leaves 402 x 247, wider than tall) and a
- * sideways one to a computer's 960 px floor (452 x 402 beside the column), so opening the Menu zoomed
- * the street out. Glitch fitted its viewport beside the house's Customize window (ChassisManager.as
- * scaleVP), which keeps its own fit (a dock without `zoom`); ours: a phone's sheets dock the street.
- */
-export function dockedStage(free, { width, height, packReserve = MIN_PACK_HEIGHT, sceneDrop = 0 } = {}) {
-  const cut = streetBandStage(free, { width, height, packReserve, sceneDrop });
-  if (!cut || cut === free) return cut;
-  if (!free.streetBand) delete cut.streetBand;
-  return { ...cut, docked: true };
 }
 
 /**
