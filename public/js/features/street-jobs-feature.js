@@ -121,11 +121,11 @@ import {
 } from '../street-jobs.js?v=f7d2dd8d';
 import { gateTerms } from '../subway.js?v=3072975b';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=663b8f43';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=8b52d4d3';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';
 import { doorKeysHeld } from '../doors.js?v=c5d2fa14';
 import { openWorld } from '../open-roads.js?v=3c207c57';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=b96bca5e';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import {
   HALL_TEXT,
@@ -163,7 +163,7 @@ import { enterHall, enterVerb } from './group-hall-street-feature.js?v=59e2a499'
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=3f13f155';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=4fcd193b';
-import { TELEPORTERS } from '../hidden-floors.js?v=023336cb';
+import { TELEPORTERS } from '../hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d13046ef';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=2def2ea9';

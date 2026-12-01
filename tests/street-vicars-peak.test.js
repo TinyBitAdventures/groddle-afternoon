@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=a9a05f9d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=d325724d';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=39abefe9';
 import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=f15a4db3';
 import {
   BOTTOM_DOOR,

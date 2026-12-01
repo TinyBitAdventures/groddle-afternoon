@@ -32,7 +32,7 @@ import {
   withinReach,
 } from '../public/js/juju-bandits.js?v=c350ebba';
 import { DROP_TABLES } from '../public/js/drop-tables.js?v=1ed0b596';
-import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=d180c399';
+import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=7c1955bd';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { FEATURES } from '../public/js/features/index.js?v=63de8001';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';

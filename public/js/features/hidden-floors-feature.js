@@ -68,7 +68,7 @@ import {
   isLostFloorTsid,
   isMissingFloorTsid,
   teleportersOn,
-} from '../hidden-floors.js?v=023336cb';
+} from '../hidden-floors.js?v=63a51118';
 import { narakaTeleportersOn } from '../hell.js?v=9d42ca2d';
 import { wintryPortalTeleportersOn } from '../wintry-portal.js?v=1437deda';
 import { cavePitTeleportersOn } from '../cave-pit.js?v=85aad63f';

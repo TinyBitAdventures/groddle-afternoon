@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=d2359b9c';
+import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=ff3a914e';
 import { applyStockAct, normalizeStockView } from '../public/js/yard-stock-mp.js?v=a86e19d9';
 import { forgetInside, insideProof, insideQuery, normalizeHomeView, rememberInside, visitSceneTsid } from '../public/js/neighbours-mp.js?v=4d9bfeee';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=318de075';

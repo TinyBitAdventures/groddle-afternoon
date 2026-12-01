@@ -60,7 +60,7 @@ export const APARTMENT = Object.freeze({
    * wall (the art's y 585, between the wall's foot at 565 and the bed's front at 615), up a short step
    * to the room's floor at its door (guessed: the template's lines are lost).
    */
-  balcony: Object.freeze({ y: 650, stepFrom: 540, stepTo: 612 }),
+  balcony: Object.freeze({ y: 650, stepFrom: 540, stepTo: 612, floorFrom: 120 }),
   /** Past the art's right edge the camera can look (its rail clearance): the art's own edge drawn on, this wide. */
   edgeW: 320,
   /**
@@ -75,11 +75,29 @@ export const APARTMENT = Object.freeze({
   /** Where you stand coming in: beside that door. */
   arriveX: 1520,
   /**
-   * The balcony's log railing on its stone wall (the art's x 10 to 505, its top bar 471 down to the
-   * wall's top 580): the target of Jump off the balcony (#854, js/balcony-jump.js). x its middle,
-   * y its foot, as a deco's.
+   * The top of the balcony's stone wall, under its log railing (#854, ours: inventions
+   * apartment-balcony-jump): a floor you can jump up onto from the balcony with a plain jump (about
+   * 90 px up where the bed ends, the wall rising to the right as the art's does), walk along, and walk
+   * off its outer end into the open air. Its line follows the railing posts' feet in the art, a little
+   * in front of them (world px, left to right).
    */
-  railing: Object.freeze({ x: 258, y: 580, w: 496, h: 110 }),
+  ledge: Object.freeze([[8, 585], [150, 566], [300, 541], [420, 522], [505, 512]]),
+  /**
+   * The open air past the balcony's outer end (#854): the room reaches `left` px left of the art and
+   * `depth` px below it, the sky, far mountains and pines carrying on and the tower's wall dropping
+   * away under the balcony, so a walk off the ledge is a fall you see. Once the feet are `handoffY`
+   * down (about 0.7 s of falling) the tower's street takes over (js/balcony-jump.js).
+   */
+  air: Object.freeze({
+    left: -640,
+    depth: 760,
+    handoffY: 960,
+    wall: 0x7d7a76,
+    wallDark: 0x6a6763,
+    /** Under the pines (forestShape_pine is 0x345803): the forest's floor, and its rows going down, darker. */
+    forestDeep: 0x223a02,
+    pineRows: Object.freeze([620, 720, 840, 980, 1140, 1320, 1520].map((y, i) => Object.freeze({ y, tint: [0xe6e6e6, 0xd2d2d2, 0xbebebe, 0xaaaaaa, 0x969696, 0x868686, 0x787878][i] }))),
+  }),
   /** Behind the balcony: the 2011 render's sky, a far mountain and the pines (guessed pieces). */
   sky: Object.freeze({ top: 0xa9d8f0, bottom: 0xd8eef6, x0: -700, x1: 700, y0: -500, y1: 700 }),
   // Their feet stand behind the balcony's wall (its top about y 515), so no flat foot shows over it.
@@ -87,6 +105,12 @@ export const APARTMENT = Object.freeze({
   pines: Object.freeze([
     Object.freeze({ sprite: 'forestShape_pine', x: 140, y: 545, w: 460, h: 190 }),
     Object.freeze({ sprite: 'forestShape_pine', x: 500, y: 552, w: 460, h: 190 }),
+  ]),
+  /** #854: the view carried on into the open air (the same pieces, further left). */
+  airMountain: Object.freeze({ sprite: 'blur_mountain_01', x: -430, y: 548, w: 760, h: 380, color: 0xb0c0cf }),
+  airPines: Object.freeze([
+    Object.freeze({ sprite: 'forestShape_pine', x: -500, y: 552, w: 460, h: 190 }),
+    Object.freeze({ sprite: 'forestShape_pine', x: -180, y: 548, w: 460, h: 190 }),
   ]),
 });
 
@@ -98,10 +122,53 @@ export function apartmentFloorLines(floorY = 620) {
   const A = APARTMENT;
   const B = A.balcony;
   return [
-    { id: 'apartment-balcony', x1: 0, y1: B.y, x2: B.stepFrom, y2: B.y, pc_perm: -1 },
+    // From the bed's end (#854: none under the ledge's outer end, so a walk off it falls clear).
+    { id: 'apartment-balcony', x1: B.floorFrom, y1: B.y, x2: B.stepFrom, y2: B.y, pc_perm: -1 },
     { id: 'apartment-step', x1: B.stepFrom, y1: B.y, x2: B.stepTo, y2: floorY, pc_perm: -1 },
     { id: 'home-floor', x1: B.stepTo, y1: floorY, x2: A.width, y2: floorY, pc_perm: -1 },
   ];
+}
+
+/**
+ * #854: the ledge's lines (APARTMENT.ledge): floors a jump lands on from below (pc_perm -1) that hold
+ * things let go too (item_perm -1), so a stack dropped out there (game.js packDropPoint keeps it over
+ * the room's x 24) rests on the ledge, never out in the open air. PURE.
+ */
+export function apartmentLedgeLines() {
+  const L = APARTMENT.ledge;
+  const out = [];
+  for (let i = 1; i < L.length; i += 1) out.push({ id: `apartment-ledge-${i}`, x1: L[i - 1][0], y1: L[i - 1][1], x2: L[i][0], y2: L[i][1], pc_perm: -1, item_perm: -1 });
+  return out;
+}
+
+/** #854: the ledge's height at world x, or null past its ends. PURE. */
+export function apartmentLedgeY(x) {
+  const L = APARTMENT.ledge;
+  if (!(x >= L[0][0] && x <= L[L.length - 1][0])) return null;
+  for (let i = 1; i < L.length; i += 1) {
+    const [x1, y1] = L[i - 1];
+    const [x2, y2] = L[i];
+    if (x <= x2) return y1 + ((y2 - y1) * (x - x1)) / (x2 - x1);
+  }
+  return null;
+}
+
+/**
+ * #854: out past the balcony, in the open air (left of the ledge's outer end), or up off the balcony's
+ * floor over its outer half (on the ledge, or jumping at it). PURE: `p` the avatar's { x, y }.
+ */
+export function apartmentOutside(p) {
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
+  if (p.x < APARTMENT.ledge[0][0]) return true;
+  return p.x < APARTMENT.balcony.stepFrom && p.y < APARTMENT.balcony.y - 24;
+}
+
+/**
+ * #854: where the camera may look on its left: the open air once you are out on the ledge or past it,
+ * else the art's own edge (0), as before, so the balcony is framed as it always was. PURE.
+ */
+export function apartmentCameraLeft(p) {
+  return apartmentOutside(p) ? APARTMENT.air.left : 0;
 }
 
 /** A sky running from `top` to `bottom` over y0..y1 in `steps` bands (no hard edge), as [{ y, h, color }]. PURE. */

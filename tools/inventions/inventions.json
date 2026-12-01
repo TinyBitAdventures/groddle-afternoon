@@ -8815,33 +8815,41 @@
   },
   {
    "id": "apartment-balcony-jump",
-   "title": "Jump off the balcony: a verb on an apartment's railing drops you onto its tower's street",
+   "title": "Off the balcony, a small secret: jump onto the balcony's ledge, walk off its end and fall to the tower's street",
    "kind": "behaviour",
    "status": "kept",
    "where": [
     {
      "file": "public/js/balcony-jump.js",
-     "symbol": "towerStreetExit, jumpLanding, BALCONY_JUMP, BALCONY_JUMP_TEXT, railingVerbs"
+     "symbol": "towerStreetExit, jumpLanding, fallenOffBalcony, BALCONY_JUMP, BALCONY_JUMP_TEXT, BALCONY_SAFE"
     },
     {
      "file": "public/js/features/balcony-jump-feature.js",
-     "symbol": "jumpOffBalcony, balconyJumpFeature"
-    },
-    {
-     "file": "public/js/features/homes-feature.js",
-     "symbol": "apartmentRailingSprite, registerApartmentRailing, apartmentHallHere"
-    },
-    {
-     "file": "public/js/features/neighbours-mp-feature.js",
-     "symbol": "registerTargets 'apartment' railing, goBack(to), apartmentHallHere, apartmentVisitLeave"
+     "symbol": "handOff, balconyJumpFeature"
     },
     {
      "file": "public/js/apartment.js",
-     "symbol": "APARTMENT.railing"
+     "symbol": "APARTMENT.ledge, APARTMENT.air, apartmentLedgeLines, apartmentLedgeY, apartmentOutside, apartmentCameraLeft, apartmentFloorLines (floorFrom)"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "apartmentBackground (open air, worldLeft, cameraLeftFor), keepInsideWalls, apartmentHallHere"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "goBack(to), apartmentHallHere, apartmentVisitLeave"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "sceneWorldLeft, sceneCameraLeft, cameraTargetForPlayer"
+    },
+    {
+     "file": "public/js/avatar-step.js",
+     "symbol": "stepAvatar worldL"
     }
    ],
-   "why": "Glitch's apartments had one way out, the door to the hall. Ours: the balcony's log railing (the apartment_room art's) offers Jump off the balcony to the owner and to a visitor let in; after the usual travel blocks (travelGate with via door, as a door out), a hop (JUMP), a whoosh (SIGNPOST_TRAVEL) and the street: the landing is the tower's own street at its lobby door's arrival point, found from the lobby's door out (the one leading to neither its basement nor a floor; Gregarious Grange 4513, 940 and Sabudana Drama 4000, 866 today), the avatar starting 160 px above it and falling onto the floor (FOX_BAIT_LAND, a happy face). A visitor's jump ends the visit there.",
-   "ruling": "Austin 2026-12-01 approved a player's idea (#854): jump off the balcony to land outside the tower, light and fun, visitors too, the usual travel blocks",
+   "why": "Glitch's apartments had one way out, the door to the hall. Ours, a small secret nothing in the game points to (no verb, tip, help, Encyclopedia or What's new line): the top of the balcony's stone wall under its log railing is a floor a plain jump reaches (about 90 px over the balcony at the bed's end, so High Jumper I or better), walked along and off its outer end into open air the room now has past the balcony (the sky, far mountain and pines carried on, the forest far below, the tower's wall dropping away under the room); the camera looks out there only once you are on the ledge or past it. About 0.7 s into the fall the tower's own street takes over at its lobby door's arrival point (found from the lobby's door out: Gregarious Grange 4513, 940 and Sabudana Drama 4000, 866 today), 160 px up and held there under the loading card so the rest of the fall is seen; on landing a thump and a happy face, and the first time only one quiet Activity line. The usual travel blocks (travelGate via door, as a door out) put you back on the balcony's floor with the block's own words. A visitor may fall too; their visit ends there. A stack dropped out there rests on the ledge, never in the air.",
+   "ruling": "Austin 2026-12-01 approved a player's idea (#854), then reworked it: \"let them jump up on the ledge and then walk off and fall... extend the map to give the appearance of jumping into the air\"; then \"I don't want to press a button to jump off. I want players to actually discover the jump off, kinda like a mini easter egg\": no verb, no hint",
    "rows": [
     "G144"
    ]

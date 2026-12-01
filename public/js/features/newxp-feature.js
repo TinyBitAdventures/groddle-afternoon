@@ -141,7 +141,7 @@ import {
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=7f32e92c';
+} from '../newxp.js?v=88d2c5ad';
 import { countWords } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=4d75aec0';
@@ -149,8 +149,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=d9b504f9';
 import { soundForQuoin } from '../sound-moments.js?v=3e66996f';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=054956be';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=d180c399';
+import { assignQuest, completeQuest } from '../quests.js?v=4ad34914';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=7c1955bd';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,

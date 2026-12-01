@@ -138,9 +138,9 @@ import {
   putOffOffer,
   questMoveNote,
   turnInQuest,
-} from '../quest-offers.js?v=d180c399';
-import { parseQuestConversation } from '../quests.js?v=054956be';
-import { getQuestCatalog } from '../content-catalogs.js?v=b96bca5e';
+} from '../quest-offers.js?v=7c1955bd';
+import { parseQuestConversation } from '../quests.js?v=4ad34914';
+import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { runStreetTransition } from '../screen-fx.js?v=6cd54eb2';
 import { tripSound } from '../street-trip.js?v=4167dd6b';
@@ -152,7 +152,7 @@ import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=4d75aec0'
 import { sourceFromUrl } from '../textures.js?v=876c267d';
 import { FIRST_SKILLS } from '../newxp.js?v=7f32e92c';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=221b67a9';
-import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=8415ee96';
+import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=af87f39f';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 
 let quoinFrames = null;

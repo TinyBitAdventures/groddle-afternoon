@@ -22,12 +22,12 @@ import {
   piggyWalkAt,
   tripBaseTime,
   tripFrom,
-} from '../public/js/street-creatures.js?v=343136f5';
+} from '../public/js/street-creatures.js?v=2baf9ec4';
 import { EAT_PAUSE_MS } from '../public/js/animal-mood.js?v=c8cc8797';
 import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f15a4db3';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=72598839';
-import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=6b4c68bb';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c62f17fb';
+import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=ab6f8c96';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=5ba4692f';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=b8ea30df';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

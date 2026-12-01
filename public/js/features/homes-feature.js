@@ -113,7 +113,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=6f481062';
+import { showWorldDropTip } from './world-drop-feature.js?v=db2569ce';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=011370f7';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -297,7 +297,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=ca12e4e4';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=343aed98';
 import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
@@ -346,8 +346,7 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=fc2bd006';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=db51bf6b';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=b2db6ba1';
-import { BALCONY_JUMP_FEATURE_ID, BALCONY_JUMP_TEXT, BALCONY_RAILING_CLASS } from '../balcony-jump.js?v=8cef5cec';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=0af5d1f6';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -8578,7 +8577,9 @@ function keepInsideWalls(engine) {
   // Your apartment (js/apartment.js): its balcony's end to its side wall's foot (room x).
   const lo = Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
   const hi = Number.isFinite(room.walkRight) ? x0 + room.walkRight : x0 + room.innerRight - 12;
-  if (p.x < lo) {
+  // #854: out on the balcony's ledge or past it (the open air) no wall holds you.
+  const out = room.apartment === true && apartmentOutside(p);
+  if (p.x < lo && !out) {
     p.x = lo;
     if (p.vx < 0) p.vx = 0;
   } else if (p.x > hi) {
@@ -9372,12 +9373,9 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           });
           const exit = apartmentDoorSprite(eng);
           eng.entityLayer.addChild(exit);
-          // #854: the balcony's railing, a visitor may jump off too (neighbours-mp-feature registers it).
-          const railing = apartmentRailingSprite(eng);
-          eng.entityLayer.addChild(railing);
           // The balcony as the owner keeps it: its gardens tended by the owner or the apartment's key (neighbours-mp mayTendBalcony).
           const gardens = drawVisitorYard(eng, v.aptBalcony, BALCONY_BED.groundY, 0, { drawn: opts.drawn });
-          return { exit, railing, gardens, pieces, roomX: A.x0 };
+          return { exit, gardens, pieces, roomX: A.x0 };
         },
       };
     });
@@ -9678,8 +9676,11 @@ function apartmentBackground(engine, state) {
   back.zIndex = -10;
   // The render's sky lightens toward the hills: bands from its blue to the pale horizon, no hard edge.
   const sky = new PIXI.Graphics();
-  for (const band of skyBands(A.sky.top, A.sky.bottom, A.sky.y0, A.mountain.y)) sky.rect(A.sky.x0, band.y, A.sky.x1 - A.sky.x0, band.h).fill(band.color);
-  sky.rect(A.sky.x0, A.mountain.y, A.sky.x1 - A.sky.x0, A.sky.y1 - A.mountain.y).fill(A.sky.bottom);
+  // #854: the sky reaches out over the open air past the balcony and down past the room's bottom.
+  const skyX0 = Math.min(A.sky.x0, A.air.left - 120);
+  const skyY1 = Math.max(A.sky.y1, A.height + A.air.depth + 200);
+  for (const band of skyBands(A.sky.top, A.sky.bottom, A.sky.y0, A.mountain.y)) sky.rect(skyX0, band.y, A.sky.x1 - skyX0, band.h).fill(band.color);
+  sky.rect(skyX0, A.mountain.y, A.sky.x1 - skyX0, skyY1 - A.mountain.y).fill(A.sky.bottom);
   back.addChild(sky);
   // blur_mountain_01 is a black silhouette the streets recolour (their layer matrix); here one small
   // matrix makes it the render's blue-grey mountain (its alpha kept; offsets in 0..1, as street-render.js).
@@ -9692,12 +9693,37 @@ function apartmentBackground(engine, state) {
     hill.filters = [f];
   }
   back.addChild(hill);
-  for (const P of A.pines) back.addChild(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y));
+  // #854: the far mountain carried on over the open air, the same recolour.
+  const AM = A.airMountain;
+  const hill2 = decoSprite(PIXI, { s: AM.sprite, w: AM.w, h: AM.h, scale: 1 }, AM.x, AM.y);
+  if (PIXI.ColorMatrixFilter) {
+    const f = new PIXI.ColorMatrixFilter();
+    const c = (shift) => ((AM.color >> shift) & 0xff) / 255;
+    f.matrix = [0, 0, 0, 0, c(16), 0, 0, 0, 0, c(8), 0, 0, 0, 0, c(0), 0, 0, 0, 1, 0];
+    hill2.filters = [f];
+  }
+  back.addChild(hill2);
+  // #854: under the pines the forest runs on far below (the pines' own green), so a fall past the
+  // balcony drops toward the treetops.
+  const forest = new PIXI.Graphics();
+  forest.rect(skyX0, 538, A.sky.x1 - skyX0, skyY1 - 538).fill(A.air.forestDeep);
+  forest.label = 'apartment-air-forest';
+  back.addChild(forest);
+  // Rows of the same pines further down, each a little darker, so the forest falls away below you.
+  A.air.pineRows.forEach((row, i) => {
+    for (let x = skyX0 + (i % 2 ? 190 : 0); x < A.sky.x1 + 230; x += 380) {
+      back.addChild(decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 190, scale: 1, tint: row.tint }, x, row.y));
+    }
+  });
+  for (const P of [...A.airPines, ...A.pines]) back.addChild(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y));
   // Past the art: the tower's own timber dark over the room (the floor above), at its right and under it.
   const outside = new PIXI.Graphics();
   outside.rect(A.x0, A.sky.y0, A.width + 700 - A.x0, A.artTop + 2 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
   outside.rect(A.width - 2, A.sky.y0, 700, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
-  outside.rect(A.sky.x0, A.height - 2, A.width + 700 - A.sky.x0, 400).fill(0x6e6c69);
+  // #854: under the room the tower's wall drops away out of sight (from the balcony's stone end).
+  outside.rect(0, A.height - 2, A.width + 700, A.air.depth + 400).fill(A.air.wall);
+  for (let y = A.height + 60; y < A.height + A.air.depth + 300; y += 90) outside.rect(0, y, A.width + 700, 6).fill(A.air.wallDark);
+  outside.label = 'apartment-tower-wall';
   back.addChild(outside);
   root.addChild(back);
   const art = new PIXI.Sprite(textureFromUrl(decoUrl(A.art)));
@@ -9749,11 +9775,25 @@ function apartmentBackground(engine, state) {
   root.houseX = A.x0;
   root.homePlace = 'room';
   root.skyTop = HOME_OUTSIDE_SKY;
-  root.worldH = A.height;
+  // #854: the open air (js/apartment.js APARTMENT.air): below the room and left of it, where the
+  // camera looks only once you are out on the ledge or past it (game.js cameraTargetForPlayer).
+  // The camera asks cameraLeftFor every frame: out there it may look left into the air and down past
+  // the room (sourceWorldH unset: the scene's bottom is worldH); on the balcony and in the room the
+  // view and its bottom are the room's own (sourceWorldH, location-view.js sceneViewCap, sceneBottomLine).
+  root.worldH = A.height + A.air.depth;
+  root.worldLeft = A.air.left;
+  let out = false;
+  root.cameraLeftFor = (p) => {
+    out = apartmentOutside(p);
+    return apartmentCameraLeft(p);
+  };
+  Object.defineProperty(root, 'sourceWorldH', { get: () => (out ? undefined : A.height), configurable: true });
   root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
   root.platformsScreen = [
     // The balcony's floor lies lower, in its bed and on its path, a step down from the room's.
     ...apartmentFloorLines(GROUND_Y),
+    // #854: the top of the balcony's wall, a ledge to jump onto (and walk off).
+    ...apartmentLedgeLines(),
     ...shellLines({ ceilingY: INTERIOR.ceilingY }, A.x0, A.width),
     ...furniturePlatforms(state, A.x0),
   ];
@@ -9866,36 +9906,6 @@ function apartmentDoorSprite(engine) {
 }
 
 /**
- * The balcony's railing (js/apartment.js APARTMENT.railing; #854): an unseen hit area over the art's
- * log railing, the target of Jump off the balcony (features/balcony-jump-feature.js), for the owner
- * and a visitor alike.
- */
-export function apartmentRailingSprite(engine) {
-  const R = APARTMENT.railing;
-  const box = new engine.PIXI.Container();
-  box.x = R.x;
-  box.y = R.y;
-  box.zIndex = 1;
-  box._worldHitW = R.w;
-  box._worldHitH = R.h;
-  box.label = 'apartment-railing';
-  box.eventMode = 'none';
-  return box;
-}
-
-/** The railing's target (BALCONY_RAILING_CLASS), run by the balcony jump feature. */
-export function registerApartmentRailing(engine, sprite, state = {}) {
-  return engine.register({
-    classId: BALCONY_RAILING_CLASS,
-    featureId: BALCONY_JUMP_FEATURE_ID,
-    label: BALCONY_JUMP_TEXT.railing,
-    subtitle: BALCONY_JUMP_TEXT.railingTip,
-    sprite,
-    state,
-  });
-}
-
-/**
  * Your apartment (js/apartment.js): the room behind your apartment door, its furniture yours (the
  * house's storage), Decorate as in a house room (its furniture, and since #854 its swatches: the room
  * rebuilt from segments over the art, js/apartment-style.js), no back yard; Cultivate on the balcony's bed (BALCONY_BED: its two spots, no
@@ -9933,12 +9943,8 @@ function apartmentScene(engine) {
         sprite: door,
         state: { room: 'apartment' },
       });
-      // #854: the balcony's railing, to jump off (features/balcony-jump-feature.js).
-      const railing = apartmentRailingSprite(engine);
-      engine.entityLayer.addChild(railing);
-      const rail = registerApartmentRailing(engine, railing, { room: 'apartment', hall: aptAt?.street || '' });
       rockTarget = null;
-      return { door: target, railing: rail };
+      return { door: target };
     },
     enter() {
       const layers = addFurnitureLayers(engine, A.x0);

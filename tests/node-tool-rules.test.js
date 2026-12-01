@@ -18,7 +18,7 @@ import { CHOICE_MS, chooseTool, clearToolChoice, peekToolChoice, takeToolChoice 
 import { PACK_TOOL_TEXT, nodesFor, packToolButtons, packToolCondition, planPackToolVerb } from '../public/js/pack-tool-verbs.js?v=479afbd9';
 import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=2e5c0bf0';
 import { CREW_NODES, CREW_VERBS, HELP_SCRAPE_LABEL, helpScrapeMessage } from '../public/js/help-dig.js?v=7a854b00';
-import { nodePerks } from '../public/js/street-objects.js?v=6b4c68bb';
+import { nodePerks } from '../public/js/street-objects.js?v=ab6f8c96';
 
 const NOW = 1_700_000_000_000;
 const ctx = (extra = {}) => ({ now: NOW, dayKey: 'd1', rng: () => 0.5, ...extra });

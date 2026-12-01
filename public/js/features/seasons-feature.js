@@ -78,8 +78,8 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=2d12a7e1';
-import { emblemCostFor } from '../shrines.js?v=dec743db';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=7ff99680';
+import { emblemCostFor } from '../shrines.js?v=8d161b0a';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
 import { payDrop } from './drops-feature.js?v=06a35934';

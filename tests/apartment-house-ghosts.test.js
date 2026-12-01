@@ -194,9 +194,9 @@ for (const mode of ['solo', 'multiplayer']) {
       assert.equal(r.scene.apartment, true);
     });
 
-    it('nothing of the house is there to tap in the new apartment: only its door, its balcony\'s railing (#854) and garden', () => {
+    it('nothing of the house is there to tap in the new apartment: only its door and its balcony\'s garden', () => {
       const kinds = r.inApartment.map((c) => c.classId).sort();
-      assert.deepEqual(kinds, ['apartment_door', 'apartment_railing', 'garden_new'], JSON.stringify(r.inApartment));
+      assert.deepEqual(kinds, ['apartment_door', 'garden_new'], JSON.stringify(r.inApartment));
       for (const c of r.inApartment) assert.notEqual(c.featureId, 'home-street-mp', `a house thing in the apartment: ${c.label}`);
     });
 

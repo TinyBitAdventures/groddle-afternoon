@@ -17,11 +17,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
-import { assignQuest, createQuestState } from '../public/js/quests.js?v=054956be';
-import { createAchievementState } from '../public/js/achievements.js?v=27b16c27';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
+import { assignQuest, createQuestState } from '../public/js/quests.js?v=4ad34914';
+import { createAchievementState } from '../public/js/achievements.js?v=0cd89a60';
 import { countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=74641678';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=0d608030';
 import { STATION_X, stationScreen, surfaceStation } from '../public/js/subway.js?v=3072975b';
 import {
   LEGALIZE_BACK_ALLEY_TSID,

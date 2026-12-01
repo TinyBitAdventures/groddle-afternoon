@@ -30,7 +30,7 @@ import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=dc74ba84';
 import { sceneTsid as puzzleSceneTsid } from '../public/js/puzzle-scenes.js?v=5c9798c3';
-import { SCENE_TSIDS as NEWXP_SCENES } from '../public/js/newxp.js?v=7f32e92c';
+import { SCENE_TSIDS as NEWXP_SCENES } from '../public/js/newxp.js?v=88d2c5ad';
 import { raceSceneTsid, RACES } from '../public/js/races.js?v=ab22a079';
 import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=d5228938';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF } from '../public/js/purple-journey.js?v=5e078ed8';

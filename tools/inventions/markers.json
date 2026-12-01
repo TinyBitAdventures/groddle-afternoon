@@ -125,7 +125,9 @@
     "guess: 2011 render's sky, a far mountain and the pines (guessed pieces).": "apartment-interior",
     "guess: the render's narrow door in the right side wall (guessed place).": "apartment-interior",
     "invented: * The remake's own (inventions:": "apartment-interior",
+    "invented: stone wall, under its log railing (#854, ours: inventions": "apartment-balcony-jump",
     "ours: The words (ours: Glitch's door had no menu, you walked through": "apartment-interior",
+    "ours: stone wall, under its log railing (#854, ours:": "apartment-balcony-jump",
     "remake-own: * The remake's own (inventions:": "apartment-interior"
   },
   "public/js/artifacts.js": {
@@ -189,8 +191,8 @@
     "ours: on another swaps with it (pack-slot-swap, ours).": "pack-slot-swap"
   },
   "public/js/balcony-jump.js": {
-    "invented: off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): on": "apartment-balcony-jump",
-    "ours: * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): on": "apartment-balcony-jump"
+    "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): a small": "apartment-balcony-jump",
+    "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): a small": "apartment-balcony-jump"
   },
   "public/js/barnacle-walls.js": {
     "glitch-had-none: * Glitch never mirrored a barnacle (itemstacks are not": "barnacle-facing-out",
@@ -447,8 +449,8 @@
     "remake-own: * moveStack, the remake's own: Austin 2026-11-28, pack-slot-swap). In a full": "pack-slot-swap"
   },
   "public/js/features/balcony-jump-feature.js": {
-    "invented: off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
-    "ours: * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump"
+    "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"

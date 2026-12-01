@@ -51,9 +51,9 @@ import {
   stepHogtie,
   stickPlaceState,
   takePlop,
-} from '../public/js/animal-husbandry.js?v=2d12a7e1';
-import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=babd2bde';
-import { getVerbsFor, runVerb } from '../public/content.js?v=dc2b26d4';
+} from '../public/js/animal-husbandry.js?v=7ff99680';
+import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=59751137';
+import { getVerbsFor, runVerb } from '../public/content.js?v=421e81d9';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f15a4db3';
 import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=f521f20b';
 

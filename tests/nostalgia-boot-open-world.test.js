@@ -22,7 +22,7 @@ import { join } from 'node:path';
 
 import { streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=3c207c57';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=023336cb';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5d89fd13';

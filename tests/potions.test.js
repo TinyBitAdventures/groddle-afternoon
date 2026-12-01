@@ -50,8 +50,8 @@ import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=9fd877c4';
 import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=d2a50c0d';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b96bca5e';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=27b16c27';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=0cd89a60';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

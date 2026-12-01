@@ -108,9 +108,9 @@ import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
 import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=071203fc';
-import { INCUBATION } from '../public/js/animal-husbandry.js?v=2d12a7e1';
-import { SHARED_NODE_CLASSES, freshTreePlan } from '../public/js/street-objects.js?v=6b4c68bb';
-import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=343136f5';
+import { INCUBATION } from '../public/js/animal-husbandry.js?v=7ff99680';
+import { SHARED_NODE_CLASSES, freshTreePlan } from '../public/js/street-objects.js?v=ab6f8c96';
+import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=2baf9ec4';
 import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js/crabs.js?v=0d81f2d5';
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';

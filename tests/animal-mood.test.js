@@ -29,7 +29,7 @@ import {
   piggyTwiceDailyTick,
   piggyWalkSpeed,
 } from '../public/js/animal-mood.js?v=c8cc8797';
-import { createAnimalState, animalStatusLabel, resetAnimalDay } from '../public/js/animals.js?v=babd2bde';
+import { createAnimalState, animalStatusLabel, resetAnimalDay } from '../public/js/animals.js?v=59751137';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=034d5e4f';
 import { advanceYard, capturePiggy, captureVerbState, feedPiggyStack, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=2d12a7e1';
 import { getVerbsFor, runVerb } from '../public/content.js?v=dc2b26d4';

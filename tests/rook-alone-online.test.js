@@ -14,7 +14,7 @@ import { join } from 'node:path';
 
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=8966120d';
 import { MP_ROOK_TEXT } from '../public/js/rook-mp.js?v=444b6acb';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=53e947d1';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=91da17f4';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'LIF12PMQ5121D68';

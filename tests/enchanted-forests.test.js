@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry, platformsScreen, platformYAt, worldToScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=d325724d';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=39abefe9';
 import {
   ENCHANTED_FORESTS,
   ENCHANTED_MUSIC,

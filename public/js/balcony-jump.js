@@ -1,50 +1,39 @@
 /**
- * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): on an
- * apartment's balcony (js/apartment.js), a verb on its log railing drops you out of the tower, onto
- * the tower's own street at the spot its lobby door lets you out. A hop, a whoosh, then a short fall
- * onto the street. Glitch's apartments had no such way out: the only one was the door to the hall.
- * PURE: where the drop lands and its words; features/balcony-jump-feature.js runs it.
+ * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): a small secret.
+ * On an apartment's balcony (js/apartment.js) the top of its stone wall, under the log railing, is a
+ * ledge a plain jump reaches; walk off its outer end and you fall into the open air past the balcony
+ * (the room reaches out and down there: APARTMENT.air), and partway down the tower's own street takes
+ * over at the spot its lobby door lets you out, where you land. Nothing in the game points to it: no
+ * verb, no tip, no help (Austin: "I want players to actually discover the jump off, kinda like a mini
+ * easter egg"). Glitch's apartments had one way out, the door to the hall.
+ * PURE: where the fall lands and when it hands over; features/balcony-jump-feature.js runs it.
  *
  * Where it lands: the lobby of the floor's tower (js/tower-floors.js TOWERS) has one door out to the
  * world, the archived door whose connect leads to neither the tower's basement nor one of its floors
  * (Gregarious Towers: to Gregarious Grange, arriving at 4513, 940; Sabudana Drama Towers: to Sabudana
- * Drama, at 4000, 866). The drop lands at that door's arrival point, never a typed number, so a tower
- * opened later lands at its own door. The fall: the avatar starts `drop` px above it and falls onto
- * the street's floor (tests/apartment-balcony-jump.test.js checks no other floor lies in between).
+ * Drama, at 4000, 866). The fall lands at that door's arrival point, never a typed number, so a tower
+ * opened later lands at its own door: the avatar starts `drop` px above it and falls onto the street's
+ * floor (tests/apartment-balcony-jump.test.js checks no other floor lies in between).
  */
+import { APARTMENT } from './apartment.js?v=0af5d1f6';
 import { towerFloorFor } from './tower-floors.js?v=b557c9ec';
 
 export const BALCONY_JUMP_FEATURE_ID = 'balcony-jump';
-/** The railing's target class (homes-feature's apartment scene, neighbours-mp-feature's visit). */
-export const BALCONY_RAILING_CLASS = 'apartment_railing';
-export const BALCONY_JUMP_VERB = 'balcony_jump';
 
-/** The moment: the hop (ms before the whoosh), the trip out, and how far you fall onto the street. */
+/** The street's half: how far above the arrival point the fall goes on. */
 export const BALCONY_JUMP = Object.freeze({
-  /** After the hop's start, the whoosh. */
-  whooshMs: 180,
-  /** After the hop's start, the street (the avatar near its hop's top). */
-  leaveMs: 520,
-  /** The hop: an upward kick in px a frame (a plain jump is 9.5). */
-  hopVy: -8,
-  /** How far above the street's arrival point you start falling. */
   drop: 160,
 });
 
+/** The one quiet word, the first time only: an Activity line after the landing, no toast or announcement. */
 export const BALCONY_JUMP_TEXT = Object.freeze({
-  railing: 'Balcony railing',
-  railingTip: 'A long way down',
-  verb: 'Jump off the balcony',
-  tip: (street) => (street ? `A short drop to ${street}` : 'A short drop to the street below'),
-  /** No way out found (an unknown tower, its lobby not loaded). */
-  noWay: "You can't find a safe spot to land. Better take the stairs.",
-  /** A trip already under way. */
-  busy: 'Already on your way down!',
+  found: 'Wheee! That was one way down.',
 });
 
-/**
- * The tower an apartment floor (`floorTsid`, either prefix) belongs to, or null. PURE.
- */
+/** Where a fall held by a travel block (a game under way, Hell) puts you back: the balcony's floor, by the bed's end. */
+export const BALCONY_SAFE = Object.freeze({ x: APARTMENT.walkLeft + 40, y: APARTMENT.balcony.y });
+
+/** The tower an apartment floor (`floorTsid`, either prefix) belongs to, or null. PURE. */
 export function towerOfFloor(floorTsid) {
   return towerFloorFor(floorTsid)?.tower || null;
 }
@@ -72,13 +61,13 @@ export function towerStreetExit(lobby, tower) {
   return null;
 }
 
-/** Where the fall starts: `drop` px above the street's arrival point (screen y grows downward). PURE. */
+/** Where the street's half of the fall starts: `drop` px above the arrival point (screen y grows downward). PURE. */
 export function jumpLanding(exit, drop = BALCONY_JUMP.drop) {
   if (!exit) return null;
   return { tsid: exit.tsid, label: exit.label, spawnX: exit.x, spawnY: Math.max(40, exit.y - drop), landY: exit.y };
 }
 
-/** The railing's verb (the menu's row). `street` the street below, when known. PURE. */
-export function railingVerbs(street = '', { enabled = true, reason = '' } = {}) {
-  return [{ id: BALCONY_JUMP_VERB, label: BALCONY_JUMP_TEXT.verb, tooltip: BALCONY_JUMP_TEXT.tip(street), enabled, reason, primary: true, durationMs: 0 }];
+/** Fallen far enough into the open air past the balcony to hand over to the street (APARTMENT.air.handoffY). PURE. */
+export function fallenOffBalcony(p) {
+  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x < APARTMENT.ledge[0][0] && p.y >= APARTMENT.air.handoffY;
 }
