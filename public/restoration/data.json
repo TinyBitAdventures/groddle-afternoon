@@ -2801,9 +2801,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4537,
+  "commits": 4540,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "Groddle Street Spirits glide back and forth and turn at each end, as in Glitch"
+   },
    {
     "date": "2026-11-30",
     "kind": "improve",
@@ -2918,14 +2923,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "Fertilidust Lite grows the tree beside you on stacked shelves"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "An apartment visit reads the owner's home with the apartment's own let-in proof"
    }
   ]
  },
- "tests": 1677,
+ "tests": 1678,
  "generatedAt": "2026-11-30"
 }
