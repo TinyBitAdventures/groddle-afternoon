@@ -32,9 +32,9 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 const nmp = await import('../public/js/neighbours-mp.js?v=515a9f5b');
 const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=632ee085');
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=0681f85a');
-const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=fd060b79');
+const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=e0d99a19');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=b557c9ec');
-const { QUARTERS } = await import('../public/js/quarter.js?v=b37ec5e2');
+const { QUARTERS } = await import('../public/js/quarter.js?v=dca1de4c');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

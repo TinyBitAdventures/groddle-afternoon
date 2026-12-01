@@ -45,6 +45,13 @@ describe('the arm\'s words and where it leads (js/quarter.js)', () => {
     assert.deepEqual(normalizeHeld({ street: 'LQRMM1200BLOCK1', lot: 1295 }), { street: 'GQRMM1200BLOCK1', lot: 1295 });
   });
 
+  it('never an apartment: a Quarter lot sign names Quarter lots only (Austin 2026-12-01, #854)', () => {
+    // "I don't think the apartment should ever be listed on a quarter lot sign as they aren't close to each other."
+    assert.equal(homeArm({ street: 'GDOBRNDMU2V2Q34', lot: 240 }), null, 'an apartment on the Gregarious floors');
+    assert.equal(homeArm({ street: 'GDOBRLULU2V24DS', lot: 110 }), null);
+    assert.equal(homeArm({ street: 'GQRMM1100BLOCK1', lot: 1135 }).label, '1135 Marylpole Mount Quarter', 'a lot still has its arm');
+  });
+
   it('stands you at the lot on its block (screen space, on the floor)', () => {
     for (const tsid of ['GQRMM1100BLOCK1', 'GQRMM1200BLOCK1']) {
       const s = street(tsid);
@@ -197,6 +204,30 @@ describe('the home street\'s signpost (home-street-mp-feature, the real session)
     assert.deepEqual(boards.map((b) => b.verbId), ['sign_go_0', 'sign_go_1', 'sign_go_2', 'sign_go_3', 'sign_go_4']);
   });
 
+  it('an apartment from the site (an older site, #854): no arm on my own street or a visit, and nothing names it', async () => {
+    answers = { [`homes/${ME.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], quarter: { street: 'GDOBRNDMU2V2Q34', lot: 240 } } };
+    // My own street's answer loads again only 4 s after the last (loadOwn): a clock past that.
+    const realNow = Date.now;
+    Date.now = () => realNow() + 60000;
+    try {
+      await goHome();
+    } finally {
+      Date.now = realNow;
+    }
+    assert.equal(engine.data.hsQuarterArm, '');
+    assert.deepEqual(globalThis.groddleHomeStreet.act('signpost'), ['sign_go_0', 'sign_go_1', 'sign_go_2', 'sign_go_3', 'sign_go_4', 'sign_edit']);
+    // The newest box (this fake engine has no unregister, so earlier drawings stay in the layer).
+    const latest = () => engine.entityLayer.children.filter((c) => c.zIndex === 21 && Array.isArray(c.signBoards)).at(-1);
+    assert.equal(latest().signBoards.some((b) => b.verbId === 'sign_quarter' || /Towers|Apartment/.test(String(b.tip || ''))), false);
+    answers = { [`homes/${ADA.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], sales: [], quarter: { street: 'GDOBRNDMU2V2Q34', lot: 240 } } };
+    await visitAda();
+    assert.equal(engine.data.hsQuarterArm, '');
+    assert.deepEqual(globalThis.groddleHomeStreet.act('signpost'), ['sign_go_0!', 'sign_go_1', 'sign_go_2', 'sign_go_3', 'sign_go_4']);
+    assert.equal(latest().signBoards.some((b) => b.verbId === 'sign_quarter'), false);
+    went.length = 0;
+    assert.equal(quarterFeature.quarterGo({ street: 'GDOBRNDMU2V2Q34', lot: 240 }, engine), null, 'no trip to an apartment by the arm');
+  });
+
   it('the arm is Tiny Speck\'s signpost arm, as the friends\' are', () => {
     const src = read('js/features/quarter-feature.js');
     const fn = src.slice(src.indexOf('export function addQuarterArm('), src.indexOf('/** Solo: the arm drawn'));
@@ -264,6 +295,26 @@ describe('solo: your own lot\'s arm on your home street (features/quarter-featur
     // Leaving home takes it away.
     quarterFeature.onStreetClear(engine);
     assert.equal(engine.data.quarterArm, '');
+  });
+
+  it('an apartment alone: no arm; a lot and an apartment: the lot\'s arm (Austin 2026-12-01, #854)', () => {
+    const engine = soloEngine();
+    quarterFeature.restore({ apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240 } }, engine);
+    assert.deepEqual(quarterFeature.save(), { apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240 } }, 'the apartment is still held');
+    quarterFeature.onTick(16, 1, engine);
+    assert.equal(armBox(engine), undefined, 'an apartment is not on a Quarter lot sign');
+    assert.equal(engine.data.quarterArm || '', '');
+    assert.equal([...engine.targets].some((t) => t.classId === 'quarter_home_arm'), false);
+    quarterFeature.onStreetClear(engine);
+    const both = soloEngine();
+    quarterFeature.restore({ street: 'GQRMM1200BLOCK1', lot: 1255, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240 } }, both);
+    quarterFeature.onTick(16, 2, both);
+    const box = armBox(both);
+    assert.equal(box.signBoards.length, 1);
+    assert.equal(both.data.quarterArm, '1255 Marylpole Mount Quarter');
+    const target = [...both.targets].find((t) => t.classId === 'quarter_home_arm');
+    assert.deepEqual(target.quarterArm, { street: 'GQRMM1200BLOCK1', lot: 1255 });
+    quarterFeature.onStreetClear(both);
   });
 });
 

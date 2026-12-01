@@ -31,7 +31,7 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=b37ec5e2';
+} from '../public/js/quarter.js?v=dca1de4c';
 import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=b557c9ec';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
@@ -69,7 +69,8 @@ describe('apartment quarters (data)', () => {
     assert.deepEqual(blockLots(gt.blocks[1]), [210, 220, 230, 240, 260, 270, 280, 290]);
     assert.equal(lotName(240, GT2), '240 Gregarious Towers');
     assert.equal(lotName(410, 'GNV6EEAJS2V26B2'), '410 Sabudana Drama Towers');
-    assert.deepEqual(homeArm({ street: GT2, lot: 240 }), { label: '240 Gregarious Towers', tsid: GT2, lot: 240 });
+    // The home street's Quarter lot sign never names an apartment (Austin 2026-12-01, #854).
+    assert.equal(homeArm({ street: GT2, lot: 240 }), null);
   });
 
   it('every reopened floor has the live hall\'s eight doors at the shared plan\'s bays 1, 2, 4, 5, 8, 9, 11, 12', () => {
@@ -317,12 +318,12 @@ describe('claiming an apartment (solo)', () => {
     assert.equal(w.enabled, true);
   });
 
-  it('the save keeps an apartment, and the home street\'s quarter arm names it', () => {
+  it('the save keeps an apartment, and the home street\'s quarter arm never names it (#854)', () => {
     const engine = fakeEngine(SD1);
     quarterFeature.restore({ street: SD1, lot: 170 }, engine);
     // A save from before held one home at its top; an apartment there is kept as the apartment.
     assert.deepEqual(quarterFeature.save(), { apartment: { street: SD1, lot: 170 } });
-    assert.equal(homeArm(quarterFeature.save().apartment).label, '170 Sabudana Drama Towers');
+    assert.equal(homeArm(quarterFeature.save().apartment), null, 'a Quarter lot sign names Quarter lots only (Austin 2026-12-01)');
   });
 });
 

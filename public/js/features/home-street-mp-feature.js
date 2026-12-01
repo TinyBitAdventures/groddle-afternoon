@@ -401,7 +401,7 @@ function createSession(engine, client) {
    * Mount Quarter", generate_pol_label), Tiny Speck's arm as every other. The friends' five arms
    * hang below as before (locations/home.js addNeighbor). Its number comes after the friends'.
    * Taking it goes to that block, standing at the lot (quarter-feature quarterGo), for the owner
-   * and a visitor alike. Null when there is no lot.
+   * and a visitor alike. Null when there is no Quarter lot (an apartment never gets one, #854).
    */
   function drawQuarterArm(PIXI, box, holder, held, key, ownerName) {
     const arm = addQuarterArm(PIXI, box, holder, held, { key, verbId: 'sign_quarter' });

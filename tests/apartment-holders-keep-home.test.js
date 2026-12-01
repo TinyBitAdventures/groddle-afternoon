@@ -488,10 +488,11 @@ describe('online: the site keeps the four holders\' apartments and houses (Quart
     assert.equal(r.migrated.option, '1');
   });
 
-  it('the block route says it is theirs, paid 0; the home street\'s arm still leads to it', () => {
+  it('the block route says it is theirs, paid 0; the home street\'s Quarter lot sign never names it (#854)', () => {
     assert.deepEqual(r.block.mine, { street: GT2, lot: LOT, paid: 0 });
     assert.equal(r.block.owner, 956);
-    assert.deepEqual(r.homeStreetArm, { street: GT2, lot: LOT });
+    // Austin 2026-12-01: "I don't think the apartment should ever be listed on a quarter lot sign".
+    assert.equal(r.homeStreetArm, null);
   });
 
   it('the ledger counts the same furniture in the save before and after the apartment visit', () => {

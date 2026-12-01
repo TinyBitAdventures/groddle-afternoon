@@ -36,7 +36,7 @@
  * site's answer names what you hold of each kind (`held`, each with its street: Marylpole Mount Quarter
  * and Mien Evoke Quarter both have an 1105; `mine` the block's kind), solo the slice ({ lot, apartment })
  * does. Selling one never touches the other: the give-up names its kind. The home street's quarter arm
- * (home-street-mp-feature) asks quarterGo to take you to your Quarter lot (else your apartment).
+ * (home-street-mp-feature) asks quarterGo to take you to your Quarter lot (never an apartment, #854).
  *
  * QA: canvas data quarterLots ("1105:7,1115:9"), quarterMine (your lot), quarterLast (the last
  * line); window.groddleQuarter { claim(lot), release(), refresh(), state } on a local host.
@@ -106,7 +106,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=b37ec5e2';
+} from '../quarter.js?v=dca1de4c';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -851,20 +851,21 @@ function enterApartmentDoor(engine, row, lot) {
 }
 
 /**
- * The home street's quarter arm (ours, home-street-mp-feature): to the block of `heldRow`
- * ({ street, lot }, the owner's lot), standing at that lot. From your own home or a visit, as a
- * signpost trip (engine.enter ends either, as Back to Ur's does). True once under way.
+ * The home street's quarter arm (ours, home-street-mp-feature), and the apartment shortcut: to the
+ * block of `heldRow` ({ street, lot }: the owner's lot, or your apartment), standing at that lot or door.
+ * From your own home or a visit, as a signpost trip (engine.enter ends either, as Back to Ur's
+ * does). True once under way. Which homes the arm may lead to is homeArm's (quarterGo).
  */
 async function goToLot(engine, heldRow) {
-  const arm = homeArm(heldRow);
-  if (!arm) return false;
+  const h = normalizeHeld(heldRow);
+  if (!h) return false;
   let street = null;
   try {
-    street = await loadStreetData(arm.tsid);
+    street = await loadStreetData(h.street);
   } catch (err) {
     console.warn('[quarter]', err?.message || err);
   }
-  const at = lotArrival(street, arm.lot);
+  const at = lotArrival(street, h.lot);
   if (!at) {
     tell(engine, QUARTER_TEXT.off);
     return false;
@@ -998,7 +999,7 @@ export function addQuarterArm(PIXI, box, holder, heldRow, { key, verbId = 'sign_
   return { ...arm, held: { street: arm.tsid, lot: arm.lot }, key };
 }
 
-/** Solo: the arm drawn on your own home street for your Quarter lot, else your apartment (the slice), { scene, key, box, target }. */
+/** Solo: the arm drawn on your own home street for your Quarter lot (the slice; never your apartment, #854), { scene, key, box, target }. */
 let soloArm = null;
 
 function dropSoloArm(engine) {
@@ -1013,8 +1014,9 @@ function tickSoloArm(engine) {
   const home = engine.homeContext?.() || {};
   const st = home.inHome && home.room === 'street' ? homesFeature._state?.() : null;
   const scene = st?.scene?.room === 'street' ? st.scene : null;
-  // The Quarter lot, else the apartment (as the site's HomeStreet arm, Quarter::held).
-  const h = slice.lot.lot ? slice.lot : slice.apartment;
+  // The Quarter lot only, as the site's HomeStreet arm (Quarter::held): an apartment is never on
+  // a Quarter lot sign (Austin 2026-12-01, #854).
+  const h = slice.lot;
   const block = h.lot ? blockOf(h.street) : null;
   const want = scene && block ? `${block.tsid}:${h.lot}` : '';
   if (soloArm && soloArm.scene === scene && soloArm.key === want && (!soloArm.box || soloArm.box.parent)) return;
