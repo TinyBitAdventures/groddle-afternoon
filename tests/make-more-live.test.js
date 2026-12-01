@@ -12,6 +12,8 @@
  * Glitch: MakingDialog.as listened to the player's stats (registerCBProp(onStatsChange, "pc", "stats"),
  * 185 and 707-718) and set every Make button again on a change, so eating turned Make back on with the
  * window open. (Its Make more, 105-113 and 355, was never greyed: it went back to the recipe.)
+ * Siblings fixed the same way, through refreshPackPanels' packChanged: the Home Tower project panel's
+ * Work and "you have", and the Map's Teleportation card's Teleport buttons.
  * Run: node --test tests/make-more-live.test.js
  */
 import { after as afterAll, before as beforeAll, describe, it } from 'node:test';
@@ -73,6 +75,20 @@ describe('the finished pane follows energy, the pack and tool wear (refreshPackP
     assert.match(fnSrc('showMakeResult'), /syncMakeMore\(resEl, key\)/);
     // One footer line for the recipe and its finished pane.
     assert.match(fnSrc('renderMakePanel'), /makeEnergyLine\(makeSelected\)/);
+  });
+});
+
+describe('siblings: other open windows that turn an action off on energy follow it too', () => {
+  const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
+  it('the Home Tower project panel redraws on packChanged (not under a count being typed)', () => {
+    const src = read('js/features/home-tower-feature.js');
+    assert.match(src, /packChanged\(engine\) \{\s*if \(!panel \|\| panel\.hidden \|\| panelMode !== 'project'\) return;[\s\S]{0,200}renderPanel\(engine\);/);
+  });
+  it('the Map\'s Teleportation card sets its Teleport buttons again on packChanged', () => {
+    const src = read('js/features/teleportation-feature.js');
+    assert.match(src, /packChanged\(engine\) \{\s*syncMapCard\(engine\);/);
+    assert.match(src, /function syncMapCard\(engine\) \{[\s\S]*?teleportBlock\(engine, targets\.get\(go\.dataset\.teleportPoint\), cost, cooling\)/);
+    assert.match(src, /\(Number\(engine\.pc\.energy\) \|\| 0\) <= cost\) return "You don't have enough energy\."/);
   });
 });
 

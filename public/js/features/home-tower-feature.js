@@ -1637,6 +1637,19 @@ export const homeTowerFeature = {
     publish(engine, true);
   },
 
+  /**
+   * game.js refreshPackPanels: the pack, currants, energy or a tool's wear changed, so the open
+   * project's "you have", Add and Work follow it (as the street project panel does). Eating at low
+   * energy left Work off until the panel was opened again (Austin 2026-12-01, the Make window's twin).
+   * Never under a count being typed.
+   */
+  packChanged(engine) {
+    if (!panel || panel.hidden || panelMode !== 'project') return;
+    const a = typeof document !== 'undefined' ? document.activeElement : null;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && panel.contains(a)) return;
+    renderPanel(engine);
+  },
+
   onStreetClear(engine) {
     if (work) stopWork(engine, LEFT_TEXT);
     closePanel();
