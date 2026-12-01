@@ -1132,6 +1132,8 @@ function playSloth(engine, entity, event, opts = {}) {
 function paySlothSnails(engine, entity, now) {
   const n = takeDueSnails(entity.node, now);
   if (!n) return 0;
+  // #861: npc_sloth.js 425 gives these with suppress_discovery (a first Snail pays its iMG, no card).
+  engine.query?.('suppressDiscovery', 'snail');
   addItem(engine.inv, 'snail', n);
   const p = engine.player;
   if (p) floatGain(engine, p.x, (p.y || 0) - 130, 'snail', n);

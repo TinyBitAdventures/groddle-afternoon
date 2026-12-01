@@ -254,7 +254,7 @@ import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../h
 import { renderHomeLocation } from '../home-shot-render.js?v=907f854d';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=9aef2312';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=acb1ef71';
 import { patchesFeature, plotStill } from './patches-feature.js?v=2ce35de4';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=0a4a06a7';

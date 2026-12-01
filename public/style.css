@@ -16599,6 +16599,22 @@ body.is-booting .touch-controls { display: none; }
 .item-info-pieces li.has-sound { cursor: pointer; }
 .item-info-pieces img { max-width: 40px; max-height: 40px; object-fit: contain; }
 .item-info-foot { display: flex; justify-content: flex-end; }
+/* #861: a new item's card (GetInfoDialog.as 277-301): the line and iMG slug over the title, the
+   item_info_burst.swf star turning behind the picture (323 frames at 24 fps). */
+.item-info-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.item-info-new { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--text-muted); }
+.item-info-slug { font-size: var(--fs-sm); }
+.item-info-pic.has-burst { position: relative; overflow: visible; }
+/* The words stay over the star where it reaches past the picture (a narrow window). */
+.item-info-card.is-new .item-info-head,
+.item-info-card.is-new .item-info-main { position: relative; z-index: var(--z-raised); }
+.item-info-pic.has-burst > img:not(.item-info-burst) { position: relative; }
+/* Painted after the burst, so the star never covers the Encyclopedia link under the picture. */
+.item-info-side .item-info-ency { position: relative; }
+/* 142 px round the client's 100 px icon box (INFO_X/2): the same share of the picture's box at any size. */
+.item-info-pic .item-info-burst { position: absolute; left: -13.5%; top: -13.5%; width: 127%; height: 127%; object-fit: fill; pointer-events: none; animation: item-info-burst-turn 13.4s linear infinite; }
+@keyframes item-info-burst-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .item-info-burst { animation: none; } }
 /* The Info button (MakingDetailsUI.as 67-84: "Info" with the making_info graphic on its left). */
 .item-info-btn { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--accent); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .item-info-btn:hover { background: var(--surface-hover); }

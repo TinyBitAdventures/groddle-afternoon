@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0e7919fb';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=fecd7051';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f2c55b9f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -896,6 +896,7 @@ import {
   streetCardUp,
   STREET_CARD_UP,
   POL_OWNER_SIZE,
+  awardAutoCloseMs,
 } from './js/screen-fx.js?v=21cea924';
 import { momentMoreText } from './js/ui/moment-card.js?v=843e277c';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
@@ -1193,9 +1194,10 @@ import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settl
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=51d2471e';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=26746d5b';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6ad3dc56';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=90b4ef5e';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=67b9f78c';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=65ac71be';
+import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9eeb446b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d9d7ff9e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -2025,6 +2027,55 @@ function openItemInfo(cls) {
   if (!cls) return;
   itemInfoWindow.openItem(cls);
   app?.canvas?.setAttribute('data-item-info', cls);
+}
+
+/**
+ * #861: the new item's card (GetInfoDialog.startFromServer with is_new and xp; js/item-discovery.js).
+ * One card, queued behind the other screens (js/screen-queue.js); new items that come while it waits
+ * or shows join it, the newest on top and the ones before behind Back, as a second get_item_info
+ * replaced the client's card. It plays DISCOVER_USEFUL_NEW_ITEM as it shows and as an item joins.
+ * `items`: [{ cls, xp }].
+ */
+let discoveryCard = null;
+function showItemDiscovery(items = []) {
+  const rows = (Array.isArray(items) ? items : [items]).filter((r) => r?.cls);
+  if (!rows.length) return;
+  if (discoveryCard) {
+    discoveryCard.rows.push(...rows);
+    if (discoveryCard.shown) {
+      for (const r of rows) itemInfoWindow.openItem(r.cls, { push: true, discovery: { xp: r.xp } });
+      app?.canvas?.setAttribute('data-item-info', rows[rows.length - 1].cls);
+      playSound(DISCOVERY_SOUND, { volume: 0.7 });
+    }
+    return;
+  }
+  const card = { rows: [...rows], shown: false };
+  discoveryCard = card;
+  queueScreen(() => new Promise((resolve) => {
+    card.shown = true;
+    const done = () => {
+      if (discoveryCard === card) discoveryCard = null;
+      resolve();
+    };
+    card.rows.forEach((r, i) => itemInfoWindow.openItem(r.cls, { push: i > 0, discovery: { xp: r.xp }, onClose: i === 0 ? done : undefined }));
+    app?.canvas?.setAttribute('data-item-info', card.rows[card.rows.length - 1].cls);
+    playSound(DISCOVERY_SOUND, { volume: 0.7 });
+    // An award-style QA route closes it by itself (&awardautoclose).
+    const auto = awardAutoCloseMs();
+    if (auto != null) setTimeout(() => itemInfoWindow.close(), auto);
+  }));
+}
+
+/** #861: what the player holds now, for the items_collected seeding (js/item-discovery.js heldItemClasses). */
+function heldItemsSnapshot() {
+  try {
+    return {
+      playerState: createPlayerSave({ inventory: inv, player: pc, systems: persistentSystems(), world: persistentWorldState }),
+      droppedItems: droppedItemState,
+    };
+  } catch {
+    return { playerState: { inventory: { ...inv } }, droppedItems: droppedItemState };
+  }
 }
 
 // Every Info button (pack card, Make, Buy pane) opens its item's card.
@@ -16715,6 +16766,8 @@ const engine = {
   papersRefused: () => legalizeGateRefused(),
   /** GETINFO: an item's Get Info window (Glitch's item card). */
   openItemInfo: (cls) => openItemInfo(cls),
+  // #861: the new item's card (features/item-discovery-feature.js).
+  showItemDiscovery: (items) => showItemDiscovery(items),
   /** GETINFO: a trophy's card ({ cls, title, desc, badge }; js/features/trophy-info-feature.js). */
   openTrophyInfo: (opts) => openTrophyInfo(opts || {}),
   /** Legalize It's application in Gregarious Grange's shared hall (features/bureaucratic-halls-feature.js enterHall). */
@@ -36560,6 +36613,8 @@ async function main() {
   features.get('recipe-memory')?.stampOnce(savedPlayerState ? storedPlayerSave : null, engine);
   // A save from before Test Tube discovery keeps all sixteen compounds; a new character finds them.
   features.get('compound-discovery')?.stampOnce(savedPlayerState ? storedPlayerSave : null, engine);
+  // #861: a save from before the items_collected record counts what it holds now as seen.
+  features.get('item-discovery')?.stampOnce(heldItemsSnapshot(), engine);
   const homeDemo = String(bootParams.get('homedemo') || '').toLowerCase();
   if (homeDemo) {
     pc.currants = Math.max(pc.currants, 1_250);

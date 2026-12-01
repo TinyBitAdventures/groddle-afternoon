@@ -4566,6 +4566,8 @@
 :root[data-ui="classic"] #game-root .item-info-x:hover { box-shadow: inset 0 0 6px var(--c-classic-close-hover); }
 :root[data-ui="classic"] #game-root .item-info-x:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
 :root[data-ui="classic"] #game-root .item-info-pic { background: none; border: 0; border-radius: 0; }
+/* #861: GetInfoDialog.as 279 get_info_new, over the title; the slug is the client's Reward.IMAGINATION one. */
+:root[data-ui="classic"] #game-root .item-info-new { font: 700 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); color: var(--c-classic-text); }
 :root[data-ui="classic"] #game-root .item-info-body p { font: var(--fs-classic-row)/var(--lh-normal) var(--font-classic-body); color: var(--c-classic-text); }
 :root[data-ui="classic"] #game-root .item-info-block { border-radius: 5px; font: var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); }
 :root[data-ui="classic"] #game-root .item-info-block.is-warn { background: var(--c-classic-info-warn); color: var(--c-classic-panel); }

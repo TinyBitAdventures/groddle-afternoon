@@ -13,7 +13,9 @@
  * (.item-info), Classic restyles the same elements in css/classic.css. role=dialog with
  * aria-modal, so js/window-stack.js puts it over the window it opened from.
  */
-import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=6ad3dc56';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=65ac71be';
+import { DISCOVERY_TEXT } from '../item-discovery.js?v=9eeb446b';
+import { statIconUrl } from '../stat-icons.js?v=bda12122';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -27,6 +29,8 @@ export function createItemInfoWindow(deps = {}) {
   let opener = null;
   let keyHandler = null;
   let shownToken = 0;
+  /** #861: called once when the window closes (the discovery card's place in the screen queue). */
+  let sessionClose = null;
 
   function ensure() {
     if (root?.isConnected) return root;
@@ -88,10 +92,25 @@ export function createItemInfoWindow(deps = {}) {
     return `${warnings}${tips}${rows}`;
   }
 
-  function frame({ cls, title, main, side, kind }) {
+  /**
+   * #861: a new item's line and iMG slug over the title (GetInfoDialog.as 277-293, _jigger 943-949:
+   * "You discover a useful new item!" with the Reward.IMAGINATION slug beside it, only when xp > 0).
+   */
+  function discoveryLine(discovery) {
+    if (!discovery) return '';
+    const xp = Math.round(Number(discovery.xp) || 0);
+    const slug = xp > 0
+      ? ` <span class="award-reward award-reward--img item-info-slug" data-item-info-xp="${xp}"><img src="${esc(statIconUrl('imagination'))}" alt="" class="award-reward-icon" />+${xp} iMG</span>`
+      : '';
+    return `<p class="item-info-new">${esc(DISCOVERY_TEXT.header)}${slug}</p>`;
+  }
+
+  function frame({ cls, title, main, side, kind, discovery = null }) {
     const back = history.length > 1 ? '<button type="button" class="item-info-back" data-item-info-back aria-label="Back to the card before">‹</button>' : '';
-    return `<div class="item-info-card" data-info-kind="${kind}" data-info-class="${esc(cls)}">
-      <div class="item-info-head">${back}<h2 id="item-info-title" tabindex="-1">${esc(title)}</h2><button type="button" class="item-info-x verb-menu-x" data-item-info-close aria-label="Close (Esc)">×</button></div>
+    const heading = `<h2 id="item-info-title" tabindex="-1">${esc(title)}</h2>`;
+    const titles = discovery ? `<div class="item-info-titles">${discoveryLine(discovery)}${heading}</div>` : heading;
+    return `<div class="item-info-card${discovery ? ' is-new' : ''}" data-info-kind="${kind}" data-info-class="${esc(cls)}"${discovery ? ' data-info-new="1"' : ''}>
+      <div class="item-info-head">${back}${titles}<button type="button" class="item-info-x verb-menu-x" data-item-info-close aria-label="Close (Esc)">×</button></div>
       <div class="item-info-cols">
         <div class="item-info-side">${side}</div>
         <div class="item-info-main">${main}</div>
@@ -108,8 +127,11 @@ export function createItemInfoWindow(deps = {}) {
       el.innerHTML = html;
       el.dataset.itemInfo = entry.cls;
       el.dataset.infoKind = entry.kind;
+      el.dataset.infoNew = entry.discovery ? '1' : '';
     };
-    const pic = `<div class="item-info-pic"><img src="${esc(deps.iconUrl?.(entry.cls) || '')}" alt="" /></div>`;
+    // #861: the burst behind a new item's picture (glitch-client item_info_burst.swf, a slowly turning star).
+    const burst = entry.discovery ? `<img class="item-info-burst" src="${ITEM_INFO_ART.burst}" alt="" />` : '';
+    const pic = `<div class="item-info-pic${burst ? ' has-burst' : ''}">${burst}<img src="${esc(deps.iconUrl?.(entry.cls) || '')}" alt="" /></div>`;
     if (entry.kind === 'trophy') {
       const t = entry.card;
       const pieces = t.pieces.length
@@ -126,11 +148,11 @@ export function createItemInfoWindow(deps = {}) {
     }
     const show = (card) => {
       const body = card ? `<div class="item-info-body"><p>${esc(card.body || ITEM_INFO_TEXT.noInfo)}</p></div>${rowsHtml(card)}` : `<div class="item-info-body"><p>${ITEM_INFO_TEXT.noInfo}</p></div>`;
-      put(frame({ cls: entry.cls, kind: 'item', title: entry.title, side: `${pic}${deps.linkMarkup?.(entry.cls) || ''}`, main: body }));
+      put(frame({ cls: entry.cls, kind: 'item', title: entry.title, side: `${pic}${deps.linkMarkup?.(entry.cls) || ''}`, main: body, discovery: entry.discovery }));
     };
     const got = deps.card?.(entry.cls);
     if (got && typeof got.then === 'function') {
-      put(frame({ cls: entry.cls, kind: 'item', title: entry.title, side: pic, main: `<div class="item-info-body"><p>${ITEM_INFO_TEXT.loading}</p></div>` }));
+      put(frame({ cls: entry.cls, kind: 'item', title: entry.title, side: pic, main: `<div class="item-info-body"><p>${ITEM_INFO_TEXT.loading}</p></div>`, discovery: entry.discovery }));
       got.then(show, () => show(null));
     } else show(got);
   }
@@ -149,12 +171,21 @@ export function createItemInfoWindow(deps = {}) {
     requestAnimationFrame(() => root?.querySelector('[data-item-info-ok]')?.focus({ preventScroll: true }));
   }
 
-  /** Open an item's card; `push` keeps the card before it for Back (an item link). */
-  function openItem(cls, { push = false } = {}) {
+  /**
+   * Open an item's card; `push` keeps the card before it for Back (an item link). `discovery`
+   * ({ xp }, #861) is a new item's card: only the newest shows it, as the client's showItemInfo
+   * hid the new line for a card reached by Back. `onClose` runs once when the window closes.
+   */
+  function openItem(cls, { push = false, discovery = null, onClose = null } = {}) {
     if (!cls) return;
     ensure();
     const entry = { kind: 'item', cls, title: deps.label?.(cls) || cls };
     if (!push || root.hidden) history = [];
+    if (discovery) {
+      for (const e of history) delete e.discovery;
+      entry.discovery = { xp: Math.round(Number(discovery.xp) || 0) };
+    }
+    if (typeof onClose === 'function') sessionClose = onClose;
     history.push(entry);
     draw(entry);
     opened();
@@ -178,6 +209,9 @@ export function createItemInfoWindow(deps = {}) {
     opener = null;
     if (back?.isConnected) back.focus?.({ preventScroll: true });
     deps.onClose?.();
+    const after = sessionClose;
+    sessionClose = null;
+    after?.();
   }
 
   return {

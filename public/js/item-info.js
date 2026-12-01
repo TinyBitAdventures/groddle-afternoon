@@ -29,6 +29,8 @@ export const ITEM_INFO_ART = Object.freeze({
   warn: 'assets/ui/item-info/info_warn.png',
   tip: 'assets/ui/item-info/info_tip.png',
   making_info: 'assets/ui/item-info/making_info.png',
+  // #861: the burst behind a new item's picture (TSEngineAssets item_info_burst.swf shape 1, exported as SVG).
+  burst: 'assets/ui/item-info/item_info_burst.svg',
   // Ours (Austin 2026-11-30): a vector "i" for the icon-only button, sharp at any size.
   info_icon: 'assets/ui/item-info/info-icon.svg',
 });
