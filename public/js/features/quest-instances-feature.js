@@ -231,7 +231,7 @@ const ROOM_MODULES = {
   gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=b19f7432'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=8bd07080'),
   penalty: () => import('../quest-rooms/penalty.js?v=3d33b01a'),
-  esquibeth: () => import('../quest-rooms/esquibeth.js?v=3289114a'),
+  esquibeth: () => import('../quest-rooms/esquibeth.js?v=921470a3'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=ac1ec2d3'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=e3dd2582'),
   firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=bdc836ee'),

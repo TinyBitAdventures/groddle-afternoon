@@ -2801,7 +2801,7 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4563,
+  "commits": 4567,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2813,6 +2813,11 @@
     "date": "2026-11-30",
     "kind": "improve",
     "text": "The apartment button shows at home too"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Play the Conch for another player online"
    },
    {
     "date": "2026-11-30",
@@ -2901,6 +2906,6 @@
    }
   ]
  },
- "tests": 1683,
+ "tests": 1684,
  "generatedAt": "2026-11-30"
 }
