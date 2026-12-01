@@ -18,9 +18,9 @@ import {
   slashWords,
   unknownLine,
 } from '../public/js/slash-commands.js?v=b506f1e8';
-import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=f5e925da';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=34f3c165';
-import { towerApi } from '../public/js/features/home-tower-feature.js?v=e3d5a38c';
+import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=a37ee0f3';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=da49ed6c';
+import { towerApi } from '../public/js/features/home-tower-feature.js?v=de42293e';
 import { BUTLER_STRINGS } from '../public/js/butler.js?v=8aebae35';
 import { butlerFeature } from '../public/js/features/butler-feature.js?v=ae8f3500';
 import { FEATURES } from '../public/js/features/index.js?v=3d9c500e';

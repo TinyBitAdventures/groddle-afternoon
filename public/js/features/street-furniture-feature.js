@@ -37,7 +37,7 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b3b64611';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -122,15 +122,15 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=5106f66c';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=c137aa74';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=c512b345';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ba766683';
-import { textureFromUrl } from '../textures.js?v=645f0344';
-import { butlerApi } from './butler-feature.js?v=ae8f3500';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=b66ec82d';
+import { textureFromUrl } from '../textures.js?v=876c267d';
+import { butlerApi } from './butler-feature.js?v=29a4e8e6';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=e567a5aa';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6e56fc2e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

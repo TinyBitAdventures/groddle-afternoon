@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=7f32e92c';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=c007088b';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=7d1243c2';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { FEATURES } from '../public/js/features/index.js?v=3d9c500e';
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b96bca5e';

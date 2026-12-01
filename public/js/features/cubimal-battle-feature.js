@@ -32,9 +32,9 @@
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=e147c237';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b3b64611';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=c4b7a098';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=91a20f77';
 import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=b83d6145';
 import {
   CUBIMAL_BATTLE,
@@ -47,7 +47,7 @@ import {
   cubimalTagName,
   cubimalTagWith,
 } from '../cubimal-battle.js?v=82bf52c9';
-import { standOnFeet } from '../sprite-feet.js?v=6e56fc2e';
+import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

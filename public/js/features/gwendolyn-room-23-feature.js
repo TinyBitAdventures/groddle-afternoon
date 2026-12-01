@@ -31,8 +31,8 @@
 
 import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=d180c399';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { textureFromUrl } from '../textures.js?v=645f0344';
-import * as kit from '../quest-rooms/kit.js?v=e96a1a82';
+import { textureFromUrl } from '../textures.js?v=876c267d';
+import * as kit from '../quest-rooms/kit.js?v=c4cdf685';
 import { GREETERBOT } from '../tower-mid-rooms.js?v=139ffa87';
 import { ROOM_23_FILES } from '../gwendolyn-room-23-art.js?v=1de55db7';
 import {
@@ -64,7 +64,7 @@ import {
   leadPath,
   toScreen,
 } from '../gwendolyn-room-23.js?v=918c0f6b';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6e56fc2e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
 
 export const GWENDOLYN_ROOM_23_FEATURE_ID = 'gwendolyn-room-23';
 const CHECK_MS = 120;

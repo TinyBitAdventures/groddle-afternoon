@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fadeInNewNear, layerCentreX, newChildrenNear } from '../public/js/poof-fade.js?v=0386046d';
-import { POOF_IN } from '../public/js/overlay-art.js?v=c4b7a098';
+import { fadeInNewNear, layerCentreX, newChildrenNear } from '../public/js/poof-fade.js?v=cb8f2d0e';
+import { POOF_IN } from '../public/js/overlay-art.js?v=91a20f77';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const clientPath = join(here, '../../glitch-client/com/tinyspeck/engine/view/itemstack/LocationItemstackView.as');

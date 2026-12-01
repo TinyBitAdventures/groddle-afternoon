@@ -88,7 +88,7 @@ import {
   stillWaitsToStart,
 } from '../machines.js?v=de5953f9';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
-import { createSheetLoader } from '../sprite-sheets.js?v=b3b64611';
+import { createSheetLoader } from '../sprite-sheets.js?v=8e55dda7';
 import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=58764dc1';
 import {
   BUREAUCRACY_ITEMS,
@@ -99,11 +99,11 @@ import {
   completePapers,
   completePapersCheck,
 } from '../bureaucracy.js?v=2154f98b';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=645f0344';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=876c267d';
 import { setMetalMakingMusic } from '../sound-moments.js?v=3e66996f';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=6e56fc2e';
+import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const SUPPLY_FEATURE_ID = 'supply';

@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=e96a1a82';
+import * as kit from '../public/js/quest-rooms/kit.js?v=c4cdf685';
 import { stageFor } from '../public/js/location-view.js?v=c308420d';
 import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=fb03196e';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -40,7 +40,7 @@ import {
   cellStep,
   hasWorkingTool,
   room,
-} from '../public/js/quest-rooms/penalty.js?v=4595216a';
+} from '../public/js/quest-rooms/penalty.js?v=e5fa65aa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

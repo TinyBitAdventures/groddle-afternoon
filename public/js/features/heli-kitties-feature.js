@@ -40,7 +40,7 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b3b64611';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { followPath } from '../street-creatures.js?v=343136f5';
 import { followFloorY, landingY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=352e8bfa';

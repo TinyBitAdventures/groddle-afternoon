@@ -137,6 +137,33 @@ export function familyOf(rel, cut) {
   return `${rel.slice(0, rel.lastIndexOf('/') + 1)}|${cut}`;
 }
 
+/**
+ * Things whose every state is one SWF sprite's timeline cut to its one stage box, whose body never
+ * moves between states: every state stands on the foot of its resting state (`rest`), so a state
+ * whose art spills below the body (a puff of smoke, a portal's fade) does not lift or drop the whole
+ * thing when it starts. Keyed by family (familyOf); `who` names the character within it.
+ * - The Gameshow Ticket Spinning Wheel: appear, spin, prize and disappear are labels of
+ *   npc_spinning_wheel.swf sprite 290 (glitch-items), all cut to its 514 x 450 stage; the stand is
+ *   still in disappear's first frames, and the smoke under it measured 442 against the others' 438.
+ * - Gwendolyn's squids: bamfin ends and bamfout starts on the idle squid (184), their pink poofs
+ *   measured 197 and 216.
+ * - The Deimaginator and the smugglers: appear/arrive end and disappear/exit start on the idle body
+ *   (163-164), their smoke measured 169-171.
+ * - The Party Space teleporter: disappear starts on the portal (280), its fade measured 295.
+ */
+const SHARED_STAGE = new Map([
+  ['assets/sprites/spinning-wheel/|514x450', { who: () => 'wheel', rest: /^appear\./ }],
+  ['assets/sprites/quest-rooms/gwendolyn/|235x251', { who: (n) => /^squid_[a-z]+/.exec(n)?.[0], rest: /_idle\./ }],
+  ['assets/sprites/smuggling/|251x186', { who: (n) => /^(deimaginator|smuggler_[a-z]+_\d+)/.exec(n)?.[0], rest: /_idle/ }],
+  ['assets/sprites/parties/|143x303', { who: (n) => /^teleporter_visible/.exec(n)?.[0], rest: /_portal\./ }],
+]);
+/** The SHARED_STAGE character a sheet belongs to ("family|who"), or null. */
+function stageOf(rel, fam) {
+  const stage = SHARED_STAGE.get(fam);
+  const who = stage?.who(rel.slice(rel.lastIndexOf('/') + 1));
+  return who ? { key: `${fam}|${who}`, rest: stage.rest.test(rel.slice(rel.lastIndexOf('/') + 1)) } : null;
+}
+
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
   const m = s.length >> 1;
@@ -146,11 +173,13 @@ const half = (v) => Math.round(v * 2) / 2;
 
 /**
  * { path: [cell w, cell h, foot x, foot y] or a list of them (one per cell size) }, off-centre feet
- * only. y is each sheet's own (its feet on the line in every state); x the family's: its walk's
- * (an animal turns while it walks, so it turns on its feet), else the median of its states.
+ * only. y is each sheet's own (its feet on the line in every state; a SHARED_STAGE state its rest's);
+ * x the family's: its walk's (an animal turns while it walks, so it turns on its feet), else the
+ * median of its states.
  */
 export function table(list, feet) {
   const famX = new Map();
+  const restY = new Map();
   for (const j of list) {
     const f = feet[j.key];
     if (!f) continue;
@@ -158,6 +187,8 @@ export function table(list, feet) {
     const fam = familyOf(j.rel, `${f[0]}x${f[1]}`);
     if (!famX.has(fam)) famX.set(fam, { all: [], walk: [] });
     famX.get(fam).all.push(f[2]);
+    const stage = stageOf(j.rel, fam);
+    if (stage?.rest) restY.set(stage.key, Math.min(restY.get(stage.key) ?? Infinity, f[3]));
     if (/walk/i.test(j.rel.slice(j.rel.lastIndexOf('/') + 1))) famX.get(fam).walk.push(f[2]);
   }
   const xOf = (fam) => {
@@ -168,10 +199,13 @@ export function table(list, feet) {
   for (const j of list) {
     const f = feet[j.key];
     if (!f) continue;
-    const [cw, ch, , fy] = f;
+    const [cw, ch] = f;
+    const fam = familyOf(j.rel, `${cw}x${ch}`);
+    const stage = j.key.endsWith('|whole') ? null : stageOf(j.rel, fam);
+    const fy = stage && restY.has(stage.key) ? restY.get(stage.key) : f[3];
     // A whole image keeps its cell's middle: a still picture (a tree, a crate) stays where the street
     // put it; only a sheet's art (an animation, which turns) is mirrored about its own middle.
-    const fx = j.key.endsWith('|whole') ? cw / 2 : xOf(familyOf(j.rel, `${cw}x${ch}`));
+    const fx = j.key.endsWith('|whole') ? cw / 2 : xOf(fam);
     if (Math.abs(fx - cw / 2) < MIN_OFF && ch - fy < MIN_OFF) continue;
     if (!rows.has(j.rel)) rows.set(j.rel, []);
     const cuts = rows.get(j.rel);

@@ -2946,19 +2946,20 @@ function upgradeSplit(source, split, whenLoaded) {
       }
       const Source = source.constructor;
       source.hiresSplit = split;
-      source.hiresParts = split.parts.map(([url, from, count, cols], i) => ({
-        from,
-        count,
-        cols,
-        source: new Source({
+      source.hiresParts = split.parts.map(([url, from, count, cols], i) => {
+        const part = new Source({
           resource: bitmaps[i],
           resolution: 3,
           label: url,
           alphaMode: source.alphaMode,
           scaleMode: source.scaleMode,
           autoGarbageCollect: source.autoGarbageCollect,
-        }),
-      }));
+        });
+        // A frame moved here is still a frame of the 1x sheet: js/textures.js askedUrl answers
+        // with that sheet's URL, so its foot (js/sprite-feet.js) and the like stay the sheet's.
+        part.hiresSheet = source;
+        return { from, count, cols, source: part };
+      });
       for (const texture of frameSource.framesOf(source)) pointAtPart(source, texture);
       return true;
     })

@@ -639,9 +639,15 @@ export function sourceUrl(textureOrSource) {
   return sourceOf(textureOrSource)?.[LOAD]?.url || null;
 }
 
-/** The URL the game asked for (before js/sprite-hires.js and friends routed it), or null. */
+/**
+ * The URL the game asked for (before js/sprite-hires.js and friends routed it), or null. A frame of
+ * a sheet whose 3x is split into parts draws from a part (sprite-hires pointAtPart), which answers
+ * with the sheet it stands in for (`hiresSheet`): without it a split sheet's frames lost their
+ * measured foot and the Spinning Wheel hopped up for its spin.
+ */
 export function askedUrl(textureOrSource) {
-  const state = sourceOf(textureOrSource)?.[LOAD];
+  const source = sourceOf(textureOrSource);
+  const state = source?.[LOAD] ?? source?.hiresSheet?.[LOAD];
   return state ? state.asked || state.url : null;
 }
 
