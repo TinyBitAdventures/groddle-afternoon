@@ -45,6 +45,7 @@
     "no-source: // G258: jumping costs no energy (no source; players/player.js onPeriodicEnergyLoss is the": "jump-no-energy",
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
+    "ours: * #842 (Austin 2026-11-30, ours): a region map's short list of special places": "map-places",
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
     "ours: // #722 (ours): House and Tower beside it, run as /house and": "map-home-shortcuts",
@@ -1060,6 +1061,9 @@
     "ours: // A street under construction is ours (ticket 66): a solid blue road on a dark edge": "map-building-no-dots",
     "ours: // RIGHTCLICK: a street has a menu of ours (game.js openMapStreetMenu), never the": "right-click-menus"
   },
+  "public/js/map-places.js": {
+    "ours: a region map's short list of special places, ours (Glitch's map had no": "map-places"
+  },
   "public/js/map-routes.js": {
     "ours: #839 (ours): a station's place with its region after it": "subway-station-regions",
     "remake-own: * PURE (#104, a remake addition: GpsUI.as showed only To and Next): the Map's": "map-route-line",
@@ -1895,6 +1899,7 @@
   "public/style.css": {
     "ours: #745 fast boot fallback (Austin 2026-11-28, ours; js/whats-new.js offerWhatsNewFallback): a": "whats-new-fast-boot-link",
     "ours: #782 the House Radio (ours; js/house-radio.js,": "ours-house-radio",
+    "ours: #842 (Austin 2026-11-30, ours; js/map-places.js): a region's special places, a": "map-places",
     "ours: G1245 Vine Radio (#661, ours; js/features/vine-radio-feature.js): Choose": "ours-vine-radio",
     "ours: G1246 (ours, Austin 2026-11-24): a sorted bag's badge, its": "ours-bag-sort-badge",
     "reimagined: .avatar-reimagined-tag": "ours-style-css",
@@ -2055,6 +2060,9 @@
     "stand-in: \"Breezy, EZ Cookin' with Tiny Speck's stand-ins: store_counter, store_lamp_01, k04_table_01": "made-maps",
     "stand-in: name = 'ezc-room-stand-ins' if which == 'before' else": "made-maps",
     "stand-in: x 1640, with the street JSON of 51a268aa9d^ (the stand-ins)": "made-maps"
+  },
+  "tools/map-places/build.mjs": {
+    "ours: * it on the Map). Ours: Glitch's map had no such list. Nothing here is": "map-places"
   },
   "tools/old-house-storage/build.mjs": {
     "glitch-had-none: * Glitch never put one on a 2012 house's bookshelf line, where": "old-cabinet-foot",

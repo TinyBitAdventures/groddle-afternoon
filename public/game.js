@@ -1100,7 +1100,7 @@ import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSu
 import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=259f2cac';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=f854d1dd';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
-import { createMapZoom } from './js/map-zoom.js?v=4f0762b2';
+import { createMapZoom } from './js/map-zoom.js?v=6c01a35b';
 import {
   loadStreetEcologyCatalog,
   ecologyForStreet,
@@ -1182,7 +1182,7 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setVerbMenuIcon, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=1ad4f969';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=1516bfed';
-import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=f24b43a4';
+import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=630a48a2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e8c1da8a';
@@ -1225,6 +1225,7 @@ import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlug
 import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own word filter
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
+import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=735e10e9'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=6752e6c4';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=f4083a27';
@@ -30007,9 +30008,12 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   const mapView = pickedView || (!hubId && !find && isMapOpen() ? mapPanelView : 'hub');
   markMapView(panel, mapView);
   if (mapView !== 'hub') {
+    showMapPlaces(panel, canvas, null);
     showMapView(mapView, { panel, canvas, title, sub, spot, mapIndex });
     return;
   }
+  // #842: the region's special places (loaded once; a region with none has no list).
+  await loadMapPlaces();
 
   // "You" on the hub map: the current street, or the street that stands for it (spot.tsid).
   const view = buildHubMapView(hubData, spot.hubId === targetHub ? spot.tsid : currentStreetTsid, STREET_INDEX.streets, { shrineAt: streetShrineGiant });
@@ -30141,6 +30145,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
 
   renderMapCards(panel);
   arrangeMapCards(panel);
+  showMapPlaces(panel, canvas, targetHub);
   panel.hidden = false;
   fitMapCanvas(panel);
   if (find) showFoundStreet(canvas, find, view);
@@ -30257,15 +30262,62 @@ function showMapView(which, { panel, canvas, title, sub, spot, mapIndex }) {
 }
 
 /**
+ * #842 (Austin 2026-11-30, ours): a region map's short list of special places (js/map-places.js; the
+ * rows from tools/map-places/build.mjs). Above the map, folded like the Shortcuts: open on a computer,
+ * shut on a phone until opened (kept while the game runs). A row finds and focuses its street, as a
+ * search pick does (showFoundStreet). QA: canvas data mapPlaces "<hub>:<rows>".
+ */
+let mapPlacesData = null;
+let mapPlacesLoading = null;
+let mapPlacesOpen = null;
+function loadMapPlaces() {
+  if (mapPlacesData) return Promise.resolve(mapPlacesData);
+  mapPlacesLoading ||= fetchRetry(MAP_PLACES_URL)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((json) => { mapPlacesData = json; return json; })
+    .catch(() => null)
+    .finally(() => { mapPlacesLoading = null; });
+  return mapPlacesLoading;
+}
+const phoneMapLayout = () => TOUCH_PHONE || document.documentElement.classList.contains('phone-layout');
+function showMapPlaces(panel, canvas, hubId) {
+  const card = panel?.querySelector('.map-card');
+  card?.querySelectorAll(':scope > .map-places').forEach((el) => el.remove());
+  const rows = hubId == null ? [] : mapPlacesFor(mapPlacesData, hubId);
+  setCanvasData('mapPlaces', hubId == null ? '' : `${hubId}:${rows.length}`);
+  if (!card || !canvas || !rows.length) return null;
+  const el = buildMapPlaces(document, rows, {
+    open: mapPlacesOpen ?? !phoneMapLayout(),
+    onToggle: (open) => { mapPlacesOpen = open; },
+    onPick: (row) => openMap(hubId, { find: row.tsid }),
+  });
+  card.insertBefore(el, canvas);
+  return el;
+}
+
+/**
  * MAPZOOM (ticket 76, Austin 2026-11-04; G521): the Map's zoom and pan, one for the Map's canvas
  * (js/map-zoom.js). QA: canvas data mapZoom "<zoom>@<cx>,<cy>" (map units).
+ * G691 (#270, #842): on an upright phone the Map's box is taller than a region's frame: the map opens
+ * zoomed to fill its height, centred across on the You star, and pans sideways; Fit (0) shows the
+ * whole region (map-zoom.js fillTall). QA: the map canvas's data-map-fill (the zoom that fills it).
  */
 let mapZoom = null;
 function mapZoomFor(canvas) {
   mapZoom ||= createMapZoom(canvas, {
     onChange: (v) => setCanvasData('mapZoom', `${v.zoom.toFixed(2)}@${Math.round(v.cx)},${Math.round(v.cy)}`),
+    fillTall: true,
+    startAt: () => mapYouAt(canvas),
   });
   return mapZoom;
+}
+
+/** G691: where the You star stands on the Map now drawn (map units), or null when it is not on it. */
+function mapYouAt(canvas) {
+  const you = canvas.querySelector('svg .map-you');
+  if (!you?.getBBox) return null;
+  const b = you.getBBox();
+  return b.width > 0 ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : null;
 }
 
 /** Where a street sits on the Map now drawn (its line's middle), or the route's pin for a room behind a door. */
@@ -30414,6 +30466,13 @@ function showFoundStreet(canvas, tsid, view) {
  * QA: canvas data contextMenu map:<tsid>, mapStreetMenu <tsid>:teleport|route|here.
  */
 const MAP_ALREADY_HERE = 'You are already here.';
+/**
+ * #842: Glitch's first row on a street's menu (InteractionMenuController.as 287-295; left out where the
+ * street is no destination, as one still being built): its page, which said what the street was home
+ * to (GSJS location.js 3410-3650). 319-321 opened it in a window of its own; the remake's page for a
+ * street is its Encyclopedia page, opened in the Encyclopedia's window (js/encyclopedia-links.js).
+ */
+const MAP_STREET_INFO = 'Get information.';
 let mapCtxMenu = null;
 function mapStreetContextMenu() {
   if (!mapCtxMenu) mapCtxMenu = createContextMenu({ doc: document, host: document.getElementById('game-root'), id: 'map-street-menu', className: 'map-ctx-menu', rowData: 'mapRow', setData: setCanvasData });
@@ -30431,6 +30490,11 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
   // destination (not_a_destination); it puts "[street in region]" in the chat box (chat-game-links-feature).
   const chatLink = features.query('chatLinkForStreet', { ...street, hubName: street.hubName || STREET_INDEX.streets?.[street.tsid]?.hubName || '' }, engine);
   const rows = [
+    ...(building ? [] : [{
+      id: 'info',
+      label: MAP_STREET_INFO,
+      tip: 'This street\'s page in the Encyclopedia: what lives and grows there, and its roads',
+    }]),
     ...(chatLink ? [{
       id: 'chat_link',
       label: GAME_LINK_TEXT.placeVerb,
@@ -30459,6 +30523,10 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
     at: { x: event.clientX, y: event.clientY },
     owner: `map:${street.tsid}`,
     onPick: (id) => {
+      if (id === 'info') {
+        openEncyclopedia({ section: 'streets', tsid: street.tsid, name: street.label });
+        return;
+      }
       if (id === 'teleport') {
         features.query('mapTeleport', 'go', street, engine);
         return;

@@ -44,7 +44,7 @@ import { isEditableTarget } from '../held-keys.js?v=a28eb293';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=0c4a6356';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=cd24d271';
 import { doorsFeature } from './doors-feature.js?v=7b37d205';
-import { createMapZoom } from '../map-zoom.js?v=4f0762b2';
+import { createMapZoom } from '../map-zoom.js?v=6c01a35b';
 import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=bdc3528c';
 import { frameTexture, textureFromUrl } from '../textures.js?v=645f0344';
 import {

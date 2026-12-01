@@ -1369,11 +1369,30 @@
      "file": "public/js/map-zoom.js"
     }
    ],
-   "why": "Glitch's map was a fixed 760 x 460; a player asked (ticket 76).",
+   "why": "Glitch's map was a fixed 760 x 460; a player asked (ticket 76). On an upright phone it opens zoomed to fill the box's height and pans sideways (G691, #270, #842).",
    "ruling": "Austin 2026-11-04 (MAPZOOM, G521)",
    "rows": [
-    "G521"
+    "G521",
+    "G691"
    ]
+  },
+  {
+   "id": "map-places",
+   "title": "A region map's list of special places",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-places.js"
+    },
+    {
+     "file": "tools/map-places/build.mjs"
+    }
+   ],
+   "why": "Glitch's region maps had no list of places; #842 asked for each region's special places. The rows (Dino travel doors, Bureaucratic Halls, Community Machine Rooms, a region's rare sources of peat, ice nubbins, fireflies, jellisac growths, barnacles and fox brushing) are built from the encyclopedia's Streets with lists and the features' own lists; a row finds its street on the map.",
+   "ruling": "Austin 2026-11-30 (#842)",
+   "noCompare": "a list of words, no picture",
+   "rows": []
   },
   {
    "id": "vendor-finder",

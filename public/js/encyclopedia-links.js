@@ -16,6 +16,8 @@
  *   TSFrontController.as openEncyclopediaPage 4395-4400) open the home page.
  * - "In the Encyclopedia" links on the pack's item card and on the Skills and Quests sheets, only
  *   where the thing has a page.
+ * - #842: the Map's street menu's "Get information." (InteractionMenuController.as 287-295, 319-321,
+ *   which opened the street's page in its own window) opens the street's page, found by its tsid.
  *
  * Pages are found in the encyclopedia's own index (encyclopedia/search.json: every page's section,
  * id, name and address), so nothing here knows how a page is named. A thing with no page goes to the
@@ -49,9 +51,12 @@ export function foldName(s) {
 export function buildEncyclopediaIndex(json) {
   const pages = new Map();
   const places = new Map();
+  const streets = new Map();
   for (const e of Array.isArray(json?.entries) ? json.entries : []) {
     if (!e || typeof e.s !== 'string' || typeof e.id !== 'string' || typeof e.h !== 'string') continue;
     pages.set(`${e.s}:${e.id}`, e.h);
+    // #842: a street's page by the street's tsid (the Map's "Get information.").
+    if (e.s === 'streets' && typeof e.t === 'string' && e.t) streets.set(streetKey(e.t), e.h);
     if (e.s === 'places') {
       const k = foldName(e.n);
       if (!places.has(k)) places.set(k, []);
@@ -61,8 +66,11 @@ export function buildEncyclopediaIndex(json) {
   // A variant shares its thing's page (rock_metal_2 opens Metal Rock's, #505): search.json folded.
   for (const [k, h] of Object.entries(json?.folded && typeof json.folded === 'object' ? json.folded : {})) if (typeof h === 'string' && !pages.has(k)) pages.set(k, h);
   const sections = (Array.isArray(json?.sections) ? json.sections : []).map((s) => s?.key).filter(Boolean);
-  return { pages, places, sections };
+  return { pages, places, streets, sections };
 }
+
+/** A street's tsid as the index keeps it: its G form (an L tsid is the same street). */
+const streetKey = (tsid) => String(tsid || '').replace(/^L/, 'G');
 
 /**
  * PURE: the pages a class id can have, in the encyclopedia's own order (tools/encyclopedia/data.mjs
@@ -93,11 +101,13 @@ export function encyclopediaSearchHref(name, section = '', index = null) {
 /**
  * PURE: a thing's page in the index, or '' when it has none (or the index is not loaded).
  * A subject is { section: 'skills' | 'quests', id }, { section: 'places', name, hubId } (a
- * region, by its name on the map), or { id } for a class (an item, an animal, a person).
+ * region, by its name on the map), { section: 'streets', tsid, name } (a street, #842), or { id }
+ * for a class (an item, an animal, a person).
  */
 export function encyclopediaPage(index, subject) {
   if (!index || !subject) return '';
-  const { section = '', id = '', name = '', hubId = '' } = subject;
+  const { section = '', id = '', name = '', hubId = '', tsid = '' } = subject;
+  if (section === 'streets' && tsid) return index.streets?.get(streetKey(tsid)) || '';
   if (section === 'places') {
     const found = index.places.get(foldName(name)) || [];
     if (found.length > 1 && hubId !== '') return (found.find((p) => p.id.endsWith(`-${hubId}`)) || found[0]).h;
