@@ -567,7 +567,15 @@ function butlerPortrait(parts = st.parts) {
   return butlerSheetUrl(BUTLER_FALLBACK.look, 'idle0');
 }
 
-function clearView() {
+/**
+ * #850: letting go of the view takes what it drew with it (unregister removes and destroys each
+ * sprite), so a Butler is never left drawn and clickable with nothing ticking it, and the next
+ * spawn is the only one. After a street clear the sprites are already off the stage.
+ */
+function clearView(engine = null) {
+  if (engine && view) {
+    for (const part of [view.box, view.butler]) if (part?.target) engine.unregister?.(part.target);
+  }
   view = null;
   rt.greeting = null;
   for (const id of greetTimers) clearTimeout(id);
@@ -575,7 +583,7 @@ function clearView() {
 }
 
 function spawnView(engine) {
-  clearView();
+  clearView(engine);
   view = { box: null, butler: null };
   const forcedBox = demo?.kind === 'box';
   if (!st.owned && (forcedBox || boxDue(st, { homeOwned: engine.homeContext?.().owned === true, level: level(engine) }))) {
@@ -2402,8 +2410,8 @@ export const butlerFeature = {
     rt.x = 0;
   },
 
-  onStreetClear() {
-    clearView();
+  onStreetClear(engine) {
+    clearView(engine);
   },
 
   /**
@@ -2441,8 +2449,11 @@ export const butlerFeature = {
         } else greetOwner(engine);
       }
       publish(engine, true);
-    } else if (!room && view) {
-      clearView();
+    } else if (!room && view && tsid !== HOME_STREET_TSID) {
+      // #850: only once the home street is gone. A trip begun here ends the stay at home before the
+      // street changes (engine.enter), and one that does not go through puts the stay back on the
+      // same street: the Butler standing there is still the one.
+      clearView(engine);
     }
     if (pendingOpenAt && performance.now() >= pendingOpenAt) finishOpen(engine);
     if (introAt && performance.now() >= introAt) doIntro(engine);
