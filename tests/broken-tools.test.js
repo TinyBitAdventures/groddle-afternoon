@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=8b80c2a0';
+import { getVerbsFor, runVerb } from '../public/content.js?v=2df5a972';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=60c19186';
-import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=b392a86e';
+import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=92a309f8';
 import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=e147c237';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=67d5cb70';
 

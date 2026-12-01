@@ -20,7 +20,7 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=42596c39';
+import { possessive } from './neighbours-mp.js?v=ff9563f3';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';
@@ -120,6 +120,9 @@ export const HOME_STREET_TEXT = Object.freeze({
   nothingPosted: 'Nothing has been posted',
   noNotes: "You don't have any notes.",
   placeHome: 'Note Poles can only be placed at home.',
+  // R64: note_pole.js canDrop {ok: 0} hid its Drop; Place was its way down. Drop shows
+  // greyed with this hint, as the Garden Gnome's does.
+  useInstead: 'Use Place to set the Note Pole down.',
   notYours: 'This is not your note',
   aNote: 'A note!',
   posted: (title) => `You posted ${title ? `"${title}"` : 'a note'} on your Note Pole.`,

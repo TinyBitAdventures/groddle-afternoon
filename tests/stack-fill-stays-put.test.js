@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, addItem, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
 import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=242f5118';
-import { vendorBuy } from '../public/js/vendor.js?v=eff1c3e2';
+import { vendorBuy } from '../public/js/vendor.js?v=039e915e';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=677376ff';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

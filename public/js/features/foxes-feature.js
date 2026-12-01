@@ -88,7 +88,7 @@ import {
   stepFox,
 } from '../foxes.js?v=dc0e2342';
 import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=0de52d7c';
-import { clockOffset } from '../street-creatures.js?v=2baf9ec4';
+import { clockOffset } from '../street-creatures.js?v=6dc47586';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
@@ -1383,6 +1383,11 @@ export const foxesFeature = {
       return true;
     }
     return true;
+  },
+
+  /** R64: fox_bait.js / fox_brush.js canDrop: "No littering in the Preserve" while a Fox Ranger is on the street. */
+  packDropBlockReason(classTsid) {
+    return preserve && (classTsid === FOX_BAIT_ID || classTsid === FOX_BRUSH_ID) ? FOX_TEXT.noLittering : null;
   },
 
   packVerbs(classTsid, engine) {

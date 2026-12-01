@@ -293,6 +293,10 @@ export const SOURCE_LINES = Object.freeze({
   smashLit: '"PUNKIN-SMASH! Oh! You got a pumpkin pie!"',
   rot: '"Gadzooks! All the fancy carved zilloween pumpkins rotted away! I guess some things really are seasonal after all. Still, you might want to check if there\'s anything left of them…"',
   placeOnly: 'A carved pumpkin can only be placed inside or near the entrance to your house, or in party spaces.',
+  // R64: carved_pumpkin_base / lit_pumpkin_base verbs.drop is the placement (home or party only); the
+  // remake's Place does it, so Drop shows greyed with this hint, as the Garden Gnome's does.
+  usePlace: 'Use Place to set the pumpkin down.',
+  noDropCarving: 'You cannot drop while carving!', // pumpkin.js verbs.drop conditions
   lament: 'You wished hard, and lamented the calendar, but Zilloween did not come, so you could not plant your seeds. At least you learnt something. You gain 2 iMG.',
   lamentTooltip: 'Close your eyes and wish hard for Zilloween to come again',
   plantOffSeason: 'This item is seasonal. It can only be grown during the appropriate holidays.',

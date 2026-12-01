@@ -117,7 +117,7 @@ import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy
 import { migrateClassValue } from '../tools.js?v=e147c237';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=0a4a06a7';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=e6075b39';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=6a472f2b';
 import { hellFeature } from './hell-feature.js?v=6c417b8b';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=91a20f77';

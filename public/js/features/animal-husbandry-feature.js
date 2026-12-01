@@ -69,7 +69,7 @@ import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=91a20f77';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=72598839';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=59751137';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=83b08edb';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 import {
   BABY_ANIMALS,
@@ -125,16 +125,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=7ff99680';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=2baf9ec4';
+} from '../animal-husbandry.js?v=53fbae26';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=6dc47586';
 import { flightGroundFor } from '../street-ecology.js?v=f15a4db3';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=7741751d';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=7b105435';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=682f36d9';
+import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=79ad0b9a';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=9d1de282';
 import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -2653,6 +2653,11 @@ export const animalHusbandryFeature = {
    * dropped away from home is an ordinary stack (null); away from home a collector, milker or feeder
    * says it is inoperable, as Glitch's drop did (verbs.drop 87).
    */
+  /** R64: hogtied_piggy.js verbs.drop is {state: null}; Release is its way down (Drop, a drag and Decoration Mode refused). */
+  packDropBlockReason(classTsid) {
+    return classTsid === 'hogtied_piggy' ? HERDKEEPING.useRelease : null;
+  },
+
   packDrop(classTsid, at, engine) {
     if (!MAGIC_STICKS[classTsid] && !REMOTE_MACHINES[classTsid]) return null;
     if (!((engine.inv?.[classTsid] || 0) > 0)) return null;

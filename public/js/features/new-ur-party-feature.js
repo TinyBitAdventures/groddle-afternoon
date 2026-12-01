@@ -31,8 +31,8 @@ import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=7137aa16';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { parseSeasonDate, urDate } from '../seasons.js?v=005baff1';
-import { hatsOn, sparklyBatterflies } from '../new-ur.js?v=7eb8f29c';
+import { parseSeasonDate, urDate } from '../seasons.js?v=7868507f';
+import { hatsOn, sparklyBatterflies } from '../new-ur.js?v=067e406e';
 import {
   BUBBLY,
   BUBBLY_DRINK,

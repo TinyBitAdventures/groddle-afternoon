@@ -820,6 +820,9 @@ export const HERDKEEPING = Object.freeze({
   escapeChance: 0.1666667,
   escapeStepMs: 5 * MINUTE,
   releaseTooltip: 'Release the Piggy here',
+  // R64: hogtied_piggy.js verbs.drop conditions are {state: null}, which hide Drop (Release lets
+  // it go). Drop shows greyed with this hint, as the Garden Gnome's does.
+  useRelease: 'Use Release to set the Piggy down.',
 });
 
 export const PIGGY_CAPTURE_RESPONSES = Object.freeze({

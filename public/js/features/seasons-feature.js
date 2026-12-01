@@ -37,8 +37,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=b392a86e';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=b392a86e';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=92a309f8';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=92a309f8';
 import { setSeasonalRecipeCheck } from '../making.js?v=7137aa16';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=e147c237';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
@@ -78,12 +78,12 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=7ff99680';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=53fbae26';
 import { emblemCostFor } from '../shrines.js?v=8d161b0a';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
 import { payDrop } from './drops-feature.js?v=fe8a8ba4';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=37656692';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=2d1d414d';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -138,7 +138,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=005baff1';
+} from '../seasons.js?v=7868507f';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { playOverlay } from '../overlays.js?v=fe6d7a0b';
 import { itemZ } from '../item-bands.js?v=66a98f62';
@@ -1500,6 +1500,15 @@ export const seasonsFeature = {
     seasonsFeature._afterEat(engine, cls);
     last = `ate ${cls}`;
     return true;
+  },
+
+  /**
+   * R64: a carved or lit pumpkin goes down only by Place (carved_pumpkin_base verbs.drop was the
+   * placement, home or a party only), and a pumpkin being carved stays in the pack (pumpkin.js verbs.drop).
+   */
+  packDropBlockReason(classTsid) {
+    if (CARVED_CLASSES.includes(classTsid) || LIT_CLASSES.includes(classTsid)) return SOURCE_LINES.usePlace;
+    return classTsid === 'pumpkin' && carving ? SOURCE_LINES.noDropCarving : null;
   },
 
   packVerbs(classTsid, engine) {
