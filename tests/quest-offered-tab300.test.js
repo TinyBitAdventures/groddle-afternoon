@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
 import { createQuestState } from '../public/js/quests.js?v=054956be';
 import { listDeclinedOffers, markOffered, offerCanWait, putOffOffer, waitingOffers } from '../public/js/quest-offers.js?v=d180c399';
-import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=5f33d901';
+import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=d940cfa6';
 import { questCardTab } from '../public/js/ui/quest-sheet.js?v=1a7d92aa';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

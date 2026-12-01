@@ -23,12 +23,12 @@ import { GARDEN_SPEEDUP,
   tickGarden,
   gardenActionProfile,
   gardenTalkbackKey,
-} from '../public/js/garden.js?v=246c4a04';
-import { getVerbsFor, runVerb } from '../public/content.js?v=24dfbba4';
+} from '../public/js/garden.js?v=b392a86e';
+import { getVerbsFor, runVerb } from '../public/content.js?v=dc2b26d4';
 import { actionDurationFor, actionLabelFor } from '../public/js/action-timing.js?v=f601ab15';
 import { gardenPlotEvents } from '../public/js/quest-offers.js?v=d180c399';
-import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=4b789819';
-import { guanoOver, plotHit } from '../public/js/features/garden-guano-feature.js?v=a05cdac0';
+import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=f3384c21';
+import { guanoOver, plotHit } from '../public/js/features/garden-guano-feature.js?v=61b2e3a2';
 import { HAS_PHP, PHP } from './php.js';
 
 const NOW = 1_000_000_000;

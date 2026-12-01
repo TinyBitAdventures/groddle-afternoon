@@ -126,9 +126,9 @@ import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } 
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=c512b345';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ba766683';
 import { textureFromUrl } from '../textures.js?v=645f0344';
-import { butlerApi } from './butler-feature.js?v=28a280e9';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=880d50f3';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { butlerApi } from './butler-feature.js?v=ed0985db';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=6e500162';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
 

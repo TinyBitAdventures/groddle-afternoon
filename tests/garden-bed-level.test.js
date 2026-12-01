@@ -18,8 +18,8 @@ import {
   streetReservedSpots,
 } from '../public/js/street-ecology.js?v=f15a4db3';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
-import { streetGardenBeds } from '../public/js/garden.js?v=246c4a04';
-import { gardenBedWidth } from '../public/js/garden-beds.js?v=2ac6a12c';
+import { streetGardenBeds } from '../public/js/garden.js?v=b392a86e';
+import { gardenBedWidth } from '../public/js/garden-beds.js?v=8b7b6b5b';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

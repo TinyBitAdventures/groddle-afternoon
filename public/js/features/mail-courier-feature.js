@@ -93,7 +93,7 @@
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=3be7988a';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=645f0344';
-import { questRoomConverse } from './quest-instances-feature.js?v=8dd86558';
+import { questRoomConverse } from './quest-instances-feature.js?v=206dde84';
 import { hellFeature } from './hell-feature.js?v=89fee329';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=1ed97a5d';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=e0d3e493';
@@ -124,7 +124,7 @@ import {
 } from '../mail-courier.js?v=08da915c';
 import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=e952dea6';
 import { formatStack } from '../gifts.js?v=e0a3c732';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 
 export const MAIL_COURIER_FEATURE_ID = 'mail-courier';
 const FROG_CLASS = 'npc_yoga_frog';
