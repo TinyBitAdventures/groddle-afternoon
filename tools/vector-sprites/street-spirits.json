@@ -36,12 +36,48 @@
      "frames": 73
     },
     {
+     "path": "assets/sprites/street-spirits/groddle_dirt_turn.webp",
+     "label": "turn",
+     "fw": 79,
+     "fh": 75,
+     "cols": 8,
+     "frames": 37
+    },
+    {
      "path": "assets/sprites/street-spirits/groddle_dirt_cry.webp",
      "label": "idle_cry",
      "fw": 90,
      "fh": 121,
      "cols": 8,
      "frames": 33
+    }
+   ]
+  },
+  {
+   "name": "street-spirit-groddle-dirt-move",
+   "character": "street-spirit-groddle-dirt",
+   "swf": "inhabitants/street_spirit_groddle/street_spirit_groddle.swf",
+   "sprite": 377,
+   "frameRange": [
+    2,
+    120
+   ],
+   "parts": {
+    "base_L1wood": "base_L0dirt",
+    "bottom_L1woodRoots": null,
+    "skull_L1wood": "skull_L0dirt",
+    "eyes_L1Eyes4": "eyes_L0eyes1",
+    "top_L1woodTwig": null
+   },
+   "sheets": [
+    {
+     "path": "assets/sprites/street-spirits/groddle_dirt_move.webp",
+     "label": "idle_move",
+     "fw": 75,
+     "fh": 74,
+     "cols": 8,
+     "frames": 60,
+     "step": 2
     }
    ]
   },
@@ -78,12 +114,48 @@
      "frames": 73
     },
     {
+     "path": "assets/sprites/street-spirits/groddle_sprout_turn.webp",
+     "label": "turn",
+     "fw": 108,
+     "fh": 162,
+     "cols": 8,
+     "frames": 37
+    },
+    {
      "path": "assets/sprites/street-spirits/groddle_sprout_cry.webp",
      "label": "idle_cry",
      "fw": 105,
      "fh": 173,
      "cols": 8,
      "frames": 33
+    }
+   ]
+  },
+  {
+   "name": "street-spirit-groddle-sprout-move",
+   "character": "street-spirit-groddle-sprout",
+   "swf": "inhabitants/street_spirit_groddle/street_spirit_groddle.swf",
+   "sprite": 377,
+   "frameRange": [
+    2,
+    120
+   ],
+   "parts": {
+    "base_L1wood": "base_L1dirt",
+    "bottom_L1woodRoots": "bottom_L1LeafSkirt",
+    "skull_L1wood": "skull_L1dirt",
+    "eyes_L1Eyes4": "eyes_L1eyes2",
+    "top_L1woodTwig": "top_L1LeafSprout"
+   },
+   "sheets": [
+    {
+     "path": "assets/sprites/street-spirits/groddle_sprout_move.webp",
+     "label": "idle_move",
+     "fw": 93,
+     "fh": 163,
+     "cols": 8,
+     "frames": 60,
+     "step": 2
     }
    ]
   },
@@ -120,12 +192,48 @@
      "frames": 73
     },
     {
+     "path": "assets/sprites/street-spirits/groddle_flower_turn.webp",
+     "label": "turn",
+     "fw": 84,
+     "fh": 133,
+     "cols": 8,
+     "frames": 37
+    },
+    {
      "path": "assets/sprites/street-spirits/groddle_flower_cry.webp",
      "label": "idle_cry",
      "fw": 96,
      "fh": 168,
      "cols": 8,
      "frames": 33
+    }
+   ]
+  },
+  {
+   "name": "street-spirit-groddle-flower-move",
+   "character": "street-spirit-groddle-flower",
+   "swf": "inhabitants/street_spirit_groddle/street_spirit_groddle.swf",
+   "sprite": 377,
+   "frameRange": [
+    2,
+    120
+   ],
+   "parts": {
+    "base_L1wood": "base_L1dirt",
+    "bottom_L1woodRoots": "bottom_L1FlowerBush",
+    "skull_L1wood": "skull_L1dirt",
+    "eyes_L1Eyes4": "eyes_L1eyes3",
+    "top_L1woodTwig": "top_L1FlowerTop"
+   },
+   "sheets": [
+    {
+     "path": "assets/sprites/street-spirits/groddle_flower_move.webp",
+     "label": "idle_move",
+     "fw": 82,
+     "fh": 130,
+     "cols": 8,
+     "frames": 60,
+     "step": 2
     }
    ]
   },
@@ -162,12 +270,48 @@
      "frames": 73
     },
     {
+     "path": "assets/sprites/street-spirits/groddle_lotus_turn.webp",
+     "label": "turn",
+     "fw": 88,
+     "fh": 138,
+     "cols": 8,
+     "frames": 37
+    },
+    {
      "path": "assets/sprites/street-spirits/groddle_lotus_cry.webp",
      "label": "idle_cry",
      "fw": 96,
      "fh": 162,
      "cols": 8,
      "frames": 33
+    }
+   ]
+  },
+  {
+   "name": "street-spirit-groddle-lotus-move",
+   "character": "street-spirit-groddle-lotus",
+   "swf": "inhabitants/street_spirit_groddle/street_spirit_groddle.swf",
+   "sprite": 377,
+   "frameRange": [
+    2,
+    120
+   ],
+   "parts": {
+    "base_L1wood": "base_L1dirt",
+    "bottom_L1woodRoots": "bottom_L1LotusBottom",
+    "skull_L1wood": "skull_L1dirt",
+    "eyes_L1Eyes4": "eyes_L1eyes1",
+    "top_L1woodTwig": "top_L1LotusTop"
+   },
+   "sheets": [
+    {
+     "path": "assets/sprites/street-spirits/groddle_lotus_move.webp",
+     "label": "idle_move",
+     "fw": 78,
+     "fh": 137,
+     "cols": 8,
+     "frames": 60,
+     "step": 2
     }
    ]
   },
@@ -201,12 +345,45 @@
      "frames": 73
     },
     {
+     "path": "assets/sprites/street-spirits/groddle_leafhat_turn.webp",
+     "label": "turn",
+     "fw": 85,
+     "fh": 160,
+     "cols": 8,
+     "frames": 37
+    },
+    {
      "path": "assets/sprites/street-spirits/groddle_leafhat_cry.webp",
      "label": "idle_cry",
      "fw": 96,
      "fh": 158,
      "cols": 8,
      "frames": 33
+    }
+   ]
+  },
+  {
+   "name": "street-spirit-groddle-leafhat-move",
+   "character": "street-spirit-groddle-leafhat",
+   "swf": "inhabitants/street_spirit_groddle/street_spirit_groddle.swf",
+   "sprite": 377,
+   "frameRange": [
+    2,
+    120
+   ],
+   "parts": {
+    "eyes_L1Eyes4": "eyes_L1eyes2",
+    "top_L1woodTwig": "top_L1woodLeafHat"
+   },
+   "sheets": [
+    {
+     "path": "assets/sprites/street-spirits/groddle_leafhat_move.webp",
+     "label": "idle_move",
+     "fw": 73,
+     "fh": 158,
+     "cols": 8,
+     "frames": 60,
+     "step": 2
     }
    ]
   },
@@ -241,12 +418,46 @@
      "frames": 73
     },
     {
+     "path": "assets/sprites/street-spirits/groddle_feathers_turn.webp",
+     "label": "turn",
+     "fw": 123,
+     "fh": 106,
+     "cols": 8,
+     "frames": 37
+    },
+    {
      "path": "assets/sprites/street-spirits/groddle_feathers_cry.webp",
      "label": "idle_cry",
      "fw": 118,
      "fh": 137,
      "cols": 8,
      "frames": 33
+    }
+   ]
+  },
+  {
+   "name": "street-spirit-groddle-feathers-move",
+   "character": "street-spirit-groddle-feathers",
+   "swf": "inhabitants/street_spirit_groddle/street_spirit_groddle.swf",
+   "sprite": 377,
+   "frameRange": [
+    2,
+    120
+   ],
+   "parts": {
+    "bottom_L1woodRoots": "bottom_L1FallLeaves",
+    "eyes_L1Eyes4": "eyes_L1eyes3",
+    "top_L1woodTwig": "top_L1Feathers"
+   },
+   "sheets": [
+    {
+     "path": "assets/sprites/street-spirits/groddle_feathers_move.webp",
+     "label": "idle_move",
+     "fw": 105,
+     "fh": 103,
+     "cols": 8,
+     "frames": 60,
+     "step": 2
     }
    ]
   },

@@ -66,7 +66,7 @@
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=3be7988a';
 import { setToolRemaining, toolCopies } from '../tools.js?v=4156bba8';
 import { isItemFloor, platformYAt } from '../street-model.js?v=a9a05f9d';
-import { hiresSpriteUrl } from '../sprite-hires.js?v=c1bcff21';
+import { hiresSpriteUrl } from '../sprite-hires.js?v=bec7423d';
 import { rollResourceNodeDrop } from './drops-feature.js?v=06a35934';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
@@ -109,7 +109,7 @@ import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureF
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=5e819c41';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=cd24d271';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=c4b7a098';
-import { playItemOverlay } from '../item-overlay.js?v=bd141727';
+import { playItemOverlay } from '../item-overlay.js?v=e414f81c';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=d93eb345';
 import { itemZ } from '../item-bands.js?v=ec366be3';

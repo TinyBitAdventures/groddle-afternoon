@@ -16,8 +16,8 @@ import {
   noticeAllowed,
   plotMarks,
 } from '../public/js/garden-notices.js?v=dc26dd82';
-import { gardenNoticesFeature } from '../public/js/features/garden-notices-feature.js?v=f0b5eb12';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=a8f17c77';
+import { gardenNoticesFeature } from '../public/js/features/garden-notices-feature.js?v=374d846a';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=461f9851';
 
 const T0 = 1_000_000;
 

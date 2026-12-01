@@ -89,9 +89,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=efe84dbb';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=bac6953c';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=a8f17c77';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=6e2a41d2';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=d60a5638';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=461f9851';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=b66f4c1b';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=6915e03a';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -118,14 +118,14 @@ import {
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=d6da3514';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=064b47a3';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=988485da';
 import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=7ecaa572';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=e7ddc7b0';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { rockReady } from '../street-objects.js?v=d176bb1f';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=4593fd21';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=7c0e325e';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

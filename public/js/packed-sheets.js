@@ -1,4 +1,4 @@
-import { upgradeSource } from './sprite-hires.js?v=c1bcff21';
+import { upgradeSource } from './sprite-hires.js?v=bec7423d';
 import { frameTexture, loadTexture, whenLoaded } from './textures.js?v=645f0344';
 
 /**

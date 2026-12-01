@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=c1bcff21';
+import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bec7423d';
 import { DENSE_SPRITES, denseFrame, densePath, denseSprite } from '../public/js/sprite-dense.js?v=67101472';
 import {
   STREET_SPIRIT_ART,
@@ -22,8 +22,8 @@ import {
   portraitSheet,
   spiritCrySheet,
   spiritSheet,
-} from '../public/js/street-spirits.js?v=8ff6ed59';
-import { STREET_SPIRIT_VARIANTS } from '../public/js/street-spirits.js?v=8ff6ed59';
+} from '../public/js/street-spirits.js?v=0cb08940';
+import { STREET_SPIRIT_VARIANTS } from '../public/js/street-spirits.js?v=0cb08940';
 import { inviteBox } from '../public/js/spirit-loneliness.js?v=9259917d';
 import { PORTRAIT_DENSITY, portraitManifest, streetManifest } from '../tools/vector-sprites/street-spirit-manifests.mjs';
 
@@ -80,7 +80,8 @@ describe('sharp sprites drawn bigger than their frames', () => {
         }
       }
     }
-    assert.equal(street, 38);
+    // #848: 38 before the Groddle spirit's move and turn (6 looks x 2).
+    assert.equal(street, 50);
     assert.equal(portraits, 27);
   });
 

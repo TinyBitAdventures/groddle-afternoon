@@ -36,14 +36,16 @@ import {
   portraitSheet,
   spiritCrySheet,
   spiritSheet,
-} from '../../public/js/street-spirits.js?v=8ff6ed59';
+} from '../../public/js/street-spirits.js?v=0cb08940';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** Root clip, its 1-based label range per SWF (FFDec -dumpSWF), and the parts each look swaps. */
 const GRODDLE_DEFAULT = { base: 'base_L1wood', bottom: 'bottom_L1woodRoots', skull: 'skull_L1wood', eyes: 'eyes_L1Eyes4', top: 'top_L1woodTwig' };
 export const SPIRIT_SWFS = Object.freeze({
-  groddle: { swf: 'inhabitants/street_spirit_groddle/street_spirit_groddle.swf', sprite: 377, street: [119, 386], portrait: [383, 477] },
+  // #848: idle_move (frames 2-120) lies before the other street clips, so its sheets are a job of
+  // their own over just those frames (the same character: all of a look's sheets or none).
+  groddle: { swf: 'inhabitants/street_spirit_groddle/street_spirit_groddle.swf', sprite: 377, street: [119, 386], portrait: [383, 477], own: { move: [2, 120] } },
   // Firebog: animated_mcs is only the body ('corpus', street_spirit_firebog.as), so the client's
   // recorder left its flames and every other nested clip on frame 1 (job "record", swf-record.mjs).
   // Its idle is the exception (#658, STREET_SPIRIT_ART live): footage shows its flames and vines moving.
@@ -92,15 +94,17 @@ export function streetManifest() {
       const live = [];
       // #658: a live clip's loop is baked after the timeline (swf-record.mjs live) and its 1x strip
       // drawn from that render (build.mjs render1x).
-      const add = (def, clip) => {
+      const own = [];
+      const add = (def, clip, state = '') => {
         const row = sheetRow(def, clip.live || clip.oga, clip.step || 1);
         if (clip.live) {
           live.push({ label: clip.oga, as: clip.live, frames: clip.frames });
           row.render1x = true;
         }
-        sheets.push(row);
+        if (src.own?.[state]) own.push({ state, range: src.own[state], row });
+        else sheets.push(row);
       };
-      for (const [state, sheet] of Object.entries(art.states)) add(spiritSheet(variant, look, state), sheet);
+      for (const [state, sheet] of Object.entries(art.states)) add(spiritSheet(variant, look, state), sheet, state);
       const cry = spiritCrySheet(variant, look);
       if (cry) add(cry, STREET_SPIRIT_LONELY_ART[variant].cry);
       const medium = variant === 'firebog' && look === 'medium';
@@ -115,6 +119,17 @@ export function streetManifest() {
         ...(parts && Object.keys(parts).length ? { parts } : {}),
         sheets,
       });
+      for (const { state, range, row } of own) {
+        jobs.push({
+          name: `street-spirit-${variant}-${look}-${state}`,
+          character: `street-spirit-${variant}-${look}`,
+          swf: src.swf,
+          sprite: src.sprite,
+          frameRange: range,
+          ...(parts && Object.keys(parts).length ? { parts } : {}),
+          sheets: [row],
+        });
+      }
     }
   }
   return {

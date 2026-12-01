@@ -94,7 +94,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { textureFromUrl } from '../textures.js?v=645f0344';
-import { createSheetLoader } from '../sprite-sheets.js?v=11623da5';
+import { createSheetLoader } from '../sprite-sheets.js?v=b3b64611';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,
@@ -104,7 +104,7 @@ import {
   machineFrame,
   machineSheetDef,
   roomMachineState,
-} from '../machine-art.js?v=ce0c43b3';
+} from '../machine-art.js?v=56d39f29';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
