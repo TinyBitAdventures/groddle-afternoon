@@ -2801,13 +2801,18 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4610,
+  "commits": 4614,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Your home street shows one Butler, not two"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "X then H takes you straight home"
    },
    {
     "date": "2026-12-01",
@@ -2873,19 +2878,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The 2011 cabinets stand down against the wall like the 2012 Cabinet, no longer floating"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The apartment button shows at home too"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "Play the Conch for another player online"
    }
   ]
  },
- "tests": 1691,
+ "tests": 1692,
  "generatedAt": "2026-12-01"
 }
