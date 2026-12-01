@@ -51,7 +51,7 @@ import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=75228082';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=7617e23d';
 import { forceMetabolic } from './metabolics.js?v=48f784bf';
-import { HOME_LIMITS } from './homes-catalog.js?v=2121e6e8';
+import { HOME_LIMITS } from './homes-catalog.js?v=9b699005';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';
 /** js/features/homes-feature.js HOME_STREET_TSID: where an owner's save keeps the home street. */

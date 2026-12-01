@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=2121e6e8';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9dd8e06';
 import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=eaace33d';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=e3643d5f';

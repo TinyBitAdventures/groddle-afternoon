@@ -3,7 +3,11 @@
  * Do not edit by hand: the rules are js/old-house-storage.js.
  */
 
-/** items/bag_trophycase_*.js: label, classProps width x height (the slots it shows) and its art. */
+/**
+ * items/bag_trophycase_*.js: label, classProps width x height (the slots it shows) and its art. art.foot
+ * is how far the art's bottom sits above its SWF stage's bottom centre, the point Glitch stood a
+ * piece by (tools/old-house-storage/feet.json).
+ */
 export const OLD_TROPHY_CASES = Object.freeze({
   "bag_trophycase_crap": {
     "label": "Crap Trophy Case",
@@ -12,7 +16,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_crap.webp",
       "w": 287,
-      "h": 59
+      "h": 59,
+      "foot": 71
     }
   },
   "bag_trophycase_ok": {
@@ -22,7 +27,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_ok.webp",
       "w": 283,
-      "h": 34
+      "h": 34,
+      "foot": 91
     }
   },
   "bag_trophycase_nice": {
@@ -32,7 +38,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_nice.webp",
       "w": 282,
-      "h": 50
+      "h": 50,
+      "foot": 71
     }
   },
   "bag_trophycase_fancy": {
@@ -42,7 +49,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_fancy.webp",
       "w": 284,
-      "h": 48
+      "h": 48,
+      "foot": 72
     }
   },
   "bag_trophycase_alakol": {
@@ -52,7 +60,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_alakol.webp",
       "w": 282,
-      "h": 30
+      "h": 30,
+      "foot": 88
     }
   },
   "bag_trophycase_bottletree": {
@@ -62,7 +71,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_bottletree.webp",
       "w": 285,
-      "h": 48
+      "h": 48,
+      "foot": 85
     }
   },
   "bag_trophycase_heights": {
@@ -72,7 +82,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_heights.webp",
       "w": 316,
-      "h": 46
+      "h": 46,
+      "foot": 88
     }
   },
   "bag_trophycase_treehouse": {
@@ -82,7 +93,8 @@ export const OLD_TROPHY_CASES = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_trophycase_treehouse.webp",
       "w": 303,
-      "h": 82
+      "h": 82,
+      "foot": 50
     }
   }
 });
@@ -90,7 +102,11 @@ export const OLD_TROPHY_CASES = Object.freeze({
 /** bag_trophycase_base verbs.open trophy_start: the Private Trophy Storage's grid. */
 export const PRIVATE_TROPHY_GRID = Object.freeze({ cols: 7, rows: 10 });
 
-/** items/bag_cabinet_*.js: label, classProps style, width (cols), height (rows), rows_display, and its art. */
+/**
+ * items/bag_cabinet_*.js: label, classProps style, width (cols), height (rows), rows_display, and its
+ * art. art.foot is the 2012 Cabinet's (ours, Austin 2026-11-30: they stand against the wall where it
+ * does); art.swfFoot is the cabinet's own SWF's (feet.json).
+ */
 export const OLD_CABINETS = Object.freeze({
   "bag_cabinet_crap_2_3": {
     "label": "Crap 2x6 Cabinet",
@@ -101,7 +117,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_crap_2_3.webp",
       "w": 104,
-      "h": 191
+      "h": 191,
+      "foot": -25,
+      "swfFoot": 1
     }
   },
   "bag_cabinet_crap_3_3": {
@@ -113,7 +131,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_crap_3_3.webp",
       "w": 195,
-      "h": 190
+      "h": 190,
+      "foot": -25,
+      "swfFoot": 1
     }
   },
   "bag_cabinet_ok_2_3": {
@@ -125,7 +145,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_ok_2_3.webp",
       "w": 99,
-      "h": 170
+      "h": 170,
+      "foot": -25,
+      "swfFoot": 4
     }
   },
   "bag_cabinet_ok_3_3": {
@@ -137,7 +159,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_ok_3_3.webp",
       "w": 187,
-      "h": 171
+      "h": 171,
+      "foot": -25,
+      "swfFoot": 0
     }
   },
   "bag_cabinet_ok_3_4": {
@@ -149,7 +173,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_ok_3_4.webp",
       "w": 186,
-      "h": 227
+      "h": 227,
+      "foot": -25,
+      "swfFoot": 0
     }
   },
   "bag_cabinet_ok_4_4": {
@@ -161,7 +187,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_ok_4_4.webp",
       "w": 251,
-      "h": 228
+      "h": 228,
+      "foot": -25,
+      "swfFoot": 1
     }
   },
   "bag_cabinet_nice_3_4": {
@@ -173,7 +201,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_nice_3_4.webp",
       "w": 193,
-      "h": 258
+      "h": 258,
+      "foot": -25,
+      "swfFoot": 2
     }
   },
   "bag_cabinet_nice_4_4": {
@@ -185,7 +215,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_nice_4_4.webp",
       "w": 267,
-      "h": 272
+      "h": 272,
+      "foot": -25,
+      "swfFoot": 0
     }
   },
   "bag_cabinet_fancy_4_4": {
@@ -197,7 +229,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_fancy_4_4.webp",
       "w": 214,
-      "h": 265
+      "h": 265,
+      "foot": -25,
+      "swfFoot": 0
     }
   },
   "bag_cabinet_alakol_4_4": {
@@ -209,7 +243,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_alakol_4_4.webp",
       "w": 211,
-      "h": 251
+      "h": 251,
+      "foot": -25,
+      "swfFoot": 1
     }
   },
   "bag_cabinet_bottletree_3_3": {
@@ -221,7 +257,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_bottletree_3_3.webp",
       "w": 174,
-      "h": 208
+      "h": 208,
+      "foot": -25,
+      "swfFoot": 6
     }
   },
   "bag_cabinet_heights_3_3": {
@@ -233,7 +271,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_heights_3_3.webp",
       "w": 172,
-      "h": 187
+      "h": 187,
+      "foot": -25,
+      "swfFoot": 6
     }
   },
   "bag_cabinet_treehouse_3_3": {
@@ -245,7 +285,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_treehouse_3_3.webp",
       "w": 188,
-      "h": 195
+      "h": 195,
+      "foot": -25,
+      "swfFoot": 1
     }
   },
   "bag_cabinet_barrel": {
@@ -258,7 +300,9 @@ export const OLD_CABINETS = Object.freeze({
     "art": {
       "path": "assets/sprites/furniture/bag_cabinet_barrel.webp",
       "w": 60,
-      "h": 70
+      "h": 70,
+      "foot": -25,
+      "swfFoot": 0
     }
   }
 });

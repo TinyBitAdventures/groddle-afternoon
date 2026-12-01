@@ -60,7 +60,7 @@
  *   `radio` (normalizeRadioState), kept when it is put away.
  */
 
-import { CULTIVATION_CLASSES, HOME_LIMITS } from './homes-catalog.js?v=2121e6e8';
+import { CULTIVATION_CLASSES, HOME_LIMITS } from './homes-catalog.js?v=9b699005';
 import {
   TOWER_CHASSIS,
   TOWER_IMG_COST,

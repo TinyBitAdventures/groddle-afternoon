@@ -69,7 +69,7 @@ import { homesFeature } from '../public/js/features/homes-feature.js?v=4fb3471c'
 import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=3e82ab53';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=5efb38c6';
 import { page } from './social-fake-dom.js';
-import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=2121e6e8';
+import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=9b699005';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

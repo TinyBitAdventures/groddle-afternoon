@@ -50,7 +50,7 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=47277aae';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=2b71086d';
 
 /**
  * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four and the

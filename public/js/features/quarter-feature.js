@@ -60,7 +60,7 @@ import { homeStreetLayout } from '../home-cultivation.js?v=7617e23d';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=47277aae';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=2b71086d';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=1ed9109b';
 import {
   LOT_LOOK_PLAIN,

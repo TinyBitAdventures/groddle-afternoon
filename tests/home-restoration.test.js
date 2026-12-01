@@ -40,7 +40,7 @@ import {
   settlePhase,
 } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { PROTO_DEPLETED_ART } from '../public/js/home-proto-art.js?v=9309e9f3';
-import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=2121e6e8';
+import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=9b699005';
 import {
   cultivationNodes,
   nodeKeyMap,

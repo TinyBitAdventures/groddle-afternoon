@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=eaace33d';
+import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=21ea0c83';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
 import { onLoaded, textureFromUrl } from '../textures.js?v=645f0344';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=0f1a92ea';
@@ -85,7 +85,7 @@ import {
   sdbVerbs,
   setSdbPrice,
   slotsUsed,
-} from '../home-storage.js?v=cc97b46f';
+} from '../home-storage.js?v=0681f85a';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -97,7 +97,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=47277aae';
+} from '../old-house-storage.js?v=2b71086d';
 import {
   closeStorageWindow,
   openCabinetWindow,

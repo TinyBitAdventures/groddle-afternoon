@@ -190,10 +190,16 @@ FURNITURE = os.path.expanduser('~/Documents/glitch-audit/glitch-items/furniture'
 
 
 def base_swf(cls):
+    """<sub>/<class>/<class>.swf, else the one SWF in the class's folder (the Large Cabinet's is
+    furniture_largecabinet.swf, the file items/bag_furniture_largecabinet.js asset_swf_v names)."""
     for sub in ('furniture_base', 'bag_furniture_cabinet_base'):
-        path = os.path.join(FURNITURE, sub, cls, cls + '.swf')
+        folder = os.path.join(FURNITURE, sub, cls)
+        path = os.path.join(folder, cls + '.swf')
         if os.path.exists(path):
             return path
+        swfs = sorted(n for n in os.listdir(folder) if n.endswith('.swf')) if os.path.isdir(folder) else []
+        if len(swfs) == 1:
+            return os.path.join(folder, swfs[0])
     return None
 
 

@@ -27,7 +27,7 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createMinnAccount } from '../minn-account.js?v=226d259c';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=3be7988a';
-import { isFurniture } from '../home-decor.js?v=eaace33d';
+import { isFurniture } from '../home-decor.js?v=21ea0c83';
 import { isBagClass } from '../pack-slots.js?v=0f1a92ea';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=e147c237';
 import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=af870cad';

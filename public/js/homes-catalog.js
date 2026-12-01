@@ -506,7 +506,8 @@ export const FURNITURE_CATALOG = Object.freeze({
       "path": "assets/sprites/furniture/bag_furniture_largecabinet.webp",
       "w": 158,
       "h": 169,
-      "top": 0
+      "top": 0,
+      "foot": -14
     },
     "surface": 164,
     "upgrades": 0,

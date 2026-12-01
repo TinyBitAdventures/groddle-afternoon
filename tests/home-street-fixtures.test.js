@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=2121e6e8';
+import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=9b699005';
 import {
   createCultivationState,
   cultivateDemoYard,
