@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UI_IDLE_MS, mountReportsSheet, previewWhich } from '../public/js/ui/reports-sheet.js?v=daaddce1';
 import { REPORT_TEXT as T } from '../public/js/reports.js?v=3c805cc4';
-import { capturePicture, captureFrame, standardStyleNames, viewRows } from '../public/js/features/bug-report-feature.js?v=bd0370fb';
+import { capturePicture, captureFrame, standardStyleNames, viewRows } from '../public/js/features/bug-report-feature.js?v=bba3ed5c';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -299,7 +299,7 @@ describe('ticket 73: the canvas is read once per report', () => {
     assert.match(fn, /let world = frame\?\.width && frame\?\.height \? frame : null;\n\s+if \(!world\) \{ try \{ world = engine\?\.snapshotCanvas\?\.\(\{ width: cssW \}\);/);
     assert.match(f, /capture: \(\{ ui = false, world = null \} = \{\}\) => \(ui \? capturePictureWithUi\(engine, document, REPORT_PICTURE, world\?\.frame\) : capturePicture\(engine\)\),/);
     // The "Enter: choose" prompt is left out of the one read-back, as snapshotView leaves it.
-    assert.match(read('public/game.js'), /snapshotCanvas\(\{ width = VIEW_W \} = \{\}\) \{[\s\S]*?if \(prompt\) prompt\.visible = false;[\s\S]*?return stageCanvas\(VIEW_W, VIEW_H, resolution\);[\s\S]*?finally \{\n\s+if \(prompt\) prompt\.visible = hint;/);
+    assert.match(read('public/game.js'), /snapshotCanvas\(\{ width = VIEW_W \} = \{\}\) \{[\s\S]*?if \(prompt\) prompt\.visible = false;[\s\S]*?const canvas = stageCanvas\(VIEW_W, VIEW_H, resolution\);[\s\S]*?return canvas;[\s\S]*?finally \{\n\s+if \(prompt\) prompt\.visible = hint;/);
   });
 
   it('the page copy carries only the standard CSS properties: WebKit listed the 815 design tokens on every element', () => {

@@ -344,6 +344,25 @@ export function capturePicture(engine, doc = globalThis.document, limits = REPOR
 }
 
 /** A drawn view (a canvas; its top `rows` only, when given) as the report's JPEG within the site's limits, or null. */
+/**
+ * #875: the stage as the screen shows it, for a JPEG: the read-back canvas is transparent where
+ * nothing is drawn (past a scene's right end, under the Social drawer), and a JPEG turns that
+ * black, so it goes over the colour the screen clears to (engine snapshotCanvas sets stageFill).
+ * The canvas itself when it carries no fill or no copy can be made.
+ */
+export function filledCanvas(view, doc = globalThis.document) {
+  if (!view?.stageFill || !view.width || !view.height || !doc?.createElement) return view;
+  const c = doc.createElement('canvas');
+  c.width = view.width;
+  c.height = view.height;
+  const ctx = c.getContext?.('2d');
+  if (!ctx) return view;
+  ctx.fillStyle = view.stageFill;
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(view, 0, 0);
+  return c;
+}
+
 export function encodePicture(view, doc = globalThis.document, limits = REPORT_PICTURE, rows = 0) {
   if (!view?.width || !view?.height || !doc?.createElement) return null;
   const srcH = rows > 0 ? Math.min(rows, view.height) : view.height;
@@ -355,7 +374,8 @@ export function encodePicture(view, doc = globalThis.document, limits = REPORT_P
     c.height = h;
     const ctx = c.getContext?.('2d');
     if (!ctx) return null;
-    ctx.fillStyle = '#ffffff';
+    // #875: what the screen shows where nothing is drawn (the stage's clear colour), else white.
+    ctx.fillStyle = view.stageFill || '#ffffff';
     ctx.fillRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -704,7 +724,7 @@ export async function capturePictureWithUi(engine, doc = globalThis.document, li
   if (!world) { try { world = engine?.snapshotCanvas?.({ width: cssW }); } catch { world = null; } }
   if (!world) return null;
   // A JPEG, not a PNG: a fifth of the bytes for the copy to carry and WebKit to decode.
-  const worldUrl = world.toDataURL('image/jpeg', 0.92);
+  const worldUrl = filledCanvas(world, doc).toDataURL('image/jpeg', 0.92);
   const [w] = pictureSize(rect.width, rect.height, limits.maxWidth, limits.maxHeight);
   // The library copies a canvas through its toDataURL: the WebGL buffer is empty by then, so the
   // canvas answers with the picture just drawn from the stage while the page is copied.

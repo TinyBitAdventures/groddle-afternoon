@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0e7919fb';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ee7cd188';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d14bd3ad';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -2979,6 +2979,86 @@ let drawerInsetSeen = '';
 function followDrawerInset() {
   const root = document.getElementById('game-root');
   if (root && root.style.getPropertyValue('--inset-r') !== drawerInsetSeen) syncCameraSafeArea();
+  syncSceneEdgeMirror();
+}
+
+/**
+ * SCENE EDGE MIRROR (#875, root R34): a feature scene (engine.enterScene: Bureaucratic Halls, quest
+ * rooms, puzzle scenes, races, homes) keeps the street's framing, its right end left of the Social
+ * drawer (syncCameraSafeArea), as Glitch's view kept a location's end beside its right column
+ * (TSMainView.as loc_vp_w = the window less right_col_w) and never showed past the end. The drawer
+ * floats over the world, so what shows around it past the end was the renderer's clear colour
+ * (light blue on screen, black in a report's picture). Streets mirror each layer's end there
+ * (street-render attachEdgeMirrors, G582); a scene is one background, so its right end is copied
+ * once into a strip, flipped about the end, just above the background and under everything else.
+ * Art only, nothing walkable (the scene's walls stop the avatar). Made when the camera first shows
+ * past the end, again while the scene's pictures arrive (SCENE_MIRROR_BUILDS), and when the view
+ * widens. A scene whose own art already runs past its end that far (a house's outer wall) gets none.
+ */
+const SCENE_MIRROR_BUILDS = 4;
+let sceneMirror = null;
+
+function dropSceneMirror() {
+  if (!sceneMirror) return;
+  const { sprite, rt } = sceneMirror;
+  if (sprite && !sprite.destroyed) sprite.destroy();
+  rt?.destroy(true);
+  sceneMirror = null;
+  if (app?.canvas) delete app.canvas.dataset.sceneEdgeMirror;
+}
+
+function syncSceneEdgeMirror() {
+  if (sceneMirror && (sceneMirror.bg !== bgLayer || bgLayer?.destroyed || !engine.inScene?.())) dropSceneMirror();
+  if (!app?.renderer || !world || !bgLayer || bgLayer.destroyed || !engine.inScene?.() || !(WORLD_W > 0)) return;
+  // Only where the view can reach past the end: the reserve beside the drawer (0 in Classic).
+  if (!(cameraRightInset > 0) || VIEW_W >= WORLD_W) return;
+  const width = Math.ceil(VIEW_W * CAMERA_RESERVE_SHARE) + 8;
+  const m = sceneMirror;
+  const now = performance.now();
+  if (m && m.width >= width && (m.builds >= SCENE_MIRROR_BUILDS || now - m.at < 900 * m.builds)) return;
+  if (!m && -world.x + VIEW_W <= WORLD_W + 0.5) return;
+  buildSceneEdgeMirror(width, m && m.width >= width ? m.builds + 1 : 1);
+}
+
+function buildSceneEdgeMirror(width, builds) {
+  const bg = bgLayer;
+  let bounds = null;
+  try { bounds = bg.getLocalBounds(); } catch { bounds = null; }
+  const right = bounds ? bounds.x + bounds.width : WORLD_W;
+  const bottom = Math.max(Number(bg.worldH) || 0, bounds ? bounds.y + bounds.height : 0);
+  dropSceneMirror();
+  if (right >= WORLD_W + width - 1) {
+    sceneMirror = { bg, width, builds: SCENE_MIRROR_BUILDS, at: performance.now(), sprite: null, rt: null, own: true };
+    if (app?.canvas) app.canvas.dataset.sceneEdgeMirror = 'own-art';
+    return;
+  }
+  const height = Math.max(1, Math.ceil(bottom));
+  const resolution = Math.min(2, app.renderer.resolution || 1);
+  const rt = PIXI.RenderTexture.create({ width, height, resolution });
+  // Drawn alone in a throwaway parent at the origin (as street-render renderEdgeStrip does), then put back.
+  const home = { index: world.getChildIndex(bg), x: bg.x, y: bg.y };
+  const shell = new PIXI.Container();
+  shell.addChild(bg);
+  bg.position.set(0, 0);
+  try {
+    app.renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -(WORLD_W - width), 0), clear: true });
+  } catch {
+    rt.destroy(true);
+    return;
+  } finally {
+    bg.position.set(home.x, home.y);
+    world.addChildAt(bg, Math.min(home.index, world.children.length));
+    shell.destroy();
+  }
+  const sprite = new PIXI.Sprite(rt);
+  sprite.label = 'scene-edge-mirror';
+  sprite.eventMode = 'none';
+  // Flipped about the scene's right end: the strip's right edge meets the end itself.
+  sprite.scale.x = -1;
+  sprite.position.set(bg.x + WORLD_W + width, bg.y);
+  world.addChildAt(sprite, world.getChildIndex(bg) + 1);
+  sceneMirror = { bg, width, builds, at: performance.now(), sprite, rt };
+  if (app?.canvas) app.canvas.dataset.sceneEdgeMirror = `${width}x${height}@${builds}`;
 }
 
 /** #854: how far left of 0 the scene reaches (bgLayer.worldLeft: an apartment's open air), else 0. */
@@ -15861,7 +15941,12 @@ const engine = {
     const hint = prompt?.visible;
     if (prompt) prompt.visible = false;
     try {
-      return stageCanvas(VIEW_W, VIEW_H, resolution);
+      const canvas = stageCanvas(VIEW_W, VIEW_H, resolution);
+      // #875: the colour the screen clears to, shown where nothing is drawn (past a scene's end);
+      // the canvas read back is transparent there, so a JPEG made from it fills it in
+      // (bug-report-feature.js filledCanvas), or that strip turns black in the report's picture.
+      if (canvas) canvas.stageFill = app.renderer.background?.color?.toHex?.() || `#${STAGE_CLEAR.toString(16).padStart(6, '0')}`;
+      return canvas;
     } finally {
       if (prompt) prompt.visible = hint;
     }
@@ -39099,6 +39184,11 @@ async function main() {
       g.width = c.width;
       g.height = c.height;
       const x = g.getContext('2d');
+      // #875: over the screen's clear colour, as the report's JPEG is made (filledCanvas).
+      if (c.stageFill) {
+        x.fillStyle = c.stageFill;
+        x.fillRect(0, 0, g.width, g.height);
+      }
       x.drawImage(c, 0, 0);
       const d = x.getImageData(0, 0, g.width, g.height).data;
       const colours = new Set();
