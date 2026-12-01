@@ -2801,13 +2801,18 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4675,
+  "commits": 4679,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Meditating off your Meditation Station street no longer looks cut short by the quest"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Making keeps going while you look at other windows"
    },
    {
     "date": "2026-12-01",
@@ -2896,6 +2901,6 @@
    }
   ]
  },
- "tests": 1701,
+ "tests": 1702,
  "generatedAt": "2026-12-01"
 }
