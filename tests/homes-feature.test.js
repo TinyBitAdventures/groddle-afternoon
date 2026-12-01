@@ -30,7 +30,7 @@ import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOf
 import { INTERIOR } from '../public/js/home-decor.js?v=f46ab393';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import { gardenLayout, gardenStyle } from '../public/js/garden-view.js?v=2fbeb9cc';
-import { listCultivationClasses } from '../public/js/home-cultivation.js?v=259ad435';
+import { listCultivationClasses } from '../public/js/home-cultivation.js?v=4a7d551a';
 
 const root = join(import.meta.dirname, '..', 'public');
 

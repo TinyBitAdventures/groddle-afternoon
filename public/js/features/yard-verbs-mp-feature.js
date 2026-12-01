@@ -86,7 +86,7 @@ import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { woodTreeStatusLabel } from '../woodcutting.js?v=2464aa0f';
 import { animalStatusLabel } from '../animals.js?v=59751137';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=259ad435';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=4a7d551a';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=ab59da7e';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=81abe889';
@@ -134,7 +134,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=a86e19d9';
+} from '../yard-stock-mp.js?v=db1426d0';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { offlineLine } from '../online-request.js?v=5fa7a635';

@@ -41,7 +41,7 @@ import { cubimalBattleFeature, CUBIMAL_BATTLE_FEATURE_ID } from '../public/js/fe
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=d39895cf';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=ff3a63a3';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=0cd89a60';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=f3067828';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

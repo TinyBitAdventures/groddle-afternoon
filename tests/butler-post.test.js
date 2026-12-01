@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BUTLER, butlerPostRx, createButler, createButlerState, normalizeButlerState } from '../public/js/butler.js?v=8aebae35';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=9b699005';
-import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=259ad435';
+import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=4a7d551a';
 import { BUTLER_BOX, STREET_ROCK } from '../public/js/home-street-fixtures.js?v=e0d3e493';
 import { HOUSE_STYLE_KEYS, houseDoorway } from '../public/js/features/homes-feature.js?v=81abe889';
 

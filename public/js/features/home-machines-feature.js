@@ -111,7 +111,7 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=db51bf6b';
+} from '../home-machines.js?v=fb09d7f0';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=4726ccbb';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=7c71b77b';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=de5953f9';
@@ -120,7 +120,7 @@ import { receiveToolCopy, takeToolCopy } from '../tools.js?v=e147c237';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=2f827f34';
 import { RECIPE_CATALOG } from '../making.js?v=7137aa16';
 import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=259ad435';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=4a7d551a';
 import { lookOf, poseOf } from './realtime-feature.js?v=461e0f8b';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=ab59da7e';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';

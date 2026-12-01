@@ -32,7 +32,7 @@ import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/conten
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=7c1955bd';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, MP_FACTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=0cd89a60';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=f3067828';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

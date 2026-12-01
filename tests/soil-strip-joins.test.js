@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 import { readImage } from '../tools/builder/art-image.mjs';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=9b699005';
-import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=259ad435';
+import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=4a7d551a';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import { SOIL_JOIN, soilTiles } from '../public/js/landscape-reach.js?v=994ebcfc';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=81abe889';

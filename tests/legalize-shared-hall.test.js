@@ -30,7 +30,7 @@ import {
   ensureLegalizeState,
   leaveBureaucraticHall,
   legalizeObjective,
-} from '../public/js/legalize-it.js?v=22f0d292';
+} from '../public/js/legalize-it.js?v=4e7a964a';
 import { assignQuest, createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
 

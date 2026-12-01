@@ -33,7 +33,7 @@ import {
   quoteYardExpansion,
   restoreJobId,
   yardSegments,
-} from '../public/js/home-cultivation.js?v=259ad435';
+} from '../public/js/home-cultivation.js?v=4a7d551a';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=9b699005';
 import {
   INTERIOR_STYLES,
@@ -54,7 +54,7 @@ import { getGameDayKey } from '../public/js/game-day.js?v=72598839';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=c0b56a98';
 import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=0601c7a8';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=e3643d5f';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=0cd89a60';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=f3067828';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
 
 const spike = join(import.meta.dirname, '..');

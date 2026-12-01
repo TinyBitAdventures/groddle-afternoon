@@ -147,7 +147,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=22f0d292';
+} from './js/legalize-it.js?v=4e7a964a';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=190841f5';
@@ -444,7 +444,6 @@ import {
   applyAchievementProgress as applyAchievementProgressRaw,
   worldVerbAchievementCounters,
   makingToolAchievementCounter,
-  achievementConditionLabel,
   achievementCategories,
   achievementCategoryLabel,
   browseAchievementLog,
@@ -456,7 +455,12 @@ import {
   resetAchievementCounter,
   purchaseAchievementUpdates,
   getAchievementProgress,
-} from './js/achievements.js?v=0cd89a60';
+  achievementConditionText,
+  currantsAchievementUpdates,
+  syncAchievementGroup,
+  timePlayedCounter,
+  toolRepairAchievementCounters,
+} from './js/achievements.js?v=f3067828';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -690,7 +694,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=7137aa16';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=db51bf6b';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=fb09d7f0';
 import { backToLabel, backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=48feaf89';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
@@ -762,7 +766,7 @@ import {
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=0fd6130e';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=dd2c7a65';
+import { bootHouseFile } from './js/house-file-loader.js?v=337604ee';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -5731,6 +5735,15 @@ function beginToolRepair(classTsid, copy = null, opts = {}) {
     toast(result.msg, 3600);
     pushActivity(result.msg);
     playSound('CRAFT_DONE', { volume: 0.5 });
+    // #860, tinkertool.js onTick 423 and endRepair 362-365: the Tinkertool badges count each tick's
+    // repair (tool_units_repaired) and a cooking tool brought back to full from half or less.
+    for (const row of toolRepairAchievementCounters(classTsid, {
+      ticks: result.plan.ticks,
+      perTick: result.quote.tinkering?.repairPerSecond,
+      full: result.full,
+      startRemaining: result.quote.condition.remaining,
+      capacity: result.quote.condition.capacity,
+    })) announceAchievementUpdates(applyAchievementProgress(achieveState, row.counter, row.amount, pc));
     // tinkertool.js endRepair 346-364: a finished repair counts for the badges and quests.
     if (result.full) emitGameEvent(`tool_repaired:${classTsid}`);
     // tinkertool.js 370-371: a repair of 15 or more one-second ticks sets tinkertool_15s_repair.
@@ -15949,6 +15962,8 @@ const engine = {
   achievement(counter, amount = 1, detail = undefined) {
     announceAchievementUpdates(applyAchievementProgress(achieveState, counter, amount, pc, detail));
   },
+  /** #860: labels a group_count counter already holds in another store (street-jobs phases): shown, never granted. */
+  achievementGroup: (group, labels) => syncAchievementGroup(achieveState, group, labels),
   /** achievements_set(group, label, 0): the counter starts over; set to n = reset, then achievement(counter, n). */
   resetAchievementCounter: (counter) => resetAchievementCounter(achieveState, counter),
   /** Re-draw a street tree after its maturity changed (Fertilidust); patch trees redraw themselves. */
@@ -18576,6 +18591,10 @@ function resolveSavedLocation(saved) {
 /** player.js 905: the New Day screen waits for an hour played in all (getTimePlayed, time_played). */
 const NEW_DAY_SCREEN_PLAYED_S = 3600;
 let playedTickAt = 0;
+/** Seconds played not yet counted under time_played (sent a minute at a time). */
+let playedBadgeSeconds = 0;
+/** The currants last seen by the has_currants badges (null until the first look after a load). */
+let currantsBadgeSeen = null;
 
 /**
  * Time played, in seconds, kept on the player (pc.playedSeconds). A save from before it was kept
@@ -18589,8 +18608,28 @@ function notePlayedTime(now = Date.now()) {
   if (playedTickAt) {
     const s = Math.min(10, Math.max(0, (now - playedTickAt) / 1000));
     pc.playedSeconds = Math.min(1e9, Math.round(((Number(pc.playedSeconds ?? NEW_DAY_SCREEN_PLAYED_S) || 0) + s) * 10) / 10);
+    // #860, player.js 269-276: the same seconds count under time_played:<day> (Major Player), a minute at a time.
+    playedBadgeSeconds += s;
+    if (playedBadgeSeconds >= 60) {
+      const whole = Math.floor(playedBadgeSeconds);
+      playedBadgeSeconds -= whole;
+      announceAchievementUpdates(applyAchievementProgress(achieveState, timePlayedCounter(new Date(now)), whole, pc));
+    }
   }
   playedTickAt = now;
+}
+
+/**
+ * #860, inc_stats.js stats_add_currants 813-836: Pennypincher, Moneybags and Lovable Skinflint
+ * come when a gain leaves that many currants held; their rows show the currants held. Polled
+ * with the time played: the first look after a load only shows the balance.
+ */
+function noteCurrantsBadges() {
+  if (!state.started) return;
+  const held = Math.max(0, Math.floor(Number(pc.currants) || 0));
+  if (held === currantsBadgeSeen) return;
+  announceAchievementUpdates(currantsAchievementUpdates(achieveState, held, currantsBadgeSeen, pc));
+  currantsBadgeSeen = held;
 }
 
 async function maybeNewDay(opts = {}) {
@@ -31826,7 +31865,7 @@ function renderAchievePanel() {
       const r = document.createElement('div');
       r.className = 'q-req badge-condition';
       const itemLabel = ITEM_CATALOG[c.name]?.label || '';
-      r.textContent = `${achievementConditionLabel(c, itemLabel)}: ${c.current} / ${c.num}`;
+      r.textContent = achievementConditionText(c, itemLabel);
       body.appendChild(r);
     }
     // inc_achievements.js 520-544: these count what is in the pack at one time, so say so (report #199).
@@ -39392,6 +39431,7 @@ async function main() {
       newDayCheckAccum = 0;
       run('new day', () => {
         notePlayedTime();
+        noteCurrantsBadges();
         if (!isScreenFxBlocking()) maybeNewDay();
         growStreetTrants();
       });

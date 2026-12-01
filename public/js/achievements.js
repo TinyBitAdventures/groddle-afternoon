@@ -53,6 +53,8 @@ export function achievementConditionLabel(condition = {}, catalogLabel = '') {
   const desc = String(condition.desc || '').trim();
   const knownLabel = String(catalogLabel || '').trim();
   if (knownLabel && knownLabel !== name) return knownLabel;
+  // has_currants: the currants held (Pennypincher, Moneybags, Lovable Skinflint).
+  if (condition.type === 'has_currants') return 'Currants';
 
   // Hub Completists count streets seen in one hub: a `streets_visited_in_hub`
   // counter named number_<hub>, or Haraiva's group_count over
@@ -123,6 +125,17 @@ export function worldVerbAchievementCounters(classTsid, verbId, result = null) {
     }
     return [];
   }
+  // #859, include/mining.js 355-356: a swing that got ore counts nodes_mined:<rock_type> once (the
+  // Mined for ore badges) and rocks_mined:<rock_type> by the chunks. rock_type is the ore made.
+  if ((/^rock_(?:metal|dullite|beryl|sparkly)_\d+$/.test(classId) || classId === 'mineable_rock') && verb === 'mine') {
+    const items = result?.effects?.items || {};
+    const ore = MINED_ORES.find((id) => (Number(items[id]) || 0) > 0);
+    if (!ore) return [];
+    return [
+      { counter: achievementCounter('nodes_mined', ore), amount: 1 },
+      { counter: achievementCounter('rocks_mined', ore), amount: Math.floor(Number(items[ore])) },
+    ];
+  }
   // wood_tree.js:794 (and wood_tree_enchanted.js:825): every finished harvest.
   if (classId === 'wood_tree' && verb === 'harvest') {
     return [{ counter: 'completed_harvest:wood_tree', amount: 1 }];
@@ -145,6 +158,104 @@ export function worldVerbAchievementCounters(classTsid, verbId, result = null) {
     }
   }
   return [];
+}
+
+/** The ores a rock gives (each rock_*.js classProps rock_type). */
+const MINED_ORES = Object.freeze(['metal_rock', 'dullite', 'beryl', 'sparkly']);
+
+/** Tools tagged cookingtool in GSJS (catalog_tags.js; tinkertool.js 363 hasTag('cookingtool')). */
+export const COOKING_TOOLS = Object.freeze(['awesome_pot', 'blender', 'cocktail_shaker', 'frying_pan', 'knife_and_board', 'mike_tyson_grill', 'saucepan']);
+
+/**
+ * #860, a Tinkertool repair (tools.js repairToolCondition):
+ * - tinkertool.js onTick 423: every repair tick counts tool_units_repaired:<tool> by the
+ *   tick's repair (details.tool_wear, the rank's repair per second), even a last tick past full.
+ * - endRepair 362-365: a cooking tool repaired to full from half its life or less (the
+ *   percentage_wear taken at startRepair 508) counts cookingtools_repaired:<tool>.
+ */
+export function toolRepairAchievementCounters(classTsid, { ticks = 0, perTick = 0, full = false, startRemaining = 0, capacity = 0 } = {}) {
+  const tool = String(classTsid || '').trim();
+  const rows = [];
+  const units = Math.max(0, Math.floor(Number(ticks) || 0)) * Math.max(0, Math.floor(Number(perTick) || 0));
+  if (tool && units > 0) rows.push({ counter: achievementCounter('tool_units_repaired', tool), amount: units });
+  const cap = Number(capacity) || 0;
+  if (tool && full && COOKING_TOOLS.includes(tool) && cap > 0 && (Number(startRemaining) || 0) / cap <= 0.5) {
+    rows.push({ counter: achievementCounter('cookingtools_repaired', tool), amount: 1 });
+  }
+  return rows;
+}
+
+/**
+ * #860, player.js 269-276: time played counts under time_played:<Y-M-D> (the local day),
+ * in seconds; Major Player is the group's sum (39,600 = 11 hours).
+ */
+export function timePlayedCounter(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  return achievementCounter('time_played', `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`);
+}
+
+/**
+ * #860, inc_stats.js stats_add_currants 813-836: Pennypincher, Moneybags and Lovable Skinflint
+ * (has_currants) come the moment a gain leaves the player holding that many currants. The rows
+ * show the currants held (they go down as currants are spent). `before` null: the first look
+ * (a load), which shows the balance and grants nothing, as Glitch checked only on a gain.
+ */
+export function currantsAchievementUpdates(state, currants, before = null, pc = null) {
+  const held = Math.max(0, Math.floor(Number(currants) || 0));
+  const gained = before != null && held > (Number(before) || 0);
+  const updates = [];
+  for (const [id, def] of Object.entries(getAchievementCatalog())) {
+    const conds = def.conditions || [];
+    if (!conds.length || !conds.every((c) => c.type === 'has_currants')) continue;
+    if (state.unlocked.includes(id)) continue;
+    if (gained && conds.every((c) => held >= c.num)) {
+      const r = unlockAchievement(state, id, pc);
+      if (r.ok) updates.push({ classTsid: id, unlocked: true, rewards: r.rewards, def });
+      continue;
+    }
+    const prog = {};
+    for (const c of conds) prog[c.name] = Math.min(c.num, held);
+    if (held > 0) state.progress[id] = { progress: prog };
+    else delete state.progress[id];
+  }
+  return updates;
+}
+
+/**
+ * The labels a group_count counter already holds somewhere else in the save (street-jobs
+ * phasesContributed for job_contributions, #860): record them and show the count on every
+ * group_count badge of the group. Progress only: a badge still unlocks on the counter's next
+ * increment (applyAchievementProgress), as Glitch checked on an increment.
+ */
+export function syncAchievementGroup(state, group, labels = []) {
+  let n = 0;
+  for (const label of labels || []) n = noteGroupLabel(state, group, String(label || '')) || n;
+  n = groupLabelCount(state, group);
+  if (!n) return 0;
+  for (const [id, def] of Object.entries(getAchievementCatalog())) {
+    if (state.unlocked.includes(id)) continue;
+    const conds = (def.conditions || []).filter((c) => c.type === 'group_count' && c.group === group);
+    if (!conds.length) continue;
+    if (!state.progress[id]) state.progress[id] = { progress: {} };
+    for (const c of conds) {
+      const cur = state.progress[id].progress[c.name] || 0;
+      state.progress[id].progress[c.name] = Math.min(c.num, Math.max(cur, n));
+    }
+  }
+  return n;
+}
+
+/** One condition's row in the Achievements window: "<what>: <current> / <target>". */
+export function achievementConditionText(condition = {}, catalogLabel = '') {
+  const cur = Math.max(0, Number(condition.current) || 0);
+  const num = Math.max(0, Number(condition.num) || 0);
+  // time_played is seconds: shown in hours, to one decimal place.
+  if (String(condition.group || '') === 'time_played') {
+    const h = (s) => String(Math.floor((s / 3600) * 10) / 10);
+    return `Hours Played: ${h(cur)} / ${h(num)}`;
+  }
+  const n = (v) => (condition.type === 'has_currants' ? v.toLocaleString('en-US') : String(v));
+  return `${achievementConditionLabel(condition, catalogLabel)}: ${n(cur)} / ${n(num)}`;
 }
 
 /** Backward-compatible first counter for code that only expects one event. */

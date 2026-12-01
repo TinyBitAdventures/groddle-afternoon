@@ -26,7 +26,7 @@ import { join } from 'node:path';
 
 import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=81abe889';
 
-import { createBackYardState, placementCheck } from '../public/js/home-cultivation.js?v=259ad435';
+import { createBackYardState, placementCheck } from '../public/js/home-cultivation.js?v=4a7d551a';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

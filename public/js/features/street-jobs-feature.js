@@ -1116,10 +1116,24 @@ function tickTrophyPieces(engine, now) {
   grantFinishedTrophies(engine);
 }
 
+/**
+ * A phase helped with (record / markContributed): #860, the job_contributions badges (Interested
+ * Party to Deeply Concerned Citizen) show the phases counted in state.phasesContributed, and
+ * one reached is granted (achievements/*.js group_count on job_contributions).
+ */
+function creditPhase(engine, res) {
+  showPhaseCount(engine);
+  if (!res?.newPhase) return;
+  for (const badge of contributionBadgesReached(res.distinctPhases)) engine.grantAchievement(badge);
+}
+
+/** The distinct phases helped with, onto the badges' rows (progress only). */
+function showPhaseCount(engine) {
+  engine?.achievementGroup?.('job_contributions', state.phasesContributed || []);
+}
+
 function afterContribution(engine, res) {
-  if (res.newPhase) {
-    for (const badge of contributionBadgesReached(res.distinctPhases)) engine.grantAchievement(badge);
-  }
+  creditPhase(engine, res);
   if (res.phaseReady) finishPhase(engine, res.jobId || panelJobId);
 }
 
@@ -1339,13 +1353,15 @@ function finishRestore(engine, jobId, job, def, out) {
   // quest.js 1652-1656: the player whose contribution finished a restoration (not the Door, the Tower or a
   // Tower floor) counts one cultivation_projects_restored (Cultivation Nurturer, Restorer of Stuff, Make Do
   // and Mender). Online the server names that player (finisher).
-  if (!NOT_A_RESTORATION(cls) && (!shared(jobId) || out?.finisher === true)) engine.achievement(`cultivation_projects_restored:${jobId}`, 1);
+  const byMe = !shared(jobId) || out?.finisher === true;
+  if (!NOT_A_RESTORATION(cls) && byMe) engine.achievement(`cultivation_projects_restored:${jobId}`, 1);
   const text = `The ${name} restoration project ${where} has completed.${xp ? ` Since you contributed, you got ${xp.toLocaleString()} imagination.` : ''}`;
   // quest.js 1734: the Door's Build a New Floor sends no completion line.
   if (!isDoorJob(cls)) engine.pushActivity(text);
   let after = '';
   try {
-    after = hooks?.onDone?.(engine, { jobId, out, job }) || '';
+    // quest.js doJobEffects(pc): the finisher becomes the item's restorer (homes-feature finishRestore).
+    after = hooks?.onDone?.(engine, { jobId, out, job, byMe }) || '';
   } catch (err) {
     console.warn('restore onDone', err);
   }
@@ -1617,7 +1633,7 @@ function tickWork(engine, now) {
   if (res.wear?.msg) engine.pushActivity(res.wear.msg);
   engine.updateHud();
   drawPlate(engine);
-  if (res.newPhase) for (const badge of contributionBadgesReached(res.distinctPhases)) engine.grantAchievement(badge);
+  creditPhase(engine, res);
   if (res.phaseReady) {
     stopWork(engine, '', res.left);
     finishPhase(engine, jobId);
@@ -2532,7 +2548,7 @@ function createMp(engine, client) {
     } else {
       // quest.js 1434: a restoration (type 5) adds no job_contributions.
       const rec = countsForBadges(jobDef(catalog, jobId)) ? markContributed(state, jobId, String(msg.cls || '')) : { newPhase: false };
-      if (rec.newPhase) for (const badge of contributionBadgesReached(rec.distinctPhases)) engine.grantAchievement(badge);
+      creditPhase(engine, rec);
       engine.pushActivity(c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
     }
     if (c) engine.playSound('ITEM_GIVE', { volume: 0.55 });
@@ -2739,7 +2755,7 @@ function mpWorked(engine, msg) {
   workFloat(engine, `+1 ${req.verbPast}`);
   if (wear?.msg) engine.pushActivity(wear.msg);
   const rec = countsForBadges(jobDef(catalog, work.jobId)) ? markContributed(state, work.jobId, work.cls) : { newPhase: false };
-  if (rec.newPhase) for (const badge of contributionBadgesReached(rec.distinctPhases)) engine.grantAchievement(badge);
+  creditPhase(engine, rec);
   engine.updateHud();
   drawPlate(engine);
   // The row may not have counted this unit yet (report 111), so a finished step is passed over by id.
@@ -3644,6 +3660,9 @@ export const streetJobsFeature = {
     generation += 1;
     const mine = generation;
     arrivalOwed = 0;
+    // #860: the phases a save already holds show on the job_contributions badges (every street
+    // entry: cheap, and a save loaded mid-session is shown too).
+    showPhaseCount(engine);
     // B1: the upgrade this street was built with (null: unknown when enterStreet asked, before the
     // catalog or the world). A street another feature's ecology built is left to that feature.
     standing = street && builtWith.has(street) ? { tsid: street.tsid, upgrade: builtWith.get(street) } : null;
@@ -3981,7 +4000,8 @@ export const projectApi = {
     if (!hooks?.onDone) return false;
     finishedHere.add(jobId);
     try {
-      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null });
+      // Finished while the owner was away: someone else's contribution finished it.
+      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null, byMe: false });
     } catch (err) {
       console.warn('restored onDone', err);
     }
