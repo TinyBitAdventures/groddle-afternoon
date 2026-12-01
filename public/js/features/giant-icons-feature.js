@@ -104,13 +104,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=19308aa9';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=42596c39';
 import { isHousePlace } from '../home-floors.js?v=1f6f067d';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=0c8200a4';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=2dd4c482';
-import { homesFeature } from './homes-feature.js?v=5616a9c6';
+import { homesFeature } from './homes-feature.js?v=99a4ad4f';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
@@ -401,6 +401,10 @@ export const PLACE_TEXT = Object.freeze({
   theirHome: 'You can only place an Icon in your own home.',
   // ours: a placed Icon is kept in your own save, so online others would never see or take it.
   shared: "Other players can't see a placed Icon yet, so it stays in your pack here.",
+  // #867: include/icon.js canDrop 14-16 is {ok: 0}, so Drop was hidden for an Icon (takeable.js
+  // 110-114 hides the verb) and Place was the only way down. Drop shows greyed with this hint, as the
+  // Garden Gnome's does (garden-gnome-feature.js packDropBlockReason).
+  useInstead: 'Use Place to set the Icon down.',
 });
 
 /**
@@ -887,6 +891,15 @@ export const giantIconsFeature = {
     syncPackIcons(state, engine.inv);
     if (verbId === 'place') return confirmPlace(icon, engine);
     return runIconVerb(icon, verbId, engine);
+  },
+
+  /**
+   * #867 (icon.js canDrop 14-16 {ok: 0}): no Icon goes down by Drop, a drag to the floor or Decoration
+   * Mode (game.js packDropBlockReason refuses all three); Place is the only way, so a placed Icon keeps
+   * its verbs and, in a home, its owner-only pickup (canPickup 1-12).
+   */
+  packDropBlockReason(classTsid) {
+    return giantForIcon(classTsid) ? PLACE_TEXT.useInstead : null;
   },
 
   verbsFor(target, engine) {

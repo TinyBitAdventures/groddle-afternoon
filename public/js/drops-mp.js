@@ -57,6 +57,7 @@
 import { cleanCopyTag } from './tools.js?v=e147c237';
 import { pileMaxOf } from './world-items.js?v=dac18e0f';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
 export const DROP_OP = /^drop-[0-9a-f]{16}$/;
@@ -231,6 +232,13 @@ export function isSharedStreet(street) {
 export const KEPT_OWN = Object.freeze({ note: 'note', still: 'works' });
 
 /**
+ * #867: the Icon classes. An Icon never goes down as a plain stack (include/icon.js canDrop 14-16 is
+ * {ok: 0}: Place is the only way down, and in a POL only its owner picks it up, canPickup 1-12), so it
+ * never joins the shared ground. game.js refuses its Drop first (giant-icons-feature packDropBlockReason).
+ */
+const ICON_CLASSES = new Set(Object.values(GIANT_ICON_DATA).map((d) => d.iconClass));
+
+/**
  * Whether a pack stack is dropped for everyone: '' when it is, else why it
  * stays the player's own (the game then drops it as in solo).
  * street: the realtime street; ownHome: the player stands at their own home;
@@ -242,6 +250,7 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   const c = String(classTsid || '');
   // #782: the House Radio never lies where another player could take it (a hard rule, js/house-radio.js).
   if (houseRadioRefusal(c)) return 'kept';
+  if (ICON_CLASSES.has(c)) return 'icon';
   if (!isSharedStreet(street)) return 'private';
   if (!table?.items) return 'table';
   if (!table.items[c]) return 'type';
