@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4679,
+  "commits": 4682,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2893,11 +2893,6 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Wrangle takes the SWF you picked, in the pack or in a bag"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "The home street signpost's Quarter arm never points to an apartment"
    }
   ]
  },
