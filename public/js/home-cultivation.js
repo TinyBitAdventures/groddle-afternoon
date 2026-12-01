@@ -876,6 +876,11 @@ export function restoreRewardMultiplier(item) {
  * quest.js doJobEffects type 5: a new end item (choose_one), wear 0, and the
  * multiplier + 0.05 unless the proto was made by Wine of the Dead. A player
  * who restored it last time sets times_restored = 1 + (multiplier - 1) / .05.
+ * The restorer is the player whose contribution finished the project (doJobEffects'
+ * pc, 1897-1904 s.restorer = pc): opts.byMe false = someone else finished it (online,
+ * street-jobs-feature), so this player counts nothing now and is not its restorer next
+ * time (#860). times_restored is one counter (achievements_set, set to the best): the
+ * gain is over opts.timesBest, the best of every yard, else this yard's.
  */
 export function restoreCultivation(state, id, opts = {}) {
   const item = state.items.find((row) => row.id === Number(id));
@@ -885,22 +890,25 @@ export function restoreCultivation(state, id, opts = {}) {
   const rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
   const before = lifespanMultiplier(item);
   const steps = Math.max(0, Math.min(MAX_LIFE_STEPS, Math.floor(finite(item.lifeSteps, 0))));
+  const byMe = opts.byMe !== false;
   let times = 0;
   if (item.wotd) {
     // The wotd branch keeps the multiplier and sets no restorer.
     delete item.restorer;
   } else {
-    if (item.restorer) times = 1 + steps;
+    if (item.restorer && byMe) times = 1 + steps;
     item.lifeSteps = Math.min(MAX_LIFE_STEPS, steps + 1);
-    item.restorer = true;
+    if (byMe) item.restorer = true;
+    else delete item.restorer;
   }
   delete item.wotd;
   delete item.depleted;
   item.endClass = def.endItems[Math.min(def.endItems.length - 1, Math.floor(rng() * def.endItems.length))];
   item.wear = 0;
   item.placedAt = Math.floor(finite(opts.now, Date.now()));
-  const gain = Math.max(0, times - (state.timesRestored || 0));
-  if (gain) state.timesRestored = times;
+  const best = Math.max(state.timesRestored || 0, Math.floor(finite(opts.timesBest, 0)));
+  const gain = Math.max(0, times - best);
+  if (times > (state.timesRestored || 0)) state.timesRestored = times;
   return { ok: true, item, label: def.label, before, after: lifespanMultiplier(item), times, timesGain: gain };
 }
 

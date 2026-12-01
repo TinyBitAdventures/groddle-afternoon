@@ -1353,13 +1353,15 @@ function finishRestore(engine, jobId, job, def, out) {
   // quest.js 1652-1656: the player whose contribution finished a restoration (not the Door, the Tower or a
   // Tower floor) counts one cultivation_projects_restored (Cultivation Nurturer, Restorer of Stuff, Make Do
   // and Mender). Online the server names that player (finisher).
-  if (!NOT_A_RESTORATION(cls) && (!shared(jobId) || out?.finisher === true)) engine.achievement(`cultivation_projects_restored:${jobId}`, 1);
+  const byMe = !shared(jobId) || out?.finisher === true;
+  if (!NOT_A_RESTORATION(cls) && byMe) engine.achievement(`cultivation_projects_restored:${jobId}`, 1);
   const text = `The ${name} restoration project ${where} has completed.${xp ? ` Since you contributed, you got ${xp.toLocaleString()} imagination.` : ''}`;
   // quest.js 1734: the Door's Build a New Floor sends no completion line.
   if (!isDoorJob(cls)) engine.pushActivity(text);
   let after = '';
   try {
-    after = hooks?.onDone?.(engine, { jobId, out, job }) || '';
+    // quest.js doJobEffects(pc): the finisher becomes the item's restorer (homes-feature finishRestore).
+    after = hooks?.onDone?.(engine, { jobId, out, job, byMe }) || '';
   } catch (err) {
     console.warn('restore onDone', err);
   }
@@ -3998,7 +4000,8 @@ export const projectApi = {
     if (!hooks?.onDone) return false;
     finishedHere.add(jobId);
     try {
-      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null });
+      // Finished while the owner was away: someone else's contribution finished it.
+      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null, byMe: false });
     } catch (err) {
       console.warn('restored onDone', err);
     }
