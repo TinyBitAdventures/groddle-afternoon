@@ -82,7 +82,7 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=e4da8841';
+} from '../auctions.js?v=dc8bd85c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=451dfb18';
 
