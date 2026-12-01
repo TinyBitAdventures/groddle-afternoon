@@ -44,14 +44,14 @@ globalThis.fetch = async (url) => {
   return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}), text: async () => '' };
 };
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=74641678');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=268b79cf');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=0d608030');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=0af5d1f6');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=0c8200a4');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=689c2f03');
-const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=e3d5a38c');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=d85007d5');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=ffdae1f8');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=325c4493');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=dc08b8a1');
+const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=c4a0a987');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=301439a2');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=634d0b8c');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=c02bfbd8');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -194,9 +194,9 @@ for (const mode of ['solo', 'multiplayer']) {
       assert.equal(r.scene.apartment, true);
     });
 
-    it('nothing of the house is there to tap in the new apartment: only its door, its balcony\'s railing (#854) and garden', () => {
+    it('nothing of the house is there to tap in the new apartment: only its door and its balcony\'s garden', () => {
       const kinds = r.inApartment.map((c) => c.classId).sort();
-      assert.deepEqual(kinds, ['apartment_door', 'apartment_railing', 'garden_new'], JSON.stringify(r.inApartment));
+      assert.deepEqual(kinds, ['apartment_door', 'garden_new'], JSON.stringify(r.inApartment));
       for (const c of r.inApartment) assert.notEqual(c.featureId, 'home-street-mp', `a house thing in the apartment: ${c.label}`);
     });
 

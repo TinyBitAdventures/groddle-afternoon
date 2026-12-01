@@ -251,7 +251,8 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
     // the only line at that x, the gut's upper bend.
     if (best != null && py >= best - 80 && py <= best + UNDER_LINE_SLACK && !(hole && py > best + 24)) return best;
     if (hole) return worldToScreen(street, px, street.bounds?.b ?? 0).y;
-    if (best == null) {
+    // #854: left of 0 (a scene's open air, stepAvatar worldL) is no street's end: nothing holds the feet there.
+    if (best == null && px >= 0) {
       // A line the client's foot circle still touches (FOOT_RADIUS past its end, read where the
       // client's feet could be: never nearer the street's ends than STREET_END_FEET) holds the
       // feet before the bottom does, so a seam or a street's end Glitch walked over is no hole.
@@ -289,13 +290,13 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
  *
  * @param {{ x:number, y:number, vx:number, vy:number, onGround?:boolean }} body
  * @param {{ dt?:number, buff?:object, platforms:object[], barriers?:object[], worldW:number,
- *   worldH?:number, bodyScale?:number, ceilings?:boolean, ground:(x:number, y:number, vy:number) => number }} ctx
+ *   worldL?:number, worldH?:number, bodyScale?:number, ceilings?:boolean, ground:(x:number, y:number, vy:number) => number }} ctx
  *   `platforms` are screen-space lines (platformsScreen); `ground` is the floor resolve
  *   (avatarGround over the same lines); `ceilings` false when a feature owns the street's ceilings;
  *   `worldH` the street's height (bounds b - t): when given, the avatar stays between its top and
  *   bottom (streetTopBottom).
  */
-export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldH = 0, bodyScale = 1, ceilings = true, ground }) {
+export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldH = 0, bodyScale = 1, ceilings = true, ground }) {
   // On the floor before this frame's move (a jump in handleInput already left it).
   const wasGrounded = body.onGround === true;
   avatarFall(body, buff, dt);
@@ -303,7 +304,8 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   const prevY = body.y;
   body.x += body.vx * dt;
   body.y += body.vy * dt;
-  body.x = clamp(body.x, EDGE_MARGIN, worldW - EDGE_MARGIN);
+  // `worldL`: a scene reaching left of 0 (#854, an apartment's open air past its balcony); 0 elsewhere.
+  body.x = clamp(body.x, (Number(worldL) || 0) + EDGE_MARGIN, worldW - EDGE_MARGIN);
   // The avatar's collision height (80 px) shrinks with a street's pc_scale.
   const bodyH = AVATAR_BODY_H * bodyScale;
   // A rising head stops under an underside or ceiling (platform pc_perm 1 or null)

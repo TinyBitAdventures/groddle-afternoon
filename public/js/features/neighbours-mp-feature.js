@@ -116,12 +116,12 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=259ad
 import { getPlot, tickGarden } from '../garden.js?v=b392a86e';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=ac06b591';
-import { homesFeature, registerApartmentRailing, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=689c2f03';
+import { butlerApi } from './butler-feature.js?v=15536ec7';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=dc08b8a1';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=0c8200a4';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=268b79cf';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=0af5d1f6';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
 import {
@@ -189,11 +189,11 @@ import {
   INSIDE_APARTMENT,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=83f9a115';
+} from '../neighbours-mp.js?v=5dcfe622';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=805f6320';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=eac43903';
 import { takeDragged } from '../drag-stack.js?v=011370f7';
-import { worldPoint } from './world-drop-feature.js?v=6f481062';
+import { worldPoint } from './world-drop-feature.js?v=db2569ce';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
@@ -589,8 +589,6 @@ function createSession(engine, client) {
     } else if (room === 'apartment') {
       // The owner's apartment (js/apartment.js): its door back to the hall the visit came from.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_APT_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: APARTMENT_ROOM_TEXT.doorLabel, subtitle: APARTMENT_ROOM_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
-      // #854: its balcony's railing: a visitor may jump off too, and leaves the apartment (features/balcony-jump-feature.js).
-      if (spots.railing) t.railing = registerApartmentRailing(engine, spots.railing, { owner: visit.owner, hall: visit.returnTo?.tsid || '' });
     } else {
       // Only the ground floor has the front door (homes_get_floor_config); every floor its Doors between floors (R5).
       if (spots.door) t.front = engine.register({ classId: CLASS_FRONT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Front Door', subtitle: `Back to ${homeStreetName(visit.name)}`, sprite: spots.door, state: { owner: visit.owner } });
@@ -1340,7 +1338,7 @@ function createSession(engine, client) {
   }
 
   /**
-   * The visit ends: back where it came from, or (#854, a jump off an apartment's balcony) to `to`
+   * The visit ends: back where it came from, or (#854, a fall off an apartment's balcony) to `to`
    * ({ tsid, x, y }). True once there.
    */
   async function goBack(to = null) {
@@ -2484,13 +2482,13 @@ export const neighboursMpFeature = {
     return true;
   },
 
-  /** #854 (features/balcony-jump-feature.js): on a visit to someone's apartment, the hall it was entered from. */
+  /** #854 (features/balcony-jump-feature.js): on a visit to someone's apartment, the hall it was entered from (its tower's way out, for a fall off the balcony). */
   apartmentHallHere(engine) {
     if (!session || engine?.mode !== 'multiplayer') return null;
     return session.apartmentHall();
   },
 
-  /** #854: the visit ends with a jump off the balcony, landing at `to` ({ tsid, x, y }); resolves true once there. */
+  /** #854: the visit ends with a fall off the balcony's ledge, landing at `to` ({ tsid, x, y }); resolves true once there. */
   apartmentVisitLeave(to, engine) {
     if (!session || engine?.mode !== 'multiplayer' || !session.apartmentHall()) return null;
     return session.goBack(to);

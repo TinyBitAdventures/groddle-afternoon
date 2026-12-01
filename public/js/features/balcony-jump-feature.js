@@ -1,38 +1,41 @@
 /**
- * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules and
- * words in js/balcony-jump.js). The railing on an apartment's balcony (homes-feature's apartment
- * scene for the owner, neighbours-mp-feature's visit for a visitor) offers "Jump off the balcony":
- * - where to: the apartment's hall floor names its tower (js/tower-floors.js), whose lobby's door out
- *   (towerStreetExit) gives the street and its arrival point;
- * - the usual travel blocks first, as leaving by a door (doors-feature asks travelGate with via 'door');
- * - then a hop (JUMP), a whoosh (SIGNPOST_TRAVEL) near its top, and the street: you start a short way
- *   above the lobby door's arrival point and fall onto the street (FOX_BAIT_LAND, a happy face);
- * - a visitor's jump ends the visit (neighbours-mp-feature apartmentVisitLeave), as its door would.
- * QA: canvas data balconyJump (hop | out | falling | dropping | landed | refused:<why>) and balconyJumpTo
- * ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1) stands
- * you on the balcony and jumps.
+ * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules in
+ * js/balcony-jump.js): a secret to find, with nothing in the game pointing to it. In an apartment
+ * (yours, or one you visit) jump up onto the top of the balcony's wall (APARTMENT.ledge, a plain
+ * floor homes-feature adds), walk off its outer end, and you fall into the open air past the balcony,
+ * the camera following you down. Once fallen far enough (fallenOffBalcony):
+ * - the usual travel blocks first, as a door out (travelGate with via 'door'); held, you are back on
+ *   the balcony's floor (BALCONY_SAFE) with the block's own words;
+ * - else a whoosh (SIGNPOST_TRAVEL) and the tower's street, falling on from a short way above its lobby
+ *   door's arrival point (held there while the loading card shows, so the rest of the fall is seen);
+ *   on landing FOX_BAIT_LAND and a happy face, and the very first time one quiet Activity line;
+ * - a visitor's fall ends the visit there (neighbours-mp-feature apartmentVisitLeave).
+ * QA: canvas data balconyJump (falling-air | out | falling | dropping | landed | refused:<why>) and
+ * balconyJumpTo ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1)
+ * stands you on the ledge's outer end and steps you off it.
  */
+import { APARTMENT, apartmentLedgeY } from '../apartment.js?v=0af5d1f6';
 import {
-  BALCONY_JUMP,
   BALCONY_JUMP_FEATURE_ID,
   BALCONY_JUMP_TEXT,
-  BALCONY_JUMP_VERB,
-  BALCONY_RAILING_CLASS,
+  BALCONY_SAFE,
+  fallenOffBalcony,
   jumpLanding,
-  railingVerbs,
   towerOfFloor,
   towerStreetExit,
-} from '../balcony-jump.js?v=8cef5cec';
+} from '../balcony-jump.js?v=ea40159d';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 
-/** The jump under way: { phase: 'asking' | 'hop', at, landing, whooshed }. */
+/** The hand-over under way (the lobby read, the gate asked): { at }. */
 let pending = null;
-/** After the trip: the street being fallen onto, { tsid, at }. */
+/** After the trip: the street being fallen onto, { tsid, at, held, x, y }. */
 let falling = null;
 /** The landing found per tower (its lobby read once). */
 const exits = new Map();
 /** Towers whose lobby is being read ahead. */
 const reading = new Set();
+/** The first fall found (saved): the quiet line once. */
+let found = false;
 let demoDone = false;
 
 const sameTsid = (a, b) => Boolean(a && b) && String(a).slice(1) === String(b).slice(1);
@@ -41,11 +44,6 @@ function streetLabel(tsid) {
   const s = STREET_INDEX.streets || {};
   const t = String(tsid || '');
   return (s[t] || s[`G${t.slice(1)}`] || s[`L${t.slice(1)}`])?.label || '';
-}
-
-/** The hall floor of the apartment you stand in: the railing's own note, else the features' answer. */
-function hallOf(target, engine) {
-  return target?.state?.hall || engine.query?.('apartmentHallHere', engine) || '';
 }
 
 /** The landing for the tower of `hall` ({ tsid, label, spawnX, spawnY, landY }), or null. */
@@ -67,8 +65,12 @@ async function landingFor(hall) {
   return jumpLanding({ ...exit, label: exit.label || streetLabel(exit.tsid) });
 }
 
-function refuse(engine, why, line) {
+/** Back on the balcony's floor (a travel block, or no way down found): safe, as you were before the jump. */
+function backOnBalcony(engine, why, line = '') {
   pending = null;
+  const p = engine.player;
+  if (p) Object.assign(p, { x: BALCONY_SAFE.x, y: BALCONY_SAFE.y, vx: 0, vy: 0, onGround: true });
+  engine.snapCamera?.();
   engine.setData?.('balconyJump', `refused:${why}`);
   if (line) {
     engine.toast?.(line, 3200);
@@ -77,32 +79,19 @@ function refuse(engine, why, line) {
   return false;
 }
 
-/** The verb: where to, the travel blocks, then the hop. Resolves true once the hop has started. */
-export async function jumpOffBalcony(engine, target) {
-  if (pending || falling) return refuse(engine, 'busy', BALCONY_JUMP_TEXT.busy);
-  pending = { phase: 'asking' };
-  const landing = await landingFor(hallOf(target, engine));
-  if (!landing) return refuse(engine, 'noway', BALCONY_JUMP_TEXT.noWay);
+/** Fallen far enough: the travel blocks, then the street (or back on the balcony). Resolves true once on the way. */
+export async function handOff(engine, hall) {
+  if (pending || falling) return false;
+  pending = { at: Date.now() };
+  const landing = await landingFor(hall);
+  if (!landing) return backOnBalcony(engine, 'noway');
   // The usual blocks, as a door out (quest rooms, Hell, a game under way, a closed road).
   const gate = engine.travelGate?.(landing.tsid, { via: 'door' });
-  if (gate && gate.ok === false) return refuse(engine, 'gate', gate.msg || 'You cannot go through right now.');
-  pending = { phase: 'hop', at: Date.now(), landing, whooshed: false };
-  const p = engine.player;
-  if (p) {
-    p.vy = BALCONY_JUMP.hopVy;
-    p.onGround = false;
-  }
-  engine.playSound?.('JUMP', { volume: 0.6 });
-  engine.setData?.('balconyJump', 'hop');
-  engine.setData?.('balconyJumpTo', `${landing.tsid}:${landing.spawnX},${landing.landY}`);
-  return true;
-}
-
-/** Out of the apartment: a visitor's visit ends there; the owner's stay at home ends with the trip. */
-async function leave(engine) {
-  const { landing } = pending;
+  if (gate && gate.ok === false) return backOnBalcony(engine, 'gate', gate.msg || 'You cannot go through right now.');
   pending = null;
-  // Held at the top of the drop while the loading card shows, so the fall is seen once the street is.
+  engine.playSound?.('SIGNPOST_TRAVEL', { volume: 0.7 });
+  engine.setData?.('balconyJumpTo', `${landing.tsid}:${landing.spawnX},${landing.landY}`);
+  // Held at the top of the street's drop while the loading card shows, so the fall is seen once the street is.
   falling = { tsid: landing.tsid, at: 0, held: true, x: landing.spawnX, y: landing.spawnY };
   engine.setData?.('balconyJump', 'out');
   const to = { tsid: landing.tsid, x: landing.spawnX, y: landing.spawnY };
@@ -113,26 +102,24 @@ async function leave(engine) {
   if (ok === false) {
     falling = null;
     engine.setData?.('balconyJump', 'refused:trip');
-  } else if (falling) {
+    return false;
+  }
+  if (falling) {
     falling.held = false;
     if (falling.at) engine.setData?.('balconyJump', 'dropping');
   }
+  return true;
 }
 
 export const balconyJumpFeature = {
   id: BALCONY_JUMP_FEATURE_ID,
 
-  verbsFor(target) {
-    if (target?.classId !== BALCONY_RAILING_CLASS) return [];
-    const tower = towerOfFloor(target.state?.hall);
-    const exit = tower ? exits.get(tower.id) : null;
-    return railingVerbs(exit ? exit.label || streetLabel(exit.tsid) : '', { enabled: !pending });
+  save() {
+    return found ? { found: true } : undefined;
   },
 
-  runVerb(target, verbId, engine) {
-    if (target?.classId !== BALCONY_RAILING_CLASS || verbId !== BALCONY_JUMP_VERB) return false;
-    jumpOffBalcony(engine, target);
-    return true;
+  restore(saved) {
+    found = saved?.found === true;
   },
 
   onStreetEnter(street, engine) {
@@ -143,57 +130,54 @@ export const balconyJumpFeature = {
   },
 
   onTick(dtMs, now, engine) {
-    // On a balcony (the apartment's railing is a target here): its tower's way out read ahead, for the
-    // verb's tip; and the QA route, &balconyjumpdemo=1, stands you on the balcony and jumps.
-    const rail = !pending && !falling ? (engine.interactables || []).find((t) => t.classId === BALCONY_RAILING_CLASS) : null;
-    if (rail) {
-      const tower = towerOfFloor(hallOf(rail, engine));
+    const p = engine.player;
+    // In an apartment (yours, or a visit): its tower's way out read ahead; a fall past the balcony hands over.
+    const hall = !falling ? engine.query?.('apartmentHallHere', engine) : null;
+    if (hall && p) {
+      const tower = towerOfFloor(hall);
       if (tower && !exits.has(tower.id) && !reading.has(tower.id)) {
         reading.add(tower.id);
-        landingFor(tower.floors[0].tsid).finally(() => reading.delete(tower.id));
+        landingFor(hall).finally(() => reading.delete(tower.id));
       }
-      if (!demoDone && engine.param?.('balconyjumpdemo') && engine.player) {
+      // QA: &balconyjumpdemo=1 stands you on the ledge's outer end and steps you off it.
+      if (!demoDone && engine.param?.('balconyjumpdemo')) {
         demoDone = true;
-        engine.player.x = rail.sprite.x + 60;
-        setTimeout(() => jumpOffBalcony(engine, rail), 1500);
+        const x = APARTMENT.ledge[0][0] + 14;
+        Object.assign(p, { x, y: apartmentLedgeY(x), vx: -3, vy: 0, onGround: true });
       }
-    }
-    if (pending?.phase === 'hop') {
-      const t = Date.now() - pending.at;
-      if (!pending.whooshed && t >= BALCONY_JUMP.whooshMs) {
-        pending.whooshed = true;
-        engine.playSound?.('SIGNPOST_TRAVEL', { volume: 0.7 });
-      }
-      if (t >= BALCONY_JUMP.leaveMs) leave(engine);
+      if (!pending && p.x < APARTMENT.ledge[0][0] && !p.onGround) engine.setData?.('balconyJump', 'falling-air');
+      if (!pending && fallenOffBalcony(p)) handOff(engine, hall);
       return;
     }
     // On the street behind the loading card: hold at the top of the drop until it has gone.
-    if (falling?.at && falling.held && engine.player && sameTsid(engine.streetTsid, falling.tsid)) {
-      engine.player.x = falling.x;
-      engine.player.y = falling.y;
-      engine.player.vx = 0;
-      engine.player.vy = 0;
-      engine.player.onGround = false;
+    if (falling?.at && falling.held && p && sameTsid(engine.streetTsid, falling.tsid)) {
+      Object.assign(p, { x: falling.x, y: falling.y, vx: 0, vy: 0, onGround: false });
       return;
     }
-    // Down on the street: the landing.
-    if (falling?.at && !falling.held && engine.player?.onGround && sameTsid(engine.streetTsid, falling.tsid)) {
+    // Down on the street: the landing, and the very first time one quiet line.
+    if (falling?.at && !falling.held && p?.onGround && sameTsid(engine.streetTsid, falling.tsid)) {
       falling = null;
       engine.playSound?.('FOX_BAIT_LAND', { volume: 0.7 });
       engine.playEmotion?.('happy', 120);
       engine.setData?.('balconyJump', 'landed');
+      if (!found) {
+        found = true;
+        engine.pushActivity?.(BALCONY_JUMP_TEXT.found);
+        engine.save?.();
+      }
     }
   },
 };
 
 /** For tests. */
 export function _balconyJumpState() {
-  return { pending, falling, exits: new Map(exits) };
+  return { pending, falling, found, exits: new Map(exits) };
 }
 
 export function _resetBalconyJump() {
   pending = null;
   falling = null;
+  found = false;
   exits.clear();
   reading.clear();
   demoDone = false;

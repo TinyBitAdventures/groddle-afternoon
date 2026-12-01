@@ -3,9 +3,9 @@
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=dc2b26d4';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=421e81d9';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5cb3f75e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8475308a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -35,12 +35,12 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=054956be';
+} from './js/quests.js?v=4ad34914';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=6b6d1ba5';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=d180c399';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=baed119c';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=7c1955bd';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -144,7 +144,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=992c6176';
+} from './js/legalize-it.js?v=22f0d292';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=04bdd99c';
@@ -453,7 +453,7 @@ import {
   resetAchievementCounter,
   purchaseAchievementUpdates,
   getAchievementProgress,
-} from './js/achievements.js?v=27b16c27';
+} from './js/achievements.js?v=0cd89a60';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -490,10 +490,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=1756272c';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=53e947d1';
+} from './js/skills.js?v=c74888e2';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=91da17f4';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=4a85e7fe';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=15b2e860';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=d41e6c3b';
 import {
   createBuffState,
   applyBuff,
@@ -514,7 +514,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=3e7ebcd1';
+} from './js/buffs.js?v=9c496b41';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -523,7 +523,7 @@ import {
   getAchievementCatalog,
   getSkillCatalog,
   getBuffCatalog,
-} from './js/content-catalogs.js?v=b96bca5e';
+} from './js/content-catalogs.js?v=b4cdcc48';
 import {
   createInventory,
   useItem,
@@ -542,7 +542,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=3be7988a';
 import { createStuckAsker } from './js/stuck-prompt.js?v=2e8388c5';
-import { stockUseVerb } from './js/stock-use.js?v=ffe10eb3';
+import { stockUseVerb } from './js/stock-use.js?v=b7d52272';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=8a59296d';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=0f1a92ea';
@@ -553,8 +553,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=babd2bde';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=babd2bde';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=59751137';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=59751137';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -575,7 +575,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=74641678';
+} from './js/player-save.js?v=0d608030';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -592,7 +592,7 @@ import {
   isHomePlaceTsid,
   setHomeHouse,
 } from './js/homes.js?v=0c8200a4';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=ca12e4e4';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=343aed98';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -916,7 +916,7 @@ import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, IDL
 import { followFloorY, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=9af1e505';
-import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, coastX, frameSteps, stepAvatar, steerAccel, steerX, streetPhysicsExtras } from './js/avatar-step.js?v=8415ee96';
+import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, coastX, frameSteps, stepAvatar, steerAccel, steerX, streetPhysicsExtras } from './js/avatar-step.js?v=af87f39f';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=8f3e1ad7';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
@@ -975,7 +975,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=babd2bde';
+} from './js/animals.js?v=59751137';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1017,7 +1017,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=dec743db';
+} from './js/shrines.js?v=8d161b0a';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6ad38d92';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=2aef2617';
@@ -1120,7 +1120,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=f15a4db3';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=343136f5';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=2baf9ec4';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=988485da';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=974521f5';
@@ -1186,7 +1186,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=630a48a2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e8c1da8a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=325c4493';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=c02bfbd8';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1194,7 +1194,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=899d1646';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=16143e20';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=645f0344';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1227,7 +1227,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=735e10e9'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=95a1896e';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=42cea825';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=f4083a27';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=6e56fc2e';
@@ -2812,7 +2812,7 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
       // ZOOM: the avatar keeps its place across the window, so the view grows or shrinks around
       // it; the eased camera then glides to its new target (js/camera-feel.js), never a jump.
       const share = (player.x - before.camX) / before.viewW;
-      camTarget = clamp(player.x - share * VIEW_W, 0, WORLD_W - VIEW_W);
+      camTarget = clamp(player.x - share * VIEW_W, sceneCameraLeft(), WORLD_W - VIEW_W);
       cameraRest.x = { rest: false, dir: cameraRest.x.dir };
       cameraRest.y = { rest: false, dir: cameraRest.y.dir };
       world.x = -camTarget;
@@ -2990,11 +2990,25 @@ function followDrawerInset() {
   if (root && root.style.getPropertyValue('--inset-r') !== drawerInsetSeen) syncCameraSafeArea();
 }
 
+/** #854: how far left of 0 the scene reaches (bgLayer.worldLeft: an apartment's open air), else 0. */
+function sceneWorldLeft() {
+  const left = Number(bgLayer?.worldLeft);
+  return Number.isFinite(left) && left < 0 ? left : 0;
+}
+
+/** #854: how far left the camera may look now (bgLayer.cameraLeftFor: the open air once you are out in it), else 0. */
+function sceneCameraLeft() {
+  const left = Number(typeof bgLayer?.cameraLeftFor === 'function' ? bgLayer.cameraLeftFor(player) : 0);
+  return Number.isFinite(left) && left < 0 ? Math.max(left, sceneWorldLeft()) : 0;
+}
+
 function cameraTargetForPlayer(playerX, velocityX = 0) {
+  // #854: a scene reaching left of 0 frames its left part only while the scene says so.
+  const left = sceneCameraLeft();
   // A scene narrower than the view (only where the 408 px floor holds the scale) sits centred.
-  const spare = VIEW_W - WORLD_W;
-  if (spare > 0) return -Math.round(spare / 2);
-  return cameraTargetX(playerX, velocityX, WORLD_W, VIEW_W, 4.4, cameraRightInset);
+  const spare = VIEW_W - (WORLD_W - left);
+  if (spare > 0) return left - Math.round(spare / 2);
+  return left + cameraTargetX(playerX - left, velocityX, WORLD_W - left, VIEW_W, 4.4, cameraRightInset);
 }
 
 function horizontalLocationViewWidth() {
@@ -19211,6 +19225,8 @@ function physics(dt) {
       platforms: streetPlatforms,
       barriers: barriersScreen(currentStreet),
       worldW: WORLD_W,
+      // #854: a scene reaching left of 0 (an apartment's open air past its balcony).
+      worldL: sceneWorldLeft(),
       // The street's top and bottom (AvatarPhysicsHandler.as setAndBoundPositionOnSelf; report #194).
       worldH: streetWorldH(),
       // The avatar's collision height (80 px) shrinks with a street's pc_scale.
