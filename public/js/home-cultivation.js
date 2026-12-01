@@ -903,7 +903,11 @@ export function restoreCultivation(state, id, opts = {}) {
   }
   delete item.wotd;
   delete item.depleted;
-  item.endClass = def.endItems[Math.min(def.endItems.length - 1, Math.floor(rng() * def.endItems.length))];
+  // #883: the end item the realtime server chose for a restoration finished at a shared home
+  // (opts.endClass, the same one the site wrote for every visitor), else choose_one here.
+  item.endClass = def.endItems.includes(opts.endClass)
+    ? opts.endClass
+    : def.endItems[Math.min(def.endItems.length - 1, Math.floor(rng() * def.endItems.length))];
   item.wear = 0;
   item.placedAt = Math.floor(finite(opts.now, Date.now()));
   const best = Math.max(state.timesRestored || 0, Math.floor(finite(opts.timesBest, 0)));

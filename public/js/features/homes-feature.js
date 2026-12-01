@@ -239,7 +239,7 @@ import {
   setRadioState,
   removeCultivation,
   towerItem,
-} from '../home-cultivation.js?v=4a7d551a';
+} from '../home-cultivation.js?v=efb9e772';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
@@ -247,7 +247,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=91a20f77';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { fadeInNewNear } from '../poof-fade.js?v=cb8f2d0e';
-import { projectApi } from './street-jobs-feature.js?v=832e382b';
+import { projectApi } from './street-jobs-feature.js?v=3b5c3992';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=c0b56a98';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -344,7 +344,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=79ad0b9a';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=981067c8';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6bae520c';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=4a6309d6';
@@ -4022,7 +4022,7 @@ function registerRestore(engine, item, st = cult) {
     iconUrl: protoIcon(item.protoClass),
     note: item.wotd ? 'Wine of the Dead wore this one out, so restoring it will not lengthen its life.' : `Restoring it brings it back with ${Math.round(Math.min(2, lifespanMultiplier(item) + 0.05) * 100)}% of its lifespan.`,
     target: () => protoTargets.get(jobId) || null,
-    onDone: (eng, info) => finishRestore(eng, item.id, jobId, st, { byMe: info?.byMe !== false }),
+    onDone: (eng, info) => finishRestore(eng, item.id, jobId, st, { byMe: info?.byMe !== false, endClass: info?.end }),
   });
 }
 
@@ -4086,11 +4086,11 @@ function depleteItem(engine, id, { wotd = false } = {}, st = activeCult()) {
 }
 
 /** quest.js doJobEffects type 5: the item comes back, a little longer-lived. */
-function finishRestore(engine, id, jobId, st = cult, { byMe = true } = {}) {
+function finishRestore(engine, id, jobId, st = cult, { byMe = true, endClass = '' } = {}) {
   // #860: times_restored is one counter across the yards (the best item), and counts only
   // when this player finished this restore and the one before (quest.js 1897-1904).
   const timesBest = Math.max(0, ...[cult, backCult, aptCult].map((y) => Number(y?.timesRestored) || 0));
-  const result = withRekey(engine, () => restoreCultivation(st, id, { now: Date.now(), byMe, timesBest }), st);
+  const result = withRekey(engine, () => restoreCultivation(st, id, { now: Date.now(), byMe, timesBest, endClass }), st);
   if (!result?.ok) return '';
   if (result.timesGain) engine.achievement('cultivation:times_restored', result.timesGain);
   engine.save();

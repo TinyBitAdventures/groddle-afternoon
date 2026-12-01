@@ -62,21 +62,21 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=524a8d62';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=c7b6e822';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=4a7d551a';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=efb9e772';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=fbda2f8a';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4c2b0df2';
-import { addQuarterArm } from './quarter-feature.js?v=4d98f99b';
+import { addQuarterArm } from './quarter-feature.js?v=badc8ef1';
 import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=df82c5a0';
 import { openNotePicker, openNoteView } from '../note-view.js?v=c512b345';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=4bf4b407';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=44e7f3a0';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=95c8ad74';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=c0b56a98';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=b29407df';
-import { projectApi } from './street-jobs-feature.js?v=832e382b';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=743a58cf';
+import { projectApi } from './street-jobs-feature.js?v=3b5c3992';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=f6699517';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -1350,7 +1350,7 @@ function createSession(engine, client) {
   client.on('msg:home_restored', (msg) => {
     const id = String(msg.id || '');
     // doJobEffects type 5: my item comes back through its Restore project's own hook; acked once it took.
-    if (projectApi.restored(engine, String(msg.job || ''))) {
+    if (projectApi.restored(engine, String(msg.job || ''), { end: typeof msg.end === 'string' ? msg.end : '' })) {
       engine.save?.();
       flush(engine).catch(() => {}).finally(() => client.send('project_ack', { id }));
       return;
