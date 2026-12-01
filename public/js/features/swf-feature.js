@@ -136,6 +136,9 @@ function changed(engine) {
 export function wrangleSwf(engine, classTsid) {
   if (!isSwf(classTsid) || countItem(engine.inv, classTsid) < 1) return false;
   const xp = grantMoodXp(engine.pc, WRANGLE.xpPerSwf);
+  // #855: the SWF the menu was opened on goes (main.js doVerb works on the itemstack the client named,
+  // in the pack or in a bag in it, 2986-2992), not the first in slot order (features/bags-feature.js packTakeFrom).
+  engine.query?.('packTakeFrom', classTsid, 1, engine);
   removeItem(engine.inv, classTsid, 1);
   lastCounts = swfCounts(engine.inv);
   state.wrangled += 1;
