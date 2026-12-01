@@ -43,7 +43,7 @@ import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=bc79161d';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
 import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=2464aa0f';
-import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=d2a50c0d';
+import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=0a4a06a7';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=72598839';
 import { isNodeId, isRockId } from './yard-stock-mp.js?v=a86e19d9';
 import { STICK_ANIMAL } from './yard-wander.js?v=682f36d9';
@@ -539,6 +539,16 @@ function applyTreeAct(tree, s, what, plot, act) {
   }
   // A tending from an earlier day than the tree's last day turn is that day's, already gone.
   if ((Number(tree.resetAt) || 0) > act.at) return { kind: 'tree', what, plot };
+  // Report #857: a tree whose day my game has not turned yet (I was not home at midnight) turns
+  // to the act's day first (js/patches.js resetPlotDay), so the care counts on today's marks:
+  // the site's plotNow and a visitor's copy read marks from an earlier day as gone, so care kept
+  // on the old day was asked for again, and yesterday's marks swallowed today's (trants.js
+  // performPetting/performWatering: one of each per tendable time, from anyone, then health).
+  const day = gameDayStart(Number(act.at) || Date.now());
+  if ((Number(tree.resetAt) || 0) < day) {
+    resetTrantDay(s);
+    tree.resetAt = day;
+  }
   const flag = act.verb === 'pet' ? 'petted' : 'watered';
   if (s[flag]) return { kind: 'tree', what, plot };
   s[flag] = true;

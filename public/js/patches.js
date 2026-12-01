@@ -39,6 +39,7 @@ import { canUseTool, useToolCondition } from './tools.js?v=e147c237';
 import { musicblockItemMeta } from './musicblocks.js?v=477dad11';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy, shiftMetabolic } from './metabolics.js?v=48f784bf';
+import { getGameDayStartMs } from './game-day.js?v=72598839';
 
 export const PATCH_SOURCE = 'tinyspeck/glitch-GameServerJS CC0';
 export const SOIL_SPRITE_ROOT = 'assets/sprites/soil';
@@ -786,7 +787,9 @@ export function resetPlotDay(plot, rng = Math.random, now = Date.now()) {
 /** Apply a missed new-day refresh (the day boundary passed while the street was unloaded). */
 export function resetPlotDayIfStale(plot, lastNewDayAt, rng = Math.random, now = Date.now()) {
   if (plot?.stage !== 'tree' || !plot.tree || !lastNewDayAt) return false;
-  if ((plot.tree.resetAt || 0) >= lastNewDayAt) return false;
+  // Report #857: turned already on that game day (a visitor's care turns it to the act's day, at
+  // the day's start): not stale, or the care would be wiped.
+  if ((plot.tree.resetAt || 0) >= getGameDayStartMs(lastNewDayAt)) return false;
   return resetPlotDay(plot, rng, now);
 }
 
