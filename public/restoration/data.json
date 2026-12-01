@@ -2801,13 +2801,18 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4557,
+  "commits": 4563,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The 2011 cabinets stand down against the wall like the 2012 Cabinet, no longer floating"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The apartment button shows at home too"
    },
    {
     "date": "2026-11-30",
@@ -2838,6 +2843,11 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The Tower and whole-house pictures show the machines on every floor online"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "An apartment button beside Teleport home and House"
    },
    {
     "date": "2026-11-30",
@@ -2888,24 +2898,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The apartment balcony's walk ends at the dirt bed, not on the wall's stone end"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The apartment door no longer offers Go to your home street"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Giving up a lot you got free is headed \"Give up this lot\", matching its button"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "A player may hold one Quarter lot and one apartment at once"
    }
   ]
  },
- "tests": 1682,
+ "tests": 1683,
  "generatedAt": "2026-11-30"
 }
