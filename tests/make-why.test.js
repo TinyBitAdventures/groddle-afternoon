@@ -203,7 +203,7 @@ describe('#305: "Show them" lists the recipes the note counted', () => {
     assert.match(body, /makeMode === 'canmake' \? canMakeNow : \(r\) => knowsRecipe\.get\(r\)/);
     assert.match(body, /class="tile-why" data-make-tile-why/);
     assert.match(body, /makeCountLine\(\{ mode: makeMode, shown: recipes\.length, known: knownCount, all: allRecipes \}\)/);
-    const open = game.slice(game.indexOf('function openMakePanel('), game.indexOf('function openMakePanel(') + 600);
+    const open = game.slice(game.indexOf('function openMakePanel('), game.indexOf('function openMakePanel(') + 2400); // #858 put the running-job branch first
     assert.match(open, /makeKnownOnly = false;/);
   });
 
