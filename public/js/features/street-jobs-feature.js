@@ -56,7 +56,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, remo
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=e147c237';
 import { ecologyForStreet } from '../street-ecology.js?v=f15a4db3';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
-import { signArmWidth } from '../street-render.js?v=9bab40ae';
+import { signArmWidth } from '../street-render.js?v=4c2b0df2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
 import { listRecipesProducing } from '../making.js?v=90d4bb40';
@@ -174,7 +174,7 @@ import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/feat
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=4b65f7ac';
 import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=32adbe89';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=5ec0deee';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=7d3bad78';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 

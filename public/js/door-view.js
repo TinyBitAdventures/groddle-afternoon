@@ -14,7 +14,7 @@ import { drawnDoorStyle } from './doors.js?v=c5d2fa14';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=876c267d';
 import { doorLockArt } from './door-lock-art.js?v=e656851c';
 import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
-import { anchorBottomCentre } from './sprite-feet.js?v=7d3bad78';
+import { anchorBottomCentre } from './sprite-feet.js?v=c82fbba7';
 
 export const DOOR_DECO_BASE = 'assets/decos/groddle/';
 /** Doors stand at this zIndex among the street's things (the entity layer). */

@@ -55,7 +55,7 @@ import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveT
 import { draggedStack, takeDragged } from '../drag-stack.js?v=011370f7';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=515a9f5b';
-import { homesFeature } from './homes-feature.js?v=c582e916';
+import { homesFeature } from './homes-feature.js?v=b46e35cb';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import {
   SDB_PRICE_MAX,
@@ -109,7 +109,7 @@ import {
   storageWindowKind,
 } from '../ui/storage-windows.js?v=1aaed6c2';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b37c63e0';
-import { anchorBottomCentre } from '../sprite-feet.js?v=7d3bad78';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const HOME_STORAGE_ID = 'home-storage';

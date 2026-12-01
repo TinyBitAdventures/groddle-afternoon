@@ -39,7 +39,7 @@ async function setup() {
   globalThis.createImageBitmap = async () => ({ close() {} });
   const textures = await import('../public/js/textures.js?v=876c267d');
   const hires = await import('../public/js/sprite-hires.js?v=c3becdda');
-  const feet = await import('../public/js/sprite-feet.js?v=7d3bad78');
+  const feet = await import('../public/js/sprite-feet.js?v=c82fbba7');
   // A 1352 px wide window at 2 device pixels draws the 3x sheets.
   hires.installHiresSprites(textures, { dpr: 2, viewWidth: 1352 });
   return { textures, hires, feet };
@@ -60,6 +60,8 @@ test('the Spinning Wheel stands on one base line through appear, spin and prize 
   const appear = Array.from({ length: 14 }, (_, i) => cut(`${WHEEL}appear.webp`, i, { ...art, cols: 7 }));
   const spin = Object.fromEntries(['white', 'green', 'red'].map((c) => [c, Array.from({ length: 53 }, (_, i) => cut(`${WHEEL}${c}-spin.webp`, i, { ...art, cols: 7 }))]));
   const end = cut(`${WHEEL}green-end.webp`, 7, { ...art, cols: 1 });
+  // The disappear keeps the whole cell (its smoke fills it); its first frame is the wheel still standing.
+  const gone = cut(`${WHEEL}disappear.webp`, 0, { fw: 514, fh: 450, cols: 6 });
   // The wheel's spawn fetches the spin's 3x (game.js preloadWheelSheets): its frames move to the parts.
   for (const c of Object.keys(spin)) {
     const url = `${WHEEL}${c}-spin.webp`;
@@ -84,6 +86,8 @@ test('the Spinning Wheel stands on one base line through appear, spin and prize 
   }
   wheel.textures = [end];
   seen.green_end = base();
+  wheel.textures = [gone];
+  seen.disappear = base();
   for (const [phase, y] of Object.entries(seen)) assert.equal(y, 438, `${phase}: the base stays on the ground (${JSON.stringify(seen)})`);
   assert.equal(Math.round(wheel.anchor.x * WHEEL_TRIM.w * 10) / 10, 252.5, 'and in the same place across');
   delete globalThis.PIXI;
@@ -91,7 +95,7 @@ test('the Spinning Wheel stands on one base line through appear, spin and prize 
 
 test('every split 3x sheet keeps its frames on their measured 1x foot', async () => {
   const { textures, hires, feet } = await setup();
-  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=68d4d309');
+  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=bce79fb0');
   const cut = cutter(textures);
   const trims = new Map(['white', 'green', 'red'].map((c) => [`${WHEEL}${c}-spin.webp`, WHEEL_TRIM]));
   const moved = [];
