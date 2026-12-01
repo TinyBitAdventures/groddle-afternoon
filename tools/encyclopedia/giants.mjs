@@ -28,7 +28,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { GSJS } from '../catalog/build.mjs';
 import { EMBLEM_FAVOR_COST, EMBLEM_FAVOR_INCREMENT, FAVOR_STUDY_SECONDS, GIANTS as REMAKE_GIANTS } from '../../public/js/shrines.js?v=8d161b0a';
-import { ICONIZE_COUNT } from '../../public/js/giant-icons.js?v=be9426f3';
+import { ICONIZE_COUNT } from '../../public/js/giant-icons.js?v=06082d8a';
 import { GIANT_ICON_DATA } from '../../public/js/giant-icons-data.js?v=5026b09c';
 import { esc, fmt, tsHtml } from './parts.mjs';
 

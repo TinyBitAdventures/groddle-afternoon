@@ -103,8 +103,8 @@
  */
 
 import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=3eb444b6';
-import { wholeStacks } from '../whole-stack.js?v=3997b2da';
+import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=3878cea7';
+import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=80481d6f';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
@@ -166,9 +166,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=5899cb95';
+} from '../home-decor.js?v=70240cd3';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=8a59296d';
-import { grantFurnishings } from '../old-house-storage.js?v=e8c07b49';
+import { grantFurnishings } from '../old-house-storage.js?v=19f7c2d4';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f7725d29';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=ca29622c';
@@ -247,7 +247,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=91a20f77';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { fadeInNewNear } from '../poof-fade.js?v=cb8f2d0e';
-import { projectApi } from './street-jobs-feature.js?v=272d1ea8';
+import { projectApi } from './street-jobs-feature.js?v=a96ee12c';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=c0b56a98';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -303,7 +303,7 @@ import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=9087e997';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=c7b6e822';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -335,7 +335,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=17d34597';
+} from '../home-floors.js?v=8b4bc0e9';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -344,10 +344,10 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=682f36d9';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=fed752e1';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=032ee7b1';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=3a7478a6';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=4a6309d6';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -9979,11 +9979,16 @@ function apartmentScene(engine) {
  * hand harvest (no skill bonus), so no seed a player sowed is lost and nothing grows by giving up.
  * A tree grown in a balcony Patch and the iMG its cultivations cost are not given back (Glitch kept
  * neither; a call for Austin, 2026-11-30).
- * Returns { pieces, items, plantings } moved (zeros when nothing was there).
+ * #873 guard (Austin 2026-12-01, "selling an apartment/house can't lose items"): it is all tried first on
+ * a copy, and a census of what leaves is compared with what would arrive; on any difference nothing
+ * moves and it answers { ok: false, refused, short, msg }. `dryRun`: only that check (quarter-feature
+ * asks before a sale). `copy`: the stack copy (wholeStacks; tests pass a lossy one).
+ * Returns { ok, pieces, items, plantings } moved (zeros when nothing was there).
  */
-export function apartmentGiveBack(engine, { where = '' } = {}) {
+export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = wholeStacks } = {}) {
   const out = { pieces: 0, items: 0, plantings: 0 };
-  const stacks = [];
+  // What grew on the balcony comes back as garden.js plotGivenBack says (nothing changes yet).
+  const grownStacks = [];
   if (aptCult) {
     out.plantings = aptCult.items.length;
     const grown = {};
@@ -9993,7 +9998,33 @@ export function apartmentGiveBack(engine, { where = '' } = {}) {
         if (back) grown[back.classTsid] = (grown[back.classTsid] || 0) + back.count;
       }
     }
-    for (const [cls, n] of Object.entries(grown)) stacks.push({ classTsid: cls, count: n });
+    for (const [cls, n] of Object.entries(grown)) grownStacks.push({ classTsid: cls, count: n });
+  }
+  // #873 guard: the whole give-up is tried first on a copy of the place, and the census of what leaves
+  // (every stack, what each bag holds, each piece and trophy) is compared with what would arrive (the
+  // Moving Box the house would keep, the furniture storage). Anything missing or extra and nothing
+  // moves: the give-up is refused and everything stays where it was.
+  const rows = ownGroundRows(engine, APARTMENT_TSID).filter((r) => r && Number(r.count) > 0);
+  const trial = aptDecor ? JSON.parse(JSON.stringify({ placed: apartmentDecor().placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
+  const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
+  const stacks = [...copy(grownStacks), ...lifted.stacks, ...copy(rows)];
+  const storageGot = {};
+  for (const [cls, n] of Object.entries(trial?.storage || {})) {
+    const d = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
+    if (d) storageGot[cls] = d;
+  }
+  const kept = stacks.length ? engine.query?.('movingBoxPack', { where, stacks, dryRun: true }, engine) : [];
+  const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
+  const want = stackCensus([...grownStacks, ...rows], { ...lifted.leaving });
+  for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
+  const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((r) => ({ ...r, extra: true }))];
+  if (short.length) {
+    engine.setData?.('homeApartmentGiveBack', `refused:${short.map((r) => `${r.classTsid}${r.extra ? '+' : '-'}${r.missing}`).join(',')}`);
+    return { ...out, ok: false, refused: true, short, msg: APARTMENT_ROOM_TEXT.packRefused };
+  }
+  if (dryRun) return { ...out, ok: true, pieces: lifted.pieces, items: stacks.length };
+  // It all fits: now for real, the same steps on the place itself.
+  if (aptCult) {
     for (const item of aptCult.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, aptCult), { dropRow: true });
     aptCult = null;
     // Its Patches' plots and trees, and any resource node, are the place's: the next apartment starts bare.
@@ -10002,31 +10033,7 @@ export function apartmentGiveBack(engine, { where = '' } = {}) {
       if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
     }
   }
-  if (!aptDecor && !stacks.length) {
-    if (out.plantings) engine.save?.();
-    return out;
-  }
-  const state = apartmentDecor();
-  const trophies = {};
-  for (const row of state.placed) {
-    // Each slot's stack whole (R63, #873): a stored bag keeps what it holds, its name and its sort.
-    stacks.push(...wholeStacks(row.contents));
-    if (row.display?.classTsid) stacks.push(...wholeStacks([row.display]));
-    for (const t of Array.isArray(row.trophies) ? row.trophies : []) if (t) trophies[t] = (trophies[t] || 0) + 1;
-    delete row.contents;
-    delete row.display;
-    delete row.trophies;
-  }
-  // Riders come up with their piece; a loop takes whatever is left.
-  for (let guard = 0; state.placed.length && guard < 1000; guard += 1) {
-    const res = pickUpFurniture(state, state.placed[0].id);
-    if (!res.ok) state.placed.shift();
-    else out.pieces += res.lifted.length;
-  }
-  for (const [cls, n] of Object.entries(trophies)) state.storage[cls] = (state.storage[cls] || 0) + n;
-  const rows = ownGroundRows(engine, APARTMENT_TSID);
-  // What lay on its floor, whole: a bag with its contents, name and sort, a tool with its wear, words with their copies.
-  stacks.push(...wholeStacks(rows));
+  if (aptDecor) out.pieces = liftApartmentDecor(apartmentDecor(), copy).pieces;
   if (rows.length) {
     for (const r of rows) r.count = 0;
     pruneOwnGround(engine, APARTMENT_TSID);
@@ -10036,7 +10043,49 @@ export function apartmentGiveBack(engine, { where = '' } = {}) {
   if (stacks.length) engine.query?.('movingBoxPack', { where, stacks }, engine);
   engine.setData?.('homeApartmentGiveBack', `${out.pieces}:${out.items}`);
   if (out.pieces || out.items || out.plantings) engine.save?.();
-  return out;
+  return { ...out, ok: true };
+}
+
+/**
+ * The apartment's pieces back into furniture storage (`state` its decor: placed, storage, styles):
+ * each cabinet's and display box's stacks taken out whole by `copy` (R63: a stored bag with what it
+ * holds, its name and sort), a trophy case's trophies to storage, then every piece picked up, riders
+ * with their piece. Mutates `state`. Returns { stacks (for the Moving Box), pieces (lifted), leaving
+ * (the census of the stacks taken out, read from the slots themselves), storageIn (class -> n: the
+ * pieces and trophies that should reach storage) }.
+ */
+function liftApartmentDecor(state, copy = wholeStacks) {
+  const stacks = [];
+  const leaving = {};
+  const storageIn = {};
+  const trophies = {};
+  for (const row of state.placed) {
+    if (row?.classTsid) storageIn[row.classTsid] = (storageIn[row.classTsid] || 0) + 1;
+    const slots = (Array.isArray(row.contents) ? row.contents : []).filter(Boolean);
+    stacks.push(...copy(slots));
+    stackCensus(slots, leaving);
+    if (row.display?.classTsid) {
+      stacks.push(...copy([row.display]));
+      stackCensus([row.display], leaving);
+    }
+    for (const t of Array.isArray(row.trophies) ? row.trophies : []) if (t) trophies[t] = (trophies[t] || 0) + 1;
+    delete row.contents;
+    delete row.display;
+    delete row.trophies;
+  }
+  let pieces = 0;
+  // Riders come up with their piece; a loop takes whatever is left (a piece that won't come up stays
+  // out of storage, and the census above then refuses the give-up).
+  for (let guard = 0; state.placed.length && guard < 1000; guard += 1) {
+    const res = pickUpFurniture(state, state.placed[0].id);
+    if (!res.ok) state.placed.shift();
+    else pieces += res.lifted.length;
+  }
+  for (const [cls, n] of Object.entries(trophies)) {
+    state.storage[cls] = (state.storage[cls] || 0) + n;
+    storageIn[cls] = (storageIn[cls] || 0) + n;
+  }
+  return { stacks, pieces, leaving, storageIn };
 }
 
 /**

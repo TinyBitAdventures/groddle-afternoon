@@ -211,6 +211,13 @@ export const APARTMENT_ROOM_TEXT = Object.freeze({
     // The balcony (home-cultivation.js BALCONY_BED) goes back to its garden; crops in the ground ride in the box.
     plantings ? 'Its balcony is back to its one garden.' : '',
   ].filter(Boolean).join(' '),
+  /**
+   * #873: a sale refused because not everything in the apartment would reach the Moving Box and the
+   * Furniture tab (homes-feature apartmentGiveBack's census). Nothing moved and nothing was sold.
+   */
+  packRefused: "Not everything in your apartment could be packed safely, so it wasn't sold. Everything is still where it was.",
+  /** The same, found only after the sale went through online: the things stay in the apartment's save, nothing is lost. */
+  packKept: "Not everything in your apartment could be packed safely, so it all stays in your save. Please send a report so it can be moved home.",
   /** Decorate's note in the apartment. */
   decorateNote: 'Set out your furniture, and change the walls, floor and ceiling in the swatch tabs.',
   /** The Change Style button's tip in the apartment (it opens Decorate's Walls tab). */

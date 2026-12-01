@@ -8876,6 +8876,48 @@
    "why": "Glitch's shipped quest (quests/meditativearts_meditation_station.js) kept one requirement, meditation_time 60, so any 60 seconds of meditation anywhere finished it; the server never tracked the street or the days its text names. The remake runs the text as written (288ed4385df). #856: a line after every meditation off the station (\"Your meditation station is X. Meditate there...\") read as the quest cutting the meditation short, so the quest now says nothing off the station and the Quests sheet card names the station, today's seconds and how long you may stay away.",
    "ruling": "No ruling: the same-street rule came with the Tower lane; #856 only moved its words to the card",
    "rows": []
+  },
+  {
+   "id": "apartment-sale-census-guard",
+   "title": "Selling an apartment is refused, and nothing moves, when not everything in it would reach the Moving Box and the Furniture tab (#873).",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin asked 2026-12-01: \"patch this so selling an apartment/house can't lose items\"",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "apartmentGiveBack"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "release"
+    },
+    {
+     "file": "public/js/whole-stack.js",
+     "symbol": "stackCensus"
+    }
+   ],
+   "why": "Glitch packed a place left behind with no check (inc_pols.js pack_moving_boxes). The remake tries the give-up on a copy first and compares a census of what leaves (every stack and what each bag holds, each piece and trophy) with what would arrive; any difference refuses the sale with a plain line.",
+   "rows": []
+  },
+  {
+   "id": "moving-box-unpack-in-view",
+   "title": "A Moving Box's things land on the room's walkable floor and out from behind furniture drawn in front (#873).",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Lane stack1201 task 2026-12-01 (keep Glitch's scatter, land inside the walkable floor and in front of furniture)",
+   "where": [
+    {
+     "file": "public/js/old-house-storage.js",
+     "symbol": "unpackSpots"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "homeFrontSpans"
+    }
+   ],
+   "why": "Glitch's unpack scattered around the box and kept each spot 150 px in from the ends (bag_moving_box.js unpack 220-239, upgrades_fix_location). In a room narrower than the spread the spread now shrinks to the floor, and a spot behind a front-drawn piece moves to its nearer visible side, so unpacked things are easy to find.",
+   "rows": []
   }
  ]
 }

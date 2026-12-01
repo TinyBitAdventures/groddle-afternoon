@@ -114,3 +114,28 @@ export function stackUnits(stack, into = {}) {
   for (const c of s.contents || []) stackUnits(c, into);
   return into;
 }
+
+/**
+ * The census of what a list of rows holds, class -> count, a bag's contents included (to any depth).
+ * Read straight from the rows as any store keeps them (`classTsid` or a pack row's `cls`, `count`,
+ * `contents`), never through wholeStack: a move compares the census of what leaves a place with the
+ * census of what arrives, so a copy that forgets a field (R63) shows as something missing.
+ */
+export function stackCensus(rows, into = {}) {
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r || typeof r !== 'object') continue;
+    const cls = String(r.classTsid ?? r.cls ?? '');
+    const n = Math.floor(Number(r.count));
+    if (cls && Number.isFinite(n) && n > 0) into[cls] = (into[cls] || 0) + n;
+    if (Array.isArray(r.contents)) stackCensus(r.contents, into);
+  }
+  return into;
+}
+
+/** What `got` lacks of `want` (two censuses): [{ classTsid, missing }], empty when nothing is short. */
+export function censusShort(want = {}, got = {}) {
+  return Object.entries(want)
+    .map(([classTsid, n]) => ({ classTsid, missing: n - (got[classTsid] || 0) }))
+    .filter((r) => r.missing > 0)
+    .sort((a, b) => a.classTsid.localeCompare(b.classTsid));
+}

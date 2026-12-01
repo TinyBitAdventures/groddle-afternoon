@@ -33,15 +33,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=3a7478a6');
+const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=4a6309d6');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=df82c5a0');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=c676ef0d');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=52064775');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=9800af9d');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=16e19a92');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=57384f69');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=2919556e');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=0c8200a4');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=745e105d');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=40885f72');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=00e0bcb2');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=95a26df5');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=982bd081');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -314,6 +314,59 @@ describe('giving up an apartment brings its furniture home (Austin 2026-11-30: f
       delete globalThis.GRODDLE_MP_BOOT;
     }
   });
+
+  // #873 guard (Austin 2026-12-01: "patch this so selling an apartment/house can't lose items"): the house
+  // keeps at most 50 Moving Boxes, so with 50 waiting a new one would not be kept. The sale is refused
+  // before anything moves, solo and online (nothing sent), and the apartment stays as it was.
+  const fiftyBoxes = () => ({ boxes: Array.from({ length: 50 }, (_, i) => ({ id: `full${i}`, label: 'Moving Box', items: [{ classTsid: 'apple', count: 1 }], furniture: {} })) });
+
+  it('solo: a sale whose things would not all reach a Moving Box is refused, and nothing moves', async () => {
+    const mb = await mbMod;
+    mb._resetMovingBox();
+    mb.movingBoxFeature.restore(fiftyBoxes());
+    const engine = withBoxes(hallEngine(GT2));
+    seed(engine);
+    quarterFeature.restore({ street: GT2, lot: 240 }, engine);
+    quarterFeature.onStreetEnter(engine.street, engine);
+    const currants = engine.pc.currants;
+    quarterFeature.runVerb(doorOf(engine, 240), 'quarter_release', engine);
+    const st = homesFeature._state();
+    assert.equal(st.aptDecor.placed.length, 2, 'its furniture still stands');
+    assert.deepEqual(st.aptDecor.placed[0].contents.filter(Boolean), [{ classTsid: 'apple', count: 3 }], 'the cabinet still holds its apples');
+    assert.equal(engine.droppedItems.streets[APARTMENT_TSID].length, 1, 'its floor still holds its planks');
+    assert.equal(st.houseDecor.storage.bag_cabinet_crap_3_3, undefined, 'nothing went to storage');
+    assert.equal(mb._movingBoxState().boxes.length, 50, 'no box made');
+    assert.equal(engine.pc.currants, currants, 'not sold');
+    assert.ok(doorOf(engine, 240), 'still yours');
+    assert.ok(engine.log.toasts.some((t) => t === APARTMENT_ROOM_TEXT.packRefused), engine.log.toasts.join(' | '));
+    mb._resetMovingBox();
+  });
+
+  it('online: the refusal comes before the sale is sent', async () => {
+    const mb = await mbMod;
+    mb._resetMovingBox();
+    mb.movingBoxFeature.restore(fiftyBoxes());
+    const sent = [];
+    const client = { me: { id: 9 }, state: 'online', on: () => () => {}, send: (t, m) => { sent.push(t); return true; } };
+    globalThis.GRODDLE_MP_BOOT = { player: { id: 9 }, nonce: '' };
+    const fetchSaved = globalThis.fetch;
+    globalThis.fetch = async () => new Response(JSON.stringify({ street: GT2, lots: [{ lot: 240, owner: { id: 9, name: 'Ur' } }], mine: { street: GT2, lot: 240 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+    try {
+      const engine = withBoxes(hallEngine(GT2, { mode: 'multiplayer', me: 9, query: (hook) => (hook === 'realtimeClient' ? client : null) }));
+      seed(engine);
+      quarterFeature.restore(undefined, engine);
+      quarterFeature.onStreetEnter(engine.street, engine);
+      await new Promise((r) => setTimeout(r, 20));
+      quarterFeature.runVerb(doorOf(engine, 240), 'quarter_release', engine);
+      assert.ok(!sent.includes('quarter_release'), `nothing sent: ${sent.join(',')}`);
+      assert.equal(homesFeature._state().aptDecor.placed.length, 2);
+      assert.ok(engine.log.toasts.some((t) => t === APARTMENT_ROOM_TEXT.packRefused), engine.log.toasts.join(' | '));
+    } finally {
+      globalThis.fetch = fetchSaved;
+      delete globalThis.GRODDLE_MP_BOOT;
+      mb._resetMovingBox();
+    }
+  });
 });
 
 /** Ada's apartment as the site sends it to someone let in (Neighbours::homesSlice `apartment`). */
@@ -350,7 +403,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
   });
 
   it('keeps a let-in proof per place: the apartment\'s never reads as the house\'s', async () => {
-    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=9800af9d');
+    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=2919556e');
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const exp = Math.floor(Date.now() / 1000) + 600;
     const apt = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp })}.sig`;

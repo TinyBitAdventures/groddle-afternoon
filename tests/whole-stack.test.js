@@ -35,16 +35,16 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=3997b2da');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=3a7478a6');
+const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=80481d6f');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=4a6309d6');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=0c8200a4');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=52064775');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=95a26df5');
-const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=e8c07b49');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=57384f69');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=982bd081');
+const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=19f7c2d4');
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,
-} = await import('../public/js/world-items.js?v=3eb444b6');
-const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=9087e997');
+} = await import('../public/js/world-items.js?v=3878cea7');
+const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=c7b6e822');
 const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=0f1a92ea');
 
 after(() => {
@@ -222,6 +222,49 @@ describe('a renamed bag that holds things goes through every path whole (#873)',
     const { boxes } = packMovingBox({ pieces: [{ classTsid: 'bag_cabinet_crap_3_3', contents: [{ ...BAG }, null, { classTsid: 'apple', count: 3 }] }] });
     assert.deepEqual(boxes[0].items, [want, { classTsid: 'apple', count: 3 }]);
     assert.deepEqual(normalizeMovingBox(JSON.parse(JSON.stringify(boxes[0]))).items, [want, { classTsid: 'apple', count: 3 }]);
+  });
+});
+
+describe('a sale can\'t lose items: the census guard (#873, Austin 2026-12-01)', () => {
+  /** The apartment with the bag on its floor and another in a cabinet; returns its engine. */
+  function apartment() {
+    homesFeature.restore({ apartmentAt: AT }, homeEngine());
+    const apt = homeEngine();
+    enter(apt);
+    placeDroppedBag(apt.droppedItems, APARTMENT_TSID, BAG.classTsid, BAG.contents, { x: 300, y: 600 }, { name: BAG.name, sort: BAG.sort });
+    homesFeature._state().aptDecor.placed.push({ id: 9001, classTsid: 'bag_cabinet_crap_3_3', slot: 'floor', x: 200, y: 620, contents: [{ ...BAG, contents: BAG.contents.map((c) => ({ ...c })) }] });
+    return apt;
+  }
+  const snapshot = (apt) => JSON.stringify({ placed: homesFeature._state().aptDecor.placed, floor: apt.droppedItems.streets[APARTMENT_TSID], storage: homesFeature._state().houseDecor.storage, boxes: mbMod._movingBoxState().boxes });
+
+  // The copy #873 shipped with: class and count only.
+  const forgetful = (rows) => (Array.isArray(rows) ? rows : []).filter(Boolean).map((r) => ({ classTsid: r.classTsid, count: r.count }));
+  // One that drops a stack outright.
+  const dropsOne = (rows) => wholeStacks(rows).slice(1);
+
+  for (const [name, copy] of [['forgets contents and names', forgetful], ['drops a stack', dropsOne]]) {
+    it(`a copy that ${name} is caught: the give-up is refused and nothing moves`, () => {
+      const apt = apartment();
+      const before = snapshot(apt);
+      const res = apartmentGiveBack(apt, { where: AT.label, copy });
+      assert.equal(res.ok, false);
+      assert.equal(res.refused, true);
+      assert.ok(res.short.length > 0, 'it names what would be missing');
+      assert.match(res.msg, /wasn't sold/);
+      assert.equal(snapshot(apt), before, 'the apartment, its floor, the storage and the boxes as they were');
+      assert.match(apt.data.homeApartmentGiveBack, /^refused:/);
+    });
+  }
+
+  it('the whole copy passes the same check (dry run first, then for real)', () => {
+    const apt = apartment();
+    const before = snapshot(apt);
+    const check = apartmentGiveBack(apt, { where: AT.label, dryRun: true });
+    assert.equal(check.ok, true);
+    assert.equal(snapshot(apt), before, 'a dry run moves nothing');
+    const res = apartmentGiveBack(apt, { where: AT.label });
+    assert.equal(res.ok, true);
+    assert.equal(mbMod._movingBoxState().boxes[0].items.length, 2);
   });
 });
 

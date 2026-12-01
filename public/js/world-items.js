@@ -11,7 +11,7 @@ import { canRenameBag, cleanBagName } from './bag-names.js?v=a93d53c4';
 import { bagKeep, stackMaxOf } from './pack-slots.js?v=0f1a92ea';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=e147c237';
-import { isWholeBag, wholeStack } from './whole-stack.js?v=3997b2da';
+import { isWholeBag, wholeStack } from './whole-stack.js?v=80481d6f';
 
 export const WORLD_ITEM_STATE_VERSION = 1;
 export const DEFAULT_MERGE_RADIUS = 56;

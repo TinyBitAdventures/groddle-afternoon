@@ -54,14 +54,14 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=52064775';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=57384f69';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4c2b0df2';
 import { homeStreetLayout } from '../home-cultivation.js?v=4a7d551a';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=e8c07b49';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=3a7478a6';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=19f7c2d4';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=4a6309d6';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';
 import {
   LOT_LOOK_PLAIN,
@@ -780,6 +780,12 @@ function release(engine) {
   const lot = lotOf(lots, myId(engine));
   if (!lot) return tell(engine, quarterTextFor(engine.street?.tsid).none);
   const street = engine.street?.tsid;
+  // #873: an apartment is sold only when everything in it can be packed whole (homes-feature
+  // apartmentGiveBack's census, tried on a copy): otherwise no sale and nothing moves.
+  if (isApartmentStreet(street)) {
+    const check = homesFeature.homeApartmentGiveBack?.(engine, { dryRun: true });
+    if (check && check.ok === false) return tell(engine, check.msg || APARTMENT_ROOM_TEXT.packRefused);
+  }
   if (!multiplayer(engine)) {
     // Solo: 80% of what it cost comes back to the purse (pols_sellHouse), nothing for a free one.
     // Only this block's kind: selling the apartment keeps the Quarter lot, and the other way round.
@@ -817,6 +823,9 @@ function release(engine) {
 function apartmentGone(engine, label, street) {
   if (street && !isApartmentStreet(street)) return;
   const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label });
+  // Refused (the check before the sale passed, so only online when the save changed meanwhile): it all
+  // stays in the apartment's save, counted by the ledger as before.
+  if (res?.ok === false) return tell(engine, APARTMENT_ROOM_TEXT.packKept);
   if (!res || !(res.pieces || res.items)) return;
   tell(engine, APARTMENT_ROOM_TEXT.givenBack(res));
 }

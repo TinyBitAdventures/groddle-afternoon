@@ -26,10 +26,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { INTERIOR } from '../home-decor.js?v=5899cb95';
+import { INTERIOR } from '../home-decor.js?v=70240cd3';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
-import { homesFeature } from './homes-feature.js?v=52064775';
+import { homesFeature } from './homes-feature.js?v=57384f69';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,
@@ -38,7 +38,7 @@ import {
   normalizeMovingBox,
   packMovingBox,
   unpackSpots,
-} from '../old-house-storage.js?v=e8c07b49';
+} from '../old-house-storage.js?v=19f7c2d4';
 
 export const MOVING_BOX_ID = 'moving-box';
 const BOX_CLASS = 'moving_box';
@@ -80,20 +80,22 @@ function clearDrawn(engine) {
 /**
  * Packs what a place held into boxes kept for the owner's next walk into their house
  * (pack_moving_boxes; js/old-house-storage.js packMovingBox). `trophies` go straight back to furniture
- * storage (inc_pols.js 200-210). Returns the boxes made (giving up an apartment: see the header).
+ * storage (inc_pols.js 200-210). Returns the boxes kept (giving up an apartment: see the header). The
+ * house keeps at most MAX_BOXES: boxes past that are not made, so a give-up checks first with
+ * `spec.dryRun` (the boxes that would be kept, nothing stored) and refuses when they don't hold
+ * everything (homes-feature apartmentGiveBack, #873).
  */
 export function packIntoMovingBoxes(engine, spec = {}) {
   const { boxes: made, trophies } = packMovingBox(spec);
-  for (const b of made) {
-    if (boxes.length >= MAX_BOXES) break;
-    boxes.push({ id: nextId(), ...b });
-  }
+  const kept = made.slice(0, Math.max(0, MAX_BOXES - boxes.length));
+  if (spec.dryRun === true) return kept.map((b) => JSON.parse(JSON.stringify(b)));
+  for (const b of kept) boxes.push({ id: nextId(), ...b });
   if (Object.keys(trophies).length) engine.query?.('homeStoreFurniture', trophies, engine);
-  last = `packed:${made.length}`;
+  last = `packed:${kept.length}`;
   drawnKey = '';
   engine.save?.();
   publish(engine);
-  return made;
+  return kept;
 }
 
 function draw(engine) {
@@ -221,7 +223,10 @@ export const movingBoxFeature = {
     return true;
   },
 
-  /** homes-feature apartmentGiveBack: what an apartment given up held, packed for the house ({ where, stacks }). */
+  /**
+   * homes-feature apartmentGiveBack: what an apartment given up held, packed for the house
+   * ({ where, stacks, dryRun? }). Returns the boxes kept (with dryRun: the boxes that would be).
+   */
   movingBoxPack(spec, engine) {
     return packIntoMovingBoxes(engine, { ...spec, where: spec?.where || '' });
   },
