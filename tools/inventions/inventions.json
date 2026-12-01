@@ -8920,6 +8920,34 @@
    "rows": []
   },
   {
+   "id": "bag-look-inside",
+   "title": "Look inside a bag on the ground or in a cabinet without picking it up",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/bag-look.js",
+     "symbol": "BAG_LOOK_TEXT, bagLookRows, bagLookView, canLookInCabinetSlot"
+    },
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "ownDroppedBag, groundBagLook, decorateVerbs (bags_look), runVerbOverride"
+    },
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "cabinetBagLook, lookInCabinetBag, openCabinet (canLook, look)"
+    },
+    {
+     "file": "public/js/ui/storage-windows.js",
+     "symbol": "openCabinetWindow drawPick (data-hst-look)"
+    }
+   ],
+   "why": "Glitch had no way to see into a bag outside the pack: a bag's verbs were its sorts, magic sort, stack up, rename, pick up, give and drop (items/bag_bigger.js 30-567), and a cabinet's slots only dragged (CabinetDialog.as onSlotMouseDown 448-470). Ours: \"look inside\" on a bag of your own lying on the ground and \"Look inside\" on a bag's row in your own cabinet open a list to read of what it holds (names, counts, icons; a bag inside listed with its stacks). Nothing can be taken out from the list. Only the owner looks: another player's bag with things in it never reaches the page (the shared ground carries single stacks), and a key-holder in someone's house is not offered it.",
+   "ruling": "Austin 2026-12-01 (#870): approved, look only, no taking items out",
+   "noCompare": "A verb and a list window; Glitch had nothing like it to show.",
+   "rows": []
+  },
+  {
    "id": "auction-picture-get-info",
    "title": "An auction's picture opens the item's Get Info window",
    "kind": "UI",

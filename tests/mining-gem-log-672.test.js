@@ -22,7 +22,7 @@ import { GEM_ITEMS } from '../public/js/imagination-effects.js?v=70169933';
 import { dropItemName } from '../public/js/drop-tables.js?v=1ed0b596';
 import { ITEM_PLURALS } from '../public/js/item-plurals-data.js?v=62e96051';
 import { PACK_COPY } from '../public/js/pack-slots.js?v=242f5118';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=bab7a6e0';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=e58e1a8a';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

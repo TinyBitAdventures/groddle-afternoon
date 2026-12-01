@@ -31,7 +31,7 @@ import {
 import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=242f5118';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=dac18e0f';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=bab7a6e0';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=e58e1a8a';
 import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=9ed77519';
 import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=ca401704';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -301,7 +301,8 @@ describe('the feature (bags-feature.js)', () => {
     const placed = placeDroppedBag(engine.droppedItems, 'LSTREET1', 'bag_generic', [], { x: 0, y: 0 }, { name: 'Old' });
     const target = { classId: 'dropped_item', worldItemId: placed.stack.id, state: { id: placed.stack.id, classTsid: 'bag_generic', name: 'Old' } };
     const verbs = bagsFeature.decorateVerbs(target, [{ id: 'pickup', label: 'pick up', sort: 10, enabled: true }], engine);
-    assert.deepEqual(verbs.map((v) => v.id), ['pickup', 'rename']);
+    // #870: a bag of one's own on the ground also has look inside (tests/qol1201-bag-look.test.js).
+    assert.deepEqual(verbs.map((v) => v.id), ['pickup', 'rename', 'bags_look']);
     assert.equal(verbs[1].tooltip, 'Give me a new name');
     assert.equal(bagsFeature.bagRenameGround(target, engine), true);
     // A blank answer clears the name where it lies (#263); a new one sets it.

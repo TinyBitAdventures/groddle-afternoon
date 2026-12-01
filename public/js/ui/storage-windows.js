@@ -256,6 +256,7 @@ function noteLine(parent) {
  *   take(slot, n)                              a slot's stack (n of it) to the pack
  *   move(from, to)                             a stack dragged to another slot
  *   item(cls, slot) -> { label, plural, icon, wear(points) } (slot: the stack it is for, when there is one: a script goes by its street)
+ *   canLook(slot) -> bool, look(index)       #870: a bag's Take out row also has Look inside (lookLabel)
  */
 export function openCabinetWindow(opts) {
   const { title, sub = '', art = '', cols, rowsDisplay, item, accepts, put, take, move, onClose } = opts;
@@ -350,6 +351,12 @@ export function openCabinetWindow(opts) {
         pick.append(one);
         one.addEventListener('click', justOne);
         bindCountField(step.querySelector('[data-hst-num]'), { max: () => s.count, set: (v) => { n = v; render(); }, preview: (v) => { n = v; }, confirm: (v) => { n = v; go(); }, cancel: () => { picked = null; draw(); }, one: justOne });
+      }
+      // #870 (ours): a bag of your own in the slot can be looked into without taking it out.
+      if (opts.canLook?.(s)) {
+        const look = el('button', { type: 'button', class: 'hst-btn', 'data-hst-look': '' }, opts.lookLabel || 'Look inside');
+        look.addEventListener('click', () => opts.look?.(picked));
+        pick.append(look);
       }
       const out = el('button', { type: 'button', class: 'hst-btn btn-glitch-primary', 'data-hst-take': '' }, opts.takeLabel || 'Take out');
       out.addEventListener('click', () => go());

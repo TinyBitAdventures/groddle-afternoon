@@ -177,6 +177,10 @@
   "public/js/background-sound.js": {
     "glitch-had-none: * Glitch never did: the Flash client kept playing when its": "phone-sound-hush"
   },
+  "public/js/bag-look.js": {
+    "glitch-had-none: * Glitch had no such verb. A bag's verbs were its sorts, magic": "bag-look-inside",
+    "ours: * (PackDisplayManager.as 1101-1103). Ours: \"Look inside\" on a bag of your own lying on the": "bag-look-inside"
+  },
   "public/js/bag-names.js": {
     "ours: \"another player dropped it\" case never comes up. Ours: an answer of only spaces counts as empty": "ours-bag-names",
     "ours: (an empty one keeps the old name). Ours departs here": "ours-bag-names",
@@ -441,6 +445,7 @@
     "reimagined: * ours (reimagined: the pages themselves were never": "ours-auctions"
   },
   "public/js/features/bags-feature.js": {
+    "ours: // #870 (ours): look inside a bag of your own on the ground": "bag-look-inside",
     "ours: Our own words for the Put in second level (#829).": "pack-put-in-menu",
     "ours: names its fill, so two Bigger Bags read apart. Our own menu (Glitch had": "pack-put-in-menu",
     "ours: packing (js/bag-packing.js, Austin 2026-11-29, ours): the player's choice in Settings. A": "bag-packing-setting",
@@ -537,6 +542,9 @@
   "public/js/features/hidden-floors-feature.js": {
     "ours: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins",
     "stand-in: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins"
+  },
+  "public/js/features/home-storage-feature.js": {
+    "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside"
   },
   "public/js/features/home-street-mp-feature.js": {
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): when": "home-quarter-arm",
@@ -1812,6 +1820,9 @@
   },
   "public/js/ui/social-drawer.js": {
     "ours: * Ours: Glitch's chat had no threads (the register's": "thread-reply-send-global"
+  },
+  "public/js/ui/storage-windows.js": {
+    "ours: // #870 (ours): a bag of your own in the slot can be looked": "bag-look-inside"
   },
   "public/js/ui/street-minimap.js": {
     "ours: // RIGHTCLICK: the map is ours; only a player's dot and a signpost open a": "right-click-menus",

@@ -93,7 +93,7 @@ import { animalMoodFeature } from './animal-mood-feature.js?v=86cb07bf'; FEATURE
 import { butlerFeature } from './butler-feature.js?v=1cff5d06'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=bbdaa0ca'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=9ed77519'; FEATURES.push(pouchFeature);
-import { bagsFeature } from './bags-feature.js?v=bab7a6e0'; FEATURES.push(bagsFeature);
+import { bagsFeature } from './bags-feature.js?v=e58e1a8a'; FEATURES.push(bagsFeature);
 import { hiSignsFeature } from './hi-signs-feature.js?v=f46f2b1f'; FEATURES.push(hiSignsFeature);
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=7d4eb7dc'; FEATURES.push(gwendolynRoom23Feature);
 import { cubimalRaceFeature } from './cubimal-race-feature.js?v=8228046f'; FEATURES.push(cubimalRaceFeature);
@@ -179,7 +179,7 @@ import { swoonerfliesFeature } from './swoonerflies-feature.js?v=ef453594'; FEAT
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=5954d988'; FEATURES.push(yardVerbsMpFeature);
 import { homeMachinesFeature } from './home-machines-feature.js?v=5034b05d'; FEATURES.push(homeMachinesFeature);
-import { homeStorageFeature } from './home-storage-feature.js?v=388736f0'; FEATURES.push(homeStorageFeature);
+import { homeStorageFeature } from './home-storage-feature.js?v=ae9b8f46'; FEATURES.push(homeStorageFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=d9d7ff9e'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=7873f7d4'; FEATURES.push(homeLiveFeature);
 import { findSellersFeature } from './find-sellers-feature.js?v=c22518d4'; FEATURES.push(findSellersFeature);
@@ -235,7 +235,7 @@ import { gameTeleporterFeature } from './game-teleporter-feature.js?v=8c5036ed';
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=eeeaa54f'; FEATURES.push(potLuckFeature);
-import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=04971688'; FEATURES.push(potLuckFeastFeature);
+import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=8a038be1'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=46b4c8f3'; FEATURES.push(feastDayFeature);
 import { calendarFeature } from './calendar-feature.js?v=2e88d4e9'; FEATURES.push(calendarFeature);

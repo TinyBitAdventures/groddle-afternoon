@@ -50,7 +50,7 @@ const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=0c8200a4');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=eee10972');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=c0b56a98');
 const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=c7bf0c93');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=388736f0');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=ae9b8f46');
 const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=d9d7ff9e');
 
 after(() => {

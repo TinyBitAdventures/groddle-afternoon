@@ -102,7 +102,7 @@
  * grant(class, n) to gain something the way a reward does.
  */
 
-import { ITEM_CATALOG, addItem, isToolItem, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, isToolItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   BAG_DEFS,
@@ -146,8 +146,13 @@ import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag,
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
+import { openListDialog } from '../ui/storage-windows.js?v=49b8076b';
 
 export const BAGS_FEATURE_ID = 'bags';
+/** #870: the ground verb's id, and its place on the menu (before rename's sort_on 67). */
+export const BAG_LOOK_VERB = 'bags_look';
+const BAG_LOOK_SORT = 66;
 export const BAG_DEMO_KIT = Object.freeze([
   'apple', 'cherry', 'grain', 'meat', 'orange', 'lemon', 'spinach', 'plain_bubble',
   'general_vapour', 'all_spice', 'seed_spinach', 'seed_onion', 'seed_carrot', 'fuel_cell', 'pinch_of_salt',
@@ -648,6 +653,32 @@ function renameDroppedBag(target, engine, value) {
     engine.setData?.('packLast', `renamed:ground:${name}`);
   }
   return true;
+}
+
+/**
+ * #870: a bag of the player's own lying here, any bag class (named or not, empty or not), or null.
+ * Shared stacks (online) are never looked into: another player's bag with things in it never comes
+ * to this page, and the shared ground's bags are empty (js/bag-look.js).
+ */
+function ownDroppedBag(target, engine) {
+  if (target?.classId !== 'dropped_item' || target?.state?.shared || !isBagClass(target?.state?.classTsid)) return null;
+  const id = target.state.id || target.worldItemId;
+  return ownGroundRows(engine, engine?.dropTsid).find((r) => r.id === id && r.classTsid === target.state.classTsid) || null;
+}
+
+/** An item class as a Look inside list names it: { label, plural, icon }. */
+export function bagLookItem(cls) {
+  const meta = ITEM_CATALOG[cls];
+  const label = meta?.label || String(cls).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return { label, plural: meta?.namePlural || `${label}s`, icon: meta?.icon || itemIcon(cls) };
+}
+
+/** #870: what a dropped bag of one's own holds, as its list shows it ({ title, sub, rows, last }), or null. */
+export function groundBagLook(target, engine) {
+  const record = ownDroppedBag(target, engine);
+  if (!record) return null;
+  const label = target.state?.label || target.label || bagLookItem(record.classTsid).label;
+  return bagLookView(label, record.contents || [], bagLookItem, { where: 'ground' });
 }
 
 /** takeable.js:48: the pick up verb is disabled when nothing of the stack fits (a new list, or null). */
@@ -1154,7 +1185,22 @@ export const bagsFeature = {
     if (droppedRecord(target, engine) && !verbs.some((v) => v?.id === 'rename')) {
       out = [...verbs, { id: 'rename', label: BAG_RENAME_COPY.label.toLowerCase(), sort: BAG_RENAME_COPY.sortOn, tooltip: BAG_RENAME_COPY.tooltip, enabled: true, reason: '', energy: 0 }];
     }
+    // #870 (ours): look inside a bag of your own on the ground without picking it up.
+    if (ownDroppedBag(target, engine) && !(out || verbs).some((v) => v?.id === BAG_LOOK_VERB)) {
+      out = [...(out || verbs), { id: BAG_LOOK_VERB, label: BAG_LOOK_TEXT.verb, sort: BAG_LOOK_SORT, tooltip: BAG_LOOK_TEXT.tooltip, enabled: true, reason: '', energy: 0, durationMs: 0 }];
+    }
     return pickupRoom(target, out || verbs, engine) || out;
+  },
+
+  /** #870: Look inside on a dropped bag of one's own opens the list (read only). */
+  runVerbOverride(target, verbId, engine) {
+    if (verbId !== BAG_LOOK_VERB) return null;
+    const view = groundBagLook(target, engine);
+    if (!view) return null;
+    openListDialog({ ...view, onClose: () => engine?.setData?.('bagLook', '') });
+    engine?.setData?.('bagLook', `ground:${target.state.classTsid}:${view.rows.length}`);
+    engine?.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
+    return true;
   },
 
   packVerbs(classTsid, engine) {

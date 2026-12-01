@@ -103,12 +103,14 @@ import {
   openCabinetWindow,
   openTrophyCaseWindow,
   openCountDialog,
+  openListDialog,
   openPickDialog,
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=1aaed6c2';
+} from '../ui/storage-windows.js?v=49b8076b';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b37c63e0';
+import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
@@ -591,6 +593,10 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
     put: ({ cls, count, copy, slot, bag, stack }) => cabinetPutFromPack(engine, cls, count, { slot, copy, bag, stack }),
     take: (slot, n) => cabinetTakeToPack(engine, slot, n),
     move: (from, to) => cabinetMoveSlot(engine, from, to),
+    // #870 (ours): a bag in your own cabinet can be looked into; a key-holder's view of the owner's is not offered.
+    canLook: (s) => canLookInCabinetSlot(s, owner, isBagClass),
+    lookLabel: BAG_LOOK_TEXT.button,
+    look: (i) => lookInCabinetBag(engine, row.id, i, owner),
     onClose: () => {
       if (win?.handle === handle) win = null;
       publish(engine);
@@ -599,6 +605,32 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
   win.handle = handle;
   if (owner) refreshVisitCabinet(engine);
   publish(engine);
+  return true;
+}
+
+/** #870: the list a bag in a cabinet slot shows ({ title, sub, rows, last }), or null (not a bag, not yours). */
+export function cabinetBagLook(slot, owner = 0) {
+  if (!canLookInCabinetSlot(slot, owner, isBagClass)) return null;
+  const view = (cls) => ({ label: labelOf(cls), plural: pluralOf(cls), icon: iconOf(cls) });
+  return bagLookView(itemView(slot.classTsid, slot).label, slot.contents || [], view, { where: 'cabinet' });
+}
+
+/** #870: Look inside a bag in an open cabinet: its list to read, and Done brings the cabinet back. */
+function lookInCabinetBag(engine, uid, i, owner) {
+  const slot = win?.kind === 'cabinet' && Number(win.uid) === Number(uid) ? win.slots?.[i] : null;
+  const view = cabinetBagLook(slot, owner);
+  if (!view) return false;
+  engine.setData?.('bagLook', `cabinet:${slot.classTsid}:${view.rows.length}`);
+  openListDialog({
+    ...view,
+    onClose: () => {
+      engine.setData?.('bagLook', '');
+      // Back to the cabinet, unless another storage window took the list's place.
+      setTimeout(() => {
+        if (!storageWindowKind()) openCabinet(engine, uid, { owner });
+      }, 0);
+    },
+  });
   return true;
 }
 
