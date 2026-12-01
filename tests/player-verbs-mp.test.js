@@ -313,8 +313,9 @@ describe('player verbs: between two players (fake server)', () => {
 
   it('a block played for you shows its block, notes and bubble the way your own Play does', () => {
     const game = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
-    const api = game.slice(game.indexOf('  showMusicblockFx(classTsid) {'));
-    assert.match(api, /^  showMusicblockFx\(classTsid\) \{\n\s+const def = getMusicblock\(classTsid\);\n\s+if \(def\) showMusicblockFx\(def\);/);
+    const api = game.slice(game.indexOf('  showMusicblockFx(classTsid, opts = {}) {'));
+    // #847: opts.durationMs shows the Conch the same way (its 45 s music_duration).
+    assert.match(api, /^  showMusicblockFx\(classTsid, opts = \{\}\) \{\n\s+const ms = Number\(opts\?\.durationMs\) \|\| 0;\n\s+const def = getMusicblock\(classTsid\) \|\| \(classTsid && ms > 0 \? \{ classTsid: String\(classTsid\), durationMs: ms \} : null\);\n\s+if \(def\) showMusicblockFx\(def\);/);
     const fx = game.slice(game.indexOf('function showMusicblockFx(def) {'), game.indexOf('let musicblockNotes = null;'));
     assert.match(fx, /features\.query\('itemBubbleStarted', def\.classTsid, def\.durationMs, engine\);/, 'the bubble over you for everyone else');
     assert.match(fx, /playOverlay\(PIXI, 'musicblock_notes'/, 'the notes');

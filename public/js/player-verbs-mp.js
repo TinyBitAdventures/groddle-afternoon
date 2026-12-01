@@ -13,8 +13,8 @@
  *   items/emotional_bear.js 54-385, and the Plank's Splank, items/plank.js
  *   30-89.
  * - Pack verbs that ask whom (requires_target_pc): the Watering Can's Soak
- *   (watering_can.js 273-332) and a Musicblock's Play for (musicblock_*.js
- *   94-252).
+ *   (watering_can.js 273-332) and the Play for of a Musicblock (musicblock_*.js
+ *   94-252) or the Conch (conch.js 130-288, #847; its listener's side is js/conch.js).
  * - Random Kindness's Bestow (random_kindness.js 274-328): a pack verb that asks whom.
  * - Charades (potion_charades.js 511-552, main.js 1766-1793).
  * - Epic Blowout's "under the influence" (locations/home.js:207).
@@ -22,7 +22,10 @@
  * Solo never reads any of this.
  */
 
-export const PLAYER_VERBS_SOURCE = 'items/emotional_bear.js, items/plank.js, items/watering_can.js, items/musicblock_*.js';
+export const PLAYER_VERBS_SOURCE = 'items/emotional_bear.js, items/plank.js, items/watering_can.js, items/musicblock_*.js, items/conch.js';
+
+/** The Conch's class: Play for carries it as its block (verbs.go verbBlockRe). */
+const CONCH_BLOCK = 'conch';
 
 /** home.js:207: the buffs that count a guest under the influence. */
 export const INFLUENCE_BUFFS = Object.freeze(['buff_buzzed', 'buff_smashed', 'purple_flower', 'no_no_powder']);
@@ -74,6 +77,8 @@ export const VERB_TEXT = Object.freeze({
   splanked: (name) => `You splanked ${name}. Energy -10`, // plank.js:83-86
   soaked: (name) => `You soaked ${name}. Haha!`, // watering_can.js:316
   playedFor: (block, name) => `You played ${block} for ${name}. Energy -2`, // musicblock 247
+  // conch.js 280: buildVerbMessage(count, 'play for', 'played for', ..., targetPC) (items/item.js 26-77).
+  playedForConch: (name) => `You played for ${name} with a Conch. Energy -2`,
   // The target's.
   gotHug: (name) => `${name} hugged you! Mood +2`, // 104
   gotHighFive: (name) => `${name} high fived you! Mood +10`, // 176
@@ -165,7 +170,7 @@ export function energyRefusal(verbId, { energy = 0, garlic = false, name = 'them
  * What the doer's side of a confirmed act is: { energy (lost), mood (gained), text, sound }.
  * The caller spends and adds through metabolics (loseEnergy, gainMetabolic).
  */
-export function doerSide(verbId, { name = 'them', garlic = false, blockLabel = '' } = {}) {
+export function doerSide(verbId, { name = 'them', garlic = false, blockLabel = '', block = '' } = {}) {
   const v = PLAYER_VERBS[verbId];
   if (!v) return null;
   switch (verbId) {
@@ -180,7 +185,8 @@ export function doerSide(verbId, { name = 'them', garlic = false, blockLabel = '
     // watering_can.js 304-305: +5 mood, -5 energy for the soaker.
     case 'soak': return { energy: 5, mood: 5, text: VERB_TEXT.soaked(name) };
     // musicblock 228: -2 energy for the player.
-    case 'play_for': return { energy: 2, mood: 0, text: VERB_TEXT.playedFor(blockLabel || 'a musicblock', name) };
+    // conch.js 254: metabolics_lose_energy(2) too.
+    case 'play_for': return { energy: 2, mood: 0, text: block === CONCH_BLOCK ? VERB_TEXT.playedForConch(name) : VERB_TEXT.playedFor(blockLabel || 'a musicblock', name) };
     // No cost; the line waits for what landed (verb_landed), the point comes off with the ledger's word.
     case 'bestow': return { energy: 0, mood: 0, text: '' };
     default: return null;
@@ -248,6 +254,8 @@ export function doerCounters(verbId, { to, garlic = false, block = '' } = {}) {
     case 'splank': a.push(`players_splanked:${target}`); break; // plank.js:69 (Hanky Splanky)
     case 'soak': q.push({ quest: 'watering_time', counter: 'players_soaked', label: target }); break; // watering_can.js 320-326
     case 'play_for':
+      // conch.js play_for counts no badge or quest (its Feat, 271-278, is not in the online turns).
+      if (block === CONCH_BLOCK) break;
       if (block) a.push(`musicblocks_played:${block}`); // musicblock 235
       // musicblock 239-242 canPlayFor: each player once in the quest; the block's flag.
       if (block) q.push({ quest: 'play_musicblocks', counter: `${block}_played`, label: target, perTarget: true });

@@ -15591,9 +15591,11 @@ const engine = {
   /**
    * Player verbs: a block another player played for you shows as your own Play does (musicblock_*.js
    * play_for 124-164): the block and its notes over you, and the block in a bubble over you for everyone else.
+   * opts.durationMs shows another item the same way (the Conch, conch.js play_for 166-205, #847).
    */
-  showMusicblockFx(classTsid) {
-    const def = getMusicblock(classTsid);
+  showMusicblockFx(classTsid, opts = {}) {
+    const ms = Number(opts?.durationMs) || 0;
+    const def = getMusicblock(classTsid) || (classTsid && ms > 0 ? { classTsid: String(classTsid), durationMs: ms } : null);
     if (def) showMusicblockFx(def);
     return Boolean(def);
   },

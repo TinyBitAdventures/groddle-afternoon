@@ -93,6 +93,7 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=fe515887';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
+import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 
 export const ROOM_ID = 'esquibeth';
 export const MAIN = 'last_pilgrimage_of_esquibeth';
@@ -161,14 +162,8 @@ export const PLAYBACK_LEAD_MS = 30;
 export const DANCE_MS = 12_800;
 /** location.js: the end vog waits 5 s after the next arrival. */
 export const END_VOG_DELAY_MS = 5000;
-/** items/conch.js. */
-export const CONCH = Object.freeze({
-  musicMs: 45_000,
-  blowXp: 1000,
-  blowFavor: 150,
-  monthMs: 30.5 * 24 * 60 * 60 * 1000,
-  replayMs: 14_400 * 1000,
-});
+/** items/conch.js: the Conch's rules live in js/conch.js (its Play for is online, #847). */
+export { CONCH, conchPlayReward };
 /** canOffer: part 1 and every repeat (or fail) wait 4 hours. */
 export const REMINISCE_WAIT_HOURS = 4;
 
@@ -212,19 +207,6 @@ export function songStep(song, entered, note) {
 export function nextStage(stage) {
   const i = STAGES.indexOf(stage);
   return i >= 0 && i < STAGES.length - 1 ? STAGES[i + 1] : null;
-}
-
-/**
- * items/conch.js play: 50 iMG the first time, 100 after a month, 10 once a
- * game day after 4 hours, otherwise nothing ("stale"). Always +2 mood, -2 energy.
- */
-export function conchPlayReward(lastHeard, now, sameGameDay = false) {
-  if (!lastHeard) return { xp: 50, msg: 'It reminds you of Esquibeth! Neato!' };
-  if (lastHeard < now - CONCH.monthMs) return { xp: 100, msg: 'Mmmnn. This tune brings back memories.' };
-  if (lastHeard < now - CONCH.replayMs) {
-    return sameGameDay ? { xp: 0, msg: '' } : { xp: 10, msg: 'Ah, haven\'t heard that yet today!' };
-  }
-  return { xp: 0, msg: 'Good stuff, but play it too much and it gets stale, you know?' };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1799,7 +1781,7 @@ export const room = {
     const mem = wctx.questMemory(MAIN);
     const blown = Boolean(mem.conchBlown);
     const out = [];
-    if (blown || !done) out.push({ id: 'conch_play', label: 'Play', enabled: true, tooltip: 'Put it to your ear' });
+    if (conchVerbsOpen({ done, blown })) out.push({ id: 'conch_play', label: 'Play', enabled: true, tooltip: 'Put it to your ear' });
     if (!blown && done) out.push({ id: 'conch_blow', label: 'Blow', enabled: true, tooltip: 'Blow the Conch' });
     return out;
   },

@@ -2179,6 +2179,17 @@ export const questInstancesFeature = {
     return false;
   },
 
+  /**
+   * A quest's memory row for another feature (engine.query): player-verbs-mp's Conch Play for
+   * (#847) reads conchBlown and keeps the listener's conchHeard in the row the Play uses
+   * (items/conch.js: one conch_heard). Null when there is none, unless opts.create.
+   */
+  questMemory(questId, engine, opts = {}) {
+    const id = String(questId || '');
+    if (!id || !save?.memory) return null;
+    return opts?.create ? (save.memory[id] ||= {}) : save.memory[id] || null;
+  },
+
   // G313: no map card. The source's map (HubMapDialog) has no list of quest places to go back to;
   // a failed room is restarted from the quest log (Try again) or offered again by its giver.
 
