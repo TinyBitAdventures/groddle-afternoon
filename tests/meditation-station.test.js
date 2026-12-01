@@ -11,7 +11,7 @@ import {
   normalizeStationState,
   recordStationSession,
   stationMessage,
-} from '../public/js/meditation-station.js?v=24e033d8';
+} from '../public/js/meditation-station.js?v=c7e99261';
 
 const root = join(import.meta.dirname, '..', 'public');
 
@@ -49,7 +49,8 @@ describe('Meditation Station', () => {
     r = practise(r.state, 12, 60, 'GIF1Q3IQM7122SP');
     assert.equal(r.wrongStreet, true);
     assert.equal(r.days, 1);
-    assert.match(stationMessage(r), /Your meditation station is Empty Via 5/);
+    // #856: said nowhere after the meditation (it read as the quest cutting it short); the card says it.
+    assert.equal(stationMessage(r), '');
   });
 
   it('a short first session never pins the station: the next street takes over until a day counts', () => {

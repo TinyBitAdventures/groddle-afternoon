@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=421e81d9';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=eb703577';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d3b44735';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1147,6 +1147,7 @@ import { energyMax, forceMetabolic, gainMetabolic, loseMood, moodMax, setMetabol
 import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=67d5cb70';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
+import { STATION_QUEST } from './js/meditation-station.js?v=c7e99261';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=4726ccbb';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
@@ -7509,6 +7510,18 @@ function drawQuestLogCard(p) {
     hint.className = 'q-req q-hint';
     hint.textContent = IT_TAKES_TWO_HINT;
     card.appendChild(hint);
+  }
+  // #856: Meditation Station keeps Tiny Speck's words; the hint names the station street and today's seconds
+  // (meditation-feature meditationStationHint), so the quest never has to speak after a meditation elsewhere.
+  if (p.active && p.def.classTsid === STATION_QUEST) {
+    const text = features.query('meditationStationHint', engine);
+    if (text) {
+      const hint = document.createElement('div');
+      hint.className = 'q-req q-hint';
+      hint.dataset.questHint = 'meditation-station';
+      hint.textContent = text;
+      card.appendChild(hint);
+    }
   }
   // G1165: Multiply Your Meditation keeps Tiny Speck's "Meditate with 10 players"; our hint gives the count.
   if (p.active && p.def.classTsid === MEDITATE_TOGETHER_QUEST) {

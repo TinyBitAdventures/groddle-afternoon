@@ -48,8 +48,9 @@ import {
   STATION_QUEST,
   normalizeStationState,
   recordStationSession,
+  stationHint,
   stationMessage,
-} from '../meditation-station.js?v=24e033d8';
+} from '../meditation-station.js?v=c7e99261';
 import {
   FOCUS_POCUS_FLAG,
   FOCUS_POCUS_NEED,
@@ -434,6 +435,8 @@ function focusPocusNote(engine, focus, gained, before) {
  * Meditation Station: one counted game day per 60 s on the same street (quest active only).
  * The street is the one the session started on, not where a teleport left the player.
  */
+const stationDay = (now = Date.now()) => Math.floor(getGameDayStartMs(now) / GAME_DAY_MS);
+
 function stationAfterSession(engine, seconds, done = null) {
   const quest = engine.questState?.active?.[STATION_QUEST];
   if (!quest) {
@@ -444,7 +447,7 @@ function stationAfterSession(engine, seconds, done = null) {
     tsid: done?.streetTsid || engine.streetTsid,
     label: done?.streetLabel || engine.street?.label || engine.streetTsid,
     seconds,
-    day: Math.floor(getGameDayStartMs(Date.now()) / GAME_DAY_MS),
+    day: stationDay(),
   });
   station = res.state;
   if (res.reset && quest.progress) quest.progress[STATION_COUNTER] = 0;
@@ -1003,6 +1006,12 @@ export const meditationFeature = {
   meditationToday(engine) {
     const day = rollMeditationDay(state, dayKey());
     return { value: Math.floor(day.energyToday), max: dailyEnergyLimit(tankOf(engine), upgrades(engine)), limited: MEDITATION_DAILY_LIMIT };
+  },
+
+  /** #856: the Meditation Station card's line in the Quests sheet (game.js), while the quest is active. */
+  meditationStationHint(engine) {
+    if (!(engine || engineRef)?.questState?.active?.[STATION_QUEST]) return null;
+    return stationHint(station, stationDay());
   },
 
   /** A quest offer would break the meditation; wait until it ends. */
