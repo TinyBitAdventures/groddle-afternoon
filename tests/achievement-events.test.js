@@ -22,7 +22,7 @@ import {
   consumeAchievementCounters,
   resetAchievementCounter,
   purchaseAchievementUpdates,
-} from '../public/js/achievements.js?v=f3067828';
+} from '../public/js/achievements.js?v=ae427c3a';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=318de075';
 import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=0a4a06a7';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=2464aa0f';
@@ -48,9 +48,10 @@ describe('canonical GSJS achievement events', () => {
       }),
       'Musicblock DG-1'
     );
+    // #863 (R65): no words written for it, so it reads Progress, never the id.
     assert.equal(
       achievementConditionLabel({ name: 'trant_bubble', desc: 'trant_bubble' }),
-      'Bubble'
+      'Progress'
     );
     assert.equal(
       achievementConditionLabel({ name: 'awesome_pot', desc: 'awesome_pot' }, 'Awesome Pot'),

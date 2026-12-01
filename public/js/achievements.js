@@ -5,6 +5,7 @@
 import { getAchievementCatalog } from './content-catalogs.js?v=b4cdcc48';
 import { applyRewards } from './quests.js?v=4ad34914';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=70169933';
+import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=e7e0ed7d';
 
 export function createAchievementState() {
   return {
@@ -44,17 +45,35 @@ export function achievementCounter(group, name) {
 }
 
 /**
- * Turn mined GSJS counter ids into player-facing copy. Original badge data
- * often repeats the internal class_tsid in `desc`, so it is not safe to print
- * that field directly.
+ * The key a condition's words are written under in achievement-words.js: its counter
+ * `group:name`, or the group alone when the name is just the condition's own id (a
+ * group_sum or group_count condition, which has no label of its own).
+ */
+export function achievementConditionWordKey(condition = {}) {
+  const group = String(condition.group || '').trim();
+  const name = String(condition.name || '').trim();
+  if (!group) return '';
+  if (!name || name === String(condition.id ?? '').trim()) return group;
+  return `${group}:${name}`;
+}
+
+/** Words a player may read: no counter keys, ids or code (#863, R65). */
+export function isPlayerWords(text) {
+  const s = String(text || '').trim();
+  return Boolean(s) && !/[:_]/.test(s) && !/^\d+$/.test(s) && !/[a-z]\d|\d[a-z]/i.test(s) && !/\b[A-Z]{3,}\b/.test(s);
+}
+
+/**
+ * One badge condition's row words. The mined data only names a counter key and an id, so the
+ * words are written in achievement-words.js; an item
+ * row uses the item's name. Never a key: anything unknown reads "Progress" (#863, R65).
  */
 export function achievementConditionLabel(condition = {}, catalogLabel = '') {
   const name = String(condition.name || '').trim();
-  const desc = String(condition.desc || '').trim();
-  const knownLabel = String(catalogLabel || '').trim();
-  if (knownLabel && knownLabel !== name) return knownLabel;
   // has_currants: the currants held (Pennypincher, Moneybags, Lovable Skinflint).
   if (condition.type === 'has_currants') return 'Currants';
+  // time_played counts seconds; achievementConditionText shows it in hours.
+  if (String(condition.group || '').trim() === 'time_played') return 'Hours Played';
 
   // Hub Completists count streets seen in one hub: a `streets_visited_in_hub`
   // counter named number_<hub>, or Haraiva's group_count over
@@ -67,26 +86,11 @@ export function achievementConditionLabel(condition = {}, catalogLabel = '') {
     return `Musicblock ${collection}-${Number(musicblock[2])}`;
   }
 
-  const source = desc && desc !== name && !/^\d+$/.test(desc)
-    ? desc
-    : name;
-  if (!source || /^\d+$/.test(source)) {
-    const group = String(condition.group || '').trim();
-    if (!group) return 'Progress';
-    return group
-      .replace(/^npc_/, '')
-      .replace(/^trants_/, 'trees ')
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  }
-
-  return source
-    .replace(/^npc_/, '')
-    .replace(/^trant_/, '')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (letter) => letter.toUpperCase())
-    .replace(/\bXp\b/g, 'XP')
-    .replace(/\bImg\b/g, 'iMG');
+  const written = ACHIEVEMENT_CONDITION_WORDS[achievementConditionWordKey(condition)];
+  if (written) return written;
+  const knownLabel = String(catalogLabel || '').trim();
+  if (knownLabel && knownLabel !== name && isPlayerWords(knownLabel)) return knownLabel;
+  return 'Progress';
 }
 
 const TRANT_FRUIT_CLASSES = Object.freeze({

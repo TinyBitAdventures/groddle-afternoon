@@ -68,7 +68,7 @@
  *   confirm, done, left), hallStep, hallHelper, hallBuff, hallRefusals, hallClerks.
  */
 
-import { LEGALIZE_CLERKS } from '../legalize-it.js?v=4e7a964a';
+import { LEGALIZE_CLERKS } from '../legalize-it.js?v=2c5f2814';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=7c1955bd';

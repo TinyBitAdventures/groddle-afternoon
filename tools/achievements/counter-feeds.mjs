@@ -86,7 +86,8 @@ function gameSources(root) {
       const st = statSync(p);
       if (st.isDirectory()) {
         if (!SKIP_DIRS.has(name)) walk(p);
-      } else if (name.endsWith('.js') && !/-data\.js$|^data-versions\.js$|^module-keys/.test(name)) {
+      // achievement-words.js names every counter key to give its row words (#863): it feeds none.
+      } else if (name.endsWith('.js') && !/-data\.js$|^data-versions\.js$|^module-keys|^achievement-words\.js$/.test(name)) {
         out.push([relative(root, p), stripComments(readFileSync(p, 'utf8'))]);
       }
     }
