@@ -8736,6 +8736,26 @@
    "ruling": "Austin's standing ruling via the #833 request (2026-12-01): the player asked for a Make button on the items needed in the street project window, after v0.86.0's ingredient Make in the Make window",
    "noCompare": "A button and a line of words in a window; Glitch's job window had nothing like it to show.",
    "rows": []
+  },
+  {
+   "id": "enter-card-space-and-gate",
+   "title": "Space answers a card with one button, and a card just opened waits a moment before taking Enter",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/enter-primary.js",
+     "symbol": "enterPrimaryAction, otherChoice, ENTER_ARM_MS, armEnterCard"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderQuestDialogueBeat (armEnterCard)"
+    }
+   ],
+   "why": "Glitch's cards took Enter for the focused choice (ChoicesDialog.as _enterHandler 1050-1054, QuestConversationUI.as enterKeyHandler 417-428); that part is Glitch's. Ours: Space also presses the button when it is the card's only choice (Storyland's Continue), and a card takes no key for its first 300 ms, so a key meant for the street as a card pops up is not taken as its answer.",
+   "ruling": "Austin 2026-12-01 (Storyland report): Enter should progress the dialogs; the lane brief asked for Space too where it does not clash with jumping or chat",
+   "noCompare": "A key on a dialog's button; there is no picture to show beside Glitch's.",
+   "rows": []
   }
  ]
 }

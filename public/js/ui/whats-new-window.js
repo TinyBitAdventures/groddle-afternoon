@@ -182,7 +182,8 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     const actions = el(doc, 'div', { class: 'wn-actions' });
     parts.all = el(doc, 'button', { type: 'button', class: 'wn-btn wn-quiet', 'data-whats-new-all': '' }, WHATS_NEW_WINDOW_TEXT.all);
     parts.back = el(doc, 'button', { type: 'button', class: 'wn-btn wn-quiet', 'data-whats-new-back': '', hidden: true }, WHATS_NEW_WINDOW_TEXT.back);
-    parts.done = el(doc, 'button', { type: 'button', class: 'wn-btn wn-primary', 'data-whats-new-done': '' }, WHATS_NEW_WINDOW_TEXT.done);
+    // ENTERKEY: Enter is Got it (js/ui/enter-primary.js), whatever has the focus but another button.
+    parts.done = el(doc, 'button', { type: 'button', class: 'wn-btn wn-primary', 'data-whats-new-done': '', 'data-enter-primary': '' }, WHATS_NEW_WINDOW_TEXT.done);
     parts.steps = el(doc, 'div', { class: 'wn-steps' });
     parts.older = el(doc, 'button', { type: 'button', class: 'wn-btn wn-quiet wn-step', 'data-whats-new-older': '' }, '‹');
     parts.newer = el(doc, 'button', { type: 'button', class: 'wn-btn wn-quiet wn-step', 'data-whats-new-newer': '' }, '›');
