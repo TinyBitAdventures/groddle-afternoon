@@ -34,7 +34,8 @@ describe('G1115 Return to Ur on the Map at home', () => {
   it('the Map opens at home and draws its cards, the home card among them', () => {
     const open = part(game, 'async function openMap(', '\n}\n');
     assert.doesNotMatch(open, /if \(homeIsInstanced\(\)\) \{\s*openHomePanel\(\)/);
-    assert.match(open, /renderMapCards\(panel\);\s+arrangeMapCards\(panel\);\s+panel\.hidden = false;/);
+    // Lane mapinfok (each region map lists its special places) lists them between the cards and the show.
+    assert.match(open, /renderMapCards\(panel\);\s+arrangeMapCards\(panel\);\s+showMapPlaces\(panel, canvas, targetHub\);\s+panel\.hidden = false;/);
     assert.match(part(game, 'function renderMapCards(panel) {', '\n}\n'), /renderHomeMapCallout\(panel\);/);
   });
 
