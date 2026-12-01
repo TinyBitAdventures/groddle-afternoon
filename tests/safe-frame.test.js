@@ -178,7 +178,12 @@ describe('SAFE FRAME: the lint', () => {
     assert.match(read('public/js/phone/companion.js'), /if \(globalThis\.navigator\?\.standalone === true\) doc\?\.documentElement\.classList\.add\('ios-home-app'\);/);
     // Shades that centre a card: their top padding takes the fade too.
     for (const sel of ['.quest-dialogue', '.rook-museum-exhibit', '.hog-haul-screen', '.mail-panel']) assert.match(rule(css, `\n${sel}`), /padding: calc\([^;]*\+ var\(--safe-t\)\)/, sel);
-    for (const f of ['public/js/features/auctions-feature.js', 'public/js/features/snaps-feature.js']) assert.match(read(f), /padding-top: calc\(7dvh \+ var\(--safe-t, 0px\)\);/, f);
+    assert.match(read('public/js/features/snaps-feature.js'), /padding-top: calc\(7dvh \+ var\(--safe-t, 0px\)\);/);
+    // SOCIALUI (2026-11-30): the Auctions window is the People window's shell; its shade takes the fade, and a phone's sheet too.
+    assert.match(read('public/js/features/auctions-feature.js'), /createSocialWindow\(/);
+    const sw = read('public/js/ui/social-window.js');
+    assert.match(sw, /\.sw-shade \{[^}]*padding: calc\(var\(--sp-8\) \+ var\(--safe-t, 0px\)\)/);
+    assert.match(sw, /:root\.touch-phone \.sw-win \{[^}]*padding-top: var\(--safe-t, 0px\);/);
     // The new-day screen stays as Austin likes it: its sky runs under the status bar, its words centred.
     assert.doesNotMatch(rule(css, '\n.new-day-screen'), /safe-t|padding/);
   });
