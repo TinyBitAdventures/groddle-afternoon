@@ -246,7 +246,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=91a20f77';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { fadeInNewNear } from '../poof-fade.js?v=cb8f2d0e';
-import { projectApi } from './street-jobs-feature.js?v=02ccca92';
+import { projectApi } from './street-jobs-feature.js?v=5d89fd13';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=09b4a2c5';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -346,7 +346,7 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=fc2bd006';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=db51bf6b';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=268b79cf';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=b2db6ba1';
 import { BALCONY_JUMP_FEATURE_ID, BALCONY_JUMP_TEXT, BALCONY_RAILING_CLASS } from '../balcony-jump.js?v=8cef5cec';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 

@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4651,
+  "commits": 4655,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2838,6 +2838,11 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Make more turns back on after eating, with the Make window open"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Change the walls, floor and ceiling of your apartment"
    },
    {
     "date": "2026-12-01",
@@ -2888,14 +2893,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The old cabinet feet tool takes Java from the tools' helper"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The garden import keeps lane balctree's order so its drawing check holds"
    }
   ]
  },
- "tests": 1699,
+ "tests": 1700,
  "generatedAt": "2026-12-01"
 }

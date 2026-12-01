@@ -32,10 +32,10 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT } = await import('../public/js/apartment.js?v=268b79cf');
+const { APARTMENT } = await import('../public/js/apartment.js?v=b2db6ba1');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=b557c9ec');
 const { QUARTERS } = await import('../public/js/quarter.js?v=dca1de4c');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=717f3de7');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d4df0943');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=b8ea30df');
 const jump = await import('../public/js/balcony-jump.js?v=8cef5cec');
 const featureMod = await import('../public/js/features/balcony-jump-feature.js?v=97166b73');
