@@ -38,8 +38,8 @@
  *   packVerbNet, packVerbDefect.
  */
 
-import { displayTopOf } from '../overlay-art.js?v=c4b7a098';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=cd24d271';
+import { displayTopOf } from '../overlay-art.js?v=91a20f77';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=fe6d7a0b';
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -50,10 +50,10 @@ import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=e147c237';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=ac13fd9f';
 import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=2d12a7e1';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b3b64611';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=645f0344';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=876c267d';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=de3630b2';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=39022945';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,
@@ -119,7 +119,7 @@ import {
 } from '../item-verbs-more.js?v=377f760a';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=6e56fc2e';
+import { standOnFeet } from '../sprite-feet.js?v=7d3bad78';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

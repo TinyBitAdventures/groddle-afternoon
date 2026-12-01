@@ -31,12 +31,12 @@
 import { getAmbientMusicConfig } from '../ambient-music.js?v=51b27b38';
 import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=477dad11';
 import { musicblocksInPack } from '../crabs.js?v=0d81f2d5';
-import { standOnFeet } from '../sprite-feet.js?v=6e56fc2e';
-import { textureFromUrl } from '../textures.js?v=645f0344';
+import { standOnFeet } from '../sprite-feet.js?v=7d3bad78';
+import { textureFromUrl } from '../textures.js?v=876c267d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=5efb38c6';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=515a9f5b';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=8fa76ad5';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=c582e916';
 import {
   PREVIEW_MS,
   RADIO_ART,

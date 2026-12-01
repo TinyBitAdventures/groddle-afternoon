@@ -93,9 +93,9 @@ import {
   stepTriggers,
 } from '../puzzle-triggers.js?v=221b67a9';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
+import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { partySpaceForStreet } from '../party-spaces.js?v=91ce15c5';
-import { anchorBottomCentre } from '../sprite-feet.js?v=6e56fc2e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=7d3bad78';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';
