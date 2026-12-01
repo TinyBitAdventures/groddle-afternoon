@@ -2801,9 +2801,24 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4591,
+  "commits": 4602,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The phone page stays under its 282 KB again"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The old cabinet feet tool takes Java from the tools' helper"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The garden import keeps lane balctree's order so its drawing check holds"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2888,29 +2903,9 @@
     "date": "2026-11-30",
     "kind": "new",
     "text": "The Map's street menu has \"Get information.\" for the street's page"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The Tower and whole-house pictures show the machines on every floor online"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "An apartment button beside Teleport home and House"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "What's new states plainly what changed, not as I or we"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The apartment balcony's beds lie in the dirt in front of the wall, not up on its face"
    }
   ]
  },
- "tests": 1690,
+ "tests": 1689,
  "generatedAt": "2026-11-30"
 }
