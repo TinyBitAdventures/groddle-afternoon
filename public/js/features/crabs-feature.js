@@ -49,7 +49,7 @@ import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../
 import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=477dad11';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
+import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { cleanQuestMarkup } from '../quests.js?v=4ad34914';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=7c1955bd';

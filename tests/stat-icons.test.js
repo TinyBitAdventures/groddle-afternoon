@@ -25,8 +25,9 @@ import {
   statIconShapes,
   statIconSvg,
   statIconUrl,
-} from '../public/js/stat-icons.js?v=36d17f30';
-import { MODERN_SLUG_ICON, SLUG_STYLES, drawSlugGlyph, slugBox, slugPaint } from '../public/js/speech-slugs.js?v=d5cc8b6f';
+  statAmount,
+} from '../public/js/stat-icons.js?v=bda12122';
+import { MODERN_SLUG_ICON, SLUG_STYLES, drawSlugGlyph, slugBox, slugPaint } from '../public/js/speech-slugs.js?v=2fb98575';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -109,6 +110,30 @@ describe('#562: one stat icon map for the top bar and the speech bubble', () => 
     assert.match(game, /drawSlugGlyph\(new PIXI\.Graphics\(\), slug\.type, neg, \{ classic \}\)/);
     assert.match(game, /color: hex\(slug\.paint\.text\)/);
     assert.match(game, /img: floatPaint\('imagination'\)/);
+  });
+
+  it('#878: every iMG balance wears the pentagon and one number format, not only the top bar', () => {
+    assert.equal(statAmount(5000), '5,000');
+    assert.equal(statAmount(1234567.9), '1,234,567');
+    assert.equal(statAmount(undefined), '0');
+    // The top bar's whole count, the Upgrade window's balance and the Imagination menu's pill read one format.
+    const game = read('public/game.js');
+    assert.match(game, /drawHudCount\(document, document\.getElementById\('stat-img'\), pc\.imagination, TOUCH_PHONE, statAmount\(pc\.imagination\)\)/);
+    const feature = read('public/js/features/imagination-feature.js');
+    assert.match(feature, /<div class="img-balance"[^>]*><span class="stat-icon" data-stat-icon="imagination" aria-hidden="true">\$\{statIconSvg\('imagination'\)\}<\/span>/);
+    assert.equal((feature.match(/\[data-img-balance\]'\)\.textContent = statAmount\(/g) || []).length, 2);
+    assert.doesNotMatch(feature, /imagination\) \|\| 0\)\.toLocaleString/);
+    const hub = read('public/js/ui/imagination-hub.js');
+    assert.match(hub, /<div class="hub-pill" data-hub-pill><span class="stat-icon" data-stat-icon="imagination" aria-hidden="true">\$\{statIconSvg\('imagination'\)\}<\/span>/);
+    assert.match(hub, /return `\$\{statAmount\(/);
+    // The modern skin hides the cloud beside each pentagon (the cloud stays the Imagination menu's button);
+    // the classic skin keeps the client's images.
+    const css = read('public/style.css');
+    for (const where of ['.top-bar', '#imagination-panel .img-balance', '.imagination-hub .hub-pill']) {
+      const esc = where.replace(/[.#]/g, (c) => `\\${c}`);
+      assert.match(css, new RegExp(`\\[data-ui="modern"\\] ${esc} \\.stat-icon \\+ img \\{ display: none; \\}`), where);
+      assert.match(read('public/css/classic.css'), new RegExp(`:root\\[data-ui="classic"\\] ${esc} \\.stat-icon[,\\s{]`), where);
+    }
   });
 
   it('paintStatIcons fills each badge once, and the mood face follows its variant', () => {

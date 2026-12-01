@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { speechSlugList, slugsFromEffects } from '../public/js/speech-slugs.js?v=d5cc8b6f';
+import { speechSlugList, slugsFromEffects } from '../public/js/speech-slugs.js?v=2fb98575';
 import {
   failureResponseKey,
   resourceNodeResponseKey,
@@ -18,12 +18,12 @@ import {
   verbResponse,
 } from '../public/js/verb-responses.js?v=97df8351';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
-import { runVerb } from '../public/content.js?v=2df5a972';
+import { runVerb } from '../public/content.js?v=0e7919fb';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 import { setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=318de075';
-import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=2d1d414d';
-import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=50cea52a';
+import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=9aef2312';
+import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=2ce35de4';
 import { createKitty, petKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { createToolConditionState } from '../public/js/tools.js?v=e147c237';
 

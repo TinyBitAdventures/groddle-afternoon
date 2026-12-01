@@ -57,7 +57,7 @@
  *   armed:<s> | busy | start | active | qa), rookArmor, rookBalmPoints, rookDemo, rookArt, rookStats.
  */
 
-import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
+import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';

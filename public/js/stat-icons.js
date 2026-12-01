@@ -17,7 +17,8 @@
  * - level and xp: a star on the stat's disc (slug_xp_*.png reads "xp");
  * - imagination (iMG): a pentagon with an "i", after img_icon.png, the "i" the
  *   client set beside an iMG amount (CultPickerUI.as 80-86). The cloud
- *   (imagination_button.png) stays the Imagination menu's button;
+ *   (imagination_button.png) stays the Imagination menu's button only (#878: the Upgrade
+ *   window's balance and the Imagination menu's pill show the pentagon, as the top bar does);
  * - currants: a coin with the colon sign's C and two strokes, after
  *   currants_icon.png, slug_currants_*.png and the cards' icon_currant vector,
  *   all a brown coin with a pale C crossed by two diagonal lines;
@@ -29,6 +30,14 @@
  * (statIconSvg, statIconUrl) and with Pixi for the canvas (drawStatIcon). The
  * classic skin keeps the client's own slug art (js/speech-slugs.js drawSlugIcon).
  */
+
+/**
+ * #878: how a stat's amount reads wherever a balance shows it (the top bar's iMG, the Upgrade
+ * window's balance, the Imagination menu's pill): whole, with thousands commas (5,000).
+ */
+export function statAmount(n) {
+  return Math.floor(Number(n) || 0).toLocaleString('en-US');
+}
 
 /** The stats' colours; style.css keeps the same values as --energy, --mood, --xp, --imagination, --currants. */
 export const STAT_COLORS = Object.freeze({

@@ -30,7 +30,7 @@ import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fc
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=18723794';
 import { focusBack } from './focus-return.js?v=da190597';
-import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=36d17f30';
+import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=c6ce46b5';
 import { createSettingsWindow } from './settings-window.js?v=740bdee5';
 

@@ -20,7 +20,7 @@ import {
   hubStep,
   hubTileForKey,
   isHubCloseKey,
-} from '../public/js/ui/imagination-hub.js?v=0be35196';
+} from '../public/js/ui/imagination-hub.js?v=abeca292';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=51d2471e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

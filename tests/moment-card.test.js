@@ -18,12 +18,12 @@ import {
   momentMoreText,
   rewardChips,
   rewardIcon,
-} from '../public/js/ui/moment-card.js?v=b383144f';
-import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=6cd54eb2';
+} from '../public/js/ui/moment-card.js?v=843e277c';
+import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=21cea924';
 import { questRewardSummary } from '../public/js/quests.js?v=4ad34914';
 import { questAwardPayload } from '../public/js/quest-offers.js?v=7c1955bd';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
-import { statIconUrl } from '../public/js/stat-icons.js?v=36d17f30';
+import { statIconUrl } from '../public/js/stat-icons.js?v=bda12122';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');

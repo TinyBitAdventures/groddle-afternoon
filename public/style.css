@@ -12886,6 +12886,10 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
   animation: hubFade 300ms both;
 }
 [data-ui="modern"] .imagination-hub .hub-pill img { height: 18px; }
+/* #878: the pill's balance wears the iMG pentagon (js/stat-icons.js), as the top bar does; the cloud is the menu's button only. */
+[data-ui="modern"] .imagination-hub .hub-pill .stat-icon { display: inline-grid; place-items: center; flex: none; }
+[data-ui="modern"] .imagination-hub .hub-pill .stat-icon svg { display: block; width: 18px; height: 18px; }
+[data-ui="modern"] .imagination-hub .hub-pill .stat-icon + img { display: none; }
 /* #267: too narrow for the arc (an upright phone): compact tiles on a narrower arc (imagination-hub.js hubLayout). */
 [data-ui="modern"] .imagination-hub.is-compact .hub-tile { width: 80px; }
 [data-ui="modern"] .imagination-hub.is-compact .hub-art { width: 54px; height: 54px; }
@@ -14346,6 +14350,10 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   font-weight: var(--fw-heavy);
 }
 [data-ui="modern"] #imagination-panel .img-balance img { width: 26px; height: 20px; }
+/* #878: the balance wears the iMG pentagon (js/stat-icons.js), the top bar's; the cloud is the Imagination menu's button. */
+[data-ui="modern"] #imagination-panel .img-balance .stat-icon { display: inline-grid; place-items: center; flex: none; }
+[data-ui="modern"] #imagination-panel .img-balance .stat-icon svg { display: block; width: 18px; height: 18px; }
+[data-ui="modern"] #imagination-panel .img-balance .stat-icon + img { display: none; }
 [data-ui="modern"] #imagination-panel .img-balance strong { font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
 [data-ui="modern"] #imagination-panel .img-tabs { position: static; margin: 0 var(--space-4) var(--space-2); }
 [data-ui="modern"] #imagination-panel .img-tabs button { padding: 0; border: 0; }

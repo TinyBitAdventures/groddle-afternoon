@@ -31,6 +31,7 @@
  * (tests/imagination-hub.test.js).
  */
 import { focusBack } from './focus-return.js?v=da190597';
+import { statAmount, statIconSvg } from '../stat-icons.js?v=bda12122';
 
 const ART = 'assets/imagination/cards/';
 
@@ -174,8 +175,7 @@ export function hubLayout({ head, feet, root, top = 56, bottom = null, right = 0
 
 /** The pill's words for a balance of iMG. */
 export function hubPillText(imagination) {
-  const n = Math.max(0, Math.floor(Number(imagination) || 0));
-  return `${n.toLocaleString('en-US')} iMG to spend`;
+  return `${statAmount(Math.max(0, Number(imagination) || 0))} iMG to spend`;
 }
 
 function reducedMotion(win) {
@@ -214,7 +214,9 @@ export function mountImaginationHub(doc, { root, actions = {}, tileState = () =>
       `<button type="button" class="hub-tile" data-hub-tile="${t.id}" style="--hub-i:${i}" aria-keyshortcuts="${t.key}">` +
       `<span class="hub-art" style="background-image:${hubTileBackground(t)}" aria-hidden="true"></span>` +
       `<span class="hub-label"><span class="kcap" aria-hidden="true">${t.key}</span>${t.label}</span></button>`).join('') +
-    '<div class="hub-pill" data-hub-pill><img src="assets/imagination/ui/imagination_button.webp" alt="" />' +
+    // #878: the balance wears the iMG pentagon (js/stat-icons.js), the top bar's; the cloud is the menu's button.
+    `<div class="hub-pill" data-hub-pill><span class="stat-icon" data-stat-icon="imagination" aria-hidden="true">${statIconSvg('imagination')}</span>` +
+    '<img src="assets/imagination/ui/imagination_button.webp" alt="" />' +
     '<span data-hub-img></span><span class="kcap" aria-hidden="true">Esc</span></div>';
   root.appendChild(el);
   const tiles = [...el.querySelectorAll('[data-hub-tile]')];

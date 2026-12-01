@@ -47,7 +47,7 @@
  * unchanged.
  */
 
-import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
+import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getToolCondition } from '../tools.js?v=e147c237';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';

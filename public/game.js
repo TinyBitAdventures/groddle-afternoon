@@ -5,15 +5,15 @@
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2df5a972';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0e7919fb';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=fbff123c';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=732b4b2a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=ff0f7fc2';
-import { createPromptStack } from './js/prompt-stack.js?v=59ffb418';
+import { createPromptStack } from './js/prompt-stack.js?v=671fb5de';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=40ad3de1';
@@ -895,8 +895,8 @@ import {
   streetCardUp,
   STREET_CARD_UP,
   POL_OWNER_SIZE,
-} from './js/screen-fx.js?v=6cd54eb2';
-import { momentMoreText } from './js/ui/moment-card.js?v=b383144f';
+} from './js/screen-fx.js?v=21cea924';
+import { momentMoreText } from './js/ui/moment-card.js?v=843e277c';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=327b9cf8';
@@ -907,11 +907,11 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=18723794';
 import './js/classic/classic-zoom.js?v=886b757a';
-import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v=0be35196';
+import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v=abeca292';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=77569917';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=ef8de7ba';
 import {
   planTravel,
   listMapDestinations,
@@ -1160,7 +1160,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=afafde2f';
+import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=da10a582';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1194,7 +1194,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=26746d5b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6ad3dc56';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=6edfabc7';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=7da895b8';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1228,14 +1228,14 @@ import { shrineDonationResponseKey, verbResponse } from './js/verb-responses.js?
 import { RESULT_FLOAT_MAX_CHARS, resultLineRoute } from './js/verb-result-route.js?v=61b4fc9d';
 import { SUMMONED_Z, itemZ } from './js/item-bands.js?v=66a98f62';
 import { outlinePoints } from './js/outline-points.js?v=c9edb089';
-import { STAT_PAINTS } from './js/stat-icons.js?v=36d17f30';
-import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlugs, formatSlugList, layoutSlugRow, slugBox, slugNumber, slugPaint, slugPillPath, slugSign, speechSlugList } from './js/speech-slugs.js?v=d5cc8b6f';
+import { STAT_PAINTS, statAmount } from './js/stat-icons.js?v=bda12122';
+import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlugs, formatSlugList, layoutSlugRow, slugBox, slugNumber, slugPaint, slugPillPath, slugSign, speechSlugList } from './js/speech-slugs.js?v=2fb98575';
 import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own word filter
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=735e10e9'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=51e18d72';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=b6003901';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=c82fbba7';
@@ -7926,7 +7926,8 @@ function updateHud() {
   refreshPackPanels();
 
   // #372: a phone's bar shortens counts over 9,999 (17.2K); the pack and the vendor keep the whole number.
-  drawHudCount(document, document.getElementById('stat-img'), pc.imagination, TOUCH_PHONE);
+  // #878: the whole count in the one iMG format (5,000), as the Upgrade window and the Imagination menu show it.
+  drawHudCount(document, document.getElementById('stat-img'), pc.imagination, TOUCH_PHONE, statAmount(pc.imagination));
   const levelInfo = levelUpdate.info || levelInfoForXp(pc.xp);
   const levelEl = document.getElementById('stat-level');
   const xpEl = document.getElementById('stat-xp');

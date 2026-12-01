@@ -31,7 +31,7 @@
  * enchantedSeedlings, enchantedLast, enchantedYield.
  */
 
-import { slugsFromEffects } from '../speech-slugs.js?v=d5cc8b6f';
+import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { frameTexture, textureFromUrl } from '../textures.js?v=876c267d';
 import { ensureWoodTreeState, resetWoodTreeDay, woodTreeStatusLabel } from '../woodcutting.js?v=2464aa0f';

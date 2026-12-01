@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HUD_COUNT_STEP, HUD_SHORT_OVER, drawHudCount, hudCount, hudCountStep, pickPhoneOverflow, renderTopBar } from '../public/js/ui/topbar.js?v=afafde2f';
+import { HUD_COUNT_STEP, HUD_SHORT_OVER, drawHudCount, hudCount, hudCountStep, pickPhoneOverflow, renderTopBar } from '../public/js/ui/topbar.js?v=da10a582';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -29,7 +29,7 @@ describe('#372 top bar counts on a phone', () => {
 
   it('the game writes the iMG and the bar currants through it on a phone; the pack and vendor keep the whole number', () => {
     const game = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
-    assert.match(game, /drawHudCount\(document, document\.getElementById\('stat-img'\), pc\.imagination, TOUCH_PHONE\);/);
+    assert.match(game, /drawHudCount\(document, document\.getElementById\('stat-img'\), pc\.imagination, TOUCH_PHONE, statAmount\(pc\.imagination\)\);/); // #878: whole with commas
     assert.match(game, /drawHudCount\(document, curEl, cur, TOUCH_PHONE\);\s*const packCur = document\.getElementById\('pack-currants'\);\s*if \(packCur\) packCur\.textContent = cur;/);
   });
 

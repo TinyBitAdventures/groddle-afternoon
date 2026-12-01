@@ -74,10 +74,13 @@ export function imgCountText(value) {
   return `${neg ? '-' : ''}${body}`;
 }
 
-/** PURE: what #stat-img shows: the count with commas in Classic, the game's plain digits in Modern. */
-export function imgStatShown(text, classic) {
-  const now = String(text ?? '');
-  return classic ? imgCountText(now) : now.replace(/,/g, '');
+/**
+ * PURE: what #stat-img shows: the count with commas (report #208), in both skins since #878 (one iMG
+ * format: the Upgrade window and the Imagination menu read 5,000, and so does the game's own count).
+ * A shortened count (1.3K) passes through.
+ */
+export function imgStatShown(text) {
+  return imgCountText(String(text ?? ''));
 }
 
 /** PURE: where the buff strip's left starts, in px from its stage: the energy line's right edge (report #286). */
@@ -195,7 +198,7 @@ export function installClassicTopbar({ doc = globalThis.document, win = globalTh
   // bar's tooltip (js/ui/topbar.js) shows for them in Modern only.
   for (const n of [moodBtn, energyBtn, doc.getElementById('study-chip')]) if (n) n.dataset.tipOnly = 'modern';
 
-  // The iMG count with commas in Classic (report #208), back to the game's plain digits in Modern.
+  // The iMG count with commas (report #208; both skins since #878, the game writes them too).
   const imgStat = doc.getElementById('stat-img');
   function syncImg() {
     if (!imgStat) return;

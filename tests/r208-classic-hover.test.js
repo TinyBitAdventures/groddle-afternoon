@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { imgCountText, imgStatShown } from '../public/js/classic/classic-topbar.js?v=51767321';
+import { imgCountText, imgStatShown } from '../public/js/classic/classic-topbar.js?v=769e3170';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -84,11 +84,12 @@ describe('#208 the iMG count', () => {
     assert.equal(imgCountText('12.5'), '12.5');
   });
 
-  it('Classic shows the commas; Modern the game\'s plain digits', () => {
+  it('Classic shows the commas, and so does Modern since #878 (one iMG format)', () => {
     assert.equal(imgStatShown('2263', true), '2,263');
     assert.equal(imgStatShown('2,263', true), '2,263');
-    assert.equal(imgStatShown('2,263', false), '2263');
-    assert.equal(imgStatShown('2263', false), '2263');
+    assert.equal(imgStatShown('2,263', false), '2,263');
+    assert.equal(imgStatShown('2263', false), '2,263');
+    assert.equal(imgStatShown('1.3K', false), '1.3K');
   });
 
   it('the commas follow every write of the game (a MutationObserver, so before the frame paints)', () => {

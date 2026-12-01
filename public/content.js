@@ -95,7 +95,7 @@ import { getGameDayKey } from './js/game-day.js?v=72598839';
 import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=242f5118';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=3be7988a';
-import { slugsFromEffects } from './js/speech-slugs.js?v=d5cc8b6f';
+import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';
 import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=97df8351';
 
 /**

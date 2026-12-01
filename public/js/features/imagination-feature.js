@@ -66,6 +66,7 @@ import { skillTitle } from '../skill-tree.js?v=91da17f4';
 import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
+import { statAmount, statIconSvg } from '../stat-icons.js?v=bda12122';
 
 const ART = 'assets/imagination/cards/';
 const UI = 'assets/imagination/ui/';
@@ -462,7 +463,7 @@ function frontLayers(config) {
 }
 
 function formatCost(n) {
-  return `${Math.round(n).toLocaleString('en-US')}i`;
+  return `${statAmount(Math.round(n))}i`;
 }
 
 function buildCard(card, slot, ctx, { dealing = false } = {}) {
@@ -517,7 +518,7 @@ function ensurePanel() {
     <div class="img-head ui-sheet-head">
       <img class="ui-sheet-icon img-head-icon mp-modern-only" src="${UI}imagination_button.webp" alt="" />
       <div class="img-head-title"><p class="img-kicker">Imagination</p><h2 id="img-title" class="ui-sheet-title" tabindex="-1">Upgrade</h2></div>
-      <div class="img-balance" title="Spendable imagination"><img src="${UI}imagination_button.webp" alt="iMG" /><strong data-img-balance>0</strong></div>
+      <div class="img-balance" title="Spendable imagination"><span class="stat-icon" data-stat-icon="imagination" aria-hidden="true">${statIconSvg('imagination')}</span><img src="${UI}imagination_button.webp" alt="iMG" /><strong data-img-balance>0</strong></div>
       <span class="kcap ui-sheet-key mp-modern-only" aria-hidden="true">U</span>
       <button type="button" class="img-x ui-sheet-x" data-img-close aria-label="Close Upgrades (Esc)">×</button>
     </div>
@@ -661,7 +662,7 @@ function render(dealing = false) {
   if (!panel || panel.hidden) return;
   const engine = engineRef;
   const ctx = ctxFor(engine);
-  panel.querySelector('[data-img-balance]').textContent = (Number(engine.pc.imagination) || 0).toLocaleString('en-US');
+  panel.querySelector('[data-img-balance]').textContent = statAmount(engine.pc.imagination);
   const ownedList = ownedUpgradeList(state, owned(engine));
   for (const tab of panel.querySelectorAll('[data-img-tab]')) {
     tab.setAttribute('aria-selected', String(tab.dataset.imgTab === view));
@@ -863,7 +864,7 @@ function celebrate(slot, result, notes) {
   measureArt(document, content.art);
   setTimeout(() => {
     if (!panel || panel.hidden) return;
-    panel.querySelector('[data-img-balance]').textContent = (Number(engineRef.pc.imagination) || 0).toLocaleString('en-US');
+    panel.querySelector('[data-img-balance]').textContent = statAmount(engineRef.pc.imagination);
     panel.classList.add('img-revealing');
     ensureReveal().show(content, { label: labels.next() });
     engineRef?.setData?.('imgRevealLabelIndex', String(labels.index));
