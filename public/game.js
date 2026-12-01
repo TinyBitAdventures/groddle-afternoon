@@ -16,6 +16,7 @@ import { createVogOverlay } from './js/vog-overlay.js?v=ff0f7fc2';
 import { createPromptStack } from './js/prompt-stack.js?v=671fb5de';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
+import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=40ad3de1';
 import {
   actionDurationFor,
@@ -1246,6 +1247,13 @@ import { enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/stre
 import { STREET_ART_WAIT_MS, artWhenItArrives, settledWithin } from './js/late-art.js?v=3c385ba1';
 import { bootMapVisit } from './js/map-visit.js?v=ddca2938';
 import { sceneLocationRecord, sceneWayBack } from './js/scene-reload.js?v=0ee7081b';
+// R14 (#879): the Achievements, Buffs and Feat windows draw their rows again only when what they show changed,
+// and keep each picture element across draws (js/ui/panel-redraw.js); updateHud asks them to redraw every update.
+const achieveRedraw = panelRedraw();
+const achievePictures = pictureKeeper();
+const buffsRedraw = panelRedraw();
+const buffPictures = pictureKeeper();
+const featRedraw = panelRedraw();
 
 // COMMUNITY MAPS (js/map-visit.js): ?mapdraft=<id>&as=online visits a map as the online character.
 // Its save is read once (GETs only) into this map play's practice store before anything below reads
@@ -31698,12 +31706,8 @@ function panelSwapOpener(e) {
   return null;
 }
 
-function renderFeatPanel() {
-  const chain = document.getElementById('feat-chain');
-  const status = featStatus(featState);
-  if (!chain) return;
-  const title = document.getElementById('feat-title');
-  if (title) title.textContent = status.title;
+/** The Feat window's three incantation lines (renderFeatPanel draws them when the chain moves). */
+function drawFeatChain(chain, status) {
   chain.innerHTML = '';
   for (const line of INCANTATION_LINES) {
     const row = document.createElement('div');
@@ -31719,6 +31723,16 @@ function renderFeatPanel() {
     row.append(number, phrase, points);
     chain.appendChild(row);
   }
+}
+
+function renderFeatPanel() {
+  const chain = document.getElementById('feat-chain');
+  const status = featStatus(featState);
+  if (!chain) return;
+  const title = document.getElementById('feat-title');
+  if (title) title.textContent = status.title;
+  // R14: updateHud calls this every update; the three lines are drawn again only when the chain moves.
+  if (featRedraw.changed(chain, String(status.nextStep))) drawFeatChain(chain, status);
   document.getElementById('feat-total').textContent = String(status.totalPoints);
   document.getElementById('feat-personal').textContent = String(status.personalPoints);
   document.getElementById('feat-complete').textContent = String(status.chainsCompleted);
@@ -31792,7 +31806,6 @@ function renderAchievePanel() {
   const box = document.getElementById('achieve-body');
   const meta = document.getElementById('achieve-meta');
   if (!box) return;
-  box.innerHTML = '';
   box.className = 'quest-log-body ui-sheet-body achieve-grid'; // ui-sheet-body: the sheet's one scroller (the header stays put)
   const catN = Object.keys(getAchievementCatalog()).length;
   const allRows = browseAchievementLog(achieveState, achievementBrowser);
@@ -31814,13 +31827,34 @@ function renderAchievePanel() {
   const search = document.getElementById('achieve-search');
   if (search && search.value !== achievementBrowser.query) search.value = achievementBrowser.query;
 
+  // #879: updateHud calls this about every 0.67 s. Emptying the list and building new lazy, async badge
+  // <img>s each time made the pictures blink on an iPhone; the cards are drawn only when they change.
+  const condTexts = visibleRows.map((row) => (row.redacted ? [] : (row.conditions || []).map((c) => achievementConditionText(c, ITEM_CATALOG[c.name]?.label || ''))));
+  const drawKey = [achievementBrowser.status, achievementBrowser.category, achievementBrowser.query, allRows.length,
+    ...visibleRows.map((row, i) => `${row.redacted ? 'secret' : row.def.classTsid || row.classTsid || ''}:${row.status}:${row.unlocked ? 1 : 0}:${condTexts[i].join('|')}`)].join('\n');
+  if (achieveRedraw.changed(box, drawKey)) drawAchieveCards(box, allRows, visibleRows, condTexts);
+  box.dataset.badgeMatching = String(allRows.length);
+  box.dataset.badgeRendered = String(visibleRows.length);
+  box.dataset.badgeCatalog = String(catN);
+  if (app?.canvas) {
+    app.canvas.dataset.badgeMatching = String(allRows.length);
+    app.canvas.dataset.badgeRendered = String(visibleRows.length);
+    app.canvas.dataset.badgeCatalog = String(catN);
+    app.canvas.dataset.badgeFilter = achievementBrowser.status;
+    app.canvas.dataset.badgeCategory = achievementBrowser.category;
+  }
+}
+
+/** The Achievements window's cards (renderAchievePanel draws them when they change); each badge keeps its <img>. */
+function drawAchieveCards(box, allRows, visibleRows, condTexts) {
+  box.innerHTML = '';
   if (!visibleRows.length) {
     const empty = document.createElement('div');
     empty.className = 'badge-browser-empty';
     empty.textContent = 'No badges match those filters.';
     box.appendChild(empty);
   }
-  for (const row of visibleRows) {
+  for (const [rowIndex, row] of visibleRows.entries()) {
     const card = document.createElement('div');
     card.className = 'badge-card' + (row.unlocked ? ' done' : '');
     const tsid = row.def.classTsid || row.classTsid || '';
@@ -31828,17 +31862,23 @@ function renderAchievePanel() {
     card.dataset.badgeStatus = row.status;
     const art = row.redacted ? null : badgeArtFor(tsid);
     if (art) {
-      const icon = document.createElement('img');
-      icon.className = 'badge-art';
-      icon.dataset.source = art.generated ? 'reimagined' : 'official-archive';
-      icon.loading = 'lazy';
-      icon.decoding = 'async';
-      icon.width = 48;
-      icon.height = 48;
-      icon.src = art.url;
-      icon.alt = '';
-      icon.onerror = () => icon.replaceWith(achievementBadgeFallback(row.def));
-      card.appendChild(icon);
+      const badgeImg = achievePictures.img(art.url, () => {
+        const icon = document.createElement('img');
+        icon.className = 'badge-art';
+        icon.dataset.source = art.generated ? 'reimagined' : 'official-archive';
+        icon.loading = 'lazy';
+        icon.decoding = 'async';
+        icon.width = 48;
+        icon.height = 48;
+        icon.src = art.url;
+        icon.alt = '';
+        icon.onerror = () => {
+          achievePictures.failed(icon);
+          icon.replaceWith(achievementBadgeFallback(row.def));
+        };
+        return icon;
+      });
+      card.appendChild(badgeImg);
     } else {
       card.appendChild(achievementBadgeFallback(row.redacted
         ? { name: 'Secret Achievement' }
@@ -31876,11 +31916,10 @@ function renderAchievePanel() {
       note.title = 'The original badge image was not archived, so this one was redrawn in its style.';
       body.appendChild(note);
     }
-    for (const c of row.redacted ? [] : row.conditions || []) {
+    for (const text of condTexts[rowIndex]) {
       const r = document.createElement('div');
       r.className = 'q-req badge-condition';
-      const itemLabel = ITEM_CATALOG[c.name]?.label || '';
-      r.textContent = achievementConditionText(c, itemLabel);
+      r.textContent = text;
       body.appendChild(r);
     }
     // inc_achievements.js 520-544: these count what is in the pack at one time, so say so (report #199).
@@ -31905,16 +31944,7 @@ function renderAchievePanel() {
     });
     box.appendChild(more);
   }
-  box.dataset.badgeMatching = String(allRows.length);
-  box.dataset.badgeRendered = String(visibleRows.length);
-  box.dataset.badgeCatalog = String(catN);
-  if (app?.canvas) {
-    app.canvas.dataset.badgeMatching = String(allRows.length);
-    app.canvas.dataset.badgeRendered = String(visibleRows.length);
-    app.canvas.dataset.badgeCatalog = String(catN);
-    app.canvas.dataset.badgeFilter = achievementBrowser.status;
-    app.canvas.dataset.badgeCategory = achievementBrowser.category;
-  }
+  achievePictures.sweep();
 }
 
 function resetAchievementBrowserPage() {
@@ -32276,11 +32306,21 @@ function isSkillsOpen() {
   return panel && !panel.hidden;
 }
 
+/** A picture in a Buffs card, kept from one draw to the next (#879). */
+function buffPicture(src) {
+  return buffPictures.img(src, () => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.onerror = () => buffPictures.failed(img);
+    return img;
+  });
+}
+
 function renderBuffsPanel() {
   const box = document.getElementById('buffs-body');
   const meta = document.getElementById('buffs-meta');
   if (!box) return;
-  box.innerHTML = '';
   const now = Date.now();
   const active = listActiveBuffs(buffState, now);
   const pending = listPendingBuffs(buffState, now);
@@ -32288,6 +32328,24 @@ function renderBuffsPanel() {
   if (meta) {
     meta.textContent = `${active.length} active${pending.length ? ` · ${pending.length} brewing` : ''} · effects come from items`;
   }
+  // #879 (R14): updateHud calls this about every 0.67 s. The cards are built again only when the effects or
+  // the pack's items change; otherwise only their clocks move, in place, so the pictures never blink.
+  const effects = [...active, ...pending];
+  const waitingOf = (b) => b.activated === false || b.appliedAt > now;
+  const drawKey = [
+    ...effects.map((b) => `${b.classTsid}:${waitingOf(b) ? 1 : 0}:${buffEndableByHand(b) ? 1 : 0}:${buffIconUrl(b)}`),
+    '|',
+    ...packItems.map((item) => `${item.classTsid}:${item.count}:${hasBuff(buffState, item.buffId, now) ? 1 : 0}:${item.verb}`),
+  ].join('\n');
+  if (!buffsRedraw.changed(box, drawKey)) {
+    const clocks = box.querySelectorAll('[data-buff-time]');
+    effects.forEach((b, i) => {
+      const text = `${waitingOf(b) ? 'Begins' : 'Remaining'} ${formatBuffRemaining(b, now)}`;
+      if (clocks[i] && clocks[i].textContent !== text) clocks[i].textContent = text;
+    });
+    return;
+  }
+  box.innerHTML = '';
   const head = document.createElement('div');
   head.className = 'q-title';
   head.textContent = 'Current effects';
@@ -32303,9 +32361,9 @@ function renderBuffsPanel() {
     const card = document.createElement('div');
     card.className = `q-card done buff-card${waiting ? ' pending' : ''}`;
     card.innerHTML = `<div class="buff-card-head">
-        <img src="${escapeHtml(buffIconUrl(b))}" alt="" />
-        <div><div class="q-title">${escapeHtml(b.def.name)}</div><div class="buff-time">${waiting ? 'Begins' : 'Remaining'} ${escapeHtml(formatBuffRemaining(b, now))}</div></div>
+        <div><div class="q-title">${escapeHtml(b.def.name)}</div><div class="buff-time" data-buff-time>${waiting ? 'Begins' : 'Remaining'} ${escapeHtml(formatBuffRemaining(b, now))}</div></div>
       </div><div class="q-req">${escapeHtml(hellBuffDesc(b.def.classTsid, b.def.desc))}</div>`;
+    card.querySelector('.buff-card-head').prepend(buffPicture(buffIconUrl(b)));
     // Only the pack effects this panel starts can be ended here (buffs.js buffEndableByHand): Glitch
     // let no buff be ended by hand, and one another system holds (G213) would come straight back.
     if (buffEndableByHand(b)) {
@@ -32338,10 +32396,10 @@ function renderBuffsPanel() {
     const card = document.createElement('div');
     card.className = 'q-card buff-source-card';
     card.innerHTML = `<div class="buff-card-head">
-        <img src="assets/sprites/icons/${escapeHtml(item.classTsid)}.webp" alt="" />
         <div><div class="q-title">${escapeHtml(ITEM_CATALOG[item.classTsid]?.label || item.classTsid)} ×${item.count}</div>
         <div class="q-req">${escapeHtml(item.effectHint)}</div></div>
       </div>`;
+    card.querySelector('.buff-card-head').prepend(buffPicture(`assets/sprites/icons/${item.classTsid}.webp`));
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'content-action-btn';
@@ -32355,6 +32413,7 @@ function renderBuffsPanel() {
     card.appendChild(btn);
     box.appendChild(card);
   }
+  buffPictures.sweep();
 }
 
 /**
