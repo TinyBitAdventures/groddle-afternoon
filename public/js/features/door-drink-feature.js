@@ -41,7 +41,7 @@ import {
   prunePortals,
   useDoorDrink,
 } from '../door-drink.js?v=a75153b7';
-import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
+import { standOnFeet } from '../sprite-feet.js?v=6e56fc2e';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 
 export const DOOR_DRINK_FEATURE_ID = 'door-drink';

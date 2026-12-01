@@ -37,7 +37,7 @@ import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=645f0344';
 import { ensureItem } from '../inventory.js?v=3be7988a';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
+import { standOnFeet } from '../sprite-feet.js?v=6e56fc2e';
 
 export const PART_1 = 'smuggle_the_smuggler_part1';
 export const PART_2 = 'smuggle_the_smuggler_part2';

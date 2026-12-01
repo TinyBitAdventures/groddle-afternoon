@@ -35,13 +35,13 @@ import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=17fc0618';
 import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=93df2c78';
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=14f25114';
-import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=921470a3';
+import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=9204402e';
 import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=57ba6aa7';
 import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=7f32e92c';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=1a5d910a';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=a373863b';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=5106f66c';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

@@ -29,7 +29,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { loadDecoManifest } from '../street-render.js?v=5446f557';
+import { loadDecoManifest } from '../street-render.js?v=0e382fb7';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,
@@ -45,8 +45,8 @@ import {
   normalizeDoorState,
   visibleDoors,
 } from '../doors.js?v=c5d2fa14';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=e0b80677';
-import { anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=84ffd2ac';
+import { anchorBottomCentre } from '../sprite-feet.js?v=6e56fc2e';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 

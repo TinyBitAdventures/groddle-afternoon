@@ -45,7 +45,7 @@ import { textureFromUrl } from '../textures.js?v=645f0344';
 import { ROOM_15_TSID } from '../tower-rooms.js?v=4f1f6af7';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=01f1c620';
 import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=139ffa87';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=140f01a8';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6e56fc2e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 const anyTowerRoomByTsid = (tsid) => baseRoomByTsid(tsid) || midTowerRoomByTsid(tsid);
