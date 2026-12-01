@@ -114,13 +114,13 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=d180c399';
+} from '../quest-offers.js?v=7c1955bd';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
-import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=054956be';
+import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=4ad34914';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
-import { getQuestCatalog } from '../content-catalogs.js?v=b96bca5e';
+import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { ecologyForStreet } from '../street-ecology.js?v=f15a4db3';
 
 const OFFER_CHECK_MS = 30_000;

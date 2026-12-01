@@ -2,8 +2,8 @@
  * Achievement (badge) runner over mined GSJS catalog.
  */
 
-import { getAchievementCatalog } from './content-catalogs.js?v=b96bca5e';
-import { applyRewards } from './quests.js?v=054956be';
+import { getAchievementCatalog } from './content-catalogs.js?v=b4cdcc48';
+import { applyRewards } from './quests.js?v=4ad34914';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=70169933';
 
 export function createAchievementState() {

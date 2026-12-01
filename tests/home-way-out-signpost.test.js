@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor } from '../public/content.js?v=dc2b26d4';
+import { getVerbsFor } from '../public/content.js?v=421e81d9';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=0e382fb7';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=689c2f03';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=d85007d5';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=dc08b8a1';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=301439a2';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -32,7 +32,7 @@ import {
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=e0d3e493';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=18723794';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be35196';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=0f31fe3d';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=dafb1307';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

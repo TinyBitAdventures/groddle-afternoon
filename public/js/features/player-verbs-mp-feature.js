@@ -51,7 +51,7 @@
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { ensureQuestOfferState } from '../quest-offers.js?v=d180c399';
+import { ensureQuestOfferState } from '../quest-offers.js?v=7c1955bd';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=477dad11';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=72598839';

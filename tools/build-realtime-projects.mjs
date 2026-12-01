@@ -58,7 +58,7 @@ import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=b29407
 import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=3c207c57';
 import { routeGraph } from '../public/js/street-graph.js?v=d9b504f9';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=023336cb';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

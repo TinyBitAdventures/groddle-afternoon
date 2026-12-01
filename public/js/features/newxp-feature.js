@@ -141,7 +141,7 @@ import {
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=7f32e92c';
+} from '../newxp.js?v=88d2c5ad';
 import { countWords } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=4d75aec0';
@@ -149,8 +149,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=d9b504f9';
 import { soundForQuoin } from '../sound-moments.js?v=3e66996f';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=054956be';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=d180c399';
+import { assignQuest, completeQuest } from '../quests.js?v=4ad34914';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=7c1955bd';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -161,16 +161,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=86be8f09';
-import { getQuestCatalog } from '../content-catalogs.js?v=b96bca5e';
-import { locationEventsApi } from './location-events-feature.js?v=1c5b6340';
+} from '../newxp-replay.js?v=fd8a1c7c';
+import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
+import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
 import * as kit from '../quest-rooms/kit.js?v=e96a1a82';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=645f0344';
 import { upgradeSource } from '../sprite-hires.js?v=bec7423d';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=c4b7a098';
-import { HOME_MACHINE } from '../home-ticket.js?v=ca12e4e4';
-import { createAnimalState } from '../animals.js?v=babd2bde';
+import { HOME_MACHINE } from '../home-ticket.js?v=343aed98';
+import { createAnimalState } from '../animals.js?v=59751137';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

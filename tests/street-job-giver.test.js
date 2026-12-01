@@ -14,8 +14,8 @@ import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=be33c792';
-import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=4d662001';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=67514e87';
+import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=1535e7d6';
 import { soloNeed } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { createToolConditionState } from '../public/js/tools.js?v=e147c237';
 import {

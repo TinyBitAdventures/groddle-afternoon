@@ -69,7 +69,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=1c5b6340';
+import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=4d75aec0';
 import {

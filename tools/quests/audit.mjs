@@ -38,8 +38,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog, getSkillCatalog, getAchievementCatalog } from '../../public/js/content-catalogs.js?v=b96bca5e';
-import { createQuestState, cleanQuestMarkup, listQuestLog } from '../../public/js/quests.js?v=054956be';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog, getSkillCatalog, getAchievementCatalog } from '../../public/js/content-catalogs.js?v=b4cdcc48';
+import { createQuestState, cleanQuestMarkup, listQuestLog } from '../../public/js/quests.js?v=4ad34914';
 import {
   COUNTER_ROUTES,
   classifyQuests,
@@ -53,13 +53,13 @@ import {
   npcQuestOffers,
   setQuestHeldCheck,
   REMAKE_QUEST_NPCS,
-} from '../../public/js/quest-offers.js?v=d180c399';
+} from '../../public/js/quest-offers.js?v=7c1955bd';
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=f37a25ba';
-import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=663b8f43';
+import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=8b52d4d3';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=f7d2dd8d';
 import { routeGraph } from '../../public/js/map-routes.js?v=4fcd193b';
-import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=023336cb';
+import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../../public/js/wintry-portal.js?v=1437deda';
 import { reachableStreets, streetGraph } from '../../public/js/street-graph.js?v=d9b504f9';
 

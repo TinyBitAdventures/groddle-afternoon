@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, streetPhysicsExtras, streetTopBottom } from '../public/js/avatar-step.js?v=8415ee96';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, streetPhysicsExtras, streetTopBottom } from '../public/js/avatar-step.js?v=af87f39f';
 import { avatarHeadReach, barriersScreen, platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,8 +97,8 @@ describe('reports #194/#198: /stuck and Fernucopia\'s whistle stand (puzzles-fea
     globalThis.PIXI = { Sprite, Container: Display, Graphics: Display, Text, Texture, ImageSource, Rectangle: class {} };
     globalThis.Image ||= class { set src(v) { this._s = v; } decode() { return Promise.resolve(); } };
     globalThis.fetch = async () => ({ json: async () => raw });
-    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=e2e789ff'));
-    ({ locationEventsFeature: events, locationEventsApi: eventsApi } = await import('../public/js/features/location-events-feature.js?v=1c5b6340'));
+    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=10947201'));
+    ({ locationEventsFeature: events, locationEventsApi: eventsApi } = await import('../public/js/features/location-events-feature.js?v=65f2806b'));
   });
 
   async function enterFernucopia() {

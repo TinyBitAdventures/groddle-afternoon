@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=e96a1a82';
 import * as mod from '../public/js/quest-rooms/esquibeth.js?v=9204402e';
-import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=d325724d';
-import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=8415ee96';
+import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=39abefe9';
+import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=af87f39f';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 // The scene keeps the feet about 24 px inside each edge (measured: x 2271 in the 2295 px scene).

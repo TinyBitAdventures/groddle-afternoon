@@ -38,7 +38,7 @@ import {
   eestiStreetPoint,
   findSmallWorthless,
 } from '../public/js/de-embiggenify.js?v=e4e87b16';
-import { jumpApex, NORMAL_BUFF } from '../public/js/avatar-step.js?v=8415ee96';
+import { jumpApex, NORMAL_BUFF } from '../public/js/avatar-step.js?v=af87f39f';
 import { SOURCE_PHYSICS, triggerHit } from '../public/js/puzzle-triggers.js?v=221b67a9';
 import { barriersScreen, blockBarrierCrossing } from '../public/js/street-model.js?v=a9a05f9d';
 
