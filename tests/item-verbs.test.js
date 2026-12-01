@@ -21,8 +21,8 @@ import {
   homeTrophyCount,
   isTrophyClass,
   itemVerbsFeature,
-} from '../public/js/features/item-verbs-feature.js?v=666dca5b';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=3733c44c';
+} from '../public/js/features/item-verbs-feature.js?v=4d1296b1';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9bde0141';
 import {
   applyAchievementProgress,
   createAchievementState,
@@ -31,7 +31,7 @@ import {
   resetAchievementCounter,
   seedAchievementNearCompletion,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=0cd89a60';
+} from '../public/js/achievements.js?v=f3067828';
 import { applyBuff, buffPhysics, createBuffState, getBuffItemInfo, tickBuffs } from '../public/js/buffs.js?v=9c496b41';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
 

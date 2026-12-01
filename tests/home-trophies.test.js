@@ -34,13 +34,13 @@ import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=f
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=0f1a92ea';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=932c8bcf';
-import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=666dca5b';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=3733c44c';
+import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=4d1296b1';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9bde0141';
 import { planStreetTrophies } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { planEggTrophy } from '../public/js/seasons.js?v=005baff1';
 import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=fae79ebb';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=0cd89a60';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=f3067828';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GS = join(here, '../../glitch-GameServerJS');

@@ -2801,9 +2801,44 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4667,
+  "commits": 4676,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "Badges not yet started are listed under Not started"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Restoring the same cultivated item counts as Glitch did, once across both yards"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "The project phase badges show the phases helped with"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Major Player counts time played"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Pennypincher, Moneybags and Lovable Skinflint come when currants reach them"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Tinkertool repairs count toward the Tinkering Ops and Kitchen Division badges"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Mining counts toward the Mined for ore badges"
+   },
    {
     "date": "2026-12-01",
     "kind": "fix",
@@ -2883,14 +2918,9 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "The home street signpost's Quarter arm never points to an apartment"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "new",
-    "text": "Make an item a street project asks for, straight from its window"
    }
   ]
  },
- "tests": 1699,
+ "tests": 1700,
  "generatedAt": "2026-12-01"
 }
