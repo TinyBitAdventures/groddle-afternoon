@@ -127,7 +127,7 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { createSheetLoader } from '../sprite-sheets.js?v=11623da5';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=a8f17c77';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=67745ff0';
 import { payAltarBonus } from './machine-rooms-feature.js?v=d00f564b';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
@@ -226,6 +226,12 @@ function createSession(engine, client) {
   let retryAt = 0;
   /** #404: what was drawn when the street was cleared, for a rebuild in place (same key) to draw again at once. */
   let kept = null;
+  /**
+   * #846: online, the owner's machines in every place of their home as the site last listed them (its
+   * homes/<me>/machines answers every place to the owner), for a whole-home picture's floors nobody
+   * stands on: `machines` above holds only the place drawn now. { at, rows } or null.
+   */
+  let shotRows = null;
   let tickAt = 0;
   let loop = null;
   let loopKey = '';
@@ -540,6 +546,8 @@ function createSession(engine, client) {
         const m = normalizeMachine(raw, offset);
         if (m && m.place === at.place) machines.set(m.id, m);
       }
+      // #846: my own home's answer lists every place in it; kept for a whole-home picture.
+      if (at.kind === 'own') keepShotRows(answer);
       const g = at.kind === 'room'
         ? roomGeometry(at.place)
         : at.kind === 'visit'
@@ -555,6 +563,39 @@ function createSession(engine, client) {
     } finally {
       loading = '';
     }
+  }
+
+  /** #846: the site's list of my machines (every place in my home) kept for a whole-home picture. */
+  function keepShotRows(answer) {
+    const offset = Date.now() - (Number(answer?.now) || Date.now());
+    const rows = [];
+    for (const raw of Array.isArray(answer?.machines) ? answer.machines : []) {
+      const m = normalizeMachine(raw, offset);
+      if (m) rows.push(m);
+    }
+    shotRows = { at: Date.now(), rows };
+  }
+
+  /**
+   * #846: before a whole-home picture (js/home-shot-render.js renderHomeLocation), my machines on
+   * every floor read afresh from the site. Glitch drew everything in the location (TSFrontController.as
+   * saveHomeImg, getSnapshot); online they are the site's, not the save's. Solo: nothing to fetch.
+   */
+  async function prepareShot() {
+    if (!mp) return;
+    try {
+      keepShotRows(await site.machines(me()));
+    } catch (err) {
+      // The picture is drawn with what was last listed.
+      console.warn('[home-machines]', err?.message || err);
+    }
+  }
+
+  /** #846: the machines standing in `place` of my home, for a whole-home picture (solo: the save's). */
+  function shotMachines(place) {
+    if (!mp) return slice.machines.filter((m) => m.place === place);
+    if (home?.kind === 'own' && home.place === place) return [...machines.values()];
+    return (shotRows?.rows || []).filter((m) => m.place === place);
   }
 
   function enterSolo(at) {
@@ -1599,6 +1640,8 @@ function createSession(engine, client) {
       return { x: r.left + g.x / k, y: r.top + g.y / k, k: 1 / k };
     },
     get slice() { return slice; },
+    prepareShot,
+    shotMachines,
     /** A save loaded again (restore): its slice, and the home drawn again from it. */
     reload(next) {
       slice = next;
@@ -1777,15 +1820,21 @@ export const homeMachinesFeature = {
    * drawn into a whole-house picture's `layer` with the room's left end at `x0`. Returns how many.
    */
   drawHomeShotMachines(place, layer, x0, engine) {
-    const s = session ? session.slice : savedSlice ? normalizeSlice(savedSlice) : null;
-    if (!s || !layer || !engine?.PIXI) return 0;
-    let n = 0;
-    for (const m of s.machines) {
-      if (m.place !== place) continue;
-      layer.addChild(homeShotMachineSprite(engine.PIXI, m, x0));
-      n += 1;
-    }
-    return n;
+    if (!layer || !engine?.PIXI) return 0;
+    // #846: online the session's list (the site's), never the solo store.
+    const rows = session ? session.shotMachines(place) : savedSlice ? normalizeSlice(savedSlice).machines.filter((m) => m.place === place) : [];
+    for (const m of rows) layer.addChild(homeShotMachineSprite(engine.PIXI, m, x0));
+    return rows.length;
+  },
+
+  /**
+   * #846: asked (engine.collect) before a whole-home picture is drawn: online, a promise that my
+   * machines on every floor have been read from the site. Solo answers nothing.
+   */
+  homeShotPrepare(engine) {
+    if (engine?.mode !== 'multiplayer') return [];
+    const s = ensure(engine);
+    return s ? [s.prepareShot()] : [];
   },
 
   /**

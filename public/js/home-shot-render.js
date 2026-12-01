@@ -160,9 +160,27 @@ export async function renderHomeShot(engine, source, opts = {}) {
   return { canvas: out, w: size.w, h: size.h, scale, kind: source.kind, floors: plan.bands.length, placeW: width, placeH: plan.h };
 }
 
+/**
+ * #846: what a picture of floors nobody stands on needs fetched first (each feature's answer to
+ * homeShotPrepare: online, home-machines-feature reads the owner's machines on every floor from the
+ * site), waited for at most `timeoutMs`. Glitch drew everything in the location (saveHomeImg).
+ */
+export async function prepareHomeShot(engine, source, timeoutMs = HOME_SHOT_WAIT_MS) {
+  if (!source || source.kind === 'street' || typeof engine?.collect !== 'function') return;
+  const pending = engine.collect('homeShotPrepare', engine, source).filter((p) => p && typeof p.then === 'function');
+  if (!pending.length) return;
+  let timer = null;
+  try {
+    await Promise.race([Promise.allSettled(pending), new Promise((r) => { timer = setTimeout(r, timeoutMs); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** The whole home location where the player stands (or `opts.kind`), drawn (renderHomeShot); null when there is none. */
 export async function renderHomeLocation(engine, opts = {}) {
   const source = engine?.query?.('homeShotSource', engine, opts.kind || null);
   if (!source) return null;
+  await prepareHomeShot(engine, source, Number.isFinite(opts.timeoutMs) ? opts.timeoutMs : HOME_SHOT_WAIT_MS);
   return renderHomeShot(engine, source, opts);
 }
