@@ -166,9 +166,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=524a8d62';
-import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=8a59296d';
-import { grantFurnishings } from '../old-house-storage.js?v=19f7c2d4';
+} from '../home-decor.js?v=ad2e3bd2';
+import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=b679063b';
+import { grantFurnishings } from '../old-house-storage.js?v=5b43312e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f7725d29';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=ca29622c';
@@ -247,7 +247,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=91a20f77';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { fadeInNewNear } from '../poof-fade.js?v=cb8f2d0e';
-import { projectApi } from './street-jobs-feature.js?v=3b5c3992';
+import { projectApi } from './street-jobs-feature.js?v=61a57eeb';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=c0b56a98';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -303,7 +303,7 @@ import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=c7b6e822';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=e1520611';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -335,7 +335,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=1f6f067d';
+} from '../home-floors.js?v=0ee67ac9';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -344,7 +344,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=79ad0b9a';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6bae520c';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6cfee795';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=4a6309d6';
@@ -10941,6 +10941,10 @@ export const homesFeature = {
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
       .map((row) => normalizeHomeDecorState({ ...row, wallSegments: TOWER_GEO.wallSegments, layout: 'tower', starterKit: true }));
+    // #876 (Austin 2026-12-01: "Move them all to storage once, like Glitch"; furniture_migrate_trophies):
+    // trophies a save holds in the pack count go to furniture storage, count for count, on every load.
+    const moved = moveTrophiesToStorage(engine?.inv, houseDecor.storage);
+    engine?.setData?.('trophiesMoved', Object.values(moved).reduce((a, n) => a + n, 0));
   },
 
   /** renderHomeScene: the scene for 'interior' or 'street'. */
@@ -11166,14 +11170,35 @@ export const homesFeature = {
     return placedTrophies([houseDecor, ...(floors.upper || [])]);
   },
 
-  /** How many of a class the home holds, in furniture storage and standing anywhere in it. */
+  /**
+   * How many of a class the home holds, in furniture storage and standing anywhere in it; a trophy
+   * on show in a trophy case too (#876: the guards missed those, js/home-trophies.js trophyHoldings).
+   */
   homeFurnitureHeld(classTsid) {
     const cls = String(classTsid || '');
+    const rooms = [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : [])];
+    if (isTrophyDecor(cls)) {
+      const h = trophyHoldings({ storage: houseDecor.storage, rooms })[cls];
+      return h ? h.stored + h.standing + h.onCase : 0;
+    }
     let n = Math.max(0, Math.floor(Number(houseDecor.storage?.[cls]) || 0));
-    for (const room of [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : [])]) {
+    for (const room of rooms) {
       for (const row of Array.isArray(room?.placed) ? room.placed : []) if (row?.classTsid === cls) n += 1;
     }
     return n;
+  },
+
+  /**
+   * js/home-trophies.js giveTrophy (#876): a trophy given goes into furniture storage (the Private
+   * Trophy Storage the case opens, the Furniture tab), never the pack, as in Glitch (bag.js 98-104).
+   */
+  homeStoreTrophy(classTsid, n = 1) {
+    const cls = String(classTsid || '');
+    const count = Math.floor(Number(n));
+    if (!isTrophyDecor(cls) || !(count > 0)) return null;
+    houseDecor.storage ||= {};
+    houseDecor.storage[cls] = Math.max(0, Math.floor(Number(houseDecor.storage[cls]) || 0)) + count;
+    return true;
   },
 
   ledgerTakeBack(want, engine) {

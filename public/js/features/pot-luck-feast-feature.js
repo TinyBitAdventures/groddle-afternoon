@@ -29,6 +29,7 @@
  */
 
 import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
+import { giveTrophy } from '../home-trophies.js?v=b679063b';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=7137aa16';
 import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=7868507f';
@@ -504,8 +505,8 @@ function completeQuest(engine) {
     engine.pc.xp = (engine.pc.xp || 0) + r.xp;
     engine.pc.imagination = (engine.pc.imagination || 0) + r.xp;
   }
-  // The keepsake waits with the furniture, as a trophy does (home-trophies.js).
-  addItem(engine.inv, KEEPSAKE, 1);
+  // The keepsake waits with the furniture, as a trophy does: into furniture storage (home-trophies.js giveTrophy, #876).
+  giveTrophy(engine, KEEPSAKE, 1);
   engine.playSound?.('QUEST_COMPLETE', { volume: 0.6 });
   engine.scriptedDialogue?.({ title: QUEST.title, kicker: 'Quest complete', beats: [{ text: QUEST.completion, response: 'OK' }] });
   engine.achievement?.(QUEST_COUNTER, 1);

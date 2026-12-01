@@ -16,6 +16,7 @@
  * (CC0), logical size at 1x (textures.js reads @3x from the file name).
  */
 import { COLLECTION_TROPHIES } from './collection-trophies.js?v=e45565a7';
+import { addItem } from './inventory.js?v=3be7988a';
 
 const SIZES = Object.freeze({
   trophy_bubble: [47, 50],
@@ -108,4 +109,85 @@ export const TROPHY_WHERE_TEXT = 'It waits with your furniture, not in your pack
 /** The line for a trophy given: `lead` ("You got the Gem Trophy!") and where it went. */
 export function trophyGotText(lead) {
   return `${String(lead || '').trim()} ${TROPHY_WHERE_TEXT}`;
+}
+
+const whole = (n) => {
+  const v = Math.floor(Number(n));
+  return Number.isFinite(v) && v > 0 ? v : 0;
+};
+
+/**
+ * R5 (#876, #854): the one answer to "which trophies do I own, and where". Per trophy class: in
+ * furniture storage (`stored`, the Private Trophy Storage a trophy case opens), in the pack
+ * (`packed`: a save from before the move, or a game with no home to keep them), standing in a room
+ * (`standing`) and on show in a trophy case (`onCase`, the case row's `trophies` slots). The case's
+ * list, the Decorate tray's Furniture tab and the "never a second trophy" guards all count from here.
+ * @param {{ storage?: object, rooms?: object[], inv?: object }} where the shared furniture storage, every room's decor state, the pack
+ * @returns {Record<string, { stored: number, packed: number, standing: number, onCase: number, total: number }>}
+ */
+export function trophyHoldings({ storage = null, rooms = [], inv = null } = {}) {
+  const out = {};
+  const row = (cls) => (out[cls] ||= { stored: 0, packed: 0, standing: 0, onCase: 0, total: 0 });
+  const add = (cls, key, n) => {
+    if (!isTrophyDecor(cls) || !(n > 0)) return;
+    const r = row(cls);
+    r[key] += n;
+    r.total += n;
+  };
+  for (const [cls, n] of Object.entries(storage || {})) add(cls, 'stored', whole(n));
+  for (const [cls, n] of Object.entries(inv || {})) add(cls, 'packed', whole(n));
+  for (const decor of Array.isArray(rooms) ? rooms : []) {
+    for (const p of Array.isArray(decor?.placed) ? decor.placed : []) {
+      add(p?.classTsid, 'standing', 1);
+      for (const t of Array.isArray(p?.trophies) ? p.trophies : []) add(t, 'onCase', 1);
+    }
+  }
+  return out;
+}
+
+/**
+ * How many of `cls` the player has anywhere (the guards: a save holding the trophy with no record
+ * of giving it gets no second, as trophies_add_hidden "If we have one already, pretend it worked",
+ * players/inc_trophies.js 52-57): the pack, and the home's answer (features/homes-feature.js
+ * homeFurnitureHeld: storage, rooms and trophy cases, from trophyHoldings).
+ */
+export function trophyOwned(engine, cls) {
+  return whole(engine?.inv?.[cls]) + (Number(engine?.query?.('homeFurnitureHeld', cls)) || 0);
+}
+
+/**
+ * Gives a trophy (#876, Austin 2026-12-01: "Move them all to storage once, like Glitch"): it goes
+ * into furniture storage, where the trophy case and the Furniture tab find it, as Glitch's bag.js
+ * 98-104 sent every trophy to the hidden Private Trophy Storage (trophies_add_hidden) and
+ * furniture_migrate_trophies (players/inc_furniture.js 176-198) into the furniture bag. The home
+ * feature answers `homeStoreTrophy`; a game without one keeps it in the pack count (no slot), from
+ * where moveTrophiesToStorage takes it on the next load. Returns where it went.
+ */
+export function giveTrophy(engine, cls, n = 1) {
+  const count = whole(n);
+  if (!count || !engine) return null;
+  if (engine.query?.('homeStoreTrophy', cls, count) === true) return 'storage';
+  if (engine.inv) addItem(engine.inv, cls, count);
+  return 'pack';
+}
+
+/**
+ * The one-time move (#876; furniture_migrate_trophies): every trophy held in the pack count goes to
+ * furniture storage, count for count. Idempotent (a pack with no trophies moves nothing), so it runs
+ * on every load. Whole trophies are no ledger item (the site's data/economy.json lists none, so
+ * LedgerMath::holdings counts them neither in the pack nor in storage): the move is no gain or loss
+ * online. Mutates both; returns class -> count moved.
+ */
+export function moveTrophiesToStorage(inv, storage) {
+  const moved = {};
+  if (!inv || !storage) return moved;
+  for (const cls of Object.keys(inv)) {
+    if (!isTrophyDecor(cls)) continue;
+    const n = whole(inv[cls]);
+    if (!n) continue;
+    inv[cls] = 0;
+    storage[cls] = whole(storage[cls]) + n;
+    moved[cls] = n;
+  }
+  return moved;
 }

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=8a59296d';
+import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=b679063b';
 import {
   createHomeDecorState,
   displayDeposit,
@@ -26,19 +26,19 @@ import {
   renderOrder,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=524a8d62';
-import { cabinetRefusal } from '../public/js/home-storage.js?v=c7b6e822';
-import { canSellClass } from '../public/js/home-street-mp.js?v=6ef3c771';
+} from '../public/js/home-decor.js?v=ad2e3bd2';
+import { cabinetRefusal } from '../public/js/home-storage.js?v=e1520611';
+import { canSellClass } from '../public/js/home-street-mp.js?v=6c69e4b5';
 import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=3205fe83';
 import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=f7725d29';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=242f5118';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=932c8bcf';
-import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=3d153d8b';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=95c8ad74';
+import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=0e5cd125';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=76ec4f3d';
 import { planStreetTrophies } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { planEggTrophy } from '../public/js/seasons.js?v=7868507f';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=fae79ebb';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=6a9777de';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=ae427c3a';
 

@@ -144,7 +144,7 @@ import { playOverlay } from '../overlays.js?v=fe6d7a0b';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
-import { trophyGotText } from '../home-trophies.js?v=8a59296d';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=b679063b';
 
 export const SEASONS_FEATURE_ID = 'seasons';
 const LANTERN_GROUP = 'seasons:lantern';
@@ -1119,14 +1119,14 @@ function tickEggs(engine, now = Date.now()) {
   eggsOwned = new Set(owned);
   for (const cls of fresh) engine.achievement?.(`in_inventory:${cls}`, 1);
   const plan = planEggTrophy(state, engine.unlockedAchievements, (cls) => countItem(engine.inv, cls));
-  if (plan && countItem(engine.inv, plan.trophy) + (Number(engine.query?.('homeFurnitureHeld', plan.trophy)) || 0) > 0) {
-    // Guard (report 99): one trophy a class. Held in the pack or at home with no record of giving it: recorded, no second.
+  if (plan && trophyOwned(engine, plan.trophy) > 0) {
+    // Guard (report 99): one trophy a class. Held in the pack or at home (a trophy case too, #876) with no record of giving it: recorded, no second.
     state.trophyGiven = true;
     engine.save?.();
   } else if (plan) {
     state.trophyGiven = true;
     for (const cls of plan.take) removeItem(engine.inv, cls, 1);
-    addItem(engine.inv, plan.trophy, 1);
+    giveTrophy(engine, plan.trophy, 1);
     eggsOwned = new Set(EGG_CLASSES.filter((cls) => countItem(engine.inv, cls) > 0));
     const trophy = ITEM_CATALOG[plan.trophy]?.label || 'Egg Hunter Trophy';
     say(engine, trophyGotText(plan.take.length === EGG_CLASSES.length ? `You got the ${trophy}, in exchange for your five chocolate eggs.` : `You got the ${trophy}.`));

@@ -106,7 +106,7 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('carved and lit pumpkins go down by Place; a plain one drops', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=e9f2c879');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=d4f61b5e');
     for (const cls of ['pumpkin_carved_1', 'pumpkin_carved_5', 'pumpkin_lit_1', 'pumpkin_lit_5']) {
       assert.equal(seasonsFeature.packDropBlockReason(cls), 'Use Place to set the pumpkin down.', cls);
     }
@@ -114,7 +114,7 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('Note Pole: Place is its way down (note_pole.js canDrop {ok: 0})', async () => {
-    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=20278ea3');
+    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=7f005bd9');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note_pole'), 'Use Place to set the Note Pole down.');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note'), null);
   });

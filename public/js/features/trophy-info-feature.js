@@ -11,9 +11,9 @@
  * home-storage-feature does for cabinets, so a click gives its menu.
  */
 import { ITEM_INFO_TEXT } from '../item-info.js?v=6ad3dc56';
-import { TROPHY_DECOR, badgeOfTrophy, isTrophyDecor } from '../home-trophies.js?v=8a59296d';
-import { furnitureSize } from '../home-decor.js?v=524a8d62';
-import { homesFeature } from './homes-feature.js?v=95c8ad74';
+import { TROPHY_DECOR, badgeOfTrophy, isTrophyDecor } from '../home-trophies.js?v=b679063b';
+import { furnitureSize } from '../home-decor.js?v=ad2e3bd2';
+import { homesFeature } from './homes-feature.js?v=76ec4f3d';
 
 export const TROPHY_INFO_ID = 'trophy-info';
 export const CLASS_TROPHY = 'home_trophy';

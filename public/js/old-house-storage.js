@@ -48,7 +48,7 @@
  */
 
 import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=93264939';
-import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=8a59296d';
+import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=b679063b';
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=9b699005';
 import { wholeStack } from './whole-stack.js?v=80481d6f';
 
@@ -121,12 +121,15 @@ export function caseHasTrophies(row) {
   return isTrophyCaseClass(row?.classTsid) && normalizeCaseTrophies(row.classTsid, row.trophies).some(Boolean);
 }
 
-/** The Private Trophy Storage: the trophies in furniture storage, [{ classTsid, count, label }] by name. */
+/**
+ * The Private Trophy Storage: the trophies in furniture storage, [{ classTsid, count, label }] by name
+ * (js/home-trophies.js trophyHoldings `stored`). Every trophy given goes there (giveTrophy) and a
+ * save's pack-held ones are moved there on load (moveTrophiesToStorage, #876).
+ */
 export function privateTrophies(decor) {
-  const storage = decor?.storage || {};
-  return Object.keys(storage)
-    .filter((c) => caseTakes(c) && Number(storage[c]) > 0)
-    .map((c) => ({ classTsid: c, count: Math.floor(Number(storage[c])), label: TROPHY_DECOR[c]?.label || c }))
+  return Object.entries(trophyHoldings({ storage: decor?.storage }))
+    .filter(([, h]) => h.stored > 0)
+    .map(([c, h]) => ({ classTsid: c, count: h.stored, label: TROPHY_DECOR[c]?.label || c }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 

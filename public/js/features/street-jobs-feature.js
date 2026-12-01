@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { listRecipesProducing } from '../making.js?v=7137aa16';
 import { GIANTS } from '../shrines.js?v=8d161b0a';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=6d1dba3e';
+import { teleportationFeature } from './teleportation-feature.js?v=c27ecce3';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -168,7 +168,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d13046ef';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=2def2ea9';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=5efb38c6';
-import { trophyGotText } from '../home-trophies.js?v=8a59296d';
+import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=b679063b';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=c1cf482c';
 import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=10433957';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=4b65f7ac';
@@ -1066,7 +1066,9 @@ function grantItems(engine, items) {
       const meta = catalog.items[it.classTsid];
       ensureItem(it.classTsid, { label: meta.label, desc: meta.desc, baseCost: meta.baseCost, stackMax: meta.stackMax });
     }
-    addItem(engine.inv, it.classTsid, it.count);
+    // A whole trophy goes to furniture storage (#876); pieces are pack items.
+    if (isTrophyDecor(it.classTsid)) giveTrophy(engine, it.classTsid, it.count);
+    else addItem(engine.inv, it.classTsid, it.count);
     // collection_street_creator_* count in_inventory pieces.
     if (/^trophy_street_creator_/.test(it.classTsid)) engine.achievement(`in_inventory:${it.classTsid}`, 1);
   }
@@ -1082,9 +1084,9 @@ function grantFinishedTrophies(engine) {
   const plans = planStreetTrophies(state, engine.unlockedAchievements, (cls) => countItem(engine.inv, cls));
   for (const plan of plans) {
     state.trophiesGranted.push(plan.family);
-    // Guard (report 99): one trophy a class. A save holding it, in the pack or at home, with no record of
-    // giving it is only recorded: it keeps its pieces and gets no second.
-    if (countItem(engine.inv, plan.trophy) + (Number(engine.query?.('homeFurnitureHeld', plan.trophy)) || 0) > 0) continue;
+    // Guard (report 99): one trophy a class. A save holding it, in the pack or at home (storage, a room,
+    // a trophy case: trophyOwned, #876), with no record of giving it is only recorded: it keeps its pieces and gets no second.
+    if (trophyOwned(engine, plan.trophy) > 0) continue;
     for (const cls of plan.take) removeItem(engine.inv, cls, 1);
     grantItems(engine, [{ classTsid: plan.trophy, count: 1 }]);
     const name = itemLabel(plan.trophy);

@@ -46,7 +46,7 @@
  * - Glitch furniture never rotated; it faces left or right (`facing_right`).
  */
 
-import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=8a59296d';
+import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=b679063b';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d30ab1ee';
 import {
   FURNITURE_CATALOG,
@@ -56,8 +56,8 @@ import {
 } from './homes-catalog.js?v=9b699005';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=c7b6e822';
-import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=19f7c2d4';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=e1520611';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=5b43312e';
 import { stackMaxOf } from './pack-slots.js?v=242f5118';
 import { canBeTraded } from './tradeable.js?v=d0a29cb4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=baeb41a2';
@@ -697,10 +697,13 @@ export function grantStarterKit(state) {
  */
 export function listPlaceable(state, inv = {}) {
   const out = [];
+  // Trophies count from the one place that answers "which trophies do I own" (js/home-trophies.js, #876).
+  const trophies = trophyHoldings({ storage: state.storage, inv });
   for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), HOUSE_RADIO_DECOR]) {
     const styles = storedStyles(state, def.classTsid);
-    const stored = Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);
-    const packed = Math.max(0, Math.floor(finite(inv?.[def.classTsid], 0)));
+    const trophy = isTrophyDecor(def.classTsid) ? trophies[def.classTsid] || { stored: 0, packed: 0 } : null;
+    const stored = trophy ? trophy.stored : Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);
+    const packed = trophy ? trophy.packed : Math.max(0, Math.floor(finite(inv?.[def.classTsid], 0)));
     styles.forEach((row, style) => {
       const upgradeId = cleanUpgradeId(def.classTsid, row.upgradeId);
       const label = upgradeRow(def.classTsid, upgradeId)?.name || def.label;

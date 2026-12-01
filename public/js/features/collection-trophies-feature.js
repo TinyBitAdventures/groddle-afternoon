@@ -10,7 +10,7 @@
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
 import { getAchievementCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { trophyGotText } from '../home-trophies.js?v=8a59296d';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=b679063b';
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, collectionClasses, heldChanges, planCollectionTrophies } from '../collection-trophies.js?v=e45565a7';
 
 const CHECK_MS = 1000;
@@ -46,12 +46,12 @@ function countHeld(engine, catalog) {
 }
 
 function settleTrophies(engine) {
-  // A trophy standing in the house or back in furniture storage has left the pack: it still counts as had.
-  const plans = planCollectionTrophies(given, engine.unlockedAchievements, (cls) => countItem(engine.inv, cls) + (Number(engine.query?.('homeFurnitureHeld', cls)) || 0));
+  // A trophy in furniture storage, standing in the house or on show in a case still counts as had (trophyOwned, #876).
+  const plans = planCollectionTrophies(given, engine.unlockedAchievements, (cls) => trophyOwned(engine, cls));
   for (const plan of plans) {
     given.push(plan.badge);
     if (!plan.give) continue;
-    addItem(engine.inv, plan.trophy, 1);
+    giveTrophy(engine, plan.trophy, 1);
     engine.pushActivity?.(trophyGotText(`You got the ${COLLECTION_TROPHIES[plan.badge].label}!`));
   }
   if (plans.length) {
