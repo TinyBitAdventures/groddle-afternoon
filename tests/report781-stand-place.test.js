@@ -24,10 +24,10 @@ import { execFileSync } from 'node:child_process';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
 import { createQuestState } from '../public/js/quests.js?v=054956be';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=5e819c41';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=18d8f59e';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=4d11ee42';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=67745ff0';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=d180c399';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=a13b713d';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a2183939';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=8efa5f98';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=913c7aec';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
