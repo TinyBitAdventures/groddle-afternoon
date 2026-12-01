@@ -72,8 +72,7 @@
           "id": "G660",
           "text": "The Winter Walk's motes no longer come back when you leave the walk, and they pay Glitch's amounts.",
           "report": 220,
-          "state": "fixed",
-          "version": "v0.34.0"
+          "state": "fixed"
         },
         {
           "id": "G638",
