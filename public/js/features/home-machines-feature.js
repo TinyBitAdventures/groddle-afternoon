@@ -111,7 +111,7 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=3db212a4';
+} from '../home-machines.js?v=6c8bbcfa';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=4726ccbb';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ce0c43b3';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=de5953f9';
@@ -120,14 +120,14 @@ import { receiveToolCopy, takeToolCopy } from '../tools.js?v=e147c237';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=2f827f34';
 import { RECIPE_CATALOG } from '../making.js?v=90d4bb40';
 import { getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=7617e23d';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=259ad435';
 import { lookOf, poseOf } from './realtime-feature.js?v=891beae5';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=f3384c21';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=515a9f5b';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { createSheetLoader } from '../sprite-sheets.js?v=11623da5';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=4fb3471c';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=8aafe0ea';
 import { payAltarBonus } from './machine-rooms-feature.js?v=6aadec27';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';

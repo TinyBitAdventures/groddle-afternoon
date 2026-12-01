@@ -2801,9 +2801,24 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4550,
+  "commits": 4557,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The 2011 cabinets stand down against the wall like the 2012 Cabinet, no longer floating"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The 2011 cabinets and trophy cases stand by the feet measured from their SWFs"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "fix",
+    "text": "The Large Cabinet stands down on the floor like the other cabinets"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2888,29 +2903,9 @@
     "date": "2026-11-30",
     "kind": "new",
     "text": "A player may hold one Quarter lot and one apartment at once"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The Rube walks, jumps and drops across floors to reach you"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "The Calendar has an Ur's calendar tab to browse Ur's year"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "Your apartment door also offers Go to your home street"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "The Skills panel and Upgrades name the badges an upgrade card waits on"
    }
   ]
  },
- "tests": 1680,
+ "tests": 1682,
  "generatedAt": "2026-11-30"
 }

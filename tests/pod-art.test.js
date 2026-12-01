@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=2121e6e8';
-import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=4fb3471c';
-import { homeNodes } from '../public/js/yard-stock-mp.js?v=721a547f';
+import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=9b699005';
+import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=8aafe0ea';
+import { homeNodes } from '../public/js/yard-stock-mp.js?v=a86e19d9';
 import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=3bf73e1d';
 import { stageFoot, swfStage } from '../tools/swf-stage.mjs';
 

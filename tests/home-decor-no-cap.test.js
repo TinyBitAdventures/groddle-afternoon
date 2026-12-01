@@ -12,11 +12,11 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=2121e6e8';
-import { createHomeDecorState, interiorWidth, normalizeHomeDecorState, placeFurniture, renderOrder } from '../public/js/home-decor.js?v=eaace33d';
-import { createFloorsState } from '../public/js/home-floors.js?v=3ba006fd';
-import { normalizeOwnerStacks } from '../public/js/neighbours-mp.js?v=f3384c21';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=4fb3471c';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
+import { createHomeDecorState, interiorWidth, normalizeHomeDecorState, placeFurniture, renderOrder } from '../public/js/home-decor.js?v=21ea0c83';
+import { createFloorsState } from '../public/js/home-floors.js?v=525f762d';
+import { normalizeOwnerStacks } from '../public/js/neighbours-mp.js?v=515a9f5b';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=8aafe0ea';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

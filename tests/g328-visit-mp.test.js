@@ -24,10 +24,10 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../public/js/yard-stock-mp.js?v=721a547f';
-import { normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=18311866';
-import { nodeKeyMap, rockItems } from '../public/js/features/homes-feature.js?v=4fb3471c';
-import { homeStreetFor, readVisitScene, sharedHomeStreet, visitSceneTsid } from '../public/js/neighbours-mp.js?v=f3384c21';
+} from '../public/js/yard-stock-mp.js?v=a86e19d9';
+import { normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=d2359b9c';
+import { nodeKeyMap, rockItems } from '../public/js/features/homes-feature.js?v=8aafe0ea';
+import { homeStreetFor, readVisitScene, sharedHomeStreet, visitSceneTsid } from '../public/js/neighbours-mp.js?v=515a9f5b';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c62f17fb';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
