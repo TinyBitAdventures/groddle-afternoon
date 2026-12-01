@@ -2801,9 +2801,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4614,
+  "commits": 4618,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Make an item a street project asks for, straight from its window"
+   },
    {
     "date": "2026-12-01",
     "kind": "fix",
@@ -2868,19 +2873,9 @@
     "date": "2026-11-30",
     "kind": "new",
     "text": "Each region map lists its special places"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "improve",
-    "text": "The Map fills an upright phone's screen, zoomed in on where you are"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The 2011 cabinets stand down against the wall like the 2012 Cabinet, no longer floating"
    }
   ]
  },
- "tests": 1692,
+ "tests": 1693,
  "generatedAt": "2026-12-01"
 }
