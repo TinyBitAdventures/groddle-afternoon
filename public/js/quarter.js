@@ -890,11 +890,12 @@ export function lotArrival(street, lot) {
 /**
  * The home street's quarter arm (ours, Austin 2026-11-27): for the owner's lot ({ street, lot },
  * normalizeHeld), its words ("1105 Marylpole Mount Quarter" or "1105 Mien Evoke Quarter", the
- * quarter the lot is in: generate_pol_label) and where it leads.
+ * quarter the lot is in: generate_pol_label) and where it leads. A Quarter lot only, never an
+ * apartment (Austin 2026-12-01, #854: "they aren't close to each other"; the Map hops between them).
  */
 export function homeArm(held) {
   const h = normalizeHeld(held);
-  if (!h) return null;
+  if (!h || isApartmentStreet(h.street)) return null;
   return { label: lotName(h.lot, h.street), tsid: h.street, lot: h.lot };
 }
 

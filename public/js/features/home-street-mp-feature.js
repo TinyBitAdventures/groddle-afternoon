@@ -68,8 +68,8 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=fbda2f8a';
 import { textureFromUrl } from '../textures.js?v=645f0344';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=0e382fb7';
-import { addQuarterArm } from './quarter-feature.js?v=73273201';
-import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=b37ec5e2';
+import { addQuarterArm } from './quarter-feature.js?v=eca02cc2';
+import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=dca1de4c';
 import { openNotePicker, openNoteView } from '../note-view.js?v=c512b345';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=515a9f5b';
 import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=8fa76ad5';
@@ -401,7 +401,7 @@ function createSession(engine, client) {
    * Mount Quarter", generate_pol_label), Tiny Speck's arm as every other. The friends' five arms
    * hang below as before (locations/home.js addNeighbor). Its number comes after the friends'.
    * Taking it goes to that block, standing at the lot (quarter-feature quarterGo), for the owner
-   * and a visitor alike. Null when there is no lot.
+   * and a visitor alike. Null when there is no Quarter lot (an apartment never gets one, #854).
    */
   function drawQuarterArm(PIXI, box, holder, held, key, ownerName) {
     const arm = addQuarterArm(PIXI, box, holder, held, { key, verbId: 'sign_quarter' });

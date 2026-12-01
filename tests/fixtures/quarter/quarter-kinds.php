@@ -142,8 +142,14 @@ try {
     $g2 = new Request(Method::Get, '/groddle/v1/quarter/GDOBRNDMU2V2Q34', [], [], [], '', true, 'groddle.test');
     $b2 = json_decode((new Quarter($seams(951, $g2)))->block($g2, 'GDOBRNDMU2V2Q34')->body, true);
     $out['blockMine'] = ['lotBlock' => $b['mine'], 'aptFloor' => $b2['mine'], 'held' => $b['held']];
+    // The home street's signpost arm (HomeStreet `quarter`): the Quarter lot only, never an apartment (Austin 2026-12-01, #854).
     $out['homeStreetArm'] = Quarter::held($db, 951);
+    $out['armOnlyLot'] = Quarter::held($db, 952);
     $out['armOnlyApartment'] = Quarter::held($db, 956);
+    // The apartment-only player's block answer still counts their apartment (the game's one-of-each check).
+    $g3 = new Request(Method::Get, '/groddle/v1/quarter/GQRMM1100BLOCK1', [], [], [], '', true, 'groddle.test');
+    $b3 = json_decode((new Quarter($seams(956, $g3)))->block($g3, 'GQRMM1100BLOCK1')->body, true);
+    $out['blockOnlyApartment'] = ['mine' => $b3['mine'], 'held' => $b3['held']];
     // Giving up one keeps the other: by the street the server names, by kind, and refused unnamed.
     $out['unnamed'] = $post(Quarter::RELEASE, ['op' => $op('c1'), 'id' => 955]);
     $out['releaseApartment'] = $post(Quarter::RELEASE, ['op' => $op('c2'), 'id' => 951, 'street' => 'GDOBRNDMU2V2Q34', 'lot' => 210]);

@@ -6211,7 +6211,7 @@
     }
    ],
    "why": "Glitch's 2012 home streets replaced the quarters (locations/home.js: five neighbour arms, no house elsewhere), so no home street ever pointed at a quarter house. Ours: when the street's owner holds a Quarter lot, Tiny Speck's signpost arm on the post's top row pointing right, opposite Back to Ur, with the lot's name ('1105 Marylpole Mount Quarter', generate_pol_label); it takes the owner or a visitor to that block, standing at the lot. The five friends' arms stay as they were; its number key comes after theirs. Online on the friends' signpost; solo for your own lot, beside Back to Ur.",
-   "ruling": "Austin 2026-11-27: add a signpost arm from a player's home street to their quarter lot, keep all five friends' arms",
+   "ruling": "Austin 2026-11-27: add a signpost arm from a player's home street to their quarter lot, keep all five friends' arms; 2026-12-01 (#854): never an apartment on it, a player with only an apartment gets no arm (the Map hops between home, house and apartment)",
    "rows": [
     "G1186"
    ]

@@ -50,7 +50,7 @@ const { normalizePlayerSave } = await import('../public/js/player-save.js?v=7464
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
 const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=21ea0c83');
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=259ad435');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=73273201');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=eca02cc2');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=8fa76ad5');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=e3d5a38c');
 const { createGarden } = await import('../public/js/garden.js?v=b392a86e');
@@ -488,10 +488,11 @@ describe('online: the site keeps the four holders\' apartments and houses (Quart
     assert.equal(r.migrated.option, '1');
   });
 
-  it('the block route says it is theirs, paid 0; the home street\'s arm still leads to it', () => {
+  it('the block route says it is theirs, paid 0; the home street\'s Quarter lot sign never names it (#854)', () => {
     assert.deepEqual(r.block.mine, { street: GT2, lot: LOT, paid: 0 });
     assert.equal(r.block.owner, 956);
-    assert.deepEqual(r.homeStreetArm, { street: GT2, lot: LOT });
+    // Austin 2026-12-01: "I don't think the apartment should ever be listed on a quarter lot sign".
+    assert.equal(r.homeStreetArm, null);
   });
 
   it('the ledger counts the same furniture in the save before and after the apartment visit', () => {

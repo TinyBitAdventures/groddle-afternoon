@@ -34,13 +34,13 @@ import {
   normalizeLots,
   quarterInfo,
   quarterStreet,
-} from '../public/js/quarter.js?v=b37ec5e2';
+} from '../public/js/quarter.js?v=dca1de4c';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=8d831cfc';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=0e382fb7';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=73273201';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=eca02cc2';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -289,7 +289,10 @@ describe('the site: one lot across blocks and the owner\'s lot (src/Quarter.php,
     // With what the owner paid (2026-11-30: heldRow, told only to that player; held, without it, to
     // visitors), one of each kind: `mine` the block's kind, `held` both.
     assert.match(q, /'mine' => \$held\[self::kindOf\(\$json\)\], 'held' => \$held/);
-    assert.match(q, /self::heldRow\(\$db, \$id, self::KIND_LOT\) \?\? self::heldRow\(\$db, \$id, self::KIND_APARTMENT\)/, 'the home street\'s arm: the Quarter lot, else the apartment');
+    // The home street's arm: the Quarter lot only, never an apartment (Austin 2026-12-01, #854).
+    const held = q.slice(q.indexOf('public static function held('), q.indexOf('public static function heldRow('));
+    assert.match(held, /\$row = self::heldRow\(\$db, \$id, self::KIND_LOT\);/);
+    assert.doesNotMatch(held, /KIND_APARTMENT/, 'the home street\'s arm: the Quarter lot only');
     assert.match(q, /public static function held\(Db \$db, int \$id\): \?array/);
     assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::held\(\$db, \$owner\),/);
   });

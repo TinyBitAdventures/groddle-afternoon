@@ -35,8 +35,8 @@ import {
   quarterTextFor,
   refusalText,
   sellBack,
-} from '../public/js/quarter.js?v=b37ec5e2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=73273201';
+} from '../public/js/quarter.js?v=dca1de4c';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=eca02cc2';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -545,12 +545,17 @@ describe('the site keeps one of each, and moves live\'s table to it (Quarter::mi
     assert.equal(r.purse955, 16000);
   });
 
-  it('the block route: `mine` the block\'s kind, `held` both; the home street\'s arm the Quarter lot, else the apartment', () => {
+  it('the block route: `mine` the block\'s kind, `held` both; the home street\'s arm the Quarter lot only, never an apartment (#854)', () => {
     assert.deepEqual(r.blockMine.lotBlock, { street: 'GQRMM1100BLOCK1', lot: 1105, paid: 0 });
     assert.deepEqual(r.blockMine.aptFloor, { street: 'GDOBRNDMU2V2Q34', lot: 210, paid: 1500 });
     assert.deepEqual(Object.keys(r.blockMine.held), ['lot', 'apartment']);
     assert.deepEqual(r.homeStreetArm, { street: 'GQRMM1100BLOCK1', lot: 1105 });
-    assert.deepEqual(r.armOnlyApartment, { street: 'GDOBRNDMU2V2Q34', lot: 240 });
+    assert.deepEqual(r.armOnlyLot, { street: 'GQRMM1100BLOCK1', lot: 1135 });
+    // Austin 2026-12-01 (#854): "the apartment should never be listed on a quarter lot sign".
+    assert.equal(r.armOnlyApartment, null, 'an apartment alone: no arm');
+    // The one-of-each checks still see the apartment (block's `held`, not Quarter::held).
+    assert.equal(r.blockOnlyApartment.mine, null, 'no lot on a lot block');
+    assert.deepEqual(r.blockOnlyApartment.held, { lot: null, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, paid: 0 } });
   });
 
   it('giving up one keeps the other: by the street the server names, by kind; two held and neither named is refused', () => {
