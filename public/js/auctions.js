@@ -52,6 +52,9 @@ export const AUCTION_TEXT = Object.freeze({
   ended: 'Ended',
   findMore: 'Find more like this',
   findMoreSub: (name) => `All auctions for ${name}`,
+  // #881: the picture opens the item's Get Info (GetInfoDialog.as; the button's words, ITEM_INFO_TEXT.infoTip).
+  infoTip: 'Get information.',
+  infoLabel: (name) => `Get information on ${name}`,
   cancelVerb: 'Cancel auction',
   cancelSub: 'The listing fee is not refunded',
   cancelConfirm: (stack) => `Cancel your auction of ${stack}? It comes back to you by mail, and the listing fee is not refunded.`,

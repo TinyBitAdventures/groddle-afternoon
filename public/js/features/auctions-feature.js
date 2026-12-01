@@ -82,7 +82,7 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=dc8bd85c';
+} from '../auctions.js?v=57741e8f';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=451dfb18';
 
@@ -100,6 +100,10 @@ const STYLE = `
 .auc-win .sw-row.auc-row.is-mine { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .auc-icon { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border); }
 .auc-icon img { width: 34px; height: 34px; object-fit: contain; }
+.auc-win button.auc-icon { padding: 0; border: 0; cursor: pointer; font: inherit; color: inherit; }
+.auc-win button.auc-icon:hover, .auc-win button.auc-icon:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); outline: none; }
+.auc-info-i { position: absolute; left: -5px; top: -5px; width: 17px; height: 17px; border-radius: var(--radius-pill); background: var(--accent); color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); font-style: normal; line-height: 17px; text-align: center; }
+:root.touch-phone .auc-win button.auc-icon::after { content: ''; position: absolute; inset: -4px; }
 .auc-icon b { position: absolute; right: -5px; bottom: -4px; min-width: 18px; height: 17px; box-sizing: border-box; padding: 0 5px; border-radius: var(--radius-pill); background: var(--text); color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 17px; text-align: center; }
 .auc-price { text-align: right; white-space: nowrap; }
 .auc-price strong { display: block; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--text); }
@@ -490,15 +494,29 @@ function createSession(engine) {
     if (open && tab === 'browse') renderBrowse();
   }
 
+  /** #881: an item's Get Info window (game.js openItemInfo), over the Auctions window. */
+  function openInfo(c) {
+    engine.setData?.('auctionsInfo', c);
+    engine.openItemInfo?.(c);
+  }
+
   /** One listing: the item's picture with its count, its name, the seller · when · ends line, the price, then Buy (or your own listing's ... menu). */
   function listingRow(a, { actions = true, why = '' } = {}) {
-    const ic = el('span', { class: 'auc-icon' });
+    // A Teleportation Script goes by its street, here as everywhere (teleportation_script.js getLabel 254-260).
+    const script = copyTagKind(a.c) === 'script' ? scriptFromTag(a.t) : null;
+    const name = script ? scriptLabel(script) : label(a.c, a.n);
+    // #881: the picture is the item's Get Info button (its "i" in the corner), as glitch.com's
+    // list linked each picture to the auction's page with the item's description.
+    const ic = el('button', { type: 'button', class: 'auc-icon auc-info', 'data-auction-info': a.c, title: T.infoTip, 'aria-label': T.infoLabel(name) });
     const img = el('img', { src: iconFor(a.c), alt: '' });
     img.addEventListener('error', () => { img.style.visibility = 'hidden'; }, { once: true });
     ic.append(img);
     if (a.n > 1) ic.append(el('b', {}, String(a.n)));
-    // A Teleportation Script goes by its street, here as everywhere (teleportation_script.js getLabel 254-260).
-    const script = copyTagKind(a.c) === 'script' ? scriptFromTag(a.t) : null;
+    ic.append(el('i', { class: 'auc-info-i', 'aria-hidden': 'true' }, 'i'));
+    ic.addEventListener('click', (e) => {
+      e?.stopPropagation?.();
+      openInfo(a.c);
+    });
     const meta = [];
     if (a.mine) meta.push('Your auction');
     else {
@@ -514,7 +532,6 @@ function createSession(engine) {
     }
     if (a.r != null && TOOL_CONDITION_CATALOG[a.c] && !TOOL_CONDITION_CATALOG[a.c].noMeter) meta.push(` · ${a.r} uses left`);
     if (why) meta.push(` · ${why}`);
-    const name = script ? scriptLabel(script) : label(a.c, a.n);
     const acts = [];
     if (actions && a.status === 'active') {
       if (a.mine) {

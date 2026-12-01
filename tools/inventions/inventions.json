@@ -8918,6 +8918,26 @@
    ],
    "why": "Glitch's unpack scattered around the box and kept each spot 150 px in from the ends (bag_moving_box.js unpack 220-239, upgrades_fix_location). In a room narrower than the spread the spread now shrinks to the floor, and a spot behind a front-drawn piece moves to its nearer visible side, so unpacked things are easy to find.",
    "rows": []
+  },
+  {
+   "id": "auction-picture-get-info",
+   "title": "An auction's picture opens the item's Get Info window",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/auctions-feature.js",
+     "symbol": "listingRow (auc-info, data-auction-info), openInfo"
+    },
+    {
+     "file": "public/js/auctions.js",
+     "symbol": "AUCTION_TEXT.infoTip, infoLabel"
+    }
+   ],
+   "why": "glitch.com's auction list linked each item's picture and name to the auction's own page, which showed the item's picture and its description (research/wayback/raw/auctions/pages). Ours: in the game's Auctions window the picture on every listing (All auctions, Your auctions) is a button, marked with an \"i\", that opens the game's Get Info window for the item, the same card the pack's Info button opens.",
+   "ruling": "Austin 2026-12-01 (#881): approved, an item info button on the picture or elsewhere on each auction",
+   "noCompare": "A button on a list row; the web page it stands in for was never a picture to compare.",
+   "rows": []
   }
  ]
 }
