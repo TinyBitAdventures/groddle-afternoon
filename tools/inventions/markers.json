@@ -41,10 +41,16 @@
     "glitch-had-none: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's sort): a sorted bag carries its": "ours-bag-sort-badge",
     "glitch-had-none: // draws no pins (Glitch had none), so its cards have no Pin button, no menu row": "ours-game-js-questsheet",
     "guess: // without turning the hidden-object beat into guesswork.": "not-an-invention",
+    "invented: * #833 follow-up (ours, inventions project-ask-make): Make opened on a recipe from": "project-ask-make",
+    "invented: * #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
+    "invented: * #833 follow-up (ours, inventions project-ask-make): where a recipe opened from": "project-ask-make",
     "invented: * G1009 (ours, inventions feast-day-piles): whether `classTsid` could be": "feast-day-piles",
     "no-source: // G258: jumping costs no energy (no source; players/player.js onPeriodicEnergyLoss is the": "jump-no-energy",
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
+    "ours: * #833 follow-up (ours, inventions project-ask-make): Make opened on a": "project-ask-make",
+    "ours: * #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
+    "ours: * #833 follow-up (ours, inventions project-ask-make): where a recipe": "project-ask-make",
     "ours: * #842 (Austin 2026-11-30, ours): a region map's short list of special places": "map-places",
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
@@ -732,8 +738,12 @@
     "remake-own: snapFileName) and Close (openDownload). A remake addition": "camera-solo-download"
   },
   "public/js/features/street-jobs-feature.js": {
+    "invented: * #833 follow-up (ours, inventions project-ask-make): an item ask's Make: this": "project-ask-make",
+    "invented: // #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
     "no-source: a gem ask still open (the remake's own line; no source).": "gem-hints",
+    "ours: * #833 follow-up (ours, inventions project-ask-make): an item ask's": "project-ask-make",
     "ours: * Ours (Austin 2026-11-19, after #520): online, a": "street-spirit-rest-countdown",
+    "ours: // #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",
     "ours: the sign, in the world's nameplate lettering (ours:": "group-hall-owned",
@@ -1044,6 +1054,10 @@
     "ours: G570: the subjects of the game's own letters (ours; plain and short).": "ours-mailbox",
     "ours: reader. The game's own letters carry a subject (ours:": "ours-mailbox",
     "remake-own: const body = filterText(cleanText(text)); // the remake's own word filter": "word-filter"
+  },
+  "public/js/make-ingredients.js": {
+    "invented: * #833 follow-up (ours, inventions project-ask-make): a recipe opened from a street": "project-ask-make",
+    "ours: * #833 follow-up (ours, inventions project-ask-make): a recipe opened": "project-ask-make"
   },
   "public/js/make-tools.js": {
     "ours: * groups are ours. They follow what the tools make, close to the": "make-window",

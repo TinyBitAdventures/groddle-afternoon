@@ -23,7 +23,7 @@ import {
   makingForLine,
   pickIngredientRecipe,
   pluralName,
-} from '../public/js/make-ingredients.js?v=fb01e9e8';
+} from '../public/js/make-ingredients.js?v=48feaf89';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
@@ -110,11 +110,12 @@ describe('#833 the Make window (game.js)', () => {
   it('Back and Backspace go to the recipe it was made for, the pill naming it', () => {
     const nav = game.slice(game.indexOf('function makeNavBack('), game.indexOf('function makeGridKey('));
     assert.match(nav, /if \(makeSelected && makeStack\.length\) \{\s*makeBackToParent\(event\);/);
-    assert.match(game, /const to = parent \? parent\.name : makeSelected && inTool/);
+    // A recipe opened from a street project's ask names the project (project-make-833.test.js).
+    assert.match(game, /const to = parent \? parent\.name : project \|\| \(makeSelected && inTool/);
   });
 
   it('the pane says "Making X for Y"; the finished pane offers only "Back to making ..."', () => {
-    assert.match(game, /const forLine = makeStack\.length \? makingForLine\(recipeOutputPlural\(key\), recipeOutputPlural\(makeStack\[makeStack\.length - 1\]\.key\)\) : '';/);
+    assert.match(game, /const forLine = makeStack\.length \? makingForLine\(recipeOutputPlural\(key\), recipeOutputPlural\(makeStack\[makeStack\.length - 1\]\.key\)\) : makeReturn \? makingForLine\(recipeOutputPlural\(key\), makeReturn\.label\) : '';/);
     assert.match(game, /<p class="make-for" data-make-for>/);
     const result = game.slice(game.indexOf('function showMakeResult('), game.indexOf('function makeBlockedLine('));
     assert.match(result, /data-mr-parent>\$\{escapeHtml\(backToMakingLabel\(recipeOutputPlural\(parentKey\)\)\)\}/);
@@ -122,7 +123,8 @@ describe('#833 the Make window (game.js)', () => {
   });
 
   it('a recipe opened any other way starts a new stack', () => {
-    const resets = game.match(/makeStack = \[\];/g) || [];
+    // resetMakeStack(): the stack and a street project's way back (project-make-833.test.js).
+    const resets = game.match(/resetMakeStack\(\);/g) || [];
     assert.ok(resets.length >= 7, `${resets.length} resets`);
   });
 });

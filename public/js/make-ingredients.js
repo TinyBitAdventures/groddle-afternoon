@@ -76,6 +76,12 @@ export const makingForLine = (childPlural, parentPlural) => `Making ${childPlura
 /** MakingDialog 380-388: the finished pane's Done when it was made for another recipe. */
 export const backToMakingLabel = (parentPlural) => `Back to making ${parentPlural}`;
 
+/**
+ * #833 follow-up (ours, inventions project-ask-make): a recipe opened from a street project's ask leads
+ * back to that project: the finished pane's button and the Back pill's words.
+ */
+export const backToLabel = (label) => `Back to ${label}`;
+
 /** MakingComponentUI getHasString: "You have 4", "You only have 1!", "You don't have any!". */
 export function haveLine(have, need) {
   const n = Math.max(0, Math.floor(Number(have)) || 0);
