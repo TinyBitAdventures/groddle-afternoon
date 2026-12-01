@@ -22,17 +22,17 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
-import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=515a9f5b';
-import { FEATURES } from '../public/js/features/index.js?v=7086e2b6';
+import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=83f9a115';
+import { FEATURES } from '../public/js/features/index.js?v=4131a641';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=632ee085';
-import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=1cf47d84';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=cce26c22';
+import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=d86dd5cf';
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=dc74ba84';
 import { sceneTsid as puzzleSceneTsid } from '../public/js/puzzle-scenes.js?v=5c9798c3';
 import { SCENE_TSIDS as NEWXP_SCENES } from '../public/js/newxp.js?v=7f32e92c';
 import { raceSceneTsid, RACES } from '../public/js/races.js?v=ab22a079';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=02c8e121';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=c80466a2';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF } from '../public/js/purple-journey.js?v=5e078ed8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

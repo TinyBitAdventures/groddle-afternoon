@@ -27,7 +27,7 @@ import { packTreeVerbsFeature, runPackTreeVerb } from '../public/js/features/pac
 import { getVerbsFor } from '../public/content.js?v=dc2b26d4';
 import { plotVerbs } from '../public/js/patches.js?v=d2a50c0d';
 import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=e147c237';
-import { FEATURES } from '../public/js/features/index.js?v=7086e2b6';
+import { FEATURES } from '../public/js/features/index.js?v=4131a641';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

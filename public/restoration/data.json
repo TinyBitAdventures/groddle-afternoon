@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4645,
+  "commits": 4651,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2838,6 +2838,16 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Make more turns back on after eating, with the Make window open"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Jump off the apartment balcony onto the tower's street"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Name plates on owned apartment doors"
    },
    {
     "date": "2026-12-01",
@@ -2886,6 +2896,6 @@
    }
   ]
  },
- "tests": 1697,
+ "tests": 1699,
  "generatedAt": "2026-12-01"
 }
