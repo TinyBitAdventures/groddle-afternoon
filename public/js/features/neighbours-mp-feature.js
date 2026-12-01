@@ -116,12 +116,12 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=259ad
 import { getPlot, tickGarden } from '../garden.js?v=b392a86e';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=ae8f3500';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=8fa76ad5';
+import { butlerApi } from './butler-feature.js?v=ac06b591';
+import { homesFeature, registerApartmentRailing, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=689c2f03';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=0c8200a4';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=1ed9109b';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=268b79cf';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
 import {
@@ -189,9 +189,9 @@ import {
   INSIDE_APARTMENT,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=515a9f5b';
+} from '../neighbours-mp.js?v=83f9a115';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f36ec79b';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=805f6320';
 import { takeDragged } from '../drag-stack.js?v=011370f7';
 import { worldPoint } from './world-drop-feature.js?v=6f481062';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';
@@ -589,6 +589,8 @@ function createSession(engine, client) {
     } else if (room === 'apartment') {
       // The owner's apartment (js/apartment.js): its door back to the hall the visit came from.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_APT_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: APARTMENT_ROOM_TEXT.doorLabel, subtitle: APARTMENT_ROOM_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
+      // #854: its balcony's railing: a visitor may jump off too, and leaves the apartment (features/balcony-jump-feature.js).
+      if (spots.railing) t.railing = registerApartmentRailing(engine, spots.railing, { owner: visit.owner, hall: visit.returnTo?.tsid || '' });
     } else {
       // Only the ground floor has the front door (homes_get_floor_config); every floor its Doors between floors (R5).
       if (spots.door) t.front = engine.register({ classId: CLASS_FRONT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Front Door', subtitle: `Back to ${homeStreetName(visit.name)}`, sprite: spots.door, state: { owner: visit.owner } });
@@ -1337,14 +1339,18 @@ function createSession(engine, client) {
     return (s[t] || s[t.replace(/^G/, 'L')] || s[t.replace(/^L/, 'G')])?.label || 'the world';
   }
 
-  async function goBack() {
-    const back = visit?.returnTo;
+  /**
+   * The visit ends: back where it came from, or (#854, a jump off an apartment's balcony) to `to`
+   * ({ tsid, x, y }). True once there.
+   */
+  async function goBack(to = null) {
+    const back = to?.tsid ? to : visit?.returnTo;
     visit = null;
     knocking = 0;
     dropButler();
     publish();
-    if (back?.tsid) await engine.enter(back.tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
-    else await engine.enter(STREET_INDEX.default, { bypassFeatureGates: true });
+    if (back?.tsid) return engine.enter(back.tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
+    return engine.enter(STREET_INDEX.default, { bypassFeatureGates: true });
   }
 
   /**
@@ -2030,6 +2036,8 @@ function createSession(engine, client) {
       return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0, 'apartment'), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? APARTMENT_ROOM_TEXT.visitTip(name) : v.tooltip }));
     },
     goBack,
+    /** #854: the hall the apartment visited now was entered from (its tsid), else null. */
+    apartmentHall: () => (visit?.room === 'apartment' && readVisitScene(engine.streetTsid) ? visit.returnTo?.tsid || null : null),
     goInside,
     goOutside,
     knock,
@@ -2474,6 +2482,18 @@ export const neighboursMpFeature = {
     if (!session || engine?.mode !== 'multiplayer') return null;
     session.visitApartment(id, { name: String(name || ''), through: String(door || '') });
     return true;
+  },
+
+  /** #854 (features/balcony-jump-feature.js): on a visit to someone's apartment, the hall it was entered from. */
+  apartmentHallHere(engine) {
+    if (!session || engine?.mode !== 'multiplayer') return null;
+    return session.apartmentHall();
+  },
+
+  /** #854: the visit ends with a jump off the balcony, landing at `to` ({ tsid, x, y }); resolves true once there. */
+  apartmentVisitLeave(to, engine) {
+    if (!session || engine?.mode !== 'multiplayer' || !session.apartmentHall()) return null;
+    return session.goBack(to);
   },
 
   /** features/quarter-feature.js: a visitor's verbs at someone's apartment door, or null outside multiplayer. */

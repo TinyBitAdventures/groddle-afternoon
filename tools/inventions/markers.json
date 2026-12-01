@@ -183,6 +183,10 @@
     "ours: * - Pack tightly (the default, ours, inventions bag-packing-setting; Austin": "bag-packing-setting",
     "ours: on another swaps with it (pack-slot-swap, ours).": "pack-slot-swap"
   },
+  "public/js/balcony-jump.js": {
+    "invented: off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): on": "apartment-balcony-jump",
+    "ours: * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): on": "apartment-balcony-jump"
+  },
   "public/js/barnacle-walls.js": {
     "glitch-had-none: * Glitch never mirrored a barnacle (itemstacks are not": "barnacle-facing-out",
     "remake-own: are not flipped); facing outward is the remake's polish.": "barnacle-facing-out"
@@ -437,6 +441,10 @@
     "remake-own: * full pack still takes one (the remake's own: the source refused a full": "pack-full-bag-arrival",
     "remake-own: * moveStack, the remake's own: Austin 2026-11-28, pack-slot-swap). In a full": "pack-slot-swap"
   },
+  "public/js/features/balcony-jump-feature.js": {
+    "invented: off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "ours: * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump"
+  },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
   },
@@ -563,7 +571,8 @@
   },
   "public/js/features/index.js": {
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
-    "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower"
+    "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
+    "ours: of an apartment, onto its tower's street (ours).": "apartment-balcony-jump"
   },
   "public/js/features/interrogation-room-feature.js": {
     "ours: * past the booth; ours stops short of it (EDGE_ALPHA) so a visitor": "ours-interrogation-room"
