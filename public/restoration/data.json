@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4624,
+  "commits": 4627,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "Off the balcony is a secret now: jump onto its ledge, walk off and fall"
+   },
    {
     "date": "2026-12-01",
     "kind": "new",
@@ -2858,16 +2863,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "Items the Auction House never takes no longer say \"not counted yet\""
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "A Groddle Street Spirit eases from its turn into the next glide instead of jerking upright"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "A Groddle Street Spirit no longer snaps upright and sideways at the end of its turn"
    }
   ]
  },
