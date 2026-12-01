@@ -2801,7 +2801,7 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4604,
+  "commits": 4606,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2893,11 +2893,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "On the apartment balcony a tree in the front bed stands in front of the garden behind it"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Door Drinks show their uses left in the pack, and a first door says how to link it"
    }
   ]
  },
