@@ -457,6 +457,7 @@ import {
   getAchievementProgress,
   achievementConditionText,
   currantsAchievementUpdates,
+  syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
 } from './js/achievements.js?v=f3067828';
@@ -15948,6 +15949,8 @@ const engine = {
   achievement(counter, amount = 1, detail = undefined) {
     announceAchievementUpdates(applyAchievementProgress(achieveState, counter, amount, pc, detail));
   },
+  /** #860: labels a group_count counter already holds in another store (street-jobs phases): shown, never granted. */
+  achievementGroup: (group, labels) => syncAchievementGroup(achieveState, group, labels),
   /** achievements_set(group, label, 0): the counter starts over; set to n = reset, then achievement(counter, n). */
   resetAchievementCounter: (counter) => resetAchievementCounter(achieveState, counter),
   /** Re-draw a street tree after its maturity changed (Fertilidust); patch trees redraw themselves. */

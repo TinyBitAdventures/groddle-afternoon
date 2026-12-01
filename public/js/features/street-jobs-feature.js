@@ -1116,10 +1116,24 @@ function tickTrophyPieces(engine, now) {
   grantFinishedTrophies(engine);
 }
 
+/**
+ * A phase helped with (record / markContributed): #860, the job_contributions badges (Interested
+ * Party to Deeply Concerned Citizen) show the phases counted in state.phasesContributed, and
+ * one reached is granted (achievements/*.js group_count on job_contributions).
+ */
+function creditPhase(engine, res) {
+  showPhaseCount(engine);
+  if (!res?.newPhase) return;
+  for (const badge of contributionBadgesReached(res.distinctPhases)) engine.grantAchievement(badge);
+}
+
+/** The distinct phases helped with, onto the badges' rows (progress only). */
+function showPhaseCount(engine) {
+  engine?.achievementGroup?.('job_contributions', state.phasesContributed || []);
+}
+
 function afterContribution(engine, res) {
-  if (res.newPhase) {
-    for (const badge of contributionBadgesReached(res.distinctPhases)) engine.grantAchievement(badge);
-  }
+  creditPhase(engine, res);
   if (res.phaseReady) finishPhase(engine, res.jobId || panelJobId);
 }
 
@@ -1617,7 +1631,7 @@ function tickWork(engine, now) {
   if (res.wear?.msg) engine.pushActivity(res.wear.msg);
   engine.updateHud();
   drawPlate(engine);
-  if (res.newPhase) for (const badge of contributionBadgesReached(res.distinctPhases)) engine.grantAchievement(badge);
+  creditPhase(engine, res);
   if (res.phaseReady) {
     stopWork(engine, '', res.left);
     finishPhase(engine, jobId);
@@ -2532,7 +2546,7 @@ function createMp(engine, client) {
     } else {
       // quest.js 1434: a restoration (type 5) adds no job_contributions.
       const rec = countsForBadges(jobDef(catalog, jobId)) ? markContributed(state, jobId, String(msg.cls || '')) : { newPhase: false };
-      if (rec.newPhase) for (const badge of contributionBadgesReached(rec.distinctPhases)) engine.grantAchievement(badge);
+      creditPhase(engine, rec);
       engine.pushActivity(c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
     }
     if (c) engine.playSound('ITEM_GIVE', { volume: 0.55 });
@@ -2739,7 +2753,7 @@ function mpWorked(engine, msg) {
   workFloat(engine, `+1 ${req.verbPast}`);
   if (wear?.msg) engine.pushActivity(wear.msg);
   const rec = countsForBadges(jobDef(catalog, work.jobId)) ? markContributed(state, work.jobId, work.cls) : { newPhase: false };
-  if (rec.newPhase) for (const badge of contributionBadgesReached(rec.distinctPhases)) engine.grantAchievement(badge);
+  creditPhase(engine, rec);
   engine.updateHud();
   drawPlate(engine);
   // The row may not have counted this unit yet (report 111), so a finished step is passed over by id.
@@ -3644,6 +3658,9 @@ export const streetJobsFeature = {
     generation += 1;
     const mine = generation;
     arrivalOwed = 0;
+    // #860: the phases a save already holds show on the job_contributions badges (every street
+    // entry: cheap, and a save loaded mid-session is shown too).
+    showPhaseCount(engine);
     // B1: the upgrade this street was built with (null: unknown when enterStreet asked, before the
     // catalog or the world). A street another feature's ecology built is left to that feature.
     standing = street && builtWith.has(street) ? { tsid: street.tsid, upgrade: builtWith.get(street) } : null;

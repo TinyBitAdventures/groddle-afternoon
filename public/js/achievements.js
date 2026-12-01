@@ -221,6 +221,30 @@ export function currantsAchievementUpdates(state, currants, before = null, pc = 
   return updates;
 }
 
+/**
+ * The labels a group_count counter already holds somewhere else in the save (street-jobs
+ * phasesContributed for job_contributions, #860): record them and show the count on every
+ * group_count badge of the group. Progress only: a badge still unlocks on the counter's next
+ * increment (applyAchievementProgress), as Glitch checked on an increment.
+ */
+export function syncAchievementGroup(state, group, labels = []) {
+  let n = 0;
+  for (const label of labels || []) n = noteGroupLabel(state, group, String(label || '')) || n;
+  n = groupLabelCount(state, group);
+  if (!n) return 0;
+  for (const [id, def] of Object.entries(getAchievementCatalog())) {
+    if (state.unlocked.includes(id)) continue;
+    const conds = (def.conditions || []).filter((c) => c.type === 'group_count' && c.group === group);
+    if (!conds.length) continue;
+    if (!state.progress[id]) state.progress[id] = { progress: {} };
+    for (const c of conds) {
+      const cur = state.progress[id].progress[c.name] || 0;
+      state.progress[id].progress[c.name] = Math.min(c.num, Math.max(cur, n));
+    }
+  }
+  return n;
+}
+
 /** One condition's row in the Achievements window: "<what>: <current> / <target>". */
 export function achievementConditionText(condition = {}, catalogLabel = '') {
   const cur = Math.max(0, Number(condition.current) || 0);
