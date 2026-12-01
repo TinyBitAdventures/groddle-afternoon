@@ -54,14 +54,15 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=226d259c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=8fa76ad5';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=689c2f03';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=0e382fb7';
 import { homeStreetLayout } from '../home-cultivation.js?v=259ad435';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=2b71086d';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=1ed9109b';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=268b79cf';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e87b4ad1';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -119,6 +120,10 @@ const REFRESH_GAP_MS = 1500;
 let slice = normalizeQuarterSlice(null);
 /** #807 solo: your lot's look and sign ({ look, showName, name }; online the site keeps them with the lot). */
 let soloLook = normalizeLotLook(null);
+/** #854 solo: your apartment door's plaque ({ showName }; online the site keeps it with the apartment). */
+let soloAptLook = normalizeLotLook(null);
+/** #854 online: the site keeps an apartment's own show_name (its block answer's signKinds names 'apartment'). */
+let aptSignOk = false;
 
 /**
  * #790 (round 2) with #807: a claimed lot stands the lines of the house it draws: its owner's
@@ -232,7 +237,8 @@ function soloLots(engine) {
   const h = slice[kindHere(engine)];
   if (h?.lot && blockOf(h.street) && blockOf(h.street) === blockOf(engine.street?.tsid)) {
     const home = engine.homeContext?.() || {};
-    out.set(h.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(soloLook) });
+    const look = kindHere(engine) === 'apartment' ? { showName: soloAptLook.showName } : soloLook;
+    out.set(h.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(look) });
   }
   return out;
 }
@@ -382,7 +388,11 @@ function apartmentView(engine, at) {
   hit._worldHitW = at.w;
   hit._worldHitH = at.h;
   engine.entityLayer.addChild(hit);
-  const view = { spot: at, row, art: hit, plate: null, target: null };
+  // #854: the owner's name on a plaque on the door (js/apartment-name-plate.js), unless they hide it.
+  const words = apartmentPlateWords(row);
+  const plate = words ? namePlate(PIXI, words, apartmentPlateBox(at, B)) : null;
+  if (plate) engine.entityLayer.addChild(plate);
+  const view = { spot: at, row, art: hit, plate, target: null };
   view.target = engine.register({
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
@@ -393,6 +403,41 @@ function apartmentView(engine, at) {
   });
   views.push(view);
   return view;
+}
+
+/**
+ * #854: an owned apartment door's name plaque (ours, inventions apartment-door-name-plate): a small dark
+ * board with a brass rim where the For Sale plaque hangs, the owner's name on it in the Quarter sign's
+ * lettering, shrunk to fit a long name. `box` from apartmentPlateBox.
+ */
+function namePlate(PIXI, words, box) {
+  const P = NAME_PLATE;
+  const plate = new PIXI.Container();
+  plate.aptNamePlate = true;
+  plate.words = words;
+  plate.eventMode = 'none';
+  const text = new PIXI.Text({ text: words, style: {
+    fontFamily: WORLD_FONT_FAMILY,
+    fontSize: P.fontSize,
+    fontWeight: '700',
+    fill: P.fill,
+    stroke: { color: P.stroke, width: 3 },
+  } });
+  text.resolution = 3;
+  text.anchor.set(0.5, 0.5);
+  text.eventMode = 'none';
+  const room = box.maxW - P.padX * 2;
+  const tw = Number(text.width) || 0;
+  if (tw > room) text.scale.set(room / tw);
+  const w = Math.min(box.maxW, Math.max(box.h * 1.6, Math.min(tw, room) + P.padX * 2));
+  const board = new PIXI.Graphics();
+  board.roundRect(-w / 2, -box.h / 2, w, box.h, 3).fill(P.board).stroke({ color: P.rim, width: 1.5 });
+  plate.addChild(board, text);
+  plate.x = box.x;
+  plate.y = box.y;
+  plate.zIndex = PLATE_Z;
+  plate.boardW = Math.round(w);
+  return plate;
 }
 
 /** QA: the apartment doors as drawn, "<lot>:sale|owned" (canvas data quarterDoors). */
@@ -461,7 +506,11 @@ function draw(engine) {
   for (const spot of street.quarter.lots || []) (apartment ? apartmentView : lotView)(engine, spot);
   setHouseLines(engine, houseLinesNow);
   houseLinesNow = [];
-  if (apartment) engine.setData?.('quarterDoors', doorsKey(engine));
+  if (apartment) {
+    engine.setData?.('quarterDoors', doorsKey(engine));
+    // #854 QA: the plaques as drawn, "<lot>:<words>" (canvas data quarterPlates).
+    engine.setData?.('quarterPlates', views.filter((v) => v.plate).map((v) => `${v.spot.lot}:${v.plate.words}`).join(','));
+  }
   publish(engine);
 }
 
@@ -486,6 +535,8 @@ async function refresh(engine, { force = false } = {}) {
       fetchedAt = Date.now();
       if (mine !== generation || engine.street?.tsid !== tsid) return null;
       lots = withLooks(normalizeLots(answer?.lots, blockLotNumbers(engine.street)), answer?.lots);
+      // #854: a site that keeps an apartment's own show_name says so (src/Quarter.php SIGN_KINDS).
+      aptSignOk = Array.isArray(answer?.signKinds) && answer.signKinds.includes('apartment');
       // The site says what you hold of each kind on any block (src/Quarter.php block `held`; an older
       // site only `mine`, the one home it allowed): one of each.
       if (answer?.held && typeof answer.held === 'object') takeHeld(answer);
@@ -695,6 +746,7 @@ function claim(engine, lot) {
     const kind = homeKind(street);
     slice = { ...slice, [kind]: { street: blockOf(street).tsid, lot, paid: price } };
     if (kind === 'lot') soloLook = normalizeLotLook(null);
+    else soloAptLook = normalizeLotLook(null);
     lots = soloLots(engine);
     engine.save?.();
     draw(engine);
@@ -725,6 +777,7 @@ function release(engine) {
     }
     slice = { ...slice, [kind]: noHolding() };
     if (kind === 'lot') soloLook = normalizeLotLook(null);
+    else soloAptLook = normalizeLotLook(null);
     lots = soloLots(engine);
     apartmentGone(engine, lotName(lot, street), street);
     engine.save?.();
@@ -766,22 +819,29 @@ export function setLotLook(engine, change = {}) {
     tell(engine, QUARTER_TEXT.none);
     return false;
   }
+  // #854: an apartment door's plaque has its owner's name only: shown or hidden, its own (not the lot's).
+  const apartment = kindHere(engine) === 'apartment';
+  if (apartment) change = change.showName !== undefined ? { showName: change.showName } : {};
+  if (apartment && change.showName === undefined) return false;
   const { next, why } = applyLookChange(lots.get(lot), change);
   if (why) {
     tell(engine, why);
     return false;
   }
+  const line = (look) => (apartment ? (look.showName ? APARTMENT_PLATE_TEXT.shown : APARTMENT_PLATE_TEXT.hidden) : lookChangeLine(change, look));
   if (!multiplayer(engine)) {
-    soloLook = normalizeLotLook(next);
+    if (apartment) soloAptLook = normalizeLotLook({ showName: next.showName });
+    else soloLook = normalizeLotLook(next);
     lots = soloLots(engine);
     engine.save?.();
     draw(engine);
-    tell(engine, lookChangeLine(change, next));
+    tell(engine, line(next));
     return true;
   }
   if (!ensureOnline(engine)) return tell(engine, QUARTER_TEXT.off) || false;
+  if (apartment && !aptSignOk) return tell(engine, QUARTER_TEXT.off) || false;
   if (pending) return tell(engine, QUARTER_TEXT.busy) || false;
-  const body = {};
+  const body = apartment ? { kind: 'apartment' } : {};
   for (const k of ['look', 'showName', 'name']) if (change[k] !== undefined) body[k] = next[k];
   pending = 'look';
   const mine = generation;
@@ -793,7 +853,7 @@ export function setLotLook(engine, change = {}) {
       pending = '';
       if (mine === generation) draw(engine);
       online.client.emote?.(QUARTER_LOT_WORD);
-      tell(engine, lookChangeLine(change, saved));
+      tell(engine, line(saved));
       return true;
     } catch (err) {
       pending = '';
@@ -1085,12 +1145,15 @@ export const quarterFeature = {
   /** Solo only: online the lot is the site's (restore leaves the slice empty there). */
   save() {
     const out = quarterSliceSave(slice);
+    // #854: a hidden apartment plaque, kept with the apartment.
+    if (out?.apartment && !soloAptLook.showName) out.apartment = { ...out.apartment, showName: false };
     return out && slice.lot.lot ? { ...out, ...lookSlice(soloLook) } : out;
   },
 
   restore(saved, engine) {
     slice = multiplayer(engine) ? normalizeQuarterSlice(null) : normalizeQuarterSlice(saved);
     soloLook = normalizeLotLook(multiplayer(engine) || !slice.lot.lot ? null : saved);
+    soloAptLook = normalizeLotLook(multiplayer(engine) || !slice.apartment.lot ? null : { showName: saved?.apartment?.showName });
   },
 
   onStreetEnter(street, engine) {
@@ -1183,6 +1246,8 @@ export const quarterFeature = {
         { id: 'quarter_apt_enter', label: APARTMENT_ROOM_TEXT.enterVerb, tooltip: APARTMENT_ROOM_TEXT.enterTip(lotName(lot, engine.street?.tsid)), enabled: true, primary: true, durationMs: 0 },
         // Sell (a paid apartment) or Give up (a free one), behind askSell's confirmation, as a lot's.
         { id: 'quarter_release', label: myPaid(engine) > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(myPaid(engine)), enabled: !pending, durationMs: 0 },
+        // #854: the name plaque on the door, shown or hidden (online once the site keeps it per apartment).
+        ...(!multiplayer(engine) || aptSignOk ? [apartmentPlateVerb(row, { enabled: !pending })] : []),
       ];
     }
     if (apartment) {
@@ -1234,6 +1299,8 @@ export function _quarterState() {
 export function _resetQuarter() {
   slice = normalizeQuarterSlice(null);
   soloLook = normalizeLotLook(null);
+  soloAptLook = normalizeLotLook(null);
+  aptSignOk = false;
   lots = new Map();
   views = [];
   floorFree.clear();

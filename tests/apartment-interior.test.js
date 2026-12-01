@@ -33,15 +33,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=1ed9109b');
+const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=268b79cf');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=b37ec5e2');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=73273201');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8fa76ad5');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=515a9f5b');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=0df6fb96');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=689c2f03');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=83f9a115');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=0c8200a4');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=b66ec82d');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=52b75a33');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=c308420d');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=0807e362');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=b6054e17');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -132,8 +132,8 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     assert.equal(engine.log.toasts.at(-1), '240 Gregarious Towers is yours! You paid 1,500 currants. Its door leads to your apartment.');
     assert.equal(quarterTextFor(GT2).claimed('240 Gregarious Towers'), '240 Gregarious Towers is yours! Its door leads to your apartment.');
     const verbs = quarterFeature.verbsFor(doorOf(engine, 240), engine);
-    // Austin 2026-11-30: Enter your apartment (the default) and Sell (paid; Give up when free) only; going home stays on Home.
-    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', 'Sell this apartment']);
+    // Austin 2026-11-30: Enter your apartment (the default) and Sell (paid; Give up when free), and (#854) the name plaque's Hide; going home stays on Home.
+    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', 'Sell this apartment', 'Hide my name on the door']);
     assert.equal(verbs[0].primary, true);
     assert.ok(!verbs.some((v) => v.id === 'quarter_visit' || v.label === QUARTER_TEXT.homeVerb), 'no home-street trip on an apartment door');
   });
@@ -143,7 +143,7 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     quarterFeature.restore({ street: GT2, lot: 240 }, engine);
     quarterFeature.onStreetEnter(engine.street, engine);
     // One held from before prices (paid nothing): Give up, not Sell.
-    assert.deepEqual(quarterFeature.verbsFor(doorOf(engine, 240), engine).map((v) => v.label), ['Enter your apartment', 'Give up this apartment']);
+    assert.deepEqual(quarterFeature.verbsFor(doorOf(engine, 240), engine).map((v) => v.label), ['Enter your apartment', 'Give up this apartment', 'Hide my name on the door']);
     quarterFeature.runVerb(doorOf(engine, 240), 'quarter_apt_enter', engine);
     await new Promise((r) => setTimeout(r, 0));
     // The trip home goes straight inside (teleportHome remembers the hall as the way back), never 'teleport' (the street).
@@ -350,7 +350,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
   });
 
   it('keeps a let-in proof per place: the apartment\'s never reads as the house\'s', async () => {
-    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=515a9f5b');
+    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=83f9a115');
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const exp = Math.floor(Date.now() / 1000) + 600;
     const apt = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp })}.sig`;

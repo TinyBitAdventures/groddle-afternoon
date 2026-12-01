@@ -36,7 +36,7 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=b557
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { polCardTitle } from '../public/js/screen-fx.js?v=6cd54eb2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=73273201';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0df6fb96';
 import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=fd060b79';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
@@ -293,7 +293,7 @@ describe('claiming an apartment (solo)', () => {
     const mine = target(engine, 240);
     assert.equal(mine.subtitle, 'Owned by Ur');
     // Your apartment's door: Enter first, then Sell (it was paid for), behind askSell's question.
-    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), ['Enter your apartment', 'Sell this apartment']);
+    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), ['Enter your apartment', 'Sell this apartment', 'Hide my name on the door']);
     quarterFeature.runVerb(mine, 'quarter_apt_enter', engine);
     assert.deepEqual(engine.log.home, [['teleport-inside', { door: '240 Gregarious Towers' }]]);
     // A second door is refused: one apartment.

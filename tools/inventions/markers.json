@@ -109,6 +109,11 @@
     "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
+  "public/js/apartment-name-plate.js": {
+    "invented: apartment doors (#854, Austin 2026-12-01; ours, inventions": "apartment-door-name-plate",
+    "ours: * picture), so the plaque is ours. It sits where the For Sale plaque hangs (an": "apartment-door-name-plate",
+    "ours: on apartment doors (#854, Austin 2026-12-01; ours, inventions": "apartment-door-name-plate"
+  },
   "public/js/apartment.js": {
     "guess: * as the render shows them) are guessed.": "apartment-interior",
     "guess: * to the room's floor at its door (guessed: the template's lines are": "apartment-interior",
@@ -657,8 +662,10 @@
     "invented: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's street": "quarter-lot-name-sign",
     "invented: * Our reading (inventions: quarter-house-lines): the quarter templates are": "quarter-house-lines",
     "invented: * Ours (Austin 2026-11-30, inventions apartment-shortcut): \"For apartment owners, can": "apartment-shortcut",
+    "invented: an owned apartment door's name plaque (ours, inventions apartment-door-name-plate): a small": "apartment-door-name-plate",
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): an arm": "home-quarter-arm",
     "ours: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's": "quarter-lot-name-sign",
+    "ours: * #854: an owned apartment door's name plaque (ours, inventions apartment-door-name-plate): a small": "apartment-door-name-plate",
     "ours: * Ours (Austin 2026-11-30, inventions": "apartment-shortcut",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature): to the block of": "home-quarter-arm",
