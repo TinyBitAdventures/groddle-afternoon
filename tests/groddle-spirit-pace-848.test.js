@@ -16,6 +16,8 @@ import {
   SPIRIT_TURN_MS,
   STREET_SPIRIT_ART,
   createPacer,
+  MOVE_BEAT_MS,
+  paceLegMs,
   spiritAnchor,
   spiritAxis,
   paceClock,
@@ -25,8 +27,8 @@ import {
   spiritSheet,
   spiritStateBox,
   stepPacer,
-} from '../public/js/street-spirits.js?v=8c064f4c';
-import { floorRun } from '../public/js/features/street-spirits-feature.js?v=35d0c9b7';
+} from '../public/js/street-spirits.js?v=460ca89e';
+import { floorRun } from '../public/js/features/street-spirits-feature.js?v=a39f6f60';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS/items/street_spirit_groddle.js');
@@ -224,4 +226,53 @@ test('the stop is the turn played once and held, then the flip comes with the ne
   }
   const runs = seen.filter((v, i) => i === 0 || v !== seen[i - 1]);
   assert.deepEqual(runs, ['move:left', 'turn:left', 'move:right']);
+});
+
+/** The clip and facing over a stretch of the clock, collapsed to its runs. */
+function runsOf(p, from, to, opts = {}) {
+  const seen = [];
+  for (let t = from; t < to; t += 50) {
+    const s = stepPacer(p, t, { held: Boolean(opts.held?.(t)) });
+    seen.push(`${s.clip}:${s.dir}`);
+  }
+  return seen.filter((v, i) => i === 0 || v !== seen[i - 1]);
+}
+
+test('arriving at the left end: the turn starts facing the glide that arrives, one flip, with the glide off', () => {
+  assert.deepEqual(runsOf(createPacer({ range: RANGE, speed: SPEED }), MOVE - 500, MOVE + 10000 + 500), ['move:left', 'turn:left', 'move:right']);
+});
+
+test('arriving at the right end (mirrored): the same, mirrored', () => {
+  assert.deepEqual(runsOf(createPacer({ range: RANGE, speed: SPEED }), 2 * MOVE + 10000 - 500, PERIOD + 500), ['move:right', 'turn:right', 'move:left']);
+});
+
+test('after a trade, both directions still arrive into a turn facing the way they came', () => {
+  for (const [from, dir] of [[1000, 'left'], [MOVE + 10000 + 1000, 'right']]) {
+    const p = createPacer({ range: RANGE, speed: SPEED });
+    const runs = runsOf(p, from, from + 30000, { held: (t) => t < from + 1000 });
+    const back = dir === 'left' ? 'right' : 'left';
+    assert.deepEqual(runs.slice(0, 4), [`idle:${dir}`, `move:${dir}`, `turn:${dir}`, `move:${back}`], runs.join(' '));
+  }
+});
+
+test('a leg lasts whole beats of the glide\'s bob, so it arrives on the pose the turn starts from', () => {
+  for (let speed = 50; speed <= 55; speed++) {
+    for (const span of [200, 150, 90]) {
+      const range = { left: 1000 - span, right: 1000 };
+      const leg = paceLegMs(range, speed);
+      assert.equal(leg % MOVE_BEAT_MS, 0, `${speed} px/s ${span} px`);
+      assert.ok(leg >= (span / speed) * 1000 - 1e-6, 'never faster than the source');
+      assert.ok(leg - (span / speed) * 1000 < MOVE_BEAT_MS);
+    }
+  }
+  // The glide clip runs from the leg's start, so on arrival it is on a whole beat.
+  const p = createPacer({ range: RANGE, speed: SPEED });
+  const s = stepPacer(p, 1234);
+  assert.equal(s.clip, 'move');
+  assert.equal(s.clipMs, 1234);
+});
+
+test('the turn\'s held last frame crossfades into the next glide (the art differs: back-side leaves, more lean)', () => {
+  assert.match(feature, /if \(change && s\.paced\) crossfade\(engine, s, now\)/);
+  assert.match(feature, /SPIRIT_CROSSFADE_MS = \d+/);
 });

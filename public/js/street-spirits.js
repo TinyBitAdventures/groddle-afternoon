@@ -603,9 +603,23 @@ export function pacePhase(tsid, periodMs) {
   return periodMs > 0 ? stableHash(`phase:${key}`) % periodMs : 0;
 }
 
+/**
+ * idle_move's sprout, feathers and flower tops bob on a 15-frame beat (0.5 s at 30 fps), and the turn
+ * starts on the beat's first pose (idle_move frame 0). A leg lasts whole beats, rounded up (never
+ * faster than the source's 55 px/s), so the glide arrives on that pose and the turn takes over
+ * without a jump. Glitch cut the glide wherever it arrived.
+ */
+export const MOVE_BEAT_MS = 500;
+
 function paceTimes(range, speed, pace) {
-  const moveMs = Math.max(1, Math.round(((range.right - range.left) / Math.max(1, speed)) * 1000));
+  const raw = ((range.right - range.left) / Math.max(1, speed)) * 1000;
+  const moveMs = Math.max(MOVE_BEAT_MS, Math.ceil(raw / MOVE_BEAT_MS - 1e-9) * MOVE_BEAT_MS);
   return { moveMs, waitMs: pace.waitMs, periodMs: 2 * (moveMs + pace.waitMs) };
+}
+
+/** A leg's length in ms (whole beats). */
+export function paceLegMs(range, speed, pace = GRODDLE_PACE) {
+  return paceTimes(range, speed, pace).moveMs;
 }
 
 /**
@@ -620,12 +634,12 @@ export function paceClock(t, range, speed, { phase = 0, pace = GRODDLE_PACE } = 
   const { moveMs, waitMs, periodMs } = paceTimes(range, speed, pace);
   const u = (((t + phase) % periodMs) + periodMs) % periodMs;
   const span = range.right - range.left;
-  if (u < moveMs) return { moving: true, x: range.right - (span * u) / moveMs, dir: 'left', end: '', stopMs: 0 };
+  if (u < moveMs) return { moving: true, x: range.right - (span * u) / moveMs, dir: 'left', end: '', stopMs: 0, legMs: u };
   if (u < moveMs + waitMs) {
     const stopMs = u - moveMs;
     return { moving: false, x: range.left, dir: 'left', end: 'left', stopMs };
   }
-  if (u < 2 * moveMs + waitMs) return { moving: true, x: range.left + (span * (u - moveMs - waitMs)) / moveMs, dir: 'right', end: '', stopMs: 0 };
+  if (u < 2 * moveMs + waitMs) return { moving: true, x: range.left + (span * (u - moveMs - waitMs)) / moveMs, dir: 'right', end: '', stopMs: 0, legMs: u - moveMs - waitMs };
   const stopMs = u - 2 * moveMs - waitMs;
   return { moving: false, x: range.right, dir: 'right', end: 'right', stopMs };
 }
@@ -678,7 +692,7 @@ export function stepPacer(p, now, { held = false } = {}) {
   }
   if (p.mode === 'walk') {
     const goal = p.heading === 'left' ? p.range.left : p.range.right;
-    const stepPx = (p.speed * dt) / 1000;
+    const stepPx = (((p.range.right - p.range.left) / paceLegMs(p.range, p.speed, p.pace)) * 1000 * dt) / 1000;
     p.dir = p.heading;
     if (Math.abs(goal - p.x) > stepPx) {
       p.x += Math.sign(goal - p.x) * stepPx;
@@ -691,12 +705,12 @@ export function stepPacer(p, now, { held = false } = {}) {
     p.heading = p.heading === 'left' ? 'right' : 'left';
   }
   if (p.mode === 'wait') {
-    if (now < p.until) return { x: p.x, clip: 'turn', dir: p.dir, turnMs: now - p.turnAt };
+    if (now < p.until) return { x: p.x, clip: 'turn', dir: p.dir, turnMs: now - p.turnAt, clipMs: now - p.turnAt };
     p.mode = 'clock';
   }
   const c = paceClock(now, p.range, p.speed, opts);
   p.x = c.x;
   p.dir = c.dir;
-  if (c.moving) return { x: c.x, clip: 'move', dir: c.dir, turnMs: 0 };
-  return { x: c.x, clip: 'turn', dir: c.dir, turnMs: c.stopMs };
+  if (c.moving) return { x: c.x, clip: 'move', dir: c.dir, turnMs: 0, clipMs: c.legMs };
+  return { x: c.x, clip: 'turn', dir: c.dir, turnMs: c.stopMs, clipMs: c.stopMs };
 }

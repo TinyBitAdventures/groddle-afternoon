@@ -89,7 +89,7 @@ import {
   vendorStandInParts,
   zuttoNear,
   zuttoNextClip,
-} from '../street-spirits.js?v=8c064f4c';
+} from '../street-spirits.js?v=460ca89e';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -352,7 +352,8 @@ function setClip(s, clip, startMs = 0) {
   s.sprite.animationSpeed = pixiSpeed(def.fps);
   s.sprite.onComplete = def.once ? () => { s.done = true; } : null;
   // #848: a turn seen part way through (arriving at the street mid-turn) starts where the clock has it.
-  s.sprite.gotoAndPlay(Math.min(frames.length - 1, Math.max(0, Math.floor((startMs / 1000) * def.fps))));
+  const at = Math.max(0, Math.floor((startMs / 1000) * def.fps));
+  s.sprite.gotoAndPlay(def.once ? Math.min(frames.length - 1, at) : at % frames.length);
 }
 
 /** Hide the stand-in body and put the region's spirit in its place, moving the name above it. */
@@ -460,12 +461,60 @@ function tickPace(engine, now) {
     const y = walkSurfaceY(engine.platforms, g.x, g.y, { up: 12, down: 12 });
     if (y != null) g.y = y;
   }
+  // Talk and cry clips are the talk and loneliness code's (onTick); the pace picks the clip otherwise.
+  const paced = !(s.talkUntil || s.clip === 'cry' || lonelyCry(engine));
+  const want = step.clip === 'idle' ? STREET_SPIRIT_VARIANTS.groddle.idle : step.clip;
+  const change = paced && want !== s.clip;
+  // The pose leaving goes on top and fades (its facing as it was), the new clip under it.
+  if (change && s.paced) crossfade(engine, s, now);
   // Polarity switched (LocationItemstackView.as 124): the Groddle art faces left unflipped.
   s.sprite.scale.x = step.dir === 'right' ? -1 : 1;
-  // Talk and cry clips are the talk and loneliness code's (onTick); the pace picks the clip otherwise.
-  if (s.talkUntil || s.clip === 'cry' || lonelyCry(engine)) return;
-  const want = step.clip === 'idle' ? STREET_SPIRIT_VARIANTS.groddle.idle : step.clip;
-  if (want !== s.clip) setClip(s, want, step.turnMs);
+  if (change) setClip(s, want, step.clipMs ?? step.turnMs ?? 0);
+  s.paced = true;
+  tickFade(s, now);
+}
+
+/**
+ * #848: the turn ends leaning further over, its back-side leaves showing, than idle_move's first frame
+ * flipped (Tiny Speck's art: the turn's last frame is not the next glide's first; Glitch cut straight
+ * from one to the other, a visible jerk). Each change of the pace's clip crossfades over
+ * SPIRIT_CROSSFADE_MS instead: the old frame, frozen, fades out over the new clip.
+ */
+export const SPIRIT_CROSSFADE_MS = 280;
+
+function crossfade(engine, s, now) {
+  const old = s.sprite;
+  if (!old?.parent || !old.texture || old.texture === engine.PIXI.Texture.EMPTY) return;
+  dropFade(s);
+  // Beside the spirit's container, not in it: the hover rim traces the container's art parts.
+  const box = old.parent;
+  const layer = box.parent;
+  if (!layer) return;
+  const ghost = new engine.PIXI.Sprite(old.texture);
+  ghost.anchor.set(old.anchor.x, old.anchor.y);
+  ghost.scale.set(old.scale.x * box.scale.x, old.scale.y * box.scale.y);
+  ghost.position.set(box.x + old.x * box.scale.x, box.y + old.y * box.scale.y);
+  ghost.zIndex = box.zIndex;
+  ghost.eventMode = 'none';
+  ghost.label = 'spirit-crossfade';
+  layer.addChildAt(ghost, layer.getChildIndex(box) + 1);
+  s.fade = { sprite: ghost, start: now, box, dx: old.x, dy: old.y };
+}
+
+function tickFade(s, now) {
+  const f = s.fade;
+  if (!f) return;
+  const k = (now - f.start) / SPIRIT_CROSSFADE_MS;
+  if (k >= 1 || f.sprite.destroyed || f.box.destroyed) return dropFade(s);
+  // It keeps to the spirit (the glide has begun under it).
+  f.sprite.position.set(f.box.x + f.dx * f.box.scale.x, f.box.y + f.dy * f.box.scale.y);
+  // Ease out: most of the old pose is gone in the first half.
+  f.sprite.alpha = (1 - k) * (1 - k);
+}
+
+function dropFade(s) {
+  if (s.fade?.sprite && !s.fade.sprite.destroyed) s.fade.sprite.destroy();
+  s.fade = null;
 }
 
 function face(s, player, backwards) {
@@ -691,6 +740,7 @@ export const streetSpiritsFeature = {
   onStreetEnter(street, engine) {
     generation += 1;
     const mine = generation;
+    if (spirit) dropFade(spirit);
     spirit = null;
     if (active) endConversation(engine);
     const target = vendorSpirit(engine);
@@ -722,6 +772,7 @@ export const streetSpiritsFeature = {
 
   onStreetClear(engine) {
     generation += 1;
+    if (spirit) dropFade(spirit);
     spirit = null;
     if (farLook) {
       farLook = false;
