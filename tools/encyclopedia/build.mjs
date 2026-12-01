@@ -38,7 +38,7 @@ import { regionMoreStreets, regionStreetName, streetPage, streetsIndex, streetsW
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
 import { otherWays } from '../catalog/build.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=0cb08940';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=8c064f4c';
 import { subwayPage } from './subway.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
 import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';

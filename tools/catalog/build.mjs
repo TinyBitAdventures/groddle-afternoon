@@ -62,7 +62,7 @@ import { loadUses } from './uses.mjs';
 import { dropBoilerplate, factsFile, pageFacts } from '../encyclopedia/search-facts.mjs';
 import { loadHandouts } from './handouts.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=0cb08940';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=8c064f4c';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');

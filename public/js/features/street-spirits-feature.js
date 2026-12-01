@@ -89,7 +89,7 @@ import {
   vendorStandInParts,
   zuttoNear,
   zuttoNextClip,
-} from '../street-spirits.js?v=0cb08940';
+} from '../street-spirits.js?v=8c064f4c';
 import {
   TALK_CLASSES,
   TALK_ORDER,

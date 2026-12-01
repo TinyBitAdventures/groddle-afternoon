@@ -16,6 +16,8 @@ import {
   SPIRIT_TURN_MS,
   STREET_SPIRIT_ART,
   createPacer,
+  spiritAnchor,
+  spiritAxis,
   paceClock,
   paceDeparture,
   paceRange,
@@ -23,8 +25,8 @@ import {
   spiritSheet,
   spiritStateBox,
   stepPacer,
-} from '../public/js/street-spirits.js?v=0cb08940';
-import { floorRun } from '../public/js/features/street-spirits-feature.js?v=292918b4';
+} from '../public/js/street-spirits.js?v=8c064f4c';
+import { floorRun } from '../public/js/features/street-spirits-feature.js?v=35d0c9b7';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS/items/street_spirit_groddle.js');
@@ -48,7 +50,7 @@ test('the Groddle spirit has turn and idle_move clips, for every look', () => {
       const idle = spiritStateBox('groddle', look, 'idle');
       const ground = idle.crop.y + idle.crop.h;
       assert.ok(Math.abs(box.crop.y + def.anchor.y * box.crop.h - ground) < 1e-9, `${look} ${state} ground`);
-      assert.ok(Math.abs(box.crop.x + def.anchor.x * box.crop.w - idle.cell.w / 2) < 1e-9, `${look} ${state} centre`);
+      assert.ok(Math.abs(box.crop.x + def.anchor.x * box.crop.w - spiritAxis('groddle', look)) < 1e-9, `${look} ${state} axis`);
     }
   }
   // Firebog spirits never walk and have no turn; open and close are never used.
@@ -107,7 +109,7 @@ test('paceClock: left 200 px, turn, 10 s, right 200 px, turn, 10 s', () => {
   c = paceClock(MOVE + 100, RANGE, SPEED);
   assert.deepEqual([c.moving, c.x, c.dir, c.end, c.stopMs], [false, 800, 'left', 'left', 100], 'turning, still the way it came');
   c = paceClock(MOVE + SPIRIT_TURN_MS + 10, RANGE, SPEED);
-  assert.deepEqual([c.moving, c.dir], [false, 'right'], 'turned: faces the way it will go');
+  assert.deepEqual([c.moving, c.dir], [false, 'left'], 'the turn rests on its last frame, not flipped until it moves');
   c = paceClock(MOVE + 10000 + 2000, RANGE, SPEED);
   assert.deepEqual([c.moving, c.x, c.dir], [true, 900, 'right']);
   c = paceClock(2 * MOVE + 10000 + 500, RANGE, SPEED);
@@ -154,7 +156,7 @@ test('a trade stops it in idle_hold; let go, it moves off 1.5 s later and is bac
   const leave = paceDeparture(arrived + SPIRIT_TURN_MS, 'left', RANGE, SPEED);
   assert.ok(leave - arrived >= SPIRIT_TURN_MS);
   s = stepPacer(p, arrived + SPIRIT_TURN_MS + 50);
-  assert.deepEqual([s.clip, s.dir], ['idle', 'right']);
+  assert.deepEqual([s.clip, s.dir], ['turn', 'left'], 'held on the last frame of the turn until it moves off');
   s = stepPacer(p, leave - 10);
   assert.equal(s.x, 800);
   for (let u = leave + 10; u < leave + PERIOD; u += 250) {
@@ -172,4 +174,54 @@ test('floorRun: its floor ends either side, walked along slopes', () => {
   const short = floorRun([{ x1: 250, y1: 500, x2: 400, y2: 500, platform_item_perm: -1, platform_pc_perm: -1 }], 300, 500);
   assert.equal(short.left, 250);
   assert.equal(short.right, 400);
+});
+
+/** The SWF's labels (sprite 377 of street_spirit_groddle.swf, FFDec): the strips play every frame. */
+const SWF_LABELS = { idle_move: 119, talk: 73, turn: 37, idle_hold: 85 };
+
+test('Austin\'s report: every Groddle clip keeps every frame of its SWF label (no thinning, nothing cut off)', () => {
+  for (const [state, sheet] of Object.entries(STREET_SPIRIT_ART.groddle.states)) {
+    assert.equal(sheet.frames, SWF_LABELS[sheet.oga], `${state} (${sheet.oga})`);
+    assert.equal(sheet.step || 1, 1, `${state} keeps every frame`);
+    for (const look of Object.keys(STREET_SPIRIT_ART.groddle.looks)) {
+      const def = spiritSheet('groddle', look, state);
+      assert.equal(def.frames, SWF_LABELS[sheet.oga], `${look} ${state}`);
+      assert.equal(def.fps, 30, `${look} ${state}`);
+    }
+  }
+  const results = JSON.parse(readFileSync(join(ROOT, 'tools/vector-sprites/results.json'), 'utf8'));
+  for (const look of Object.keys(STREET_SPIRIT_ART.groddle.looks)) {
+    for (const state of ['move', 'turn']) {
+      const r = results[spiritSheet('groddle', look, state).path];
+      assert.equal(r?.status, 'ok', `${look} ${state} 3x`);
+      assert.equal(r.cells, r.swfLabelFrames, `${look} ${state}: the 3x strip holds the whole label`);
+    }
+  }
+});
+
+test('Austin\'s report: it flips about the SWF registration, so the turn ends where the next glide starts', () => {
+  for (const look of Object.keys(STREET_SPIRIT_ART.groddle.looks)) {
+    const axis = spiritAxis('groddle', look);
+    assert.notEqual(axis, spiritCellCentre(look), `${look}: not the cell centre`);
+    for (const state of ['idle', 'talk', 'move', 'turn']) {
+      const box = spiritStateBox('groddle', look, state);
+      const a = spiritSheet('groddle', look, state).anchor || spiritAnchor('groddle', look);
+      assert.ok(Math.abs(box.crop.x + a.x * box.crop.w - axis) < 1e-9, `${look} ${state} stands on the axis`);
+    }
+  }
+});
+
+function spiritCellCentre(look) {
+  return spiritStateBox('groddle', look, 'idle').cell.w / 2;
+}
+
+test('the stop is the turn played once and held, then the flip comes with the next glide', () => {
+  const p = createPacer({ range: RANGE, speed: SPEED });
+  const seen = [];
+  for (let t = MOVE - 500; t < MOVE + 10000 + 500; t += 100) {
+    const s = stepPacer(p, t);
+    seen.push(`${s.clip}:${s.dir}`);
+  }
+  const runs = seen.filter((v, i) => i === 0 || v !== seen[i - 1]);
+  assert.deepEqual(runs, ['move:left', 'turn:left', 'move:right']);
 });
