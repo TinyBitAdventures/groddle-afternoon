@@ -2801,13 +2801,23 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4636,
+  "commits": 4641,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-01",
     "kind": "improve",
     "text": "Make more is never greyed: it goes back to the recipe, which says why not yet"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Enter (and Space on a one-button card) presses a story card's Continue"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Holding M (or any window key) no longer flickers the window open and shut"
    },
    {
     "date": "2026-12-01",
@@ -2871,6 +2881,6 @@
    }
   ]
  },
- "tests": 1695,
+ "tests": 1697,
  "generatedAt": "2026-12-01"
 }
