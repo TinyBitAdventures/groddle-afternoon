@@ -444,7 +444,6 @@ import {
   applyAchievementProgress as applyAchievementProgressRaw,
   worldVerbAchievementCounters,
   makingToolAchievementCounter,
-  achievementConditionLabel,
   achievementCategories,
   achievementCategoryLabel,
   browseAchievementLog,
@@ -456,6 +455,8 @@ import {
   resetAchievementCounter,
   purchaseAchievementUpdates,
   getAchievementProgress,
+  achievementConditionText,
+  currantsAchievementUpdates,
   toolRepairAchievementCounters,
 } from './js/achievements.js?v=f3067828';
 import {
@@ -18573,6 +18574,8 @@ function resolveSavedLocation(saved) {
 /** player.js 905: the New Day screen waits for an hour played in all (getTimePlayed, time_played). */
 const NEW_DAY_SCREEN_PLAYED_S = 3600;
 let playedTickAt = 0;
+/** The currants last seen by the has_currants badges (null until the first look after a load). */
+let currantsBadgeSeen = null;
 
 /**
  * Time played, in seconds, kept on the player (pc.playedSeconds). A save from before it was kept
@@ -18588,6 +18591,19 @@ function notePlayedTime(now = Date.now()) {
     pc.playedSeconds = Math.min(1e9, Math.round(((Number(pc.playedSeconds ?? NEW_DAY_SCREEN_PLAYED_S) || 0) + s) * 10) / 10);
   }
   playedTickAt = now;
+}
+
+/**
+ * #860, inc_stats.js stats_add_currants 813-836: Pennypincher, Moneybags and Lovable Skinflint
+ * come when a gain leaves that many currants held; their rows show the currants held. Polled
+ * with the time played: the first look after a load only shows the balance.
+ */
+function noteCurrantsBadges() {
+  if (!state.started) return;
+  const held = Math.max(0, Math.floor(Number(pc.currants) || 0));
+  if (held === currantsBadgeSeen) return;
+  announceAchievementUpdates(currantsAchievementUpdates(achieveState, held, currantsBadgeSeen, pc));
+  currantsBadgeSeen = held;
 }
 
 async function maybeNewDay(opts = {}) {
@@ -31823,7 +31839,7 @@ function renderAchievePanel() {
       const r = document.createElement('div');
       r.className = 'q-req badge-condition';
       const itemLabel = ITEM_CATALOG[c.name]?.label || '';
-      r.textContent = `${achievementConditionLabel(c, itemLabel)}: ${c.current} / ${c.num}`;
+      r.textContent = achievementConditionText(c, itemLabel);
       body.appendChild(r);
     }
     // inc_achievements.js 520-544: these count what is in the pack at one time, so say so (report #199).
@@ -39356,6 +39372,7 @@ async function main() {
       newDayCheckAccum = 0;
       run('new day', () => {
         notePlayedTime();
+        noteCurrantsBadges();
         if (!isScreenFxBlocking()) maybeNewDay();
         growStreetTrants();
       });

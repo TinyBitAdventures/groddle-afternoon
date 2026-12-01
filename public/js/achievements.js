@@ -53,6 +53,8 @@ export function achievementConditionLabel(condition = {}, catalogLabel = '') {
   const desc = String(condition.desc || '').trim();
   const knownLabel = String(catalogLabel || '').trim();
   if (knownLabel && knownLabel !== name) return knownLabel;
+  // has_currants: the currants held (Pennypincher, Moneybags, Lovable Skinflint).
+  if (condition.type === 'has_currants') return 'Currants';
 
   // Hub Completists count streets seen in one hub: a `streets_visited_in_hub`
   // counter named number_<hub>, or Haraiva's group_count over
@@ -181,6 +183,46 @@ export function toolRepairAchievementCounters(classTsid, { ticks = 0, perTick = 
     rows.push({ counter: achievementCounter('cookingtools_repaired', tool), amount: 1 });
   }
   return rows;
+}
+
+/**
+ * #860, inc_stats.js stats_add_currants 813-836: Pennypincher, Moneybags and Lovable Skinflint
+ * (has_currants) come the moment a gain leaves the player holding that many currants. The rows
+ * show the currants held (they go down as currants are spent). `before` null: the first look
+ * (a load), which shows the balance and grants nothing, as Glitch checked only on a gain.
+ */
+export function currantsAchievementUpdates(state, currants, before = null, pc = null) {
+  const held = Math.max(0, Math.floor(Number(currants) || 0));
+  const gained = before != null && held > (Number(before) || 0);
+  const updates = [];
+  for (const [id, def] of Object.entries(getAchievementCatalog())) {
+    const conds = def.conditions || [];
+    if (!conds.length || !conds.every((c) => c.type === 'has_currants')) continue;
+    if (state.unlocked.includes(id)) continue;
+    if (gained && conds.every((c) => held >= c.num)) {
+      const r = unlockAchievement(state, id, pc);
+      if (r.ok) updates.push({ classTsid: id, unlocked: true, rewards: r.rewards, def });
+      continue;
+    }
+    const prog = {};
+    for (const c of conds) prog[c.name] = Math.min(c.num, held);
+    if (held > 0) state.progress[id] = { progress: prog };
+    else delete state.progress[id];
+  }
+  return updates;
+}
+
+/** One condition's row in the Achievements window: "<what>: <current> / <target>". */
+export function achievementConditionText(condition = {}, catalogLabel = '') {
+  const cur = Math.max(0, Number(condition.current) || 0);
+  const num = Math.max(0, Number(condition.num) || 0);
+  // time_played is seconds: shown in hours, to one decimal place.
+  if (String(condition.group || '') === 'time_played') {
+    const h = (s) => String(Math.floor((s / 3600) * 10) / 10);
+    return `Hours Played: ${h(cur)} / ${h(num)}`;
+  }
+  const n = (v) => (condition.type === 'has_currants' ? v.toLocaleString('en-US') : String(v));
+  return `${achievementConditionLabel(condition, catalogLabel)}: ${n(cur)} / ${n(num)}`;
 }
 
 /** Backward-compatible first counter for code that only expects one event. */
