@@ -24,8 +24,9 @@ import {
   swfVerbs,
   wrangleMessage,
 } from '../public/js/swf.js?v=6dd72036';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=aa457145';
-import { FEATURES } from '../public/js/features/index.js?v=13f6b86a';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=4928d394';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=57ffbb38';
+import { FEATURES } from '../public/js/features/index.js?v=3d9c500e';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
 
@@ -109,6 +110,47 @@ describe('SWF wrangle (items/swf_1.js 29-84, swf_2.js, swf_3.js)', () => {
     assert.equal(engine.pc.imagination, 30); // stats_xp_apply_bonus at 100% mood
     assert.equal(engine.log[0].base, wrangleMessage());
     assert.deepEqual(engine.log[0].effects, { xp: 30 });
+  });
+});
+
+describe('#855: Wrangle on an SWF in a bag (main.js doVerb 2986-2992, 3052)', () => {
+  // Glitch found the stack in pc.getAllContents() (the pack and every bag in it), so in_pack
+  // covered an SWF in a bag, and the verb worked on the stack the menu named.
+  const text = (s) => (s.kind === 'bag' ? `@${s.key}` : s.kind === 'empty' ? '' : `${s.cls}:${s.count}`);
+  const start = (place, n) => {
+    const engine = fakeEngine({ mode: 'solo', query: (name, ...args) => (typeof bagsFeature[name] === 'function' ? bagsFeature[name](...args) : null) });
+    engine.inv = { bag_bigger: 1, swf_1: 2 };
+    bagsFeature.restore(JSON.parse(JSON.stringify({ v: 1, prefs: { bags: [{ key: 'b1', cls: 'bag_bigger' }], place, n }, rock: {}, open: 'b1', migrated: true, starter: 'none', packing: 'fixed' })), engine);
+    bagsFeature.packLayout(engine);
+    return engine;
+  };
+  const rows = (engine) => {
+    const layout = bagsFeature.packLayout(engine);
+    return { pack: layout.pack.slots.map(text), b1: layout.bags.b1.slots.map(text) };
+  };
+
+  it('a bag\'s SWF offers Wrangle: the pack count includes what bags hold', () => {
+    const engine = start({ pack: ['@b1'], b1: ['swf_1'] }, { pack: [0], b1: [1] });
+    engine.inv.swf_1 = 1;
+    assert.deepEqual(swfFeature.packVerbs('swf_1', engine).map((v) => v.id), ['wrangle']);
+    assert.ok(swfFeature.runPackVerb('swf_1', 'wrangle', engine));
+    assert.equal(engine.inv.swf_1, 0);
+    assert.equal(engine.pc.imagination, 30);
+  });
+
+  it('wrangling the SWF in the pack row destroys that one, not the one in the bag', () => {
+    const engine = start({ pack: ['@b1', 'swf_1'], b1: ['swf_1'] }, { pack: [0, 1], b1: [1] });
+    assert.ok(bagsFeature.packFocus({ cls: 'swf_1', container: 'pack', index: 1 }, engine));
+    assert.ok(swfFeature.runPackVerb('swf_1', 'wrangle', engine));
+    assert.equal(engine.inv.swf_1, 1);
+    assert.deepEqual(rows(engine), { pack: ['@b1'], b1: ['swf_1:1'] });
+  });
+
+  it('wrangling the SWF in the open bag destroys that one, not the one in the pack row', () => {
+    const engine = start({ pack: ['swf_1', '@b1'], b1: ['', 'swf_1'] }, { pack: [1, 0], b1: [0, 1] });
+    assert.ok(bagsFeature.packFocus({ cls: 'swf_1', container: 'b1', index: 1 }, engine));
+    assert.ok(swfFeature.runPackVerb('swf_1', 'wrangle', engine));
+    assert.deepEqual(rows(engine), { pack: ['swf_1:1', '@b1'], b1: [] });
   });
 });
 
