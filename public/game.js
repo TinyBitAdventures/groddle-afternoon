@@ -1225,6 +1225,7 @@ import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlug
 import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own word filter
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
+import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=735e10e9'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=6752e6c4';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=f4083a27';
@@ -29939,9 +29940,12 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   const mapView = pickedView || (!hubId && !find && isMapOpen() ? mapPanelView : 'hub');
   markMapView(panel, mapView);
   if (mapView !== 'hub') {
+    showMapPlaces(panel, canvas, null);
     showMapView(mapView, { panel, canvas, title, sub, spot, mapIndex });
     return;
   }
+  // #842: the region's special places (loaded once; a region with none has no list).
+  await loadMapPlaces();
 
   // "You" on the hub map: the current street, or the street that stands for it (spot.tsid).
   const view = buildHubMapView(hubData, spot.hubId === targetHub ? spot.tsid : currentStreetTsid, STREET_INDEX.streets, { shrineAt: streetShrineGiant });
@@ -30073,6 +30077,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
 
   renderMapCards(panel);
   arrangeMapCards(panel);
+  showMapPlaces(panel, canvas, targetHub);
   panel.hidden = false;
   fitMapCanvas(panel);
   if (find) showFoundStreet(canvas, find, view);
@@ -30186,6 +30191,40 @@ function showMapView(which, { panel, canvas, title, sub, spot, mapIndex }) {
   warmSubwayPaper();
   // G663: a phone fetches the World charts' 1.5 MB-a-piece Retina pair only when the World view opens, not on every Map.
   if (!TOUCH_PHONE) warmWorldCharts();
+}
+
+/**
+ * #842 (Austin 2026-11-30, ours): a region map's short list of special places (js/map-places.js; the
+ * rows from tools/map-places/build.mjs). Above the map, folded like the Shortcuts: open on a computer,
+ * shut on a phone until opened (kept while the game runs). A row finds and focuses its street, as a
+ * search pick does (showFoundStreet). QA: canvas data mapPlaces "<hub>:<rows>".
+ */
+let mapPlacesData = null;
+let mapPlacesLoading = null;
+let mapPlacesOpen = null;
+function loadMapPlaces() {
+  if (mapPlacesData) return Promise.resolve(mapPlacesData);
+  mapPlacesLoading ||= fetchRetry(MAP_PLACES_URL)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((json) => { mapPlacesData = json; return json; })
+    .catch(() => null)
+    .finally(() => { mapPlacesLoading = null; });
+  return mapPlacesLoading;
+}
+const phoneMapLayout = () => TOUCH_PHONE || document.documentElement.classList.contains('phone-layout');
+function showMapPlaces(panel, canvas, hubId) {
+  const card = panel?.querySelector('.map-card');
+  card?.querySelectorAll(':scope > .map-places').forEach((el) => el.remove());
+  const rows = hubId == null ? [] : mapPlacesFor(mapPlacesData, hubId);
+  setCanvasData('mapPlaces', hubId == null ? '' : `${hubId}:${rows.length}`);
+  if (!card || !canvas || !rows.length) return null;
+  const el = buildMapPlaces(document, rows, {
+    open: mapPlacesOpen ?? !phoneMapLayout(),
+    onToggle: (open) => { mapPlacesOpen = open; },
+    onPick: (row) => openMap(hubId, { find: row.tsid }),
+  });
+  card.insertBefore(el, canvas);
+  return el;
 }
 
 /**

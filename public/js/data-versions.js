@@ -75,6 +75,7 @@
       "assets/content/item-info.json": "fd8bc7a8",
       "assets/content/loading-images.json": "11009ffd",
       "assets/content/making-items.json": "f307a0e0",
+      "assets/content/map-places.json": "04a46da8",
       "assets/content/node-spots.json": "d0c87cff",
       "assets/content/puzzle-triggers.json": "2c9b9cd2",
       "assets/content/quests.json": "1d294211",
