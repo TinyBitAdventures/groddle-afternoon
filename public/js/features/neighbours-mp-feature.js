@@ -122,6 +122,7 @@ import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=0c8200a4';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=3a7478a6';
+import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=673c6d7d';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
 import {
@@ -171,6 +172,7 @@ import {
   giftedThisQuest,
   noteGift,
   outText,
+  hiddenRefusalText,
   plotsSnapshot,
   possessive,
   readVisitScene,
@@ -412,7 +414,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null, hideName = false } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -445,7 +447,9 @@ function createSession(engine, client) {
       return false;
     }
     const returnTo = returnPoint();
-    visit = { owner: view.owner.id, name: view.owner.name || name, view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    // Austin 2026-12-01: through a Quarter lot whose owner hides their name, the visit never names them.
+    const hidden = hideName === true && Number(view.owner.id) !== me();
+    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     // #821: `resume`, a reload during a visit asked for it again (visitReloadPlan): placed as a summons is.
@@ -1398,7 +1402,7 @@ function createSession(engine, client) {
    * server keeps them, homes.go apartmentOwner). In, the owner's apartment as the site shows it, its
    * door back to this hall where you stand.
    */
-  async function visitApartment(ownerId, { name = '', through = '' } = {}) {
+  async function visitApartment(ownerId, { name = '', through = '', hideName = false } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -1418,7 +1422,7 @@ function createSession(engine, client) {
     } catch (err) {
       // inc_houses.js 452-457: at the door a blocked visitor hears who is blocking them (the site's visit
       // refusal, "You are blocked by that player.", is admin_houses_visit's, for a visit from afar).
-      notice(err?.code === 'groddle_home_blocked' ? T.blocking(name) : err?.message || T.failed, 3600);
+      notice(err?.code === 'groddle_home_blocked' ? T.blocking(hideName ? '' : name) : err?.message || T.failed, 3600);
       return false;
     } finally {
       busy = false;
@@ -1428,13 +1432,14 @@ function createSession(engine, client) {
       return false;
     }
     const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
-    const spot = { owner, name: view.owner.name || name, through: String(through || ''), returnTo };
+    // Austin 2026-12-01: an owner who hides their name on the door is never named by it, nor inside.
+    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hideName === true, through: String(through || ''), returnTo };
     // In with the apartment's key ("Go inside": apartment keys, 2026-11-30) or let in at this door already
     // (the apartment's own proof); a house key is the house's, so it is no way in here.
     if (view.insideApartment) return enterApartmentVisit(view, spot);
     // No key: knock (the site's pass first, so the server knows whose door this is).
     if (knocking === owner) {
-      notice(`You've already asked ${spot.name} if you can enter - be patient!`, 3000);
+      notice(T.asked(sayName(spot)), 3000);
       return false;
     }
     aptKnock = spot;
@@ -1445,10 +1450,10 @@ function createSession(engine, client) {
     return true;
   }
 
-  async function enterApartmentVisit(view, { name, through, returnTo }) {
+  async function enterApartmentVisit(view, { name, through, returnTo, hideName = false }) {
     aptKnock = null;
     knocking = 0;
-    visit = { owner: view.owner.id, name: view.owner.name || name, view, room: 'apartment', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, view, room: 'apartment', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
@@ -1537,7 +1542,7 @@ function createSession(engine, client) {
     if (!visit) return;
     if (visit.key || visit.letIn) return goInside();
     if (knocking === visit.owner) {
-      notice(`You've already asked ${visit.name} if you can enter - be patient!`, 3000);
+      notice(T.asked(sayName(visit)), 3000);
       return;
     }
     if (client.send('home_knock', { owner: visit.owner })) knocking = visit.owner;
@@ -1761,12 +1766,14 @@ function createSession(engine, client) {
     notice(String(msg.text || T.knockSent), 3600);
   });
   client.on('msg:home_refused', (msg) => {
+    // Austin 2026-12-01: at the door of an owner who hides their name, the refusal never names them.
+    const hidden = [visit, aptKnock].some((v) => v?.hideName && Number(msg.owner) === v.owner);
     if (visit && Number(msg.owner) === visit.owner) knocking = 0;
     if (aptKnock && Number(msg.owner) === aptKnock.owner) {
       knocking = 0;
       aptKnock = null;
     }
-    notice(String(msg.text || T.failed), 3600);
+    notice(hidden ? hiddenRefusalText(msg.why, msg.text) : String(msg.text || T.failed), 3600);
   });
   // G668 / G1018: summoned into the house: the site's proof for that arrival (before summon_go).
   client.on('msg:home_inside', (msg) => {
@@ -1788,7 +1795,7 @@ function createSession(engine, client) {
     if (msg.inside) rememberInside(owner, msg.inside);
     if (aptKnock && owner === aptKnock.owner) {
       // house_set_auth 77-96: "<owner> has let you into their house." with Very well, then the door.
-      const text = String(msg.text || T.letYouIn(aptKnock.name));
+      const text = aptKnock.hideName ? T.letYouIn('') : String(msg.text || T.letYouIn(aptKnock.name));
       last = text;
       engine.pushActivity?.(text);
       if (engine.prompt) engine.prompt({ text, choices: [{ label: T.veryWell, value: 'ok' }], timeout: 20, onChoice: () => openApartmentKnock(owner) });
@@ -1799,7 +1806,7 @@ function createSession(engine, client) {
     if (!visit || owner !== visit.owner) return;
     visit.letIn = true;
     knocking = 0;
-    last = String(msg.text || T.letYouIn(visit.name));
+    last = visit.hideName ? T.letYouIn('') : String(msg.text || T.letYouIn(visit.name));
     engine.pushActivity?.(last);
     // house_set_auth 77-96: the prompt, "Very well"; walking in is the door's.
     if (engine.prompt) engine.prompt({ text: last, choices: [{ label: T.veryWell, value: 'ok' }], timeout: 20, onChoice: () => goInside() });
@@ -1809,13 +1816,13 @@ function createSession(engine, client) {
   client.on('msg:home_answered', (msg) => {
     if (aptKnock && Number(msg.owner) === aptKnock.owner && !msg.allow) {
       knocking = 0;
-      notice(T.noAnswer(aptKnock.name), 3200);
+      notice(T.noAnswer(sayName(aptKnock)), 3200);
       aptKnock = null;
       return;
     }
     if (!visit || Number(msg.owner) !== visit.owner || msg.allow) return;
     knocking = 0;
-    notice(T.noAnswer(visit.name), 3200);
+    notice(T.noAnswer(sayName(visit)), 3200);
   });
   client.on('msg:home_out', (msg) => {
     forgetInside(msg.owner);
@@ -1828,7 +1835,7 @@ function createSession(engine, client) {
       const homes = { ...(visit.view.homes || {}) };
       delete homes.apartment;
       visit.view = { ...visit.view, homes, insideApartment: false };
-      notice(outText(msg.why, visit.name, place), 4200);
+      notice(outText(msg.why, sayName(visit), place), 4200);
       if (visit.room === 'apartment') goBack();
       return;
     }
@@ -1844,7 +1851,7 @@ function createSession(engine, client) {
       visit.view = { ...visit.view, homes, inside: false, insideApartment: false, backYardLive: false };
     }
     if (msg.why === 'revoked') visit.key = false;
-    notice(outText(msg.why, visit.name, place), 4200);
+    notice(outText(msg.why, sayName(visit), place), 4200);
     if (visit.room === 'interior') goOutside();
     // Out of an apartment: back to its hall (js/apartment.js).
     else if (visit.room === 'apartment') goBack();
@@ -2127,7 +2134,7 @@ function createSession(engine, client) {
     verbsFor(target) {
       if (!visit) return [];
       if (target.classId === VISITOR_BUTLER_CLASS) return this.butlerVerbs();
-      if (target.classId === CLASS_DOOR) return doorVerbs({ key: visit.key, letIn: visit.letIn, ownerName: visit.name });
+      if (target.classId === CLASS_DOOR) return doorVerbs({ key: visit.key, letIn: visit.letIn, ownerName: sayName(visit) });
       if (target.classId === CLASS_GATE) return [{ id: 'go_back', label: T.goBackVerb, tooltip: `Back to ${labelOf(visit.returnTo)}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_FRONT) return [{ id: 'go_outside', label: T.outsideVerb, tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
       // R5 (G1313): furniture_door.js's way between floors, the owner's own Door verb (homes-feature doorVerbs).
@@ -2183,7 +2190,7 @@ function createSession(engine, client) {
       const mine = Object.values(homesFeature._state?.()?.cult?.gardens || {});
       return mine.includes(target.state?.garden) && homePlotHeld(plot, me(), me(), now) ? HOME_PLANTER_HOLD_LINE : null;
     },
-    ownerName: () => visit?.name || '',
+    ownerName: () => sayName(visit),
     /** R31 (#522): the server has the visitor off this home's street: the pass again (or a fresh one), then the street. */
     rejoinVisit(owner) {
       if (!visit || Number(owner) !== visit.owner) return false;
@@ -2202,7 +2209,7 @@ function createSession(engine, client) {
       if (engine.streetTsid !== plan.from) return true;
       if (client.state !== 'online') return false;
       last = `resume:${plan.owner}:${plan.room}${plan.door ? ':door' : ''}`;
-      visitHome(plan.owner, { room: plan.room, floor: plan.floor, at: plan.at, door: plan.door, through: plan.through, resume: true })
+      visitHome(plan.owner, { room: plan.room, floor: plan.floor, at: plan.at, door: plan.door, through: plan.through, hideName: plan.hideName === true, resume: true })
         .then((ok) => { last = `resume:${ok ? 'ok' : 'refused'}`; publish(); });
       return true;
     },
@@ -2272,6 +2279,11 @@ let savedVisit = null;
 /** #821: the visit a reload asks for again (visitReloadPlan + until, through), or null. */
 let resumeVisit = null;
 
+/** The owner's name for a sentence: '' (said as "the owner") when the visit came through a door that hides it (Austin 2026-12-01). */
+function sayName(v) {
+  return v?.hideName ? '' : String(v?.name || '');
+}
+
 /** A saved spot { tsid, x, y }, or null. */
 function cleanSpot(spot) {
   if (!spot || typeof spot.tsid !== 'string' || !spot.tsid) return null;
@@ -2281,7 +2293,7 @@ function cleanSpot(spot) {
 /** #821: the visit going on now, as the save keeps it. */
 function visitRecord(v) {
   if (!(Number(v?.owner) > 0)) return null;
-  return { owner: Number(v.owner), room: String(v.room || 'street'), floor: Number(v.floor) || 0, returnTo: cleanSpot(v.returnTo), through: String(v.through || '').slice(0, 80) };
+  return { owner: Number(v.owner), room: String(v.room || 'street'), floor: Number(v.floor) || 0, returnTo: cleanSpot(v.returnTo), through: String(v.through || '').slice(0, 80), ...(v.hideName ? { hideName: true } : {}) };
 }
 
 function ensure(engine) {
@@ -2359,7 +2371,7 @@ export const neighboursMpFeature = {
     const kept = savedVisit?.owner === scene.owner ? savedVisit : null;
     const back = cleanSpot(kept?.returnTo) || cleanSpot(saved.back);
     const plan = visitReloadPlan(scene, { x: saved.x, through: kept?.through || '' });
-    resumeVisit = plan ? { ...plan, through: kept?.through || '', from: '', until: Date.now() + 90_000 } : null;
+    resumeVisit = plan ? { ...plan, through: kept?.through || '', hideName: kept?.hideName === true, from: '', until: Date.now() + 90_000 } : null;
     return back;
   },
 
@@ -2476,9 +2488,9 @@ export const neighboursMpFeature = {
   },
 
   /** features/quarter-feature.js: at someone's apartment door (js/apartment.js): in, or a knock; true once asked. */
-  visitApartment(id, name, engine, { door = '' } = {}) {
+  visitApartment(id, name, engine, { door = '', hideName = false } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitApartment(id, { name: String(name || ''), through: String(door || '') });
+    session.visitApartment(id, { name: String(name || ''), through: String(door || ''), hideName: hideName === true });
     return true;
   },
 
@@ -2510,9 +2522,9 @@ export const neighboursMpFeature = {
     return session.apartmentDoorVerbs(id, String(name || ''));
   },
 
-  visitHome(id, name, engine, { door = '', tower = null } = {}) {
+  visitHome(id, name, engine, { door = '', tower = null, hideName = false } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null });
+    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null, hideName: hideName === true });
     return true;
   },
 

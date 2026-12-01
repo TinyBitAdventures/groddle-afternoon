@@ -3,7 +3,7 @@
  * hall each owned apartment's door carries a small plaque with its owner's name, as a Quarter lot's
  * name sign does (#807: its words and lettering, and the owner's choice to hide the name, show_name).
  * Glitch showed the door's number and "Owned by <name>" on hover (DoorView.as 233-235, doors.js
- * doorTooltip): both stay. An unowned door has no plaque, only its For Sale plaque.
+ * doorTooltip): both stay, but a hidden name is off the hover too (Austin 2026-12-01). An unowned door has no plaque, only its For Sale plaque.
  * js/apartment-name-plate.js, features/quarter-feature.js apartmentView; the site keeps an apartment's
  * own show_name (groddle-afternoon-site src/Quarter.php lookRequest, signKinds).
  *
@@ -127,7 +127,7 @@ describe('#854 an owned apartment door carries its owner\'s name (solo)', () => 
     }
   });
 
-  it('the owner may hide the name: the plaque goes, the hover keeps "Owned by"; the save keeps it; the lot sign is its own', () => {
+  it('the owner may hide the name: the plaque goes, the owner\'s own hover keeps "Owned by"; the save keeps it; the lot sign is its own', () => {
     const engine = fakeEngine(GT2);
     quarterFeature.restore({ street: GT2, lot: 240 }, engine);
     quarterFeature.onStreetEnter(engine.street, engine);
@@ -189,13 +189,15 @@ describe('#854 a visitor in the hall reads the owners\' plaques (online)', () =>
     return { engine, sent, done: () => { globalThis.fetch = fetchSaved; delete globalThis.GRODDLE_MP_BOOT; } };
   }
 
-  it('a shown name has its plaque, a hidden one none; both keep "Owned by" on hover; unowned doors none', async () => {
+  it('a shown name has its plaque and "Owned by" on hover, a hidden one neither (Austin 2026-12-01); unowned doors none', async () => {
     const { engine, done } = await hall(answer());
     try {
       assert.equal(engine.log.data.quarterPlates, '220:Ada');
       assert.equal(plateOf(engine, 220)?.words, 'Ada');
       assert.equal(plateOf(engine, 260), undefined);
-      assert.equal(target(engine, 260).subtitle, 'Owned by Bo');
+      assert.equal(target(engine, 220).subtitle, 'Owned by Ada');
+      // Austin 2026-12-01: a hidden name hides the hover too (tests/hidden-owner-name.test.js).
+      assert.equal(target(engine, 260).subtitle, 'Already owned');
       assert.equal(plates(engine).length, 1);
     } finally {
       done();

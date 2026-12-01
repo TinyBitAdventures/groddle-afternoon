@@ -8,7 +8,7 @@
  * feature's slice). An unowned door has no plaque: it shows its For Sale plaque (DoorView.as 228-232).
  *
  * What Glitch had: the door's number on its upper panel (DoorView.as showNumber 233-235, here the
- * floor's own digit decos) and "Owned by <name>" on hover (doors.js doorTooltip); both stay. No name
+ * floor's own digit decos) and "Owned by <name>" on hover (doors.js doorTooltip); both stay, the hover only for a shown name (Austin 2026-12-01). No name
  * was ever painted on a door (research/coverage/apartments-refs-photos-2026-11-29.md: none in any
  * picture), so the plaque is ours. It sits where the For Sale plaque hangs (an owned door shows none),
  * under the number, clear of the hinges and the handle, on the door's planks: in the door deco's own

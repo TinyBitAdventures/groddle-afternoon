@@ -79,6 +79,8 @@ import {
   lotSignLines,
   normalizeLotLook,
   withLooks,
+  HIDDEN_OWNER,
+  ownerNameShown,
 } from '../quarter-lot-look.js?v=673c6d7d';
 import {
   QUARTER_TEXT,
@@ -205,6 +207,23 @@ function myId(engine) {
   if (!multiplayer(engine)) return -1; // solo: your lot is the slice's
   const boot = globalThis.GRODDLE_MP_BOOT || {};
   return Number(online?.client?.me?.id) || Math.floor(Number(boot.player?.id) || 0);
+}
+
+/** True when `row` is the viewer's own (solo: every row is). */
+function mineRow(engine, row) {
+  return !multiplayer(engine) || row?.owner?.id === myId(engine);
+}
+
+/**
+ * Austin 2026-12-01: the owner's name as this viewer may read it ('' when its owner hides it; the
+ * owner always reads their own), and the hover line for a claimed lot or apartment door.
+ */
+function shownOwner(engine, row) {
+  return ownerNameShown(row, { mine: mineRow(engine, row) });
+}
+function ownedLine(engine, row, T = QUARTER_TEXT) {
+  const name = shownOwner(engine, row);
+  return name ? T.owned(name) : HIDDEN_OWNER.owned;
 }
 
 function publish(engine) {
@@ -350,7 +369,7 @@ function lotView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(spot.lot, engine.street?.tsid),
-    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${QUARTER_TEXT.owned(row.owner.name)}` : QUARTER_TEXT.forSale,
+    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${ownedLine(engine, row)}` : QUARTER_TEXT.forSale,
     sprite: art,
     quarterLot: spot.lot,
   });
@@ -397,7 +416,7 @@ function apartmentView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(at.lot, engine.street?.tsid),
-    subtitle: row ? T.owned(row.owner.name) : T.forSale,
+    subtitle: row ? ownedLine(engine, row, T) : T.forSale,
     sprite: hit,
     quarterLot: at.lot,
   });
@@ -887,7 +906,9 @@ function visit(engine, row, lot = 0) {
     engine.homeTravel?.('teleport', { door });
     return true;
   }
-  if (engine.query?.('visitHome', row.owner.id, row.owner.name, engine, { door }) == null) tell(engine, QUARTER_TEXT.off);
+  // Austin 2026-12-01: a hidden name stays hidden through the visit the lot leads to.
+  const name = shownOwner(engine, row);
+  if (engine.query?.('visitHome', row.owner.id, name, engine, { door, hideName: !name }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -906,7 +927,8 @@ function enterApartmentDoor(engine, row, lot) {
     homesFeature.enterApartment({ street: block?.tsid || tsid, lot, label, hall: engine.street?.label || block?.label || '' }, engine);
     return true;
   }
-  if (engine.query?.('visitApartment', row.owner.id, row.owner.name, engine, { door: label }) == null) tell(engine, QUARTER_TEXT.off);
+  const name = shownOwner(engine, row);
+  if (engine.query?.('visitApartment', row.owner.id, name, engine, { door: label, hideName: !name }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -1254,7 +1276,7 @@ export const quarterFeature = {
     }
     if (apartment) {
       // Someone else's apartment: the house door's verbs (Go inside with a key, else Knock on the door).
-      const door = engine.query?.('apartmentDoorVerbs', row.owner.id, row.owner.name, engine);
+      const door = engine.query?.('apartmentDoorVerbs', row.owner.id, shownOwner(engine, row), engine);
       if (!Array.isArray(door) || !door.length) return [{ id: 'quarter_apt_knock', label: 'Knock on the door', tooltip: QUARTER_TEXT.off, enabled: false, reason: QUARTER_TEXT.off, durationMs: 0 }];
       return door.map((v) => ({ ...v, id: v.id === 'enter' ? 'quarter_apt_in' : 'quarter_apt_knock', primary: true, durationMs: 0 }));
     }
@@ -1268,7 +1290,8 @@ export const quarterFeature = {
       ];
     }
     // The player menu's verb for another player (InteractionMenuController.as 622-628).
-    return [{ id: 'quarter_visit', label: 'Visit Home Street', tooltip: `Visit ${row.owner.name}'s home street`, enabled: true, durationMs: 0 }];
+    const name = shownOwner(engine, row);
+    return [{ id: 'quarter_visit', label: 'Visit Home Street', tooltip: name ? `Visit ${name}'s home street` : 'Visit the home street behind this lot', enabled: true, durationMs: 0 }];
   },
 
   runVerb(target, verbId, engine) {

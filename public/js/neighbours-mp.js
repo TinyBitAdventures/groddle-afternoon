@@ -104,7 +104,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   knockSent: "Ok! We'll let you know if they answer the door",
   // inc_pols.js:466; inc_houses.js:89; inc_acl_keys.js:57.
   entered: (name) => `${name} just entered your house.`,
-  letYouIn: (name) => `${name} has let you into their house.`,
+  // An empty name: one the owner hides (Austin 2026-12-01), never shown to a visitor.
+  letYouIn: (name) => `${name || 'The owner'} has let you into their house.`,
   /** G1018: the site would not show the house (the server's homes.go homeTextLocked, the remake's line). */
   houseLocked: 'That house is locked.',
   veryWell: 'Very well',
@@ -117,12 +118,14 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   enterVerb: 'Go inside',
   outsideVerb: 'Go outside',
   goBackVerb: 'Go back',
-  noAnswer: (name) => `${name} didn't answer the door.`,
+  noAnswer: (name) => `${name || 'The owner'} didn't answer the door.`,
+  // inc_houses.js:462.
+  asked: (name) => `You've already asked ${name || 'the owner'} if you can enter - be patient!`,
   outRevoked: (name, place = 'house') => `Your key to ${possessive(name)} ${place === 'apartment' ? 'apartment' : 'house'} was taken back, so you are outside again.`,
   // Ours: the owner gave the apartment up (inc_pols.js 178-191 walked everyone out to the door).
-  outGone: (name) => `${name} gave up their apartment, so you are outside again.`,
-  outOwnerLeft: (name) => `${name} went offline, so you are outside again.`,
-  belongs: (name) => `That belongs to ${name}.`,
+  outGone: (name) => `${name || 'The owner'} gave up their apartment, so you are outside again.`,
+  outOwnerLeft: (name) => `${name || 'The owner'} went offline, so you are outside again.`,
+  belongs: (name) => `That belongs to ${name || 'the owner'}.`,
   visited: (name) => `You visited ${homeStreetName(name)}.`,
   cantFromHere: "You can't go visiting from here.",
   offline: 'You are offline, so you cannot visit anyone right now.',
@@ -708,6 +711,18 @@ export function doorVerbs({ key = false, letIn = false, ownerName = '' } = {}) {
 }
 
 /** The home_out reason, as the visitor reads it. */
+/**
+ * Austin 2026-12-01: the realtime server's refusal at the door of an owner who hides their name
+ * (homes.go knock: its texts name the owner, inc_houses.js 434-462), in the same words without it.
+ */
+export function hiddenRefusalText(why, text = '') {
+  if (why === 'offline') return 'The owner of this location is currently offline'; // inc_houses.js:434
+  if (why === 'away') return 'The owner of this location is not at home right now'; // inc_houses.js:441
+  if (why === 'asked') return NEIGHBOURS_TEXT.asked('');
+  if (why === 'blocked') return NEIGHBOURS_TEXT.blocking('');
+  return String(text || NEIGHBOURS_TEXT.failed);
+}
+
 export function outText(why, ownerName, place = 'house') {
   if (why === 'gone') return NEIGHBOURS_TEXT.outGone(ownerName);
   return why === 'revoked' ? NEIGHBOURS_TEXT.outRevoked(ownerName, place) : NEIGHBOURS_TEXT.outOwnerLeft(ownerName);

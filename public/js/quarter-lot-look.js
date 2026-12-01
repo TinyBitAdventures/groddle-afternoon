@@ -136,6 +136,28 @@ export function normalizeLotLook(row) {
   return { look, showName: !(shown === false || shown === 0 || shown === '0'), name: lotNameProblem(name) ? '' : name };
 }
 
+/**
+ * Austin 2026-12-01: a hidden name is hidden everywhere in the game, not only on the sign or plaque:
+ * the door's hover, its verbs, and the visit or knock it leads to never name the owner to anyone but
+ * the owner (no exception for key-holders or buddies). What other players see in its place.
+ */
+export const HIDDEN_OWNER = Object.freeze({
+  /** The hover line where "Owned by <name>" would be. */
+  owned: 'Already owned',
+  /** The name in labels made with a possessive ("Someone's Home Street"), as neighbours-mp.js possessive's own fallback. */
+  name: 'Someone',
+});
+
+/**
+ * PURE: the owner's name as the viewer may read it: the name for the owner (`mine`) or when it is
+ * shown, else '' (hidden). `row`: a claimed lot's or apartment's row ({ owner: { name }, showName }).
+ */
+export function ownerNameShown(row, { mine = false } = {}) {
+  const name = String(row?.owner?.name || '');
+  if (!name) return '';
+  return mine || normalizeLotLook(row).showName ? name : '';
+}
+
 /** PURE: the slice's or the site's look fields worth keeping (only those off their default). */
 export function lookSlice(row) {
   const l = normalizeLotLook(row);
