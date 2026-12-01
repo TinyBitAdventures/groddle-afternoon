@@ -21,7 +21,7 @@ import {
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
 import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=a2d51700';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=ee7919af';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=afafde2f';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
