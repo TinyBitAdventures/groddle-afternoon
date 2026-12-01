@@ -5,8 +5,8 @@
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2488cc16';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=165167d9';
-import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=460ca89e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7634125c';
+import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
@@ -1018,7 +1018,7 @@ import {
   learnFasterOpen,
   learnFasterSummary,
 } from './js/shrines.js?v=dec743db';
-import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=202f94be';
+import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6ad38d92';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=20c31ce0';
 import {

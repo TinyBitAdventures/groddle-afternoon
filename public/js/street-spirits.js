@@ -549,11 +549,22 @@ export function vendorStandInParts(g) {
  * players/inc_stores.js 59); it moves off 1.5 s after they are done (onWaitEnd 729-731). A lonely
  * spirit crying stands still too (startMoving 739, stopCrying 636-640). open and close are never used.
  *
- * Where this differs from the source: the two ends are fixed for the street (the source paced 200 px from wherever it stood, so an
- * interruption moved its ends), its floor's ends keep it on the floor (the source's path finder failed
- * there and turned it round, onStuck), and where both sides are short it paces the longer one if it is
- * at least `minRun`. Online the pace is a clock: every player's spirit is at the same point of it on
- * the server's time, and one that stopped for this player catches up at its next end.
+ * A leg ends early where its floor or a wall ends (the walk stops there, ARRIVED_NEAR, eleven-server
+ * ItemMovement.js moveWalking), so a spirit beside a short floor paces less than 200 px; the next leg
+ * goes 200 px back from there. The footage shows legs of about 110 and 150 px (Lily Linguistic's
+ * tours, PYKFo_S_0vU, LzUUpfZcX7s, sOvo5Mlstv4). Hovering it does not stop it: the client sends a
+ * mouse-over only for an 'npc' class with indicators (LocationItemstackView.as has_mouse 304-311).
+ *
+ * The stop as the footage shows it: the glide relaxes into idle_hold facing forward, holds about
+ * 1.5 s, then the turn plays (at the SWF's 30 fps; the recordings' client ran it at about 13) and
+ * rests on its last frame until it moves off (stopMoving then turnAround in the source run in one
+ * go; the recordings show the hold first).
+ *
+ * Where this differs from the source: the two ends are fixed for the street (the source paced 200 px
+ * from wherever it stood, so an interruption moved its ends), the floor's ends are kept 30 px in,
+ * and where both sides are short it paces the longer one if it is at least `minRun`. Online the pace
+ * is a clock: every player's spirit is at the same point of it on the server's time, and one that
+ * stopped for this player catches up at its next end.
  */
 export const GRODDLE_PACE = Object.freeze({
   distance: 200,
@@ -566,6 +577,8 @@ export const GRODDLE_PACE = Object.freeze({
   minRun: 40,
   /** Its centre stays this far inside its floor's ends (half its body overhangs otherwise). */
   floorInset: 30,
+  /** The footage: idle_hold this long after arriving, then the turn. */
+  holdBeforeTurnMs: 1500,
 });
 
 /** The turn clip's length (37 frames at 30 fps). */
@@ -587,11 +600,14 @@ export function paceRange({ x, floorLeft = -Infinity, floorRight = Infinity, wor
   if (!Number.isFinite(x)) return null;
   const lo = Math.max(pace.edge, floorLeft + pace.floorInset);
   const hi = Math.min(worldW - pace.edge, floorRight - pace.floorInset);
+  // First leg left 200 px or to the floor's end, then 200 px back from there or to the other end.
+  const a = Math.max(lo, x - pace.distance);
+  const b = Math.min(hi, a + pace.distance);
+  if (b - a >= pace.minRun && b >= x) return { left: a, right: b };
+  // Standing past the floor's far end (it was placed on the inset): the longer side.
   const left = Math.max(0, x - lo);
   const right = Math.max(0, hi - x);
-  if (left >= pace.distance) return { left: x - pace.distance, right: x };
-  if (right >= pace.distance) return { left: x, right: x + pace.distance };
-  const run = Math.floor(Math.max(left, right));
+  const run = Math.floor(Math.min(pace.distance, Math.max(left, right)));
   if (run < pace.minRun) return null;
   return left >= right ? { left: x - run, right: x } : { left: x, right: x + run };
 }
@@ -603,23 +619,23 @@ export function pacePhase(tsid, periodMs) {
   return periodMs > 0 ? stableHash(`phase:${key}`) % periodMs : 0;
 }
 
-/**
- * idle_move's sprout, feathers and flower tops bob on a 15-frame beat (0.5 s at 30 fps), and the turn
- * starts on the beat's first pose (idle_move frame 0). A leg lasts whole beats, rounded up (never
- * faster than the source's 55 px/s), so the glide arrives on that pose and the turn takes over
- * without a jump. Glitch cut the glide wherever it arrived.
- */
-export const MOVE_BEAT_MS = 500;
-
 function paceTimes(range, speed, pace) {
-  const raw = ((range.right - range.left) / Math.max(1, speed)) * 1000;
-  const moveMs = Math.max(MOVE_BEAT_MS, Math.ceil(raw / MOVE_BEAT_MS - 1e-9) * MOVE_BEAT_MS);
+  const moveMs = Math.max(1, Math.round(((range.right - range.left) / Math.max(1, speed)) * 1000));
   return { moveMs, waitMs: pace.waitMs, periodMs: 2 * (moveMs + pace.waitMs) };
 }
 
-/** A leg's length in ms (whole beats). */
+/** A leg's length in ms. */
 export function paceLegMs(range, speed, pace = GRODDLE_PACE) {
   return paceTimes(range, speed, pace).moveMs;
+}
+
+/**
+ * What a stop shows `stopMs` after arriving: idle_hold, then the turn from its first frame, then its
+ * last frame held (clipMs past the clip's length). Facing stays the way it came.
+ */
+export function stopClip(stopMs, pace = GRODDLE_PACE) {
+  if (stopMs < pace.holdBeforeTurnMs) return { clip: 'idle', clipMs: stopMs };
+  return { clip: 'turn', clipMs: stopMs - pace.holdBeforeTurnMs };
 }
 
 /**
@@ -692,7 +708,7 @@ export function stepPacer(p, now, { held = false } = {}) {
   }
   if (p.mode === 'walk') {
     const goal = p.heading === 'left' ? p.range.left : p.range.right;
-    const stepPx = (((p.range.right - p.range.left) / paceLegMs(p.range, p.speed, p.pace)) * 1000 * dt) / 1000;
+    const stepPx = (p.speed * dt) / 1000;
     p.dir = p.heading;
     if (Math.abs(goal - p.x) > stepPx) {
       p.x += Math.sign(goal - p.x) * stepPx;
@@ -701,16 +717,20 @@ export function stepPacer(p, now, { held = false } = {}) {
     p.x = goal;
     p.mode = 'wait';
     p.turnAt = now;
-    p.until = paceDeparture(now + SPIRIT_TURN_MS, p.heading, p.range, p.speed, opts);
+    p.until = paceDeparture(now + p.pace.holdBeforeTurnMs + SPIRIT_TURN_MS, p.heading, p.range, p.speed, opts);
     p.heading = p.heading === 'left' ? 'right' : 'left';
   }
   if (p.mode === 'wait') {
-    if (now < p.until) return { x: p.x, clip: 'turn', dir: p.dir, turnMs: now - p.turnAt, clipMs: now - p.turnAt };
+    if (now < p.until) {
+      const st = stopClip(now - p.turnAt, p.pace);
+      return { x: p.x, clip: st.clip, dir: p.dir, turnMs: st.clip === 'turn' ? st.clipMs : 0, clipMs: st.clipMs };
+    }
     p.mode = 'clock';
   }
   const c = paceClock(now, p.range, p.speed, opts);
   p.x = c.x;
   p.dir = c.dir;
   if (c.moving) return { x: c.x, clip: 'move', dir: c.dir, turnMs: 0, clipMs: c.legMs };
-  return { x: c.x, clip: 'turn', dir: c.dir, turnMs: c.stopMs, clipMs: c.stopMs };
+  const st = stopClip(c.stopMs, p.pace);
+  return { x: c.x, clip: st.clip, dir: c.dir, turnMs: st.clip === 'turn' ? st.clipMs : 0, clipMs: st.clipMs };
 }

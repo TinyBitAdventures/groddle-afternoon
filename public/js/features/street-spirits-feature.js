@@ -8,10 +8,11 @@
  * are untouched.
  *
  * Behaviour from GameServerJS:
- * - Groddle: paces (#848, js/street-spirits.js GRODDLE_PACE): glides 200 px
- *   in idle_move, stops in idle_hold, turns, moves off 10 s later; stands
- *   still in idle_hold while the player has its menu or store open, hovers
- *   it, talks to it, or while it cries, and moves off 1.5 s after. Talk
+ * - Groddle: paces (#848, js/street-spirits.js GRODDLE_PACE): glides up to
+ *   200 px in idle_move, stops in idle_hold, turns 1.5 s later, moves off
+ *   10 s after arriving; stands still in idle_hold while the player has its
+ *   menu or store open, talks to it, or while it cries, and moves off 1.5 s
+ *   after. Talk
  *   while speaking, back to idle_hold after (street_spirit_groddle.js
  *   onConversationEnding 366-368). Its container (click box, name, job
  *   bubble, speech) goes with it. Online its pace runs on the server's clock
@@ -89,7 +90,7 @@ import {
   vendorStandInParts,
   zuttoNear,
   zuttoNextClip,
-} from '../street-spirits.js?v=460ca89e';
+} from '../street-spirits.js?v=49f1b706';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -434,8 +435,9 @@ function paceNow(engine, now) {
 
 /**
  * What stops it (onInteractionStarting -> stopMoving): this player's menu or timed verb on it, its
- * store open, the mouse over it (doMouseOver, main.js 3421), talking (its talk clip or a conversation
- * or offer open beside it) or crying (startMoving 739).
+ * store open, talking (its talk clip or a conversation or offer open beside it) or crying (startMoving
+ * 739). Not the mouse over it: the client sent doMouseOver only for 'npc' classes with indicators
+ * (LocationItemstackView.as 304-311), and the footage shows it gliding on under the pointer.
  */
 function paceHeld(engine, s, now) {
   const t = s.target;
@@ -443,8 +445,6 @@ function paceHeld(engine, s, now) {
   if (active?.target === t) return true;
   if (engine.actingOn?.(t)) return true;
   if (t.state?.vendorKey && engine.shopOpen?.(t.state.vendorKey)) return true;
-  const hover = engine.hoverInfo?.();
-  if (hover?.target === t && hover.pointer) return true;
   if (lonelyCry(engine)) return true;
   if (engine.questDialogueOpen?.() && inSpiritBox(engine.player, t.sprite)) return true;
   return false;
@@ -475,12 +475,13 @@ function tickPace(engine, now) {
 }
 
 /**
- * #848: the turn ends leaning further over, its back-side leaves showing, than idle_move's first frame
- * flipped (Tiny Speck's art: the turn's last frame is not the next glide's first; Glitch cut straight
- * from one to the other, a visible jerk). Each change of the pace's clip crossfades over
- * SPIRIT_CROSSFADE_MS instead: the old frame, frozen, fades out over the new clip.
+ * #848: no two of the pace's clips meet on one pose in Tiny Speck's art: the glide leans forward,
+ * idle_hold stands upright facing out, the turn starts from the glide's pose and ends leaning further,
+ * its back-side leaves showing. Each change of the pace's clip crossfades instead of cutting: the old
+ * frame, frozen, fades out over the new clip. The footage shows the glide relaxing into the hold over
+ * 0.25 to 0.5 s.
  */
-export const SPIRIT_CROSSFADE_MS = 280;
+export const SPIRIT_CROSSFADE_MS = 350;
 
 function crossfade(engine, s, now) {
   const old = s.sprite;

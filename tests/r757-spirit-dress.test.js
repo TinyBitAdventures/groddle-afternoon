@@ -14,8 +14,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { dress, streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=a39f6f60';
-import { spiritCell, spiritForStreet } from '../public/js/street-spirits.js?v=460ca89e';
+import { dress, streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=ff2816a5';
+import { spiritCell, spiritForStreet } from '../public/js/street-spirits.js?v=49f1b706';
 import { rimArtParts } from '../public/js/enter-chooser.js?v=b37c63e0';
 
 const ROOT = join(import.meta.dirname, '..');

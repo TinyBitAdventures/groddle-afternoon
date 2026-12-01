@@ -136,7 +136,7 @@ import { slashCommandsFeature } from './slash-commands-feature.js?v=7e06d131'; F
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=62a4cca5'; FEATURES.push(hellTicketsFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=613ecd32'; FEATURES.push(packTreeVerbsFeature);
 import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=7a55178a'; FEATURES.push(packToolVerbsFeature);
-import { streetSpiritsFeature } from './street-spirits-feature.js?v=a39f6f60'; FEATURES.push(streetSpiritsFeature);
+import { streetSpiritsFeature } from './street-spirits-feature.js?v=ff2816a5'; FEATURES.push(streetSpiritsFeature);
 import { mapRoutesFeature } from './map-routes-feature.js?v=abfff06d'; FEATURES.push(mapRoutesFeature);
 import { swfFeature } from './swf-feature.js?v=aa457145'; FEATURES.push(swfFeature);
 import { machineArtFeature } from './machine-art-feature.js?v=4e8f6e8e'; FEATURES.push(machineArtFeature);
@@ -144,7 +144,7 @@ import { conversationsFeature } from './conversations-feature.js?v=a853ad60'; FE
 import { quoinShardsFeature } from './quoin-shards-feature.js?v=d52add19'; FEATURES.push(quoinShardsFeature);
 import { helpMineFeature } from './help-mine-feature.js?v=3a2c24f6'; FEATURES.push(helpMineFeature);
 import { familiarDialogFeature } from './familiar-dialog-feature.js?v=91eb3421'; FEATURES.push(familiarDialogFeature);
-import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=90345800'; FEATURES.push(spiritLonelinessFeature);
+import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=636c7572'; FEATURES.push(spiritLonelinessFeature);
 import { funpickleFeature } from './funpickle-feature.js?v=42753d6b'; FEATURES.push(funpickleFeature);
 import { qurazyFeature } from './qurazy-feature.js?v=be6b7a5d'; FEATURES.push(qurazyFeature);
 import { energyDecayFeature } from './energy-decay-feature.js?v=810519c8'; FEATURES.push(energyDecayFeature);
@@ -236,7 +236,7 @@ import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=598b5ba9'; FE
 import { feastDayFeature } from './feast-day-feature.js?v=df1c6f0d'; FEATURES.push(feastDayFeature);
 import { calendarFeature } from './calendar-feature.js?v=13eb6f8e'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
-import { newUrFeature } from './new-ur-feature.js?v=3d9631fd'; FEATURES.push(newUrFeature);
+import { newUrFeature } from './new-ur-feature.js?v=edff223e'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=b27f1968'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=72b6a591'; FEATURES.push(meteorShowerFeature);
