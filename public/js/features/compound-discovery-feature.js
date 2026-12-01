@@ -10,8 +10,8 @@
  * learns them by experimenting. The stamp never runs twice for a save.
  * Canvas: compoundsKnown (the count), compoundsStamped.
  */
-import { setCompoundKnowledge } from '../making.js?v=90d4bb40';
-import { normalizeKnownCompounds, stampKnownCompounds } from '../test-tube.js?v=7e2cce68';
+import { setCompoundKnowledge } from '../making.js?v=7137aa16';
+import { normalizeKnownCompounds, stampKnownCompounds } from '../test-tube.js?v=0a23c57d';
 
 export const COMPOUND_DISCOVERY_FEATURE_ID = 'compound-discovery';
 

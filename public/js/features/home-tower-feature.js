@@ -53,7 +53,7 @@ import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=e147c237';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=d180c399';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
-import { listRecipesProducing } from '../making.js?v=90d4bb40';
+import { listRecipesProducing } from '../making.js?v=7137aa16';
 import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=32adbe89';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
