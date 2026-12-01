@@ -20,7 +20,7 @@ import { resolveTokens } from './css-tokens.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=999ab4cd';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=9da9ddd3';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=3c268455';
 import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=34cf17eb';
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
 import { qurazyFeature, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=be6b7a5d';

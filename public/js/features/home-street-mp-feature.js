@@ -282,14 +282,18 @@ function createSession(engine, client) {
 
   /** 'visit' (someone's home), 'street' / 'house' (my own home street, my house's ground floor), or ''. */
   function where() {
-    if (visit && readVisitScene(engine.streetTsid)?.owner === visit.owner) return 'visit';
+    // #851: an apartment (js/apartment.js), yours or a friend's, is a place of its own (Glitch's apt01,
+    // template LCR13BOJ0PK1E46): none of the house's poles, sale hit boxes or piles are in it.
+    const seen = readVisitScene(engine.streetTsid);
+    if (seen?.room === 'apartment') return '';
+    if (visit && seen?.owner === visit.owner) return 'visit';
     const home = engine.homeContext?.() || {};
     if (!home.inHome) return '';
     const st = homesFeature._state?.();
     const scene = st?.scene;
     if (!scene) return '';
     if (scene.room === 'street') return 'street';
-    if (scene.room === 'interior' && scene.tower == null && !scene.houseFloor) return 'house';
+    if (scene.room === 'interior' && scene.tower == null && !scene.houseFloor && !scene.apartment) return 'house';
     return '';
   }
 
