@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0e7919fb';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f2174cb4';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ee7cd188';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -67,7 +67,7 @@ import {
   phantomSpotFor,
   fallbackPhantomSpot,
   phantomRegionsLine,
-} from './js/ghost-quest.js?v=cf68d685';
+} from './js/ghost-quest.js?v=a76793ee';
 import {
   HOG_HAUL_QUEST_ID,
   HOG_HAUL_STREET_ID,
@@ -584,7 +584,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=0d608030';
+} from './js/player-save.js?v=06fdcf1e';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -1195,7 +1195,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=26746d5b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=6ad3dc56';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=7da895b8';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=cd8162ca';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -19740,11 +19740,13 @@ function fadePhantomTarget(target, done = null) {
  * { layer, zIndex }, or null in scenes and quest rooms. Beside the layer, not in it, so a screen
  * blend meets the street behind (inside a filtered layer it met only that layer's own texture).
  */
-function streetUnderDecos() {
+function streetUnderDecos(over = false) {
   if (!bgLayer || bgLayer.destroyed) return null;
   const mg = bgLayer.children.find((c) => c.label === 'middleground');
   if (!mg || mg.destroyed || mg.parallaxLayer || mg.x || mg.y) return null;
-  return { layer: bgLayer, zIndex: (mg.zIndex || 0) - 0.25 };
+  // #864: over the middleground's decos (Glitch's at_bottom overlay, AnnouncementController.as
+  // placeOverlayAboveDecosInMG), still under the items and the front layers.
+  return { layer: bgLayer, zIndex: (mg.zIndex || 0) + (over ? 0.25 : -0.25) };
 }
 
 /**
@@ -19756,7 +19758,7 @@ function phantomSpotHere() {
   const spot = currentStreet?.bounds ? phantomSpotFor(currentStreetTsid) : null;
   if (spot) {
     const at = worldToScreen(currentStreet, spot.x, spot.y);
-    return { x: clamp(at.x, 40, WORLD_W - 40), y: at.y, glitch: spot.glitch };
+    return { x: clamp(at.x, 40, WORLD_W - 40), y: at.y, glitch: spot.glitch, overDecos: spot.overDecos };
   }
   const floors = (streetPlatforms || []).filter(isItemFloor);
   const at = fallbackPhantomSpot(floors, player?.x || 0);
@@ -19781,7 +19783,7 @@ function spawnPhantomQuestEncounter() {
   sprite.cursor = 'pointer';
   // An echo is Glitch's overlay, under the street's decos (showPhantom 447-461 under_decos: true);
   // the final Phantom is an item at the same spot (spawnPhantom 464-470), in the items' band.
-  const underDecos = encounter.kind === 'echo' ? streetUnderDecos() : null;
+  const underDecos = encounter.kind === 'echo' ? streetUnderDecos(point.overDecos) : null;
   if (underDecos) {
     sprite.zIndex = underDecos.zIndex;
     underDecos.layer.addChild(sprite);
@@ -19846,7 +19848,7 @@ function spawnPhantomQuestEncounter() {
     app.canvas.dataset.ghostEncounter = encounter.kind;
     app.canvas.dataset.ghostStreet = currentStreetTsid;
     app.canvas.dataset.ghostSpot = `${Math.round(point.x)},${Math.round(point.y)},${point.glitch ? 'glitch' : 'chosen'}`;
-    app.canvas.dataset.ghostLayer = underDecos ? 'under-decos' : 'items';
+    app.canvas.dataset.ghostLayer = underDecos ? (point.overDecos ? 'over-decos' : 'under-decos') : 'items';
   }
   if (encounter.kind === 'echo') startPhantomHeartbeat();
   return phantomTarget;
@@ -19976,7 +19978,7 @@ function rememberFadedHeartInWorld() {
   // point, under the decos, for 15 s (js/overlays.js), not the 2012 item's appear sheet; #801: the
   // street's own spot (phantomSpotHere), in its middleground under the decos.
   const point = phantomSpotHere();
-  const underDecos = streetUnderDecos();
+  const underDecos = streetUnderDecos(point.overDecos);
   playOverlay(PIXI, 'phantom_glitch', { layer: underDecos?.layer || entityLayer, at: () => ({ x: point.x, y: point.y + 2 }), durationMs: 15_000, zIndex: underDecos?.zIndex ?? -10 });
   if (app?.canvas) app.canvas.dataset.ghostMemoryArt = 'phantom_glitch';
   // faded_heart.js 95-102: the memory always plays; only a new haunt counts for the quest.

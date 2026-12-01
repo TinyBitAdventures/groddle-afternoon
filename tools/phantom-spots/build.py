@@ -22,8 +22,15 @@ Chosen spot, per street (world coordinates, the street JSON's):
   - dark: the mean light of the street's loading strip (tools/loading-strips, the street's own
     layers as the game draws them) over the ghost's box, 80 x 120 px above its feet, against the
     darkest and lightest candidates of the same street;
-  - behind the scenery: how much of that box the street's 1:1 decos cover (they draw over the
-    ghost), best near COVER_AIM and never over COVER_MAX, so the shape still shows;
+  - behind the scenery: how much of that box the street's decos cover (they draw over the
+    ghost), best near COVER_AIM and never over COVER_MAX, so the shape still shows. That is the
+    middleground and street-sized layers at 1:1, and every layer in front of the middleground
+    that slides against it (a foreground wider than the street) where it is drawn while the player
+    walks up to the spot (the camera at APPROACH offsets from it, at each of VIEWS: street-render.js
+    parallaxLayerOffset); that front art alone never covers more than FRONT_MAX of it on average (report #864: Vekke Vets' 4400 px foreground
+    put a pillar over 99% of the ghost, and the old test never looked at it). The trees, Street
+    Spirit, shrine and rocks the street plans (tools/phantom-spots/planned.mjs, game.js
+    enterStreet's planner) stand in front of it too: those never cover more than THINGS_MAX;
   - away from the entry: the distance to the nearest signpost or door (ENTRY_FAR or more when
     the street has room). Glitch's own 40 spots measured this way: cover 0 to 0.3, 200 to
     2300 px from the nearest entry (half of them over 750), in the darkest part of the view.
@@ -35,6 +42,7 @@ Writes public/js/phantom-spots-data.js. Needs Pillow and numpy.
 import json
 import os
 import re
+import subprocess
 import sys
 
 import numpy as np
@@ -51,7 +59,21 @@ STEP = 30
 END_INSET = 120
 COVER_AIM = 0.2
 COVER_MAX = 0.7
+FRONT_MAX = 0.2     # the most of the ghost sliding front art may cover on the way up to it, at any view (#864)
+THINGS_MAX = 0.2    # the most of it the street's planned trees, Street Spirit, shrine and rocks may cover (#864)
 ENTRY_FAR = 450
+# Views the front layers are measured at: world px a window shows (Wide zoom on a large screen to
+# Original's 1000 x 600 max_vp), the camera holding the feet at 0.75 of the view's height.
+VIEWS = ((1000, 600), (1400, 820), (1800, 1040))
+CAM_ANCHOR = 0.75
+# Where the camera's centre is, from the ghost, while a player walks up to it from either side.
+APPROACH = tuple(range(-400, 401, 100))
+# The ghost as an echo draws it (game.js spawnPhantomQuestEncounter: phantomAppear's last frame at
+# 0.62, standing on its foot, js/sprite-feet-data.js): the front art and planned things are measured
+# over its own shape, not the box, since a pillar narrower than the box can hide all of it.
+GHOST_SHEET = os.path.join(PUBLIC, 'assets', 'sprites', 'quests', 'phantom-appear.webp')
+GHOST_CELL, GHOST_COLS, GHOST_FRAME, GHOST_FOOT, GHOST_SCALE = (147, 214), 6, 45, (85.5, 193), 0.62
+GHOST_BODY = 40
 
 
 def read_json(path):
@@ -115,6 +137,37 @@ def deco_alpha(name):
     return img
 
 
+def paint(canvas, decos, ox, oy):
+    """Each deco's alpha into canvas (scale S), deco x - ox, y - oy (bottom-centre, as the layers draw them)."""
+    for d in decos:
+        a = deco_alpha(d.get('sprite', ''))
+        if a is None:
+            continue
+        w, h = max(1, int(d['w'] * S)), max(1, int(d['h'] * S))
+        im = a.resize((w, h))
+        if d.get('flip'):
+            im = im.transpose(Image.FLIP_LEFT_RIGHT)
+        px, py = int((d['x'] - ox) * S - w / 2), int((d['y'] - oy) * S - h)
+        if d.get('r'):
+            big = Image.new('L', (w * 3, h * 3), 0)
+            big.paste(im, (w, h))
+            im = big.rotate(-d['r'], center=(w * 1.5, h * 2))
+            px, py = px - w, py - h
+        canvas.paste(Image.fromarray(np.maximum(
+            np.asarray(canvas.crop((px, py, px + im.width, py + im.height))), np.asarray(im))), (px, py))
+
+
+def middle_z(street):
+    for layer in street.get('layers', []):
+        if layer.get('name') == 'middleground':
+            return layer.get('z') or 0
+    return 0
+
+
+def street_sized(layer, W, H):
+    return abs((layer.get('w') or 0) - W) <= 2 and abs((layer.get('h') or 0) - H) <= 2
+
+
 def cover_map(street):
     """Alpha of the decos drawn at the ghost's depth or over it at 1:1: the middleground and
     layers the street's own size (middleplus), at scale S."""
@@ -123,29 +176,101 @@ def cover_map(street):
     canvas = Image.new('L', (max(1, int(W * S)), max(1, int(H * S))), 0)
     for layer in street.get('layers', []):
         mg = layer.get('name') == 'middleground'
-        if not mg and (abs((layer.get('w') or 0) - W) > 2 or abs((layer.get('h') or 0) - H) > 2):
+        if not mg and not street_sized(layer, W, H):
             continue
         if not mg and (layer.get('z') or 0) < 0:
             continue
-        for d in layer.get('decos', []):
-            a = deco_alpha(d.get('sprite', ''))
-            if a is None:
-                continue
-            w, h = max(1, int(d['w'] * S)), max(1, int(d['h'] * S))
-            im = a.resize((w, h))
-            if d.get('flip'):
-                im = im.transpose(Image.FLIP_LEFT_RIGHT)
-            x = d['x'] - (b['l'] if mg else 0)
-            y = d['y'] - (b['t'] if mg else 0)
-            px, py = int(x * S - w / 2), int(y * S - h)
-            if d.get('r'):
-                big = Image.new('L', (w * 3, h * 3), 0)
-                big.paste(im, (w, h))
-                im = big.rotate(-d['r'], center=(w * 1.5, h * 2))
-                px, py = px - w, py - h
-            canvas.paste(Image.fromarray(np.maximum(
-                np.asarray(canvas.crop((px, py, px + im.width, py + im.height))), np.asarray(im))), (px, py))
+        paint(canvas, layer.get('decos', []), b['l'] if mg else 0, b['t'] if mg else 0)
     return np.asarray(canvas, dtype=np.float32) / 255.0
+
+
+def front_maps(street):
+    """#864: the layers drawn in front of the middleground (layerDrawsInFront) that are not the
+    street's size, so they slide against it: (w, h, alpha at scale S in the layer's own coordinates)."""
+    b = street['bounds']
+    W, H = b['r'] - b['l'], b['b'] - b['t']
+    mz = middle_z(street)
+    out = []
+    for layer in street.get('layers', []):
+        if layer.get('name') == 'middleground' or (layer.get('z') or 0) <= mz or street_sized(layer, W, H):
+            continue
+        lw, lh = layer.get('w') or W, layer.get('h') or H
+        canvas = Image.new('L', (max(1, int(lw * S)), max(1, int(lh * S))), 0)
+        paint(canvas, layer.get('decos', []), 0, 0)
+        out.append((lw, lh, np.asarray(canvas, dtype=np.float32) / 255.0))
+    return out
+
+
+def layer_at(lw, lh, gx, gy, W, H, vw, vh):
+    """Where a sliding layer's top-left is, in street-local px, with the camera on the street-local
+    point (gx, gy): street-render.js parallaxLayerOffset (the slide, or parallaxRestX/Y on a street
+    no bigger than the view)."""
+    max_x, max_y = W - vw, H - vh
+    if max_x > 0:
+        cx = min(max_x, max(0.0, gx - vw / 2))
+        x = cx + cx / max_x * (vw - lw)
+    else:
+        x = (W - lw) / 2
+    if max_y > 0:
+        cy = min(max_y, max(0.0, gy - vh * CAM_ANCHOR))
+        y = cy + cy / max_y * (vh - lh)
+    else:
+        y = H - lh
+    return x, y
+
+
+_ghost = []
+
+
+def ghost_shape():
+    """The echo's alpha at scale S, and its top-left from its feet in world px: (weights, ox, oy)."""
+    if not _ghost:
+        cw, ch = GHOST_CELL
+        c, r = GHOST_FRAME % GHOST_COLS, GHOST_FRAME // GHOST_COLS
+        cell = Image.open(GHOST_SHEET).getchannel('A').crop((c * cw, r * ch, c * cw + cw, r * ch + ch))
+        # Its body: the faint glow round it (alpha under GHOST_BODY) hides nothing when covered.
+        cell = cell.point(lambda v: v if v >= GHOST_BODY else 0)
+        l, t, rr, b = cell.getbbox()
+        k = GHOST_SCALE * S
+        im = cell.crop((l, t, rr, b)).resize((max(1, round((rr - l) * k)), max(1, round((b - t) * k))))
+        w = np.asarray(im, dtype=np.float32) / 255.0
+        _ghost.append((w / w.sum(), (l - GHOST_FOOT[0]) * GHOST_SCALE, (t - GHOST_FOOT[1]) * GHOST_SCALE))
+    return _ghost[0]
+
+
+def sample(arr, x0, y0, shape):
+    """arr's window of `shape` (scale S) from (x0, y0) px, zeros past its edges."""
+    bh, bw = shape
+    out = np.zeros((bh, bw), dtype=np.float32)
+    ix, iy = int(round(x0 * S)), int(round(y0 * S))
+    sx0, sy0 = max(0, ix), max(0, iy)
+    sx1, sy1 = min(arr.shape[1], ix + bw), min(arr.shape[0], iy + bh)
+    if sx1 > sx0 and sy1 > sy0:
+        out[sy0 - iy:sy1 - iy, sx0 - ix:sx1 - ix] = arr[sy0:sy1, sx0:sx1]
+    return out
+
+
+def front_cover(fronts, gx, gy, W, H):
+    """How much of the ghost (feet at street-local gx, gy) the sliding front layers cover while a
+    player looks for it: the mean over the camera centred at APPROACH offsets either side of it, at
+    the worst of VIEWS. A layer wider than the street slides past the ground as the camera moves
+    (Vekke Vets' pillar crosses the ghost 1.15 px for each px walked), so one camera is not enough.
+    Returns that and the worst view's mean cover over the ghost's shape (scale S)."""
+    weights, ox, oy = ghost_shape()
+    worst, worst_win = 0.0, None
+    for vw, vh in VIEWS:
+        wins = []
+        for d in APPROACH:
+            win = np.zeros(weights.shape, dtype=np.float32)
+            for lw, lh, arr in fronts:
+                lx, ly = layer_at(lw, lh, gx + d, gy, W, H, vw, vh)
+                np.maximum(win, sample(arr, gx + ox - lx, gy + oy - ly, weights.shape), out=win)
+            wins.append(win)
+        win = np.mean(wins, axis=0)
+        c = float((win * weights).sum())
+        if worst_win is None or c > worst:
+            worst, worst_win = c, win
+    return worst, worst_win
 
 
 def strip_light(tsid, street):
@@ -180,24 +305,66 @@ def entries(street):
     return out
 
 
-def choose(tsid, street):
+def planned_things(tsids):
+    """#864: each street's planned trees, Street Spirit, shrine and rocks as the game lays them out
+    (tools/phantom-spots/planned.mjs): {tsid: [[x, y, w, h, kind], ...]}, world coordinates."""
+    if not tsids:
+        return {}
+    run = subprocess.run(['node', os.path.join(HERE, 'planned.mjs')], input='\n'.join(sorted(tsids)),
+                         capture_output=True, text=True, cwd=ROOT, check=True)
+    return json.loads(run.stdout)
+
+
+def things_cover(things, x, y):
+    """How much of the ghost (feet at world x, y) the planned things' boxes cover."""
+    weights, ox, oy = ghost_shape()
+    gh, gw = weights.shape
+    mask = np.zeros(weights.shape, dtype=bool)
+    for tx, ty, w, h, _kind in things:
+        x0, x1 = int(round((tx - w / 2 - (x + ox)) * S)), int(round((tx + w / 2 - (x + ox)) * S))
+        y0, y1 = int(round((ty - h - (y + oy)) * S)), int(round((ty - (y + oy)) * S))
+        x0, x1, y0, y1 = max(0, x0), min(gw, x1), max(0, y0), min(gh, y1)
+        if x1 > x0 and y1 > y0:
+            mask[y0:y1, x0:x1] = True
+    return float((mask * weights).sum())
+
+
+def choose(tsid, street, things=()):
+    """The spot (x, y, over): over is True where no floor leaves the ghost showing under the
+    middleground's decos (a street drawn as one rock mass, Vekke Vets), so it stands over them."""
     pts = floor_points(street)
     if not pts:
         return None
     b = street['bounds']
+    W, H = b['r'] - b['l'], b['b'] - b['t']
     cover = cover_map(street)
+    fronts = front_maps(street)
+    weights, ox, oy = ghost_shape()
     light = strip_light(tsid, street)
     ents = entries(street)
-    rows = []
+    rows = {False: [], True: []}
+    blocked = {}
     for x, y in pts:
-        cx0 = int((x - BOX_W / 2 - b['l']) * S)
-        cy0 = int((y - BOX_H - b['t']) * S)
-        win = cover[max(0, cy0):max(0, cy0 + int(BOX_H * S)), max(0, cx0):max(0, cx0 + int(BOX_W * S))]
-        c = float(win.mean()) if win.size else 0.0
+        gx, gy = x - b['l'], y - b['t']
+        front, fwin = front_cover(fronts, gx, gy, W, H) if fronts else (0.0, np.zeros(weights.shape, np.float32))
+        mg = sample(cover, gx + ox, gy + oy, weights.shape)
+        c = float((np.maximum(mg, fwin) * weights).sum())
         far = min((((x - ex) ** 2 + (y - ey) ** 2) ** 0.5 for ex, ey in ents), default=2000.0)
         lit = light(x, y) if light else None
-        rows.append((x, y, c, far, lit))
-    seen = [r for r in rows if r[2] <= COVER_MAX] or rows
+        rows[False].append((x, y, c, far, lit))
+        rows[True].append((x, y, front, far, lit))
+        # #864: how far over its limit the front art or a planned thing is (1 = at the limit).
+        blocked[(x, y)] = max(front / FRONT_MAX, things_cover(things, x, y) / THINGS_MAX)
+    over = False
+    seen = [r for r in rows[False] if r[2] <= COVER_MAX and blocked[(r[0], r[1])] <= 1]
+    if not seen:
+        # #864: under the decos it would be hidden on every floor: it stands over them (Glitch's
+        # other overlay place, AnnouncementController.as at_bottom: above the decos, under items).
+        over = True
+        seen = [r for r in rows[True] if blocked[(r[0], r[1])] <= 1]
+        if not seen:
+            least = min(blocked.values())
+            seen = [r for r in rows[True] if blocked[(r[0], r[1])] <= least + 1e-6]
     farthest = max(r[3] for r in seen)
     pool = [r for r in seen if r[3] >= min(ENTRY_FAR, farthest * 0.8)]
 
@@ -211,7 +378,7 @@ def choose(tsid, street):
         tucked = 1.0 - min(1.0, abs(c - COVER_AIM) / COVER_AIM)
         return dark * 1.0 + tucked * 0.6 + min(far, 1500.0) / 1500.0 * 0.4
     best = max(pool, key=lambda r: (round(score(r), 6), -abs(r[0])))
-    return best[0], best[1]
+    return best[0], best[1], over
 
 
 def build():
@@ -232,28 +399,31 @@ def build():
             continue
         streets.add(g)
     spots = {}
+    things = planned_things([g for g in streets if not glitch.get(resolved.get(g, ''))])
     for g in sorted(streets):
         src = glitch.get(resolved.get(g, ''))
         if src:
             spots[g] = (src['cam'][0] + src['at'][0], src['cam'][1] + src['at'][1], 'glitch')
             continue
         street = read_json(os.path.join(PUBLIC, 'assets', 'streets', g + '.json'))
-        at = choose(g, street)
+        at = choose(g, street, things.get(g, []))
         if at:
-            spots[g] = (at[0], at[1], 'chosen')
+            spots[g] = (at[0], at[1], 'chosen', 'over') if at[2] else (at[0], at[1], 'chosen')
     lines = [
         '/**',
         ' * GENERATED by tools/phantom-spots/build.py: do not edit. Where the half-forgotten Glitch of',
         ' * Notice the Unnoticeable stands on each street a hunt can use (report #801), in street (world)',
-        " * coordinates: [x, y of its feet, 'glitch' | 'chosen']. 'glitch' is the street's quest_spawner",
+        " * coordinates: [x, y of its feet, 'glitch' | 'chosen'(, 'over')]. 'glitch' is the street's quest_spawner",
         ' * read off the wiki picture (tools/phantom-spots/glitch-spots.json); \'chosen\' is a dark spot',
-        ' * behind the scenery picked from the street\'s own art (inventions register phantom-spot-chosen).',
+        ' * behind the scenery picked from the street\'s own art (inventions register phantom-spot-chosen);',
+        " * 'over': no floor of the street shows it under the middleground's decos, so it stands over them (#864).",
         ' */',
         'export const PHANTOM_SPOTS = Object.freeze({',
     ]
     for g in sorted(spots):
-        x, y, kind = spots[g]
-        lines.append(f"  {g}: [{int(x)}, {int(y)}, '{kind}'],")
+        x, y, kind = spots[g][:3]
+        more = ''.join(f", '{v}'" for v in spots[g][3:])
+        lines.append(f"  {g}: [{int(x)}, {int(y)}, '{kind}'{more}],")
     lines.append('});')
     return '\n'.join(lines) + '\n'
 

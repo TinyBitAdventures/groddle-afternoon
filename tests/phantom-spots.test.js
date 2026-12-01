@@ -19,8 +19,8 @@ import {
   fallbackPhantomSpot,
   phantomRegionsLine,
   phantomSpotFor,
-} from '../public/js/ghost-quest.js?v=cf68d685';
-import { PHANTOM_SPOTS } from '../public/js/phantom-spots-data.js?v=6058a5ae';
+} from '../public/js/ghost-quest.js?v=a76793ee';
+import { PHANTOM_SPOTS } from '../public/js/phantom-spots-data.js?v=2e931fdf';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -40,14 +40,14 @@ describe('#801 the half-forgotten Glitch stands at the street\'s own spot', () =
     for (const row of glitch) {
       assert.ok(OFFICIAL_PHANTOM_HAUNTS.includes(row.tsid), row.label);
       const spot = phantomSpotFor(row.tsid);
-      assert.deepEqual(spot, { x: row.cam[0] + row.at[0], y: row.cam[1] + row.at[1], glitch: true }, row.label);
+      assert.deepEqual(spot, { x: row.cam[0] + row.at[0], y: row.cam[1] + row.at[1], glitch: true, overDecos: false }, row.label);
       // The picture is 900 x 600 at 1:1: the feet are in it, and the spot is on the street.
       assert.ok(row.at[0] >= 0 && row.at[0] <= 900 && row.at[1] >= 0 && row.at[1] <= 600, row.label);
       const b = street(gOf(row.tsid)).bounds;
       assert.ok(spot.x > b.l && spot.x < b.r && spot.y > b.t && spot.y <= b.b, row.label);
     }
     // Uko Grips (the report's street): on the rock past the west signpost, as the picture shows.
-    assert.deepEqual(phantomSpotFor('GHV12AQNBB32CJ2'), { x: -2410, y: -438, glitch: true });
+    assert.deepEqual(phantomSpotFor('GHV12AQNBB32CJ2'), { x: -2410, y: -438, glitch: true, overDecos: false });
   });
 
   it('has a spot on every street a hunt can pick, inside the street and away from its signposts', () => {
@@ -86,16 +86,17 @@ describe('#801 the half-forgotten Glitch stands at the street\'s own spot', () =
     assert.doesNotMatch(spawn, /155/);
     assert.doesNotMatch(spawn, /zIndex = 44/);
     assert.match(spawn, /const point = phantomSpotHere\(\);/);
-    assert.match(spawn, /encounter\.kind === 'echo' \? streetUnderDecos\(\) : null/);
+    assert.match(spawn, /encounter\.kind === 'echo' \? streetUnderDecos\(point\.overDecos\) : null/);
     assert.match(spawn, /sprite\.zIndex = underDecos\.zIndex;\n\s+underDecos\.layer\.addChild\(sprite\);/);
     assert.match(spawn, /sprite\.zIndex = itemZ\('phantom_glitch'\);/);
     // Just below the middleground layer: under every one of its decos, over the layers behind.
     const under = fn('streetUnderDecos');
     assert.match(under, /c\.label === 'middleground'/);
-    assert.match(under, /return \{ layer: bgLayer, zIndex: \(mg\.zIndex \|\| 0\) - 0\.25 \};/);
+    assert.match(under, /return \{ layer: bgLayer, zIndex: \(mg\.zIndex \|\| 0\) \+ \(over \? 0\.25 : -0\.25\) \};/);
     // The Faded Heart's memory plays at the same spot, under the decos (faded_heart.js 85-93).
     const remember = fn('rememberFadedHeartInWorld');
     assert.match(remember, /const point = phantomSpotHere\(\);/);
+    assert.match(remember, /const underDecos = streetUnderDecos\(point\.overDecos\);/);
     assert.match(remember, /layer: underDecos\?\.layer \|\| entityLayer/);
     assert.doesNotMatch(remember, /samplePlatformPoints/);
   });

@@ -6,7 +6,7 @@
  * - quests/remember_ghosts_1.js
  * - items/faded_heart.js
  */
-import { PHANTOM_SPOTS } from './phantom-spots-data.js?v=6058a5ae';
+import { PHANTOM_SPOTS } from './phantom-spots-data.js?v=2e931fdf';
 
 export const PHANTOM_QUEST_ID = 'phantom_glitch';
 export const REMEMBER_QUEST_ID = 'remember_ghosts_1';
@@ -285,15 +285,17 @@ export function choosePhantomHaunts(availableTsids, opts = {}) {
 
 /**
  * #801: where the half-forgotten Glitch stands on a street, in street (world) coordinates:
- * { x, y (its feet), glitch } or null. Glitch drew it at the street's own quest_spawner, under the
- * decos (phantom_glitch.js onEnterLocation 410-439, showPhantom 447-461 under_decos: true);
+ * { x, y (its feet), glitch, overDecos } or null. Glitch drew it at the street's own quest_spawner,
+ * under the decos (phantom_glitch.js onEnterLocation 410-439, showPhantom 447-461 under_decos: true);
  * glitch: true is that spot, read off the wiki picture (tools/phantom-spots/glitch-spots.json);
  * the others are a dark spot behind the scenery picked from the street's art (phantom-spots/build.py).
+ * overDecos (#864): a street whose middleground decos hide it on every floor (Vekke Vets, drawn as
+ * one rock mass) has it over them instead, still under items and the front layers.
  */
 export function phantomSpotFor(streetTsid) {
   for (const id of aliasCandidates(streetTsid)) {
     const row = PHANTOM_SPOTS[id];
-    if (row) return { x: row[0], y: row[1], glitch: row[2] === 'glitch' };
+    if (row) return { x: row[0], y: row[1], glitch: row[2] === 'glitch', overDecos: row[3] === 'over' };
   }
   return null;
 }

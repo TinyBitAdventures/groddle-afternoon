@@ -28,7 +28,7 @@ import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=2464aa0f';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=034d5e4f';
 import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=92a309f8';
 import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=039e915e';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=0d608030';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=06fdcf1e';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=c74888e2';
 

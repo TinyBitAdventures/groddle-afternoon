@@ -25,7 +25,7 @@
  * every route that can advance it happens on named streets.
  */
 import { routesForCounter, WINTRY_PLACE_STREETS } from './quest-offers.js?v=7c1955bd';
-import { PHANTOM_QUEST_ID, phantomPlaceNeed } from './ghost-quest.js?v=cf68d685';
+import { PHANTOM_QUEST_ID, phantomPlaceNeed } from './ghost-quest.js?v=a76793ee';
 
 const G = (t) => String(t || '').replace(/^L/, 'G');
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
