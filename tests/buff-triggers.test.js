@@ -24,7 +24,7 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=9fd877c4';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=998ea741';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=11742b01';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=d5165115';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=d3c3d4c7';
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=468bd378';

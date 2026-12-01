@@ -2801,13 +2801,18 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4671,
+  "commits": 4675,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Meditating off your Meditation Station street no longer looks cut short by the quest"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Petting and watering a tree on someone's home street counts once a day and helps the tree"
    },
    {
     "date": "2026-12-01",
@@ -2891,6 +2896,6 @@
    }
   ]
  },
- "tests": 1700,
+ "tests": 1701,
  "generatedAt": "2026-12-01"
 }
