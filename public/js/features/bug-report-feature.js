@@ -885,9 +885,9 @@ const STYLE = `
 [data-ui="modern"] #bug-report-panel[data-dropping] .reports-card { outline: 3px dashed var(--accent); outline-offset: -3px; }
 [data-ui="modern"] #bug-report-panel .reports-take-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .picture-lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); }
-.picture-lightbox-prev { left: var(--space-4); }
-.picture-lightbox-next { right: var(--space-4); }
-.picture-lightbox-count { position: absolute; left: 50%; bottom: var(--space-4); transform: translateX(-50%); margin: 0; }
+.picture-lightbox-prev { left: var(--lb-l); }
+.picture-lightbox-next { right: var(--lb-r); }
+.picture-lightbox-count { position: absolute; left: 50%; bottom: var(--lb-b); transform: translateX(-50%); margin: 0; }
 [data-ui="modern"] #bug-report-panel .picture-lightbox-nav { width: 44px; height: 44px; }
 [data-ui="modern"] #bug-report-panel .picture-lightbox-count { padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); font: var(--fw-bold) var(--fs-s)/var(--lh-tight) var(--font-ui); }
 [data-ui="modern"] .top-bar .top-actions .bug-btn .bug-unread { pointer-events: none; }
@@ -905,7 +905,22 @@ const STYLE = `
 .picture-lightbox[data-zoomable] .picture-lightbox-img { cursor: zoom-in; }
 .picture-lightbox[data-zoomed] .picture-lightbox-img { max-width: none; max-height: none; cursor: grab; }
 .picture-lightbox[data-dragging] .picture-lightbox-img { cursor: grabbing; }
-.picture-lightbox-bar { position: absolute; top: var(--space-4); right: var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
+.picture-lightbox-bar { position: absolute; top: var(--lb-t); right: var(--lb-r); display: flex; align-items: center; gap: var(--space-2); }
+/* #880: on a phone the lightbox keeps inside the safe area, as the phone page's copy does (play/phone/phone.css):
+   its buttons, the counter and the Circle the spot bar clear the status bar, the home bar and a sideways notch
+   (--safe-*, 0 on a computer, where nothing moves), and on a touch screen the picture keeps clear of the
+   buttons above it and the counter under it (upright: sideways the buttons sit in a corner and the height is short). */
+.picture-lightbox {
+  --lb-t: max(var(--space-4), calc(var(--safe-t) + var(--space-2)));
+  --lb-b: max(var(--space-4), calc(var(--safe-b) + var(--space-2)));
+  --lb-l: max(var(--space-4), calc(var(--safe-l) + var(--space-2)));
+  --lb-r: max(var(--space-4), calc(var(--safe-r) + var(--space-2)));
+  --lb-bar-h: 44px;
+}
+@media (max-width: 600px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait) {
+  .picture-lightbox-stage { top: calc(var(--lb-t) + var(--lb-bar-h) + var(--space-2)); bottom: calc(var(--lb-b) + var(--space-8) + var(--space-2)); left: var(--safe-l); right: var(--safe-r); }
+  .picture-lightbox:not([data-zoomed]) .picture-lightbox-img { max-width: min(92vw, 100%); max-height: 100%; }
+}
 .picture-lightbox [hidden] { display: none !important; }
 @keyframes picture-lightbox-in { from { opacity: 0; } to { opacity: 1; } }
 [data-ui="modern"] #bug-report-panel .picture-lightbox { background: color-mix(in srgb, var(--c-black) 72%, transparent); }
@@ -922,9 +937,10 @@ const STYLE = `
    clear of it. Classic: css/classic.css; the phone companion: play/phone/phone.css. */
 .picture-lightbox { --marks-room: 7rem; }
 .picture-lightbox-frame { position: relative; flex: none; display: block; margin: auto; line-height: 0; }
-.picture-lightbox[data-markable] .picture-lightbox-stage { bottom: var(--marks-room); }
-.picture-lightbox[data-markable] .picture-lightbox-img { max-height: calc(100vh - var(--marks-room) - 2 * var(--space-6)); }
-.picture-lightbox[data-markable] .picture-lightbox-count { bottom: auto; top: var(--space-4); left: var(--space-4); transform: none; }
+.picture-lightbox[data-markable] .picture-lightbox-stage { bottom: calc(var(--marks-room) + var(--safe-b)); }
+.picture-lightbox[data-markable] .picture-lightbox-img { max-height: calc(100vh - var(--marks-room) - var(--safe-t) - var(--safe-b) - 2 * var(--space-6)); }
+.picture-lightbox[data-markable] .picture-lightbox-count { bottom: auto; top: var(--lb-t); left: var(--lb-l); transform: none; }
+@media (max-width: 600px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait) { .picture-lightbox[data-markable] .picture-lightbox-img { max-height: calc(100vh - var(--marks-room) - var(--safe-b) - var(--lb-t) - var(--lb-bar-h) - 2 * var(--space-6)); } }
 .picture-marks-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
 .picture-lightbox[data-marking] .picture-marks-layer { pointer-events: auto; cursor: crosshair; touch-action: none; }
 .picture-marks-layer:focus { outline: none; }
@@ -932,7 +948,7 @@ const STYLE = `
 .picture-mark-focus { display: none; stroke: var(--focus); stroke-dasharray: 10 8; }
 .picture-marks-layer:focus-visible .picture-mark[data-selected] .picture-mark-focus { display: inline; }
 .picture-mark.is-draft { opacity: 0.75; }
-.picture-marks { position: absolute; left: 50%; bottom: var(--space-4); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); width: max-content; max-width: calc(100vw - 2 * var(--space-4)); box-sizing: border-box; margin: 0; padding: var(--space-2) var(--space-4); animation: picture-marks-in var(--motion-med) var(--ease-out); }
+.picture-marks { position: absolute; left: 50%; bottom: var(--lb-b); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); width: max-content; max-width: calc(100vw - var(--lb-l) - var(--lb-r)); box-sizing: border-box; margin: 0; padding: var(--space-2) var(--space-4); animation: picture-marks-in var(--motion-med) var(--ease-out); }
 .picture-marks-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); margin: 0; }
 .picture-marks-icon { display: inline-block; width: 0.85em; height: 0.85em; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; }
 .picture-marks-help { flex: 1 0 100%; margin: 0; text-align: center; }
@@ -940,7 +956,7 @@ const STYLE = `
 @keyframes picture-marks-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 600px), (pointer: coarse) {
   .picture-lightbox { --marks-room: 9.5rem; }
-  .picture-marks { left: var(--space-2); right: var(--space-2); bottom: var(--space-2); width: auto; max-width: none; transform: none; }
+  .picture-marks { left: max(var(--space-2), var(--safe-l)); right: max(var(--space-2), var(--safe-r)); bottom: max(var(--space-2), var(--safe-b)); width: auto; max-width: none; transform: none; }
   .picture-marks-title { flex: 1 0 100%; text-align: center; }
   .picture-marks-keys { display: none; }
   .picture-marks-btn { min-height: 40px; }
