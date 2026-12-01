@@ -7972,7 +7972,7 @@ function bindPointer(engine) {
     if (!press || e.pointerId !== press.pointerId) return;
     if (press.kind === 'pan') {
       // Report #277: a finger on the room's bare wall or floor moves the decorate camera.
-      if (!press.panning && Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_DIST) return;
+      if (!press.panning && Math.hypot(e.clientX - press.x, e.clientY - press.y) < (press.slop ?? DRAG_DIST)) return;
       press.panning = true;
       e.preventDefault();
       dragDecorCamera(engine, press, e);
@@ -8031,6 +8031,11 @@ function bindPointer(engine) {
     window.removeEventListener('pointercancel', onPressUp, true);
     const was = press;
     press = null;
+    if (was.kind === 'pan' && was.stamp) {
+      // #869: a still tap with a swatch picked previews, then applies (tapStamp); a drag only panned.
+      if (!was.panning && e.type !== 'pointercancel' && stamping) tapStamp(engine, was.stamp);
+      return;
+    }
     if (!was.dragging || !drag) return;
     if (drag.source === 'stack') {
       endStackDrag(engine, e, e.type === 'pointercancel');
@@ -8096,7 +8101,15 @@ function bindPointer(engine) {
     }
     if (stamping) {
       if (e.pointerType === 'mouse') stampAt(engine, toRoom(p));
-      else tapStamp(engine, toRoom(p));
+      else if (!press && scene.room === 'interior') {
+        // #869 (Austin 2026-12-01): the swatch stays picked (#813), so a finger still pans the room
+        // (#277): the press is a pan, and only a lift that never moved past LONG_PRESS_SLOP taps
+        // the stamp (onPressUp). A drag that starts on the previewed spot pans and paints nothing.
+        press = { kind: 'pan', x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false, from: { x: decorCamX, y: decorPan }, stamp: toRoom(p), slop: LONG_PRESS_SLOP };
+        window.addEventListener('pointermove', onPressMove, true);
+        window.addEventListener('pointerup', onPressUp, true);
+        window.addEventListener('pointercancel', onPressUp, true);
+      } else tapStamp(engine, toRoom(p));
       return;
     }
     if (mode === 'decorate' && stackCarry) {
