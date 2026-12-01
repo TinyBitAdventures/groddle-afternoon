@@ -148,7 +148,7 @@ import {
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import { patchesFeature } from './patches-feature.js?v=010b6553';
-import { homesFeature } from './homes-feature.js?v=2ca08f12';
+import { homesFeature } from './homes-feature.js?v=8fa76ad5';
 import { streetTreeIndex } from './tree-death-feature.js?v=dcf249c8';
 import { questRoomConverse } from './quest-instances-feature.js?v=88b94b49';
 import { itemZ } from '../item-bands.js?v=66a98f62';

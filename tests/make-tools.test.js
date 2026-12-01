@@ -230,7 +230,8 @@ describe('the window: tools first, a tool\'s screen with a way back, two searche
     assert.ok(!body.includes('data-make-back') && !game.includes('data-mr-back'), 'no second Back in the recipe or its result');
     assert.match(body, /backEl\.hidden = !inTool && !makeSelected;/);
     // #833: an ingredient's recipe names the recipe it is for.
-    assert.match(body, /const to = parent \? parent\.name : makeSelected && inTool \? toolLabel : makeSelected && query \? 'Recipes' : 'Tools';/);
+    // #833 follow-up: a recipe opened from a street project names the project.
+    assert.match(body, /const to = parent \? parent\.name : project \|\| \(makeSelected && inTool \? toolLabel : makeSelected && query \? 'Recipes' : 'Tools'\);/);
     assert.match(body, /tile\.className = 'make-tile'/);
     assert.match(body, /<span class="tile-label">\$\{recipe\.name\}<\/span>/);
   });

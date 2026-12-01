@@ -689,7 +689,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=90d4bb40';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=6c8bbcfa';
-import { backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=fb01e9e8';
+import { backToLabel, backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=48feaf89';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=af633930';
@@ -1186,7 +1186,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=630a48a2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e8c1da8a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=0fd1078c';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=79eb1f20';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -3447,6 +3447,17 @@ let makeSelected = null;
  * finished pane's "Back to making ..." return to the last one; a recipe opened any other way starts over.
  */
 let makeStack = [];
+/**
+ * #833 follow-up (ours, inventions project-ask-make): where a recipe opened from outside Make (a street
+ * project's ask) leads back to ({ label, back }): the Back pill and the finished pane's button. Cleared
+ * with makeStack (resetMakeStack) whenever Make is opened or moved some other way.
+ */
+let makeReturn = null;
+/** Make starts over: no recipe it came from by an ingredient's Make, and no project to go back to. */
+function resetMakeStack() {
+  makeStack = [];
+  makeReturn = null;
+}
 const ACHIEVEMENT_PAGE_SIZE = 40;
 const achievementBrowser = {
   status: 'all',
@@ -6427,7 +6438,7 @@ function renderPackPopover(classTsid, anchor = null) {
     closePackPopover();
     openMakePanel(null, { tool: slot.isTool ? classTsid : recipeTarget.tool });
     if (!slot.isTool && recipeTarget) {
-      makeStack = [];
+      resetMakeStack();
       makeSelected = recipeTarget.key;
       makeQty = 1;
       renderMakePanel();
@@ -15539,6 +15550,19 @@ const engine = {
   refreshRock: (target) => refreshMineRockVisual(target),
   /** Open the Make panel on a machine in the world: { tool, toolState, onComplete({ recipe, key, made }) } (G169). */
   openMakeStation: (station) => openMakePanel(station),
+  /**
+   * #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient Make for an item a
+   * street project asks for: { key, make } ('Make' | 'Make More'), { key, reason } (the reason in plain
+   * words), or null when no recipe makes it.
+   */
+  makeOffer: (classTsid) => {
+    const offer = itemMakeOffer(classTsid);
+    if (!offer) return null;
+    if (offer.make) return { key: offer.key, make: offer.make };
+    return { key: offer.key, reason: offer.reason.map((part) => (typeof part === 'string' ? part : part.text || '')).join('') };
+  },
+  /** #833 follow-up: Make on that recipe; its Back pill and finished pane say `label` and run `back`. */
+  openMakeFor: (key, { label = '', back = null } = {}) => openMakeFor(key, { label, back }),
   /** #247: a hand tool (or the Test Tube) is making something: a machine can't start (inc_making.js making_is_making 1736-1756). */
   makingNow: () => makingNow(),
   /**
@@ -32955,11 +32979,18 @@ function showMakeResult(result, key) {
       <button type="button" class="btn-glitch-primary" data-mr-more ${result.canMakeMore ? '' : 'disabled'}>
         Make more ${escapeHtml(result.recipeName)}
       </button>
-      <button type="button" class="btn-glitch-primary" data-mr-done>Done</button>`}
+      ${makeReturn
+        // #833 follow-up: made for a street project: Done goes back to its window.
+        ? `<button type="button" class="btn-glitch-primary" data-mr-return>${escapeHtml(backToLabel(makeReturn.label))}</button>`
+        : '<button type="button" class="btn-glitch-primary" data-mr-done>Done</button>'}`}
     </div>`;
 
   playMachineHandOver(resEl.querySelector('[data-machine-art]'));
   resEl.querySelector('[data-mr-parent]')?.addEventListener('click', (e) => makeBackToParent(e));
+  resEl.querySelector('[data-mr-return]')?.addEventListener('click', () => {
+    clearMakeFeedback();
+    makeBackToReturn();
+  });
   resEl.querySelector('[data-mr-done]')?.addEventListener('click', () => {
     clearMakeFeedback();
     closeMakePanel();
@@ -33035,7 +33066,7 @@ function openMakeTool(toolId, event = null) {
   makeSearchQuery = '';
   makeKnownOnly = false;
   makeSelected = null;
-  makeStack = [];
+  resetMakeStack();
   makeQty = 1;
   renderMakePanel();
   setMakeScroll(0);
@@ -33049,7 +33080,7 @@ function showMakeTools(event = null, { keepSearch = false } = {}) {
   const from = makeToolFilter;
   makeView = 'tools';
   makeSelected = null;
-  makeStack = [];
+  resetMakeStack();
   makeQty = 1;
   if (!keepSearch) makeSearchQuery = '';
   renderMakePanel();
@@ -33106,10 +33137,55 @@ function makeBackToParent(event = null) {
   if (event?.detail === 0 && !document.querySelector(`#make-panel [data-make-ingredient-make="${from}"]`)) makeKeyFocus(event, '[data-make-go]:not(:disabled)');
 }
 
+/**
+ * #833 follow-up (ours, inventions project-ask-make): Make opened on a recipe from outside the Make
+ * window (a street project's ask), on that recipe's own tool's screen; `back` reopens where it came from.
+ */
+function openMakeFor(key, { label = '', back = null } = {}) {
+  const recipe = RECIPE_CATALOG[key];
+  if (!recipe || makingNow()) return false;
+  openMakePanel(null, { tool: recipeToolFor(recipe.tool) || recipe.tool });
+  if (!isMakeOpen()) return false;
+  makeReturn = typeof back === 'function' ? { label: String(label || 'the project'), back } : null;
+  makeSelected = key;
+  makeQty = 1;
+  renderMakePanel();
+  setMakeScroll(0);
+  return true;
+}
+
+/** #833 follow-up: Make closes and the project's window opens again. */
+function makeBackToReturn() {
+  const ret = makeReturn;
+  if (!ret) return;
+  closeMakePanel();
+  resetMakeStack();
+  makeSelected = null;
+  ret.back();
+}
+
 /** #833: the plural name of what a recipe makes (MakingDetailsUI recipe.outputs[0], label_plural). */
 function recipeOutputPlural(key) {
   const cls = recipeOutputRows(RECIPE_CATALOG[key])[0]?.classTsid;
   return cls ? pluralName(ITEM_CATALOG[cls], cls) : RECIPE_CATALOG[key]?.name || '';
+}
+
+/**
+ * #833: the Make an item offers (MakingComponentUI.as getToolString): { key, recipe, make } when you can
+ * make it (or need only its own ingredients), { key, recipe, reason } when not, null when no recipe with
+ * a tool makes it. The Make window's ingredient rows and a street project's asks (engine.makeOffer) share it.
+ * `skip`: recipes to leave out (the one the ingredient is for, and those it came from).
+ */
+function itemMakeOffer(classTsid, { skip = [], check = (r) => canCraft(inv, r, craftOpts(r)) } = {}) {
+  const candidates = ingredientRecipes(classTsid, RECIPE_CATALOG, skip).filter((c) => c.recipe.tool);
+  const sub = pickIngredientRecipe(candidates, check);
+  if (!sub) return null;
+  const act = ingredientAction(sub.check, {
+    have: countItem(inv, classTsid),
+    toolLabel: (id) => TOOL_CATALOG[id]?.label || ITEM_CATALOG[id]?.label || id,
+    skillName: makeSkillName,
+  });
+  return { key: sub.key, recipe: sub.recipe, ...act };
 }
 
 /** #833 MakingComponentUI: one ingredient row: icon, its name (Get Info), what you carry, and its Make or the reason not. */
@@ -33118,15 +33194,11 @@ function makeIngredientRowHtml(recipe, input, recipeOpts) {
   const lab = recipeInputLabel(recipe, input);
   const hv = haveLine(have, input.qty);
   const skip = [...makeStack.map((e) => e.key), makeSelected];
-  const candidates = ingredientRecipes(input.classTsid, RECIPE_CATALOG, skip).filter((c) => c.recipe.tool);
-  const sub = pickIngredientRecipe(candidates, (r) => canCraft(inv, r, recipeOpts(r)));
+  const offer = itemMakeOffer(input.classTsid, { skip, check: (r) => canCraft(inv, r, recipeOpts(r)) });
   let side = '';
-  if (sub) {
-    const act = ingredientAction(sub.check, {
-      have: countItem(inv, input.classTsid),
-      toolLabel: (id) => TOOL_CATALOG[id]?.label || ITEM_CATALOG[id]?.label || id,
-      skillName: makeSkillName,
-    });
+  if (offer) {
+    const sub = offer;
+    const act = offer;
     const toolIcon = `<img class="make-ing-tool" src="${escapeHtml(itemIconUrl(sub.recipe.tool))}" alt="" width="26" height="26" title="${escapeHtml(TOOL_CATALOG[sub.recipe.tool]?.label || sub.recipe.tool)}"/>`;
     if (act.make) {
       side = `<span class="make-ing-side"><button type="button" class="make-ing-make" data-make-ingredient-make="${escapeHtml(sub.key)}" aria-label="${escapeHtml(`${act.make}: ${sub.recipe.name}`)}">${escapeHtml(act.make)}</button>${toolIcon}</span>`;
@@ -33159,6 +33231,11 @@ function makeNavBack(event = null) {
   // #833: an ingredient's recipe (or what it made) goes back to the recipe it was made for (MakingDialog.as onBackClick, onDoneClick).
   if (makeSelected && makeStack.length) {
     makeBackToParent(event);
+    return;
+  }
+  // #833 follow-up: a recipe opened from a street project's ask goes back to that project's window.
+  if (makeSelected && !makeStack.length && makeReturn) {
+    makeBackToReturn();
     return;
   }
   if (makeSelected) {
@@ -33307,9 +33384,11 @@ function renderMakePanel() {
     // #833: an ingredient's recipe goes back to the recipe it is for, named.
     const parent = makeSelected && makeStack.length ? RECIPE_CATALOG[makeStack[makeStack.length - 1].key] : null;
     // Where it goes: the tool's list, a search's results, or (a recipe opened from the pack) the tools.
-    const to = parent ? parent.name : makeSelected && inTool ? toolLabel : makeSelected && query ? 'Recipes' : 'Tools';
+    // #833 follow-up: a recipe opened from a street project goes back to the project, named.
+    const project = makeSelected && !parent && makeReturn ? makeReturn.label : '';
+    const to = parent ? parent.name : project || (makeSelected && inTool ? toolLabel : makeSelected && query ? 'Recipes' : 'Tools');
     backEl.innerHTML = `<span aria-hidden="true">←</span> ${escapeHtml(to)}`;
-    backEl.setAttribute('aria-label', parent ? `Back to making ${to} (Backspace)` : `Back to ${to === 'Tools' ? 'the tools' : to === 'Recipes' ? 'the recipes' : `the ${to} recipes`} (Backspace)`);
+    backEl.setAttribute('aria-label', parent ? `Back to making ${to} (Backspace)` : project ? `${backToLabel(project)} (Backspace)` : `Back to ${to === 'Tools' ? 'the tools' : to === 'Recipes' ? 'the recipes' : `the ${to} recipes`} (Backspace)`);
   }
 
   syncMakePanelIcon();
@@ -33436,7 +33515,7 @@ function renderMakePanel() {
       // #833: each ingredient as Glitch's MakingComponentUI drew it (Get Info, Make or why not).
       const inputsHtml = (recipe.inputs || []).map((i) => makeIngredientRowHtml(recipe, i, recipeOpts)).join('');
       // MakingDialog.as onRecipeClick: "Making Buns for Sammiches" under the title.
-      const forLine = makeStack.length ? makingForLine(recipeOutputPlural(key), recipeOutputPlural(makeStack[makeStack.length - 1].key)) : '';
+      const forLine = makeStack.length ? makingForLine(recipeOutputPlural(key), recipeOutputPlural(makeStack[makeStack.length - 1].key)) : makeReturn ? makingForLine(recipeOutputPlural(key), makeReturn.label) : '';
       // #365: how many of the product you already carry, as the ingredient lines say it.
       const haveHtml = productHaveRows(outRows, (cls) => countItem(inv, cls), (cls) => ITEM_CATALOG[cls]?.label || cls)
         .map((h) => `<div class="q-req" data-make-have="${escapeHtml(h.classTsid)}">${makeRowIconHtml(h.classTsid)} <strong>${escapeHtml(h.name)}</strong> · you have ${h.have}</div>`)
@@ -33579,7 +33658,7 @@ function renderMakePanel() {
     tile.addEventListener('click', (event) => {
       // G554: the recipe opens at its top, with Back in view, and Back returns to this place in the list.
       makeListScroll = makeScroller()?.scrollTop || 0;
-      makeStack = [];
+      resetMakeStack();
       makeSelected = key;
       makeQty = 1;
       renderMakePanel();
@@ -33636,7 +33715,7 @@ function openMakePanel(station = null, { tool = null } = {}) {
   closeBuffsPanel();
   closeVendor();
   makeSelected = null;
-  makeStack = [];
+  resetMakeStack();
   makeQty = 1;
   clearMakeFeedback();
   const panel = document.getElementById('make-panel');
@@ -37801,14 +37880,14 @@ async function main() {
   document.getElementById('make-search')?.addEventListener('input', (event) => {
     makeSearchQuery = event.target.value || '';
     makeSelected = null;
-    makeStack = [];
+    resetMakeStack();
     renderMakePanel();
   });
   document.getElementById('make-canmake')?.addEventListener('change', (event) => {
     makeCanMakeOnly = Boolean(event.target.checked);
     makeKnownOnly = false;
     makeSelected = null;
-    makeStack = [];
+    resetMakeStack();
     renderMakePanel();
   });
   // A checkbox is no text box: Esc on it closes Make, as Esc anywhere in the sheet does.

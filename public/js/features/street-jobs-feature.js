@@ -1703,7 +1703,7 @@ const PANEL_CSS = `
 .sj-qty label{font-size:var(--fs-xs);color:var(--c-sand-56);margin-right:.15rem}
 .sj-qty input{width:4.2em;font:inherit;font-size:var(--fs-sm);padding:.2rem .25rem;border-radius:var(--radius-sm);border:1px solid var(--c-sand-83);background:var(--surface-bright);color:inherit;text-align:center}
 .sj-req .sj-qty button[data-sj-qty-step]{padding:.15rem .4rem;min-width:1.7em}
-.sj-req small.sj-but{color:var(--c-umber-45)}
+.sj-req small.sj-but,.sj-req small.sj-make-why{color:var(--c-umber-45)}
 .sj-req small.sj-skill.is-missing{font-weight:700;color:var(--c-umber-45)}
 .sj-req small.sj-skill.is-missing::before{content:"✕ "}
 .sj-note{margin:var(--sp-3) 0 0;font-size:var(--fs-sm);font-weight:700;color:var(--c-umber-45)}
@@ -2034,6 +2034,18 @@ function renderPanel(engine) {
     } else if (r.done) {
       acts.append(el('small', {}, '✓'));
     }
+    // #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient Make on each item
+    // still asked for: Make or Make More, else why not; Make opens its recipe, which leads back here.
+    if (r.type === 'item' && !r.done && typeof engine.makeOffer === 'function') {
+      const offer = engine.makeOffer(r.classId);
+      if (offer?.make) {
+        const b = el('button', { type: 'button', class: 'sj-make', title: `${offer.make}: ${itemLabel(r.classId, 2)}`, dataset: { sjMakeGo: r.classId } }, offer.make);
+        b.addEventListener('click', () => makeForProject(engine, jobId, offer.key));
+        acts.append(b);
+      } else if (offer?.reason) {
+        text.append(el('small', { class: 'sj-make-why', dataset: { sjMakeWhy: r.classId } }, offer.reason));
+      }
+    }
     li.append(img, text, acts);
     list.append(li);
   }
@@ -2084,6 +2096,17 @@ function renderPanel(engine) {
     others.append(ul);
   }
   publish(engine);
+}
+
+/**
+ * #833 follow-up (ours, inventions project-ask-make): an item ask's Make: this window steps aside for
+ * Make on the item's recipe ("Making Planks for <project>"), whose Back pill and finished pane reopen it.
+ */
+function makeForProject(engine, jobId, recipeKey) {
+  const title = jobDef(catalog, jobId)?.title || 'the project';
+  closePanel();
+  const ok = engine.openMakeFor?.(recipeKey, { label: title, back: () => openPanel(engine, jobId) });
+  if (!ok) openPanel(engine, jobId);
 }
 
 /** The claim (JobIntroUI.as: the cost, a group, "Claim this project!", the confirm) or who has it and the clock. */

@@ -8712,6 +8712,30 @@
    "rows": [
     "G144"
    ]
+  },
+  {
+   "id": "project-ask-make",
+   "title": "A Make button on each item a street project's window asks for",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "renderPanel (sj-make), makeForProject"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "itemMakeOffer, openMakeFor, makeBackToReturn, makeReturn, engine.makeOffer, engine.openMakeFor"
+    },
+    {
+     "file": "public/js/make-ingredients.js",
+     "symbol": "backToLabel"
+    }
+   ],
+   "why": "Glitch's job window (glitch-client view/ui/jobs/*, port/JobDialog.as) had no Make: an item ask linked only to the item's info card. Ours: each item a street project still asks for carries the Make window's own ingredient Make from MakingComponentUI.as (Make, or Make More once you carry some, when you know a recipe and have its tool; else the reason why not in getToolString's words). Make closes the project window and opens that item's recipe in Make, \"Making Planks for <the project>\" under the title; the Back pill names the project and the finished pane's button reads \"Back to <the project>\" in place of Done, both reopening the project's window.",
+   "ruling": "Austin's standing ruling via the #833 request (2026-12-01): the player asked for a Make button on the items needed in the street project window, after v0.86.0's ingredient Make in the Make window",
+   "noCompare": "A button and a line of words in a window; Glitch's job window had nothing like it to show.",
+   "rows": []
   }
  ]
 }
