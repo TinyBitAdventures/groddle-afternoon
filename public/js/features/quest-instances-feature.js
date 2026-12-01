@@ -660,6 +660,9 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
       dialog.modal.querySelector('.quest-dialogue-card')?.classList.toggle('qi-pinned', pinned);
       opts.forEach((opt, i) => {
         const b = el('button', { type: 'button', class: i === 0 ? 'btn-glitch-primary' : 'quest-dialogue-cancel' });
+        // ENTERKEY (js/ui/enter-primary.js): a page with one button (Continue, OK) takes Enter wherever the
+        // focus went; with several choices the focused one (the first) answers, as before.
+        if (opts.length === 1) b.setAttribute('data-enter-primary', '');
         b.textContent = opt.label;
         b.addEventListener('click', () => {
           if (!last) {

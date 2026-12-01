@@ -2,6 +2,8 @@
  * Groddle Afternoon — original street geometry + layered decos
  * PixiJS 8 · locations-xml streets · CoU PNG decos · quests/items
  */
+// HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
+import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=dc2b26d4';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
@@ -13,7 +15,8 @@ import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, player
 import { createVogOverlay } from './js/vog-overlay.js?v=ff0f7fc2';
 import { createPromptStack } from './js/prompt-stack.js?v=59ffb418';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=40ad3de1';
+import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=116ecc96';
 import {
   actionDurationFor,
   createTimedAction,
@@ -1227,7 +1230,7 @@ import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; /
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=735e10e9'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=95a1896e';
-import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=f4083a27';
+import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=c82fbba7';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=2f827f34';
@@ -30920,6 +30923,14 @@ function renderQuestDialogueBeat() {
         ? questDialogueState.cancelLabel || 'Close'
         : questDialogueState.declineLabel || def?.declineLabel || 'Not right now';
   }
+  // ENTERKEY (js/ui/enter-primary.js): Enter presses the card's button, as ChoicesDialog's default choice did:
+  // a conversation's Continue, an offer's accept. A yes/no prompt (a second, cancel button that is not an
+  // offer's decline) waits for a press: its yes may give something up (Set free, Spend, Unlearn).
+  if (next) {
+    const offerCard = mode === 'offer' || questDialogueState.offer === true;
+    const oneChoice = !cancel || cancel.hidden;
+    next.toggleAttribute(ENTER_PRIMARY, !next.disabled && (offerCard || oneChoice || questDialogueState.enterConfirms === true));
+  }
   // G211: Magic Rock offers take QuestConversationUI's look; G225: its other
   // lines the FamiliarDialog CONVERSATION panel (js/familiar.js).
   const offer = mode === 'offer' || questDialogueState.offer === true;
@@ -30943,6 +30954,7 @@ function renderQuestDialogueBeat() {
   // Split steps show one button; the decline joins the last one (QuestConversationUI.as 207-252).
   if (cancel && look === 'familiar' && offer && closeX && !closeX.hidden && index < beats.length - 1) cancel.hidden = true;
   const wasHidden = modal.hidden;
+  if (wasHidden) armEnterCard(modal);
   modal.hidden = false;
   applyFamiliarLook(modal, { look, urgent, grow: wasHidden, at: inLog ? questLogCardSpot(modal) : null });
   if (inLog) fitLogCard(modal);
@@ -32977,15 +32989,16 @@ function showMakeResult(result, key) {
     <div class="mr-actions">${parentKey
       // #833 MakingDialog.as 380-388: made for another recipe: one way on, back to it (no Make more).
       ? `
-      <button type="button" class="btn-glitch-primary" data-mr-parent>${escapeHtml(backToMakingLabel(recipeOutputPlural(parentKey)))}</button>`
+      <button type="button" class="btn-glitch-primary" data-mr-parent data-enter-primary>${escapeHtml(backToMakingLabel(recipeOutputPlural(parentKey)))}</button>`
       : `
       <button type="button" class="btn-glitch-primary" data-mr-more>
         Make more ${escapeHtml(result.recipeName)}
       </button>
       ${makeReturn
         // #833 follow-up: made for a street project: Done goes back to its window.
-        ? `<button type="button" class="btn-glitch-primary" data-mr-return>${escapeHtml(backToLabel(makeReturn.label))}</button>`
-        : '<button type="button" class="btn-glitch-primary" data-mr-done>Done</button>'}`}
+        // ENTERKEY: Enter is Done (or back to the window it came from), never Make more (it spends).
+        ? `<button type="button" class="btn-glitch-primary" data-mr-return data-enter-primary>${escapeHtml(backToLabel(makeReturn.label))}</button>`
+        : '<button type="button" class="btn-glitch-primary" data-mr-done data-enter-primary>Done</button>'}`}
     </div>`;
 
   resEl.dataset.mrKey = key;
@@ -35963,6 +35976,8 @@ async function main() {
     },
   });
   windowStack.install();
+  // ENTERKEY: Enter (and Space on a one-button card) presses the topmost card's primary button (js/ui/enter-primary.js).
+  installEnterPrimary(window);
   // VERBS: the panel shell: Quests, Make, Badges, Skills and Buffs are side sheets on the left (one at a
   // time, --inset-l while open); the Map is its centred size.
   if (MODERN_UI) {
