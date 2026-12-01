@@ -10,8 +10,10 @@
  *   the one claims query, the privacy rules, the advice), src/HomesPages.php (the routes and the
  *   drawing), homes/homes.css, src/Extension.php (registered)
  * - privacy: a lot's owner name only with show_name on and a public character (level 5 up, not
- *   retired or suspended), its lot name unless suspended; apartments occupancy only (the game draws
- *   no sign on an apartment door); never an email, a login, an IP or a user id
+ *   retired or suspended), its lot name unless suspended; an apartment's owner name by the same rule
+ *   from the apartment's own show_name (its door plaque, #854; Austin 2026-12-01: "show player names
+ *   on the apartments and make them clickable for ones that allow it. If a player hides their name,
+ *   it should be unlisted on the website"); never an email, a login, an IP or a user id
  *
  * Run: GRODDLE_SITE_DIR=<site checkout> node --test tests/homes-map-page.test.js
  */
@@ -96,9 +98,18 @@ describe('the Homes page: counts and privacy (HomesMap::build)', { skip }, () =>
     assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1135).claim, { look: 'own', name: '', slug: '', lotName: '' }, 'suspended: nothing of theirs');
   });
 
-  it('apartments show occupancy only, even with show_name on (no sign on an apartment door)', () => {
-    const snap = build([row('GNV6EBBIS2V2JB8', 110, { name: 'Ada', lotName: 'Flat', look: 'plain' })]);
-    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 110).claim, { look: '', name: '', slug: '', lotName: '' });
+  it('2026-12-01: an apartment names its owner by the lot\'s rule, from its own door plaque setting; never a look or lot name', () => {
+    const snap = build([
+      row('GNV6EBBIS2V2JB8', 110, { name: 'Ada', slug: 'ada', lotName: 'Flat', look: 'plain' }),
+      row('GNV6EBBIS2V2JB8', 120, { name: 'Bo', slug: 'bo', show: 0 }),
+      row('GNV6EBBIS2V2JB8', 130, { name: 'Clem', listed: 0 }),
+      row('GNV6EBBIS2V2JB8', 140, { name: 'Dot', barred: 1 }),
+    ]);
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 110).claim, { look: '', name: 'Ada', slug: 'ada', lotName: '' }, 'plaque on, public page: named and linked');
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 120).claim, { look: '', name: '', slug: '', lotName: '' }, 'plaque hidden: unlisted');
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 130).claim, { look: '', name: '', slug: '', lotName: '' }, 'no public page (under level 5): unlisted');
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 140).claim, { look: '', name: '', slug: '', lotName: '' }, 'suspended: unlisted');
+    assert.equal(snap.apartments.claimed, 4, 'every one still counts as taken');
   });
 
   it('claims a day over the last 30 days, the area\'s last 7 and 30', () => {
@@ -131,9 +142,12 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
   const rows = [
     row('GQRMM1100BLOCK1', 1105, { name: 'Ada', slug: 'ada', lotName: '<b>Burrow</b>', look: 'plain' }),
     row('GQRMM1100BLOCK1', 1115, { name: 'Bo', show: 0 }),
-    ...[110, 120, 130, 140, 160, 170, 180, 190].map((n) => row('GDOBRLULU2V24DS', n, { name: 'Secret' })),
-    row('GDOBRNDMU2V2Q34', 210, { name: 'Secret' }),
+    ...[110, 120, 130, 140, 160, 170].map((n) => row('GDOBRLULU2V24DS', n, { name: 'Secret', show: 0 })),
+    row('GDOBRLULU2V24DS', 180, { name: 'Lowly', listed: 0 }),
+    row('GDOBRLULU2V24DS', 190, { name: 'Wilhelmina Featherstonehaugh', slug: 'wilhelmina-featherstonehaugh' }),
+    row('GDOBRNDMU2V2Q34', 210, { name: 'Eve <i>', slug: 'eve' }),
   ];
+  const doorOf = (html, n) => html.match(new RegExp(`<li class="homes-door"[^>]*><img[^>]*/><span class="homes-door-no">${n}</span>.*?</li>`))[0];
   const draw = (admin) => php(`echo json_encode(HomesPages::body(HomesMap::build($places, json_decode(${JSON.stringify(JSON.stringify(rows))}, true), ${NOW}), ${admin}));`);
 
   it('public: totals, strips of lots with their boundaries and houses, floors with "N of 8", no administrators\' part', () => {
@@ -150,10 +164,27 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
     assert.match(html, /Floor 1 <span class="homes-count">8 of 8<\/span>/);
     assert.match(html, /Floor 2 <span class="homes-count">1 of 8<\/span>/);
     assert.match(html, /<li class="homes-floor" data-full="">/);
-    assert.doesNotMatch(html, /Secret|Bo\b/, 'no apartment names, no hidden names');
+    assert.doesNotMatch(html, /Secret|Bo\b|Lowly/, 'no hidden names anywhere, title or screen-reader words included');
     assert.doesNotMatch(html, /For administrators|homes-admin|% full/);
     assert.doesNotMatch(html, /<script/i, 'reads without JavaScript');
     assert.doesNotMatch(html, /—/, 'no em dashes');
+  });
+
+  it('2026-12-01: a taken door names its owner where they show it, linked to their page; hidden ones are taken doors with no name, link or title', () => {
+    const html = draw('false');
+    assert.equal(doorOf(html, 190), '<li class="homes-door" data-state="claimed" title="Wilhelmina Featherstonehaugh"><img src="/assets/decos/groddle/door_asset_apartment_pol.webp" alt="" loading="lazy" /><span class="homes-door-no">190</span><span class="visually-hidden">, taken by </span><span class="homes-door-who"><a href="/players/wilhelmina-featherstonehaugh/">Wilhelmina Featherstonehaugh</a></span></li>', 'the whole name in the title for when the door cuts it short');
+    assert.match(doorOf(html, 210), /title="Eve &lt;i&gt;".*<a href="\/players\/eve\/">Eve &lt;i&gt;<\/a>/, 'escaped');
+    for (const n of [110, 120, 130, 140, 160, 170, 180]) {
+      assert.equal(doorOf(html, n), `<li class="homes-door" data-state="claimed"><img src="/assets/decos/groddle/door_asset_apartment_pol.webp" alt="" loading="lazy" /><span class="homes-door-no">${n}</span><span class="visually-hidden">, taken</span></li>`, `door ${n} unlisted`);
+    }
+    assert.match(html, /Floor 1 <span class="homes-count">8 of 8<\/span>/, 'unlisted doors still count as taken');
+  });
+
+  it('homes.css: a door\'s name is cut short with an ellipsis and its link covers the door, as a lot\'s', () => {
+    const css = site('homes/homes.css');
+    assert.match(css, /\.homes-door-who \{[^}]*overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/);
+    assert.match(css, /\.homes-door \{ position: relative;/);
+    assert.match(css, /\.homes-door-who a::after \{ content: ""; position: absolute; inset: 0;/);
   });
 
   it('2026-11-30: a For sale box names its price, the street JSON\'s (Quarter::priceOf); a claimed one never does', () => {
