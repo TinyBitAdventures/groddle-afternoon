@@ -19,8 +19,11 @@
  *   beside Block. Glitch's Block confirm had a third choice, "No, just report abuse"
  *   (InteractionMenuController.as 869-875); the modal prompt holds two buttons (game.js
  *   prompt), so Block keeps Yes and Never mind and Report is the next row instead.
- * - Menu, Buddies: your buddies with online or offline and the street they
- *   are on, Remove; who added you (Add back); who you block (Un-block).
+ * - Menu, Buddies: the People window's Buddies tab (SOCIALUI, Austin 2026-11-30, js/ui/social-window.js;
+ *   Groups is its other tab): a search box and the order (Online first or A to Z), then your buddies
+ *   online (IM filled, Visit quiet, the street they are on), who added you (Add back), offline (one
+ *   line each) and who you block (Un-block, folded). Set as Destination, View Auctions, and Remove,
+ *   Block and Report (red, last, each asking first) are in each row's ... menu.
  * - Toasts: a buddy online or offline (not the changes the server marks quiet, a buddy going on
  *   and off again: buddies.go), "X just added you as a contact!"
  *   live from the server (the source's activity line, inc_buddies.js:209).
@@ -71,6 +74,8 @@ import {
   BUDDY_TEXT,
   BUDDY_VERBS,
   WATCH_REFRESH_MS,
+  BUDDY_SORTS,
+  BUDDY_SORT_TEXT,
   addedYouKind,
   addedYouOnly,
   applyPresence,
@@ -85,41 +90,21 @@ import {
   normalizeList,
   saveBuddySort,
   sortBuddies,
-} from '../buddies.js?v=1f136f8a';
+} from '../buddies.js?v=f1bdf52a';
+import { AUCTION_TEXT } from '../auctions.js?v=bf984e8a';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=8d7e5653';
 import { openReportView } from '../note-view.js?v=c512b345';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
+import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=451dfb18';
 
 export const BUDDIES_FEATURE_ID = 'buddies';
 const VERB_IDS = new Set([...Object.values(BUDDY_VERBS), BUDDY_DESTINATION_VERB]);
 
+// SOCIALUI: the People window's look is js/ui/social-window.js (SW_STYLE); Classic's, css/classic.css.
 const STYLE = `
-.buddies-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; place-items: center; padding: var(--sp-8); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
-.buddies-shade[hidden] { display: none; }
-.buddies-panel { width: min(30rem, 100%); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain; border-radius: var(--radius-2xl); padding: var(--sp-8) var(--sp-9) var(--sp-9);
-  background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-base)/var(--lh-loose) var(--font-system); }
-.buddies-panel h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-xl); }
-.buddies-panel h3 { margin: var(--sp-7) 0 var(--sp-3); font-size: var(--fs-lg); color: var(--c-lime-49); }
-.buddies-panel p { margin: var(--sp-3) 0; }
-.buddies-panel .buddies-close { float: right; border: 0; padding: 0.2rem 0.55rem; color: var(--c-sand-28); background: transparent; font-size: var(--fs-2xl); line-height: var(--lh-none); cursor: pointer; }
-.buddies-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
-.buddies-panel li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem var(--sp-5); padding: 0.45rem var(--sp-5); border-radius: var(--radius-md); background: var(--surface-parchment); }
-.buddies-panel li .buddy-what { flex: 1 1 12rem; }
-.buddies-panel li[data-ctx] { cursor: pointer; }
-.buddies-panel button.buddy-what { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: var(--radius-xs); }
-.buddies-panel button.buddy-what:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.buddies-panel li .buddy-what small { display: block; opacity: 0.8; }
-.buddies-panel li .buddy-av { width: 32px; height: 32px; font-size: var(--fs-md); box-shadow: none; }
-.buddies-panel li[data-online="false"] .buddy-av { opacity: 0.55; }
-.buddies-panel li .buddy-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-3); border-radius: var(--radius-round); background: var(--c-sand-67); vertical-align: 1px; }
-.buddies-panel li[data-online="true"] .buddy-dot { background: var(--c-lime-67); }
-.buddies-panel li .buddy-new { margin-left: 0.3rem; padding: 0 var(--sp-3); border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 700; color: var(--text-inverse); background: var(--c-orange-68); }
-.buddies-panel button.buddy-act { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-md); padding: 0.3rem var(--sp-5); cursor: pointer; color: var(--text-moss); background: var(--surface-moss); box-shadow: inset 0 0 0 2px var(--c-lime-85); }
-.buddies-panel button.buddy-act:disabled { opacity: 0.55; cursor: default; }
-.buddies-panel .buddies-none { opacity: 0.75; font-style: italic; }
-.buddies-panel .buddies-note { min-height: 1.4em; margin-top: var(--sp-5); font-weight: 600; color: var(--c-lime-49); }
-.buddies-panel .buddies-note[data-tone="bad"] { color: var(--text-danger); }
+.buddies-panel .sw-row .buddy-what { cursor: pointer; }
+.buddies-panel .sw-row[data-online="false"] .buddy-av { opacity: 0.55; }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -171,15 +156,41 @@ function createSession(engine, client) {
   let note = '';
   let noteTone = 'good';
 
-  // —— Panel ——
+  // —— Panel: the People window's Buddies tab (SOCIALUI, js/ui/social-window.js) ——
   const style = el('style', { id: 'buddies-css' });
   style.textContent = STYLE;
   document.head.append(style);
-  const shade = el('div', { id: 'buddies-shade', class: 'buddies-shade', hidden: true, 'data-buddies-shade': '' });
-  const panel = el('div', { class: 'buddies-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'buddies-title', 'data-buddies-panel': '' });
-  shade.append(panel);
-  document.body.append(shade);
-  shade.addEventListener('pointerdown', (e) => { if (e.target === shade) close(); });
+  const people = peopleWindow({ setData: (k, v) => engine.setData?.(k, v) });
+  const panel = people.panels.buddies.el;
+  const tools = people.panels.buddies.tools;
+  const listBox = people.panels.buddies.body;
+  let query = '';
+  /** Sections folded (Blocked starts folded), kept while the page is open. */
+  const folded = new Set(['blocked']);
+  // The tool bar: search, then the order (the drawer's Online first or A to Z, the same saved choice).
+  const search = swSearch(BUDDY_TEXT.search, { attrs: { 'data-buddies-q': '' } });
+  search.input.addEventListener('input', () => {
+    query = String(search.input.value || '').trim().toLowerCase();
+    renderList();
+  });
+  const sortSeg = swSeg(BUDDY_SORTS.map((id) => ({ id, label: BUDDY_SORT_TEXT[id], on: id === sortMode })), {
+    role: 'toggle', small: true, label: BUDDY_SORT_TEXT.label, attrs: { 'data-buddies-sort': '' }, attr: 'data-buddies-sort-mode',
+    pick: (mode) => setSort(mode),
+  });
+  tools.append(search.el, sortSeg.el);
+  people.hint('buddies', BUDDY_TEXT.hint);
+  people.onShow((tab) => {
+    engine.setData?.('buddiesPanel', tab === 'buddies' ? 'open' : 'closed');
+    if (tab === 'buddies') {
+      render();
+      refresh();
+    }
+  });
+  people.onHide(() => {
+    engine.setData?.('buddiesPanel', 'closed');
+    if (menuFor && engine.isPlayerMenuOpen?.(menuFor)) engine.closePlayerMenu?.({ focus: false });
+    menuFor = 0;
+  });
   // RIGHTCLICK: a row's player menu, over the panel (layer screen); the panel redraws under it.
   const rowOf = (t) => {
     const li = t?.closest?.('li[data-buddy]');
@@ -213,10 +224,6 @@ function createSession(engine, client) {
     open: (li, { at, keys }) => openRow(li, { at, keys }),
     longPress: true,
   });
-  shade.addEventListener('keydown', (e) => {
-    e.stopPropagation();
-    if (e.key === 'Escape') close();
-  });
   const menu = document.getElementById?.('more-list');
   if (menu) {
     const btn = el('button', { id: 'buddies-btn', type: 'button', class: 'chrome-btn', title: 'Your buddies: who is online and where' }, BUDDY_TEXT.title);
@@ -226,24 +233,33 @@ function createSession(engine, client) {
     else menu.append(btn);
   }
 
+  /** Opens the People window on its Buddies tab (the Menu's Buddies, the drawer's Manage buddies). */
   function open() {
-    shade.hidden = false;
+    people.open('buddies');
     engine.setData?.('buddiesPanel', 'open');
     render();
     refresh();
   }
 
   function close() {
-    shade.hidden = true;
-    engine.setData?.('buddiesPanel', 'closed');
-    if (menuFor && engine.isPlayerMenuOpen?.(menuFor)) engine.closePlayerMenu?.({ focus: false });
-    menuFor = 0;
+    people.close();
+  }
+
+  const shown = () => people.isOpen && people.tab === 'buddies';
+
+  function setSort(mode) {
+    sortMode = normalizeBuddySort(mode);
+    saveBuddySort(sortMode);
+    engine.setData?.('buddiesSort', sortMode);
+    sortSeg.select(sortMode);
+    publish();
+    if (shown()) renderList();
   }
 
   function say(text, tone = 'good') {
     note = text;
     noteTone = tone;
-    if (!shade.hidden) render();
+    people.say('buddies', text, tone);
   }
 
   function where(id) {
@@ -286,74 +302,144 @@ function createSession(engine, client) {
   // classic skin hides it, as Glitch's contact rows had none, ContactElement.as).
   const faces = createBuddyFaces({ lazy: true });
 
-  function row(entry, { buttons = [], showWhere = true, isNew = false, face = true } = {}) {
-    const on = online.has(entry.id);
-    const menu = Boolean(engine.openPlayerMenu);
-    const li = el('li', { 'data-buddy': String(entry.id), 'data-online': String(on), 'data-ctx': menu ? 'player' : false, 'data-name': entry.name });
-    const what = menu
-      ? el('button', { type: 'button', class: 'buddy-what', 'data-buddy-who': String(entry.id), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift+F10' })
-      : el('span', { class: 'buddy-what' });
-    what.append(el('span', { class: 'buddy-dot', 'aria-hidden': 'true' }), document.createTextNode(entry.name));
-    if (isNew) what.append(el('span', { class: 'buddy-new' }, 'new'));
-    if (showWhere) what.append(el('small', { 'data-buddy-where': '' }, on ? `Online: ${where(entry.id)}` : BUDDY_TEXT.offlineWhere));
-    if (face) li.append(faces.avatar({ id: entry.id, name: entry.name, face: buddyFaceUrl(entry.id) }, { className: 'buddy-av' }));
-    li.append(what);
-    for (const b of buttons) {
-      const button = el('button', { type: 'button', class: 'buddy-act', [`data-buddy-${b.kind}`]: String(entry.id) }, b.label);
-      button.disabled = busy;
-      button.addEventListener('click', b.run);
-      li.append(button);
-    }
-    return li;
+  const canIm = () => Boolean(engine.query?.('imReady', engine));
+  const canVisit = () => Boolean(engine.query?.('canVisitHomes', engine));
+  const imOpen = (b) => { close(); engine.query?.('imOpen', b.id, b.name, engine); };
+  const visit = (b) => { close(); engine.query?.('visitHome', b.id, b.name, engine); };
+  const viewAuctions = (b) => { close(); engine.query?.('auctionsOpenSeller', b.id, b.name, engine); };
+  const canViewAuctions = () => Boolean(engine.query?.('auctionsReady', engine));
+
+  /** A row's button: the hook data-buddy-<kind> as before; buddy-act keeps the row's click for the buttons. */
+  function rowBtn(label, kind, entry, run, { primary = false, sec = false } = {}) {
+    return swBtn(label, { kind: primary ? 'primary' : 'quiet', sec, cls: 'buddy-act', attrs: { [`data-buddy-${kind}`]: String(entry.id) }, run, disabled: busy });
+  }
+
+  /** A row's ... menu: the main actions that moved off the row on a phone, then the red ones, last. */
+  function moreFor(entry, items) {
+    return people.moreButton(entry.name, items, { attrs: { class: 'sw-more buddy-act', 'data-buddy-more': String(entry.id) } });
+  }
+
+  function dangerItems(entry, { remove = true } = {}) {
+    return [
+      { sep: true },
+      remove ? { label: BUDDY_TEXT.removeVerb, danger: true, attrs: { 'data-buddy-remove': String(entry.id) }, run: () => confirmRemove(entry), disabled: busy } : null,
+      { label: BUDDY_TEXT.ignoreVerb, danger: true, attrs: { 'data-buddy-ignore': String(entry.id) }, run: () => confirmIgnore(entry), disabled: busy },
+      { label: PLAYER_REPORT_TEXT.verb, danger: true, attrs: { 'data-buddy-report': String(entry.id) }, run: () => report(entry) },
+    ].filter(Boolean);
+  }
+
+  /** The picture: the drawer's round head, the green dot when online (dimmed offline by CSS). */
+  function face(entry, on) {
+    const av = faces.avatar({ id: entry.id, name: entry.name, face: buddyFaceUrl(entry.id) }, { className: 'buddy-av' });
+    if (on) av.append(el('span', { class: 'social-dot' }));
+    return av;
+  }
+
+  /** The name as the row's keyboard button (RIGHTCLICK: Enter or Shift+F10 opens the player menu). */
+  function whoAttrs(entry) {
+    return engine.openPlayerMenu
+      ? { class: 'buddy-what', 'data-buddy-who': String(entry.id), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift+F10' }
+      : { class: 'buddy-what' };
+  }
+
+  function rowAttrs(entry, on) {
+    return { 'data-buddy': String(entry.id), 'data-online': String(on), 'data-ctx': engine.openPlayerMenu ? 'player' : false, 'data-name': entry.name };
+  }
+
+  /** A buddy: online, a full row (IM filled, Visit quiet); offline, one 42 px line (both quiet). */
+  function buddyRow(b) {
+    const on = online.has(b.id);
+    const here = on && online.get(b.id)?.street && online.get(b.id).street === String(engine.streetTsid || '');
+    const meta = on ? (here ? el('span', { class: 'sw-here' }, BUDDY_TEXT.here) : where(b.id)) : null;
+    const street = on ? destinationOf(b.id) : '';
+    const items = () => [
+      on ? null : (canIm() ? { label: 'IM', sub: BUDDY_TEXT.imSub, phone: true, attrs: { 'data-buddy-im-more': String(b.id) }, run: () => imOpen(b) } : null),
+      canVisit() ? { label: 'Visit', sub: BUDDY_TEXT.visitSub, phone: true, attrs: { 'data-buddy-visit-more': String(b.id) }, run: () => visit(b) } : null,
+      street ? { label: BUDDY_DESTINATION_TEXT.verb, sub: BUDDY_TEXT.destinationSub(streetLabel(engine, street)), attrs: { 'data-buddy-destination': String(b.id) }, run: () => { close(); setDestination(b); } } : null,
+      canViewAuctions() ? { label: AUCTION_TEXT.viewAuctions, sub: BUDDY_TEXT.viewAuctionsSub, attrs: { 'data-buddy-auctions': String(b.id) }, run: () => viewAuctions(b) } : null,
+      ...dangerItems(b),
+    ].filter(Boolean);
+    const actions = [
+      canIm() ? rowBtn('IM', 'im', b, () => imOpen(b), { primary: on, sec: !on }) : null,
+      canVisit() ? rowBtn('Visit', 'visit', b, () => visit(b), { sec: true }) : null,
+      moreFor(b, items),
+    ];
+    return swRow({ pic: face(b, on), name: b.name, meta, actions, one: !on, attrs: rowAttrs(b, on), whatTag: engine.openPlayerMenu ? 'button' : 'div', whatAttrs: whoAttrs(b), metaAttrs: { 'data-buddy-where': '' } });
+  }
+
+  function addedRow(r) {
+    const on = online.has(r.id);
+    const actions = [
+      rowBtn(BUDDY_TEXT.addBack, 'add', r, () => add(r), { primary: true }),
+      moreFor(r, () => dangerItems(r, { remove: false }).slice(1)),
+    ];
+    return swRow({ pic: face(r, on), name: r.name, chips: [r.isNew ? swChip('new', 'new', { class: 'sw-chip is-new buddy-new' }) : null], meta: BUDDY_TEXT.addedYouLine, actions, attrs: rowAttrs(r, on), whatTag: engine.openPlayerMenu ? 'button' : 'div', whatAttrs: whoAttrs(r) });
+  }
+
+  function blockedRow(r) {
+    // No head (#608: the blocked list has none), Un-block on the row.
+    return swRow({ name: r.name, one: true, actions: [rowBtn('Un-block', 'unignore', r, () => confirmUnignore(r))], attrs: rowAttrs(r, false), whatTag: engine.openPlayerMenu ? 'button' : 'div', whatAttrs: whoAttrs(r) });
+  }
+
+  function section(key, title, rows, listAttrs = {}) {
+    const { head, list: ul } = swSection(title, rows.length, { fold: key, folded: folded.has(key), onFold: (f) => (f ? folded.add(key) : folded.delete(key)), listAttrs });
+    ul.append(...rows);
+    return [head, ul];
   }
 
   function render() {
     publish();
-    if (shade.hidden) return;
-    // #646: a presence change redraws the panel where you were in it.
-    const keepScroll = panel.scrollTop;
-    renderPanel();
-    panel.scrollTop = keepScroll;
+    if (!shown()) return;
+    renderList();
   }
 
-  function renderPanel() {
-    panel.replaceChildren();
-    const x = el('button', { type: 'button', class: 'buddies-close', 'aria-label': 'Close' }, '×');
-    x.addEventListener('click', close);
-    const n = list?.buddies.length || 0;
-    panel.append(x, el('h2', { id: 'buddies-title' }, n ? `${BUDDY_TEXT.title} (${n})` : BUDDY_TEXT.title));
-    if (!list) {
-      panel.append(el('p', {}, loading ? 'Loading…' : BUDDY_TEXT.failed));
+  function renderList() {
+    // #646: a presence change redraws the list where you were in it.
+    const keepScroll = listBox.scrollTop;
+    listBox.replaceChildren(...listNodes());
+    listBox.scrollTop = keepScroll;
+    people.say('buddies', note, noteTone);
+  }
+
+  function listNodes() {
+    if (!list) return [swEmpty('people', loading ? 'Loading…' : BUDDY_TEXT.failed, '')];
+    const hit = (e) => !query || String(e.name || '').toLowerCase().includes(query);
+    const sorted = sortBuddies(list.buddies, online, sortMode);
+    const back = addedYouOnly(list);
+    if (!sorted.length && !back.length && !list.ignoring.length) return [swEmpty('people', BUDDY_TEXT.emptyTitle, BUDDY_TEXT.emptyLine, null, { 'data-buddies-empty': '' })];
+    const mine = sorted.filter(hit);
+    const asked = back.filter(hit);
+    const blocked = list.ignoring.filter(hit);
+    if (query && !mine.length && !asked.length && !blocked.length) return [swEmpty('search', BUDDY_TEXT.noMatch, BUDDY_TEXT.noMatchLine)];
+    const nodes = [];
+    const S = BUDDY_TEXT.sections;
+    if (sortMode === 'az') {
+      // A to Z: one list, so no row moves when people come and go.
+      if (mine.length) nodes.push(...section('all', S.all, mine.map(buddyRow), { 'data-buddies-list': '' }));
     } else {
-      const mine = el('ul', { 'data-buddies-list': '' });
-      // #646: online first (by name, as Glitch's ContactList), or A to Z.
-      const sorted = sortBuddies(list.buddies, online, sortMode);
-      // G328: Visit their home street (PlayerInfoDialog.as 155-160), when a feature can take you there.
-      const visit = (b) => (engine.query?.('canVisitHomes', engine) ? [{ kind: 'visit', label: 'Visit', run: () => { close(); engine.query?.('visitHome', b.id, b.name, engine); } }] : []);
-      // IM a buddy, online or not (player-im-feature; the source's buddy list opened the player menu with IM, ContactElement.as:270).
-      const im = (b) => (engine.query?.('imReady', engine) ? [{ kind: 'im', label: 'IM', run: () => { close(); engine.query?.('imOpen', b.id, b.name, engine); } }] : []);
-      for (const b of sorted) mine.append(row(b, { buttons: [...im(b), ...visit(b), { kind: 'remove', label: 'Remove', run: () => confirmRemove(b) }] }));
-      panel.append(sorted.length ? mine : el('p', { class: 'buddies-none' }, BUDDY_TEXT.empty));
-      const back = addedYouOnly(list);
-      if (back.length) {
-        panel.append(el('h3', {}, 'Added you'));
-        const ul = el('ul', { 'data-buddies-reverse': '' });
-        for (const r of back) ul.append(row(r, { isNew: r.isNew, buttons: [{ kind: 'add', label: 'Add back', run: () => add(r) }, { kind: 'ignore', label: BUDDY_TEXT.ignoreVerb, run: () => confirmIgnore(r) }, { kind: 'report', label: PLAYER_REPORT_TEXT.verb, run: () => report(r) }] }));
-        panel.append(ul);
-      }
-      if (list.ignoring.length) {
-        panel.append(el('h3', {}, 'Blocked'));
-        const ul = el('ul', { 'data-buddies-ignoring': '' });
-        for (const r of list.ignoring) ul.append(row(r, { showWhere: false, face: false, buttons: [{ kind: 'unignore', label: 'Un-block', run: () => confirmUnignore(r) }] }));
-        panel.append(ul);
-      }
+      const ons = mine.filter((b) => online.has(b.id));
+      const offs = mine.filter((b) => !online.has(b.id));
+      if (ons.length) nodes.push(...section('online', S.online, ons.map(buddyRow), { 'data-buddies-list': '' }));
+      if (asked.length) nodes.push(...section('added', S.addedYou, asked.map(addedRow), { 'data-buddies-reverse': '' }));
+      if (offs.length) nodes.push(...section('offline', S.offline, offs.map(buddyRow), { 'data-buddies-offline': '' }));
+      asked.length = 0;
     }
-    const p = el('p', { class: 'buddies-note', role: 'status', 'aria-live': 'polite', 'data-tone': noteTone }, note);
-    panel.append(p);
+    if (asked.length) nodes.push(...section('added', S.addedYou, asked.map(addedRow), { 'data-buddies-reverse': '' }));
+    if (blocked.length) nodes.push(...section('blocked', S.blocked, blocked.map(blockedRow), { 'data-buddies-ignoring': '' }));
+    return nodes;
   }
 
   function publish() {
     engine.social?.refresh();
+    // The window's meta line and the tab's count: "5 of 17 buddies online".
+    const n = list?.buddies.length || 0;
+    const on = list ? list.buddies.filter((b) => online.has(b.id)).length : 0;
+    people.setCount('buddies', list ? n : null);
+    if (list) {
+      const words = BUDDY_TEXT.onlineMeta(on, n);
+      const lead = String(on);
+      people.setMeta([el('b', {}, lead), words.slice(lead.length)]);
+    }
     engine.setData?.('buddiesCount', String(list?.buddies.length || 0));
     engine.setData?.('buddiesOnline', [...online.entries()].map(([id, p]) => `${p.name}@${p.street || 'secret'}`).join(','));
     engine.setData?.('buddiesIgnoring', (list?.ignoring || []).map((r) => r.id).join(','));
@@ -621,13 +707,7 @@ function createSession(engine, client) {
         manage: () => open(),
         // #646: the order, and a way to change it (kept in this browser).
         sort: sortMode,
-        setSort: (mode) => {
-          sortMode = normalizeBuddySort(mode);
-          saveBuddySort(sortMode);
-          engine.setData?.('buddiesSort', sortMode);
-          publish();
-          if (!shade.hidden) render();
-        },
+        setSort: (mode) => setSort(mode),
       };
     },
     verbs(target) {

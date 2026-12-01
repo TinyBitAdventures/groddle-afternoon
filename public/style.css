@@ -15751,7 +15751,7 @@ body.is-booting .touch-controls { display: none; }
 /* —— TOUCH PANELS —— sheets and windows on a phone (html.touch-phone, Modern): a close button a
    thumb can hit (44 px, Apple's least target) and nothing wider than the screen. The buttons keep
    their own look; min-width and min-height only grow the target. */
-:root.touch-phone[data-ui="modern"] :is(.verb-menu-x, .ui-sheet-x, .fam-close, .rook-museum-exhibit-close, .award-close, .pack-search-close, .route-gps-x, .activity-log-close, .race-store-close, .hb-close, .keys-close, .account-close, .prefs-close, .wn-close, .buddies-close, .social-x, .trade-x, .gift-x, .auc-x, .hst-x, .hs-close, .grp-close, .fu-close) {
+:root.touch-phone[data-ui="modern"] :is(.verb-menu-x, .ui-sheet-x, .fam-close, .rook-museum-exhibit-close, .award-close, .pack-search-close, .route-gps-x, .activity-log-close, .race-store-close, .hb-close, .keys-close, .account-close, .prefs-close, .wn-close, .social-x, .trade-x, .gift-x, .sw-x, .hst-x, .hs-close, .fu-close) {
   min-width: 44px; min-height: 44px;
   -webkit-tap-highlight-color: transparent;
 }
@@ -15762,8 +15762,8 @@ body.is-booting .touch-controls { display: none; }
    Rename prompt) and .glitch-modal is such a scrim too, and so are the street map's sheet and the
    keys card's shade; their cards keep their own widths. G1178: the house's Customize sheet (.hp-card)
    runs edge to edge upright, docked under the street (js/ui/house-picker.js). G1240: the Snaps album and
-   viewer fill a phone's screen. #759: so does the Giant's screen. */
-:root.touch-phone[data-ui="modern"] :is(.glitch-modal-card, .side-card, .ui-sheet, [role="dialog"]):not(.ui-sheet-center, .award-screen, .new-day-screen, .hog-haul-screen, .overlay, .quest-dialogue, .rook-museum-exhibit, .feed-picker, .emotional-bear-picker, .verb-menu, .glitch-modal, .smm-sheet, .hotkeys-shade, .imagination-hub, .img-reveal, .game-splash, .vog-overlay, .hp-card, .snap-win, .snap-viewer, .giant-screen) { max-width: calc(100vw - 8px); }
+   viewer fill a phone's screen. #759: so does the Giant's screen. SOCIALUI: so do People and Auctions (.sw-win). */
+:root.touch-phone[data-ui="modern"] :is(.glitch-modal-card, .side-card, .ui-sheet, [role="dialog"]):not(.ui-sheet-center, .award-screen, .new-day-screen, .hog-haul-screen, .overlay, .quest-dialogue, .rook-museum-exhibit, .feed-picker, .emotional-bear-picker, .verb-menu, .glitch-modal, .smm-sheet, .hotkeys-shade, .imagination-hub, .img-reveal, .game-splash, .vog-overlay, .hp-card, .snap-win, .snap-viewer, .giant-screen, .sw-win) { max-width: calc(100vw - 8px); }
 :root.touch-phone[data-ui="modern"] body { overflow-x: hidden; }
 /* The tutorial's pill (top left) waits while a sheet or window is open: it covered their titles. */
 :root.touch-phone[data-ui="modern"]:has(#game-root :is(.ui-sheet, .side-panel, .glitch-modal, .map-panel):not([hidden])) #newxp-pill { visibility: hidden; }
@@ -15783,18 +15783,19 @@ body.is-booting .touch-controls { display: none; }
 /* —— end TOUCH PANELS —— */
 
 /* PHONEPANELS (reports #272 and #280, Friendly, iPhone Safari): the Groups and Account windows, and their
-   kin from the Menu (Buddies, House Keys and the Butler, a home street's window, Interface), were taller
+   kin from the Menu (House Keys and the Butler, a home street's window, Interface; SOCIALUI 2026-11-30: People
+   and Auctions are full-screen sheets on a phone, js/ui/social-window.js), were taller
    than the screen: 100vh is the screen with Safari's bars hidden, so the title, the close button and the
    foot sat under the bars, and the shade does not scroll, so a swipe only bounced. Each window is now
    sized to the screen Safari leaves (100dvh, in its feature's style) and scrolls inside itself; on a phone
    its title and close button stay at the top while the rest scrolls under them. */
-:root.touch-phone :is(.grp-panel, .account-panel, .buddies-panel, .keys-panel, .hs-panel) { padding-top: 0; }
-:root.touch-phone :is(.grp-panel, .account-panel, .buddies-panel, .keys-panel, .hs-panel) > h2:first-of-type {
+:root.touch-phone :is(.account-panel, .keys-panel, .hs-panel) { padding-top: 0; }
+:root.touch-phone :is(.account-panel, .keys-panel, .hs-panel) > h2:first-of-type {
   position: sticky; top: 0; z-index: var(--z-raised);
   margin: 0 calc(-1 * var(--sp-9)) var(--sp-3); padding: var(--sp-6) var(--sp-9) var(--sp-4);
   border-bottom: 1px solid var(--border); background: var(--surface-card);
 }
-:root.touch-phone :is(.grp-panel, .account-panel, .buddies-panel, .keys-panel, .hs-panel) > :is(.grp-close, .account-close, .buddies-close, .keys-close, .hs-close):first-child {
+:root.touch-phone :is(.account-panel, .keys-panel, .hs-panel) > :is(.account-close, .keys-close, .hs-close):first-child {
   position: sticky; top: var(--sp-1); z-index: calc(var(--z-raised) + 1); margin: var(--sp-1) calc(-1 * var(--sp-5)) 0 0;
 }
 :root.touch-phone[data-ui="modern"] .prefs-window { padding-top: 0; }
@@ -15804,13 +15805,13 @@ body.is-booting .touch-controls { display: none; }
    tall one ran under the status bar. One rule for all of them: the shade keeps clear of the safe area
    (--safe-t, which upright on a phone takes the status bar's fade too) and the window is that much shorter.
    --safe-* are 0 on a computer, so nothing moves there. */
-:root :is(.grp-shade, .account-shade, .buddies-shade, .keys-shade, .hs-shade, .prefs-shade, .wn-shade) {
+:root :is(.account-shade, .keys-shade, .hs-shade, .prefs-shade, .wn-shade) {
   padding-top: calc(var(--sp-8) + var(--safe-t));
   padding-right: calc(var(--sp-8) + var(--safe-r));
   padding-bottom: calc(var(--sp-8) + var(--safe-b));
   padding-left: calc(var(--sp-8) + var(--safe-l));
 }
-:root :is(.grp-panel, .account-panel, .buddies-panel, .keys-panel, .hs-panel, .prefs-window, .wn-window) {
+:root :is(.account-panel, .keys-panel, .hs-panel, .prefs-window, .wn-window) {
   max-height: calc(100dvh - 2rem - var(--safe-t) - var(--safe-b));
 }
 /* #745: What's new (js/ui/whats-new-window.js) on a phone: its title, close and buttons stay put and only

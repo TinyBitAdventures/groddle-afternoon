@@ -20,12 +20,14 @@
  *   (BaseContacts.as:163-177). A tab not in front counts its new lines (the
  *   contact list's activity counter, ContactElement.as:317-322). The open
  *   chats and the tab in front are remembered for next time.
- * - Menu, Groups: the channels (Open / Close; Live Help and the Trade
- *   Channel show the original's first-time dialog), your groups (Chat,
- *   Invite, Members, Leave, and Edit for the group's administrator: its
- *   description, group.js:494-499 admin_edit), invitations (Join / Decline), Find Groups
- *   (public ones by name) and Make a group (name, description, public or
- *   private). At most 20 groups (config_prod.js:39 max_groups).
+ * - Menu, Groups: the People window's Groups tab (SOCIALUI, Austin 2026-11-30,
+ *   js/ui/social-window.js; Buddies is its other tab): Find Groups as the search box at the top
+ *   (public ones by name) with Make a group beside it (name, description, public or private, as a
+ *   card at the top), then the chat channels (Open / Close; Live Help and the Trade Channel show
+ *   the original's first-time dialog), your groups (Chat filled, Invite quiet; Members, Edit for
+ *   the group's administrator, its name and description, group.js:494-499 admin_edit, and Leave
+ *   group in red in the row's ... menu, Leave still asking first), invitations (Join / Decline)
+ *   and the public groups found. At most 20 groups (config_prod.js:39 max_groups).
  * - The modern skin's Social drawer (engine.social): Global Chat is its Global
  *   tab (picking it joins Global Chat), every other open chat a row in its
  *   Chats list (groups with their member count, Live Help and the Trade
@@ -88,12 +90,14 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=fa289156';
+} from '../groups.js?v=e07538cf';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=14ae5bda';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
+import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
+import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection } from '../ui/social-window.js?v=451dfb18';
 
 export const GROUPS_FEATURE_ID = 'groups';
 
@@ -116,37 +120,9 @@ const STYLE = `
 .grp-lines li { margin: var(--sp-1) 0; overflow-wrap: anywhere; }
 .grp-lines li b { color: var(--c-violet-50); }
 .grp-lines li.is-note { color: var(--text-muted); font-style: italic; }
-.grp-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; place-items: center; padding: var(--sp-8); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
-.grp-shade[hidden] { display: none; }
-.grp-panel { width: min(32rem, 100%); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain; border-radius: var(--radius-2xl); padding: var(--sp-8) var(--sp-9) var(--sp-9);
-  background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-base)/var(--lh-loose) var(--font-system); }
-.grp-panel h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-xl); }
-.grp-panel h3 { margin: var(--sp-7) 0 var(--sp-3); font-size: var(--fs-lg); color: var(--c-lime-49); }
-.grp-panel p { margin: var(--sp-3) 0; }
-.grp-panel .grp-close { float: right; border: 0; padding: 0.2rem 0.55rem; color: var(--c-sand-28); background: transparent; font-size: var(--fs-2xl); line-height: var(--lh-none); cursor: pointer; }
-.grp-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
-.grp-panel li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem var(--sp-5); padding: 0.45rem var(--sp-5); border-radius: var(--radius-md); background: var(--surface-parchment); }
-.grp-panel li .grp-what { flex: 1 1 12rem; min-width: 0; }
-.grp-panel li .grp-what small { display: block; opacity: 0.8; overflow-wrap: anywhere; }
-.grp-panel li .grp-tag { margin-left: 0.3rem; padding: 0 var(--sp-3); border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 700; color: var(--c-lime-49); background: var(--c-sage-95); }
-.grp-panel li .grp-people { flex: 1 1 100%; margin: var(--sp-1) 0 0; font-size: var(--fs-sm); opacity: 0.9; }
-.grp-panel button.grp-act { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-md); padding: 0.3rem var(--sp-5); cursor: pointer; color: var(--text-moss); background: var(--surface-moss); box-shadow: inset 0 0 0 2px var(--c-lime-85); }
-.grp-panel button.grp-act:disabled { opacity: 0.55; cursor: default; }
-.grp-panel button.grp-go { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-md); padding: var(--sp-3) 0.8rem; cursor: pointer; color: var(--text-inverse); background: linear-gradient(180deg, var(--c-orange-76), var(--c-orange-68)); box-shadow: 0 2px 0 var(--c-orange-57); }
-.grp-panel button.grp-go:disabled { opacity: 0.55; cursor: default; }
-.grp-panel form { display: grid; gap: 0.45rem; }
-.grp-panel label { display: grid; gap: var(--sp-1); font-weight: 600; font-size: var(--fs-md); }
-.grp-panel input[type="text"], .grp-panel input[type="search"], .grp-panel textarea { font: inherit; font-weight: 400; padding: var(--sp-3) 0.55rem; border-radius: var(--radius-md); border: 1px solid var(--c-gold-83); background: var(--surface-bright); color: var(--c-sand-28); }
-.grp-panel textarea { min-height: 3.2rem; resize: vertical; }
-.grp-panel .grp-modes { display: flex; gap: var(--sp-8); font-weight: 400; }
-.grp-panel .grp-modes label { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 400; }
-.grp-panel .grp-row { display: flex; gap: var(--sp-3); }
-.grp-panel .grp-row input { flex: 1 1 auto; min-width: 0; }
-.grp-panel .grp-none { opacity: 0.75; font-style: italic; }
-.grp-panel .grp-note { min-height: 1.4em; margin-top: var(--sp-5); font-weight: 600; color: var(--c-lime-49); }
-.grp-panel .grp-note[data-tone="bad"] { color: var(--text-danger); }
-.grp-panel form.grp-edit { flex: 1 1 100%; margin: var(--sp-1) 0 0; }
-.grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: 0.3rem; flex: 1 1 100%; }
+.grp-panel .grp-edit { display: grid; gap: var(--sp-2); }
+.grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
+.grp-panel .grp-none { margin: 0; font-style: italic; }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -348,16 +324,38 @@ function createSession(engine, client) {
   whoBtn.addEventListener('click', () => who(tab));
   closeBtn.addEventListener('click', () => closeChat(tab));
 
-  // —— The panel ——
-  const shade = el('div', { id: 'groups-shade', class: 'grp-shade', hidden: true, 'data-groups-shade': '' });
-  const panel = el('div', { class: 'grp-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'groups-title', 'data-groups-panel': '' });
-  shade.append(panel);
-  document.body.append(shade);
-  shade.addEventListener('pointerdown', (e) => { if (e.target === shade) closePanel(); });
-  shade.addEventListener('keydown', (e) => {
-    e.stopPropagation();
-    if (e.key === 'Escape') closePanel();
+  // —— The panel: the People window's Groups tab (SOCIALUI, js/ui/social-window.js) ——
+  const pw = peopleWindow({ setData: (k, v) => engine.setData?.(k, v) });
+  const tools = pw.panels.groups.tools;
+  const body = pw.panels.groups.body;
+  /** The Make a group card at the top of the tab is open. */
+  let making = false;
+  const folded = new Set();
+  // The tool bar: Find Groups as the tab's search box, then Make a group.
+  const findForm = el('form', { class: 'sw-find', 'data-groups-find': '' });
+  const finder = swSearch(GROUP_TEXT.findPlaceholder, { maxlength: 32, attrs: { 'data-groups-q': '', 'aria-label': GROUP_TEXT.find } });
+  findForm.append(finder.el);
+  let findTimer = 0;
+  finder.input.addEventListener('input', () => {
+    clearTimeout(findTimer);
+    findTimer = setTimeout(() => find(String(finder.input.value || '').trim()), 350);
   });
+  findForm.addEventListener('submit', (e) => {
+    e.preventDefault?.();
+    clearTimeout(findTimer);
+    find(String(finder.input.value || '').trim());
+  });
+  const makeBtn = swBtn(GROUP_TEXT.make, { icon: 'plus', attrs: { 'data-groups-make-open': '' }, run: () => toggleMake() });
+  tools.append(findForm, makeBtn);
+  pw.onShow((t) => {
+    engine.setData?.('groupsPanel', t === 'groups' ? 'open' : 'closed');
+    if (t === 'groups') {
+      render();
+      refresh();
+      if (!search.groups && !search.busy) find('');
+    }
+  });
+  pw.onHide(() => engine.setData?.('groupsPanel', 'closed'));
   const menu = document.getElementById?.('more-list');
   let menuBtn = null;
   if (menu) {
@@ -366,6 +364,16 @@ function createSession(engine, client) {
     const before = document.getElementById?.('signout-btn');
     if (before && before.parentElement === menu) menu.insertBefore(menuBtn, before);
     else menu.append(menuBtn);
+  }
+  const shown = () => pw.isOpen && pw.tab === 'groups';
+
+  function toggleMake(on = !making) {
+    making = on;
+    render();
+    if (making) {
+      body.scrollTop = 0;
+      body.querySelector?.('[data-groups-name]')?.focus?.({ preventScroll: true });
+    }
   }
 
   function remember() {
@@ -380,6 +388,8 @@ function createSession(engine, client) {
     engine.setData?.('groupsUnread', [...chats.entries()].filter(([, c]) => c.unread).map(([k, c]) => `${k}:${c.unread}`).join(','));
     engine.setData?.('groupsLastSaid', lastSaid);
     if (menuBtn) menuBtn.textContent = list?.invites.length ? `${GROUP_TEXT.title} (${list.invites.length})` : GROUP_TEXT.title;
+    pw.setCount('groups', list ? list.groups.length : null);
+    if (list) pw.hint('groups', GROUP_TEXT.hint(list.groups.length, list.max));
   }
 
   // —— Tabs ——
@@ -587,7 +597,7 @@ function createSession(engine, client) {
   function say0(text, tone = 'good') {
     note = text;
     noteTone = tone;
-    if (!shade.hidden) render();
+    pw.say('groups', text, tone);
   }
 
   async function act(run, ok) {
@@ -713,21 +723,21 @@ function createSession(engine, client) {
 
   /** The edit form under a group's row: the Make a group form's Name and Description, filled with what they are now. */
   function editForm(g) {
-    const f = el('form', { class: 'grp-edit', 'data-group-edit-form': String(g.id) });
+    const f = el('form', { class: 'grp-edit sw-expand', 'data-group-edit-form': String(g.id) });
     const nameIn = el('input', { type: 'text', maxlength: '32', autocomplete: 'off', 'data-group-edit-name': String(g.id) });
     nameIn.value = editing.name;
     nameIn.addEventListener('input', () => { if (editing?.id === g.id) editing.name = String(nameIn.value || ''); });
-    const nameLabel = el('label', {}, 'Name');
+    const nameLabel = el('label', { class: 'sw-field' }, 'Name');
     nameLabel.append(nameIn);
     const descIn = el('textarea', { maxlength: String(DESCRIPTION_MAX), 'data-group-edit-description': String(g.id) });
     descIn.value = editing.description;
     descIn.addEventListener('input', () => { if (editing?.id === g.id) editing.description = String(descIn.value || ''); });
-    const descLabel = el('label', {}, 'Description');
+    const descLabel = el('label', { class: 'sw-field' }, 'Description');
     descLabel.append(descIn);
-    const row = el('div', { class: 'grp-row' });
-    const go = el('button', { type: 'submit', class: 'grp-go', 'data-group-edit-save': String(g.id) }, 'Save');
+    const row = el('div', { class: 'sw-inl is-end' });
+    const go = el('button', { type: 'submit', class: 'sw-btn is-primary grp-go', 'data-group-edit-save': String(g.id) }, 'Save');
     go.disabled = busy;
-    row.append(go, button('Cancel', { 'data-group-edit-cancel': String(g.id) }, () => { editing = null; render(); }));
+    row.append(button('Cancel', { 'data-group-edit-cancel': String(g.id) }, () => { editing = null; render(); }), go);
     f.append(nameLabel, descLabel, row);
     f.addEventListener('submit', (e) => {
       e.preventDefault?.();
@@ -775,8 +785,9 @@ function createSession(engine, client) {
   }
 
   // —— Panel ——
+  /** Opens the People window on its Groups tab (the Menu's Groups). */
   function openPanel() {
-    shade.hidden = false;
+    pw.open('groups');
     engine.setData?.('groupsPanel', 'open');
     render();
     refresh();
@@ -784,163 +795,206 @@ function createSession(engine, client) {
   }
 
   function closePanel() {
-    shade.hidden = true;
-    engine.setData?.('groupsPanel', 'closed');
+    pw.close();
   }
 
-  function button(label, attrs, run, cls = 'grp-act') {
-    const b = el('button', { type: 'button', class: cls, ...attrs }, label);
-    b.disabled = busy;
-    b.addEventListener('click', run);
-    return b;
+  /** A quiet button (primary: the row's one filled one; sec: on a phone it moves into the ... menu). */
+  function button(label, attrs, run, { primary = false, sec = false } = {}) {
+    return swBtn(label, { kind: primary ? 'primary' : 'quiet', sec, cls: 'grp-act', attrs, run, disabled: busy });
   }
 
-  function groupRow(g, buttons, { extra = null } = {}) {
-    const li = el('li', { 'data-group': String(g.id) });
-    const what = el('span', { class: 'grp-what' });
-    what.append(document.createTextNode(g.name));
-    what.append(el('span', { class: 'grp-tag' }, g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public));
-    const bits = [`${g.members} ${g.members === 1 ? 'member' : 'members'}`];
+  /** A group's picture: its initial on a tile in the hue its name gives (the drawer's head colours). */
+  function tile(g) {
+    const a = avatarOf(g.name);
+    return el('span', { class: 'sw-tile social-av', 'data-hue': String(a.hue), 'aria-hidden': 'true' }, a.initial);
+  }
+
+  function sizeOf(g) {
+    return `${g.members} ${g.members === 1 ? 'member' : 'members'}`;
+  }
+
+  function groupRow(g, actions, { extra = null, chips = [], meta = null } = {}) {
+    const bits = [sizeOf(g)];
     if (g.role === 'admin' && list?.groups.some((m) => m.id === g.id)) bits.push(GROUP_TEXT.admin);
-    if (g.invitedBy) bits.push(`invited by ${g.invitedBy.name}`);
+    if (g.invitedBy) bits.unshift(GROUP_TEXT.invitedBy(g.invitedBy.name));
     // G1301 (#696): the hall the group owns, by its street.
     if (g.hall) bits.push(OWNED_TEXT.row(g.hall.street));
-    what.append(el('small', {}, [g.description, bits.join(' · ')].filter(Boolean).join(' · ')));
-    li.append(what, ...buttons);
+    const line = meta ?? [g.invitedBy ? '' : g.description, bits.join(' · ')].filter(Boolean).join(' · ');
+    const li = swRow({ pic: tile(g), name: g.name, chips, meta: line, actions, attrs: { 'data-group': String(g.id), title: g.description || false } });
     for (const more of [extra].flat()) if (more) li.append(more);
     return li;
   }
 
-  function render() {
-    publish();
-    if (shade.hidden) return;
-    panel.replaceChildren();
-    const x = el('button', { type: 'button', class: 'grp-close', 'aria-label': 'Close' }, '×');
-    x.addEventListener('click', closePanel);
-    panel.append(x, el('h2', { id: 'groups-title' }, GROUP_TEXT.title));
+  function sectionOf(key, title, count, rows, listAttrs = {}) {
+    const { head, list: ul } = swSection(title, count, { fold: key, folded: folded.has(key), onFold: (f) => (f ? folded.add(key) : folded.delete(key)), listAttrs });
+    ul.append(...rows);
+    return [head, ul];
+  }
 
-    // Channels.
-    panel.append(el('h3', {}, 'Channels'));
-    const chans = el('ul', { 'data-groups-channels': '' });
+  function channelRows() {
+    const rows = [];
     for (const c of CHANNELS) {
       // Greeters (Austin 2026-11-28): the greeters' channel shows to greeters only (the site's channels.greeters).
       if (c.id === 'greeters' && !list?.channels.greeters) continue;
       const open = chats.has(c.id);
-      const li = el('li', { 'data-channel': c.id });
-      const what = el('span', { class: 'grp-what' }, c.label);
-      if (c.id === 'help' && list?.channels.help === 'newbie') what.append(el('small', {}, 'The newbie channel, until level 11'));
-      if (c.id === 'trade' && list && !list.channels.trade) what.append(el('small', {}, GROUP_TEXT.needsTrade));
-      li.append(what);
-      li.append(open
-        ? button('Close', { 'data-channel-close': c.id }, () => closeChat(c.id))
-        : button('Open', { 'data-channel-open': c.id }, () => { openChat(c.id); closePanel(); }));
-      chans.append(li);
+      let meta = c.about || (c.id === 'greeters' ? GROUP_TEXT.greetersChat : '');
+      if (c.id === 'help' && list?.channels.help === 'newbie') meta = GROUP_TEXT.newbieLine;
+      if (c.id === 'trade' && list && !list.channels.trade) meta = GROUP_TEXT.needsTrade;
+      const pic = swIcon('chat', 'span', { class: 'sw-tile is-chat' });
+      const actions = [];
+      if (open) {
+        // An open channel: "In your chats" and a quiet Close.
+        const ok = el('span', { class: 'sw-note-ok' });
+        ok.innerHTML = SW_ICON.check;
+        ok.append(document.createTextNode(` ${GROUP_TEXT.inYourChats}`));
+        actions.push(ok, button('Close', { 'data-channel-close': c.id }, () => closeChat(c.id)));
+      } else actions.push(button('Open', { 'data-channel-open': c.id }, () => { openChat(c.id); closePanel(); }, { primary: true }));
+      rows.push(swRow({ pic, name: c.label, meta, actions, attrs: { 'data-channel': c.id } }));
     }
-    panel.append(chans);
-    // Greeters (features/greeters-feature.js): opt in or out, or why not yet.
+    // Greeters (features/greeters-feature.js): opt in or out, or why not yet; a row of the channels.
     const greeters = engine.query?.('groupsGreeterSection', engine);
-    if (greeters) panel.append(greeters);
+    if (greeters) rows.push(greeters);
+    return rows;
+  }
 
-    if (!list) {
-      panel.append(el('p', {}, loading ? 'Loading…' : GROUP_TEXT.failed));
-    } else {
-      panel.append(el('h3', {}, `Your groups (${list.groups.length} of ${list.max})`));
-      if (!list.groups.length) panel.append(el('p', { class: 'grp-none' }, GROUP_TEXT.emptyMine));
-      else {
-        const ul = el('ul', { 'data-groups-mine': '' });
-        for (const g of list.groups) {
-          let extra = null;
-          const admin = g.role === 'admin';
-          if (editing?.id === g.id && !admin) editing = null;
-          if (people.has(g.id) || inviting === g.id) {
-            extra = el('div', { class: 'grp-people' });
-            if (people.has(g.id)) extra.append(el('p', {}, people.get(g.id).map((p) => (p.role === 'admin' ? `${p.name} (${GROUP_TEXT.admin})` : p.name)).join(', ')));
-            if (people.has(g.id) && g.hall) extra.append(el('p', { 'data-group-hall': g.hall.job }, hallStreetOpen(g.hall.job) ? OWNED_TEXT.detailsOpen(g.hall.street) : OWNED_TEXT.details(g.hall.street)));
-            if (inviting === g.id) {
-              const picks = el('div', { class: 'grp-picks' });
-              const candidates = invitable(g);
-              if (!candidates.length) picks.append(el('span', { class: 'grp-none' }, 'Add buddies, or stand near other players, to invite them.'));
-              for (const p of candidates) picks.append(button(p.name, { 'data-group-invite-pick': String(p.id) }, () => invite(g, p)));
-              extra.append(picks);
-            }
-          }
-          ul.append(groupRow(g, [
-            button('Chat', { 'data-group-chat': String(g.id) }, () => { openChat(groupChannel(g.id)); closePanel(); }),
-            button('Invite', { 'data-group-invite': String(g.id) }, () => { inviting = inviting === g.id ? 0 : g.id; if (inviting && !people.has(g.id)) showPeople(g); else render(); }),
-            button('Members', { 'data-group-members': String(g.id) }, () => showPeople(g)),
-            admin ? button('Edit', { 'data-group-edit': String(g.id) }, () => { editing = editing?.id === g.id ? null : { id: g.id, name: g.name, description: g.description }; render(); }) : null,
-            button('Leave', { 'data-group-leave': String(g.id) }, () => confirmLeave(g)),
-          ].filter(Boolean), { extra: [editing?.id === g.id ? editForm(g) : null, extra] }));
-        }
-        panel.append(ul);
-      }
-      if (list.invites.length) {
-        panel.append(el('h3', {}, 'Invitations'));
-        const ul = el('ul', { 'data-groups-invites': '' });
-        for (const g of list.invites) {
-          ul.append(groupRow(g, [
-            button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id)),
-            button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
-          ]));
-        }
-        panel.append(ul);
-      }
-
-      // Find Groups.
-      panel.append(el('h3', {}, GROUP_TEXT.find));
-      const findForm = el('form', { 'data-groups-find': '' });
-      const row = el('div', { class: 'grp-row' });
-      const q = el('input', { type: 'search', maxlength: '32', placeholder: 'A group\'s name', 'aria-label': 'Group name', 'data-groups-q': '' });
-      q.value = search.q;
-      row.append(q, button('Find', { type: 'submit' }, () => {}, 'grp-act'));
-      findForm.append(row);
-      findForm.addEventListener('submit', (e) => { e.preventDefault?.(); find(String(q.value || '').trim()); });
-      panel.append(findForm);
-      if (search.busy) panel.append(el('p', {}, 'Looking…'));
-      else if (search.groups) {
-        if (!search.groups.length) panel.append(el('p', { class: 'grp-none' }, GROUP_TEXT.emptySearch));
-        else {
-          const ul = el('ul', { 'data-groups-found': '' });
-          for (const g of search.groups) {
-            const mine = list.groups.some((m) => m.id === g.id) || g.member;
-            ul.append(groupRow(g, [mine
-              ? button('Chat', { 'data-group-chat': String(g.id) }, () => { openChat(groupChannel(g.id)); closePanel(); })
-              : button('Join', { 'data-group-join': String(g.id) }, () => join(g.id))]));
-          }
-          panel.append(ul);
-        }
-      }
-
-      // Make a group.
-      panel.append(el('h3', {}, 'Make a group'));
-      const make = el('form', { 'data-groups-make': '' });
-      const nameIn = el('input', { type: 'text', maxlength: '32', autocomplete: 'off', 'data-groups-name': '' });
-      const descIn = el('textarea', { maxlength: String(DESCRIPTION_MAX), 'data-groups-description': '' });
-      const nameLabel = el('label', {}, 'Name');
-      nameLabel.append(nameIn);
-      const descLabel = el('label', {}, 'Description');
-      descLabel.append(descIn);
-      const modes = el('div', { class: 'grp-modes', role: 'radiogroup', 'aria-label': 'Who can join' });
-      const radios = {};
-      for (const [mode, label] of [['public', 'Public: anyone can join'], ['private', 'Private: by invitation']]) {
-        const l = el('label', {});
-        const r = el('input', { type: 'radio', name: 'grp-mode', value: mode, 'data-groups-mode': mode });
-        if (mode === 'public') r.checked = true;
-        radios[mode] = r;
-        l.append(r, document.createTextNode(label));
-        modes.append(l);
-      }
-      const go = el('button', { type: 'submit', class: 'grp-go', 'data-groups-create': '' }, 'Make the group');
-      go.disabled = busy || list.groups.length >= list.max;
-      make.append(nameLabel, descLabel, modes, go);
-      if (list.groups.length >= list.max) make.append(el('p', { class: 'grp-none' }, GROUP_TEXT.limit(list.max)));
-      make.addEventListener('submit', (e) => {
-        e.preventDefault?.();
-        create({ name: String(nameIn.value || ''), description: String(descIn.value || ''), mode: radios.private.checked ? 'private' : 'public' });
-      });
-      panel.append(make);
+  function makeCard() {
+    const make = el('form', { class: 'sw-card', 'data-groups-make': '', hidden: !making });
+    const nameIn = el('input', { type: 'text', maxlength: '32', autocomplete: 'off', placeholder: '2 to 32 letters', 'data-groups-name': '' });
+    const descIn = el('textarea', { maxlength: String(DESCRIPTION_MAX), placeholder: `What is it for? (up to ${DESCRIPTION_MAX} letters)`, 'data-groups-description': '' });
+    const nameLabel = el('label', { class: 'sw-field' }, 'Name');
+    nameLabel.append(nameIn);
+    const descLabel = el('label', { class: 'sw-field' }, 'Description');
+    descLabel.append(descIn);
+    const modes = el('div', { class: 'sw-radios', role: 'radiogroup', 'aria-label': 'Who can join' });
+    const radios = {};
+    for (const [mode, label] of [['public', 'Public: anyone can join'], ['private', 'Private: by invitation']]) {
+      const l = el('label', {});
+      const r = el('input', { type: 'radio', name: 'grp-mode', value: mode, 'data-groups-mode': mode });
+      if (mode === 'public') r.checked = true;
+      radios[mode] = r;
+      l.append(r, document.createTextNode(label));
+      modes.append(l);
     }
-    panel.append(el('p', { class: 'grp-note', role: 'status', 'aria-live': 'polite', 'data-tone': noteTone }, note));
+    const full = list.groups.length >= list.max;
+    const go = el('button', { type: 'submit', class: 'sw-btn is-primary grp-go', 'data-groups-create': '' }, GROUP_TEXT.makeGo);
+    go.disabled = busy || full;
+    const row = el('div', { class: 'sw-inl is-end' });
+    row.append(button(GROUP_TEXT.neverMind, { 'data-groups-make-close': '' }, () => toggleMake(false)), go);
+    make.append(el('h3', {}, GROUP_TEXT.make), nameLabel, descLabel, modes);
+    if (full) make.append(el('p', { class: 'grp-none' }, GROUP_TEXT.limit(list.max)));
+    make.append(row);
+    make.addEventListener('submit', (e) => {
+      e.preventDefault?.();
+      create({ name: String(nameIn.value || ''), description: String(descIn.value || ''), mode: radios.private.checked ? 'private' : 'public' }).then((ok) => { if (ok) toggleMake(false); });
+    });
+    return make;
+  }
+
+  /** Members and the invite picker, open under the group's row (as before). */
+  function expandFor(g) {
+    if (!people.has(g.id) && inviting !== g.id) return null;
+    const box = el('div', { class: 'sw-expand grp-people', 'data-group-expand': String(g.id) });
+    if (people.has(g.id)) {
+      const who = people.get(g.id);
+      box.append(el('p', {}, `${who.length} ${who.length === 1 ? 'member' : 'members'}.`));
+      const chips = el('div', { class: 'sw-who' });
+      for (const p of who) {
+        const c = el('span', { class: 'sw-pchip' }, p.name);
+        if (p.role === 'admin') c.append(swChip(GROUP_TEXT.admin, 'acc'));
+        chips.append(c);
+      }
+      box.append(chips);
+      if (g.hall) box.append(el('p', { 'data-group-hall': g.hall.job }, hallStreetOpen(g.hall.job) ? OWNED_TEXT.detailsOpen(g.hall.street) : OWNED_TEXT.details(g.hall.street)));
+    }
+    if (inviting === g.id) {
+      const picks = el('div', { class: 'grp-picks' });
+      const candidates = invitable(g);
+      if (!candidates.length) picks.append(el('span', { class: 'grp-none' }, 'Add buddies, or stand near other players, to invite them.'));
+      for (const p of candidates) {
+        const b = el('button', { type: 'button', class: 'sw-pchip grp-act', 'data-group-invite-pick': String(p.id) }, p.name);
+        b.disabled = busy;
+        b.addEventListener('click', () => invite(g, p));
+        picks.append(b);
+      }
+      box.append(picks);
+    }
+    return box;
+  }
+
+  function toggleInvite(g) {
+    inviting = inviting === g.id ? 0 : g.id;
+    if (inviting && !people.has(g.id)) showPeople(g);
+    else render();
+  }
+
+  function toggleEdit(g) {
+    editing = editing?.id === g.id ? null : { id: g.id, name: g.name, description: g.description };
+    render();
+  }
+
+  function myGroupRow(g) {
+    const admin = g.role === 'admin';
+    if (editing?.id === g.id && !admin) editing = null;
+    const id = String(g.id);
+    const items = () => [
+      { label: 'Invite', sub: GROUP_TEXT.inviteSub, phone: true, attrs: { 'data-group-invite-more': id }, run: () => toggleInvite(g) },
+      { label: GROUP_TEXT.members, sub: sizeOf(g), attrs: { 'data-group-members': id }, run: () => showPeople(g) },
+      admin ? { label: GROUP_TEXT.editVerb, attrs: { 'data-group-edit': id }, run: () => toggleEdit(g) } : null,
+      { sep: true },
+      { label: GROUP_TEXT.leaveVerb, danger: true, attrs: { 'data-group-leave': id }, run: () => confirmLeave(g), disabled: busy },
+    ].filter(Boolean);
+    const actions = [
+      button('Chat', { 'data-group-chat': id }, () => { openChat(groupChannel(g.id)); closePanel(); }, { primary: true }),
+      button('Invite', { 'data-group-invite': id }, () => toggleInvite(g), { sec: true }),
+      pw.moreButton(g.name, items, { attrs: { class: 'sw-more grp-act', 'data-group-more': id } }),
+    ];
+    return groupRow(g, actions, { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], extra: [editing?.id === g.id ? editForm(g) : null, expandFor(g)] });
+  }
+
+  function render() {
+    publish();
+    if (!shown()) return;
+    const keep = body.scrollTop;
+    body.replaceChildren(...panelNodes());
+    body.scrollTop = keep;
+    pw.say('groups', note, noteTone);
+  }
+
+  function panelNodes() {
+    const nodes = [];
+    if (list) nodes.push(makeCard());
+    // Chat channels: the first, short section (Glitch listed them with the groups).
+    nodes.push(...sectionOf('channels', GROUP_TEXT.channels, null, channelRows(), { 'data-groups-channels': '' }));
+    if (!list) {
+      nodes.push(swEmpty('people', loading ? 'Loading…' : GROUP_TEXT.failed, ''));
+      return nodes;
+    }
+    if (!list.groups.length) {
+      nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `0 of ${list.max}`, []));
+      nodes.push(swEmpty('people', GROUP_TEXT.emptyMineTitle, GROUP_TEXT.emptyMineLine, null, { 'data-groups-none': '' }));
+    } else nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `${list.groups.length} of ${list.max}`, list.groups.map(myGroupRow), { 'data-groups-mine': '' }));
+    if (list.invites.length) {
+      nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
+        button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id), { primary: true }),
+        button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
+      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)] })), { 'data-groups-invites': '' }));
+    }
+    // Find Groups: what the search box at the top found (public groups by name).
+    if (search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
+    else if (search.groups) {
+      if (!search.groups.length) {
+        nodes.push(...sectionOf('found', GROUP_TEXT.publicGroups, 0, []));
+        nodes.push(swEmpty('search', GROUP_TEXT.emptySearch.replace(/\.$/, ''), GROUP_TEXT.emptySearchLine, swBtn(GROUP_TEXT.make, { icon: 'plus', attrs: { 'data-groups-make-open': '' }, run: () => toggleMake(true) }), { 'data-groups-found-none': '' }));
+      } else {
+        nodes.push(...sectionOf('found', GROUP_TEXT.publicGroups, search.groups.length, search.groups.map((g) => {
+          const mine = list.groups.some((m) => m.id === g.id) || g.member;
+          return groupRow(g, [mine
+            ? button('Chat', { 'data-group-chat': String(g.id) }, () => { openChat(groupChannel(g.id)); closePanel(); })
+            : button('Join', { 'data-group-join': String(g.id) }, () => join(g.id), { primary: true })], { chips: [mine ? swChip(GROUP_TEXT.youAreIn, 'on') : null], meta: [g.description, sizeOf(g)].filter(Boolean).join(' · ') });
+        }), { 'data-groups-found': '' }));
+      }
+    }
+    return nodes;
   }
 
   function confirmLeave(g) {
@@ -1050,7 +1104,7 @@ function createSession(engine, client) {
     if (!(id > 0) || !name || !renamed(id, name)) return;
     engine.setData?.('groupsRenamed', `${id}:${name}`);
     renderTabs();
-    if (!shade.hidden) render();
+    if (shown()) render();
   });
   client.on('msg:party', (msg) => {
     inParty = Boolean(msg.party);

@@ -85,9 +85,7 @@ describe('#277 Decoration Mode on a phone', () => {
 
 describe('#272 Groups and #280 Account: Menu windows fit the screen Safari leaves', () => {
   const FAMILY = [
-    ['js/features/groups-feature.js', 'grp-panel', 'grp-close'],
     ['js/features/account-backup-feature.js', 'account-panel', 'account-close'],
-    ['js/features/buddies-feature.js', 'buddies-panel', 'buddies-close'],
     ['js/features/neighbours-mp-feature.js', 'keys-panel', 'keys-close'],
     ['js/features/home-street-mp-feature.js', 'hs-panel', 'hs-close'],
   ];
@@ -112,8 +110,24 @@ describe('#272 Groups and #280 Account: Menu windows fit the screen Safari leave
   });
 });
 
-describe('#278 the Auctions window stops above Safari\'s toolbar', () => {
-  for (const [file, shade, win] of [['js/features/auctions-feature.js', 'auc-shade', 'auc-win'], ['js/features/snaps-feature.js', 'snap-shade-win', 'snap-win']]) {
+describe('#272 and #278, SOCIALUI: People (Buddies, Groups) and Auctions fit the screen Safari leaves', () => {
+  const sw = read('js/ui/social-window.js');
+  it('the shared window is as tall as the visible screen at most (dvh, vh kept as the fallback), clear of the safe area, and scrolls inside', () => {
+    const win = sw.match(/\.sw-win \{[^}]*\}/)[0];
+    assert.match(win, /height: min\(660px, calc\(100vh - 2rem\)\); height: min\(660px, calc\(100dvh - 2rem - var\(--safe-t, 0px\) - var\(--safe-b, 0px\)\)\);/);
+    assert.match(sw.match(/\.sw-shade \{[^}]*\}/)[0], /padding: calc\(var\(--sp-8\) \+ var\(--safe-t, 0px\)\)/);
+    assert.match(sw.match(/\.sw-body \{[^}]*\}/)[0], /overflow-y: auto; overscroll-behavior: contain;/);
+  });
+  it('on a phone it is a full-screen sheet whose header and footer stay put (only the body scrolls), clear of the bars', () => {
+    assert.match(sw, /:root\.touch-phone \.sw-win \{ width: 100%; max-width: none; height: 100%;[^}]*padding-top: var\(--safe-t, 0px\); padding-bottom: var\(--safe-b, 0px\); \}/);
+    assert.match(sw, /:root\.touch-phone \.sw-x \{ width: 44px; height: 44px; \}/);
+    for (const f of ['js/features/buddies-feature.js', 'js/features/groups-feature.js']) assert.match(read(f), /peopleWindow\(/, f);
+    assert.match(read('js/features/auctions-feature.js'), /createSocialWindow\(/);
+  });
+});
+
+describe('#278 the Snaps window stops above Safari\'s toolbar', () => {
+  for (const [file, shade, win] of [['js/features/snaps-feature.js', 'snap-shade-win', 'snap-win']]) {
     it(`${win}: its top gap and height are of the screen Safari leaves (dvh), vh kept as the fallback`, () => {
       const src = read(file);
       assert.match(src.match(new RegExp(`\\.${shade} \\{[^}]*\\}`))[0], /padding: calc\(7vh \+ var\(--safe-t, 0px\)\) var\(--sp-8\) var\(--sp-8\); padding-top: calc\(7dvh \+ var\(--safe-t, 0px\)\);/);

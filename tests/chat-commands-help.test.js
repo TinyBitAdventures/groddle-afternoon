@@ -27,7 +27,7 @@ import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hot
 import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=148c25c3';
 import { FEATURES } from '../public/js/features/index.js?v=5012be8e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=fa289156';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=e07538cf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

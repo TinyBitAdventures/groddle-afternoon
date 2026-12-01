@@ -28,7 +28,7 @@ import {
   twigVerbs,
 } from '../public/js/greeters.js?v=7f1571ee';
 import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=0f1a92ea';
-import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=fa289156';
+import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=e07538cf';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 

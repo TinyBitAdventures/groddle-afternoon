@@ -7,10 +7,13 @@
  * Where the original reached its auctions (the AS3 client, then the
  * glitch.com pages), and where they are here:
  * - Menu, Auctions (PlayerInfoButtons.as:45 addItem('Auctions')): the
- *   Auctions window, with All auctions, Post a new auction and Your
+ *   Auctions window, with All auctions, Sell (Post a new auction) and Your
  *   auctions, as the web pages had (glitch.com/auctions/, /auctions/create/).
  *   The window's look and its search, category, sort and seller filters are
  *   ours (reimagined: the pages themselves were never released).
+ *   SOCIALUI (Austin 2026-11-30): it is the People window's shell (js/ui/social-window.js):
+ *   the same header, tabs, tool bar, rows and footer; Cancel auction is in your
+ *   own listing's ... menu, in red, and asks first (the listing fee is kept).
  * - A pack item's Find auctions (GetInfoDialog.as:189, StoreBuyUI.as:169:
  *   the item's auctions page), and Sell at auction (ours: the create page
  *   picked a stack from your pack; the pack popover goes straight to it).
@@ -81,6 +84,7 @@ import {
   unitPrice,
 } from '../auctions.js?v=e4da8841';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
+import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=451dfb18';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
 const TABLE_URL = 'assets/content/trade-items.json';
@@ -90,61 +94,38 @@ const VIEW_VERB = 'auctions_view';
 let slice = normalizeAuctionsSlice(null);
 let multiplayer = false;
 
+// SOCIALUI: the window, its rows and buttons are js/ui/social-window.js (SW_STYLE); these are the Auctions' own parts.
 const STYLE = `
-.auc-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); background: color-mix(in srgb, var(--c-mauve-23) 28%, transparent); display: flex; align-items: flex-start; justify-content: center; padding: calc(7vh + var(--safe-t, 0px)) var(--sp-8) var(--sp-8); padding-top: calc(7dvh + var(--safe-t, 0px)); pointer-events: auto; }
-.auc-shade[hidden] { display: none; }
-.auc-win { width: min(680px, 100%); max-height: calc(84vh - var(--safe-t, 0px)); max-height: calc(84dvh - var(--safe-t, 0px)); display: flex; flex-direction: column; border-radius: var(--radius-xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3), 0 0 0 1px color-mix(in srgb, var(--c-violet-50) 18%, transparent); font: var(--fs-md)/var(--lh-normal) var(--font-system); overflow: hidden; }
-.auc-head { display: flex; gap: var(--sp-5); align-items: center; padding: var(--sp-6) var(--sp-7) var(--sp-3); }
-.auc-head h2 { margin: 0; font: 700 var(--fs-lg)/var(--lh-tight) var(--font-ui); color: var(--c-violet-36); }
-.auc-x { margin-left: auto; border: 0; background: transparent; font: 700 var(--fs-xl)/var(--lh-none) var(--font-system); color: var(--text-subtle); cursor: pointer; padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-sm); }
-.auc-x:hover { background: var(--surface-lilac); color: var(--c-violet-36); }
-.auc-tabs { display: flex; gap: 0.3rem; padding: 0 var(--sp-7); border-bottom: 1px solid var(--c-cream-93); flex-wrap: wrap; }
-.auc-tabs button { border: 0; background: transparent; font: 700 var(--fs-sm)/var(--lh-tight) var(--font-system); color: var(--text-muted); padding: 0.45rem var(--sp-5); border-radius: var(--radius-md) var(--radius-md) 0 0; cursor: pointer; }
-.auc-tabs button[aria-selected="true"] { color: var(--c-violet-36); background: var(--surface-lilac); }
-.auc-body { overflow-y: auto; padding: var(--sp-5) var(--sp-7) 0.8rem; flex: 1; }
-.auc-tools { display: flex; gap: var(--sp-3); flex-wrap: wrap; align-items: center; margin-bottom: 0.45rem; }
-.auc-tools input[type="search"] { flex: 1 1 12rem; min-width: 0; font: var(--fs-md) var(--font-system); padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1px var(--c-mauve-85); background: var(--surface-bright); }
-.auc-tools :is(select, .combo-input) { font: var(--fs-sm) var(--font-system); padding: 0.32rem var(--sp-3); border-radius: var(--radius-md); border: 0; box-shadow: inset 0 0 0 1px var(--c-mauve-85); background: var(--surface-bright); max-width: 100%; }
+.auc-win .sw-row.auc-row { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+.auc-win .sw-row.auc-row.is-mine { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+.auc-icon { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border); }
+.auc-icon img { width: 34px; height: 34px; object-fit: contain; }
+.auc-icon b { position: absolute; right: -5px; bottom: -4px; min-width: 18px; height: 17px; box-sizing: border-box; padding: 0 5px; border-radius: var(--radius-pill); background: var(--text); color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 17px; text-align: center; }
+.auc-price { text-align: right; white-space: nowrap; }
+.auc-price strong { display: block; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--text); }
+.auc-price span { display: block; font-size: var(--fs-xs); color: var(--text-subtle); }
+.auc-price .auc-cur, .sw-meta .auc-cur { color: var(--currants); }
+.auc-win .sw-row .auc-buy { min-width: 58px; }
+.auc-tools :is(select, .combo-input) { height: 34px; box-sizing: border-box; padding: 0 var(--sp-6); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text); max-width: 100%; }
 .auc-tools .combo { width: calc(var(--combo-longest, 12) * 0.6em + 2.6rem); max-width: 100%; flex: none; }
-.auc-tools .combo-input { padding-right: 1.9rem; color: inherit; }
-.auc-tools .combo-input:focus { box-shadow: inset 0 0 0 1px var(--c-mauve-85), 0 0 0 2px color-mix(in srgb, var(--c-mauve-85) 60%, transparent); }
-.auc-hint { color: var(--text-subtle); font-size: var(--fs-xs); margin: 0 0 var(--sp-3); }
-.auc-chips { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: var(--sp-3); }
-.auc-chip { display: inline-flex; gap: 0.3rem; align-items: center; font: 600 var(--fs-xs)/var(--lh-tight) var(--font-system); border-radius: var(--radius-pill); padding: 0.2rem 0.3rem 0.2rem var(--sp-5); background: var(--c-violet-50); color: var(--text-inverse); }
-.auc-chip button { border: 0; background: color-mix(in srgb, var(--surface-bright) 20%, transparent); color: var(--text-inverse); border-radius: var(--radius-pill); width: 1.2rem; height: 1.2rem; cursor: pointer; font: 700 var(--fs-xs)/var(--lh-none) var(--font-system); }
-.auc-list { display: flex; flex-direction: column; gap: var(--sp-3); }
-.auc-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 0.55rem; align-items: center; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--c-cream-93); }
-.auc-row.is-mine { box-shadow: inset 0 0 0 1px var(--c-mauve-85); background: var(--surface-lilac); }
-.auc-icon { position: relative; width: 40px; height: 40px; }
-.auc-icon img { width: 40px; height: 40px; object-fit: contain; }
-.auc-icon b { position: absolute; right: -4px; bottom: -3px; font: 700 var(--fs-2xs)/var(--lh-none) var(--font-system); background: var(--c-violet-36); color: var(--text-inverse); border-radius: var(--radius-pill); padding: var(--sp-1) 0.3rem; }
-.auc-what { min-width: 0; }
-.auc-what strong { display: block; font: 700 var(--fs-md)/var(--lh-snug) var(--font-ui); color: var(--text-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.auc-meta { color: var(--text-muted); font-size: var(--fs-xs); }
-.auc-meta button { border: 0; background: none; padding: 0; color: var(--c-violet-50); font: 600 var(--fs-xs) var(--font-system); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.auc-price { text-align: right; }
-.auc-price strong { display: block; font: 700 var(--fs-md)/var(--lh-tight) var(--font-system); color: var(--text-heading); white-space: nowrap; }
-.auc-price span { display: block; color: var(--text-subtle); font-size: var(--fs-xs); white-space: nowrap; }
-.auc-btn { font: 700 var(--fs-sm)/var(--lh-tight) var(--font-system); border: 0; border-radius: var(--radius-pill); padding: var(--sp-3) var(--sp-7); cursor: pointer; color: var(--text-inverse); background: var(--c-violet-50); box-shadow: var(--shadow-1); margin-top: var(--sp-2); }
-.auc-btn.is-quiet { color: var(--text-heading); background: var(--surface-parchment); box-shadow: none; }
-.auc-btn:disabled { opacity: 0.5; cursor: default; }
-.auc-none { color: var(--text-subtle); padding: var(--sp-8) 0; text-align: center; }
+.auc-tools .combo-input { padding-right: 1.9rem; }
+.auc-tools .combo-input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 35%, transparent); }
 .auc-pager { display: flex; gap: var(--sp-4); justify-content: center; align-items: center; margin-top: var(--sp-4); color: var(--text-muted); font-size: var(--fs-sm); }
-.auc-status { min-height: 1.2em; margin: var(--sp-3) 0 0; font-size: var(--fs-sm); color: var(--c-mauve-40); }
-.auc-status.is-error { color: var(--text-danger); }
-.auc-body .item-picker { margin-bottom: var(--sp-4); }
-.auc-sell { border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--c-cream-93); padding: var(--sp-5) var(--sp-6); }
-.auc-sell h3 { margin: 0 0 var(--sp-2); font: 700 var(--fs-base)/var(--lh-snug) var(--font-ui); color: var(--c-violet-36); }
+.auc-win .item-picker { margin: 0 var(--sp-4) var(--sp-4); }
 .auc-sell p { margin: var(--sp-2) 0; }
-.auc-sell label { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; margin: var(--sp-3) 0; }
-.auc-sell input { width: 6.5rem; font: var(--fs-md) var(--font-system); padding: 0.3rem 0.45rem; border-radius: var(--radius-md); border: 0; box-shadow: inset 0 0 0 1px var(--c-mauve-85); background: var(--surface-bright); text-align: right; }
+.auc-sell label { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; margin: var(--sp-3) 0; font-weight: var(--fw-heavy); color: var(--text-muted); font-size: var(--fs-sm); }
+.auc-sell input { width: 92px; height: 34px; box-sizing: border-box; padding: 0 var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); text-align: right; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--text); }
 .auc-costs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-top: var(--sp-3); }
-.auc-costs small { display: block; color: var(--text-subtle); font-size: var(--fs-xs); line-height: var(--lh-tight); }
-.auc-sec { margin: 0.7rem 0 var(--sp-3); font: 700 var(--fs-sm)/var(--lh-snug) var(--font-system); color: var(--c-sand-42); }
-.auc-seg { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.7rem 0 var(--sp-3); }
-.auc-seg button { border: 0; font: 700 var(--fs-xs)/var(--lh-tight) var(--font-system); padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-pill); cursor: pointer; color: var(--text-heading); background: var(--surface-parchment); }
-.auc-seg button[aria-selected="true"] { color: var(--text-inverse); background: var(--c-violet-50); }
-@media (max-width: 520px) { .auc-row { grid-template-columns: 40px 1fr; } .auc-price { grid-column: 1 / -1; text-align: left; display: flex; gap: var(--sp-5); align-items: center; flex-wrap: wrap; } .auc-costs { grid-template-columns: 1fr; } }
+.auc-costs small { display: block; color: var(--text-subtle); font-size: var(--fs-xs); line-height: var(--lh-snug); font-weight: var(--fw-regular); }
+.auc-ended-seg { padding: var(--sp-1) var(--sp-4) var(--sp-3); }
+:root.touch-phone .auc-win .sw-row.auc-row { grid-template-columns: 44px minmax(0, 1fr) auto; }
+:root.touch-phone .auc-win .auc-row .auc-price { grid-column: 3; grid-row: 1; }
+:root.touch-phone .auc-win .auc-row .auc-icon { grid-column: 1; grid-row: 1 / span 2; align-self: start; margin-top: 2px; }
+:root.touch-phone .auc-win .auc-row .sw-what { grid-column: 2; grid-row: 1 / span 2; }
+:root.touch-phone .auc-win .auc-row .sw-acts { grid-column: 3; grid-row: 2; }
+:root.touch-phone .auc-win .auc-row .sw-l2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+:root.touch-phone .auc-win .sw-search { flex-basis: 100%; }
+:root.touch-phone .auc-costs { grid-template-columns: 1fr; }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -378,36 +359,53 @@ function createSession(engine) {
     return syncing;
   }
 
-  // —— The window ——
+  // —— The window: the People window's shell (SOCIALUI, js/ui/social-window.js) ——
 
   const style = el('style', { id: 'auctions-css' });
   style.textContent = STYLE;
   document.head.append(style);
-  const shade = el('div', { class: 'auc-shade', hidden: true, 'data-auctions-shade': '' });
-  const win = el('section', { class: 'auc-win', role: 'dialog', 'aria-modal': 'true', 'aria-label': T.title, 'data-auctions-window': '' });
-  const head = el('div', { class: 'auc-head' });
-  const title = el('h2', {}, T.title);
-  const closeBtn = el('button', { type: 'button', class: 'auc-x', 'aria-label': 'Close', 'data-auctions-close': '' }, '×');
-  head.append(title, closeBtn);
-  const tabs = el('div', { class: 'auc-tabs', role: 'tablist' });
-  const tabBtns = {};
-  for (const [id, text] of [['browse', T.browse], ['post', T.post], ['mine', T.mine]]) {
-    const b = el('button', { type: 'button', role: 'tab', 'data-auctions-tab': id }, text);
-    b.addEventListener('click', () => show(id));
-    tabBtns[id] = b;
-    tabs.append(b);
-  }
-  const body = el('div', { class: 'auc-body' });
-  const status = el('p', { class: 'auc-status', 'aria-live': 'polite', 'data-auctions-status': '' });
-  win.append(head, tabs, body);
-  shade.append(win);
-  document.body.append(shade);
-  closeBtn.addEventListener('click', () => close());
-  shade.addEventListener('pointerdown', (e) => { if (e.target === shade) close(); });
-  shade.addEventListener('keydown', (e) => {
-    e.stopPropagation();
-    if (e.key === 'Escape') close();
+  const sw = createSocialWindow({
+    title: T.title,
+    icon: 'assets/ui/menu/auctions.svg',
+    tabs: [['browse', T.browse], ['post', T.post], ['mine', T.mine]].map(([id, label]) => ({ id, label, attrs: id === 'post' ? { title: T.postTitle } : {} })),
+    tabAttr: 'data-auctions-tab',
+    shadeAttrs: { class: 'sw-shade auc-shade', 'data-auctions-shade': '' },
+    winAttrs: { class: 'sw-win auc-win', 'data-auctions-window': '', 'aria-label': T.title },
+    closeAttrs: { class: 'sw-x auc-x', 'data-auctions-close': '' },
+    panelAttrs: { browse: { class: 'sw-panel', 'data-auctions-panel': 'browse' }, post: { class: 'sw-panel', 'data-auctions-panel': 'post' }, mine: { class: 'sw-panel', 'data-auctions-panel': 'mine' } },
+    onTab: (id) => { if (open && id !== tab) show(id); },
+    onClose: () => {
+      open = false;
+      publish();
+    },
   });
+  const shade = sw.shade;
+  const status = sw.statusEl;
+  status.setAttribute('data-auctions-status', '');
+  sw.hint('browse', T.hint);
+  sw.hint('post', T.postHint);
+  sw.hint('mine', T.hint);
+  const panels = sw.panels;
+  // All auctions' tool bar: search, then type and sort (kept, so typing never loses the box).
+  const finder = swSearch('Search by item or seller', { attrs: { 'data-auctions-q': '', 'aria-label': 'Search auctions' } });
+  const q = finder.input;
+  q.addEventListener('input', () => {
+    filters.q = q.value;
+    filters.page = 1;
+    clearTimeout(searchTimer);
+    const typed = q.value.trim();
+    const ready = !typed || typed.length >= rules.searchMin;
+    sw.say('browse', ready ? '' : `(${T.searchHint})`);
+    if (ready) searchTimer = setTimeout(search, 350);
+  });
+  const cat = el('select', { 'aria-label': 'Browse by type', 'data-auctions-cat': '' });
+  cat.addEventListener('change', () => { filters.cat = cat.value; filters.page = 1; search(); });
+  const sort = el('select', { 'aria-label': 'Sort', 'data-auctions-sort': '' });
+  for (const [k, name] of [['new', 'Latest auctions'], ['unit', 'Lowest price each'], ['price', 'Lowest total price'], ['ends', 'Ending soonest']]) sort.append(el('option', { value: k }, name));
+  sort.addEventListener('change', () => { filters.sort = sort.value; filters.page = 1; search(); });
+  panels.browse.tools.classList?.add?.('auc-tools');
+  panels.browse.tools.append(finder.el, cat, sort);
+  let catsDrawn = '';
 
   const menu = document.getElementById?.('more-list');
   if (menu) {
@@ -423,36 +421,39 @@ function createSession(engine) {
     engine.setData?.('auctionsLast', lastLine);
     engine.setData?.('auctionsActive', mine.active.map((a) => a.id).join(','));
     engine.setData?.('auctionsMail', (engine.mailMessages?.() || []).filter((m) => m.ledger && !m.deleted && !m.attachmentsClaimed).map((m) => m.ledger).join(','));
+    sw.setCount('mine', haveMine ? mine.active.length : null);
+    // The meta line: "You have 1,250₡".
+    const have = Math.max(0, Math.floor(Number(engine.pc?.currants) || 0));
+    sw.setMeta([`${T.have} `, el('span', { class: 'sw-cur' }, money(have))]);
   }
 
   function say(text, kind = '') {
     lastLine = text || lastLine;
-    status.textContent = text || '';
-    status.className = `auc-status${kind ? ` is-${kind}` : ''}`;
+    sw.say(tab, text || '', kind === 'error' ? 'bad' : '');
     publish();
   }
 
   function openWindow(opts = {}) {
     open = true;
-    shade.hidden = false;
     if (opts.c != null || opts.seller != null) {
       Object.assign(filters, { q: '', cat: '', c: opts.c || '', seller: opts.seller || null, page: 1 });
     }
+    const id = opts.tab || 'browse';
+    tab = id;
+    sw.open(id);
     say('');
-    show(opts.tab || 'browse', opts);
+    show(id, opts);
     sync();
     return true;
   }
 
   function close() {
-    open = false;
-    shade.hidden = true;
-    publish();
+    sw.close();
   }
 
   function show(id, opts = {}) {
     tab = id;
-    for (const [k, b] of Object.entries(tabBtns)) b.setAttribute('aria-selected', String(k === id));
+    if (sw.tab !== id) sw.show(id);
     if (id === 'browse') search();
     if (id === 'post' && opts.c) choose(opts.c);
     render();
@@ -489,85 +490,90 @@ function createSession(engine) {
     if (open && tab === 'browse') renderBrowse();
   }
 
-  function listingRow(a, { actions = true } = {}) {
-    const row = el('div', { class: `auc-row${a.mine ? ' is-mine' : ''}`, 'data-auction': a.id, 'data-class': a.c });
-    const ic = el('div', { class: 'auc-icon' });
+  /** One listing: the item's picture with its count, its name, the seller · when · ends line, the price, then Buy (or your own listing's ... menu). */
+  function listingRow(a, { actions = true, why = '' } = {}) {
+    const ic = el('span', { class: 'auc-icon' });
     const img = el('img', { src: iconFor(a.c), alt: '' });
     img.addEventListener('error', () => { img.style.visibility = 'hidden'; }, { once: true });
-    ic.append(img, el('b', {}, String(a.n)));
-    const what = el('div', { class: 'auc-what' });
+    ic.append(img);
+    if (a.n > 1) ic.append(el('b', {}, String(a.n)));
     // A Teleportation Script goes by its street, here as everywhere (teleportation_script.js getLabel 254-260).
     const script = copyTagKind(a.c) === 'script' ? scriptFromTag(a.t) : null;
-    what.append(el('strong', {}, script ? scriptLabel(script) : label(a.c, a.n)));
-    const meta = el('div', { class: 'auc-meta' });
-    meta.append('Seller: ');
-    const who = el('button', { type: 'button', 'data-auction-seller': String(a.seller.id) }, a.seller.name);
-    who.addEventListener('click', () => { Object.assign(filters, { seller: { ...a.seller, mine: a.mine }, q: '', c: '', cat: '', page: 1 }); show('browse'); });
-    meta.append(who, ` · ${ago(a.at)}`);
-    if (a.status === 'active') meta.append(` · Ends in ${endsIn(a.ends)}`);
-    if (a.r != null && TOOL_CONDITION_CATALOG[a.c] && !TOOL_CONDITION_CATALOG[a.c].noMeter) meta.append(` · ${a.r} uses left`);
-    what.append(meta);
-    const price = el('div', { class: 'auc-price' });
-    price.append(el('strong', {}, `${a.n} for ${money(a.cost)}`));
-    if (a.n > 1) price.append(el('span', {}, `${priceText(unitPrice(a.cost, a.n))} each`));
+    const meta = [];
+    if (a.mine) meta.push('Your auction');
+    else {
+      meta.push('Seller: ');
+      const who = el('button', { type: 'button', class: 'sw-link', 'data-auction-seller': String(a.seller.id) }, a.seller.name);
+      who.addEventListener('click', (e) => { e?.stopPropagation?.(); Object.assign(filters, { seller: { ...a.seller, mine: a.mine }, q: '', c: '', cat: '', page: 1 }); show('browse'); });
+      meta.push(who);
+    }
+    meta.push(` · ${ago(a.at)}`);
+    if (a.status === 'active') {
+      const left = Number(a.ends) - Date.now();
+      meta.push(left > 0 && left < 3 * 3600 * 1000 ? el('span', { class: 'sw-soon' }, ` · Ends in ${endsIn(a.ends)}`) : ` · Ends in ${endsIn(a.ends)}`);
+    }
+    if (a.r != null && TOOL_CONDITION_CATALOG[a.c] && !TOOL_CONDITION_CATALOG[a.c].noMeter) meta.push(` · ${a.r} uses left`);
+    if (why) meta.push(` · ${why}`);
+    const name = script ? scriptLabel(script) : label(a.c, a.n);
+    const acts = [];
     if (actions && a.status === 'active') {
       if (a.mine) {
-        const b = el('button', { type: 'button', class: 'auc-btn is-quiet', 'data-auction-cancel': a.id }, 'Cancel');
-        b.addEventListener('click', () => cancel(a));
-        price.append(b);
+        // Cancel auction: in the ... menu, red and last, and it asks first (the listing fee is kept).
+        acts.push(sw.moreButton(name, () => [
+          { label: T.findMore, sub: T.findMoreSub(label(a.c, 2)), attrs: { 'data-auction-find': a.id }, run: () => { Object.assign(filters, { c: a.c, q: '', cat: '', seller: null, page: 1 }); show('browse'); } },
+          { sep: true },
+          { label: T.cancelVerb, sub: T.cancelSub, danger: true, attrs: { 'data-auction-cancel': a.id }, disabled: busy, run: () => confirmCancel(a) },
+        ], { attrs: { 'data-auction-more': a.id } }));
       } else {
         // Two clicks: Buy, then the price to confirm it (ours; the web page had its own purchase page).
-        const b = el('button', { type: 'button', class: 'auc-btn', 'data-auction-buy': a.id }, 'Buy');
-        b.disabled = busy;
+        const b = swBtn('Buy', { kind: 'primary', cls: 'auc-buy auc-btn', attrs: { 'data-auction-buy': a.id }, disabled: busy });
         let armed = 0;
         b.addEventListener('click', () => {
           if (Date.now() - armed < 5000) {
             armed = 0;
+            b.classList?.remove?.('is-armed');
             buy(a);
             return;
           }
           armed = Date.now();
           b.textContent = `Buy for ${money(a.cost)}?`;
+          b.classList?.add?.('is-armed');
           b.dataset.auctionConfirm = '';
+          say('Click again to buy. It goes back to Buy in 5 seconds.');
           setTimeout(() => {
             if (armed && Date.now() - armed >= 5000 && b.isConnected) {
               armed = 0;
               b.textContent = 'Buy';
+              b.classList?.remove?.('is-armed');
               delete b.dataset.auctionConfirm;
             }
           }, 5100);
         });
-        price.append(b);
+        acts.push(b);
       }
     }
-    row.append(ic, what, price);
+    const row = swRow({ pic: ic, name, meta, actions: acts, cls: `auc-row${a.mine ? ' is-mine' : ''}`, attrs: { 'data-auction': a.id, 'data-class': a.c }, metaAttrs: { class: 'sw-l2 auc-meta' } });
+    const price = el('div', { class: 'auc-price' });
+    price.append(el('strong', {}, `${a.n} for ${money(a.cost)}`));
+    if (a.n > 1) price.append(el('span', {}, `${priceText(unitPrice(a.cost, a.n))} each`));
+    row.insertBefore(price, row.swActs);
     return row;
   }
 
   function renderBrowse() {
-    const tools = el('div', { class: 'auc-tools' });
-    const q = el('input', { type: 'search', placeholder: 'Search by item or seller', value: filters.q, 'aria-label': 'Search auctions', 'data-auctions-q': '' });
-    q.addEventListener('input', () => {
-      filters.q = q.value;
-      filters.page = 1;
-      clearTimeout(searchTimer);
-      const ready = !q.value.trim() || q.value.trim().length >= rules.searchMin;
-      if (ready) searchTimer = setTimeout(search, 350);
-    });
-    const cat = el('select', { 'aria-label': 'Browse by type', 'data-auctions-cat': '' });
-    cat.append(el('option', { value: '' }, 'All types'));
-    for (const [k, name] of cats) cat.append(el('option', { value: k, selected: filters.cat === k }, name));
-    cat.addEventListener('change', () => { filters.cat = cat.value; filters.page = 1; search(); });
-    const sort = el('select', { 'aria-label': 'Sort', 'data-auctions-sort': '' });
-    for (const [k, name] of [['new', 'Latest auctions'], ['unit', 'Lowest price each'], ['price', 'Lowest total price'], ['ends', 'Ending soonest']]) sort.append(el('option', { value: k, selected: filters.sort === k }, name));
-    sort.addEventListener('change', () => { filters.sort = sort.value; filters.page = 1; search(); });
-    tools.append(q, cat, sort);
-    const nodes = [tools];
-    const typed = filters.q.trim();
-    if (typed && typed.length < rules.searchMin) nodes.push(el('p', { class: 'auc-hint' }, `(${T.searchHint})`));
-    const chips = el('div', { class: 'auc-chips' });
+    // The tool bar stays; only the type list, the chips and the list are drawn again.
+    if (document.activeElement !== q && q.value !== filters.q) q.value = filters.q;
+    const catsKey = JSON.stringify(cats);
+    if (catsKey !== catsDrawn) {
+      catsDrawn = catsKey;
+      cat.replaceChildren(el('option', { value: '' }, 'All types'), ...cats.map(([k, name]) => el('option', { value: k }, name)));
+    }
+    cat.value = filters.cat;
+    sort.value = filters.sort;
+    const chips = panels.browse.chips;
+    chips.replaceChildren();
     const chip = (text, drop, key) => {
-      const c = el('span', { class: 'auc-chip', [`data-auctions-chip-${key}`]: '' }, text);
+      const c = el('span', { class: 'sw-fchip', [`data-auctions-chip-${key}`]: '' }, text);
       const x = el('button', { type: 'button', 'aria-label': `Clear ${text}` }, '×');
       x.addEventListener('click', () => { drop(); filters.page = 1; search(); });
       c.append(x);
@@ -575,28 +581,24 @@ function createSession(engine) {
     };
     if (filters.c) chip(`Auctions for ${label(filters.c, 2)}`, () => { filters.c = ''; }, 'class');
     if (filters.seller) chip(`${filters.seller.name}'s auctions`, () => { filters.seller = null; }, 'seller');
-    if (chips.childElementCount) nodes.push(chips);
-    const list = el('div', { class: 'auc-list', 'data-auctions-list': '' });
-    if (!results.auctions.length) list.append(el('div', { class: 'auc-none' }, busy ? 'Looking…' : T.none));
+    chips.hidden = !chips.children?.length;
+    const nodes = [];
+    const list = el('ul', { class: 'sw-rows auc-list', 'data-auctions-list': '' });
     for (const a of results.auctions) list.append(listingRow(a));
     nodes.push(list);
+    if (!results.auctions.length) nodes.push(busy ? swEmpty('tag', 'Looking…', '') : swEmpty('tag', T.none, T.noneLine, null, { 'data-auctions-none': '' }));
     const pages = Math.max(1, Math.ceil(results.total / results.per));
     if (pages > 1) {
       const pager = el('div', { class: 'auc-pager' });
-      const prev = el('button', { type: 'button', class: 'auc-btn is-quiet', disabled: results.page <= 1 }, 'Newer');
-      const next = el('button', { type: 'button', class: 'auc-btn is-quiet', disabled: results.page >= pages }, 'More');
-      prev.addEventListener('click', () => { filters.page = Math.max(1, results.page - 1); search(); });
-      next.addEventListener('click', () => { filters.page = results.page + 1; search(); });
+      const prev = swBtn('Newer', { attrs: { 'data-auctions-newer': '' }, disabled: results.page <= 1, run: () => { filters.page = Math.max(1, results.page - 1); search(); } });
+      const next = swBtn('More', { attrs: { 'data-auctions-more-pages': '' }, disabled: results.page >= pages, run: () => { filters.page = results.page + 1; search(); } });
       pager.append(prev, el('span', {}, `Page ${results.page} of ${pages}`), next);
       nodes.push(pager);
     }
-    nodes.push(status);
-    const keep = document.activeElement === body.querySelector('[data-auctions-q]');
+    const body = panels.browse.body;
+    const keep = body.scrollTop;
     body.replaceChildren(...nodes);
-    if (keep) {
-      q.focus();
-      q.setSelectionRange(q.value.length, q.value.length);
-    }
+    body.scrollTop = keep;
   }
 
   async function buy(a) {
@@ -620,6 +622,14 @@ function createSession(engine) {
     say(line);
     await sync();
     search();
+  }
+
+  /** Cancel auction asks first: the listing fee is not refunded (ruling 6). */
+  function confirmCancel(a) {
+    const text = T.cancelConfirm(countName(a.c, a.n, table, label));
+    if (!engine.prompt) return cancel(a);
+    engine.prompt({ modal: true, text, choices: [{ label: T.cancelYes, value: true }, { label: T.cancelNo, value: false }], onChoice: (v) => { if (v === true) cancel(a); } });
+    return true;
   }
 
   async function cancel(a) {
@@ -719,12 +729,13 @@ function createSession(engine) {
     const nodes = [];
     const stacks = sellables();
     sellRefs = null;
+    const body = panels.post.body;
     if (!stacks.length) {
-      nodes.push(el('p', { class: 'auc-none' }, T.nothingToSell), status);
-      body.replaceChildren(...nodes);
+      body.replaceChildren(swEmpty('tag', T.nothingToSell, '', null, { 'data-auctions-nothing': '' }));
       return;
     }
-    nodes.push(el('p', { class: 'auc-hint' }, 'Choose a stack from your pack.'));
+    const { head } = swSection('Choose a stack from your pack', null);
+    nodes.push(head);
     const pk = picker();
     // R18 (G974): a class whose copies differ offers each (js/copy-picks.js), its note under its name.
     const items = packPicks(engine.toolState, stacks.map((s) => ({ c: s.c, label: label(s.c, s.have), count: s.have, icon: iconFor(s.c), max: s.have, attrs: { 'data-auctions-pick': s.c } })));
@@ -736,12 +747,13 @@ function createSession(engine) {
     pk.el.setAttribute('data-auctions-pack', '');
     nodes.push(pk.el);
     if (pick) nodes.push(sellBox(pickStack(stacks.find((x) => x.c === pick.c), pick)));
-    nodes.push(status);
+    const keep = body.scrollTop;
     body.replaceChildren(...nodes);
+    body.scrollTop = keep;
   }
 
   function sellBox(s) {
-    const box = el('div', { class: 'auc-sell', 'data-auctions-sell': pick.c });
+    const box = el('div', { class: 'sw-card auc-sell', 'data-auctions-sell': pick.c });
     if (!s || pick.forbidden) {
       box.append(el('h3', {}, label(pick.c, 1)), el('p', { 'data-auctions-why': pick.pending ? 'not-counted' : 'forbidden' }, pick.pending ? T.notCounted : T.forbidden));
       return box;
@@ -759,7 +771,7 @@ function createSession(engine) {
     const comm = el('div');
     const fee = el('div');
     costs.append(comm, fee);
-    const go = el('button', { type: 'button', class: 'auc-btn', 'data-auctions-post': '' }, 'Post auction');
+    const go = el('button', { type: 'button', class: 'sw-btn is-primary auc-btn', 'data-auctions-post': '' }, 'Post auction');
     const readout = () => {
       const n = Math.max(0, Math.min(s.have, Math.floor(Number(pick.n) || 0)));
       const cost = Math.max(0, Math.floor(Number(costIn.value) || 0));
@@ -778,7 +790,9 @@ function createSession(engine) {
       }
     });
     go.addEventListener('click', () => post(s));
-    box.append(lp, each, costs, go);
+    const end = el('div', { class: 'sw-inl is-end' });
+    end.append(go);
+    box.append(lp, each, costs, end);
     sellRefs = { costIn, readout, s };
     readout();
     return box;
@@ -834,48 +848,47 @@ function createSession(engine) {
     const nodes = [];
     const waiting = mine.deliveries.filter((d) => !d.collected);
     if (waiting.length) {
+      // Deliveries: a green notice at the top, with Open your mailbox when one is in.
       const ready = waiting.filter((d) => d.at <= Date.now()).length;
-      const p = el('p', { 'data-auctions-deliveries': String(waiting.length) }, ready
+      const card = el('div', { class: 'sw-card is-good', 'data-auctions-deliveries': String(waiting.length) });
+      card.append(el('p', {}, ready
         ? `${ready} ${ready === 1 ? 'delivery is' : 'deliveries are'} waiting in your mailbox.`
-        : `${waiting.length} ${waiting.length === 1 ? 'delivery is' : 'deliveries are'} on the way to your mailbox (${endsIn(Math.min(...waiting.map((d) => d.at)))}).`);
-      if (ready) {
-        const b = el('button', { type: 'button', class: 'auc-btn', 'data-auctions-mailbox': '' }, 'Open your mailbox');
-        b.addEventListener('click', () => { close(); engine.openMailbox?.(); });
-        p.append(' ', b);
-      }
-      nodes.push(p);
+        : `${waiting.length} ${waiting.length === 1 ? 'delivery is' : 'deliveries are'} on the way to your mailbox (${endsIn(Math.min(...waiting.map((d) => d.at)))}).`));
+      if (ready) card.append(swBtn('Open your mailbox', { attrs: { 'data-auctions-mailbox': '' }, run: () => { close(); engine.openMailbox?.(); } }));
+      nodes.push(card);
     }
-    nodes.push(el('h3', { class: 'auc-sec' }, `Running (${mine.active.length} of ${rules.maxActive})`));
-    const list = el('div', { class: 'auc-list', 'data-auctions-mine': '' });
-    if (!mine.active.length) list.append(el('div', { class: 'auc-none' }, 'You have no auctions running.'));
-    for (const a of mine.active) list.append(listingRow(a));
-    nodes.push(list);
+    const running = swSection(T.running, `${mine.active.length} of ${rules.maxActive}`, { listAttrs: { class: 'sw-rows auc-list', 'data-auctions-mine': '' } });
+    for (const a of mine.active) running.list.append(listingRow(a));
+    nodes.push(running.head, running.list);
+    if (!mine.active.length) nodes.push(swEmpty('tag', T.noneMine, '', null, { 'data-auctions-mine-none': '' }));
     if (mine.ended.length) {
-      // Ended in three parts (#84): Bought, Sold, Expired (cancelled ones too: both came back unsold).
+      // Ended in three parts (#84): Bought, Sold, Expired (cancelled ones too: both came back unsold), on the one segmented control.
       const parts = splitEnded(mine.ended);
       if (!parts[endedTab]) endedTab = ENDED_GROUPS.find(([id]) => parts[id].length)?.[0] || 'bought';
-      const seg = el('div', { class: 'auc-seg', role: 'tablist', 'aria-label': 'Ended auctions', 'data-auctions-ended-tabs': '' });
-      for (const [id, text] of ENDED_GROUPS) {
-        const b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(id === endedTab), 'data-auctions-ended-tab': id }, `${text} (${parts[id].length})`);
-        b.addEventListener('click', () => { endedTab = id; renderMine(); });
-        seg.append(b);
-      }
-      nodes.push(seg);
-      const done = el('div', { class: 'auc-list', 'data-auctions-ended': endedTab });
-      if (!parts[endedTab].length) done.append(el('div', { class: 'auc-none' }, T.endedNone[endedTab]));
+      nodes.push(swSection(T.ended, null).head);
+      const seg = swSeg(ENDED_GROUPS.map(([id, text]) => ({ id, label: text, n: parts[id].length, on: id === endedTab })), {
+        small: true, label: 'Ended auctions', attrs: { 'data-auctions-ended-tabs': '' }, attr: 'data-auctions-ended-tab',
+        pick: (id) => { endedTab = id; renderMine(); },
+      });
+      const wrap = el('div', { class: 'auc-ended-seg' });
+      wrap.append(seg.el);
+      nodes.push(wrap);
+      const done = el('ul', { class: 'sw-rows auc-list', 'data-auctions-ended': endedTab });
       for (const a of parts[endedTab]) {
-        const row = listingRow(a, { actions: false });
         const why = a.status === 'bought'
           ? (a.mine ? `Sold to ${a.buyer?.name || 'someone'}: you got ${money(a.proceeds)}` : `You bought it for ${money(a.cost)}`)
           : a.status === 'cancelled' ? 'Cancelled' : 'Expired';
-        row.querySelector('.auc-meta')?.append(` · ${why}`);
-        row.dataset.auctionStatus = a.status;
+        const row = listingRow(a, { actions: false, why });
+        row.setAttribute('data-auction-status', a.status);
         done.append(row);
       }
       nodes.push(done);
+      if (!parts[endedTab].length) nodes.push(swEmpty('tag', T.endedNone[endedTab], ''));
     }
-    nodes.push(status);
+    const body = panels.mine.body;
+    const keep = body.scrollTop;
     body.replaceChildren(...nodes);
+    body.scrollTop = keep;
   }
 
   // —— The mailbox's Receive ——
@@ -946,6 +959,12 @@ export const auctionsFeature = {
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;
     ensure(engine)?.tick(Date.now());
+  },
+
+  /** SOCIALUI: a buddy's View Auctions in the People window (their active auctions). */
+  auctionsOpenSeller(id, name, engine) {
+    if (engine?.mode !== 'multiplayer' || !session || !(Number(id) > 0)) return null;
+    return session.openWindow({ tab: 'browse', seller: { id: Number(id), name: String(name || UNNAMED_PLAYER) } });
   },
 
   /** QUESTS (G329): Tater 'n' Mater is offered once the Auction House is live. */
