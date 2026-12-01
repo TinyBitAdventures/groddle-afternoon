@@ -23,9 +23,9 @@ import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=ab59da7e';
-import { FEATURES } from '../public/js/features/index.js?v=8ff59c79';
+import { FEATURES } from '../public/js/features/index.js?v=05e341e1';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=3535c823';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=b3d2e47d';
 import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=40fb9ad9';
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=dc74ba84';

@@ -127,7 +127,7 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ba766683';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { butlerApi } from './butler-feature.js?v=fd5e7e65';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=3535c823';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=b3d2e47d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
