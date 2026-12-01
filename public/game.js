@@ -864,7 +864,7 @@ import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution }
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
 import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=5efac5f3';
-import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageRoomBeside, stageRoomInBand } from './js/location-view.js?v=c308420d';
+import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageRoomBeside } from './js/location-view.js?v=00e0bcb2';
 import {
   levelInfoForXp,
   reconcilePlayerProgression,
@@ -894,14 +894,14 @@ import {
 import { momentMoreText } from './js/ui/moment-card.js?v=b383144f';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
-import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=1678b715';
+import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=327b9cf8';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=18723794';
-import './js/classic/classic-zoom.js?v=06ed9094';
+import './js/classic/classic-zoom.js?v=886b757a';
 import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v=0be35196';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
@@ -1154,7 +1154,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=ee7919af';
+import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=afafde2f';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1170,7 +1170,7 @@ import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=d7c296c6';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
 import { mountSocialDrawer } from './js/ui/social-drawer.js?v=b7d755c0';
-import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=3082f64a';
+import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=f245d279';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
@@ -2434,22 +2434,13 @@ function activeStageDock() {
 }
 
 /**
- * #654 (Austin's ruling 2026-11-25): upright on the phone layout, the street's band between the top
- * bar and the controls ({ top, bottom } in #game-root's px, js/ui/phone-layout.js streetBandOf, set by
- * engine.setStageFrame), or null. The canvas fits that band (js/location-view.js stageRoomInBand), so
- * the top bar and the stick, Act, Jump and the pack row sit outside the street, as Glitch's header and
- * pack sat outside its viewport (TSMainView.as resizeToStage 1229-1257). Before, the street ran the
- * whole screen under both and fitted between them only where #617's ground line left it so.
+ * The canvas's room in #game-root: beside a docked window (G1178). Upright on a phone it runs the whole
+ * screen under the top bar and the controls (FULL SCREEN, Austin's iPhone 2026-12-01: #654's band
+ * between them left a dark strip a third of the screen tall under the street); the camera keeps the
+ * feet over the controls (cameraFloorCoverCss, js/ui/phone-layout.js streetFloorOf).
  */
-let stageFrame = null;
-function activeStageFrame() {
-  if (!TOUCH_PHONE || PINNED_VIEW_H > 0 || !stageFrame || !modernUi()) return null;
-  const root = document.getElementById('game-root');
-  return root && root.clientHeight > root.clientWidth ? stageFrame : null;
-}
-/** #654: the canvas's room in #game-root: beside a docked window (G1178), inside the street's band upright. */
 function stageRoom(root, dock = activeStageDock()) {
-  return stageRoomInBand(stageRoomBeside(root.clientWidth, root.clientHeight, dock), activeStageFrame());
+  return stageRoomBeside(root.clientWidth, root.clientHeight, dock);
 }
 
 /**
@@ -2482,9 +2473,7 @@ function stageArgs() {
   }
   // G1178 (#625): a window docked on a phone (the house's Customize sheet) leaves the canvas the rest.
   const dock = activeStageDock();
-  const whole = stageRoomBeside(root.clientWidth, root.clientHeight, dock);
-  // #654: upright on the phone layout, inside the band between the top bar and the controls.
-  const room = stageRoomInBand(whole, activeStageFrame());
+  const room = stageRoomBeside(root.clientWidth, root.clientHeight, dock);
   return {
     width: room.width,
     height: room.height,
@@ -2508,9 +2497,6 @@ function stageArgs() {
     topBand: dock ? 0 : phoneTopBand(),
     // SKY FILL: the house and a Tower floor take a narrower floor upright (js/features/homes-feature.js phoneMinViewW).
     minViewW: bgLayer?.phoneMinViewW,
-    // #654: upright on the phone layout the room is the street's band (the scale the whole room's).
-    streetBand: room.top > 0,
-    fullHeight: whole.height,
     // #740: a half sheet (the Menu, Quests, Social) keeps the stage of the room with nothing docked.
     undocked: undockedStageRoom(root, dock),
   };
@@ -2520,15 +2506,14 @@ function stageArgs() {
  * #740 (Austin's ruling 2026-11-26): a dock with `keep` (a half sheet: the Menu, Quests, Social, the side
  * sheets, js/ui/phone-layout.js) keeps the stage the street has with nothing docked, cut to the room it
  * leaves (js/location-view.js dockedStage), so opening the Menu no longer zooms the street out, upright
- * or sideways. Returns that room as stageFor's `undocked` (its size, the band upright, the top strip),
+ * or sideways. Returns that room as stageFor's `undocked` (its size and the top strip),
  * or undefined: no dock, an open bag (sideways its tray leaves a strip too short for the kept scale: the
  * avatar's action chip rose over the caption) or the house picker's, which still fit the room they leave.
  */
 function undockedStageRoom(root, dock) {
   if (!dock?.keep) return undefined;
-  const whole = stageRoomBeside(root.clientWidth, root.clientHeight, null);
-  const free = stageRoomInBand(whole, activeStageFrame());
-  return { width: free.width, height: free.height, streetBand: free.top > 0, fullHeight: whole.height, topBand: phoneTopBand() };
+  const free = stageRoomBeside(root.clientWidth, root.clientHeight, null);
+  return { width: free.width, height: free.height, topBand: phoneTopBand() };
 }
 
 /**
@@ -2726,24 +2711,14 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
   if (root && !stage.pinned && !pinchPreview) {
     // Only a view held under the window's height (a portrait phone) leaves a band above the canvas.
     // G1178: a docked canvas sits at the top, beside the window, with no band.
-    // #654: upright on the phone layout the canvas stands in the street's band, on its foot: the top
-    // bar over it, the controls under it (--stage-foot, style.css STREET BAND).
     const room = stageRoom(root, dock);
-    const framed = room.top > 0;
-    const band = framed ? room.top + room.height - stage.cssHeight : dock ? 0 : root.clientHeight - stage.cssHeight;
+    const band = dock ? 0 : root.clientHeight - stage.cssHeight;
     if (band >= 1) {
       root.style.setProperty('--stage-h', `${stage.cssHeight.toFixed(2)}px`);
       root.style.setProperty('--stage-gap', `${band.toFixed(2)}px`);
     } else {
       root.style.removeProperty('--stage-h');
       root.style.removeProperty('--stage-gap');
-    }
-    if (framed) {
-      root.dataset.stageFramed = '1';
-      root.style.setProperty('--stage-foot', `${Math.max(0, root.clientHeight - room.top - room.height).toFixed(2)}px`);
-    } else {
-      delete root.dataset.stageFramed;
-      root.style.removeProperty('--stage-foot');
     }
     // G1178: a docked canvas is the size of the room the window leaves, beside it (pinStageCanvasSize).
     if (dock) {
@@ -15875,21 +15850,6 @@ const engine = {
     const next = stageDockOf(stageDocks);
     if ((next?.side || '') === (stageDock?.side || '') && (next?.css || 0) === (stageDock?.css || 0) && Boolean(next?.zoom) === Boolean(stageDock?.zoom) && Boolean(next?.keep) === Boolean(stageDock?.keep)) return false;
     stageDock = next;
-    if (!TOUCH_PHONE) return false;
-    window.dispatchEvent(new Event('resize'));
-    return true;
-  },
-  /**
-   * #654: upright on the phone layout, the street's band between the top bar and the controls
-   * ({ top, bottom } in #game-root's px, js/ui/phone-layout.js streetBandOf), or null for none. The
-   * canvas fits it (activeStageFrame). Computers ignore it.
-   */
-  setStageFrame(frame = null) {
-    const t = Math.round(Number(frame?.top));
-    const b = Math.round(Number(frame?.bottom));
-    const next = Number.isFinite(t) && Number.isFinite(b) && b > t ? { top: t, bottom: b } : null;
-    if ((next?.top ?? -1) === (stageFrame?.top ?? -1) && (next?.bottom ?? -1) === (stageFrame?.bottom ?? -1)) return false;
-    stageFrame = next;
     if (!TOUCH_PHONE) return false;
     window.dispatchEvent(new Event('resize'));
     return true;
@@ -36164,7 +36124,20 @@ async function main() {
   syncLocationViewHeight();
   syncRenderResolution();
   // Panels and the HUD can resize the canvas without a window resize.
-  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { syncLocationViewHeight(); syncRenderResolution(); }).observe(app.canvas);
+  // Answered on the next frame: answered inside the observer's own callback, a resize could size the canvas
+  // again in the same frame (upright, an open bag docking the full-screen street: WebKit's "ResizeObserver
+  // loop completed with undelivered notifications").
+  if (typeof ResizeObserver === 'function') {
+    let canvasSizeFrame = 0;
+    new ResizeObserver(() => {
+      if (canvasSizeFrame) return;
+      canvasSizeFrame = requestAnimationFrame(() => {
+        canvasSizeFrame = 0;
+        syncLocationViewHeight();
+        syncRenderResolution();
+      });
+    }).observe(app.canvas);
+  }
 
   bootStep('pictures');
   await loadSheets();

@@ -7,7 +7,8 @@
  * - the pill holds four fixed icons (Full screen, Report a problem, Social, the Menu) and cannot grow:
  *   a button added to it does not show, Quests is a Menu row;
  * - the pinned quest stands over the stick upright and beside it sideways, clear of its ring;
- * - a sheet, the Social drawer and an open bag dock the stage (engine.setStageDock, owners);
+ * - a sideways sheet, the Social drawer and an open bag dock the stage (engine.setStageDock, owners); upright
+ *   a sheet takes the whole height and nothing docks (FULL SHEETS, Austin's iPhone 2026-12-01);
  * - notices keep to their region (js/notify-view.js `region`);
  * - #595: nothing in the top row or the caption is cut (an ellipsis, or text wider than its box)
  *   with big counts at 360 to 402 px wide, and in the tutorial the pill is only as wide as its icons;
@@ -27,7 +28,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   CHOOSER_MIN_W, GAP, PILL_IDS, STICK, TAP_H, boxesOverlap, chooserRoomOf, fullScreenWay, layoutProblems, menuRoomOf, phoneRegions, pillBadge, socialPillCount, stickRegionOf, streetFloorOf,
-} from '../public/js/ui/phone-layout.js?v=3082f64a';
+} from '../public/js/ui/phone-layout.js?v=f245d279';
 import { phonePins } from '../public/js/ui/quest-pin-button.js?v=9b768a79';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -222,11 +223,13 @@ describe('phone layout: the regions (pure)', () => {
     assert.equal(side.strip, null);
   });
 
-  it('a sheet docks the stage (above the pack upright, a column sideways), an open bag too; the Map and the street do not', () => {
+  it('a sideways column docks the stage, an open bag too; an upright sheet (the whole height), the Map and the street do not', () => {
     const pack = { left: 30, right: 345, top: 600, bottom: 660 };
     const half = phoneRegions({ width: 375, height: 667, sheet: 'half', pack });
-    assert.equal(half.sheet.bottom, pack.top - GAP);
-    assert.deepEqual(half.dock, { side: 'bottom', css: 667 - half.sheet.top, zoom: true, keep: true });
+    // FULL SHEETS (Austin's iPhone 2026-12-01): upright it runs to the screen's foot, over the pack row, and leaves no street to dock.
+    assert.equal(half.sheet.bottom, 667 - GAP);
+    assert.equal(half.pack, null);
+    assert.equal(half.dock, null);
     const column = phoneRegions({ width: 812, height: 402, sheet: 'half' });
     assert.deepEqual(column.dock, { side: 'left', css: column.sheet.right, zoom: true, keep: true });
     assert.ok(812 - column.sheet.right >= 240, 'the street keeps room beside the column');
@@ -409,8 +412,8 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
           for (const [k, el] of Object.entries(pieces)) if (seen(el) && (k !== 'notices' || el.children.length)) boxes[k] = rect(el);
           // The action chip ("Tap · choose from 4") is drawn on the canvas: its box is canvas data promptCss.
           const pc = document.querySelector('#game-root canvas')?.dataset.promptCss;
-          // Under the Map it is covered, as the street is.
-          if (pc && st !== 'map') {
+          // Under the Map it is covered, as the street is; under an upright sheet too (FULL SHEETS: the whole height).
+          if (pc && st !== 'map' && !('phoneSheetFull' in document.documentElement.dataset)) {
             const [left, top, right, bottom] = pc.split(',').map(Number);
             boxes.prompt = { left, top, right, bottom };
           }
@@ -429,7 +432,9 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
         if (state === 'bag' && !got.boxes.bag) bad.push(`${where}: the bag did not open`);
         for (const p of layoutProblems(got.boxes, { width: w, height: h })) bad.push(`${where}: ${p}${/prompt/.test(p) ? ` ${JSON.stringify(got.boxes.prompt)}` : ''}`);
         if (state !== 'map' && got.pillShown.join(',') !== 'fullscreen-btn,bug-btn,social-btn,more-btn') bad.push(`${where}: the pill shows ${got.pillShown.join(',')}`);
-        if (['bag', 'quests', 'social', 'menu'].includes(state) && !got.dock) bad.push(`${where}: the stage did not dock`);
+        // FULL SHEETS: upright Quests, Social and the Menu take the whole height (nothing docks); sideways they dock as a column.
+        if ((state === 'bag' || (w > h && ['quests', 'social', 'menu'].includes(state))) && !got.dock) bad.push(`${where}: the stage did not dock`);
+        if (h > w && ['quests', 'social', 'menu'].includes(state) && got.dock) bad.push(`${where}: an upright sheet docked the stage (${got.dock})`);
         // Every piece is there to be checked (a missing one would pass by not being measured).
         if (state === 'street') for (const k of ['stats', 'pill', 'caption', 'notices', 'pin', 'stick', 'act', 'jump', 'pack']) if (!got.boxes[k]) bad.push(`${where}: no ${k} to measure`);
         if (shut[state]) await tab.evaluate(`(${shut[state]})()`);
@@ -751,7 +756,8 @@ describe('phone layout: no overlaps on the real game (Chrome)', { skip: !chromiu
       await tab.evaluate(`(${open[k]})()`);
       await tab.waitForTimeout(900);
       const docked = await feetAndControls(tab);
-      if (!docked.dock) bad.push(`${k}: the stage did not dock`);
+      // FULL SHEETS (Austin's iPhone 2026-12-01): upright a sheet takes the whole height and docks nothing; a bag still docks.
+      if (k === 'bag' ? !docked.dock : docked.dock) bad.push(`${k}: the stage dock reads "${docked.dock}"`);
       await tab.evaluate(`(${shut[k]})()`);
       await tab.waitForTimeout(1500);
       const after = await feetAndControls(tab);
@@ -1267,12 +1273,7 @@ describe('a short scene on an upright phone leaves no flat dark band (Chrome, Au
           const hud = [...document.querySelectorAll('#hud-stats, .top-bar .top-actions, #street-nameplate, #homes-modes, #buff-strip, .notify-notices > *, .touch-stick, .touch-act, .touch-jump, .street-prompt, .quoin-notice')]
             .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0)
             .map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
-          // #654: upright the canvas stands in the street's band, under the top bar; the band over it carries the
-          // canvas's own top edge on up (the colour read back there, game.js sampleStageSkyEdge).
-          const canvas = document.querySelector('#game-root > canvas[role="application"]');
-          const framed = document.getElementById('game-root').hasAttribute('data-stage-framed');
-          const edge = /^#[0-9a-f]{6}$/i.test(canvas.dataset.stageSkyEdge || '') ? [1, 3, 5].map((i) => parseInt(canvas.dataset.stageSkyEdge.slice(i, i + 2), 16)) : null;
-          return { top: c.top, strip, hud, app: document.documentElement.classList.contains('ios-home-app'), framed, edge };
+          return { top: c.top, strip, hud, app: document.documentElement.classList.contains('ios-home-app') };
         });
         if (m.app !== app) bad.push(`${place}: the Home Screen hook is ${m.app}`);
         // The scene reaches the strip, or the band left over it is the scene carried on up.
@@ -1304,11 +1305,6 @@ describe('a short scene on an upright phone leaves no flat dark band (Chrome, Au
             const main = [...groups.values()].sort((a, b) => b.length - a.length)[0];
             return { band: spots.map(([x, y]) => at(x, y)), row: [0, 1, 2].map((i) => Math.round(main.reduce((t, p) => t + p[i], 0) / main.length)) };
           }, [shot, spots, under, w]);
-          // #654: under the top bar the canvas's top row 30 px down is often under the notices; its edge as read back is the scene's top colour.
-          if (m.framed) {
-            if (!m.edge) bad.push(`${place}: no colour read back from the canvas's top edge`);
-            else got.row = m.edge;
-          }
           if (spots.length < 4) bad.push(`${place}: only ${spots.length} spots of the band clear of the HUD`);
           for (const [i, [x, y]] of spots.entries()) {
             const px = got.band[i];
@@ -1329,8 +1325,8 @@ describe('a short scene on an upright phone leaves no flat dark band (Chrome, Au
   // yard fills a Safari tab whole with no band left; the read-back budget is kept on scenes that still
   // leave one (a Towers hall, Hell Bar).
   const BAND_SCENES = [SCENES[1], ['Hell Bar', 'streetdemo=GA5FPUNAI7P2NVF']];
-  // #654 (Austin's ruling 2026-11-25): upright the street stands between the top bar and the controls, so the
-  // yard fills that band (the street's room) with no held band left inside it, not the screen from its top.
+  // FULL SCREEN (Austin's iPhone 2026-12-01): upright the street runs the whole screen again (#654's band is
+  // gone), so the yard fills it from its top.
   it('#681: the back yard fills a Safari tab 402x874 whole from its top, with no band left', { timeout: 120_000 }, async () => {
     const base = `http://127.0.0.1:${server.address().port}`;
     const ctx = await chrome.browser.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, userAgent: UA });
@@ -1342,13 +1338,12 @@ describe('a short scene on an upright phone leaves no flat dark band (Chrome, Au
     const m = await tab.evaluate(() => {
       const c = document.querySelector('#game-root > canvas[role="application"]');
       const root = document.getElementById('game-root');
-      const regions = JSON.parse(c.dataset.phoneRegions || '{}');
-      return { top: c.getBoundingClientRect().top - root.getBoundingClientRect().top, bottom: c.getBoundingClientRect().bottom - root.getBoundingClientRect().top, band: regions.street };
+      return { top: c.getBoundingClientRect().top - root.getBoundingClientRect().top, fill: root.hasAttribute('data-stage-sky-fill'), camY: Number(c.dataset.cameraY) };
     });
     await ctx.close();
-    assert.ok(m.band, 'an upright street band');
-    assert.ok(Math.abs(m.top - m.band.top) <= 1, `the canvas reaches the band's top (${m.top} vs ${m.band.top})`);
-    assert.ok(Math.abs(m.bottom - m.band.bottom) <= 1, `the canvas reaches the band's foot (${m.bottom} vs ${m.band.bottom})`);
+    assert.ok(m.top <= 1, `the canvas reaches the screen's top (${m.top} px band)`);
+    assert.equal(m.fill, false, 'no band to fill');
+    assert.ok(m.camY <= 0, `the camera's top is the yard's top or above it (${m.camY})`);
   });
   it('the band reads the canvas back on arrival, then not at all while the camera holds still (Safari tab 402x874)', { timeout: 180_000 }, async (t) => {
     const base = `http://127.0.0.1:${server.address().port}`;

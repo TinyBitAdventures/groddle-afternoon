@@ -102,7 +102,7 @@ const SIGN_RASTERS = Object.freeze({
 
 /** Device px per signpost art px: holder 0.8 x the stage at Original zoom x a 2x screen. */
 async function signDrawScale(width, height) {
-  const { stageFor } = await import('../public/js/location-view.js?v=c308420d');
+  const { stageFor } = await import('../public/js/location-view.js?v=00e0bcb2');
   const { moduleConsts } = await import('./sheet-sources.js');
   const sign = moduleConsts('js/street-render.js').get('SIGNPOST');
   return sign.scale * stageFor({ width, height, sceneWidth: 4000, sceneHeight: 1000, zoom: 1 }).scale * 2;

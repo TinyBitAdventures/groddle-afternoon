@@ -1,13 +1,13 @@
 /**
-* #740 (an iPhone 402 x 874, upright and sideways; Austin's ruling 2026-11-26: keep the street's band
- * above the controls, #654): (a) Whole street fits the band (#654 kept the whole screen's scale, so it
- * showed about two thirds of a 1000 px street); (b) the Menu docks the street, and fitting it anew into
- * the room left flipped the stage's rule (402 x 247 is wider than tall: the sideways rule; 452 x 402
- * beside the column: a computer's 960 px floor), so opening the Menu zoomed the street out. The level
- * the player chose now looks the same with the Menu open or closed (js/location-view.js dockedStage).
- * - pure: stageFor with `undocked` keeps the free room's scale; Whole street in the band shows the street;
- * - WebKit on Tonga Trips (1000 px tall): upright Whole street shows the whole street in the band, and
- *   upright and sideways the scale is the same with the Menu open.
+ * #740 (an iPhone 402 x 874, upright and sideways): the Menu docked the street, and fitting it anew into
+ * the room left flipped the stage's rule (452 x 402 beside the sideways column: a computer's 960 px
+ * floor), so opening the Menu zoomed the street out. The level the player chose looks the same with the
+ * Menu open or closed (js/location-view.js dockedStage). Since FULL SHEETS (Austin's iPhone 2026-12-01)
+ * an upright sheet takes the whole height and docks nothing, and the street runs the whole screen
+ * (#654's band, and #740's fit of Whole street to it, are gone): Whole street shows the whole street.
+ * - pure: stageFor with `undocked` keeps the free room's scale; upright the Menu changes nothing;
+ * - WebKit on Tonga Trips (1000 px tall): upright Whole street shows the whole street, and upright and
+ *   sideways the scale is the same with the Menu open.
  * Run: node --test tests/phone-menu-zoom-740.test.js
  */
 import { describe, it, before, after } from 'node:test';
@@ -15,8 +15,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { phoneRegions } from '../public/js/ui/phone-layout.js?v=3082f64a';
-import { MIN_PACK_HEIGHT, dockedStage, stageFor, stageRoomBeside, stageRoomInBand, streetBandScale } from '../public/js/location-view.js?v=c308420d';
+import { phoneRegions } from '../public/js/ui/phone-layout.js?v=f245d279';
+import { MIN_PACK_HEIGHT, dockedStage, stageFor, stageRoomBeside } from '../public/js/location-view.js?v=00e0bcb2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -29,35 +29,34 @@ const UPRIGHT_SAFE = { t: 62, b: 34, l: 0, r: 0 };
 /** The stage game.js asks for (stageArgs) on a 1000 px street, with a sheet open or not. */
 function phoneStageOf({ width: W, height: H }, safe, sheet, closeup = 0) {
   const r = phoneRegions({ width: W, height: H, safe, sheet });
-  const frame = H > W ? r.street : null;
-  const whole = stageRoomBeside(W, H, r.dock);
-  const room = stageRoomInBand(whole, frame);
+  const room = stageRoomBeside(W, H, r.dock);
   let undocked;
   if (r.dock?.keep) {
-    const fw = stageRoomBeside(W, H, null);
-    const f = stageRoomInBand(fw, frame);
-    undocked = { width: f.width, height: f.height, streetBand: f.top > 0, fullHeight: fw.height, topBand: 0 };
+    const f = stageRoomBeside(W, H, null);
+    undocked = { width: f.width, height: f.height, topBand: 0 };
   }
-  const stage = stageFor({ width: room.width, height: room.height, packReserve: MIN_PACK_HEIGHT, sceneWidth: 4380, sceneHeight: 1000, phone: true, closeup, streetBand: room.top > 0, fullHeight: whole.height, undocked });
+  const stage = stageFor({ width: room.width, height: room.height, packReserve: MIN_PACK_HEIGHT, sceneWidth: 4380, sceneHeight: 1000, phone: true, closeup, undocked });
   return { stage, room };
 }
 
-describe('#740: the zoom with the Menu open or closed, and Whole street in the band (pure)', () => {
-  it('upright, Whole street shows the street\'s whole height in the band', () => {
+describe('#740: the zoom with the Menu open or closed (pure)', () => {
+  it('upright, Whole street shows the street\'s whole height on the whole screen', () => {
     const { stage, room } = phoneStageOf(UPRIGHT, UPRIGHT_SAFE, '');
-    assert.ok(stage.streetBand && !stage.landscape);
-    assert.ok(Math.abs(room.height / stage.scale - 1000) < 1.5, `Whole street shows ${Math.round(room.height / stage.scale)} of 1000 world px`);
-    assert.ok(Math.abs(stage.cssHeight - room.height) < 0.01);
-    // The closest level reaches as close as the whole screen's (#654's pinch reach).
-    const close = phoneStageOf(UPRIGHT, UPRIGHT_SAFE, '', 1).stage;
-    const full = stageFor({ ...UPRIGHT, packReserve: MIN_PACK_HEIGHT, sceneWidth: 4380, sceneHeight: 1000, phone: true, closeup: 1 });
-    assert.equal(close.scale, full.scale);
-    assert.equal(streetBandScale({ fit: 0.5, closest: 1, closeup: 0.5 }), 0.5 * Math.SQRT2);
-    assert.equal(streetBandScale({ fit: 1.2, closest: 1, closeup: 0.5 }), 1.2);
+    assert.ok(!stage.landscape);
+    assert.equal(room.height, UPRIGHT.height, 'the canvas\'s room is the whole screen (no band)');
+    assert.ok(stage.cssHeight / stage.scale >= 1000, `Whole street shows ${Math.round(stage.cssHeight / stage.scale)} of 1000 world px`);
   });
 
-  for (const [name, vp, safe] of [['upright 402 x 874', UPRIGHT, UPRIGHT_SAFE], ['sideways 874 x 402', SIDEWAYS, SIDEWAYS_SAFE]]) {
-    it(`${name}: the Menu open keeps the scale at every level, upright stays upright and the canvas fills the room left`, () => {
+  it('upright 402 x 874: the Menu open docks nothing, so the stage is the same at every level', () => {
+    for (const closeup of [0, 0.5, 1]) {
+      const closed = phoneStageOf(UPRIGHT, UPRIGHT_SAFE, '', closeup).stage;
+      const open = phoneStageOf(UPRIGHT, UPRIGHT_SAFE, 'half', closeup);
+      assert.deepEqual(open.stage, closed, `at ${closeup}`);
+    }
+  });
+
+  for (const [name, vp, safe] of [['sideways 874 x 402', SIDEWAYS, SIDEWAYS_SAFE]]) {
+    it(`${name}: the Menu open keeps the scale at every level, the rule does not flip and the canvas fills the room left`, () => {
       for (const closeup of [0, 0.5, 1]) {
         const closed = phoneStageOf(vp, safe, '', closeup).stage;
         const open = phoneStageOf(vp, safe, 'half', closeup);
@@ -75,7 +74,7 @@ describe('#740: the zoom with the Menu open or closed, and Whole street in the b
     // An open bag sideways leaves a strip too short for the kept scale (the action chip rose over the
     // caption, tests/phone-layout.test.js): it refits, as before #740.
     assert.ok(phoneRegions({ ...SIDEWAYS, safe: SIDEWAYS_SAFE, sheet: 'half' }).dock.keep);
-    assert.ok(phoneRegions({ ...UPRIGHT, safe: UPRIGHT_SAFE, sheet: 'half' }).dock.keep);
+    assert.equal(phoneRegions({ ...UPRIGHT, safe: UPRIGHT_SAFE, sheet: 'half' }).dock, null, 'upright a sheet takes the whole height (FULL SHEETS)');
     assert.ok(!phoneRegions({ ...SIDEWAYS, safe: SIDEWAYS_SAFE, sheet: 'bag', bagTop: 190 }).dock.keep);
     // stageFor keeps the free room's scale whenever it is given one.
     const closed = phoneStageOf(SIDEWAYS, SIDEWAYS_SAFE, '').stage;
@@ -153,7 +152,7 @@ describe('#740 on Safari\'s engine (WebKit, iPhone 15 Pro, Tonga Trips)', { skip
   });
 
   for (const [name, vp, safe] of [['upright 402 x 874', UPRIGHT, UPRIGHT_SAFE], ['sideways 874 x 402', SIDEWAYS, SIDEWAYS_SAFE]]) {
-    it(`#740 ${name}: opening the Menu keeps the zoom${vp.height > vp.width ? '; Whole street shows the whole street in the band' : ''}`, { timeout: 120_000 }, async (t) => {
+    it(`#740 ${name}: opening the Menu keeps the zoom${vp.height > vp.width ? '; Whole street shows the whole street' : ''}`, { timeout: 120_000 }, async (t) => {
       if (!webkit) {
         t.skip('no WebKit (tools/qa/setup-webkit.sh)');
         return;
