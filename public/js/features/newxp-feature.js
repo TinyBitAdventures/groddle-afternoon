@@ -211,8 +211,9 @@ const HOME_STREET_TSID = 'RH_HOME_EXT';
 const DEFAULT_START = 'GLI2V0UN7RD1T2J'; // Hechey Track (index default)
 
 // homestreet_ticket is registered by js/home-ticket.js (homestreet_ticket.js text, G208).
-// G318: items/greeter_twig.js 8 and items/bag_generic.js 8, as Tiny Speck wrote them.
-ensureItem('greeter_twig', { label: 'Greeter Twig', desc: 'This twig vibrates in the frequency of Greeters, the helpful humans inhabiting the world of Glitch.', baseCost: 0, sellable: false });
+// G318: items/greeter_twig.js 8 and items/bag_generic.js 8, as Tiny Speck wrote them; the twig's tags are
+// greeter_twig.js 227-231 (#868).
+ensureItem('greeter_twig', { label: 'Greeter Twig', desc: 'This twig vibrates in the frequency of Greeters, the helpful humans inhabiting the world of Glitch.', baseCost: 0, sellable: false, tags: ['no_rube', 'no_trade', 'no_auction'] });
 ensureItem('bag_generic', { label: 'Generic Bag', desc: 'An honest, unpretentious burlap sack. You could probably put things in it, perhaps 10 things, and give it a name. Just a thought.', baseCost: 900 });
 
 let save = normalizeNewxpSave();

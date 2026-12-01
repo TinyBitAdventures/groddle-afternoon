@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=88d2c5ad';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=bf624898';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=783c69d8';
+import { FEATURES } from '../public/js/features/index.js?v=90053e0d';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=592abaa7';
 import {
   BADGE,
   GREETER_TEXT,
@@ -26,8 +26,8 @@ import {
   stateChange,
   topUpPlan,
   twigVerbs,
-} from '../public/js/greeters.js?v=7f1571ee';
-import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=0f1a92ea';
+} from '../public/js/greeters.js?v=adf66701';
+import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=242f5118';
 import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=e07538cf';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
@@ -315,13 +315,17 @@ describe('the Greeter Badge (bag_greeter_badge.js)', () => {
       { cls: 'cosmapolitan', n: 2 },
     ]);
     assert.equal(TOP_UP_MUSIC_BLOCKS.length, 20);
-    const moved = [];
+    const filled = [];
     const inv = { [BADGE]: 1, spinach: 9 };
     const engine = fakeEngine(inv, {
       packBagCounts: () => ({ key: 'b1', counts: {} }),
-      // The pack row: every class held but the badge (the fake keeps no badge slots).
-      packLayout: () => ({ pack: { slots: Object.keys(inv).filter((c) => c !== BADGE).map((cls) => ({ kind: 'stack', cls, count: inv[cls] })) } }),
-      packMove: (from, to) => { moved.push([from, to]); return { ok: true }; },
+      // #868: made inside the badge (bags-feature packFillBag), never moved there from the pack.
+      packFillBag: (key, rows) => {
+        filled.push({ key, rows });
+        for (const r of rows) if (r.add !== false) inv[r.cls] = (inv[r.cls] || 0) + r.count;
+        return { ok: true };
+      },
+      packMove: () => assert.fail('top up moves no stack'),
     });
     const at = new Date(2026, 10, 28, 12).getTime();
     const out = topUp(engine, { pick: () => 'musicblock_d_blue_03', now: at });
@@ -332,9 +336,10 @@ describe('the Greeter Badge (bag_greeter_badge.js)', () => {
     assert.equal(engine.inv.musicblock_d_blue_03, 1);
     assert.equal(engine.inv.awesome_stew, 2);
     assert.equal(engine.inv.note, 1, 'the note');
-    assert.ok(moved.length > 0, 'into the badge');
-    assert.ok(!moved.some(([from]) => from.index === 0), 'the spinach already in the pack stays');
-    assert.ok(moved.every(([, to]) => to.bag === 'b1'));
+    assert.equal(filled.length, 1, 'into the badge');
+    assert.equal(filled[0].key, 'b1');
+    assert.deepEqual(filled[0].rows.map((r) => r.cls), ['spinach', 'fruity_juice', 'bean_fruit', 'musicblock_d_blue_03', 'butterfly_lotion', 'gameshow_ticket', 'awesome_stew', 'cosmapolitan', 'note']);
+    assert.equal(filled[0].rows.at(-1).add, false, 'the note is the carried note the feature gives');
     assert.equal(WELCOME_NOTE.title, 'Welcome to Glitch!');
     assert.match(WELCOME_NOTE.text, /^Hi!\n\nIt seems you had to step away/);
     assert.deepEqual(topUp(engine, { now: at + 3600e3 }), { ok: false, why: 'today' });

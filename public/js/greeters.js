@@ -87,6 +87,9 @@ export const GREETER_TEXT = Object.freeze({
   muted: 'You muted a Greeter Badge.',
   unmuted: 'You unmuted a Greeter Badge.',
   toppedUp: 'You topped up a Greeter Badge.',
+  // #868: the line names what came (toppedUpText), where item.js buildVerbMessage named only the badge.
+  toppedUpWith: (list) => `You topped up your Greeter Badge with ${list}.`,
+  toppedUpNothing: 'Your Greeter Badge already has everything a top up gives.',
   // The source's assembled line read "You requested backup a Greeter Badge."; ours drops the badge.
   backupAsked: 'You requested backup.',
   // location.js 3953, bag_greeter_badge.js 353.
@@ -154,6 +157,18 @@ export const TOP_UP = Object.freeze([
   Object.freeze({ cls: 'cosmapolitan', n: 2 }),
 ]);
 
+/** #868: each top up item's name and plural, as items/<class>.js name_single and name_plural give them. */
+export const TOP_UP_NAMES = Object.freeze({
+  spinach: ['Spinach', 'Spinach'],
+  fruity_juice: ['Fruity Juice', 'Fruity Juices'],
+  bean_fruit: ['Fruit Tree Bean', 'Fruit Tree Beans'],
+  butterfly_lotion: ['Butterfly Lotion', 'Butterfly Lotions'],
+  gameshow_ticket: ['Gameshow Ticket', 'Gameshow Tickets'],
+  awesome_stew: ['Awesome Stew', 'Awesome Stews'],
+  cosmapolitan: ['Cosma-politan', 'Cosma-politans'],
+  note: ['Note', 'Notes'],
+});
+
 /** bag_greeter_badge.js 160-164: the note left for a new player who stepped away, word for word. */
 export const WELCOME_NOTE = Object.freeze({
   title: 'Welcome to Glitch!',
@@ -189,6 +204,18 @@ export function topUpPlan(held = {}, { pick = (list) => list[Math.floor(Math.ran
     out.push({ cls, n: row.n - have });
   }
   return out;
+}
+
+/**
+ * #868: the line a top up shows, naming what it gave ("5 Spinach, a Note"); `words(cls, n)` is the
+ * item's count words (js/words.js countWords with the catalog's names). item.js buildVerbMessage
+ * said only "You topped up a Greeter Badge."
+ */
+export function toppedUpText(given = [], words = (cls, n) => `${n} ${cls}`) {
+  const parts = (given || []).filter((g) => g && g.n > 0).map((g) => words(g.cls, g.n));
+  if (!parts.length) return GREETER_TEXT.toppedUpNothing;
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return GREETER_TEXT.toppedUpWith(list);
 }
 
 /** Ours: one top up a real day, by the player's local date ('YYYY-MM-DD'). */

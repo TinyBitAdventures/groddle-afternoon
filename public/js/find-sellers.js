@@ -19,7 +19,7 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=2919556e';
+import { possessive } from './neighbours-mp.js?v=19308aa9';
 
 export const FIND_SELLERS_TEXT = Object.freeze({
   title: 'Find Sellers', // GetInfoDialog.as 344
@@ -82,10 +82,12 @@ export function alreadyThere(seller, { streetTsid = '', home = null } = {}) {
 
 /**
  * Whether an item can be looked for at all: what a Storage Display Box can hold (js/home-decor.js
- * displayRefusal: no furniture, tools or bags).
+ * displayRefusal: no furniture, tools or bags, and nothing that may never go to another player,
+ * js/tradeable.js canBeTraded; GetInfoDialog.as 1004-1006 showed Find Sellers only for is_sdbable
+ * items, #868).
  */
-export function canSeekSellers(cls, { furniture = false, tool = false, bag = false } = {}) {
-  return /^[a-z0-9_]{1,64}$/.test(String(cls || '')) && !furniture && !tool && !bag;
+export function canSeekSellers(cls, { furniture = false, tool = false, bag = false, traded = true } = {}) {
+  return /^[a-z0-9_]{1,64}$/.test(String(cls || '')) && !furniture && !tool && !bag && traded;
 }
 
 /**

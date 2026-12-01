@@ -1008,9 +1008,17 @@
   ]
  },
  "greeter_twig": {
-  "none": "A keepsake from leaving Gentle Island: nothing in the remake uses it.",
+  "lines": [
+   "Playing online, Check availability calls a Greeter: a player who comes to say hi and show you around. Say Yes when one is free and the twig is used up; if nobody comes, you get it back.",
+   "Solo there are no Greeters, so Check availability stays off. Remove throws the twig away for good.",
+   "It is locked to you: it cannot be dropped, given, traded, sold or put in a display box."
+  ],
   "evidence": [
-   "public/js/features/newxp-feature.js:170 ensureItem (desc \"Greeters once came when it was waved.\"), :2793, :2869 given on leaving Gentle Island; no pack verb anywhere"
+   "public/js/features/newxp-feature.js:3178 given on leaving Gentle Island",
+   "public/js/greeters.js:272 twigVerbs: check availability (off solo, GREETER_TEXT.online) and remove",
+   "public/js/features/greeters-feature.js:654 runPackVerb: check asks the server, remove confirms then takes the twig",
+   "public/js/features/greeters-feature.js:9 Yes uses the twig up; nobody coming gives it back",
+   "public/js/untradeable-data.js:72 soulbound: no trade, gift, Find Sellers or display box (js/tradeable.js)"
   ]
  },
  "hell_bartender": {

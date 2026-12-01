@@ -24,7 +24,7 @@ const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json')
 const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=7137aa16');
 const vendor = await import('../public/js/vendor.js?v=eff1c3e2');
-const pack = await import('../public/js/pack-slots.js?v=0f1a92ea');
+const pack = await import('../public/js/pack-slots.js?v=242f5118');
 const storage = await import('../public/js/home-storage.js?v=c7b6e822');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
@@ -58,7 +58,7 @@ describe('What it is for', () => {
       assert.ok(v.lines?.length || v.none, `${id}: lines or none`);
       assert.ok(!JSON.stringify(v).includes('—'), `${id}: no em-dash`);
       assert.ok(!/\bGlitch\b/.test([...(v.lines || []), v.none || ''].join(' ')), `${id}: no trademark`);
-      if (!v.lines?.length) continue;
+      // A "nothing uses it" entry cites the code too, checked the same way (#868).
       assert.ok(v.evidence?.length, `${id}: evidence`);
       for (const ev of v.evidence) {
         const m = /^(public\/[\w./-]+?\.(?:js|json)):(\d+)/.exec(ev);
@@ -67,9 +67,40 @@ describe('What it is for', () => {
         assert.ok(existsSync(file), `${id}: ${m[1]}`);
         assert.ok(readFileSync(file, 'utf8').split('\n').length >= Number(m[2]), `${id}: ${m[1]}:${m[2]} is past the end`);
       }
-      if (folded[`items:${id}`]) continue;
+      if (!v.lines?.length || folded[`items:${id}`]) continue;
       for (const line of v.lines) assert.ok(forLines(page(id)).includes(line), `${id}: "${line}" on its page`);
     }
+  });
+
+  it('re-checks every "nothing uses it" against the code: no feature gives it a pack verb of its own (#868)', async () => {
+    // The Greeter Twig read "nothing in the remake uses it" while greeters-feature gave it check
+    // availability and remove. Every feature's packVerbs is asked about each "none" item, solo and
+    // online, against an item with no use at all (the verbs every item has, Find Sellers and the
+    // chat link): a lane that adds a use fails here until uses.json says what it is for.
+    const inventory = await import('../public/js/inventory.js?v=3be7988a');
+    const { FEATURES } = await import('../public/js/features/index.js?v=90053e0d');
+    const PROBE = 'zz_catalog_use_probe';
+    inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
+    const verbsOf = (cls, mode) => {
+      const engine = { mode, started: false, inv: { [cls]: 1 }, query: () => null, setData() {}, toast() {}, pushActivity() {} };
+      const out = new Set();
+      for (const f of FEATURES) {
+        if (typeof f.packVerbs !== 'function') continue;
+        for (const v of f.packVerbs(cls, engine) || []) out.add(`${f.id}:${v.id}`);
+      }
+      return out;
+    };
+    const none = Object.entries(readCurated()).filter(([, v]) => v.none).map(([id]) => id);
+    const used = [];
+    for (const mode of ['solo', 'multiplayer']) {
+      const base = verbsOf(PROBE, mode);
+      for (const id of none) {
+        const own = [...verbsOf(id, mode)].filter((v) => !base.has(v));
+        if (own.length) used.push(`${id} (${mode}): ${own.join(', ')}`);
+      }
+    }
+    delete inventory.ITEM_CATALOG[PROBE];
+    assert.deepEqual(used, []);
   });
 
   it('takes bag and cabinet sizes, keys and Musicblock pay from the game itself', async () => {

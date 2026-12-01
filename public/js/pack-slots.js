@@ -1305,6 +1305,58 @@ export function giveBag(inv, prefs, cls, contents = [], opts = {}, name = '', ke
 }
 
 /**
+ * Things made inside one bag, as a bag's own createItem made them (#868: bag_greeter_badge.js top_up
+ * 98-168 calls this.createItem, so the Greeter Badge's stacks are made in the badge): each class tops
+ * up that bag's own stacks of it, then takes the bag's empty slots; whatever the bag cannot hold
+ * arrives as anything else does. Nothing already held moves, in the pack or in any bag.
+ * key: the bag's prefs key; list: [{ cls, count }]. Returns { ok, prefs, placed } where prefs is the
+ * arrangement for the inventory with the list added (the caller adds it) and placed the units of
+ * each class the bag took; or { ok: false, reason }.
+ */
+export function fillBag(inv, prefs, key, list = [], opts = {}) {
+  const layout = layoutPack(inv, prefs, opts);
+  const box = layout.bags[key];
+  if (!box) return { ok: false, reason: 'missing', prefs: layout.prefs };
+  const def = BAG_DEFS[box.cls];
+  const next = JSON.parse(JSON.stringify(layout.prefs));
+  const place = (next.place[key] ||= []);
+  const nums = (next.n[key] ||= place.map(() => 0));
+  while (nums.length < place.length) nums.push(0);
+  const rows = (Array.isArray(list) ? list : [])
+    .map((c) => ({ cls: cleanKey(c?.cls), count: Math.max(0, Math.floor(Number(c?.count) || 0)) }))
+    .filter((c) => c.cls && c.count > 0);
+  const placed = {};
+  for (const { cls, count } of rows) {
+    if (!bagAccepts(def, cls, opts)) continue;
+    const max = stackMaxOf(cls, opts.catalog);
+    let more = count;
+    for (let i = 0; i < place.length && more > 0; i += 1) {
+      if (place[i] !== cls) continue;
+      const add = Math.min(more, Math.max(0, max - (nums[i] || 0)));
+      nums[i] = (nums[i] || 0) + add;
+      more -= add;
+    }
+    while (more > 0) {
+      if (def.onePerClass && place.includes(cls)) break;
+      let at = place.indexOf('');
+      if (at < 0 || at >= box.capacity) {
+        if (place.length >= box.capacity) break;
+        at = place.length;
+        place.push('');
+        nums.push(0);
+      }
+      place[at] = cls;
+      nums[at] = Math.min(max, more);
+      more -= nums[at];
+    }
+    if (count - more > 0) placed[cls] = (placed[cls] || 0) + count - more;
+  }
+  const after = { ...inv };
+  for (const { cls, count } of rows) after[cls] = (Number(after[cls]) || 0) + count;
+  return { ok: true, prefs: layoutPack(after, next, opts).prefs, placed };
+}
+
+/**
  * Rename one bag (verbs.rename, onInputBoxResponse 605-611): a non-empty answer,
  * cleaned, is its new name. An empty one clears the player's name (Austin
  * 2026-11-13, #263; the source kept the old name): the bag shows its sort's

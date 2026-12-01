@@ -17,7 +17,7 @@
  *    include/drink.js drink_get_tooltip 1-15 "Gives $mood mood & $energy energy". The card gives the
  *    whole amount, where the tooltip gave only what the tank had room for.
  */
-import { slotFitHtml } from './pack-slots.js?v=0f1a92ea';
+import { slotFitHtml } from './pack-slots.js?v=242f5118';
 
 /** Glitch's own icons (glitch-client TSEngineAssets/src/assets/graphics, CC0). */
 export const ITEM_INFO_ART = Object.freeze({

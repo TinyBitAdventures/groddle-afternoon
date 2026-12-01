@@ -58,7 +58,8 @@ import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furnitur
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=c7b6e822';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=19f7c2d4';
-import { stackMaxOf } from './pack-slots.js?v=0f1a92ea';
+import { stackMaxOf } from './pack-slots.js?v=242f5118';
+import { canBeTraded } from './tradeable.js?v=d0a29cb4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=baeb41a2';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=62b36528';
 
@@ -1262,7 +1263,10 @@ export const DISPLAY_TEXT = Object.freeze({
 export function displayRefusal(box, classTsid, { tool = false, bag = false, blocked = false } = {}) {
   if (!box || !isSdbClass(box.classTsid)) return { reason: 'not_box', msg: '' };
   const cls = cleanKey(classTsid);
-  if (!cls || isFurniture(cls) || tool || bag || blocked) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
+  // #868: a box is a shop for other players, so nothing that may never go to one (js/tradeable.js:
+  // soulbound or no_trade; Glitch's drop_ok_code, bag_furniture_sdb.js 624-636, refused the soulbound
+  // twig through takeable_drop_conditions, and its Find Sellers only showed for what a box takes).
+  if (!cls || isFurniture(cls) || tool || bag || blocked || !canBeTraded(cls)) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
   if (box.display && box.display.classTsid !== cls) return { reason: 'other_class', msg: DISPLAY_TEXT.otherClass };
   return null;
 }

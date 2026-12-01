@@ -120,6 +120,7 @@ import {
   bagSortIcon,
   canMagicSort,
   canSpecializeBag,
+  fillBag,
   giveBag,
   magicSort,
   sortName,
@@ -138,7 +139,7 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=0f1a92ea';
+} from '../pack-slots.js?v=242f5118';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=e147c237';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -1012,6 +1013,24 @@ export const bagsFeature = {
   /** Whether a dropped bag with these contents fits back in the pack now (pick up). */
   packBagRoom(cls, contents, engine) {
     return giveBag(engine?.inv || {}, slice.prefs, String(cls || ''), (contents || []).map((c) => ({ cls: c.classTsid || c.cls, count: c.count })), opts()).ok;
+  },
+
+  /**
+   * #868: things made inside a bag (its own createItem: the Greeter Badge's Top up). Each row tops
+   * up that bag's stacks of its class and takes its empty slots (pack-slots.js fillBag); the rest
+   * arrives as anything does. Rows are added to the inventory here, except `{ add: false }` rows,
+   * which the caller adds itself before the pack is next looked at (a carried note). key: the bag's
+   * key (packBagCounts). Returns { ok, placed } or { ok: false, reason }.
+   */
+  packFillBag(key, list, engine) {
+    if (!engine?.inv) return { ok: false, reason: 'missing' };
+    const rows = (list || []).map((r) => ({ cls: String(r?.cls || ''), count: Math.floor(Number(r?.count ?? r?.n) || 0), add: r?.add !== false })).filter((r) => r.cls && r.count > 0);
+    const res = fillBag(engine.inv, slice.prefs, String(key || ''), rows, opts());
+    if (!res.ok) return res;
+    slice.prefs = normalizePrefs(res.prefs);
+    focus = null;
+    for (const r of rows) if (r.add) addItem(engine.inv, r.cls, r.count);
+    return { ok: true, placed: res.placed };
   },
 
   /**

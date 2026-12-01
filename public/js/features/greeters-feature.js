@@ -33,7 +33,9 @@
  * event); window.groddleGreeters (check, summon, answer, rate, optIn, optOut, load, state).
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { countWords } from '../words.js?v=274023af';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=477dad11';
 import {
   BACKUP_ASK_SECONDS,
   BADGE,
@@ -51,14 +53,16 @@ import {
   rateText,
   sectionText,
   stateChange,
+  TOP_UP_NAMES,
   topUpPlan,
+  toppedUpText,
   twigVerbs,
-} from '../greeters.js?v=7f1571ee';
+} from '../greeters.js?v=adf66701';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { readHomeStreet } from '../neighbours-mp.js?v=2919556e';
+import { readHomeStreet } from '../neighbours-mp.js?v=19308aa9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=a5312b79';
+import { giveCarriedNote } from './street-furniture-feature.js?v=781271a3';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=451dfb18';
 
 export const GREETERS_FEATURE_ID = 'greeters';
@@ -568,7 +572,13 @@ function ensure(engine) {
   return session;
 }
 
-/** Top up (bag_greeter_badge.js 98-168): the stacks the badge holds made up, the note if it has none. */
+/**
+ * Top up (bag_greeter_badge.js 98-168): the stacks the badge holds made up, the note if it has none.
+ * #868: made inside the badge, as its createItem made them (pack-slots.js fillBag through
+ * bags-feature packFillBag): the badge's own stacks are topped up and new ones take its empty slots;
+ * the player's own stacks elsewhere are never topped up or moved. What the badge has no room for
+ * arrives as anything else does. The line says what came (toppedUpText).
+ */
 export function topUp(engine, { pick, now = Date.now() } = {}) {
   if (countItem(engine.inv, BADGE) < 1) return { ok: false };
   if (slice.topUpDay === dayKey(now)) {
@@ -578,35 +588,27 @@ export function topUp(engine, { pick, now = Date.now() } = {}) {
   const bag = engine.query?.('packBagCounts', BADGE, engine) || null;
   const held = bag?.counts || {};
   const plan = topUpPlan(held, pick ? { pick } : {});
-  const before = packClasses(engine);
-  for (const { cls, n } of plan) addItem(engine.inv, cls, n);
-  const added = plan.map((p) => p.cls);
-  if (!(held.note > 0)) {
-    giveCarriedNote(engine, { initialTitle: WELCOME_NOTE.title, initialText: WELCOME_NOTE.text });
-    added.push('note');
-  }
-  // What landed in the pack (not topped up into a stack already held) goes into the badge, as createItem did.
-  if (bag?.key) intoBadge(engine, bag.key, added.filter((cls) => !before.has(cls)));
+  const note = !(held.note > 0);
+  const rows = plan.map(({ cls, n }) => ({ cls, count: n }));
+  if (note) rows.push({ cls: 'note', count: 1, add: false });
+  const filled = bag?.key ? engine.query?.('packFillBag', bag.key, rows, engine) : null;
+  // No bag arrangement to fill (no pack feature): the items still come.
+  if (!filled?.ok) for (const { cls, n } of plan) addItem(engine.inv, cls, n);
+  if (note) giveCarriedNote(engine, { initialTitle: WELCOME_NOTE.title, initialText: WELCOME_NOTE.text });
+  const given = note ? [...plan, { cls: 'note', n: 1 }] : plan;
   slice.topUpDay = dayKey(now);
   engine.refreshPack?.();
   engine.save?.();
-  engine.pushActivity?.(GREETER_TEXT.toppedUp);
-  engine.setData?.('greeterLast', `topped_up:${added.join(',')}`);
-  return { ok: true, added: plan, note: added.includes('note') };
+  engine.pushActivity?.(toppedUpText(given, countWordsOf));
+  engine.setData?.('greeterLast', `topped_up:${given.map((g) => g.cls).join(',')}`);
+  return { ok: true, added: plan, note };
 }
 
-function packClasses(engine) {
-  const layout = engine.query?.('packLayout', engine);
-  return new Set((layout?.pack?.slots || []).filter((s) => s.kind === 'stack').map((s) => s.cls));
-}
-
-function intoBadge(engine, key, classes) {
-  for (const cls of classes) {
-    const layout = engine.query?.('packLayout', engine);
-    const index = (layout?.pack?.slots || []).findIndex((s) => s.kind === 'stack' && s.cls === cls);
-    if (index < 0) continue;
-    engine.query?.('packMove', { container: 'pack', index }, { bag: key }, engine);
-  }
+/** "a Note", "5 Spinach": an item's count words with its catalog names. */
+function countWordsOf(cls, n) {
+  const meta = MUSICBLOCK_CATALOG[cls] || ITEM_CATALOG[cls];
+  const [single, plural] = TOP_UP_NAMES[cls] || [meta?.label || 'Musicblock', meta?.namePlural || meta?.label || 'Musicblocks'];
+  return countWords(n, single, plural);
 }
 
 /** greeter_twig.js verbs.remove and modal_callback 179-183: ask, then the twig is gone for good. */
