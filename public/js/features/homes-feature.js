@@ -165,7 +165,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=21ea0c83';
+} from '../home-decor.js?v=f46ab393';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=8a59296d';
 import { grantFurnishings } from '../old-house-storage.js?v=2b71086d';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
@@ -246,7 +246,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c4b7a098';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b3b64611';
 import { fadeInNewNear } from '../poof-fade.js?v=0386046d';
-import { projectApi } from './street-jobs-feature.js?v=9eec3baa';
+import { projectApi } from './street-jobs-feature.js?v=18feda9f';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e3d5a38c';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -334,7 +334,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=525f762d';
+} from '../home-floors.js?v=c74e4736';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=6e56fc2e';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -343,10 +343,11 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=fc2bd006';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6c8bbcfa';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=db51bf6b';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=1ed9109b';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=7a593c92';
+import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -4539,6 +4540,9 @@ function ensureUi(engine) {
 }
 
 function swatchUrl(kind, key) {
+  // Your apartment's own Apt Suite swatches (js/apartment-style.js).
+  const apt = aptSwatchUrl(kind, key);
+  if (apt) return apt;
   const piece = swatchPiece(kind, key);
   return piece ? pieceUrl(piece) : '';
 }
@@ -4949,8 +4953,9 @@ function renderModes(engine) {
         el('button', { type: 'button', id: 'homes-decorate-btn', text: 'Decorate', onclick: () => setMode(engine, 'decorate') }),
         // The house's back yard: cultivate it and change its style from inside (not on Tower floors).
         ...(inHouse() ? yardButtons : []),
-        // Your apartment: Cultivate its balcony's bed (no style to change).
-        ...(inApartment() ? [yardButtons[0]] : []),
+        // Your apartment: Cultivate its balcony's bed, and Change Style its room (Austin 2026-12-01, #854):
+        // Decorate on the Walls tab, the house's swatches and its own (js/apartment-style.js).
+        ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = 'wall'; setMode(engine, 'decorate'); } })] : []),
       ]
       : yardButtons)
   );
@@ -4978,11 +4983,16 @@ function renderBar(engine) {
 const DECOR_TABS = Object.freeze([['pack', 'Pack'], ['furniture', 'Furniture'], ['wall', 'Walls'], ['floor', 'Floors'], ['ceiling', 'Ceilings']]);
 
 /**
- * The tabs here: your apartment (js/apartment.js) has the Pack and Furniture only, its art painting its
- * own walls, floor and ceiling (ours: Glitch's apartments had no Decorate at all).
+ * The tabs here. Your apartment (js/apartment.js) has the house's, its Walls, Floors and Ceilings too
+ * (Austin 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at all.
+ * PURE.
  */
+export function decorTabsFor() {
+  return DECOR_TABS;
+}
+
 function decorTabs() {
-  return inApartment() ? DECOR_TABS.filter(([id]) => id === 'pack' || id === 'furniture') : DECOR_TABS;
+  return decorTabsFor();
 }
 
 /** The banner's buttons while decorating: DecorateToolbarUI Expand / Un-expand, the Tower's floors, the store. */
@@ -5173,7 +5183,7 @@ function swatchTray(engine, kind) {
     : `Pick a swatch, then click the ${kind}.`;
   // Ticket 53: the categories are the original's filter buttons under the strip (SwatchBagUI), in
   // plain horizontal words; All keeps each category's name before its swatches, read across too.
-  const all = listTextures(kind);
+  const all = listTextures(kind, { place: decor.place });
   const filters = swatchFilters(all);
   let filter = swatchFilter[kind] || 'all';
   if (!filters.some((f) => f.id === filter)) filter = 'all';
@@ -9717,7 +9727,7 @@ function apartmentBackground(engine, state) {
   if (art.texture?.source && isLoaded(art.texture.source)) stretch();
   else if (art.texture?.source) onLoaded(art.texture.source, stretch);
   root.addChild(edge);
-  // The marks Decorate draws (drawStampMarks) and an empty shell, where a house room has its pieces.
+  // The room from segments over the art (js/apartment-style.js, #854), and the marks Decorate draws (drawStampMarks).
   const house = new PIXI.Container();
   house.x = A.x0;
   house.zIndex = 1;
@@ -9725,8 +9735,9 @@ function apartmentBackground(engine, state) {
   const marks = new PIXI.Graphics();
   house.addChild(shell, marks);
   root.addChild(house);
-  const room = { ...roomPieces(state, { floorY: INTERIOR.floorY }), walkLeft: A.walkLeft - A.x0, walkRight: A.walkRight - A.x0, apartment: true };
-  room.pieces = [];
+  root.art = art;
+  root.edge = edge;
+  const room = drawApartmentRoom(engine, root, shell, state);
   root.room = room;
   root.shell = shell;
   root.marks = marks;
@@ -9743,9 +9754,88 @@ function apartmentBackground(engine, state) {
     ...furniturePlatforms(state, A.x0),
   ];
   root.barriers = [];
-  root.redraw = () => true;
+  // A new swatch, or a swatch's preview (HandOfDecorator startPreviewingSwatch), redraws the room's pieces.
+  root.redraw = (preview = null) => {
+    if (shell.destroyed) return false;
+    root.room = drawApartmentRoom(engine, root, shell, preview || state);
+    drawStampMarks(engine);
+    return true;
+  };
   root.apartment = true;
   return root;
+}
+
+/**
+ * One piece of the apartment's room (apartment-style.js apartmentRoom): an Apt Suite piece cut from the
+ * art, or a house piece in strips, each part of it stretched onto the art's band.
+ */
+function apartmentPieceView(engine, row, hires) {
+  const { PIXI } = engine;
+  const tex = textureFromUrl(row.apt ? aptPieceUrl(row.piece, hires) : pieceUrl(row.piece, hires));
+  const holder = new PIXI.Container();
+  for (const strip of row.strips) {
+    const whole = strip.sy0 === 0 && strip.sy1 === 1;
+    const spr = new PIXI.Sprite(whole ? tex : frameTexture(tex, new PIXI.Rectangle(0, row.srcH * strip.sy0, row.srcW, row.srcH * (strip.sy1 - strip.sy0))));
+    spr.width = row.w;
+    spr.height = strip.h;
+    if (row.flip) spr.scale.x *= -1;
+    spr.x = row.flip ? row.x + row.w : row.x;
+    spr.y = strip.y;
+    holder.addChild(spr);
+  }
+  return holder;
+}
+
+/**
+ * The apartment's room for `state` into `shell` (room x): its pieces, the door to the balcony and its
+ * step drawn again over them (the art's own pixels, APT_DOOR), and past a papered right end wall the
+ * tower's timber dark instead of the art's plaster running on. The room's stamping targets lie on the
+ * art's bands; its walking limits are the apartment's (keepInsideWalls).
+ */
+function drawApartmentRoom(engine, root, shell, state) {
+  const { PIXI } = engine;
+  const A = APARTMENT;
+  shell.removeChildren().forEach((child) => child.destroy({ children: true }));
+  const aroom = apartmentRoom(state);
+  const hires = wantsHiresPieces(engine);
+  for (const row of aroom.pieces) shell.addChild(apartmentPieceView(engine, row, hires));
+  const D = APT_DOOR;
+  const door = new PIXI.Sprite(PIXI.Texture.EMPTY);
+  door.label = 'apartment-balcony-door';
+  door.x = D.src.x - APT_ROOM.x0;
+  door.y = D.src.y + A.artTop;
+  const cut = () => {
+    const src = root.art?.texture?.source;
+    if (door.destroyed || !src?.width || !PIXI.Rectangle) return;
+    const k = src.width / A.artW;
+    door.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(D.src.x * k, D.src.y * k, D.src.w * k, D.src.h * k) });
+    door.width = D.src.w;
+    door.height = D.src.h;
+  };
+  const artSrc = root.art?.texture?.source;
+  if (artSrc && isLoaded(artSrc)) cut();
+  else if (artSrc) onLoaded(artSrc, cut);
+  const doorMask = new PIXI.Graphics().poly(D.poly.map((v, i) => (i % 2 ? v : v - APT_ROOM.x0))).fill(0xffffff);
+  door.mask = doorMask;
+  shell.addChild(door, doorMask);
+  if (aroom.rightClosed) {
+    const past = new PIXI.Graphics();
+    past.rect(aroom.width, A.sky.y0, A.width - APT_ROOM.x0 - aroom.width + A.edgeW + 400, A.height + 400 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
+    shell.addChild(past);
+  }
+  if (root.edge) root.edge.visible = !aroom.rightClosed;
+  root.aptRoom = aroom;
+  engine.setData?.('homeAptStyle', aroom.summary);
+  return {
+    ...roomPieces(state, { floorY: INTERIOR.floorY }),
+    pieces: [],
+    walls: aroom.walls,
+    floor: aroom.floor,
+    ceiling: aroom.ceiling,
+    walkLeft: A.walkLeft - A.x0,
+    walkRight: A.walkRight - A.x0,
+    apartment: true,
+  };
 }
 
 /** The apartment's door back to the hall (js/apartment.js APARTMENT.door), a sprite at its place. */
@@ -9773,8 +9863,8 @@ function apartmentDoorSprite(engine) {
 
 /**
  * Your apartment (js/apartment.js): the room behind your apartment door, its furniture yours (the
- * house's storage), Decorate as in a house room (its furniture, not its swatches: the art paints its
- * walls and floor), no back yard; Cultivate on the balcony's bed (BALCONY_BED: its two spots, no
+ * house's storage), Decorate as in a house room (its furniture, and since #854 its swatches: the room
+ * rebuilt from segments over the art, js/apartment-style.js), no back yard; Cultivate on the balcony's bed (BALCONY_BED: its two spots, no
  * Expand); its door back to the hall you came from (Leave: the
  * home's way back, homeState.returnLocation, is the hall at your door).
  */
@@ -10239,6 +10329,13 @@ function homeScene(room, engine) {
   if (room === 'interior' && !aptAt && !aptDemoDone && engine.param?.('homeapt')) {
     aptDemoDone = true;
     aptAt = normalizeApartmentAt({ street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
+    // QA &homeaptstyle=<wall>,<floor>,<ceiling> (any may be empty; &homeaptseg=<n> papers that segment only):
+    // the apartment's style (js/apartment-style.js, #854), as Decorate's swatch tabs set it.
+    const look = String(engine.param('homeaptstyle') || '').split(',');
+    const seg = engine.param('homeaptseg');
+    ['wall', 'floor', 'ceiling'].forEach((kind, i) => {
+      if (look[i]) setHomeTexture(apartmentDecor(), kind, look[i], kind === 'wall' && seg != null ? { segment: Number(seg) } : {});
+    });
     const seedProto = { balcony: 'proto_patch', herb: 'proto_herb_garden_small' }[engine.param('homeapt')];
     if (seedProto) {
       const st = balconyCult();

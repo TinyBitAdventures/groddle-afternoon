@@ -8632,7 +8632,7 @@
      "symbol": "APARTMENT_TEXT.claimed"
     }
    ],
-   "why": "Glitch's tower apartment was a place of its own (inc_data_pols_prod.js apt01, template Apt Suite LCR13BOJ0PK1E46): the owner walked in through the door, a visitor with a key or after a knock the owner answered (inc_houses.js 434-489, inc_pols.js pols_canEnter 461-532). Kept Glitch's: the interior is Tiny Speck's own apartment_room deco (bldg_int_apt.swf, the whole suite: balcony, its door, the plaster room, the bulb and switch) at its stage size, as the 2011 render shows it (research/apartments-2026-11-30.md); no back yard, no expansions, no floors; the balcony's 2 x 2 garden (garden_new.js style apartment_2), plantable and tended as any garden since 2026-11-30; the house's key and knock rules, words and prompts. Ours: furniture and storage as in a house room through Decorate's Pack and Furniture tabs (Glitch's apartments had no Decorate; the art paints its walls and floor, so no swatch tabs), the house's furniture storage shared as a Tower floor's is, the furniture the player's whichever apartment door they hold; the door's verbs (Enter your apartment; a visitor's Go inside / Knock on the door, Glitch walked you through with no menu), Leave on the door back to the hall; guessed: the walk line in the art, the exit door's place (door_asset_apartment_room_interior), and the sky, mountain and pines behind the balcony; Cultivate on the balcony's bed is apartment-balcony.",
+   "why": "Glitch's tower apartment was a place of its own (inc_data_pols_prod.js apt01, template Apt Suite LCR13BOJ0PK1E46): the owner walked in through the door, a visitor with a key or after a knock the owner answered (inc_houses.js 434-489, inc_pols.js pols_canEnter 461-532). Kept Glitch's: the interior is Tiny Speck's own apartment_room deco (bldg_int_apt.swf, the whole suite: balcony, its door, the plaster room, the bulb and switch) at its stage size, as the 2011 render shows it (research/apartments-2026-11-30.md); no back yard, no expansions, no floors; the balcony's 2 x 2 garden (garden_new.js style apartment_2), plantable and tended as any garden since 2026-11-30; the house's key and knock rules, words and prompts. Ours: furniture and storage as in a house room through Decorate's Pack and Furniture tabs (Glitch's apartments had no Decorate; since 2026-12-01 the Walls, Floors and Ceilings tabs too, apartment-room-styles), the house's furniture storage shared as a Tower floor's is, the furniture the player's whichever apartment door they hold; the door's verbs (Enter your apartment; a visitor's Go inside / Knock on the door, Glitch walked you through with no menu), Leave on the door back to the hall; guessed: the walk line in the art, the exit door's place (door_asset_apartment_room_interior), and the sky, mountain and pines behind the balcony; Cultivate on the balcony's bed is apartment-balcony.",
    "ruling": "Austin 2026-11-30: \"I claimed an apartment however when I go into it, it takes me to my street? I don't think this is the proper flow or how it worked in Glitch.\" Then: \"Can you review references and improve the apartment experience.\" The brief: the owner's door opens their own apartment in the references' style (CC0 art only), decorated like a house floor, no back yard, no Cultivate, no Change Style, a way back to the hall; visitors by the house's key and knock rules; the home street stays reachable by Home",
    "noCompare": "Tiny Speck's own apartment_room backdrop and decos; nothing new was drawn.",
    "rows": [
@@ -8669,6 +8669,40 @@
    "why": "Glitch's Apt Suite balcony held one 2 x 2 garden on its dirt (items/garden_new.js 44 style apartment_2, 198 columns in twos; the 2011 render's 4 plots), tended as any garden, by the owner or a key-holder (main.js doGardenAction 6513-6518); its apartments had no Cultivate. Kept Glitch's: that garden, drawn in Tiny Speck's apartment_2 bed, in the bed from the start, tended, worn and restored as a yard's; pols_reset's give-up (inc_pols.js 792-854: gardens reset, trees back to Patches). Ours: the bed's two fixed spots (guessed on the art's dirt, which is one bed wide: the first on the walk line, the second in front of it and to its left) take what the yard's Cultivate offers that fits a small bed (a Patch, to grow a tree in, or a small crop or herb garden) at the yard's prices and level gates, with Remove and Nudge between the spots and no Expand; on giving the apartment up, its gardens go into the Moving Box as plotGivenBack says (an unripe plot its seed back, a ripe one a plain hand harvest with no skill bonus, so giving up grows nothing), a Patch's seedling or tree is lost, the balcony back to its one garden; a visitor let in sees the balcony as the owner keeps it; the owner and a holder of the apartment's key tend it (mayTendBalcony = mayOpenApartment, the site's HomeTending yard \"balcony\"), a visitor let in by a knock only looks.",
    "ruling": "Austin 2026-11-30: \"Can we allow for a garden/tree and etc placements on the outside of the apartment?\": the balcony's garden as Glitch, and placements beyond it as an invention (ours beyond Glitch)",
    "noCompare": "Tiny Speck's own garden beds, Patch and cultivation art; nothing new was drawn.",
+   "rows": [
+    "G144"
+   ]
+  },
+  {
+   "id": "apartment-room-styles",
+   "title": "Your apartment's walls, floor and ceiling take the house's swatches (Change Style), its default look the Apt Suite art's own",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apartment-style.js",
+     "symbol": "APT_STYLE, APT_TEXTURES, APT_BANDS, aptStrips, apartmentRoom, APT_DOOR, aptPieceCrops"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "textureOk, listTextures, defaultTexture, normalizeHomeDecorState (place apartment, look)"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "drawApartmentRoom, apartmentPieceView, decorTabsFor, renderModes homes-apt-style-btn, swatchUrl"
+    },
+    {
+     "file": "public/js/apartment.js",
+     "symbol": "apartmentDecorSeed, APARTMENT_ROOM_TEXT.decorateNote, styleTip"
+    },
+    {
+     "file": "tools/apartment-style/build.mjs",
+     "symbol": "Apt Suite pieces"
+    }
+   ],
+   "why": "Glitch's apartments had no Decorate at all (location.js 2699-2707: is_decoratable only for home_type interior or tower), and the Apt Suite template's room is one picture (bldg_int_apt.swf, the apartment_room deco). Kept Glitch's: the house's own wallpaper, floor and ceiling swatches (home_wallpaper.swf, inc_data_homes.js) and the house's rules for them (free in the remake, every visible swatch, one segment or the whole room); the balcony, the frames and the door to the balcony stay the art's. Ours: the apartment's room rebuilt from the house's segments over the art, each band of a house piece stretched onto the art's taller bands (its back wall 360 px against 300, its floor 145 against 108) so furniture and the walk line stay put; the default look Apt Suite cut from the art segment by segment (its end walls in a house end wall's shape), three swatches of the apartment's own, offered only there; the style kept with the apartment (homes.apartment), never the house's, and a visitor sees the owner's; a Change Style button in the apartment that opens Decorate's Walls tab (the house's Change Style changes its street or yard); an apartment saved before styles reads as Apt Suite.",
+   "ruling": "Austin 2026-12-01, player request #854 (\"Will we be able to remodel (fully decorate) them?\"): wallpaper and floor choices for apartments like the house's Change Style, registered as an invention (ours); open call: a style owned works in both places (every swatch is free, so nothing is bought per place)",
+   "noCompare": "Tiny Speck's own apartment_room art and home_wallpaper.swf pieces, cut and placed; nothing new was drawn.",
    "rows": [
     "G144"
    ]
