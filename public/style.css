@@ -15992,7 +15992,7 @@ body.is-booting .touch-controls { display: none; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel.reports-panel { padding: calc(var(--hud-h) + 4px + var(--safe-t)) calc(var(--sp-2) + env(safe-area-inset-right, 0px)) 4px calc(var(--sp-2) + env(safe-area-inset-left, 0px)); }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-head { padding-top: 0; padding-bottom: 0; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-foot { display: none; }
-  :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view .reports-text { min-height: 3.6rem; }
+  :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-text { min-height: 3.6rem; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-actions { position: sticky; bottom: 0; z-index: var(--z-raised); margin-top: auto; padding: var(--space-2) 0; background: var(--surface); }
 }
 /* HOME BUILDER SIDEWAYS (#6): in Cultivation and Decoration Mode at 667-750 px wide the tray stood
@@ -16092,7 +16092,7 @@ body.is-booting .touch-controls { display: none; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-card { width: min(760px, 100%); height: 100%; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 36%);
-    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-areas: "label label" "text pic" "text add" "text ext" "text tray" "text send";
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-areas: "label label" "text pic" "text add" "text ext" "text ." "tray send";
     gap: var(--space-2) var(--space-3);
   }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-new-title { display: none; }
@@ -16105,17 +16105,22 @@ body.is-booting .touch-controls { display: none; }
   /* #585: Browser extensions you use (optional): its own cell under Add pictures, without the hint. */
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-ext-row { grid-area: ext; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-ext-row .reports-hint { display: none; }
-  :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-tray { grid-area: tray; align-self: start; min-height: 0; max-height: 100%; overflow-y: auto; }
+  /* #866: the tray had the right column's last free row, and the rows above it (and the extensions field, drawn
+     as tall as the big box) took the whole card, so added pictures got 0 px. It stands under the big box, beside
+     Send, a row of its own that grows with the thumbnails; the big box gives up the room. */
+  :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-tray { grid-area: tray; align-self: center; min-height: 0; padding-top: var(--space-2); }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view .reports-picture-thumb { max-width: 100%; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view .reports-picture-thumb img { max-height: 72px; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-actions { grid-area: send; position: static; margin: 0; padding: 0; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-actions .reports-btn { flex: 1 1 auto; min-height: 40px; }
 }
 /* #342: a Menu with rows below the fold was see-through at its foot (MORE BELOW masked it into the
-   street). On a phone the foot fades into the Menu's own colour instead, so nothing shows through. */
+   street). On a phone the foot fades into the Menu's own colour instead, so nothing shows through.
+   #866: the fade keeps to the content box (the padding beside it is the Menu's colour already): its old
+   negative side margins ran 8 px past the padding and WebKit scrolled the Menu sideways by that much. */
 :root.touch-phone[data-ui="modern"] .top-bar .more-list[data-more-below] { -webkit-mask-image: none; mask-image: none; }
 :root.touch-phone[data-ui="modern"] .top-bar .more-list[data-more-below]::after {
-  content: ""; grid-column: 1 / -1; position: sticky; bottom: calc(-1 * var(--space-2)); height: 40px; margin: -40px calc(-1 * var(--space-2)) 0; pointer-events: none;
+  content: ""; grid-column: 1 / -1; position: sticky; bottom: calc(-1 * var(--space-2)); height: 40px; margin: -40px 0 0; pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--surface-card));
 }
 /* #343: with the keyboard up, the report window fills the box above it (--kbd-top, --kbd-h:
@@ -16498,6 +16503,7 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"][data-phone-sheet="half"] #game-root :is(#make-panel, #vendor-panel):not([hidden]) > .ui-sheet-card { flex: 1 1 auto; height: 100%; max-height: none; }
 :root.phone-layout[data-ui="modern"][data-phone-sheet="half"] .top-bar #more-list:not([hidden]) { overflow-y: auto; }
 
+
 /* The Map: the whole height under the top row upright; sideways the whole screen, its head floating over the map. */
 :root.phone-layout[data-ui="modern"] #map-panel:not([hidden]) { position: fixed; inset: 0; bottom: 0; padding: 0; z-index: calc(var(--z-panel) + 11); }
 :root.phone-layout[data-ui="modern"] #map-panel .map-card.map-hub {
@@ -16751,12 +16757,24 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-phone[data-ui="modern"] .top-bar .more-list .menu-section > :is(button, a[href]) { font-size: var(--fs-base); }
 :root.touch-phone[data-ui="modern"] .top-bar .more-list [data-menu-group="m-foot"] > :is(button, a[href]) { flex: 1 1 45%; min-height: 44px; }
 :root.touch-phone[data-ui="modern"] .more-list [data-menu-group="m-foot"] { margin-bottom: calc(-1 * var(--space-2) - var(--safe-b)); padding-bottom: calc(var(--space-2) + var(--safe-b)); border-radius: 0; }
+/* #866: the band ran into the Menu's side padding by negative margins, and WebKit counts the padding past an
+   overflowing child as more width: the Menu scrolled sideways by 8 px. The band keeps to the content box and
+   paints the padding beside it with two shadows (a shadow never adds scroll room). */
+:root.touch-phone[data-ui="modern"] .top-bar .more-list [data-menu-group="m-foot"]:not([hidden]) {
+  margin-left: 0; margin-right: 0;
+  box-shadow: calc(-1 * var(--space-2)) 0 0 var(--surface), var(--space-2) 0 0 var(--surface);
+}
+/* #866: sideways the Menu is the #738 column (js/ui/phone-layout.js COLUMN_W, 360 px from the left inset), not the
+   whole screen, so it keeps the upright arrangement (one column, You and then Social and trade) with the tiles
+   four across, shorter, their words a size down so "Encyclopedia" fits its tile. The two columns and six tiles
+   across stay for a sideways Menu that is not the column. */
 @media (max-height: 500px) and (orientation: landscape) {
-  :root.touch-phone[data-ui="modern"] .top-bar .more-list { grid-template-columns: 1fr 1fr; }
-  :root.touch-phone[data-ui="modern"] .more-list :is([data-menu-group="m-you"], [data-menu-group="m-social"]):not([hidden]) { grid-column: auto; }
-  :root.touch-phone[data-ui="modern"] .more-list[data-menu-solo] [data-menu-group="m-you"]:not([hidden]) { grid-column: 1 / -1; }
-  :root.touch-phone[data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  :root.touch-phone[data-ui="modern"]:not([data-phone-sheet="half"]) .top-bar .more-list { grid-template-columns: 1fr 1fr; }
+  :root.touch-phone[data-ui="modern"]:not([data-phone-sheet="half"]) .more-list :is([data-menu-group="m-you"], [data-menu-group="m-social"]):not([hidden]) { grid-column: auto; }
+  :root.touch-phone[data-ui="modern"]:not([data-phone-sheet="half"]) .more-list[data-menu-solo] [data-menu-group="m-you"]:not([hidden]) { grid-column: 1 / -1; }
+  :root.touch-phone[data-ui="modern"]:not([data-phone-sheet="half"]) .more-list [data-menu-group="m-tiles"]:not([hidden]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   :root.touch-phone[data-ui="modern"] .top-bar .more-list [data-menu-group="m-tiles"] > :is(button, a[href]) { min-height: 62px; }
+  :root.touch-phone[data-ui="modern"][data-phone-sheet="half"] .top-bar .more-list [data-menu-group="m-tiles"] > :is(button, a[href]) { font-size: var(--fs-sm); }
 }
 
 /* SETTINGS (js/ui/settings-window.js): the one Settings window, tabbed, on the game's cream. */

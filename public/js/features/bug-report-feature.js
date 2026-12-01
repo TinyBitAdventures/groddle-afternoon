@@ -981,7 +981,8 @@ const STYLE = `
    window runs nearly to the foot of the screen (over the pack row), the preview is a short thumbnail and
    the box starts smaller, so Send shows without a scroll. */
 :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel { padding: calc(var(--hud-h) + 8px + var(--safe-t)) var(--sp-2) var(--sp-4); }
-:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-new-view .reports-text { min-height: 6rem; }
+/* #866: the big box only; the extensions field (also .reports-text) is one line, upright and sideways. */
+:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-new-view > .reports-text { min-height: 6rem; }
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-picture-thumb { width: auto; max-width: 35%; }
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-picture-thumb img { width: auto; max-width: 100%; max-height: 96px; }
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray .reports-picture-thumb { max-width: none; }
