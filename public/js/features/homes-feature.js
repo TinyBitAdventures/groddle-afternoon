@@ -190,7 +190,7 @@ import {
   swatchFilters,
   trayFilters,
 } from '../ui/home-builder.js?v=3205fe83';
-import { RECIPE_CATALOG } from '../making.js?v=90d4bb40';
+import { RECIPE_CATALOG } from '../making.js?v=7137aa16';
 import { plotGivenBack } from '../garden.js?v=b392a86e';
 import {
   BALCONY_BED,

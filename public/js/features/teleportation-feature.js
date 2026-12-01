@@ -507,6 +507,40 @@ function ensureCss() {
   document.head.appendChild(style);
 }
 
+/** Why a point's Teleport is off now, or '' (TeleportationDialog.as: no destination, here already, too soon, energy). */
+function teleportBlock(engine, target, cost, cooling) {
+  if (!target) return "You don't have a destination.";
+  if (target.tsid === engine.streetTsid) return 'You are already in that location.';
+  if (cooling > 0) return 'You teleported too recently.';
+  if ((Number(engine.pc.energy) || 0) <= cost) return "You don't have enough energy.";
+  return '';
+}
+
+function syncTeleportButton(go, why) {
+  go.disabled = Boolean(why);
+  if (why) go.title = why;
+  else go.removeAttribute('title');
+}
+
+/**
+ * The open Map's card follows energy (game.js refreshPackPanels' packChanged): eating with the Map
+ * open turns Teleport back on, as the Make window's Make more does (Austin 2026-12-01). Only the
+ * buttons change, so a "New Teleport Point?" question stays as it is.
+ */
+function syncMapCard(engine) {
+  if (typeof document === 'undefined') return;
+  const card = document.querySelector('[data-teleport-card]');
+  if (!card) return;
+  const skills = learned(engine);
+  if (!teleportRank(skills)) return;
+  const cost = teleportEnergyCost(skills, tankOf(engine));
+  const cooling = Math.max(0, Math.ceil((state.cooldownUntil - Date.now()) / 1000));
+  const targets = new Map(listTargets(state, skills).map(({ id, target }) => [String(id), target]));
+  for (const go of card.querySelectorAll('[data-teleport-point]')) {
+    syncTeleportButton(go, teleportBlock(engine, targets.get(go.dataset.teleportPoint), cost, cooling));
+  }
+}
+
 function buildMapCard(engine) {
   const skills = learned(engine);
   const rank = teleportRank(skills);
@@ -555,17 +589,7 @@ function buildMapCard(engine) {
     go.className = 'content-action-btn';
     go.textContent = 'Teleport';
     go.dataset.teleportPoint = String(id);
-    const blocked = !target || target.tsid === engine.streetTsid || engine.pc.energy <= cost || cooling > 0;
-    go.disabled = blocked;
-    if (blocked) {
-      go.title = !target
-        ? "You don't have a destination."
-        : target.tsid === engine.streetTsid
-          ? 'You are already in that location.'
-          : cooling > 0
-            ? 'You teleported too recently.'
-            : "You don't have enough energy.";
-    }
+    syncTeleportButton(go, teleportBlock(engine, target, cost, cooling));
     go.addEventListener('click', () => teleportPoint(engine, id));
     // SHORTCUTS (Austin 2026-11-04, Groddle Meadow at 1000 x 700): the point's name and its line keep a
     // readable width and the two buttons stay together, beside them when the card is wide and under
@@ -737,6 +761,10 @@ export const teleportationFeature = {
     }
     demoOnEnter(engine);
     publish(engine);
+  },
+
+  packChanged(engine) {
+    syncMapCard(engine);
   },
 
   onTick(dtMs, now, engine) {

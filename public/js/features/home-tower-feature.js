@@ -53,7 +53,7 @@ import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=e147c237';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=d180c399';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
-import { listRecipesProducing } from '../making.js?v=90d4bb40';
+import { listRecipesProducing } from '../making.js?v=7137aa16';
 import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=32adbe89';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
@@ -1635,6 +1635,19 @@ export const homeTowerFeature = {
     }
     engine.setData('towerSpots', spots.map((b) => `${b.id}:${b.source}`).join(','));
     publish(engine, true);
+  },
+
+  /**
+   * game.js refreshPackPanels: the pack, currants, energy or a tool's wear changed, so the open
+   * project's "you have", Add and Work follow it (as the street project panel does). Eating at low
+   * energy left Work off until the panel was opened again (Austin 2026-12-01, the Make window's twin).
+   * Never under a count being typed.
+   */
+  packChanged(engine) {
+    if (!panel || panel.hidden || panelMode !== 'project') return;
+    const a = typeof document !== 'undefined' ? document.activeElement : null;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && panel.contains(a)) return;
+    renderPanel(engine);
   },
 
   onStreetClear(engine) {

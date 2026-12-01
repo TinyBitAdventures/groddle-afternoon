@@ -118,7 +118,7 @@ import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } fro
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=e147c237';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=2f827f34';
-import { RECIPE_CATALOG } from '../making.js?v=90d4bb40';
+import { RECIPE_CATALOG } from '../making.js?v=7137aa16';
 import { getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=259ad435';
 import { lookOf, poseOf } from './realtime-feature.js?v=461e0f8b';

@@ -667,7 +667,6 @@ import {
   buildCraftBatchResult,
   isGrinderRecipe,
   GRINDER_DROP_RISE,
-  canCraftAgain,
   canCraft,
   makeEmptyLine,
   recipeKnownHere,
@@ -687,13 +686,13 @@ import {
   verbBatchWornLine,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=90d4bb40';
+} from './js/making.js?v=7137aa16';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=6c8bbcfa';
 import { backToLabel, backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=48feaf89';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=af633930';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=7e2cce68';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=853d8e0c';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=0a23c57d';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=7c71b77b';
 import {
@@ -7741,13 +7740,17 @@ function typingIn(panelId) {
  * panel's "you have" and how many, the vendor's sell counts, the shrine's donate counts and
  * every feature panel through the `packChanged` hook (street projects, whose Work needs a
  * working tool). Each redraws only when the stamp it was drawn with (counts, currants, energy
- * and every tool's wear) is out of date, never mid-craft or over a Make result. The pack row
- * and the open bag follow their own signature (packRowSignature) in renderPackBar.
+ * and every tool's wear) is out of date, never mid-craft. Over a Make result only the footer's
+ * energy line redraws (refreshMakeResult; Austin 2026-12-01: eating at 2 energy left it stale). The pack row and the open bag follow their
+ * own signature (packRowSignature) in renderPackBar.
  */
 function refreshPackPanels() {
   const stamp = packStamp(inv, pc, toolState);
-  if (isMakeOpen() && packPanelStamps.make !== stamp && !activeCraftSession &&
-      document.getElementById('make-result')?.hidden !== false && !typingIn('make-panel')) renderMakePanel();
+  if (isMakeOpen() && packPanelStamps.make !== stamp && !activeCraftSession && !typingIn('make-panel')) {
+    // A finished pane keeps what the batch said; only the footer's energy follows (eating at 2 energy).
+    if (document.getElementById('make-result')?.hidden === false) refreshMakeResult(stamp);
+    else renderMakePanel();
+  }
   if (isVendorOpen() && packPanelStamps.vendor !== stamp && !typingIn('vendor-panel')) renderVendorList();
   if (isShrineOpen() && packPanelStamps.shrine !== stamp && !typingIn('shrine-panel')) renderShrinePanel();
   if (packPanelStamps.features !== stamp) {
@@ -32976,7 +32979,7 @@ function showMakeResult(result, key) {
       ? `
       <button type="button" class="btn-glitch-primary" data-mr-parent>${escapeHtml(backToMakingLabel(recipeOutputPlural(parentKey)))}</button>`
       : `
-      <button type="button" class="btn-glitch-primary" data-mr-more ${result.canMakeMore ? '' : 'disabled'}>
+      <button type="button" class="btn-glitch-primary" data-mr-more>
         Make more ${escapeHtml(result.recipeName)}
       </button>
       ${makeReturn
@@ -32985,6 +32988,7 @@ function showMakeResult(result, key) {
         : '<button type="button" class="btn-glitch-primary" data-mr-done>Done</button>'}`}
     </div>`;
 
+  resEl.dataset.mrKey = key;
   playMachineHandOver(resEl.querySelector('[data-machine-art]'));
   resEl.querySelector('[data-mr-parent]')?.addEventListener('click', (e) => makeBackToParent(e));
   resEl.querySelector('[data-mr-return]')?.addEventListener('click', () => {
@@ -32995,17 +32999,34 @@ function showMakeResult(result, key) {
     clearMakeFeedback();
     closeMakePanel();
   });
+  // Austin 2026-12-01, as Glitch: Make more is never greyed. It goes back to the recipe, whose Make and
+  // its line say why not yet (energy, ingredients, the tool) and follow the pack (MakingDialog.as 105-113,
+  // 355: make_more_bt went back to the details; onStatsChange 707-718 set their Make button again).
   resEl.querySelector('[data-mr-more]')?.addEventListener('click', () => {
-    if (!canCraftAgain(inv, pc, key, craftOpts(RECIPE_CATALOG[key]))) {
-      toast('Cannot make more right now.');
-      return;
-    }
-    // Re-open detail for same recipe with qty 1 (or keep makeQty)
     clearMakeFeedback();
     makeSelected = key;
     makeQty = 1;
     renderMakePanel();
   });
+}
+
+/** The Make window's footer on a recipe and its finished pane: "Uses 3 energy · energy now 2". */
+function makeEnergyLine(key) {
+  return `Uses ${recipeEnergyCost(RECIPE_CATALOG[key], skillState.learned, pc.imaginationUpgrades)} energy · energy now ${Math.floor(pc.energy)}`;
+}
+
+/**
+ * Austin 2026-12-01 (live v0.87.0): after a big grind the finished pane's footer kept "energy now 2"
+ * after eating, until the window was closed and opened. It follows energy now (refreshPackPanels'
+ * stamp); the batch's own words stay. Make more is always on (showMakeResult).
+ */
+function refreshMakeResult(stamp) {
+  const resEl = document.getElementById('make-result');
+  const key = resEl?.dataset.mrKey;
+  if (!resEl || resEl.hidden || !key || !RECIPE_CATALOG[key]) return;
+  packPanelStamps.make = stamp;
+  const meta = document.getElementById('make-meta');
+  if (meta && makeSelected === key) meta.textContent = makeEnergyLine(key);
 }
 
 /** Report 119: why this recipe can't be made, for the recipe view, its tile and the Make button. */
@@ -33472,7 +33493,7 @@ function renderMakePanel() {
 
   if (meta) {
     meta.textContent = makeSelected
-      ? `Uses ${recipeEnergyCost(RECIPE_CATALOG[makeSelected], skillState.learned, pc.imaginationUpgrades)} energy · energy now ${Math.floor(pc.energy)}`
+      ? makeEnergyLine(makeSelected)
       : inTool && makeToolFilter === 'fruit_changing_machine'
         ? `${makeCanMakeOnly ? `${recipes.length} of ${allRecipes}` : recipes.length} fruits · ${countItem(inv, 'cherry')} cherries ready · energy ${Math.floor(pc.energy)}`
         : `${makeCountLine({ mode: makeMode, shown: recipes.length, known: knownCount, all: allRecipes })} · energy ${Math.floor(pc.energy)}`;
