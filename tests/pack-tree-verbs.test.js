@@ -25,7 +25,7 @@ import {
 } from '../public/js/pack-tree-verbs.js?v=bfcb87be';
 import { packTreeVerbsFeature, runPackTreeVerb } from '../public/js/features/pack-tree-verbs-feature.js?v=87eaac91';
 import { getVerbsFor } from '../public/content.js?v=421e81d9';
-import { plotVerbs } from '../public/js/patches.js?v=d2a50c0d';
+import { plotVerbs } from '../public/js/patches.js?v=0a4a06a7';
 import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=e147c237';
 import { FEATURES } from '../public/js/features/index.js?v=d3b44735';
 

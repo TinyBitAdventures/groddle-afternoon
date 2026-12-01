@@ -30,7 +30,7 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
 } from '../public/js/quest-offers.js?v=7c1955bd';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=318de075';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=d2a50c0d';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=0a4a06a7';
 import { createToolConditionState } from '../public/js/tools.js?v=e147c237';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=1c88a46a';
 import {
