@@ -667,7 +667,6 @@ import {
   buildCraftBatchResult,
   isGrinderRecipe,
   GRINDER_DROP_RISE,
-  canCraftAgain,
   canCraft,
   makeEmptyLine,
   recipeKnownHere,
@@ -7741,15 +7740,14 @@ function typingIn(panelId) {
  * panel's "you have" and how many, the vendor's sell counts, the shrine's donate counts and
  * every feature panel through the `packChanged` hook (street projects, whose Work needs a
  * working tool). Each redraws only when the stamp it was drawn with (counts, currants, energy
- * and every tool's wear) is out of date, never mid-craft. Over a Make result only its Make more
- * and the footer's energy line redraw (refreshMakeResult; Austin 2026-12-01: eating at 2 energy
- * left Make more off until the window was closed). The pack row and the open bag follow their
+ * and every tool's wear) is out of date, never mid-craft. Over a Make result only the footer's
+ * energy line redraws (refreshMakeResult; Austin 2026-12-01: eating at 2 energy left it stale). The pack row and the open bag follow their
  * own signature (packRowSignature) in renderPackBar.
  */
 function refreshPackPanels() {
   const stamp = packStamp(inv, pc, toolState);
   if (isMakeOpen() && packPanelStamps.make !== stamp && !activeCraftSession && !typingIn('make-panel')) {
-    // A finished pane keeps what the batch said; only Make more and the footer's energy follow (eating at 2 energy).
+    // A finished pane keeps what the batch said; only the footer's energy follows (eating at 2 energy).
     if (document.getElementById('make-result')?.hidden === false) refreshMakeResult(stamp);
     else renderMakePanel();
   }
@@ -32981,7 +32979,7 @@ function showMakeResult(result, key) {
       ? `
       <button type="button" class="btn-glitch-primary" data-mr-parent>${escapeHtml(backToMakingLabel(recipeOutputPlural(parentKey)))}</button>`
       : `
-      <button type="button" class="btn-glitch-primary" data-mr-more ${result.canMakeMore ? '' : 'disabled'}>
+      <button type="button" class="btn-glitch-primary" data-mr-more>
         Make more ${escapeHtml(result.recipeName)}
       </button>
       ${makeReturn
@@ -32991,7 +32989,6 @@ function showMakeResult(result, key) {
     </div>`;
 
   resEl.dataset.mrKey = key;
-  syncMakeMore(resEl, key);
   playMachineHandOver(resEl.querySelector('[data-machine-art]'));
   resEl.querySelector('[data-mr-parent]')?.addEventListener('click', (e) => makeBackToParent(e));
   resEl.querySelector('[data-mr-return]')?.addEventListener('click', () => {
@@ -33002,12 +32999,10 @@ function showMakeResult(result, key) {
     clearMakeFeedback();
     closeMakePanel();
   });
+  // Austin 2026-12-01, as Glitch: Make more is never greyed. It goes back to the recipe, whose Make and
+  // its line say why not yet (energy, ingredients, the tool) and follow the pack (MakingDialog.as 105-113,
+  // 355: make_more_bt went back to the details; onStatsChange 707-718 set their Make button again).
   resEl.querySelector('[data-mr-more]')?.addEventListener('click', () => {
-    if (!canCraftAgain(inv, pc, key, craftOpts(RECIPE_CATALOG[key]))) {
-      toast('Cannot make more right now.');
-      return;
-    }
-    // Re-open detail for same recipe with qty 1 (or keep makeQty)
     clearMakeFeedback();
     makeSelected = key;
     makeQty = 1;
@@ -33021,33 +33016,15 @@ function makeEnergyLine(key) {
 }
 
 /**
- * The finished pane's Make more: on when another make would go ahead now (the pack, energy, the
- * tool's wear), else off with the reason the recipe view gives (makeBlockedLine) as its tooltip.
- */
-function syncMakeMore(resEl, key) {
-  const btn = resEl?.querySelector('[data-mr-more]');
-  const recipe = RECIPE_CATALOG[key];
-  if (!btn || !recipe) return;
-  const opts = craftOpts(recipe);
-  const ok = canCraftAgain(inv, pc, key, opts);
-  btn.disabled = !ok;
-  const why = ok ? '' : makeBlockedLine(recipe, canCraft(inv, recipe, opts)) || '';
-  if (why) btn.title = why;
-  else btn.removeAttribute('title');
-}
-
-/**
- * Austin 2026-12-01 (live v0.87.0): a big grind left energy at 2, Make more off, and eating did not
- * turn it back on until the window was closed and opened. The finished pane follows energy, the pack
- * and tool wear now (refreshPackPanels' stamp): Make more and the footer redraw, the batch's own
- * words stay. Glitch's MakingDialog redrew its buttons on a stats change too.
+ * Austin 2026-12-01 (live v0.87.0): after a big grind the finished pane's footer kept "energy now 2"
+ * after eating, until the window was closed and opened. It follows energy now (refreshPackPanels'
+ * stamp); the batch's own words stay. Make more is always on (showMakeResult).
  */
 function refreshMakeResult(stamp) {
   const resEl = document.getElementById('make-result');
   const key = resEl?.dataset.mrKey;
   if (!resEl || resEl.hidden || !key || !RECIPE_CATALOG[key]) return;
   packPanelStamps.make = stamp;
-  syncMakeMore(resEl, key);
   const meta = document.getElementById('make-meta');
   if (meta && makeSelected === key) meta.textContent = makeEnergyLine(key);
 }
