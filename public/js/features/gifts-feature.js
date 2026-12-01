@@ -39,11 +39,11 @@ import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, leavingCopyTag, leavingTo
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=8668892e';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=2f827f34';
 import { unitRankAt } from '../pack-slots.js?v=0f1a92ea';
-import { createMinnAccount } from '../minn-account.js?v=226d259c';
+import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=89a9d121';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=07a99eba';
 import {
   BOX_KEEP,
   BOX_SLOTS,

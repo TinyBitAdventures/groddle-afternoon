@@ -14,6 +14,8 @@
  * (so a source that changes is noticed, not overwritten). A row's `text` rewords the
  * badge's own words (statusText, desc) where they still say what the row replaces.
  *
+ * ACHIEVEMENT_TEXT_OVERRIDES reword a badge's own words alone (no condition), the same way.
+ *
  * DESIGNED_ACHIEVEMENTS are badges with no GSJS file at all (G982: Pot Luck Day's five; G1195: Happy New Ur's one; ours): the
  * whole row is added to the catalog, so a content rebuild keeps them.
  */
@@ -99,6 +101,25 @@ export const ACHIEVEMENT_CONDITION_OVERRIDES = Object.freeze({
   }),
 });
 
+/**
+ * Words only ({ field: [[from, to]] }), applied while the badge still says `from`. Austin 2026-12-01: the
+ * word Glitch stays where the text is about Glitch itself or names the creatures (Glitches), and goes
+ * where it would describe playing this game: Major Player counts time played here (group time_played).
+ */
+export const ACHIEVEMENT_TEXT_OVERRIDES = Object.freeze({
+  major_player: Object.freeze({ desc: Object.freeze([Object.freeze(['Played Glitch for', 'Played for'])]) }),
+});
+
+/**
+ * A badge's words as Tiny Speck wrote them, from the remake's (ACHIEVEMENT_TEXT_OVERRIDES undone): the
+ * encyclopedia quotes the original under "In Tiny Speck's game" (Austin 2026-12-01).
+ */
+export function tinySpeckText(id, field, text) {
+  let out = String(text ?? '');
+  for (const [from, to] of ACHIEVEMENT_TEXT_OVERRIDES[id]?.[field] || []) out = out.split(to).join(from);
+  return out;
+}
+
 /** Badges the remake designed (no GSJS file), whole achievements.json rows. */
 export const DESIGNED_ACHIEVEMENTS = Object.freeze({ ...FEAST_BADGES, ...NEW_UR_BADGES });
 
@@ -124,6 +145,14 @@ export function applyAchievementOverrides(catalog) {
     }
     if (!overrideApplies(row, def.conditions || [])) continue;
     def.conditions = row.conditions.map((c) => ({ ...c }));
+  }
+  for (const [id, text] of Object.entries(ACHIEVEMENT_TEXT_OVERRIDES)) {
+    const def = catalog[id];
+    if (!def) continue;
+    for (const [field, pairs] of Object.entries(text)) {
+      if (typeof def[field] !== 'string') continue;
+      for (const [from, to] of pairs) def[field] = def[field].split(from).join(to);
+    }
   }
   for (const [id, row] of Object.entries(DESIGNED_ACHIEVEMENTS)) catalog[id] = JSON.parse(JSON.stringify(row));
   return catalog;

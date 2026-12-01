@@ -63,7 +63,7 @@
       "assets/classic/expand_floor.webp": "a1a6006b",
       "assets/classic/map_icon_subway_hd.svg": "4ed4cb04",
       "assets/classic/teensy_signpost_hd.svg": "3f27f279",
-      "assets/content/achievements.json": "af2fc915",
+      "assets/content/achievements.json": "37d157a4",
       "assets/content/ambient-music.json": "1f8e4ffd",
       "assets/content/badge-icons-generated.json": "ba972f66",
       "assets/content/barnacle-picture-spots.json": "9639e117",

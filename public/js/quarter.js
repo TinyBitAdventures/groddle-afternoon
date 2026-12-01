@@ -484,10 +484,12 @@ export function normalizeLots(rows, lots = QUARTER_ALL_LOTS) {
     const lot = Number(row?.lot);
     const id = Number(row?.owner?.id);
     if (!isQuarterLot(lot, lots) || !Number.isInteger(id) || id <= 0 || out.has(lot)) continue;
-    const name = typeof row.owner.name === 'string' && row.owner.name ? row.owner.name.slice(0, 32) : 'Someone';
+    // Austin 2026-12-01: an owner who hides their name comes with none and `hidden` (src/Quarter.php withoutName).
+    const hidden = row.owner.hidden === true;
+    const name = hidden ? '' : typeof row.owner.name === 'string' && row.owner.name ? row.owner.name.slice(0, 32) : 'Someone';
     const house = row.house && typeof row.house === 'object' && typeof row.house.chassis === 'string' ? row.house : null;
     const style = typeof row.style === 'string' ? row.style : 'meadow';
-    out.set(lot, { owner: { id, name }, house, style });
+    out.set(lot, { owner: hidden ? { id, name, hidden } : { id, name }, house, style });
   }
   return out;
 }

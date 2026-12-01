@@ -174,9 +174,14 @@ export function createMinnAccount(opts = {}) {
      * proof the realtime server tells the holder with). A refusal throws
      * with .status, .code and the site's .message.
      */
-    /** G1018: `inside` is the realtime server's let-in proof (neighbours-mp insideQuery), if any. */
-    async home(id, inside = '') {
-      return buddyCall('Finding their home', `homes/${Number(id)}${inside ? `?in=${encodeURIComponent(inside)}` : ''}`);
+    /**
+     * G1018: `inside` is the realtime server's let-in proof (neighbours-mp insideQuery), if any. `via`
+     * ('lot' or 'apartment'): the visit came through that door, so an owner who hides their name there
+     * comes back as { id, name: null, hidden: true } (Austin 2026-12-01).
+     */
+    async home(id, inside = '', via = '') {
+      const q = [inside ? `in=${encodeURIComponent(inside)}` : '', via === 'lot' || via === 'apartment' ? `via=${via}` : ''].filter(Boolean).join('&');
+      return buddyCall('Finding their home', `homes/${Number(id)}${q ? `?${q}` : ''}`);
     },
 
     async visitRandom() {

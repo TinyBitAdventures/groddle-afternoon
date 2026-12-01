@@ -51,10 +51,10 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
 import { doorSaleArt } from '../door-sign-art.js?v=579bfc10';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=876c267d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { createMinnAccount } from '../minn-account.js?v=226d259c';
+import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=dfd3aac3';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=40234ae5';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4c2b0df2';
 import { homeStreetLayout } from '../home-cultivation.js?v=4a7d551a';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
@@ -62,7 +62,7 @@ import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=2b71086d';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=3a7478a6';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e87b4ad1';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -79,7 +79,9 @@ import {
   lotSignLines,
   normalizeLotLook,
   withLooks,
-} from '../quarter-lot-look.js?v=673c6d7d';
+  HIDDEN_OWNER,
+  ownerNameShown,
+} from '../quarter-lot-look.js?v=523f586b';
 import {
   QUARTER_TEXT,
   blockLots,
@@ -107,7 +109,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=dca1de4c';
+} from '../quarter.js?v=df82c5a0';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -205,6 +207,18 @@ function myId(engine) {
   if (!multiplayer(engine)) return -1; // solo: your lot is the slice's
   const boot = globalThis.GRODDLE_MP_BOOT || {};
   return Number(online?.client?.me?.id) || Math.floor(Number(boot.player?.id) || 0);
+}
+
+/**
+ * Austin 2026-12-01: the owner's name as this viewer may read it ('' when the site kept it back:
+ * src/Quarter.php nameShownTo), and the hover line for a claimed lot or apartment door.
+ */
+function shownOwner(engine, row) {
+  return ownerNameShown(row);
+}
+function ownedLine(engine, row, T = QUARTER_TEXT) {
+  const name = shownOwner(engine, row);
+  return name ? T.owned(name) : HIDDEN_OWNER.owned;
 }
 
 function publish(engine) {
@@ -350,7 +364,7 @@ function lotView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(spot.lot, engine.street?.tsid),
-    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${QUARTER_TEXT.owned(row.owner.name)}` : QUARTER_TEXT.forSale,
+    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${ownedLine(engine, row)}` : QUARTER_TEXT.forSale,
     sprite: art,
     quarterLot: spot.lot,
   });
@@ -397,7 +411,7 @@ function apartmentView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(at.lot, engine.street?.tsid),
-    subtitle: row ? T.owned(row.owner.name) : T.forSale,
+    subtitle: row ? ownedLine(engine, row, T) : T.forSale,
     sprite: hit,
     quarterLot: at.lot,
   });
@@ -887,7 +901,9 @@ function visit(engine, row, lot = 0) {
     engine.homeTravel?.('teleport', { door });
     return true;
   }
-  if (engine.query?.('visitHome', row.owner.id, row.owner.name, engine, { door }) == null) tell(engine, QUARTER_TEXT.off);
+  // Austin 2026-12-01: a hidden name stays hidden through the visit the lot leads to.
+  const name = shownOwner(engine, row);
+  if (engine.query?.('visitHome', row.owner.id, name, engine, { door, via: 'lot' }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -906,7 +922,8 @@ function enterApartmentDoor(engine, row, lot) {
     homesFeature.enterApartment({ street: block?.tsid || tsid, lot, label, hall: engine.street?.label || block?.label || '' }, engine);
     return true;
   }
-  if (engine.query?.('visitApartment', row.owner.id, row.owner.name, engine, { door: label }) == null) tell(engine, QUARTER_TEXT.off);
+  const name = shownOwner(engine, row);
+  if (engine.query?.('visitApartment', row.owner.id, name, engine, { door: label, via: 'apartment' }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -1254,7 +1271,7 @@ export const quarterFeature = {
     }
     if (apartment) {
       // Someone else's apartment: the house door's verbs (Go inside with a key, else Knock on the door).
-      const door = engine.query?.('apartmentDoorVerbs', row.owner.id, row.owner.name, engine);
+      const door = engine.query?.('apartmentDoorVerbs', row.owner.id, shownOwner(engine, row), engine);
       if (!Array.isArray(door) || !door.length) return [{ id: 'quarter_apt_knock', label: 'Knock on the door', tooltip: QUARTER_TEXT.off, enabled: false, reason: QUARTER_TEXT.off, durationMs: 0 }];
       return door.map((v) => ({ ...v, id: v.id === 'enter' ? 'quarter_apt_in' : 'quarter_apt_knock', primary: true, durationMs: 0 }));
     }
@@ -1268,7 +1285,8 @@ export const quarterFeature = {
       ];
     }
     // The player menu's verb for another player (InteractionMenuController.as 622-628).
-    return [{ id: 'quarter_visit', label: 'Visit Home Street', tooltip: `Visit ${row.owner.name}'s home street`, enabled: true, durationMs: 0 }];
+    const name = shownOwner(engine, row);
+    return [{ id: 'quarter_visit', label: 'Visit Home Street', tooltip: name ? `Visit ${name}'s home street` : 'Visit the home street behind this lot', enabled: true, durationMs: 0 }];
   },
 
   runVerb(target, verbId, engine) {

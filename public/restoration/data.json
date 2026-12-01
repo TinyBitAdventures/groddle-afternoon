@@ -2801,9 +2801,29 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4696,
+  "commits": 4703,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "The encyclopedia quotes Major Player as Tiny Speck wrote it"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "The game shows a hidden owner name only where the site sends it"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "Major Player reads \"Played for 11 hours\""
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "A hidden name stays hidden on the door's hover, its menus and the visit"
+   },
    {
     "date": "2026-12-01",
     "kind": "improve",
@@ -2873,24 +2893,9 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Known gaps names v0.34.0 again on the Winter Walk motes fix"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "Make more is never greyed: it goes back to the recipe, which says why not yet"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Enter (and Space on a one-button card) presses a story card's Continue"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Holding M (or any window key) no longer flickers the window open and shut"
    }
   ]
  },
- "tests": 1703,
+ "tests": 1705,
  "generatedAt": "2026-12-01"
 }
