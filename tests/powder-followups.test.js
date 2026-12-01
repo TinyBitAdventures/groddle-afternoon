@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REVIVED_TRANT, createPlot, reviveDeadTree, tickPlot } from '../public/js/patches.js?v=d2a50c0d';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=134c2165';
-import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=f4745c23';
+import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=de099b97';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=257d6223';
 import { INSTANCES as GWENDOLYN_INSTANCES, ROOM_ID as GWENDOLYN_ROOM } from '../public/js/quest-rooms/gwendolyn.js?v=2b5a3360';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=dc74ba84';

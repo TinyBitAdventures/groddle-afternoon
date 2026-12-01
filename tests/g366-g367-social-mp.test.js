@@ -14,9 +14,9 @@ import { readZip } from '../tools/avatar-compositor/xfl.mjs';
 import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.js?v=7d7a2ac7';
 import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=461e0f8b';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=44783638';
-import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=9c093e8b';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=a37ee0f3';
-import { FEATURES } from '../public/js/features/index.js?v=94e41862';
+import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=4c860ed8';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=7c60b61d';
+import { FEATURES } from '../public/js/features/index.js?v=3dd5abef';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -199,7 +199,7 @@ describe('G367 the Butler IM: the feature', () => {
     // tick(1000) this used to take on the real clock, and one Jeeves line was missing.
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
     t.mock.method(Math, 'random', () => 0.999);
-    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=29a4e8e6');
+    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=37892677');
     t.mock.method(butlerApi, 'owned', () => true);
     t.mock.method(butlerApi, 'label', () => 'Jeeves');
     const streetSaid = [];
@@ -254,7 +254,7 @@ describe('G367 the Butler IM: the feature', () => {
     // The delays are spaced by Date.now while the timers keep their own clock: under load the two
     // drift apart, and a slow first IM once showed after a quick second one (full suite 2026-11-04).
     t.mock.timers.enable({ apis: ['setTimeout'] });
-    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=29a4e8e6');
+    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=37892677');
     t.mock.method(butlerApi, 'owned', () => true);
     t.mock.method(butlerApi, 'label', () => 'Jeeves');
     let clock = 1_000_000;
