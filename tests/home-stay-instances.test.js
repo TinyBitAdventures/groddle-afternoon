@@ -16,7 +16,7 @@ import {
   homeStayAfterArrival,
   imagineHome,
   isHomePlaceTsid,
-} from '../public/js/homes.js?v=0c8200a4';
+} from '../public/js/homes.js?v=5d7f1691';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -84,7 +84,8 @@ describe('67: the stay at home follows where you are', () => {
 
   it('Home offers what fits where you are, not a stay an instance carries', () => {
     const panel = body('function renderHomePanel() {', '\n}\n');
-    assert.match(panel, /const atHome = homeIsInstanced\(\);/);
+    // #865 (R34): where you are is homePlaceHere's one answer; your apartment is not home.
+    assert.match(panel, /const place = homePlaceHere\(\);\n\s+const atHome = atHomeProper\(place\);/);
     assert.doesNotMatch(panel, /homeState\.inHome/);
     const chrome = body('function updateHomeChrome() {', '\n}\n');
     assert.doesNotMatch(chrome, /homeState\.inHome/);

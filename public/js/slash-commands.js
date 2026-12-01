@@ -59,6 +59,8 @@ export const SLASH_TEXT = Object.freeze({
   whoMany: '$names are here',
   /** inc_houses.js:921. */
   noTower: "You don't have a tower!",
+  /** #865, ours (home-places-and-apartment-command; noTower's words for /apartment). */
+  noApartment: "You don't have an apartment!",
   /** inc_houses.js:903, :923 (the player is in a skill quest instance). */
   finishQuest: "Just finish the quest first! It's easy!",
   /**
@@ -124,6 +126,12 @@ export const STUCK_COOLDOWN_MS = 5 * 60 * 1000;
 /** The remake's own commands, with what they do: the slash-command help. */
 export const REMAKE_COMMANDS = Object.freeze({
   '/stuck': 'Back to where you arrived on this street (or your door at home), once every 5 minutes.',
+  /**
+   * #865 (Austin 2026-12-01: "Maybe we add a separate /apartment command"): to your apartment's door
+   * in its hall, the Home window's and the Map's apartment shortcut (features/quarter-feature.js
+   * apartmentShortcutGo, under Teleport home's rules; inventions home-places-and-apartment-command). Glitch had none: /home went home from one.
+   */
+  '/apartment': "To your apartment's door, if you have one.",
 });
 
 /** The commands a regular player could use (main.js:1850-1916), in source order. */
@@ -149,6 +157,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/home', 'Go to your home street']),
   Object.freeze(['/house', 'Go inside your house']),
   Object.freeze(['/tower', 'Go to your tower, once it is built']),
+  Object.freeze(['/apartment', "Go to your apartment's door, if you have one"]),
   Object.freeze(['/leave', 'Leave your home and go back to where you were in Ur']),
   Object.freeze(['/stuck', 'Go back to where you arrived on this street (once every 5 minutes)']),
   Object.freeze(['/who', 'See who is here with you']),
@@ -261,7 +270,7 @@ function travelBlock(ctx) {
 
 /**
  * What one slash line does. `ctx` is the remake's state:
- *   { who: string[], home: { owned, inHome, room }, onTowerFloor, towerBuilt,
+ *   { who: string[], home: { owned, inHome, room, place }, onTowerFloor, towerBuilt, apartment,
  *     dead, busy, instance, butlerOwned }
  * #827: ctx.homeTrip, Teleport home's refusal ({ reason, msg } or null); ctx.quest, a quest's place
  * here; ctx.homeVisit, another player's home.
@@ -273,6 +282,7 @@ function travelBlock(ctx) {
  *                                    'inside' | 'outside' | 'return' |
  *                                    'house-from-tower' | 'tower'
  *   { command, butler: true }        the Butler IMs you
+ *   { command, apartment: true }     #865: to your apartment's door (the apartment shortcut)
  *   { command, stuck: 'arrival' | 'home-door' | 'tower-door' | 'quest-room' }  /stuck's move
  * ctx.questRoom: the quest room you are in ({ title, solved }), else null.
  *   { command, silent: true }        the source returns without a word
@@ -293,7 +303,8 @@ export function slashPlan(text, ctx = {}) {
       if (!home.owned) return { command, travel: ['teleport'] };
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
-      if (!home.inHome) return { command, travel: [inside ? 'teleport-inside' : 'teleport'] };
+      // #865: your apartment is not home: /home and /house go home from it (it stays the way back).
+      if (!home.inHome || home.place === 'apartment') return { command, travel: [inside ? 'teleport-inside' : 'teleport'] };
       // At home already: the source teleports to the landing spot again; the remake moves between rooms.
       if (inside) {
         if (ctx.onTowerFloor) return { command, travel: ['house-from-tower'] };
@@ -305,7 +316,15 @@ export function slashPlan(text, ctx = {}) {
       if (!ctx.towerBuilt) return { command, say: SLASH_TEXT.noTower };
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
-      return { command, travel: home.inHome ? ['tower'] : ['teleport', 'tower'] };
+      return { command, travel: home.inHome && home.place !== 'apartment' ? ['tower'] : ['teleport', 'tower'] };
+    }
+    case '/apartment': {
+      // #865: ctx.apartment, the apartment you hold (the shortcut's answer), else none.
+      if (!ctx.apartment) return { command, say: SLASH_TEXT.noApartment };
+      if (home.place === 'apartment') return { command, silent: true };
+      const block = travelBlock(ctx);
+      if (block) return { command, say: block };
+      return { command, apartment: true };
     }
     case '/leave':
       if (!home.inHome) return { command, say: SLASH_TEXT.leaveNotHome };

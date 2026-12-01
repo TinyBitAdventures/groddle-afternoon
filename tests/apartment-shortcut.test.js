@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d5e976ff';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ff3ee20f';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 
 const root = join(import.meta.dirname, '..');
@@ -182,14 +182,14 @@ describe('the trip', () => {
 describe('where it shows', () => {
   const src = read('public/game.js');
 
-  it('the Home window: beside Teleport home, its button runs the feature\'s trip', () => {
+  it('the Home window: a place of its own beside your home, its picture runs the feature\'s trip', () => {
     const panel = part(src, 'function renderHomePanel() {', '\n}\n');
-    assert.match(panel, /features\.query\('apartmentShortcut', engine\)/);
-    assert.match(panel, /data-home-action="teleport">Teleport home<\/button>\$\{/);
-    assert.match(panel, /data-home-action="apartment"/);
-    // At home too: beside Return to Ur (Austin 2026-11-30), not only away.
+    // #865 (Austin 2026-12-01): one list of your places, each a picture with a click to go there
+    // (tests/apartment-home-window-865.test.js); away and at home alike (Austin 2026-11-30).
     assert.match(panel, /const apartment = features\.query\('apartmentShortcut', engine\);/);
-    assert.match(panel, /data-home-action="return">Return to Ur<\/button>\s*\$\{apartmentButton\}/);
+    assert.match(panel, /id: 'home', pic: 'house',[\s\S]*?action: 'teleport'/);
+    assert.match(panel, /if \(apartment\) \{\s+places\.push\(\{\s+id: 'apartment', pic: 'tower',[\s\S]*?action: 'apartment'/);
+    assert.match(panel, /data-home-action="\$\{p\.action\}"/);
     assert.match(panel, /action === 'apartment'\) features\.query\('apartmentShortcutGo', engine\)/);
   });
 

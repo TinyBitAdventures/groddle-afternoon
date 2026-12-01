@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0e7919fb';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=98ee1952';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=133985a9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -584,24 +584,33 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=06fdcf1e';
+} from './js/player-save.js?v=aec1fcda';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
+  HOME_PLACE_TEXT,
   HOME_STYLES,
+  apartmentReturn,
+  atHomeProper,
+  backIntoApartment,
   beginHomeVisit,
   createHomeState,
   endHomeVisit,
   enterHomeInterior,
+  homeFromApartment,
+  homePlaceOf,
   leaveHomeInterior,
   homeMusicFile,
   homeStayAfterArrival,
   imagineHome,
   isHomePlaceTsid,
   setHomeHouse,
-} from './js/homes.js?v=0c8200a4';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=343aed98';
+} from './js/homes.js?v=5d7f1691';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=8a110721';
+import { houseLabel } from './js/home-house.js?v=8d831cfc';
+import { houseThumb } from './js/ui/house-picker.js?v=c4bd4980';
+import { towerThumb } from './js/apartment-tower-look.js?v=8b842cee';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -1191,13 +1200,13 @@ import { bindCountField, countKeyValue, countStart, countStepMarkup, createCount
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setVerbMenuIcon, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=1ad4f969';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=51d2471e';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=67b9f78c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=65ac71be';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9eeb446b';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=d61ac120';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b149082c';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1205,7 +1214,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=318bf019';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=f3826e75';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=876c267d';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -16299,6 +16308,8 @@ const engine = {
     return {
       inHome: homeIsInstanced(),
       room: homeState.room || 'street',
+      // #865, R34: which place (homePlaceHere): 'street', 'house', 'tower', 'apartment' or null.
+      place: homePlaceHere(),
       owned: homeState.owned === true,
       style: homeState.style || 'meadow',
       // G796: the house on the home street (a copy: engine.setHomeHouse changes it).
@@ -27601,6 +27612,28 @@ function homeIsInstanced() {
     [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID].includes(currentStreetTsid);
 }
 
+/**
+ * #865, root R34: which of your places you are in (js/homes.js homePlaceOf): 'street', 'house',
+ * 'tower', 'apartment' or null. The Home window, the Map's home card, the Home button's tip, the
+ * slash commands (homeContext place) and the travel refusals all read this one answer. Your
+ * apartment is a place of its own (Austin 2026-12-01), not home: homeIsInstanced still counts it
+ * as a stay (its door's way back is the home stay's), atHomeHere does not.
+ */
+function homePlaceHere() {
+  if (!homeIsInstanced()) return null;
+  return homePlaceOf(homeState, { tsid: currentStreetTsid, towerFloor: features.query('towerFloorHere', engine) === true });
+}
+
+/** #865: in your home proper (its street, the house, a Tower floor), not your apartment. */
+function atHomeHere() {
+  return atHomeProper(homePlaceHere());
+}
+
+/** #865: a map trip or signpost refused while at home or in your apartment: the way out of where you are. */
+function homeLeaveHint() {
+  return homePlaceHere() === 'apartment' ? HOME_PLACE_TEXT.leaveApartment : HOME_PLACE_TEXT.leaveHome;
+}
+
 function updateHomeChrome() {
   const button = document.getElementById('home-btn');
   const badge = document.getElementById('mail-unread-badge');
@@ -27608,7 +27641,7 @@ function updateHomeChrome() {
   if (button) {
     button.classList.toggle('is-owned', homeState.owned);
     button.title = homeState.owned
-      ? `${homeIsInstanced() ? 'At home' : 'Go home'} · ${unread} unread mail`
+      ? `${atHomeHere() ? 'At home' : 'Go home'} · ${unread} unread mail`
       : 'Get your home street';
   }
   if (badge) {
@@ -27636,6 +27669,7 @@ function updateHomeChrome() {
     app.canvas.dataset.homeOwned = homeState.owned ? '1' : '0';
     app.canvas.dataset.homeStyle = homeState.style || '';
     app.canvas.dataset.homeRoom = homeIsInstanced() ? homeState.room : '';
+    app.canvas.dataset.homePlace = homePlaceHere() || '';
     app.canvas.dataset.mailUnread = String(unread);
     app.canvas.dataset.mailTotal = String(mailboxState.messages.length);
   }
@@ -27669,37 +27703,59 @@ function renderHomePanel() {
   // MPANELS: the footer line (the owned card's own words).
   const homeMeta = document.getElementById('home-meta');
   // Ticket 67: what it offers follows where you are (in Paradise from your house, Teleport home).
-  const atHome = homeIsInstanced();
-  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : 'One thought away';
-  const locationCopy = atHome
-    ? homeState.room === 'interior'
-      ? 'You are inside your house.'
-      : 'You are on your home street.'
-    : 'Your home is one thought away.';
+  // #865 (R34): where you are is homePlaceHere's answer; your apartment is a place of its own, not home.
+  const place = homePlaceHere();
+  const atHome = atHomeProper(place);
+  const inApartment = place === 'apartment';
+  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : 'One thought away';
   const unread = unreadMailCount(mailboxState, Date.now());
-  // Ours (apartment-shortcut, Austin 2026-11-30): beside Teleport home (at home, beside Return to Ur), your
-  // apartment's floor at its door (features/quarter-feature.js), only while you hold one.
+  // Ours (apartment-shortcut, Austin 2026-11-30; home-places-and-apartment-command): your apartment's floor at its door (features/quarter-feature.js),
+  // only while you hold one, from anywhere (at home too).
   const apartment = features.query('apartmentShortcut', engine);
-  const apartmentButton = apartment
-    ? `<button type="button" data-home-action="apartment" title="${escapeHtml(apartment.tip)}">${escapeHtml(apartment.label)}</button>`
-    : '';
+  const hereApartment = inApartment ? features.query('apartmentHere', engine) : null;
+  const locationCopy = place ? HOME_PLACE_TEXT[place] : HOME_PLACE_TEXT.away;
+  // #865 (Austin 2026-12-01): your places in one list, each a picture of it (your house as it stands on
+  // your home street, houseThumb; the tower your apartment is in, towerThumb) with a click to go there
+  // (Teleport home; the apartment shortcut). The place you are in is marked, not a button.
+  const places = [{
+    id: 'home', pic: 'house', name: `Your ${style.label} home`, sub: houseLabel(homeState.house),
+    here: atHome, action: 'teleport', go: 'Teleport home', tip: 'Teleport to your home street',
+  }];
+  if (apartment) {
+    places.push({
+      id: 'apartment', pic: 'tower', name: apartment.label, sub: apartment.towerLabel || 'Your apartment',
+      here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment.tip,
+    });
+  }
+  const placeRow = (p) => {
+    const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"></span>
+        <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.sub)}</small></span>
+        <span class="home-place-go">${p.here ? HOME_PLACE_TEXT.here : escapeHtml(p.go)}</span>`;
+    return p.here
+      ? `<div class="home-place is-here" role="listitem" aria-current="location" data-home-place="${p.id}">${inner}</div>`
+      : `<button type="button" class="home-place" role="listitem" data-home-place="${p.id}" data-home-action="${p.action}" title="${escapeHtml(p.tip)}">${inner}</button>`;
+  };
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
       <div>
-        <h3>Your ${escapeHtml(style.label)} home</h3>
+        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : `Your ${escapeHtml(style.label)} home`}</h3>
         <p>${escapeHtml(locationCopy)}</p>
       </div>
     </div>
+    <div class="home-places" role="list" aria-label="Your places">${places.map(placeRow).join('')}</div>
     <div class="home-owned-actions">
       ${atHome
         ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
-           <button type="button" data-home-action="return">Return to Ur</button>${apartmentButton}`
-        : `<button type="button" class="btn-glitch-primary" data-home-action="teleport">Teleport home</button>${apartmentButton}`}
+           <button type="button" data-home-action="return">Return to Ur</button>`
+        : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>` : ''}
       <span class="home-owned-meta">${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread</span>
     </div>
   `;
+  body.querySelectorAll('[data-home-place-pic]').forEach((slot) => {
+    slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(apartment?.tower, { w: 72, h: 60 }) : houseThumb(homeState.house, { w: 72, h: 60 }));
+  });
   body.querySelectorAll('[data-home-action]').forEach((button) => {
     button.addEventListener('click', async () => {
       const action = button.dataset.homeAction;
@@ -28558,6 +28614,8 @@ async function teleportHome({ room = 'street', door = '' } = {}) {
     openHomePanel();
     return { ok: false, reason: 'not_owned' };
   }
+  // #865: your apartment is not home: the trip home starts there too, the apartment its way back.
+  if (homePlaceHere() === 'apartment') return teleportHomeFromApartment({ room });
   if (homeIsInstanced()) return { ok: false, reason: 'already_home' };
   const blocked = homeTripBlock();
   if (blocked) {
@@ -28596,6 +28654,60 @@ async function teleportHome({ room = 'street', door = '' } = {}) {
 }
 
 /**
+ * #865 (Austin 2026-12-01): home from your apartment. Glitch kept any place that was not your own
+ * home as the way back of a trip home (players/inc_houses.js houses_record_leave 1092-1097: /home
+ * from an apartment went home, /leave came back to it), so the stay goes on at home with the
+ * apartment as its way back (js/homes.js homeFromApartment), and Return to Ur, Back to Ur and
+ * /leave take you back into it (backToApartmentTrip). No mailbox in the apartment: it waits at home.
+ */
+async function teleportHomeFromApartment({ room = 'street' } = {}) {
+  const at = features.query('apartmentHere', engine);
+  const from = at?.label || currentStreet?.label || '';
+  const result = homeFromApartment(homeState, { room, at, x: player?.x, y: player?.y });
+  if (!result.ok) return result;
+  // The house's room is the house again (homes-feature draws the apartment while it is noted).
+  features.query('leaveApartmentForHome', engine);
+  savePlayerState();
+  closeHomePanel();
+  closeMap();
+  closeVerbMenu();
+  await showLocationTransition({
+    fromLabel: from,
+    fromHub: at?.hall || '',
+    toLabel: homeRoomLabel(homeState.room),
+    pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior' },
+    toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
+    load: () => renderHomeScene(homeState.room),
+  });
+  pushActivity(`Teleported home from ${from}.`);
+  toast('Welcome home. Your mailbox is waiting.', 3000);
+  savePlayerState();
+  return result;
+}
+
+/** #865: back into your apartment from home (its way back), where you stood; its door leads to its hall again. */
+async function backToApartmentTrip() {
+  const res = backIntoApartment(homeState);
+  if (!res.ok) return false;
+  features.query('returnToApartment', res.apartment, engine);
+  savePlayerState();
+  closeHomePanel();
+  closeMailboxPanel();
+  const at = Number.isFinite(res.x) ? { spawnX: res.x, arrive: 'exact' } : {};
+  await showLocationTransition({
+    fromLabel: currentStreet?.label || '',
+    fromHub: currentStreet?.hubName || '',
+    toLabel: res.apartment.label,
+    toHub: res.apartment.hall,
+    pol: { type: 'interior', door: res.apartment.label },
+    load: () => renderHomeScene('interior', at),
+  });
+  pushActivity(`You went back to ${res.apartment.label}.`);
+  savePlayerState();
+  return true;
+}
+
+/**
  * Ticket 57: where Teleport home remembers you came from. In a feature scene (another player's
  * home, a quest room) that is the street the scene leads back to, since the scene itself can't be
  * entered again from Return to Ur; a scene that leads home keeps the home's own way back.
@@ -28617,6 +28729,9 @@ function homeTripSource() {
 
 async function switchHomeRoom(room) {
   if (!homeIsInstanced()) return false;
+  // #865: from your apartment the house and the home street are a trip home (its Go outside led to
+  // the home street and left the apartment's way back behind).
+  if (homePlaceHere() === 'apartment') return (await teleportHomeFromApartment({ room }))?.ok === true;
   const result = room === 'interior'
     ? enterHomeInterior(homeState)
     : leaveHomeInterior(homeState);
@@ -28642,6 +28757,8 @@ function homeReturnDestination(back = homeState.returnLocation) {
   // G1319: the tutorial's island stage leads the way out back to Gentle Island (newxp-feature homeReturnTo).
   const held = features.query('homeReturnTo', back, engine);
   if (held?.tsid) back = held;
+  // #865: back into your apartment: named for it, on its hall's street (the Map's spot and routes).
+  if (back?.apartment) return { ...back, tsid: back.apartment.street, label: back.apartment.label, hubName: back.apartment.hall || back.hubName || '' };
   const tsid = back?.tsid || STREET_INDEX.default;
   const meta = STREET_INDEX.streets?.[tsid];
   return {
@@ -28675,6 +28792,8 @@ async function returnFromHome() {
 }
 
 async function returnFromHomeTrip() {
+  // #865: home's way back is your apartment (you teleported home from it): back into it.
+  if (homePlaceHere() !== 'apartment' && apartmentReturn(homeState)) return backToApartmentTrip();
   // Out of your apartment by its door (homes-feature): back into its hall, no "Back in Ur".
   const apartment = currentStreetTsid === HOME_APARTMENT_TSID ? currentStreet?.label || '' : '';
   const result = endHomeVisit(homeState);
@@ -29277,7 +29396,7 @@ async function travelTo(toTsid, meta = {}) {
     return { ok: false, reason: 'feature_gate' };
   }
   if (homeIsInstanced()) {
-    toast('Use the signpost by your house, or Back to world on X, to leave home.');
+    toast(homeLeaveHint());
     return { ok: false, reason: 'home_instance' };
   }
   if (greedyStreetIsInstanced()) {
@@ -29349,7 +29468,7 @@ async function travelTo(toTsid, meta = {}) {
 /** Where an ordinary signpost cannot be used: says why and returns true (T and the arm keys). */
 function signpostTravelRefused() {
   if (homeIsInstanced()) {
-    toast('Use the signpost by your house, or Back to world on X, to leave home.');
+    toast(homeLeaveHint());
     return true;
   }
   if (greedyStreetIsInstanced()) {
@@ -30022,11 +30141,17 @@ function renderHomeMapCallout(panel) {
   // G1115: at home the card is the way back, on show above the map (not folded into the Shortcuts,
   // js/map-extras.js), and its button is the Home panel's own Return to Ur (returnFromHome). M opened
   // the Home panel at home before #584 made it open the Map.
-  const atHome = homeState.owned && homeIsInstanced();
+  // #865 (R34): homePlaceHere's answer; in your apartment you are not at home: Teleport home goes there.
+  const place = homePlaceHere();
+  const atHome = homeState.owned && atHomeProper(place);
+  const inApartment = homeState.owned && place === 'apartment';
   if (atHome) {
     box.classList.add('map-home-return');
     title.textContent = 'You are at home';
     detail.textContent = `Return to Ur takes you back to ${homeReturnDestination().label}.`;
+  } else if (inApartment) {
+    title.textContent = 'You are in your apartment';
+    detail.textContent = 'Teleport home, or leave by its door.';
   } else if (homeState.owned) {
     const style = HOME_STYLES[homeState.style] || HOME_STYLES.meadow;
     title.textContent = `Your ${style.label} home`;
@@ -30070,8 +30195,9 @@ function renderHomeMapCallout(panel) {
   }
   // Ours (apartment-shortcut, Austin 2026-11-30): after House, your apartment's floor at its door, run by
   // features/quarter-feature.js under Teleport home's rules; at home too (beside Return to Ur).
+  // Not in the apartment itself: the place you are in is no trip (#865).
   const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
-  if (apartment) actions.append(mapApartmentButton(apartment));
+  if (apartment && !inApartment) actions.append(mapApartmentButton(apartment));
   box.append(copy, actions);
   const card = panel.querySelector('.map-card');
   const mapCanvas = panel.querySelector('.map-canvas');
@@ -30105,7 +30231,7 @@ function homeShortcutsChangedNow() {
   if (!actions) return;
   actions.querySelector('[data-map-home-apartment]')?.remove();
   const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
-  if (apartment) actions.append(mapApartmentButton(apartment));
+  if (apartment && homePlaceHere() !== 'apartment') actions.append(mapApartmentButton(apartment));
 }
 
 /**
@@ -37052,6 +37178,9 @@ async function main() {
         : homeDemo === 'cultivate' ? 'street' : homeState.room || 'street';
       await renderHomeScene(homeState.room, { spawnX: homeState.room === 'interior' ? 1030 : 250 });
     }
+    // QA #865: &homewindow=1 opens the Home window once the world is up (with &homedemo=interior&homeapt=1:
+    // in your apartment, a house and an apartment yours).
+    if (bootParams.get('homewindow') === '1' && homeState.owned) setTimeout(() => openHomePanel(), 1500);
     if (streetDemoTsid && app?.canvas) app.canvas.dataset.streetDemo = streetDemoTsid;
     if (stootDemoTsid) {
       inv[GAMESHOW_TICKET_ID] = Math.max(1, inv[GAMESHOW_TICKET_ID] || 0);

@@ -17,8 +17,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { getVerbsFor } from '../public/content.js?v=0e7919fb';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=4c2b0df2';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=b641e20f';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=391cb409';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=12733847';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=c213d42d';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -96,7 +96,7 @@ describe('one signpost at home: its top arm says Back to Ur', () => {
     // The remembered street, else your arrival street, as returnFromHome goes (game.js).
     const game = read('game.js');
     // G1319: the tutorial's island stage may lead it back to Gentle Island first (homeReturnTo).
-    assert.match(game, /function homeReturnDestination\(back = homeState\.returnLocation\) \{\n(?:\s+\/\/[^\n]*\n|\s+const held = [^\n]*\n|\s+if \(held[^\n]*\n)*\s+const tsid = back\?\.tsid \|\| STREET_INDEX\.default;/);
+    assert.match(game, /function homeReturnDestination\(back = homeState\.returnLocation\) \{\n(?:\s+\/\/[^\n]*\n|\s+const held = [^\n]*\n|\s+if \(held[^\n]*\n|\s+if \(back\?\.apartment\)[^\n]*\n)*\s+const tsid = back\?\.tsid \|\| STREET_INDEX\.default;/);
     assert.match(game, /const destination = homeReturnDestination\(result\.returnLocation\);/);
   });
 

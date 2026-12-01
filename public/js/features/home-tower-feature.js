@@ -1610,6 +1610,11 @@ export const homeTowerFeature = {
     return tower;
   },
 
+  /** #865 (game.js homePlaceHere): true on a floor of your Tower. */
+  towerFloorHere() {
+    return currentFloor() != null;
+  },
+
   restore(slice, engine) {
     tower = normalizeTowerState(slice || {});
     // butler_hint_counters visited_my_tower, saved with the Tower (QA: &towervisits=N).

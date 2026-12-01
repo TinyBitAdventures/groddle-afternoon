@@ -29,7 +29,7 @@ import { createMineRock, mineRock, MINING_COSTS } from '../public/js/mining.js?v
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=039e915e';
 import { harvestWoodTree } from '../public/js/woodcutting.js?v=2464aa0f';
 import { createGarden, plantPlot, waterPlot } from '../public/js/garden.js?v=92a309f8';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=06fdcf1e';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=aec1fcda';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=dac18e0f';
 import { layoutPack, unitPlaces, unitRankAt } from '../public/js/pack-slots.js?v=242f5118';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=7c1955bd';

@@ -91,13 +91,28 @@ function cleanText(value, fallback = '') {
 function normalizeReturn(seed = {}) {
   const tsid = cleanTsid(seed?.tsid);
   if (!tsid || tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID) return null;
-  return {
+  const row = {
     tsid,
     label: cleanText(seed?.label, tsid),
     hubName: cleanText(seed?.hubName),
     x: Number.isFinite(Number(seed?.x)) ? Number(seed.x) : null,
     y: Number.isFinite(Number(seed?.y)) ? Number(seed.y) : null,
   };
+  if (tsid !== HOME_APARTMENT_TSID) return row;
+  // #865: a trip home from your apartment leads back into it (apartmentReturn); without the
+  // apartment it names, or the hall at its door, it leads nowhere and is dropped.
+  const apartment = normalizeApartmentSpot(seed?.apartment);
+  const hall = seed?.hall && cleanTsid(seed.hall.tsid) !== HOME_APARTMENT_TSID ? normalizeReturn(seed.hall) : null;
+  return apartment && hall ? { ...row, apartment, hall } : null;
+}
+
+/** Where an apartment is ({ street, lot, label, hall }, as js/apartment.js normalizeApartmentAt keeps it), or null. */
+function normalizeApartmentSpot(row) {
+  if (!row || typeof row !== 'object') return null;
+  const street = typeof row.street === 'string' && /^[A-Z0-9]{1,24}$/.test(row.street) ? row.street : '';
+  const lot = Math.floor(Number(row.lot));
+  if (!street || !Number.isInteger(lot) || lot <= 0 || lot > 99999) return null;
+  return { street, lot, label: cleanText(row.label, String(lot)), hall: cleanText(row.hall) };
 }
 
 /**
@@ -205,6 +220,89 @@ export function setHomeHouse(state, house) {
   if (!home.owned) return { ok: false, reason: 'not_owned' };
   state.house = normalizeHouse(house, home.style);
   return { ok: true, house: state.house };
+}
+
+/**
+ * #865, root R34 (Austin 2026-12-01): the one answer to "which of my places am I in", read by the
+ * Home window, the Map's home card, the Home button's tip, the slash commands and the travel
+ * refusals. 'street' (your home street), 'house' (inside your house), 'tower' (a floor of your
+ * Tower), 'apartment' (your apartment), or null (out in the world, a Quarter lot included: a lot is
+ * your house's place on a real street, and its door takes you home). Your apartment is a place of
+ * its own, a travel home, not your home: your home is the house on its street.
+ * `tsid` the street you are on, `towerFloor` true on a Tower floor.
+ */
+export function homePlaceOf(state, { tsid = '', towerFloor = false } = {}) {
+  if (state?.owned !== true || state.inHome !== true) return null;
+  if (tsid === HOME_APARTMENT_TSID) return 'apartment';
+  if (tsid === HOME_STREET_TSID) return 'street';
+  if (tsid === HOME_INTERIOR_TSID) return towerFloor ? 'tower' : 'house';
+  return null;
+}
+
+/** True in your home proper (its street, the house, a Tower floor): not your apartment. */
+export function atHomeProper(place) {
+  return place === 'street' || place === 'house' || place === 'tower';
+}
+
+/** #865: the words for each place (the Home window, the Map card, the Home button, refusals). */
+export const HOME_PLACE_TEXT = Object.freeze({
+  street: 'You are on your home street.',
+  house: 'You are inside your house.',
+  tower: 'You are in your Tower.',
+  apartment: 'You are in your apartment.',
+  away: 'Your home is one thought away.',
+  here: 'You are here',
+  /** Map travel and signposts, by where you are. */
+  leaveHome: 'Use the signpost by your house, or Back to world on X, to leave home.',
+  leaveApartment: 'Use the door to leave your apartment, or teleport home.',
+  noApartment: "You don't have an apartment!",
+});
+
+/**
+ * #865 (Austin 2026-12-01): home from your apartment, as Glitch went /home from any place that was
+ * not your own home and kept it as the way back (players/inc_houses.js houses_record_leave
+ * 1092-1097; /leave came back to it). The stay goes on (`inHome`), now at home in `room`, and its
+ * way back is the apartment (`at`: { street, lot, label, hall }, you at x, y), which keeps the hall
+ * at its door (the apartment's own way back) for when you go back in.
+ */
+export function homeFromApartment(state, { room = 'street', at = null, x = null, y = null } = {}) {
+  const home = normalizeHomeState(state);
+  if (!home.owned) return { ok: false, reason: 'not_owned' };
+  if (!home.inHome) return { ok: false, reason: 'not_home' };
+  const apartment = normalizeApartmentSpot(at);
+  if (!apartment || !home.returnLocation) return { ok: false, reason: 'not_apartment' };
+  const back = normalizeReturn({ tsid: HOME_APARTMENT_TSID, label: apartment.label, hubName: apartment.hall, x, y, apartment, hall: home.returnLocation });
+  if (!back) return { ok: false, reason: 'not_apartment' };
+  Object.assign(state, home, {
+    room: room === 'interior' ? 'interior' : 'street',
+    visits: home.visits + 1,
+    returnLocation: back,
+  });
+  return {
+    ok: true,
+    tsid: state.room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID,
+    label: state.room === 'interior' ? 'Your House' : 'Your Home Street',
+    hubName: 'Homes',
+    apartment,
+  };
+}
+
+/**
+ * #865: the way back into your apartment (homeFromApartment's), or null when home's way back is a
+ * street: { apartment, x, y, hall }. backIntoApartment takes it.
+ */
+export function apartmentReturn(state) {
+  const back = normalizeReturn(state?.returnLocation);
+  return back?.apartment ? { apartment: back.apartment, x: back.x, y: back.y, hall: back.hall } : null;
+}
+
+/** #865: back into your apartment: the stay goes on there, its way back the hall at its door again. */
+export function backIntoApartment(state) {
+  const home = normalizeHomeState(state);
+  const back = apartmentReturn(home);
+  if (!home.owned || !home.inHome || !back) return { ok: false, reason: 'no_apartment' };
+  Object.assign(state, home, { room: 'interior', returnLocation: back.hall });
+  return { ok: true, tsid: HOME_APARTMENT_TSID, ...back };
 }
 
 /** Ticket 67: your home street or your house (any floor of it), or your apartment (js/apartment.js). */

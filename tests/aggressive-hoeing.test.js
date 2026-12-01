@@ -13,7 +13,7 @@ import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=0a4a06a
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=e147c237';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { getVerbsFor, runVerb } from '../public/content.js?v=0e7919fb';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=06fdcf1e';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=aec1fcda';
 import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=2d2e20e7';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');

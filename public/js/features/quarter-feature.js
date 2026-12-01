@@ -54,14 +54,14 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=b641e20f';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=12733847';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4c2b0df2';
 import { homeStreetLayout } from '../home-cultivation.js?v=efb9e772';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=5b43312e';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=4a6309d6';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=34304e93';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';
 import {
   LOT_LOOK_PLAIN,
@@ -1023,7 +1023,17 @@ function myApartment(engine) {
   const block = h.lot ? blockOf(h.street) : null;
   if (!block || !isApartmentStreet(block.tsid) || !blockLots(block).includes(h.lot)) return null;
   const label = lotName(h.lot, block.tsid);
-  return { street: block.tsid, lot: h.lot, label, tip: APARTMENT_SHORTCUT_TEXT.tip(label) };
+  // #865: the tower it is in (js/tower-floors.js TOWERS id and name), for the Home window's picture of it.
+  const q = quarterOfStreet(block.tsid);
+  return { street: block.tsid, lot: h.lot, label, tip: APARTMENT_SHORTCUT_TEXT.tip(label), tower: q?.tower || '', towerLabel: q?.name || '' };
+}
+
+/**
+ * QA (solo) #865: &homeapt=1 (homes-feature: inside 240 Gregarious Towers) holds that apartment too, so
+ * the Home window and the Map show it as yours (its picture, its shortcut). A fresh game (init) or a save (restore).
+ */
+function holdQaApartment(engine) {
+  if (!multiplayer(engine) && engine?.param?.('homeapt') && !slice.apartment.lot) slice = { ...slice, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, paid: 0 } };
 }
 
 /** The button, once you have a home street (as Teleport home) and hold an apartment: away or at home. */
@@ -1182,6 +1192,11 @@ export const quarterFeature = {
     slice = multiplayer(engine) ? normalizeQuarterSlice(null) : normalizeQuarterSlice(saved);
     soloLook = normalizeLotLook(multiplayer(engine) || !slice.lot.lot ? null : saved);
     soloAptLook = normalizeLotLook(multiplayer(engine) || !slice.apartment.lot ? null : { showName: saved?.apartment?.showName });
+    holdQaApartment(engine);
+  },
+
+  init(engine) {
+    holdQaApartment(engine);
   },
 
   onStreetEnter(street, engine) {

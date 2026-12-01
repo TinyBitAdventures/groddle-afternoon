@@ -9758,6 +9758,86 @@ header.top-bar + .sub { display: none; }
   justify-content: flex-start;
 }
 
+/* #865 (Austin 2026-12-01): your places, each a picture of it (your house, your apartment's tower) to tap and go. */
+.home-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sp-6);
+  margin-top: var(--sp-9);
+}
+
+.home-place {
+  display: grid;
+  grid-template-rows: 64px auto auto;
+  justify-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--sp-6) var(--sp-5);
+  border: 2px solid var(--c-gold-83);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-bright);
+  color: var(--c-mauve-39);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+button.home-place:hover,
+button.home-place:focus-visible {
+  border-color: var(--home-accent, var(--c-lime-68b));
+}
+
+.home-place.is-here {
+  border-style: dashed;
+  cursor: default;
+}
+
+.home-place-pic .hp-thumb {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 64px;
+  overflow: hidden;
+}
+
+.home-place-pic .hp-thumb > i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: block;
+}
+
+.home-place-pic .hp-thumb img {
+  position: absolute;
+  max-width: none;
+}
+
+.home-place-words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-place-words strong,
+.home-place-words small {
+  overflow-wrap: anywhere;
+}
+
+.home-place-words small {
+  color: var(--c-mauve-53);
+  font-size: var(--fs-sm);
+}
+
+.home-place-go {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.home-place.is-here .home-place-go {
+  color: var(--c-mauve-53);
+}
+
 .home-owned-meta {
   margin-left: auto;
   color: var(--c-mauve-53);
@@ -14517,7 +14597,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   border-radius: var(--radius-xs);
 }
 /* The buttons inside: the shell's pills (primary in the accent, the rest raised). */
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style) {
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14534,9 +14614,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   font-weight: var(--fw-heavy);
   cursor: pointer;
 }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):hover:not(:disabled) { background: var(--surface-hover); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):hover:not(:disabled) { background: var(--accent-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled) { background: var(--surface-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled) { background: var(--accent-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:disabled { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
 /* Home: the owned card and the ticket machine. */
@@ -14547,6 +14627,14 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #home-panel .home-owned-hero p { color: var(--text-muted); font-size: var(--fs-m); line-height: var(--lh-body); }
 [data-ui="modern"] #home-panel :is(.home-owned-actions, .home-purchase-bar, .home-ticket) { flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-raised); }
 [data-ui="modern"] #home-panel .home-owned-meta { color: var(--text-muted); font-size: var(--fs-s); }
+/* #865: the places list: cards on the sheet, the place you are in outlined in the accent. */
+[data-ui="modern"] #home-panel .home-places { gap: var(--space-2); margin-top: var(--space-4); }
+[data-ui="modern"] #home-panel .home-place { padding: var(--space-3) var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); color: var(--text); }
+[data-ui="modern"] #home-panel button.home-place:hover { background: var(--surface-hover); border-color: var(--accent); }
+[data-ui="modern"] #home-panel .home-place.is-here { border: 2px solid var(--accent); background: var(--accent-soft); }
+[data-ui="modern"] #home-panel .home-place-words small { color: var(--text-muted); font-size: var(--fs-s); }
+[data-ui="modern"] #home-panel .home-place-go { color: var(--accent); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #home-panel .home-place.is-here .home-place-go { color: var(--text-muted); }
 [data-ui="modern"] #home-panel :is(.home-ticket-copy span, .home-purchase-copy span, .home-intro) { color: var(--text-muted); font-size: var(--fs-s); }
 /* The Selection Machine's choices (Austin 2026-11-11): option rows, never the shell's pills above
    (they made three clipped circles): the style's swatch, then "Pick <Style> Style" over its line. */

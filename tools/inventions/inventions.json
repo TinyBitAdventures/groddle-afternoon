@@ -6739,6 +6739,32 @@
    ]
   },
   {
+   "id": "home-places-and-apartment-command",
+   "title": "The Home window lists your places as pictures (your house, your apartment's tower), each a click to go there, and /apartment goes to your apartment's door",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "renderHomePanel, homePlaceHere, teleportHomeFromApartment, backToApartmentTrip"
+    },
+    {
+     "file": "public/js/apartment-tower-look.js",
+     "symbol": "APARTMENT_TOWER_LOOKS, towerThumb"
+    },
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "REMAKE_COMMANDS, slashPlan"
+    }
+   ],
+   "why": "Glitch's home window had no list of places and its chat had no /apartment (main.js doChatCommand: /home, /house, /tower, /leave). Ours: the Home window shows each place you own as a picture drawn from Tiny Speck's own art (your house as it stands on your home street, houseThumb; the apartment tower from the decos its street stands it with), each a click to go there by Teleport home's or the apartment shortcut's rules, the one you are in marked. /apartment runs the apartment shortcut. Going home from the apartment and back again is Glitch's (players/inc_houses.js houses_record_leave 1092-1097).",
+   "ruling": "Austin 2026-12-01 (#865): the apartment is its own place, a travel home; \"Maybe we add a separate /apartment command\"; the Home window as a visual outline of the tower their apartment is in and of their house, each with a click to teleport",
+   "compare": "made",
+   "rows": [
+    "G144"
+   ]
+  },
+  {
    "id": "whos-here-online-link",
    "title": "Who's here's online count line, a link to the website's chat (\"8 other players online. See who\")",
    "kind": "UI",

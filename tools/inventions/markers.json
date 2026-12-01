@@ -59,7 +59,7 @@
     "ours: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: // Only ours (important): Pixi's own inline size stays, under": "not-an-invention",
     "ours: // Ours (apartment-shortcut, Austin 2026-11-30): after": "apartment-shortcut",
-    "ours: // Ours (apartment-shortcut, Austin 2026-11-30): beside": "apartment-shortcut",
+    "ours: // Ours (apartment-shortcut, Austin 2026-11-30;": "home-places-and-apartment-command",
     "ours: // menu of ours ([data-ctx]) or a plain HUD button; text fields,": "right-click-menus",
     "ours: 117-119); fixed by the player's id (ours), yours violet (Classic: Glitch's": "name-colours-per-player",
     "ours: Q+V render switch, 1916-1921), so this one is ours.": "ours-game-js-walkinput",
@@ -1585,8 +1585,11 @@
     "ours: * DAY/NIGHT SKIES (#749, ours): an outdoor street's own sky follows Ur's": "day-night-skies"
   },
   "public/js/slash-commands.js": {
+    "glitch-had-none: inventions home-places-and-apartment-command). Glitch had none: /home went home from": "home-places-and-apartment-command",
+    "invented: under Teleport home's rules; inventions home-places-and-apartment-command). Glitch had": "home-places-and-apartment-command",
     "no-source: /stuck's words (the remake's own, no source line).": "stuck-command",
     "ours: * #827, ours: a Party Space, a race, Crowns, Mayhem and the": "home827-own-way-out",
+    "ours: /** #865, ours (home-places-and-apartment-command; noTower's": "home-places-and-apartment-command",
     "ours: and location.js lines, verbatim (ownWayOut is ours, #827).": "home827-own-way-out",
     "ours: doChatCommand 1842-1934 has neither): both are ours.": "stuck-command",
     "remake-own: * /stuck is the remake's own (Austin 2026-11-01; the source had no": "stuck-command",

@@ -13,6 +13,8 @@
  * - /home, /house, /leave: the Home panel's travel (engine.homeTravel); /house
  *   lands inside the house, /home on the home street; at home they move between
  *   the house and the street. Without a home the Home panel opens.
+ * - #865: in your apartment /home and /house go home (the apartment their way back, game.js
+ *   teleportHomeFromApartment); /apartment goes to your apartment's door (the apartment shortcut).
  * - /tower: the Tower's ground floor at its teleport point (towerApi.goToFloor
  *   via 'door'); "You don't have a tower!" until it is built.
  * - #722 (ours): the Map's home card has House and Tower buttons (MAP_HOME_SHORTCUTS),
@@ -66,15 +68,15 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=9dfee3a4';
+import { butlerApi } from './butler-feature.js?v=5d866d12';
 import { hellFeature } from './hell-feature.js?v=6c417b8b';
 import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
-import { towerApi } from './home-tower-feature.js?v=c0b56a98';
+import { towerApi } from './home-tower-feature.js?v=e76c0c2f';
 import { platformYAt, platformsScreen } from '../street-model.js?v=a9a05f9d';
-import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=b506f1e8';
+import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=f6c7864b';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=4e6ec98c';
-import { readVisitScene } from '../neighbours-mp.js?v=23d3329b';
+import { readVisitScene } from '../neighbours-mp.js?v=21067126';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
@@ -130,6 +132,8 @@ export function slashContext(engine) {
     home,
     towerBuilt: tower.built === true,
     onTowerFloor: home.inHome === true && home.room === 'interior' && towerApi.currentFloor?.() != null,
+    // #865: /apartment's (features/quarter-feature.js apartmentShortcut: the apartment you hold).
+    apartment: engine.query?.('apartmentShortcut', engine) != null,
     dead: hellFeature.isDead?.() === true,
     busy: engine.acting?.() === true,
     instance: engine.transientInstance?.() === true,
@@ -446,6 +450,10 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
   } else if (plan.travel) {
     last = `${plan.command}:travelling`;
     travel(engine, plan);
+  } else if (plan.apartment) {
+    // #865: the apartment shortcut's own trip (its checks, its words).
+    const went = engine.query?.('apartmentShortcutGo', engine);
+    last = `${plan.command}:${went === true ? 'travelling' : went === false ? 'refused' : 'none'}`;
   } else if (plan.butler) {
     last = `${plan.command}:butler`;
     const rest = String(text || '').trim().replace(/^\/butler\b\s*/i, '');

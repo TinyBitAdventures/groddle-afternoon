@@ -247,9 +247,9 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=91a20f77';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { fadeInNewNear } from '../poof-fade.js?v=cb8f2d0e';
-import { projectApi } from './street-jobs-feature.js?v=61a57eeb';
+import { projectApi } from './street-jobs-feature.js?v=7df45b37';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=c0b56a98';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e76c0c2f';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=907f854d';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
@@ -298,7 +298,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=343aed98';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=8a110721';
 import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
@@ -347,7 +347,7 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=79ad0b9a';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6cfee795';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=4a6309d6';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=34304e93';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -10973,6 +10973,28 @@ export const homesFeature = {
   /** #854 (features/balcony-jump-feature.js): the hall floor of the apartment you stand in (its tsid), else null. */
   apartmentHallHere() {
     return inApartment() && aptAt?.street ? aptAt.street : null;
+  },
+
+  /** #865 (game.js homeFromApartment): the apartment you stand in ({ street, lot, label, hall }), else null. */
+  apartmentHere() {
+    return inApartment() && aptAt ? { ...aptAt } : null;
+  },
+
+  /**
+   * #865: out of your apartment for your home (game.js homeFromApartment): the house's 'interior'
+   * is the house again. game.js keeps where the apartment is as home's way back (js/homes.js).
+   */
+  leaveApartmentForHome() {
+    aptAt = null;
+    aptLive = false;
+  },
+
+  /** #865: back into your apartment from home (game.js backToApartment): its 'interior' is the apartment again. */
+  returnToApartment(at) {
+    const spot = normalizeApartmentAt(at);
+    if (!spot) return false;
+    aptAt = spot;
+    return true;
   },
 
   /** features/quarter-feature.js: your apartment is no longer yours; its furniture comes home ({ pieces, items }). */

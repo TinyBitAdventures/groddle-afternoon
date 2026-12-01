@@ -34,7 +34,7 @@
  */
 
 /** The scene the game builds for your own apartment (game.js renderHomeScene; js/homes.js). */
-import { HOME_APARTMENT_TSID } from './homes.js?v=0c8200a4';
+import { HOME_APARTMENT_TSID } from './homes.js?v=5d7f1691';
 
 export const APARTMENT_TSID = HOME_APARTMENT_TSID;
 
