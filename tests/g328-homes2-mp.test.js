@@ -39,7 +39,7 @@ import {
   tendAct,
   tendCounters,
   tendedText,
-} from '../public/js/neighbours-mp.js?v=515a9f5b';
+} from '../public/js/neighbours-mp.js?v=83f9a115';
 import { createButlerState, giveGiftTo, newestVisit, nextHandover, normalizeButlerState, packagesAndMessagesForOwner, recordVisitor, setGift, visitorsReport } from '../public/js/butler.js?v=8aebae35';
 import { GARDEN_SPEEDUP, SEED_CATALOG as GARDEN_SEEDS, createGarden, tickGarden } from '../public/js/garden.js?v=b392a86e';
 import { butlerApi } from '../public/js/features/butler-feature.js?v=37892677';

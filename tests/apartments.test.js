@@ -294,7 +294,7 @@ describe('claiming an apartment (solo)', () => {
     const mine = target(engine, 240);
     assert.equal(mine.subtitle, 'Owned by Ur');
     // Your apartment's door: Enter first, then Sell (it was paid for), behind askSell's question.
-    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), ['Enter your apartment', 'Sell this apartment']);
+    assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), ['Enter your apartment', 'Sell this apartment', 'Hide my name on the door']);
     quarterFeature.runVerb(mine, 'quarter_apt_enter', engine);
     assert.deepEqual(engine.log.home, [['teleport-inside', { door: '240 Gregarious Towers' }]]);
     // A second door is refused: one apartment.

@@ -109,6 +109,11 @@
     "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
+  "public/js/apartment-name-plate.js": {
+    "invented: apartment doors (#854, Austin 2026-12-01; ours, inventions": "apartment-door-name-plate",
+    "ours: * picture), so the plaque is ours. It sits where the For Sale plaque hangs (an": "apartment-door-name-plate",
+    "ours: on apartment doors (#854, Austin 2026-12-01; ours, inventions": "apartment-door-name-plate"
+  },
   "public/js/apartment.js": {
     "guess: * as the render shows them) are guessed.": "apartment-interior",
     "guess: * to the room's floor at its door (guessed: the template's lines are": "apartment-interior",
@@ -177,6 +182,10 @@
     "invented: * - Pack tightly (the default, ours, inventions bag-packing-setting; Austin 2026-11-29 made it": "bag-packing-setting",
     "ours: * - Pack tightly (the default, ours, inventions bag-packing-setting; Austin": "bag-packing-setting",
     "ours: on another swaps with it (pack-slot-swap, ours).": "pack-slot-swap"
+  },
+  "public/js/balcony-jump.js": {
+    "invented: off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): on": "apartment-balcony-jump",
+    "ours: * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump): on": "apartment-balcony-jump"
   },
   "public/js/barnacle-walls.js": {
     "glitch-had-none: * Glitch never mirrored a barnacle (itemstacks are not": "barnacle-facing-out",
@@ -432,6 +441,10 @@
     "remake-own: * full pack still takes one (the remake's own: the source refused a full": "pack-full-bag-arrival",
     "remake-own: * moveStack, the remake's own: Austin 2026-11-28, pack-slot-swap). In a full": "pack-slot-swap"
   },
+  "public/js/features/balcony-jump-feature.js": {
+    "invented: off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "ours: * Jump off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump"
+  },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
   },
@@ -558,7 +571,8 @@
   },
   "public/js/features/index.js": {
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
-    "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower"
+    "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
+    "ours: of an apartment, onto its tower's street (ours).": "apartment-balcony-jump"
   },
   "public/js/features/interrogation-room-feature.js": {
     "ours: * past the booth; ours stops short of it (EDGE_ALPHA) so a visitor": "ours-interrogation-room"
@@ -657,8 +671,10 @@
     "invented: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's street": "quarter-lot-name-sign",
     "invented: * Our reading (inventions: quarter-house-lines): the quarter templates are": "quarter-house-lines",
     "invented: * Ours (Austin 2026-11-30, inventions apartment-shortcut): \"For apartment owners, can": "apartment-shortcut",
+    "invented: an owned apartment door's name plaque (ours, inventions apartment-door-name-plate): a small": "apartment-door-name-plate",
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): an arm": "home-quarter-arm",
     "ours: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's": "quarter-lot-name-sign",
+    "ours: * #854: an owned apartment door's name plaque (ours, inventions apartment-door-name-plate): a small": "apartment-door-name-plate",
     "ours: * Ours (Austin 2026-11-30, inventions": "apartment-shortcut",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature), and the apartment": "home-quarter-arm",

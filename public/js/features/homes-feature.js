@@ -346,7 +346,8 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=fc2bd006';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6c8bbcfa';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=1ed9109b';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentDecorSeed, apartmentFloorLines, normalizeApartmentAt, skyBands } from '../apartment.js?v=268b79cf';
+import { BALCONY_JUMP_FEATURE_ID, BALCONY_JUMP_TEXT, BALCONY_RAILING_CLASS } from '../balcony-jump.js?v=8cef5cec';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -9361,9 +9362,12 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           });
           const exit = apartmentDoorSprite(eng);
           eng.entityLayer.addChild(exit);
+          // #854: the balcony's railing, a visitor may jump off too (neighbours-mp-feature registers it).
+          const railing = apartmentRailingSprite(eng);
+          eng.entityLayer.addChild(railing);
           // The balcony as the owner keeps it: its gardens tended by the owner or the apartment's key (neighbours-mp mayTendBalcony).
           const gardens = drawVisitorYard(eng, v.aptBalcony, BALCONY_BED.groundY, 0, { drawn: opts.drawn });
-          return { exit, gardens, pieces, roomX: A.x0 };
+          return { exit, railing, gardens, pieces, roomX: A.x0 };
         },
       };
     });
@@ -9772,6 +9776,36 @@ function apartmentDoorSprite(engine) {
 }
 
 /**
+ * The balcony's railing (js/apartment.js APARTMENT.railing; #854): an unseen hit area over the art's
+ * log railing, the target of Jump off the balcony (features/balcony-jump-feature.js), for the owner
+ * and a visitor alike.
+ */
+export function apartmentRailingSprite(engine) {
+  const R = APARTMENT.railing;
+  const box = new engine.PIXI.Container();
+  box.x = R.x;
+  box.y = R.y;
+  box.zIndex = 1;
+  box._worldHitW = R.w;
+  box._worldHitH = R.h;
+  box.label = 'apartment-railing';
+  box.eventMode = 'none';
+  return box;
+}
+
+/** The railing's target (BALCONY_RAILING_CLASS), run by the balcony jump feature. */
+export function registerApartmentRailing(engine, sprite, state = {}) {
+  return engine.register({
+    classId: BALCONY_RAILING_CLASS,
+    featureId: BALCONY_JUMP_FEATURE_ID,
+    label: BALCONY_JUMP_TEXT.railing,
+    subtitle: BALCONY_JUMP_TEXT.railingTip,
+    sprite,
+    state,
+  });
+}
+
+/**
  * Your apartment (js/apartment.js): the room behind your apartment door, its furniture yours (the
  * house's storage), Decorate as in a house room (its furniture, not its swatches: the art paints its
  * walls and floor), no back yard; Cultivate on the balcony's bed (BALCONY_BED: its two spots, no
@@ -9809,8 +9843,12 @@ function apartmentScene(engine) {
         sprite: door,
         state: { room: 'apartment' },
       });
+      // #854: the balcony's railing, to jump off (features/balcony-jump-feature.js).
+      const railing = apartmentRailingSprite(engine);
+      engine.entityLayer.addChild(railing);
+      const rail = registerApartmentRailing(engine, railing, { room: 'apartment', hall: aptAt?.street || '' });
       rockTarget = null;
-      return { door: target };
+      return { door: target, railing: rail };
     },
     enter() {
       const layers = addFurnitureLayers(engine, A.x0);
@@ -10757,6 +10795,11 @@ export const homesFeature = {
   /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers"), else null. */
   homeRoomLabel(room) {
     return room === 'interior' && aptAt ? aptAt.label || APARTMENT_ROOM_TEXT.fallbackLabel : null;
+  },
+
+  /** #854 (features/balcony-jump-feature.js): the hall floor of the apartment you stand in (its tsid), else null. */
+  apartmentHallHere() {
+    return inApartment() && aptAt?.street ? aptAt.street : null;
   },
 
   /** features/quarter-feature.js: your apartment is no longer yours; its furniture comes home ({ pieces, items }). */

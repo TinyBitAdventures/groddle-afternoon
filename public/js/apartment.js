@@ -73,6 +73,12 @@ export const APARTMENT = Object.freeze({
   door: Object.freeze({ sprite: 'door_asset_apartment_room_interior', x: 1590, y: 655, w: 86, h: 257 }),
   /** Where you stand coming in: beside that door. */
   arriveX: 1520,
+  /**
+   * The balcony's log railing on its stone wall (the art's x 10 to 505, its top bar 471 down to the
+   * wall's top 580): the target of Jump off the balcony (#854, js/balcony-jump.js). x its middle,
+   * y its foot, as a deco's.
+   */
+  railing: Object.freeze({ x: 258, y: 580, w: 496, h: 110 }),
   /** Behind the balcony: the 2011 render's sky, a far mountain and the pines (guessed pieces). */
   sky: Object.freeze({ top: 0xa9d8f0, bottom: 0xd8eef6, x0: -700, x1: 700, y0: -500, y1: 700 }),
   // Their feet stand behind the balcony's wall (its top about y 515), so no flat foot shows over it.

@@ -33,7 +33,7 @@ import {
   receivedLine,
   sharedHomeStreet,
   visitSceneTsid,
-} from '../public/js/neighbours-mp.js?v=515a9f5b';
+} from '../public/js/neighbours-mp.js?v=83f9a115';
 import { createMinnAccount } from '../public/js/minn-account.js?v=226d259c';
 import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=fc0d1438';
 import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=632ee085';

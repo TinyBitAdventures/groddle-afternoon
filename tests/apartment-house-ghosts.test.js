@@ -45,7 +45,7 @@ globalThis.fetch = async (url) => {
 };
 
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=74641678');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=268b79cf');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=0c8200a4');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=fc0d1438');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=09b4a2c5');
@@ -194,9 +194,9 @@ for (const mode of ['solo', 'multiplayer']) {
       assert.equal(r.scene.apartment, true);
     });
 
-    it('nothing of the house is there to tap in the new apartment: only its door and its balcony\'s garden', () => {
+    it('nothing of the house is there to tap in the new apartment: only its door, its balcony\'s railing (#854) and garden', () => {
       const kinds = r.inApartment.map((c) => c.classId).sort();
-      assert.deepEqual(kinds, ['apartment_door', 'garden_new'], JSON.stringify(r.inApartment));
+      assert.deepEqual(kinds, ['apartment_door', 'apartment_railing', 'garden_new'], JSON.stringify(r.inApartment));
       for (const c of r.inApartment) assert.notEqual(c.featureId, 'home-street-mp', `a house thing in the apartment: ${c.label}`);
     });
 

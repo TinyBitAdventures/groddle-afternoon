@@ -38,7 +38,7 @@ globalThis.Image ??= class { set src(_) {} };
 
 const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=fc0d1438');
 const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=525f762d');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=515a9f5b');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=83f9a115');
 const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=64429710');
 const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=66621d86');
 

@@ -8756,6 +8756,61 @@
    "ruling": "Austin 2026-12-01 (Storyland report): Enter should progress the dialogs; the lane brief asked for Space too where it does not clash with jumping or chat",
    "noCompare": "A key on a dialog's button; there is no picture to show beside Glitch's.",
    "rows": []
+  },
+  {
+   "id": "apartment-door-name-plate",
+   "title": "A name plaque on each owned apartment door in the tower halls, its owner's name unless they hide it",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apartment-name-plate.js",
+     "symbol": "NAME_PLATE, apartmentPlateWords, apartmentPlateBox, APARTMENT_PLATE_TEXT, apartmentPlateVerb"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "apartmentView, namePlate, setLotLook (an apartment's showName), soloAptLook, aptSignOk"
+    }
+   ],
+   "why": "Glitch's apartment doors showed only their number on the upper panel (DoorView.as showNumber 233-235) and \"Owned by <name>\" on hover (doors.js doorTooltip); no name was painted on any door in the references. Kept Glitch's: both, and the For Sale plaque on an unowned door. Ours: an owned door carries a small dark plaque with a brass rim where the For Sale plaque hangs, under the number and clear of the hinges and handle, with the owner's name in the Quarter lot sign's words and lettering (#807: mailboxLine, cream with a dark outline), shrunk to fit a long name; the owner may hide it (Hide my name on the door), kept per apartment (the site's own show_name on the apartment's row, POST quarter/look with kind apartment; solo the quarter slice), separate from their Quarter lot's sign.",
+   "ruling": "Austin 2026-12-01 approved a player's idea (#854): name plates on apartment doors, like the Quarter houses' name sign, keeping the door number and Owned by on hover",
+   "noCompare": "Drawn in the game from a plain board shape and the world lettering; no new picture.",
+   "rows": [
+    "G144"
+   ]
+  },
+  {
+   "id": "apartment-balcony-jump",
+   "title": "Jump off the balcony: a verb on an apartment's railing drops you onto its tower's street",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/balcony-jump.js",
+     "symbol": "towerStreetExit, jumpLanding, BALCONY_JUMP, BALCONY_JUMP_TEXT, railingVerbs"
+    },
+    {
+     "file": "public/js/features/balcony-jump-feature.js",
+     "symbol": "jumpOffBalcony, balconyJumpFeature"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "apartmentRailingSprite, registerApartmentRailing, apartmentHallHere"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "registerTargets 'apartment' railing, goBack(to), apartmentHallHere, apartmentVisitLeave"
+    },
+    {
+     "file": "public/js/apartment.js",
+     "symbol": "APARTMENT.railing"
+    }
+   ],
+   "why": "Glitch's apartments had one way out, the door to the hall. Ours: the balcony's log railing (the apartment_room art's) offers Jump off the balcony to the owner and to a visitor let in; after the usual travel blocks (travelGate with via door, as a door out), a hop (JUMP), a whoosh (SIGNPOST_TRAVEL) and the street: the landing is the tower's own street at its lobby door's arrival point, found from the lobby's door out (the one leading to neither its basement nor a floor; Gregarious Grange 4513, 940 and Sabudana Drama 4000, 866 today), the avatar starting 160 px above it and falling onto the floor (FOX_BAIT_LAND, a happy face). A visitor's jump ends the visit there.",
+   "ruling": "Austin 2026-12-01 approved a player's idea (#854): jump off the balcony to land outside the tower, light and fun, visitors too, the usual travel blocks",
+   "rows": [
+    "G144"
+   ]
   }
  ]
 }

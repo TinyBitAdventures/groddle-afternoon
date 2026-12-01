@@ -47,7 +47,7 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=74641678');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=268b79cf');
 const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=21ea0c83');
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=259ad435');
 const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=8e1667fc');
@@ -295,7 +295,7 @@ describe('solo: through the apartment door, then home (the game\'s own features)
   });
 
   it('the door is theirs, held from before prices: Enter your apartment, then Give up (not Sell)', () => {
-    assert.deepEqual(r.doorVerbs, ['Enter your apartment', 'Give up this apartment']);
+    assert.deepEqual(r.doorVerbs, ['Enter your apartment', 'Give up this apartment', 'Hide my name on the door']);
   });
 
   it('the door leads into the apartment, a new and empty room: no house furniture copied into it', () => {
