@@ -2801,7 +2801,7 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4618,
+  "commits": 4619,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2868,11 +2868,6 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "Groddle Street Spirits glide back and forth and turn at each end, as in Glitch"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "Each region map lists its special places"
    }
   ]
  },

@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.87.0",
+      "date": "2026-12-01",
+      "lines": [
+        "One People window holds your buddies and groups, and Auctions has the same tidy look.",
+        "Groddle street spirits glide back and forth again and spin around at each end.",
+        "Play the Conch for another player and they hear Esquibeth's tune.",
+        "Region maps list their special places, and every street on the map has Get information.",
+        "An Apartment button takes you to your hallway, and X then H takes you straight home."
+      ]
+    },
+    {
       "version": "v0.86.0",
       "date": "2026-11-30",
       "lines": [
@@ -200,17 +211,6 @@
         "A dead connection is found in seconds and says \"Reconnecting...\".",
         "A Subway ticket plays the teleport chime, and stations play their region's music.",
         "A gem found while mining shows in the activity log."
-      ]
-    },
-    {
-      "version": "v0.69.0",
-      "date": "2026-11-24",
-      "lines": [
-        "Butterflies and Batterflies wander their whole street at random, and everyone sees them in the same place.",
-        "Your first shrine donation offers Respect for the Beginnings again.",
-        "Show the way never sends you through a locked door you have no key for.",
-        "Music and sounds pause while you are in another app or tab, and pick up where they left off.",
-        "Firebog street spirits' flames flicker and their vines sway."
       ]
     }
   ]
