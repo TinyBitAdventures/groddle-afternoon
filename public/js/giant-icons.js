@@ -504,6 +504,40 @@ export function placeIcon(state, inv, giant, tsid, x, y, { me = 0 } = {}) {
   return { ok: true, row, msg: `You placed an ${def.label}.` };
 }
 
+/** Where an Icon stack let down by Drop sits beside the next one when it is turned into placed Icons. */
+export const GROUND_ICON_GAP = 40;
+
+/**
+ * #867 (Austin 2026-12-01, "Turn them into placed Icons"): before v0.89.0 Drop let an Icon down as a
+ * plain ground stack (include/icon.js canDrop 14-16 never allowed that; Place was the only way down).
+ * Each such stack in the save's own ground rows of one place (js/world-items.js rows, changed in
+ * place) becomes placed Icons at that spot under `placeKey` (a street's tsid, or home:<place>), so
+ * they work where they lie and only their owner, the player whose save holds them, picks them up
+ * (canPickup 1-12). One Icon a placed row (stackmax 1; a pile at home sits side by side), each with a
+ * fresh 20 actions (the dropped stack kept no counter: syncPackIcons trimmed it on the drop). A bag
+ * holding an Icon stays a bag. Idempotent: a stack turned leaves the ground. Returns the rows made.
+ */
+export function placeGroundIcons(state, rows, placeKey) {
+  const made = [];
+  if (!Array.isArray(rows) || !placeKey) return made;
+  for (let i = 0; i < rows.length; ) {
+    const s = rows[i];
+    const giant = giantForIcon(s?.classTsid);
+    if (!giant || (Array.isArray(s.contents) && s.contents.length)) {
+      i += 1;
+      continue;
+    }
+    rows.splice(i, 1);
+    const n = Math.max(1, whole(s.count, 1000));
+    for (let k = 0; k < n; k += 1) {
+      const row = { id: `icon${state.nextId++}`, giant, x: Math.round((Number(s.x) || 0) + k * GROUND_ICON_GAP), y: Math.round(Number(s.y) || 0), actions: ICON_ACTIONS };
+      (state.placed[placeKey] ||= []).push(row);
+      made.push(row);
+    }
+  }
+  return made;
+}
+
 export function pickUpIcon(state, inv, tsid, id, { me = 0 } = {}) {
   const rows = state.placed[tsid] || [];
   const i = rows.findIndex((r) => r.id === id);

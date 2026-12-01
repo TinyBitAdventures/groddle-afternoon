@@ -86,6 +86,7 @@ import {
   isHomePlaceKey,
   legacyIconTalks,
   pickUpIcon,
+  placeGroundIcons,
   placeIcon,
   rollIconDay,
   shiftHomeIcons,
@@ -95,7 +96,8 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=c858adff';
+} from '../giant-icons.js?v=95100311';
+import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { playSheetOverlay } from '../overlay-art.js?v=91a20f77';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
@@ -104,13 +106,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=ff9563f3';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=4bf4b407';
 import { isHousePlace } from '../home-floors.js?v=1f6f067d';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=0c8200a4';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=2dd4c482';
-import { homesFeature } from './homes-feature.js?v=70386a16';
+import { homesFeature } from './homes-feature.js?v=621522b8';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
@@ -132,6 +134,9 @@ let offerCollisions = 0;
 /** #697: the home place whose Icons are drawn now (home:<place>, or visit:<owner>:<place>), or null. */
 let drawnHome = null;
 let homePollAt = 0;
+let groundPollAt = 0;
+/** Shared Icon stacks already asked for (claimSharedStack), by id: each is asked once a load. */
+let groundClaimed = new Set();
 
 const dayKey = () => getGameDayKey(Date.now());
 const owned = (engine) => engine.pc?.imaginationUpgrades || [];
@@ -557,9 +562,53 @@ function dropView(engine, v) {
 }
 
 /** #697: the home room's Icons drawn again (a new room, or a visit's list came). */
+/**
+ * #867 (Austin 2026-12-01): Icons let down by Drop before it was refused become placed Icons where
+ * they lie (giant-icons.js placeGroundIcons): the save's own stacks here, in your own home (any
+ * room) and, solo, on a street. Online a public street keeps them (Place is refused there, G945),
+ * and on your own home's shared floor an Icon stack you dropped is claimed into your save first
+ * (drops-mp-feature claimSharedStack, as Decoration Mode moves one onto a shelf: the server's pickup,
+ * your ledger); its own stack then turns on the next pass. Someone else's dropped Icon on your
+ * floor stays theirs (the server returns it after 7 days, drops.go). `draw`: spawn the new rows
+ * (false when the caller draws the place's rows itself). Returns how many Icons were placed.
+ */
+function settleGroundIcons(engine, { draw = true } = {}) {
+  if (engine.transientInstance?.()) return 0;
+  const home = homeShown(engine);
+  let key = '';
+  if (home?.own) key = home.key;
+  else if (!home && engine.mode !== 'multiplayer' && !engine.homeContext?.().inHome) key = engine.streetTsid;
+  if (!key) return 0;
+  const gk = groundKey(engine);
+  const rows = ownGroundState(engine) ? ownGroundRows(engine, gk) : [];
+  let made = [];
+  if (rows.some((r) => giantForIcon(r?.classTsid))) {
+    made = placeGroundIcons(state, rows, key);
+    pruneOwnGround(engine, gk);
+  }
+  if (made.length) {
+    if (draw && engine.PIXI && engine.entityLayer && (!isHomePlaceKey(key) || key === drawnHome)) for (const row of made) spawnIcon(engine, row, { key });
+    last = `settled ${made.length} at ${key}`;
+    engine.droppedItemsChanged?.();
+    engine.save?.();
+    publish(engine);
+  }
+  if (home?.own && engine.mode === 'multiplayer') {
+    const me = meId(engine);
+    for (const s of me ? groundStacks(engine, gk) : []) {
+      if (!s?.shared || !giantForIcon(s.classTsid) || Number(s.by?.id) !== me || groundClaimed.has(s.id)) continue;
+      const res = engine.query?.('claimSharedStack', s.id, { tsid: gk, x: s.x, y: s.y, on: null, into: null }, engine);
+      if (res?.ok) groundClaimed.add(s.id);
+    }
+  }
+  return made.length;
+}
+
 function redrawHome(engine, here) {
   for (const v of views.filter((x) => x.home)) dropView(engine, v);
   drawnHome = here?.key || null;
+  // #867: Icon stacks dropped in this room become placed Icons first (drawn with the rest below).
+  if (here?.own && settleGroundIcons(engine, { draw: false })) here = homeShown(engine) || here;
   // Coming home online: the uses made while you were away (HomeIcons).
   if (here?.own && online(engine) && net.synced !== here.key) {
     net.synced = here.key;
@@ -825,7 +874,11 @@ export const giantIconsFeature = {
     rollIconDay(state, dayKey());
     syncPackIcons(state, engine.inv);
     demoSetup(engine);
-    if (!engine.transientInstance?.()) for (const row of state.placed[engine.streetTsid] || []) spawnIcon(engine, row);
+    if (!engine.transientInstance?.()) {
+      // #867: a street's dropped Icon stacks become placed Icons first (solo; drawn with the rest).
+      if (!engine.homeContext?.().inHome) settleGroundIcons(engine, { draw: false });
+      for (const row of state.placed[engine.streetTsid] || []) spawnIcon(engine, row);
+    }
     publish(engine);
   },
 
@@ -850,6 +903,11 @@ export const giantIconsFeature = {
       const here = homeShown(engine);
       if (here) demoSetup(engine);
       if ((here?.key || null) !== drawnHome) redrawHome(engine, here);
+    }
+    // #867: Icon stacks that reach the ground here later (a shared one claimed into the save) turn too.
+    if (engine.started !== false && now - groundPollAt >= 1000) {
+      groundPollAt = now;
+      settleGroundIcons(engine);
     }
     if (autoplayAt && now >= autoplayAt) autoplay(engine, now);
     const p = engine.player;
@@ -990,6 +1048,8 @@ export const giantIconsFeature = {
   },
   _reset() {
     state = createIconState();
+    groundClaimed = new Set();
+    groundPollAt = 0;
     last = '';
     views = [];
     fx = [];
