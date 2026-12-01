@@ -9,10 +9,16 @@
  * home): in a home it takes you back to the street you came from, its tip that street and its
  * hub ("Groddle Meadow, Groddle Forest") and its picture that street's own loading image (the
  * client masked location.mapInfo.image_full into the cloud). Out in the world it is dimmed and
- * does nothing, as the original's was. Home stays the Home panel, so the two never repeat.
+ * does nothing, as the original's was. Home never repeats it: at home it opens the Home window.
+ *
+ * #853: out in the world Home takes you home at once (game.js teleportHome, the Home window's own
+ * Teleport home: its rules and its messages), as Glitch's Go home cloud did (ImgMenuView.as
+ * onHomeClick sent /home, no window between). Before you have a home street, and at home, it opens
+ * the Home window; Shift+H opens the Home window from anywhere (actions.homeWindow), as does the
+ * Menu's Home button.
  *
  * Keys while it is open (ImgMenuView.as 498-524 listened for its own letters and the arrows):
- * S, Q, U, L, T, H and B open their tile; the arrows (and Tab) move between tiles; Enter or Space
+ * S, Q, U, L, T, H and B open their tile; Shift+H the Home window; the arrows (and Tab) move between tiles; Enter or Space
  * opens the focused one; Esc and X close it. It has the keyboard while it is up, so no key
  * reaches the avatar or the game's own hotkeys.
  *
@@ -83,6 +89,17 @@ export function hubTileForKey(e, tiles = HUB_TILES) {
   if (!plain(e) || typeof e.key !== 'string' || e.key.length !== 1) return null;
   const k = e.key.toUpperCase();
   return tiles.find((t) => t.key === k) || null;
+}
+
+/** PURE (#853): what the Home tile does: 'teleport' out in the world with a home street, else 'window'. */
+export function hubHomeAction({ owned = false, atHome = false } = {}) {
+  return owned && !atHome ? 'teleport' : 'window';
+}
+
+/** PURE (#853): Shift+H inside the hub, the Home window (plain H goes home). */
+export function hubHomeWindowKey(e) {
+  if (!e || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return false;
+  return String(e.key || '').toUpperCase() === 'H';
 }
 
 /** True for the keys that close the hub: Esc, and X (the key that opened it). */
@@ -171,7 +188,8 @@ function reducedMotion(win) {
 
 /**
  * Mounts the hub in `root` (#game-root). Options:
- * - actions: { skills, quests, upgrades, looks, teleport, home, back }: what each tile opens.
+ * - actions: { skills, quests, upgrades, looks, teleport, home, back }: what each tile opens;
+ *   homeWindow: what Shift+H opens (#853, the Home window).
  * - tileState(id): { disabled, tip, art } for a tile now (read on each open), or null.
  * - canOpen(): false while the game is busy (a panel, a verb, a screen), as X was before.
  * - anchor(): { head: {x, y}, feet: {x, y} } in #game-root px, the avatar on screen.
@@ -255,6 +273,11 @@ export function mountImaginationHub(doc, { root, actions = {}, tileState = () =>
     if (isHubCloseKey(e)) {
       e.preventDefault();
       if (!e.repeat) close();
+      return;
+    }
+    if (hubHomeWindowKey(e)) {
+      e.preventDefault();
+      if (!e.repeat) pick('homeWindow');
       return;
     }
     const tile = hubTileForKey(e);

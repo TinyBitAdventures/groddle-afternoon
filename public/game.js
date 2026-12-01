@@ -900,7 +900,7 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=18723794';
 import './js/classic/classic-zoom.js?v=06ed9094';
-import { mountImaginationHub } from './js/ui/imagination-hub.js?v=6928c5b7';
+import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v=0be35196';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
@@ -1181,7 +1181,7 @@ import { bindCountField, countKeyValue, countStart, countStepMarkup, createCount
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setVerbMenuIcon, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=1ad4f969';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=1516bfed';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=51d2471e';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=630a48a2';
@@ -1227,7 +1227,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=735e10e9'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=6752e6c4';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=95a1896e';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=f4083a27';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=6e56fc2e';
@@ -38983,12 +38983,18 @@ async function main() {
       upgrades: () => document.getElementById('img-btn')?.click(),
       looks: () => openAvatarPanel(),
       teleport: () => features.query('teleportPointsKey', engine),
-      home: () => document.getElementById('home-btn')?.click(),
+      // #853: out in the world Home goes home at once, by the Home window's own Teleport home (its rules and
+      // messages), as Glitch's Go home cloud sent /home; with no home street, or at home, the Home window.
+      home: () => (hubHomeAction({ owned: homeState.owned === true, atHome: homeIsInstanced() }) === 'teleport' ? teleportHome() : document.getElementById('home-btn')?.click()),
+      // #853: Shift+H, the Home window (Teleport home, your apartment, the mailbox).
+      homeWindow: () => document.getElementById('home-btn')?.click(),
       // GATESIGN: Back to world (ImgMenuHome.as at home, ImgMenuBackToWorld.as on a visit).
       back: () => homeWayOut()?.go?.(),
     },
     // Back to world is dimmed out in the world, as the original's cloud was (enabled only in a home).
     tileState: (id) => {
+      // #853: the tip says what H does here.
+      if (id === 'home') return hubHomeAction({ owned: homeState.owned === true, atHome: homeIsInstanced() }) === 'teleport' ? { tip: 'Teleport home (Shift+H: the Home window)' } : null;
       if (id !== 'back') return null;
       const way = homeWayOut();
       // Out in the world the cloud shows where you are, dimmed (ImgMenuBackToWorld.as: "where we are now").

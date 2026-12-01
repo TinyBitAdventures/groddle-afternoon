@@ -7,7 +7,9 @@
  * public/assets/classic/; the skill book, quest book and upgrade cards on the first three), each routed to what the remake already has:
  *   Skills (S), Quests (Q or L), Upgrades (U): the Skills panel, the Quest Log, the upgrade cards;
  *   Your looks (Y): the Look builder (no outfit history exists); Teleport (T): the saved teleport
- *   points (Shift+T); Go home (H): Home; Back to world (B): closes the hub. GATESIGN: at home the
+ *   points (Shift+T); Go home (H): straight home (#853: engine.homeTravel('teleport'), the Home window's
+ *   own Teleport home with its rules and messages, as ImgMenuView.as onHomeClick sent /home; before you
+ *   have a home street, the Home window); Shift+H: the Home window; Back to world (B): closes the hub. GATESIGN: at home the
  *   home cloud reads Back to world and takes you back to the street you came from (ImgMenuHome.as
  *   onHomeClick /leave), its tip that street and hub; on a visit to another player's home the
  *   world cloud takes you back (ImgMenuBackToWorld.as /leave). Both ask engine.homeWayOut().
@@ -60,6 +62,16 @@ export function placeClouds(atHome) {
   return atHome
     ? { homeTitle: 'Back to world', homePicture: 'world', backTitle: 'Go home', backDisabled: true }
     : { homeTitle: 'Go home', homePicture: 'home', backTitle: 'Back to world', backDisabled: false };
+}
+
+/**
+ * PURE (#853): what the Go home cloud does: 'way-out' at home (Back to world), 'teleport' out in the
+ * world with a home street, else (no home street yet, or Shift+H) 'window', the Home window.
+ */
+export function classicHomePick({ owned = false, atHome = false, wayOut = false, shift = false } = {}) {
+  if (shift) return 'window';
+  if (atHome && wayOut) return 'way-out';
+  return owned && !atHome ? 'teleport' : 'window';
 }
 
 /** PURE: the cloud a key picks inside the hub, or null. */
@@ -232,16 +244,22 @@ function createHub(doc, win, { engine = null, avatarPortrait = null } = {}) {
 
   const click = (id) => doc.getElementById(id)?.click();
   const key = (init) => win.dispatchEvent(new win.KeyboardEvent('keydown', { bubbles: true, ...init }));
+  const owned = () => {
+    try { return Boolean(engine?.homeContext?.()?.owned); } catch { return false; }
+  };
   function pick(id) {
     api.close();
+    // #853: the Go home cloud's trip, decided as the hub closes (classicHomePick).
+    const how = id === 'home' ? classicHomePick({ owned: owned(), atHome: atHome(), wayOut: Boolean(wayOut()) }) : '';
     // After the hub has gone, so the panel's own focus and keys take over.
     win.setTimeout(() => {
       if (id === 'skills') click('skills-btn');
       else if (id === 'quests') click('quest-btn');
       else if (id === 'upgrades') click('img-btn');
       else if (id === 'looks') click('avatar-btn');
-      else if (id === 'home' && atHome() && wayOut()) wayOut().go();
-      else if (id === 'home') click('home-btn');
+      else if (how === 'way-out') wayOut()?.go?.();
+      else if (how === 'teleport') engine?.homeTravel?.('teleport');
+      else if (id === 'homeWindow' || how === 'window') click('home-btn');
       else if (id === 'back') wayOut()?.go?.();
       else if (id === 'teleport') key({ key: 'T', code: 'KeyT', shiftKey: true });
     }, 0);
@@ -284,6 +302,11 @@ function createHub(doc, win, { engine = null, avatarPortrait = null } = {}) {
       const k = String(e.key || '');
       if (k === 'Escape' || hubKey(k) === null && k.toLowerCase() === 'x') { api.close(); return true; }
       const id = hubKey(k);
+      // #853: Shift+H, the Home window (H goes home).
+      if (id === 'home' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        pick('homeWindow');
+        return true;
+      }
       if (id && !e.ctrlKey && !e.metaKey && !e.altKey) {
         // ImgMenuView onBKey: at home B is the home cloud's Back to world; on a visit the world cloud's.
         if (id === 'back' && atHome()) pick('home');

@@ -20,8 +20,8 @@ import {
   hubStep,
   hubTileForKey,
   isHubCloseKey,
-} from '../public/js/ui/imagination-hub.js?v=6928c5b7';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=1516bfed';
+} from '../public/js/ui/imagination-hub.js?v=0be35196';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=51d2471e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');
@@ -174,7 +174,7 @@ describe('the game wires the hub', () => {
   it('the hotkey sheet names the hub\'s letters in the modern skin', () => {
     const menus = (opts) => hotkeySections(opts)[0].rows.find((r) => r[0] === 'Imagination Menu');
     assert.equal(menus({}).length, 2);
-    assert.equal(menus({ hub: true })[2], '(then S, Q, U, L, T, H or B)');
+    assert.equal(menus({ hub: true })[2], '(then S, Q, U, L, T, H or B; Shift+H opens the Home window)');
   });
 
   it('draws the look only under the modern skin, with reduced motion respected', () => {

@@ -23,7 +23,7 @@ import {
   slashPlan,
   strayLetterCommand,
 } from '../public/js/slash-commands.js?v=b506f1e8';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=1516bfed';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=51d2471e';
 import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=5ad7e50e';
 import { FEATURES } from '../public/js/features/index.js?v=f54d70d4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
