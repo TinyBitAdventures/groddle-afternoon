@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=a9a05f9d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { populationForStreet } from '../public/js/street-ecology.js?v=4a0c3b0d';
+import { populationForStreet } from '../public/js/street-ecology.js?v=f15a4db3';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c5d2fa14';
 import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=d180c399';
 import {

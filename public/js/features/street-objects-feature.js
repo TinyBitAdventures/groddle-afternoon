@@ -163,8 +163,8 @@ import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=b
 import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=622365a2';
 import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=034d5e4f';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
-import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=4a0c3b0d';
-import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=8b980266';
+import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=f15a4db3';
+import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=2d12a7e1';
 import {
   applyCreatureState,
   batterflyPerks,
@@ -190,7 +190,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=898f16ab';
+} from '../street-creatures.js?v=343136f5';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

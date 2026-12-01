@@ -161,7 +161,7 @@ import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_T
 import { hallStreetOf } from '../group-hall-street.js?v=fa1921ad';
 import { enterHall, enterVerb } from './group-hall-street-feature.js?v=59e2a499';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=3f13f155';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=4fcd193b';
 import { TELEPORTERS } from '../hidden-floors.js?v=023336cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';

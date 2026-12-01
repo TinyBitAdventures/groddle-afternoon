@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GARDEN_ART } from '../public/js/garden-art.js?v=d90f3721';
-import { bedPieces, GARDEN_SCALE, gardenHalfWidth, gardenLayout, gardenMetrics, gardenStyle, plotOrigin, plotPieces, PLOT_H, PLOT_W } from '../public/js/garden-view.js?v=04fe8467';
-import { createCultivationState, cultivateDemoYard, cultivationDef, dispatcherRx, footprint, groundFixtures, homeStreetLayout, normalizeCultivationState, placementCheck, SIGNPOST_POST_HALF } from '../public/js/home-cultivation.js?v=efe84dbb';
+import { bedPieces, GARDEN_SCALE, gardenHalfWidth, gardenLayout, gardenMetrics, gardenStyle, plotOrigin, plotPieces, PLOT_H, PLOT_W } from '../public/js/garden-view.js?v=2fbeb9cc';
+import { createCultivationState, cultivateDemoYard, cultivationDef, dispatcherRx, footprint, groundFixtures, homeStreetLayout, normalizeCultivationState, placementCheck, SIGNPOST_POST_HALF } from '../public/js/home-cultivation.js?v=7617e23d';
 import { DISPATCHER_HALF } from '../public/js/home-street-fixtures.js?v=e0d3e493';
 import { SEED_CATALOG } from '../public/js/garden.js?v=246c4a04';
 import { HIRES_SPRITES, FIRST_DRAW_SPRITES } from '../public/js/sprite-hires.js?v=c1bcff21';
@@ -156,7 +156,7 @@ describe('the game draws gardens from the original pieces', () => {
   const game = readFileSync(join(pub, 'game.js'), 'utf8');
 
   it('spawnGarden lays out the bed and plots from js/garden-view.js, home gardens with their home style', () => {
-    assert.match(game, /import \{ GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenStyle, plotPieces \} from '\.\/js\/garden-view\.js\?v=[0-9a-f]{8}';/);
+    assert.match(game, /import \{ GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces \} from '\.\/js\/garden-view\.js\?v=[0-9a-f]{8}';/);
     // Pieces at the garden scale about their origin (GardenPlotView base.width *= scale).
     assert.match(game, /spr\.scale\.set\(scale\);\n\s+spr\.position\.set\(f\.ox \* scale, f\.oy \* scale\);/);
     assert.match(game, /gardenStyle\(\{ gardenType, rows: garden\.rows \|\| rows, home: Boolean\(opts\.detached\), style: opts\.style \}\)/);

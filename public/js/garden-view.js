@@ -25,6 +25,7 @@
  * (js/garden.js createGarden), so the client's row is rows - r.
  */
 import { GARDEN_ART } from './garden-art.js?v=d90f3721';
+import { depthZ, itemZ } from './item-bands.js?v=66a98f62';
 
 /**
  * The size gardens are drawn at: items/garden_new.js adjusted_scale 0.7, and
@@ -99,6 +100,19 @@ export function plotOrigin(key, cols, rows, scale = GARDEN_SCALE) {
     x: m.plotLeft + (m.plotW / 2 + m.plotRight) * row + m.baseRight * col,
     y: (m.plotH + m.plotTop) * (rows - 1 - row),
   };
+}
+
+/**
+ * The entity layer's zIndex for a garden's parts (garden_new is in_background, item-bands.js): its
+ * water-all strip ('foot'), its bed ('bed') and each plot ('plot', `r` its row as gardenLayout numbers
+ * them, 1 the back: a row nearer the front a little higher, over the plants behind it), all at `depth`
+ * (depthZ: a bed at one of several depths, the apartment balcony's, under what stands in front of it).
+ */
+export function gardenPartZ(part, { r = 0, depth = null } = {}) {
+  const z = part === 'foot' ? itemZ('garden_new', 7)
+    : part === 'bed' ? itemZ('garden_new', 8)
+      : itemZ('garden_plot', 9 + (Number(r) || 0) * 0.3);
+  return depthZ(z, depth);
 }
 
 /**

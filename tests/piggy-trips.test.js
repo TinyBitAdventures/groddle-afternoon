@@ -22,9 +22,9 @@ import {
   piggyWalkAt,
   tripBaseTime,
   tripFrom,
-} from '../public/js/street-creatures.js?v=898f16ab';
+} from '../public/js/street-creatures.js?v=343136f5';
 import { EAT_PAUSE_MS } from '../public/js/animal-mood.js?v=c8cc8797';
-import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4a0c3b0d';
+import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f15a4db3';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=72598839';
 import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=a2688e1e';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ed877aa7';

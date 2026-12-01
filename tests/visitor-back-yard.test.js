@@ -37,7 +37,7 @@ globalThis.Image ??= class { set src(_) {} };
 
 const { visitorHomeScene, visitorHomeState, yardDrawParts } = await import('../public/js/features/homes-feature.js?v=8efa5f98');
 const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=2121e6e8');
-const { homeStreetLayout } = await import('../public/js/home-cultivation.js?v=efe84dbb');
+const { homeStreetLayout } = await import('../public/js/home-cultivation.js?v=7617e23d');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -43,12 +43,16 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=efe84dbb');
+} = await import('../public/js/home-cultivation.js?v=7617e23d');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1ed9109b');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8efa5f98');
-const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=246c4a04');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=4b789819');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=1161b514');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=2562496c');
+const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=4f2f3547');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=0faba49d');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=fb906a9a');
+const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=66a98f62');
+const { gardenPartZ } = await import('../public/js/garden-view.js?v=2fbeb9cc');
+const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=7617e23d');
+const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=b3262351');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -393,5 +397,110 @@ describe('giving up the apartment: the balcony goes back to its 2 x 2 garden, wh
     assert.deepEqual(homesFeature._state().aptCult.items.map((r) => [r.protoClass, r.rx]), [['proto_crop_garden_small', SPOT_A.x]]);
     assert.equal(eng2.gardens.length, 1);
     assert.ok(Object.values(eng2.gardens[0].state.garden.plots).every((p) => p.state === 'clean'), 'nothing sown');
+  });
+});
+
+/**
+ * Austin 2026-11-30 (live v0.86.0, on his balcony): "I think the tree should show in front of the
+ * garden." The Patch's spot stands in front of the garden's (BALCONY_BED: y 676 against 650), but a
+ * Patch's soil, Seedling and tree drew at the background band's 15/16 and the garden's bed and plots at
+ * 17-19.6, so the garden and its crops covered the tree at every stage. One rule (item-bands.js depthZ):
+ * the nearer spot draws over the farther, each keeping its own order inside; on a street (one depth)
+ * nothing changes; your avatar (50) stays over both.
+ */
+describe('the balcony bed in front draws over the one behind (item-bands.js depthZ)', () => {
+  const AVATAR_Z = 50;
+  const BACK = balconySpotDepth(SPOT_A.x);
+  const FRONT = balconySpotDepth(SPOT_B.x);
+  /** Every zIndex a 2 x 2 garden draws at (game.js spawnGarden through gardenPartZ). */
+  const gardenZs = (depth) => [gardenPartZ('foot', { depth }), gardenPartZ('bed', { depth }), gardenPartZ('plot', { r: 1, depth }), gardenPartZ('plot', { r: 2, depth })];
+  const TREES = { trant_fruit: 10, trant_egg: 10, trant_bean: 10, trant_bubble: 10, trant_spice: 10, trant_gas: 10, wood_tree: 6 };
+  /** A Patch at each stage a player sees: soil (dirty, clean, dug), a Seedling, each tree at every maturity, a dead trant. */
+  function patchStages() {
+    const out = [
+      { stage: 'dirty', kind: 'patch' },
+      { stage: 'clean', kind: 'patch' },
+      { stage: 'dug', kind: 'patch' },
+      { stage: 'seedling', kind: 'patch', seedling: { trantClass: 'trant_bean', petted: 3 } },
+      { stage: 'dead', kind: 'patch', deadClass: 'trant_bean_dead' },
+    ];
+    for (const [classId, top] of Object.entries(TREES)) {
+      for (let maturity = 1; maturity <= top; maturity++) out.push({ stage: 'tree', kind: 'patch', tree: { classId, state: { maturity } } });
+    }
+    return out;
+  }
+  const label = (p) => (p.stage === 'tree' ? `${p.tree.classId} m${p.tree.state.maturity}` : p.stage);
+
+  it('the second spot stands in front of the first: two depths, the front one nearer', () => {
+    assert.deepEqual(BACK, { rank: 0, of: 2 });
+    assert.deepEqual(FRONT, { rank: 1, of: 2 });
+  });
+
+  it('a tree in the front Patch draws over the garden behind it, from soil and Seedling to a grown tree', () => {
+    const eng = homeEngine();
+    const top = Math.max(...gardenZs(BACK));
+    for (const plot of patchStages()) {
+      const spr = plotStill(eng, { x: SPOT_B.x, y: SPOT_B.y, plot, depth: FRONT });
+      assert.ok(spr.zIndex > top, `${label(plot)} (z ${spr.zIndex}) over the garden's bed and crops (to z ${top})`);
+      assert.ok(spr.zIndex < AVATAR_Z, `${label(plot)} under your avatar`);
+    }
+  });
+
+  it('a garden in the front spot hides the tree in the Patch behind it, at every stage', () => {
+    const eng = homeEngine();
+    const bottom = Math.min(...gardenZs(FRONT));
+    for (const plot of patchStages()) {
+      const spr = plotStill(eng, { x: SPOT_A.x, y: SPOT_A.y, plot, depth: BACK });
+      assert.ok(spr.zIndex < bottom, `${label(plot)} (z ${spr.zIndex}) under the garden in front (from z ${bottom})`);
+    }
+  });
+
+  it('inside its spot each keeps its own order (the plants over their bed, the front row over the back); a street is one depth', () => {
+    for (const depth of [BACK, FRONT, null]) {
+      const [foot, bed, back, front] = gardenZs(depth);
+      assert.ok(foot < bed && bed < back && back < front, `garden order at ${JSON.stringify(depth)}`);
+      assert.ok(depthZ(15, depth) < depthZ(16, depth), 'a Patch\'s soil under its tree');
+    }
+    // One depth (a street or a yard: every cultivation on one line): the bands' offsets as they were.
+    assert.equal(depthZ(16, null), 16);
+    assert.equal(depthZ(16, { rank: 0, of: 1 }), 16);
+    assert.equal(gardenPartZ('bed'), 18);
+    // Every slice stays in the background band: under normal items, other players and your avatar.
+    for (const z of [...gardenZs(BACK), ...gardenZs(FRONT), depthZ(15, FRONT), depthZ(16, FRONT)]) {
+      assert.ok(z >= BAND_Z.background && z < BAND_Z.normal, `z ${z} in the background band`);
+    }
+  });
+
+  it('the balcony draws each bed at its spot\'s depth: the garden and the Patch for you, and for a visitor', () => {
+    const eng = homeEngine();
+    enterApartment(eng);
+    assert.equal(homesFeature.cultivateAt('proto_patch', SPOT_B.x, eng).ok, true);
+    assert.deepEqual(eng.gardens[0].opts.depth, BACK, 'the garden in the first spot, behind');
+    const planned = patchesFeature._state().planned;
+    assert.equal(planned.length, 1);
+    assert.deepEqual(planned[0].depth, FRONT, 'the Patch in the second spot, in front');
+    const view = {
+      owner: { id: 7, name: 'Ada' },
+      home: { owned: true, style: 'meadow' },
+      homes: { decor: { placed: [] }, cult: { items: [] }, apartment: { placed: [], balcony: { yard: 'balcony', items: [{ id: 1, protoClass: 'proto_crop_garden_small', rx: SPOT_A.x }, { id: 2, protoClass: 'proto_patch', rx: SPOT_B.x }], gardens: {} } } },
+      key: false,
+      inside: false,
+      insideApartment: true,
+    };
+    const v = homeEngine();
+    visitorHomeScene(v, view, 'apartment').populate(v);
+    assert.deepEqual(v.gardens[0].opts.depth, BACK);
+    const patch = v.entityLayer.children.find((c) => c.zIndex === depthZ(15, FRONT));
+    assert.ok(patch, 'the visitor\'s Patch drawn at the front spot\'s depth');
+    assert.ok(patch.zIndex > Math.max(...gardenZs(BACK)));
+  });
+
+  it("game.js draws a garden's parts through gardenPartZ with its depth", () => {
+    const src = readFileSync(join(import.meta.dirname, '../public/game.js'), 'utf8');
+    const body = src.slice(src.indexOf('function spawnGarden('), src.indexOf('function spawnGarden(') + 6000);
+    assert.match(body, /root\.zIndex = gardenPartZ\('bed', \{ depth \}\)/);
+    assert.match(body, /bedFoot\.zIndex = gardenPartZ\('foot', \{ depth \}\)/);
+    assert.match(body, /cell\.zIndex = gardenPartZ\('plot', \{ r: plotPos\.r, depth \}\)/);
+    assert.match(body, /const depth = opts\.depth \|\| null;/);
   });
 });

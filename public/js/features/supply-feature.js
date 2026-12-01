@@ -101,7 +101,7 @@ import {
 } from '../bureaucracy.js?v=2154f98b';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=645f0344';
 import { setMetalMakingMusic } from '../sound-moments.js?v=3e66996f';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';

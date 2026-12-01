@@ -26,9 +26,9 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=4a0c3b0d';
+} from '../public/js/street-ecology.js?v=f15a4db3';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
-import { gardenBedWidth, measuredGardenVendor } from '../public/js/garden-beds.js?v=2ac6a12c';
+import { gardenBedWidth, measuredGardenVendor } from '../public/js/garden-beds.js?v=8b7b6b5b';
 import { VENDOR_NPC_ART, VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcStoreProfile, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=49847dd9';
 import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=ee61aa1d';

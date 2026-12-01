@@ -78,7 +78,7 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=8b980266';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=2d12a7e1';
 import { emblemCostFor } from '../shrines.js?v=dec743db';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
@@ -141,7 +141,7 @@ import {
 } from '../seasons.js?v=005baff1';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';
 import { playOverlay } from '../overlays.js?v=cd24d271';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { trophyGotText } from '../home-trophies.js?v=8a59296d';

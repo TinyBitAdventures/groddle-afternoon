@@ -87,7 +87,7 @@ import {
   streetFixtures,
 } from './home-street-fixtures.js?v=e0d3e493';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=7ff1f95f';
-import { gardenHalfWidth } from './garden-view.js?v=04fe8467';
+import { gardenHalfWidth } from './garden-view.js?v=2fbeb9cc';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */
@@ -149,6 +149,17 @@ export function balconySpotAt(rx) {
     if (Math.abs(x - s.x) <= s.half && (index < 0 || Math.abs(x - s.x) < Math.abs(x - BALCONY_BED.spots[index].x))) index = i;
   });
   return index < 0 ? null : { ...BALCONY_BED.spots[index], index };
+}
+
+/**
+ * How near the viewer the balcony spot at `rx` stands, for item-bands.js depthZ: { rank, of } (rank 0
+ * the farthest, by the spots' ground y: the second bed, in front, draws over the first), or null.
+ */
+export function balconySpotDepth(rx) {
+  const spot = balconySpotAt(rx);
+  if (!spot) return null;
+  const ys = [...new Set(BALCONY_BED.spots.map((s) => s.y))].sort((a, b) => a - b);
+  return { rank: ys.indexOf(spot.y), of: ys.length };
 }
 
 /** The free balcony spot nearest `rx` (none of `taken` stands in it), or null. */

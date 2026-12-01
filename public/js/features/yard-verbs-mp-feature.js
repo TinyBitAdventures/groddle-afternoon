@@ -116,8 +116,8 @@ import {
   visitorTreeState,
 } from '../yard-verbs-mp.js?v=26b1c944';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
-import { itemZ } from '../item-bands.js?v=ec366be3';
-import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=d6da3514';
+import { itemZ } from '../item-bands.js?v=66a98f62';
+import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=fc2bd006';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=064b47a3';
 import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';

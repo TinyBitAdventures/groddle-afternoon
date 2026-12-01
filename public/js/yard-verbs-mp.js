@@ -49,7 +49,7 @@ import { isNodeId, isRockId } from './yard-stock-mp.js?v=159e8c66';
 import { STICK_ANIMAL } from './yard-wander.js?v=d6da3514';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=75228082';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=efe84dbb';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=7617e23d';
 import { forceMetabolic } from './metabolics.js?v=48f784bf';
 import { HOME_LIMITS } from './homes-catalog.js?v=2121e6e8';
 

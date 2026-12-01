@@ -50,7 +50,7 @@ import {
   planBallHit,
   reconcileFortunes,
 } from '../small-items.js?v=0b9ea3fa';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 
 export const SMALL_ITEMS_FEATURE_ID = 'small-items';

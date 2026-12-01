@@ -152,7 +152,7 @@ import {
   visitorsReport,
 } from '../butler.js?v=8aebae35';
 import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-birthday.js?v=7cab3889';
-import { itemZ } from '../item-bands.js?v=ec366be3';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';

@@ -979,6 +979,9 @@
     "ours: // Ours: the hall's plaster (bureaucratic_hall_bg's wall": "ours-interrogation-room",
     "ours: The door out (ours): the hall's interior door, at the left past the": "ours-interrogation-room"
   },
+  "public/js/item-bands.js": {
+    "invented: * its holders never met this; the balcony (inventions: apartment-balcony) puts one bed in front of the": "apartment-balcony"
+  },
   "public/js/item-info.js": {
     "ours: * - the use row (ours, report #812 and the Ideas thread \"Energy/mood": "get-info-use-row",
     "ours: // Ours (Austin 2026-11-30): a vector \"i\" for the": "info-icon-svg",
