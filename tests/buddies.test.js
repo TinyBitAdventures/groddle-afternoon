@@ -28,13 +28,13 @@ import {
   buddyWhere,
   freshReverse,
   normalizeList,
-} from '../public/js/buddies.js?v=f1bdf52a';
+} from '../public/js/buddies.js?v=1f136f8a';
 import { createMinnAccount } from '../public/js/minn-account.js?v=226d259c';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=627d5882';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=0720164f';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=b8ea30df';
-import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=71f53283';
-import { FEATURES } from '../public/js/features/index.js?v=1403417d';
+import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=5872afd5';
+import { FEATURES } from '../public/js/features/index.js?v=9a1f1b78';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

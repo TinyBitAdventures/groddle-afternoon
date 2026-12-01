@@ -90,7 +90,7 @@ import {
   normalizeList,
   saveBuddySort,
   sortBuddies,
-} from '../buddies.js?v=f1bdf52a';
+} from '../buddies.js?v=1f136f8a';
 import { AUCTION_TEXT } from '../auctions.js?v=dc8bd85c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=8d7e5653';
@@ -102,6 +102,26 @@ export const BUDDIES_FEATURE_ID = 'buddies';
 const VERB_IDS = new Set([...Object.values(BUDDY_VERBS), BUDDY_DESTINATION_VERB]);
 
 // SOCIALUI: the People window's look is js/ui/social-window.js (SW_STYLE); Classic's, css/classic.css.
+
+// SOCIALUI (Austin 2026-11-30): the People window's Buddies tab words (js/ui/social-window.js). They live here,
+// not in js/buddies.js, which the phone page loads (tests/phone-companion.test.js keeps it under 282 KB).
+const PEOPLE_TEXT = Object.freeze({
+  emptyTitle: 'No buddies yet',
+  emptyLine: 'Click another player to add them.',
+  noMatch: 'No buddies match that',
+  noMatchLine: 'Try fewer letters.',
+  search: 'Search buddies',
+  here: 'Here with you',
+  addedYouLine: 'Added you as a buddy',
+  hint: 'Click a buddy for their menu.',
+  sections: Object.freeze({ online: 'Online', addedYou: 'Added you', offline: 'Offline', blocked: 'Blocked', all: 'Buddies' }),
+  onlineMeta: (on, n) => `${on} of ${n} ${n === 1 ? 'buddy' : 'buddies'} online`,
+  visitSub: 'Go to their home street',
+  imSub: 'They will see it when they come back',
+  viewAuctionsSub: 'Their active auctions',
+  destinationSub: (street) => `Get a guided path to ${street}`,
+});
+
 const STYLE = `
 .buddies-panel .sw-row .buddy-what { cursor: pointer; }
 .buddies-panel .sw-row[data-online="false"] .buddy-av { opacity: 0.55; }
@@ -168,7 +188,7 @@ function createSession(engine, client) {
   /** Sections folded (Blocked starts folded), kept while the page is open. */
   const folded = new Set(['blocked']);
   // The tool bar: search, then the order (the drawer's Online first or A to Z, the same saved choice).
-  const search = swSearch(BUDDY_TEXT.search, { attrs: { 'data-buddies-q': '' } });
+  const search = swSearch(PEOPLE_TEXT.search, { attrs: { 'data-buddies-q': '' } });
   search.input.addEventListener('input', () => {
     query = String(search.input.value || '').trim().toLowerCase();
     renderList();
@@ -178,7 +198,7 @@ function createSession(engine, client) {
     pick: (mode) => setSort(mode),
   });
   tools.append(search.el, sortSeg.el);
-  people.hint('buddies', BUDDY_TEXT.hint);
+  people.hint('buddies', PEOPLE_TEXT.hint);
   people.onShow((tab) => {
     engine.setData?.('buddiesPanel', tab === 'buddies' ? 'open' : 'closed');
     if (tab === 'buddies') {
@@ -350,13 +370,13 @@ function createSession(engine, client) {
   function buddyRow(b) {
     const on = online.has(b.id);
     const here = on && online.get(b.id)?.street && online.get(b.id).street === String(engine.streetTsid || '');
-    const meta = on ? (here ? el('span', { class: 'sw-here' }, BUDDY_TEXT.here) : where(b.id)) : null;
+    const meta = on ? (here ? el('span', { class: 'sw-here' }, PEOPLE_TEXT.here) : where(b.id)) : null;
     const street = on ? destinationOf(b.id) : '';
     const items = () => [
-      on ? null : (canIm() ? { label: 'IM', sub: BUDDY_TEXT.imSub, phone: true, attrs: { 'data-buddy-im-more': String(b.id) }, run: () => imOpen(b) } : null),
-      canVisit() ? { label: 'Visit', sub: BUDDY_TEXT.visitSub, phone: true, attrs: { 'data-buddy-visit-more': String(b.id) }, run: () => visit(b) } : null,
-      street ? { label: BUDDY_DESTINATION_TEXT.verb, sub: BUDDY_TEXT.destinationSub(streetLabel(engine, street)), attrs: { 'data-buddy-destination': String(b.id) }, run: () => { close(); setDestination(b); } } : null,
-      canViewAuctions() ? { label: AUCTION_TEXT.viewAuctions, sub: BUDDY_TEXT.viewAuctionsSub, attrs: { 'data-buddy-auctions': String(b.id) }, run: () => viewAuctions(b) } : null,
+      on ? null : (canIm() ? { label: 'IM', sub: PEOPLE_TEXT.imSub, phone: true, attrs: { 'data-buddy-im-more': String(b.id) }, run: () => imOpen(b) } : null),
+      canVisit() ? { label: 'Visit', sub: PEOPLE_TEXT.visitSub, phone: true, attrs: { 'data-buddy-visit-more': String(b.id) }, run: () => visit(b) } : null,
+      street ? { label: BUDDY_DESTINATION_TEXT.verb, sub: PEOPLE_TEXT.destinationSub(streetLabel(engine, street)), attrs: { 'data-buddy-destination': String(b.id) }, run: () => { close(); setDestination(b); } } : null,
+      canViewAuctions() ? { label: AUCTION_TEXT.viewAuctions, sub: PEOPLE_TEXT.viewAuctionsSub, attrs: { 'data-buddy-auctions': String(b.id) }, run: () => viewAuctions(b) } : null,
       ...dangerItems(b),
     ].filter(Boolean);
     const actions = [
@@ -373,7 +393,7 @@ function createSession(engine, client) {
       rowBtn(BUDDY_TEXT.addBack, 'add', r, () => add(r), { primary: true }),
       moreFor(r, () => dangerItems(r, { remove: false }).slice(1)),
     ];
-    return swRow({ pic: face(r, on), name: r.name, chips: [r.isNew ? swChip('new', 'new', { class: 'sw-chip is-new buddy-new' }) : null], meta: BUDDY_TEXT.addedYouLine, actions, attrs: rowAttrs(r, on), whatTag: engine.openPlayerMenu ? 'button' : 'div', whatAttrs: whoAttrs(r) });
+    return swRow({ pic: face(r, on), name: r.name, chips: [r.isNew ? swChip('new', 'new', { class: 'sw-chip is-new buddy-new' }) : null], meta: PEOPLE_TEXT.addedYouLine, actions, attrs: rowAttrs(r, on), whatTag: engine.openPlayerMenu ? 'button' : 'div', whatAttrs: whoAttrs(r) });
   }
 
   function blockedRow(r) {
@@ -406,13 +426,13 @@ function createSession(engine, client) {
     const hit = (e) => !query || String(e.name || '').toLowerCase().includes(query);
     const sorted = sortBuddies(list.buddies, online, sortMode);
     const back = addedYouOnly(list);
-    if (!sorted.length && !back.length && !list.ignoring.length) return [swEmpty('people', BUDDY_TEXT.emptyTitle, BUDDY_TEXT.emptyLine, null, { 'data-buddies-empty': '' })];
+    if (!sorted.length && !back.length && !list.ignoring.length) return [swEmpty('people', PEOPLE_TEXT.emptyTitle, PEOPLE_TEXT.emptyLine, null, { 'data-buddies-empty': '' })];
     const mine = sorted.filter(hit);
     const asked = back.filter(hit);
     const blocked = list.ignoring.filter(hit);
-    if (query && !mine.length && !asked.length && !blocked.length) return [swEmpty('search', BUDDY_TEXT.noMatch, BUDDY_TEXT.noMatchLine)];
+    if (query && !mine.length && !asked.length && !blocked.length) return [swEmpty('search', PEOPLE_TEXT.noMatch, PEOPLE_TEXT.noMatchLine)];
     const nodes = [];
-    const S = BUDDY_TEXT.sections;
+    const S = PEOPLE_TEXT.sections;
     if (sortMode === 'az') {
       // A to Z: one list, so no row moves when people come and go.
       if (mine.length) nodes.push(...section('all', S.all, mine.map(buddyRow), { 'data-buddies-list': '' }));
@@ -436,7 +456,7 @@ function createSession(engine, client) {
     const on = list ? list.buddies.filter((b) => online.has(b.id)).length : 0;
     people.setCount('buddies', list ? n : null);
     if (list) {
-      const words = BUDDY_TEXT.onlineMeta(on, n);
+      const words = PEOPLE_TEXT.onlineMeta(on, n);
       const lead = String(on);
       people.setMeta([el('b', {}, lead), words.slice(lead.length)]);
     }
