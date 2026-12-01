@@ -163,7 +163,8 @@ describe('#854 a visitor in the hall reads the owners\' plaques (online)', () =>
     street: GT2,
     lots: [
       { lot: 220, owner: { id: 7, name: 'Ada' }, showName: true },
-      { lot: 260, owner: { id: 8, name: 'Bo' }, showName: false },
+      // Austin 2026-12-01: the site keeps a hidden name back from a stranger (src/Quarter.php withoutName).
+      { lot: 260, owner: { id: 8, name: null, hidden: true }, showName: false },
     ],
     mine: null,
     ...extra,

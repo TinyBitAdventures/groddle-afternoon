@@ -90,7 +90,7 @@ describe('a visitor on a Tower floor sees its boxes at the site\'s price and buy
 describe('Find Sellers\' Visit lands on the Tower floor (features/neighbours-mp-feature.js visitHome)', () => {
   const src = read('public/js/features/neighbours-mp-feature.js');
   it('the visit takes the floor and lands there by the elevator when the Tower has it, else the home street', () => {
-    assert.match(src, /visitHome\(id, name, engine, \{ door = '', tower = null \} = \{\}\) \{/);
+    assert.match(src, /visitHome\(id, name, engine, \{ door = '', tower = null(, via = '')? \} = \{\}\) \{/);
     assert.match(src, /if \(tw\?\.built && tower < \(Number\(tw\.floors\) \|\| 0\)\) await show\('tower', \{ floor: tower, via: tower > 0 \? 'elevator' : '' \}\);\n\s+else await show\('street', \{ through \}\);/);
     // The site's check and the pass come first, as for any visit (blocks, the tutorial).
     const body = src.slice(src.indexOf('async function visitHome('), src.indexOf("await show('tower', { floor: tower"));

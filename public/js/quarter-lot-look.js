@@ -138,8 +138,9 @@ export function normalizeLotLook(row) {
 
 /**
  * Austin 2026-12-01: a hidden name is hidden everywhere in the game, not only on the sign or plaque:
- * the door's hover, its verbs, and the visit or knock it leads to never name the owner to anyone but
- * the owner (no exception for key-holders or buddies). What other players see in its place.
+ * the door's hover, its verbs, and the visit or knock it leads to. The site decides who may read it
+ * (groddle-afternoon-site src/Quarter.php nameShownTo: the owner, a holder of the place's key, one with
+ * the owner on their buddy list) and sends nobody else the name. What the others see in its place.
  */
 export const HIDDEN_OWNER = Object.freeze({
   /** The hover line where "Owned by <name>" would be. */
@@ -148,14 +149,9 @@ export const HIDDEN_OWNER = Object.freeze({
   name: 'Someone',
 });
 
-/**
- * PURE: the owner's name as the viewer may read it: the name for the owner (`mine`) or when it is
- * shown, else '' (hidden). `row`: a claimed lot's or apartment's row ({ owner: { name }, showName }).
- */
-export function ownerNameShown(row, { mine = false } = {}) {
-  const name = String(row?.owner?.name || '');
-  if (!name) return '';
-  return mine || normalizeLotLook(row).showName ? name : '';
+/** PURE: the owner's name as the site gave it to this viewer, '' when it kept it back (`owner.hidden`). */
+export function ownerNameShown(row) {
+  return row?.owner?.hidden === true ? '' : String(row?.owner?.name || '');
 }
 
 /** PURE: the slice's or the site's look fields worth keeping (only those off their default). */

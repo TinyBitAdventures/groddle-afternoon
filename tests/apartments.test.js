@@ -353,7 +353,7 @@ describe('a visitor at an owned apartment door (online)', () => {
       quarterFeature.runVerb(t, verbs[0].id, engine);
       assert.equal(engine.log.visits.length, 1);
       assert.equal(engine.log.visits[0][0], 7);
-      assert.deepEqual(engine.log.visits[0][3], { door: '240 Gregarious Towers', hideName: false });
+      assert.deepEqual(engine.log.visits[0][3], { door: '240 Gregarious Towers', via: 'apartment' });
       // The lift's note for this floor reads the table drawn now.
       assert.equal(quarterFeature.liftArmNote(GT2, engine), '7 for sale');
     } finally {

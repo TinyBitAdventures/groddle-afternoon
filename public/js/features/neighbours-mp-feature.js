@@ -364,7 +364,8 @@ function createSession(engine, client) {
 
   // R31 (#522): a fresh pass from the site before this one runs out, and whenever the server refuses one.
   const passes = createVisitPassKeeper({
-    fetchView: async (owner) => normalizeHomeView(await account.home(owner, visitProof(owner))),
+    // Austin 2026-12-01: asked again by the door the visit came through (`via`), so a hidden name stays out.
+    fetchView: async (owner) => normalizeHomeView(await account.home(owner, visitProof(owner), visit?.owner === owner ? visit.via : '')),
     onView: (owner, view) => {
       if (visit?.owner !== owner) return;
       visit.view.pass = view.pass;
@@ -414,7 +415,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null, hideName = false } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null, via = '' } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -435,7 +436,7 @@ function createSession(engine, client) {
     busy = true;
     let view;
     try {
-      view = normalizeHomeView(random ? await account.visitRandom() : await account.home(ownerId, insideProof(ownerId)));
+      view = normalizeHomeView(random ? await account.visitRandom() : await account.home(ownerId, insideProof(ownerId), via));
     } catch (err) {
       notice(err?.message || T.failed, 3600);
       return false;
@@ -447,9 +448,9 @@ function createSession(engine, client) {
       return false;
     }
     const returnTo = returnPoint();
-    // Austin 2026-12-01: through a Quarter lot whose owner hides their name, the visit never names them.
-    const hidden = hideName === true && Number(view.owner.id) !== me();
-    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    // Austin 2026-12-01: through a Quarter lot whose owner hides their name, the site sends none: the visit never names them.
+    const hidden = view.owner.hidden === true;
+    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, via: String(via || ''), view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     // #821: `resume`, a reload during a visit asked for it again (visitReloadPlan): placed as a summons is.
@@ -628,7 +629,7 @@ function createSession(engine, client) {
       // My own garden acts not yet sent go first, so the site's copy has them.
       lastGardenScan = 0;
       scanGardens(Date.now());
-      const view = normalizeHomeView(await account.home(owner, visitProof(owner)));
+      const view = normalizeHomeView(await account.home(owner, visitProof(owner), visit?.via || ''));
       if (!view || visit?.owner !== owner || !readVisitScene(engine.streetTsid)) return false;
       const same = !rebuild && visitSceneKey(view) === visitSceneKey(visit.view);
       visit.view = view;
@@ -1369,7 +1370,7 @@ function createSession(engine, client) {
       opening = true;
       let view = null;
       try {
-        view = normalizeHomeView(await account.home(owner, insideProof(owner)));
+        view = normalizeHomeView(await account.home(owner, insideProof(owner), visit?.via || ''));
       } catch (err) {
         console.warn('[neighbours]', err?.message || err);
       } finally {
@@ -1402,7 +1403,7 @@ function createSession(engine, client) {
    * server keeps them, homes.go apartmentOwner). In, the owner's apartment as the site shows it, its
    * door back to this hall where you stand.
    */
-  async function visitApartment(ownerId, { name = '', through = '', hideName = false } = {}) {
+  async function visitApartment(ownerId, { name = '', through = '', via = 'apartment' } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -1418,11 +1419,11 @@ function createSession(engine, client) {
     busy = true;
     let view;
     try {
-      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), INSIDE_APARTMENT)));
+      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), INSIDE_APARTMENT), via));
     } catch (err) {
       // inc_houses.js 452-457: at the door a blocked visitor hears who is blocking them (the site's visit
       // refusal, "You are blocked by that player.", is admin_houses_visit's, for a visit from afar).
-      notice(err?.code === 'groddle_home_blocked' ? T.blocking(hideName ? '' : name) : err?.message || T.failed, 3600);
+      notice(err?.code === 'groddle_home_blocked' ? T.blocking(name) : err?.message || T.failed, 3600);
       return false;
     } finally {
       busy = false;
@@ -1432,8 +1433,9 @@ function createSession(engine, client) {
       return false;
     }
     const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
-    // Austin 2026-12-01: an owner who hides their name on the door is never named by it, nor inside.
-    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hideName === true, through: String(through || ''), returnTo };
+    // Austin 2026-12-01: an owner who hides their name on the door comes from the site with none: never named by it, nor inside.
+    const hideName = view.owner.hidden === true;
+    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName, via: String(via || ''), through: String(through || ''), returnTo };
     // In with the apartment's key ("Go inside": apartment keys, 2026-11-30) or let in at this door already
     // (the apartment's own proof); a house key is the house's, so it is no way in here.
     if (view.insideApartment) return enterApartmentVisit(view, spot);
@@ -1450,10 +1452,10 @@ function createSession(engine, client) {
     return true;
   }
 
-  async function enterApartmentVisit(view, { name, through, returnTo, hideName = false }) {
+  async function enterApartmentVisit(view, { name, through, returnTo, hideName = false, via = '' }) {
     aptKnock = null;
     knocking = 0;
-    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, view, room: 'apartment', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, via, view, room: 'apartment', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
@@ -1468,7 +1470,7 @@ function createSession(engine, client) {
     knocking = 0;
     let view = null;
     try {
-      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), INSIDE_APARTMENT)));
+      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), INSIDE_APARTMENT), k.via || ''));
     } catch (err) {
       console.warn('[neighbours]', err?.message || err);
     }
@@ -2209,7 +2211,7 @@ function createSession(engine, client) {
       if (engine.streetTsid !== plan.from) return true;
       if (client.state !== 'online') return false;
       last = `resume:${plan.owner}:${plan.room}${plan.door ? ':door' : ''}`;
-      visitHome(plan.owner, { room: plan.room, floor: plan.floor, at: plan.at, door: plan.door, through: plan.through, hideName: plan.hideName === true, resume: true })
+      visitHome(plan.owner, { room: plan.room, floor: plan.floor, at: plan.at, door: plan.door, through: plan.through, via: plan.via || '', resume: true })
         .then((ok) => { last = `resume:${ok ? 'ok' : 'refused'}`; publish(); });
       return true;
     },
@@ -2293,7 +2295,7 @@ function cleanSpot(spot) {
 /** #821: the visit going on now, as the save keeps it. */
 function visitRecord(v) {
   if (!(Number(v?.owner) > 0)) return null;
-  return { owner: Number(v.owner), room: String(v.room || 'street'), floor: Number(v.floor) || 0, returnTo: cleanSpot(v.returnTo), through: String(v.through || '').slice(0, 80), ...(v.hideName ? { hideName: true } : {}) };
+  return { owner: Number(v.owner), room: String(v.room || 'street'), floor: Number(v.floor) || 0, returnTo: cleanSpot(v.returnTo), through: String(v.through || '').slice(0, 80), ...(v.via === 'lot' || v.via === 'apartment' ? { via: v.via } : {}) };
 }
 
 function ensure(engine) {
@@ -2371,7 +2373,7 @@ export const neighboursMpFeature = {
     const kept = savedVisit?.owner === scene.owner ? savedVisit : null;
     const back = cleanSpot(kept?.returnTo) || cleanSpot(saved.back);
     const plan = visitReloadPlan(scene, { x: saved.x, through: kept?.through || '' });
-    resumeVisit = plan ? { ...plan, through: kept?.through || '', hideName: kept?.hideName === true, from: '', until: Date.now() + 90_000 } : null;
+    resumeVisit = plan ? { ...plan, through: kept?.through || '', via: kept?.via || '', from: '', until: Date.now() + 90_000 } : null;
     return back;
   },
 
@@ -2488,9 +2490,9 @@ export const neighboursMpFeature = {
   },
 
   /** features/quarter-feature.js: at someone's apartment door (js/apartment.js): in, or a knock; true once asked. */
-  visitApartment(id, name, engine, { door = '', hideName = false } = {}) {
+  visitApartment(id, name, engine, { door = '', via = 'apartment' } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitApartment(id, { name: String(name || ''), through: String(door || ''), hideName: hideName === true });
+    session.visitApartment(id, { name: String(name || ''), through: String(door || ''), via: String(via || '') });
     return true;
   },
 
@@ -2522,9 +2524,9 @@ export const neighboursMpFeature = {
     return session.apartmentDoorVerbs(id, String(name || ''));
   },
 
-  visitHome(id, name, engine, { door = '', tower = null, hideName = false } = {}) {
+  visitHome(id, name, engine, { door = '', tower = null, via = '' } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null, hideName: hideName === true });
+    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null, via: String(via || '') });
     return true;
   },
 

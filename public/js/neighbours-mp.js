@@ -515,14 +515,18 @@ function visitHouse(house) {
   return { chassis: house.chassis, config, facingRight: house.facingRight === true };
 }
 
-/** The site's visit answer, checked: null unless it names an owner with a home. */
+/**
+ * The site's visit answer, checked: null unless it names an owner with a home. An owner who hides their
+ * name at the door the visit came by (Neighbours::home `via`, Austin 2026-12-01) comes with none: `hidden`.
+ */
 export function normalizeHomeView(answer) {
   const owner = positiveId(answer?.owner?.id);
-  const name = String(answer?.owner?.name || '').trim().slice(0, 40);
-  if (!owner || !name || answer?.home?.owned !== true) return null;
+  const hidden = answer?.owner?.hidden === true;
+  const name = hidden ? '' : String(answer?.owner?.name || '').trim().slice(0, 40);
+  if (!owner || (!name && !hidden) || answer?.home?.owned !== true) return null;
   const style = ['meadow', 'firebog', 'uralia'].includes(answer.home.style) ? answer.home.style : 'meadow';
   return {
-    owner: { id: owner, name },
+    owner: hidden ? { id: owner, name, hidden } : { id: owner, name },
     // #682 (G796): the owner's house as their save holds it (Neighbours::homeHouse), checked for shape
     // here and normalized against the art by visitorHomeState; without it a visitor saw the house the
     // owner's region style moved to. Glitch drew the owner's own chassis config (inc_homes.js 2478-2501).

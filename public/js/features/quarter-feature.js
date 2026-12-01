@@ -209,17 +209,12 @@ function myId(engine) {
   return Number(online?.client?.me?.id) || Math.floor(Number(boot.player?.id) || 0);
 }
 
-/** True when `row` is the viewer's own (solo: every row is). */
-function mineRow(engine, row) {
-  return !multiplayer(engine) || row?.owner?.id === myId(engine);
-}
-
 /**
- * Austin 2026-12-01: the owner's name as this viewer may read it ('' when its owner hides it; the
- * owner always reads their own), and the hover line for a claimed lot or apartment door.
+ * Austin 2026-12-01: the owner's name as this viewer may read it ('' when the site kept it back:
+ * src/Quarter.php nameShownTo), and the hover line for a claimed lot or apartment door.
  */
 function shownOwner(engine, row) {
-  return ownerNameShown(row, { mine: mineRow(engine, row) });
+  return ownerNameShown(row);
 }
 function ownedLine(engine, row, T = QUARTER_TEXT) {
   const name = shownOwner(engine, row);
@@ -908,7 +903,7 @@ function visit(engine, row, lot = 0) {
   }
   // Austin 2026-12-01: a hidden name stays hidden through the visit the lot leads to.
   const name = shownOwner(engine, row);
-  if (engine.query?.('visitHome', row.owner.id, name, engine, { door, hideName: !name }) == null) tell(engine, QUARTER_TEXT.off);
+  if (engine.query?.('visitHome', row.owner.id, name, engine, { door, via: 'lot' }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -928,7 +923,7 @@ function enterApartmentDoor(engine, row, lot) {
     return true;
   }
   const name = shownOwner(engine, row);
-  if (engine.query?.('visitApartment', row.owner.id, name, engine, { door: label, hideName: !name }) == null) tell(engine, QUARTER_TEXT.off);
+  if (engine.query?.('visitApartment', row.owner.id, name, engine, { door: label, via: 'apartment' }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 

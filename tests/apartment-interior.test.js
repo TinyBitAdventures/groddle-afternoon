@@ -345,7 +345,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
     const asked = engine.log.queries.filter(([hook]) => hook === 'visitApartment');
     assert.equal(asked.length, 1);
     assert.equal(asked[0][1], 7);
-    assert.deepEqual(asked[0][4], { door: '240 Gregarious Towers' });
+    assert.deepEqual(asked[0][4], { door: '240 Gregarious Towers', via: 'apartment' });
     assert.equal(engine.log.queries.filter(([hook]) => hook === 'visitHome').length, 0, 'never the home street');
   });
 
