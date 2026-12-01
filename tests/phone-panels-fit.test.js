@@ -139,7 +139,7 @@ describe('#264 Send shows in the report window on a phone', () => {
 
   it('the window, the box and the preview fit a 660 px screen', () => {
     assert.match(bug, /:root\.touch-phone\[data-ui="modern"\] #game-root #bug-report-panel \{ padding: calc\(var\(--hud-h\) \+ 8px \+ var\(--safe-t\)\) var\(--sp-2\) var\(--sp-4\); \}/);
-    assert.match(bug, /:root\.touch-phone\[data-ui="modern"\] #bug-report-panel \.reports-new-view \.reports-text \{ min-height: 6rem; \}/);
+    assert.match(bug, /:root\.touch-phone\[data-ui="modern"\] #bug-report-panel \.reports-new-view > \.reports-text \{ min-height: 6rem; \}/);
     assert.match(bug, /:root\.touch-phone\[data-ui="modern"\] #bug-report-panel \.reports-picture-thumb img \{ width: auto; max-width: 100%; max-height: 96px; \}/);
     // 660 less the bar and gutters (44 + 8 top, 16 below) holds the head (about 56), the title and line
     // (about 50), a 6rem box, a 96 px preview, Send (about 40) and the gaps.

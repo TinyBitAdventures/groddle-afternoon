@@ -99,7 +99,8 @@ describe('the report window sideways (#9)', () => {
   });
   it('keeps Send at the foot while the rest scrolls, with a three-line box', () => {
     assert.match(rule, /#bug-report-panel \.reports-actions \{ position: sticky; bottom: 0;/);
-    assert.match(rule, /#bug-report-panel \.reports-new-view \.reports-text \{ min-height: 3\.6rem; \}/);
+    // #866: the big box only (a direct child); the extensions field is one line.
+    assert.match(rule, /#bug-report-panel \.reports-new-view > \.reports-text \{ min-height: 3\.6rem; \}/);
     assert.match(rule, /#bug-report-panel \.reports-foot \{ display: none; \}/);
   });
 });
@@ -174,7 +175,8 @@ describe('#342 and #343: a phone held sideways (PHONE SIDEWAYS 2)', () => {
 describe('G857 (#406): sideways, the report window gives each picture row its own place', () => {
   const block = css.slice(css.indexOf('/* === PHONE SIDEWAYS 2 (chk6'), css.indexOf('/* === end PHONE SIDEWAYS 2 === */'));
   it('the Attach row, the Add and Take row, the tray and Send each have a grid area', () => {
-    assert.match(block, /grid-template-areas: "label label" "text pic" "text add" "text ext" "text tray" "text send";/);
+    // #866: the tray stands under the big box beside Send, a row of its own.
+    assert.match(block, /grid-template-areas: "label label" "text pic" "text add" "text ext" "text \." "tray send";/);
     assert.match(block, /\.reports-new-view > \.reports-picture-row \{ grid-area: pic;/);
     assert.match(block, /\.reports-new-view > \.reports-picture-row\.reports-new-pictures \{ grid-area: add;/);
     assert.match(block, /\.reports-new-view > \.reports-tray \{ grid-area: tray;/);
