@@ -50,6 +50,7 @@
 import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=93264939';
 import { TROPHY_DECOR, isTrophyDecor } from './home-trophies.js?v=8a59296d';
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=9b699005';
+import { wholeStack } from './whole-stack.js?v=3997b2da';
 
 export { OLD_CABINETS, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID, MOVING_BOX };
 
@@ -287,37 +288,34 @@ const whole = (v) => {
 };
 
 /**
- * pack_moving_boxes + consume, for one place: `stacks` the things lying there ({ classTsid, count,
- * points? }), `pieces` its furniture rows ({ classTsid, contents?, display?, trophies? }) and `animals`
- * the animals ({ classTsid }). A cabinet or display box gives what it held and goes in itself; a trophy
- * case's trophies go back to storage, not the box (inc_pols.js 200-210). Returns boxes of at most
- * MOVING_BOX_CAPACITY stacks: [{ label, items: [{ classTsid, count, points? }], furniture: { cls: n } }],
- * and `trophies` (class -> n) for furniture storage. The label: "Moving Box from <where>".
+ * pack_moving_boxes + consume, for one place: `stacks` the things lying there (whole stacks: a bag with
+ * what it holds and its name, js/whole-stack.js), `pieces` its furniture rows ({ classTsid, contents?,
+ * display?, trophies? }) and `animals` the animals ({ classTsid }). A cabinet or display box gives what
+ * it held, each slot's stack whole (a stored bag still holding its things: bag.js getFlatContents 54-67
+ * is the cabinet's own slots, not what a bag in one holds), and goes in itself; a trophy case's trophies
+ * go back to storage, not the box (inc_pols.js 200-210). consume (bag_moving_box.js 165-210) moved each
+ * itemstack whole (addItemStack), so every row here is copied whole (R63, #873). Returns boxes of at
+ * most MOVING_BOX_CAPACITY stacks: [{ label, items: [stack], furniture: { cls: n } }], and `trophies`
+ * (class -> n) for furniture storage. The label: "Moving Box from <where>".
  */
 export function packMovingBox({ where = '', stacks = [], pieces = [], animals = [] } = {}) {
   const items = [];
   const furniture = {};
   const trophies = {};
-  const put = (classTsid, count, points) => {
-    const c = cleanCls(classTsid);
-    const n = whole(count);
-    if (!c || !n) return;
-    items.push(Array.isArray(points) && points.length ? { classTsid: c, count: n, points: points.slice(0, n) } : { classTsid: c, count: n });
+  const put = (raw) => {
+    const s = wholeStack(raw);
+    if (s) items.push(s);
   };
-  for (const s of stacks) put(s?.classTsid, s?.count, s?.points);
+  for (const s of stacks) put(s);
   for (const a of animals) {
     const egg = PACKED_AS[a?.classTsid];
-    if (egg) put(egg, 1);
+    if (egg) put({ classTsid: egg, count: 1 });
   }
   for (const p of pieces) {
     const c = cleanCls(p?.classTsid);
     if (!c) continue;
-    for (const slot of Array.isArray(p.contents) ? p.contents : []) {
-      if (!slot) continue;
-      put(slot.classTsid, slot.count, slot.points);
-      for (const held of Array.isArray(slot.contents) ? slot.contents : []) put(held?.classTsid, held?.count, held?.points);
-    }
-    if (p.display) put(p.display.classTsid, p.display.count);
+    for (const slot of Array.isArray(p.contents) ? p.contents : []) put(slot);
+    if (p.display) put(p.display);
     for (const t of Array.isArray(p.trophies) ? p.trophies : []) if (t) trophies[t] = (trophies[t] || 0) + 1;
     furniture[c] = (furniture[c] || 0) + 1;
   }
@@ -331,15 +329,10 @@ export function packMovingBox({ where = '', stacks = [], pieces = [], animals = 
   return { boxes: filled, trophies };
 }
 
-/** A saved box, cleaned: { id, label, items, furniture, x? } or null when it holds nothing. */
+/** A saved box, cleaned: { id, label, items (whole stacks), furniture, x? } or null when it holds nothing. */
 export function normalizeMovingBox(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const items = (Array.isArray(raw.items) ? raw.items : []).map((s) => {
-    const c = cleanCls(s?.classTsid);
-    const n = whole(s?.count);
-    if (!c || !n) return null;
-    return Array.isArray(s.points) && s.points.length ? { classTsid: c, count: n, points: s.points.slice(0, n).map((p) => Math.max(0, Math.floor(Number(p) || 0))) } : { classTsid: c, count: n };
-  }).filter(Boolean).slice(0, MOVING_BOX_CAPACITY);
+  const items = (Array.isArray(raw.items) ? raw.items : []).map((s) => wholeStack(s)).filter(Boolean).slice(0, MOVING_BOX_CAPACITY);
   const furniture = {};
   for (const [c, n] of Object.entries(raw.furniture && typeof raw.furniture === 'object' ? raw.furniture : {})) {
     const k = cleanCls(c);
@@ -361,16 +354,44 @@ export function movingBoxSpots(arrivalX, count) {
   return out;
 }
 
+/** upgrades_fix_location's margin (inc_upgrades.js 676-684): a stack set down stays this far in from each end. */
+export const UNPACK_MARGIN = 150;
+
 /**
- * unpack: where each stack goes, around the box. range = max(min(200 x stacks / 10, 600), 200); the
- * centre moves in from a wall so the spread stays 150 px clear of each end (geo l, r). `rand` 0..1.
- * Returns [{ classTsid, count, points?, x }].
+ * unpack (bag_moving_box.js 220-239): where each stack goes, around the box. range = max(min(200 x
+ * stacks / 10, 600), 200); the centre moves in from a wall so the spread stays 150 px clear of each end
+ * (geo l, r), and each spot is then kept 150 px in from each end (upgrades_fix_location, inc_upgrades.js
+ * 676-684). Past Glitch (#873): in a room narrower than the spread, the spread shrinks to the walkable floor
+ * between those margins, so nothing piles at a wall; and a spot behind a piece drawn in front of you
+ * (`hide`: [{ l, r }] room x spans, homes-feature homeFrontSpans) moves out to the nearer side of it that
+ * is still on the floor, so nothing lands where it can't be seen. `rand` 0..1. Returns
+ * [{ ...stack (whole), x }].
  */
-export function unpackSpots(box, { x = 0, l = -Infinity, r = Infinity, rand = Math.random } = {}) {
+export function unpackSpots(box, { x = 0, l = -Infinity, r = Infinity, rand = Math.random, hide = [] } = {}) {
   const items = Array.isArray(box?.items) ? box.items : [];
-  const range = Math.max(Math.min(200 * items.length / 10, 600), 200);
+  let range = Math.max(Math.min(200 * items.length / 10, 600), 200);
+  const lo = l + UNPACK_MARGIN;
+  const hi = r - UNPACK_MARGIN;
+  if (Number.isFinite(lo) && Number.isFinite(hi)) range = Math.min(range, Math.max(0, Math.floor((hi - lo) / 2)));
   let center = Math.round(x);
-  if (r - 150 < center + range) center = r - 150 - range;
-  else if (l + 150 > center - range) center = l + 150 + range;
-  return items.map((s) => ({ ...s, x: Math.round(center + (Math.floor(rand() * (2 * range + 1)) - range)) }));
+  if (r - UNPACK_MARGIN < center + range) center = r - UNPACK_MARGIN - range;
+  else if (l + UNPACK_MARGIN > center - range) center = l + UNPACK_MARGIN + range;
+  const onFloor = (v) => Math.round(hi < lo ? (l + r) / 2 : Math.max(lo, Math.min(hi, v)));
+  const spans = (Array.isArray(hide) ? hide : []).filter((h) => Number.isFinite(h?.l) && Number.isFinite(h?.r) && h.r > h.l);
+  const hidden = (v) => spans.find((h) => v > h.l && v < h.r);
+  const inView = (v) => {
+    const h = hidden(v);
+    if (!h) return v;
+    // The nearer side first, then the other; one that is still on the floor and not behind another piece.
+    const sides = [h.l - 1, h.r + 1].sort((p, q) => Math.abs(p - v) - Math.abs(q - v));
+    for (const side of sides) {
+      const at = onFloor(side);
+      if (!hidden(at)) return at;
+    }
+    return v;
+  };
+  return items.map((s) => {
+    const spot = onFloor(center + (Math.floor(rand() * (2 * range + 1)) - range));
+    return { ...wholeStack(s), x: inView(spot) };
+  }).filter((s) => s.classTsid);
 }

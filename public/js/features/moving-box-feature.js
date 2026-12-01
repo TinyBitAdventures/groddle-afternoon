@@ -15,8 +15,8 @@
  * lot is a door to the home street (js/quarter.js), and giving one up keeps everything in the house.
  * Here: the slice keeps the packed boxes (systems.features['moving-box'].boxes; the site's ledger
  * counts what they hold, LedgerMath::holdings), each is drawn in your house's ground floor room the
- * next time you are in it, and Unpack sets its things down as floor stacks (engine.dropWorldStack, the
- * house's own) and its furniture back in furniture storage (the remake keeps furniture there, not on
+ * next time you are in it, and Unpack sets its things down whole as floor stacks (engine.placeWorldStack,
+ * the house's own: a bag with what it holds and its name, R63) and its furniture back in furniture storage (the remake keeps furniture there, not on
  * the floor). A box has no Pick up or Drop here (canGive no, canPickup the owner's: not needed while
  * the box only ever appears at home).
  *
@@ -26,10 +26,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { INTERIOR } from '../home-decor.js?v=f46ab393';
+import { INTERIOR } from '../home-decor.js?v=5899cb95';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
-import { homesFeature } from './homes-feature.js?v=40234ae5';
+import { homesFeature } from './homes-feature.js?v=52064775';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,
@@ -38,7 +38,7 @@ import {
   normalizeMovingBox,
   packMovingBox,
   unpackSpots,
-} from '../old-house-storage.js?v=2b71086d';
+} from '../old-house-storage.js?v=e8c07b49';
 
 export const MOVING_BOX_ID = 'moving-box';
 const BOX_CLASS = 'moving_box';
@@ -133,27 +133,40 @@ function redraw(engine) {
   publish(engine);
 }
 
-/** verbs.unpack's handler: unpack (the things around it), then the box is gone. */
+/**
+ * verbs.unpack's handler: unpack (the things around it), then the box is gone. Each stack comes out
+ * whole (R63, #873: unpack 220-239 set each itemstack down as it was): a bag with what it holds, its
+ * name and sort, the way a bag dropped from the pack lies (engine.placeWorldStack, world-items
+ * placeDroppedBag), on the room's walkable floor and not behind a piece drawn in front of you
+ * (unpackSpots). A stack that can't be set down stays in the box, which stays until it is empty.
+ */
 export function unpackBox(engine, id) {
   const i = boxes.findIndex((b) => b.id === id);
   if (i < 0) return { ok: false, reason: 'gone' };
   if (!inOwnRoom(engine)) return { ok: false, reason: 'not_home', msg: T.unpackHome };
   const box = boxes[i];
   const span = homesFeature.homeRoomSpan?.(engine) || {};
-  const spots = unpackSpots(box, { x: box.x ?? engine.player?.x ?? 0, l: span.l, r: span.r });
+  const hide = homesFeature.homeFrontSpans?.(engine) || [];
+  const spots = unpackSpots(box, { x: box.x ?? engine.player?.x ?? 0, l: span.l, r: span.r, hide });
   let n = 0;
+  const kept = [];
   for (const s of spots) {
-    const res = engine.dropWorldStack?.(s.classTsid, s.count, s.x, INTERIOR.floorY - 20, s.points);
-    if (res?.ok !== false) n += 1;
+    const { x, ...stack } = s;
+    const res = typeof engine.placeWorldStack === 'function' ? engine.placeWorldStack(stack, x, INTERIOR.floorY - 20) : { ok: false };
+    if (res?.ok) n += 1;
+    else kept.push(stack);
   }
   const furniture = engine.query?.('homeStoreFurniture', box.furniture, engine) || 0;
-  boxes.splice(i, 1);
-  last = `unpacked:${id}:${n}:${furniture}`;
+  if (kept.length) {
+    box.items = kept;
+    box.furniture = {};
+  } else boxes.splice(i, 1);
+  last = `unpacked:${id}:${n}:${furniture}${kept.length ? `:kept${kept.length}` : ''}`;
   engine.pushActivity?.(T.unpacked(n + furniture));
   drawnKey = '';
   engine.save?.();
   redraw(engine);
-  return { ok: true, stacks: n, furniture };
+  return { ok: true, stacks: n, furniture, ...(kept.length ? { kept: kept.length } : {}) };
 }
 
 function demo(engine) {

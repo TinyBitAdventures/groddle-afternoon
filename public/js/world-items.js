@@ -11,6 +11,7 @@ import { canRenameBag, cleanBagName } from './bag-names.js?v=a93d53c4';
 import { bagKeep, stackMaxOf } from './pack-slots.js?v=0f1a92ea';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=e147c237';
+import { isWholeBag, wholeStack } from './whole-stack.js?v=3997b2da';
 
 export const WORLD_ITEM_STATE_VERSION = 1;
 export const DEFAULT_MERGE_RADIUS = 56;
@@ -454,6 +455,27 @@ export function placeDroppedBag(state, streetTsid, classTsid, contents, position
   Object.assign(stack, bagKeep(item, { name, sort: opts.sort, sortNamed: opts.sortNamed }));
   rows.push(stack);
   return { ok: true, count: 1, stack: { ...stack }, merged: false };
+}
+
+/**
+ * R63 (#873): a whole stack from somewhere other than the pack (a Moving Box's row: js/whole-stack.js)
+ * set down here as itself: a bag that holds things or has a name or a sort as the dropped bag it is
+ * (placeDroppedBag, the path a bag dropped from the pack takes: its contents, name and sort with it),
+ * anything else as a stack of its own with each copy's wear and words (dropInventoryStack, no merge:
+ * unpack set each itemstack down as it was, bag_moving_box.js unpack 220-239). Returns its result.
+ */
+export function placeWholeStack(state, streetTsid, raw, position = {}, opts = {}) {
+  const stack = wholeStack(raw);
+  if (!stack) return { ok: false, reason: 'invalid_target' };
+  if (stack.count === 1 && isWholeBag(stack)) {
+    return placeDroppedBag(state, streetTsid, stack.classTsid, stack.contents || [], position, { now: opts.now, name: stack.name, sort: stack.sort, sortNamed: stack.sortNamed });
+  }
+  return dropInventoryStack(state, { [stack.classTsid]: stack.count }, streetTsid, stack.classTsid, stack.count, position, {
+    now: opts.now,
+    merge: false,
+    ...(stack.points ? { points: stack.points } : {}),
+    ...(stack.tags ? { tags: stack.tags } : {}),
+  });
 }
 
 /** Take a whole record off the ground (a bag with its contents going back into the pack). */

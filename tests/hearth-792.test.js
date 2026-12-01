@@ -19,7 +19,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=fffc2498';
 import {
   INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, settleStacks, stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=f46ab393';
+} from '../public/js/home-decor.js?v=5899cb95';
 
 const GSJS = join(process.env.HOME || '', 'Documents/glitch-audit/glitch-GameServerJS');
 const FLOOR = INTERIOR.floorY;

@@ -103,7 +103,8 @@
  */
 
 import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=e3643d5f';
+import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=3eb444b6';
+import { wholeStacks } from '../whole-stack.js?v=3997b2da';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
@@ -165,9 +166,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=f46ab393';
+} from '../home-decor.js?v=5899cb95';
 import { isTrophyDecor, placedTrophies } from '../home-trophies.js?v=8a59296d';
-import { grantFurnishings } from '../old-house-storage.js?v=2b71086d';
+import { grantFurnishings } from '../old-house-storage.js?v=e8c07b49';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f7725d29';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=ca29622c';
@@ -246,7 +247,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=91a20f77';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { fadeInNewNear } from '../poof-fade.js?v=cb8f2d0e';
-import { projectApi } from './street-jobs-feature.js?v=5c5070df';
+import { projectApi } from './street-jobs-feature.js?v=272d1ea8';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=c0b56a98';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -302,7 +303,7 @@ import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=0681f85a';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=9087e997';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -334,7 +335,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=c74e4736';
+} from '../home-floors.js?v=17d34597';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -343,7 +344,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=682f36d9';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=fb09d7f0';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=fed752e1';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=3a7478a6';
@@ -9969,7 +9970,9 @@ function apartmentScene(engine) {
  * go back into your furniture storage (the Furniture tab), styles and all (pickUpFurniture), and a
  * trophy case's trophies with them (inc_pols.js 200-210); what the cabinets and display boxes held
  * and the stacks left on its floor (RH_HOME_APT) go into a Moving Box that waits in your house
- * (features/moving-box-feature.js). Everything stays in the save, so the ledger counts it as before.
+ * (features/moving-box-feature.js), each stack whole (js/whole-stack.js, R63: a bag with what it holds
+ * and its name, as consume moved each itemstack whole, bag_moving_box.js 165-210; #873). Everything
+ * stays in the save, so the ledger counts it as before.
  * The balcony (BALCONY_BED) goes back to the template's 2 x 2 garden, as pols_reset reset a POL's
  * gardens and turned its trees back to Patches (inc_pols.js 792-854); what was in its gardens goes into
  * the same Moving Box as garden.js plotGivenBack says: an unripe plot its seed back, a ripe one a plain
@@ -10006,12 +10009,9 @@ export function apartmentGiveBack(engine, { where = '' } = {}) {
   const state = apartmentDecor();
   const trophies = {};
   for (const row of state.placed) {
-    for (const slot of Array.isArray(row.contents) ? row.contents : []) {
-      if (!slot) continue;
-      stacks.push({ classTsid: slot.classTsid, count: slot.count, ...(Array.isArray(slot.points) ? { points: slot.points } : {}) });
-      for (const held of Array.isArray(slot.contents) ? slot.contents : []) if (held) stacks.push({ classTsid: held.classTsid, count: held.count });
-    }
-    if (row.display?.classTsid) stacks.push({ classTsid: row.display.classTsid, count: row.display.count });
+    // Each slot's stack whole (R63, #873): a stored bag keeps what it holds, its name and its sort.
+    stacks.push(...wholeStacks(row.contents));
+    if (row.display?.classTsid) stacks.push(...wholeStacks([row.display]));
     for (const t of Array.isArray(row.trophies) ? row.trophies : []) if (t) trophies[t] = (trophies[t] || 0) + 1;
     delete row.contents;
     delete row.display;
@@ -10025,7 +10025,8 @@ export function apartmentGiveBack(engine, { where = '' } = {}) {
   }
   for (const [cls, n] of Object.entries(trophies)) state.storage[cls] = (state.storage[cls] || 0) + n;
   const rows = ownGroundRows(engine, APARTMENT_TSID);
-  for (const r of rows) if (r && Number(r.count) > 0) stacks.push({ classTsid: r.classTsid, count: r.count, ...(Array.isArray(r.points) ? { points: r.points } : {}) });
+  // What lay on its floor, whole: a bag with its contents, name and sort, a tool with its wear, words with their copies.
+  stacks.push(...wholeStacks(rows));
   if (rows.length) {
     for (const r of rows) r.count = 0;
     pruneOwnGround(engine, APARTMENT_TSID);
@@ -11268,6 +11269,22 @@ export const homesFeature = {
   homeRoomSpan(engine) {
     const x0 = savedHouseX ?? houseX0();
     return { l: x0 + INTERIOR.endCapW, r: x0 + interiorWidth(houseDecor) - INTERIOR.endCapW };
+  },
+
+  /**
+   * #873: the world x spans of the house room's floor pieces drawn in front of you (FG_FURN,
+   * furnitureDrawsInFront), where a stack set down on the floor would be hidden behind them (the
+   * Moving Box's unpack keeps clear of them, js/old-house-storage.js unpackSpots).
+   */
+  homeFrontSpans(engine) {
+    const x0 = savedHouseX ?? houseX0();
+    return (houseDecor?.placed || [])
+      .filter((item) => item?.slot === 'floor' && furnitureDrawsInFront(item) && Number.isFinite(item.x))
+      .map((item) => {
+        const { w } = furnitureSize(item.classTsid, item.upgradeId);
+        return { l: x0 + item.x - w / 2, r: x0 + item.x + w / 2 };
+      })
+      .filter((s) => s.r > s.l);
   },
 
   homeFurnish(quarterId, engine) {
