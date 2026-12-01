@@ -10,12 +10,12 @@ import { describe, it, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=7f32e92c';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=7d1243c2';
+import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=88d2c5ad';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=58bcdbe4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=63de8001';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b96bca5e';
-import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=d180c399';
+import { FEATURES } from '../public/js/features/index.js?v=8ff59c79';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
+import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=7c1955bd';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import {

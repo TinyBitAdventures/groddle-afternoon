@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4655,
+  "commits": 4662,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "Off the balcony is a secret now: jump onto its ledge, walk off and fall"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Known gaps names v0.34.0 again on the Winter Walk motes fix"
+   },
    {
     "date": "2026-12-01",
     "kind": "improve",
@@ -2883,16 +2893,6 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "An apartment no longer holds the house's furniture you can't see"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The phone page stays under its 282 KB again"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The old cabinet feet tool takes Java from the tools' helper"
    }
   ]
  },

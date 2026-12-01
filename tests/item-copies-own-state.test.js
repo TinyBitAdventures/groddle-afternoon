@@ -44,8 +44,8 @@ import {
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=2e5c0bf0';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=d180c399';
+} from '../public/js/features/resource-nodes-feature.js?v=37656692';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=7c1955bd';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

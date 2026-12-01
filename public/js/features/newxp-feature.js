@@ -161,16 +161,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=86be8f09';
-import { getQuestCatalog } from '../content-catalogs.js?v=b96bca5e';
-import { locationEventsApi } from './location-events-feature.js?v=1c5b6340';
+} from '../newxp-replay.js?v=fd8a1c7c';
+import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
+import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
 import * as kit from '../quest-rooms/kit.js?v=c4cdf685';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=876c267d';
 import { upgradeSource } from '../sprite-hires.js?v=c3becdda';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=91a20f77';
-import { HOME_MACHINE } from '../home-ticket.js?v=ca12e4e4';
-import { createAnimalState } from '../animals.js?v=babd2bde';
+import { HOME_MACHINE } from '../home-ticket.js?v=343aed98';
+import { createAnimalState } from '../animals.js?v=59751137';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

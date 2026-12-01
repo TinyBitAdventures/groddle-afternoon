@@ -41,7 +41,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=7f32e92c';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=88d2c5ad';
 import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=91a20f77';
 import {
   AWARD_ITEM,

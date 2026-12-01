@@ -163,7 +163,7 @@ async function boot() {
   });
   watch.observe(root, { subtree: true, childList: true, characterData: true });
 
-  await import('./editor.js?v=7f5b4ec1');
+  await import('./editor.js?v=c5b901f4');
 }
 
 if (typeof document !== 'undefined' && document.querySelector) {

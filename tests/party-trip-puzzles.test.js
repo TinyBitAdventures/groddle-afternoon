@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeHeldPuzzle, normalizePuzzleSave } from '../public/js/puzzle-triggers.js?v=221b67a9';
 import { normalizeHeldScene, normalizeSceneSave } from '../public/js/puzzle-scenes.js?v=5c9798c3';
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=420add70';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=7d9cf4ea';
 import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=81a64696';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

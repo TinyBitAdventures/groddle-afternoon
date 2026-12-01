@@ -18,14 +18,14 @@ import { STRAY_FALLBACK_TSID, streetsReachingUr } from '../public/js/quest-insta
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=88d2c5ad';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=221b67a9';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=a86422d8';
-import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=a3285de5';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=6c5b0720';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=420add70';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=ec643829';
+import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=15d26669';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=8b76a4dc';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=7d9cf4ea';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=6c417b8b';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=d5150471';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=360645a8';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=7d1243c2';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=58bcdbe4';
 import { Display, fakePixi } from './fake-scene.js';
 
 /** fake-scene's Pixi, with a texture source js/textures.js can wait on (the image never loads in Node). */

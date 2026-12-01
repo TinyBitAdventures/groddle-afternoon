@@ -35,14 +35,14 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=0af5d1f6');
+const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=3a7478a6');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=b557c9ec');
-const { QUARTERS } = await import('../public/js/quarter.js?v=b37ec5e2');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=dc08b8a1');
+const { QUARTERS } = await import('../public/js/quarter.js?v=dca1de4c');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6849dd5b');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=b8ea30df');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=af87f39f');
-const jump = await import('../public/js/balcony-jump.js?v=ea40159d');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=cb197ac2');
+const jump = await import('../public/js/balcony-jump.js?v=a9cad26c');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=88324d68');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -58,11 +58,11 @@ import { ecologyForStreet } from '../street-ecology.js?v=f15a4db3';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { signArmWidth } from '../street-render.js?v=4c2b0df2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
+import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { listRecipesProducing } from '../making.js?v=7137aa16';
-import { GIANTS } from '../shrines.js?v=dec743db';
+import { GIANTS } from '../shrines.js?v=8d161b0a';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=0803a97b';
+import { teleportationFeature } from './teleportation-feature.js?v=d3c3d4c7';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,

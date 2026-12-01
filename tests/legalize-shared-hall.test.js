@@ -19,7 +19,7 @@ import {
   hallForPlace,
   hallReload,
   hallSceneTsid,
-} from '../public/js/features/bureaucratic-halls-feature.js?v=d5228938';
+} from '../public/js/features/bureaucratic-halls-feature.js?v=dd269665';
 import {
   LEGALIZE_HALL_STAGES,
   LEGALIZE_HALL_TSID,
