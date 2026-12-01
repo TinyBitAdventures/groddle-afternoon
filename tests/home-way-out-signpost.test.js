@@ -31,8 +31,8 @@ import {
 } from '../public/js/home-cultivation.js?v=259ad435';
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=e0d3e493';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=18723794';
-import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=6928c5b7';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=0a7f9c28';
+import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be35196';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=0f31fe3d';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');
@@ -198,7 +198,9 @@ describe('Back to world in the Imagination menu', () => {
     assert.equal(placeClouds(true).backTitle, 'Go home');
     assert.equal(placeClouds(false).backTitle, 'Back to world');
     const src = read('js/classic/classic-hub.js');
-    assert.match(src, /else if \(id === 'home' && atHome\(\) && wayOut\(\)\) wayOut\(\)\.go\(\);/);
+    // #853: the cloud's trip is classicHomePick's ('way-out' at home with a way out).
+    assert.match(src, /if \(atHome && wayOut\) return 'way-out';/);
+    assert.match(src, /else if \(how === 'way-out'\) wayOut\(\)\?\.go\?\.\(\);/);
     assert.match(src, /else if \(id === 'back'\) wayOut\(\)\?\.go\?\.\(\);/);
     assert.match(src, /homeCloud\.title = home && way \? way\.tip : '';/);
   });

@@ -31,7 +31,7 @@ import {
 import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=2def2ea9';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=ee7919af';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=5efb38c6';
-import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=1516bfed';
+import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=51d2471e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
