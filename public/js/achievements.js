@@ -123,6 +123,17 @@ export function worldVerbAchievementCounters(classTsid, verbId, result = null) {
     }
     return [];
   }
+  // #859, include/mining.js 355-356: a swing that got ore counts nodes_mined:<rock_type> once (the
+  // Mined for ore badges) and rocks_mined:<rock_type> by the chunks. rock_type is the ore made.
+  if ((/^rock_(?:metal|dullite|beryl|sparkly)_\d+$/.test(classId) || classId === 'mineable_rock') && verb === 'mine') {
+    const items = result?.effects?.items || {};
+    const ore = MINED_ORES.find((id) => (Number(items[id]) || 0) > 0);
+    if (!ore) return [];
+    return [
+      { counter: achievementCounter('nodes_mined', ore), amount: 1 },
+      { counter: achievementCounter('rocks_mined', ore), amount: Math.floor(Number(items[ore])) },
+    ];
+  }
   // wood_tree.js:794 (and wood_tree_enchanted.js:825): every finished harvest.
   if (classId === 'wood_tree' && verb === 'harvest') {
     return [{ counter: 'completed_harvest:wood_tree', amount: 1 }];
@@ -146,6 +157,9 @@ export function worldVerbAchievementCounters(classTsid, verbId, result = null) {
   }
   return [];
 }
+
+/** The ores a rock gives (each rock_*.js classProps rock_type). */
+const MINED_ORES = Object.freeze(['metal_rock', 'dullite', 'beryl', 'sparkly']);
 
 /** Backward-compatible first counter for code that only expects one event. */
 export function worldVerbAchievementCounter(classTsid, verbId, result = null) {
