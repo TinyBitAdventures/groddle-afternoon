@@ -33,8 +33,8 @@
 
 import { dametimeParts } from './game-day.js?v=72598839';
 import { PI_DAY, REAL_WINDOWS, SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=005baff1';
-import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=695611da';
-import { FEAT_BY_ID } from './solo-feats.js?v=c6d920c4';
+import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=c355e797';
+import { FEAT_BY_ID } from './solo-feats.js?v=a4799e40';
 import { EVE as NEW_UR_EVE, NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=7eb8f29c';
 
 export const CALENDAR_TEXT = Object.freeze({

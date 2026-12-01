@@ -24,11 +24,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createStreetCopy, snapshotPlace, takeObjs } from '../public/js/street-objects.js?v=d176bb1f';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=49c8b8b2';
-import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=4593fd21';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=e7ddc7b0';
-import { createMineRock } from '../public/js/mining.js?v=7ecaa572';
+import { createStreetCopy, snapshotPlace, takeObjs } from '../public/js/street-objects.js?v=a2688e1e';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ed877aa7';
+import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=e1ca470b';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=318de075';
+import { createMineRock } from '../public/js/mining.js?v=60c19186';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=4a0c3b0d';

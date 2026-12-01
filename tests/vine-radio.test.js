@@ -52,7 +52,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437d
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b96bca5e';
 import { createQuestState } from '../public/js/quests.js?v=054956be';
-import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=5e819c41';
+import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=d180c399';
 import {
   createCultivationState,
   fixtureRx,

@@ -76,7 +76,11 @@ export const COMPLETE_BUTTON = 'OK';
 export const LOST_COMMIT_TEXT = 'Whoops! You lost your contribution to the "… And Ask Nothing in Return" Feat!';
 /** inc_feats.js:72: within 30 minutes of the Feat's start. */
 export const QUICK_MS = 30 * 60 * 1000;
-/** location.js:1045: streaking counts at 1,000 px from where you entered. */
+/**
+ * location.js:1045: streaking counts at 1,000 px from where you entered (or stripped:
+ * catalog_buffs.js 1441-1443 nekkid on_apply). The card says it in walking time: 1,000 px at the
+ * 264 px/s walk (avatar-step.js WALK_MAX) is 3.8 s, so "4 seconds' walk" (#843).
+ */
 export const STREAK_PX = 1000;
 /** game-day.js: eight days a week (DAY_NAMES), four real hours a day. */
 export const GAME_WEEK_DAYS = DAY_NAMES.length;
@@ -247,7 +251,7 @@ export const SOLO_FEATS = Object.freeze([
     epic_id: 0,
     goal: 5,
     unit: 'streets',
-    what: 'Go nekkid and cross a street: leave it at least 1,000 pixels from where you came in. One per street per game day. A Cubimal box from the Spinning Wheel counts 5.',
+    what: "Go nekkid and cross a street: leave it at least 4 seconds' walk from where you came in or stripped. One per street per game day. A Cubimal box from the Spinning Wheel counts 5.",
     source: 'locations/location.js 1041-1055 onPlayerExit (nekkid, 1,000 px, once per street per game day); players/inc_skill_packages.js:53-54 spinning_wheel cubimal_package +5',
   }),
   feat('tottlys_toys', {

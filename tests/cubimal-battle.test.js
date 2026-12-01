@@ -34,7 +34,7 @@ import {
 } from '../public/js/cubimal-battle.js?v=82bf52c9';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=b83d6145';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=4156bba8';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=e147c237';
 import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=7eec7d48';
 import { FEATURES } from '../public/js/features/index.js?v=eba798e3';
 import { cubimalBattleFeature, CUBIMAL_BATTLE_FEATURE_ID } from '../public/js/features/cubimal-battle-feature.js?v=8b59a7cb';

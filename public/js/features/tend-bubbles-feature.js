@@ -38,7 +38,7 @@ import { displayTopOf } from '../overlay-art.js?v=c4b7a098';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=75228082';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
-import { highestAnimalKinshipRank } from '../animal-kinship.js?v=eaa3a6f2';
+import { highestAnimalKinshipRank } from '../animal-kinship.js?v=034d5e4f';
 import { isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
 import {
   LIVING_TRANTS,

@@ -54,8 +54,8 @@
  * name ...) ride with a one-copy stack as "t", as its wear rides as "r".
  */
 
-import { cleanCopyTag } from './tools.js?v=4156bba8';
-import { pileMaxOf } from './world-items.js?v=e07de448';
+import { cleanCopyTag } from './tools.js?v=e147c237';
+import { pileMaxOf } from './world-items.js?v=e3643d5f';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */

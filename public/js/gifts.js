@@ -25,7 +25,7 @@
  * each box as one bag_gift_box and what is inside (LedgerMath::holdings).
  */
 
-import { cleanCopyTag } from './tools.js?v=4156bba8';
+import { cleanCopyTag } from './tools.js?v=e147c237';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const GIFT_BOX = 'bag_gift_box';

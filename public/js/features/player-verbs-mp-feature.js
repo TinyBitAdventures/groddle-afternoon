@@ -50,12 +50,12 @@
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { ensureQuestOfferState } from '../quest-offers.js?v=5e819c41';
+import { ensureQuestOfferState } from '../quest-offers.js?v=d180c399';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=477dad11';
 import { GAME_DAY_MS } from '../game-day.js?v=72598839';
 import { playSheetOverlay } from '../overlay-art.js?v=c4b7a098';
 import { showRainbow, rainbowSound } from '../overlays.js?v=cd24d271';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=357d4cbb';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=ac13fd9f';
 import {
   BEAR,
   CHARADES_BUFF,

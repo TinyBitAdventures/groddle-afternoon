@@ -37,8 +37,8 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { canUseTool } from '../tools.js?v=4156bba8';
-import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=5e819c41';
+import { canUseTool } from '../tools.js?v=e147c237';
+import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=d180c399';
 import { parseQuestConversation } from '../quests.js?v=054956be';
 import { getQuestCatalog } from '../content-catalogs.js?v=b96bca5e';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';

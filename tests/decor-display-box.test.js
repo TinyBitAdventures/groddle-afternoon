@@ -114,7 +114,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
   });
 
   it('#473: forty emblems on the floor all go in, whatever room the pack has (capacity 1000 stacks, stackmax 1)', async () => {
-    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=e07de448');
+    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=e3643d5f');
     const state = room();
     const dropped = createDroppedItemState();
     const inv = { emblem_alph: 40 };
@@ -197,7 +197,7 @@ describe('G1205: Set down, from a box to the floor without the pack (#384)', () 
   const fn = homes.slice(homes.indexOf('function boxToFloor('), homes.indexOf('function expandHouse('));
 
   it('what the box holds goes onto the floor beside it, the pack never holding it', async () => {
-    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=e07de448');
+    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=e3643d5f');
     const state = room();
     const inv = { emblem_alph: 40 };
     displayDeposit(state, inv, 8, 'emblem_alph', 40);

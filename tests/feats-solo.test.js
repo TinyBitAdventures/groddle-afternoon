@@ -41,7 +41,7 @@ import {
   reopenDueFeats,
   reopenText,
   reopensAt,
-} from '../public/js/solo-feats.js?v=c6d920c4';
+} from '../public/js/solo-feats.js?v=a4799e40';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=72598839';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=c4a66e34';
 import { FEATURES } from '../public/js/features/index.js?v=eba798e3';

@@ -58,7 +58,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=ee0054bd';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=90d4bb40';
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=eaace33d';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=cc97b46f';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
@@ -114,7 +114,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=f96721d4';
+} from '../home-street-mp.js?v=8042e26a';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 

@@ -35,10 +35,10 @@ import {
 import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff } from '../public/js/save-claim.js?v=f538f8c7';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
-import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=d654b223';
-import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=c97e076d';
-import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=50fb65fe';
-import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=c4a66e34';
+import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=fae4b0b7';
+import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=c61b6522';
+import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=46359229';
+import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=d6d9ffbc';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=ee49c5b7';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=94d52ed8';
 import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=69ac09b4';
@@ -49,7 +49,7 @@ import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635'
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=3a348ea0';
 import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=72598839';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=407cda9c';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=74641678';
 import { HAS_PHP, PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');

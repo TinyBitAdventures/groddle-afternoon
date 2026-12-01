@@ -88,7 +88,7 @@ describe('the bars in the clock\'s window', () => {
   it('solo: the Calendar the clock opens starts with them', async () => {
     const { doc } = page();
     globalThis.document = doc;
-    const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=13eb6f8e');
+    const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=632362ec');
     const engine = soloEngine();
     openCalendar(engine);
     const box = doc.body.querySelector('.ur-calendar');
@@ -123,7 +123,7 @@ describe('the bars in the clock\'s window', () => {
   });
 
   it('the meditation feature answers for its day', async () => {
-    const { meditationFeature } = await import('../public/js/features/meditation-feature.js?v=994a815f');
+    const { meditationFeature } = await import('../public/js/features/meditation-feature.js?v=94e66862');
     const day = meditationFeature.meditationToday({ pc: { energyMax: 140, imaginationUpgrades: [] } });
     assert.deepEqual(Object.keys(day).sort(), ['limited', 'max', 'value']);
     assert.equal(day.max, 140, 'get_meditation_bonus() x the tank');

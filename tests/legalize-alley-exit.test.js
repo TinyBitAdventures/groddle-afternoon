@@ -21,7 +21,7 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { assignQuest, createQuestState } from '../public/js/quests.js?v=054956be';
 import { createAchievementState } from '../public/js/achievements.js?v=27b16c27';
 import { countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=407cda9c';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=74641678';
 import { STATION_X, stationScreen, surfaceStation } from '../public/js/subway.js?v=3072975b';
 import {
   LEGALIZE_BACK_ALLEY_TSID,

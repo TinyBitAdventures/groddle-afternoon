@@ -122,8 +122,8 @@ import {
   sendCarriedToMailbox,
   sendDueToMailbox,
 } from '../mail-courier.js?v=08da915c';
-import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=cae0f94b';
-import { formatStack } from '../gifts.js?v=23c44a6d';
+import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=e952dea6';
+import { formatStack } from '../gifts.js?v=e0a3c732';
 import { itemZ } from '../item-bands.js?v=ec366be3';
 
 export const MAIL_COURIER_FEATURE_ID = 'mail-courier';

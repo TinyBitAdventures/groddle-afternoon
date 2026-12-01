@@ -13,7 +13,7 @@ import {
   groupLabelCount,
 } from '../public/js/achievements.js?v=27b16c27';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=b96bca5e';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=407cda9c';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=74641678';
 import {
   applyStreetVisit,
   availableHubStreets,

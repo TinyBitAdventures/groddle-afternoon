@@ -71,7 +71,7 @@
 import { LEGALIZE_CLERKS } from '../legalize-it.js?v=992c6176';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
-import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=5e819c41';
+import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=d180c399';
 import { getQuestCatalog } from '../content-catalogs.js?v=b96bca5e';
 import { parseQuestConversation } from '../quests.js?v=054956be';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';

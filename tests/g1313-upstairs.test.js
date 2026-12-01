@@ -38,8 +38,8 @@ globalThis.Image ??= class { set src(_) {} };
 
 const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=67745ff0');
 const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=3ba006fd');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=bac6953c');
-const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=e0d022b3');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=4b789819');
+const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=64429710');
 const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=cd0a4d73');
 
 const root = join(import.meta.dirname, '..');

@@ -190,6 +190,8 @@ export function isChargesClass(classTsid) {
 /** What a copy's number says in the pack menu: "Uses 3/5", "Charges 4/5", "Fireflies 2/7", wear, or null (no meter). */
 export function copyMeterNote(classTsid, condition) {
   const def = TOOL_CONDITION_CATALOG[classTsid];
+  // A meter a feature keeps itself (door-drink.js doorDrinkMeter, #845) names what it counts.
+  if (!def && condition?.tracked && condition.meter) return `${condition.meter} ${condition.remaining}/${condition.capacity}`;
   if (!def || !condition?.tracked || def.noMeter) return null;
   if (def.jar) return `Fireflies ${condition.remaining}/${condition.capacity}`;
   if (def.charges || def.meter) return `${def.meter || 'Uses'} ${condition.remaining}/${condition.capacity}`;

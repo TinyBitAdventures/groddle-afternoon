@@ -111,18 +111,18 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=9bb09dee';
-import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=d088d29d';
+} from '../home-machines.js?v=913c7aec';
+import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=4726ccbb';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=ce0c43b3';
-import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=93a736f2';
+import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=de5953f9';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { receiveToolCopy, takeToolCopy } from '../tools.js?v=4156bba8';
-import { markLeaving, takeCopies } from '../copy-picks.js?v=32c56cc0';
-import { RECIPE_CATALOG } from '../making.js?v=ee0054bd';
+import { receiveToolCopy, takeToolCopy } from '../tools.js?v=e147c237';
+import { markLeaving, takeCopies } from '../copy-picks.js?v=2f827f34';
+import { RECIPE_CATALOG } from '../making.js?v=90d4bb40';
 import { getSkillCatalog } from '../content-catalogs.js?v=b96bca5e';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=efe84dbb';
 import { lookOf, poseOf } from './realtime-feature.js?v=891beae5';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=bac6953c';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=4b789819';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=645f0344';

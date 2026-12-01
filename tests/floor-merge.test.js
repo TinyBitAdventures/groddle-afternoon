@@ -31,8 +31,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floormerge';
-import { isTakeOp, normalizeMine } from '../public/js/drops-mp.js?v=e0d022b3';
-import { packToSharedFloor } from '../public/js/home-floor-share.js?v=fdda24e2';
+import { isTakeOp, normalizeMine } from '../public/js/drops-mp.js?v=64429710';
+import { packToSharedFloor } from '../public/js/home-floor-share.js?v=6494e296';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

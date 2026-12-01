@@ -31,7 +31,7 @@ import { homesFeature } from '../public/js/features/homes-feature.js?v=67745ff0'
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=4d11ee42';
 import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=5a6eb322';
 import { createHomeState, imagineHome } from '../public/js/homes.js?v=0c8200a4';
-import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=e07de448';
+import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=e3643d5f';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(root, p), 'utf8');

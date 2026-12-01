@@ -51,6 +51,8 @@ export const DOOR_DRINK_COPY = Object.freeze({
   // portal.js verbs.enter
   enterTooltip: 'Enter the portal',
   noDestination: "This portal's destination has yet to be created.",
+  // #845 (ours, Austin 2026-11-30): the line after Glitch's own, saying how a first door gets somewhere.
+  linkDoors: 'Pour another Door Drink somewhere else to link the doors.',
   // potion_base onPourComplete -> buildVerbMessage(1, 'pour', 'poured')
   poured: 'You poured a Door Drink.',
 });
@@ -165,10 +167,40 @@ export function portalsOn(group, tsid) {
   return Object.entries(group.portals).filter(([, p]) => p.tsid === tsid).map(([id, p]) => ({ id, ...p }));
 }
 
-/** portal.js verbs.enter conditions. */
+/** portal.js verbs.enter conditions; a first door's refusal carries the line after it (`hint`, #845). */
 export function canEnter(portal) {
-  if (!portal?.target) return { ok: false, msg: DOOR_DRINK_COPY.noDestination };
+  if (!portal?.target) return { ok: false, msg: DOOR_DRINK_COPY.noDestination, hint: DOOR_DRINK_COPY.linkDoors };
   return { ok: true, target: portal.target };
+}
+
+/**
+ * #845: the pack's uses bar for a Door Drink (potion_chris.js points_capacity 3, display_wear 1:
+ * Glitch drew the bottle's uses left under it, as for Rook Balm). The count is the one this module
+ * keeps (group.bottleUses), shaped as tools.js getToolCondition shapes a potion's, so the pack draws
+ * it the same way and nothing keeps a second count. A Door Drink stacks one to a slot (stackmax 1):
+ * `unit` is the slot's place among them in pack order; the first is the bottle being poured (it
+ * holds group.bottleUses), the others are full until it is used up. Null with no bottle.
+ */
+export function doorDrinkMeter(group, have = 1, unit = 0) {
+  if (!((Number(have) || 0) >= 1)) return null;
+  const pouring = !(Number(unit) > 0);
+  const remaining = pouring
+    ? Math.max(1, Math.min(DOOR_DRINK_USES, Math.floor(Number(group?.bottleUses) || DOOR_DRINK_USES)))
+    : DOOR_DRINK_USES;
+  return {
+    classTsid: DOOR_DRINK,
+    label: 'Door Drink',
+    tracked: true,
+    charges: true,
+    meter: 'Uses',
+    copy: 0,
+    remaining,
+    capacity: DOOR_DRINK_USES,
+    percent: remaining / DOOR_DRINK_USES,
+    broken: false,
+    needsRepair: false,
+    repairable: false,
+  };
 }
 
 /**

@@ -80,7 +80,7 @@ import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom
 import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=89e35702';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b96bca5e';
-import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=5e819c41';
+import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=d180c399';
 import { createQuestState } from '../public/js/quests.js?v=054956be';
 import { LONG_READ_MAX_MS, READ_MAX_MS, bubbleMs, longReadMs } from '../public/js/read-time.js?v=3151fb1a';
 
