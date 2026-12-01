@@ -175,7 +175,9 @@ describe('ticket 12: the pack and the hand-overs keep each tool\'s own wear', ()
 
   it('the pack row draws each tool slot with its own wear', () => {
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
-    assert.match(game, /const trackedCondition = getToolCondition\(toolState, s\.classTsid, s\.copy != null \? \{ copy: s\.copy \} : \{\}\);/);
+    // #845: packCondition reads the tool's own condition first (getToolCondition with the copy), then a feature's meter.
+    assert.match(game, /const trackedCondition = packCondition\(s\.classTsid, s\.copy != null \? \{ copy: s\.copy \} : \{\}, s\.meterUnit\);/);
+    assert.match(game, /function packCondition\(classTsid, opts = \{\}, unit = null\) \{\n\s+const c = getToolCondition\(toolState, classTsid, opts\);\n\s+if \(c\.tracked\) return c;/);
     assert.match(game, /const rank = unitRankAt\(layout, slot\.cls, container, index\);\n\s+if \(rank >= 0\) entry\.copy = rank;/);
     assert.match(game, /bindToolInventory\(toolState, inv\);/);
     assert.match(game, /beginToolRepair\(classTsid, getToolCondition\(toolState, classTsid, packSelectedCopy != null/);

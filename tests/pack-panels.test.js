@@ -52,9 +52,10 @@ describe('the open bag follows a repair (Austin 2026-11-01: its wear bar changed
     const at = game.indexOf(`function ${name}(`);
     return game.slice(at, game.indexOf('\n}\n', at) + 2);
   };
-  // game.js packRowSignature, run with the real wear (js/tools.js).
-  const signatureWith = (toolState) => new Function('getToolCondition', 'toolState', 'packNamed',
-    `${fnSrc('packRowSignature')}\nreturn packRowSignature;`)(getToolCondition, toolState, () => null);
+  // game.js packRowSignature, run with the real wear (js/tools.js) through game.js packCondition (#845: a tool's
+  // condition, else a meter a feature keeps; no feature answers packMeter here).
+  const signatureWith = (toolState) => new Function('getToolCondition', 'toolState', 'packNamed', 'features', 'engine',
+    `${fnSrc('packCondition')}\n${fnSrc('packRowSignature')}\nreturn packRowSignature;`)(getToolCondition, toolState, () => null, { query: () => null }, {});
 
   it('the tray is keyed on its stacks\' own row signature and draws the same entries', () => {
     const fn = fnSrc('renderOpenBagRow');
