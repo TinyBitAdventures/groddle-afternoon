@@ -20,7 +20,10 @@
       "id": "G660",
       "area": "Quest rooms",
       "text": "The Winter Walk's motes no longer come back when you leave the walk, and they pay Glitch's amounts.",
-      "report": 220
+      "report": 220,
+      "commits": [
+        "game:860322fc489"
+      ]
     },
     {
       "id": "G638",
