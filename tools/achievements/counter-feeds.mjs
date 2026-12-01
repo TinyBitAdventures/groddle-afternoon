@@ -52,7 +52,7 @@ export const DYNAMIC_FEEDS = Object.freeze([
 export const UNFED = Object.freeze({
   // players/inc_emotes.js 498: `//this.achievements_increment('alltime_evasion_record_made', 'set', 1);`
   // (and a different group): Glitch itself never counted it, so The Speedhermit was never granted.
-  'alltime_evasion_record:set': 'Glitch never counted it: players/inc_emotes.js 498 is commented out',
+  'alltime_evasion_record:set': 'uncounted in Tiny Speck\'s own server: players/inc_emotes.js 498 is commented out',
 });
 
 /** The counter one condition watches. */
