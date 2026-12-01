@@ -59,7 +59,7 @@ import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../stre
 import { homeStreetLayout } from '../home-cultivation.js?v=4a7d551a';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
-import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
+import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=19f7c2d4';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=4a6309d6';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';

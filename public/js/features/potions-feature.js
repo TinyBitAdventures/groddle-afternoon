@@ -1349,8 +1349,8 @@ function askSauce(engine, onWord) {
         <input id="alphabet-sauce-input" type="text" maxlength="${ALPHABET_SAUCE.maxChars}" autocomplete="off" spellcheck="false"
           style="font:inherit;padding:0.45rem 0.6rem;border:1px solid #d9ccb3;border-radius:8px;background:#fff" />
         <div style="display:flex;gap:0.5rem;justify-content:flex-end">
-          <button type="button" data-cancel class="verb-choice" style="width:auto;border:1px solid #e4d9c4;border-radius:8px;padding:0.35rem 0.8rem">Cancel</button>
-          <button type="submit" class="verb-choice" style="width:auto;border:1px solid #9cc47a;border-radius:8px;padding:0.35rem 0.8rem;background:#e8f0dc;font-weight:700">OK</button>
+          <button type="button" data-cancel class="verb-choice prompt-btn">Cancel</button>
+          <button type="submit" class="verb-choice prompt-btn prompt-ok">OK</button>
         </div>
       </form>
     </div>`;

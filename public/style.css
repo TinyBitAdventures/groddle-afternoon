@@ -747,6 +747,11 @@
   --accent-hover: var(--c-violet-43c);
   --accent-text: var(--c-white);
   --accent-soft: var(--c-mauve-94c);         /* pressed and selected; --accent on it 5.5:1 */
+  /* #874: the green OK of the small prompts (.prompt-ok: name a bag, an animal, a cubimal...) */
+  --ok-bg: var(--c-green-75);                /* --ok-text on it 7.1:1 */
+  --ok-bg-hover: var(--c-green-71);          /* --ok-text on it 6.1:1 */
+  --ok-border: var(--c-green-58b);
+  --ok-text: var(--c-sand-28c);
   --focus: var(--c-blue-57);                 /* the focus ring */
   --moss: var(--c-green-60);
   --energy: var(--c-orange-71c);
@@ -1894,6 +1899,32 @@ footer a { color: inherit; }
   background: var(--surface-moss);
   box-shadow: inset 3px 0 0 var(--c-lime-67);
 }
+
+/* #874: the OK and Cancel of the small prompts (js/ui/name-prompt.js and five copies in features).
+   They set their own text colour: without one iOS paints a button's text near white, and the pale
+   green OK read as a disabled button (1.12:1). .prompt-ok is the one green OK, --ok-text on --ok-bg 7.1:1. */
+.verb-choice.prompt-btn {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-grey);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3) var(--sp-6);
+  color: var(--text);
+  background: var(--surface-bright);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.verb-choice.prompt-btn:is(:hover, :focus):not(:disabled) { background: var(--surface-parchment); box-shadow: none; }
+.verb-choice.prompt-btn:focus-visible:not(:disabled) { box-shadow: 0 0 0 2px var(--focus); }
+.verb-choice.prompt-ok {
+  border-color: var(--ok-border);
+  color: var(--ok-text);
+  background: var(--ok-bg);
+  font-weight: var(--fw-bold);
+}
+.verb-choice.prompt-ok:is(:hover, :focus):not(:disabled) { color: var(--ok-text); background: var(--ok-bg-hover); }
 
 /* #604 (js/features/animal-husbandry-feature.js openNameModal): the naming box's live hint, what a
    name drops and how it will be saved, under the field. Both skins. */

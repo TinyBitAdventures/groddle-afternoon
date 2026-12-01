@@ -1343,8 +1343,8 @@ function openNameModal(engine, target, title) {
           style="font:inherit;padding:0.45rem 0.6rem;border:1px solid #d9ccb3;border-radius:8px;background:#fff" />
         <div id="animal-name-hint" class="animal-name-hint" aria-live="polite" hidden><span data-rule></span><span data-saved></span></div>
         <div style="display:flex;gap:0.5rem;justify-content:flex-end">
-          <button type="button" data-cancel class="verb-choice" style="width:auto;border:1px solid #e4d9c4;border-radius:8px;padding:0.35rem 0.8rem">Cancel</button>
-          <button type="submit" data-ok class="verb-choice" style="width:auto;border:1px solid #9cc47a;border-radius:8px;padding:0.35rem 0.8rem;background:#e8f0dc;font-weight:700">OK</button>
+          <button type="button" data-cancel class="verb-choice prompt-btn">Cancel</button>
+          <button type="submit" data-ok class="verb-choice prompt-btn prompt-ok">OK</button>
         </div>
       </form>
     </div>`;

@@ -42,7 +42,7 @@ import {
   machineIntervalMs,
   rowFloor,
 } from '../public/js/animal-husbandry.js?v=53fbae26';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=0a05255a';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=76468441';
 import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=7b105435';
 import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=8bf8b7fa';
 import { yardFixtureRows } from '../public/js/yard-fixtures-mp.js?v=779efe3d';

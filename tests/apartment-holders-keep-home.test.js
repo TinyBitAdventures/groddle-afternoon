@@ -50,7 +50,7 @@ const { normalizePlayerSave } = await import('../public/js/player-save.js?v=0d60
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=4a6309d6');
 const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=524a8d62');
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=4a7d551a');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=864498cf');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=e08e7bb1');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=621522b8');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=c0b56a98');
 const { createGarden } = await import('../public/js/garden.js?v=92a309f8');

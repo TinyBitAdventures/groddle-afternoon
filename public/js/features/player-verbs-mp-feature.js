@@ -440,8 +440,8 @@ function createSession(engine, client) {
     const label = el('label', { style: 'font-size:0.82rem;opacity:0.75', for: 'pverb-word' }, CHARADES_TEXT.inputLabel);
     const input = el('input', { id: 'pverb-word', type: 'text', maxlength: String(CHARADES_TEXT.maxChars), autocomplete: 'off', spellcheck: 'false', style: 'font:inherit;padding:0.45rem 0.6rem;border:1px solid #d9ccb3;border-radius:8px;background:#fff' });
     const row = el('div', { style: 'display:flex;gap:0.5rem;justify-content:flex-end' });
-    const cancel = el('button', { type: 'button', class: 'verb-choice', style: 'width:auto;border:1px solid #e4d9c4;border-radius:8px;padding:0.35rem 0.8rem' }, 'Cancel');
-    const ok = el('button', { type: 'submit', class: 'verb-choice', style: 'width:auto;border:1px solid #9cc47a;border-radius:8px;padding:0.35rem 0.8rem;background:#e8f0dc;font-weight:700' }, 'OK');
+    const cancel = el('button', { type: 'button', class: 'verb-choice prompt-btn' }, 'Cancel');
+    const ok = el('button', { type: 'submit', class: 'verb-choice prompt-btn prompt-ok' }, 'OK');
     row.append(cancel, ok);
     form.append(label, input, row);
     body.append(form);

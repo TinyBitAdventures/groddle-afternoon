@@ -42,8 +42,8 @@ export function openNamePrompt({ title = '', label = '', hint = '', value = '', 
           style="font:inherit;padding:0.45rem 0.6rem;border:1px solid #d9ccb3;border-radius:8px;background:#fff" />
         <div class="name-prompt-hint" style="font-size:0.75rem;opacity:0.7;margin-top:-0.25rem" hidden></div>
         <div style="display:flex;gap:0.5rem;justify-content:flex-end">
-          <button type="button" data-cancel class="verb-choice" style="width:auto;border:1px solid #e4d9c4;border-radius:8px;padding:0.35rem 0.8rem">Cancel</button>
-          <button type="submit" class="verb-choice" style="width:auto;border:1px solid #9cc47a;border-radius:8px;padding:0.35rem 0.8rem;background:#e8f0dc;font-weight:700">OK</button>
+          <button type="button" data-cancel class="verb-choice prompt-btn">Cancel</button>
+          <button type="submit" class="verb-choice prompt-btn prompt-ok">OK</button>
         </div>
       </form>
     </div>`;
