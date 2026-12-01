@@ -79,7 +79,7 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=e952dea6';
+} from '../auctions.js?v=e4da8841';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
