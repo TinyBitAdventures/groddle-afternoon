@@ -11214,6 +11214,7 @@
       "assets/ui/item-info/info-icon.svg": "06c80865",
       "assets/ui/item-info/info_tip.png": "7d45174a",
       "assets/ui/item-info/info_warn.png": "671f8313",
+      "assets/ui/item-info/item_info_burst.svg": "fd96aa8b",
       "assets/ui/item-info/item_info_currants.png": "8cabd13e",
       "assets/ui/item-info/item_info_durable.png": "c6849944",
       "assets/ui/item-info/item_info_grow_time.png": "057bcbb2",
