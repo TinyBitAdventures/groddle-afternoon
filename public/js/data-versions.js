@@ -11276,7 +11276,7 @@
       "assets/ui/tend/action_pet.webp": "13c1d217",
       "assets/ui/tend/action_water.webp": "7c460983",
       "contribute/data.json": "70ed4b4a",
-      "encyclopedia/facts/achievements.json": "32196ad7",
+      "encyclopedia/facts/achievements.json": "5f781dc9",
       "encyclopedia/facts/animals.json": "200439d9",
       "encyclopedia/facts/buffs.json": "455b9612",
       "encyclopedia/facts/feats.json": "f4e8d910",

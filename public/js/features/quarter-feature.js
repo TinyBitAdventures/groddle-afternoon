@@ -51,10 +51,10 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
 import { doorSaleArt } from '../door-sign-art.js?v=579bfc10';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=876c267d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { createMinnAccount } from '../minn-account.js?v=226d259c';
+import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=8d831cfc';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d02c5265';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=40234ae5';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4c2b0df2';
 import { homeStreetLayout } from '../home-cultivation.js?v=4a7d551a';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
@@ -62,7 +62,7 @@ import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=4791b830';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=2b71086d';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=3a7478a6';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=0ded8282';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -81,7 +81,7 @@ import {
   withLooks,
   HIDDEN_OWNER,
   ownerNameShown,
-} from '../quarter-lot-look.js?v=d40d9e40';
+} from '../quarter-lot-look.js?v=523f586b';
 import {
   QUARTER_TEXT,
   blockLots,
@@ -109,7 +109,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=dca1de4c';
+} from '../quarter.js?v=df82c5a0';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

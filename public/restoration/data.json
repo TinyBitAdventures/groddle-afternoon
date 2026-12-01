@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4700,
+  "commits": 4703,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "The encyclopedia quotes Major Player as Tiny Speck wrote it"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "The game shows a hidden owner name only where the site sends it"
+   },
    {
     "date": "2026-12-01",
     "kind": "improve",
@@ -2883,11 +2893,6 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Known gaps names v0.34.0 again on the Winter Walk motes fix"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "Make more is never greyed: it goes back to the recipe, which says why not yet"
    }
   ]
  },

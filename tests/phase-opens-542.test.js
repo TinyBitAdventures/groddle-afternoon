@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { phaseOpensInMins } from '../public/js/features/street-jobs-feature.js?v=da7a87cf';
+import { phaseOpensInMins } from '../public/js/features/street-jobs-feature.js?v=5c5070df';
 
 const root = join(import.meta.dirname, '..');
 
