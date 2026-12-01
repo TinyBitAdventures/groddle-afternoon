@@ -8,8 +8,16 @@
  * are untouched.
  *
  * Behaviour from GameServerJS:
- * - Groddle: idle_hold, talk while speaking, back to idle_hold after
- *   (street_spirit_groddle.js onConversationEnding 366-368).
+ * - Groddle: paces (#848, js/street-spirits.js GRODDLE_PACE): glides up to
+ *   200 px in idle_move, stops in idle_hold, turns 1.5 s later, moves off
+ *   10 s after arriving; stands still in idle_hold while the player has its
+ *   menu or store open, talks to it, or while it cries, and moves off 1.5 s
+ *   after. Talk
+ *   while speaking, back to idle_hold after (street_spirit_groddle.js
+ *   onConversationEnding 366-368). Its container (click box, name, job
+ *   bubble, speech) goes with it. Online its pace runs on the server's clock
+ *   (street-objects' sharedClockNow), so every player sees it in one place;
+ *   one that stopped for you falls back in step at its next end.
  * - Firebog: idle_move as its idle, never walks (street_spirit_firebog.js
  *   369-388).
  * - Uralia: asleep on the ground (groundIdle); a player within 250 px wakes
@@ -61,22 +69,28 @@
  * spiritReminisceLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=11623da5';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b3b64611';
 import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
+  GRODDLE_PACE,
   STREET_SPIRIT_ART,
   STREET_SPIRIT_VARIANTS,
+  createPacer,
+  pacePhase,
+  paceRange,
+  paceSpeed,
   spiritAnchor,
   spiritCell,
   spiritCrySheet,
   spiritForStreet,
   spiritSheet,
   spiritSheets,
+  stepPacer,
   vendorStandInParts,
   zuttoNear,
   zuttoNextClip,
-} from '../street-spirits.js?v=8ff6ed59';
+} from '../street-spirits.js?v=49f1b706';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -136,6 +150,10 @@ function publish(engine) {
   engine.setData('spiritVariant', spirit?.variant || '');
   engine.setData('spiritLook', spirit?.look || '');
   engine.setData('spiritClip', spirit?.clip || '');
+  // #848: the pace: mode, x and facing (empty where the spirit does not pace).
+  const p = spirit?.pacer;
+  engine.setData('spiritPace', p ? `${p.mode}:${Math.round(spirit.target.sprite.x)}:${p.dir}` : '');
+  engine.setData('spiritPaceRange', p ? `${Math.round(p.range.left)},${Math.round(p.range.right)}` : '');
 }
 
 /** The source's dev-server rules: ?spiritconvo=dev, or ?convo=dev for every teller. */
@@ -321,7 +339,7 @@ function clipDef(s, clip) {
   return clip === 'cry' ? spiritCrySheet(s.variant, s.look) : spiritSheet(s.variant, s.look, clip);
 }
 
-function setClip(s, clip) {
+function setClip(s, clip, startMs = 0) {
   const def = clipDef(s, clip);
   const frames = def ? loader.frames(def) : [];
   if (!frames.length && def && clip === 'cry') loader.load(def);
@@ -334,7 +352,9 @@ function setClip(s, clip) {
   s.sprite.loop = !def.once;
   s.sprite.animationSpeed = pixiSpeed(def.fps);
   s.sprite.onComplete = def.once ? () => { s.done = true; } : null;
-  s.sprite.gotoAndPlay(0);
+  // #848: a turn seen part way through (arriving at the street mid-turn) starts where the clock has it.
+  const at = Math.max(0, Math.floor((startMs / 1000) * def.fps));
+  s.sprite.gotoAndPlay(def.once ? Math.min(frames.length - 1, at) : at % frames.length);
 }
 
 /** Hide the stand-in body and put the region's spirit in its place, moving the name above it. */
@@ -366,9 +386,136 @@ export function dress(engine, target, variant, look) {
   target.state.spiritClass = def.classTsid;
   if (def.dialogueKey !== 'street_spirit') target.state.spiritDialogue = def.dialogueKey;
   else delete target.state.spiritDialogue;
-  spirit = { target, variant, look, sprite: spr, clip: '', done: false, talkUntil: 0, near: false };
+  spirit = { target, variant, look, sprite: spr, clip: '', done: false, talkUntil: 0, near: false, pacer: null, groundY: g.y };
   setClip(spirit, def.idle);
+  spirit.pacer = makePacer(engine, spirit);
   return spirit;
+}
+
+/* ------------------------------------------------------------------ */
+/* #848: the Groddle spirit's pace                                      */
+/* ------------------------------------------------------------------ */
+
+/** How far its floor runs either side of x (walking it in 2 px steps, as followFloorY), up to `reach`. */
+export function floorRun(platforms, x, y, reach = GRODDLE_PACE.distance + GRODDLE_PACE.floorInset + 20) {
+  const ends = {};
+  for (const sign of [-1, 1]) {
+    let fy = walkSurfaceY(platforms, x, y, { up: 8, down: 8 });
+    let at = x;
+    if (fy == null) return { left: x, right: x };
+    for (let d = 2; d <= reach; d += 2) {
+      const ny = walkSurfaceY(platforms, x + sign * d, fy, { up: 8, down: 8 });
+      if (ny == null) break;
+      fy = ny;
+      at = x + sign * d;
+    }
+    ends[sign < 0 ? 'left' : 'right'] = at;
+  }
+  return ends;
+}
+
+/** A Groddle spirit on an ordinary street paces (not in a private place or scene; QA &spiritpace=off). */
+function makePacer(engine, s) {
+  if (s.variant !== 'groddle' || engine.param('spiritpace') === 'off') return null;
+  if (engine.transientInstance?.()) return null;
+  const g = s.target.sprite;
+  const run = floorRun(engine.platforms, g.x, g.y);
+  const range = paceRange({ x: g.x, floorLeft: run.left, floorRight: run.right, worldW: Number(engine.worldW) || Infinity });
+  if (!range) return null;
+  const speed = paceSpeed(engine.streetTsid);
+  const moveMs = Math.round(((range.right - range.left) / speed) * 1000);
+  return createPacer({ range, speed, phase: pacePhase(engine.streetTsid, 2 * (moveMs + GRODDLE_PACE.waitMs)) });
+}
+
+/** The pace's clock: the realtime server's time on a shared street (every player in step), else this page's. */
+function paceNow(engine, now) {
+  const shared = engine.query?.('sharedClockNow', engine);
+  return Number.isFinite(shared) ? shared : now;
+}
+
+/**
+ * What stops it (onInteractionStarting -> stopMoving): this player's menu or timed verb on it, its
+ * store open, talking (its talk clip or a conversation or offer open beside it) or crying (startMoving
+ * 739). Not the mouse over it: the client sent doMouseOver only for 'npc' classes with indicators
+ * (LocationItemstackView.as 304-311), and the footage shows it gliding on under the pointer.
+ */
+function paceHeld(engine, s, now) {
+  const t = s.target;
+  if (s.talkUntil && now < s.talkUntil) return true;
+  if (active?.target === t) return true;
+  if (engine.actingOn?.(t)) return true;
+  if (t.state?.vendorKey && engine.shopOpen?.(t.state.vendorKey)) return true;
+  if (lonelyCry(engine)) return true;
+  if (engine.questDialogueOpen?.() && inSpiritBox(engine.player, t.sprite)) return true;
+  return false;
+}
+
+/** Each frame: move the container (click box, name, bubbles) along the pace and play its clip. */
+function tickPace(engine, now) {
+  const s = spirit;
+  const g = s.target.sprite;
+  const held = paceHeld(engine, s, now);
+  const step = stepPacer(s.pacer, paceNow(engine, now), { held });
+  if (Math.abs(step.x - g.x) > 0.01) {
+    g.x = step.x;
+    const y = walkSurfaceY(engine.platforms, g.x, g.y, { up: 12, down: 12 });
+    if (y != null) g.y = y;
+  }
+  // Talk and cry clips are the talk and loneliness code's (onTick); the pace picks the clip otherwise.
+  const paced = !(s.talkUntil || s.clip === 'cry' || lonelyCry(engine));
+  const want = step.clip === 'idle' ? STREET_SPIRIT_VARIANTS.groddle.idle : step.clip;
+  const change = paced && want !== s.clip;
+  // The pose leaving goes on top and fades (its facing as it was), the new clip under it.
+  if (change && s.paced) crossfade(engine, s, now);
+  // Polarity switched (LocationItemstackView.as 124): the Groddle art faces left unflipped.
+  s.sprite.scale.x = step.dir === 'right' ? -1 : 1;
+  if (change) setClip(s, want, step.clipMs ?? step.turnMs ?? 0);
+  s.paced = true;
+  tickFade(s, now);
+}
+
+/**
+ * #848: no two of the pace's clips meet on one pose in Tiny Speck's art: the glide leans forward,
+ * idle_hold stands upright facing out, the turn starts from the glide's pose and ends leaning further,
+ * its back-side leaves showing. Each change of the pace's clip crossfades instead of cutting: the old
+ * frame, frozen, fades out over the new clip. The footage shows the glide relaxing into the hold over
+ * 0.25 to 0.5 s.
+ */
+export const SPIRIT_CROSSFADE_MS = 350;
+
+function crossfade(engine, s, now) {
+  const old = s.sprite;
+  if (!old?.parent || !old.texture || old.texture === engine.PIXI.Texture.EMPTY) return;
+  dropFade(s);
+  // Beside the spirit's container, not in it: the hover rim traces the container's art parts.
+  const box = old.parent;
+  const layer = box.parent;
+  if (!layer) return;
+  const ghost = new engine.PIXI.Sprite(old.texture);
+  ghost.anchor.set(old.anchor.x, old.anchor.y);
+  ghost.scale.set(old.scale.x * box.scale.x, old.scale.y * box.scale.y);
+  ghost.position.set(box.x + old.x * box.scale.x, box.y + old.y * box.scale.y);
+  ghost.zIndex = box.zIndex;
+  ghost.eventMode = 'none';
+  ghost.label = 'spirit-crossfade';
+  layer.addChildAt(ghost, layer.getChildIndex(box) + 1);
+  s.fade = { sprite: ghost, start: now, box, dx: old.x, dy: old.y };
+}
+
+function tickFade(s, now) {
+  const f = s.fade;
+  if (!f) return;
+  const k = (now - f.start) / SPIRIT_CROSSFADE_MS;
+  if (k >= 1 || f.sprite.destroyed || f.box.destroyed) return dropFade(s);
+  // It keeps to the spirit (the glide has begun under it).
+  f.sprite.position.set(f.box.x + f.dx * f.box.scale.x, f.box.y + f.dy * f.box.scale.y);
+  // Ease out: most of the old pose is gone in the first half.
+  f.sprite.alpha = (1 - k) * (1 - k);
+}
+
+function dropFade(s) {
+  if (s.fade?.sprite && !s.fade.sprite.destroyed) s.fade.sprite.destroy();
+  s.fade = null;
 }
 
 function face(s, player, backwards) {
@@ -594,6 +741,7 @@ export const streetSpiritsFeature = {
   onStreetEnter(street, engine) {
     generation += 1;
     const mine = generation;
+    if (spirit) dropFade(spirit);
     spirit = null;
     if (active) endConversation(engine);
     const target = vendorSpirit(engine);
@@ -625,6 +773,7 @@ export const streetSpiritsFeature = {
 
   onStreetClear(engine) {
     generation += 1;
+    if (spirit) dropFade(spirit);
     spirit = null;
     if (farLook) {
       farLook = false;
@@ -645,14 +794,18 @@ export const streetSpiritsFeature = {
     }
     if (!spirit || spirit.sprite.destroyed) return;
     if (spirit.variant === 'zutto') tickZutto(engine, now);
-    else if (spirit.talkUntil && now >= spirit.talkUntil) {
-      spirit.talkUntil = 0;
-      setClip(spirit, STREET_SPIRIT_VARIANTS[spirit.variant].idle);
-    } else if (!spirit.talkUntil) {
-      // G185: onLonelinessStart makes idle_cry its idle (street_spirit.js 493-498); onLonelinessEnd ends it.
-      const cry = lonelyCry(engine);
-      if (cry && spirit.clip !== 'cry') setClip(spirit, 'cry');
-      else if (!cry && spirit.clip === 'cry') setClip(spirit, STREET_SPIRIT_VARIANTS[spirit.variant].idle);
+    else {
+      // #848: the Groddle pace moves it and picks its clip unless it talks or cries (below).
+      if (spirit.pacer) tickPace(engine, now);
+      if (spirit.talkUntil && now >= spirit.talkUntil) {
+        spirit.talkUntil = 0;
+        setClip(spirit, STREET_SPIRIT_VARIANTS[spirit.variant].idle);
+      } else if (!spirit.talkUntil) {
+        // G185: onLonelinessStart makes idle_cry its idle (street_spirit.js 493-498); onLonelinessEnd ends it.
+        const cry = lonelyCry(engine);
+        if (cry && spirit.clip !== 'cry') setClip(spirit, 'cry');
+        else if (!cry && spirit.clip === 'cry') setClip(spirit, STREET_SPIRIT_VARIANTS[spirit.variant].idle);
+      }
     }
     publish(engine);
   },
@@ -688,7 +841,7 @@ export const streetSpiritsFeature = {
 
   /** QA / tests. */
   _state() {
-    return spirit ? { variant: spirit.variant, look: spirit.look, clip: spirit.clip } : null;
+    return spirit ? { variant: spirit.variant, look: spirit.look, clip: spirit.clip, pace: spirit.pacer ? { ...spirit.pacer, x: spirit.target.sprite.x } : null } : null;
   },
   _talks() {
     return { talks: record(), active: active?.id || '', variant: talkVariant, last: lastTalk };

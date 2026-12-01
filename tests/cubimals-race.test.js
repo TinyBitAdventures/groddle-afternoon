@@ -41,7 +41,7 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b
 import { FEATURES } from '../public/js/features/index.js?v=9086951b';
 import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=90103558';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=ff3a63a3';
-import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=c1bcff21';
+import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=bec7423d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

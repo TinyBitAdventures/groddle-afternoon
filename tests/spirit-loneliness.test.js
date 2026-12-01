@@ -45,6 +45,7 @@ import {
   spiritAnchor,
   spiritCell,
   spiritCryBox,
+  spiritAxis,
   spiritCrySheet,
 } from '../public/js/street-spirits.js?v=8ff6ed59';
 import { spiritLonelinessFeature } from '../public/js/features/spirit-loneliness-feature.js?v=bb09903c';
@@ -313,7 +314,8 @@ describe('art', () => {
         const cry = spiritCryBox(v, look);
         const groundInCell = cry.crop.y + cry.anchor.y * cry.crop.h;
         assert.ok(Math.abs(groundInCell - (base.crop.y + base.crop.h)) < 1e-9, `${v} ${look} ground`);
-        assert.ok(Math.abs(cry.crop.x + cry.anchor.x * cry.crop.w - base.cell.w / 2) < 1e-9, `${v} ${look} centre`);
+        // #848: on the look's flip axis (the SWF registration; the cell centre where none is measured).
+        assert.ok(Math.abs(cry.crop.x + cry.anchor.x * cry.crop.w - spiritAxis(v, look)) < 1e-9, `${v} ${look} axis`);
         if (v === 'zutto') assert.deepEqual(cry.anchor, spiritAnchor(v, look));
       }
     }

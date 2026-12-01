@@ -51,7 +51,7 @@ import { ensureItem } from '../inventory.js?v=3be7988a';
 import { isItemFloor, platformYAt } from '../street-model.js?v=a9a05f9d';
 import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=f15a4db3';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { loadTrantLook, trantLook } from '../trant-looks.js?v=92e2d99c';
+import { loadTrantLook, trantLook } from '../trant-looks.js?v=77ebf2ca';
 import { standOnFeet } from '../sprite-feet.js?v=140f01a8';
 import { woodTreeStatusLabel } from '../woodcutting.js?v=2464aa0f';
 import {

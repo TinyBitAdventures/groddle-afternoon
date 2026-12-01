@@ -168,9 +168,46 @@ export const STREET_SPIRIT_ART = Object.freeze({
       leafhat: 'base_base_L1wood_bottom_bottom_L1woodRoots_eyes_eyes_L1eyes2_skull_skull_L1wood_top_top_L1woodLeafHat',
       feathers: 'base_base_L1wood_bottom_bottom_L1FallLeaves_eyes_eyes_L1eyes3_skull_skull_L1wood_top_top_L1Feathers',
     },
+    /**
+     * #848: where the SWF's registration point sits in each look's cell (x, px): the client flips a
+     * spirit about it (LocationItemstackView.as _faceLeft/_faceRight, view_holder.scaleX), and the
+     * turn clip's last frame is idle_move's first frame mirrored about it. Measured on the OGA cells
+     * (turn frame 36 against idle_move frame 0 mirrored, the skull and eyes band, to 0.5 px). The
+     * cell centre, used before, put the axis 1 to 8 px off, so the spirit jumped sideways at every
+     * flip, as the turn ended.
+     */
+    axes: { dirt: 57.5, sprout: 59.5, flower: 60, lotus: 59.5, leafhat: 58.5, feathers: 62 },
     states: {
       idle: { oga: 'idle_hold', frames: 85 },
       talk: { oga: 'talk', frames: 73 },
+      // #848: the pace (GRODDLE_PACE below). Each has its own crop, anchored on the look's ground and
+      // flip axis as the cry is, so the art stays registered with idle_hold (the move clip floats a
+      // few px higher in its cells). Every frame of the SWF labels: idle_move 2-120 (119), turn 194-230 (37).
+      move: {
+        oga: 'idle_move',
+        frames: 119,
+        crops: {
+          dirt: { x: 17, y: 29, w: 75, h: 74 },
+          sprout: { x: 9, y: 19, w: 93, h: 163 },
+          flower: { x: 19, y: 19, w: 82, h: 130 },
+          lotus: { x: 19, y: 21, w: 78, h: 137 },
+          leafhat: { x: 20, y: 17, w: 73, h: 158 },
+          feathers: { x: 20, y: 39, w: 105, h: 103 },
+        },
+      },
+      turn: {
+        oga: 'turn',
+        frames: 37,
+        once: true,
+        crops: {
+          dirt: { x: 19, y: 29, w: 79, h: 75 },
+          sprout: { x: 10, y: 20, w: 108, h: 162 },
+          flower: { x: 18, y: 18, w: 84, h: 133 },
+          lotus: { x: 18, y: 21, w: 88, h: 138 },
+          leafhat: { x: 19, y: 16, w: 85, h: 160 },
+          feathers: { x: 0, y: 37, w: 123, h: 106 },
+        },
+      },
     },
   },
   firebog: {
@@ -314,7 +351,7 @@ export function spiritCryBox(variant, look) {
   return {
     cell: base.cell,
     crop,
-    anchor: { x: (base.cell.w / 2 - crop.x) / crop.w, y: (ground - crop.y) / crop.h },
+    anchor: { x: (spiritAxis(variant, look) - crop.x) / crop.w, y: (ground - crop.y) / crop.h },
   };
 }
 
@@ -344,11 +381,25 @@ export function spiritSheetName(variant, look, state) {
   return `${variant}_${look}_${state}.webp`;
 }
 
+/**
+ * One state's crop: the look's union crop, or the state's own (#848: the Groddle move and turn),
+ * with the anchor that keeps the look's cell centre and ground line where the idle has them.
+ */
+export function spiritStateBox(variant, look, state) {
+  const sheet = STREET_SPIRIT_ART[variant]?.states?.[state];
+  const base = spiritCell(variant, look);
+  if (!sheet || !base || STREET_SPIRIT_ART[variant].looks[look] === undefined) return null;
+  const own = sheet.crops?.[look];
+  if (!own) return { cell: base.cell, crop: base.crop, anchor: null };
+  const ground = base.crop.y + base.crop.h;
+  return { cell: base.cell, crop: own, anchor: { x: (spiritAxis(variant, look) - own.x) / own.w, y: (ground - own.y) / own.h } };
+}
+
 /** sprite-sheets.js sheet def for one state's strip. */
 export function spiritSheet(variant, look, state) {
   const sheet = STREET_SPIRIT_ART[variant]?.states?.[state];
-  const box = spiritCell(variant, look);
-  if (!sheet || !box || STREET_SPIRIT_ART[variant].looks[look] === undefined) return null;
+  const box = spiritStateBox(variant, look, state);
+  if (!sheet || !box) return null;
   return {
     path: `${SPIRIT_ART_DIR}${spiritSheetName(variant, look, state)}`,
     fw: box.crop.w,
@@ -357,6 +408,7 @@ export function spiritSheet(variant, look, state) {
     frames: Math.ceil(sheet.frames / (sheet.step || 1)),
     fps: 30 / (sheet.step || 1),
     once: Boolean(sheet.once),
+    ...(box.anchor ? { anchor: box.anchor } : {}),
   };
 }
 
@@ -407,7 +459,15 @@ export function spiritSheets(variant, look) {
 export function spiritAnchor(variant, look) {
   const box = spiritCell(variant, look);
   if (!box) return { x: 0.5, y: 1 };
-  return { x: (box.cell.w / 2 - box.crop.x) / box.crop.w, y: 1 };
+  return { x: (spiritAxis(variant, look) - box.crop.x) / box.crop.w, y: 1 };
+}
+
+/** #848: the x in a look's cell the art stands on and flips about (`axes`), else the cell's centre. */
+export function spiritAxis(variant, look) {
+  const art = STREET_SPIRIT_ART[variant];
+  const box = spiritCell(variant, look);
+  const axis = art?.axes?.[look];
+  return Number.isFinite(axis) ? axis : (box?.cell.w || 0) / 2;
 }
 
 function stableHash(text) {
@@ -472,4 +532,205 @@ export function vendorStandInParts(g) {
     body: kids.find((c) => c?.label === VENDOR_STAND_IN_LABEL) || null,
     label: kids.find((c) => c?.label === VENDOR_NAME_LABEL) || null,
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* #848: the Groddle spirit's pace                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * street_spirit_groddle.js is an npc_walkable with walk_type 'pace' (classProps 24): it glides in
+ * idle_move (walk_left_state = walk_right_state = 'idle_move', 1289-1291), first to the left
+ * (go_dir 'left', npc_walkable_onCreate 671), pace_distance 0 meaning 200 px each way (startMoving
+ * 792-797), kept 100 px inside the street's ends (800-805), at randInt(50, 55) px/s (668). At each
+ * end it stops in idle_hold (stopMoving 827-832), plays turn (turnAround 646-649) and moves off again
+ * 10 s later (onPathing 678-681). A player buying, selling, talking or opening its menu stops it
+ * (onInteractionStarting 945-951 -> onWaitStart 733-735 -> stopMoving; buy/sell through
+ * players/inc_stores.js 59); it moves off 1.5 s after they are done (onWaitEnd 729-731). A lonely
+ * spirit crying stands still too (startMoving 739, stopCrying 636-640). open and close are never used.
+ *
+ * A leg ends early where its floor or a wall ends (the walk stops there, ARRIVED_NEAR, eleven-server
+ * ItemMovement.js moveWalking), so a spirit beside a short floor paces less than 200 px; the next leg
+ * goes 200 px back from there. The footage shows legs of about 110 and 150 px (Lily Linguistic's
+ * tours, PYKFo_S_0vU, LzUUpfZcX7s, sOvo5Mlstv4). Hovering it does not stop it: the client sends a
+ * mouse-over only for an 'npc' class with indicators (LocationItemstackView.as has_mouse 304-311).
+ *
+ * The stop as the footage shows it: the glide relaxes into idle_hold facing forward, holds about
+ * 1.5 s, then the turn plays (at the SWF's 30 fps; the recordings' client ran it at about 13) and
+ * rests on its last frame until it moves off (stopMoving then turnAround in the source run in one
+ * go; the recordings show the hold first).
+ *
+ * Where this differs from the source: the two ends are fixed for the street (the source paced 200 px
+ * from wherever it stood, so an interruption moved its ends), the floor's ends are kept 30 px in,
+ * and where both sides are short it paces the longer one if it is at least `minRun`. Online the pace
+ * is a clock: every player's spirit is at the same point of it on the server's time, and one that
+ * stopped for this player catches up at its next end.
+ */
+export const GRODDLE_PACE = Object.freeze({
+  distance: 200,
+  speedMin: 50,
+  speedMax: 55,
+  waitMs: 10000,
+  resumeMs: 1500,
+  edge: 100,
+  /** A floor run shorter than this either side keeps it standing. */
+  minRun: 40,
+  /** Its centre stays this far inside its floor's ends (half its body overhangs otherwise). */
+  floorInset: 30,
+  /** The footage: idle_hold this long after arriving, then the turn. */
+  holdBeforeTurnMs: 1500,
+});
+
+/** The turn clip's length (37 frames at 30 fps). */
+export const SPIRIT_TURN_MS = Math.round((37 / 30) * 1000);
+
+/** randInt(50, 55) px/s, fixed per street so every player's spirit glides at one speed. */
+export function paceSpeed(tsid) {
+  const id = String(tsid || '');
+  const key = id.startsWith('L') ? `G${id.slice(1)}` : id;
+  return GRODDLE_PACE.speedMin + (stableHash(`pace:${key}`) % (GRODDLE_PACE.speedMax - GRODDLE_PACE.speedMin + 1));
+}
+
+/**
+ * The two ends from where the spirit stands (`x`), its floor run (`floorLeft`..`floorRight`) and the
+ * street's width: 200 px to the left when there is room, else 200 px to the right (onStuck turned it
+ * round), else the longer side if it is `minRun` or more; null keeps it standing.
+ */
+export function paceRange({ x, floorLeft = -Infinity, floorRight = Infinity, worldW = Infinity }, pace = GRODDLE_PACE) {
+  if (!Number.isFinite(x)) return null;
+  const lo = Math.max(pace.edge, floorLeft + pace.floorInset);
+  const hi = Math.min(worldW - pace.edge, floorRight - pace.floorInset);
+  // First leg left 200 px or to the floor's end, then 200 px back from there or to the other end.
+  const a = Math.max(lo, x - pace.distance);
+  const b = Math.min(hi, a + pace.distance);
+  if (b - a >= pace.minRun && b >= x) return { left: a, right: b };
+  // Standing past the floor's far end (it was placed on the inset): the longer side.
+  const left = Math.max(0, x - lo);
+  const right = Math.max(0, hi - x);
+  const run = Math.floor(Math.min(pace.distance, Math.max(left, right)));
+  if (run < pace.minRun) return null;
+  return left >= right ? { left: x - run, right: x } : { left: x, right: x + run };
+}
+
+/** A street's offset into the clock, so the spirits of neighbouring streets are not in step. */
+export function pacePhase(tsid, periodMs) {
+  const id = String(tsid || '');
+  const key = id.startsWith('L') ? `G${id.slice(1)}` : id;
+  return periodMs > 0 ? stableHash(`phase:${key}`) % periodMs : 0;
+}
+
+function paceTimes(range, speed, pace) {
+  const moveMs = Math.max(1, Math.round(((range.right - range.left) / Math.max(1, speed)) * 1000));
+  return { moveMs, waitMs: pace.waitMs, periodMs: 2 * (moveMs + pace.waitMs) };
+}
+
+/** A leg's length in ms. */
+export function paceLegMs(range, speed, pace = GRODDLE_PACE) {
+  return paceTimes(range, speed, pace).moveMs;
+}
+
+/**
+ * What a stop shows `stopMs` after arriving: idle_hold, then the turn from its first frame, then its
+ * last frame held (clipMs past the clip's length). Facing stays the way it came.
+ */
+export function stopClip(stopMs, pace = GRODDLE_PACE) {
+  if (stopMs < pace.holdBeforeTurnMs) return { clip: 'idle', clipMs: stopMs };
+  return { clip: 'turn', clipMs: stopMs - pace.holdBeforeTurnMs };
+}
+
+/**
+ * Where the clock has the spirit at time `t` (ms): leaving the right end to the left at phase 0,
+ * 10 s at the left end, back to the right, 10 s there. `dir` is the way it moves, and while stopped
+ * the way it came: the stop is the turn clip, played once and held on its last frame (turn is not
+ * one of the SWF's loopers, street_spirit_groddle.as; the state stays 'turn' with the arrival dir
+ * until startMoving), whose last frame already faces the way it will go. The flip comes with the
+ * next idle_move.
+ */
+export function paceClock(t, range, speed, { phase = 0, pace = GRODDLE_PACE } = {}) {
+  const { moveMs, waitMs, periodMs } = paceTimes(range, speed, pace);
+  const u = (((t + phase) % periodMs) + periodMs) % periodMs;
+  const span = range.right - range.left;
+  if (u < moveMs) return { moving: true, x: range.right - (span * u) / moveMs, dir: 'left', end: '', stopMs: 0, legMs: u };
+  if (u < moveMs + waitMs) {
+    const stopMs = u - moveMs;
+    return { moving: false, x: range.left, dir: 'left', end: 'left', stopMs };
+  }
+  if (u < 2 * moveMs + waitMs) return { moving: true, x: range.left + (span * (u - moveMs - waitMs)) / moveMs, dir: 'right', end: '', stopMs: 0, legMs: u - moveMs - waitMs };
+  const stopMs = u - 2 * moveMs - waitMs;
+  return { moving: false, x: range.right, dir: 'right', end: 'right', stopMs };
+}
+
+/** The first time at or after `t` the clock moves the spirit off `end` ('left' or 'right'). */
+export function paceDeparture(t, end, range, speed, { phase = 0, pace = GRODDLE_PACE } = {}) {
+  const { moveMs, waitMs, periodMs } = paceTimes(range, speed, pace);
+  const start = end === 'left' ? moveMs + waitMs : 0;
+  const u = (((t + phase) % periodMs) + periodMs) % periodMs;
+  return t + ((((start - u) % periodMs) + periodMs) % periodMs);
+}
+
+/**
+ * The spirit's pace as this page keeps it. Its clock is the shared one; `held` (a player trading,
+ * talking, in its menu, or it crying) stops it where it is in idle_hold. Let go, it waits resumeMs
+ * (onWaitEnd), glides on to the end it was heading for, turns, and waits there for the clock's next
+ * departure from that end, so it is back in step with every other player's.
+ */
+export function createPacer({ range, speed, phase = 0, pace = GRODDLE_PACE }) {
+  return { range, speed, phase, pace, mode: 'clock', x: range.right, dir: 'left', heading: 'left', at: 0, until: 0, turnAt: -Infinity };
+}
+
+/**
+ * One step at time `now`. Returns { x, clip: 'move'|'turn'|'idle', dir, turnMs }: turnMs is how far
+ * into the turn clip it is (for a turn seen part way through, as on arriving at the street; past its
+ * length the clip rests on its last frame). A held spirit shows idle_hold the way it last faced
+ * (stopMoving, npc_walkable 827-832).
+ */
+export function stepPacer(p, now, { held = false } = {}) {
+  const opts = { phase: p.phase, pace: p.pace };
+  const dt = Math.min(250, Math.max(0, now - (p.at || now)));
+  p.at = now;
+  if (held && p.mode !== 'hold') {
+    if (p.mode === 'clock') {
+      const c = paceClock(now, p.range, p.speed, opts);
+      p.x = c.x;
+      p.dir = c.dir;
+      p.heading = c.moving ? c.dir : c.end === 'left' ? 'right' : 'left';
+    }
+    p.mode = 'hold';
+  }
+  if (p.mode === 'hold') {
+    if (held) return { x: p.x, clip: 'idle', dir: p.dir, turnMs: 0 };
+    p.mode = 'resume';
+    p.until = now + p.pace.resumeMs;
+  }
+  if (p.mode === 'resume') {
+    if (now < p.until) return { x: p.x, clip: 'idle', dir: p.dir, turnMs: 0 };
+    p.mode = 'walk';
+  }
+  if (p.mode === 'walk') {
+    const goal = p.heading === 'left' ? p.range.left : p.range.right;
+    const stepPx = (p.speed * dt) / 1000;
+    p.dir = p.heading;
+    if (Math.abs(goal - p.x) > stepPx) {
+      p.x += Math.sign(goal - p.x) * stepPx;
+      return { x: p.x, clip: 'move', dir: p.dir, turnMs: 0 };
+    }
+    p.x = goal;
+    p.mode = 'wait';
+    p.turnAt = now;
+    p.until = paceDeparture(now + p.pace.holdBeforeTurnMs + SPIRIT_TURN_MS, p.heading, p.range, p.speed, opts);
+    p.heading = p.heading === 'left' ? 'right' : 'left';
+  }
+  if (p.mode === 'wait') {
+    if (now < p.until) {
+      const st = stopClip(now - p.turnAt, p.pace);
+      return { x: p.x, clip: st.clip, dir: p.dir, turnMs: st.clip === 'turn' ? st.clipMs : 0, clipMs: st.clipMs };
+    }
+    p.mode = 'clock';
+  }
+  const c = paceClock(now, p.range, p.speed, opts);
+  p.x = c.x;
+  p.dir = c.dir;
+  if (c.moving) return { x: c.x, clip: 'move', dir: c.dir, turnMs: 0, clipMs: c.legMs };
+  const st = stopClip(c.stopMs, p.pace);
+  return { x: c.x, clip: st.clip, dir: c.dir, turnMs: st.clip === 'turn' ? st.clipMs : 0, clipMs: st.clipMs };
 }

@@ -109,7 +109,7 @@ test('the Rook, its halo and every hi sign keep their frames, cells and timings'
 });
 
 test('each has a 3x render of its vector SWF, matched to the 1x frame for frame, loaded on first draw', async () => {
-  const { HIRES_SPRITES, SPLIT_SPRITES, FIRST_DRAW_SPRITES } = await import('../public/js/sprite-hires.js?v=c1bcff21');
+  const { HIRES_SPRITES, SPLIT_SPRITES, FIRST_DRAW_SPRITES } = await import('../public/js/sprite-hires.js?v=bec7423d');
   const results = json(join(vs, 'results.json'));
   for (const s of sheets()) {
     const r = results[s.path];
@@ -154,7 +154,7 @@ test('each has a 3x render of its vector SWF, matched to the 1x frame for frame,
 });
 
 test('the 3x covers the Rook, its halo and the hi signs where they are drawn; the swoop is the one draw it cannot', async () => {
-  const { HIRES_SPRITES, SPLIT_SPRITES } = await import('../public/js/sprite-hires.js?v=c1bcff21');
+  const { HIRES_SPRITES, SPLIT_SPRITES } = await import('../public/js/sprite-hires.js?v=bec7423d');
   const { moduleConsts } = await import('./sheet-sources.js');
   const { ROOK_SHEETS, ROOKED_HALO } = await import('../public/js/features/rook-attack-feature.js?v=eed9d643');
   const stage = await stageScale();

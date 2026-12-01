@@ -20,6 +20,12 @@
  *   node tools/street-spirit-art.mjs --lonely   write only the G185 strips
  *   node tools/street-spirit-art.mjs --measure  print each sheet's populated
  *                                               frame count and the union crop
+ *   node tools/street-spirit-art.mjs --states=move,turn
+ *                                               write only those states' strips
+ *                                               (no loneliness strips)
+ *
+ * #848: a state with its own crops (the Groddle move and turn) is cut to its
+ * own box (spiritStateBox), anchored on the look's ground by the game.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, mkdtempSync } from 'node:fs';
@@ -35,7 +41,8 @@ import {
   spiritCell,
   spiritCryBox,
   spiritSheetName,
-} from '../public/js/street-spirits.js?v=8ff6ed59';
+  spiritStateBox,
+} from '../public/js/street-spirits.js?v=49f1b706';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OGA = join(os.homedir(), 'Documents/glitch-audit/opengameart/extracted_g174/glitch-assets');
@@ -43,6 +50,7 @@ const OUT = join(root, 'public/assets/sprites/street-spirits');
 const COLS = 8;
 const measure = process.argv.includes('--measure');
 const lonelyOnly = process.argv.includes('--lonely');
+const onlyStates = (process.argv.find((a) => a.startsWith('--states=')) || '').slice('--states='.length).split(',').filter(Boolean);
 const magick = (args) => execFileSync('magick', args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 
 /** The OGA sheet for one look and state: <dir>/<dir>_<look>_x1_<state>_png_<epoch>.png */
@@ -119,6 +127,7 @@ try {
       for (const [state, sheet] of Object.entries(art.states)) {
         // #658: a live state's strip comes from the SWF render (tools/vector-sprites/build.mjs render1x).
         if (sheet.live) continue;
+        if (onlyStates.length && !onlyStates.includes(state)) continue;
         const src = sourceSheet(art, look, sheet.oga);
         const cells = join(tmp, `${variant}-${look}-${state}`);
         mkdirSync(cells);
@@ -139,7 +148,7 @@ try {
           const kept = all.slice(0, sheet.frames).filter((_, i) => i % step === 0);
           const want = Math.ceil(sheet.frames / step);
           if (kept.length !== want) throw new Error(`${src}: ${kept.length} of ${want} frames`);
-          const { x, y, w, h } = box.crop;
+          const { x, y, w, h } = spiritStateBox(variant, look, state).crop;
           const out = join(OUT, spiritSheetName(variant, look, state));
           const args = [];
           for (let r = 0; r < Math.ceil(kept.length / COLS); r += 1) {
@@ -155,7 +164,7 @@ try {
       for (const [key, u] of unions) console.log(`${key} union crop: { x: ${u.x0}, y: ${u.y0}, w: ${u.x1 - u.x0}, h: ${u.y1 - u.y0} }`);
     }
   }
-  if (!measure) writeLonely(tmp);
+  if (!measure && !onlyStates.length) writeLonely(tmp);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
