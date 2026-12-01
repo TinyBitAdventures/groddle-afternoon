@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.87.0",
+  "release": "v0.88.0",
   "states": {
     "fixing": {
       "label": "Being fixed",

@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.88.0",
+      "date": "2026-12-01",
+      "lines": [
+        "On an upright phone the street fills the screen, and windows open full height.",
+        "Apartments get name plates on their doors, plus walls, floors and ceilings to change.",
+        "Making keeps going while you look at other windows, and Make more goes back to the recipe.",
+        "Badges for mining, repairs, project phases, currants and time played now count up.",
+        "Enter presses Continue on story cards, and holding a key no longer flickers a window."
+      ]
+    },
+    {
       "version": "v0.87.0",
       "date": "2026-12-01",
       "lines": [
