@@ -488,13 +488,9 @@ async function refresh(engine, { force = false } = {}) {
       lots = withLooks(normalizeLots(answer?.lots, blockLotNumbers(engine.street)), answer?.lots);
       // The site says what you hold of each kind on any block (src/Quarter.php block `held`; an older
       // site only `mine`, the one home it allowed): one of each.
-      const row = (r) => {
-        const h = normalizeHeld(r);
-        return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)) } : noHolding();
-      };
-      if (answer?.held && typeof answer.held === 'object') held = { lot: row(answer.held.lot), apartment: row(answer.held.apartment) };
+      if (answer?.held && typeof answer.held === 'object') takeHeld(answer);
       else {
-        const one = row(answer?.mine);
+        const one = heldRowFrom(answer?.mine);
         held = { lot: noHolding(), apartment: noHolding() };
         if (one.lot) held[homeKind(one.street)] = one;
       }
@@ -876,6 +872,99 @@ async function goToLot(engine, heldRow) {
   return engine.enter(at.tsid, { spawnX: at.spawnX, spawnY: at.spawnY });
 }
 
+/* ------------------------------------------------------------------ */
+/* The apartment shortcut (Home window, Map's home card)               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Ours (Austin 2026-11-30, inventions apartment-shortcut): "For apartment owners, can we extend these
+ * teleport areas for our apartment?" Beside Teleport home (the Home window) and House (the Map's home
+ * card), a button named for the apartment you hold ("240 Gregarious Towers"): it takes you to that
+ * apartment's floor at its door's x, on the floor line in front of it (lotArrival), so one click on
+ * the door goes in. Teleport home's own rules (game.js teleportHome): free, no cooldown, refused by
+ * what refuses it (engine.homeTripBlock, with its words). At home too (Austin 2026-11-30, a second
+ * ruling): from your house, your home street or your apartment it takes you to the hallway by your
+ * door (engine.enter ends the stay at home, as Back to Ur does). Glitch had no such button (its map
+ * had no home buttons).
+ */
+const APARTMENT_SHORTCUT_TEXT = Object.freeze({
+  tip: (label) => `Teleport to the door of ${label}`,
+});
+
+/** Online: when the site was last asked what you hold (held), and the ask under way. */
+const HELD_GAP_MS = 60000;
+let heldAt = 0;
+let heldAsking = null;
+
+/** A holding as the site sends it ({ street, lot, paid }), checked: noHolding() when it is none. */
+function heldRowFrom(r) {
+  const h = normalizeHeld(r);
+  return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)) } : noHolding();
+}
+
+/** The site's `held` (both kinds) into `held`; true when the apartment changed. */
+function takeHeld(answer) {
+  if (!answer?.held || typeof answer.held !== 'object') return false;
+  const before = `${held.apartment.street}:${held.apartment.lot}`;
+  held = { lot: heldRowFrom(answer.held.lot), apartment: heldRowFrom(answer.held.apartment) };
+  heldAt = Date.now();
+  return `${held.apartment.street}:${held.apartment.lot}` !== before;
+}
+
+/**
+ * Online, away from the blocks: ask the site what you hold (src/Quarter.php block `held`, any block
+ * answers it: the first apartment floor's), at most once a minute; when the apartment changed, the
+ * Home window and the Map draw again (engine.homeShortcutsChanged).
+ */
+function askHeld(engine) {
+  if (!multiplayer(engine) || heldAsking || (heldAt && Date.now() - heldAt < HELD_GAP_MS)) return;
+  const o = ensureOnline(engine);
+  const block = QUARTERS.find((q) => q.style === 'apartment')?.blocks[0];
+  if (!o || !block) return;
+  heldAt = Date.now();
+  heldAsking = Promise.resolve()
+    .then(() => o.account.quarter(block.tsid))
+    .then((answer) => { if (takeHeld(answer)) engine.homeShortcutsChanged?.(); })
+    .catch((err) => console.warn('[quarter]', err?.message || err))
+    .finally(() => { heldAsking = null; });
+}
+
+/** The apartment you hold, as the shortcut names it ({ street, lot, label, tip }), or null. */
+function myApartment(engine) {
+  if (multiplayer(engine)) askHeld(engine);
+  const h = holding(engine, 'apartment');
+  const block = h.lot ? blockOf(h.street) : null;
+  if (!block || !isApartmentStreet(block.tsid) || !blockLots(block).includes(h.lot)) return null;
+  const label = lotName(h.lot, block.tsid);
+  return { street: block.tsid, lot: h.lot, label, tip: APARTMENT_SHORTCUT_TEXT.tip(label) };
+}
+
+/** The button, once you have a home street (as Teleport home) and hold an apartment: away or at home. */
+function apartmentShortcut(engine) {
+  const home = engine.homeContext?.() || {};
+  if (home.owned !== true) return null;
+  return myApartment(engine);
+}
+
+/**
+ * The trip: Teleport home's checks first (no home street: no trip; its refusals, in its words), then
+ * to the floor at the door, from anywhere at home too. True once under way, false when refused, null
+ * with no apartment.
+ */
+function apartmentShortcutGo(engine) {
+  const apt = myApartment(engine);
+  if (!apt) return null;
+  const home = engine.homeContext?.() || {};
+  if (home.owned !== true) return false;
+  const blocked = engine.homeTripBlock?.();
+  if (blocked) {
+    engine.toast?.(blocked.msg);
+    return false;
+  }
+  goToLot(engine, { street: apt.street, lot: apt.lot });
+  return true;
+}
+
 /** Tiny Speck's signpost arm (TSEngineAssets signpost_arm.png), as every home street arm. */
 const SIGN_ARM_ART = 'assets/ui/signpost/signpost_arm.webp';
 
@@ -974,6 +1063,16 @@ export const quarterFeature = {
   liftArmNote(tsid, engine) {
     const note = liftFloorNote(freeOnFloor(engine, tsid));
     return note || null;
+  },
+
+  /** The Home window's and the Map's apartment button ({ label, tip }), or null (apartment-shortcut). */
+  apartmentShortcut(engine) {
+    return apartmentShortcut(engine);
+  },
+
+  /** That button: to your apartment's floor, at its door, as Teleport home goes (null: no apartment). */
+  apartmentShortcutGo(engine) {
+    return apartmentShortcutGo(engine);
   },
 
   /** home-street-mp-feature's quarter arm: go to the owner's lot ({ street, lot }). */
@@ -1142,6 +1241,8 @@ export function _resetQuarter() {
   pending = '';
   last = '';
   held = { lot: noHolding(), apartment: noHolding() };
+  heldAt = 0;
+  heldAsking = null;
   pendingStreet = '';
   soloArm = null;
 }
