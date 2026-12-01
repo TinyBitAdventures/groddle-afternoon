@@ -3,6 +3,14 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.88.1",
+      "date": "2026-12-01",
+      "lines": [
+        "Selling an apartment keeps everything in it: bags come back in the Moving Box with their contents and names.",
+        "A sale that couldn't pack everything safely is stopped, and nothing moves."
+      ]
+    },
+    {
       "version": "v0.88.0",
       "date": "2026-12-01",
       "lines": [

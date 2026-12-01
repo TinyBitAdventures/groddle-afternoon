@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.88.0",
+  "release": "v0.88.1",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 3,
     "known": 26,
     "unreleased": 0,
-    "fixed": 748,
+    "fixed": 749,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -1918,6 +1918,13 @@
           "text": "An apartment's door led to its owner's home street instead of into the apartment.",
           "state": "fixed",
           "version": "v0.86.0"
+        },
+        {
+          "id": "F278",
+          "text": "Selling an apartment could bring its bags back empty or renamed, losing what they held.",
+          "report": 873,
+          "state": "fixed",
+          "version": "v0.88.1"
         },
         {
           "id": "G48",

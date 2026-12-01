@@ -3,6 +3,14 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.88.1",
+      "date": "2026-12-01",
+      "lines": [
+        "Selling an apartment keeps everything in it: bags come back in the Moving Box with their contents and names.",
+        "A sale that couldn't pack everything safely is stopped, and nothing moves."
+      ]
+    },
+    {
       "version": "v0.88.0",
       "date": "2026-12-01",
       "lines": [
@@ -200,17 +208,6 @@
         "Those inside can dig a back yard's Dirt Piles and work its Peat Bogs, shared with the owner.",
         "When the owner logs off, visitors without a key are walked out to the front door.",
         "The Game Show ticket's spinning wheel draws in front of barnacles."
-      ]
-    },
-    {
-      "version": "v0.71.0",
-      "date": "2026-11-25",
-      "lines": [
-        "Camera Mode at your own home can snap the whole house, Tower or home street, every floor stacked.",
-        "On a computer, sound keeps playing when you switch tabs, with a setting to choose.",
-        "Playing a musicblock for someone shows its bubble over them and gives them the block and notes.",
-        "Wall pieces go as high as Glitch allowed.",
-        "A visitor sees every Dirt Pile, Peat Bog and Patch in a friend's back yard."
       ]
     }
   ]

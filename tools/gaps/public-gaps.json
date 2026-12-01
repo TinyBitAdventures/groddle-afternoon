@@ -7486,6 +7486,18 @@
         "game:8f0a4788804",
         "game:bf16c845cc9"
       ]
+    },
+    {
+      "id": "F278",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Selling an apartment could bring its bags back empty or renamed, losing what they held.",
+      "report": 873,
+      "commits": [
+        "game:e893a22a5ae",
+        "game:1867ac18941",
+        "site:2063c70"
+      ]
     }
   ]
 }
