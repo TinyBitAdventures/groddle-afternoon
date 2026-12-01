@@ -161,6 +161,28 @@ export function worldVerbAchievementCounters(classTsid, verbId, result = null) {
 /** The ores a rock gives (each rock_*.js classProps rock_type). */
 const MINED_ORES = Object.freeze(['metal_rock', 'dullite', 'beryl', 'sparkly']);
 
+/** Tools tagged cookingtool in GSJS (catalog_tags.js; tinkertool.js 363 hasTag('cookingtool')). */
+export const COOKING_TOOLS = Object.freeze(['awesome_pot', 'blender', 'cocktail_shaker', 'frying_pan', 'knife_and_board', 'mike_tyson_grill', 'saucepan']);
+
+/**
+ * #860, a Tinkertool repair (tools.js repairToolCondition):
+ * - tinkertool.js onTick 423: every repair tick counts tool_units_repaired:<tool> by the
+ *   tick's repair (details.tool_wear, the rank's repair per second), even a last tick past full.
+ * - endRepair 362-365: a cooking tool repaired to full from half its life or less (the
+ *   percentage_wear taken at startRepair 508) counts cookingtools_repaired:<tool>.
+ */
+export function toolRepairAchievementCounters(classTsid, { ticks = 0, perTick = 0, full = false, startRemaining = 0, capacity = 0 } = {}) {
+  const tool = String(classTsid || '').trim();
+  const rows = [];
+  const units = Math.max(0, Math.floor(Number(ticks) || 0)) * Math.max(0, Math.floor(Number(perTick) || 0));
+  if (tool && units > 0) rows.push({ counter: achievementCounter('tool_units_repaired', tool), amount: units });
+  const cap = Number(capacity) || 0;
+  if (tool && full && COOKING_TOOLS.includes(tool) && cap > 0 && (Number(startRemaining) || 0) / cap <= 0.5) {
+    rows.push({ counter: achievementCounter('cookingtools_repaired', tool), amount: 1 });
+  }
+  return rows;
+}
+
 /** Backward-compatible first counter for code that only expects one event. */
 export function worldVerbAchievementCounter(classTsid, verbId, result = null) {
   return worldVerbAchievementCounters(classTsid, verbId, result)[0]?.counter || '';
