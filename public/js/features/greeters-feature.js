@@ -15,7 +15,7 @@
  *   takeable.js:120). Solo: check availability is greyed with why.
  * - The Greeter Badge (bag_greeter_badge.js), a bag in the pack that can't be dropped, given or
  *   traded: top up (what the source gave, and the welcome note; ours: once a real day), mute and
- *   unmute (muted by default; a trainee's unmute is "You can't do that yet."), teleport out (back to
+ *   unmute (muted by default; trainees unmute too and are called, #868), teleport out (back to
  *   where the last call took you), request backup (in a greeting location).
  * - A free greeter is asked "<name> is ready to be greeted in <street>. Can you help?" (or a backup
  *   call), I am eager! / I am busy!; eager and first lands 150 px left of the new player. A greeter
@@ -57,7 +57,7 @@ import {
   topUpPlan,
   toppedUpText,
   twigVerbs,
-} from '../greeters.js?v=adf66701';
+} from '../greeters.js?v=b9cb8379';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { readHomeStreet } from '../neighbours-mp.js?v=4bf4b407';
@@ -340,12 +340,12 @@ function createSession(engine, client, { account = null } = {}) {
 
   // —— The server's word on me ——
   // The badge's mute is the save's (slice.muted). The server keeps it only for this socket and starts
-  // each one muted, so its word is never written over the save: when it differs for a full greeter,
-  // the server is told the saved setting again (a few times a socket at most).
+  // each one muted, so its word is never written over the save: when it differs for a greeter (full
+  // or a trainee, #868), the server is told the saved setting again (a few times a socket at most).
   client.on('msg:greeter_state', (msg) => {
     gr = ['f', 't'].includes(msg?.gr) ? msg.gr : '';
     greeting = msg?.greeting === true;
-    if (gr === 'f' && typeof msg?.muted === 'boolean' && msg.muted !== slice.muted && resyncs < 3) {
+    if (gr && typeof msg?.muted === 'boolean' && msg.muted !== slice.muted && resyncs < 3) {
       resyncs += 1;
       client.send('greeter_mute', { muted: slice.muted });
     }
@@ -361,9 +361,9 @@ function createSession(engine, client, { account = null } = {}) {
   client.on('msg:greeter_changed', () => { load(); });
   client.on('state', ({ state: s }) => {
     if (s === 'online') {
-      // The server keeps the badge's mute only for this socket: a graduate who had unmuted says so again.
+      // The server keeps the badge's mute only for this socket: a greeter who had unmuted says so again.
       resyncs = 0;
-      if (!slice.muted && (gr || slice.gr) === 'f') client.send('greeter_mute', { muted: false });
+      if (!slice.muted && (gr || slice.gr)) client.send('greeter_mute', { muted: false });
       return;
     }
     asking = '';
@@ -448,7 +448,7 @@ function createSession(engine, client, { account = null } = {}) {
     state = next;
     const change = mine ? '' : stateChange(prev, next);
     slice.gr = grOf(next);
-    if (!next.graduated && !slice.muted) slice.muted = true;
+    if (!next.opted && !slice.muted) slice.muted = true;
     const badge = syncBadge(next);
     publish();
     if (change === 'graduated') {
@@ -667,7 +667,7 @@ export const greetersFeature = {
       case 'greeter_badge_top_up': topUp(engine); return true;
       case 'greeter_badge_mute': session?.setMuted(true); return true;
       case 'greeter_badge_unmute':
-        if ((session?.gr || slice.gr) !== 'f') engine.toast?.(GREETER_TEXT.notYet, 3200);
+        if (!(session?.gr || slice.gr)) engine.toast?.(GREETER_TEXT.notYet, 3200);
         else session?.setMuted(false);
         return true;
       case 'greeter_badge_teleport_out': session?.teleportOut(); return true;

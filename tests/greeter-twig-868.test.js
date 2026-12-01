@@ -12,14 +12,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import '../public/js/features/index.js?v=d8b9cc3a';
+import '../public/js/features/index.js?v=249b7645';
 import { findSellersFeature } from '../public/js/features/find-sellers-feature.js?v=83be2428';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=bab7a6e0';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=a865e592';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=5e86e42e';
 import { displayRefusal } from '../public/js/home-decor.js?v=524a8d62';
 import { canBeTraded, tradeRefusal } from '../public/js/tradeable.js?v=d0a29cb4';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
-import { toppedUpText } from '../public/js/greeters.js?v=adf66701';
+import { toppedUpText } from '../public/js/greeters.js?v=b9cb8379';
 
 const spike = join(import.meta.dirname, '..');
 const mp = { mode: 'multiplayer' };

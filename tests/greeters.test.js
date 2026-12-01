@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=88d2c5ad';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=d8b9cc3a';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=a865e592';
+import { FEATURES } from '../public/js/features/index.js?v=249b7645';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=5e86e42e';
 import {
   BADGE,
   GREETER_TEXT,
@@ -23,10 +23,11 @@ import {
   WELCOME_NOTE,
   badgeVerbs,
   normalizeGreeterState,
+  sectionText,
   stateChange,
   topUpPlan,
   twigVerbs,
-} from '../public/js/greeters.js?v=adf66701';
+} from '../public/js/greeters.js?v=b9cb8379';
 import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=242f5118';
 import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=e07538cf';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
@@ -230,15 +231,55 @@ describe('the Greeter Badge (bag_greeter_badge.js)', () => {
     assert.ok(ITEM_CATALOG[BADGE].tags.includes('no_trade'));
   });
 
-  it('muted by default; a trainee\'s unmute is "You can\'t do that yet."; teleport out and backup only when they apply', () => {
-    const trainee = badgeVerbs({ gr: 't', online: true });
-    assert.deepEqual(trainee.map((v) => v.label), ['top up', 'unmute']);
-    assert.equal(trainee[1].enabled, false);
-    assert.equal(trainee[1].reason, "You can't do that yet.");
+  it('muted by default; unmute is "You can\'t do that yet." only before the site says greeter; teleport out and backup only when they apply', () => {
+    const none = badgeVerbs({ gr: '', online: true });
+    assert.deepEqual(none.map((v) => v.label), ['top up', 'unmute']);
+    assert.equal(none[1].enabled, false);
+    assert.equal(none[1].reason, "You can't do that yet.");
     const full = badgeVerbs({ gr: 'f', online: true, muted: false, greeting: true, back: { street: 'G1' } });
     assert.deepEqual(full.map((v) => v.label), ['top up', 'mute', 'teleport out', 'request backup']);
     assert.deepEqual(full.map((v) => v.tooltip), ['Replenish your greeting items', 'Shut up, shut up, SHUT UP!', 'Return to where you were', 'Ask other greeters to help you here']);
     assert.equal(badgeVerbs({ gr: 'f', online: true }).find((v) => v.label === 'unmute').enabled, true);
+  });
+
+  it('#868 (Austin 2026-12-01: trainees get called too): a trainee unmutes the badge, and it stays unmuted through a reload, a reconnect and graduating', async () => {
+    const verbs = badgeVerbs({ gr: 't', online: true });
+    assert.deepEqual(verbs.map((v) => v.label), ['top up', 'unmute']);
+    assert.equal(verbs[1].enabled, true, 'a trainee may unmute');
+    assert.equal(verbs[1].reason, '');
+    assert.equal(sectionText({ opted: true, graduated: false, great: 1 }), "You're a greeter in training (1 of 3 Great! ratings). Unmute your Greeter Badge to be called when a new player needs you.");
+
+    const engine = fakeEngine({ [BADGE]: 1 });
+    const client = fakeClient();
+    const site = fakeSite({ opted: true, graduated: false, trainee: true });
+    const s = greetersFeature._session(engine, client, { account: site });
+    await s.load();
+    client.frame({ t: 'greeter_state', gr: 't', muted: true, greeting: false });
+    greetersFeature.runPackVerb(BADGE, 'greeter_badge_unmute', engine);
+    assert.deepEqual(client.sent.at(-1), { t: 'greeter_mute', muted: false });
+    assert.equal(greetersFeature._slice().muted, false);
+    assert.ok(!engine.calls.toasts.includes("You can't do that yet."));
+    client.frame({ t: 'greeter_state', gr: 't', muted: false, greeting: false });
+    await s.load();
+    assert.equal(greetersFeature._slice().muted, false, 'the site\'s trainee state does not mute her again');
+
+    // Reconnect: the server starts muted, and is told the saved unmute again.
+    client.state = 'offline';
+    client.emit('state', { state: 'offline' });
+    client.state = 'online';
+    client.emit('state', { state: 'online' });
+    assert.deepEqual(client.sent.at(-1), { t: 'greeter_mute', muted: false });
+    const n = client.sent.length;
+    client.frame({ t: 'greeter_state', gr: 't', muted: true, greeting: false });
+    assert.deepEqual(client.sent.slice(n), [{ t: 'greeter_mute', muted: false }]);
+
+    // Graduating keeps the setting; being removed mutes it.
+    site.set({ opted: true, graduated: true, great: 3 });
+    await s.load();
+    assert.equal(greetersFeature._slice().muted, false);
+    site.set({ opted: false, graduated: true, why: 'barred', eligible: false });
+    await s.load();
+    assert.equal(greetersFeature._slice().muted, true);
   });
 
   it('unmute and mute tell the server; the server can refuse', () => {
@@ -458,7 +499,7 @@ describe('opting in and out (ours), and the site\'s changes', () => {
     client.frame({ t: 'greeter_changed', gr: 'f' });
     await s.load();
     await tick();
-    const did = engine.calls.prompts.find((p) => p.text === 'You did it! You can now unmute your Greeter Badge and fly solo. Thank you for all you do!');
+    const did = engine.calls.prompts.find((p) => p.text === "You did it! You're a full greeter now, called first when a new player needs one. Thank you for all you do!");
     assert.ok(did);
     assert.ok(!did.modal, 'prompts_add_simple: a plain prompt, not a modal with a Quest heading');
     assert.deepEqual(said, [['greeters', 'I just graduated from the greeter training program!']]);

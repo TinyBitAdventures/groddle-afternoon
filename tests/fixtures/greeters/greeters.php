@@ -69,6 +69,10 @@ const OLA = 954;   // level 12, from before the tutorial ('off'): counts as fini
 const PIA = 955;   // level 13, left the tutorial partway ('paused')
 const QUY = 956;   // level 11, skipped, then finished it through Back to Gentle Island
 const RAY = 957;   // level 16, skipped, on Back to Gentle Island now
+const TIA = 958;   // level 12, tutorial done: a trainee new players graduate (#868)
+const UMA = 959;   // level 3, made 60 days ago: no new character, so her rating does not count
+const VIC = 960;   // level 15, made yesterday: no new character either
+const WES = 961;   // a new player
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -113,12 +117,14 @@ try {
         // clears replay (features/newxp-feature.js finishTutorial, replayDone); under way it is 'active'.
         QUY => ['Zz Quy', 11, ['status' => 'done', 'stage' => 'done', 'replay' => null], ['completed' => ['newxp_back_to_gentle_island']]],
         RAY => ['Zz Ray', 16, ['status' => 'active', 'stage' => 'island', 'replay' => ['was' => 'skipped', 'from' => null, 'at' => 1]], ['active' => ['newxp_back_to_gentle_island' => ['progress' => []]]]],
+        TIA => ['Zz Tia', 12, 'done'], UMA => ['Zz Uma', 3, 'done', null, 60], VIC => ['Zz Vic', 15, 'done'], WES => ['Zz Wes', 2, 'done'],
     ];
     foreach ($people as $id => $person) {
-        [$character, $level, $newxp, $quests] = $person + [3 => null];
-        $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
+        [$character, $level, $newxp, $quests, $days] = $person + [3 => null, 4 => 1];
+        $made = $at($now - $days * 86400);
+        $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $made, "player-{$id}"]);
         $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize([$id === SEED ? 'administrator' : 'subscriber' => true])]);
-        $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - 86400)]);
+        $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $made]);
         $db->execute('INSERT INTO ' . $db->table(Ledger::CREDITED) . " (user_id, kind, ref, n, at) VALUES (?, 'level', 'level', ?, ?)", [$id, $level, $at($now)]);
         if ($newxp !== null) {
             $slice = is_array($newxp) ? $newxp : ['status' => $newxp];
@@ -305,6 +311,24 @@ try {
         'unknown' => ChatHistory::store($db, ['k' => 'line', 'lid' => 7002, 'id' => SEED, 'name' => 'Zz Seed', 'room' => 'greeterz', 'text' => 'x', 'at' => $now * 1000]),
         'readable' => (new ChatHistory($seams(SEED, $rc)))->readable(SEED, 'greeters'),
         'listed' => array_map(static fn (array $c): string => $c['key'], json_decode((new ChatHistory($seams(SEED, $rc)))->channels($rc)->body, true)['channels'] ?? []),
+    ];
+
+    // == #868: no farming. A new player's rating counts once for each greeter; only a new character's counts ==
+    $optIn(TIA);
+    $out['farm'] = [
+        'eve' => $greet(EVE, $token('newbie', EVE, TIA, EVE), 'great')['body'] ?? null,
+        'eve again' => $greet(EVE, $token('newbie', EVE, TIA, EVE), 'great')['body'] ?? null,
+        'eve meh' => $greet(EVE, $token('newbie', EVE, TIA, EVE), 'meh')['body'] ?? null,
+        'old character' => $greet(UMA, $token('newbie', UMA, TIA, UMA), 'great')['body'] ?? null,
+        'high level' => $greet(VIC, $token('newbie', VIC, TIA, VIC), 'great')['body'] ?? null,
+        'a greeter' => $greet(HAL, $token('newbie', HAL, TIA, HAL), 'great')['body'] ?? null,
+        'mentor' => $greet(SEED, $token('mentor', SEED, TIA, EVE), 'great')['body'] ?? null,
+        'mentor again' => $greet(SEED, $token('mentor', SEED, TIA, EVE), 'great')['body'] ?? null,
+        'mentor no newbie' => $greet(SEED, $token('mentor', SEED, TIA, VIC), 'great')['body'] ?? null,
+        'after' => $row(TIA),
+        'third' => $greet(WES, $token('newbie', WES, TIA, WES), 'great')['body'] ?? null,
+        'graduated' => $row(TIA),
+        'kept' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(Greeters::GREETS) . ' WHERE greeter_id = ? AND rated IS NOT NULL', [TIA]),
     ];
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");

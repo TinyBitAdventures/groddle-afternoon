@@ -10,7 +10,9 @@
  *   way a greet is recorded or rated: forged, expired, someone else's or one's own other character's
  *   are refused; each rates once.
  * - Three Great!s (from full greeters and, ours, from new players) graduate a trainee (Glitch
- *   player.js 2817-2834). Three Meh.s with fewer Great!s than Meh.s take the badge away for 30 days
+ *   player.js 2817-2834). Trainees are called to new players too (Austin 2026-12-01, #868), so no
+ *   rating is farmed: one counts only from a new character's greet (under level 10, no greeter, made
+ *   at most 30 days before), and once for each new player and greeter. Three Meh.s with fewer Great!s than Meh.s take the badge away for 30 days
  *   (ours); a seed never loses it automatically.
  *
  * Run: GRODDLE_SITE_DIR=<site checkout> node --test tests/greeters-site.test.js
@@ -114,7 +116,7 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
 
   it('opting in makes a trainee (a seed a full greeter), with the welcome', () => {
     assert.equal(r.optInAda.status, 200);
-    assert.equal(r.optInAda.body.text, "You're a greeter in training. Your Greeter Badge is in your pack. Greet alongside a full greeter, or help new players, to graduate.");
+    assert.equal(r.optInAda.body.text, "You're a greeter in training. Your Greeter Badge is in your pack: unmute it to be called when a new player needs you. Three Great! ratings graduate you.");
     assert.equal(r.optInAda.body.trainee, true);
     assert.equal(r.optInAgain, 200);
     assert.equal(r.optInSeed.body.text, "You're a greeter. Your Greeter Badge is in your pack: unmute it to be called when a new player needs you.");
@@ -132,7 +134,7 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
   });
 
   it('records a greet, rates it once, and three Great!s graduate a trainee', () => {
-    assert.deepEqual(r.rate.record.body, { status: 'recorded', greeter: { id: 940, name: 'Zz Ada' }, graduated: false, removed: false });
+    assert.deepEqual(r.rate.record.body, { status: 'recorded', greeter: { id: 940, name: 'Zz Ada' }, counted: false, graduated: false, removed: false });
     assert.equal(r.rate['record again'], 'already');
     assert.equal(r.rate.rate.body.status, 'rated');
     assert.equal(r.rate['rate again'], 'already', 'one rating a token');
@@ -142,6 +144,25 @@ describe('greeters on a throwaway database (src/Greeters.php)', { skip: skipDb }
     assert.equal(r.rate['after three'].graduated, 1);
     assert.equal(r.rate.state.trainee, false);
     assert.equal(r.rate.fourth, false, 'graduates once');
+  });
+
+  it('#868: a new player\'s Great! counts once for each greeter, only a new character\'s; three graduate a trainee through play', () => {
+    const f = r.farm;
+    const counted = (k) => [f[k]?.status, f[k]?.counted];
+    assert.deepEqual(counted('eve'), ['rated', true]);
+    assert.deepEqual(counted('eve again'), ['rated', false], 'the same new player calling her again');
+    assert.deepEqual(counted('eve meh'), ['rated', false], 'nor a Meh. after it');
+    assert.deepEqual(counted('old character'), ['rated', false], 'a low character made 60 days ago');
+    assert.deepEqual(counted('high level'), ['rated', false], 'a level 15 character');
+    assert.deepEqual(counted('a greeter'), ['rated', false], 'a greeter is no new player');
+    assert.deepEqual(counted('mentor'), ['rated', true], 'a full greeter beside her with a new player');
+    assert.deepEqual(counted('mentor again'), ['rated', false], 'once for each new player they greeted together');
+    assert.deepEqual(counted('mentor no newbie'), ['rated', false], 'greeting someone who is no new character');
+    assert.deepEqual(f.after, { opted: 1, graduated: 0, great: 2, meh: 0, barred_why: null, barred: 0 });
+    assert.equal(f.third.graduated, true, 'a third new player\'s Great! graduates her');
+    assert.equal(f.graduated.graduated, 1);
+    assert.equal(f.graduated.great, 3);
+    assert.equal(f.kept, 10, 'every rating is kept, counted or not');
   });
 
   it('three Meh.s with fewer Great!s take the badge for 30 days; a seed keeps it', () => {

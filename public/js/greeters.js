@@ -13,7 +13,7 @@
  *   refused with takeable.js:120 "This item is locked to you and can't be dropped."
  * - items/bag_greeter_badge.js: the description (6), reset this location (27-79, not built here),
  *   top up (81-170, what it gives and the note), mute and unmute (172-286: muted by default; a
- *   trainee's unmute "You can't do that yet."), teleport out (288-320), request backup (322-372,
+ *   trainee's unmute was "You can't do that yet.", not here: below), teleport out (288-320), request backup (322-372,
  *   "<name> needs greeter backup in <street>. Can you help?", 30 s), canContain (374-376). No drop
  *   or give verb: the badge has no takeable include.
  * - locations/location.js summonGreeters 3937-4003 ("<name> is ready to be greeted in <street>.
@@ -22,12 +22,17 @@
  *   training prompt 586-611 ("How did <name> do on this greet with you?" Great! / Meh.).
  * - players/inc_prompts.js prompts_choice 150-185 ("Oops, someone else beat you to it.",
  *   "Wait, where'd they go?"), players/player.js setGreeterGraduate 2809-2817 (the graduation
- *   prompt and the greeters chat line).
+ *   prompt, reworded below, and the greeters chat line).
  *
  * Ours (the Inventions entry self-sufficient-greeters, Austin 2026-11-28 in chat: self-sufficient
  * greeters, level 10+ and tutorial finished): opting in and out in the game, the new player's
  * "Did <name> help?" rating, the twig coming back when nobody came, top up once a real day, the
- * offline reason and the opt-in words.
+ * offline reason and the opt-in words. Trainees are called too (Austin 2026-12-01, report #868: "New
+ * players' Great ratings count, trainees get called too"): a trainee may unmute the badge (Glitch
+ * refused it until graduation, bag_greeter_badge.js 248-254) and is paged after the free full
+ * greeters (the realtime server); three Great! ratings graduate them, a new player's counting once
+ * (the site). So the graduation prompt no longer says "You can now unmute your Greeter Badge and fly
+ * solo" (player.js 2814): unmuting is not what graduating gives here.
  */
 
 export const TWIG = 'greeter_twig';
@@ -104,8 +109,8 @@ export const GREETER_TEXT = Object.freeze({
   howDid: (name) => `How did ${name} do on this greet with you?`,
   great: 'Great!',
   meh: 'Meh.',
-  // player.js 2814-2815.
-  graduated: 'You did it! You can now unmute your Greeter Badge and fly solo. Thank you for all you do!',
+  // player.js 2814-2815; the first sentence and the thanks are Glitch's, the middle is ours (#868).
+  graduated: "You did it! You're a full greeter now, called first when a new player needs one. Thank you for all you do!",
   graduatedLine: 'I just graduated from the greeter training program!',
   // inc_prompts.js 168: what the greeter who got there says in the greeters chat (the server says it).
   gotThem: (name) => `I got ${name}!`,
@@ -123,7 +128,7 @@ export const GREETER_TEXT = Object.freeze({
   sectionAbout: 'Greeters are players who come and say hi to new players. A new player calls one with their Greeter Twig.',
   optIn: 'Become a greeter',
   optOut: 'Stop being a greeter',
-  isTrainee: (great) => `You're a greeter in training (${great} of 3 Great! ratings). Your badge stays muted until you graduate.`,
+  isTrainee: (great) => `You're a greeter in training (${great} of 3 Great! ratings). Unmute your Greeter Badge to be called when a new player needs you.`,
   isFull: 'You are a greeter. Unmute your Greeter Badge to be called when a new player needs you.',
   stateFailed: 'Greeters did not load. Try again.',
   channelLabel: 'Greeters',
@@ -280,7 +285,8 @@ export function twigVerbs({ count = 0, online = false, here = false, asking = fa
 
 /**
  * The badge's pack verbs (bag_greeter_badge.js, sort_on order): a verb whose condition answers
- * {state: null} is left out. gr: 'f' | 't' | ''; muted (true until unmuted); greeting: standing in a
+ * {state: null} is left out. gr: 'f' | 't' | '' (a trainee unmutes as a full greeter does, #868;
+ * '' is the site's word not in yet); muted (true until unmuted); greeting: standing in a
  * greeting location; back: where a teleport out goes, or null; online: playing online.
  */
 export function badgeVerbs({ gr = '', muted = true, greeting = false, back = null, online = false, toppedToday = false } = {}) {
@@ -289,7 +295,7 @@ export function badgeVerbs({ gr = '', muted = true, greeting = false, back = nul
   out.push({ id: 'greeter_badge_top_up', label: GREETER_TEXT.topUp, enabled: !toppedToday, reason: toppedToday ? GREETER_TEXT.toppedToday : '', tooltip: GREETER_TEXT.topUpTip, sort: 52 });
   if (!muted) out.push({ id: 'greeter_badge_mute', label: GREETER_TEXT.mute, enabled: !offline, reason: offline, tooltip: GREETER_TEXT.muteTip, sort: 53 });
   else {
-    const why = offline || (gr !== 'f' ? GREETER_TEXT.notYet : '');
+    const why = offline || (gr !== 'f' && gr !== 't' ? GREETER_TEXT.notYet : '');
     out.push({ id: 'greeter_badge_unmute', label: GREETER_TEXT.unmute, enabled: !why, reason: why, tooltip: GREETER_TEXT.unmuteTip, sort: 54 });
   }
   if (back && online) out.push({ id: 'greeter_badge_teleport_out', label: GREETER_TEXT.teleportOut, enabled: true, reason: '', tooltip: GREETER_TEXT.teleportOutTip, sort: 55 });
