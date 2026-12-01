@@ -150,6 +150,10 @@ describe('R54: walking to and pointing at every target draws without a render th
         await page.mouse.move(5, 5);
         await page.evaluate(({ x, y }) => window.groddleQA.placeAvatar(x - 110, y - 6), snap.interactables[i]);
         await page.waitForTimeout(1300);
+        // #848: a Groddle Street Spirit paces (about 52 px/s), so after the camera settles it has moved on: stand
+        // beside where it is now, then read where it is the moment before the picture.
+        await page.evaluate((i) => { const o = window.groddleQA.snapshot().interactables[i]; window.groddleQA.placeAvatar(o.x - 110, o.y - 6); }, i);
+        await page.waitForTimeout(450);
         const at = await page.evaluate((i) => window.groddleQA.snapshot().interactables[i].page, i);
         if (street.look) {
           // The pale cyan (0xa8e4ff over the art's edge) on the far side of the thing from the
