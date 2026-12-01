@@ -32486,7 +32486,11 @@ function recipeInputLabel(recipe, input) {
 }
 
 /** Hide progress/result overlays; show recipe list/detail again. */
+/** #858: a job finished while the Make window was shut; its result pane waits for Make to open. */
+let makeResultWhileShut = false;
+
 function clearMakeFeedback() {
+  makeResultWhileShut = false;
   const prog = document.getElementById('make-progress');
   const res = document.getElementById('make-result');
   if (prog) {
@@ -32695,7 +32699,11 @@ function finishMakeCraft(record, { close = false, cancelled = false, quiet = fal
       const doneSound = soundForMakingDone(record.recipe?.tool);
       playSound(doneSound, { volume: doneSound === 'READY' ? 0.55 : 0.6 });
       if (player) floatText(player.x, player.y - 80, record.recipe.name, 0xffe066);
-      if (!close) showMakeResult(record.lowFuel ? { ...result, lowFuel: true } : result, record.key);
+      if (!close) {
+        const shut = !isMakeOpen();
+        showMakeResult(record.lowFuel ? { ...result, lowFuel: true } : result, record.key);
+        makeResultWhileShut = shut;
+      }
     }
   } else if (!close) {
     if (cancelled && !quiet) toast('Making cancelled. Nothing was used.');
@@ -33711,6 +33719,18 @@ function openMakePanel(station = null, { tool = null } = {}) {
     toast(MAKING_BUSY.make);
     return;
   }
+  const panel = document.getElementById('make-panel');
+  // #858: a job (or a Test Tube try) that ran on with the window shut, or a result it finished with
+  // while shut, is what Make opens on.
+  if (!station && (makingNow() || (makeResultWhileShut && !tool))) {
+    makeResultWhileShut = false;
+    closeOtherPanelsForMake();
+    if (panel) {
+      if (makingNow()) renderMakePanel();
+      panel.hidden = false;
+    }
+    return;
+  }
   makeStation = typeof station?.tool === 'string' ? station : null;
   makeKnownOnly = false;
   testTubePanel.close();
@@ -33728,6 +33748,19 @@ function openMakePanel(station = null, { tool = null } = {}) {
   }
   makeSearchQuery = '';
   makeToolsScroll = 0;
+  closeOtherPanelsForMake();
+  makeSelected = null;
+  resetMakeStack();
+  makeQty = 1;
+  clearMakeFeedback();
+  if (panel) {
+    renderMakePanel();
+    panel.hidden = false;
+  }
+}
+
+/** The windows Make takes the place of when it opens. */
+function closeOtherPanelsForMake() {
   closeFeatPanel();
   if (isShrineOpen()) closeShrinePanel();
   closePackPopover();
@@ -33737,26 +33770,26 @@ function openMakePanel(station = null, { tool = null } = {}) {
   closeSkillsPanel();
   closeBuffsPanel();
   closeVendor();
-  makeSelected = null;
-  resetMakeStack();
-  makeQty = 1;
-  clearMakeFeedback();
-  const panel = document.getElementById('make-panel');
-  if (panel) {
-    renderMakePanel();
-    panel.hidden = false;
-  }
 }
 
+/**
+ * Report #858: shutting the Make window (its close, Esc, N, or another window taking its place: Feats,
+ * Badges, Skills, Quests, Buffs, Look, a vendor, travel) never stops a job under way. It keeps running
+ * and finishes with its toast and Activity line; Make opens on it again (openMakePanel). Only the job's
+ * own Cancel stops it. Glitch: the job was a server timer on the player (inc_making.js 486-493
+ * finishMakingKnown) that nothing in the client cancelled, and MakingDialog.as end() 191-196 refused to
+ * close the window while the tool worked ("Let it finish!").
+ */
 function closeMakePanel() {
-  cancelMakeCraft({ close: true, quiet: true });
-  // A try still waiting takes nothing (inc_making.js tryToMake only checks the pack).
-  if (testTubePanel.busy()) stopCraftSoundLoop();
+  const panel = document.getElementById('make-panel');
+  if (makingNow()) {
+    if (panel) panel.hidden = true;
+    return;
+  }
   testTubePanel.close();
   makeStation = null;
   clearMakeFeedback();
   setMakeCraftingUi(false);
-  const panel = document.getElementById('make-panel');
   if (panel) panel.hidden = true;
 }
 

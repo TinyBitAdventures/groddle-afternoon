@@ -128,7 +128,7 @@ describe('an open top bar popover over notices and the banner', () => {
 
 /**
  * Over an open sheet, Esc closes the popover only: the game's Esc (window, game.js) closes the top
- * sheet, and closing Make cancels its making (closeMakePanel -> cancelMakeCraft). Each popover's
+ * sheet (a job in Make runs on behind it since #858). Each popover's
  * own Escape (on document) stops the key before it gets there, as topbar.js popover() does.
  */
 describe('Esc closes the top bar popover, never the sheet under it', () => {
