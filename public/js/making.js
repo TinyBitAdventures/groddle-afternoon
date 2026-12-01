@@ -1703,8 +1703,9 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
   // Per-unit outputs as they landed, for the result line and the headline (#809).
   const landed = (recipe.outputs || []).map((output) => ({ ...output, classTsid: swapped(output.classTsid) }));
   const spinning = SPINDLE_TOOLS.includes(recipe.tool);
+  // The same energy rule as making (energy_cost >= energy refuses): Make more never offers a make that would be refused.
   const canMakeMore = canCraft(inv, recipe, opts).ok
-    && (pc.energy || 0) >= recipeEnergyCost(recipe, opts.learned);
+    && (pc.energy || 0) > recipeEnergyCost(recipe, opts.learned, opts.upgrades || pc.imaginationUpgrades || []);
   // The Grinder says what it crushed and the elements made (player report #95).
   const grinder = isGrinderRecipe(recipe);
   const input = recipe.inputs?.[0];
@@ -1939,7 +1940,8 @@ export function canCraftAgain(inv, pc, recipeKey, opts = {}) {
   if (!recipe) return false;
   const check = canCraft(inv, recipe, opts);
   if (!check.ok) return false;
-  return (pc.energy || 0) >= recipeEnergyCost(recipe, opts.learned);
+  // inc_making.js refuses when energy_cost >= energy, as a make does (craftRecipe).
+  return (pc.energy || 0) > recipeEnergyCost(recipe, opts.learned, opts.upgrades || pc.imaginationUpgrades || []);
 }
 
 /**
