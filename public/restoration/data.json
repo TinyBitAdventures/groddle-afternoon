@@ -2801,13 +2801,23 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4571,
+  "commits": 4577,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-11-30",
     "kind": "fix",
     "text": "Items the Auction House never takes no longer say \"not counted yet\""
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "Each region map lists its special places"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "improve",
+    "text": "The Map fills an upright phone's screen, zoomed in on where you are"
    },
    {
     "date": "2026-11-30",
@@ -2848,6 +2858,11 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "The Lucky Streak card says how far to walk, not pixels"
+   },
+   {
+    "date": "2026-11-30",
+    "kind": "new",
+    "text": "The Map's street menu has \"Get information.\" for the street's page"
    },
    {
     "date": "2026-11-30",
@@ -2898,19 +2913,9 @@
     "date": "2026-11-30",
     "kind": "new",
     "text": "Apartment keys: give a friend a key to your apartment, and they walk in and open its cabinets"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "The apartment balcony's garden can be planted, and Cultivate adds a garden or a Patch beside it"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The apartment balcony's walk ends at the dirt bed, not on the wall's stone end"
    }
   ]
  },
- "tests": 1685,
+ "tests": 1688,
  "generatedAt": "2026-11-30"
 }
