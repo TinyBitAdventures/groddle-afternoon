@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUDDY_SORTS, BUDDY_SORT_KEY, loadBuddySort, normalizeBuddySort, saveBuddySort, sortBuddies } from '../public/js/buddies.js?v=1f136f8a';
+import { BUDDY_SORTS, BUDDY_SORT_KEY, loadBuddySort, normalizeBuddySort, saveBuddySort, sortBuddies } from '../public/js/buddies.js?v=f1bdf52a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -70,6 +70,7 @@ describe('the Buddies tab keeps its place (#646)', () => {
 
   it('the manage panel keeps its place across a redraw', () => {
     const feature = read('public/js/features/buddies-feature.js');
-    assert.match(feature, /const keepScroll = panel\.scrollTop;\n    renderPanel\(\);\n    panel\.scrollTop = keepScroll;/);
+    // SOCIALUI: the People window's Buddies tab redraws its list, keeping where you were in it.
+    assert.match(feature, /const keepScroll = listBox\.scrollTop;\n    listBox\.replaceChildren\(\.\.\.listNodes\(\)\);\n    listBox\.scrollTop = keepScroll;/);
   });
 });

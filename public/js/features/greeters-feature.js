@@ -58,7 +58,8 @@ import { createMinnAccount } from '../minn-account.js?v=226d259c';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { readHomeStreet } from '../neighbours-mp.js?v=bac6953c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=219d09eb';
+import { giveCarriedNote } from './street-furniture-feature.js?v=33878159';
+import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=451dfb18';
 
 export const GREETERS_FEATURE_ID = 'greeters';
 
@@ -502,28 +503,29 @@ function createSession(engine, client, { account = null } = {}) {
   }
 
   /** The Greeters section of Menu > Groups. */
+  /**
+   * SOCIALUI (Austin 2026-11-30): a row of the People window's Chat channels (js/ui/social-window.js):
+   * Greeters, what being one means or why not yet, Become a greeter on the row and Stop being a
+   * greeter in its ... menu.
+   */
   function section() {
     const doc = globalThis.document;
     if (!doc) return null;
-    const wrap = doc.createElement('section');
-    wrap.setAttribute('data-greeters', state ? (state.opted ? (state.graduated ? 'full' : 'trainee') : (state.eligible ? 'eligible' : `not:${state.why}`)) : 'loading');
-    const h = doc.createElement('h3');
-    h.textContent = GREETER_TEXT.sectionTitle;
-    const p = doc.createElement('p');
-    p.textContent = state ? sectionText(state) : 'Loading…';
-    wrap.append(h, p);
-    if (state && (state.opted || state.eligible)) {
-      const b = doc.createElement('button');
-      b.type = 'button';
-      b.className = 'grp-act';
-      b.setAttribute(state.opted ? 'data-greeters-out' : 'data-greeters-in', '');
-      b.textContent = state.opted ? GREETER_TEXT.optOut : GREETER_TEXT.optIn;
-      b.disabled = busy;
-      b.addEventListener('click', () => (state.opted ? optOut() : optIn()));
-      wrap.append(b);
+    const status = state ? (state.opted ? (state.graduated ? 'full' : 'trainee') : (state.eligible ? 'eligible' : `not:${state.why}`)) : 'loading';
+    const actions = [];
+    if (state && !state.opted && state.eligible) {
+      actions.push(swBtn(GREETER_TEXT.optIn, { attrs: { 'data-greeters-in': '' }, cls: 'grp-act', disabled: busy, run: () => optIn() }));
     }
+    if (state?.opted) {
+      const pw = peopleWindow();
+      actions.push(pw.moreButton(GREETER_TEXT.sectionTitle, () => [
+        { label: GREETER_TEXT.optOut, attrs: { 'data-greeters-out': '' }, disabled: busy, run: () => optOut() },
+      ], { attrs: { class: 'sw-more grp-act', 'data-greeters-more': '' } }));
+    }
+    const text = state ? sectionText(state) : 'Loading…';
+    const row = swRow({ pic: swIcon('star', 'span', { class: 'sw-tile is-chat' }), name: GREETER_TEXT.sectionTitle, meta: text, actions, attrs: { 'data-greeters': status, title: text } });
     if (!state && !loading) load().then(() => engine.query?.('groupsRender', engine));
-    return wrap;
+    return row;
   }
 
   publish();

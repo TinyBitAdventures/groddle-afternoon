@@ -11,7 +11,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b7d755c0';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=72b841d6';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { LONG_PRESS_MS } from '../public/js/ui/context-menu.js?v=ca29622c';
 
@@ -141,21 +141,25 @@ describe('the Buddies tab\'s rows (js/ui/social-drawer.js)', () => {
   });
 });
 
-describe('the Manage buddies panel (features/buddies-feature.js)', () => {
+describe('the Manage buddies panel (features/buddies-feature.js; SOCIALUI: the People window\'s Buddies tab)', () => {
   const feature = src('js/features/buddies-feature.js');
   it('every row is ours with its name a button, when the engine has the menu', () => {
-    assert.match(feature, /const li = el\('li', \{ 'data-buddy': String\(entry\.id\), 'data-online': String\(on\), 'data-ctx': menu \? 'player' : false, 'data-name': entry\.name \}\);/);
-    assert.match(feature, /el\('button', \{ type: 'button', class: 'buddy-what', 'data-buddy-who': String\(entry\.id\), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift\+F10' \}\)/);
+    assert.match(feature, /return \{ 'data-buddy': String\(entry\.id\), 'data-online': String\(on\), 'data-ctx': engine\.openPlayerMenu \? 'player' : false, 'data-name': entry\.name \};/);
+    assert.match(feature, /\{ class: 'buddy-what', 'data-buddy-who': String\(entry\.id\), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift\+F10' \}/);
+    assert.match(feature, /whatTag: engine\.openPlayerMenu \? 'button' : 'div', whatAttrs: whoAttrs\(b\)/);
   });
 
   it('a click on the row (not its buttons), a right-click, a long press: engine.openPlayerMenu over the panel', () => {
     assert.match(feature, /if \(!li \|\| e\.target\?\.closest\?\.\('button\.buddy-act'\)\) return;/);
+    // Every button on a row (IM, Visit, the ... menu, Add back, Un-block) is a buddy-act, so it does its own thing.
+    assert.match(feature, /cls: 'buddy-act'/);
+    assert.match(feature, /class: 'sw-more buddy-act'/);
     assert.match(feature, /bindContextTrigger\(panel, \{\n\s+rowOf,[\s\S]{0,200}longPress: true,/);
     assert.match(feature, /engine\.openPlayerMenu\?\.\(\{[\s\S]{0,300}layer: 'screen',/);
     assert.match(feature, /findOpener: \(\) => panel\.querySelector\(`\[data-buddy-who="\$\{id\}"\]`\),/);
   });
 
   it('closing the panel closes its menu', () => {
-    assert.match(feature, /function close\(\) \{\n\s+shade\.hidden = true;\n\s+engine\.setData\?\.\('buddiesPanel', 'closed'\);\n\s+if \(menuFor && engine\.isPlayerMenuOpen\?\.\(menuFor\)\) engine\.closePlayerMenu\?\.\(\{ focus: false \}\);/);
+    assert.match(feature, /people\.onHide\(\(\) => \{\n\s+engine\.setData\?\.\('buddiesPanel', 'closed'\);\n\s+if \(menuFor && engine\.isPlayerMenuOpen\?\.\(menuFor\)\) engine\.closePlayerMenu\?\.\(\{ focus: false \}\);/);
   });
 });

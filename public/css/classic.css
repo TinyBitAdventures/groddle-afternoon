@@ -4644,3 +4644,145 @@
 :root[data-ui="classic"] .fs-pager { padding-bottom: calc(10 * var(--cu)); }
 :root[data-ui="classic"] .fs-pager button { border-radius: var(--radius-xs); background: var(--c-classic-btn); color: var(--c-classic-title); }
 :root[data-ui="classic"] .fs-win :is(button, input):focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+
+/* == SOCIALUI (Austin 2026-11-30): the People window (Buddies and Groups) and the Auctions window share one
+   shell (js/ui/social-window.js); Classic draws the same elements its way. The dialog frame and the red close
+   X (Dialog.as 34-488, 221-243), white over the live game with no shade; the tab strip and the order as the
+   client's grey buttons (FormElement.as 15-42); rows as the contact list's: the name in Arial bold, the
+   #97be00 online dot (ContactElement.as 61-69) and no head; the filled button as the dark "Yeah!" button,
+   the quiet one as the minor grey button; the ... menu's rows as the verb menu's cream rows. */
+:root[data-ui="classic"] .sw-shade { background: transparent; pointer-events: none; }
+:root[data-ui="classic"] .sw-win {
+  pointer-events: auto;
+  width: min(calc(600 * var(--cu)), 100%);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--c-classic-panel);
+  color: var(--c-classic-text);
+  font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-classic-ink) 37%, transparent),
+    0 0 1px 7px color-mix(in srgb, var(--c-classic-ink) 15%, transparent);
+}
+:root[data-ui="classic"] .sw-head { min-height: calc(48 * var(--cu)); padding: calc(8 * var(--cu)) calc(16 * var(--cu)) calc(6 * var(--cu)) calc(20 * var(--cu)); }
+:root[data-ui="classic"] .sw-icon { display: none; }
+:root[data-ui="classic"] .sw-head h2 { color: var(--c-classic-title); font: 800 calc(var(--fs-classic-window) * var(--cu-n, 1))/var(--lh-tight) var(--font-classic-title); }
+:root[data-ui="classic"] .sw-meta { color: var(--c-classic-offline); font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body); }
+:root[data-ui="classic"] .sw-meta b { color: var(--c-classic-online-text); }
+:root[data-ui="classic"] .sw-meta .sw-cur { color: var(--c-classic-title); }
+:root[data-ui="classic"] .sw-x { position: relative; width: 30px; height: 30px; padding: 0; border-radius: 0; background: var(--c-classic-panel); color: transparent; overflow: hidden; }
+:root[data-ui="classic"] .sw-x svg { display: none; }
+:root[data-ui="classic"] .sw-x::before,
+:root[data-ui="classic"] .sw-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 3px; background: var(--c-classic-close); transform: translate(-50%, -50%) rotate(45deg); }
+:root[data-ui="classic"] .sw-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+:root[data-ui="classic"] .sw-x:hover { background: var(--c-classic-panel); box-shadow: inset 0 0 6px var(--c-classic-close-hover); }
+/* The segmented control: the client's grey buttons side by side, the one picked pressed in. */
+:root[data-ui="classic"] .sw-seg { gap: calc(4 * var(--cu)); padding: 0; border-radius: 0; background: none; }
+:root[data-ui="classic"] .sw-seg button {
+  height: calc(26 * var(--cu));
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--c-classic-btn);
+  box-shadow: inset -1px -1px 0 var(--c-classic-btn-shade);
+  color: var(--c-classic-title);
+  font: 800 var(--fs-classic-button)/var(--lh-none) var(--font-classic-title);
+}
+:root[data-ui="classic"] .sw-seg button:hover { background: var(--c-classic-well); color: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-seg button:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--c-classic-panel); box-shadow: inset 0 0 0 1px var(--c-classic-btn-shade); color: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-seg .sw-n { background: none; color: var(--c-classic-offline); font-family: var(--font-classic-count); }
+:root[data-ui="classic"] .sw-seg button[aria-selected="true"] .sw-n { background: none; color: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-tabs { margin: 0 calc(20 * var(--cu)) calc(8 * var(--cu)); }
+/* The tool bar: the chat input's field (InputField.as 106-134). */
+:root[data-ui="classic"] .sw-tools { padding: 0 calc(20 * var(--cu)) calc(8 * var(--cu)); }
+:root[data-ui="classic"] .sw-search,
+:root[data-ui="classic"] .sw-tools :is(select, .combo-input) { border: 1px solid var(--c-classic-input-border); border-radius: var(--radius-xs); background: var(--c-classic-input); color: var(--c-classic-text); box-shadow: none; font: var(--fs-classic-body) var(--font-classic-body); }
+:root[data-ui="classic"] .sw-search input { color: var(--c-classic-text); font: var(--fs-classic-body) var(--font-classic-body); }
+:root[data-ui="classic"] .sw-search:is(:hover, :focus-within),
+:root[data-ui="classic"] .sw-tools :is(select, .combo-input):is(:hover, :focus) { border-color: var(--c-classic-input-hi-border); background: var(--c-classic-input-hi); box-shadow: none; outline: none; }
+:root[data-ui="classic"] .sw-body { padding: 0 calc(12 * var(--cu)) calc(8 * var(--cu)); background: var(--c-classic-panel); border-top: 1px solid var(--c-classic-rule); }
+/* Section headings as the contact list's "Offline contacts (12)" toggles. */
+:root[data-ui="classic"] .sw-sh { padding: calc(10 * var(--cu)) calc(8 * var(--cu)) calc(2 * var(--cu)); letter-spacing: 0; text-transform: none; color: var(--c-classic-title); font: 800 var(--fs-classic-row)/var(--lh-snug) var(--font-classic-title); }
+:root[data-ui="classic"] .sw-sh .sw-c { color: var(--c-classic-offline); font-family: var(--font-classic-count); }
+/* Rows: the 2012 contact rows, the name in Arial bold with the online dot and no head. */
+:root[data-ui="classic"] .sw-row { min-height: calc(34 * var(--cu)); padding: calc(3 * var(--cu)) calc(8 * var(--cu)); border-radius: 0; border-bottom: 1px solid var(--c-classic-contact-divider); grid-template-columns: minmax(0, 1fr) auto; gap: calc(8 * var(--cu)); }
+:root[data-ui="classic"] .sw-row.is-one { min-height: calc(26 * var(--cu)); }
+:root[data-ui="classic"] .sw-row:hover { background: var(--c-classic-sale-row); }
+:root[data-ui="classic"] .sw-row > :first-child:not(.auc-icon) { display: none; }
+:root[data-ui="classic"] .sw-row > .sw-expand { grid-column: 1 / -1; }
+:root[data-ui="classic"] .auc-win .sw-row.auc-row { grid-template-columns: 40px minmax(0, 1fr) auto auto; }
+:root[data-ui="classic"] .auc-win .sw-row > .auc-icon { background: none; box-shadow: none; }
+:root[data-ui="classic"] .auc-icon b { background: var(--c-classic-panel); color: var(--c-classic-count); font-family: var(--font-classic-count); }
+:root[data-ui="classic"] .sw-l1 { color: var(--c-classic-online-text); font: 700 var(--fs-classic-contact)/var(--lh-snug) var(--font-classic-count); }
+:root[data-ui="classic"] .sw-row[data-online="false"] .sw-l1 { color: var(--c-classic-offline); }
+:root[data-ui="classic"] .sw-row[data-online="true"] .sw-l1::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--c-classic-online-dot); }
+:root[data-ui="classic"] .sw-row:not([data-online]) .sw-l1 { color: var(--c-classic-title); font-family: var(--font-classic-title); font-weight: 800; }
+:root[data-ui="classic"] .sw-l2 { color: var(--c-classic-text); font: var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] .sw-l2 .sw-here { color: var(--c-classic-online); }
+:root[data-ui="classic"] .sw-l2 .sw-soon { color: var(--c-classic-info-warn); }
+:root[data-ui="classic"] .sw-l2 button.sw-link { color: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-chip { border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-text); font-family: var(--font-classic-count); }
+:root[data-ui="classic"] .sw-chip.is-new { background: var(--c-classic-unread); color: var(--c-classic-panel); }
+:root[data-ui="classic"] .sw-chip:is(.is-on, .is-acc) { color: var(--c-classic-online); }
+:root[data-ui="classic"] .sw-note-ok { color: var(--c-classic-online); font-family: var(--font-classic-body); }
+:root[data-ui="classic"] .auc-price strong { color: var(--c-classic-title); font-family: var(--font-classic-title); }
+:root[data-ui="classic"] .auc-price span { color: var(--c-classic-offline); }
+:root[data-ui="classic"] :is(.auc-price, .sw-meta) .auc-cur { color: inherit; }
+:root[data-ui="classic"] .sw-win .sw-row.auc-row.is-mine { background: var(--c-classic-sale-row); }
+/* Buttons: the filled one as the dark "Yeah!" button, the quiet ones as the minor grey button. */
+:root[data-ui="classic"] .sw-btn.is-primary {
+  border: 1px solid color-mix(in srgb, var(--c-classic-panel) 55%, transparent);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(180deg, var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-bottom));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--c-classic-ink) 50%, transparent);
+  color: var(--c-classic-btn-dark-label);
+  font: 800 var(--fs-classic-button)/var(--lh-none) var(--font-classic-title);
+}
+:root[data-ui="classic"] .sw-btn.is-primary:hover { background: linear-gradient(180deg, var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-top)); }
+:root[data-ui="classic"] .sw-btn.is-primary.is-armed { background: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-btn.is-quiet {
+  border: 1px solid var(--c-classic-btn-minor-border);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(180deg, var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--c-classic-ink) 30%, transparent);
+  color: var(--c-classic-btn-minor-label);
+  font: 800 var(--fs-classic-button)/var(--lh-none) var(--font-classic-title);
+}
+:root[data-ui="classic"] .sw-btn.is-quiet:hover { background: linear-gradient(180deg, var(--c-classic-panel), var(--c-classic-btn-minor-top)); }
+:root[data-ui="classic"] .sw-more { border-radius: var(--radius-xs); color: var(--c-classic-btn-minor-label); }
+:root[data-ui="classic"] .sw-more:is(:hover, [aria-expanded="true"]) { background: var(--c-classic-well); color: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-win :is(button, input, select, textarea):focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+/* The ... menu: the verb menu's card and its cream rows (InteractionMenu.as; int_menu_norm.png). */
+:root[data-ui="classic"] .sw-pop {
+  padding: calc(5 * var(--cu)) calc(5 * var(--cu)) calc(7 * var(--cu));
+  border: 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c-classic-panel) 95%, transparent);
+  box-shadow: 0 2px 1px color-mix(in srgb, var(--c-classic-ink) 60%, transparent);
+  color: var(--c-classic-text);
+  font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body);
+}
+:root[data-ui="classic"] .sw-pop .sw-ph { letter-spacing: 0; text-transform: none; color: var(--c-classic-title); font: 800 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-title); }
+:root[data-ui="classic"] .sw-pop button { min-height: calc(22 * var(--cu)); padding: calc(3 * var(--cu)) calc(10 * var(--cu)); border: 1px solid transparent; border-radius: 3px; color: var(--c-classic-title); font: 800 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-title); }
+:root[data-ui="classic"] .sw-pop button small { color: var(--c-classic-offline); font: var(--fs-classic-count)/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] .sw-pop button:is(:hover, :focus-visible) { background: var(--c-classic-verb-hi); border-color: var(--c-classic-verb-edge); box-shadow: none; }
+:root[data-ui="classic"] .sw-pop button.is-danger { color: var(--c-classic-close); }
+:root[data-ui="classic"] .sw-pop button.is-danger:is(:hover, :focus-visible) { background: var(--c-classic-verb-hi); }
+:root[data-ui="classic"] .sw-pop button:disabled { color: var(--c-classic-disabled); }
+:root[data-ui="classic"] .sw-pop hr { border-top-color: var(--c-classic-rule); }
+/* Cards, the expanded row, the empty states and the footer, in the big dialog's grey well. */
+:root[data-ui="classic"] :is(.sw-card, .sw-expand) { border: 1px solid var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-text); }
+:root[data-ui="classic"] .sw-card.is-good { color: var(--c-classic-online); }
+:root[data-ui="classic"] .sw-card h3 { color: var(--c-classic-title); font-family: var(--font-classic-title); }
+:root[data-ui="classic"] :is(.sw-field input, .sw-field textarea, .sw-expand input, .sw-expand textarea, .auc-sell input) { border: 1px solid var(--c-classic-input-border); border-radius: var(--radius-xs); background: var(--c-classic-input); color: var(--c-classic-text); font-family: var(--font-classic-body); }
+:root[data-ui="classic"] .sw-field { color: var(--c-classic-title); font-family: var(--font-classic-title); }
+:root[data-ui="classic"] .sw-radios label { border-color: var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-panel); color: var(--c-classic-text); }
+:root[data-ui="classic"] .sw-radios input { accent-color: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-pchip { border-radius: var(--radius-xs); background: var(--c-classic-panel); color: var(--c-classic-online-text); font-family: var(--font-classic-count); }
+:root[data-ui="classic"] .sw-fchip { border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-link); }
+:root[data-ui="classic"] .sw-empty { color: var(--c-classic-text); }
+:root[data-ui="classic"] .sw-empty strong { color: var(--c-classic-title); font-family: var(--font-classic-title); }
+:root[data-ui="classic"] .sw-empty .sw-em-i { background: var(--c-classic-well); color: var(--c-classic-offline); }
+:root[data-ui="classic"] .sw-foot { border-top: 1px solid var(--c-classic-rule); background: var(--c-classic-panel); color: var(--c-classic-text); }
+:root[data-ui="classic"] .sw-st[data-tone="good"] { color: var(--c-classic-online); }
+:root[data-ui="classic"] .sw-st[data-tone="bad"] { color: var(--c-classic-close); }
+:root[data-ui="classic"] .sw-kcap { border-color: var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-text); }

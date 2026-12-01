@@ -56,6 +56,21 @@ export const BUDDY_TEXT = Object.freeze({
   no: 'Never mind.',
   offlineWhere: 'Offline',
   empty: 'No buddies yet. Click another player to add them.',
+  // SOCIALUI (Austin 2026-11-30): the People window's Buddies tab (js/ui/social-window.js).
+  emptyTitle: 'No buddies yet',
+  emptyLine: 'Click another player to add them.',
+  noMatch: 'No buddies match that',
+  noMatchLine: 'Try fewer letters.',
+  search: 'Search buddies',
+  here: 'Here with you',
+  addedYouLine: 'Added you as a buddy',
+  hint: 'Click a buddy for their menu.',
+  sections: Object.freeze({ online: 'Online', addedYou: 'Added you', offline: 'Offline', blocked: 'Blocked', all: 'Buddies' }),
+  onlineMeta: (on, n) => `${on} of ${n} ${n === 1 ? 'buddy' : 'buddies'} online`,
+  visitSub: 'Go to their home street',
+  imSub: 'They will see it when they come back',
+  viewAuctionsSub: 'Their active auctions',
+  destinationSub: (street) => `Get a guided path to ${street}`,
   failed: 'That didn\'t work. Try again in a moment.',
 });
 

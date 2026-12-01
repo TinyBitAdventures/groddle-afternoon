@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=fa289156';
+} from '../public/js/groups.js?v=e07538cf';
 import { createMinnAccount } from '../public/js/minn-account.js?v=226d259c';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=1b4c04a6';
-import { FEATURES } from '../public/js/features/index.js?v=8454e14e';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=695dfd0b';
+import { FEATURES } from '../public/js/features/index.js?v=8fb7057f';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -243,6 +243,14 @@ function fakeClient() {
 }
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+/**
+ * SOCIALUI (Austin 2026-11-30): Members, Edit and Leave group are in a group row's ... menu (the People
+ * window, js/ui/social-window.js): open it, then the item.
+ */
+const viaMore = (shade, id, hook) => {
+  shade.find('data-group-more', id).click();
+  return shade.find(hook, id);
+};
 
 describe('groups feature (js/features/groups-feature.js)', () => {
   const saved = {};
@@ -445,14 +453,18 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     const s = globalThis.groddleGroups;
     s.openPanel();
     await wait(5);
-    const panel = document.body.children.find((c) => c.attrs?.id === 'groups-shade');
+    const panel = document.body.children.find((c) => c.attrs?.id === 'people-shade');
     assert.equal(panel.hidden, false);
     assert.ok(panel.find('data-channel-open', 'trade') && panel.find('data-channel-close', 'help'));
     assert.match(panel.text(), /The newbie channel, until level 11/);
-    assert.ok(panel.find('data-group-leave', '7') && panel.find('data-group-chat', '7'));
+    assert.ok(panel.find('data-group-chat', '7'));
+    assert.equal(panel.find('data-group-leave', '7'), undefined, 'Leave is not on the row');
+    assert.ok(viaMore(panel, '7', 'data-group-leave'), 'Leave group is in the row\'s ... menu');
+    panel.find('data-group-more', '7').click();
     assert.ok(panel.find('data-group-accept', '9'), 'the invitation to Nine');
     assert.ok(panel.find('data-groups-make'));
-    assert.match(panel.text(), /Your groups \(1 of 20\)/);
+    assert.match(panel.text(), /Your groups/);
+    assert.match(panel.text(), /1 of 20/);
     events.length = 0;
     await s.create({ name: 'Zz', description: '', mode: 'public' });
     assert.match(panel.text(), /Group names are 3 to 32/);
@@ -468,9 +480,10 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     answer.groups.find((g) => g.id === 7).description = 'Sunday nights.';
     s.openPanel();
     await wait(5);
-    const shade = document.body.children.find((c) => c.attrs?.id === 'groups-shade');
-    assert.ok(shade.find('data-group-edit', '7'), 'Edit on the group Ada runs');
-    assert.equal(shade.find('data-group-edit', '12'), undefined, 'no Edit for a plain member (group.js:46-50: level 1 held the permissions)');
+    const shade = document.body.children.find((c) => c.attrs?.id === 'people-shade');
+    assert.equal(viaMore(shade, '12', 'data-group-edit'), undefined, 'no Edit for a plain member (group.js:46-50: level 1 held the permissions)');
+    shade.find('data-group-more', '12').click();
+    assert.ok(viaMore(shade, '7', 'data-group-edit'), 'Edit on the group Ada runs');
     assert.equal(shade.find('data-group-edit-form'), undefined, 'the form waits for Edit');
     shade.find('data-group-edit', '7').click();
     const box = shade.find('data-group-edit-description', '7');
@@ -501,7 +514,7 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     assert.equal(shade.find('data-group-edit-form'), undefined, 'the form closes on saving');
     assert.match(shade.find('data-group', '7').text(), /Come work on quests that you need multiple people around for!/);
     // Cancel closes it without a call.
-    shade.find('data-group-edit', '7').click();
+    viaMore(shade, '7', 'data-group-edit').click();
     assert.equal(shade.find('data-group-edit-description', '7').value, 'Come work on quests that you need multiple people around for!');
     events.length = 0;
     shade.find('data-group-edit-cancel', '7').click();
@@ -521,9 +534,9 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     assert.equal(tabLabel('group:7'), 'apple pickers');
     s.openPanel();
     await wait(5);
-    const shade = document.body.children.find((c) => c.attrs?.id === 'groups-shade');
+    const shade = document.body.children.find((c) => c.attrs?.id === 'people-shade');
     // A name Make a group would refuse is refused here, in the same words, before any call.
-    shade.find('data-group-edit', '7').click();
+    viaMore(shade, '7', 'data-group-edit').click();
     shade.find('data-group-edit-name', '7').value = 'Zz';
     events.length = 0;
     shade.find('data-group-edit-form', '7').fire('submit');
@@ -582,18 +595,18 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     answer.groups.find((g) => g.id === 7).hall = { job: '692' };
     s.openPanel();
     await wait(5);
-    const shade = document.body.children.find((c) => c.attrs?.id === 'groups-shade');
+    const shade = document.body.children.find((c) => c.attrs?.id === 'people-shade');
     assert.match(shade.find('data-group', '7').text(), /Group Hall: Archimedes Acres/);
     assert.doesNotMatch(shade.find('data-group', '12').text(), /Group Hall/, 'a group with no hall says nothing');
     assert.equal(shade.find('data-group-hall'), undefined, 'the details wait for Members');
-    shade.find('data-group-members', '7').click();
+    viaMore(shade, '7', 'data-group-members').click();
     await wait(5);
     const details = shade.find('data-group-hall', '692');
     assert.ok(details, 'the details name the hall');
     // G1312: Archimedes Acres' hall has its street now.
     assert.equal(details.textContent, "This group owns the Group Hall on Archimedes Acres. Its members go in from the hall's lot there.");
     assert.ok(!/—/.test(details.textContent));
-    shade.find('data-group-members', '7').click();
+    viaMore(shade, '7', 'data-group-members').click();
     delete answer.groups.find((g) => g.id === 7).hall;
     s.closePanel();
   });

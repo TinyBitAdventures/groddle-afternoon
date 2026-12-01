@@ -31,9 +31,9 @@ export const DESCRIPTION_MAX = 300;
  * 1545, 1573).
  */
 export const CHANNELS = Object.freeze([
-  Object.freeze({ id: 'help', label: 'Live Help' }),
-  Object.freeze({ id: 'global', label: 'Global Chat' }),
-  Object.freeze({ id: 'trade', label: 'Trade Channel' }),
+  Object.freeze({ id: 'help', label: 'Live Help', about: 'Ask and answer questions about the game' }),
+  Object.freeze({ id: 'global', label: 'Global Chat', about: 'Everyone in the game' }),
+  Object.freeze({ id: 'trade', label: 'Trade Channel', about: 'Buying and selling, nothing else' }),
   // Greeters (Austin 2026-11-28): the greeters' chat, Glitch's Greeters group (config_prod.js 1273 greeter_group,
   // main.js 5794 channel 'greeters'); here a channel the site opens to greeters only (channels.greeters).
   Object.freeze({ id: 'greeters', label: 'Greeters' }),
@@ -91,6 +91,28 @@ export const GROUP_TEXT = Object.freeze({
   offline: 'You are offline, so nobody heard that.',
   emptyMine: 'You are not in any groups yet. Find one below, or make your own.',
   emptySearch: 'No public groups match that.',
+  // SOCIALUI (Austin 2026-11-30): the People window's Groups tab (js/ui/social-window.js).
+  channels: 'Chat channels',
+  yours: 'Your groups',
+  invitations: 'Invitations',
+  publicGroups: 'Public groups',
+  findPlaceholder: 'Find public groups',
+  make: 'Make a group',
+  makeGo: 'Make the group',
+  neverMind: 'Never mind',
+  emptyMineTitle: 'No groups yet',
+  emptyMineLine: 'Find one, or make your own.',
+  emptySearchLine: 'Try fewer letters, or make your own group.',
+  inYourChats: 'In your chats',
+  youAreIn: 'You are in it',
+  members: 'Members',
+  editVerb: 'Edit description',
+  leaveVerb: 'Leave group',
+  inviteSub: 'Buddies and players near you',
+  hint: (n, max) => `You are in ${n} of ${max} groups.`,
+  invitedBy: (name) => `Invited by ${name}`,
+  newbieLine: 'The newbie channel, until level 11',
+  greetersChat: 'The greeters\' own chat',
   failed: 'That didn\'t work. Try again in a moment.',
 });
 

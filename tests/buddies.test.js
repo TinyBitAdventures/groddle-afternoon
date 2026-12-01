@@ -28,13 +28,13 @@ import {
   buddyWhere,
   freshReverse,
   normalizeList,
-} from '../public/js/buddies.js?v=1f136f8a';
+} from '../public/js/buddies.js?v=f1bdf52a';
 import { createMinnAccount } from '../public/js/minn-account.js?v=226d259c';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=bf09d04b';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=fda9b060';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=b8ea30df';
-import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=6afd508e';
-import { FEATURES } from '../public/js/features/index.js?v=8454e14e';
+import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=1b9afed5';
+import { FEATURES } from '../public/js/features/index.js?v=8fb7057f';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -451,10 +451,13 @@ describe('buddies feature (js/features/buddies-feature.js)', () => {
     assert.equal(img(2), null, 'a picture that did not load is not asked for again');
     assert.equal(av(2).textContent, 'B', 'the circle stays');
     globalThis.groddleBuddies.close();
-    // The look: the drawer's circle at its size, dimmed offline; Classic hides it (ContactElement.as).
-    const src = read('public/js/features/buddies-feature.js');
-    assert.match(src, /\.buddies-panel li \.buddy-av \{ width: 32px; height: 32px;/);
-    assert.match(src, /\.buddies-panel li\[data-online="false"\] \.buddy-av \{ opacity: 0\.55; \}/);
+    // The look (SOCIALUI, the People window's row, js/ui/social-window.js): the drawer's circle at 36 px,
+    // 30 px on an offline buddy's one line, dimmed offline; Classic hides it (ContactElement.as).
+    const sw = read('public/js/ui/social-window.js');
+    assert.match(sw, /\.sw-row \.social-av \{ width: 36px; height: 36px;/);
+    assert.match(sw, /\.sw-row\.is-one \.social-av \{ width: 30px; height: 30px;/);
+    assert.match(sw, /\.sw-row\[data-online="false"\] \.social-av \{ opacity: 0\.55; \}/);
+    assert.match(read('public/js/features/buddies-feature.js'), /\.buddies-panel \.sw-row\[data-online="false"\] \.buddy-av \{ opacity: 0\.55; \}/);
     assert.match(read('public/css/classic.css'), /:root\[data-ui="classic"\] \.buddies-panel \.buddy-av \{ display: none; \}/);
     assert.doesNotMatch(read('public/style.css'), /\.buddy-av/, 'Modern shows it (no other rule hides it)');
   });
