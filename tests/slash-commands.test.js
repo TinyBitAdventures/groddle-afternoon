@@ -22,8 +22,8 @@ import { slashCommandsFeature, slashContext } from '../public/js/features/slash-
 import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=524ca217';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=e3d5a38c';
 import { BUTLER_STRINGS } from '../public/js/butler.js?v=8aebae35';
-import { butlerFeature } from '../public/js/features/butler-feature.js?v=347490be';
-import { FEATURES } from '../public/js/features/index.js?v=42276e2b';
+import { butlerFeature } from '../public/js/features/butler-feature.js?v=8b38196c';
+import { FEATURES } from '../public/js/features/index.js?v=65b28a4e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { countItem } from '../public/js/inventory.js?v=3be7988a';
 
