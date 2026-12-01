@@ -120,7 +120,10 @@ describe('#833: the Make window side (game.js)', () => {
     assert.match(game, /let makeReturn = null;/);
     // The pill names the project and Backspace or a click goes back to it.
     assert.match(game, /if \(makeSelected && !makeStack\.length && makeReturn\) \{\n\s+makeBackToReturn\(\);/);
-    assert.match(game, /data-mr-return>\$\{escapeHtml\(backToLabel\(makeReturn\.label\)\)\}<\/button>/);
+    // Reconciled with Make more (Austin 2026-12-01): opened from a project, the finished pane keeps Make more
+    // (never greyed, back to the recipe) and Back to <project> is its way back, the button Enter presses.
+    const result = game.slice(game.indexOf('function showMakeResult('), game.indexOf('function makeBlockedLine('));
+    assert.match(result, /data-mr-more>\s*Make more \$\{escapeHtml\(result\.recipeName\)\}\s*<\/button>\s*\$\{makeReturn[\s\S]*?data-mr-return data-enter-primary>\$\{escapeHtml\(backToLabel\(makeReturn\.label\)\)\}<\/button>/);
     assert.match(game, /const forLine = makeStack\.length \? makingForLine\(recipeOutputPlural\(key\), recipeOutputPlural\(makeStack\[makeStack\.length - 1\]\.key\)\) : makeReturn \? makingForLine\(recipeOutputPlural\(key\), makeReturn\.label\) : '';/);
     // Any other way into Make forgets the project (resetMakeStack clears both).
     assert.match(game, /function resetMakeStack\(\) \{\n\s+makeStack = \[\];\n\s+makeReturn = null;/);

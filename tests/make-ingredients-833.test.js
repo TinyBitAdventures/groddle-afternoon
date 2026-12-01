@@ -118,7 +118,8 @@ describe('#833 the Make window (game.js)', () => {
     assert.match(game, /const forLine = makeStack\.length \? makingForLine\(recipeOutputPlural\(key\), recipeOutputPlural\(makeStack\[makeStack\.length - 1\]\.key\)\) : makeReturn \? makingForLine\(recipeOutputPlural\(key\), makeReturn\.label\) : '';/);
     assert.match(game, /<p class="make-for" data-make-for>/);
     const result = game.slice(game.indexOf('function showMakeResult('), game.indexOf('function makeBlockedLine('));
-    assert.match(result, /data-mr-parent>\$\{escapeHtml\(backToMakingLabel\(recipeOutputPlural\(parentKey\)\)\)\}/);
+    // Glitch hid make_more_bt here (MakingDialog.as 380-388): the branch is the one button, and Enter presses it (ENTERKEY).
+    assert.match(result, /\? `\s*<button type="button" class="btn-glitch-primary" data-mr-parent data-enter-primary>\$\{escapeHtml\(backToMakingLabel\(recipeOutputPlural\(parentKey\)\)\)\}<\/button>`\s*:/);
     assert.match(result, /\[data-mr-parent\]'\)\?\.addEventListener\('click', \(e\) => makeBackToParent\(e\)\)/);
   });
 
