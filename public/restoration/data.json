@@ -2801,9 +2801,14 @@
   "deployed": "2026-11-30"
  },
  "git": {
-  "commits": 4602,
+  "commits": 4605,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Your home street shows one Butler, not two"
+   },
    {
     "date": "2026-11-30",
     "kind": "fix",
@@ -2888,24 +2893,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "On the apartment balcony a tree in the front bed stands in front of the garden behind it"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Door Drinks show their uses left in the pack, and a first door says how to link it"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "The Lucky Streak card says how far to walk, not pixels"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "The Map's street menu has \"Get information.\" for the street's page"
    }
   ]
  },
- "tests": 1689,
- "generatedAt": "2026-11-30"
+ "tests": 1690,
+ "generatedAt": "2026-12-01"
 }
