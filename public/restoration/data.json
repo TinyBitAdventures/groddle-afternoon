@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4620,
+  "commits": 4623,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Change the walls, floor and ceiling of your apartment"
+   },
    {
     "date": "2026-12-01",
     "kind": "new",
@@ -2858,19 +2863,9 @@
     "date": "2026-11-30",
     "kind": "fix",
     "text": "A Groddle Street Spirit no longer snaps upright and sideways at the end of its turn"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "new",
-    "text": "One People window with Buddies and Groups tabs, and Auctions in the same shell"
-   },
-   {
-    "date": "2026-11-30",
-    "kind": "fix",
-    "text": "Groddle Street Spirits glide back and forth and turn at each end, as in Glitch"
    }
   ]
  },
- "tests": 1693,
+ "tests": 1694,
  "generatedAt": "2026-12-01"
 }
