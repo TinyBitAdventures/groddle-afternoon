@@ -667,8 +667,9 @@ function createSession(engine) {
     const copy = s0 && it && Number.isInteger(it.copy) ? { copy: it.copy, copies: it.copies, r: it.r, t: it.t, note: it.note || '' } : null;
     const s = pickStack(s0, copy);
     if (!s) {
-      // #362: a tradeable class the pack holds but the site has not counted yet is not "forbidden".
-      const pending = countItem(engine.inv, c) > 0 && (!table || !!table.items?.[c]);
+      // #362: a tradeable class the pack holds but the site has not counted yet is not "forbidden";
+      // #849: a class the site refuses (no_auction, bags) is, however long it waits.
+      const pending = countItem(engine.inv, c) > 0 && auctionable(c, table);
       pick = { c, n: 0, cost: 0, forbidden: true, pending };
       render();
       return;
@@ -980,8 +981,8 @@ export const auctionsFeature = {
   packVerbs(classTsid) {
     if (!multiplayer || !session) return null;
     const c = String(classTsid || '');
-    const t = session.table;
-    if (t && !t.items?.[c]) return null;
+    // #849: nothing for a class the Auction House will not list (Item.as 145-149 is_auctionable).
+    if (!auctionable(c, session.table)) return null;
     const out = [{ id: 'auctions_find', label: T.find, enabled: true, reason: '', tooltip: T.findTip }];
     const can = session.sellables().some((s) => s.c === c);
     // #362: the table lists this class, so a stack in the pack the site cannot sell yet is waiting to be counted.

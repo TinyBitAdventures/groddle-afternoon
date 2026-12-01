@@ -30,6 +30,7 @@
 import { formatStack } from './gifts.js?v=e0a3c732';
 import { cleanCopyTag } from './tools.js?v=e147c237';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { AUCTION_REFUSED } from './auction-refused-data.js?v=e1fa3ee9';
 
 export const AUCTION_SENDER = 'Auction Fulfillment and Logistics Corporation';
 /** Our save slice keeps this many announced sales. */
@@ -149,11 +150,20 @@ export function unitPrice(cost, count) {
 
 /** "3x Tomatoes" (inc_auctions.js:450). */
 /**
+ * #849: the source tag a class the site refuses for auction carries ('no_auction' or 'bag'), else ''.
+ * The site's own list (data/auctions.json, copied by tools/build-auctions.mjs).
+ */
+export function auctionRefusal(classTsid) {
+  return Object.hasOwn(AUCTION_REFUSED, String(classTsid)) ? AUCTION_REFUSED[classTsid] : '';
+}
+
+/**
  * Whether a class may go on the Auction House (pure): the trade table carries it (or no table to
- * ask yet), and never the House Radio (#782, a hard rule, js/house-radio.js).
+ * ask yet), never a class the site refuses (#849: no_auction and bags, inc_auctions.js 789-794), and
+ * never the House Radio (#782, a hard rule, js/house-radio.js).
  */
 export function auctionable(classTsid, table) {
-  if (houseRadioRefusal(classTsid)) return false;
+  if (houseRadioRefusal(classTsid) || auctionRefusal(classTsid)) return false;
   return !table || Boolean(table.items?.[classTsid]);
 }
 
