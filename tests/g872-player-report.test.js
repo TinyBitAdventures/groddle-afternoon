@@ -55,7 +55,10 @@ describe('the Report row on another player\'s menu', () => {
   it('the buddies feature runs it, and Added you rows have it beside Block (Block\'s own confirm keeps its two buttons)', () => {
     const f = game('js/features/buddies-feature.js');
     assert.match(f, /else if \(verbId === BUDDY_VERBS\.report\) report\(p\);/);
-    assert.match(f, /\{ kind: 'ignore', label: BUDDY_TEXT\.ignoreVerb, run: \(\) => confirmIgnore\(r\) \}, \{ kind: 'report', label: PLAYER_REPORT_TEXT\.verb, run: \(\) => report\(r\) \}/);
+    // SOCIALUI (People window, 2026-11-30): Block and Report moved into the row's ... menu, in red, Report right after
+    // Block; Added you rows use the same red items without Remove.
+    assert.match(f, /\{ label: BUDDY_TEXT\.ignoreVerb, danger: true, attrs: \{ 'data-buddy-ignore': String\(entry\.id\) \}, run: \(\) => confirmIgnore\(entry\), disabled: busy \},\s*\{ label: PLAYER_REPORT_TEXT\.verb, danger: true, attrs: \{ 'data-buddy-report': String\(entry\.id\) \}, run: \(\) => report\(entry\) \}/);
+    assert.match(f, /moreFor\(r, \(\) => dangerItems\(r, \{ remove: false \}\)\.slice\(1\)\)/);
     assert.match(f, /const confirmIgnore = \(p\) => ask\(BUDDY_TEXT\.ignoreConfirm\(p\.name\), \(\) => ignore\(p\)\);/);
     assert.match(f, /send: \(id, note\) => account\.reportPlayer\(id, note\)/);
   });
