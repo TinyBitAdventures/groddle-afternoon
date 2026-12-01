@@ -111,7 +111,7 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=6c8bbcfa';
+} from '../home-machines.js?v=db51bf6b';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=4726ccbb';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=7c71b77b';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=de5953f9';

@@ -33,6 +33,8 @@
  *   ceiling are one swatch per floor.
  * - Wallpaper, floor and ceiling swatches cost credits (real money) in the
  *   source. The remake has no credits, so every visible swatch is free to apply.
+ * - Your apartment's decor (`place: 'apartment'`, js/apartment-style.js) takes every house swatch and
+ *   its own Apt Suite ones, kept apart from the house's (Austin 2026-12-01, #854).
  * - Saves from before the 150 px geometry (no `geo`) have their furniture
  *   spread onto the narrower room in proportion.
  * - Furniture upgrades (G358, js/furniture-upgrades.js): a piece keeps its
@@ -58,6 +60,7 @@ import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeCont
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=2b71086d';
 import { stackMaxOf } from './pack-slots.js?v=0f1a92ea';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=baeb41a2';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=62b36528';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -417,12 +420,18 @@ function cleanKey(value) {
   return String(value || '').replace(/[^a-z0-9_]/gi, '').slice(0, 64);
 }
 
-function textureOk(kind, key) {
+/**
+ * Whether `key` is a swatch of `kind` for a room in `place`: the house's swatches anywhere, and in
+ * your apartment ('apartment') its own Apt Suite ones too (js/apartment-style.js; inventions:
+ * apartment-room-styles). A house never takes the apartment's.
+ */
+function textureOk(kind, key, place = '') {
+  if (place === 'apartment' && isAptTexture(kind, key)) return true;
   return Boolean(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key]);
 }
 
 export function textureConfig(kind, key) {
-  return HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key] || null;
+  return HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key] || APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || null;
 }
 
 /**
@@ -433,12 +442,15 @@ export function textureCategory(row) {
   return String(row?.category || '').trim() || 'Other';
 }
 
-export function listTextures(kind) {
+/** The swatches of `kind` in a room in `place`: in your apartment its own Apt Suite one first, then the house's. */
+export function listTextures(kind, { place = '' } = {}) {
   const all = Object.values(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]] || {});
-  return all.sort((a, b) => textureCategory(a).localeCompare(textureCategory(b)) || a.name.localeCompare(b.name));
+  const sorted = all.sort((a, b) => textureCategory(a).localeCompare(textureCategory(b)) || a.name.localeCompare(b.name));
+  return place === 'apartment' ? [...Object.values(APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted] : sorted;
 }
 
-export function defaultTexture(kind) {
+export function defaultTexture(kind, place = '') {
+  if (place === 'apartment') return APT_STYLE[kind];
   return {
     wall: HOME_LIMITS.START_TEXTURE_WALL,
     floor: HOME_LIMITS.START_TEXTURE_FLOOR,
@@ -567,12 +579,20 @@ export function normalizeHomeDecorState(seed = {}) {
   if (Object.keys(paid).length) out.paid = paid;
   const styles = normalizeStyles(seed?.styles, storage);
   if (Object.keys(styles).length) out.styles = styles;
+  // Your apartment (js/apartment-style.js): its style is its own. An apartment saved before styles
+  // (no `look`) carries the house's starter keys its old seed wrote, never shown: it reads as Apt Suite.
+  const place = seed?.place === 'apartment' ? 'apartment' : '';
+  const fresh = place === 'apartment' && Number(seed?.look) !== APT_LOOK;
+  if (place) {
+    out.place = place;
+    out.look = APT_LOOK;
+  }
   for (const kind of TEXTURE_KINDS) {
-    const key = cleanKey(seed?.[kind]);
-    out[kind] = textureOk(kind, key) ? key : defaultTexture(kind);
+    const key = fresh ? '' : cleanKey(seed?.[kind]);
+    out[kind] = textureOk(kind, key, place) ? key : defaultTexture(kind, place);
   }
   const slots = wallSlots(out);
-  let walls = (Array.isArray(seed?.walls) ? seed.walls : []).slice(0, 64).map((key) => (textureOk('wall', cleanKey(key)) ? cleanKey(key) : out.wall));
+  let walls = (Array.isArray(seed?.walls) && !fresh ? seed.walls : []).slice(0, 64).map((key) => (textureOk('wall', cleanKey(key), place) ? cleanKey(key) : out.wall));
   if (!walls.length) walls = Array(slots).fill(out.wall);
   // Like homes_extend / homes_unexpand: segments come and go before the right end cap.
   while (walls.length < slots) walls.splice(walls.length - 1, 0, walls[Math.max(0, walls.length - 2)]);
@@ -1069,7 +1089,7 @@ export function pickUpFurniture(state, id) {
  */
 export function setHomeTexture(state, kind, key, { segment = null } = {}) {
   if (!TEXTURE_KINDS.includes(kind)) return { ok: false, reason: 'bad_kind' };
-  if (!textureOk(kind, key)) return { ok: false, reason: 'unknown', msg: 'That swatch is not available.' };
+  if (!textureOk(kind, key, state?.place)) return { ok: false, reason: 'unknown', msg: 'That swatch is not available.' };
   const name = textureConfig(kind, key).name;
   if (kind === 'wall') {
     const slots = wallSlots(state);

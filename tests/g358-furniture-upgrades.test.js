@@ -33,7 +33,7 @@ import {
   pickUpFurniture,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=21ea0c83';
+} from '../public/js/home-decor.js?v=f46ab393';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
 import { IMAGINATION_UPGRADES, upgradeStatus, DEALT_SECRET_CARDS } from '../public/js/imagination.js?v=1bdfd77c';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';

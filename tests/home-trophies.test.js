@@ -26,7 +26,7 @@ import {
   renderOrder,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=21ea0c83';
+} from '../public/js/home-decor.js?v=f46ab393';
 import { cabinetRefusal } from '../public/js/home-storage.js?v=0681f85a';
 import { canSellClass } from '../public/js/home-street-mp.js?v=b26260d4';
 import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=3205fe83';

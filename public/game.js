@@ -762,7 +762,7 @@ import {
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=0fd6130e';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=ec9e30fa';
+import { bootHouseFile } from './js/house-file-loader.js?v=dd2c7a65';
 import {
   ladderTopDeck,
   groundBeneath,

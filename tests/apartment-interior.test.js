@@ -168,7 +168,7 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     assert.deepEqual(homesFeature.verbsFor(door, eng).map((v) => v.label), [APARTMENT_ROOM_TEXT.leaveVerb]);
     homesFeature.runVerb(door, 'apartment_leave', eng);
     assert.deepEqual(eng.travels.at(-1), ['return', undefined], "Leave: the home's way back, the hall");
-    // Furniture as in a house room: no back yard, no Cultivate, no Expand, no swatches; the room keeps its size.
+    // Furniture as in a house room: no back yard, no Cultivate, no Expand; the room keeps its size.
     assert.equal(homesFeature._state().scene.apartment, true);
     assert.equal(homesFeature._state().decor, homesFeature._state().aptDecor);
     assert.equal(homesFeature._state().decor.wallSegments, APARTMENT.wallSegments);

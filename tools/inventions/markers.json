@@ -114,6 +114,11 @@
     "ours: * picture), so the plaque is ours. It sits where the For Sale plaque hangs (an": "apartment-door-name-plate",
     "ours: on apartment doors (#854, Austin 2026-12-01; ours, inventions": "apartment-door-name-plate"
   },
+  "public/js/apartment-style.js": {
+    "invented: * able to remodel (fully decorate) them?\"; inventions: apartment-room-styles, ours). Pure: no": "apartment-room-styles",
+    "ours: them?\"; inventions: apartment-room-styles, ours). Pure: no": "apartment-room-styles",
+    "remake-own: * The remake's own:": "apartment-room-styles"
+  },
   "public/js/apartment.js": {
     "guess: * as the render shows them) are guessed.": "apartment-interior",
     "guess: * to the room's floor at its door (guessed: the template's lines are": "apartment-interior",
@@ -547,7 +552,6 @@
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
-    "ours: * own walls, floor and ceiling (ours: Glitch's apartments had no Decorate at": "apartment-interior",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -555,6 +559,7 @@
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
+    "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
     "ours: all on it; Glitch's prompt said nothing of it, ours says": "patch-remove-tree-warning",
@@ -911,6 +916,7 @@
     "ours: features/home-machines-feature homeYardMachines; ours: Glitch kept": "machine-back-yard-clearances"
   },
   "public/js/home-decor.js": {
+    "invented: own Apt Suite ones too (js/apartment-style.js; inventions:": "apartment-room-styles",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent"
   },

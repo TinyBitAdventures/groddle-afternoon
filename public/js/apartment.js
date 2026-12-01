@@ -22,8 +22,9 @@
  *
  * The remake's own (inventions: apartment-interior):
  * - Furniture and storage as in a house room (Austin 2026-11-30): Glitch's apartments had no
- *   Decorate (location.js 2699-2707 turns it on for new-style homes only). The art paints its own
- *   walls and floor, so Decorate here has the Pack and Furniture tabs, not the swatch tabs.
+ *   Decorate (location.js 2699-2707 turns it on for new-style homes only). Since 2026-12-01 (#854)
+ *   the walls, floor and ceiling take the house's swatches too, the room rebuilt from segments over
+ *   the art (js/apartment-style.js); the default look is the art's own.
  * - Where the walk line lies in the art (the room's floor 60% of its depth from the back wall, as a
  *   house room's), the exit door's place (the render's right-hand door, door_asset_apartment_room_
  *   interior, CC0), and the sky, mountain and pines behind the balcony (Tiny Speck's own pieces,
@@ -116,9 +117,12 @@ export function skyBands(top, bottom, y0, y1, steps = 32) {
   return out;
 }
 
-/** The seed of an apartment's decor (home-decor.js): a house room seven segments wide, no starter kit of its own. */
+/**
+ * The seed of an apartment's decor (home-decor.js): a house room seven segments wide, no starter kit
+ * of its own, its style the apartment's own (`place`: js/apartment-style.js, Apt Suite unless chosen).
+ */
 export function apartmentDecorSeed() {
-  return { layout: 'house', wallSegments: APARTMENT.wallSegments, starterKit: true };
+  return { layout: 'house', wallSegments: APARTMENT.wallSegments, starterKit: true, place: 'apartment' };
 }
 
 /** The words (ours: Glitch's door had no menu, you walked through it, TSFrontController.as 3600-3607). */
@@ -140,8 +144,10 @@ export const APARTMENT_ROOM_TEXT = Object.freeze({
     // The balcony (home-cultivation.js BALCONY_BED) goes back to its garden; crops in the ground ride in the box.
     plantings ? 'Its balcony is back to its one garden.' : '',
   ].filter(Boolean).join(' '),
-  /** Decorate's note in the apartment: the art paints its own walls and floor. */
-  decorateNote: 'The walls and floor are the apartment\'s own: set out your furniture.',
+  /** Decorate's note in the apartment. */
+  decorateNote: 'Set out your furniture, and change the walls, floor and ceiling in the swatch tabs.',
+  /** The Change Style button's tip in the apartment (it opens Decorate's Walls tab). */
+  styleTip: 'Change the walls, floor and ceiling of your apartment',
 });
 
 /**
