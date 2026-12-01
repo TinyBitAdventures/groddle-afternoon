@@ -44,6 +44,7 @@ import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './stre
 import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';
 import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } from './guides.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
+import { tinySpeckText } from '../achievement-overrides.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -660,8 +661,8 @@ function achievementPage(e, P, { linkFor, backOf, uniqBy }) {
     <section class="band cat-original" aria-labelledby="orig-h">
       <div class="wrap">
         <h2 id="orig-h">In Tiny Speck’s game</h2>
-        <div class="cat-desc">${paras(tsHtml(a.desc, linkFor))}</div>
-        ${a.statusText ? `<div class="ency-talk">${paras(tsHtml(a.statusText, linkFor))}</div>` : ''}
+        <div class="cat-desc">${paras(tsHtml(tinySpeckText(a.classTsid, 'desc', a.desc), linkFor))}</div>
+        ${a.statusText ? `<div class="ency-talk">${paras(tsHtml(tinySpeckText(a.classTsid, 'statusText', a.statusText), linkFor))}</div>` : ''}
         <p class="cat-source">From Tiny Speck’s game code.</p>
       </div>
     </section>

@@ -110,6 +110,16 @@ export const ACHIEVEMENT_TEXT_OVERRIDES = Object.freeze({
   major_player: Object.freeze({ desc: Object.freeze([Object.freeze(['Played Glitch for', 'Played for'])]) }),
 });
 
+/**
+ * A badge's words as Tiny Speck wrote them, from the remake's (ACHIEVEMENT_TEXT_OVERRIDES undone): the
+ * encyclopedia quotes the original under "In Tiny Speck's game" (Austin 2026-12-01).
+ */
+export function tinySpeckText(id, field, text) {
+  let out = String(text ?? '');
+  for (const [from, to] of ACHIEVEMENT_TEXT_OVERRIDES[id]?.[field] || []) out = out.split(to).join(from);
+  return out;
+}
+
 /** Badges the remake designed (no GSJS file), whole achievements.json rows. */
 export const DESIGNED_ACHIEVEMENTS = Object.freeze({ ...FEAST_BADGES, ...NEW_UR_BADGES });
 

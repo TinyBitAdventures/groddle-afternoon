@@ -4,7 +4,8 @@
  * Tiny Speck's wording stays. His rule on the word Glitch: keep it where the text is about Glitch
  * itself (the Great Reset badges, Glitchology), and where it names the creatures (Glitches); neutral
  * where it would describe playing our game (the time-played family: Major Player is its only badge).
- * tools/achievement-overrides.mjs ACHIEVEMENT_TEXT_OVERRIDES, so a content rebuild keeps it.
+ * tools/achievement-overrides.mjs ACHIEVEMENT_TEXT_OVERRIDES, so a content rebuild keeps it; the
+ * encyclopedia's "In Tiny Speck's game" quote keeps Tiny Speck's own words (tinySpeckText).
  *
  * Run: node --test tests/major-player-text.test.js
  */
@@ -13,7 +14,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { applyAchievementOverrides } from '../tools/achievement-overrides.mjs';
+import { applyAchievementOverrides, tinySpeckText } from '../tools/achievement-overrides.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -31,10 +32,18 @@ describe('Major Player: "Played for N hours" (Austin 2026-12-01)', () => {
     assert.equal(applyAchievementOverrides(fresh).major_player.desc, 'Played for a sweetly life-affirming 11 hours');
   });
 
-  it('no badge counting time played says "Played Glitch", nor its encyclopedia page', () => {
+  it('no badge counting time played says "Played Glitch"', () => {
     const timed = Object.values(catalog).filter((a) => (a.conditions || []).some((c) => c.group === 'time_played'));
     assert.deepEqual(timed.map((a) => a.classTsid), ['major_player']);
     for (const a of Object.values(catalog)) assert.doesNotMatch(`${a.desc} ${a.statusText}`, /Played Glitch/, a.classTsid);
-    assert.doesNotMatch(read('public/encyclopedia/achievements/major_player/index.html'), /Played Glitch/);
+  });
+
+  it('the encyclopedia page describes the badge as the game does, and quotes Tiny Speck\'s original exactly', () => {
+    const html = read('public/encyclopedia/achievements/major_player/index.html');
+    assert.match(html, /<meta name="description" content="Played for a sweetly life-affirming 11 hours/);
+    const orig = html.slice(html.indexOf('In Tiny Speck’s game</h2>'), html.indexOf('From Tiny Speck’s game code.'));
+    assert.match(orig, /<div class="cat-desc"><p>Played Glitch for a sweetly life-affirming 11 hours<\/p><\/div>/);
+    assert.equal(tinySpeckText('major_player', 'desc', catalog.major_player.desc), 'Played Glitch for a sweetly life-affirming 11 hours');
+    assert.equal(tinySpeckText('bacon_biter', 'desc', 'Played for'), 'Played for', 'only the badges the remake rewords');
   });
 });
