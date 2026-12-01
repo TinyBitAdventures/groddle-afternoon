@@ -186,6 +186,15 @@ export function toolRepairAchievementCounters(classTsid, { ticks = 0, perTick = 
 }
 
 /**
+ * #860, player.js 269-276: time played counts under time_played:<Y-M-D> (the local day),
+ * in seconds; Major Player is the group's sum (39,600 = 11 hours).
+ */
+export function timePlayedCounter(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  return achievementCounter('time_played', `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`);
+}
+
+/**
  * #860, inc_stats.js stats_add_currants 813-836: Pennypincher, Moneybags and Lovable Skinflint
  * (has_currants) come the moment a gain leaves the player holding that many currants. The rows
  * show the currants held (they go down as currants are spent). `before` null: the first look

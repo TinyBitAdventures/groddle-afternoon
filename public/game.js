@@ -457,6 +457,7 @@ import {
   getAchievementProgress,
   achievementConditionText,
   currantsAchievementUpdates,
+  timePlayedCounter,
   toolRepairAchievementCounters,
 } from './js/achievements.js?v=f3067828';
 import {
@@ -18574,6 +18575,8 @@ function resolveSavedLocation(saved) {
 /** player.js 905: the New Day screen waits for an hour played in all (getTimePlayed, time_played). */
 const NEW_DAY_SCREEN_PLAYED_S = 3600;
 let playedTickAt = 0;
+/** Seconds played not yet counted under time_played (sent a minute at a time). */
+let playedBadgeSeconds = 0;
 /** The currants last seen by the has_currants badges (null until the first look after a load). */
 let currantsBadgeSeen = null;
 
@@ -18589,6 +18592,13 @@ function notePlayedTime(now = Date.now()) {
   if (playedTickAt) {
     const s = Math.min(10, Math.max(0, (now - playedTickAt) / 1000));
     pc.playedSeconds = Math.min(1e9, Math.round(((Number(pc.playedSeconds ?? NEW_DAY_SCREEN_PLAYED_S) || 0) + s) * 10) / 10);
+    // #860, player.js 269-276: the same seconds count under time_played:<day> (Major Player), a minute at a time.
+    playedBadgeSeconds += s;
+    if (playedBadgeSeconds >= 60) {
+      const whole = Math.floor(playedBadgeSeconds);
+      playedBadgeSeconds -= whole;
+      announceAchievementUpdates(applyAchievementProgress(achieveState, timePlayedCounter(new Date(now)), whole, pc));
+    }
   }
   playedTickAt = now;
 }
