@@ -111,11 +111,13 @@ import {
   poleVerbs,
   readWireId,
   restoreWireId,
+  saleHitBox,
   saleVerbs,
   signpostArms,
   signpostCandidates,
 } from '../home-street-mp.js?v=8caa6f3b';
 import { standOnFeet } from '../sprite-feet.js?v=73835e56';
+import { SNAP_FRAME_CLASS } from '../snap-frame.js';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export { HOME_STREET_MP_ID };
@@ -496,13 +498,11 @@ function createSession(engine, client) {
       const storage = isStorageClass(row.classTsid);
       let box = null;
       if (!storage) {
-        box = new PIXI.Container();
-        box.x = Math.round(row.x);
-        box.y = Math.round(row.y);
-        box.zIndex = 13;
-        box.addChild(hitBox(PIXI, -w / 2, ceiling ? 0 : -h, w, h));
-        box._worldHitW = w;
-        box._worldHitH = h;
+        // The piece's own art in the room (a visit's piece box, or my room's furniture view), so the pick
+        // tests its pixels where pieces overlap. A Snap Frame's box stays a bare hit area: the frame's own
+        // target (features/snap-frame-feature.js) names the same art and takes its clicks, as before.
+        const art = row.classTsid === SNAP_FRAME_CLASS ? null : row.box ? () => row.box?.art || null : () => homesFeature._state?.()?.scene?.furnitureViews?.get(row.uid)?.art || null;
+        box = saleHitBox(PIXI, { x: row.x, y: row.y, w, h, ceiling, art });
         engine.entityLayer.addChild(box);
       }
       let tag = null;

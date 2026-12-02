@@ -329,6 +329,30 @@ export function salePlacementKey(placed = [], roomX = 0) {
   return `${Math.round(Number(roomX) || 0)}|${rows.map((p) => `${p?.id}:${Math.round(Number(p?.x) || 0)}:${Math.round(Number(p?.y) || 0)}:${p?.upgradeId || ''}`).join(',')}`;
 }
 
+/**
+ * A piece's sale hit box (furniture_base's sale verbs: Set sale price, Buy): an invisible box over the
+ * piece in the room, at the entity layer's z 13. `art` (a function that finds the piece's art Sprite in
+ * the room now, or the Sprite) is named as its rimArt, so the pointer's pick (js/pick.js) tests the
+ * piece's own pixels where pieces overlap, as Glitch did (LocationRenderer.as
+ * getMostLikelyItemstackFromList 1863-1953), and its rim traces the piece (#712). Without it the box
+ * was a bare hit area drawn in front of every piece, and where its rectangle overlapped a bigger
+ * piece the smaller rectangle won: a Snap Frame hung over a Shelf gave the Shelf's menu on the
+ * frame's picture (the #897 review).
+ */
+export function saleHitBox(PIXI, { x = 0, y = 0, w = 0, h = 0, ceiling = false, art = null } = {}) {
+  const box = new PIXI.Container();
+  box.x = Math.round(Number(x) || 0);
+  box.y = Math.round(Number(y) || 0);
+  box.zIndex = 13;
+  const g = new PIXI.Graphics();
+  g.rect(-w / 2, ceiling ? 0 : -h, w, h).fill({ color: 0xffffff, alpha: 0.001 });
+  box.addChild(g);
+  box._worldHitW = w;
+  box._worldHitH = h;
+  if (art) box.rimArt = art;
+  return box;
+}
+
 /** A price as the site takes it: whole currants 0..999999 (0 stops the sale), or null. */
 export function parsePrice(text) {
   const digits = String(text ?? '').replace(/[^0-9]/g, '').slice(0, 6);
