@@ -160,6 +160,8 @@ const CATALOGS = new Set([
   'public/js/inventory.js',
   'public/js/icon-hires.js',
   'public/js/deco-hires-list.js',
+  // lane disc1202b (sharp item art): the page-art renders on hand for every item class (tools/page-art/game-list.mjs).
+  'public/js/page-art-list.js',
   'public/js/sprite-hires.js',
   // G152: stackmax and bag-kind sets for every takeable class (tools/build-pack-slots.mjs).
   'public/js/pack-slots-data.js',

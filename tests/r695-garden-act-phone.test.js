@@ -51,7 +51,7 @@ describe('#695: the plots a phone steps while tending (garden-tend.js)', () => {
   });
 
   it('game.js: Act\'s menu is the tended garden, the stick goes through it, the keyboard path stays', () => {
-    assert.match(game, /if \(pop\) return \{ step: \(n\) => stepVerbRow\(pop, n\), choose: \(\) => chooseVerbRow\(pop\) \};\n\s+\/\/ #695[^\n]*\n\s+return gardenTendActMenu\(\);/);
+    assert.match(game, /if \(pop\) return \{ step: \(n\) => stepVerbRow\(pop, n\), choose: \(\) => chooseVerbRow\(pop\)(?:, locked: \(\) => verbMenuLocked\(pop\))? \};\n\s+\/\/ #695[^\n]*\n\s+return gardenTendActMenu\(\);/);
     assert.match(game, /press: \(k\) => \{\n\s+\/\/ #695[^\n]*\n\s+if \(gardenTendStick\(k\)\) return;\n\s+keys\.add\(k\);/);
     assert.match(game, /if \(gardenTend && !menuTarget && !panelOnScreen\(\) && gardenTendKey\(e\)\) return;/);
   });

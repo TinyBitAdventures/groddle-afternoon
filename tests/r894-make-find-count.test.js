@@ -77,7 +77,9 @@ describe('#894 I329: Find routes to the nearest of several kinds (features/vendo
     const want = [...new Set([...byKey.produce.streets, ...byKey.gardening_tools.streets, ...byKey.emporium.streets])].sort();
     assert.deepEqual(set[0][2], { to: want, source: 'player' });
     assert.equal(res.key, 'emporium');
-    assert.match(res.line, /Uncle Friendly's Emporium is in .+\. It is set as your destination\./);
+    // lane polish1202: a street named after the vendor isn't said twice.
+    assert.match(res.line, /Uncle Friendly's Emporium (is in .+\. It )?is set as your destination\./);
+    assert.doesNotMatch(res.line, /Emporium is in Uncle Friendly's Emporium/);
     assert.equal(e.toasts[0], res.line);
     assert.match(e.data.vendorFinder, /^produce\+gardening_tools\+emporium@G/);
   });
