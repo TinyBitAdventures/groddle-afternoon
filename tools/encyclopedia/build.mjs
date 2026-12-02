@@ -45,6 +45,7 @@ import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts
 import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } from './guides.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
 import { tinySpeckText } from '../achievement-overrides.mjs';
+import { whereToMeet } from './where-to-meet.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -95,11 +96,8 @@ const STATUS_TEXT = {
 };
 const statusText = (section, s) => STATUS_TEXT[section]?.[s] || `${statusLabel(s)}.`;
 
-/** People the remake has in one place only, where "out in the world" would send players looking (our words). */
-const PEOPLE_WHERE = {
-  // #908: only in the Smuggle the Smuggler cell (public/js/quest-rooms/penalty.js 83-136, store 25 there).
-  npc_rare_item_vendor: 'In the remake: you meet them only in the cell of the quest Smuggle the Smuggler, where they sell their extremely rare items.',
-};
+/** People met only inside a quest's own place (where-to-meet.mjs), set once the data is loaded. */
+let PEOPLE_WHERE = {};
 const remakeWords = (e) => (e.section === 'people' && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
 
 /** The remake's reasons a quest is not solo (quests.json soloReason), in our words. */
@@ -228,6 +226,9 @@ export async function buildEncyclopedia(data = null) {
   // #802: every way to make an item other than a recipe, as the item pages say them (quest steps).
   if (!d.otherMade) d.otherMade = (await otherWays()).otherMade;
   const { entries, items, back } = d;
+  const questsJson = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
+  const questTitles = Object.fromEntries(Object.entries(questsJson.quests || questsJson).map(([id, q]) => [id, q?.title || '']));
+  PEOPLE_WHERE = whereToMeet(root, [...entries.values()].filter((e) => e.section === 'people').map((e) => e.id), questTitles);
   const info = (key) => {
     if (key.startsWith('item:')) return items.get(key.slice(5)) || null;
     return entries.get(key) || null;
