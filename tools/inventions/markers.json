@@ -1510,6 +1510,8 @@
     "remake-own: live chat? Both for users and on console.\"; the remake's own, as": "report-reactions"
   },
   "public/js/resource-nodes.js": {
+    "guess: Salmon swims back 10 s after it is pocketed: a guess from spawner.js's": "salmon-respawn-10s",
+    "invented: since each street's spawner config is lost (inventions.json": "salmon-respawn-10s",
     "not-source: * OUR DESIGN, not Tiny Speck's: after a Dust Trap's own drop, a separate 1 in": "dust-trap-rare-keys",
     "not-source: // OUR DESIGN, not Tiny Speck's (Austin, 2026-11-06): Door Keys 7-10 and 12 were": "dust-trap-rare-keys",
     "our-design: * OUR DESIGN, not Tiny Speck's: after a Dust Trap's own drop,": "dust-trap-rare-keys",

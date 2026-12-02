@@ -445,6 +445,9 @@ export const RESOURCE_NODE_CATALOG = Object.freeze({
     placement: 'water',
     placementNote: 'apiMakeBird flight inside water streets (Jal); pocket proximity 500 px.',
     stock: Object.freeze({ model: 'respawn', min: 0, max: 1, initial: 1, harvestableAt: 1 }),
+    // A street's own Salmon swims back 10 s after it is pocketed: a guess from spawner.js's default
+    // spawn_interval, since each street's spawner config is lost (inventions.json salmon-respawn-10s).
+    // A released one never comes back (#902).
     respawnMs: 10000,
     respawnSource: 'spawner.js default spawn_interval 10 s (npc_salmon apiDeletes itself on pocket)',
     verbs: Object.freeze([
@@ -1057,7 +1060,8 @@ export function normalizeFireflyJarState(seed = {}) {
 
 /**
  * @param {string} classTsid catalog id or alias (peat_2/peat_3)
- * @param {{ variant?: string, seed?: string, units?: number, now?: number }} [opts]
+ * @param {{ variant?: string, seed?: string, units?: number, now?: number, released?: boolean }} [opts]
+ *   released: a Salmon let go from a pack (#902), one-shot: pocketed, it is gone for good.
  */
 export function createResourceNode(classTsid, opts = {}) {
   const resolved = resolveClass(classTsid);
@@ -1104,6 +1108,9 @@ export function createResourceNode(classTsid, opts = {}) {
     node.readySince = time(opts.now);
     node.triggeredAt = 0;
   }
+  // #902: salmon.js:71 createItemStack makes a new npc_salmon on Release, and npc_salmon.js:224
+  // apiDelete()s it once pocketed. No spawner stands behind it, so it never swims back.
+  if (def.classTsid === 'npc_salmon' && opts.released === true) node.released = true;
   return node;
 }
 
@@ -1182,7 +1189,8 @@ export function tickResourceNode(node, now = Date.now(), rng = Math.random) {
       changed = true;
     }
   } else if (def.stock.model === 'respawn') {
-    if (node.depleted && now >= (node.respawnAt || 0)) {
+    // #902: a released Salmon, once pocketed, is gone for good (npc_salmon.js:224 apiDelete).
+    if (node.depleted && !node.released && now >= (node.respawnAt || 0)) {
       const readyAt = node.respawnAt || now;
       node.units = def.stock.max;
       node.depleted = false;
@@ -1736,7 +1744,8 @@ export function harvestResourceNode(node, inv, pc, ctx = {}) {
     case 'npc_salmon': {
       node.units = 0;
       node.depleted = true;
-      node.respawnAt = now + def.respawnMs;
+      // #902: a released one has no spawner to bring it back (npc_salmon.js:224 apiDelete).
+      node.respawnAt = node.released ? 0 : now + def.respawnMs;
       msgs.push(plan.boot ? 'Huh, looked like a fish at first.' : 'You pocketed a Salmon.');
       extra.boot = plan.boot;
       // items/item.js:738 notifyVerb counts npc_salmon:pocket only on success;
@@ -1941,7 +1950,8 @@ export function releaseSalmon(inv, pc, { hubId = '', salmonCount = 0 } = {}) {
 export function pickReleasedSalmon(rows, x = 0) {
   let best = null;
   for (const row of Array.isArray(rows) ? rows : []) {
-    if (row?.classTsid !== 'npc_salmon' || !row.node?.depleted) continue;
+    // #902: a released Salmon once pocketed is gone for good, not the street's to bring back.
+    if (row?.classTsid !== 'npc_salmon' || !row.node?.depleted || row.node.released) continue;
     const d = Math.abs((Number(row.x) || 0) - (Number(x) || 0));
     if (!best || d < best.d) best = { row, d };
   }
@@ -1977,6 +1987,7 @@ export function resourceNodeStatusLabel(node, now = Date.now()) {
   switch (def.classTsid) {
     case 'npc_firefly':
     case 'npc_salmon':
+      if (node.depleted && node.released) return 'Gone';
       return node.depleted ? `Gone · back in ${secondsLeft(node.respawnAt, now)}s` : '';
     case 'dust_trap':
       return node.depleted ? `Resetting · ${secondsLeft(node.respawnAt, now)}s` : 'Armed';
@@ -2187,6 +2198,7 @@ export function normalizeResourceNode(saved) {
     node.readySince = time(saved.readySince);
     node.triggeredAt = node.depleted ? time(saved.triggeredAt) : 0;
   }
+  if (def.classTsid === 'npc_salmon' && saved.released === true) node.released = true;
   return node;
 }
 

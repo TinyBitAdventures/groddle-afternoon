@@ -104,7 +104,7 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=318de075';
+} from '../resource-nodes.js?v=cbc73b5a';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=7c1955bd';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=b2a88469';
@@ -1677,6 +1677,11 @@ function applyResult(engine, entity, result) {
     if (slothsChewing(entities, Date.now()) >= 3) engine.grantAchievement?.('circle_crunch');
   }
   refreshEntity(engine, entity);
+  // #902: a released Salmon, pocketed, is gone for good (npc_salmon.js:224 apiDelete).
+  if (entity.node.released && entity.node.depleted) {
+    if (entity.view) dropTarget(engine, entity);
+    entities = entities.filter((other) => other !== entity);
+  }
   engine.refreshPack();
   engine.save();
   publish(engine);
@@ -1745,7 +1750,8 @@ function salmonBackInWater(engine) {
     classTsid: 'npc_salmon',
     x: p.x,
     y,
-    node: createResourceNode('npc_salmon', { seed: `${engine.streetTsid}:${key}`, now: Date.now() }),
+    // #902: one-shot, as Glitch's (salmon.js:71 new npc_salmon; npc_salmon.js:224 apiDelete on pocket).
+    node: createResourceNode('npc_salmon', { seed: `${engine.streetTsid}:${key}`, now: Date.now(), released: true }),
     target: null,
     view: null,
   };

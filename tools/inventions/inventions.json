@@ -9026,6 +9026,20 @@
    "why": "Glitch's client read every number of its screen rooks from a `rook_attack` stylesheet (RookManager.as init 120-133) that is lost; RookModel.as's own defaults turn the rooks off. The rules are the client's; the numbers are ours, guessed from the attack recordings (dEHsDFxaNno 10:30-16:00, 5yDUo41IQls): rooks from 5 s after a wing beat for 100 s, one more per wing beat up to 3, an attack loop every 2.5 s, scratch 30%, peck 55%, repeat peck 55%, fly off 35%, hop 20%, at most 2 tears, a heal step about every 12 s (8 s loop, 35% idle), rooks 260-340 px. The peck each hole stage takes and the frame its beak lands on were read off the art. The rooks' 'fly-forward' count is the Rook's wing beats here (the remake's Rook has no fly-forward). The client placed every tear on the screen's diagonal (x and y both from the point's y, moveRAVToScratch 2050-2055); ours uses the point.",
    "ruling": "Austin 2026-12-01 approved bringing the screen rooks back as Glitch had them; the timing is ours, no ruling on it yet",
    "rows": []
+  },
+  {
+   "id": "salmon-respawn-10s",
+   "title": "A street's Salmon swims back 10 s after it is pocketed",
+   "kind": "behaviour",
+   "status": "under-review",
+   "where": [
+    {
+     "file": "public/js/resource-nodes.js",
+     "symbol": "RESOURCE_NODE_CATALOG.npc_salmon.respawnMs"
+    }
+   ],
+   "why": "Glitch's Salmon came from each street's spawner (npc_salmon.js:224 apiDelete()s a pocketed one), and those spawner configs are lost, so 10 s is spawner.js's default spawn_interval taken as a guess, never marked until #902. A Salmon released from a pack is one-shot as Glitch's (salmon.js:71, npc_salmon.js:224) and never comes back. The Fireflies use the same 10 s default (respawnSource). Whether 10 s is right is Austin's call.",
+   "rows": []
   }
  ]
 }
