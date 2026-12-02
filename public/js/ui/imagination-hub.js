@@ -192,18 +192,59 @@ function reducedMotion(win) {
 }
 
 /**
+ * HUBX (hubx1202, root R60/R15): what X and the Imagination button say when the menu can't open.
+ * Glitch opened its menu (ImgMenuView.show) anywhere a player could stand: a street, a home, another
+ * player's Tower, a quest instance or a race. It said no only while a street was loading
+ * (moveModel.moving), while another window held the focus (tryAndTakeFocus) and in the tutorial's
+ * rooms (locations/newxp_*.js hideUIOnLoad 'imagination' -> location.js 2592 no_imagination).
+ * Being in a scene, an instance or a home is not a reason here: each tile keeps its own rules.
+ */
+export const HUB_REFUSAL_LINES = Object.freeze({
+  tutorial: 'The Imagination menu opens after the tutorial.',
+  moving: 'Wait until you arrive.',
+  decorate: 'Finish decorating first.',
+  cultivate: 'Finish cultivating first.',
+  edit: 'Finish changing your home first.',
+  dialogue: 'Finish the conversation first.',
+  menu: 'Close the menu first.',
+  action: "Finish what you're doing first.",
+  panel: 'Close the open window first.',
+});
+
+/**
+ * PURE: why the hub can't open now ({ id, line }), or null when it can. `line` is empty where the
+ * reason is already on screen and holds the keys (the game not started, an award or new day screen).
+ */
+export function hubRefusal({ started = true, screen = false, tutorial = false, moving = false, edit = null, dialogue = false, menu = false, action = false, panel = false } = {}) {
+  if (!started) return { id: 'start', line: '' };
+  if (screen) return { id: 'screen', line: '' };
+  if (tutorial) return { id: 'tutorial', line: HUB_REFUSAL_LINES.tutorial };
+  if (moving) return { id: 'moving', line: HUB_REFUSAL_LINES.moving };
+  if (edit) {
+    const id = edit === 'decorate' || edit === 'cultivate' ? edit : 'edit';
+    return { id, line: HUB_REFUSAL_LINES[id] };
+  }
+  if (dialogue) return { id: 'dialogue', line: HUB_REFUSAL_LINES.dialogue };
+  if (menu) return { id: 'menu', line: HUB_REFUSAL_LINES.menu };
+  if (action) return { id: 'action', line: HUB_REFUSAL_LINES.action };
+  if (panel) return { id: 'panel', line: HUB_REFUSAL_LINES.panel };
+  return null;
+}
+
+/**
  * Mounts the hub in `root` (#game-root). Options:
  * - actions: { skills, quests, upgrades, looks, teleport, home, back }: what each tile opens;
  *   homeWindow: what Shift+H opens (#853, the Home window).
  * - tileState(id): { disabled, tip, art } for a tile now (read on each open), or null.
- * - canOpen(): false while the game is busy (a panel, a verb, a screen), as X was before.
+ * - refusal(): why it can't open now ({ id, line }, hubRefusal), or null; a line goes to onRefused(line).
+ * - canOpen(): an extra false-means-no check (default true).
  * - anchor(): { head: {x, y}, feet: {x, y} } in #game-root px, the avatar on screen.
  * - imagination(): the iMG to spend.
  * - setData(key, value): the canvas QA attributes (hubOpen, hubLast).
  * - onOpenChange(open): the top bar's button state.
  * Returns { open, close, toggle, isOpen, pick, el }.
  */
-export function mountImaginationHub(doc, { root, actions = {}, tileState = () => null, canOpen = () => true, anchor = () => null, imagination = () => 0, setData = () => {}, onOpenChange = () => {} } = {}) {
+export function mountImaginationHub(doc, { root, actions = {}, tileState = () => null, refusal = () => null, onRefused = () => {}, canOpen = () => true, anchor = () => null, imagination = () => 0, setData = () => {}, onOpenChange = () => {} } = {}) {
   if (!doc || !root) return null;
   const win = doc.defaultView || globalThis.window;
   const el = doc.createElement('div');
@@ -338,6 +379,13 @@ export function mountImaginationHub(doc, { root, actions = {}, tileState = () =>
 
   function open() {
     if (!el.hidden) return true;
+    // HUBX: never a silent no (root R60): the reason goes to a notice, and to hubRefused for QA.
+    const no = refusal();
+    setData('hubRefused', no?.id || '');
+    if (no) {
+      if (no.line) onRefused(no.line);
+      return false;
+    }
     if (!canOpen()) return false;
     opener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null;
     imgEl.textContent = hubPillText(imagination());

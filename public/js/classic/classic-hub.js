@@ -287,6 +287,13 @@ function createHub(doc, win, { engine = null, avatarPortrait = null } = {}) {
     isOpen: () => !box.hidden,
     open() {
       if (!box.hidden) return;
+      // HUBX: not over Decorate or Cultivate, a verb menu or a conversation, never in silence
+      // (game.js imaginationHubRefusal; where you are is no reason). Open windows and verbs keep the old answer.
+      const no = engine?.imaginationHubRefusal?.({ classic: true });
+      if (no) {
+        if (no.line) engine?.toast?.(no.line, 2600);
+        return;
+      }
       returnFocus = doc.activeElement;
       refreshPictures();
       refreshSkills();

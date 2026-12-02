@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=adf00e1a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=06a6ef70';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e81a6406';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -924,7 +924,7 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ab98d3d6';
 import './js/classic/classic-zoom.js?v=886b757a';
-import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v=4072e49a';
+import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=85d41288';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
@@ -1260,7 +1260,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=a502c28a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=0bdb8df7';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=c67fe2a9';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=f37567de';
@@ -15447,6 +15447,30 @@ function modernUi() {
   return uiState().mode === MODERN;
 }
 
+/**
+ * HUBX (hubx1202): why X and the Imagination button can't open the menu now, or null (js/ui/imagination-hub.js
+ * hubRefusal). Where you are never counts: a street, your home, someone else's home or Tower floor
+ * (a visit scene), a rebuilt room, a quest instance or a race all open it, as Glitch's ImgMenuView did;
+ * Teleport, Home and Back to world keep their own rules. Before (b3b97233edc), engine.busy() said no in
+ * every scene and instance without a word. `{ classic: true }`: Classic's clouds, which open over an
+ * open window or a verb in progress, as they always have.
+ */
+function imaginationHubRefusal({ classic = false } = {}) {
+  const st = document.getElementById('screen-transition');
+  return hubRefusal({
+    started: state.started,
+    screen: isScreenViewOpen() || Boolean(st && !st.hidden && st.classList.contains('is-visible')),
+    // The tutorial's rooms hide the Imagination button with the rest of the top actions (newxp-feature hud).
+    tutorial: document.body.classList.contains('nx-hide-actions'),
+    moving: streetMove.moving(),
+    edit: features.query('homeEditMode', engine) || null,
+    dialogue: isQuestDialogueOpen() || isVogOpen(),
+    menu: Boolean(menuTarget),
+    action: !classic && Boolean(currentAction),
+    panel: !classic && (panelMakesBusy() || isScreenFxBlocking({ questCard: false })),
+  });
+}
+
 /** HUB: the avatar's head and feet in #game-root px (where the hub's arc goes), or null. */
 function avatarOnRoot() {
   const rootEl = document.getElementById('game-root');
@@ -15936,6 +15960,8 @@ const engine = {
    */
   imaginationHub: () => (modernUi() && imaginationHub ? imaginationHub.open() || true : false),
   imaginationHubOpen: () => Boolean(imaginationHub?.isOpen()),
+  /** HUBX: why the Imagination menu can't open now ({ id, line }) or null; Classic's clouds pass { classic: true }. */
+  imaginationHubRefusal: (opts) => imaginationHubRefusal(opts),
   /** A verb in progress or the verb menu open (both interrupt meditation). */
   acting: () => Boolean(currentAction || menuTarget),
   playerActed: (kind, detail) => playerActed(kind, detail),
@@ -39900,8 +39926,10 @@ async function main() {
       // Out in the world the cloud shows where you are, dimmed (ImgMenuBackToWorld.as: "where we are now").
       return way ? { disabled: false, tip: way.tip, art: way.art || null } : { disabled: true, tip: 'You are out in the world', art: resolveLoadingImg(currentStreetTsid) || null };
     },
-    // Your home is an instance, but X opens the hub there; not over Decorate or Cultivate.
-    canOpen: () => state.started && !engine.busy({ ignoreHome: true }) && !features.query('homeEditMode', engine) && !isScreenViewOpen(),
+    // HUBX: anywhere you can stand (homes, visits, Tower floors, scenes, instances); not over Decorate or
+    // Cultivate, a screen, a verb menu, a conversation or a window, and each no says why in a notice.
+    refusal: () => imaginationHubRefusal(),
+    onRefused: (line) => toast(line, 2600),
     anchor: () => avatarOnRoot(),
     imagination: () => pc.imagination,
     setData: (key, value) => {

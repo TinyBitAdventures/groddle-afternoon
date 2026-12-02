@@ -31,8 +31,8 @@ import {
 } from '../public/js/home-cultivation.js?v=21d15c87';
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=e0d3e493';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=ab98d3d6';
-import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=4072e49a';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=4a3f7690';
+import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=85d41288';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=438f9980';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

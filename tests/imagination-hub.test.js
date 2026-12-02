@@ -20,7 +20,7 @@ import {
   hubStep,
   hubTileForKey,
   isHubCloseKey,
-} from '../public/js/ui/imagination-hub.js?v=4072e49a';
+} from '../public/js/ui/imagination-hub.js?v=85d41288';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=9661d3df';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -154,7 +154,7 @@ describe('the game wires the hub', () => {
   it('X opens the hub in the modern skin; the hub\'s Upgrades does what X did before', () => {
     const img = read('js/features/imagination-feature.js');
     assert.match(img, /if \(engineRef\?\.imaginationHubOpen\?\.\(\)\) return;/);
-    assert.match(img, /if \(!engineRef\.imaginationHub\?\.\(\)\) openPanel\(\);/);
+    assert.match(img, /if \(engineRef\?\.imaginationHub\?\.\(\)\) e\.preventDefault\(\);\n\s+else if \(!blocked\(\)\) \{\n\s+e\.preventDefault\(\);\n\s+openPanel\(\);/);
     const game = read('game.js');
     assert.match(game, /upgrades: \(\) => document\.getElementById\('img-btn'\)\?\.click\(\),/);
     assert.match(game, /imaginationHub: \(\) => \(modernUi\(\) && imaginationHub \? imaginationHub\.open\(\) \|\| true : false\),/);
@@ -166,9 +166,10 @@ describe('the game wires the hub', () => {
   it('X and U work at home, but not over Decorate or Cultivate', () => {
     const img = read('js/features/imagination-feature.js');
     assert.match(img, /const blocked = \(\) => !engineRef \|\| engineRef\.busy\(\{ ignoreHome: true \}\) \|\| Boolean\(engineRef\.query\?\.\('homeEditMode', engineRef\)\);/);
-    assert.match(img, /\(e\.key === 'x' \|\| e\.key === 'X'\) && !e\.metaKey && !e\.ctrlKey && !e\.altKey && !blocked\(\)\)/);
+    // HUBX (hubx1202): Modern's X asks the hub, which opens or says why (tests/imagination-hub-anywhere.test.js).
+    assert.match(img, /\(e\.key === 'x' \|\| e\.key === 'X'\) && !e\.metaKey && !e\.ctrlKey && !e\.altKey && !e\.repeat\) \{\n\s+\/\/[^\n]*\n\s+\/\/[^\n]*\n\s+if \(engineRef\?\.imaginationHub\?\.\(\)\) e\.preventDefault\(\);\n\s+else if \(!blocked\(\)\) \{/);
     assert.match(img, /engineRef\?\.started && !blocked\(\)\) \{/);
-    assert.match(read('game.js'), /canOpen: \(\) => state\.started && !engine\.busy\(\{ ignoreHome: true \}\) && !features\.query\('homeEditMode', engine\) && !isScreenViewOpen\(\),/);
+    assert.match(read('game.js'), /refusal: \(\) => imaginationHubRefusal\(\),\n\s+onRefused: \(line\) => toast\(line, 2600\),/);
   });
 
   it('the hotkey sheet names the hub\'s letters in the modern skin', () => {

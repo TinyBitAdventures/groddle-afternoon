@@ -581,10 +581,14 @@ function onKeyDown(e) {
   if (!panel || panel.hidden) {
     // HUB: while the modern skin's Imagination hub is up it has the keys (js/ui/imagination-hub.js).
     if (engineRef?.imaginationHubOpen?.()) return;
-    if (!typing && (e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey && !blocked()) {
-      e.preventDefault();
-      // X is the Imagination menu (ImgMenuView): the hub in the modern skin, else the panel.
-      if (!engineRef.imaginationHub?.()) openPanel();
+    if (!typing && (e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) {
+      // X is the Imagination menu (ImgMenuView): the hub in the modern skin, which opens or says why
+      // not (HUBX: game.js imaginationHubRefusal; a scene, an instance or a home is no reason), else the panel.
+      if (engineRef?.imaginationHub?.()) e.preventDefault();
+      else if (!blocked()) {
+        e.preventDefault();
+        openPanel();
+      }
     }
     // G221: U opens the upgrade cards (TSMainView.as 663, uKeyHandler 996-1010:
     // ImgMenuView with Cloud.TYPE_UPGRADES). KeyBeacon.as 288-295 sends Shift+U as
