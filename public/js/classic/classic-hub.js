@@ -107,11 +107,22 @@ function shown(doc, id) {
   return Boolean(n && !n.hidden && !n.closest('[hidden]'));
 }
 
+/**
+ * An award, new-day or shrine screen holds the keys (js/screen-fx.js screenInput: from its fade-in
+ * to its release). polish1202: its key listener is added after this file's, so X here opened the
+ * hub over it (Modern's X waits behind it), and Shift+H then put the Home window under it: the
+ * first Esc closed the screen, a second the window.
+ */
+export function screenHoldsKeys(doc) {
+  return Boolean(doc?.querySelector?.('[data-award-input="waiting"], [data-award-input="ready"], [data-award-input="closing"]'));
+}
+
 /** The game is running and nothing modal is up. */
 function gameReady(doc) {
   if (doc.body?.classList.contains('is-booting')) return false;
   const start = doc.getElementById('overlay');
   if (start && !start.classList.contains('hidden')) return false;
+  if (screenHoldsKeys(doc)) return false;
   return true;
 }
 
