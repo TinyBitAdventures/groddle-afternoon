@@ -6641,7 +6641,7 @@ body.buff-purple-pulse::after {
 /* #920: a "collect them all" badge's parts, a tick for each done and a circle for each not yet. */
 .badge-parts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: 0.1rem var(--sp-3);
   margin: var(--sp-1) 0 var(--sp-2);
   padding: 0;
@@ -6669,7 +6669,7 @@ body.buff-purple-pulse::after {
   color: var(--c-lime-51);
 }
 .badge-part-name {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .badge-parts-note {
   margin: 0 0 var(--sp-2);
