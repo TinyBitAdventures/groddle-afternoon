@@ -175,8 +175,10 @@ describe('#342 and #343: a phone held sideways (PHONE SIDEWAYS 2)', () => {
 describe('G857 (#406): sideways, the report window gives each picture row its own place', () => {
   const block = css.slice(css.indexOf('/* === PHONE SIDEWAYS 2 (chk6'), css.indexOf('/* === end PHONE SIDEWAYS 2 === */'));
   it('the Attach row, the Add and Take row, the tray and Send each have a grid area', () => {
-    // #866: the tray stands under the big box beside Send, a row of its own.
-    assert.match(block, /grid-template-areas: "label label" "text pic" "text add" "text ext" "text \." "tray send";/);
+    // #866: the tray stands under the big box beside Send, a row of its own, and the extensions field
+    // stands under the big box too (10ab9a9c493), so Add pictures keeps the right column down to Send.
+    assert.match(block, /grid-template-areas: "label label" "text pic" "text add" "ext add" "tray send";/);
+    assert.match(block, /\.reports-new-view > \.reports-ext-row \{ grid-area: ext; \}/);
     assert.match(block, /\.reports-new-view > \.reports-picture-row \{ grid-area: pic;/);
     assert.match(block, /\.reports-new-view > \.reports-picture-row\.reports-new-pictures \{ grid-area: add;/);
     assert.match(block, /\.reports-new-view > \.reports-tray \{ grid-area: tray;/);
