@@ -2801,9 +2801,24 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4855,
+  "commits": 4858,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "Report error lists keep real errors: a short stack for rejections, repeats counted"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "No error from a trophy case redrawn before its icons arrive"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A tap on a project step you can't give to says why"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2908,24 +2923,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "A note keeps its title, words and writer when it is dropped, stored or picked up"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "Off your home the places picker is titled Your places, with no empty actions box"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "With a house and an apartment, X then H opens your places to pick from, anywhere"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Buff chips no longer cover the close button of a phone's full sheets"
    }
   ]
  },
- "tests": 1774,
+ "tests": 1776,
  "generatedAt": "2026-12-02"
 }
