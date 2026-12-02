@@ -340,10 +340,10 @@ describe('who may read the kept chat (src/ChatHistory.php)', { skip: skipWithout
     const routes = [...c.matchAll(/#\[Route\(Method::(\w+), '([^']+)', policy: new Policy\(Access::(\w+)\)\)\]/g)].map((m) => [m[1], m[2], m[3]]);
     assert.deepEqual(routes.map((r) => r[1]), [
       // R5: the server asks whether an older line is kept (signed, as ingest).
-      '/groddle/v1/chat/ingest', '/groddle/v1/chat/line', '/groddle/v1/chat/channels', '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}', '/groddle/v1/chat/channels/{key:global|help|trade}',
+      '/groddle/v1/chat/ingest', '/groddle/v1/chat/line', '/groddle/v1/chat/channels', '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}', '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}',
       // The website's chat app (Austin 2026-11-04): your IM conversations, an IM written there, threads on channel and IM lines.
       '/groddle/v1/chat/ims', '/groddle/v1/chat/ims/{with:[1-9][0-9]{0,18}}', '/groddle/v1/chat/ims/{with:[1-9][0-9]{0,18}}',
-      '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}/threads/{lid:[1-9][0-9]{0,18}}', '/groddle/v1/chat/channels/{key:global|help|trade}/threads/{lid:[1-9][0-9]{0,18}}',
+      '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}/threads/{lid:[1-9][0-9]{0,18}}', '/groddle/v1/chat/channels/{key:global|help|trade|group-[1-9][0-9]{0,18}}/threads/{lid:[1-9][0-9]{0,18}}',
       '/groddle/v1/chat/ims/{with:[1-9][0-9]{0,18}}/threads/{line:[1-9][0-9]{0,18}}',
     ]);
     const signed = (p) => p.endsWith('/ingest') || p.endsWith('/chat/line');
@@ -571,7 +571,8 @@ describe('the chat app\'s header, its bell and its right-click menus (/chat/, Au
     assert.deepEqual(lineHash('#l123'), { line: 123 });
     assert.deepEqual(lineHash('#t55'), { thread: 55 });
     assert.deepEqual(lineHash('#post-3'), {});
-    assert.deepEqual([...readMuted('["chan:help","im:9","nope","chan:group-1"]')], ['chan:help', 'im:9']);
+    // A group's chat is a row too since the rail lists the reader's groups (idea I338, tests/web-group-chats.test.js).
+    assert.deepEqual([...readMuted('["chan:help","im:9","nope","chan:group-1","chan:group-0"]')], ['chan:help', 'im:9', 'chan:group-1']);
     assert.deepEqual([...readMuted('{')], []);
     const app = src('community/chat-app.js');
     assert.match(app, /wanted = \{ key, \.\.\.lineHash\(location\.hash\) \};/);

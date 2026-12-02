@@ -184,6 +184,6 @@ describe('the chat app\'s header (site repo)', { skip: skipWithoutSite }, () => 
 
   it('the stylesheet\'s key moved with it', () => {
     const key = read(sitePath('src/CommunityPages.php')).match(/ASSET_KEY = '([^']+)'/)?.[1];
-    assert.equal(key, 'community-27', 'community.css changed, so its key moved');
+    assert.equal(key, 'community-28', 'community.css changed, so its key moved');
   });
 });
