@@ -128,12 +128,52 @@ export function benignError(text) {
   return BENIGN_ERROR.test(String(text || '').replace(/\s+/g, ' ').trim());
 }
 
-/** The page's last errors, newest last, each cut short; browser notices (benignError) left out. */
+/**
+ * A browser's "Script error." with no file: an error in a script from another site (a browser's own
+ * injected scripts, Firefox for iOS's among them), whose words and place the browser hides. It says
+ * nothing about the game, so every one counts on a single line (SCRIPT_ERROR_LINE) and never pushes a
+ * real error out of the ten.
+ */
+const SCRIPT_ERROR = /^(?:uncaught\s+)?script error\.?$/i;
+export const SCRIPT_ERROR_LINE = 'Script error. (no file: a script from another site)';
+
+/** How many times each kept line was seen, per list (rememberError's counts). */
+const seenCounts = new WeakMap();
+
+/** A kept line with its count: "<line> (x3)", cut so the whole stays within MAX_ERROR. */
+function countedLine(line, count) {
+  if (count < 2) return line;
+  const suffix = ` (x${count})`;
+  return line.slice(0, MAX_ERROR - suffix.length) + suffix;
+}
+
+/**
+ * The page's last errors, newest last, each cut short; browser notices (benignError) left out.
+ * The same line again is one line with a count ("... (x3)", moved to newest), and every "Script
+ * error." with no file shares one counted line, so repeats never push other errors out of the ten.
+ */
 export function rememberError(list, text) {
-  const line = String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_ERROR);
+  let line = String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_ERROR);
   if (!line || benignError(line)) return list;
-  list.push(line);
-  if (list.length > MAX_ERRORS) list.splice(0, list.length - MAX_ERRORS);
+  if (SCRIPT_ERROR.test(line)) line = SCRIPT_ERROR_LINE;
+  let counts = seenCounts.get(list);
+  if (!counts) {
+    counts = new Map();
+    seenCounts.set(list, counts);
+  }
+  const before = counts.get(line) || 0;
+  if (before) {
+    const at = list.indexOf(countedLine(line, before));
+    if (at >= 0) list.splice(at, 1);
+  }
+  const count = before + 1;
+  counts.set(line, count);
+  list.push(countedLine(line, count));
+  if (list.length > MAX_ERRORS) {
+    for (const dropped of list.splice(0, list.length - MAX_ERRORS)) {
+      for (const [key, n] of counts) if (countedLine(key, n) === dropped) counts.delete(key);
+    }
+  }
   return list;
 }
 
@@ -146,11 +186,36 @@ export function rememberError(list, text) {
 export function pageErrorLine(e) {
   const where = typeof e?.error?.groddleWhere === 'string' && e.error.groddleWhere ? `${e.error.groddleWhere}: ` : '';
   const stack = typeof e?.error?.stack === 'string' ? e.error.stack : '';
-  const origin = globalThis.location?.origin;
-  const frames = stack.split('\n').slice(0, STACK_FRAMES + 1)
-    .map((f) => (origin && origin !== 'null' ? f.split(origin).join('') : f).trim()).filter(Boolean);
+  const frames = stackLines(stack, STACK_FRAMES + 1);
   const line = frames.join(' ') || e?.message || '';
   return line ? where + line : '';
+}
+
+/** The first `max` lines of a stack, each without the page's origin. */
+function stackLines(stack, max) {
+  const origin = globalThis.location?.origin;
+  return String(stack || '').split('\n').map((f) => (origin && origin !== 'null' ? f.split(origin).join('') : f).trim())
+    .filter(Boolean).slice(0, max);
+}
+
+/**
+ * One line for the report form from an 'unhandledrejection' event, as pageErrorLine does for a
+ * window error: "Unhandled: " then the message and up to STACK_FRAMES frames. Chrome's stack starts
+ * with the message; Firefox's and Safari's are frames only, so the message leads there. Before, a
+ * rejection kept its message alone (#913-#922 named no file or line).
+ */
+export function rejectionLine(e) {
+  const reason = e?.reason;
+  const where = typeof reason?.groddleWhere === 'string' && reason.groddleWhere ? `${reason.groddleWhere}: ` : '';
+  const message = reason && typeof reason === 'object' ? String(reason.message ?? '') : String(reason ?? '');
+  const head = reason && typeof reason === 'object' && reason.name && message ? `${reason.name}: ${message}` : message;
+  const frames = stackLines(typeof reason?.stack === 'string' ? reason.stack : '', STACK_FRAMES + 1);
+  let parts;
+  if (!frames.length) parts = [head];
+  else if (message && frames[0].includes(message)) parts = frames;
+  else parts = [head, ...frames.slice(0, STACK_FRAMES)];
+  const line = parts.filter(Boolean).join(' ');
+  return `Unhandled: ${where}${line || String(reason)}`;
 }
 
 /** The build the page runs: game.js's content key (tools/module-keys; the online page names it on #online-boot). */
@@ -1228,7 +1293,7 @@ function listen() {
   if (listening || typeof window === 'undefined') return;
   listening = true;
   window.addEventListener('error', (e) => rememberError(pageErrors, pageErrorLine(e)));
-  window.addEventListener('unhandledrejection', (e) => rememberError(pageErrors, `Unhandled: ${e?.reason?.message || e?.reason}`));
+  window.addEventListener('unhandledrejection', (e) => rememberError(pageErrors, rejectionLine(e)));
 }
 
 export const bugReportFeature = {
