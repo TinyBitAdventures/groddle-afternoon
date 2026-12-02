@@ -93,11 +93,12 @@ describe('#801 the half-forgotten Glitch stands at the street\'s own spot', () =
     const under = fn('streetUnderDecos');
     assert.match(under, /c\.label === 'middleground'/);
     assert.match(under, /return \{ layer: bgLayer, zIndex: \(mg\.zIndex \|\| 0\) \+ \(over \? 0\.25 : -0\.25\) \};/);
-    // The Faded Heart's memory plays at the same spot, under the decos (faded_heart.js 85-93).
+    // #916: the Faded Heart's memory plays at a random one of the street's spots, in view when one is, over the
+    // middleground's decos so it is seen (faded_heart.js 77-95 choose_one; tests/faded-heart-remember-spots-916.test.js).
     const remember = fn('rememberFadedHeartInWorld');
-    assert.match(remember, /const point = phantomSpotHere\(\);/);
-    assert.match(remember, /const underDecos = streetUnderDecos\(point\.overDecos\);/);
-    assert.match(remember, /layer: underDecos\?\.layer \|\| entityLayer/);
+    assert.match(remember, /rememberSpots\(phantomSpotHere\(\)/);
+    assert.match(remember, /const overDecos = streetUnderDecos\(true\);/);
+    assert.match(remember, /layer: overDecos\?\.layer \|\| entityLayer/);
     assert.doesNotMatch(remember, /samplePlatformPoints/);
   });
 });

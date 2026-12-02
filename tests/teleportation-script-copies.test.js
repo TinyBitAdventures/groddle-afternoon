@@ -432,7 +432,8 @@ describe('between players', () => {
 
   it('an auction listing and a cabinet slot name the script\'s street, and no uses left', () => {
     const auctions = readFileSync(join(root, 'public/js/features/auctions-feature.js'), 'utf8');
-    assert.match(auctions, /script \? scriptLabel\(script\) : label\(a\.c, a\.n\)/);
+    // notes2: a written note's listing names its words between the script and the plain label.
+    assert.match(auctions, /script \? scriptLabel\(script\) : (noteWords \? [^\n]+ : )?label\(a\.c, a\.n\)/);
     assert.match(auctions, /!TOOL_CONDITION_CATALOG\[a\.c\]\.noMeter/);
     assert.equal(TOOL_CONDITION_CATALOG[SCRIPT_CLASS].noMeter, true);
     assert.match(readFileSync(join(root, 'public/js/ui/storage-windows.js'), 'utf8'), /item\(s\.classTsid, s\)/);

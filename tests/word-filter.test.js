@@ -155,7 +155,10 @@ describe('the list reaches the server and the site (tools/build-word-filter.mjs)
     assert.match(src('party.go'), /"text": filterWords\(text\)/);
     assert.match(src('butler_im.go'), /shown := filterWords\(text\)/);
     assert.match(src('chatlog.go'), /l\.Filtered, l\.Shown = true, shown/);
-    assert.match(src('gifts.go'), /filterWords\(cleanNoteText\(msg\.Note\.Title/);
+    // notes2: a given note's words go through drops_notes.go cleanNoteClaim, whose noteWords filters them.
+    assert.match(src('gifts.go'), /cleanNoteClaim\(msg\.Note, from, remake\)/);
+    assert.match(src('drops_notes.go'), /title, body = noteWords\(title, body\)/);
+    assert.match(src('drops_notes.go'), /return filterWords\(cleanNoteText\(title, noteTitleMax, false\)\), filterWords\(cleanNoteText\(body, noteBodyMax, true\)\)/);
     assert.match(src('homes_help.go'), /filterWords\(cleanButlerText\(msg\.Text\)\)/);
     assert.match(src('verbs.go'), /hasBadWord\(word\)/);
   });

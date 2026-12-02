@@ -112,8 +112,14 @@ describe('blank stubs', () => {
     assert.match(read('encyclopedia/recipes/index.html'), new RegExp(`Between them they make ${recipeCount.toLocaleString('en-US')} recipes\\.`));
     // Items: the home card, the catalog page, its data and the search all count the same items.
     // A folded variant's folder only forwards to its thing's page (#505).
-    const itemPages = readdirSync(join(pub, 'encyclopedia/items'), { withFileTypes: true }).filter((x) => x.isDirectory() && !search.folded?.[`items:${x.name}`]).length;
-    const itemRows = search.entries.filter((x) => x.s === 'items');
+    // #912: the items made for Groddle have pages and search rows of their own (New in the remake), listed on
+    // their own page, not in the catalog of Tiny Speck's items (tests/encyclopedia-new-items-912.test.js).
+    const newRows = search.entries.filter((x) => x.s === 'items' && x.st === 'new_remake');
+    const newIds = new Set(newRows.map((x) => x.id));
+    const itemPages = readdirSync(join(pub, 'encyclopedia/items'), { withFileTypes: true }).filter((x) => x.isDirectory() && !search.folded?.[`items:${x.name}`] && !newIds.has(x.name) && x.name !== 'new-in-the-remake').length;
+    const itemRows = search.entries.filter((x) => x.s === 'items' && x.st !== 'new_remake');
+    assert.ok(newRows.length > 0 && newRows.every((x) => existsSync(join(pub, 'encyclopedia/items', x.id, 'index.html'))), 'each new item has its page');
+    for (const x of newRows) assert.match(read('encyclopedia/items/new-in-the-remake/index.html'), new RegExp(`href="[./]*/?encyclopedia/items/${x.id}/"`), x.id);
     assert.equal(catalog.counts.listed, itemPages);
     assert.equal(itemRows.length, itemPages);
     assert.equal(card('Items'), itemPages);
@@ -125,7 +131,7 @@ describe('blank stubs', () => {
     // The list's own "N of them in the remake" counts the same statuses (public/encyclopedia/items/catalog.js).
     const set = /const IN_REMAKE = new Set\((\[[^\]]*\])\)/.exec(read('encyclopedia/items/catalog.js'))?.[1];
     assert.ok(set, 'catalog.js IN_REMAKE');
-    // The sounds' own statuses (snd_*) never reach the item list.
-    assert.deepEqual(JSON.parse(set.replace(/'/g, '"')).sort(), Object.keys(STATUS).filter((k) => inRemake(k) && !k.startsWith('snd_')).sort());
+    // The sounds' own statuses (snd_*) never reach the item list, nor do the items made for Groddle (#912, their own list).
+    assert.deepEqual(JSON.parse(set.replace(/'/g, '"')).sort(), Object.keys(STATUS).filter((k) => inRemake(k) && !k.startsWith('snd_') && k !== 'new_remake').sort());
   });
 });

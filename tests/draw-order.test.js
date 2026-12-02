@@ -247,8 +247,9 @@ describe('player and item overlays draw over the street\'s front layers', () => 
   });
 
   it('in-world overlays stay in the street: the phantom (a location overlay) and the secret spot marker', () => {
-    // #801: the phantom may wait behind the scenery (a street layer under the decos), else on the entity layer.
-    assert.match(game, /playOverlay\(PIXI, 'phantom_glitch', \{ layer: (underDecos\?\.layer \|\| )?entityLayer,/);
+    // #801: the phantom may wait behind the scenery (a street layer under the decos), else on the entity layer;
+    // #916: the Faded Heart's memory is drawn on the street layer just over the decos.
+    assert.match(game, /playOverlay\(PIXI, 'phantom_glitch', \{ layer: ((under|over)Decos\?\.layer \|\| )?entityLayer,/);
     assert.match(read('public/js/features/secret-spots-feature.js'), /'secret_location_marker', \{\s*layer: engine\.entityLayer/);
   });
 });
