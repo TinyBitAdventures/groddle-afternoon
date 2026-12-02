@@ -29940,6 +29940,13 @@ function signpostArmKey(key) {
   const hit = signpostArmFor(key);
   if (!hit) return false;
   if (app?.canvas) app.canvas.dataset.signpostArmKey = `${key}:${signBoardLabel(hit.board) || hit.board.connection?.label || ''}`;
+  // #888: a QUARTER board of several blocks is one board with one key cap (1); its key opens the
+  // blocks as a click and Enter do (Glitch opened LocationSelectorDialog for any use of a quarter
+  // signpost, TSFrontController.as 3586-3592), so 1 never takes the first block unasked.
+  if (hit.view?.signQuarter && signMenuView(hit.view)) {
+    openSignpostArmsMenu({ view: hit.view, board: hit.board }, liftMenuPoint(hit.view), { keys: true });
+    return true;
+  }
   return takeSignBoard(hit);
 }
 
