@@ -17,7 +17,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  EDGE_BAND_LIFT_MAX,
   EDGE_COLUMN_IN,
+  EDGE_MIRROR_GROUND_FADE,
+  EDGE_MIRROR_GROUND_KEEP,
   EDGE_MIRROR_USABLE,
   edgeColumnHides,
   edgeColumnX,
@@ -26,7 +29,7 @@ import {
   edgeMirrorWidths,
   layerDrawsInFront,
   layerIsDrawn,
-} from '../public/js/street-render.js?v=d505ffaf';
+} from '../public/js/street-render.js?v=f7ec0fbc';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,7 +59,9 @@ function streetLayers(street) {
       const h = Math.abs(d.h || 0);
       return { x0: x - w / 2, x1: x + w / 2, y0: y - h, y1: y, sprite: d.sprite || '' };
     }).filter((b) => b.x1 > b.x0 && b.y1 > b.y0);
-    return { id: layer.id, middleground, inFront: layerDrawsInFront(layer, li, middleZ), parallax, lw: parallax ? layer.w : W, lh: parallax ? layer.h : H, boxes };
+    // EDGE REACH: a far layer (behind the middleground) slides over the reachable width.
+    const far = parallax && middleZ !== null && (layer.z ?? li) < middleZ;
+    return { id: layer.id, middleground, inFront: layerDrawsInFront(layer, li, middleZ), parallax, far, lw: parallax ? layer.w : W, lh: parallax ? layer.h : H, boxes };
   }).filter(Boolean);
 }
 
@@ -68,10 +73,10 @@ function stripsOf(street) {
   const ground = { left: edgeMirrorGroundY(plats, 'left', H), right: edgeMirrorGroundY(plats, 'right', H) };
   const out = [];
   for (const layer of streetLayers(street)) {
-    const widths = edgeMirrorWidths({ layerW: layer.lw, parallax: layer.parallax, streetW: W, vpW: VIEW, maxInset: RESERVE });
+    const widths = edgeMirrorWidths({ layerW: layer.lw, parallax: layer.parallax, far: layer.far, streetW: W, vpW: VIEW, maxInset: RESERVE });
     for (const side of ['left', 'right']) {
       const strip = edgeMirrorLayerStrip(layer, side, widths[side], { streetW: W, sourceH: H, bottom: layer.lh + 400, ground });
-      if (strip) out.push({ layer, side, width: widths[side], strip, line: ground[side] + (layer.lh - H) });
+      if (strip) out.push({ layer, side, width: widths[side], W, strip, line: ground[side] + (layer.lh - H) });
     }
   }
   return out;
@@ -117,11 +122,14 @@ describe('edge column: every street end (the class)', () => {
     const files = readdirSync(STREETS).filter((f) => /^G\w+\.json$/.test(f));
     let strips = 0;
     let hidden = 0;
+    let farStrips = 0;
     for (const f of files) {
       const street = JSON.parse(readFileSync(join(STREETS, f), 'utf8'));
       if (!street.bounds || !Array.isArray(street.layers)) continue;
       for (const s of stripsOf(street)) {
         strips += 1;
+        // EDGE REACH: a far layer narrower than a street wider than the view (and no narrower than the view) carries on in its own art.
+        if (s.side === 'right' && s.layer.far && s.layer.lw < s.W && s.layer.lw >= VIEW && s.W > VIEW) farStrips += 1;
         // A column, never a flipped copy: nothing within the strip's width of the end is drawn again.
         assert.equal(typeof s.strip.column, 'number', `${f} ${s.layer.id} ${s.side}`);
         assert.ok(Math.abs(s.strip.column - edgeColumnX(s.strip)) < 1e-9);
@@ -132,9 +140,21 @@ describe('edge column: every street end (the class)', () => {
           const ground = s.strip.band && b.y1 >= s.line + 16;
           assert.ok(spans || ground, `${f} ${street.label} ${s.layer.id} ${s.side}: ${b.sprite} would streak along the column`);
         }
+        // EDGE REACH: under a band, the under-column holds nothing standing clear of the ground (a
+        // log over the band) or rising further than a band lifts (a tree): only the ground's pieces.
+        if (s.strip.under) {
+          const under = drawnInColumn({ strip: { ...s.strip, hide: s.strip.under } }, s.layer.boxes);
+          for (const b of under) {
+            const spans = b.x0 <= c0 + 1 && b.x1 >= c0 + s.width - 1;
+            if (spans) continue;
+            assert.ok(s.line - b.y0 <= EDGE_BAND_LIFT_MAX, `${f} ${street.label} ${s.layer.id} ${s.side}: ${b.sprite} rises across the band`);
+            assert.ok(b.y1 >= s.line - EDGE_MIRROR_GROUND_KEEP - EDGE_MIRROR_GROUND_FADE, `${f} ${street.label} ${s.layer.id} ${s.side}: ${b.sprite} stands over the band`);
+          }
+        }
       }
     }
-    assert.ok(strips > 3000, `strips: ${strips}`);
+    assert.equal(farStrips, 0, 'far layers need no strip at the right end: their own art reaches the view\'s edge');
+    assert.ok(strips > 2000, `strips: ${strips}`);
     assert.ok(hidden > 1000, `art left out of columns: ${hidden}`);
   });
 });

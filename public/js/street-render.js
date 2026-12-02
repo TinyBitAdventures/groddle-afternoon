@@ -2142,14 +2142,48 @@ const STAR_CAP_PX = 600;
  * wobbled against each other while the camera eased to a stop (FEEL, js/camera-feel.js). The
  * offset is exact here; updateParallax snaps it to device pixels only when the camera rests.
  */
-export function parallaxLayerOffset(layer, camX, camY, vpW, vpH, streetW, streetH, lowestY = NaN) {
+export function parallaxLayerOffset(layer, camX, camY, vpW, vpH, streetW, streetH, lowestY = NaN, reach = 0) {
   const maxX = streetW - vpW;
   const maxY = streetH - vpH;
   const endY = parallaxSlideEndY(maxY, lowestY);
+  const slide = parallaxSlideWidth(layer, camX, vpW, streetW, reach);
   return {
-    x: maxX > 0 ? camX + (camX / maxX) * (vpW - layer.w) : parallaxRestX(layer.w, streetW),
+    x: maxX > 0 ? camX + (camX / slide) * (vpW - layer.w) : parallaxRestX(layer.w, streetW),
     y: maxY > 0 ? (endY < maxY ? parallaxSlideToY(camY, endY, streetH, layer.h) : parallaxSlideY(camY, maxY, vpH, layer.h)) : parallaxRestY(layer.h, streetH),
   };
+}
+
+/**
+ * PURE (EDGE REACH, root R34, Austin on Gregarious Grange 2026-12-02: past the end beside the
+ * Social drawer "a bare light-blue band and a flat grass strip, the trees and forest backdrop cut
+ * off"): the camera x over which a layer slides from its left end to its right end. Glitch's
+ * camera stopped at the street's width less the view (CameraMan.as), so every layer slid over
+ * W - vpW and its right end met the view's right edge there. The Modern drawer floats over the
+ * world and the camera keeps the street's end left of it (game.js syncCameraSafeArea), going
+ * `reach` px further (its reserve), so a layer kept on that slide ended short of the view's edge
+ * by its share of the reserve, and past the end only a fill could stand there (the edge columns,
+ * a band of one colour). A far layer (behind the middleground and narrower than the street: sky,
+ * hills, far woods) now slides over the reachable width, W - vpW + reach, so its own art covers
+ * the view to its edge at the furthest the camera goes: nothing doubled, nothing made up. It
+ * slides a little slower (Gregarious Grange's far woods, at a 1000 px view with the open drawer's
+ * 322 px reserve: 86% of the camera's pace against 92%) and stands where it did at the left
+ * end. A layer the street's size or wider, the middleground and the layers
+ * in front (the walk's own art: platforms, trees and ground drawn to the platforms) keep the
+ * street's slide and end at the street's end. Never under the camera itself, so a camera past
+ * the expected reach (the reserve easing as the drawer opens) leaves no gap. 0 reach (Classic,
+ * a phone held upright) or a street no wider than the view: the old slide.
+ */
+export function parallaxSlideWidth(layer, camX, vpW, streetW, reach = 0) {
+  const maxX = streetW - vpW;
+  if (!(maxX > 0) || !parallaxLayerReaches(layer, streetW, vpW)) return maxX;
+  const r = Math.max(0, Number(reach) || 0);
+  if (!(r > 0)) return maxX;
+  return Math.max(maxX + r, Number(camX) || 0);
+}
+
+/** PURE (EDGE REACH): a layer that slides over the reachable width: a far one (behind the middleground) narrower than a street wider than the view. */
+export function parallaxLayerReaches(layer, streetW, vpW) {
+  return Boolean(layer && layer.far) && Number(layer.w) > 0 && Number(layer.w) < Number(streetW) && Number(streetW) > Number(vpW);
 }
 
 /**
@@ -2969,13 +3003,15 @@ export const EDGE_MIRROR_BYTES = 32 * 1024 * 1024;
  * the view less the right-hand reserve, `maxInset` at most), or sits centred on a street narrower
  * than the view. Each parallax layer slides by parallaxLayerOffset, so past the street's end each
  * ends at its own place: by the reserve itself for the middleground, by more for a layer wider
- * than the street (the foreground), by less for a far one, and not at all for one narrower than
- * the view. On a street narrower than the view every layer is centred on the street
+ * than the street (the foreground), and not at all for one narrower than the view. A far layer
+ * (`far`: behind the middleground, narrower than the street) slides over the reachable width
+ * (EDGE REACH, parallaxSlideWidth with the reserve as its reach), so it meets the view's right
+ * edge and needs no strip at the right end. On a street narrower than the view every layer is centred on the street
  * (parallaxRestX), so a layer shows (view - w) / 2 past each end. `parallax` false: a layer in
  * street coordinates (the middleground; `layerW` unused).
  * Capped at the layer's own width: a strip can only mirror the art there is.
  */
-export function edgeMirrorWidths({ layerW, parallax = true, streetW, vpW, maxInset = 0, margin = EDGE_MIRROR_MARGIN }) {
+export function edgeMirrorWidths({ layerW, parallax = true, far = false, streetW, vpW, maxInset = 0, margin = EDGE_MIRROR_MARGIN }) {
   const W = Number(streetW) || 0;
   const view = Number(vpW) || 0;
   const lw = parallax ? Number(layerW) || 0 : W;
@@ -2987,7 +3023,9 @@ export function edgeMirrorWidths({ layerW, parallax = true, streetW, vpW, maxIns
   let right = 0;
   for (const cam of cams) {
     // The layer's left end on screen: parallaxLayerOffset less the camera.
-    const lx = parallax ? (maxX > 0 ? (cam / maxX) * (view - lw) : parallaxRestX(lw, W) - cam) : -cam;
+    // EDGE REACH: a far layer slides over the reachable width (parallaxSlideWidth), so it meets the view's edge.
+    const slide = parallax ? parallaxSlideWidth({ w: lw, far }, cam, view, W, inset) : maxX;
+    const lx = parallax ? (maxX > 0 ? (cam / slide) * (view - lw) : parallaxRestX(lw, W) - cam) : -cam;
     left = Math.max(left, lx);
     right = Math.max(right, view - (lx + lw));
   }
@@ -3218,17 +3256,11 @@ function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res) {
   const x1 = Math.max(...columns) + 1;
   const height = wholeTexels(strip.h, res) / res;
   const y1 = strip.y0 + height;
+  const leaveOut = new Set(strip.leaveOut || []);
+  const crossing = boxes.filter((b) => !(b.x1 <= x0 || b.x0 >= x1 || b.y1 <= strip.y0 || b.y0 >= y1));
   const unculled = [];
-  const hidden = [];
-  const out = new Set([...(strip.leaveOut || []), ...(strip.hide || [])]);
-  for (const b of boxes) {
-    if (b.x1 <= x0 || b.x0 >= x1 || b.y1 <= strip.y0 || b.y0 >= y1) continue;
+  for (const b of crossing) {
     const child = b.child;
-    if (child.visible && (edgeMirrorLeavesOut(child) || out.has(b))) {
-      child.visible = false;
-      hidden.push(child);
-      continue;
-    }
     if (child.blurTile && root.blurStats) bakeBlurTile(child.blurTile, root.blurStats);
     else if (child.recolour && !child.recolour.entry.texture && root.recolourCache) ensureRecoloured(PIXI, renderer, root.recolourCache, child);
     if (child.culled) {
@@ -3245,22 +3277,57 @@ function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res) {
   // it, retinted with the layer as the clock moves; baked in too, it came out tinted twice.
   if (home.tint !== undefined) lc.tint = 0xffffff;
   const rt = PIXI.RenderTexture.create({ width: 1, height, resolution: res });
+  /** The columns averaged into `target`, `out` hidden: each drawn over the last at 1/(i+1), a running mean. */
+  const drawColumns = (out, target) => {
+    const hidden = [];
+    for (const b of crossing) {
+      const child = b.child;
+      if (child.visible && (edgeMirrorLeavesOut(child) || leaveOut.has(b) || out.has(b))) {
+        child.visible = false;
+        hidden.push(child);
+      }
+    }
+    try {
+      // The columns averaged: each drawn over the last at 1/(i+1), a running mean, so the band is the
+      // end's colours row by row, not one column's grain drawn out into stripes.
+      columns.forEach((x, i) => {
+        lc.alpha = (home.alpha ?? 1) / (i + 1);
+        renderer.render({ container: shell, target, transform: new PIXI.Matrix(1, 0, 0, 1, -x, -strip.y0), clear: i === 0 });
+      });
+    } finally {
+      lc.alpha = home.alpha ?? 1;
+      for (const child of hidden) child.visible = true;
+    }
+  };
   try {
-    // The columns averaged: each drawn over the last at 1/(i+1), a running mean, so the band is the
-    // end's colours row by row, not one column's grain drawn out into stripes.
-    columns.forEach((x, i) => {
-      lc.alpha = (home.alpha ?? 1) / (i + 1);
-      renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -x, -strip.y0), clear: i === 0 });
-    });
+    if (strip.under) {
+      // EDGE REACH: the band's column over its under-column (only tall objects left out), so the
+      // ground pieces left out of the band leave no hole to the sky (edgeBandUnderHides).
+      drawColumns(new Set(strip.under), rt);
+      const top = PIXI.RenderTexture.create({ width: 1, height, resolution: res });
+      try {
+        drawColumns(new Set(strip.hide || []), top);
+        const over = new PIXI.Sprite(top);
+        const wrap = new PIXI.Container();
+        wrap.addChild(over);
+        try {
+          renderer.render({ container: wrap, target: rt, clear: false });
+        } finally {
+          wrap.destroy({ children: true });
+        }
+      } finally {
+        top.destroy(true);
+      }
+    } else {
+      drawColumns(new Set(strip.hide || []), rt);
+    }
   } finally {
-    lc.alpha = home.alpha ?? 1;
     if (home.tint !== undefined) lc.tint = home.tint;
     lc.x = home.x;
     lc.y = home.y;
     if (home.parent) home.parent.addChildAt(lc, Math.min(home.index, home.parent.children.length));
     shell.destroy();
     for (const child of unculled) child.culled = true;
-    for (const child of hidden) child.visible = true;
   }
   const band = strip.band;
   if (band && band.solid > strip.y0) {
@@ -3304,13 +3371,15 @@ export function edgeMirrorLayerStrip(layer, side, width, { streetW, sourceH, bot
   let band = null;
   let leaveOut = [];
   let line = Infinity;
+  let bandTop = -Infinity;
   const c0 = side === 'right' ? layer.lw - w : 0;
   if (ground && Number.isFinite(ground[side])) {
     const mode = edgeMirrorLayerMode({ ...layer, streetW, c0, c1: c0 + w });
     const cut = edgeMirrorBandTop(ground[side], layer.lh, sourceH);
     if (mode === 'band') {
-      band = cut;
       line = cut.solid + EDGE_MIRROR_GROUND_KEEP;
+      bandTop = cut.top;
+      band = edgeBandLift(cut, layer.boxes, c0, c0 + w);
     } else if (mode === 'objects') leaveOut = edgeMirrorObjects(layer.boxes, c0, c0 + w, cut.top);
   }
   const kept = leaveOut.length ? layer.boxes.filter((b) => !leaveOut.includes(b)) : layer.boxes;
@@ -3319,8 +3388,68 @@ export function edgeMirrorLayerStrip(layer, side, width, { streetW, sourceH, bot
   // EDGE COLUMN: the columns averaged into the one drawn on past the end, and what is left out of them.
   const columns = edgeColumnXs(s);
   const x = columns[0];
-  const hide = edgeColumnHides(kept, Math.min(...columns), c0, c0 + w, line, Math.max(...columns));
-  return { ...s, band, leaveOut, column: x, columns, hide };
+  const found = edgeColumnHides(kept, Math.min(...columns), c0, c0 + w, line, Math.max(...columns));
+  // EDGE REACH: a band lifted over its ground (edgeBandLift) leaves out of its column what rises
+  // further than it can be lifted (a tree with its foot in the ground), not only what stands on it.
+  const tall = band ? edgeBandUnderHides(kept, Math.min(...columns), Math.max(...columns), c0, c0 + w, -Infinity, line) : [];
+  const hide = tall.length ? [...new Set([...found, ...tall])] : found;
+  // EDGE REACH: under a band's column, the same column with only what stands clear of the ground
+  // left out, so a ground piece left out of the column (it stops above the walk line) leaves no
+  // hole to the sky.
+  const under = band ? edgeBandUnderHides(kept, Math.min(...columns), Math.max(...columns), c0, c0 + w, bandTop, line) : null;
+  return { ...s, band, leaveOut, column: x, columns, hide, ...(under ? { under } : {}) };
+}
+
+/**
+ * PURE (EDGE REACH, root R34, Gregarious Grange's right end): a walking layer's ground band, lifted
+ * to the top of the ground that runs right across the strip's column (`c0`..`c1`) from the band
+ * up. The band was the walk line's last EDGE_MIRROR_GROUND_KEEP px fading out over
+ * EDGE_MIRROR_GROUND_FADE above; with the far layers carrying on past the end (parallaxSlideWidth),
+ * the meadow's ground pieces over it (Tiny Speck's long grass platforms, 816 to 906 there) ended
+ * at the end and the light sky showed in a wedge between the far hills and the band. Art that
+ * runs right across the column is ground, never an object: it carries on whole.
+ */
+export function edgeBandLift(cut, boxes, c0, c1, fade = EDGE_MIRROR_GROUND_FADE) {
+  // Ground pieces only: a tree wider than the strip spans its column too (Gregarious Grange's last
+  // fir, 468 px, at a 346 px strip), and lifted the band to its crown.
+  const spans = (boxes || [])
+    .filter((b) => b && b.x0 <= c0 + 1 && b.x1 >= c1 - 1 && b.y1 > b.y0 && b.y1 - b.y0 <= EDGE_BAND_PIECE_H)
+    .map((b) => [b.y0, b.y1])
+    .sort((a, b) => b[1] - a[1]);
+  // Climb from the band: a spanning piece reaching down into it, then each one reaching the
+  // ground held so far, lifts it to its top.
+  let top = cut.solid;
+  let reach = cut.top;
+  for (let again = true; again;) {
+    again = false;
+    for (const [a, b] of spans) {
+      if (a < top && b >= reach) {
+        top = a;
+        reach = a - 2;
+        again = true;
+      }
+    }
+  }
+  top = Math.max(top, cut.solid - EDGE_BAND_LIFT_MAX);
+  if (!(top < cut.solid)) return cut;
+  return { top: Math.min(cut.top, top - fade), solid: top };
+}
+
+/** EDGE REACH: the tallest piece of ground a band climbs through (a tree or a rock is taller), and the most it rises over the walk line's band. */
+export const EDGE_BAND_PIECE_H = 2 * EDGE_MIRROR_OBJECT_H;
+export const EDGE_BAND_LIFT_MAX = 320;
+
+/**
+ * PURE (EDGE REACH): what the column under a band leaves out: of the art crossing it and not
+ * running across the strip, what stands clear above the walk line's own band (`above`, its top: a
+ * fallen log on the meadow) and what rises further over the walk line (`walkY`) than a band can be
+ * lifted (EDGE_BAND_LIFT_MAX: a tree). The meadow's ground pieces are set at angles, so their
+ * boxes are tall: height alone does not tell a tree.
+ */
+export function edgeBandUnderHides(boxes, x, xTo, c0, c1, above = -Infinity, walkY = Infinity) {
+  return (boxes || []).filter((b) => b && b.x0 <= xTo + 1 && b.x1 >= x
+    && !(b.x0 <= c0 + 1 && b.x1 >= c1 - 1)
+    && (b.y1 < above || walkY - b.y0 > EDGE_BAND_LIFT_MAX));
 }
 
 /** EDGE COLUMN (Grimssea Hollow's slit, 2026-12-01): how far in from a layer's end its column is taken (clear of a soft last pixel). */
@@ -3401,7 +3530,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     .map((lc) => {
       const parallax = Boolean(lc.parallaxLayer);
       const lw = parallax ? lc.parallaxLayer.w : W;
-      const widths = edgeMirrorWidths({ layerW: lw, parallax, streetW: W, vpW, maxInset: vpW * state.share });
+      const widths = edgeMirrorWidths({ layerW: lw, parallax, far: Boolean(lc.parallaxLayer?.far), streetW: W, vpW, maxInset: vpW * state.share });
       // Art below the layer's bottom too (a front layer's dirt there fades into the skirt under
       // its edge-fade cover, mirrored with it in buildGroundSkirt), down to EDGE_MIRROR_BELOW.
       return { lc, lw, parallax, bottom: (parallax ? lc.parallaxLayer.h : sourceH) + EDGE_MIRROR_BELOW, ...widths };
@@ -3445,8 +3574,10 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
         view = new PIXI.Container();
         view.label = `edge-mirror-${lc.label}`;
         // Over the layer: art overhanging its end (Groddle Forest Junction's cliff runs 120 px on)
-        // is covered, so the reflection meets the art at the end itself.
-        view.zIndex = lc.zIndex + 0.5;
+        // is covered, so the reflection meets the art at the end itself. EDGE REACH: a walking
+        // layer's ground band goes under it instead, so what Tiny Speck drew on past the end (a log,
+        // a crown, a grass lip; never clipped) stands whole in front of the ground carrying on.
+        view.zIndex = s.band ? lc.zIndex - 0.5 : lc.zIndex + 0.5;
         view.x = lc.x;
         view.y = lc.y;
         view.edgeOf = lc;
@@ -3465,6 +3596,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       spr.y = s.y0;
       spr.edgeSide = s.side;
       spr.edgeLayerW = s.plan.lw;
+      spr.edgeBand = Boolean(s.band);
       view.addChild(spr);
       state.strips.push({ layer: lc.label, side: s.side, w: s.w, h: s.h, y: s.y0, column: Math.round(s.column), hid: s.hide.length, mode: s.band ? 'band' : s.leaveOut?.length ? 'objects' : 'whole', ...(s.band ? { top: Math.round(s.band.top) } : {}), ...(s.leaveOut?.length ? { leftOut: s.leaveOut.length } : {}) });
     }
@@ -3472,7 +3604,12 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     // than its reflection) would show over the reflection's clear pixels: those layers are clipped
     // at their end while a strip is on screen (edgeMirrorFrame), the 2012 client never showing
     // anything past a street's bounds.
+    // EDGE REACH (root R34): not a walking layer (only ground bands), whose strips are clear over
+    // the ground: its art that Tiny Speck drew on past the end (a tree's crown and trunk, the
+    // ground's long pieces) stands there whole in front of the far layers carrying on, one of
+    // each. Clipped, Gregarious Grange's last fir stood cut down a straight line.
     for (const [lc, view] of views) {
+      if (view.children.every((spr) => spr.edgeBand)) continue;
       const sides = new Set(view.children.map((spr) => spr.edgeSide));
       const lw = view.children[0].edgeLayerW;
       const boxes = strips.find((s) => s.plan.lc === lc).boxes;
@@ -3906,7 +4043,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
     // Every layer except the middleground is its own parallax canvas whose
     // decos use layer-local coordinates (needs the imported w/h).
     const parallax = layer.id !== 'middleground' && layer.w > 0 && layer.h > 0;
-    lc.parallaxLayer = parallax ? { w: layer.w, h: layer.h } : null;
+    // EDGE REACH: a far layer (behind the middleground) slides over the reachable width (parallaxSlideWidth).
+    lc.parallaxLayer = parallax ? { w: layer.w, h: layer.h, far: middleLayerZ !== null && (layer.z ?? li) < middleLayerZ } : null;
     // A parallax layer moves on its own every frame: as a render group its
     // children keep their transforms and only the group offset changes.
     if (parallax) lc.isRenderGroup = true;
@@ -4345,13 +4483,14 @@ export function buildStreetView(street, PIXI, opts = {}) {
    * (the canvas, the pack's band included: placeSky).
    */
   // #800: `lowestY`, the camera's lowest y (game.js parallaxLowestY), ends the vertical slide there.
-  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH, snap = null, lowestY = NaN) => {
+  // EDGE REACH: `reach`, the px the camera may go past W - vpW (game.js parallaxReach: the drawer's reserve).
+  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH, snap = null, lowestY = NaN, reach = 0) => {
     const slidesX = W - vpW > 0;
     const slidesY = sourceH - vpH > 0;
     const endY = parallaxSlideEndY(sourceH - vpH, lowestY);
     for (const lc of root.parallaxLayers) {
       const layer = lc.parallaxLayer;
-      const at = parallaxLayerOffset(layer, camX, camY, vpW, vpH, W, sourceH, lowestY);
+      const at = parallaxLayerOffset(layer, camX, camY, vpW, vpH, W, sourceH, lowestY, reach);
       const x = drawnLayerOffset(at.x, camX, snap?.x || 0, slidesX ? layerScreenDir(snap?.dx, vpW, layer.w) : 0, lc.screenX);
       // Held past the street's top or bottom (#483), it moves on screen with the ground.
       const heldY = camY < 0 || camY > endY;

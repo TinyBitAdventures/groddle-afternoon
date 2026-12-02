@@ -5,11 +5,16 @@
  * tint (setSkyLook tints every `edgeOf` view): the far layers' reflections came out about tint^2,
  * darker boxes at the far right of Nila Nila, one per layer. The bake is now untinted and the view
  * alone carries the tint, following the clock with its layer.
+ * EDGE REACH (root R34, 2026-12-02): the far layers now slide over the reachable width
+ * (street-render parallaxSlideWidth) and carry on past the end in their own art, so Nila Nila's
+ * far layers draw no strip there at all: nothing past the end is tinted but once. The bake staying
+ * untinted is held by tests/edge-mirror.test.js (#761, a strip of a layer that still has one).
  * Player's screen: desktop 1446x719 at 1.3. Serves this checkout's public/ (tools/qa/serve.mjs).
  * Run: node --test tests/edge-mirror-night-tint-761.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,9 +22,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;
 try { chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 const NILA_NILA = 'GHFL2SL1R0J2655';
-// Rows (device px at 1.3) through the far hills and the bg_1 band, where the mirror seams sit
-// past x 1700 at this screen size (left of that, Nila Nila's own art has a rock edge at 1632).
-const BANDS = [[180, 240], [260, 330]];
 
 async function rightEndSeams(browser, BASE, time) {
   const ctx = await browser.newContext({ viewport: { width: 1446, height: 719 }, deviceScaleFactor: 1.3 });
@@ -40,38 +42,18 @@ async function rightEndSeams(browser, BASE, time) {
       }
     });
     await tab.waitForTimeout(300);
-    const png = (await tab.screenshot()).toString('base64');
-    return await tab.evaluate(async ({ png, bands }) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${png}`;
-      await img.decode();
-      const cv = new OffscreenCanvas(img.width, img.height);
-      const g = cv.getContext('2d');
-      g.drawImage(img, 0, 0);
-      const { data, width } = g.getImageData(0, 0, img.width, img.height);
-      const lum = (x, y) => { const i = (y * width + x) * 4; return (data[i] + data[i + 1] + data[i + 2]) / 3; };
-      const out = [];
-      for (const [y0, y1] of bands) {
-        const col = (x) => { let s = 0; for (let y = y0; y < y1; y++) s += lum(x, y); return s / (y1 - y0); };
-        let best = { x: -1, d: 0 };
-        for (let x = 1700; x < width - 14; x++) {
-          const d = col(x - 2) - col(x + 2);
-          if (Math.abs(d) > Math.abs(best.d)) best = { x, d };
-        }
-        if (Math.abs(best.d) < 8) { out.push({ band: [y0, y1], seam: null, ratio: 1 }); continue; }
-        let l = 0, r = 0;
-        for (let k = 0; k < 8; k++) { l += col(best.x - 3 - k); r += col(best.x + 3 + k); }
-        out.push({ band: [y0, y1], seam: best.x, ratio: Math.round((r / l) * 100) / 100 });
-      }
-      return out;
-    }, { png, bands: BANDS });
+    // What is past the right end: the layers drawing a strip there, and the camera.
+    return await tab.evaluate(() => {
+      const f = window.groddleQA.cameraFrame();
+      return { strips: window.groddleQA.edgeMirrors().strips.filter((st) => st.side === 'right').map((st) => st.layer), camX: f.camX, viewW: f.viewW };
+    });
   } finally {
     await ctx.close();
   }
 }
 
 describe('#761: the edge mirror carries the sky-clock tint once', { skip: !chromium && 'no playwright' }, () => {
-  it('a reflection at Nila Nila\'s right end is as light as the art it mirrors, at night and by day', { timeout: 700_000 }, async () => {
+  it('Nila Nila\'s far layers carry on past its right end in their own art, no strip to tint twice, at night and by day', { timeout: 700_000 }, async () => {
     const { openBrowser } = await import('../tools/qa/browser.mjs');
     const { startServer } = await import('../tools/qa/serve.mjs');
     const server = await startServer({ root: join(root, 'public') });
@@ -87,10 +69,15 @@ describe('#761: the edge mirror carries the sky-clock tint once', { skip: !chrom
     } finally {
       await server.stop();
     }
-    for (const [time, bands] of Object.entries(seen)) {
-      for (const b of bands) {
-        assert.ok(b.ratio > 0.88 && b.ratio < 1.14, `${time}, rows ${b.band}: mirror/street brightness ${b.ratio} at x ${b.seam} (${JSON.stringify(seen)})`);
-      }
+    const street = JSON.parse(readFileSync(join(root, 'public', 'assets', 'streets', `${NILA_NILA}.json`), 'utf8'));
+    const W = street.bounds.r - street.bounds.l;
+    const mi = street.layers.findIndex((l) => l.id === 'middleground');
+    const middleZ = street.layers[mi].z ?? mi;
+    const far = street.layers.filter((l, i) => l.id !== 'middleground' && (l.z ?? i) < middleZ && l.w > 0 && l.w < W).map((l) => l.id);
+    assert.ok(far.length >= 2, `Nila Nila's far layers: ${far}`);
+    for (const [time, at] of Object.entries(seen)) {
+      assert.ok(at.camX > W - at.viewW, `${time}: the camera at the right end, past the end (${JSON.stringify(at)})`);
+      for (const id of far) assert.ok(!at.strips.includes(id), `${time}: ${id} draws a strip past the end (${JSON.stringify(seen)})`);
     }
   });
 });

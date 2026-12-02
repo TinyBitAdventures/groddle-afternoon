@@ -20,6 +20,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  EDGE_BAND_LIFT_MAX,
   EDGE_MIRROR_GROUND_FADE,
   EDGE_MIRROR_GROUND_KEEP,
   EDGE_MIRROR_USABLE,
@@ -32,7 +33,7 @@ import {
   edgeMirrorWidths,
   layerDrawsInFront,
   layerIsDrawn,
-} from '../public/js/street-render.js?v=d505ffaf';
+} from '../public/js/street-render.js?v=f7ec0fbc';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -93,9 +94,11 @@ function doubledObjects(street, withBand) {
     if (!(layer.middleground || layer.inFront || layer.lw >= W - 1)) continue;
     const c0 = side === 'right' ? layer.lw - width : 0;
     for (const b of layer.boxes) {
-      if (b.x1 <= c0 || b.x0 >= c0 + width || strip.leaveOut.includes(b)) continue;
+      // Off the columns drawn across the strip, or left out of them (edgeColumnHides), it is not drawn again.
+      if (b.x1 < Math.min(...strip.columns) || b.x0 > Math.max(...strip.columns) + 1) continue;
+      if (b.x1 <= c0 || b.x0 >= c0 + width || strip.leaveOut.includes(b) || strip.hide.includes(b)) continue;
       const seenTop = Math.max(b.y0, strip.y0);
-      if (b.y1 - b.y0 >= LARGE && line - seenTop >= LARGE && seenTop < strip.y0 + strip.h) hits.push({ layer, side, sprite: b.sprite, band: strip.band, spans: b.x0 <= c0 + 1 && b.x1 >= c0 + width - 1, backdrop: edgeMirrorLayerMode({ ...layer, streetW: W, c0, c1: c0 + width }) === 'whole' });
+      if (b.y1 - b.y0 >= LARGE && line - seenTop >= LARGE && seenTop < strip.y0 + strip.h) hits.push({ layer, side, sprite: b.sprite, band: strip.band, spans: b.x0 <= c0 + 1 && b.x1 >= c0 + width - 1, rise: line - b.y0, foot: b.y1 - line, backdrop: edgeMirrorLayerMode({ ...layer, streetW: W, c0, c1: c0 + width }) === 'whole' });
     }
   }
   return hits;
@@ -162,14 +165,20 @@ describe('ground band: every street end (the class)', () => {
       if (doubledObjects(street, false).length) before += 1;
       const hits = doubledObjects(street, true);
       for (const h of hits) {
+        // EDGE REACH: a band lifted over its ground (edgeBandLift) holds the ground running across
+        // its column, or a piece of ground set in it (its foot in the ground, rising no further
+        // than a band lifts); a tree is left out.
+        if (h.band) {
+          assert.ok(h.spans || (h.foot >= 16 && h.rise <= EDGE_BAND_LIFT_MAX), `${f} ${street.label}: ${h.layer.id}/${h.sprite} in a band strip ${JSON.stringify({ ...h, layer: h.layer.id })}`);
+          continue;
+        }
         // What is left is on a layer behind: a hill, cliff or wall running right across the strip's
         // column (scenery that carries on), or a backdrop (a hollow's bark, a room's back wall).
-        assert.equal(h.band, null, `${f} ${street.label}: ${h.layer.id}/${h.sprite} in a band strip`);
         assert.ok(!h.layer.middleground && !h.layer.inFront, `${f} ${street.label}: ${h.layer.id}/${h.sprite}`);
         assert.ok(h.spans || h.backdrop, `${f} ${street.label}: ${h.layer.id}/${h.sprite} stands in the strip`);
       }
     }
-    assert.ok(before > 1000, `streets whose ends drew a large object twice before: ${before}`);
+    assert.ok(before > 500, `streets whose ends would draw a large object across their columns without the band: ${before}`);
   });
 });
 

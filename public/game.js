@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=da3d5c49';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=59eac8b9';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1abb93ce';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -776,7 +776,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=ead062bc';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=771ca8e4';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=0156ba43';
@@ -815,7 +815,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=d505ffaf';
+} from './js/street-render.js?v=f7ec0fbc';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1213,7 +1213,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=4a8beb8b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=3ac10218';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=3b0c9cf1';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -3354,6 +3354,30 @@ function syncCameraFloorCover(c = app?.canvas?.isConnected ? app.canvas.getBound
  * at the camera's bottom. The same clamp the camera takes (cameraTargetY). NaN on a phone or a pinned
  * view, whose layers keep their slide to the street's bottom.
  */
+/**
+ * EDGE REACH (root R34, street-render parallaxSlideWidth): how far past W - VIEW_W the camera may go
+ * (its reserve beside the Social drawer), eased so the far layers glide with the camera when the
+ * drawer opens or folds (a jump would shift them mid-street). A new street takes it at once.
+ */
+const PARALLAX_REACH_EASE_S = 0.14;
+let parallaxReachNow = 0;
+let parallaxReachAt = 0;
+let parallaxReachOf = null;
+function parallaxReach() {
+  const target = Math.max(0, Math.min(Number(cameraRightInset) || 0, VIEW_W * 0.48));
+  const now = performance.now();
+  if (parallaxReachOf !== bgLayer) {
+    parallaxReachOf = bgLayer;
+    parallaxReachNow = target;
+  } else {
+    const dt = Math.min(0.25, Math.max(0, (now - parallaxReachAt) / 1000));
+    parallaxReachNow += (target - parallaxReachNow) * (1 - Math.exp(-dt / PARALLAX_REACH_EASE_S));
+    if (Math.abs(target - parallaxReachNow) < 0.05) parallaxReachNow = target;
+  }
+  parallaxReachAt = now;
+  return parallaxReachNow;
+}
+
 function parallaxLowestY() {
   if (TOUCH_PHONE || PINNED_VIEW_H > 0 || !bgLayer) return NaN;
   return Math.max(0, activeCameraWorldHeight(streetCameraAnchor()) - LOCATION_VIEW_H);
@@ -16035,7 +16059,7 @@ const engine = {
     } finally {
       world.x = was.x;
       world.y = was.y;
-      bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY());
+      bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
       bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
     }
   },
@@ -39752,7 +39776,7 @@ async function main() {
     // A new street or room may hold the view to its own height (TSMainView smallest layer).
     if (bgLayer !== viewSceneLayer) syncLocationViewHeight();
     syncStreetFront();
-    bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY());
+    bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
     bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
     // SKY FILL: the band over a short street follows its sky at the camera's top edge.
     syncStageSky();

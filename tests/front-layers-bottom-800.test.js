@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=d505ffaf';
+import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=f7ec0fbc';
 import { phoneGroundWorldHeight, reachableFloorY, sceneBottomLine } from '../public/js/location-view.js?v=00e0bcb2';
 import { cameraWorldHeightForGround, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=fb03196e';
 
@@ -111,7 +111,7 @@ describe("front layers meet the street's bottom with the camera at its lowest (#
     const fn = game.slice(game.indexOf('function parallaxLowestY()'), game.indexOf('\n}\n', game.indexOf('function parallaxLowestY()')));
     assert.match(fn, /if \(TOUCH_PHONE \|\| PINNED_VIEW_H > 0 \|\| !bgLayer\) return NaN;/);
     assert.match(fn, /activeCameraWorldHeight\(streetCameraAnchor\(\)\) - LOCATION_VIEW_H/);
-    const calls = game.match(/bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\), parallaxLowestY\(\)\);/g) || [];
+    const calls = game.match(/bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\), parallaxLowestY\(\), parallaxReach\(\)\);/g) || [];
     assert.equal(calls.length, 2);
   });
 });
