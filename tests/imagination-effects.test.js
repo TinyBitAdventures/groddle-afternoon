@@ -22,13 +22,13 @@ import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/
 import { applyRewards } from '../public/js/quests.js?v=4ad34914';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=3be7988a';
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=0fcefbd9';
-import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=2a210c86';
+import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=fc9c4554';
 import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=de68495a';
 import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=653a04ee';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=ec4918b6';
 import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=bf7f6f5b';
 import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=58dfce8a';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=01fdf92a';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=17e8203d';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=c74888e2';
 

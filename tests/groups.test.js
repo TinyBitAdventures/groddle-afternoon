@@ -35,8 +35,8 @@ import {
   writeMemory,
 } from '../public/js/groups.js?v=d8406074';
 import { createMinnAccount } from '../public/js/minn-account.js?v=4fc1df20';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=c07bcaa4';
-import { FEATURES } from '../public/js/features/index.js?v=eee130b3';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=8f0332da';
+import { FEATURES } from '../public/js/features/index.js?v=f1456de1';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

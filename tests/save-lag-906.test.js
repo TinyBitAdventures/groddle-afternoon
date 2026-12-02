@@ -16,7 +16,7 @@ const {
   SAVE_STUCK_AFTER_MS,
   SAVED_THROUGH_LIMIT_MS,
   SAVE_LAG_EVENT,
-} = await import('../public/js/save-store.js?v=6a67da1e');
+} = await import('../public/js/save-store.js?v=ca8ff928');
 const { giveAfterSave, MP_TEXT } = await import('../public/js/street-jobs-mp.js?fresh=save-lag-906');
 const { SAVE_LAG_CARD, SAVE_LAG_COPY, SAVE_LAG_EVENT: BOOT_LAG_EVENT, lagCardShown, pillStateForLag } = await import('../public/js/online-boot.js?fresh=save-lag-906');
 
@@ -312,7 +312,8 @@ describe('#906: how far behind the save is', () => {
     assert.equal(pillStateForLag('saving', 'ok'), 'saved');
     assert.equal(pillStateForLag('saving', 'slow'), 'slow');
     assert.equal(pillStateForLag('offline', 'slow'), 'slow');
-    assert.equal(pillStateForLag('pending', 'stuck'), 'offline');
+    assert.equal(pillStateForLag('pending', 'stuck'), 'stuck'); // 906b: offline's red, the gold state's words
+    assert.equal(pillStateForLag('pending', 'stuck', { offline: true }), 'offline');
     assert.equal(pillStateForLag('conflict', 'stuck'), 'conflict');
     assert.equal(lagCardShown('saving', 'stuck', true), true);
     assert.equal(lagCardShown('offline', 'stuck', true), true);

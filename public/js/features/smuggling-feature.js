@@ -44,8 +44,8 @@ import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
 import { isStandable, worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { hellFeature } from './hell-feature.js?v=8c0b13db';
-import { questRoomConverse } from './quest-instances-feature.js?v=9d297bca';
+import { hellFeature } from './hell-feature.js?v=0844dc0f';
+import { questRoomConverse } from './quest-instances-feature.js?v=745236c4';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,

@@ -21,7 +21,7 @@ import {
   subwayRides,
 } from '../public/js/map-routes.js?v=ddb0a365';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=f7d2dd8d';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=8b0c9982';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=aba16a60';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { buildOneWay } from '../tools/routes/build-one-way.mjs';

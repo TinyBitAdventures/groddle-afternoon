@@ -469,11 +469,14 @@ export function createSaveSync({
       let outcome;
       let live = true;
       let resumed = false;
+      // Review 906b: whether the write failed at the network (fetch itself threw), not a timeout or a server answer.
+      let network = false;
       try {
         outcome = await bounded(async (signal) => answer(await put(text, keepalive, signal), () => live));
       } catch (err) {
         outcome = 'offline';
         resumed = err?.why === 'resumed';
+        network = !err?.why;
       } finally {
         live = false;
       }
@@ -524,7 +527,7 @@ export function createSaveSync({
       } else if (outcome === 'offline') {
         dirty = true;
         failures += 1;
-        setState('offline', { failures, ...(timedOut ? { timedOut } : {}) });
+        setState('offline', { failures, network, ...(timedOut ? { timedOut } : {}), ...(said?.network !== network ? { force: true } : {}) });
         if (!yielding) schedule(Math.min(30_000, 2000 * 2 ** Math.min(failures - 1, 4)));
       } else {
         takingOver = false;

@@ -10,8 +10,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildRefuses, pageBuild, saveStampOf } from '../public/js/save-build.js?v=588eae75';
-import { createPlayerSave, inspectPlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=01fdf92a';
-import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=6a67da1e';
+import { createPlayerSave, inspectPlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=17e8203d';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=ca8ff928';
 import { stamp } from '../tools/deploy/build-id.mjs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -120,7 +120,7 @@ describe('the multiplayer page and the build', () => {
   });
 
   it('online-boot hands the stored build to the page and says how to carry on', async () => {
-    const { bootDataFrom, saveAlertFor } = await import('../public/js/online-boot.js?v=f8a15109');
+    const { bootDataFrom, saveAlertFor } = await import('../public/js/online-boot.js?v=36f37bb6');
     const data = bootDataFrom({
       account: { urls: { api: '/wp-json/groddle/v1/', nonce: '/n' }, nonce: 'n' },
       session: { player: { id: 3 } },

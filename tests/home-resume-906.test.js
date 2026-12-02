@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 const { leftHomeSince, leaveSpot, newerSpot } = await import('../public/js/save-claim.js?v=6f416e71');
-const { createMultiplayerSaveStore, savedAtOf } = await import('../public/js/save-store.js?v=6a67da1e');
+const { createMultiplayerSaveStore, savedAtOf } = await import('../public/js/save-store.js?v=ca8ff928');
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

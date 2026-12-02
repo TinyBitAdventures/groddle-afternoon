@@ -18,12 +18,12 @@ import {
   limitCountCap,
   useItemMany,
   recordFoodEatMany,
-} from '../public/js/eat-many.js?v=aa61bf97';
+} from '../public/js/eat-many.js?v=610bab87';
 import { CANDY_CLASSES, CANDY_DAILY_MAX, PIE_DAILY_MAX, SOURCE_LINES, dailyEatLimit, pieEatGate } from '../public/js/seasons.js?v=b3046de4';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=0e032b85';
-import { getGameDayKey } from '../public/js/game-day.js?v=2a244305';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=91fa0c55';
+import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 import { createInventory, getItemUseInfo, registerItemUse, useItem, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { FOOD_VARIETY_UPGRADE, createFoodState, recordFoodEat } from '../public/js/food.js?v=9fdd4566';
+import { FOOD_VARIETY_UPGRADE, createFoodState, recordFoodEat } from '../public/js/food.js?v=3482cb5f';
 
 const root = join(import.meta.dirname, '..');
 const gsjs = join(root, '../glitch-GameServerJS');

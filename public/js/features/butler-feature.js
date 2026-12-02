@@ -78,8 +78,8 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=21d15c87';
-import { homesFeature } from './homes-feature.js?v=63d0c32b';
-import { towerApi } from './home-tower-feature.js?v=8a28c8c9';
+import { homesFeature } from './homes-feature.js?v=055c2a64';
+import { towerApi } from './home-tower-feature.js?v=9ee8cecf';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
@@ -150,16 +150,16 @@ import {
   takeVisitorDelivery,
   teachButler,
   visitorsReport,
-} from '../butler.js?v=ec0ee065';
-import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-birthday.js?v=34efec4d';
+} from '../butler.js?v=d131952b';
+import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, whenMs } from '../ur-birthday.js?v=842509c8';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=d5e9dd3b';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=f0a2c484';
 import { takeDragged } from '../drag-stack.js?v=aa613446';
-import { worldPoint } from './world-drop-feature.js?v=1411eae2';
+import { worldPoint } from './world-drop-feature.js?v=cdd9bd73';
 import { standOnFeet } from '../sprite-feet.js?v=f37567de';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';

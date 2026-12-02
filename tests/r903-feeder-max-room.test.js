@@ -8,9 +8,9 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pickerMaxCount, pickerTakesCount } from '../public/js/animals.js?v=7e8453ed';
-import { depositFeeder, REMOTE_MACHINES } from '../public/js/animal-husbandry.js?v=78e6a9ef';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=44065404';
+import { pickerMaxCount, pickerTakesCount } from '../public/js/animals.js?v=5318d75e';
+import { depositFeeder, REMOTE_MACHINES } from '../public/js/animal-husbandry.js?v=8bea47af';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=3ffd6aad';
 
 // game.js pickMax: the feature's answer, else all you hold.
 const pickMax = (target, cls, inv, engine) =>

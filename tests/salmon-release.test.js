@@ -19,10 +19,10 @@ import {
   salmonReleaseConditions,
   swimmingSalmonCount,
   tickResourceNode,
-} from '../public/js/resource-nodes.js?v=224429ae';
+} from '../public/js/resource-nodes.js?v=2c60fe77';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=e311b45c';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=93457b9a';
-import { eventIncrements } from '../public/js/solo-feats.js?v=e0c72a51';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=5e649198';
+import { eventIncrements } from '../public/js/solo-feats.js?v=60dae717';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

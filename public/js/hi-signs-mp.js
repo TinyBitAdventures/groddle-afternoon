@@ -20,7 +20,7 @@
  * engine.mode === 'multiplayer' and the realtime client first.
  */
 
-import { HI_VARIANTS, HI_VARIANT_NAMES, isHiVariant } from './hi-signs.js?v=9f96b2f4';
+import { HI_VARIANTS, HI_VARIANT_NAMES, isHiVariant } from './hi-signs.js?v=710ad63f';
 
 /** HiLeaderboard.as poll(): every 60 s while the panel is open. */
 export const BOARD_POLL_MS = 60_000;

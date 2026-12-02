@@ -108,16 +108,16 @@
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
-import { isInHell } from '../hell.js?v=bfa8504f';
+import { isInHell } from '../hell.js?v=e2ae83c7';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { animalStatusLabel } from '../animals.js?v=7e8453ed';
+import { animalStatusLabel } from '../animals.js?v=5318d75e';
 import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=ec4918b6';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=78e6a9ef';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=5d4c393b';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=8bea47af';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=155a7392';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=fcb2cbd3';
 import {
   CHECK_ON_REMOVE,
@@ -138,8 +138,8 @@ import {
   sadnessMax,
   sadnessStart,
   streetWidth,
-} from '../animal-crowding.js?v=269e736c';
-import { GAME_DAY_MS, setLastNewDayTs } from '../game-day.js?v=2a244305';
+} from '../animal-crowding.js?v=194c54a6';
+import { GAME_DAY_MS, setLastNewDayTs } from '../game-day.js?v=1d62b128';
 import {
   CROAK_INTERVAL_MS,
   nextCroakDelayMs,
@@ -164,7 +164,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=57df5490';
+import { wallBetween } from '../yard-wander.js?v=215f483e';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';

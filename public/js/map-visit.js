@@ -24,7 +24,7 @@
  * The banner (js/builder/draft-play.js showDraftBanner) says "You're visiting as <name>. Nothing
  * here is saved to your character."
  */
-import { SAVE_ENTRY_NAMES, createBrowserSaveStore } from './save-store.js?v=6a67da1e';
+import { SAVE_ENTRY_NAMES, createBrowserSaveStore } from './save-store.js?v=ca8ff928';
 
 /** The words a visit shows (plain words, no em dashes). */
 export const VISIT_COPY = Object.freeze({

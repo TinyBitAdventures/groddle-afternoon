@@ -39,7 +39,10 @@ const PILL_TEXT = {
   saved: 'Saved',
   pending: 'Saving soon',
   saving: 'Saving…',
+  // Only while the browser really is offline (reallyOffline); otherwise a write that keeps failing reads 'stuck'.
   offline: 'Offline, retrying',
+  // Review 906b: saves failing with the network up (a slow or failing site) say what the gold state says.
+  stuck: 'Not saved yet, still trying',
   conflict: 'Saved somewhere else. Reload',
   elsewhere: 'Playing in another window',
   'signed-out': 'Signed out. Sign in again',
@@ -70,12 +73,27 @@ export const SAVE_LAG_COPY = Object.freeze({
  * keeps trying (pending, saving, offline) reads 'slow' once it is behind (calmer than offline's
  * red), 'offline' once it is stuck; a stopped save shows its own state.
  */
-export function pillStateForLag(state, lag, { slow = false } = {}) {
+export function pillStateForLag(state, lag, { slow = false, offline = false } = {}) {
   if (['pending', 'saving', 'offline'].includes(state)) {
-    if (lag === 'stuck') return 'offline';
+    if (lag === 'stuck') return offline ? 'offline' : 'stuck';
     if (lag === 'slow') return 'slow';
   }
-  return pillStateFor(state, { slow });
+  const shown = pillStateFor(state, { slow });
+  return shown === 'offline' && !offline ? 'stuck' : shown;
+}
+
+/** The cloud's words for a state it shows. */
+export function pillWords(s) {
+  return PILL_TEXT[s] || s;
+}
+
+/**
+ * Review 906b: whether the browser really is offline: it says so (navigator.onLine false), or the
+ * last write failed at the network (save-store's `network`, fetch itself threw). A timeout or a
+ * failing site is not offline.
+ */
+export function reallyOffline(detail = {}, nav = globalThis.navigator) {
+  return nav?.onLine === false || detail?.network === true;
 }
 
 /** #906: the card shows while the save is stuck and still trying (a stopped save has its own card). */
@@ -696,11 +714,12 @@ function mountSavePill(player) {
     shown = s;
     // Elsewhere looks like a conflict in the pack (its words show, not just the cloud).
     // Held (G737) shows red like a refused save; the game's own card says why.
-    pill.dataset.state = s === 'elsewhere' ? 'conflict' : s === 'held' ? 'error' : s === 'outdated' ? 'signed-out' : s;
+    // Stuck (906b) keeps offline's red: only its words differ.
+    pill.dataset.state = s === 'elsewhere' ? 'conflict' : s === 'held' ? 'error' : s === 'outdated' ? 'signed-out' : s === 'stuck' ? 'offline' : s;
     // A conflict or an ended session needs the player: the words become the way out.
     // Reloading /play/online/ shows the gate's sign-in when the session is gone.
     const href = s === 'conflict' || s === 'signed-out' || s === 'outdated' ? location.pathname : '';
-    const text = PILL_TEXT[s] || s;
+    const text = pillWords(s);
     tip(text);
     pill.lastChild.replaceWith(href ? el('a', { class: 'save-pill-state', href }, text) : el('span', { class: 'save-pill-state' }, text));
   };
@@ -710,12 +729,14 @@ function mountSavePill(player) {
   let state = 'saved';
   let lag = 'ok';
   let slowSaving = false;
+  let detail = {};
   const showAll = () => {
-    show(pillStateForLag(state, lag, { slow: slowSaving }));
+    show(pillStateForLag(state, lag, { slow: slowSaving, offline: reallyOffline(detail) }));
     lagCard(lagCardShown(state, lag));
   };
   window.addEventListener('groddle:save-state', (e) => {
     state = e.detail?.state || 'saved';
+    detail = e.detail || {};
     clearTimeout(slowTimer);
     slowSaving = false;
     if (state === 'saving') {
@@ -731,6 +752,9 @@ function mountSavePill(player) {
     lag = e.detail?.lag || 'ok';
     showAll();
   });
+  // The browser going off or back on line changes which words a failing save shows (906b).
+  window.addEventListener('offline', showAll);
+  window.addEventListener('online', showAll);
 }
 
 /** #906: the quiet card while the game is not saving but keeps trying; it never takes a click. */

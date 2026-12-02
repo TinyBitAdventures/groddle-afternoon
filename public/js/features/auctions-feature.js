@@ -53,7 +53,7 @@ import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem }
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36174d91';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=de68495a';
 import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
-import { saveStore, savedThrough } from '../save-store.js?v=6a67da1e';
+import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 import { markOff } from '../ui/why-off.js?v=98613a13';

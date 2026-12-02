@@ -26,9 +26,9 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=ba94133e';
 import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=20bb4122';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=70d214b1';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=8c0b13db';
-import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=bfa8504f';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=dbacd7e1';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=0844dc0f';
+import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=e2ae83c7';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

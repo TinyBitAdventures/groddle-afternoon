@@ -59,10 +59,10 @@ import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { signArmWidth } from '../street-render.js?v=90752890';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { listRecipesProducing } from '../making.js?v=2a210c86';
-import { GIANTS } from '../shrines.js?v=6cdd5795';
+import { listRecipesProducing } from '../making.js?v=fc9c4554';
+import { GIANTS } from '../shrines.js?v=342ed6fd';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=12f5a010';
+import { teleportationFeature } from './teleportation-feature.js?v=8598387f';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -126,7 +126,7 @@ import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRo
 import { doorKeysHeld } from '../doors.js?v=c5d2fa14';
 import { openWorld } from '../open-roads.js?v=3c207c57';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { saveStore, savedThrough } from '../save-store.js?v=6a67da1e';
+import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   HALL_TEXT,
   MP_TEXT,

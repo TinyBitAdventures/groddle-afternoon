@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GIANTS } from '../public/js/shrines.js?v=6cdd5795';
+import { GIANTS } from '../public/js/shrines.js?v=342ed6fd';
 import { buildEncyclopediaIndex, encyclopediaPage } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
