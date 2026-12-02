@@ -9031,7 +9031,7 @@
    "id": "salmon-respawn-10s",
    "title": "A street's Salmon swims back 10 s after it is pocketed",
    "kind": "behaviour",
-   "status": "under-review",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/resource-nodes.js",
@@ -9039,6 +9039,7 @@
     }
    ],
    "why": "Glitch's Salmon came from each street's spawner (npc_salmon.js:224 apiDelete()s a pocketed one), and those spawner configs are lost, so 10 s is spawner.js's default spawn_interval taken as a guess, never marked until #902. A Salmon released from a pack is one-shot as Glitch's (salmon.js:71, npc_salmon.js:224) and never comes back. The Fireflies use the same 10 s default (respawnSource). Whether 10 s is right is Austin's call.",
+   "ruling": "Austin 2026-12-02 (round 12-02, salmon lane): keep the 10 s swim-back",
    "rows": []
   }
  ]
