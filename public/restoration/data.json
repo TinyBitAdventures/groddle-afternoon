@@ -2806,6 +2806,11 @@
   "recent": [
    {
     "date": "2026-12-02",
+    "kind": "new",
+    "text": "Open chats follow your character across devices, group chats open by themselves, Mute, and group invitations arrive at once"
+   },
+   {
+    "date": "2026-12-02",
     "kind": "fix",
     "text": "Meditation Station counts 60 seconds of meditation anywhere, as in Glitch"
    },
@@ -2926,6 +2931,6 @@
    }
   ]
  },
- "tests": 1801,
+ "tests": 1803,
  "generatedAt": "2026-12-02"
 }
