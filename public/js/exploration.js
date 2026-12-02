@@ -83,6 +83,16 @@ export function availableHubStreets(hubId, indexStreets = {}) {
   return (HUB_MAP_STREETS[key] || []).filter((tsid) => String(indexStreets[tsid]?.hubId ?? '') === key && !isNonCountingStreet(tsid));
 }
 
+/**
+ * The streets a hub's Completist counts (availableHubStreets) that its map, as drawn now
+ * (map-graph.js buildHubMapView `view`), doesn't show: a street behind a door, as Grimssea Hollow.
+ * The Map's "N streets" adds them, so it agrees with the badge, and its Places list names them.
+ */
+export function countingStreetsOffMap(view, hubId, indexStreets = {}) {
+  const drawn = new Set((view?.streets || []).filter((s) => !s.hidden).flatMap((s) => [s.tsid, s.loadedTsid]).filter(Boolean).map((t) => String(t).replace(/^L/, 'G')));
+  return availableHubStreets(hubId, indexStreets).filter((tsid) => !drawn.has(tsid));
+}
+
 /** Total streets the source hub map lists for a hub. */
 export function hubMapStreetCount(hubId) {
   return (HUB_MAP_STREETS[String(hubId)] || []).length;

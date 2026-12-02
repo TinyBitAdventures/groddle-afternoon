@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAchievementState, applyAchievementProgress, getAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=ae427c3a';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { applyStreetVisit, availableHubStreets, hubMapStreetCount, topUpCompletists } from '../public/js/exploration.js?v=8f19e25d';
+import { applyStreetVisit, availableHubStreets, hubMapStreetCount, topUpCompletists } from '../public/js/exploration.js?v=b3b9cf33';
 import { ACHIEVEMENT_CONDITION_OVERRIDES, applyAchievementOverrides, withAchievementOverrides } from '../tools/achievement-overrides.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

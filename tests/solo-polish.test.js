@@ -20,13 +20,13 @@ import { resolveTokens } from './css-tokens.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=9222477a';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=3d67667d';
-import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=51c1f6f3';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=5c39fcfe';
+import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=9696e1d5';
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
 import { qurazyFeature, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=d06c69ef';
 import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=0a045cfa';
 import { QURAZY_PLACEMENT_GROUP } from '../public/js/features/qurazy-feature.js?v=d06c69ef';
-import { hubMapArtNote, hubMapSubtitle, questLogSummary } from '../public/js/panel-copy.js?v=f854d1dd';
+import { hubMapArtNote, hubMapSubtitle, questLogSummary } from '../public/js/panel-copy.js?v=79fd28bc';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -162,7 +162,7 @@ describe('Map subtitle', () => {
     assert.equal(hubMapArtNote(view), 'geometry only');
     assert.equal(hubMapArtNote({ ...view, bgLocal: true }), 'painted bg');
     const game = read('public/game.js');
-    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE \}\);\n\s+sub\.dataset\.mapArt = hubMapArtNote\(view\);/);
+    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE, offMap: offMap\.length \}\);\n\s+sub\.dataset\.mapArt = hubMapArtNote\(view\);/);
     assert.doesNotMatch(game, /'geometry only'/);
     assert.match(game, /from '\.\/js\/panel-copy\.js\?v=[0-9a-f]{8}';/);
   });

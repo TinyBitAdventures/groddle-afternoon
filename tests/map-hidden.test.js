@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hiddenReason, readHiddenSources, STRAYS, TOWERS } from '../tools/build-map-hidden.mjs';
 import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS, renderHubMapSvg } from '../public/js/map-graph.js?v=803cc6cd';
-import { hubMapSubtitle } from '../public/js/panel-copy.js?v=f854d1dd';
+import { hubMapSubtitle } from '../public/js/panel-copy.js?v=79fd28bc';
 import { doorRooms } from '../public/js/map-routes.js?v=4fcd193b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

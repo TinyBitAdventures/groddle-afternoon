@@ -111,8 +111,8 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=5847e223';
-import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=4726ccbb';
+} from '../home-machines.js?v=5841f4eb';
+import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=8f246aa1';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=7c71b77b';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=de5953f9';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -127,8 +127,8 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { createSheetLoader } from '../sprite-sheets.js?v=8e55dda7';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=4f17f5da';
-import { payAltarBonus } from './machine-rooms-feature.js?v=e96b70d5';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=bd41d995';
+import { payAltarBonus } from './machine-rooms-feature.js?v=34be2b4a';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';

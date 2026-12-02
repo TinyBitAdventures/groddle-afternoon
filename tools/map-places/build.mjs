@@ -11,9 +11,15 @@
  *  - Community Machine Room: a street door into one of the machine rooms (js/exploration.js MACHINE_ROOMS);
  *  - a rare resource (peat, ice nubbins, fireflies, jellisac growths, barnacles, fox brushing): the
  *    region's streets that have it, when it has it on RARE_MAX streets or fewer (its only or rare source).
+ *  - Behind a door (Austin 2026-12-01): a street the region's Completist counts (js/exploration.js
+ *    availableHubStreets) that its map doesn't draw, reached through a door (Grimssea Hollow, from a
+ *    door on Grimssea Bottom): the row says where the door is (and the key a locked one needs), and
+ *    `door` / `via` / `viaHub` name the door's street and the nearest street drawn on a map on the way
+ *    (the door's street itself, or the one a chain of doors starts from: Gregarious Towers Basement,
+ *    through Gregarious Towers, from Gregarious Grange).
  *
- * Only streets drawn on their region's map are listed (a row finds and focuses its street there), one
- * row per street with everything it is listed for; regions with none get no list.
+ * Only streets drawn on their region's map are listed for the kinds above (a row finds and focuses its
+ * street there), one row per street with everything it is listed for; regions with none get no list.
  *
  *   node tools/map-places/build.mjs          write public/assets/content/map-places.json
  *   node tools/map-places/build.mjs --check  exit 1 if it is stale (tests/map-places-842.test.js)
@@ -36,7 +42,55 @@ export const RESOURCE_LISTS = Object.freeze([
   ['Mortar Barnacle', 'mortar-barnacle'],
   ['Fox brushing', 'fox-ranger'],
 ]);
-export const KIND_ORDER = Object.freeze(['Dino travel door', 'Bureaucratic Hall', 'Community Machine Room', ...RESOURCE_LISTS.map(([w]) => w)]);
+export const BEHIND_A_DOOR = 'Behind a door';
+export const KIND_ORDER = Object.freeze(['Dino travel door', 'Bureaucratic Hall', 'Community Machine Room', ...RESOURCE_LISTS.map(([w]) => w), BEHIND_A_DOOR]);
+
+/**
+ * PURE: the streets each hub's map draws (map-graph.js buildHubMapView, not the hidden ones), as G
+ * tsids: the segment's and the street it loads.
+ */
+export function drawnHubStreets(hubFiles, index, buildHubMapView) {
+  const out = {};
+  for (const [hubId, hubData] of Object.entries(hubFiles)) {
+    const view = buildHubMapView(hubData, null, index);
+    out[hubId] = new Set(view.streets.filter((s) => !s.hidden).flatMap((s) => [s.tsid, s.loadedTsid]).filter(Boolean).map(G));
+  }
+  return out;
+}
+
+/**
+ * PURE: how to reach a street no map draws through doors: the door into it (`door`, its street, the
+ * key a locked one needs) and the nearest street drawn on a map on the way (`via`, `viaHub`), the
+ * fewest doors back; null when no door chain starts from a drawn street. `doorsInto` maps a street to
+ * [{ from, key, hidden }]; `drawnHubOf(tsid)` is the hub whose map draws a street, or ''.
+ * Prefers a shown door, then an unlocked one, then one on the same region's map.
+ */
+export function doorWayIn(tsid, hubId, doorsInto, drawnHubOf) {
+  const rank = (d) => (d.hidden ? 4 : 0) + (d.key ? 2 : 0) + (drawnHubOf(d.from) === String(hubId) ? 0 : 1);
+  const first = [...(doorsInto.get(tsid) || [])].sort((a, b) => rank(a) - rank(b));
+  for (const door of first) {
+    const seen = new Set([tsid]);
+    let level = [door.from];
+    while (level.length) {
+      const next = [];
+      for (const at of level) {
+        if (seen.has(at)) continue;
+        seen.add(at);
+        const hub = drawnHubOf(at);
+        if (hub) return { door: door.from, key: door.key || 0, via: at, viaHub: hub };
+        for (const d of [...(doorsInto.get(at) || [])].sort((a, b) => rank(a) - rank(b))) next.push(d.from);
+      }
+      level = next;
+    }
+  }
+  return null;
+}
+
+/** The row's words for a door: "door on Grimssea Bottom", "door on Corridor Four, needs the Orange-Blue Square Key". */
+export function doorWords(doorName, keyLabel = '', viaName = '') {
+  const from = viaName && viaName !== doorName ? `, from ${viaName}` : '';
+  return `door on ${doorName}${from}${keyLabel ? `, needs the ${keyLabel}` : ''}`;
+}
 
 const G = (t) => String(t || '').replace(/^L/, 'G');
 
@@ -65,7 +119,8 @@ export async function buildMapPlaces() {
     (rows.get(t) || rows.set(t, { tsid: t, ...at, what: new Set() }).get(t)).what.add(what);
   };
 
-  // The doors, from each street's own file.
+  // The doors, from each street's own file (and every door into a street, for Behind a door).
+  const doorsInto = new Map();
   for (const [tsid, row] of Object.entries(index)) {
     let street = null;
     try { street = JSON.parse(readFileSync(join(PUB, row.file), 'utf8')); } catch { continue; }
@@ -73,6 +128,7 @@ export async function buildMapPlaces() {
       if (doorLook(door.sprite) === 'dino') add(tsid, 'Dino travel door');
       const to = G(door.connect?.street || door.connect?.tsid);
       if (MACHINE_ROOMS.has(to)) add(tsid, 'Community Machine Room');
+      if (to && to !== tsid) (doorsInto.get(to) || doorsInto.set(to, []).get(to)).push({ from: tsid, key: Number(door.key_id) || 0, hidden: Boolean(door.hidden) });
     }
   }
   for (const tsid of Object.keys(HALL_STREETS)) add(tsid, 'Bureaucratic Hall');
@@ -94,6 +150,37 @@ export async function buildMapPlaces() {
   const hubs = {};
   const order = (w) => KIND_ORDER.indexOf(w);
   for (const r of rows.values()) (hubs[r.hubId] ||= []).push({ tsid: r.tsid, street: r.street, what: [...r.what].sort((a, b) => order(a) - order(b)) });
+
+  // Behind a door: the streets each region's Completist counts that its map doesn't draw.
+  const { availableHubStreets } = await import(join(PUB, 'js/exploration.js'));
+  const { buildHubMapView } = await import(join(PUB, 'js/map-graph.js'));
+  const { DOOR_KEYS } = await import(join(PUB, 'js/doors.js'));
+  const { HUB_MAP_STREETS } = await import(join(PUB, 'js/hub-maps-data.js'));
+  const mapIndex = JSON.parse(readFileSync(join(PUB, 'assets/maps/index.json'), 'utf8')).hubs || {};
+  const hubFiles = {};
+  for (const [hubId, h] of Object.entries(mapIndex)) {
+    try { hubFiles[hubId] = JSON.parse(readFileSync(join(PUB, h.file || `assets/maps/hubs/hub-${hubId}.json`), 'utf8')); } catch { /* no map */ }
+  }
+  const drawn = drawnHubStreets(hubFiles, index, buildHubMapView);
+  const drawnHubOf = (tsid) => Object.keys(drawn).find((h) => drawn[h].has(G(tsid))) || '';
+  const nameOf = (tsid) => index[tsid]?.label || tsid;
+  for (const hubId of Object.keys(HUB_MAP_STREETS)) {
+    if (!drawn[hubId]) continue;
+    for (const tsid of availableHubStreets(hubId, index)) {
+      if (drawn[hubId].has(G(tsid))) continue;
+      const way = doorWayIn(tsid, hubId, doorsInto, drawnHubOf);
+      if (!way) continue;
+      (hubs[hubId] ||= []).push({
+        tsid,
+        street: nameOf(tsid),
+        what: [BEHIND_A_DOOR],
+        door: doorWords(nameOf(way.door), DOOR_KEYS[way.key]?.label || '', nameOf(way.via)),
+        doorTsid: way.door,
+        via: way.via,
+        viaHub: way.viaHub,
+      });
+    }
+  }
   for (const list of Object.values(hubs)) list.sort((a, b) => order(a.what[0]) - order(b.what[0]) || a.street.localeCompare(b.street, 'en', { sensitivity: 'base' }));
   const sorted = Object.fromEntries(Object.entries(hubs).sort(([a], [b]) => Number(a) - Number(b)));
   return {

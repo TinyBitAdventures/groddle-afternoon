@@ -6,6 +6,10 @@
  * assets/content/map-places.json from the encyclopedia's "Streets with…" lists and the features' own
  * lists); a region with none has no list. It folds like the Shortcuts (a line that opens), and a row
  * finds and focuses its street on the map (game.js showMapPlaces). DOM only, no game state.
+ * Behind a door (Austin 2026-12-01): a street the region's Completist counts that the map doesn't
+ * draw, with where its door is ("Grimssea Hollow · door on Grimssea Bottom"); its row carries `door`
+ * (those words), `doorTsid` (the door's street) and `via` / `viaHub` (the street drawn on a map that
+ * leads there), and a press sets the destination to the door's street.
  */
 
 export const MAP_PLACES_URL = 'assets/content/map-places.json';
@@ -48,9 +52,10 @@ export function buildMapPlaces(doc, rows, { open = false, onPick = () => {}, onT
     const name = doc.createElement('b');
     name.textContent = row.street;
     const what = doc.createElement('span');
-    what.textContent = row.what.join(', ');
+    what.textContent = row.door || row.what.join(', ');
     b.append(name, what);
-    b.title = `Show ${row.street} on the map`;
+    if (row.door) b.dataset.mapPlaceDoor = row.doorTsid || '';
+    b.title = row.door ? `Set your destination to ${row.door.replace(/^door on /, '').split(',')[0]}, where ${row.street}'s door is` : `Show ${row.street} on the map`;
     b.addEventListener('click', (e) => {
       e.stopPropagation();
       onPick(row);

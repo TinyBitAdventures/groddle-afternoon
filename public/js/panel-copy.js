@@ -15,10 +15,13 @@
  * not been to, MapStreet.as showDots) and the blue road of a street being built (ticket 66), so a
  * built street not yet walked is not taken for a project.
  */
-export function hubMapSubtitle(view, { touch = false } = {}) {
+export function hubMapSubtitle(view, { touch = false, offMap = 0 } = {}) {
   // The streets the map draws (map-graph.js buildHubMapView `hidden`: not the Start streets or towers).
   const streets = (Array.isArray(view?.streets) ? view.streets : []).filter((s) => !s.hidden);
-  const playable = streets.filter((s) => s.loaded).length;
+  // Austin 2026-12-01: and the ones the region's Completist counts that the map doesn't draw (behind a
+  // door, listed in Places: exploration.js countingStreetsOffMap), so the count agrees with the badge.
+  const more = Math.max(0, Math.floor(Number(offMap) || 0));
+  const playable = streets.filter((s) => s.loaded).length + more;
   // As map-graph.js renderHubMapSvg draws them: only playable streets, never the one you are on.
   const drawn = streets.filter((s) => s.loaded && !s.current);
   const building = drawn.some((s) => s.building);
@@ -26,7 +29,7 @@ export function hubMapSubtitle(view, { touch = false } = {}) {
   const key = ['red star = you'];
   if (unvisited) key.push('dots = not visited yet');
   if (building) key.push('blue = being built');
-  return `${streets.length} streets · ${playable} playable here · ${touch ? 'tap' : 'click'} a street to set a destination or teleport · ${key.join(' · ')}`;
+  return `${streets.length + more} streets · ${playable} playable here · ${touch ? 'tap' : 'click'} a street to set a destination or teleport · ${key.join(' · ')}`;
 }
 
 /** QA only (data-map-art on the subtitle): whether the region has painted art. */

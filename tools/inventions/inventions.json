@@ -1389,8 +1389,8 @@
      "file": "tools/map-places/build.mjs"
     }
    ],
-   "why": "Glitch's region maps had no list of places; #842 asked for each region's special places. The rows (Dino travel doors, Bureaucratic Halls, Community Machine Rooms, a region's rare sources of peat, ice nubbins, fireflies, jellisac growths, barnacles and fox brushing) are built from the encyclopedia's Streets with lists and the features' own lists; a row finds its street on the map.",
-   "ruling": "Austin 2026-11-30 (#842)",
+   "why": "Glitch's region maps had no list of places; #842 asked for each region's special places. The rows (Dino travel doors, Bureaucratic Halls, Community Machine Rooms, a region's rare sources of peat, ice nubbins, fireflies, jellisac growths, barnacles and fox brushing) are built from the encyclopedia's Streets with lists and the features' own lists; a row finds its street on the map. Behind a door: a street the region's Completist counts that the map doesn't draw is listed with where its door is (Grimssea Hollow, door on Grimssea Bottom; a locked one names its key), a press sets the destination to the door's street, and the map's street count adds them so it agrees with the badge.",
+   "ruling": "Austin 2026-11-30 (#842); Austin 2026-12-01: list the door-only streets the Completist counts, with where the door is, and make the street count agree with the Completist",
    "noCompare": "a list of words, no picture",
    "rows": []
   },

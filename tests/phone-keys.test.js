@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minimapOffOnDevice } from '../public/js/features/street-minimap-feature.js?v=e05568ed';
-import { hubMapSubtitle } from '../public/js/panel-copy.js?v=f854d1dd';
+import { hubMapSubtitle } from '../public/js/panel-copy.js?v=79fd28bc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -60,7 +60,7 @@ describe('PHONEKEYS: the Map on a phone', () => {
     const view = { streets: [{ loaded: true }, { loaded: false }] };
     assert.equal(hubMapSubtitle(view, { touch: true }), '2 streets · 1 playable here · tap a street to set a destination or teleport · red star = you');
     assert.match(hubMapSubtitle(view), / click a street /);
-    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE \}\);/);
+    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE, offMap: offMap\.length \}\);/);
   });
   it('a sheet title shares its row with the close button', () => {
     assert.match(rules, /:root\.touch-phone\[data-ui="modern"\] #game-root :is\(\.ui-sheet-head, #achieve-panel \.side-head, #skills-panel \.side-head, #buffs-panel \.side-head\) > h2 \{ flex: 1 1 0; \}/);
