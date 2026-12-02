@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildHubMapView } from '../public/js/map-graph.js?v=bf926107';
 import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, shrineStreetsFor } from '../public/js/street-ecology.js?v=fcb2cbd3';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=f7d2dd8d';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=caf09b26';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

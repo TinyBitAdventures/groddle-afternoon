@@ -114,8 +114,8 @@ import {
   quarterSignpost,
   quarterStreet,
 } from '../public/js/quarter.js?v=a0819652';
-import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=4439a1d5';
-import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=95dff921';
+import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=02d7f43e';
+import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=2a27405b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

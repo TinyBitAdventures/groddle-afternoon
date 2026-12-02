@@ -54,13 +54,14 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=b29407df';
-import { cultivationDef } from '../public/js/home-cultivation.js?v=1682d437';
-import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=f7d2dd8d';
+import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=b3889473';
+import { cultivationDef } from '../public/js/home-cultivation.js?v=bd58d8d7';
+import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=caf09b26';
 import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=3c207c57';
 import { routeGraph } from '../public/js/street-graph.js?v=d9b504f9';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
+import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=2bb4c7db';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CATALOG = join(root, 'public/assets/content/street-jobs.json');
@@ -138,6 +139,8 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
   for (const [id, job] of Object.entries(halls.jobs || {})) {
     if (job.kind === 'hall' && !job.blockers?.length) keep.push([id, job, halls.classes || {}, job.connecting]);
   }
+  // A built hall's upgrades (js/group-hall-upgrades.js, ours: kind 'hallup'), offered on the hall's own street.
+  for (const [id, job] of Object.entries(hallUpgradeJobs())) keep.push([id, job, halls.classes || {}, job.connecting]);
   keep.sort(([a], [b]) => (Number(a) - Number(b)) || a.localeCompare(b));
   for (const [id, job, defs, offeredAt] of keep) {
     const divisor = jobDivisor(job);
@@ -160,6 +163,12 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
     // Built in every new world (tools/street-jobs-built-from-start.json; projects.go load marks it done).
     if (job.builtFromStart) row.built = true;
     if (job.kind === 'upgrade') row.options = (catalog.upgrades?.[job.street]?.options || []).map((o) => String(o.id));
+    if (job.kind === 'hallup') {
+      // projects.go gate: the hall owned and the upgrade before it built; upgradeOn names the level by option.
+      row.hall = job.hall;
+      if (job.after) row.after = job.after;
+      row.options = [job.upgrade];
+    }
     if (job.kind === 'hall') {
       // quest.js claimJob 1297-1338: the claim's currants (the remake's amount, as every other requirement), and
       // the minutes the claimed phase has (duration, onJobTimeout 1356-1380).

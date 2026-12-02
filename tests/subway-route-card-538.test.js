@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gpsText, legStep, planRoute, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=ddb0a365';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=f7d2dd8d';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=caf09b26';
 import { CAR_TSID, STATIONS, SUBWAY_LINE, findStation, stationByTsid } from '../public/js/subway.js?v=3072975b';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=aba16a60';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a7787c90';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 

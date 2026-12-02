@@ -118,7 +118,7 @@ import {
   phaseBaseCost,
   percentCompleteText,
   jobRewardsText,
-} from '../street-jobs.js?v=f7d2dd8d';
+} from '../street-jobs.js?v=caf09b26';
 import { gateTerms } from '../subway.js?v=3072975b';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=7773627d';
@@ -151,22 +151,23 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=ff00582a';
+} from '../street-jobs-mp.js?v=751a55f1';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
 import { normalizeGroups } from '../groups.js?v=b95a243e';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=f236b907';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
-import { hallStreetOf } from '../group-hall-street.js?v=4439a1d5';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=4873e155';
+import { hallLevel } from '../group-hall-upgrades.js?v=2bb4c7db';
+import { hallStreetOf } from '../group-hall-street.js?v=02d7f43e';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=e2efb265';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=3f13f155';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=ddb0a365';
 import { TELEPORTERS } from '../hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d13046ef';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=f6f7a144';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=988cd609';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=90d37120';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=b679063b';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=c1cf482c';
@@ -566,6 +567,12 @@ function boardHeadline(engine) {
  * (sign_stake) stays only where no spirit stands in the archive (the Baqala and Ajaya Bliss streets
  * and others: their location XML lists no street_spirit).
  */
+/** A hall upgrade's completion line (ours). */
+const HALL_UPGRADE_DONE = Object.freeze({
+  garden: "Your Group Hall has a Community Garden now. Every member can tend its beds.",
+  mining: "Your Group Hall has a Mining Area now. Every member can mine its rocks.",
+});
+
 export const SPIRIT_PROJECT_VERB = Object.freeze({ id: 'talk_to', label: 'talk to', tooltip: "See what's up with this spirit" });
 /** The bubble's tip above its giver's top: clear of the Enter hint (12 px up, 22 px tall) with 4 px to spare. */
 const INDICATOR_LIFT = 38;
@@ -759,7 +766,7 @@ function spawnBoard(engine, point) {
   const target = engine.register({
     classId: BOARD_CLASS,
     featureId: STREET_JOBS_FEATURE_ID,
-    label: job?.kind === 'upgrade' ? 'Street Upgrade Project' : job?.kind === 'hall' ? 'Group Hall Project' : 'Street Project',
+    label: job?.kind === 'upgrade' ? 'Street Upgrade Project' : job?.kind === 'hall' || job?.kind === 'hallup' ? 'Group Hall Project' : 'Street Project',
     subtitle: job ? job.title : 'Projects for this street',
     sprite: spr,
   });
@@ -1283,6 +1290,17 @@ function finishJob(engine, jobId, out, solo) {
     share: (p) => (shared(jobId) ? sharedShare(p) : 100),
   });
   if (job.kind === 'hall') return finishHall(engine, jobId, job, contributions, solo);
+  // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is planned
+  // again where its members stand (features/group-hall-street-feature.js, on the level's change).
+  if (job.kind === 'hallup') {
+    return {
+      title: job.title,
+      steps: [
+        { text: `Hooray! The project ${job.title} has been completed! Your contributions: ${contributions}`, response: 'Continue' },
+        { text: HALL_UPGRADE_DONE[job.upgrade] || 'Your Group Hall has grown.', response: 'OK' },
+      ],
+    };
+  }
   teleportationFeature.grantScript(engine, arrivalFor(job));
   if (job.kind === 'street') {
     // G1109 (Austin 2026-11-21): "You did {job_participation}% of the work" is the share of the whole
@@ -3934,6 +3952,11 @@ export const streetJobsFeature = {
   groupHallOwner(jobId) {
     const hall = state.jobs?.[String(jobId || '')]?.hall;
     return hall?.owned && hall.group ? { owned: true, group: { id: hall.group.id, name: hall.group.name } } : null;
+  },
+
+  /** How far the group has built hall `jobId` up (js/group-hall-upgrades.js hallLevel): 0, 1 or 2. */
+  groupHallLevel(jobId) {
+    return hallLevel(String(jobId || ''), (id) => Boolean(state.jobs?.[id]?.doneAt));
   },
 
   /** G1312: where the lot of hall `jobId` stands on this street ({ x, y } world px, in front of its sign), or null. */

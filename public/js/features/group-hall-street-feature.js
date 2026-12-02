@@ -23,16 +23,18 @@
  * - Only a hall in OPEN_HALL_STREETS (js/group-hall-lot.js) lets anyone in, its room too (Austin
  *   2026-12-02: a hall not ready stays shut).
  *
- * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745;
+ * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745
+ * (&hallleveldemo=1 the Community Garden built, =2 the Mining Area too);
  * the room: &streetdemo=GHALLROOM00692 (&machineroomdemo=fuelmaker&machineroomautoplay=1 runs a job).
  * Canvas data: groupHall (the job id on a hall street or in its room, else ''), groupHallRoom (the job
  * id in a hall's room, else ''), groupHallLast (entered:<job> | room:<job> | refused:<why> | out:<job> |
- * lot:<job>).
+ * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=4439a1d5';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=95dff921';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=02d7f43e';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=2a27405b';
 import { hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
+import { hallUpgradeCounts } from '../group-hall-upgrades.js?v=2bb4c7db';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -43,6 +45,7 @@ let last = '';
 let toLot = null; // { job, until }: stand at the lot once it is placed (after leaving the hall)
 let bound = null; // the realtime client the handlers are on
 let retry = false; // one join refused before the groups list came: join again when it does
+let planned = null; // { tsid, level }: the hall street as planned, by how far its group had built it up
 
 const mp = (engine) => engine?.mode === 'multiplayer';
 
@@ -51,6 +54,31 @@ export const hallPlaceJob = (tsid) => hallStreetJob(tsid) || hallRoomJob(tsid);
 
 function client(engine) {
   return mp(engine) ? engine.query?.('realtimeClient') || null : null;
+}
+
+/**
+ * How far the group has built hall `job` up (features/street-jobs-feature.js groupHallLevel); QA:
+ * &hallleveldemo=0|1|2 shows a level (a solo preview of the street).
+ */
+export function hallLevelOf(engine, job) {
+  const demo = engine?.param?.('hallleveldemo');
+  if (demo != null && demo !== '') return Math.max(0, Math.min(2, Math.floor(Number(demo)) || 0));
+  return Number(engine?.query?.('groupHallLevel', job)) || 0;
+}
+
+/**
+ * Built up while you stand on the hall street (the project finished, by you or another member): the
+ * street is planned again where you stand once nothing is open (as a street upgrade reloads its
+ * street, locations/inc_upgrades.js upgrades_move_players).
+ */
+function replanIfBuiltUp(engine) {
+  if (!planned || planned.tsid !== engine.streetTsid || !engine.player) return;
+  const job = hallStreetJob(engine.streetTsid);
+  if (!job || hallLevelOf(engine, job) === planned.level) return;
+  if (engine.busy?.() || globalThis.document?.querySelector?.('#award-screen:not([hidden])')) return;
+  planned = null;
+  last = `built:${job}`;
+  engine.enter?.(engine.streetTsid, { spawnX: engine.player.x, spawnY: engine.player.y, useTransition: false, quiet: true });
 }
 
 /** The game's view of whether you may go into hall `job` (js/group-hall-street.js hallEntry). */
@@ -68,6 +96,8 @@ export function hallEntryFor(engine, job) {
 function publish(engine) {
   engine.setData?.('groupHall', hallPlaceJob(engine.streetTsid));
   engine.setData?.('groupHallRoom', hallRoomJob(engine.streetTsid));
+  const street = hallStreetJob(engine.streetTsid);
+  engine.setData?.('groupHallLevel', street ? String(hallLevelOf(engine, street)) : '');
   engine.setData?.('groupHallLast', last);
 }
 
@@ -147,8 +177,16 @@ function bind(engine) {
 export const groupHallStreetFeature = {
   id: GROUP_HALL_STREET_FEATURE_ID,
 
-  ecologyOverride(street) {
-    return hallStreetEcology(street?.tsid) || hallRoomEcology(street?.tsid);
+  /**
+   * Indoors in the room; on the hall street, what the group has built (js/group-hall-upgrades.js,
+   * ours): a Community Garden's bed, then a Mining Area's rocks.
+   */
+  ecologyOverride(street, engine) {
+    const job = hallStreetJob(street?.tsid);
+    if (!job) return hallRoomEcology(street?.tsid);
+    const level = hallLevelOf(engine, job);
+    planned = { tsid: street.tsid, level };
+    return hallStreetEcology(street.tsid, hallUpgradeCounts(level));
   },
 
   /** The hall's name from its group (the server's row); "A Group Hall" until it is known. */
@@ -195,6 +233,7 @@ export const groupHallStreetFeature = {
 
   onTick(dtMs, now, engine) {
     if (mp(engine)) bind(engine);
+    replanIfBuiltUp(engine);
     if (!toLot) return;
     if (Date.now() > toLot.until) {
       toLot = null;
@@ -216,6 +255,7 @@ export const groupHallStreetFeature = {
 /** Tests: reset the module's state. */
 export function resetGroupHallStreet() {
   last = '';
+  planned = null;
   toLot = null;
   bound = null;
   retry = false;

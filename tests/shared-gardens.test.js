@@ -11,9 +11,9 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=7cc086c7';
-import { GARDEN_LOCK_MS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=464472e5';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=05d15b82';
-import { FEATURES } from '../public/js/features/index.js?v=d9a877fb';
+import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=5fb4dc46';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=2d4b7b05';
+import { FEATURES } from '../public/js/features/index.js?v=b03ad247';
 import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=b2ce6d34';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
@@ -68,7 +68,10 @@ describe('the server\'s data and growth agree with the game', { skip: skipWithou
     const out = spawnSync(process.execPath, ['tools/build-realtime-gardens.mjs', '--check'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
     assert.equal(out.status, 0, out.stderr || out.stdout);
     const data = JSON.parse(readFileSync(serverPath('data', 'gardens.json'), 'utf8'));
-    assert.deepEqual(Object.keys(data.streets).sort(), [...SHARED_GARDEN_STREETS].sort());
+    // + each built Group Hall's Community Garden (js/group-hall-upgrades.js), shut until its group builds it.
+    assert.deepEqual(Object.keys(data.streets).sort(), [...SHARED_GARDEN_STREETS, ...HALL_GARDEN_STREETS].sort());
+    assert.deepEqual([...data.upgraded].sort(), [...HALL_GARDEN_STREETS].sort());
+    for (const t of HALL_GARDEN_STREETS) delete data.streets[t];
     const plots = Object.values(data.streets).flat().reduce((n, b) => n + b[1] * b[2], 0);
     // Report #252: the three Herb Gardens streets' 20 planter boxes hold 117 plots (their old two planned beds 42).
     // G940: every Garden the other streets' location files name, the snapped ones measured (Community
@@ -523,7 +526,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
     assert.deepEqual(parsePlotId('herb3:1-1'), { bed: 'herb3', key: '1-1' });
     assert.equal(parsePlotId('herb10:1-1'), null);
     assert.equal(parsePlotId('herb1:1-1'), null);
-    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=464472e5');
+    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=5fb4dc46');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb', bed: 'herb2' })), 'herb2');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb' })), 'herb');
     assert.equal(gardenBedKey(createGarden({})), 'default');

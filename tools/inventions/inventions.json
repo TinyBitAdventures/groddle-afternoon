@@ -7036,6 +7036,43 @@
    ]
   },
   {
+   "id": "group-hall-upgrades",
+   "title": "Group Hall upgrades: the owning group builds its hall up with projects on the hall street, a Community Garden (a shared crop bed) and then a Mining Area (four shared rocks)",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "HALL_UPGRADES"
+    },
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "hallUpgradeJobs"
+    },
+    {
+     "file": "public/js/features/group-hall-street-feature.js",
+     "symbol": "ecologyOverride"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "HALL_UPGRADE_DONE"
+    },
+    {
+     "file": "public/js/shared-gardens.js",
+     "symbol": "HALL_GARDEN_STREETS"
+    }
+   ],
+   "why": "quest.js 1866-1870 names job type 4 \"Group Hall expansion!\" and leaves its effect empty; Tiny Speck's 2011-06-01 post says Community Gardens and Machine Rooms are public versions of what Group Halls would hold; Stoot, quoted on the forums: \"mining areas inside group halls are on the drawing board\" (ideas/8178) and \"new kinds of projects for upgrades\" for group-owned locations (general/10599). The projects, their order, their phases (one each of Tiny Speck's group hall job classes: job_group_ph4_01c Plant and Certify, job_group_ph1_02 Lay the Turf, at the halls' divisor 50, no claim currants or clock), the one crop bed, the four rocks (two Metal, a Dullite, a Beryl) and the completion words are ours.",
+   "rows": [
+    "G1312",
+    "G331"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-02: \"Let's build it\" (hall upgrades as group projects, a Community Garden first, then a mining area)"
+   ]
+  },
+  {
    "id": "save-takeover-reloads-stored-save",
    "title": "Keep this window's game reloads the stored save when the site added what the copy missed",
    "kind": "behaviour",

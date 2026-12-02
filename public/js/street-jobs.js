@@ -500,6 +500,8 @@ export function jobStatus(state, catalog, jobId, now = Date.now(), opts = {}) {
   const row = state.jobs[jobId];
   if (!job) return { status: 'built', phase: 0 };
   if (row?.doneAt) return { status: 'done', phase: job.phases.length - 1 };
+  // A hall's upgrade waits for the one before it (js/group-hall-upgrades.js, ours): not offered until then.
+  if (job.kind === 'hallup' && job.after && !state.jobs[job.after]?.doneAt) return { status: 'built', phase: 0 };
   if (isJobBuilt(state, catalog, jobId, { ...opts, mine: !opts.sharedWorld })) return { status: 'built', phase: 0 };
   const phase = row?.phase || 0;
   if (row?.readyAt && row.readyAt > now) return { status: 'delayed', phase, until: row.readyAt };

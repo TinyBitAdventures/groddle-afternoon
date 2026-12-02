@@ -76,7 +76,7 @@
 
 import { HOME_LIMITS } from './homes-catalog.js?v=ecb4b58a';
 import { HOUSE_RADIO_CLASS } from './house-radio.js?v=d30ab1ee';
-import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=1682d437';
+import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=bd58d8d7';
 import {
   INTERIOR,
   furnitureDef,
@@ -91,7 +91,7 @@ import {
 } from './home-decor.js?v=a12cf7a0';
 import { cleanUpgradeId } from './furniture-upgrades.js?v=f7725d29';
 import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=6af6e8f8';
-import { MACHINE_LABELS } from './machine-rooms.js?v=d8842a0d';
+import { MACHINE_LABELS } from './machine-rooms.js?v=43babba2';
 import { stackMaxOf } from './pack-slots.js?v=eece6ee3';
 
 export const HOUSE_FILE_FORMAT = 'groddle-house';

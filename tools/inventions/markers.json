@@ -536,6 +536,7 @@
     "ours: up (what the source gave, and the welcome note; ours: once a real day), mute": "self-sufficient-greeters"
   },
   "public/js/features/group-hall-street-feature.js": {
+    "ours: * ours): a Community Garden's bed, then a Mining Area's": "group-hall-upgrades",
     "ours: Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same": "group-hall-machine-room"
   },
   "public/js/features/groups-feature.js": {
@@ -805,6 +806,8 @@
     "ours: * #833 follow-up (ours, inventions project-ask-make): an item ask's": "project-ask-make",
     "ours: * Ours (Austin 2026-11-19, after #520): online, a": "street-spirit-rest-countdown",
     "ours: // #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
+    "ours: // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is": "group-hall-upgrades",
+    "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",
     "ours: the sign, in the world's nameplate lettering (ours:": "group-hall-owned",
@@ -933,6 +936,11 @@
     "ours: solo: 'Group Halls are in the online game.', // ours": "group-hall-street-layout",
     "ours: unnamed: 'A Group Hall', // ours": "group-hall-street-layout",
     "ours: your groups. Try again in a moment.', // ours": "group-hall-street-layout"
+  },
+  "public/js/group-hall-upgrades.js": {
+    "invented: (reference for the shape; all of this is ours: inventions": "group-hall-upgrades",
+    "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",
+    "ours: said (reference for the shape; all of this is ours: inventions": "group-hall-upgrades"
   },
   "public/js/groups.js": {
     "remake-own: (features/groups-feature.js channel_joined), the remake's own": "remake-copy",
@@ -1619,6 +1627,7 @@
     "stand-in: Who can be given candy (solo stand-ins for the source's other players).": "solo-stand-ins"
   },
   "public/js/shared-gardens.js": {
+    "ours: Community Garden (js/group-hall-upgrades.js, ours) is shared": "group-hall-upgrades",
     "remake-own: 'GLI2V0UN7RD1T2J', // Hechey Track (the remake's own beds, kept: Austin": "starter-street-extras"
   },
   "public/js/shared-patches.js": {
@@ -1752,6 +1761,7 @@
   "public/js/street-jobs-mp.js": {
     "ours: 'Its street will open in a later update.', // ours": "group-hall-owned",
     "ours: 'Opens once a group claims this project.', // ours": "remake-copy",
+    "ours: (js/group-hall-upgrades.js, kind 'hallup', ours).": "group-hall-upgrades",
     "ours: // #502: no answer before the wait ran out (ours).": "project-refusal-words",
     "ours: G1301: the finish dialog's page about the hall (ours).": "group-hall-owned",
     "ours: Its street will open in a later update.`, // ours": "group-hall-owned",
@@ -1767,6 +1777,9 @@
   },
   "public/js/street-jobs-solo.js": {
     "glitch-had-none: * exactly as it is). Glitch had no solo form: every project was sized for a whole": "ours-street-jobs"
+  },
+  "public/js/street-jobs.js": {
+    "ours: the one before it (js/group-hall-upgrades.js, ours): not offered until": "group-hall-upgrades"
   },
   "public/js/street-model.js": {
     "stand-in: * remake's stand-in placements need a line that both holds items": "ours-street-model",
@@ -2104,11 +2117,20 @@
   "tools/build-realtime-boards.mjs": {
     "remake-own: * the remake's own words, marked as such), pinned online": "remake-copy"
   },
+  "tools/build-realtime-gardens.mjs": {
+    "ours: Community Garden (js/group-hall-upgrades.js, ours): its bed as the hall": "group-hall-upgrades"
+  },
   "tools/build-realtime-halls.mjs": {
     "ours: * where each starts behind the counter (ours,": "ours-tools-build-realtime-halls"
   },
   "tools/build-realtime-mayhem.mjs": {
     "ours: * sum, the 4 s countdown, the round's clock (ours), the two teams": "ours-tools-build-realtime-mayhem"
+  },
+  "tools/build-realtime-objects.mjs": {
+    "ours: builds it up to (js/group-hall-upgrades.js, ours),": "group-hall-upgrades"
+  },
+  "tools/build-realtime-projects.mjs": {
+    "ours: hall's upgrades (js/group-hall-upgrades.js, ours: kind 'hallup'), offered on the hall's own": "group-hall-upgrades"
   },
   "tools/build-realtime-quoins.mjs": {
     "reimagined: * What a mystery quoin turns into (reimagined,": "mystery-quoins"

@@ -26,6 +26,8 @@
  * GardenPayout.php).
  */
 
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=02d7f43e';
+
 /** The public gardens shared online (all ten at once: Austin 2026-11-07). Street tsids as saves key them. */
 export const SHARED_GARDEN_STREETS = Object.freeze([
   'GA95U14319524O9', // Chakra Phool Herb Gardens
@@ -49,9 +51,15 @@ export const LOCK_LINE = 'Another player planted those seeds, give them time to 
 /** include/garden.js 469-472, 601-606: the plot was picked first. */
 export const NOTHING_TO_PICK_LINE = 'Oops. There is nothing there to pick.';
 
+/**
+ * A built Group Hall's street, whose Community Garden (js/group-hall-upgrades.js, ours) is shared by
+ * the members on it once the group has built it (gardens.go keeps its beds shut until then).
+ */
+export const HALL_GARDEN_STREETS = Object.freeze(Object.values(HALL_STREET_JOBS).map((h) => h.tsid));
+
 /** Whether a street's beds are shared online. */
 export function isSharedGardenStreet(tsid) {
-  return SHARED_GARDEN_STREETS.includes(String(tsid || ''));
+  return SHARED_GARDEN_STREETS.includes(String(tsid || '')) || HALL_GARDEN_STREETS.includes(String(tsid || ''));
 }
 
 /**

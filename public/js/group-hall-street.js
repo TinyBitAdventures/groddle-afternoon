@@ -217,11 +217,14 @@ export function hallEntry({ mp = false, online = false, owner = null, myGroups =
   return { ok: true };
 }
 
-/** No ecology row survives for a hall street: nothing grows or lives there yet. */
-export function hallStreetEcology(tsid) {
+/**
+ * No ecology row survives for a hall street: nothing grows or lives there until the group builds it
+ * up (`counts`, js/group-hall-upgrades.js hallUpgradeCounts: a garden bed, then rocks).
+ */
+export function hallStreetEcology(tsid, counts = {}) {
   const job = hallStreetJob(tsid);
   if (!job) return null;
-  return { label: HALL_STREET_TEXT.unnamed, sourceTsid: `L${HALL_STREET_JOBS[job].tsid.slice(1)}`, counts: {}, quoins: 0, reconstructed: true };
+  return { label: HALL_STREET_TEXT.unnamed, sourceTsid: `L${HALL_STREET_JOBS[job].tsid.slice(1)}`, counts: { ...counts }, quoins: 0, reconstructed: true };
 }
 
 /* ------------------------------------------------------------------ */

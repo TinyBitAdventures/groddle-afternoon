@@ -31,7 +31,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../public/js/street-jobs-mp.js?v=ff00582a';
+} from '../public/js/street-jobs-mp.js?v=751a55f1';
 import {
   isJobBuilt,
   jobStatus,
@@ -40,7 +40,7 @@ import {
   phaseRequirements,
   roadClosure,
   soloNeed,
-} from '../public/js/street-jobs.js?v=f7d2dd8d';
+} from '../public/js/street-jobs.js?v=caf09b26';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -62,8 +62,11 @@ describe('the server table (tools/build-realtime-projects.mjs)', () => {
     const kinds = Object.values(catalog.jobs).filter((j) => j.kind === 'street' || j.kind === 'upgrade').length;
     // Group halls (G331, tests/g331-halls-mp.test.js) come from catalog.halls.
     const halls = Object.keys(catalog.halls?.jobs || {}).length;
-    assert.equal(Object.keys(t.jobs).length, kinds + halls);
-    assert.ok(Object.values(t.jobs).every((j) => j.kind === 'street' || j.kind === 'upgrade' || j.kind === 'hall'));
+    // + each built hall's two upgrades (js/group-hall-upgrades.js, kind 'hallup': tests/g1312-hall-upgrades.test.js).
+    const hallups = Object.values(t.jobs).filter((j) => j.kind === 'hallup').length;
+    assert.equal(hallups, 4);
+    assert.equal(Object.keys(t.jobs).length, kinds + halls + hallups);
+    assert.ok(Object.values(t.jobs).every((j) => j.kind === 'street' || j.kind === 'upgrade' || j.kind === 'hall' || j.kind === 'hallup'));
     const job = t.jobs[JOB];
     assert.deepEqual(job.offer, ['GLI57DI72HI153U']);
     assert.equal(job.street, catalog.jobs[JOB].street);
@@ -285,7 +288,7 @@ describe('the site ledger counts project records (src/LedgerMath.php)', () => {
 
 describe('ticket 190: the final card of a shared project names your share', () => {
   it('contributedKey is the key markContributed records', async () => {
-    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=ff00582a');
+    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=751a55f1');
     const state = { phasesContributed: [] };
     markContributed(state, 'job-g-123', 'job_street_baq_12');
     assert.deepEqual(state.phasesContributed, [contributedKey('job-g-123', 'job_street_baq_12')]);

@@ -116,7 +116,9 @@ import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=f7d2dd8d';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=caf09b26';
+import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=02d7f43e';
+import { HALL_UPGRADES, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=2bb4c7db';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=91ce15c5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -394,7 +396,26 @@ export function ruleTables(trantTables) {
  */
 export function streetEcology(tsid) {
   const space = partySpaceForStreet(tsid);
-  return space ? partyEcologyEntry(space.id) : ecologyForStreet(tsid);
+  if (space) return partyEcologyEntry(space.id);
+  // A built Group Hall's street before its group builds it up (js/group-hall-upgrades.js): nothing.
+  if (hallStreetJob(tsid)) return hallStreetEcology(tsid, hallUpgradeCounts(0));
+  return ecologyForStreet(tsid);
+}
+
+/**
+ * A built Group Hall's street at each level its group builds it up to (js/group-hall-upgrades.js, ours),
+ * by the option the server names the level by (projects.go upgradeOn: "garden", "mining"), where it
+ * differs from the street's own: the Mining Area's rocks.
+ */
+export function hallUpgradeLayouts(data) {
+  if (!hallStreetJob(data.tsid)) return {};
+  const base = JSON.stringify(layoutRow(streetObjectLayout(data, { ecology: streetEcology(data.tsid) })));
+  const out = {};
+  for (const u of HALL_UPGRADES) {
+    const row = layoutRow(streetObjectLayout(data, { ecology: hallStreetEcology(data.tsid, hallUpgradeCounts(u.level)) }));
+    if (JSON.stringify(row) !== base) out[u.key] = row;
+  }
+  return out;
 }
 
 /**
@@ -437,7 +458,7 @@ async function main() {
     data = plannedStreet(data);
     const starter = data.tsid === STREET_INDEX.default;
     const layout = streetObjectLayout(data, { starter, ecology: streetEcology(data.tsid) });
-    const upgrades = upgradeLayouts(data, jobs.upgrades?.[data.tsid]?.options, { starter });
+    const upgrades = { ...upgradeLayouts(data, jobs.upgrades?.[data.tsid]?.options, { starter }), ...hallUpgradeLayouts(data) };
     if (!LAYOUT_KEYS.some((key) => layout[key].length) && !Object.keys(upgrades).length) continue;
     for (const key of LAYOUT_KEYS) totals[key] += layout[key].length;
     const row = layoutRow(layout);

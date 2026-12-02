@@ -11,8 +11,9 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=f7d2dd8d';
+import { phaseBaseCost } from './street-jobs.js?v=caf09b26';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=2bb4c7db';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;
@@ -74,7 +75,7 @@ export function isSharedJob(catalog, jobId) {
   const job = catalog?.jobs?.[jobId];
   const kind = job?.kind;
   // HOMES3: a home restoration is shared once it has the realtime server's id (projects.go kind "restore").
-  return kind === 'street' || kind === 'upgrade' || kind === 'hall' || (kind === 'restore' && typeof job.wire === 'string' && job.wire !== '');
+  return kind === 'street' || kind === 'upgrade' || kind === 'hall' || kind === 'hallup' || (kind === 'restore' && typeof job.wire === 'string' && job.wire !== '');
 }
 
 /*
@@ -181,12 +182,16 @@ export function hoursText(minutes) {
   return `${m} minute${m === 1 ? '' : 's'}`;
 }
 
-/** The catalog's group halls onto its board (multiplayer only; idempotent). */
+/**
+ * The catalog's group halls onto its board (multiplayer only; idempotent), and each built hall's
+ * upgrade projects onto its own street (js/group-hall-upgrades.js, kind 'hallup', ours).
+ */
 export function mergeHalls(catalog) {
   const halls = catalog?.halls;
   if (!halls?.jobs || catalog._hallsMerged) return false;
   for (const [id, def] of Object.entries(halls.classes || {})) if (!catalog.classes[id]) catalog.classes[id] = def;
-  for (const [id, job] of Object.entries(halls.jobs)) {
+  const upgrades = Object.entries(hallUpgradeJobs()).filter(([, job]) => job.phases.every((p) => catalog.classes[p.classTsid]));
+  for (const [id, job] of [...Object.entries(halls.jobs), ...upgrades]) {
     if (job.blockers?.length) continue;
     catalog.jobs[id] = job;
     for (const tsid of job.connecting || []) {

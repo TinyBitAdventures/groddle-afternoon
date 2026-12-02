@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countWords, pluralize, withArticle } from '../public/js/words.js?v=274023af';
-import { YARD_TEXT } from '../public/js/yard-verbs-mp.js?v=b2255049';
+import { YARD_TEXT } from '../public/js/yard-verbs-mp.js?v=3dc21b17';
 import { pluralize as butlerPluralize } from '../public/js/butler.js?v=d131952b';
 import { ensureMakingItems } from '../public/js/making.js?v=74ca42fe';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
