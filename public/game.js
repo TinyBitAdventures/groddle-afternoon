@@ -1207,6 +1207,7 @@ import { bindCountField, countKeyValue, countStart, countStepMarkup, createCount
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=f0d7cf7e';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
+import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
@@ -1696,6 +1697,9 @@ const keys = new Set();
 // it (blur, a context menu, Cmd, a text field), as the client's KeyBeacon.reset did.
 const heldKeys = installHeldKeyGuard(keys, { onRelease: (why) => setCanvasData('keysReleased', why) });
 let app, world, bgLayer, entityLayer, fxLayer, player, prompt, promptLayer, camTarget, camY, portalSprites;
+/** #898: the hover label on the page, over the HUD (js/world-tip.js); `prompt` stays its model, undrawn. */
+let worldTip = null;
+let worldTipMatrix = null;
 /** Ticket 21: street deco art, released from the image cache once no street draws it (releaseIdleImages). */
 const STREET_ART_URL = /(^|\/)assets\/decos\//;
 let imagesReleased = 0;
@@ -9169,6 +9173,25 @@ function syncPromptLayer() {
   promptLayer.position.copyFrom(world.position);
   promptLayer.scale.copyFrom(world.scale);
   promptLayer.pivot.copyFrom(world.pivot);
+}
+
+/**
+ * #898: after each render, the page's hover label (js/world-tip.js) takes the chip's words, its
+ * anchor (bottom centre) in the stage's global px and its scale, so it stands where the chip would
+ * have drawn this frame, over the HUD. Hidden with the chip, its layer, or while it waits off the notices.
+ */
+function syncWorldTip() {
+  if (!worldTip) return;
+  if (!prompt?.visible || !promptLayer?.visible || !world || !(prompt.alpha > 0) || PROMPT_OFF) {
+    worldTip.hide();
+    return;
+  }
+  worldTipMatrix = promptLayer.getGlobalTransform(worldTipMatrix || new PIXI.Matrix(), false);
+  const anchor = worldTipMatrix.apply({ x: prompt.x, y: prompt.y });
+  worldTip.update(
+    { key: prompt.promptKey, label: prompt.promptLabel, anchor, chipScale: worldTipMatrix.d * (prompt.scale?.y || 1), alpha: prompt.alpha },
+    { screen: app.screen },
+  );
 }
 
 /** Once a tick: the hint's layer sits just above the world and any street overlay ('world-overlay'), under the rest. */
@@ -36767,6 +36790,11 @@ async function main() {
   promptLayer.addChild(prompt);
   promptLayer.onRender = syncPromptLayer;
   app.stage.addChild(promptLayer);
+  // #898: the chip is drawn on the page instead (js/world-tip.js), over the HUD rows, top bar, minimap
+  // and drawer as Glitch drew its tips (TSMainView.as 303); the Pixi chip keeps its place, size and
+  // keep-clear rules, unrendered.
+  prompt.renderable = false;
+  worldTip = createWorldTip({ root: document.getElementById('game-root'), canvas: app.canvas });
 
   // Load mined GSJS catalogs (quests / achievements / skills / buffs)
   // {pc_label} in quest copy: your name online, "friend" solo (js/pc-label.js).
@@ -39343,6 +39371,22 @@ async function main() {
      * in view px; `resolution` turns view px into device px; `rest` is true on an axis whose camera
      * has arrived (its planes then sit on device pixels, js/camera-feel.js).
      */
+    /**
+     * #898 QA: the page's hover label (js/world-tip.js) and the undrawn Pixi chip it copies, both in
+     * page px (null while hidden), with the label's layer and the camera.
+     */
+    worldTip() {
+      const tip = worldTip?.rect() || null;
+      let chip = null;
+      if (prompt?.visible && prompt.alpha > 0 && app?.canvas) {
+        const c = app.canvas.getBoundingClientRect();
+        const b = prompt.getBounds();
+        const sx = c.width / (app.screen?.width || VIEW_W);
+        const sy = c.height / (app.screen?.height || VIEW_H);
+        chip = { left: c.left + b.x * sx, top: c.top + b.y * sy, right: c.left + (b.x + b.width) * sx, bottom: c.top + (b.y + b.height) * sy };
+      }
+      return { shown: worldTip?.el?.dataset.shown || '', tip, chip, z: worldTip ? getComputedStyle(worldTip.el).zIndex : null, camX: camTarget, frame: app?.ticker?.lastTime ?? null };
+    },
     cameraFrame() {
       return {
         frame: app?.ticker?.lastTime ?? null,
@@ -40070,6 +40114,8 @@ async function main() {
   // SKY FILL: after the render (UTILITY runs after LOW), the band over a short scene reads the canvas's
   // top edge, only on the frames stageEdgeSampler names (a new scene, a resize, the camera moved).
   app.ticker.add(() => run('sky fill', sampleStageSkyEdge), null, PIXI.UPDATE_PRIORITY?.UTILITY ?? -50);
+  // #898: the hover label follows the chip after the render, from the same frame's camera (no lag).
+  app.ticker.add(() => run('world tip', syncWorldTip), null, PIXI.UPDATE_PRIORITY?.UTILITY ?? -50);
 
   if (startCardWaits) {
     const t0 = performance.now();

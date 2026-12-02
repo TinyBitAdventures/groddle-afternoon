@@ -49,6 +49,9 @@
   --lh-body: 1.4;
   /* The HUD mock's steps that the scale above lacks (its --fs-xs and --fs-xl match; its 22px and
      28px are --fs-2xl and --fs-3xl there, here 20px and 24px, so those keep the game's values) */
+  /* The world's hover label (js/world-tip.js) is world text: px at the world's scale (--tip-k), not the browser's font size */
+  --fs-world-tip-key: 11px;
+  --fs-world-tip-label: 12px;
   --fs-s: var(--fs-sm);  /* 12px */
   --fs-m: var(--fs-md);  /* 13px */
   --fs-l: 0.9375rem;     /* 15px */
@@ -119,6 +122,7 @@
   --z-hud: 12;      /* nameplate, tracker, feed, buffs, chat dock */
   --z-overlay: 32;  /* world announcements (the Qurazy banner): over the HUD, under every panel */
   --z-overlay: 32;  /* world announcements (the Qurazy banner): over the HUD, under every panel */
+  --z-world-tip: calc(var(--z-overlay) - 1); /* the world's hover label (js/world-tip.js, #898): over the HUD rows, the top bar, the minimap, the drawer and the activity feed, under the world announcements, every panel, window, menu and notice (Glitch drew tips over the HUD: TSMainView.as 303) */
   --z-quest-hud: calc(var(--z-overlay) + 1); /* a quest's progress card (Legalize It): over the HUD, under every panel, menu, form and dialog */
   --z-panel: 35;    /* side panels, Map, modals, the pack */
   --z-hud-pop: calc(var(--z-panel) + 12); /* the top bar while one of its popovers is open: over the Social drawer, the side sheets, Make, the vendor, the Map and the pack (z-panel + 10) */
@@ -697,6 +701,11 @@
   --c-yellow-64b: #939248;
   --c-orange-61: #b0734b;
   --c-mauve-43: #644849;
+  /* the world's hover label (js/world-tip.js, #898): game.js makePromptChip's colours, kept exact */
+  --c-sage-27b: #1f2a22;
+  --c-cream-99d: #fffaf0;
+  --c-cream-98b: #fff8e6;
+  --c-sand-26: #2b2418;
   /* palette:end */
 
   /* Surfaces */
@@ -12520,6 +12529,22 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 .plot-card-bar.is-water i { background: var(--plot-water); }
 .plot-card-bar.is-empty i { visibility: hidden; }
 .plot-card-label { margin-top: var(--sp-1) !important; font: var(--fw-bold) var(--fs-xs)/var(--lh-snug) var(--font-ui); color: var(--text-subtle); }
+/* #898: the world's hover label (js/world-tip.js), the Pixi chip it copies (game.js makePromptChip) laid out at the
+   world's scale: --tip-k CSS px a view px. The same look in Modern and Classic. */
+.world-tip {
+  position: absolute; left: 0; top: 0; z-index: var(--z-world-tip); pointer-events: none; user-select: none;
+  display: flex; align-items: center; gap: calc(var(--tip-k, 1) * 6px); box-sizing: border-box;
+  height: calc(var(--tip-k, 1) * 22px); padding: 0 calc(var(--tip-k, 1) * 6px); border-radius: calc(var(--tip-k, 1) * 8px);
+  background: color-mix(in srgb, var(--c-sage-27b) 74%, transparent); color: var(--c-cream-99d);
+  font-family: var(--font-round); font-weight: 700; line-height: 1; white-space: nowrap;
+}
+.world-tip[hidden], .world-tip > [hidden] { display: none; }
+.world-tip-key {
+  display: flex; align-items: center; box-sizing: border-box; height: calc(var(--tip-k, 1) * 16px);
+  padding: 0 calc(var(--tip-k, 1) * 5px); border-radius: calc(var(--tip-k, 1) * 4px);
+  background: color-mix(in srgb, var(--c-cream-98b) 96%, transparent); color: var(--c-sand-26); font-size: calc(var(--tip-k, 1) * var(--fs-world-tip-key));
+}
+.world-tip-label { font-size: calc(var(--tip-k, 1) * var(--fs-world-tip-label)); }
 /* A thing with no menu shows its name by the pointer on hover, or for a moment on a tap (js/world-name-tip.js, #320). */
 .world-name-tip {
   position: fixed; z-index: calc(var(--z-dialog) + 6); pointer-events: none; transform: translate(14px, 10px);
