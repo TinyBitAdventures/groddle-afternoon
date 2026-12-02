@@ -239,8 +239,9 @@ import {
   radioState,
   setRadioState,
   removeCultivation,
+  removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=21d15c87';
+} from '../home-cultivation.js?v=1682d437';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
@@ -304,6 +305,8 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7cf8ee26';
 import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
+import { payDrop } from './drops-feature.js?v=b3d73ba0';
+import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=edb93c1a';
 import {
@@ -346,7 +349,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=01a92a64';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=8e5548d3';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=aa108379';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=019d77af';
@@ -4044,6 +4047,10 @@ function uncultivate(engine, id) {
   if (gone?.depleted) projectApi.unregister(restoreJobId(gone, st), { dropRow: true });
   if (selected?.kind === 'cultivation' && selected.id === Number(id)) selected = null;
   engine.pushActivity(isBalcony(st) ? BALCONY_CULT_TEXT.removed(result.label) : `You removed the ${result.label} from your yard.`);
+  // A worn-out one gives back its materials (proto onRemoved: pc.runDropTable('cult_remove_*')), into the
+  // pack as any drop is; online the save write carries them to the ledger like other drops (payDrop).
+  const table = removeDropTable(gone);
+  if (table) result.drop = payDrop(engine, rollDropTable(table), { source: 'cultivation_remove' });
   engine.save();
   return result;
 }
@@ -6385,7 +6392,8 @@ function patchGrowing(engine, st, item) {
 /**
  * verbs.remove on a proto: "Please Confirm!" / "Are you really sure you want to remove this
  * <name>?" with Yes and Nevermind (items/proto_crop_garden_large.js 66-79, every proto_*.js),
- * then the removal. Nothing comes back for it, so it is never one click (Live Help 2026-11-12).
+ * then the removal. A live one gives nothing back, so it is never one click (Live Help 2026-11-12);
+ * a worn-out one gives back its materials (uncultivate, removeDropTable).
  */
 function confirmRemove(engine, id = selected?.kind === 'cultivation' ? selected.id : null) {
   if (id == null) return false;

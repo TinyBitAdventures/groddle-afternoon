@@ -45,11 +45,11 @@ import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
 import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=5ad6017f';
 import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=017fbcfc';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=220a6c60';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=885a756b';
 import { STICK_ANIMAL } from './yard-wander.js?v=01a92a64';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=194c54a6';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=21d15c87';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=1682d437';
 import { forceMetabolic } from './metabolics.js?v=48f784bf';
 import { HOME_LIMITS } from './homes-catalog.js?v=ecb4b58a';
 

@@ -42,8 +42,11 @@
  * Remake decisions:
  * - Items are stored relative to the house (`rx`), so a left-hand yard
  *   expansion never moves anything on the street.
- * - Removing a cultivation needed a bottle of Wine of the Dead in the source.
- *   The remake removes it directly from Cultivate mode, with no refund.
+ * - Removing a cultivation needs Wine of the Dead only while a Restore project
+ *   runs (items/proto_*.js remove 32-80). A worn-out one (its proto) gives back
+ *   Glitch's materials on removal: each proto's onRemoved runs its
+ *   cult_remove_* table (items/proto_*.js 132-136, catalog_drop_tables.js
+ *   722-871; CULT_REMOVE_TABLES, removeDropTable). A live one gives nothing.
  * - Worn-out items become their proto in place (`depleted`), which offers
  *   the Restore project (features/street-jobs-feature.js projectApi). The
  *   multiplier is kept as whole 0.05 steps (`lifeSteps`, 0..20) so it never
@@ -774,6 +777,34 @@ export function cultivate(state, pc, protoClass, rx, opts = {}) {
   };
   state.items.push(item);
   return { ok: true, item, cost: choice.cost, label: def.label, count: countCultivations(state) };
+}
+
+/**
+ * Each proto's onRemoved (items/proto_<x>.js 132-136): pc.runDropTable(<table>) when the worn-out
+ * item is removed. The three herb gardens share the crop gardens' tables, as in the source.
+ */
+export const CULT_REMOVE_TABLES = Object.freeze({
+  proto_barnacle_pod: 'cult_remove_barnacle_pod',
+  proto_beryl_rock: 'cult_remove_beryl_rock',
+  proto_crop_garden_large: 'cult_remove_garden_large',
+  proto_crop_garden_medium: 'cult_remove_garden_medium',
+  proto_crop_garden_small: 'cult_remove_garden_small',
+  proto_dirt_pile: 'cult_remove_dirt_pile',
+  proto_dullite_rock: 'cult_remove_dullite_rock',
+  proto_firefly_hive: 'cult_remove_firefly_hive',
+  proto_herb_garden_large: 'cult_remove_garden_large',
+  proto_herb_garden_medium: 'cult_remove_garden_medium',
+  proto_herb_garden_small: 'cult_remove_garden_small',
+  proto_jellisac_mound: 'cult_remove_jellisac_mound',
+  proto_metal_rock: 'cult_remove_metal_rock',
+  proto_patch: 'cult_remove_patch',
+  proto_peat: 'cult_remove_peat_bog',
+  proto_sparkly_rock: 'cult_remove_sparkly_rock',
+});
+
+/** The drop table a removed item pays (a worn-out one only, as only the proto had onRemoved's table); null otherwise. */
+export function removeDropTable(item) {
+  return item?.depleted === true ? CULT_REMOVE_TABLES[item.protoClass] || null : null;
 }
 
 export function removeCultivation(state, id) {
