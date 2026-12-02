@@ -11314,7 +11314,8 @@ function openFeedPicker(target, verb = null, pick = '') {
   const verbId = verb?.picker || verb?.id || 'feed';
   const options = pickChoices(target, verbId);
   if (!options.length) {
-    toast(pickerEmptyLine(verbId, target.label, verb?.emptyMsg), 2800);
+    // #903: a feature's own line first (a full Piggy Feeder: "It's full!").
+    toast(features.query('pickerEmptyLine', target, verbId, engine) ?? pickerEmptyLine(verbId, target.label, verb?.emptyMsg), 2800);
     sayNoEggs(target, verbId);
     return false;
   }

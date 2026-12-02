@@ -1385,14 +1385,21 @@ export function convertHomeStacks(rows, slot, { now = Date.now(), learned = [], 
 }
 
 /** Piggy Feeder deposit: any food, up to its 80 capacity. */
+/** #903: how much more food a Piggy Feeder takes (piggy_feeder.js capacity - food_inside). */
+export function feederRoom(machine) {
+  return Math.max(0, REMOTE_MACHINES.piggy_feeder.capacity - Math.max(0, Number(machine?.inside) || 0));
+}
+
+/** piggy_feeder.js valid_items 125-131: said before the picker when it has no room. */
+export const FEEDER_FULL_LINE = "It's full!";
+
 export function depositFeeder(machine, inv, classTsid, count, learned = []) {
   if (!(learned || []).includes(REMOTE_SKILL)) return { ok: false, msg: 'You need to know Remote Herdkeeping to use this' };
-  const cap = REMOTE_MACHINES.piggy_feeder.capacity;
-  if ((machine.inside || 0) >= cap) return { ok: false, msg: "It's full!" };
+  if (feederRoom(machine) <= 0) return { ok: false, msg: FEEDER_FULL_LINE };
   if (!isFoodItem(classTsid)) return { ok: false, msg: "You don't have any food to deposit!" };
   const want = Math.max(1, Math.floor(Number(count) || 1));
   const have = inv?.[classTsid] || 0;
-  const amt = Math.min(want, have, cap - (machine.inside || 0));
+  const amt = Math.min(want, have, feederRoom(machine));
   if (amt <= 0) return { ok: false, msg: "You don't have any food to deposit!" };
   inv[classTsid] -= amt;
   machine.inside = (machine.inside || 0) + amt;

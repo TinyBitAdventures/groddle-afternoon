@@ -103,6 +103,8 @@ import {
   collectMachine,
   createMachine,
   depositFeeder,
+  FEEDER_FULL_LINE,
+  feederRoom,
   drainPlops,
   clearPlopQueues,
   ensureHusbandryItems,
@@ -996,6 +998,11 @@ function buildPlaced(engine, kind, row) {
     husbandryPlaced: row,
   });
   placed.push({ kind, row, sprite: spr, target });
+}
+
+/** A placed Piggy Feeder's row (its target carries it), or null. */
+function feederRow(target) {
+  return target?.classId === 'piggy_feeder' && target.husbandryPlaced ? target.husbandryPlaced : null;
 }
 
 function refreshPlacedLabels() {
@@ -2344,7 +2351,7 @@ export const animalHusbandryFeature = {
           sort: 53,
           tooltip: `${def.depositTooltip} · ${entity?.row.inside || 0}/${def.capacity}`,
           enabled: knows && foods.length > 0 && (entity?.row.inside || 0) < def.capacity,
-          reason: !knows ? 'You need to know Remote Herdkeeping to use this' : (entity?.row.inside || 0) >= def.capacity ? "It's full!" : "You don't have any food to deposit!",
+          reason: !knows ? 'You need to know Remote Herdkeeping to use this' : (entity?.row.inside || 0) >= def.capacity ? FEEDER_FULL_LINE : "You don't have any food to deposit!",
           picker: 'deposit',
           durationMs: 0,
         });
@@ -2542,6 +2549,28 @@ export const animalHusbandryFeature = {
       return true;
     }
     return null;
+  },
+
+  /**
+   * #903: a Piggy Feeder's Deposit "how many?" goes up to the room it has, not all you hold
+   * (game.js pickMax; same rule as #884's tool wear and #675's fuel). The handler already took only
+   * the room (piggy_feeder.js 188-216 put the rest back); Max now says so.
+   */
+  pickerMax(target, verbId, classTsid, engine) {
+    const row = feederRow(target);
+    if (verbId !== 'deposit' || !row) return null;
+    return Math.min(Math.max(0, engine?.inv?.[classTsid] || 0), feederRoom(row));
+  },
+
+  /** #903: a full feeder offers nothing to choose: "It's full!" comes first (valid_items 125-131). */
+  pickerChoices(target, verbId) {
+    const row = feederRow(target);
+    return verbId === 'deposit' && row && feederRoom(row) <= 0 ? [] : null;
+  },
+
+  pickerEmptyLine(target, verbId) {
+    const row = feederRow(target);
+    return verbId === 'deposit' && row && feederRoom(row) <= 0 ? FEEDER_FULL_LINE : null;
   },
 
   packVerbs(classTsid, engine) {
