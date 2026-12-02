@@ -53,8 +53,8 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=746d1f84';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=cee7181e';
+} from '../public/js/street-ecology.js?v=2c959c73';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=92bc3b7c';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
@@ -308,7 +308,8 @@ describe('a new player reaches every rock, quoin and Ice Nubbin, walked with the
 
   it('every planned quoin is touched standing or with a plain jump from a standing spot', () => {
     const total = results.reduce((n, s) => n + s.items.filter((it) => it.kind === 'quoin').length, 0);
-    if (!FULL && !HUBS.length) assert.ok(total >= 256 + 70, `${total} quoins`);
+    // Austin 2026-12-01: each street has its 2012 file's count, none where it names none (307 here).
+    if (!FULL && !HUBS.length) assert.ok(total >= 300, `${total} quoins`);
     assert.deepEqual(misses('quoin'), []);
   });
 

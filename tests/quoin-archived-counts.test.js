@@ -5,7 +5,8 @@
  * (street-ecology.json archivedQuoins, street-ecology.js plannedQuoinCount), except:
  * - a street the Eleven snaps measured keeps its measured count (the snapped spots topped up to the
  *   file's count, tests/quoin-spots.test.js);
- * - a street whose file names none keeps the eight until Austin decides (taking quoins away);
+ * - a street whose file names none has none (Austin 2026-12-01, "set to 0": 283 streets, the
+ *   Eleven snaps of 126 of them show none either);
  * - the planner's own quoin group keeps its eight slots (quoinSlots), and the quoins past them are
  *   planned right after the core groups' quoins in a plan of their own (moreQuoinsRequest), so no
  *   node, dispenser, piece of furniture or Batterfly moves (data/objects.json is unchanged).
@@ -28,7 +29,7 @@ import {
   quoinSlotCount,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=746d1f84';
+} from '../public/js/street-ecology.js?v=2c959c73';
 import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
 import { placementRequests, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 
@@ -48,6 +49,7 @@ describe('Ruling (b): each street\'s archived quoin count', () => {
   it('a street with planned spots gets its 2012 file\'s count, not the outdoor eight', () => {
     let changed = 0;
     let checked = 0;
+    let none = 0;
     for (const [tsid, row] of Object.entries(ecology.streets)) {
       if (row.interior || row.exact || row.empty || !index.streets[tsid]) continue;
       const pop = populationForStreet(tsid, row);
@@ -59,11 +61,14 @@ describe('Ruling (b): each street\'s archived quoin count', () => {
         assert.equal(pop.quoins, Math.min(60, row.archivedQuoins), tsid);
         if (row.archivedQuoins !== 8) changed += 1;
       } else {
-        // A file naming no quoin: taking them away is Austin's call, so these keep the eight for now.
-        assert.equal(pop.quoins, 8, tsid);
+        // A file naming no quoin: none (Austin 2026-12-01). The planner still plans its eight slots.
+        assert.equal(pop.quoins, 0, tsid);
+        assert.equal(pop.quoinSlots, 8, tsid);
+        none += 1;
       }
     }
     assert.ok(checked > 1000, `${checked} streets`);
+    assert.ok(none >= 280, `${none} streets with none`);
     assert.ok(changed > 400, `${changed} streets' counts changed`);
   });
 
@@ -76,6 +81,37 @@ describe('Ruling (b): each street\'s archived quoin count', () => {
   it('the realtime server data is current when that repo is beside this one', { skip: existsSync(join(root, '../groddle-afternoon-server/quoins.go')) || process.env.GRODDLE_SERVER_DIR ? false : 'no server repo' }, () => {
     const out = spawnSync(process.execPath, [join(root, 'tools/build-realtime-quoins.mjs'), '--check'], { cwd: root, encoding: 'utf8' });
     assert.equal(out.status, 0, out.stderr || out.stdout);
+  });
+});
+
+describe('Austin 2026-12-01: a street whose 2012 file names no quoin has none', () => {
+  it('Gyerean Park (Sura) lays out no quoin solo or shared, and the server shares none there', async () => {
+    const tsid = 'GA53N05IG9S2BLR';
+    assert.equal(ecology.streets[tsid].archivedQuoins, 0);
+    const data = await loadStreetDataFromFs(tsid, join(root, 'public/assets/streets'));
+    const pop = populationForStreet(tsid, ecology.streets[tsid]);
+    assert.equal(pop.quoins, 0);
+    assert.deepEqual(streetQuoinLayout(data), []);
+    // The planner keeps its eight slots (nothing after them moves; a Qurazy quoin with no marker spot
+    // hangs over the last of them, qurazy-feature markerSpot), but none is laid out.
+    const plan = planStreetPlacements(platformsScreen(data), placementRequests(pop), { worldW: streetWidth(data), seed: tsid, reserved: streetReservedSpots(data) });
+    assert.equal(plan.groups.quoins.length, 8);
+    assert.deepEqual(plannedQuoinSpots(pop, plan.groups), []);
+    assert.equal(moreQuoinsRequest(pop), null);
+  });
+
+  it('the server data has no quoins on those streets, so it tells a page they are not shared', { skip: existsSync(join(root, '../groddle-afternoon-server/quoins.go')) || process.env.GRODDLE_SERVER_DIR ? false : 'no server repo' }, async () => {
+    const { serverPath } = await import('../tools/repos.mjs');
+    const shipped = JSON.parse(readFileSync(serverPath('data/quoins.json'), 'utf8')).streets;
+    let none = 0;
+    for (const [tsid, row] of Object.entries(ecology.streets)) {
+      if (row.interior || row.exact || row.empty || row.archivedQuoins !== 0 || QUOIN_SPOTS[tsid] || !index.streets[tsid]) continue;
+      // A Party Space's template is laid out from its party's own row (party-spaces.js partyEcologyEntry).
+      if ((await import('../public/js/party-spaces.js?v=91ce15c5')).isPartyStreet(tsid)) continue;
+      assert.equal(shipped[tsid], undefined, tsid);
+      none += 1;
+    }
+    assert.ok(none >= 280, `${none}`);
   });
 });
 

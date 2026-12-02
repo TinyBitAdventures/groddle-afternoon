@@ -33,8 +33,8 @@ import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/buil
 import { QUOIN_REACH_MOVES, quoinTouches } from '../public/js/quoins.js?v=93f196b0';
 import { rockShapeSheet } from '../public/js/mining.js?v=60c19186';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=318de075';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=746d1f84';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=cee7181e';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=2c959c73';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=92bc3b7c';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
@@ -184,8 +184,9 @@ describe('Nottis and Drifa: every placed rock, quoin and Ice Nubbin is in a play
 
   it('every quoin is touched standing or with a plain jump from a standing spot', () => {
     const total = results.reduce((n, s) => n + s.items.filter((it) => it.kind === 'quoin').length, 0);
-    // #885 ruling (b): each street has its 2012 file's count (213 on these 32 streets), not eight each (256).
-    if (!process.env.GRODDLE_REACH_HUBS) assert.equal(total, 213);
+    // #885: each street has its 2012 file's count (189 on these 32 streets), not eight each (256); none
+    // where the file names none (Austin 2026-12-01).
+    if (!process.env.GRODDLE_REACH_HUBS) assert.equal(total, 189);
     assert.deepEqual(misses('quoin'), []);
   });
 

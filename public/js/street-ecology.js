@@ -936,18 +936,16 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
  * Ruling (b), Austin 2026-12-01 (#885): a street's natural quoins are as many as its 2012 file names
  * (archivedQuoins: its Quoin and Coin objrefs, build-street-ecology.mjs), not the outdoor eight the
  * planner used to give every street. A feature row's own count still wins (party spaces, rebuilt rooms).
- * Two cases keep the eight for now:
- * - a street the Eleven snaps measured (quoin-spots-data.js): its count stays as measured (the snapped
- *   spots topped up to the file's count by streetQuoinPoints), as the ruling says;
- * - a street whose file names no quoin at all (283 streets): taking their quoins away is a call for
- *   Austin, so they keep the planner's eight until he makes it.
- * The daily quoin limit still caps what a player earns.
+ * A street whose file names no quoin at all has none (Austin 2026-12-01, "set to 0": 283 streets;
+ * the Eleven snaps of 126 of them show none either). A street the Eleven snaps measured
+ * (quoin-spots-data.js) keeps its count as measured: the snapped spots topped up to the file's
+ * count by streetQuoinPoints. The daily quoin limit still caps what a player earns.
  */
 function plannedQuoinCount(tsid, entry) {
   if (Number.isFinite(entry?.quoins)) return whole(entry.quoins, 0, 40);
+  if (snapMeasuredRows(tsid)) return 8;
   const archived = Number(entry?.archivedQuoins);
-  if (Number.isFinite(archived) && archived > 0 && !snapMeasuredRows(tsid)) return whole(archived, 0, 60);
-  return 8;
+  return Number.isFinite(archived) ? whole(archived, 0, 60) : 8;
 }
 
 /**

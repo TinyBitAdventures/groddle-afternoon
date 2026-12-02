@@ -23,7 +23,7 @@ import { python311 } from './python311.js';
 import { PHANTOM_SPOTS } from '../public/js/phantom-spots-data.js?v=2e931fdf';
 import { phantomSpotFor } from '../public/js/ghost-quest.js?v=a76793ee';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=746d1f84';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2c959c73';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { plannedCovers } from '../tools/phantom-spots/planned.mjs';
 
