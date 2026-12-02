@@ -225,6 +225,8 @@ const NOT_A_REQUEST = Object.freeze([
   'public/js/online-request.js ANSWER_WAIT_MIN_MS',
   // #676: the socket's own liveness check (a ping's answer), not a request's.
   'public/js/realtime-client.js PROBE_TIMEOUT_MS',
+  // #906: the save write's own limit (an HTTP PUT to the site that never answers is given up and sent again), not a realtime request.
+  'public/js/save-store.js SAVE_WRITE_TIMEOUT_MS',
   // #818 (tripk): a street waits for a slow shrine picture, and a trip's second try waits past its retry: pictures, not a server.
   // #896 (race1202): another player's finished Cubimal figure lingers for its owner's planks before it goes; no request.
   'public/js/features/cubimal-race-feature.js OTHER_END_WAIT_MS',

@@ -29,7 +29,7 @@
 
 import { createMinnAccountCore } from './minn-account-core.js?v=5baee954';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=683e1475';
-import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=f538f8c7';
+import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=6f416e71';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
 
 // The gate's session check lives in js/online-session.js, so the phone companion loads it without this card.
@@ -47,7 +47,41 @@ const PILL_TEXT = {
   // G737: the game's own save card says why (js/save-trouble.js).
   held: 'Not saving',
   outdated: 'Reload to save',
+  // #906: a change has waited a while for a write to land (js/save-store.js SAVE_SLOW_AFTER_MS).
+  slow: 'Not saved yet, still trying',
 };
+
+/**
+ * #906: the card over the game when it has not managed to save for about 30 s
+ * (js/save-store.js SAVE_STUCK_AFTER_MS). It clears itself when a save lands. The recommendation
+ * awaits Austin's OK: false turns the card off (the pack's cloud still says "Not saved yet").
+ */
+export const SAVE_LAG_CARD = true;
+
+/** js/save-store.js SAVE_LAG_EVENT (not imported: the store must not load before the boot data). */
+export const SAVE_LAG_EVENT = 'groddle:save-lag';
+
+export const SAVE_LAG_COPY = Object.freeze({
+  card: "Your game isn't saving right now. Keep this tab open; it'll keep trying.",
+});
+
+/**
+ * #906: what the pack's cloud shows for a save state and how far behind the save is. A save that
+ * keeps trying (pending, saving, offline) reads 'slow' once it is behind (calmer than offline's
+ * red), 'offline' once it is stuck; a stopped save shows its own state.
+ */
+export function pillStateForLag(state, lag, { slow = false } = {}) {
+  if (['pending', 'saving', 'offline'].includes(state)) {
+    if (lag === 'stuck') return 'offline';
+    if (lag === 'slow') return 'slow';
+  }
+  return pillStateFor(state, { slow });
+}
+
+/** #906: the card shows while the save is stuck and still trying (a stopped save has its own card). */
+export function lagCardShown(state, lag, enabled = SAVE_LAG_CARD) {
+  return Boolean(enabled) && lag === 'stuck' && ['pending', 'saving', 'offline'].includes(state);
+}
 
 /**
  * What a stopped save says over the game (js/save-store.js SAVE_STOPPED), so the
@@ -671,13 +705,43 @@ function mountSavePill(player) {
     pill.lastChild.replaceWith(href ? el('a', { class: 'save-pill-state', href }, text) : el('span', { class: 'save-pill-state' }, text));
   };
   const alert = mountSaveAlert();
+  const lagCard = mountSaveLagCard();
+  // #906: the save state and how far behind it is decide the cloud together.
+  let state = 'saved';
+  let lag = 'ok';
+  let slowSaving = false;
+  const showAll = () => {
+    show(pillStateForLag(state, lag, { slow: slowSaving }));
+    lagCard(lagCardShown(state, lag));
+  };
   window.addEventListener('groddle:save-state', (e) => {
-    const s = e.detail?.state || 'saved';
+    state = e.detail?.state || 'saved';
     clearTimeout(slowTimer);
-    if (s === 'saving') slowTimer = setTimeout(() => show(pillStateFor('saving', { slow: true })), SAVING_SHOWN_AFTER_MS);
-    show(pillStateFor(s));
-    alert(s, e.detail || {});
+    slowSaving = false;
+    if (state === 'saving') {
+      slowTimer = setTimeout(() => {
+        slowSaving = true;
+        showAll();
+      }, SAVING_SHOWN_AFTER_MS);
+    }
+    showAll();
+    alert(state, e.detail || {});
   });
+  window.addEventListener(SAVE_LAG_EVENT, (e) => {
+    lag = e.detail?.lag || 'ok';
+    showAll();
+  });
+}
+
+/** #906: the quiet card while the game is not saving but keeps trying; it never takes a click. */
+function mountSaveLagCard() {
+  const box = el('section', { class: 'save-lag', role: 'status', 'aria-live': 'polite', 'data-save-lag-card': '' });
+  box.append(el('p', {}, SAVE_LAG_COPY.card));
+  box.hidden = true;
+  document.body.append(box);
+  return (shown) => {
+    box.hidden = !shown;
+  };
 }
 
 /** The card over the game while the save is stopped; its buttons answer the store (groddle:save-choice) or reload. */

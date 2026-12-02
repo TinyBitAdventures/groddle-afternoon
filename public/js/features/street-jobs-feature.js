@@ -59,10 +59,10 @@ import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { signArmWidth } from '../street-render.js?v=f7ec0fbc';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { listRecipesProducing } from '../making.js?v=d608a92f';
-import { GIANTS } from '../shrines.js?v=8d161b0a';
+import { listRecipesProducing } from '../making.js?v=6d851279';
+import { GIANTS } from '../shrines.js?v=3c7ae147';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=43ac9157';
+import { teleportationFeature } from './teleportation-feature.js?v=544a2daa';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -126,7 +126,7 @@ import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRo
 import { doorKeysHeld } from '../doors.js?v=c5d2fa14';
 import { openWorld } from '../open-roads.js?v=3c207c57';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
+import { saveStore, savedThrough } from '../save-store.js?v=ba9fe8a2';
 import {
   HALL_TEXT,
   MP_TEXT,
@@ -151,7 +151,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=515760fb';
+} from '../street-jobs-mp.js?v=ff00582a';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
 import { normalizeGroups } from '../groups.js?v=e07538cf';
@@ -2700,7 +2700,13 @@ function mpGive(engine, jobId, what) {
   s.note = null;
   renderPanel(engine);
   publish(engine);
-  giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_give', payload), still: () => s.giving === giving }).then((sent) => {
+  const unsaved = () => {
+    s.giving = null;
+    engine.toast(MP_TEXT.unsaved);
+    renderPanel(engine);
+    publish(engine);
+  };
+  giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_give', payload), still: () => s.giving === giving, unsaved }).then((sent) => {
     if (sent || s.giving !== giving) return;
     s.giving = null;
     engine.toast(MP_TEXT.offline);
@@ -2722,7 +2728,13 @@ function mpClaim(engine, jobId, group) {
   s.note = null;
   renderPanel(engine);
   publish(engine);
-  giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_claim', { job: jobId, group: n0(group) }), still: () => s.claiming === claiming }).then((sent) => {
+  const unsaved = () => {
+    s.claiming = null;
+    engine.toast(MP_TEXT.unsaved);
+    renderPanel(engine);
+    publish(engine);
+  };
+  giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_claim', { job: jobId, group: n0(group) }), still: () => s.claiming === claiming, unsaved }).then((sent) => {
     if (sent || s.claiming !== claiming) return;
     s.claiming = null;
     engine.toast(MP_TEXT.offline);

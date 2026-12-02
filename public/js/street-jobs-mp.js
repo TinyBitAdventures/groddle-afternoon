@@ -23,6 +23,8 @@ export const APPLIED_KEEP = 64;
 /** Words the multiplayer board adds (the refusals come from the server). */
 export const MP_TEXT = Object.freeze({
   offline: 'You are not connected right now, so the project cannot take that.',
+  /** #904/#906: the save did not land, so the give was not sent. */
+  unsaved: 'Your game could not save just now, so the project did not take that yet. Try again in a moment.',
   offlineWork: 'You are not connected right now, so your work on the project stopped.',
   counting: 'Counting your contribution...',
   // #502: a give with no answer before the wait ran out (ours).
@@ -41,16 +43,26 @@ export const MP_TEXT = Object.freeze({
  * Barnacle Talc crushed a moment ago, is not in the ledger until the next
  * write, so the save is written first and the give sent after it, as
  * trades, auctions and drops already do. `still()` is false when the give
- * was given up meanwhile; a failed write still sends (the ledger may hold
+ * was given up meanwhile; a write that threw still sends (the ledger may hold
  * the stack from earlier). Resolves to what send() answered, or false.
+ *
+ * #904/#906: a save that did not land (persist() resolved false: savedThrough gave up, offline or
+ * a write that never answered) sends nothing when the caller passes `unsaved`: it is called
+ * instead, so the board says the game could not save yet and to try again (as a garden or a trade
+ * does). Before, a write that never answered held the give for good and nothing happened.
  */
-export async function giveAfterSave({ persist, send, still = () => true }) {
+export async function giveAfterSave({ persist, send, still = () => true, unsaved = null }) {
+  let saved = true;
   try {
-    await persist();
+    saved = (await persist()) !== false;
   } catch {
     // The give goes on: the server and the ledger have the last word.
   }
   if (!still()) return false;
+  if (!saved && typeof unsaved === 'function') {
+    unsaved();
+    return false;
+  }
   return Boolean(send());
 }
 

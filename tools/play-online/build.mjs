@@ -129,7 +129,7 @@ const ONLINE_STYLE = `  <style>
     }
     .save-pill .save-pill-who { opacity: 0.75; }
     .save-pill .save-pill-state::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: var(--sp-3); border-radius: var(--radius-round); background: var(--c-lime-67); vertical-align: 1px; }
-    .save-pill[data-state="pending"] .save-pill-state::before, .save-pill[data-state="saving"] .save-pill-state::before { background: var(--c-gold-76); }
+    .save-pill[data-state="pending"] .save-pill-state::before, .save-pill[data-state="saving"] .save-pill-state::before, .save-pill[data-state="slow"] .save-pill-state::before { background: var(--c-gold-76); }
     .save-pill[data-state="offline"] .save-pill-state::before, .save-pill[data-state="error"] .save-pill-state::before { background: var(--c-red-59); }
     .save-pill[data-state="conflict"], .save-pill[data-state="signed-out"] { background: var(--status-warn-soft); }
     .save-pill[data-state="conflict"] .save-pill-state::before, .save-pill[data-state="signed-out"] .save-pill-state::before { background: var(--c-red-59); }
@@ -142,6 +142,15 @@ const ONLINE_STYLE = `  <style>
       box-shadow: var(--shadow-2), inset 0 0 0 2px var(--c-red-59);
     }
     .save-alert[hidden] { display: none; }
+    /* #906: the game has not saved for about 30 s and keeps trying (js/online-boot.js mountSaveLagCard): quiet, never takes a click. */
+    .save-lag {
+      position: fixed; top: calc(var(--hud-h, 3.5rem) + var(--sp-6) + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-screen) + 1);
+      width: min(24rem, calc(100vw - 2rem)); box-sizing: border-box; padding: var(--sp-4) var(--sp-6); border-radius: var(--radius-lg);
+      font: var(--fs-sm)/var(--lh-normal) var(--font-system); color: var(--text); background: var(--surface-raised);
+      box-shadow: var(--shadow-2), inset 0 0 0 2px var(--c-gold-76); pointer-events: none;
+    }
+    .save-lag[hidden] { display: none; }
+    .save-lag p { margin: 0; }
     .save-alert h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); }
     .save-alert p { margin: 0 0 var(--sp-3); }
     .save-alert .save-alert-note { font-size: var(--fs-sm); color: var(--text-moss); }
@@ -165,7 +174,7 @@ const ONLINE_STYLE = `  <style>
     .save-pill.in-pack:not([data-state="conflict"]):not([data-state="signed-out"]) .save-pill-btn { display: grid; place-items: center; position: absolute; inset: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: default; -webkit-tap-highlight-color: transparent; }
     .save-pill-btn:focus-visible { outline: 2px solid var(--c-sky-57); outline-offset: 2px; }
     .save-pill.in-pack .save-pill-icon::after { content: ''; position: absolute; right: -3px; bottom: 0; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--c-lime-67); box-shadow: 0 0 0 2px var(--surface-moss); }
-    .save-pill.in-pack[data-state="pending"] .save-pill-icon::after, .save-pill.in-pack[data-state="saving"] .save-pill-icon::after { background: var(--c-gold-76); }
+    .save-pill.in-pack[data-state="pending"] .save-pill-icon::after, .save-pill.in-pack[data-state="saving"] .save-pill-icon::after, .save-pill.in-pack[data-state="slow"] .save-pill-icon::after { background: var(--c-gold-76); }
     .save-pill.in-pack[data-state="offline"] .save-pill-icon::after, .save-pill.in-pack[data-state="error"] .save-pill-icon::after { background: var(--c-red-59); }
     .save-pill.in-pack:not([data-state="conflict"]):not([data-state="signed-out"]) :is(.save-pill-who, .save-pill-state) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .save-pill.in-pack:not([data-state="conflict"]):not([data-state="signed-out"])::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + var(--sp-4)); padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-sm); background: var(--surface-dark); color: var(--text-on-dark); font-size: var(--fs-xs); white-space: nowrap; box-shadow: var(--shadow-2); opacity: 0; pointer-events: none; transition: opacity 120ms ease-out; }

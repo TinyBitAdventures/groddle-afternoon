@@ -28,7 +28,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from './save-claim.js?v=f538f8c7';
+import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from './save-claim.js?v=6f416e71';
 import { CHARACTER_CHANGED_EVENT, characterHeaders, characterId, isCharacterChanged } from './character-guard.js?v=510034a7';
 import { buildRefuses, cleanBuild, pageBuild } from './save-build.js?v=588eae75';
 
@@ -87,6 +87,33 @@ export const SAVE_CHOICE_EVENT = 'groddle:save-choice';
 
 /** keepalive requests may carry about 64 KB; bigger writes go as ordinary requests. */
 const KEEPALIVE_LIMIT = 60_000;
+
+/**
+ * #906 (R26): a save write that has not answered after this long is given up (aborted) and sent
+ * again. Live writes took 0.3 to 4.2 s (p99 3.3 s, 2,901 PUTs on 2026-12-01/02); a write that never
+ * answers (iOS suspended the tab mid-request) used to hold every later write behind it for good.
+ */
+export const SAVE_WRITE_TIMEOUT_MS = 20_000;
+
+/** #906: a write still out this long when the page comes back into view is sent again at once. */
+export const SAVE_RESUME_STALE_MS = 3_000;
+
+/**
+ * #906: how far behind the save is (save-lag event, <html data-save-lag>): 'ok', 'slow' (a change
+ * has waited SAVE_SLOW_AFTER_MS for a write to land: the pack's cloud says so) or 'stuck'
+ * (SAVE_STUCK_AFTER_MS: js/online-boot.js shows a card). A stopped save (SAVE_STOPPED) has its own
+ * card and reads 'ok' here.
+ */
+export const SAVE_LAG_EVENT = 'groddle:save-lag';
+export const SAVE_SLOW_AFTER_MS = 10_000;
+export const SAVE_STUCK_AFTER_MS = 30_000;
+const LAG_TICK_MS = 5_000;
+
+/** Node's timers keep a process alive; a page's never matter (unref is Node only). */
+const unref = (t) => {
+  try { t?.unref?.(); } catch { /* not Node */ }
+  return t;
+};
 
 function keyFor(name) {
   const key = Object.prototype.hasOwnProperty.call(SAVE_KEYS, name) ? SAVE_KEYS[name] : null;
@@ -212,6 +239,10 @@ export function createSaveSync({
   onLedger = () => {},
   onFinal = () => {},
   onReload = () => {},
+  onLag = () => {},
+  writeTimeoutMs = SAVE_WRITE_TIMEOUT_MS,
+  slowAfterMs = SAVE_SLOW_AFTER_MS,
+  stuckAfterMs = SAVE_STUCK_AFTER_MS,
 } = {}) {
   let state = 'saved';
   let dirty = false;
@@ -236,6 +267,15 @@ export function createSaveSync({
   let slept = false;
   /** The detail of the state announced last, so a sleep can announce it again. */
   let said = {};
+  /** #906: when the write in flight began, and how to give it up (null: none out). */
+  let inFlightAt = 0;
+  let stopInFlight = null;
+  /** #906: since when a change has waited for a write to land (0: none waits), and what was said of it. */
+  let behindSince = 0;
+  let lag = 'ok';
+  let lagTimer = null;
+  /** #906: writes given up because they never answered. */
+  let timedOut = 0;
   const playing = characterId(character);
   const blocked = () => SAVE_STOPPED.includes(state) || yielding || reloading;
   const setState = (next, detail = {}) => {
@@ -276,7 +316,7 @@ export function createSaveSync({
     seq += 1;
     return JSON.stringify({ version: current.version, ...(writer ? { writer, seq } : {}), ...extra, data: payload() });
   }
-  function put(text, keepalive) {
+  function put(text, keepalive, signal = null) {
     // A write sent as the page goes away may land after the next page has read the save, or not
     // at all (a body over the keepalive limit is cancelled with the page): it is handed on too.
     if (keepalive) {
@@ -289,12 +329,83 @@ export function createSaveSync({
       keepalive: Boolean(keepalive) && text.length <= KEEPALIVE_LIMIT,
       headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': current.nonce, ...characterHeaders(playing) },
       body: text,
+      ...(signal ? { signal } : {}),
     });
   }
-  async function answer(res) {
-    takeNonce(res);
+  /**
+   * #906: runs one write (the request and reading its answer) for at most writeTimeoutMs. A write
+   * that never answers is aborted and counts as offline, so it is sent again with backoff and the
+   * writes after it never wait behind it. resume() gives one up early (stopInFlight).
+   */
+  function bounded(run) {
+    return new Promise((resolve, reject) => {
+      let ctrl = null;
+      try { ctrl = typeof AbortController === 'function' ? new AbortController() : null; } catch { ctrl = null; }
+      let over = false;
+      let t = null;
+      const end = (fn, v) => {
+        if (over) return;
+        over = true;
+        if (t !== null) timers.clearTimeout(t);
+        stopInFlight = null;
+        fn(v);
+      };
+      const giveUp = (why) => {
+        try { ctrl?.abort(); } catch { /* gone */ }
+        end(reject, Object.assign(new Error(why), { why }));
+      };
+      t = unref(timers.setTimeout(() => { timedOut += 1; giveUp('timeout'); }, writeTimeoutMs));
+      stopInFlight = () => giveUp('resumed');
+      let p;
+      try { p = Promise.resolve(run(ctrl?.signal || null)); } catch (err) { end(reject, err); return; }
+      p.then((v) => end(resolve, v), (err) => end(reject, err));
+    });
+  }
+  /** #906: how far behind the save is, said once per change of level. */
+  function setLag(next) {
+    if (next === lag) return;
+    lag = next;
+    try { onLag(next, { since: behindSince, timedOut }); } catch { /* a listener's trouble is not the save's */ }
+  }
+  function stopLagTimer() {
+    if (lagTimer !== null) timers.clearTimeout(lagTimer);
+    lagTimer = null;
+  }
+  /** A change waits for a write: from now, unless one already waited. */
+  function noteBehind(at = now()) {
+    if (!behindSince) behindSince = at;
+    if (lagTimer === null) lagTimer = unref(timers.setTimeout(lagTick, LAG_TICK_MS));
+  }
+  /** Everything set so far is in a landed write. */
+  function caughtUp() {
+    behindSince = 0;
+    stopLagTimer();
+    setLag('ok');
+  }
+  /**
+   * #906's watchdog: every few seconds while a change waits. A change with no write on its way and
+   * none scheduled goes now (the queue never stalls), and the lag level is said again.
+   */
+  function lagTick() {
+    lagTimer = null;
+    if (!behindSince) return setLag('ok');
+    if (SAVE_STOPPED.includes(state) || reloading) {
+      // A stopped save has its own card; the watch starts again with the next write.
+      setLag('ok');
+      return undefined;
+    }
+    if (dirty && !inFlight && timer === null && !yielding) flush();
+    const behind = now() - behindSince;
+    setLag(behind >= stuckAfterMs ? 'stuck' : behind >= slowAfterMs ? 'slow' : 'ok');
+    lagTimer = unref(timers.setTimeout(lagTick, LAG_TICK_MS));
+    return undefined;
+  }
+  async function answer(res, live = () => true) {
     let data = null;
     try { data = await res.json(); } catch { /* not JSON */ }
+    // #906: the write was given up meanwhile (timed out, or sent again on return): its late answer changes nothing.
+    if (!live()) return 'stale';
+    takeNonce(res);
     if (res.ok && Number.isInteger(data?.version)) {
       // A superseded answer: a newer write of this page is in already; nothing else to do.
       if (!data.superseded || data.version > current.version) current.version = data.version;
@@ -345,15 +456,24 @@ export function createSaveSync({
     const text = takingOver ? body({ takeover: true, since: current.confirmedAt || null }) : body();
     started += 1;
     const number = started;
+    // #906: everything set before this write waits for it (or a later one) to land.
+    noteBehind();
     setState('saving');
+    inFlightAt = now();
     inFlight = (async () => {
       let outcome;
+      let live = true;
+      let resumed = false;
       try {
-        outcome = await answer(await put(text, keepalive));
-      } catch {
+        outcome = await bounded(async (signal) => answer(await put(text, keepalive, signal), () => live));
+      } catch (err) {
         outcome = 'offline';
+        resumed = err?.why === 'resumed';
+      } finally {
+        live = false;
       }
       inFlight = null;
+      inFlightAt = 0;
       if (characterGone) {
         // Stopped while this write was out: it may have landed (it named this page's character), but nothing follows it.
         if (outcome === 'ok') landed = Math.max(landed, number);
@@ -381,18 +501,25 @@ export function createSaveSync({
         landed = Math.max(landed, number);
         takingOver = false;
         if (dirty && !yielding) {
+          // #906: what changed while this write was out waits from its first change.
+          behindSince = firstDirtyAt || now();
           setState('pending');
           schedule(debounceMs);
         } else {
+          caughtUp();
           setState('saved', { force: true });
         }
       } else if (outcome === 'retry') {
         dirty = true;
         return flush();
+      } else if (outcome === 'offline' && resumed && !yielding) {
+        // #906: the page came back with this write still out: it goes again now, not after a backoff.
+        dirty = true;
+        return flush();
       } else if (outcome === 'offline') {
         dirty = true;
         failures += 1;
-        setState('offline', { failures });
+        setState('offline', { failures, ...(timedOut ? { timedOut } : {}) });
         if (!yielding) schedule(Math.min(30_000, 2000 * 2 ** Math.min(failures - 1, 4)));
       } else {
         takingOver = false;
@@ -409,10 +536,25 @@ export function createSaveSync({
     if (blocked()) return;
     const t = now();
     if (!firstDirtyAt) firstDirtyAt = t;
+    noteBehind(t);
     if (inFlight) return;
     if (state !== 'offline') setState('pending');
     const waited = t - firstDirtyAt;
     schedule(waited >= maxWaitMs ? 0 : Math.min(debounceMs, maxWaitMs - waited));
+  }
+  /**
+   * #906: the page is in view again (visibilitychange, pageshow). A write still out from before
+   * (iOS suspends a hidden tab's requests, and one may never answer) is given up and sent again
+   * at once; a change waiting on a backoff goes now.
+   */
+  function resume() {
+    if (!fetchFn || blocked() || characterGone) return Promise.resolve(state);
+    if (inFlight) {
+      if (stopInFlight && inFlightAt && now() - inFlightAt >= SAVE_RESUME_STALE_MS) stopInFlight();
+      return inFlight;
+    }
+    if (dirty) return flush();
+    return Promise.resolve(state);
   }
   /**
    * The player keeps this window's game over the copy saved elsewhere: written at once,
@@ -490,6 +632,7 @@ export function createSaveSync({
   return {
     changed,
     flush,
+    resume,
     takeover,
     retry,
     yieldTo,
@@ -506,6 +649,10 @@ export function createSaveSync({
     /** The newest write the site accepted (see mark). */
     get written() { return landed; },
     get state() { return state; },
+    /** #906: 'ok', 'slow' or 'stuck' (SAVE_LAG_EVENT). */
+    get lag() { return lag; },
+    /** #906: writes given up because they never answered. */
+    get timedOut() { return timedOut; },
     get version() { return current.version; },
     get nonce() { return current.nonce; },
     get dirty() { return dirty; },
@@ -525,6 +672,17 @@ function announceSaveState(scope, state, detail) {
     if (root?.dataset) root.dataset.saveState = state;
     if (typeof scope?.dispatchEvent === 'function' && typeof scope.CustomEvent === 'function') {
       scope.dispatchEvent(new scope.CustomEvent('groddle:save-state', { detail: { state, ...detail } }));
+    }
+  } catch { /* no page */ }
+}
+
+/** #906: announces how far behind the save is: the save-lag event and <html data-save-lag>. */
+function announceSaveLag(scope, lag, detail) {
+  try {
+    const root = scope?.document?.documentElement;
+    if (root?.dataset) root.dataset.saveLag = lag;
+    if (typeof scope?.dispatchEvent === 'function' && typeof scope.CustomEvent === 'function') {
+      scope.dispatchEvent(new scope.CustomEvent(SAVE_LAG_EVENT, { detail: { lag, ...detail } }));
     }
   } catch { /* no page */ }
 }
@@ -558,6 +716,7 @@ export function createMultiplayerSaveStore(opts = {}) {
   const writer = typeof boot.writer === 'string' && /^[A-Za-z0-9]{8,32}$/.test(boot.writer) ? boot.writer : newWriterId();
   // G737: every write names this page's build; the site keeps it with the save (SaveShape build).
   const build = cleanBuild('build' in opts ? opts.build : pageBuild(scope?.document));
+  const timers = opts.timers || { setTimeout: globalThis.setTimeout.bind(globalThis), clearTimeout: globalThis.clearTimeout.bind(globalThis) };
   const sync = createSaveSync({
     url: boot.saveUrl,
     nonce: boot.nonce || '',
@@ -568,11 +727,13 @@ export function createMultiplayerSaveStore(opts = {}) {
     confirmedAt: typeof boot.updatedAt === 'string' ? boot.updatedAt : null,
     payload: () => ({ kind: MULTIPLAYER_SAVE_KIND, format: SAVE_FORMAT, ...(build ? { build } : {}), entries: Object.fromEntries(entries) }),
     fetch: opts.fetch ?? scope?.fetch?.bind(scope),
-    timers: opts.timers,
+    timers,
     now: opts.now,
     debounceMs: opts.debounceMs,
     maxWaitMs: opts.maxWaitMs,
+    ...(opts.writeTimeoutMs ? { writeTimeoutMs: opts.writeTimeoutMs } : {}),
     onState: (state, detail) => announceSaveState(scope, state, detail),
+    onLag: (lag, detail) => announceSaveLag(scope, lag, detail),
     onLedger: (ledger) => announceLedger(scope, ledger),
     onFinal: (body) => leaveHandoff({ scope, player: boot.player?.id, body }),
     // G1329: the kept game plus what the site added since: load it, as "Load the other save" does.
@@ -596,8 +757,12 @@ export function createMultiplayerSaveStore(opts = {}) {
       if (scope.document.visibilityState === 'hidden') {
         settle();
         sync.flush({ keepalive: true });
+      } else if (scope.document.visibilityState === 'visible') {
+        // #906: back in view: a write left hanging while hidden goes again now.
+        sync.resume();
       }
     });
+    scope.addEventListener('pageshow', () => { sync.resume(); });
     // The player's answer to a stopped save (js/online-boot.js): keep this window's game, or try again.
     scope.addEventListener(SAVE_CHOICE_EVENT, (e) => {
       if (e?.detail?.choice === 'keep') sync.takeover();
@@ -641,6 +806,12 @@ export function createMultiplayerSaveStore(opts = {}) {
     },
     /** Writes any pending change now; resolves to the save state. */
     flush: (o) => sync.flush(o),
+    /** #906: the page is in view again: a write left hanging goes again now. */
+    resume: () => sync.resume(),
+    /** #906: 'ok', 'slow' or 'stuck' (SAVE_LAG_EVENT). */
+    get lag() { return sync.lag; },
+    /** The timers the store writes on (savedThrough's limit uses them too). */
+    timers,
     /** #811: `fn` sets the game's newest save before this page's last writes (hidden, closed, a claim). */
     whenLeaving: (fn) => { if (typeof fn === 'function') leaving.push(fn); },
     /** The write that will hold everything set so far, and the newest the site accepted (savedThrough). */
@@ -675,6 +846,13 @@ export function createMultiplayerSaveStore(opts = {}) {
 const SAVED_THROUGH_STOPS = Object.freeze(['conflict', 'elsewhere', 'signed-out', 'error', 'offline']);
 
 /**
+ * #906 (R28): savedThrough never waits longer than this. Under the 20 s a street project waits
+ * for the server's answer to a give (street-jobs-feature.js GIVE_WAIT_MS), so a give that could
+ * not be saved says so first.
+ */
+export const SAVED_THROUGH_LIMIT_MS = 15_000;
+
+/**
  * Writes the save now and resolves true once a write holding everything set
  * so far has landed (the site accepted it), false when the save stopped or
  * went offline first. Call it right after the change is set (engine.save()).
@@ -685,9 +863,26 @@ const SAVED_THROUGH_STOPS = Object.freeze(['conflict', 'elsewhere', 'signed-out'
  * server sends it again until the ack, so a crash before this never loses it).
  * A store without write counting (solo, or none loaded) waits for "saved" as
  * before; one that never writes resolves true.
+ *
+ * #906: it never waits longer than limitMs (SAVED_THROUGH_LIMIT_MS): then it resolves false, and
+ * the caller says so in its own words (a garden, a trade, a street project give) or, for an ack, lets the server send
+ * its message again. The writes go on retrying by themselves.
  */
-export async function savedThrough(store, { tries = 6 } = {}) {
+export async function savedThrough(store, { tries = 6, limitMs = SAVED_THROUGH_LIMIT_MS, timers = store?.timers || globalThis } = {}) {
   if (typeof store?.flush !== 'function') return true;
+  const work = savedThroughTries(store, tries);
+  if (!(limitMs > 0) || typeof timers?.setTimeout !== 'function') return work;
+  // #906: bounded. A write that never answers held every caller (a street project give, its acks) for good.
+  let t = null;
+  const limit = new Promise((resolve) => { t = unref(timers.setTimeout(() => resolve(false), limitMs)); });
+  try {
+    return await Promise.race([work, limit]);
+  } finally {
+    timers.clearTimeout(t);
+  }
+}
+
+async function savedThroughTries(store, tries) {
   const counted = typeof store.mark === 'function' && Number.isInteger(store.written);
   const need = counted ? store.mark() : 0;
   const done = () => (counted ? store.written >= need : store.state === 'saved');
