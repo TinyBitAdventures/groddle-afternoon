@@ -125,7 +125,7 @@ import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=edeb8d65';
 import { lightboxLink } from './picture-lightbox.js?v=9ede59ba';
 import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=315bb1da';
-import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=a9579d92';
+import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=265f4c7c';
 
 /** How long Send waits for a picture still drawing before it sends the world-only one (ms). */
 export const PICTURE_WAIT_MS = 6000;

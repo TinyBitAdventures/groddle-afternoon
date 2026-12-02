@@ -23,8 +23,8 @@ import {
   refusalText,
 } from '../public/js/player-im.js?v=f2570c54';
 import { playerImFeature } from '../public/js/features/player-im-feature.js?v=d02150d9';
-import { FEATURES } from '../public/js/features/index.js?v=dd6e18cf';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b7d755c0';
+import { FEATURES } from '../public/js/features/index.js?v=adaa1953';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=65ecb7f8';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { memoryStore, page } from './social-fake-dom.js';
 import { serverPath, sitePath, skipWithoutSite } from '../tools/repos.mjs';

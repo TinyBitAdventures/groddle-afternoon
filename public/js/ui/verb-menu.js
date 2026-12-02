@@ -39,19 +39,47 @@ export const CHECK_ICON = SVG('<path d="m3.5 8.5 3 3 6-7"/>', 'vm-check');
  * keeps showing its old picture until the new one has loaded, so on a slow link the menu opened on a
  * Dullite rock showed the Rube's face (the last thing it was opened on) for a moment. A changed
  * picture waits unseen (data-vm-icon-wait: hidden, its room kept) until it has loaded; one already
- * loaded (the browser's memory) shows at once. A picture that fails to load stays unseen.
+ * loaded (the browser's memory) shows at once. A picture that fails to load is hidden, its room
+ * given back.
  */
 export function setVerbMenuIcon(icon, url) {
   if (!icon) return;
   const next = String(url || '');
-  icon.hidden = !next;
-  if (!next || icon.getAttribute('src') === next) return;
-  icon.dataset.vmIconWait = '1';
+  const ds = icon.dataset;
+  if (!next) {
+    icon.hidden = true;
+    icon.onload = null;
+    icon.onerror = null;
+    delete ds.vmIconFor;
+    delete ds.vmIconWait;
+    delete ds.vmIconFailed;
+    return;
+  }
+  // CHOOSER1201 (Austin's review 2026-12-01: the Fuelmaker's head kept an empty icon's room): the page
+  // keys every picture it is given (js/data-urls.js: src "fuelmaker.webp" reads back
+  // "fuelmaker.webp?v=<key>"), so a check against the src read back never matched: the picture loaded
+  // but stayed unseen, its room kept, in every head with a picture. The asked URL is kept beside it.
+  if (ds.vmIconFor === next) {
+    // The same picture again: as it was (shown, still loading, or none: it never loads).
+    icon.hidden = Boolean(ds.vmIconFailed);
+    return;
+  }
+  ds.vmIconFor = next;
+  delete ds.vmIconFailed;
+  ds.vmIconWait = '1';
+  icon.hidden = false;
+  const mine = () => ds.vmIconFor === next;
   const shown = () => {
-    if (icon.getAttribute('src') === next) delete icon.dataset.vmIconWait;
+    if (mine()) delete ds.vmIconWait;
   };
   icon.onload = shown;
-  icon.onerror = null;
+  // A picture that can't load leaves no room (the title and subtitle start at the card's edge).
+  icon.onerror = () => {
+    if (!mine()) return;
+    delete ds.vmIconWait;
+    ds.vmIconFailed = '1';
+    icon.hidden = true;
+  };
   icon.src = next;
   if (icon.complete && icon.naturalWidth > 0) shown();
 }
@@ -65,6 +93,50 @@ export function escapeText(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+/**
+ * CHOOSER1201 (Austin's review 2026-12-01: "Community machine · Fuel 100/200" broke before 100/200,
+ * which sat alone on a line): a header line as markup that breaks only between phrases. A number
+ * keeps the word before it ("Fuel 100/200", "Level 3") and the word after it ("5 Fuel", "1 of 2"),
+ * and a " · " stays with the phrase before it, so a narrow card breaks after the dot. Each kept group
+ * is a nowrap span (.vm-keep); the words and spaces are the text's own, so textContent is unchanged.
+ * A token is a run of non-spaces; a number is a token with a digit in it.
+ */
+export function phraseMarkup(text) {
+  const tokens = String(text ?? '').split(/ +/).filter((t) => t !== '');
+  if (!tokens.length) return '';
+  const num = (t) => /\d/.test(t);
+  const dot = (t) => t === '·' || t === '|';
+  // join[i]: token i and token i + 1 stay on one line.
+  const join = tokens.slice(0, -1).map((t, i) => {
+    const next = tokens[i + 1];
+    if (dot(next)) return true;
+    if (dot(t)) return false;
+    return num(next) || num(t);
+  });
+  const out = [];
+  let group = [tokens[0]];
+  const flush = () => {
+    const words = group.map(escapeText).join(' ');
+    out.push(group.length > 1 ? `<span class="vm-keep">${words}</span>` : words);
+  };
+  for (let i = 1; i < tokens.length; i += 1) {
+    if (join[i - 1]) group.push(tokens[i]);
+    else {
+      flush();
+      group = [tokens[i]];
+    }
+  }
+  flush();
+  return out.join(' ');
+}
+
+/** A header line (`el`) set to `text` with phraseMarkup's kept phrases (its textContent is `text`, spaces collapsed). */
+export function setPhraseText(el, text) {
+  if (!el) return;
+  const t = String(text ?? '');
+  el.innerHTML = /\S \S/.test(t) ? phraseMarkup(t) : escapeText(t.trim());
 }
 
 /** Markup in a tooltip or reason (a verb's <b>, a quest link) as the plain words the footer shows. */
@@ -281,7 +353,8 @@ function setDetail(el, row) {
   }
   detail.classList.toggle('bad', bad);
   // A locked menu keeps its footer's room even when a row has nothing to say (lockVerbMenuSize).
-  detail.hidden = !shown && !el.dataset.vmLock;
+  // CHOOSER1201: a level with no footer (a How many: its "1 of 2" says it) draws none, never an empty box.
+  detail.hidden = Boolean(el.dataset.vmNoDetail) || (!shown && !el.dataset.vmLock);
   for (const r of menuRows(el)) r.classList.toggle('cur', r === row);
 }
 
@@ -356,6 +429,18 @@ export function focusVerbRow(el, index = null, { focus = true } = {}) {
   return row;
 }
 
+/**
+ * CHOOSER1201 (Austin's review 2026-12-01: an empty beige box under the Fuelmaker's How many): a
+ * level whose own panel says everything (a How many: "1 of 2", OK says the count) has no footer.
+ * Before, lockVerbMenuSize kept the footer at the Back row's line while the focus sat in the count
+ * field, which has no line: an empty box. `on` false gives the footer back (the verbs, a picture level).
+ */
+export function setVerbMenuNoDetail(el, on) {
+  if (!el?.dataset) return;
+  if (on) el.dataset.vmNoDetail = '1';
+  else delete el.dataset.vmNoDetail;
+}
+
 /** Refresh the footer for whatever row has focus (after a redraw). */
 export function syncVerbDetail(el) {
   const doc = el?.ownerDocument;
@@ -375,6 +460,14 @@ export function syncVerbDetail(el) {
 export function lockVerbMenuSize(el) {
   const detail = el?.querySelector?.('.vm-detail');
   if (!detail) return;
+  // CHOOSER1201: a level with no footer (setVerbMenuNoDetail) has no height to lock and shows none.
+  if (el.dataset.vmNoDetail) {
+    detail.style.minHeight = '';
+    delete detail.dataset.vmLockH;
+    delete el.dataset.vmLock;
+    detail.hidden = true;
+    return;
+  }
   const rows = menuRows(el);
   const lines = [...new Set([el.dataset.vmDefault || '', ...rows.map((r) => rowDetail(r).text)])];
   const key = `${rows.length}|${lines.join('\u0001')}`;

@@ -15085,6 +15085,12 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 .count-pop-step .count-pop-num { box-sizing: border-box; width: 3.6rem; height: 1.9rem; padding: 0 var(--sp-1); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-bright); color: var(--text); font: inherit; font-weight: 800; text-align: center; }
 .count-pop-of { display: block; margin-top: var(--sp-2); color: var(--text-muted); font-size: var(--fs-xs); text-align: center; }
 .count-pop-title { margin: 0 0 var(--sp-2); font-weight: 800; }
+/* CHOOSER1201 (Austin's review 2026-12-01, "Refuel 1" on two lines in its pill): every How many button
+   is as wide as its words, in every skin and at every site (the chooser's own and the sites' OK buttons). */
+.count-pop :is(button, .count-pop-go, .count-pop-back, .count-pop-max, .count-pop-one, [data-pack-drop-confirm], [data-pack-eat-confirm], [data-pack-count-confirm], .feed-picker-qty-go, .feed-picker-qty-back, [data-v-go], [data-rook-count-give]) { white-space: nowrap; }
+.count-pop .count-pop-actions > :is(button, .count-pop-go, .count-pop-back, .count-pop-one) { flex: none; }
+/* Header words that keep together (js/ui/verb-menu.js phraseMarkup): a number with its word, a · with its phrase. */
+.vm-keep { white-space: nowrap; }
 /* Modern: the verb menu's paper, compact. */
 [data-ui="modern"] .count-pop { color: var(--text); font-family: var(--font-ui); }
 [data-ui="modern"] .count-pop .count-pop-title,
@@ -15149,7 +15155,12 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val])::-webkit-inner-spin-button,
 [data-ui="modern"] .count-pop :is(.count-pop-num, .feed-picker-qty-input, [data-vq-val])::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 [data-ui="modern"] .count-pop .count-pop-of { margin: var(--space-1) 0 0; text-align: left; font-size: var(--fs-s); }
-[data-ui="modern"] .count-pop .count-pop-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+[data-ui="modern"] .count-pop .count-pop-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); }
+/* CHOOSER1201 (Austin's review 2026-12-01: the Fuelmaker's "Esc back" poked past the card's left edge,
+   crowded against Just One): in every How many the key hint is a line of its own under the buttons,
+   right-aligned with them, so the buttons keep their row and nothing runs out of the card (the pack's
+   and Feed's own #832 patches, folded into this one rule). */
+[data-ui="modern"] .count-pop .count-pop-actions > .count-pop-esc { order: 3; flex: 1 0 100%; justify-content: flex-end; margin: 0; white-space: nowrap; }
 [data-ui="modern"] .count-pop .count-pop-go { height: 30px; padding: 0 var(--sp-6); border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font: inherit; font-size: var(--fs-m); font-weight: var(--fw-heavy); cursor: pointer; }
 [data-ui="modern"] .count-pop .count-pop-go:hover:not(:disabled) { background: var(--accent-hover); }
 /* #832: Just One beside OK, an outlined pill as Back is, with its key cap (J) where the chooser shows keys. */
@@ -15172,8 +15183,6 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] .count-pop-one:hover:not(:disabled) { background: var(--surface-hover); }
 [data-ui="modern"] .count-pop .count-pop-back { height: 30px; padding: 0 var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--fs-s); font-weight: var(--fw-bold); cursor: pointer; }
 [data-ui="modern"] #verb-menu .vm-count-li { padding: var(--sp-3) var(--sp-4) var(--sp-2); }
-/* Pick up how many?: "6 of 6" says it all, no footer line under it (either skin). */
-:root #verb-menu[data-vm-level="pickup"] .vm-detail { display: none; }
 [data-ui="modern"] .count-pop .count-pop-esc { display: inline-flex; align-items: center; gap: 4px; margin: 0 auto 0 0; color: var(--text-muted); font-size: var(--fs-s); }
 [data-ui="modern"] .count-pop .kcap {
   display: inline-grid;
@@ -15212,10 +15221,6 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #pack-popover .count-pop .pack-eat-choice { min-height: 28px; padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
 [data-ui="modern"] #pack-popover .count-pop .pack-eat-choice.is-selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
 [data-ui="modern"] #pack-popover .count-pop .count-pop-actions { margin-top: var(--space-3); }
-/* #832: the pack card is narrow: Just One and OK keep one line each, the key hints go under them. */
-[data-ui="modern"] #pack-popover .count-pop .count-pop-actions { flex-wrap: wrap; row-gap: var(--space-1); }
-[data-ui="modern"] #pack-popover .count-pop .count-pop-actions .pack-pop-primary { white-space: nowrap; }
-[data-ui="modern"] #pack-popover .count-pop .count-pop-actions:has(.count-pop-one) .count-pop-esc { order: 3; flex: 1 0 100%; margin: 0; }
 /* Feed (Incubate, Deposit): the picker by the thing, as its verb menu was (placeMenuAtTarget). */
 [data-ui="modern"] #game-root #feed-picker {
   --vm-w: 300px;
@@ -15254,10 +15259,6 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #feed-picker .feed-picker-qty-icon { width: 44px; height: 44px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface); }
 [data-ui="modern"] #feed-picker .feed-picker-qty-label { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--fs-s); font-weight: var(--fw-bold); }
 [data-ui="modern"] #feed-picker .feed-picker-qty-actions { margin-top: var(--space-1); }
-/* #832: with Just One the button row outgrows the panel and pushed "Esc cancel" off its left edge
-   (review 2026-11-30, 1372x801): the buttons keep the row and the hint drops under them, right-aligned. */
-[data-ui="modern"] #feed-picker .feed-picker-qty-actions:has(.count-pop-one:not([hidden])) { flex-wrap: wrap; row-gap: var(--space-1); }
-[data-ui="modern"] #feed-picker .feed-picker-qty-actions:has(.count-pop-one:not([hidden])) .count-pop-esc { order: 1; flex: 1 0 100%; justify-content: flex-end; margin: 0; }
 [data-ui="modern"] #feed-picker:has(.feed-picker-qty:not([hidden])) :is(.verb-menu-sub, .verb-menu-hint) { display: none; }
 [data-ui="modern"] #feed-picker .vm-ptr { display: none; }
 /* Buy and Sell: a popover under its tile on the shelf, its tail pointing at the tile. */

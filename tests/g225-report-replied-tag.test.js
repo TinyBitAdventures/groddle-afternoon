@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=daaddce1';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=23e6d5fc';
 import { REPORT_TEXT, matchesReport, showsReplied } from '../public/js/reports.js?v=3c805cc4';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

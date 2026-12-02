@@ -15,7 +15,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=cebdfc1d';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=13969906';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=6f5efd03';
 import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=66c50f00';
 
