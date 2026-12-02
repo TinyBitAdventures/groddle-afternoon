@@ -2801,111 +2801,131 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4713,
+  "commits": 4768,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Selling an apartment can't lose what is in it"
+    "text": "Online, streets show every quoin they have, not just the first eight"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Bags keep their contents and names through a Moving Box"
+    "text": "Kelba Vallu's skill shot quoins arc over the top branch again, and quoins hang where players' pictures show them"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "No second row of filing cabinets past a Bureaucratic Hall's end"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "No second tree or trunk past a street's end beside the Social drawer"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Seven of Glitch's drop and pickup rules: machine parts, Pig Bait, crackers, the Conch, notes, Cups of Water, the Faded Heart"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "A rare item someone else dropped can't be picked up, as in Glitch"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Trees in the Enchanted Forest hollows stand in their fungus caps"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Rooks walk onto the screen in a Rook attack, scratch and peck it, and the damage heals"
    },
    {
     "date": "2026-12-01",
     "kind": "improve",
-    "text": "The encyclopedia quotes Major Player as Tiny Speck wrote it"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "The game shows a hidden owner name only where the site sends it"
+    "text": "A busy street project redraws its board a few times a second"
    },
    {
     "date": "2026-12-01",
     "kind": "improve",
-    "text": "Major Player reads \"Played for 11 hours\""
+    "text": "Orb glows and orbs draw each frame once and reuse it"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "A hidden name stays hidden on the door's hover, its menus and the visit"
+    "text": "Rook fights no longer stall when the Rook arrives, at a stun or a wing beat"
    },
    {
     "date": "2026-12-01",
     "kind": "improve",
-    "text": "Badges not yet started are listed under Not started"
+    "text": "Sharp sprite copies sized by how big they are drawn, uploaded a few MB a frame"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Restoring the same cultivated item counts as Glitch did, once across both yards"
+    "text": "No Completist counts a street nothing leads to, and the region picker's street count matches the map's"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "The Map's Places lists the streets behind a door, and its street count matches the Completist"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "The project phase badges show the phases helped with"
+    "text": "Anything the pack can't hold now says \"11 Hooches went to your magic rock.\""
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Major Player counts time played"
+    "text": "The Make panel's Max stops at what the tool has uses left for"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Pennypincher, Moneybags and Lovable Skinflint come when currants reach them"
+    "text": "The Feat badge on the start card and the Feat panel is sharp on 2x screens"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Tinkertool repairs count toward the Tinkering Ops and Kitchen Division badges"
+    "text": "The Home window knows your apartment is its own place, with a way home and pictures of your places"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Mining counts toward the Mined for ore badges"
+    "text": "A finger drag pans the room in Decorate while a swatch is picked"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Look inside a bag on the ground or in your cabinet without picking it up"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "Each auction's picture opens the item's Get Info"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "new",
+    "text": "A new item's card, sound and iMG the first time you get one"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Meditating off your Meditation Station street no longer looks cut short by the quest"
+    "text": "Every trophy goes to trophy storage, so a trophy case shows them all"
    },
    {
     "date": "2026-12-01",
     "kind": "fix",
-    "text": "Making keeps going while you look at other windows"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Petting and watering a tree on someone's home street counts once a day and helps the tree"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "The visitor's apartment no longer asks for the balcony railing that the secret jump removed"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "On an upright phone the street fills the screen and windows open full height"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "Off the balcony is a secret now: jump onto its ledge, walk off and fall"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Known gaps names v0.34.0 again on the Winter Walk motes fix"
+    "text": "Greeters in training can unmute and are called to new players"
    }
   ]
  },
- "tests": 1711,
+ "tests": 1743,
  "generatedAt": "2026-12-01"
 }
