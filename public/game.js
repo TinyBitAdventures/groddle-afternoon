@@ -30929,11 +30929,39 @@ const MAP_PLACES_COUNTED = 64;
  * MAP_PLACES_COUNTED. `full` is the line's whole height (0 when shut or absent).
  */
 function mapPlacesCut(places) {
-  if (!places?.open) return { full: 0, cut: 0 };
+  if (!places?.open) return { full: 0, cut: 0, ends: [] };
   const full = places.offsetHeight;
   const summary = places.querySelector(':scope > summary');
   const list = Math.max(0, full - (summary ? summary.offsetHeight : full));
-  return { full, cut: Math.max(0, list - MAP_PLACES_COUNTED) };
+  return { full, cut: Math.max(0, list - MAP_PLACES_COUNTED), ends: mapPlacesRowEnds(places) };
+}
+
+/**
+ * #895 follow-up: where each line of Places buttons ends, from the top of the open list (px), so its
+ * scroll box can stop under a whole line instead of halfway through one.
+ */
+function mapPlacesRowEnds(places) {
+  const top = places.getBoundingClientRect().top;
+  const ends = [];
+  for (const row of places.querySelectorAll('.map-places-row')) {
+    const r = row.getBoundingClientRect();
+    if (!(r.height > 0)) continue;
+    const at = ends.find((e) => Math.abs(e.top - (r.top - top)) < 2);
+    if (at) at.bottom = Math.max(at.bottom, r.bottom - top);
+    else ends.push({ top: r.top - top, bottom: r.bottom - top });
+  }
+  const list = places.querySelector('.map-places-list');
+  const pad = list ? parseFloat(getComputedStyle(list).paddingBottom) || 0 : 0;
+  ends.sort((a, b) => a.top - b.top);
+  // A line ends halfway down the gap to the next one (no sliver of the next line shows), the last at the list's padding.
+  return ends.map((e, i) => Math.floor(e.bottom + (i < ends.length - 1 ? Math.max(0, ends[i + 1].top - e.bottom) / 2 : pad)));
+}
+
+/** #895 follow-up: the most of an open Places list that fits `room` and ends under a whole line of buttons (at least the first line). */
+function mapPlacesWholeRows(room, cut) {
+  if (room == null || !cut?.ends?.length || room >= cut.full) return room;
+  const fits = cut.ends.filter((b) => b <= room);
+  return fits.length ? fits[fits.length - 1] : cut.ends[0];
 }
 
 /**
@@ -30990,6 +31018,8 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
       if (!next) break;
       fit = next;
       placesRoom = placesCut.full ? placesCut.full - placesCut.cut + Math.max(0, Math.floor(availH - (fit.compact ? compactChromeH : chromeH) - fit.h)) : null;
+      // The scroll box ends under a whole line of buttons, never through one (#895 follow-up: a third line showed cut in half).
+      placesRoom = mapPlacesWholeRows(placesRoom, placesCut);
       const cardW = fit.w + chromeW;
       card.style.setProperty('--map-card-w', `${cardW}px`);
       card.style.setProperty('--map-fit-w', `${fit.w}px`);
