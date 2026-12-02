@@ -19,7 +19,7 @@ import {
   hallForPlace,
   hallReload,
   hallSceneTsid,
-} from '../public/js/features/bureaucratic-halls-feature.js?v=c461f335';
+} from '../public/js/features/bureaucratic-halls-feature.js?v=bb7b99f1';
 import {
   LEGALIZE_HALL_STAGES,
   LEGALIZE_HALL_TSID,
@@ -30,7 +30,7 @@ import {
   ensureLegalizeState,
   leaveBureaucraticHall,
   legalizeObjective,
-} from '../public/js/legalize-it.js?v=2c5f2814';
+} from '../public/js/legalize-it.js?v=7f01e28e';
 import { assignQuest, createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
 

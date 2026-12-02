@@ -9207,6 +9207,21 @@
    "rows": [
     "G332"
    ]
+  },
+  {
+   "id": "badge-not-started",
+   "title": "A badge not begun says Not started on its card in the Achievements window",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/achievements.js",
+     "symbol": "achievementStatusNote"
+    }
+   ],
+   "why": "Glitch's client had no badge browser, so there are no original words for a badge nobody has begun. Its filter said Locked, then Not started (c4ba390514b, #860); a player still read untouched badges as locked or broken, so each card now says Not started too. A secret badge not begun keeps Secret Achievement.",
+   "ruling": "Idea I311 (a player's), folded into the v0.91 round with no objection from Austin (research/plans/next-release-v0.91-2026-12-02.md)",
+   "rows": []
   }
  ]
 }

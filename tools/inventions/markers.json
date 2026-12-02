@@ -98,6 +98,9 @@
     "ours: or 'failed' with the site's own words (or ours when it didn't answer).": "ours-account-forms",
     "remake-own: * name.\" (the word filter, the remake's own addition: names are refused,": "word-filter"
   },
+  "public/js/achievements.js": {
+    "ours: * Idea I311 (a player's, Austin's OK 2026-12-02; ours: Glitch's client had no badge browser): a": "badge-not-started"
+  },
   "public/js/ambient-music.js": {
     "stand-in: * one track (announce_music loop_count 999; the stand-ins pick theirs by": "ours-ambient-music",
     "stand-in: // its own notes); a key with recovered stand-ins uses them; any other": "synth-stand-in-sounds",

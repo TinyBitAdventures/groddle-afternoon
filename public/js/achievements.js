@@ -447,6 +447,16 @@ function achievementSearchText(row) {
 }
 
 /**
+ * Idea I311 (a player's, Austin's OK 2026-12-02; ours: Glitch's client had no badge browser): a badge
+ * not begun says "Not started" on its card, as the window's filter does, so it never reads as locked
+ * or broken. A secret one not begun keeps its own words (Secret Achievement).
+ */
+export const NOT_STARTED_TEXT = 'Not started';
+export function achievementStatusNote(row) {
+  return row && !row.redacted && !row.unlocked && row.status === 'locked' ? NOT_STARTED_TEXT : '';
+}
+
+/**
  * Full catalog browser model. Locked secret badges remain anonymous until the
  * player starts or unlocks them, so search does not accidentally reveal them.
  */

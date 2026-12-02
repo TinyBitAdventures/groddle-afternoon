@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=6c2220c6';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f1456de1';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b4574ccf';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -149,7 +149,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=2c5f2814';
+} from './js/legalize-it.js?v=7f01e28e';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=8b66b396';
@@ -448,6 +448,7 @@ import {
   makingToolAchievementCounter,
   achievementCategories,
   achievementCategoryLabel,
+  achievementStatusNote,
   browseAchievementLog,
   seedAchievementNearCompletion,
   unlockAchievement,
@@ -462,7 +463,7 @@ import {
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=ae427c3a';
+} from './js/achievements.js?v=04c53566';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -32462,6 +32463,15 @@ function drawAchieveCards(box, allRows, visibleRows, condTexts) {
       ? 'Keep exploring to reveal this badge.'
       : row.def.desc || row.def.statusText || '';
     body.appendChild(desc);
+    // I311: a badge not begun says so, never looking locked.
+    const notStarted = achievementStatusNote(row);
+    if (notStarted) {
+      const label = document.createElement('div');
+      label.className = 'badge-category badge-not-started';
+      label.dataset.badgeNotStarted = '1';
+      label.textContent = notStarted;
+      body.appendChild(label);
+    }
     if (!row.redacted && row.def.category) {
       const label = document.createElement('div');
       label.className = 'badge-category';
