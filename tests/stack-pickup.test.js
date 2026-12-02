@@ -49,7 +49,8 @@ describe('which stacks ask', () => {
     assert.equal(stack.shared, true);
     assert.equal(pickupCountToAsk(stack), 5);
     // The stack as the menu sees it carries the mark, and sharedPickup is asked the count (tests/g560-shared-pickup.test.js).
-    assert.match(game, /\.\.\.\(stack\.shared \? \{ shared: true \} : \{\}\),\s+\},\s+worldItemId: stack\.id,/);
+    // R64: the shared mark also carries who dropped it (a rare item comes up only for its dropper).
+    assert.match(game, /\.\.\.\(stack\.shared \? \{ shared: true, \.\.\.\(stack\.by\?\.id \? \{ by: [^\n]*\} : \{\}\) \} : \{\}\),\s+\},\s+worldItemId: stack\.id,/);
     assert.match(game, /features\.query\('sharedPickup', target, engine, room != null && room < wantCount \? room : wantCount\)/);
   });
 });
