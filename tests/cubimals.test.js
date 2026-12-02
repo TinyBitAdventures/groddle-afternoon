@@ -19,7 +19,7 @@ import {
   openCubimalPackage,
   selectCubimal,
   setCubimalFree,
-} from '../public/js/cubimals.js?v=b83d6145';
+} from '../public/js/cubimals.js?v=7407f374';
 import {
   ITEM_CATALOG,
   addItem,

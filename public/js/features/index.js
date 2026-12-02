@@ -96,7 +96,7 @@ import { pouchFeature } from './elemental-pouch-feature.js?v=1c538c47'; FEATURES
 import { bagsFeature } from './bags-feature.js?v=5e94cc04'; FEATURES.push(bagsFeature);
 import { hiSignsFeature } from './hi-signs-feature.js?v=0701f6cf'; FEATURES.push(hiSignsFeature);
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=e64a9672'; FEATURES.push(gwendolynRoom23Feature);
-import { cubimalRaceFeature } from './cubimal-race-feature.js?v=465a5ed8'; FEATURES.push(cubimalRaceFeature);
+import { cubimalRaceFeature } from './cubimal-race-feature.js?v=0f69fe6d'; FEATURES.push(cubimalRaceFeature);
 import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=4b4f522d'; FEATURES.push(symphoniousMaximusFeature);
 import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=ec643829'; FEATURES.push(hiddenFloorsFeature);
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
@@ -204,7 +204,7 @@ import { recipeMemoryFeature } from './recipe-memory-feature.js?v=2ea30171'; FEA
 import { compoundDiscoveryFeature } from './compound-discovery-feature.js?v=3d5670bf'; FEATURES.push(compoundDiscoveryFeature);
 import { sharedGardensFeature } from './shared-gardens-feature.js?v=b367a196'; FEATURES.push(sharedGardensFeature);
 import { sharedPatchesFeature } from './shared-patches-feature.js?v=b2f5d6f1'; FEATURES.push(sharedPatchesFeature);
-import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=af879786'; FEATURES.push(cubimalBattleFeature);
+import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=07062569'; FEATURES.push(cubimalBattleFeature);
 import { chatPurgeFeature } from './chat-purge-feature.js?v=cb6c250d'; FEATURES.push(chatPurgeFeature);
 import { streetFixesFeature } from './street-fixes-feature.js?v=06e9f5a2'; FEATURES.push(streetFixesFeature);
 import { skillBubblesFeature } from './skill-bubbles-feature.js?v=a68cdd75'; FEATURES.push(skillBubblesFeature);

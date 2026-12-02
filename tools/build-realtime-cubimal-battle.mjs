@@ -2,7 +2,8 @@
  * G40: Cubimal battles between real players. The realtime server referees
  * every fight (groddle-afternoon-server cubimal_battle.go) by the rules in
  * js/cubimal-battle.js (GameServerJS npc_cubimal_base); this writes them for
- * it: insults, timings, the level and Ego curve, the words, each figure's kind.
+ * it: insults, timings, the level and Ego curve, the words, each figure's kind,
+ * and the race numbers cubimal_race.go tells a street about (#896).
  *
  * Run from the game repo root:
  *   node tools/build-realtime-cubimal-battle.mjs          (write)
@@ -16,14 +17,15 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { ensureCubimalItems } from '../public/js/cubimals.js?v=b83d6145';
-import { cubimalBattleServerData } from '../public/js/cubimal-battle.js?v=82bf52c9';
+import { cubimalRaceServerData, ensureCubimalItems } from '../public/js/cubimals.js?v=7407f374';
+import { cubimalBattleServerData } from '../public/js/cubimal-battle.js?v=f03ffcda';
 
 const outPath = serverPath('data', 'cubimal_battle.json');
 
 export function cubimalBattleData() {
   ensureCubimalItems();
-  return cubimalBattleServerData();
+  // #896: the race block (cubimal_race.go reads it from the same file).
+  return { ...cubimalBattleServerData(), race: cubimalRaceServerData() };
 }
 
 async function main() {

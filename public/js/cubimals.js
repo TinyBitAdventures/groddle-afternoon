@@ -356,7 +356,34 @@ export function cubimalRaceVerbMessage(classTsid) {
  */
 export function cubimalRaceEndMessage(classTsid, planks, owner = 'Your') {
   const info = cubimalInfo(classTsid);
-  return `${owner} ${info?.label || 'Cubimal'} went ${planks} planks before stopping.`;
+  return cubimalRaceWent(owner, info?.label || 'Cubimal', planks);
+}
+
+/** The words of onRaceEnd 931, for the game and (as a %s template) the realtime server. */
+function cubimalRaceWent(owner, label, planks) {
+  return `${owner} ${label} went ${planks} planks before stopping.`;
+}
+
+/**
+ * #896: what the realtime server (cubimal_race.go) needs to tell a street about a race: the roll's
+ * limits, the speed in pixels, the wind-up and return times, The Swarm, and the planks line, whose
+ * first %s is "<owner>'s".
+ */
+export function cubimalRaceServerData() {
+  const R = CUBIMAL_RACE;
+  return {
+    windUpMs: R.windUpMs,
+    speedMin: R.speedMin,
+    speedMax: R.speedMax,
+    secsMin: R.secsMin,
+    secsMax: R.secsMax,
+    pxPerSpeed: R.pxPerSpeed,
+    plankPx: R.plankPx,
+    returnMs: R.returnMs,
+    swarmSize: R.swarmSize,
+    swarmAchievement: R.swarmAchievement,
+    went: cubimalRaceWent('%s', '%s', '%s'),
+  };
 }
 
 /** onRaceEnd 937-943: the badge counter at 8.9 planks; tottlys_toys feat +2 at 5 (feats not in the remake). */

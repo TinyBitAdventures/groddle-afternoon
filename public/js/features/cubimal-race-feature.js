@@ -26,6 +26,18 @@
  * Dropping and picking up a figure are the pack's own Drop and the dropped
  * stack's pick up (js/world-items.js), saved per street.
  *
+ * Online (#896, register G947): the race is the street's, as in Glitch, where
+ * the figure stood on the location and the server moved it for everyone there
+ * (apiPutItemIntoPosition, apiFindPath + setAndBroadcastState('race')) and the
+ * planks line went to the whole location (location.js sendActivity 4068-4080).
+ * Your game still rolls and walks your own figure; it tells the realtime server
+ * (cubimal_race.go: cubi_race, then cubi_race_end with where it stopped), which
+ * tells the street. Other players' figures are drawn here from cubi_race /
+ * cubi_races, run the same roll over the same street, stop where their owner's
+ * game said (cubi_race_end), and their line reads "Ada's Chick Cubimal went 7.24
+ * planks before stopping." in the activity feed. The server counts The Swarm
+ * from every player's figures on the street (cubi_swarm grants it).
+ *
  * Tottly's Toys (solo Feats, G143): a race of 5 planks or more gives +2
  * (raceEnd, npc_cubimal_*.js:942). Battles are features/cubimal-battle-feature.js
  * (G40); a figure's battle level rides in its copy's words beside its name, so
@@ -77,10 +89,10 @@ import {
   isCubimal,
   nameCubimal,
   rollCubimalRace,
-} from '../cubimals.js?v=b83d6145';
+} from '../cubimals.js?v=7407f374';
 import { cleanCopyTagOf } from '../copy-tags.js?v=9049df5e';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
-import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=82bf52c9';
+import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=f03ffcda';
 import { standOnFeet } from '../sprite-feet.js?v=73835e56';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';
@@ -133,6 +145,13 @@ let raceLoop = null;
 let demoStarted = false;
 let demoTimers = [];
 let step = '';
+/** #896: the realtime session (client + its listeners), other players' figures racing here (by id), refs. */
+let session = null;
+const others = new Map();
+let raceRef = 0;
+let heard = '';
+/** How long another player's figure that stopped waits for its owner's planks before it goes. */
+const OTHER_END_WAIT_MS = 8_000;
 
 const now = () => Date.now();
 
@@ -159,6 +178,8 @@ function publish(engine) {
   engine.setData('cubimalNameBubble', nameBubble);
   engine.setData('cubimalFlight', flights.length ? flights[0].phase : '');
   engine.setData('cubimalStep', step);
+  engine.setData('cubimalRaceOthers', String(others.size));
+  engine.setData('cubimalRaceHeard', heard);
   if (engine.inv) {
     const owned = Object.keys(engine.inv).filter((k) => isCubimal(k) && countItem(engine.inv, k) > 0);
     engine.setData('cubimalInPack', owned.map((k) => k.replace('npc_cubimal_', '')).join(','));
@@ -243,6 +264,8 @@ function startRace(engine, classTsid, copy = null) {
   const x = Math.round(player.x);
   const y = feetY(engine, x, player.y);
   const sprite = makeFigure(engine, classTsid, x, y);
+  // onRaceStart's roll, made as the figure goes down so the street can be told it (#896).
+  const roll = rollCubimalRace(Math.random, { speed: engine.param('cubimalracespeed'), secs: engine.param('cubimalracesecs') });
   const racer = {
     classTsid,
     name: raceName,
@@ -253,12 +276,14 @@ function startRace(engine, classTsid, copy = null) {
     x,
     y,
     startX: x,
+    roll,
     speed: null,
     secs: null,
     placedAt: now(),
     startAt: 0,
     endAt: 0,
     returnAt: 0,
+    ref: 0,
   };
   racer.target = engine.register({
     classId: 'cubimal_racer',
@@ -269,6 +294,7 @@ function startRace(engine, classTsid, copy = null) {
     state: { classTsid },
   });
   racers.push(racer);
+  tellStreet(engine, racer);
   engine.playSound?.('CUBIMAL_WIND_UP', { volume: 0.7 });
   engine.pushActivity?.(cubimalRaceVerbMessage(classTsid));
   engine.refreshPack?.();
@@ -279,7 +305,7 @@ function startRace(engine, classTsid, copy = null) {
 
 function raceStart(engine, racer) {
   const pins = { speed: engine.param('cubimalracespeed'), secs: engine.param('cubimalracesecs') };
-  const roll = rollCubimalRace(Math.random, pins);
+  const roll = racer.roll || rollCubimalRace(Math.random, pins);
   racer.speed = roll.speed;
   racer.secs = roll.secs;
   racer.startX = Math.round(racer.x);
@@ -302,6 +328,8 @@ function raceEnd(engine, racer) {
   const outcome = cubimalRaceOutcome(planks);
   // npc_cubimal_*.js onRaceEnd 941-942: Tottly's Toys +2 at 5 planks or more (G143).
   if (planks >= 5) engine.featsIncrement?.('tottlys_toys', 2);
+  // #896: where it stopped, for the street's planks line (the server holds it to the roll).
+  if (racer.ref && session?.client) session.client.send('cubi_race_end', { ref: racer.ref, x: Math.round(racer.x) });
   racer.returnAt = now() + CUBIMAL_RACE.returnMs;
   racedTotal += 1;
   lastRace = {
@@ -368,6 +396,167 @@ function tickRacers(engine) {
     }
   }
   racers = racers.filter((r) => r.state !== 'returned');
+}
+
+// —— Online: the street's races (#896) ————————————————————————————————————————
+
+function isMp(engine) {
+  return engine?.mode === 'multiplayer' && Boolean(engine.query?.('realtimeClient'));
+}
+
+function myId() {
+  return Number(session?.client?.me?.id) || 0;
+}
+
+/** verbs.race's apiPutItemIntoPosition: the street hears of your figure and its roll. */
+function tellStreet(engine, racer) {
+  if (!isMp(engine)) return;
+  ensureSession(engine);
+  const client = session?.client;
+  if (!client || client.state !== 'online') return;
+  raceRef += 1;
+  const sent = client.send('cubi_race', {
+    ref: raceRef,
+    c: racer.classTsid,
+    name: racer.name || '',
+    x: Math.round(racer.x),
+    y: Math.round(racer.y),
+    speed: racer.roll.speed,
+    secs: racer.roll.secs,
+  });
+  if (sent) racer.ref = raceRef;
+}
+
+/** Another player's figure set down on this street (cubi_race, cubi_races). */
+function addOther(engine, race) {
+  if (!race || !isCubimal(race.c) || Number(race.owner) === myId()) return;
+  const id = String(race.id || '');
+  if (!id || others.has(id)) return;
+  const x = Math.round(Number(race.x) || 0);
+  const y = feetY(engine, x, Number(race.y) || 0);
+  const sprite = makeFigure(engine, race.c, x, y);
+  const roll = rollCubimalRace(() => 0, { speed: race.speed, secs: race.secs });
+  const placedAt = now() - Math.max(0, Number(race.ago) || 0);
+  const other = {
+    id,
+    owner: Number(race.owner) || 0,
+    ownerName: String(race.name || ''),
+    classTsid: race.c,
+    sprite,
+    target: null,
+    state: 'windup',
+    x,
+    y,
+    startX: x,
+    speed: roll.speed,
+    secs: roll.secs,
+    placedAt,
+    startAt: placedAt + CUBIMAL_RACE.windUpMs,
+    endAt: placedAt + CUBIMAL_RACE.windUpMs + roll.secs * 1000,
+    returnAt: 0,
+  };
+  const kind = cubimalInfo(race.c)?.label || 'Cubimal';
+  other.target = engine.register({
+    classId: 'cubimal_racer',
+    featureId: CUBIMAL_RACE_FEATURE_ID,
+    label: String(race.label || kind),
+    subtitle: other.ownerName ? `${other.ownerName}'s ${kind}` : kind,
+    sprite,
+    state: { classTsid: race.c, owner: other.owner },
+  });
+  others.set(id, other);
+  publish(engine);
+}
+
+function removeOther(engine, id) {
+  const o = others.get(id);
+  if (!o) return;
+  others.delete(id);
+  if (o.target) engine.unregister?.(o.target);
+  else destroySprite(o.sprite);
+  o.sprite = null;
+  publish(engine);
+}
+
+function clearOthers(engine) {
+  for (const id of [...others.keys()]) removeOther(engine, id);
+}
+
+/** onRaceEnd for another player's figure: it stops where its owner's game said, and the street reads the line. */
+function otherEnd(engine, msg) {
+  const o = others.get(String(msg.id || ''));
+  if (!o) return;
+  const x = Number(msg.x);
+  if (Number.isFinite(x)) {
+    o.x = x;
+    const y = walkSurfaceY(engine.platforms, x, o.y, { up: 120, down: 120 });
+    if (y != null) o.y = y;
+  }
+  o.state = 'stopped';
+  o.returnAt = now() + CUBIMAL_RACE.returnMs;
+  if (o.sprite && !o.sprite.destroyed) {
+    o.sprite.x = o.x;
+    o.sprite.y = o.y;
+    o.sprite.gotoAndStop?.(0);
+  }
+  const text = String(msg.text || '');
+  if (text) {
+    heard = text;
+    engine.pushActivity?.(text);
+  }
+  publish(engine);
+}
+
+function tickOthers(engine) {
+  const t = now();
+  const limitX = Math.max(0, (Number(engine.worldW) || 0) - CUBIMAL_RACE.rightMargin);
+  const surface = (x, y) => walkSurfaceY(engine.platforms, x, y, { up: 24, down: 24 });
+  for (const o of [...others.values()]) {
+    if (o.state === 'windup' && t >= o.startAt) {
+      o.state = 'racing';
+      o.sprite?.gotoAndPlay?.(0);
+    }
+    if (o.state === 'racing') {
+      const elapsed = Math.min(t, o.endAt) - o.startAt;
+      const next = advanceCubimalRacer(o, o.startX + (cubimalRacePxPerSec(o.speed) * elapsed) / 1000, surface, limitX);
+      o.x = next.x;
+      o.y = next.y;
+      if (o.sprite && !o.sprite.destroyed) {
+        o.sprite.x = o.x;
+        o.sprite.y = o.y;
+      }
+      // Run out: it waits, wound down, for its owner's planks.
+      if (next.blocked || t >= o.endAt) {
+        o.state = 'waiting';
+        o.sprite?.gotoAndStop?.(0);
+      }
+    }
+    if (o.state === 'waiting' && t >= o.endAt + OTHER_END_WAIT_MS) removeOther(engine, o.id);
+    if (o.state === 'stopped' && t >= o.returnAt) removeOther(engine, o.id);
+  }
+}
+
+function ensureSession(engine) {
+  if (!isMp(engine)) return session;
+  const client = engine.query('realtimeClient');
+  if (session?.client === client) return session;
+  for (const off of session?.offs || []) off?.();
+  const offs = [];
+  const on = (kind, fn) => offs.push(client.on(kind, (msg) => fn(msg || {}, eng || engine)));
+  session = { client, offs };
+  on('msg:cubi_race', (msg, e) => addOther(e, msg.race));
+  on('msg:cubi_races', (msg, e) => {
+    if (msg.street && e.streetTsid && msg.street !== e.streetTsid) return;
+    clearOthers(e);
+    for (const race of Array.isArray(msg.races) ? msg.races : []) addOther(e, race);
+  });
+  on('msg:cubi_race_end', (msg, e) => otherEnd(e, msg));
+  on('msg:cubi_race_gone', (msg, e) => removeOther(e, String(msg.id || '')));
+  // isSwarm: 31 figures racing on the street, every player's counted.
+  on('msg:cubi_swarm', (msg, e) => {
+    for (const id of Array.isArray(msg.grant) ? msg.grant : []) if (id === CUBIMAL_RACE.swarmAchievement) e.grantAchievement?.(id);
+  });
+  return session;
 }
 
 // —— Name / Rename ————————————————————————————————————————————————————————
@@ -735,6 +924,7 @@ export const cubimalRaceFeature = {
     // The figures were on this street: back to the pack (returnToPack) before it goes.
     for (const racer of racers) returnToPack(engine, racer, { quiet: true });
     racers = [];
+    clearOthers(engine);
     for (const f of flights) {
       payFlight(engine, f);
       destroySprite(f.sprite);
@@ -750,6 +940,11 @@ export const cubimalRaceFeature = {
   },
 
   onTick(dtMs, t, engine) {
+    if (engine.mode === 'multiplayer' && engine.started) {
+      eng = engine;
+      ensureSession(engine);
+    }
+    if (others.size) tickOthers(engine);
     if (!racers.length && !flights.length && !poofs.length) return;
     tickRacers(engine);
     tickFlights(engine);

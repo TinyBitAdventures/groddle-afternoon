@@ -35,7 +35,7 @@ import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../pub
 import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=b13cbb55';
 import { normalizeListing } from '../public/js/auctions.js?v=590aecb0';
 import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=7e91f0f5';
-import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=b83d6145';
+import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=7407f374';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
 import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=0f3863b7';
 import { teachPhrase } from '../public/js/seasons.js?v=b3046de4';
