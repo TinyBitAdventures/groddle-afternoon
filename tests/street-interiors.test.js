@@ -138,7 +138,9 @@ describe('interior rows in the catalog', () => {
       assert.equal(row.interior, undefined, row.label);
       const pop = populationForStreet(tsid, row);
       assert.equal(pop.interior, undefined, row.label);
-      assert.deepEqual([pop.apples, pop.musicblocks, pop.quoins], [4, 1, 8], row.label);
+      // #885: a street's quoins are as many as its 2012 file names; the planner keeps its eight slots (quoinSlots).
+      assert.deepEqual([pop.apples, pop.musicblocks, pop.quoinSlots], [4, 1, 8], row.label);
+      assert.ok(pop.quoins > 0, row.label);
     }
     const hechey = populationForStreet('GLI2V0UN7RD1T2J', ecologyForStreet('GLI2V0UN7RD1T2J', catalog));
     assert.ok(hechey.piggies > 0 && hechey.treeClasses.length > 0 && hechey.shrine);
