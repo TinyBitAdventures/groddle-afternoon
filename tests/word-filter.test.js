@@ -31,7 +31,7 @@ import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renam
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=8bea47af';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=e4af4096';
-import { nameCubimal } from '../public/js/cubimals.js?v=7407f374';
+import { nameCubimal } from '../public/js/cubimals.js?v=e2411bbd';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=d131952b';
 import { cleanTowerName } from '../public/js/home-tower.js?v=b29407df';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=7ed58f75';
