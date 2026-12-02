@@ -9,7 +9,7 @@
  */
 
 import { dametimeParts } from '../js/game-day.js?v=72598839';
-import { setupMadeCompare } from './made-compare.js?v=274ff8a4';
+import { setupMadeCompare } from './made-compare.js?v=5c2acd16';
 import { settleHash } from './hash-settle.js?v=834e5782';
 
 // A #link lands on its heading after the sections below fill and grow the page (hash-settle.js), so it starts first.
