@@ -219,7 +219,9 @@ function seedSave(st) {
 describe('the badges on the real game (Chrome)', { skip: !chromium && 'no playwright' }, () => {
   const LOCK_WAIT_MS = 30 * 60_000;
   const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-  const QUERY = '/play/?autostart=1&questoffer=off&hstip=0';
+  // #861: the bags' things are put into the save by hand, so the new-item card would greet them on load
+  // and hold the pack's menus; this test is about the badges (item-discovery-feature &discovery=off).
+  const QUERY = '/play/?autostart=1&questoffer=off&hstip=0&discovery=off';
   let server = null;
   let chrome = null;
   let base = '';
