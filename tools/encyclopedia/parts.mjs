@@ -18,6 +18,8 @@ export const STATUS = {
   source: { label: 'In the remake', inRemake: true },
   rebuilt: { label: 'Rebuilt', inRemake: true },
   reimagined: { label: 'Reimagined', inRemake: true },
+  // #912: made for Groddle, never in Tiny Speck's game (tools/encyclopedia/new-items.mjs).
+  new_remake: { label: 'New in the remake', inRemake: true },
   solo: { label: 'Adapted for solo', inRemake: true },
   partial: { label: 'Partly in', inRemake: true },
   multiplayer: { label: 'In multiplayer', inRemake: true },

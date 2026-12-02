@@ -46,6 +46,7 @@ import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } 
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
 import { tinySpeckText } from '../achievement-overrides.mjs';
 import { whereToMeet } from './where-to-meet.mjs';
+import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -302,6 +303,9 @@ export async function buildEncyclopedia(data = null) {
   const search = [
     ...guideEntries(info),
     ...[...items.values()].map((it) => ({ s: 'items', id: it.id, n: it.name, st: it.status, ic: it.icon?.src || '', h: pathOf(`item:${it.id}`) })),
+    // #912: the items made for Groddle (new-items.mjs; their pages come from tools/catalog/build.mjs).
+    ...(await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(root, '..', 'glitch-GameServerJS', 'items', `${id}.js`)) }))
+      .map((n) => ({ s: 'items', id: n.id, n: n.name, st: NEW_STATUS, ic: picture(`assets/sprites/icons/${n.id}.webp`)?.src || '', h: pathOf(`item:${n.id}`) })),
     // #842: a street's page names its street (t), so the game's Map opens it by tsid (js/encyclopedia-links.js).
     ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}) })),
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },

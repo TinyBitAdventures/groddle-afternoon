@@ -4653,6 +4653,16 @@
    "rows": [
     "G982",
     "G1181"
+   ],
+   "items": [
+    {
+     "id": "turkey_tailfan",
+     "def": "public/js/pot-luck.js#POT_LUCK_ITEMS.turkey_tailfan"
+    },
+    {
+     "id": "rooster_plume",
+     "def": "public/js/pot-luck.js#POT_LUCK_ITEMS.rooster_plume"
+    }
    ]
   },
   {
@@ -4674,6 +4684,12 @@
    "why": "G982 plan item. Ours: the chance, the daily cap and the rot (Glitch's carved pumpkins rotted after Zilloween; Glitch had no compost, so the feather rots into Tiny Speck's Lump of Loam).",
    "rows": [
     "G982"
+   ],
+   "items": [
+    {
+     "id": "fancy_feather",
+     "def": "public/js/pot-luck.js#POT_LUCK_ITEMS.fancy_feather"
+    }
    ]
   },
   {
@@ -4840,6 +4856,13 @@
    "why": "Austin 2026-11-17 (G982): a new Awesome Pot dish of existing ingredients (bun, mushroom, onion and a herb). Ours to review: Saffron as the herb (the sprig in the icon brief), the amounts, the numbers beside Hot Potatoes and Potcorn, and the season gate (like Pi on Pi Day). Icon: made art (tools/provenance/made-sprites.json harvest_stuffing).",
    "rows": [
     "G982"
+   ],
+   "items": [
+    {
+     "id": "harvest_stuffing",
+     "def": "public/js/pot-luck-feast.js#STUFFING_ITEM",
+     "recipe": "public/js/pot-luck-feast.js#STUFFING_RECIPE"
+    }
    ]
   },
   {
@@ -4869,6 +4892,14 @@
    "why": "Austin 2026-11-17 (G982): Pot's Cornucopia keepsake, home decor that stays, art from Tiny Speck's cornucopia_crops SWF rendered larger. Ours to review: it is given with the Feast Bringer badge and behaves as a trophy (no pack slot, untradeable), its words and its size (about 1.7x the pack item's world art).",
    "rows": [
     "G982"
+   ],
+   "items": [
+    {
+     "id": "pots_cornucopia",
+     "def": "public/js/pot-luck-feast.js#KEEPSAKE_ITEM",
+     "quest": "public/js/pot-luck-feast.js#QUEST",
+     "basedOn": "cornucopia_crops"
+    }
    ]
   },
   {
@@ -6425,7 +6456,15 @@
    ],
    "why": "A player asked to hear the street music inside the house, or for a second radio for inside (#782). Glitch had no music item for homes (glitch-GameServerJS items: none). Ours: 2,000 currants from a row in the Vine Radio's Choose music, only with the Vine Radio, paid as a furniture style is (the purse in the save, which the site's ledger accepts as a loss); one per house, into furniture storage, placed in Decorate on any house floor (never the Tower); by default the same as the street radio, live, so the door keeps the same radio:<key> and never restarts the music (#474), or its own pick from the Vine Radio's unlocks; an on/off switch; the house's own music when off or when the street radio is stopped, put away or on street style music. Visitors let in or holding a key hear it on every floor, and their Hear street music instead covers the whole visit. Never sold, auctioned, mailed, given, traded or dropped (houseRadioRefusal on every path). Art: the Vine Radio cutting (made-sprites house_radio_cutting), Tiny Speck's Vine Radio in a smaller crown of the Forest Vines Side Table, with the street radio's code-drawn notes and a leaf sway while it plays.",
    "ruling": "Austin 2026-11-28 (#782): build it: 2,000 currants from the Vine Radio's sheet once you own the Vine Radio, one per house in Decorate, every house floor and the back yard not the Tower, Same as my street radio by default with its own pick, an on/off switch, visitors hear it, art the Vine Radio cutting; never sold, auctioned or mailed (a hard rule).",
-   "rows": []
+   "rows": [],
+   "items": [
+    {
+     "id": "furniture_house_radio",
+     "def": "public/js/house-radio.js#HOUSE_RADIO_DECOR",
+     "how": "Bought from your Vine Radio for {price} currants, once you have it (the reward for the crabs’ quest, Tunes for Crabs). One per house: it waits with your furniture until you place it in Decorate.",
+     "price": "public/js/house-radio.js#HOUSE_RADIO_PRICE"
+    }
+   ]
   },
   {
    "id": "street-flyer-wrap",
@@ -9286,6 +9325,30 @@
    "rows": [
     "G1369"
    ]
+  },
+  {
+   "id": "badge-part-lists",
+   "title": "The Badges window lists each part of a collect-them-all badge (a group count: Fox Tourist, Domestic Completist and 15 more), a tick for each done and a circle for each not yet, and says when fewer than all of them earn it",
+   "kind": "UI",
+   "status": "kept",
+   "ruling": "Austin 2026-12-02 (#920): asked for it",
+   "where": [
+    {
+     "file": "public/js/achievements.js",
+     "symbol": "achievementConditionParts"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "achievementPartsList"
+    },
+    {
+     "file": "tools/badge-parts/build.mjs",
+     "symbol": "buildGroups"
+    }
+   ],
+   "why": "Glitch showed only the count (n / N), so a player could not tell which piece, region or Giant was missing.",
+   "rows": [],
+   "noCompare": "A list of words in the Badges window, not a picture."
   }
  ]
 }

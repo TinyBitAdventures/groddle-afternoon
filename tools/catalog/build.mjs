@@ -52,7 +52,7 @@ import { imageSize } from '../image-size.mjs';
 import { whereToFind } from '../encyclopedia/where-to-find.mjs';
 import { convWords } from '../encyclopedia/made-from.mjs';
 import { streetsWithIt } from '../encyclopedia/streets.mjs';
-import { entrySearch, inRemake, makeParts, sep } from '../encyclopedia/parts.mjs';
+import { entrySearch, inRemake, makeParts, sep, statusLabel } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from '../encyclopedia/unshipped-quests.mjs';
 import { loadCosts } from './costs.mjs';
@@ -62,6 +62,8 @@ import { loadUses } from './uses.mjs';
 import { fixExtrasSource } from '../item-info/fixes.mjs';
 import { dropBoilerplate, factsFile, pageFacts } from '../encyclopedia/search-facts.mjs';
 import { loadHandouts } from './handouts.mjs';
+import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
+import { itemIcon } from '../encyclopedia/data.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=49f1b706';
 
@@ -733,6 +735,8 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   const heroFor = await loadHero(root);
   // "What it is for" beyond recipes and food (tools/catalog/uses.mjs, uses.json).
   const usesFor = await loadUses(root);
+  // #912: items made for Groddle, from the inventions register's kept entries (tools/encyclopedia/new-items.mjs).
+  const newItems = await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(GSJS, 'items', `${id}.js`)) });
   const quests = content('quests.json');
   const gsjsName = (id) => names.get(id)?.name || (existsSync(join(GSJS, 'items', `${id}.js`)) ? readGsjsItem(id).name : '');
   const { byItem: handouts, problems } = await loadHandouts({ nameOf: gsjsName, quests, offered: questOffered, skillName: remake.skillName });
@@ -805,14 +809,22 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   // game's vendor finder does, instead of the same Street Spirit beside every one.
   const { storeIconUrl } = await import(js('store-icons.js'));
   const vendorIcons = Object.fromEntries(data.vendors.map((v) => [v.key, vendorIcon(v.key, ency, storeIconUrl)]).filter(([, src]) => src));
-  files[`${OUT}/index.html`] = indexPage(data, vendorIcons);
+  files[`${OUT}/index.html`] = indexPage(data, vendorIcons, newItems.length);
   for (const e of entries) e.hero = heroFor(e.it.id, e.icon);
   entries.forEach((e, i) => {
     files[`${OUT}/${e.it.id}/index.html`] = itemPage(e, {
       prev: entries[i - 1], next: entries[i + 1], remake, inCatalog, names, musicCards, quests, total: entries.length, index: i, ency, costs, usesFor, questStatus,
+      madeFrom: newItems.filter((n) => n.basedOn === e.it.id),
     });
   });
   for (const [id, to] of folds) if (inCatalog.has(to)) files[`${OUT}/${id}/index.html`] = foldedPage(all.get(id), all.get(to));
+  // #912: items made for Groddle (tools/encyclopedia/new-items.mjs), each a page and the list of them.
+  for (const n of newItems) {
+    if (all.has(n.id) || inventory.has(n.id)) problems.push(`${n.id}: a New in the remake item that Tiny Speck's game has`);
+    if (!n.sold.length && !n.recipe && !n.quest && !n.how && !n.sources.length) problems.push(`${n.id}: New in the remake, but nothing says how to get it (tools/encyclopedia/new-items.mjs)`);
+    files[`${OUT}/${n.id}/index.html`] = newItemPage(n, { inCatalog, names, ency, newItems, costs, remake });
+  }
+  files[`${OUT}/${NEW_LIST_DIR}/index.html`] = newListPage(newItems);
   // #668: each item page's facts for the encyclopedia's search (its Items file, search.json `facts`).
   files[`${OUT}/facts.json`] = factsFile(dropBoilerplate(new Map(entries.map((e) => [e.it.id, pageFacts(files[`${OUT}/${e.it.id}/index.html`])]))));
   // Each page's icons and art carry their content keys (tools/data-versions/build.mjs keyAssetUrls).
@@ -942,7 +954,7 @@ ${FOOT(p)}
 </html>
 `;
 
-function indexPage(data, vendorIcons = {}) {
+function indexPage(data, vendorIcons = {}, newCount = 0) {
   const c = data.counts;
   const s = c.byStatus;
   const chip = (group, key, label, n, pressed = false) => `<button type="button" class="chip" data-${group}="${esc(key)}" aria-pressed="${pressed}">${group === 'status' && key ? `<span class="dot st-${esc(key)}" aria-hidden="true"></span>` : ''}${esc(label)} <span class="count">${fmt(n)}</span></button>`;
@@ -954,7 +966,7 @@ function indexPage(data, vendorIcons = {}) {
       <h1>Item catalog</h1>
       <p class="lead">Every item in Tiny Speck’s Glitch, from the game’s own code, and whether you can get it in the remake yet.</p>
       <p class="cat-score"><strong>${fmt(c.inRemake)}</strong> of ${fmt(c.listed)} items are in the remake${s.multiplayer ? `, ${fmt(s.multiplayer)} of them in multiplayer` : ''}. ${fmt(s.missing)} ${s.missing === 1 ? 'is' : 'are'} not in yet, ${fmt(s.lost)} ${s.lost === 1 ? 'is' : 'are'} lost for now because ${s.lost === 1 ? 'it' : 'they'} needed other players or Tiny Speck’s own servers, and ${fmt(s.unbuilt_original)} ${s.unbuilt_original === 1 ? 'was' : 'were'} never finished in the original.</p>
-      <p class="cat-score ency-more">Stuck on a quest? The rest of the <a href="../">Groddle Encyclopedia</a> has every quest step by step, the animals and people, skills, places and achievements, linked to these items.</p>
+${newCount ? `      <p class="cat-score ency-more">New in the remake: <a href="${NEW_LIST_DIR}/">${fmt(newCount)} items made for Groddle</a> that Tiny Speck’s game never had.</p>\n` : ''}      <p class="cat-score ency-more">Stuck on a quest? The rest of the <a href="../">Groddle Encyclopedia</a> has every quest step by step, the animals and people, skills, places and achievements, linked to these items.</p>
       <p class="cat-note">${fmt(c.excluded)} more classes in the item folder are server plumbing (admin tools, tests, quest markers, containers the server made for itself) and are left out.${c.stubs ? ` So ${c.stubs === 1 ? 'is one item' : `are ${fmt(c.stubs)} items`} that ${c.stubs === 1 ? 'was' : 'were'} never finished and ${c.stubs === 1 ? 'has' : 'have'} nothing to show: no picture, no description and nothing in the game that uses ${c.stubs === 1 ? 'it' : 'them'}.` : ''}</p>
     </div>
   </header>
@@ -1207,6 +1219,8 @@ ${usesHtml.length ? `          <ul class="cat-list">
     streetsWith ? `<h3>Where it is found</h3>\n        ${streetsWith}` : placeChips.length ? `<h3>Where it is found</h3>\n        <p class="ency-lead-small">Regions on the map, with how many there are in each, from the streets’ own files.</p>\n        ${P.chips(placeChips)}` : '',
     achTiles.length ? `<h3>Achievements</h3>\n        ${P.tiles(achTiles)}` : '',
     soundTiles.length ? `<h3>Sounds</h3>\n        ${P.tiles(soundTiles)}` : '',
+    // #912: an item made for Groddle that is drawn from this one (new-items.mjs basedOn).
+    ctx.madeFrom?.length ? `<h3>New in the remake</h3>\n        <p class="ency-lead-small">Made for Groddle from this one.</p>\n        ${P.tiles(ctx.madeFrom.map((n) => newTile(P, n, 'new in the remake')))}` : '',
   ].filter(Boolean).join('\n        ');
 
   const body = `
@@ -1290,6 +1304,140 @@ ${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(
     description: `${plainDesc ? `${plainDesc.slice(0, 150)} ` : ''}${status.label}${e.status === 'source' ? '' : ' in the remake'}.`.trim(),
     body,
   });
+}
+
+/* -- New in the remake (#912) ------------------------------ */
+
+/** A tile for an item made for Groddle, linking its page (P: makeParts of the page). */
+function newTile(P, n, sub = '') {
+  return `<li><a class="ency-tile" href="${P.href(`item:${n.id}`)}"><span class="ency-tile-pic">${P.img(itemIcon(n.id), 'ency-ic', 48)}</span> <span class="ency-tile-name">${esc(n.name)}${sub ? sep() : ''}</span>${sub ? ` <span class="ency-tile-sub">${esc(sub)}</span>` : ''}</a></li>`;
+}
+
+/** What says the item is ours, on its page and the list. */
+const NEW_TEXT = 'New in the remake: made for Groddle. Tiny Speck’s game never had it.';
+
+/** One item made for Groddle: its words from the game, how to get it, and what it is drawn from. */
+function newItemPage(n, ctx) {
+  const p = '../../../';
+  const { inCatalog, names, ency, costs, remake } = ctx;
+  const others = new Map(ctx.newItems.map((o) => [o.id, o]));
+  const info = (key) => {
+    if (!key.startsWith('item:')) return ency.entries.get(key) || null;
+    const id = key.slice(5);
+    if (others.has(id)) return { name: others.get(id).name, icon: itemIcon(id), status: NEW_STATUS };
+    return inCatalog.has(id) ? ency.items.get(id) : null;
+  };
+  const P = makeParts(p, info, (key) => (key.startsWith('item:') ? names.get(key.slice(5))?.name : ency.nameOf(key)));
+  const pic = itemIcon(n.id);
+  const hero = pic
+    ? P.img(pic, 'cat-hero-icon', Math.min(208, Math.max(pic.w, pic.h) * 2), '')
+    : '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>';
+  const vendorCards = n.sold.map((s) => P.vendorCard(ency.stores.get(s.store) || `vendor:${s.store}`, { label: `${s.label}, during ${s.season}`, price: s.price }));
+  const recipe = n.recipe ? (() => {
+    const c = costs.recipeCosts({ key: n.recipe.id, ...n.recipe });
+    const chips = [
+      P.chip(c.energy ? `${fmt(c.energy)} energy each` : 'no energy'),
+      P.chip(esc(c.time)),
+      ...(n.recipeSeason ? [P.chip(`only during ${esc(n.recipeSeason)}`)] : []),
+    ];
+    return P.recipeRow({ ...n.recipe, name: '' }, { id: `recipe-${n.recipe.id}`, skills: c.skills, chips });
+  })() : '';
+  const ways = [
+    // Not "the quest “…”": that names one of Tiny Speck's quests (tests/catalog-how-to-get-1021.test.js); this one is ours.
+    ...(n.quest ? [`The reward for ${esc(n.quest.title)}, a quest ${n.quest.kicker ? `the ${esc(n.quest.kicker)} offers` : 'of the remake'}.`] : []),
+    ...n.sources.map(esc),
+    ...(n.how ? [esc(n.how)] : []),
+  ];
+  const stat = [];
+  if (n.baseCost) stat.push(P.currants(n.baseCost, 'ency-chip'));
+  if (n.stackMax > 1) stat.push(P.chip(`stacks to <b>${fmt(n.stackMax)}</b>`, { cls: 'cat-stack' }));
+  const use = remake.uses[n.id]?.use;
+  const based = n.basedOn ? `<h3>Drawn from</h3>
+          ${P.tiles([P.tile(`item:${n.basedOn}`, { sub: 'Tiny Speck’s item, whose picture it shares' })])}` : '';
+  const mates = ctx.newItems.filter((o) => o.entry === n.entry && o.id !== n.id);
+  const i = ctx.newItems.indexOf(n);
+  const prev = ctx.newItems[i - 1];
+  const next = ctx.newItems[i + 1];
+  const body = `
+  <header class="masthead note-head cat-item-head">
+    <div class="wrap">
+      <div class="ency-entry-top">
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · <a href="../${NEW_LIST_DIR}/">New in the remake</a></p>
+      ${entrySearch('../../')}
+      </div>
+      <div class="cat-hero">
+        <div class="cat-hero-frame">${hero}</div>
+        <div>
+          <h1>${esc(n.name)}</h1>
+          ${n.plural && n.plural !== n.name ? `<p class="cat-plural">Plural: ${esc(n.plural)}</p>` : '<p class="cat-plural">&nbsp;</p>'}
+          <p class="cat-status"><span class="pill st-${NEW_STATUS}" style="--tone: var(--moss)">${esc(statusLabel(NEW_STATUS))}</span></p>
+          ${P.chips(stat, 'cat-stats')}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="band cat-original" aria-labelledby="made-h">
+      <div class="wrap cat-cols">
+        <div>
+          <h2 id="made-h">Made for Groddle</h2>
+          ${n.desc ? `<div class="cat-desc"><p>${esc(n.desc)}</p></div>` : ''}
+          <p class="cat-source">${esc(NEW_TEXT)}</p>
+        </div>
+        <dl class="cat-facts">
+          <dt>Base price</dt><dd>${n.baseCost ? `${fmt(n.baseCost)} currants` : 'None'}</dd>
+          ${n.stackMax ? `<dt>Stacks to</dt><dd>${fmt(n.stackMax)}</dd>` : ''}
+          ${use?.energy ? `<dt>Eat it for</dt><dd>${fmt(use.energy)} energy</dd>` : ''}
+          ${n.tags.length ? `<dt>Tags</dt><dd><ul class="note-tags">${n.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}
+        </dl>
+      </div>
+    </section>
+
+    <section class="band band-alt cat-remake" aria-labelledby="remake-h">
+      <div class="wrap">
+        <h2 id="remake-h">In the remake</h2>
+        <div class="cat-remake-body">
+          <h3>How to get it</h3>
+${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `          ${recipe}\n` : ''}${ways.length ? `          <ul class="cat-list">\n            ${ways.map((w) => `<li>${w}</li>`).join('\n            ')}\n          </ul>\n` : ''}${based ? `          ${based}\n` : ''}${mates.length ? `          <h3>Goes with it</h3>\n          ${P.tiles(mates.map((m) => newTile(P, m)))}\n` : ''}        </div>
+      </div>
+    </section>
+
+    <nav class="band note-after" aria-label="More items">
+      <div class="wrap">
+        <div class="note-pager">
+          ${prev ? `<a class="note-pager-older" href="../${esc(prev.id)}/" rel="prev"><span>Previous${sep(':')}</span> ${esc(prev.name)}</a>` : '<span></span>'}
+          ${next ? `<a class="note-pager-newer" href="../${esc(next.id)}/" rel="next"><span>Next${sep(':')}</span> ${esc(next.name)}</a>` : '<span></span>'}
+        </div>
+        <p class="note-all"><a href="../${NEW_LIST_DIR}/">All ${fmt(ctx.newItems.length)} items new in the remake</a> · <a href="../">Every item</a> · <a href="../../">Search the encyclopedia</a></p>
+      </div>
+    </nav>
+  </main>
+`;
+  return shell({ p, title: `${n.name} · Groddle Encyclopedia`, description: `${n.desc ? `${n.desc.slice(0, 150)} ` : ''}New in the remake.`.trim(), body });
+}
+
+/** The list of items made for Groddle. */
+function newListPage(list) {
+  const p = '../../../';
+  const P = makeParts(p, () => null, () => null);
+  const body = `
+  <header class="masthead note-head cat-head">
+    <div class="wrap">
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · New in the remake</p>
+      <h1>New in the remake</h1>
+      <p class="lead">Items made for Groddle Afternoon that Tiny Speck’s game never had: ${fmt(list.length)} so far.</p>
+      <p class="cat-score ency-more">Everything else in the <a href="../">item catalog</a> is from Tiny Speck’s own game code.</p>
+    </div>
+  </header>
+
+  <main class="band cat-main">
+    <div class="wrap">
+      ${P.tiles(list.map((n) => newTile(P, n, n.desc ? n.desc.split(/(?<=[.!?])\s/)[0] : '')))}
+    </div>
+  </main>
+`;
+  return shell({ p, title: 'New in the remake · Groddle Encyclopedia', description: `Items made for Groddle Afternoon that Tiny Speck's Glitch never had: ${fmt(list.length)} so far.`, body });
 }
 
 /**
