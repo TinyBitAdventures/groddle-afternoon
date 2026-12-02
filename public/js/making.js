@@ -18,7 +18,7 @@ import {
   ensureItem,
   registerItemUse,
 } from './inventory.js?v=3be7988a';
-import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, pickToolCopies, setToolRemaining, toolCopies, useToolCondition } from './tools.js?v=e147c237';
+import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, useToolCondition } from './tools.js?v=e147c237';
 import { getSkillPackageOverride, highestSkillLevel, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import {
   adjustedTaskLimit,
@@ -392,14 +392,74 @@ export const VERB_WORN_LINES = Object.freeze({
  */
 export function verbBatchWornLine(inv, recipe, qty, opts = {}) {
   if (!isVerbBatchRecipe(recipe) || !opts.toolState) return null;
+  const n = Math.max(1, Math.floor(Number(qty) || 1));
+  if (toolRunsLeft(inv, recipe, opts, n) >= n) return null;
+  const kind = /spindle/.test(recipe.tool) ? 'spindle' : recipe.tool === 'smelter' ? 'smelter' : 'ore_grinder';
+  return VERB_WORN_LINES[kind];
+}
+
+/** Whether a recipe's tool (or a Grinder in its place) is one that wears: tools.js isWearTool. */
+function recipeToolWears(recipe) {
+  return Boolean(recipe?.tool) && toolOptions(recipe.tool).some((id) => isWearTool(id));
+}
+
+/**
+ * #884 (root R5): how many of a recipe the tool can make now, counting no further than `cap`.
+ * The one answer the Make panel's Max and the refusals share, the way #675 capped Max by fuel.
+ * - A spin, smelt or crush takes its whole wear from one copy (#507): the most units whose wear
+ *   one copy can take.
+ * - Every make, unit by unit as craftRecipe runs it: each unit needs a working copy (canCraft)
+ *   and wears the copy it takes (half-wear cards carry their fractions, scaledToolWear), so a
+ *   second copy of the tool carries on where the first breaks.
+ * Infinity when the recipe has no tool that wears or no wear is tracked.
+ * @param {import('./inventory.js').Inventory} inv
+ * @param {Recipe} recipe
+ * @param {{ toolState?: object|null, learned?: string[], upgrades?: string[], toolWear?: number, stationTool?: string, useTool?: string|null }} [opts]
+ * @param {number} [cap]
+ */
+export function toolRunsLeft(inv, recipe, opts = {}, cap = Infinity) {
+  if (!opts.toolState || !recipeToolWears(recipe)) return Infinity;
+  const limit = Math.max(0, Math.floor(Number.isFinite(cap) ? cap : 1e5));
   const upgrades = Array.isArray(opts.upgrades) ? opts.upgrades : [];
   const adjust = makingSkillAdjustments(recipe, opts.learned, upgrades);
   const base = opts.toolWear || adjust.toolWear || recipe.toolWear || 1;
-  const tool = recipeToolChosen(inv, recipe, opts, base);
-  const total = Math.floor(base * batchWearUnits(recipe, qty) * toolWearMultiplier(tool, upgrades) + 1e-9);
-  if (total <= 0 || canUseTool(opts.toolState, tool, total).ok) return null;
-  const kind = /spindle/.test(recipe.tool) ? 'spindle' : recipe.tool === 'smelter' ? 'smelter' : 'ore_grinder';
-  return VERB_WORN_LINES[kind];
+  const checkWear = opts.toolWear || recipe.toolWear || 1;
+  const atStation = Boolean(opts.stationTool) && recipe.tool === opts.stationTool;
+  let most = limit;
+  if (isVerbBatchRecipe(recipe)) {
+    const tool = recipeToolChosen(inv, recipe, opts, base);
+    const mult = toolWearMultiplier(tool, upgrades);
+    const fits = (n) => {
+      const total = Math.floor(base * batchWearUnits(recipe, n) * mult + 1e-9);
+      return total <= 0 || canUseTool(opts.toolState, tool, total).ok;
+    };
+    let lo = 0;
+    let hi = limit;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (fits(mid)) lo = mid;
+      else hi = mid - 1;
+    }
+    most = lo;
+  }
+  // The unit-by-unit run, on a copy of the wear so nothing real is spent.
+  const sim = {
+    condition: JSON.parse(JSON.stringify(opts.toolState.condition || {})),
+    wearCarry: { ...(opts.toolState.wearCarry || {}) },
+    totalUses: 0,
+    totalBreaks: 0,
+  };
+  if (opts.toolState.inv) Object.defineProperty(sim, 'inv', { value: opts.toolState.inv, enumerable: false });
+  const simOpts = { ...opts, toolState: sim };
+  for (let i = 1; i <= most; i++) {
+    const checkTool = atStation ? recipe.tool : recipeToolChosen(inv, recipe, simOpts, checkWear);
+    if (!canUseTool(sim, checkTool, checkWear).ok) return i - 1;
+    const tool = recipeToolChosen(inv, recipe, simOpts, base);
+    const unitWear = batchWearUnits(recipe, i) - batchWearUnits(recipe, i - 1);
+    const points = unitWear > 0 ? scaledToolWear(sim, tool, base * unitWear, toolWearMultiplier(tool, upgrades)) : 0;
+    if (points > 0) useToolCondition(sim, tool, points);
+  }
+  return most;
 }
 
 /** ore_grinder.js 336, grand_ol_grinder.js: the refusal without a pouch. */
