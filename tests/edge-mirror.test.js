@@ -23,7 +23,7 @@ import {
   edgeMirrorWidths,
   parallaxLayerOffset,
   wholeTexels,
-} from '../public/js/street-render.js?v=4c2b0df2';
+} from '../public/js/street-render.js?v=65f98ad0';
 import { cameraTargetX } from '../public/js/movement.js?v=fb03196e';
 
 describe('edge mirror widths', () => {
@@ -270,7 +270,8 @@ describe('edge mirror lifecycle', () => {
   it('builds one texture per layer end once the view width is known, rebuilds on a new width, frees on leave', async () => {
     const { PIXI, made } = fakePixi();
     const renders = [];
-    const renderer = { resolution: 2, render: (o) => renders.push(o) };
+    // The blend modes as drawn (the throwaway parent is emptied once drawn).
+    const renderer = { resolution: 2, render: (o) => renders.push({ ...o, blends: o.container.children.map((c) => c.blendMode) }) };
     const root = new PIXI.Container();
     const deco = (x, y, w, h) => {
       const spr = new PIXI.Sprite({ orig: { width: w, height: h }, source: {} });
@@ -300,7 +301,10 @@ describe('edge mirror lifecycle', () => {
     assert.equal(renders.length, 3);
     const ramps = renders.filter((r) => r.clear === false);
     assert.equal(ramps.length, 1);
-    assert.equal(ramps[0].container.blendMode, 'erase');
+    // The ramp is drawn inside a throwaway parent: Pixi 8 leaves out the blend mode of the
+    // container it is handed, and the ramp painted the reflection black instead of erasing it.
+    assert.deepEqual(ramps[0].blends, ['erase']);
+    assert.notEqual(ramps[0].container.blendMode, 'erase');
     assert.deepEqual(stats.strips.map((s) => `${s.layer}:${s.fades}`).sort(), ['bg_1:false', 'middleground:true']);
     // Each strip in its own container beside its layer, moving with it, over it.
     assert.equal(ground.edgeMirror.parent, root);
