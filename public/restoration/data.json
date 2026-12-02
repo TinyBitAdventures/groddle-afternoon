@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4896,
+  "commits": 4898,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Meditation Station counts 60 seconds of meditation anywhere, as in Glitch"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2918,11 +2923,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "The Map's home card offers Home inside your house, never the place you are in"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The corner map shows a new wallpaper, floor or ceiling at once"
    }
   ]
  },
