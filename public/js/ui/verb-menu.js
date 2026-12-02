@@ -802,7 +802,24 @@ export function actVerbMenu(el) {
     (el._vmActs ||= []).push(fn);
     return null;
   };
-  return { step: (n) => run(() => stepVerbRow(el, n)), choose: () => run(() => chooseVerbRow(el)) };
+  return { step: (n) => run(() => stepVerbRow(el, n)), choose: () => run(() => chooseVerbRow(el)), locked: () => verbMenuLocked(el) };
+}
+
+/**
+ * Snap Frame on a phone (polish1202): what Act would choose (chooseVerbRow) is a locked row, so a
+ * press only says why. Returns its reason (or true when it gives none), or '' when Act would do the
+ * row (or a menu control such as How many's OK, or a menu still waiting on the street, #586).
+ * js/touch-controls.js shows Act locked then, as the row itself shows (muted, with the lock).
+ */
+export function verbMenuLocked(el) {
+  if (!el || verbMenuWaiting(el)) return '';
+  const active = el.ownerDocument?.activeElement;
+  if (active && active !== el && el.contains?.(active) && active.matches?.('button') && !active.classList?.contains('vm-row')) return '';
+  const rows = menuRows(el);
+  const lit = highlightedVerbRow(el);
+  const row = lit || (rows.some(usableVerbRow) ? null : rows[0]);
+  if (!row || usableVerbRow(row)) return '';
+  return row.dataset?.vmReason || true;
 }
 
 /**

@@ -1208,7 +1208,7 @@ import { createQuestTracker } from './js/ui/quest-tracker.js?v=0c185033';
 import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=34050caf';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=de434291';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
-import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=f0d7cf7e';
+import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=f0d7cf7e';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
@@ -38968,7 +38968,7 @@ async function main() {
         // G851: a post held by Act's Enter (its roads) and a stack's own menu (the pack's item card) too.
         if (signpostFocus) return signpostActMenu();
         const pop = isPackPopoverOpen() ? document.getElementById('pack-popover') : null;
-        if (pop) return { step: (n) => stepVerbRow(pop, n), choose: () => chooseVerbRow(pop) };
+        if (pop) return { step: (n) => stepVerbRow(pop, n), choose: () => chooseVerbRow(pop), locked: () => verbMenuLocked(pop) };
         // #695: a garden being tended: a drag steps the lit plot, the lift acts on it (G1305).
         return gardenTendActMenu();
       },

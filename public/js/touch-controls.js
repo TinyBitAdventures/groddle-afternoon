@@ -240,6 +240,27 @@ export const ACT_DRAG_STEP = 32;
 export const ACT_CANCEL_X = 90;
 /** Act's words while a menu is open (the cue that a tap there chooses). */
 export const ACT_CHOOSE_LABEL = 'Choose';
+/**
+ * Act's words while the row it would choose is locked (polish1202: a Snap Frame's one verb, solo):
+ * a press only says why, as a tap on that row does, so Act shows the row's lock instead of Choose.
+ */
+export const ACT_LOCKED_LABEL = 'Locked';
+const ACT_LOCK_ICON = '<svg class="touch-act-lock" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+
+/**
+ * PURE: Act's look for the open menu (actMenu's { locked() }, or null): look '' (no menu: Act),
+ * 'open' (a press chooses: Choose) or 'locked' (the lit row is locked: a press only says why), with
+ * the locked row's reason when it gives one.
+ * @returns {{ look: '' | 'open' | 'locked', reason: string }}
+ */
+export function actMenuLook(menu) {
+  if (!menu) return { look: '', reason: '' };
+  let locked = '';
+  try { locked = menu.locked?.() || ''; } catch { locked = ''; }
+  if (!locked) return { look: 'open', reason: '' };
+  return { look: 'locked', reason: typeof locked === 'string' ? locked : '' };
+}
+
 /** How often (ms) Act looks whether a menu is open, for its words. */
 export const ACT_MENU_WATCH_MS = 150;
 
@@ -513,12 +534,21 @@ export function installTouchControls({ root, press, release, jump, act = null, a
   const actMenuNow = () => { try { return actMenu?.() || null; } catch (err) { console.error(err); return null; } };
   const drawActMenu = () => {
     if (!actBtn) return;
-    const open = Boolean(actMenuNow());
-    if ((actBtn.dataset.menu === 'open') === open) return;
-    if (open) actBtn.dataset.menu = 'open';
+    // polish1202: a locked lit row shows on Act as on the row (muted, the lock), with its reason.
+    const { look, reason } = actMenuLook(actMenuNow());
+    const was = actBtn.dataset.menu === 'open' ? (actBtn.dataset.actLocked !== undefined ? 'locked' : 'open') : '';
+    if (was === look && (look !== 'locked' || actBtn.dataset.actLocked === reason)) return;
+    if (look) actBtn.dataset.menu = 'open';
     else delete actBtn.dataset.menu;
-    actBtn.textContent = open ? ACT_CHOOSE_LABEL : 'Act';
-    actBtn.setAttribute('aria-label', open ? 'Choose the lit row; drag up or down to move it' : 'Act on what is nearby');
+    if (look === 'locked') {
+      actBtn.dataset.actLocked = reason;
+      actBtn.innerHTML = `${ACT_LOCK_ICON}<span>${ACT_LOCKED_LABEL}</span>`;
+      actBtn.setAttribute('aria-label', reason ? `Locked: ${reason}` : 'Locked');
+      return;
+    }
+    delete actBtn.dataset.actLocked;
+    actBtn.textContent = look ? ACT_CHOOSE_LABEL : 'Act';
+    actBtn.setAttribute('aria-label', look ? 'Choose the lit row; drag up or down to move it' : 'Act on what is nearby');
   };
   const endAct = (choose) => {
     const p = actPress;

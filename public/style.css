@@ -15878,6 +15878,15 @@ body.is-booting .touch-controls { display: none; }
   font-size: var(--fs-xs);
 }
 .touch-act[data-menu="open"].is-held { background: var(--surface-moss); }
+/* polish1202 (a Snap Frame's one verb, solo): the row Act would choose is locked, so a press only says
+   why. Act shows it as the row does (muted, with the lock), not the lavender Choose that works. */
+.touch-act[data-act-locked] {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: color-mix(in srgb, var(--surface-card) 82%, transparent); color: var(--text-muted);
+  box-shadow: 0 0 0 2px var(--border-strong), var(--shadow-2);
+  cursor: not-allowed;
+}
+.touch-act-lock { width: 16px; height: 16px; flex: none; }
 /* The chooser of several things (z-hud + 15, its shade over the HUD) covered Act: Act alone comes up
    over it to choose; the stick and Jump stay under the shade, where a tap cancels as before. */
 #game-root:has(#enter-chooser:not([hidden])) .touch-controls { z-index: calc(var(--z-hud) + 16); }
