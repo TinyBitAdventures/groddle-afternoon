@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=da3d5c49';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d4f4dc28';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0195e1a3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -585,7 +585,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=4475e72b';
+} from './js/player-save.js?v=1e0a422e';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -607,8 +607,8 @@ import {
   imagineHome,
   isHomePlaceTsid,
   setHomeHouse,
-} from './js/homes.js?v=336fd9fb';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=6f95e0ec';
+} from './js/homes.js?v=c0d7f9fd';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=7cf8ee26';
 import { houseLabel } from './js/home-house.js?v=8d831cfc';
 import { houseThumb } from './js/ui/house-picker.js?v=c4bd4980';
 import { towerThumb } from './js/apartment-tower-look.js?v=8b842cee';
@@ -1216,7 +1216,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=4a8beb8b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=a183ce19';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=02da2d9c';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1224,7 +1224,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=2e05a404';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=347cae64';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=876c267d';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -27861,25 +27861,32 @@ function renderHomePanel() {
       ? `<div class="home-place is-here" role="listitem" aria-current="location" data-home-place="${p.id}">${inner}</div>`
       : `<button type="button" class="home-place" role="listitem" data-home-place="${p.id}" data-home-action="${p.action}" title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
   };
-  // Out in the world with both, the window speaks of both places, not of one home.
+  // Out in the world with both, the window speaks of both places, not of one home: off your home it is
+  // titled "Your places" (at home, still "<Region> home").
   const awayBoth = picker && !place;
+  if (title && picker && !atHome) title.textContent = HOME_PLACE_TEXT.yourPlaces;
+  // The actions where they work (at home; Leave apartment in it); with none, no empty box: its visits and
+  // unread line goes to the footer.
+  const actions = atHome
+    ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
+           <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
+           <button type="button" data-home-action="return">Return to Ur</button>`
+    : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>` : '';
+  const metaLine = `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
+  if (homeMeta && !actions) homeMeta.textContent = `${homeMeta.textContent} · ${metaLine}`;
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
       <div>
-        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : awayBoth ? HOME_PLACE_TEXT.yourPlaces : `Your ${escapeHtml(style.label)} home`}</h3>
+        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : awayBoth ? HOME_PLACE_TEXT.whereTo : `Your ${escapeHtml(style.label)} home`}</h3>
         <p>${escapeHtml(awayBoth ? HOME_PLACE_TEXT.awayBoth : locationCopy)}</p>
       </div>
     </div>
     <div class="home-places" role="list" aria-label="Your places">${places.map((p, i) => placeRow(p, i)).join('')}</div>
-    <div class="home-owned-actions">
-      ${atHome
-        ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
-           <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
-           <button type="button" data-home-action="return">Return to Ur</button>`
-        : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>` : ''}
-      <span class="home-owned-meta">${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread</span>
-    </div>
+    ${actions ? `<div class="home-owned-actions">
+      ${actions}
+      <span class="home-owned-meta">${metaLine}</span>
+    </div>` : ''}
   `;
   body.querySelectorAll('[data-home-place-pic]').forEach((slot) => {
     slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(apartment?.tower, { w: 72, h: 60 }) : houseThumb(homeState.house, { w: 72, h: 60 }));

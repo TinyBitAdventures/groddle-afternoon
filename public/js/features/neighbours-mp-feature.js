@@ -116,12 +116,12 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=efb9e
 import { getPlot, tickGarden } from '../garden.js?v=36c0022e';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=275ef13c';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=b3405260';
+import { butlerApi } from './butler-feature.js?v=903dd67c';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=b4b0febe';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
-import { homeMusicFile } from '../homes.js?v=336fd9fb';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=e6f7b9ad';
+import { homeMusicFile } from '../homes.js?v=c0d7f9fd';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=019d77af';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=523f586b';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
@@ -191,9 +191,9 @@ import {
   INSIDE_APARTMENT,
   insideProof,
   rememberInside,
-} from '../neighbours-mp.js?v=2ecc9c86';
+} from '../neighbours-mp.js?v=d738b3e4';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=b0e46cbe';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=14d06e75';
 import { takeDragged } from '../drag-stack.js?v=e9601130';
 import { worldPoint } from './world-drop-feature.js?v=0d3f4f7c';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';

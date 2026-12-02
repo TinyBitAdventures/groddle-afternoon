@@ -3,7 +3,8 @@
  * places picker from anywhere (public streets, Quarter lots, inside the house or the apartment), each
  * place card going there. With only a house (or only an apartment) X then H keeps #853's immediate
  * teleport out in the world. The window fits where it is opened from: away, no card says "You are
- * here", both offer Teleport, no "You are on your home street", and the home-only actions (mailbox,
+ * here", both offer Teleport, the title is "Your places", no "You are on your home street", no empty
+ * actions box (its visits and unread line in the footer), and the home-only actions (mailbox,
  * Enter house, Return to Ur) stay where they work. Quick by keys: the first card you can go to has
  * focus (Enter), arrows move between cards, 1 and 2 pick one, Esc closes.
  * The trip from a card is the same as today's immediate one (game.js teleportHome; the apartment
@@ -113,9 +114,12 @@ describe('X then H in the browser (1280x800, Modern)', { skip: !chromium && 'no 
     actions: [...document.querySelectorAll('#home-body [data-home-action]')].map((b) => b.dataset.homeAction),
     places: [...document.querySelectorAll('#home-body [data-home-place]')].map((n) => ({ id: n.dataset.homePlace, here: n.classList.contains('is-here'), go: n.querySelector('.home-place-go')?.textContent || '' })),
     focus: document.activeElement?.dataset?.homePlace || '',
+    title: document.getElementById('home-panel-title')?.textContent || '',
+    box: Boolean(document.querySelector('#home-body .home-owned-actions')),
+    meta: document.getElementById('home-meta')?.textContent || '',
   }));
 
-  it('a house and an apartment: X H opens the picker on a public street, the first card focused; Enter goes home', { timeout: 150_000 }, async () => {
+  it('a house and an apartment: X H opens the picker on a public street, the first card focused, titled Your places, no empty box; Enter goes home', { timeout: 150_000 }, async () => {
     await boot('&streetdemo=GQRMM1100BLOCK1&homedemo=owned&homeapt=1');
     const start = await state();
     assert.equal(start.place, '', 'out in the world');
@@ -128,6 +132,9 @@ describe('X then H in the browser (1280x800, Modern)', { skip: !chromium && 'no 
     assert.deepEqual(s.places.map((p) => [p.id, p.here, p.go]), [['home', false, 'Teleport'], ['apartment', false, 'Teleport']]);
     assert.doesNotMatch(s.text, /You are here|home street|inside your house|You are home/);
     for (const a of ['mail', 'inside', 'outside', 'return']) assert.ok(!s.actions.includes(a), `no ${a} out in the world`);
+    assert.equal(s.title, 'Your places', 'off your home: the window is your places');
+    assert.equal(s.box, false, 'no empty actions box');
+    assert.match(s.meta, /One thought away · \d+ visits? · \d+ unread/, 'its line in the footer');
     assert.equal(s.focus, 'home', 'the first card has focus');
     await h.page.keyboard.press('ArrowRight');
     assert.equal((await state()).focus, 'apartment');
@@ -149,6 +156,8 @@ describe('X then H in the browser (1280x800, Modern)', { skip: !chromium && 'no 
     assert.equal(home.open, true);
     assert.deepEqual(home.places.map((p) => [p.id, p.here]), [['home', true], ['apartment', false]]);
     assert.ok(home.actions.includes('mail') && home.actions.includes('return'), 'the home actions where they work');
+    assert.match(home.title, /^\w+ home$/, 'at home: "<Region> home"');
+    assert.equal(home.box, true);
     assert.equal(home.focus, 'apartment', 'the first card you can go to');
     await h.page.keyboard.press('2');
     await h.page.waitForFunction(() => window.groddleQA.snapshot().street?.tsid === 'GDOBRNDMU2V2Q34', null, { timeout: 20_000 });
