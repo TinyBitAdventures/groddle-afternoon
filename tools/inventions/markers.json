@@ -1830,6 +1830,10 @@
   "public/js/ui/reports-sheet.js": {
     "remake-own: * Reactions (Austin 2026-11-18, the remake's own as the chat's are): under each message of a": "report-reactions"
   },
+  "public/js/ui/sheet-buffs.js": {
+    "glitch-had-none: * the column beside the sheet. Ours: Glitch had no phone layout and kept its buffs over the": "phone-compact-layout",
+    "ours: * the column beside the sheet. Ours: Glitch had no phone layout and kept its buffs": "phone-compact-layout"
+  },
   "public/js/ui/social-drawer.js": {
     "ours: * Ours: Glitch's chat had no threads (the register's": "thread-reply-send-global"
   },

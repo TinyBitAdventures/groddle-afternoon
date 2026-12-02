@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=da3d5c49';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d5d16077';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=363d1119';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1198,7 +1198,8 @@ import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/pho
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
-import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=5efb38c6';
+import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=f97ccdcb';
+import { mountSheetBuffs } from './js/ui/sheet-buffs.js?v=39d1ffad';
 import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=e11e8bf0';
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
 import { createQuestTracker } from './js/ui/quest-tracker.js?v=0c185033';
@@ -1214,7 +1215,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=4a8beb8b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=59a1a6a7';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d153e04c';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1811,6 +1812,8 @@ function installPhoneLayout() {
     onFrame: () => {
       // #778: the Quests sheet's offer card keeps to the sheet as it docks and resizes.
       if (questDialogueState?.inLog) fitLogCard();
+      // #893: an upright full sheet's header holds the buff chips (js/ui/sheet-buffs.js).
+      sheetBuffs?.sync();
       // G1228 (#653): the pack row's cover over the canvas as it stands now (the canvas docks and
       // undocks, the row moves and resizes; measured only on a resize it went stale: after a sheet
       // closed, and from the start, the feet sank under the row until a pinch measured again).
@@ -4282,6 +4285,8 @@ const notify = createNotifier({
 const MODERN_UI = true;
 /** VERBS: the modern panel shell (js/ui/panel-shell.js), mounted with the HUD. */
 let panelShell = null;
+/** #893: the buff chips in an open sheet's header when it leaves no room beside it (js/ui/sheet-buffs.js). */
+let sheetBuffs = null;
 const setCanvasData = (key, value) => {
   if (app?.canvas && app.canvas.dataset[key] !== value) app.canvas.dataset[key] = value;
 };
@@ -32883,6 +32888,8 @@ function renderBuffStrip() {
     button.classList.toggle('has-active-buffs', rows.length > 0);
     button.setAttribute('aria-label', rows.length ? `Buffs, ${rows.length} current effect${rows.length === 1 ? '' : 's'}` : 'Buffs');
   }
+  // #893: the whole count, for the "+N" chip of a sheet's header (js/ui/sheet-buffs.js).
+  strip.dataset.count = String(rows.length);
   for (const row of rows.slice(0, 6)) {
     const chip = document.createElement('button');
     chip.type = 'button';
@@ -32893,6 +32900,8 @@ function renderBuffStrip() {
     chip.addEventListener('click', openBuffsPanel);
     strip.appendChild(chip);
   }
+  // #893: into or out of an open sheet's header first, so the strip's height below is the one it takes.
+  sheetBuffs?.sync();
   // #539: an upright phone's route card goes under the strip (style.css --buffs-room).
   const root = document.getElementById('game-root');
   const h = strip.hidden ? 0 : Math.round(strip.offsetHeight);
@@ -36554,6 +36563,13 @@ async function main() {
     },
   });
   windowStack.install();
+  // #893: before the panel shell, whose first sync asks it where the chips stand.
+  sheetBuffs = mountSheetBuffs({
+    doc: document,
+    root,
+    openBuffs: () => openBuffsPanel(),
+    setData: (key, value) => { if (app?.canvas) app.canvas.dataset[key] = value; },
+  });
   // ENTERKEY: Enter (and Space on a one-button card) presses the topmost card's primary button (js/ui/enter-primary.js).
   installEnterPrimary(window);
   // VERBS: the panel shell: Quests, Make, Badges, Skills and Buffs are side sheets on the left (one at a
@@ -36576,6 +36592,8 @@ async function main() {
         { id: 'map-panel', kind: 'center', close: () => closeMap() },
       ],
       setData: (key, value) => { if (app?.canvas) app.canvas.dataset[key] = value; },
+      // #893: a sheet opening, closing or resizing moves the buff chips into or out of its header.
+      onChange: () => sheetBuffs?.sync(),
     });
   }
   // The one-row pack stays centred in the window; it steps aside only for a sheet or the drawer that
@@ -37101,8 +37119,9 @@ async function main() {
     else if (age === 'month') foodState.history[demoFood] = Date.now() - 31 * GAME_DAY_MS;
     else delete foodState.history[demoFood];
   }
-  const buffDemoItem = getBuffItemInfo(bootParams.get('buffdemo'))?.classTsid || null;
-  if (buffDemoItem) inv[buffDemoItem] = Math.max(1, inv[buffDemoItem] || 0);
+  // #893: several at once too (buffdemo=spinach,rookswort,...), for a header full of chips.
+  const buffDemoItems = [...new Set(String(bootParams.get('buffdemo') || '').split(',').map((id) => getBuffItemInfo(id.trim())?.classTsid).filter(Boolean))];
+  for (const id of buffDemoItems) inv[id] = Math.max(1, inv[id] || 0);
   if (bootParams.get('stootdollitem') === '1') {
     inv[STOOT_DOLL_ID] = 1;
   }
@@ -38931,8 +38950,8 @@ async function main() {
         notice: (text) => toast(text, ZOOM_HINT_MS),
       }), 2500);
     }
-    if (buffDemoItem && bootParams.get('buffactivate') === '1') {
-      usePackItem(buffDemoItem);
+    if (buffDemoItems.length && bootParams.get('buffactivate') === '1') {
+      for (const id of buffDemoItems) usePackItem(id);
     }
     const cubimalAutoplay = bootParams.get('cubimalautoplay');
     if (cubimalDemoPackage && (cubimalAutoplay === 'open' || cubimalAutoplay === 'free')) {

@@ -34,9 +34,9 @@ import { musicblocksInPack } from '../crabs.js?v=0d81f2d5';
 import { standOnFeet } from '../sprite-feet.js?v=73835e56';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=5efb38c6';
+import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=2119faf4';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=8fc997d5';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=ab092652';
 import {
   PREVIEW_MS,
   RADIO_ART,

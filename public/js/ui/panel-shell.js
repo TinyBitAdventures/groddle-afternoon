@@ -116,6 +116,11 @@ export function mountPanelShell({ root, sheets, setData = () => {}, onChange = (
       if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden'] });
     }
   }
+  // #893: the phone layout docks an open sheet (full width upright, a column sideways) after it opened,
+  // with no resize: measure --inset-l again then, not only at the next resize (an iPhone's bars sliding).
+  const html = doc?.documentElement;
+  const mo2 = mo && html ? new MutationObserver(() => sync()) : null;
+  mo2?.observe(html, { attributes: true, attributeFilter: ['data-phone-sheet', 'data-phone-sheet-full'] });
   globalThis.addEventListener?.('resize', () => sync());
   sync();
 

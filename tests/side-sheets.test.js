@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SIDE_SHEET_IDS, sheetKeyToWorld } from '../public/js/ui/panel-shell.js?v=5efb38c6';
+import { SIDE_SHEET_IDS, sheetKeyToWorld } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -14174,6 +14174,45 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
     border-radius: 14px;
   }
 }
+/* #893 (an iPhone upright, Austin's call 2026-12-02): where an open sheet leaves no room for that column (an
+   upright phone's full sheet, a window too narrow for one), the chips stand in the sheet's header, left of
+   its ×, the title giving way to an ellipsis (js/ui/sheet-buffs.js; "+N" for the ones past the room), and
+   the strip steps aside. Sideways and on wider windows the column above stays. */
+.sheet-buffs { display: none; }
+[data-ui="modern"] #game-root :is(.ui-sheet-head, .social-head) > .sheet-buffs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+[data-ui="modern"] #game-root .sheet-buffs > [hidden] { display: none; }
+[data-ui="modern"] #game-root .sheet-buffs > .buff-chip {
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 40px;
+  height: 44px;
+  padding: 2px;
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+[data-ui="modern"] #game-root .sheet-buffs > .buff-chip img { width: 24px; height: 24px; }
+[data-ui="modern"] #game-root .sheet-buffs > .buff-chip span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui="modern"] #game-root .sheet-buffs > .sheet-buffs-untimed span { display: none; }
+[data-ui="modern"] #game-root .sheet-buffs > .sheet-buffs-untimed img { width: 30px; height: 30px; }
+[data-ui="modern"] #game-root .sheet-buffs > .sheet-buffs-more { font-size: var(--fs-sm); color: var(--text); }
+[data-ui="modern"] #game-root :is(.ui-sheet-head, .social-head):has(> .sheet-buffs) > :is(h2, .feat-title-lockup) {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-ui="modern"][data-sheet-buffs] #game-root #buff-strip { display: none !important; }
 /* PINMENU (js/ui/quest-pin-menu.js): a pinned row's menu (right-click, Shift+F10, a long press):
    Unpin and Open in Quests in the verb menu's card and rows, beside the tracker or at the pointer.
    Only the modern skin has the tracker, so only it shows the menu. */
