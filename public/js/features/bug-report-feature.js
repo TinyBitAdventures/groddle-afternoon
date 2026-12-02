@@ -929,7 +929,10 @@ const STYLE = `
 /* #880: on a phone the lightbox keeps inside the safe area, as the phone page's copy does (play/phone/phone.css):
    its buttons, the counter and the Circle the spot bar clear the status bar, the home bar and a sideways notch
    (--safe-*, 0 on a computer, where nothing moves), and on a touch screen the picture keeps clear of the
-   buttons above it and the counter under it (upright: sideways the buttons sit in a corner and the height is short). */
+   buttons above it and the counter under it (upright: sideways the buttons sit in a corner and the height is short).
+   The picture's limits are lengths, never a % of its frame: the frame takes the picture's own size, so a % there
+   is circular, and WebKit then sized a sideways picture upright from its natural width (876 px on a 402 px
+   screen, off to the right). */
 .picture-lightbox {
   --lb-t: max(var(--space-4), calc(var(--safe-t) + var(--space-2)));
   --lb-b: max(var(--space-4), calc(var(--safe-b) + var(--space-2)));
@@ -939,7 +942,7 @@ const STYLE = `
 }
 @media (max-width: 600px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait) {
   .picture-lightbox-stage { top: calc(var(--lb-t) + var(--lb-bar-h) + var(--space-2)); bottom: calc(var(--lb-b) + var(--space-8) + var(--space-2)); left: var(--safe-l); right: var(--safe-r); }
-  .picture-lightbox:not([data-zoomed]) .picture-lightbox-img { max-width: min(92vw, 100%); max-height: 100%; }
+  .picture-lightbox:not([data-zoomed]) .picture-lightbox-img { max-width: min(92vw, calc(100vw - var(--safe-l) - var(--safe-r))); max-height: calc(100vh - var(--lb-t) - var(--lb-bar-h) - 2 * var(--space-2) - var(--lb-b) - var(--space-8)); }
 }
 .picture-lightbox [hidden] { display: none !important; }
 @keyframes picture-lightbox-in { from { opacity: 0; } to { opacity: 1; } }

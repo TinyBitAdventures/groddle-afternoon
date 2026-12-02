@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=23e6d5fc';
 import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=3c805cc4';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=ac74573a';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=bd52d0c8';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=9661d3df';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
