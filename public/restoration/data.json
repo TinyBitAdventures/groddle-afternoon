@@ -2801,9 +2801,34 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4769,
+  "commits": 4779,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "How many menus lay out cleanly: one-line buttons, the hint inside, no empty box"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Past a street's end no layer shows its edge twice, the hollow's lit slit included"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Selling a tool says it goes one at a time, its + and Max no longer look live"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "The number key at a Quarter signpost opens its blocks instead of taking the 1100 block"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "improve",
+    "text": "Streets whose 2012 file names no quoin have none"
+   },
    {
     "date": "2026-12-01",
     "kind": "fix",
@@ -2898,34 +2923,9 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "A finger drag pans the room in Decorate while a swatch is picked"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "new",
-    "text": "Look inside a bag on the ground or in your cabinet without picking it up"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "new",
-    "text": "Each auction's picture opens the item's Get Info"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "new",
-    "text": "A new item's card, sound and iMG the first time you get one"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Every trophy goes to trophy storage, so a trophy case shows them all"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Greeters in training can unmute and are called to new players"
    }
   ]
  },
- "tests": 1744,
+ "tests": 1746,
  "generatedAt": "2026-12-01"
 }
