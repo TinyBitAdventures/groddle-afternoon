@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4898,
+  "commits": 4901,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2923,11 +2923,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "Multiplayer items in the encyclopedia say how to get them"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The Map's home card offers Home inside your house, never the place you are in"
    }
   ]
  },
