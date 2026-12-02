@@ -106,6 +106,29 @@ export function newerSpot({ scope = globalThis, player, location = null } = {}) 
   }
 }
 
+/**
+ * #906: the tab spot won over the save's location (G1202), but the house still won: the player state
+ * written while the player was at home said "in home", and the boot resumes in the house whenever it
+ * does (game.js resumeHomeAtBoot), whatever the location says. A save that stopped writing after the
+ * player walked out left exactly that pair. So each location entry carries the home state it was saved
+ * with (game.js savePlayerLocation: inHome, for a home owner), and a location saved after the player
+ * state that says out of home wins: true when `location` (an entry, raw or parsed) says the player was
+ * out of their home, later than `playerSavedAt` (the player state's savedAt). Glitch kept the player's
+ * place on its server as they moved, so a reload came back where they stood.
+ */
+export function leftHomeSince(location, playerSavedAt = 0) {
+  let spot = location;
+  try {
+    if (typeof spot === 'string') spot = JSON.parse(spot);
+  } catch {
+    return false;
+  }
+  if (!spot || typeof spot !== 'object' || spot.inHome !== false) return false;
+  const at = Number(spot.savedAt);
+  const before = Number(playerSavedAt);
+  return Number.isFinite(at) && at > 0 && at > (Number.isFinite(before) ? before : 0);
+}
+
 export const SAVE_CHANNEL = 'groddle-save';
 
 /** A page's name for itself on the save (MultiplayerSave.php WRITER): 16 random hex digits, new each page load. */
