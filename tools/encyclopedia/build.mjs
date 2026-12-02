@@ -95,6 +95,13 @@ const STATUS_TEXT = {
 };
 const statusText = (section, s) => STATUS_TEXT[section]?.[s] || `${statusLabel(s)}.`;
 
+/** People the remake has in one place only, where "out in the world" would send players looking (our words). */
+const PEOPLE_WHERE = {
+  // #908: only in the Smuggle the Smuggler cell (public/js/quest-rooms/penalty.js 83-136, store 25 there).
+  npc_rare_item_vendor: 'In the remake: you meet them only in the cell of the quest Smuggle the Smuggler, where they sell their extremely rare items.',
+};
+const remakeWords = (e) => (e.section === 'people' && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
+
 /** The remake's reasons a quest is not solo (quests.json soloReason), in our words. */
 const SOLO_REASON = {
   needs_other_players: 'It counts things only other players can do for you.',
@@ -181,7 +188,7 @@ function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = ''
 
 function remakeBand(e, extra = '') {
   const nr = neverReleased(e.key);
-  const words = nr ? nr.remake : e.unshipped?.remake || statusText(e.section, e.status);
+  const words = nr ? nr.remake : e.unshipped?.remake || remakeWords(e);
   return band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(words)}</p>${e.unshipped ? '' : extra}</div>`, { alt: true });
 }
 

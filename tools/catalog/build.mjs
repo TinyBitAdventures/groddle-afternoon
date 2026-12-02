@@ -59,6 +59,7 @@ import { loadCosts } from './costs.mjs';
 import { loadHero } from './hero.mjs';
 import { pageArt, srcsetAttrs } from '../page-art/index.mjs';
 import { loadUses } from './uses.mjs';
+import { fixExtrasSource } from '../item-info/fixes.mjs';
 import { dropBoilerplate, factsFile, pageFacts } from '../encyclopedia/search-facts.mjs';
 import { loadHandouts } from './handouts.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
@@ -205,7 +206,7 @@ export function readGsjsItem(id) {
     takeable: arrayVar(text, 'parent_classes').includes('takeable') || /^\/\/#include .*takeable/m.test(text),
     tags: arrayVar(text, 'tags'),
     verbs: readVerbs(text).filter((v) => !ABSENT_SYSTEM_VERB.test(v.tooltip)),
-    extras: readExtras(text),
+    extras: readExtras(fixExtrasSource(id, text)),
   };
 }
 

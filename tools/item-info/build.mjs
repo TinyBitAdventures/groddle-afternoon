@@ -21,6 +21,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fixExtrasSource } from './fixes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -163,7 +164,7 @@ export function buildItemInfo(gsjs = GSJS) {
   const items = {};
   for (const name of readdirSync(dir).filter((f) => f.endsWith('.js')).sort()) {
     const id = name.slice(0, -3);
-    const extras = readItemExtras(readFileSync(join(dir, name), 'utf8'), `items/${name}`);
+    const extras = readItemExtras(fixExtrasSource(id, readFileSync(join(dir, name), 'utf8')), `items/${name}`);
     if (extras.length) items[id] = extras;
   }
   return items;
