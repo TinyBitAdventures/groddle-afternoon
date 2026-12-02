@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { availableHubStreets, countingStreetsOffMap } from '../public/js/exploration.js?v=b3b9cf33';
-import { buildHubMapView } from '../public/js/map-graph.js?v=803cc6cd';
-import { hubMapSubtitle } from '../public/js/panel-copy.js?v=79fd28bc';
+import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=ec37615e';
+import { buildHubMapView } from '../public/js/map-graph.js?v=00a4644f';
+import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { mapPlacesFor, mapPlacesSummary } from '../public/js/map-places.js?v=a502c28a';
 import { doorWayIn, doorWords } from '../tools/map-places/build.mjs';
@@ -32,23 +32,23 @@ const viewOf = (hubId) => {
 };
 
 /**
- * Counting streets no door reaches from a street on a map, so Places can't say where a door is:
- * the hidden floors (a secret teleporter: Goorsh Gam's treetops, Odena Odes' ceiling, Ilmenskie's
- * mushroom jump), the quest rooms (their quest takes you), the subway train and Old Main Street.
- * Named here so a new one fails until it is listed or ruled on.
+ * Counting streets no door reaches from a street on a map, kept out of Places on purpose (lead's
+ * ruling 2026-12-01): the hidden floors are secrets (a hidden teleporter on Goorsh Gam, Odena Odes,
+ * Ilmenskie) and Places must not give them away; the quest rooms are reached through their quests
+ * and the Subway Train through the subway. Named here so a new one fails until it is listed or ruled
+ * on. (Streets nothing leads to at all are out of the count: tests/completist-reachable.test.js.)
  */
 const NO_DOOR = Object.freeze({
-  GM4103L52ID23: 'Old Main Street (Ix): no door, signpost or teleporter leads in',
-  GUV1CSSE49J2P2C: 'The missing floor: a hidden teleporter on Ilmenskie',
-  GA9QUBPI49J2MOB: 'The lost floor: a hidden teleporter on Goorsh Gam',
-  GDOOSA8V29J24I3: 'The forgotten floor: a hidden teleporter on Odena Odes',
-  GTJ101M7R9O1HTT: 'Subway Train: the subway',
-  GIFH2AKJ5I735SV: 'Winter Walk: its quest',
-  GIFNNTRK1073PQ6: 'Winter Haven: its quest',
-  GIFLFPPBUUT11SP: 'Interrogation: its quest',
-  GHFS40864GB396O: "Talking 'bout Soil Appreciation: its quest",
-  GIFII3UBRFB3KBE: "Breezy, EZ Cookin': its quest",
-  GIFM2QAIQ1C31JV: 'Penumbra: its puzzle',
+  GUV1CSSE49J2P2C: 'The missing floor: a secret, by a hidden teleporter on Ilmenskie',
+  GA9QUBPI49J2MOB: 'The lost floor: a secret, by a hidden teleporter on Goorsh Gam',
+  GDOOSA8V29J24I3: 'The forgotten floor: a secret, by a hidden teleporter on Odena Odes',
+  GTJ101M7R9O1HTT: 'Subway Train: the subway takes you',
+  GIFH2AKJ5I735SV: 'Winter Walk: its quest takes you',
+  GIFNNTRK1073PQ6: 'Winter Haven: its quest takes you',
+  GIFLFPPBUUT11SP: 'Interrogation: its quest takes you',
+  GHFS40864GB396O: "Talking 'bout Soil Appreciation: its quest takes you",
+  GIFII3UBRFB3KBE: "Breezy, EZ Cookin': its quest takes you",
+  GIFM2QAIQ1C31JV: 'Penumbra: its puzzle takes you',
 });
 
 describe('Places: the streets behind a door', () => {
@@ -96,25 +96,32 @@ describe('Places: the streets behind a door', () => {
     assert.equal(doorWords('Here'), 'door on Here');
   });
 
-  it('the street count agrees with the Completist: Groddle Forest says 42', () => {
+  it('the street count agrees with the Completist: Groddle Forest says 42, under the map and in the region picker', () => {
     const view = viewOf('56');
-    const off = countingStreetsOffMap(view, '56', INDEX);
-    assert.deepEqual(off, ['GDODG1KQLOS2GNO']);
+    const count = hubStreetTotal(view, '56', INDEX);
+    assert.deepEqual(count.offMap, ['GDODG1KQLOS2GNO']);
+    assert.deepEqual(countingStreetsOffMap(view, '56', INDEX), count.offMap);
     assert.equal(availableHubStreets('56', INDEX).length, 42);
-    assert.match(hubMapSubtitle(view, { offMap: off.length }), /^42 streets · 42 playable here/);
+    assert.equal(count.total, 42);
+    assert.match(hubMapSubtitle(view, { count }), /^42 streets · 42 playable here/);
     assert.match(hubMapSubtitle(view), /^41 streets/, 'the map alone draws 41');
-    for (const hubId of Object.keys(HUB_MAP_STREETS)) {
+    for (const hubId of Object.keys(MAPS)) {
       const v = viewOf(hubId);
-      const need = availableHubStreets(hubId, INDEX).length;
-      if (!v || !need) continue;
-      const n = Number(hubMapSubtitle(v, { offMap: countingStreetsOffMap(v, hubId, INDEX).length }).match(/^(\d+) streets/)[1]);
-      assert.ok(n >= need, `${hubId}: says ${n}, the Completist counts ${need}`);
+      if (!v) continue;
+      const c = hubStreetTotal(v, hubId, INDEX);
+      assert.equal(DATA.streets[hubId], c.total, `${hubId}: the picker says what the line under the map says`);
+      assert.ok(c.total >= availableHubStreets(hubId, INDEX).length, `${hubId}: at least what the Completist counts`);
     }
+    // Standing on a street left off for outsiders (Gregarious Towers) doesn't count it twice.
+    const meadow = buildHubMapView(json(MAPS['58'].file), 'GA5134UPLRU29OH', INDEX);
+    assert.equal(hubStreetTotal(meadow, '58', INDEX).total, DATA.streets['58']);
   });
 
   it('game.js: the count and the door rows (destination to the door\'s street)', () => {
     const game = readFileSync(join(PUB, 'game.js'), 'utf8');
-    assert.match(game, /hubMapSubtitle\(view, \{ touch: TOUCH_PHONE, offMap: offMap\.length \}\)/);
+    assert.match(game, /hubMapSubtitle\(view, \{ touch: TOUCH_PHONE, count: streetCount \}\)/);
+    assert.match(game, /const streetCount = hubStreetTotal\(view, targetHub, STREET_INDEX\.streets\);/);
+    assert.match(game, /opt\.textContent = `\$\{h\.hubName\} \(\$\{mapPlacesData\?\.streets\?\.\[h\.hubId\] \?\? h\.streetCount\}\)`;/);
     assert.match(game, /onPick: \(row\) => \(row\.door \? pickDoorPlace\(row, hubId\) : openMap\(hubId, \{ find: row\.tsid \}\)\)/);
     const fn = game.slice(game.indexOf('function pickDoorPlace('), game.indexOf('\n}\n', game.indexOf('function pickDoorPlace(')));
     assert.match(fn, /features\.query\('mapRoute', 'set', \{ to, source: 'player' \}, engine\)/);

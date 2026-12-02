@@ -7,13 +7,13 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2e63dc35';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ef085421';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0c7cceb2';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=ff0f7fc2';
-import { createPromptStack } from './js/prompt-stack.js?v=90d45527';
+import { createPromptStack } from './js/prompt-stack.js?v=c5c4662b';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -465,7 +465,7 @@ import {
 import {
   applyStreetVisit,
   topUpCompletists,
-  countingStreetsOffMap,
+  hubStreetTotal,
   STREET_VISITS_SLOT,
   homeToFeatures,
   homeToFromPopulation,
@@ -473,7 +473,7 @@ import {
   loadingVisitLine,
   recordStreetEntry,
   streetLoadingVisit,
-} from './js/exploration.js?v=b3b9cf33';
+} from './js/exploration.js?v=ec37615e';
 import { createCombobox, createSuggestBox, watchSelects } from './js/combobox.js?v=d43209e8';
 import {
   INCANTATION_LINES,
@@ -707,7 +707,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=ba8a4eee';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=5841f4eb';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=b228e8f1';
 import { backToLabel, backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=48feaf89';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
@@ -779,7 +779,7 @@ import {
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=0fd6130e';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=196a5f30';
+import { bootHouseFile } from './js/house-file-loader.js?v=0156ba43';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -908,7 +908,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=cbaa0bf0';
+} from './js/screen-fx.js?v=f94ef097';
 import { momentMoreText } from './js/ui/moment-card.js?v=843e277c';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -924,7 +924,7 @@ import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=60068484';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=beb4dc2a';
 import {
   planTravel,
   listMapDestinations,
@@ -1112,13 +1112,13 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=803cc6cd';
+} from './js/map-graph.js?v=00a4644f';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=bdc3528c';
 // MAPLOAD: a region's painting fetched ahead of the click, its thumb in its place while it loads.
 import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=259f2cac';
-import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=79fd28bc';
+import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=2c6a8507';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { createMapZoom } from './js/map-zoom.js?v=6c01a35b';
 import {
@@ -1167,7 +1167,7 @@ import { installHiresIcons } from './js/icon-hires.js?v=67d5cb70';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { STATION_QUEST } from './js/meditation-station.js?v=c7e99261';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=8f246aa1';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=655324bc';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c9f';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
@@ -1208,7 +1208,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=90dc9838';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9eeb446b';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=b9c39573';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=276d6749';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -30307,6 +30307,8 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   try {
     mapIndex = await ensureMapIndex();
     hubData = await loadHubMapData(targetHub);
+    // #842: the region's special places and every region's street count (the picker's).
+    await loadMapPlaces();
   } catch (err) {
     console.error(err);
     toast('Could not load hub map data.');
@@ -30321,7 +30323,8 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     for (const h of hubs) {
       const opt = document.createElement('option');
       opt.value = h.hubId;
-      opt.textContent = `${h.hubName} (${h.streetCount})`;
+      // Austin 2026-12-01: the count the line under the map says (exploration.js hubStreetTotal, built into map-places.json).
+      opt.textContent = `${h.hubName} (${mapPlacesData?.streets?.[h.hubId] ?? h.streetCount})`;
       if (h.hubId === targetHub) opt.selected = true;
       hubSelect.appendChild(opt);
     }
@@ -30361,8 +30364,6 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     showMapView(mapView, { panel, canvas, title, sub, spot, mapIndex });
     return;
   }
-  // #842: the region's special places (loaded once; a region with none has no list).
-  await loadMapPlaces();
 
   // "You" on the hub map: the current street, or the street that stands for it (spot.tsid).
   const view = buildHubMapView(hubData, spot.hubId === targetHub ? spot.tsid : currentStreetTsid, STREET_INDEX.streets, { shrineAt: streetShrineGiant });
@@ -30388,12 +30389,13 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     app.canvas.dataset.mapUnvisited = String(unvisited);
   }
   if (title) title.textContent = view.hubName;
-  // Austin 2026-12-01: the streets behind a door count too, as the region's Completist counts them (Places lists them).
-  const offMap = countingStreetsOffMap(view, targetHub, STREET_INDEX.streets);
-  setCanvasData('mapOffMap', offMap.join(','));
+  // Austin 2026-12-01: the region's street count, as its Completist counts (the streets behind a door too, which
+  // Places lists); the region picker says the same (map-places.json streets, from the same function).
+  const streetCount = hubStreetTotal(view, targetHub, STREET_INDEX.streets);
+  setCanvasData('mapOffMap', streetCount.offMap.join(','));
   if (sub) {
     // The painted-or-geometry note is for QA only (js/panel-copy.js), not the player's subtitle.
-    sub.textContent = hubMapSubtitle(view, { touch: TOUCH_PHONE, offMap: offMap.length });
+    sub.textContent = hubMapSubtitle(view, { touch: TOUCH_PHONE, count: streetCount });
     sub.dataset.mapArt = hubMapArtNote(view);
     // Modern folds it onto the one quiet line under the map, where a narrow window cuts it short.
     sub.title = sub.textContent;
@@ -39531,7 +39533,7 @@ async function main() {
   }
   // Loading card QA (js/loading-card-qa.js): ?loadcarddemo=<tsid>[,<tsid>].
   if (new URLSearchParams(location.search).has('loadcarddemo')) {
-    import('./js/loading-card-qa.js?v=4e71b649').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: new URLSearchParams(location.search) }));
+    import('./js/loading-card-qa.js?v=a6641e4f').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: new URLSearchParams(location.search) }));
   }
   installMoreMenu();
   installPlayerMenu();

@@ -171,6 +171,8 @@ export function buildHubMapView(hubData, currentTsid, streetIndex = {}, { shrine
       // Left off the map unless you stand on it (MapHub.as drawStreet 638-640): the Start
       // streets, apartment towers and basements, machine rooms (tools/build-map-hidden.mjs).
       hidden: !!s.invisible_to_outsiders && !isCurrent,
+      // Left off for everyone else, even while you stand on it: the street counts (exploration.js hubStreetTotal).
+      invisible: !!s.invisible_to_outsiders,
     };
   });
 

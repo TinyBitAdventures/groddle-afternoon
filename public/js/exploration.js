@@ -66,6 +66,33 @@ const G = (tsid) => String(tsid || '').replace(/^L/, 'G');
  */
 export const isNonCountingStreet = (tsid) => isMachineRoom(tsid) || GREETING_LOCATIONS.has(G(tsid)) || TRANSIT_STATIONS.has(G(tsid));
 
+/**
+ * Streets nothing in the remake leads to (no signpost, door, teleporter, quest room entry, subway or
+ * scene entry), so a Completist that counted them could never finish (lead's ruling 2026-12-01: a
+ * Completist must never be impossible). They are left out of availableHubStreets, so the top-up
+ * (every kept street seen gives the full count) still completes the badge; a visit to one still
+ * counts toward its hub. tests/map-places-door-only.test.js walks every way in and checks that
+ * every street availableHubStreets returns is reached and these are not.
+ */
+export const NO_WAY_IN = Object.freeze({
+  // Ix: a street of Glitch's 2009 world (leavens1.swf, last edited 2011-09-19) that the final world
+  // no longer reached: no signpost anywhere connects to it (GM4103L52ID23.xml has none of its own and
+  // no other street's file names it), its two doors are hidden and lead to itself, and Ix's map
+  // didn't draw it. Glitch's Ix Completist asked for 7 streets (achievements/ix_completist.js), not
+  // the 10 inc_data_maps_prod.js lists for hub 27, so it never needed this one.
+  GM4103L52ID23: 'Old Main Street (Ix): an early street nothing connects to in the final world',
+  // Shimla Mirch POLs: an apartment template (inc_data_pols_prod.js sm_apartment_01); in Glitch a
+  // player only ever stood in an owner's copy of it, never the template, and no hub 70 badge exists.
+  GCR18H2DTFS17FB: 'SM Apartment 01: an apartment template, visited only as an owner\'s copy',
+});
+/**
+ * Hub 28, Old Groddle Forest: the beta world's forest, cut off when the world was rebuilt (every
+ * signpost connect on its streets is hidden and nothing arrives, js/collision-teleporters.js); Glitch
+ * had no Completist for it (no achievement counts number_28).
+ */
+export const NO_WAY_IN_HUBS = Object.freeze(new Set(['28']));
+export const hasNoWayIn = (tsid, hubId) => Boolean(NO_WAY_IN[G(tsid)]) || NO_WAY_IN_HUBS.has(String(hubId ?? ''));
+
 /** True when the hub's own map lists the street (countsTowardHubAchievement). */
 export function countsTowardHub(tsid, hubId) {
   return Boolean(tsid && hubId != null && mappedSet(hubId).has(tsid) && !isNonCountingStreet(tsid));
@@ -80,17 +107,29 @@ export function countsTowardHub(tsid, hubId) {
  */
 export function availableHubStreets(hubId, indexStreets = {}) {
   const key = String(hubId);
-  return (HUB_MAP_STREETS[key] || []).filter((tsid) => String(indexStreets[tsid]?.hubId ?? '') === key && !isNonCountingStreet(tsid));
+  return (HUB_MAP_STREETS[key] || []).filter((tsid) => String(indexStreets[tsid]?.hubId ?? '') === key && !isNonCountingStreet(tsid) && !hasNoWayIn(tsid, key));
 }
 
 /**
- * The streets a hub's Completist counts (availableHubStreets) that its map, as drawn now
- * (map-graph.js buildHubMapView `view`), doesn't show: a street behind a door, as Grimssea Hollow.
- * The Map's "N streets" adds them, so it agrees with the badge, and its Places list names them.
+ * A region map's street count, the one number the line under the map and the region picker both say
+ * (Austin 2026-12-01: it agrees with the Completist). `view` is map-graph.js buildHubMapView's.
+ * - shown: the streets the map draws for everyone (not the ones left off for outsiders, the Start
+ *   streets and towers, even while you stand on one);
+ * - offMap: the streets the hub's Completist counts (availableHubStreets) that the map doesn't draw,
+ *   a street behind a door, as Grimssea Hollow (the Map's Places names the ones with a door);
+ * - total: shown + offMap; playable: the shown ones the remake loads, + offMap.
  */
+export function hubStreetTotal(view, hubId, indexStreets = {}) {
+  const shown = (view?.streets || []).filter((s) => !(s.invisible ?? s.hidden));
+  const drawn = new Set(shown.flatMap((s) => [s.tsid, s.loadedTsid]).filter(Boolean).map((t) => String(t).replace(/^L/, 'G')));
+  const offMap = availableHubStreets(hubId, indexStreets).filter((tsid) => !drawn.has(tsid));
+  const playable = shown.filter((s) => s.loaded).length + offMap.length;
+  return { shown: shown.length, offMap, total: shown.length + offMap.length, playable };
+}
+
+/** The counting streets a hub's map doesn't draw (hubStreetTotal offMap). */
 export function countingStreetsOffMap(view, hubId, indexStreets = {}) {
-  const drawn = new Set((view?.streets || []).filter((s) => !s.hidden).flatMap((s) => [s.tsid, s.loadedTsid]).filter(Boolean).map((t) => String(t).replace(/^L/, 'G')));
-  return availableHubStreets(hubId, indexStreets).filter((tsid) => !drawn.has(tsid));
+  return hubStreetTotal(view, hubId, indexStreets).offMap;
 }
 
 /** Total streets the source hub map lists for a hub. */

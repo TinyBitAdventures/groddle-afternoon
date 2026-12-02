@@ -18,6 +18,9 @@
  *    (the door's street itself, or the one a chain of doors starts from: Gregarious Towers Basement,
  *    through Gregarious Towers, from Gregarious Grange).
  *
+ * `streets`: every region's street count (exploration.js hubStreetTotal), the number the line under its
+ * map says, for the region picker.
+ *
  * Only streets drawn on their region's map are listed for the kinds above (a row finds and focuses its
  * street there), one row per street with everything it is listed for; regions with none get no list.
  *
@@ -152,7 +155,7 @@ export async function buildMapPlaces() {
   for (const r of rows.values()) (hubs[r.hubId] ||= []).push({ tsid: r.tsid, street: r.street, what: [...r.what].sort((a, b) => order(a) - order(b)) });
 
   // Behind a door: the streets each region's Completist counts that its map doesn't draw.
-  const { availableHubStreets } = await import(join(PUB, 'js/exploration.js'));
+  const { hubStreetTotal } = await import(join(PUB, 'js/exploration.js'));
   const { buildHubMapView } = await import(join(PUB, 'js/map-graph.js'));
   const { DOOR_KEYS } = await import(join(PUB, 'js/doors.js'));
   const { HUB_MAP_STREETS } = await import(join(PUB, 'js/hub-maps-data.js'));
@@ -164,10 +167,14 @@ export async function buildMapPlaces() {
   const drawn = drawnHubStreets(hubFiles, index, buildHubMapView);
   const drawnHubOf = (tsid) => Object.keys(drawn).find((h) => drawn[h].has(G(tsid))) || '';
   const nameOf = (tsid) => index[tsid]?.label || tsid;
+  // Every region's street count, as the line under its map says it (the region picker reads these).
+  const streets = {};
+  for (const hubId of Object.keys(hubFiles).sort((a, b) => Number(a) - Number(b))) {
+    streets[hubId] = hubStreetTotal(buildHubMapView(hubFiles[hubId], null, index), hubId, index).total;
+  }
   for (const hubId of Object.keys(HUB_MAP_STREETS)) {
     if (!drawn[hubId]) continue;
-    for (const tsid of availableHubStreets(hubId, index)) {
-      if (drawn[hubId].has(G(tsid))) continue;
+    for (const tsid of hubStreetTotal(buildHubMapView(hubFiles[hubId], null, index), hubId, index).offMap) {
       const way = doorWayIn(tsid, hubId, doorsInto, drawnHubOf);
       if (!way) continue;
       (hubs[hubId] ||= []).push({
@@ -187,15 +194,16 @@ export async function buildMapPlaces() {
     format: 'groddle-map-places/1',
     about: 'Each region map\'s special places (#842, ours, Austin 2026-11-30), written by tools/map-places/build.mjs. Do not edit by hand.',
     rareMax: RARE_MAX,
+    streets,
     hubs: sorted,
   };
 }
 
 /** The file's text: one region per line. */
 export function mapPlacesText(data) {
-  const { hubs, ...head } = data;
+  const { hubs, streets = {}, ...head } = data;
   const lines = Object.entries(hubs).map(([id, rows]) => `  ${JSON.stringify(id)}: ${JSON.stringify(rows)}`);
-  return `${JSON.stringify(head, null, 1).replace(/\n\}$/, '')},\n "hubs": {\n${lines.join(',\n')}\n }\n}\n`;
+  return `${JSON.stringify(head, null, 1).replace(/\n\}$/, '')},\n "streets": ${JSON.stringify(streets)},\n "hubs": {\n${lines.join(',\n')}\n }\n}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

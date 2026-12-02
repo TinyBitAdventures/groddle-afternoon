@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAchievementState, applyAchievementProgress, getAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=ae427c3a';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { applyStreetVisit, availableHubStreets, hubMapStreetCount, topUpCompletists } from '../public/js/exploration.js?v=b3b9cf33';
+import { applyStreetVisit, availableHubStreets, hubMapStreetCount, topUpCompletists } from '../public/js/exploration.js?v=ec37615e';
 import { ACHIEVEMENT_CONDITION_OVERRIDES, applyAchievementOverrides, withAchievementOverrides } from '../tools/achievement-overrides.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,8 +31,9 @@ const walk = (state, streets) => streets.flatMap((tsid) => applyStreetVisit({ st
 const topUp = (state) => topUpCompletists({ state, catalog: getAchievementCatalog(), indexStreets: index, unlock: (id) => unlockAchievement(state, id, null) });
 
 describe('#408 Ix Completist: every Ix street', () => {
-  it('Ix has 9 streets; the map\'s tenth is a test street the remake never had', () => {
-    assert.equal(ix().length, 9);
+  it('Ix has 8 streets; the map\'s tenth is a test street the remake never had, and nothing leads to Old Main Street', () => {
+    assert.equal(ix().length, 8);
+    assert.ok(!ix().includes('GM4103L52ID23'), 'Old Main Street (exploration.js NO_WAY_IN)');
     assert.equal(hubMapStreetCount('27'), 10);
     assert.equal(index.GM413CQ4TLUUS, undefined, 'GM413CQ4TLUUS, "cal test 5" in inc_data_maps_prod.js');
   });
@@ -48,12 +49,12 @@ describe('#408 Ix Completist: every Ix street', () => {
 
   it('replaces only Tiny Speck\'s 7: a source that changes is kept, and Brillah\'s rule is unchanged', () => {
     const ts = [{ id: '592', type: 'counter', group: 'streets_visited_in_hub', name: 'number_27', num: 7 }];
-    assert.equal(withAchievementOverrides([{ id: 'ix_completist', conditions: ts }])[0].conditions[0].num, 9);
-    assert.equal(withAchievementOverrides([{ id: 'ix_completist', conditions: [{ ...ts[0], num: 8 }] }])[0].conditions[0].num, 8);
+    assert.equal(withAchievementOverrides([{ id: 'ix_completist', conditions: ts }])[0].conditions[0].num, 8);
+    assert.equal(withAchievementOverrides([{ id: 'ix_completist', conditions: [{ ...ts[0], num: 6 }] }])[0].conditions[0].num, 6);
     const cat = { ix_completist: { conditions: ts.map((c) => ({ ...c })) } };
     applyAchievementOverrides(cat);
     applyAchievementOverrides(cat);
-    assert.equal(cat.ix_completist.conditions[0].num, 9, 'applied once, then left');
+    assert.equal(cat.ix_completist.conditions[0].num, 8, 'applied once, then left');
     const [kept] = withAchievementOverrides([{ id: 'brillah_completist', conditions: [{ id: '1', type: 'counter', group: 'x', name: 'y', num: 1 }] }]);
     assert.equal(kept.conditions[0].group, 'x');
   });
@@ -63,12 +64,12 @@ describe('#408 Ix Completist: every Ix street', () => {
     assert.match(src, /group\s*: "streets_visited_in_hub",\s*label\s*: "number_27",\s*value\s*: "7"/);
   });
 
-  it('7 streets is no longer enough; all 9 earn it, and the panel shows x / 9', () => {
+  it('7 streets is no longer enough; all 8 earn it, and the panel shows x / 8', () => {
     const state = createAchievementState();
     walk(state, ix().slice(0, 7));
     assert.equal(state.unlocked.includes('ix_completist'), false);
     const p = getAchievementProgress(state, 'ix_completist');
-    assert.equal(`${p.conditions[0].current} / ${p.conditions[0].num}`, '7 / 9');
+    assert.equal(`${p.conditions[0].current} / ${p.conditions[0].num}`, '7 / 8');
     const updates = walk(state, ix().slice(7));
     assert.ok(state.unlocked.includes('ix_completist'));
     assert.ok(updates.some((u) => u.classTsid === 'ix_completist' && u.unlocked));
@@ -89,7 +90,7 @@ describe('#408 Ix Completist: every Ix street', () => {
     assert.deepEqual(topUp(state).filter((u) => u.classTsid === 'ix_completist' && u.unlocked), [], 'not awarded twice');
   });
 
-  it('a save that walked all 9 without the badge gets it on load', () => {
+  it('a save that walked all 8 without the badge gets it on load', () => {
     const state = createAchievementState();
     state.groups.streets_visited_in_hub_27 = ix();
     const row = topUp(state).find((u) => u.classTsid === 'ix_completist');

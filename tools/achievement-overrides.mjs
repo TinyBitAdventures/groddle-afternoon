@@ -90,11 +90,12 @@ export const ACHIEVEMENT_CONDITION_OVERRIDES = Object.freeze({
   // achievements/ix_completist.js:17-22 (and Eleven Giants' the same) asks for 7
   // streets of hub 27 though its text says every location; the map lists 10, one of
   // them a test street (GM413CQ4TLUUS "cal test 5", inc_data_maps_prod.js:15792), so
-  // every Ix street is the 9 the remake has (exploration.js availableHubStreets('27')).
+  // every Ix street is the ones the remake has (exploration.js availableHubStreets('27')): 8 since
+  // 2026-12-01, when Old Main Street, which nothing leads to, left the count (exploration.js NO_WAY_IN).
   // Same condition id and counter, so progress carries over and a badge already earned stays.
   ix_completist: Object.freeze({
     conditions: Object.freeze([
-      Object.freeze({ id: '592', type: 'counter', group: 'streets_visited_in_hub', name: 'number_27', num: 9, desc: 'number_27' }),
+      Object.freeze({ id: '592', type: 'counter', group: 'streets_visited_in_hub', name: 'number_27', num: 8, desc: 'number_27' }),
     ]),
     replaces: Object.freeze([Object.freeze({ group: 'streets_visited_in_hub', name: 'number_27', num: 7 })]),
     source: 'Austin 2026-11-16 (#408), over glitch-GameServerJS/achievements/ix_completist.js:17-22',
