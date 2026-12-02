@@ -60,7 +60,7 @@
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e55dda7';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b5fa1ec7';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { donationValueFor } from '../shrines.js?v=8d161b0a';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
@@ -107,8 +107,9 @@ import {
 import { shrinePrimeBonus } from '../imagination-effects.js?v=70169933';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=91a20f77';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=fe6d7a0b';
+import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=cfb4b8a6';
+import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=b2a88469';
+import { touchSources, uploadStats } from '../upload-pump.js?v=d79e2717';
 import {
   MP_ROOK,
   MP_ROOK_TEXT,
@@ -127,7 +128,7 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=ac13fd9f';
 import { migrateClassValue } from '../tools.js?v=e147c237';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=fdc71b23';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=841c0ade';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
@@ -625,6 +626,107 @@ function rookStreet(engine, rng = Math.random, force = false) {
 }
 
 // ---------------------------------------------------------------------------
+// R59b: the fight's art on the GPU before the fight needs it
+// ---------------------------------------------------------------------------
+
+/**
+ * Live report (2026-12-01, seven players in an attack): "big time lag, i couldn't really do
+ * anything". Each sheet's sharp copy was fetched and uploaded the first time it was drawn: a new
+ * head clip at every stun, hit and kill shot (about 50 MB each at 3x), the rooked clips at each
+ * wing beat, so the uploads came exactly when players acted. From the herald (or arriving at a
+ * fight under way) every sheet the fight can show is loaded at the copy its drawn size needs and
+ * uploaded a few MB a frame (js/upload-pump.js), with the orb's and the glows' frames; they are
+ * kept from the texture GC until the attack is over.
+ */
+const ROOK_PRELOAD_KEEP_MS = 3000;
+/** The swoop's closest point: the Rook at ROOK_HOME.scale x (1 + 1.25) (updateRook). */
+const ROOK_SWOOP_SCALE = 2.25;
+/** The biggest silhouette (spawnSilhouettes: 0.11 to 0.2). */
+const ROOK_SILHOUETTE_SCALE = 0.2;
+/** The Forehorseman's scale (spawnForehorseman). */
+const FORE_SCALE = 0.78;
+/** The rooked clips each class can play (ROOKED_CADENCE). */
+const ROOKED_SHEETS_BY_CLASS = Object.freeze(Object.fromEntries(Object.entries(ROOKED_CADENCE).map(([cls, c]) => [cls, [...new Set([c.start[0], ...c.cycle.map(([clip]) => clip)])]])));
+let preload = null; // { street, defs, holds, keepAt, done }
+
+const worldScale = (c) => {
+  const m = c && !c.destroyed ? c.worldTransform : null;
+  return m ? Math.hypot(m.a, m.b) || 1 : 1;
+};
+
+/** The fight's sheets on this street, each with the stage px per 1x px it is drawn at (at most). */
+export function rookFightSheets(engine) {
+  const out = new Map();
+  const put = (key, scale) => { if (ROOK_SHEETS[key]) out.set(ROOK_SHEETS[key], Math.max(out.get(ROOK_SHEETS[key]) || 0, scale)); };
+  const rookLayer = ui?.rookLayer;
+  put('hover', worldScale(rookLayer) * ROOK_HOME.scale * ROOK_SWOOP_SCALE);
+  put('side', worldScale(rookLayer) * ROOK_SILHOUETTE_SCALE);
+  put('fore', worldScale(engine.entityLayer) * FORE_SCALE);
+  put('halo', worldScale(engine.fxLayer) * (ROOKED_HALO.width / ROOK_SHEETS.halo.fw));
+  const head = ui?.head && !ui.head.destroyed ? worldScale(ui.head) : worldScale(ui?.hud) * 0.92;
+  for (const key of Object.keys(ROOK_SHEETS)) if (key.startsWith('head_')) put(key, head);
+  const entity = worldScale(engine.entityLayer);
+  for (const e of rookableTargets(engine)) {
+    const clips = ROOKED_SHEETS_BY_CLASS[e.classId];
+    if (!clips) continue;
+    const s = Math.abs(Number(e.target?.sprite?.scale?.x) || 1);
+    for (const clip of clips) put(clip, entity * s);
+  }
+  return out;
+}
+
+function startRookPreload(engine) {
+  endRookPreload();
+  if (!loader || !ensureUi(engine)) return;
+  const sheets = rookFightSheets(engine);
+  const defs = [...sheets.keys()];
+  const layer = frontLayer(engine);
+  const holds = [
+    // The orb (playArt) in its first state, and the glow at every orb player's feet (G390).
+    primeOverlayFrames(engine.PIXI, 'focusing_orb_attack', { layer, resolution: engine.resolution || 1, state: orbLookFor(0).state }),
+    primeMoreOverlayFrames(engine.PIXI, 'avatar_power_up', { layer, state: OVERLAY_USES.avatar_power_up.state }),
+  ];
+  const mine = { street: engine.streetTsid, defs, holds, keepAt: 0, done: false };
+  preload = mine;
+  Promise.all([loader.preload(defs, { drawScale: (def) => sheets.get(def) }), ...holds.map((h) => h.ready)]).then(() => {
+    if (preload !== mine) return;
+    mine.done = true;
+    const u = uploadStats();
+    engine.setData?.('rookPreload', `done:${defs.length}:${u.maxFrameBytes}`);
+    // QA: the copy each sheet got (1 = the 1x sheet) and the stage px per art px it was sized for.
+    const keyOfDef = new Map(Object.entries(ROOK_SHEETS).map(([k, d]) => [d, k]));
+    engine.setData?.('rookArtDensity', defs.map((def) => {
+      const src = loader.source(def);
+      return `${keyOfDef.get(def)}:${src?.hiresUpgrade ? src.hiresDensity || 3 : 1}@${(sheets.get(def) || 0).toFixed(2)}`;
+    }).join(','));
+  });
+  engine.setData?.('rookPreload', `loading:${defs.length}`);
+}
+
+function endRookPreload() {
+  if (!preload) return;
+  for (const h of preload.holds) h.release();
+  preload = null;
+}
+
+/** Each tick: preload while an attack is on this street (herald, fight or aftermath), keep it on the GPU, let go after. */
+function stepRookPreload(engine, a, t) {
+  const on = Boolean(a && a.phase !== 'departed');
+  if (!on) {
+    if (preload) {
+      endRookPreload();
+      engine.setData?.('rookPreload', '');
+    }
+    return;
+  }
+  if (!preload || preload.street !== engine.streetTsid) startRookPreload(engine);
+  if (!preload || t < preload.keepAt) return;
+  preload.keepAt = t + ROOK_PRELOAD_KEEP_MS;
+  loader.keepAlive(preload.defs);
+  for (const h of preload.holds) touchSources(h.sources());
+}
+
+// ---------------------------------------------------------------------------
 // Screen layer (overlays, Rook, HUD badge)
 // ---------------------------------------------------------------------------
 
@@ -812,15 +914,23 @@ function drawHud(engine, a) {
   const t = now();
   placeBadge(engine, t);
   const r = 38;
-  b.disc.clear();
-  b.disc.circle(0, 3, r + 5).fill({ color: 0x2b1b33, alpha: 0.22 });
-  b.disc.circle(0, 0, r).fill({ color: 0xffffff, alpha: 0.97 });
+  // R59b: the disc never changes and the arc only with the health, so they are drawn then, not
+  // every frame (each redraw rebuilt both shapes' geometry).
+  if (!b.discDrawn) {
+    b.discDrawn = true;
+    b.disc.clear();
+    b.disc.circle(0, 3, r + 5).fill({ color: 0x2b1b33, alpha: 0.22 });
+    b.disc.circle(0, 0, r).fill({ color: 0xffffff, alpha: 0.97 });
+  }
   // Health: the crimson lower arc.
   const frac = a.maxHealth ? a.health / a.maxHealth : 0;
-  b.arc.clear();
-  b.arc.arc(0, 0, r - 1, 0, Math.PI).stroke({ width: 9, color: 0xd8d0d6, alpha: 1 });
-  if (frac > 0) b.arc.arc(0, 0, r - 1, Math.PI - Math.PI * frac, Math.PI);
-  b.arc.stroke({ width: 9, color: 0xb0132f, alpha: 1 });
+  if (b.arcFrac !== frac) {
+    b.arcFrac = frac;
+    b.arc.clear();
+    b.arc.arc(0, 0, r - 1, 0, Math.PI).stroke({ width: 9, color: 0xd8d0d6, alpha: 1 });
+    if (frac > 0) b.arc.arc(0, 0, r - 1, Math.PI - Math.PI * frac, Math.PI);
+    b.arc.stroke({ width: 9, color: 0xb0132f, alpha: 1 });
+  }
   // Stun: the lit frame of rook_star_stars over the empty arc (updateStun, moveStars, onStarTick).
   const perc = a.phase === 'stunned' || a.phase === 'dead' ? 1 : a.maxStun ? a.stun / a.maxStun : 0;
   const shown = stepStunStars(b.starState, perc, t);
@@ -840,13 +950,16 @@ function drawHud(engine, a) {
   b.stamp.scale.set(1 + Math.max(0, stampLeft - 700) / 900);
   const showFeed = feedText && (t < feedUntil || holdFx) && !overlays.length;
   b.feed.text = showFeed ? feedText : '';
-  b.feedBox.clear();
   let feedH = 0;
-  if (showFeed) {
-    const h = Math.max(22, b.feed.height + 14);
-    feedH = h;
-    b.feedBox.roundRect(b.feedX - 150, 64, 300, h + 2, 8).fill({ color: 0x000000, alpha: 0.1 });
-    b.feedBox.roundRect(b.feedX - 150, 62, 300, h, 8).fill({ color: 0xf2f2f0, alpha: 0.96 });
+  if (showFeed) feedH = Math.max(22, b.feed.height + 14);
+  const box = showFeed ? `${b.feedX}:${feedH}` : '';
+  if (b.feedDrawn !== box) {
+    b.feedDrawn = box;
+    b.feedBox.clear();
+    if (showFeed) {
+      b.feedBox.roundRect(b.feedX - 150, 64, 300, feedH + 2, 8).fill({ color: 0x000000, alpha: 0.1 });
+      b.feedBox.roundRect(b.feedX - 150, 62, 300, feedH, 8).fill({ color: 0xf2f2f0, alpha: 0.96 });
+    }
   }
   reserveBadgeZone(engine, feedH);
 }
@@ -2376,7 +2489,8 @@ function mpOnRook(engine, msg) {
   }
   mpSyncPrimed(engine);
   syncRookedVisuals(engine, rookableTargets(engine));
-  publish(engine, true);
+  // R59b: at most every 250 ms (the tick publishes the rest), not some 30 attributes per message.
+  publish(engine);
 }
 
 function mpEvent(engine, a, ev) {
@@ -3112,6 +3226,7 @@ export const rookAttackFeature = {
 
   onStreetClear(engine) {
     generation += 1;
+    endRookPreload();
     cancelOrb(engine);
     if (mp) mpLeaveStreet(engine);
     endPrime(engine, false);
@@ -3174,6 +3289,7 @@ export const rookAttackFeature = {
       }
     }
     const mine = here(engine);
+    stepRookPreload(engine, mine, t);
     // Scan the street for rookable targets and keep their visuals in step.
     if (t - lastScan > 400) {
       lastScan = t;
