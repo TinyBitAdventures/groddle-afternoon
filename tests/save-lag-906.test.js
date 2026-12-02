@@ -16,7 +16,7 @@ const {
   SAVE_STUCK_AFTER_MS,
   SAVED_THROUGH_LIMIT_MS,
   SAVE_LAG_EVENT,
-} = await import('../public/js/save-store.js?v=ba9fe8a2');
+} = await import('../public/js/save-store.js?v=6a67da1e');
 const { giveAfterSave, MP_TEXT } = await import('../public/js/street-jobs-mp.js?fresh=save-lag-906');
 const { SAVE_LAG_CARD, SAVE_LAG_COPY, SAVE_LAG_EVENT: BOOT_LAG_EVENT, lagCardShown, pillStateForLag } = await import('../public/js/online-boot.js?fresh=save-lag-906');
 
@@ -258,6 +258,42 @@ describe('#906: how far behind the save is', () => {
     assert.equal(store.lag, 'ok');
   });
 
+  it('review of #906: the game setting itself up (boot, a street change) never reads as slow on a healthy network', async () => {
+    // Changes every second for 14 s keep the debounce from writing until maxWaitMs (15 s): the first
+    // write went at about 12.8 s after the first change in the review, and the cloud flashed gold.
+    const { store, net, timers, lags } = make();
+    for (let s = 0; s < 14; s += 1) {
+      store.set('location', loc(s));
+      await timers.tick(1000);
+    }
+    await timers.tick(5000);
+    assert.ok(net.calls.length >= 1);
+    assert.equal(store.state, 'saved');
+    assert.deepEqual(lags, [], 'never gold');
+    // A street change later: the same burst of changes, then quiet.
+    for (let s = 0; s < 14; s += 1) {
+      store.set('location', loc(100 + s));
+      await timers.tick(1000);
+    }
+    await timers.tick(5000);
+    assert.deepEqual(lags, []);
+  });
+
+  it('a write that takes as long as the slowest seen live (4.2 s) is not slow either', async () => {
+    const timers = fakeTimers();
+    const { scope, lags } = eventScope();
+    let version = 4;
+    const fetch = () => new Promise((resolve) => timers.setTimeout(() => resolve({ status: 200, ok: true, headers: { get: () => null }, json: async () => ({ version: ++version }) }), 4200));
+    const store = createMultiplayerSaveStore({ boot: BOOT, scope, fetch, timers, now: timers.now, debounceMs: 2500, maxWaitMs: 15000 });
+    for (let s = 0; s < 60; s += 1) {
+      store.set('location', loc(s));
+      await timers.tick(1000);
+    }
+    await timers.tick(10_000);
+    assert.equal(store.state, 'saved');
+    assert.deepEqual(lags, []);
+  });
+
   it('a stopped save has its own card: the lag card stays away', async () => {
     const { store, net, timers } = make();
     net.site.writer = 'someoneElse';
@@ -291,6 +327,17 @@ describe('#906: how far behind the save is', () => {
     assert.match(page, /\.save-lag \{/);
     assert.match(page, /\.save-lag\[hidden\] \{ display: none; \}/);
     assert.match(page, /\.save-pill\.in-pack\[data-state="slow"\] \.save-pill-icon::after/);
+  });
+
+  it('review of #906: the card is over every offer, card, window and page (its own z token), so nothing hides it', () => {
+    const page = readFileSync(new URL('../public/play/online/index.html', import.meta.url), 'utf8');
+    const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+    const card = /\.save-lag \{([^}]*)\}/.exec(page)?.[1] || '';
+    assert.match(card, /z-index: var\(--z-save-lag\);/);
+    assert.match(card, /pointer-events: none;/);
+    assert.match(css, /--z-save-lag: calc\(var\(--z-viewer\) \+ 1\);/);
+    // The highest layers below it: quest offers (--z-modal), home and mail (--z-top), the page viewer (--z-viewer).
+    assert.match(css, /--z-viewer: calc\(var\(--z-top\) \+ 200\);/);
   });
 });
 

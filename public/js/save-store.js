@@ -99,9 +99,10 @@ export const SAVE_WRITE_TIMEOUT_MS = 20_000;
 export const SAVE_RESUME_STALE_MS = 3_000;
 
 /**
- * #906: how far behind the save is (save-lag event, <html data-save-lag>): 'ok', 'slow' (a change
- * has waited SAVE_SLOW_AFTER_MS for a write to land: the pack's cloud says so) or 'stuck'
- * (SAVE_STUCK_AFTER_MS: js/online-boot.js shows a card). A stopped save (SAVE_STOPPED) has its own
+ * #906: how far behind the save is (save-lag event, <html data-save-lag>): 'ok', 'slow' (a write
+ * sent SAVE_SLOW_AFTER_MS ago, and every one since, has not landed: the pack's cloud says so) or
+ * 'stuck' (SAVE_STUCK_AFTER_MS: js/online-boot.js shows a card). Counted from the send, so the
+ * debounce and the game's own setting up (boot, a street change) never read as slow. A stopped save (SAVE_STOPPED) has its own
  * card and reads 'ok' here.
  */
 export const SAVE_LAG_EVENT = 'groddle:save-lag';
@@ -371,7 +372,11 @@ export function createSaveSync({
     if (lagTimer !== null) timers.clearTimeout(lagTimer);
     lagTimer = null;
   }
-  /** A change waits for a write: from now, unless one already waited. */
+  /**
+   * A write goes out: the save is behind from now, unless an earlier write is still not in. Only
+   * from a send, never from a change (review of #906): the debounce, and the game setting itself up
+   * at boot or on a street change (up to maxWaitMs of changes), is no saving trouble.
+   */
   function noteBehind(at = now()) {
     if (!behindSince) behindSince = at;
     if (lagTimer === null) lagTimer = unref(timers.setTimeout(lagTick, LAG_TICK_MS));
@@ -501,8 +506,8 @@ export function createSaveSync({
         landed = Math.max(landed, number);
         takingOver = false;
         if (dirty && !yielding) {
-          // #906: what changed while this write was out waits from its first change.
-          behindSince = firstDirtyAt || now();
+          // #906: this write is in; what changed meanwhile counts once its own write goes.
+          caughtUp();
           setState('pending');
           schedule(debounceMs);
         } else {
@@ -536,7 +541,6 @@ export function createSaveSync({
     if (blocked()) return;
     const t = now();
     if (!firstDirtyAt) firstDirtyAt = t;
-    noteBehind(t);
     if (inFlight) return;
     if (state !== 'offline') setState('pending');
     const waited = t - firstDirtyAt;

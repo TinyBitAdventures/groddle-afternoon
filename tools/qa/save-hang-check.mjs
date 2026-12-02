@@ -21,6 +21,8 @@ const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}
 const PORT = Number(arg('port', 8929));
 const SHOTS = arg('shots', '');
 const ENGINE = arg('engine', 'webkit');
+/** --healthy: every save answers; from the page's first moment to 25 s in, the cloud never goes gold (the review of #906). */
+const HEALTHY = process.argv.includes('--healthy');
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const ADA = { id: 54, name: 'Ada', level: 12, lastPlayedAt: 1_762_900_000, retired: false, first: true };
@@ -112,11 +114,37 @@ const tLock = Date.now();
 try {
   const ctx = await browser.newContext(PHONE);
   await ctx.addInitScript(() => { try { localStorage.setItem('groddle.ui', 'modern'); localStorage.setItem('groddle-play-device', 'qa-game'); } catch {} });
-  const state = { hang: true, puts: [], version: 1 };
+  const state = { hang: !HEALTHY, puts: [], version: 1 };
   await stubSite(ctx, state);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e?.message || e)));
+  if (HEALTHY) {
+    // Every few hundred ms from the first moment: the pill and the lag as the page saw them.
+    await ctx.addInitScript(() => {
+      window.__lagSeen = [];
+      const t0 = performance.now();
+      const note = () => {
+        const pill = document.getElementById('save-pill');
+        const k = `${document.documentElement.dataset.saveLag || ''}/${pill?.dataset.state || ''}`;
+        if (window.__lagSeen.at(-1)?.k !== k) window.__lagSeen.push({ k, s: Math.round((performance.now() - t0) / 100) / 10 });
+      };
+      setInterval(note, 200);
+    });
+    await page.goto(`http://127.0.0.1:${PORT}/play/online/`);
+    ok(await intoGame(page), 'into the game (stubbed site, every save answers)');
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(1500);
+    await page.keyboard.up('ArrowRight');
+    await page.waitForTimeout(Math.max(0, 25_000 - (Date.now() - tLock)));
+    const seen = await page.evaluate(() => window.__lagSeen);
+    console.log('pill/lag from the page\'s first moment:', JSON.stringify(seen), `${state.puts.length} PUTs at ${state.puts.map((p) => ((p.at - tLock) / 1000).toFixed(1)).join(', ')} s`);
+    ok(!seen.some((x) => /slow|stuck|offline/.test(x.k)), 'the cloud never went gold or red while the game set itself up');
+    ok(state.puts.length >= 1, 'the save wrote');
+    ok(errors.length === 0, `no page errors (${errors.slice(0, 3).join(' | ')})`);
+    await ctx.close();
+    throw Object.assign(new Error('done'), { done: true });
+  }
   await page.goto(`http://127.0.0.1:${PORT}/play/online/`);
   ok(await intoGame(page), 'into the game (stubbed site, every save PUT hanging)');
   // A change to save: walk a little (the location autosave).
@@ -164,6 +192,8 @@ try {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, 'save-hang-cleared.png') });
   ok(errors.length === 0, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await ctx.close();
+} catch (err) {
+  if (!err?.done) throw err;
 } finally {
   await close();
   server.close();

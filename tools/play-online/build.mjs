@@ -144,7 +144,7 @@ const ONLINE_STYLE = `  <style>
     .save-alert[hidden] { display: none; }
     /* #906: the game has not saved for about 30 s and keeps trying (js/online-boot.js mountSaveLagCard): quiet, never takes a click. */
     .save-lag {
-      position: fixed; top: calc(var(--hud-h, 3.5rem) + var(--sp-6) + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-screen) + 1);
+      position: fixed; top: calc(var(--hud-h, 3.5rem) + var(--sp-6) + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); z-index: var(--z-save-lag);
       width: min(24rem, calc(100vw - 2rem)); box-sizing: border-box; padding: var(--sp-4) var(--sp-6); border-radius: var(--radius-lg);
       font: var(--fs-sm)/var(--lh-normal) var(--font-system); color: var(--text); background: var(--surface-raised);
       box-shadow: var(--shadow-2), inset 0 0 0 2px var(--c-gold-76); pointer-events: none;
