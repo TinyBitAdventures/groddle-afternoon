@@ -21,6 +21,19 @@ export const GROUPS_MAX = 20;
 export const CHAT_LINES = 50;
 /** Ask the site for a fresh watch token this often (it is good for an hour, Groups::WATCH_TTL). */
 export const WATCH_REFRESH_MS = 30 * 60 * 1000;
+/** How long a watch token is good for when the site's answer does not say (Groups::WATCH_TTL, seconds). */
+export const WATCH_TTL_S = 3600;
+/** A token this close to its end is not sent again (the server would refuse it on the way). */
+export const WATCH_MARGIN_MS = 60 * 1000;
+
+/**
+ * PURE (#910): how long to wait before asking the site for the groups list again after a failed ask
+ * (a phone waking up often has no network for its first fetches): 2 s, 4 s, 8 s ... up to a minute.
+ */
+export function retryDelay(attempt) {
+  const n = Math.max(0, Math.floor(Number(attempt)) || 0);
+  return Math.min(60 * 1000, 2000 * 2 ** Math.min(n, 5));
+}
 /** Group names (Groups::NAME): a character name's letters, up to 32. */
 export const GROUP_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9 _-]{1,30})[A-Za-z0-9]$/;
 export const DESCRIPTION_MAX = 300;
@@ -89,6 +102,10 @@ export const GROUP_TEXT = Object.freeze({
   yes: 'Yes',
   no: 'Never mind.',
   offline: 'You are offline, so nobody heard that.',
+  // #910: a chat remembered or asked for that the server has not opened on this connection yet.
+  connecting: 'Connecting',
+  reconnecting: 'Reconnecting',
+  notJoined: 'This chat is still reconnecting, so nobody heard that. Try again in a moment.',
   emptyMine: 'You are not in any groups yet. Find one below, or make your own.',
   emptySearch: 'No public groups match that.',
   // SOCIALUI (Austin 2026-11-30): the People window's Groups tab (js/ui/social-window.js).
@@ -164,6 +181,7 @@ export function normalizeGroups(answer) {
       silenced: Array.isArray(ch.silenced) ? ch.silenced.filter((s) => s === 'chat' || s === 'help') : [],
     },
     token: typeof answer?.watch?.token === 'string' ? answer.watch.token : '',
+    tokenTtl: n0(answer?.watch?.expiresIn) || WATCH_TTL_S,
   };
 }
 
@@ -304,7 +322,7 @@ export function groupNameProblem(name) {
 
 /** What the game remembers per player: the chats open and the tab in front (a per-viewer convenience). */
 export function readMemory(storage, userId) {
-  const blank = { open: [], tab: 'street', intro: {} };
+  const blank = { open: [], tab: 'street', intro: {}, seen: {} };
   if (!storage || !n0(userId)) return blank;
   try {
     const raw = JSON.parse(storage.getItem(`groddle-chats:${n0(userId)}`) || 'null');
@@ -313,7 +331,7 @@ export function readMemory(storage, userId) {
     const tab = typeof raw.tab === 'string' && (raw.tab === 'street' || raw.tab === 'party' || knownChat(raw.tab)) ? raw.tab : 'street';
     const intro = {};
     for (const k of ['help', 'trade']) if (raw.intro?.[k] === true) intro[k] = true;
-    return { open: [...new Set(open)], tab, intro };
+    return { open: [...new Set(open)], tab, intro, seen: seenOf(raw.seen) };
   } catch {
     return blank;
   }
@@ -322,11 +340,56 @@ export function readMemory(storage, userId) {
 export function writeMemory(storage, userId, memory) {
   if (!storage || !n0(userId)) return false;
   try {
-    storage.setItem(`groddle-chats:${n0(userId)}`, JSON.stringify({ open: [...new Set(memory.open || [])].filter(knownChat), tab: memory.tab || 'street', intro: memory.intro || {} }));
+    storage.setItem(`groddle-chats:${n0(userId)}`, JSON.stringify({ open: [...new Set(memory.open || [])].filter(knownChat), tab: memory.tab || 'street', intro: memory.intro || {}, seen: seenOf(memory.seen) }));
     return true;
   } catch {
     return false;
   }
+}
+
+/** #910: the newest line held in each chat, { chat: [lid, at] }, checked (at most 32 chats). */
+function seenOf(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [ch, v] of Object.entries(raw).slice(0, 32)) {
+    if (!knownChat(ch) || !Array.isArray(v)) continue;
+    const lid = n0(v[0]);
+    const at = n0(v[1]);
+    if (lid || at) out[ch] = [lid, at];
+  }
+  return out;
+}
+
+/**
+ * PURE (#910): the newest line of a chat's lines as { lid, at } (notes aside), no older than `was`;
+ * null when there is none. What "the last line you saw" is when the chat opens again.
+ */
+export function lineMark(lines, was = null) {
+  let lid = n0(was?.lid);
+  let at = n0(was?.at);
+  for (const l of Array.isArray(lines) ? lines : []) {
+    if (!l || l.note) continue;
+    if (n0(l.lid) > lid) lid = n0(l.lid);
+    if (n0(l.at) > at) at = n0(l.at);
+  }
+  return lid || at ? { lid, at } : null;
+}
+
+/**
+ * PURE (#910): how many of a chat's lines (its history on joining) are newer than the last one held,
+ * not counting notes or your own lines. Nothing counts without a mark (a chat never seen before: its
+ * history is not news). By line id when both have one, else by time.
+ */
+export function newerThan(lines, mark, me = 0) {
+  if (!mark) return 0;
+  const lid = n0(mark.lid);
+  const at = n0(mark.at);
+  let n = 0;
+  for (const l of Array.isArray(lines) ? lines : []) {
+    if (!l || l.note || (me && l.id === me)) continue;
+    if (lid && n0(l.lid) ? n0(l.lid) > lid : at && n0(l.at) ? n0(l.at) > at : false) n += 1;
+  }
+  return n;
 }
 
 /**

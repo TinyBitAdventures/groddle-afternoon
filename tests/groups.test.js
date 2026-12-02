@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=e07538cf';
+} from '../public/js/groups.js?v=d8406074';
 import { createMinnAccount } from '../public/js/minn-account.js?v=4fc1df20';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=17600026';
-import { FEATURES } from '../public/js/features/index.js?v=e81a6406';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=c07bcaa4';
+import { FEATURES } from '../public/js/features/index.js?v=03aecbab';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -127,10 +127,13 @@ describe('groups rules (js/groups.js)', () => {
     const store = new Map();
     const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
     assert.ok(writeMemory(storage, 5, { open: ['global', 'group:3', 'bogus', 'global'], tab: 'group:3', intro: { help: true } }));
-    assert.deepEqual(readMemory(storage, 5), { open: ['global', 'group:3'], tab: 'group:3', intro: { help: true } });
-    assert.deepEqual(readMemory(storage, 6), { open: [], tab: 'street', intro: {} });
+    assert.deepEqual(readMemory(storage, 5), { open: ['global', 'group:3'], tab: 'group:3', intro: { help: true }, seen: {} });
+    assert.deepEqual(readMemory(storage, 6), { open: [], tab: 'street', intro: {}, seen: {} });
+    // #910: the newest line held per chat, checked.
+    assert.ok(writeMemory(storage, 5, { open: ['global'], tab: 'street', seen: { global: [41, 1700], bogus: [1, 1], help: ['x', -2], trade: 'no' } }));
+    assert.deepEqual(readMemory(storage, 5).seen, { global: [41, 1700] });
     const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
-    assert.deepEqual(readMemory(broken, 5), { open: [], tab: 'street', intro: {} });
+    assert.deepEqual(readMemory(broken, 5), { open: [], tab: 'street', intro: {}, seen: {} });
     assert.equal(writeMemory(broken, 5, { open: [] }), false);
   });
 
@@ -396,7 +399,8 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     s.setTab('global');
     assert.equal(engine.data.groupsUnread, '');
     assert.deepEqual(s.chats.get('global').lines.map((l) => l.text), ['hello', 'beans here', 'mine']);
-    assert.deepEqual(JSON.parse(store.get('groddle-chats:1')), { open: ['global'], tab: 'global', intro: {} });
+    // #910: with the newest line held (lid, at), so lines said while away count as new next time.
+    assert.deepEqual(JSON.parse(store.get('groddle-chats:1')), { open: ['global'], tab: 'global', intro: {}, seen: { global: [0, 5] } });
   });
 
   it('opens Live Help with the original\'s dialog, and refuses the Trade Channel without the upgrade', async () => {

@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
 import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=d5845c84';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=17600026';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=c07bcaa4';
 import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=ba60fdd3';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');

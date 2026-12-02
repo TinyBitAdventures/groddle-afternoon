@@ -65,8 +65,12 @@ import {
   CHANNEL_WELCOME,
   DESCRIPTION_MAX,
   GROUP_TEXT,
+  WATCH_MARGIN_MS,
   WATCH_REFRESH_MS,
   chatLabel,
+  lineMark,
+  newerThan,
+  retryDelay,
   chatLine,
   chatPlaceholder,
   dropLid,
@@ -90,7 +94,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=e07538cf';
+} from '../groups.js?v=d8406074';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
@@ -157,8 +161,18 @@ function createSession(engine, client) {
   let lastSaid = '';
   /** The server's word: chats open on this socket, and the ones it may open. */
   let allowed = null;
-  /** chat -> { lines, unread } for each chat open (or asked for). */
+  /** chat -> { lines, unread, mark, joined } for each chat open (or asked for). */
   const chats = new Map();
+  /**
+   * #910: channels the player opened that the latest list does not allow now (Trade before the save
+   * with the upgrade lands, Greeters while barred): kept in this browser's memory, off the tabs, opened
+   * again when a list allows them. Only closing a chat or leaving a group forgets it.
+   */
+  const parked = new Set();
+  /** #910: the groups list asked for again after a failed ask (a phone waking with no network yet). */
+  let retryTimer = null;
+  let retryAttempt = 0;
+  let rememberTimer = null;
   let memory = readMemory(storage(), userId());
   let tab = memory.tab;
   let search = { q: '', groups: null, busy: false };
@@ -210,7 +224,9 @@ function createSession(engine, client) {
       const c = el('button', { type: 'button', 'data-groups-close-chat': channel }, 'Close');
       w.addEventListener('click', () => who(channel));
       c.addEventListener('click', () => closeChat(channel));
-      h.append(w, c);
+      // #910: Connecting / Reconnecting while the server has not opened this chat on this connection.
+      const st = el('small', { class: 'social-chat-note', 'data-groups-state': channel, hidden: true });
+      h.append(st, w, c);
       if (historyKey(channel)) {
         // The site keeps every line: scroll back past the server's last CHAT_LINES (ChatHistory).
         const e = el('button', { type: 'button', 'data-groups-earlier': channel }, EARLIER_TEXT.more);
@@ -289,12 +305,19 @@ function createSession(engine, client) {
     const order = tabOrder([...chats.keys()], list, { inParty }).filter((t) => t !== 'street' && t !== 'party' && knownChat(t));
     order.forEach((ch, i) => {
       const label = chatLabel(ch, list);
-      const note = isChannel(ch) ? '' : membersNote(ch);
+      const state = stateOf(ch);
+      const note = state || (isChannel(ch) ? '' : membersNote(ch));
       const sig = `${label}|${i}|${note}`;
+      const head = headFor(ch);
+      const st = head.querySelector?.('[data-groups-state]');
+      if (st) {
+        st.textContent = state;
+        st.hidden = !state;
+      }
       if (handed.get(ch) === sig && social.has(ch)) return;
       handed.set(ch, sig);
       // THREADS: every channel and group line takes replies (features/chat-threads-feature.js).
-      social.channel(ch, { label, header: headFor(ch), placeholder: chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, ...(ch === 'help' ? { initial: '?' } : {}) });
+      social.channel(ch, { label, header: head, placeholder: state ? `${state} to ${label}` : chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, ...(ch === 'help' ? { initial: '?' } : {}) });
       social.setLines(ch, (chats.get(ch)?.lines || []).map(drawerLine));
     });
     for (const ch of [...handed.keys()]) {
@@ -377,8 +400,37 @@ function createSession(engine, client) {
   }
 
   function remember() {
-    memory = { ...memory, open: [...chats.keys()], tab };
+    clearTimeout(rememberTimer);
+    rememberTimer = null;
+    // #910: the newest line held in each chat, so lines said while away count as new next time.
+    const seen = {};
+    for (const ch of parked) if (memory.seen?.[ch]) seen[ch] = memory.seen[ch];
+    for (const [ch, chat] of chats) if (chat.mark) seen[ch] = [chat.mark.lid, chat.mark.at];
+    memory = { ...memory, open: [...chats.keys(), ...parked], tab, seen };
     writeMemory(storage(), userId(), memory);
+  }
+
+  /** A busy chat moves its mark often: write it a few seconds later, once. */
+  function rememberSoon() {
+    if (rememberTimer) return;
+    rememberTimer = setTimeout(remember, 5000);
+    rememberTimer?.unref?.();
+  }
+
+  /** #910: whether the server has this chat open on this connection. */
+  const joined = (ch) => Boolean(allowed?.open.has(ch));
+
+  /** #910: '' for a chat that is open, else Connecting (never opened on this page) or Reconnecting. */
+  function stateOf(ch) {
+    if (joined(ch)) return '';
+    return chats.get(ch)?.joined ? GROUP_TEXT.reconnecting : GROUP_TEXT.connecting;
+  }
+
+  /** #910: a channel the list does not allow now: off the tabs, still remembered. */
+  function park(ch) {
+    chats.delete(ch);
+    parked.add(ch);
+    if (tab === ch) tab = 'street';
   }
 
   function publish() {
@@ -403,7 +455,9 @@ function createSession(engine, client) {
     }
     tabs.hidden = order.length < 2;
     tabs.replaceChildren(...order.map((t) => {
-      const label = t === 'street' ? GROUP_TEXT.street : t === 'party' ? GROUP_TEXT.party : chatLabel(t, list);
+      const state = t === 'street' || t === 'party' ? '' : stateOf(t);
+      const name = t === 'street' ? GROUP_TEXT.street : t === 'party' ? GROUP_TEXT.party : chatLabel(t, list);
+      const label = state ? `${name} (${state.toLowerCase()})` : name;
       const b = el('button', { type: 'button', role: 'tab', class: 'grp-tab', 'aria-selected': String(t === tab), 'data-groups-tab': t });
       b.append(document.createTextNode(label));
       const unread = chats.get(t)?.unread || 0;
@@ -453,7 +507,9 @@ function createSession(engine, client) {
   function chatOf(channel) {
     let chat = chats.get(channel);
     if (!chat) {
-      chat = { lines: [], unread: 0 };
+      parked.delete(channel);
+      const seen = memory.seen?.[channel];
+      chat = { lines: [], unread: 0, mark: seen ? { lid: seen[0], at: seen[1] } : null, joined: false };
       chats.set(channel, chat);
     }
     return chat;
@@ -494,6 +550,11 @@ function createSession(engine, client) {
   }
 
   function say(channel, text) {
+    if (client.state === 'online' && !joined(channel)) {
+      // #910: the server has not opened it on this connection: it would not hear the line.
+      addNote(channel, GROUP_TEXT.notJoined);
+      return true;
+    }
     if (!client.send('channel_say', { channel, text })) addNote(channel, GROUP_TEXT.offline);
     return true;
   }
@@ -505,6 +566,53 @@ function createSession(engine, client) {
   function watch() {
     if (!list?.token || client.state !== 'online') return false;
     return client.send('groups_watch', { token: list.token });
+  }
+
+  /** #910: the list's token is still good on the server (Groups::WATCH_TTL), with a minute to spare. */
+  const tokenGood = () => Boolean(list?.token) && Date.now() - tokenAt < list.tokenTtl * 1000 - WATCH_MARGIN_MS;
+
+  /**
+   * #910: a new connection (or a page woken up): watch with the token in hand while the server still
+   * takes it, so the chats open at once, and ask the site for a fresh list when it is old. A failed
+   * ask is tried again (retryDelay), not left for the 30 minute timer.
+   */
+  function rewatch() {
+    if (list?.token && Date.now() - tokenAt < WATCH_REFRESH_MS) return watch();
+    if (tokenGood()) watch();
+    return refresh();
+  }
+
+  function retryLater() {
+    if (retryTimer) return;
+    const ms = retryDelay(retryAttempt);
+    retryAttempt += 1;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      // Offline: the next hello asks again.
+      if (client.state === 'online') rewatch();
+    }, ms);
+    retryTimer?.unref?.();
+  }
+
+  function retryDone() {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+    retryAttempt = 0;
+  }
+
+  /** #910: the page shows again (a phone unlocked, a tab back in front): open what is not open now. */
+  function wake() {
+    if (client.state !== 'online') return;
+    const unjoined = [...chats.keys()].some((ch) => !joined(ch));
+    const stale = !list || Date.now() - tokenAt >= WATCH_REFRESH_MS;
+    if (!stale && !unjoined && !retryTimer) return;
+    if (retryTimer) {
+      retryDone();
+      if (tokenGood()) watch();
+      refresh();
+      return;
+    }
+    rewatch();
   }
 
   /** Opens a chat: the server checks it against the signed list. */
@@ -552,6 +660,7 @@ function createSession(engine, client) {
   }
 
   function closeChat(channel) {
+    parked.delete(channel);
     if (!chats.has(channel)) return;
     chats.delete(channel);
     client.send('channel_leave', { channel });
@@ -581,9 +690,12 @@ function createSession(engine, client) {
     if (loading) return loading;
     loading = (async () => {
       try {
-        return apply(await account.groups());
+        const done = apply(await account.groups());
+        retryDone();
+        return done;
       } catch (err) {
         console.warn('[groups]', err?.message || err);
+        retryLater();
         return null;
       } finally {
         loading = null;
@@ -1012,16 +1124,34 @@ function createSession(engine, client) {
   // —— Messages ——
   client.on('hello', () => {
     allowed = null;
-    if (list?.token && Date.now() - tokenAt < WATCH_REFRESH_MS) watch();
-    else refresh();
+    renderTabs();
+    rewatch();
   });
+  // #910: a dropped connection has no chat open: say so on each, until the next hello opens them again.
+  client.on('state', ({ state } = {}) => {
+    if (state === 'online' || !allowed) return;
+    allowed = null;
+    renderTabs();
+  });
+  document.addEventListener?.('visibilitychange', () => {
+    if (document.hidden) remember();
+    else wake();
+  });
+  globalThis.addEventListener?.('pageshow', () => wake());
+  globalThis.addEventListener?.('pagehide', () => remember());
   client.on('msg:groups_status', (msg) => {
     allowed = { open: new Set(Array.isArray(msg.open) ? msg.open : []), channels: new Set(Array.isArray(msg.channels) ? msg.channels : []) };
     // Chats remembered (or asked for before the list was in): open them on this socket.
-    for (const ch of [...chats.keys()]) {
-      if (allowed.open.has(ch)) continue;
-      if (isChannel(ch) ? allowed.channels.has(ch) : mayOpen(ch, list)) client.send('channel_join', { channel: ch });
-      else chats.delete(ch);
+    for (const ch of [...chats.keys(), ...parked]) {
+      if (allowed.open.has(ch)) {
+        chatOf(ch);
+        continue;
+      }
+      if (isChannel(ch) ? allowed.channels.has(ch) : mayOpen(ch, list)) {
+        chatOf(ch);
+        client.send('channel_join', { channel: ch });
+      } else if (isChannel(ch)) park(ch); // #910: not allowed by this list: kept for a list that allows it
+      else chats.delete(ch); // a group the site's list does not have: left, or gone
     }
     remember();
     renderTabs();
@@ -1031,6 +1161,7 @@ function createSession(engine, client) {
     if (!knownChat(ch)) return;
     allowed?.open.add(ch);
     const chat = chatOf(ch);
+    const before = chat.mark;
     chat.lines = [];
     chat.earlier = false;
     for (const raw of Array.isArray(msg.history) ? msg.history : []) {
@@ -1044,15 +1175,23 @@ function createSession(engine, client) {
     }
     // CMDHELP: Live Help's welcome, after its history (groups.js CHANNEL_WELCOME).
     if (CHANNEL_WELCOME[ch]) pushLine(chat.lines, { note: true, text: CHANNEL_WELCOME[ch] });
+    // #910: lines said while you were away (asleep, offline, reloading) are news, as lines said now are.
+    const fresh = newerThan(chat.lines, before, userId());
+    chat.mark = lineMark(chat.lines, before);
+    chat.joined = true;
+    if (fresh && ch !== tab) chat.unread += fresh;
     remember();
     renderTabs();
     social?.setLines(ch, chat.lines.map(drawerLine));
+    if (fresh && social?.unread) social.setUnread?.(ch, social.unread(ch) + fresh);
   });
   client.on('msg:channel_left', (msg) => {
     const ch = String(msg.channel || '');
     allowed?.open.delete(ch);
     if (!chats.has(ch)) return;
-    chats.delete(ch);
+    // #910: a channel the new list does not allow stays remembered; a group closed by the server is gone.
+    if (isChannel(ch)) park(ch);
+    else chats.delete(ch);
     if (tab === ch) tab = 'street';
     remember();
     renderTabs();
@@ -1066,6 +1205,8 @@ function createSession(engine, client) {
     const chat = chats.get(ch);
     // Earlier lines brought in stay while the chat is open (up to EARLIER_MAX).
     pushLine(chat.lines, line, chat.earlier ? EARLIER_MAX : undefined);
+    chat.mark = lineMark([line], chat.mark);
+    rememberSoon();
     lastSaid = `${ch}|${line.name}|${line.text}`;
     if (ch !== tab && line.id !== userId()) chat.unread += 1;
     if (ch === tab) renderBox();
