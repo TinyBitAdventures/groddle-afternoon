@@ -16756,6 +16756,20 @@ body.is-booting .touch-controls { display: none; }
   box-shadow: var(--shadow-4);
 }
 .item-info-card[data-info-kind="trophy"] { width: min(460px, 100%); }
+/* Review (v0.90.0): in a short window (a phone on its side, 734 x 343) the card scrolled as a whole and
+   OK sat below its bottom edge. The title and OK stay put and the words scroll between them, as the
+   client's GetInfoDialog kept its OK button on the dialog's foot. The padding the scroller takes back
+   (negative margin, the card's gap and side padding) leaves room for the new item's burst, which reaches
+   13.5% past the picture. */
+.item-info-card > :is(.item-info-head, .item-info-foot) { flex: none; }
+.item-info-card > .item-info-cols {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-5) var(--sp-7);
+  margin: calc(-1 * var(--sp-5)) calc(-1 * var(--sp-7));
+}
 .item-info-head { display: flex; align-items: center; gap: var(--sp-4); }
 .item-info-head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-heavy); color: var(--text-heading); overflow-wrap: anywhere; }
 .item-info-head h2:focus { outline: none; }
