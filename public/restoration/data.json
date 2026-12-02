@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4920,
+  "commits": 4922,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Doon Way's Group Hall has its own street, and its group's members go in from the hall's lot"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2918,14 +2923,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "People met only inside a quest say where on their encyclopedia pages"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "A badge not begun says Not started on its card"
    }
   ]
  },
- "tests": 1814,
+ "tests": 1815,
  "generatedAt": "2026-12-02"
 }
