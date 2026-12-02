@@ -21,11 +21,18 @@
  * The gifts slice (systems.features.gifts in the save) keeps the wrapped
  * boxes: { boxes: [{ id, items: [{ c, n, r?, t? }], from?: { id, name }, at }], next }
  * (t: a one-copy stack's own words, js/copy-tags.js).
+ *
+ * A written note (notes2, Austin 2026-12-02): the giver sends the writer its pack copy names
+ * (ground-notes.js noteDropWire: 0 for the giver), and the site answers with the writer it found
+ * from its own records ({ title, body, author: { id, name } | null }, groddle-afternoon-site
+ * NoteTrail), so a note Ada wrote reads "Ada" when Bo gives it on, as Glitch's note kept its
+ * last_editor (items/note.js 228-260). A server or site from before names none: the giver.
  * The pack holds one bag_gift_box_wrapped per box. The site's ledger counts
  * each box as one bag_gift_box and what is inside (LedgerMath::holdings).
  */
 
 import { cleanCopyTag } from './tools.js?v=5a05a265';
+import { noteArrivedWords } from './copy-tags.js?v=88b4668b';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const GIFT_BOX = 'bag_gift_box';
@@ -231,6 +238,12 @@ export function normalizeGift(raw, side = null) {
   let note = null;
   if (item?.c === GIFT_NOTE && raw?.note && typeof raw.note === 'object') {
     note = { title: String(raw.note.title || '').slice(0, 150), body: String(raw.note.body || '').slice(0, 1000) };
+    // notes2: the writer the site found (null: nobody), when the answer names one.
+    if (Object.hasOwn(raw.note, 'author')) {
+      const a = raw.note.author;
+      note.author = a && typeof a === 'object' && Number.isInteger(a.id) && a.id > 0 ? { id: a.id, name: String(a.name || '').slice(0, 64) || 'Someone' } : null;
+      if (raw.note.remake === true) note.remake = true;
+    }
   }
   const ref = REF_RE.test(String(raw?.ref || '')) ? String(raw.ref) : '';
   return { op, side: s, with: withP, item, box, note, ref };
@@ -260,7 +273,7 @@ export function giftEffects(gift, { table, label, level = null } = {}) {
     stack = formatStack(it.c, it.n, table, label);
     if (it.c === GIFT_NOTE && gift.note) {
       if (gave) out.removeNote = gift.note;
-      else out.addNote = { ...gift.note, lastEditor: `player:${gift.with.id}`, lastEdited: Math.floor(Date.now() / 1000) };
+      else out.addNote = { ...arrivedNote(gift), lastEdited: Math.floor(Date.now() / 1000) };
     } else {
       out.pack[it.c] = sign * it.n;
       if (!gave && (it.r != null || it.t != null)) out.tool = { c: it.c, r: it.r ?? null, ...(it.t != null ? { t: it.t } : {}) };
@@ -277,6 +290,16 @@ export function giftEffects(gift, { table, label, level = null } = {}) {
     out.counters.push({ counter: `items_received:${cls}`, amount: 1, detail: { from: gift.with.id, count } });
   }
   return out;
+}
+
+/**
+ * A given note as the receiver's pack keeps it (notes2): the writer the site named (yours again when
+ * it comes back, nobody's, or the remake's words), else, from a server or site that names none, the giver.
+ */
+function arrivedNote(gift) {
+  const { title, body } = gift.note;
+  if (!Object.hasOwn(gift.note, 'author')) return { title, body, lastEditor: `player:${gift.with.id}` };
+  return noteArrivedWords({ title, body, author: gift.note.author, ...(gift.note.remake ? { remake: true } : {}) }) || { title, body };
 }
 
 /** The box a gift_given names: by its id (ref), else the first with the same contents. */

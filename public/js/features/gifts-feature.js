@@ -44,6 +44,7 @@ import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
 import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=02804ab7';
+import { noteDropWire } from '../ground-notes.js?v=4e8d39b7';
 import {
   BOX_KEEP,
   BOX_SLOTS,
@@ -65,7 +66,7 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=65ef285b';
+} from '../gifts.js?v=701ec9bf';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=dd5b097a';
@@ -417,7 +418,9 @@ function createSession(engine, client) {
     } else if (p.kind === 'note') {
       const note = writtenCarriedNotes(engine).find((n) => n.id === p.noteId);
       if (!note) return say('That note is gone.', 'error');
-      frame = { to: to.id, ref, item: { c: GIFT_NOTE, n: 1 }, note: { title: note.title, body: note.body } };
+      // notes2: the writer the note names (0 for yours); the site checks it against its own records.
+      const wire = noteDropWire(note);
+      frame = { to: to.id, ref, item: { c: GIFT_NOTE, n: 1 }, note: { title: note.title, body: note.body, author: wire.author } };
     } else {
       const item = { c: p.c, n: Math.min(p.n, countItem(engine.inv, p.c)) };
       if (item.n < 1) return say("You don't have enough of that item.", 'error');
