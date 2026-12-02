@@ -120,10 +120,11 @@ export function flattenSprite(swf, id, n, opts = {}, m = IDENTITY, a = 1, groups
 /** flattenSprite for one display list (depth order); level 0 is the flattened sprite's own children. */
 function flattenList(swf, list, n, opts, m, a, groups, path, level) {
   const out = [];
-  let clipUntil = -1;
-  let clipGroup = null;
+  // Open mask groups, outermost first: a mask inside another mask's range nests (both clip).
+  const stack = [];
+  const sink = () => (stack.length ? stack[stack.length - 1].group.ops : out);
   for (const p of list) {
-    if (clipGroup && p.depth > clipUntil) { out.push(clipGroup); clipGroup = null; }
+    while (stack.length && p.depth > stack[stack.length - 1].until) { const { group } = stack.pop(); sink().push(group); }
     const pm = mul(m, p.matrix);
     const pa = alphaOf(p.cxform, a);
     const kind = swf.kinds.get(p.id);
@@ -135,8 +136,7 @@ function flattenList(swf, list, n, opts, m, a, groups, path, level) {
       const clip = kind === 'shape' || kind === 'morph'
         ? [{ s: kind === 'morph' ? morphShapeId(p.id, p.ratio || 0) : p.id, m: roundMatrix(pm) }]
         : unblend(flattenSprite(swf, p.id, n, {}, pm, 1, [], childPath, level + 1));
-      clipGroup = { clip, ops: [] };
-      clipUntil = p.clipDepth;
+      stack.push({ group: { clip, ops: [] }, until: p.clipDepth });
       continue;
     }
     if (p.name && opts.seen) opts.seen(p.name, pm, pa);
@@ -165,10 +165,9 @@ function flattenList(swf, list, n, opts, m, a, groups, path, level) {
       const own10 = level === 0 && p.name === 'color_10' ? 'color_10' : undefined;
       if (p.blendMode !== 'layer' || pa < 1) ops = [blendGroup(p.blendMode, ops, pa, own10)];
     }
-    if (clipGroup) clipGroup.ops.push(...ops);
-    else out.push(...ops);
+    sink().push(...ops);
   }
-  if (clipGroup) out.push(clipGroup);
+  while (stack.length) { const { group } = stack.pop(); sink().push(group); }
   return out;
 }
 
