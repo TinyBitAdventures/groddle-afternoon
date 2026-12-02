@@ -20,7 +20,10 @@
  *   again (a cultivation placed or removed, an expansion, a new style) keeps its picture and
  *   snaps 0.25 s and 1.5 s later; anything else that changes what the snapshot draws (the Mail
  *   Dispatcher moved, a visitor's view of the owner's change, furniture after decorating) snaps
- *   0.3 s after it settles, never more than once a second (resnapMiniMap's batching). The
+ *   0.3 s after it settles, never more than once a second (resnapMiniMap's batching). What that
+ *   change key (positions) cannot see asks for the snap itself (#913, the resnapMiniMap hook): a
+ *   wall, floor or ceiling pattern once drawn, a flip, a new furniture style, Decoration Mode
+ *   ending, as HandOfDecorator did; a resnap waits for art still loading under the view. The
  *   scene's own post (the signpost: Back to Ur and the friends' arms) shows as one signpost
  *   (sceneSignMarks), as location.is_home kept a home's posts (maybeAddSignpost).
  * - READY in every scene: a live scene (home street, house, Tower floors, visits, instances, races)
@@ -65,7 +68,7 @@
  * streetMapReady (1 the card shows with its picture, 0 it waits unseen for it), streetMapArt (ART:
  * waiting for the view | loading:<images left> | capped:<images left> | loaded), streetMapCache (REVISIT:
  * hit, the street's last picture showed at once | miss), streetMapCacheKb (the cache's size),
- * streetMapSnapMs (the last snapshot's cost), streetMapSnaps (how many taken), streetMapWalk (the last click: kind:x, or
+ * streetMapSnapMs (the last snapshot's cost), streetMapSnaps (how many taken), streetMapResnapWhy (#913: the last asked-for resnap), streetMapWalk (the last click: kind:x, or
  * refused). QA: &streetmapexpand=1 expands it on each street.
  */
 
@@ -103,6 +106,8 @@ let lastDots = '';
 let lastSnapAt = -Infinity;
 let snapKey = '';
 let resnapTimer = null;
+/** #913: the latest resnap waiting on art (snapWhenDrawn); a new street or wait drops the older one. */
+let drawnGen = 0;
 let lastSignKey = '';
 let snapCount = 0;
 /** REVISIT: the last picture of each recent street this session (js/ui/street-minimap.js createPictureCache). */
@@ -154,6 +159,7 @@ function clearSnaps() {
   snapTimers = [];
   clearTimeout(resnapTimer);
   resnapTimer = null;
+  drawnGen += 1;
 }
 
 /** A scene a feature built (no street-render layers): its picture is the live scene. */
@@ -446,8 +452,33 @@ function requestResnap(engine) {
   const wait = Math.max(RESNAP_SETTLE_MS, lastSnapAt + RESNAP_MIN_MS - performance.now());
   resnapTimer = setTimeout(() => {
     resnapTimer = null;
-    snap(engine);
+    snapWhenDrawn(engine);
   }, wait);
+}
+
+/**
+ * #913: a resnap waits for art still loading under the view (a new furniture style's picture), as the
+ * street's first snap does (ART); it asks again once that has landed or failed, so the map never keeps a
+ * picture with a hole where the new piece goes.
+ */
+function snapWhenDrawn(engine) {
+  const v = engine.streetView;
+  const pending = v && !v.destroyed && viewIsFor(v, street) ? pendingArtSources(artRoots(engine, v)) : [];
+  if (!pending.length) {
+    snap(engine);
+    return;
+  }
+  const gen = (drawnGen += 1);
+  let left = pending.length;
+  const done = () => {
+    if (gen !== drawnGen) return;
+    left -= 1;
+    if (left === 0) requestResnap(engine);
+  };
+  for (const src of pending) {
+    onLoaded(src, done);
+    onFailed(src, done);
+  }
 }
 
 function enterStreet(engine) {
@@ -871,6 +902,20 @@ export const streetMinimapFeature = {
 
   onStreetClear() {
     clearSnaps();
+  },
+
+  /**
+   * #913: a change the change key cannot see (homes-feature: a wall, floor or ceiling pattern drawn, a
+   * flip, a new furniture style, Decoration or Cultivation Mode ending) asks for a new snapshot, as
+   * Glitch's HandOfDecorator called TSFrontController.resnapMiniMap (maybeResnapMiniMap 915-931, from
+   * onHomeDecoChangeMsgSuccess 885-887 and end() 951). Batched like every resnap; a hidden map (decorate
+   * mode hides it) takes it when it next shows. Canvas data streetMapResnapWhy.
+   */
+  resnapMiniMap(why, engine) {
+    if (!view || !street) return null;
+    engine?.setData?.('streetMapResnapWhy', String(why || ''));
+    requestResnap(engine);
+    return true;
   },
 
   onTick(dtMs, now, engine) {

@@ -1148,15 +1148,19 @@ function shellTextures(engine, opts = {}) {
  */
 export function roomRedraw(texturesFor, draw, { loaded = isLoaded, wait = whenLoaded, alive = () => true } = {}) {
   let seq = 0;
-  return (preview = null) => {
+  // #913: `drawn` runs once the pattern really is on the wall (now, or when its pieces land).
+  return (preview = null, { drawn = null } = {}) => {
     const mine = ++seq;
     const pending = preview ? [] : texturesFor(preview).filter((t) => !loaded(t));
     if (!pending.length) {
       draw(preview);
+      drawn?.();
       return true;
     }
     Promise.allSettled(pending.map((t) => wait(t))).then(() => {
-      if (mine === seq && alive()) draw(preview);
+      if (mine !== seq || !alive()) return;
+      draw(preview);
+      drawn?.();
     });
     return false;
   };
@@ -5456,6 +5460,8 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   // applyUpgrade: achievements_increment("upgraded", class_id, 1).
   engine.achievement?.(result.counter, 1);
   furnupLast = `${item.classTsid}:${item.upgradeId || 0}`;
+  // #913: a new style stands where the old one stood: the corner map snaps it (once its art is in).
+  resnapMiniMap(engine, 'upgrade');
   // Tabletop decor follows the new top (the source nudges what stood on the old plats).
   moveFurniture(decor, item.id, { x: item.x, y: item.y, plat: item.plat });
   engine.playSound?.('ITEM_DROP', { volume: 0.4 });
@@ -5797,6 +5803,8 @@ function setMode(engine, next) {
   publish(engine);
   if (endsCultivation) endCultivationMode(engine);
   if (endsEditing) homePictureStale(engine, endsEditing);
+  // #913: leaving Decoration Mode snaps the corner map again (HandOfDecorator.as end() 951).
+  if (endsEditing) resnapMiniMap(engine, endsEditing);
 }
 
 /**
@@ -5939,7 +5947,9 @@ function applySwatch(engine, kind, key, opts = {}) {
   if (!result.ok) return result;
   engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
   engine.pushActivity(swatchLine(kind, result));
-  scene?.background?.redraw?.();
+  // #913: the corner map snaps the room again once the new pattern has drawn (HandOfDecorator.as
+  // onHomeDecoChangeMsgSuccess 885-887 -> maybeResnapMiniMap after a wall, ceiling or floor change).
+  scene?.background?.redraw?.(null, { drawn: () => resnapMiniMap(engine, `swatch:${kind}`) });
   renderBar(engine);
   publish(engine);
   engine.save();
@@ -5950,7 +5960,11 @@ function runFurnitureAction(engine, action, arg) {
   if (selected?.kind !== 'furniture') return null;
   const id = selected.id;
   let result;
-  if (action === 'flip') result = flipFurniture(decor, id);
+  if (action === 'flip') {
+    result = flipFurniture(decor, id);
+    // #913: a flip moves nothing, so the map's change key never sees it: ask for the snap.
+    if (result?.ok) resnapMiniMap(engine, 'flip');
+  }
   else if (action === 'forward') result = restackFurniture(decor, id, false);
   else if (action === 'back') result = restackFurniture(decor, id, true);
   else if (action === 'pickup') {
@@ -10839,6 +10853,15 @@ export function homeShotSource(engine, kind = null) {
  */
 function homePictureStale(engine, why) {
   engine?.query?.('homePictureStale', why, engine);
+}
+
+/**
+ * #913: the room changed in a way the corner map's change key (positions) cannot see: a swatch, a
+ * flip, a new style, Decoration Mode ending. As Glitch's HandOfDecorator maybeResnapMiniMap
+ * (915-931 -> TSFrontController.resnapMiniMap); features/street-minimap-feature.js answers it.
+ */
+function resnapMiniMap(engine, why) {
+  engine?.query?.('resnapMiniMap', why, engine);
 }
 
 // ---------------------------------------------------------------------------
