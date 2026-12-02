@@ -13,8 +13,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, serverPath, skipWithoutSite, skipWithoutServer, HAS_SITE } from '../tools/repos.mjs';
 import { ADMIN_TEXT, ADMIN_TEXT_MAX, adminGiveGoods, adminMessageText, applyAdminGive, applyAdminRefill, bootedLine, showAdminMessage, showBooted } from '../public/js/admin-console-mp.js?v=75d3b611';
-import { CLOSE_BANNED, CLOSE_BOOTED, createRealtimeClient } from '../public/js/realtime-client.js?v=7d7a2ac7';
-import { statusText } from '../public/js/features/realtime-feature.js?v=24e7d5d0';
+import { CLOSE_BANNED, CLOSE_BOOTED, createRealtimeClient } from '../public/js/realtime-client.js?v=b278c1ba';
+import { statusText } from '../public/js/features/realtime-feature.js?v=2cf7fc0e';
 import { GATE_COPY, suspendedNow } from '../public/js/online-boot.js?v=36f37bb6';
 import { HAS_PHP, PHP } from './php.js';
 

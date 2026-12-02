@@ -8,7 +8,7 @@
 import { GAME_MODE } from './game-mode.js?v=1ecf2899';
 import { repairGivesMood } from './imagination-effects.js?v=70169933';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, cleanCopyTagOf } from './copy-tags.js?v=9049df5e';
+import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=88b4668b';
 
 export const TOOL_CONDITION_CATALOG = Object.freeze({
   butterfly_lotion: {
@@ -622,7 +622,7 @@ export function receiveToolCopy(state, classTsid, remaining, n = 1, tag = null) 
   for (let i = row.copies.length - k; i < row.copies.length; i += 1) row.copies[i] = clampPoints(def, remaining);
   alignTags(row, def);
   if (def.tags) for (let i = row.copies.length - k; i < row.copies.length; i += 1) row.tags[i] = null;
-  if (def.tags && k === 1 && tag != null) row.tags[row.copies.length - 1] = cleanCopyTag(classTsid, tag);
+  if (def.tags && k === 1 && tag != null) row.tags[row.copies.length - 1] = arrivedCopyTag(classTsid, tag);
   settleRow(row, def);
   return getToolCondition(state, classTsid, { copy: row.copies.length - 1 });
 }
@@ -641,6 +641,15 @@ export function keepsOwnStack(classTsid) {
 export function cleanCopyTag(classTsid, value, opts = {}) {
   const kind = copyTagKind(classTsid);
   return kind ? cleanCopyTagOf(kind, value, opts) : null;
+}
+
+/**
+ * A copy's words as they arrive from another player, as the pack keeps them: checked as cleanCopyTag
+ * does, and a note's (R63) as the pack's own notes keep theirs (js/copy-tags.js noteArrivedWords).
+ */
+export function arrivedCopyTag(classTsid, value, opts = {}) {
+  const kind = copyTagKind(classTsid);
+  return kind ? arrivedCopyTagOf(kind, value, opts) : null;
 }
 
 /**
@@ -673,7 +682,7 @@ export function receiveToolCopies(state, classTsid, list = []) {
   for (let i = 0; i < k; i += 1) {
     const it = list[list.length - k + i] || {};
     row.copies[from + i] = clampPoints(def, it.r ?? null);
-    if (def.tags) row.tags[from + i] = it.t == null ? null : cleanCopyTag(classTsid, it.t);
+    if (def.tags) row.tags[from + i] = it.t == null ? null : arrivedCopyTag(classTsid, it.t);
   }
   settleRow(row, def);
   return true;

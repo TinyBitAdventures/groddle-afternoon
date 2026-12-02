@@ -16,9 +16,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { giftOffer, giveGiftTo, nextHandover, normalizeButlerState, normalizeParcelBox, setGift, stackCopy } from '../public/js/butler.js?v=d131952b';
-import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=b0e34be8';
-import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=08add9f7';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=de68495a';
+import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=2b1234b1';
+import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=bb3b5bd1';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=9d4063b0';
 import { addItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createMinnAccount } from '../public/js/minn-account.js?v=4fc1df20';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

@@ -28,6 +28,7 @@
  * 'stopped' (stop() was called).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
+import { setCopyTagSelf } from './copy-tags.js?v=88b4668b';
 
 export const CLOSE_REPLACED = 4001;
 export const CLOSE_TICKET = 4003;
@@ -469,6 +470,8 @@ export function createRealtimeClient({
         // off: the account's "Appear offline" (groddle-afternoon-server presence.go), as the ticket said.
         // cone: the chat cone of silence (hub.go, G480), as the ticket or the player's groups list said.
         me = { id: Number(msg.you?.id), name: String(msg.you?.name || ''), off: msg.off === true, cone: msg.cone === true };
+        // R63: a note of yours that comes back (an auction ended, a letter returned) is yours again.
+        setCopyTagSelf(me.id);
         answerWait = Number(msg.wait) > 0 ? Number(msg.wait) : 0;
         attempt = 0;
         ticketRetries = 0;

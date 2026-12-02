@@ -18,7 +18,7 @@ import {
   towerOrigin,
   towerSignFoot,
 } from '../public/js/home-tower.js?v=b29407df';
-import { NOTE_POLE_STAGE } from '../public/js/home-street-mp.js?v=1bb037f6';
+import { NOTE_POLE_STAGE } from '../public/js/home-street-mp.js?v=9f138f9d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT = join(root, '../glitch-client');

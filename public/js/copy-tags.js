@@ -31,15 +31,23 @@
  *    PIGGY_CROP_SEEDS), n a whole number from 1 to `max` (doPlop's randInt(2, 7)). G605: a shared
  *    Plop takes its seeds along (groddle-afternoon-server objects_pigs_plops.go). The Plop is not a
  *    tool: COPY_TAG_CLASSES names it.
- *  - note: a Note's words (note.js contents, title, last_editor; stackmax 1), kept beside each copy
- *    in the save, on the ground, in a cabinet and in a Moving Box (#891, R63), but never on the
- *    wire: cleanCopyTagOf answers null, so a note given, traded, mailed or auctioned arrives as it
- *    always did. Shared written notes need the realtime server, the site's ledger, the word filter
- *    and Report (Austin's call), so the trade table names no kind for it (tools/build-realtime-trade.mjs
- *    tags only the kinds here in COPY_TAG_RULES).
+ *  - note: a Note's words (note.js contents, title, last_editor; stackmax 1, R63). In the save, on the
+ *    ground, in a cabinet and in a Moving Box a copy keeps them as js/street-furniture.js noteWords
+ *    (#891). Handed to another player (a trade, a letter, an auction; a gift's note goes as its own
+ *    "note", js/gifts.js) they travel as Glitch moved the item itself, words and all (note.js
+ *    228-260), in two shapes, as on the shared ground (js/ground-notes.js):
+ *      the giver sends  { title, body, author }   author: the writer the note names, 0 for the giver
+ *      the other gets   { title, body, author: { id, name } | null, remake? }
+ *    The first is what the shared vectors check: title and body cleaned as a note's (no control
+ *    characters or angle brackets, line breaks only in the body, at most `title` and `body`
+ *    characters; the server's gifts.go cleanNoteText, the site's LedgerGift::text) and through the
+ *    word filter, as they go to another player (drops_notes.go); a blank note is no words. The
+ *    server (trade.go, the giver's writer) or the site (LedgerMail, LedgerAuction: GroundNotes'
+ *    writer) names who wrote it; the game that gets it keeps them as noteWords (noteArrivedWords).
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
+import { decodeEntities } from './html-text.js?v=6bbf4d1f';
 
 export const COPY_TAG_RULES = Object.freeze({
   name: Object.freeze({ max: 32, levelMax: 99, xpMax: 1000000000 }),
@@ -47,6 +55,8 @@ export const COPY_TAG_RULES = Object.freeze({
   giant: Object.freeze({ giants: Object.freeze(['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille']) }),
   still: Object.freeze({ hopper: 600, hooch: 50 }),
   script: Object.freeze({ id: 32, len: 80, coord: 1000000 }),
+  // note.js 246-247 (js/street-furniture.js NOTE_LIMITS); name: the writer's name as it arrives.
+  note: Object.freeze({ title: 150, body: 1000, name: 64 }),
   plop: Object.freeze({
     seeds: Object.freeze([
       'herb_seed_gandlevery',
@@ -191,8 +201,109 @@ export function cleanCopyTagOf(kind, value, { now = Date.now(), rules = COPY_TAG
     case 'still': return cleanStill(value, rules.still, now);
     case 'script': return cleanScript(value, rules.script);
     case 'plop': return cleanPlop(value, rules.plop);
-    // A note's words stay in the player's own save (see `note` above): none go between players.
-    case 'note': return null;
+    case 'note': return cleanNote(value, rules.note);
     default: return null;
   }
+}
+
+// —— A note's words between players (R63, see `note` above) ——
+
+/** A JSON number as a writer's id (a whole number above 0), else 0. */
+const writerId = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1e15 && v === Math.trunc(v) ? v : 0);
+
+/** A carried note's other writer ("player:<id>", as boards and gifts carry it). */
+const OTHER_WRITER = /^player:(\d{1,15})$/;
+
+/**
+ * A note's title or body as the server's gifts.go cleanNoteText cleans it: no invalid characters,
+ * control characters or angle brackets, a line break kept only in the body, other spaces one space,
+ * trimmed, at most n characters (code points), trimmed again.
+ */
+export function cleanNoteText(value, n, lines) {
+  if (typeof value !== 'string') return '';
+  let s = '';
+  for (const c of value) {
+    const code = c.codePointAt(0);
+    if (code >= 0xd800 && code <= 0xdfff) continue;
+    if (c === '\n' && lines) s += '\n';
+    else if (c === '\r' || c === '\t' || code === 0x85 || /\s/u.test(c)) s += ' ';
+    else if (code < 0x20 || (code >= 0x7f && code < 0xa0) || c === '<' || c === '>') continue;
+    else s += c;
+  }
+  const out = s.trim();
+  const cps = Array.from(out);
+  return cps.length > n ? cps.slice(0, n).join('').trim() : out;
+}
+
+/** A note's title and body as they go to another player: cleaned, then the word filter. */
+function noteText(title, body, rules) {
+  return { title: filterText(cleanNoteText(title, rules.title, false)), body: filterText(cleanNoteText(body, rules.body, true)) };
+}
+
+/** Words as a pack copy keeps them (js/street-furniture.js noteWords), not as they travel. */
+function isPackWords(v) {
+  return !Object.hasOwn(v, 'author') && ['lastEditor', 'initialTitle', 'initialText', 'remakeText', 'authorName', 'lastEdited', 'id'].some((k) => Object.hasOwn(v, k));
+}
+
+/** Words as the other player gets them (the server's or the site's): the writer named, or none. */
+function isArrivedWords(v) {
+  return v.remake === true || (Object.hasOwn(v, 'author') && (v.author === null || typeof v.author === 'object'));
+}
+
+function cleanNote(value, rules) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (isArrivedWords(value)) {
+    const { title, body } = noteText(value.title, value.body, rules);
+    if (!title && !body) return null;
+    if (value.remake === true) return { title, body, author: null, remake: true };
+    const id = writerId(value.author?.id);
+    return { title, body, author: id ? { id, name: cleanNoteText(value.author.name, rules.name, false) || 'Someone' } : null };
+  }
+  let title = value.title;
+  let body = value.body;
+  let author = writerId(value.author);
+  if (isPackWords(value)) {
+    // As the note reads (js/street-furniture.js noteContent): a street note's own words win; an
+    // untitled one stays untitled. The writer, when it is another player ("player" is the giver).
+    title = value.initialTitle || value.title;
+    body = typeof value.initialText === 'string' && value.initialText ? decodeEntities(value.initialText.replace(/\\n/g, '\n')) : value.body;
+    const m = OTHER_WRITER.exec(String(value.lastEditor || ''));
+    author = m ? writerId(Number(m[1])) : 0;
+  }
+  const words = noteText(title, body, rules);
+  return words.title || words.body ? { ...words, author } : null;
+}
+
+/** This character's id online (js/realtime-client.js on hello), so a note of yours that comes back is yours. */
+let selfId = 0;
+
+export function setCopyTagSelf(id) {
+  selfId = writerId(Number(id));
+}
+
+/**
+ * A note's words that arrived (a trade, a letter, an auction) as a pack copy keeps them (noteWords):
+ * the writer another player ("player:<id>" and their name), you ("player"), nobody, or the remake's
+ * street words. Null when they are no words.
+ */
+export function noteArrivedWords(value, me = selfId) {
+  const t = cleanCopyTagOf('note', value);
+  if (!t) return null;
+  const pick = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
+  if (t.remake) return pick({ initialTitle: t.title, initialText: t.body, remakeText: true });
+  const id = writerId(t.author?.id);
+  if (!id) return pick({ title: t.title, body: t.body });
+  if (me > 0 && id === me) return pick({ title: t.title, body: t.body, lastEditor: 'player' });
+  return pick({ title: t.title, body: t.body, lastEditor: `player:${id}`, authorName: t.author.name });
+}
+
+/** A copy's words as they arrive from another player, as the pack keeps them (a note's become noteWords). */
+export function arrivedCopyTagOf(kind, value, opts = {}) {
+  return kind === 'note' ? noteArrivedWords(value) : cleanCopyTagOf(kind, value, opts);
+}
+
+/** The title a note's words go by (note.js getLabel 209-218), in any of their shapes; '' for none. */
+export function noteTitleOf(t) {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return '';
+  return String(t.initialTitle || t.title || '').trim();
 }

@@ -43,7 +43,8 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=de68495a';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=9d4063b0';
+import { noteArrivedWords } from '../copy-tags.js?v=88b4668b';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { runStreetTransition } from '../screen-fx.js?v=3ac410c5';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=ec37615e';
@@ -131,8 +132,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=a440212c';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=4e8d39b7';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { butlerApi } from './butler-feature.js?v=2c266cfd';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=5dfb719c';
+import { butlerApi } from './butler-feature.js?v=3f8cc0af';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=11771de6';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
@@ -308,6 +309,8 @@ function syncCarried(engine) {
   }
   carried = words.map((w, i) => {
     if (w?.id) return noteFromWords(w);
+    // R63: words as another player's game sent them (a stored save the site put a copy into) read as the pack's own.
+    if (w && typeof w === 'object' && Object.hasOwn(w, 'author')) w = noteArrivedWords(w) || {};
     // A note that came with no words (bought, made, from an older place): a blank one of its own.
     const note = noteFromWords(w, `n${nextNoteId}`);
     nextNoteId += 1;

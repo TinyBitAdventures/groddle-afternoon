@@ -25,7 +25,7 @@
  */
 
 import { cleanBagName } from './bag-names.js?v=a93d53c4';
-import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=9049df5e';
+import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=88b4668b';
 
 /** The fields a stack is (the rest is where it lies). */
 export const STACK_FIELDS = Object.freeze(['classTsid', 'count', 'points', 'tags', 'contents', 'name', 'sort', 'sortNamed']);

@@ -23,9 +23,10 @@
  * Plops are not told apart: what a Plop holds is not known until it is examined (plop.js 219-240),
  * so the picker never shows it; Give still sends the Plop's seeds along as a drop does (G605).
  */
-import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=de68495a';
-import { scriptFromTag, scriptLabel } from './teleportation.js?v=36174d91';
+import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=9d4063b0';
+import { scriptFromTag, scriptLabel } from './teleportation.js?v=4fc30800';
 import { favorGiantName } from './potions.js?v=4f4c996d';
+import { noteTitleOf } from './copy-tags.js?v=88b4668b';
 
 const sameTag = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -60,6 +61,12 @@ export function copyNote(classTsid, r, t = null) {
     case 'script': {
       const s = scriptFromTag(t);
       parts.push(s?.destination ? s.destination.label || s.destination.tsid : 'No destination');
+      break;
+    }
+    case 'note': {
+      // R63: a note goes by its title (note.js getLabel 209-218); one with nothing on it is blank.
+      const title = noteTitleOf(t);
+      parts.push(title ? `“${title.length > 24 ? `${title.slice(0, 23).trimEnd()}…` : title}”` : t && (t.body || t.initialText) ? 'Untitled' : 'Blank');
       break;
     }
     default:

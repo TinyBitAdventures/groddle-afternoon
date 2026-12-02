@@ -42,8 +42,9 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=3be7988a';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=de68495a';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36174d91';
+import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=9d4063b0';
+import { noteTitleOf } from '../copy-tags.js?v=88b4668b';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=4fc30800';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { playOverlay } from '../overlays.js?v=6917182e';
 import {
@@ -70,10 +71,10 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=af378787';
+} from '../trade.js?v=beb1410b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=aa613446';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=10c2c2ef';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';
@@ -296,7 +297,9 @@ function createSession(engine, client) {
     const script = kind === 'script' ? scriptFromTag(it.t) : null;
     const named = script
       ? scriptLabel(script)
-      : kind === 'name' && typeof it.t === 'string' && it.t ? `${it.t} (${itemLabel(it.c, it.n)})` : itemLabel(it.c, it.n);
+      : kind === 'name' && typeof it.t === 'string' && it.t ? `${it.t} (${itemLabel(it.c, it.n)})`
+        // R63: a written note goes by its title (note.js getLabel 209-218).
+        : kind === 'note' && noteTitleOf(it.t) ? `${noteTitleOf(it.t)} (${itemLabel(it.c, it.n)})` : itemLabel(it.c, it.n);
     slot.append(img, el('span', { class: 'trade-n' }, it.n.toLocaleString('en-US')), el('span', { class: 'trade-name', title: named }, named));
     if (editable) {
       const tools = el('div', { class: 'trade-tools' });

@@ -66,7 +66,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
-import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=de68495a';
+import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=9d4063b0';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=f0eb8648';
@@ -90,7 +90,7 @@ import {
   nameCubimal,
   rollCubimalRace,
 } from '../cubimals.js?v=7407f374';
-import { cleanCopyTagOf } from '../copy-tags.js?v=9049df5e';
+import { cleanCopyTagOf } from '../copy-tags.js?v=88b4668b';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=f03ffcda';
 import { standOnFeet } from '../sprite-feet.js?v=f37567de';

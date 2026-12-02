@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=7d7a2ac7';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=b278c1ba';
 import { PLAY_HERE_STATES } from '../public/js/online-request.js?v=5fa7a635';
 import { tabYielded } from '../public/js/features/realtime-feature.js?fresh=play-here-tab-yield';
 

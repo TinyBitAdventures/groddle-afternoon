@@ -40,10 +40,10 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=fcb2cbd3';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=fc9c4554';
+import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=f0aa6208';
 import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=342ed6fd';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=de68495a';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=9d4063b0';
 import { placementRequests } from './build-realtime-objects.mjs';
 import { streetIsRookable } from '../public/js/rook-attack.js?v=18ceb3b4';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=5ef5618f';

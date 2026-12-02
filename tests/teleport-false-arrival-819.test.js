@@ -15,7 +15,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { arrivedAt, teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?fresh=r819';
-import { TELEPORT_MOVE_DELAY_MS } from '../public/js/teleportation.js?v=36174d91';
+import { TELEPORT_MOVE_DELAY_MS } from '../public/js/teleportation.js?v=4fc30800';
 
 const FLOOR = 'GDOBRLULU2V24DS';
 const MARYLPOLE = { tsid: 'GLI32HBOUTD1GQV', label: 'Marylpole Mount', hubId: '58', hubName: 'Groddle Meadow' };

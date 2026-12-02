@@ -18,15 +18,15 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=de68495a';
-import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=89c982a0';
-import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=52480bb5';
-import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=240d1d70';
-import { wholeStack } from '../public/js/whole-stack.js?v=47305b37';
+import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=9d4063b0';
+import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=c7270ab0';
+import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=fc010b3e';
+import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=fe907b09';
+import { wholeStack } from '../public/js/whole-stack.js?v=30e78f11';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=7ed58f75';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=8d834e3d';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=b13cbb55';
-import { cleanCopyTag } from '../public/js/tools.js?v=de68495a';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=ab6867ec';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=eeb38583';
+import { cleanCopyTag } from '../public/js/tools.js?v=9d4063b0';
 
 const root = join(import.meta.dirname, '..');
 const ME = 'player';
@@ -168,8 +168,8 @@ describe('#891: a note keeps its words and writer wherever it goes', () => {
     assert.deepEqual(feature.save().carried.map((n) => n.id), ['n1', 'n2']);
   });
 
-  it('never goes between players: no words on the wire, and its own on the shared ground (Austin\'s call)', () => {
-    assert.equal(cleanCopyTag('note', { title: TITLE, body: BODY, lastEditor: ME }), null);
+  it('goes between players with its words (R63, tests/note-hands-r63.test.js), and its own on the shared ground in solo', () => {
+    assert.deepEqual(cleanCopyTag('note', { title: TITLE, body: BODY, lastEditor: ME }), { title: TITLE, body: BODY.trim(), author: 0 });
     assert.equal(KEPT_OWN.note, 'note');
   });
 });

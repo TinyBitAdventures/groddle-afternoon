@@ -28,7 +28,7 @@ import {
   loadRecipeCatalogFromFile,
   recipeToolFor,
   recipeToolInUse,
-} from '../public/js/making.js?v=fc9c4554';
+} from '../public/js/making.js?v=f0aa6208';
 import { ITEM_CATALOG, countItem, createInventory, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import {
   GRINDER_TOOLS,
@@ -39,14 +39,14 @@ import {
   firstWorkingTool,
   getToolCondition,
   setToolRemaining,
-} from '../public/js/tools.js?v=de68495a';
-import { crushOre } from '../public/js/mining.js?v=0fcefbd9';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=89c982a0';
+} from '../public/js/tools.js?v=9d4063b0';
+import { crushOre } from '../public/js/mining.js?v=2496c414';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=c7270ab0';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
-import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=bf7f6f5b';
-import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=07d03cf2';
+import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=c22b0b43';
+import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=52001933';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=76010259';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=65f51053';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
