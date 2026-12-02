@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=adf00e1a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=08db6f4c';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f13fadda';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -30370,9 +30370,9 @@ function renderHomeMapCallout(panel) {
     else if (homeState.owned) teleportHome();
     else openHomePanel();
   });
-  // #722 (ours): House and Tower beside it, run as /house and /tower (features/slash-commands-feature.js
-  // mapHomeShortcut), with the commands' own checks and travel. House once you have a home street,
-  // Tower once it is built.
+  // #722 (ours): Home, House and Tower beside it, run as /home, /house and /tower
+  // (features/slash-commands-feature.js mapHomeShortcut), with the commands' own checks and travel.
+  // #918: never the place you are in (no House in the house, no Home on the home street).
   const actions = document.createElement('div');
   actions.className = 'map-home-actions';
   actions.append(button);

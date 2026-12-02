@@ -15,8 +15,8 @@ import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.j
 import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=6f19fd8b';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=44783638';
 import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=e3f02167';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=e8abc272';
-import { FEATURES } from '../public/js/features/index.js?v=08db6f4c';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=71aa327b';
+import { FEATURES } from '../public/js/features/index.js?v=f13fadda';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

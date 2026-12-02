@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAP_HOME_SHORTCUTS, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=e8abc272';
+import { MAP_HOME_SHORTCUTS, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=71aa327b';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=8a28c8c9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,7 +55,8 @@ afterEach(() => {
 describe('#722 House and Tower on the Map\'s home card', () => {
   it('House once you have a home street, Tower only once the Tower is built (what /tower checks)', () => {
     const engine = fakeEngine();
-    assert.deepEqual(MAP_HOME_SHORTCUTS.map((s) => s.command), ['/house', '/tower']);
+    // #918 added Home (/home) first; away from home the card's own Teleport home is /home, so no Home here.
+    assert.deepEqual(MAP_HOME_SHORTCUTS.map((s) => s.command), ['/home', '/house', '/tower']);
     assert.deepEqual(mapHomeShortcuts(engine).map((s) => s.label), ['House']);
     assert.deepEqual(slashCommandsFeature.mapHomeShortcuts(engine).map((s) => s.command), ['/house']);
     towerApi.state().built = true;
@@ -102,7 +103,7 @@ describe('#722 House and Tower on the Map\'s home card', () => {
     slashCommandsFeature.mapHomeShortcut('/tower', away);
     assert.equal(away.trips.length, 0);
     assert.equal(away.data.slashLast, '/tower:say');
-    // Only the card's two commands; anything else is not a shortcut.
+    // Only the card's commands; anything else is not a shortcut.
     assert.equal(slashCommandsFeature.mapHomeShortcut('/leave', engine), null);
   });
 

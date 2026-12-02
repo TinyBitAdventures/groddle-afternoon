@@ -17,8 +17,9 @@
  *   teleportHomeFromApartment); /apartment goes to your apartment's door (the apartment shortcut).
  * - /tower: the Tower's ground floor at its teleport point (towerApi.goToFloor
  *   via 'door'); "You don't have a tower!" until it is built.
- * - #722 (ours): the Map's home card has House and Tower buttons (MAP_HOME_SHORTCUTS),
- *   which run /house and /tower here (mapHomeShortcut); Tower only once it is built.
+ * - #722 (ours): the Map's home card has Home, House and Tower buttons (MAP_HOME_SHORTCUTS),
+ *   which run /home, /house and /tower here (mapHomeShortcut); Tower only once it is built, and
+ *   never the place you are in (#918).
  * - /butler: the Butler's click response, 0.5 to 1 s later (bag_butler.js
  *   sendIM), in the activity log; silent without a Butler, as in the source.
  *   In multiplayer the IM goes to the Butler's chat, and "/butler <command>"
@@ -405,19 +406,33 @@ export function runStuckFromMenu(engine) {
  * Tower buttons beside its Home button. Glitch's map had no home buttons, only these commands, so
  * a button runs its command here, with the command's own checks and travel. House once you have a
  * home street; Tower once the Tower is built, the check /tower makes (slashContext towerBuilt).
+ * #918: Home (/home) too, as Glitch's /home took you to the home street and /house inside
+ * (main.js 1873-1882); the tips are the command list's own lines (js/slash-commands.js COMMAND_HELP).
  */
 export const MAP_HOME_SHORTCUTS = Object.freeze([
+  Object.freeze({ command: '/home', label: 'Home', tip: 'Go to your home street' }),
   Object.freeze({ command: '/house', label: 'House', tip: 'Go inside your house' }),
   Object.freeze({ command: '/tower', label: 'Tower', tip: 'Go to your tower' }),
 ]);
 
 /**
- * The home card's buttons for now: House once you have a home street (without one the card's own
- * button is "Get your home street", which /house would only repeat), Tower once it is built.
+ * The home card's buttons for now. None before a home street (the card's own button is then "Get
+ * your home street"). #918: never the place you are in, as the apartment button (#865): no House in
+ * the house (/house is silent there), no Home on the home street. Home only inside your home (the
+ * house, a Tower floor): away or in your apartment the card's own button is already Teleport home,
+ * which is what /home does there. Tower once it is built (on a Tower floor it takes you to the
+ * Tower's door, as /tower does).
  */
 export function mapHomeShortcuts(engine) {
   const ctx = slashContext(engine);
-  return MAP_HOME_SHORTCUTS.filter((s) => (s.command === '/tower' ? ctx.towerBuilt : ctx.home.owned === true));
+  const owned = ctx.home.owned === true;
+  const place = owned && ctx.home.inHome === true ? ctx.home.place || (ctx.onTowerFloor ? 'tower' : ctx.home.room === 'interior' ? 'house' : 'street') : null;
+  return MAP_HOME_SHORTCUTS.filter((s) => {
+    if (s.command === '/tower') return ctx.towerBuilt;
+    if (!owned) return false;
+    if (s.command === '/house') return place !== 'house';
+    return place === 'house' || place === 'tower';
+  });
 }
 
 /**
@@ -587,7 +602,7 @@ export const slashCommandsFeature = {
     return runSlashCommand(engine, text);
   },
 
-  /** #722 game.js renderHomeMapCallout: the home card's House and Tower buttons. */
+  /** #722 game.js renderHomeMapCallout: the home card's Home, House and Tower buttons. */
   mapHomeShortcuts(engine) {
     return mapHomeShortcuts(engine);
   },

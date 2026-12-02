@@ -58,7 +58,7 @@
     "ours: * #894 (I330, ours): `count` is the Make window's count; the row": "make-count-over-have",
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
-    "ours: // #722 (ours): House and Tower beside it, run as /house and": "map-home-shortcuts",
+    "ours: // #722 (ours): Home, House and Tower beside it, run as /home,": "map-home-shortcuts",
     "ours: // #745 (Austin 2026-11-28, ours): the card's What's new lines stop here; a first": "whats-new-fast-boot-link",
     "ours: // #894 (I329, ours): Find routes to the nearest vendor that sells": "make-find-vendor",
     "ours: // #894 (I330, ours): the count goes past what you can make now, up": "make-count-over-have",
@@ -758,7 +758,7 @@
   },
   "public/js/features/slash-commands-feature.js": {
     "ours: * #722 (ours, Austin 2026-11-26): the Map's home card": "map-home-shortcuts",
-    "ours: * - #722 (ours): the Map's home card has House and Tower": "map-home-shortcuts",
+    "ours: * - #722 (ours): the Map's home card has Home, House and Tower": "map-home-shortcuts",
     "remake-own: * - /stuck (the remake's own; js/slash-commands.js STUCK_TEXT,": "stuck-command"
   },
   "public/js/features/small-items-feature.js": {
