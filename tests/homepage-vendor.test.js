@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spiritForStreet, spiritSheet } from '../public/js/street-spirits.js?v=49f1b706';
-import { streetLines } from '../public/landing/street.js?v=9b731bc1';
+import { streetLines } from '../public/landing/street.js?v=17a4859e';
 import { dialoguePool } from '../public/js/dialogue.js?v=fcfed1af';
 
 const pub = join(import.meta.dirname, '..', 'public');

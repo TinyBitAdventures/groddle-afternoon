@@ -29,10 +29,10 @@ import {
   recordLine,
   yesterdayLine,
   yourSignLine,
-} from '../public/js/hi-signs-mp.js?v=a70b9838';
-import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../public/js/hi-signs.js?v=c58595e6';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=53c1af10';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=917793a4';
+} from '../public/js/hi-signs-mp.js?v=f0be65e9';
+import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../public/js/hi-signs.js?v=179e5e00';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=da2cc0d1';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=42c0159e';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=ae427c3a';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';

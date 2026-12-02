@@ -64,10 +64,10 @@
  */
 
 import { pluralize } from './words.js?v=274023af';
-import { getGameDayKey } from './game-day.js?v=72598839';
-import { normalizeButlerHi } from './hi-signs.js?v=c58595e6';
+import { getGameDayKey } from './game-day.js?v=6ddf2464';
+import { normalizeButlerHi } from './hi-signs.js?v=179e5e00';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
-import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=7cab3889';
+import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=dc4c30e8';
 
 /** classProps and onCreate numbers. */
 export const BUTLER = Object.freeze({

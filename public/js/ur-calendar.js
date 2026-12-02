@@ -23,7 +23,7 @@ import {
   MONTH_LENGTHS,
   MONTH_NAMES,
   dametimeParts,
-} from './game-day.js?v=72598839';
+} from './game-day.js?v=6ddf2464';
 
 export const UR_CALENDAR_TEXT = Object.freeze({
   tabReal: 'Real calendar',

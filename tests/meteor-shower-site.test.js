@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs?v=00000000';
 import { HAS_PHP, PHP } from './php.js?v=00000000';
 import { METEOR, meteorEventOf } from '../public/js/meteor-shower.js?v=93f4f1eb';
-import { dametimeParts } from '../public/js/game-day.js?v=72598839';
+import { dametimeParts } from '../public/js/game-day.js?v=6ddf2464';
 import { skyPhaseWeights } from '../public/js/sky-clock.js?v=dbd21266';
 
 const skipPhp = skipWithoutSite || (!HAS_PHP && 'needs the php CLI');

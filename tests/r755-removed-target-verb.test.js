@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=50f1b7b4';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=95b48560';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

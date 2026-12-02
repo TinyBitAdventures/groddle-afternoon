@@ -32,7 +32,7 @@ import {
   loadRecipeCatalogFromFile,
   makingSkillAdjustments,
   recipeTaskLimit,
-} from '../public/js/making.js?v=d608a92f';
+} from '../public/js/making.js?v=6d851279';
 import {
   assemblyCheck,
   assemblyEnergy,

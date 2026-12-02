@@ -38,10 +38,10 @@ import {
   inReach,
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=5f71bf3f';
+} from '../public/js/features/foxes-feature.js?v=fcfe7f1f';
 import { wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=5f71bf3f';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=fcfe7f1f';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));

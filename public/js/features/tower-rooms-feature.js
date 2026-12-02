@@ -39,7 +39,7 @@
  */
 
 import { addItem, countItem } from '../inventory.js?v=3be7988a';
-import { getGameDayKey } from '../game-day.js?v=72598839';
+import { getGameDayKey } from '../game-day.js?v=6ddf2464';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c5d2fa14';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { ROOM_15_TSID } from '../tower-rooms.js?v=4f1f6af7';

@@ -19,13 +19,13 @@ import {
   snoConeMelted,
   snoConeVerbLine,
 } from '../public/js/sno-cones.js?v=64e34b89';
-import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=f3ca09d4';
+import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=ae4a0a32';
 import {
   applyAchievementProgress,
   createAchievementState,
   seedAchievementNearCompletion,
 } from '../public/js/achievements.js?v=ae427c3a';
-import { getGameDayKey } from '../public/js/game-day.js?v=72598839';
+import { getGameDayKey } from '../public/js/game-day.js?v=6ddf2464';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

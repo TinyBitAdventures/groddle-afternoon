@@ -11,13 +11,13 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { gameFiles, gameText } from '../tools/build-economy.mjs';
-import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=8d667665';
+import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=17068535';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=88d2c5ad';
 import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=94cb4b9f';
 import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=1326d4c9';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=e715edef';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=8caa6f3b';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=cd94bcab';
 import { HAS_PHP, PHP } from './php.js';

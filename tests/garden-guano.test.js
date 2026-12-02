@@ -24,10 +24,10 @@ import { GARDEN_SPEEDUP,
   gardenActionProfile,
   gardenTalkbackKey,
 } from '../public/js/garden.js?v=bf7f6f5b';
-import { getVerbsFor, runVerb } from '../public/content.js?v=a7b315a6';
+import { getVerbsFor, runVerb } from '../public/content.js?v=9b1427da';
 import { actionDurationFor, actionLabelFor } from '../public/js/action-timing.js?v=025dc79b';
 import { gardenPlotEvents } from '../public/js/quest-offers.js?v=ba94133e';
-import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=99f396ae';
+import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=0f6aff7a';
 import { guanoOver, plotHit } from '../public/js/features/garden-guano-feature.js?v=fe3a92f6';
 import { HAS_PHP, PHP } from './php.js';
 

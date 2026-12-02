@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
-import { HALL_REFUSALS, HALL_TEXT, MP_TEXT, hallClaimNote, hallRefusalText, refusalFor } from '../public/js/street-jobs-mp.js?v=515760fb';
+import { HALL_REFUSALS, HALL_TEXT, MP_TEXT, hallClaimNote, hallRefusalText, refusalFor } from '../public/js/street-jobs-mp.js?v=ff00582a';
 
 const root = join(import.meta.dirname, '..');
 const feature = readFileSync(join(root, 'public/js/features/street-jobs-feature.js'), 'utf8');

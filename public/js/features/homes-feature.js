@@ -114,7 +114,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=db784d43';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=9b2f8779';
+import { showWorldDropTip } from './world-drop-feature.js?v=5792aaad';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=aa613446';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -191,7 +191,7 @@ import {
   swatchFilters,
   trayFilters,
 } from '../ui/home-builder.js?v=2592f87f';
-import { RECIPE_CATALOG } from '../making.js?v=d608a92f';
+import { RECIPE_CATALOG } from '../making.js?v=6d851279';
 import { plotGivenBack } from '../garden.js?v=bf7f6f5b';
 import {
   BALCONY_BED,
@@ -248,17 +248,17 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=cfb4b8a6';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=6fbfc930';
 import { fadeInNewNear } from '../poof-fade.js?v=50f012ac';
-import { projectApi } from './street-jobs-feature.js?v=cdf80ea7';
+import { projectApi } from './street-jobs-feature.js?v=5d5dd1fc';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=6d5e5d1e';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=47d9645a';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=63f0b83c';
+import { renderHomeLocation } from '../home-shot-render.js?v=6843f221';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=9fbabb5f';
-import { patchesFeature, plotStill } from './patches-feature.js?v=9bc116db';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=9e39eb07';
+import { patchesFeature, plotStill } from './patches-feature.js?v=d960f3d5';
 import { depthZ } from '../item-bands.js?v=66a98f62';
-import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=77161ad7';
+import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=52eec49c';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -298,7 +298,7 @@ import {
   rockVerbs,
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
-import { getGameDayKey } from '../game-day.js?v=72598839';
+import { getGameDayKey } from '../game-day.js?v=6ddf2464';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7cf8ee26';
 import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
@@ -344,7 +344,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
-import { YARD_WALL_DX } from '../yard-wander.js?v=cd64925d';
+import { YARD_WALL_DX } from '../yard-wander.js?v=fc60810e';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6c068651';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';

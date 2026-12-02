@@ -13,8 +13,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=d57ca7dd';
-import { SPOT_KEY, leaveSpot, newerSpot, spotSavedAt } from '../public/js/save-claim.js?v=f538f8c7';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=ba9fe8a2';
+import { SPOT_KEY, leaveSpot, newerSpot, spotSavedAt } from '../public/js/save-claim.js?v=6f416e71';
 
 const spot = (tsid, x, savedAt) => JSON.stringify({ tsid, x, y: -100, savedAt });
 

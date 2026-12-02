@@ -37,11 +37,11 @@
 
 import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
 import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=683e1475';
-import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=d57ca7dd';
-import { formatGameDayLabel } from '../game-day.js?v=72598839';
+import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=ba9fe8a2';
+import { formatGameDayLabel } from '../game-day.js?v=6ddf2464';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
-import { markContinued, quietSession } from '../online-boot.js?v=4b7561a5';
-import { installCharacterSwitcher } from '../character-switcher.js?v=55a7281e';
+import { markContinued, quietSession } from '../online-boot.js?v=f8a15109';
+import { installCharacterSwitcher } from '../character-switcher.js?v=1db4c29c';
 import { mountChangeName } from '../change-name.js?v=4685ccda';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */

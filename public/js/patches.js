@@ -36,10 +36,10 @@
 import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
 import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=653a04ee';
 import { canUseTool, useToolCondition } from './tools.js?v=de68495a';
-import { musicblockItemMeta } from './musicblocks.js?v=477dad11';
+import { musicblockItemMeta } from './musicblocks.js?v=61968843';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy, shiftMetabolic } from './metabolics.js?v=48f784bf';
-import { getGameDayStartMs } from './game-day.js?v=72598839';
+import { getGameDayStartMs } from './game-day.js?v=6ddf2464';
 
 export const PATCH_SOURCE = 'tinyspeck/glitch-GameServerJS CC0';
 export const SOIL_SPRITE_ROOT = 'assets/sprites/soil';

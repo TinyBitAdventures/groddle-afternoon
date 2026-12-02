@@ -34,7 +34,7 @@
  * started), weatherSoundCandidate (a | b | c). window.groddleWeather: state(), set(name | 'auto'), flash().
  */
 
-import { dametimeParts } from './game-day.js?v=72598839';
+import { dametimeParts } from './game-day.js?v=6ddf2464';
 import {
   FLASH_MS,
   autoWeather,
@@ -45,7 +45,7 @@ import {
   weatherPlace,
   weatherPreset,
   WEATHER_REGIONS,
-} from './weather.js?v=077baf98';
+} from './weather.js?v=5f181cf9';
 import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=299379fb';
 
 /** The fire presets crackle with Tiny Speck's Fireplace recording (quietly); the beds are js/weather-beds.js. */
