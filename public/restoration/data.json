@@ -2801,9 +2801,114 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4790,
+  "commits": 4836,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Report a Snap in a Snap Frame, and a Snap hidden by moderators leaves its frame empty"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A dead tree's Patch online stands under its tree when the tree moves"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "The website shows that Groddle lets you keep a house and an apartment"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "A Snap Frame for your wall that shows one of your public Snaps"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Trees no longer stand with a ledge players walk on inside their crown"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Other players on the street see your Cubimal race and how far it went"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Find a vendor for an ingredient, and plan a Make count past what you have"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A Piggy Feeder's Max fills it instead of offering everything you hold"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Vendor names in an item's tips are links to the nearest one"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "One phone menu for the whole site: Community, the console and the map maker fold their sections too"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Online, a note dropped on a street or at someone's home is readable by everyone there"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A note keeps its title, words and writer when it is dropped, stored or picked up"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "Off your home the places picker is titled Your places, with no empty actions box"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "With a house and an apartment, X then H opens your places to pick from, anywhere"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Buff chips no longer cover the close button of a phone's full sheets"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A thing's hover label draws over the house buttons and the HUD"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A released Salmon is gone for good once pocketed"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Heebo's Happy Accident says a Salmon caught or released each counts"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The Map stays big with Places open, and its head fits the card"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The Map's route line starts at you and turns where streets meet"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The Map's star stands on your apartment tower after you go home from it"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2818,114 +2923,9 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "The half-forgotten Glitch stands clear of front scenery and away from shrines, vendors and trees"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Sideways on a phone, the report window's picture hint no longer draws over the extensions label"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "A sideways report picture previewed upright on a phone sits centred and fits the width"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "How many menus lay out cleanly: one-line buttons, the hint inside, no empty box"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Past a street's end no layer shows its edge twice, the hollow's lit slit included"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Selling a tool says it goes one at a time, its + and Max no longer look live"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "The number key at a Quarter signpost opens its blocks instead of taking the 1100 block"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "Streets whose 2012 file names no quoin have none"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Online, streets show every quoin they have, not just the first eight"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Kelba Vallu's skill shot quoins arc over the top branch again, and quoins hang where players' pictures show them"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "No second row of filing cabinets past a Bureaucratic Hall's end"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "No second tree or trunk past a street's end beside the Social drawer"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Seven of Glitch's drop and pickup rules: machine parts, Pig Bait, crackers, the Conch, notes, Cups of Water, the Faded Heart"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "A rare item someone else dropped can't be picked up, as in Glitch"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Trees in the Enchanted Forest hollows stand in their fungus caps"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "new",
-    "text": "Rooks walk onto the screen in a Rook attack, scratch and peck it, and the damage heals"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "A busy street project redraws its board a few times a second"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "Orb glows and orbs draw each frame once and reuse it"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Rook fights no longer stall when the Rook arrives, at a stun or a wing beat"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "improve",
-    "text": "Sharp sprite copies sized by how big they are drawn, uploaded a few MB a frame"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "No Completist counts a street nothing leads to, and the region picker's street count matches the map's"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "new",
-    "text": "The Map's Places lists the streets behind a door, and its street count matches the Completist"
    }
   ]
  },
- "tests": 1764,
+ "tests": 1765,
  "generatedAt": "2026-12-02"
 }
