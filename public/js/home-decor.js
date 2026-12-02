@@ -62,7 +62,7 @@ import { stackMaxOf } from './pack-slots.js?v=db784d43';
 import { canBeTraded } from './tradeable.js?v=d0a29cb4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e90d262a';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=62b36528';
-import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=c8beaef2';
+import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=47ce0a32';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */

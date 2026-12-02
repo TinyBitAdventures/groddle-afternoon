@@ -28,8 +28,8 @@ import {
   sameWords,
 } from '../public/js/boards-mp.js?v=a440212c';
 import { BOARD_PINS, NOTE_LIMITS, REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, noteContent, normalizeNote, noteWriteVerb } from '../public/js/street-furniture.js?v=7ed58f75';
-import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=efc6ad4e';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=b04cd786';
+import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=a0a2d8fe';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=20e01bdd';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -432,7 +432,7 @@ describe('the console page\'s Boards tab (console/console.js)', { skip: skipWith
     const page = readFileSync(sitePath('src/AdminConsolePage.php'), 'utf8');
     assert.match(page, /data-console-tab="boards">Boards <span/);
     for (const hook of ['data-console-tabpanel="boards"', 'data-console-board-filter', 'data-console-boards hidden>', 'data-console-boards-empty', 'data-console-boards-count', 'data-console-boards-reported']) assert.ok(page.includes(hook), hook);
-    assert.match(page, /ASSET_KEY = 'skin-18'/);
+    assert.match(page, /ASSET_KEY = 'skin-19'/);
     const src = readFileSync(sitePath('console/console.js'), 'utf8');
     const rm = src.slice(src.indexOf('function removeBoardNote('), src.indexOf("$('[data-console-board-filter]')"));
     assert.ok(rm.indexOf('dialog(COPY.boardRemoveConfirm(') >= 0 && rm.indexOf('dialog(COPY.boardRemoveConfirm(') < rm.indexOf("api.call('admin/board_remove'"), 'the call only from the confirm');
@@ -440,6 +440,6 @@ describe('the console page\'s Boards tab (console/console.js)', { skip: skipWith
     const rows = src.slice(src.indexOf('function renderBoards('), src.indexOf('async function loadBoards('));
     assert.match(rows, /el\('p', \{ class: 'console-board-body', text: n\.body \|\| '\(blank\)' \}\)/, 'what a player wrote, as text');
     assert.doesNotMatch(rows, /innerHTML/);
-    assert.match(src, /if \(id === 'boards'\) loadBoards\(\);/);
+    assert.match(src, /if \(id === 'boards'\) \{ loadBoards\(\); loadSnaps\(\); \}/);
   });
 });

@@ -21,6 +21,10 @@
  * - Solo has no Snaps (they live on the site): the frame stays empty and Choose a Snap says so.
  * - The Furniture Store sells it (SNAP_FRAME_OFFER): the source sold it nowhere.
  * - The picture fills the frame keeping its shape (cropped at the sides); the client stretched it.
+ * - Report and Hide (Austin 2026-12-02, before the frame ships; inventions snap-report-hide): a
+ *   visitor can Report the Snap in a frame (the site's SnapModeration: a ticket with the Snap's id,
+ *   caption, owner and picture), and an administrator can hide a Snap from the console. A hidden Snap
+ *   leaves every frame empty; its owner's frame says it was hidden by moderators.
  */
 
 export const SNAP_FRAME_CLASS = 'furniture_snap_frame';
@@ -70,6 +74,25 @@ export const SNAP_FRAME_TEXT = Object.freeze({
   subtitleEmpty: 'Empty',
   subtitleFramed: 'Showing one of your Snaps',
   close: 'Close',
+  // Hidden by moderators (the site's SnapModeration): the owner is told why the frame is empty.
+  hidden: 'Hidden by moderators',
+  hiddenChoice: 'Hidden by moderators',
+  subtitleHidden: 'Empty: moderators hid its Snap',
+  hiddenToast: 'Moderators hid the Snap in this frame, so it shows empty to everyone.',
+  // A visitor's Report on a frame's Snap.
+  report: 'Report',
+  reportTip: 'Report this Snap to the administrators.',
+  reportEmpty: 'This frame is empty.',
+  reportSolo: 'Snaps need an online character.',
+  reportKicker: (name) => (name ? `Snap Frame · ${name}'s home` : 'Snap Frame'),
+  reportTitle: 'Report this Snap?',
+  reportLabel: 'Why are you reporting it? (You can leave this empty.)',
+  reportHint: "It goes to the administrators with the Snap's picture and caption, and shows in your Reports.",
+  reportSend: 'Send report',
+  reported: 'Thanks. The administrators will look at that Snap.',
+  reportedAlready: 'You have already reported that Snap.',
+  reportFailed: "That didn't send. Try again in a moment.",
+  visitorSubtitle: (name) => (name ? `${name}'s Snap` : 'A Snap'),
 });
 
 /** The Snap id a placed frame row keeps (a positive whole number), or 0. */
@@ -95,14 +118,16 @@ export function snapFrameChoices(snaps, current = 0) {
     .filter((s) => Number.isInteger(Number(s?.id)) && Number(s.id) > 0)
     .map((s) => {
       const pub = s.public === true;
+      const hidden = s.hidden === true;
       return {
         id: Number(s.id),
         picture: String(s.small || s.url || ''),
         caption: String(s.caption || ''),
         street: String(s.street || ''),
-        enabled: pub,
-        reason: pub ? '' : SNAP_FRAME_TEXT.makePublic,
+        enabled: pub && !hidden,
+        reason: hidden ? SNAP_FRAME_TEXT.hiddenChoice : pub ? '' : SNAP_FRAME_TEXT.makePublic,
         current: Number(s.id) === Number(current),
+        hidden,
       };
     });
 }
@@ -111,8 +136,24 @@ export function snapFrameChoices(snaps, current = 0) {
 export function canFrame(snaps, id) {
   const snap = (Array.isArray(snaps) ? snaps : []).find((s) => Number(s?.id) === Number(id));
   if (!snap) return { ok: false, reason: 'missing' };
+  if (snap.hidden === true) return { ok: false, reason: 'hidden', msg: SNAP_FRAME_TEXT.hiddenChoice };
   if (snap.public !== true) return { ok: false, reason: 'private', msg: SNAP_FRAME_TEXT.makePublic };
   return { ok: true };
+}
+
+/**
+ * A visitor's Report on a frame's Snap: { enabled, reason }. Online only, and only while the frame
+ * shows a Snap (`shown`: the site's answer with its picture); never on your own frame (no verb there).
+ */
+export function frameReportState({ online = false, shown = null } = {}) {
+  if (!online) return { enabled: false, reason: SNAP_FRAME_TEXT.reportSolo };
+  if (!shown?.picture || !(Number(shown.id) > 0)) return { enabled: false, reason: SNAP_FRAME_TEXT.reportEmpty };
+  return { enabled: true, reason: '' };
+}
+
+/** What a report's answer from the site says to the player: { ok, text }. */
+export function reportAnswerText(answer) {
+  return { ok: true, text: answer?.status === 'already' ? SNAP_FRAME_TEXT.reportedAlready : SNAP_FRAME_TEXT.reported };
 }
 
 /**
@@ -131,6 +172,8 @@ export function coverScale(w, h, box = SNAP_FRAME) {
  * site's own routes (`isSnapUrl` from js/snaps.js passed in), or null.
  */
 export function framedAnswer(answer, isSnapUrl) {
+  // Hidden by moderators: the site tells only the owner ({snap: null, hidden: true}); the frame stays empty.
+  if (answer?.hidden === true && !answer?.snap) return { id: 0, picture: '', caption: '', hidden: true };
   const snap = answer?.snap;
   if (!snap || !Number.isInteger(Number(snap.id))) return null;
   const picture = isSnapUrl(snap.small) ? snap.small : isSnapUrl(snap.url) ? snap.url : '';

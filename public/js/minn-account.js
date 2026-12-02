@@ -531,5 +531,9 @@ export function createMinnAccount(opts = {}) {
     async framedSnap(owner, id) {
       return buddyCall('Loading a framed snap', `snaps/framed/${Math.max(0, Math.floor(Number(owner) || 0))}/${Math.floor(Number(id) || 0)}`);
     },
+    /** Report another player's Snap (the site's SnapModeration): a ticket with its picture, never an IM. */
+    async reportSnap(owner, id, why = '') {
+      return buddyCall('Reporting that snap', `snaps/${Math.floor(Number(owner) || 0)}/${Math.floor(Number(id) || 0)}/report`, { method: 'POST', body: { why } });
+    },
   });
 }

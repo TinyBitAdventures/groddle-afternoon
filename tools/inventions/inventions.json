@@ -9182,6 +9182,31 @@
    "rows": [
     "G332"
    ]
+  },
+  {
+   "id": "snap-report-hide",
+   "title": "Report on a Snap (a visitor's verb on a Snap Frame, and on a public Snap's page), and the console's Hide for a Snap: a hidden Snap shows nowhere but to its owner, marked hidden by moderators, and leaves every frame empty",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-frame.js",
+     "symbol": "frameReportState"
+    },
+    {
+     "file": "public/js/features/snap-frame-feature.js",
+     "symbol": "snapReportOptions"
+    },
+    {
+     "file": "public/js/snaps.js",
+     "symbol": "snapStanding"
+    }
+   ],
+   "why": "Glitch's Snaps lived on glitch.com and had no in-game report; until now Report reached only a player and an administrator could take a Snap down only with a ban. Report makes a ticket of the player-report kind with the Snap's id, caption, owner and picture, never an IM (site src/SnapModeration.php); Hide in the console's Boards tab (Snaps) sets the Snap's hidden flag (src/Snaps.php), recorded as an administrator action.",
+   "ruling": "Austin 2026-12-02 (#897): before the Snap Frame ships, add Report and a console Hide for framed Snaps (lane snapmod1202)",
+   "rows": [
+    "G332"
+   ]
   }
  ]
 }

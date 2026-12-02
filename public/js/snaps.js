@@ -166,6 +166,9 @@ export const SNAP_COPY = Object.freeze({
   publicBadge: 'Public',
   publicNote: 'Public: on your profile page, and other players\' Cameras may show it.',
   privateNote: 'Private: only you can see it.',
+  // Hidden by moderators (ours, inventions snap-report-hide; the site's SnapModeration): only its owner sees it.
+  hiddenBadge: 'Hidden',
+  hiddenNote: 'Hidden by moderators: only you can see it. It no longer shows on your profile, in Snap Frames or on other players\' Cameras.',
   madePublic: 'This snap is public now.',
   madePrivate: 'This snap is private now.',
   confirmDelete: 'Delete this snap? It can\'t be undone.',
@@ -262,6 +265,16 @@ export function isSnapPage(url) {
   return /^\/players\/[a-z0-9][a-z0-9.-]{0,80}\/snaps\/\d{1,12}\/$/.test(String(url || ''));
 }
 
+/**
+ * A card's badge and the viewer's line for one of your Snaps: hidden by moderators (the site's
+ * SnapModeration) first, then public, else private (no badge).
+ */
+export function snapStanding(snap) {
+  if (snap?.hidden === true) return { badge: SNAP_COPY.hiddenBadge, kind: 'hidden', note: SNAP_COPY.hiddenNote };
+  if (snap?.public === true) return { badge: SNAP_COPY.publicBadge, kind: 'public', note: SNAP_COPY.publicNote };
+  return { badge: '', kind: 'private', note: SNAP_COPY.privateNote };
+}
+
 /** The album's Snaps the game shows: the site's own pictures only. */
 export function albumSnaps(list) {
   return (Array.isArray(list) ? list : []).filter((x) => isSnapUrl(x?.url));
@@ -286,7 +299,8 @@ export function viewerActions(snap) {
   const out = [];
   if (isSnapDownload(snap.download)) out.push('download');
   const pub = snap.public === true;
-  if (pub && isSnapPage(snap.page)) out.push('copy');
+  // A Snap moderators hid has no page to share (the site sends none).
+  if (pub && snap.hidden !== true && isSnapPage(snap.page)) out.push('copy');
   out.push(pub ? 'private' : 'public');
   out.push('delete');
   return out;

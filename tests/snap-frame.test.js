@@ -12,6 +12,10 @@
  * - Public Snaps only: the chooser greys a private one ("Make it public to frame it"); the picture
  *   comes from the site only while the Snap is public (src/Snaps.php framed, on a throwaway database).
  * - Solo: an empty frame, and Choose a Snap says Snaps need an online character.
+ * - Report and Hide (Austin 2026-12-02, before the frame ships): a visitor's Report on a frame's
+ *   Snap (a ticket of the player-report kind with its id, caption, owner and picture; the site's
+ *   src/SnapModeration.php); the console's Hide leaves every frame empty, its owner told why
+ *   (tests/fixtures/snaps/snap-moderation-route.php on a throwaway database).
  *
  * Run: node --test tests/snap-frame.test.js (GRODDLE_SITE_DIR for a site worktree; MariaDB as
  * tests/g1240-snaps-full.test.js finds it).
@@ -22,17 +26,18 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import {
   SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT,
-  canFrame, cleanSnapId, coverScale, forgetFramedSnaps, framedAnswer, framedSnapId, framedSnapPicture, setFramedSnapSource, snapFrameChoices,
-} from '../public/js/snap-frame.js?v=c8beaef2';
-import { isSnapUrl } from '../public/js/snaps.js?v=b5be8bff';
+  canFrame, cleanSnapId, coverScale, forgetFramedSnaps, frameReportState, framedAnswer, framedSnapId, framedSnapPicture, reportAnswerText, setFramedSnapSource, snapFrameChoices,
+} from '../public/js/snap-frame.js?v=47ce0a32';
+import { isSnapUrl, snapStanding, viewerActions } from '../public/js/snaps.js?v=1b4695d7';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=ecb4b58a';
-import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=e92f91e1';
-import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=ab07d00c';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=598f41d2';
-import { FEATURES } from '../public/js/features/index.js?v=b1824987';
+import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=4988fdd6';
+import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=35cd6a54';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=9e39ee08';
+import { FEATURES } from '../public/js/features/index.js?v=ff234b55';
 import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W, SNAP_FRAME_SOURCE, artColour, renderSnapFrame } from '../tools/snap-frame/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { inflateSwf } from '../tools/avatar-compositor/swf.mjs';
@@ -379,6 +384,114 @@ describe('Choose a Snap on your own frame', () => {
 });
 
 /* ------------------------------------------------------------------ */
+/* Report and Hide (Austin 2026-12-02, before the Snap Frame ships)     */
+/* ------------------------------------------------------------------ */
+
+describe('a Snap hidden by moderators', () => {
+  it('the site tells only the owner, and the frame stays empty', () => {
+    assert.deepEqual(framedAnswer({ snap: null, hidden: true }, isSnapUrl), { id: 0, picture: '', caption: '', hidden: true });
+    assert.equal(framedAnswer({ snap: null }, isSnapUrl), null);
+  });
+
+  it('the chooser greys it and never frames it', () => {
+    const album = [{ id: 4, url: '/players/5/snaps/4/picture', public: true, hidden: true }, { id: 5, url: '/players/5/snaps/5/picture', public: true }];
+    const [hid, ok] = snapFrameChoices(album);
+    assert.deepEqual([hid.enabled, hid.reason, hid.hidden], [false, 'Hidden by moderators', true]);
+    assert.equal(ok.enabled, true);
+    assert.deepEqual(canFrame(album, 4), { ok: false, reason: 'hidden', msg: 'Hidden by moderators' });
+  });
+
+  it('your album marks it hidden, before public, with no link to share', () => {
+    const snap = { id: 4, public: true, hidden: true, page: '/players/zz/snaps/4/', download: '/players/5/snaps/4/download' };
+    assert.equal(snapStanding(snap).badge, 'Hidden');
+    assert.match(snapStanding(snap).note, /^Hidden by moderators: only you can see it\./);
+    assert.equal(viewerActions(snap).includes('copy'), false);
+    assert.equal(viewerActions({ ...snap, hidden: false }).includes('copy'), true);
+    assert.equal(snapStanding({ public: true }).badge, 'Public');
+    assert.equal(snapStanding({}).badge, '');
+  });
+});
+
+describe('Report on a Snap Frame in a house you visit', () => {
+  const OWNER = 77;
+  const shown = { id: 9, picture: `/players/${OWNER}/snaps/9/small`, caption: 'Our garden' };
+  const pieces = () => [
+    { item: { id: 3, classTsid: SNAP_FRAME_CLASS, x: 500, y: 300, snap: 9, frameOwner: OWNER }, box: { x: 500, y: 300, parent: { x: 100 }, snapPicture: { snapShown: shown } } },
+    // A frame whose Snap the site did not give (private, hidden or deleted since): empty.
+    { item: { id: 4, classTsid: SNAP_FRAME_CLASS, x: 800, y: 300, snap: 10, frameOwner: OWNER }, box: { x: 800, y: 300, parent: { x: 100 }, snapPicture: {} } },
+    { item: { id: 5, classTsid: 'furniture_walldeco', x: 900, y: 300 }, box: { x: 900, y: 300 } },
+  ];
+  let toasts;
+  const engine = (mode = 'multiplayer') => ({
+    mode,
+    started: true,
+    streetTsid: `MPH_${OWNER}_IN`,
+    homeContext: () => ({ inHome: false }),
+    toast: (m) => toasts.push(m),
+    setData: () => {},
+    register: (t) => t,
+    unregister: () => {},
+  });
+  const target = (uid) => ({ classId: CLASS_SNAP_FRAME_TARGET, state: { visitUid: uid, owner: OWNER } });
+  let page;
+  let posts;
+  beforeEach(() => {
+    toasts = [];
+    posts = [];
+    page = fakePage([]);
+    globalThis.fetch = async (url, init = {}) => {
+      const path = new URL(url).pathname.replace(/^\/wp-json\/groddle\/v1\//, '');
+      posts.push({ path, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
+      const already = posts.filter((p) => p.path === path).length > 1;
+      const data = already ? { status: 'already' } : { status: 'reported', ticket: 41 };
+      return { status: already ? 200 : 201, ok: true, headers: { get: () => null }, json: async () => data, text: async () => '' };
+    };
+  });
+  afterEach(() => {
+    page.done();
+    setFramedSnapSource(null);
+  });
+
+  it('a frame showing a Snap has Report; an empty one says so; never Choose a Snap there', () => {
+    const e = engine();
+    snapFrameFeature.init(e);
+    snapFrameFeature.snapFrameVisit({ owner: OWNER, name: 'Zz Owner', room: 'interior', floor: 0, spots: { pieces: pieces(), roomX: 100 } }, e);
+    const [report] = snapFrameFeature.verbsFor(target(3), e);
+    assert.deepEqual([report.id, report.label, report.enabled], ['snap_frame_report', 'Report', true]);
+    const [empty] = snapFrameFeature.verbsFor(target(4), e);
+    assert.deepEqual([empty.enabled, empty.reason], [false, 'This frame is empty.']);
+    assert.ok(snapFrameFeature.verbsFor(target(3), e).every((v) => v.id !== 'snap_frame_choose'));
+    assert.deepEqual(snapFrameFeature.verbsFor(target(5), e), [], 'only Snap Frames');
+    // Another scene (left the visit): nothing here.
+    assert.deepEqual(snapFrameFeature.verbsFor(target(3), { ...e, streetTsid: 'GLI32G3NUTD100I' }), []);
+  });
+
+  it('solo: Report is off', () => {
+    const e = engine('solo');
+    snapFrameFeature.init(e);
+    snapFrameFeature.snapFrameVisit({ owner: OWNER, spots: { pieces: pieces() } }, e);
+    assert.equal(snapFrameFeature._visit(), null, 'no visit is kept offline');
+    assert.deepEqual(frameReportState({ online: false, shown }), { enabled: false, reason: 'Snaps need an online character.' });
+  });
+
+  it('Send reports the Snap the frame shows (owner and id) with the words, as a ticket; once is enough', async () => {
+    const e = engine();
+    snapFrameFeature.init(e);
+    snapFrameFeature.snapFrameVisit({ owner: OWNER, name: 'Zz Owner', room: 'interior', spots: { pieces: pieces() } }, e);
+    const opts = snapFrameFeature._reportOptions(3, e);
+    assert.deepEqual([opts.owner, opts.snapId, opts.title, opts.kicker], [OWNER, 9, 'Report this Snap?', "Snap Frame · Zz Owner's home"]);
+    assert.match(opts.hint, /picture and caption/);
+    const out = await opts.onSend('Not a nice picture');
+    assert.deepEqual(out, { ok: true, text: 'Thanks. The administrators will look at that Snap.' });
+    assert.deepEqual(posts.at(-1), { path: `snaps/${OWNER}/9/report`, method: 'POST', body: { why: 'Not a nice picture' } });
+    assert.equal((await opts.onSend('')).text, 'You have already reported that Snap.');
+    assert.deepEqual(toasts.slice(-2), ['Thanks. The administrators will look at that Snap.', 'You have already reported that Snap.']);
+    assert.ok(snapFrameFeature._reportOptions(4, e).gate, 'an empty frame has nothing to report');
+    assert.deepEqual(reportAnswerText({ status: 'already' }).text, 'You have already reported that Snap.');
+  });
+});
+
+/* ------------------------------------------------------------------ */
 /* The site: public Snaps only                                          */
 /* ------------------------------------------------------------------ */
 
@@ -441,5 +554,125 @@ describe('the site\'s Snap Frame route on a throwaway database', { skip: skipDb 
     const src = readFileSync(join(SITE_DIR, 'src/Snaps.php'), 'utf8');
     assert.match(src, /#\[Route\(Method::Get, '\/groddle\/v1\/snaps\/framed\/\{owner:\\d\+\}\/\{id:\\d\+\}', policy: new Policy\(Access::SignedIn\)\)\]/);
     assert.match(src, /public static function framable\(/);
+  });
+});
+
+describe('the site\'s Snap Report and Hide on a throwaway database', { skip: skipDb }, () => {
+  let r;
+  before(() => {
+    r = JSON.parse(execFileSync(PHP, [join(GAME_DIR, 'tests/fixtures/snaps/snap-moderation-route.php'), engineDir, SITE_DIR, join(GAME_DIR, 'public'), db.host, db.user, db.pass], { timeout: 90000 }).toString());
+  });
+
+  it('ran on its own database and dropped it', () => {
+    assert.equal(r.error, undefined, r.error);
+    assert.equal(r.dropped, true);
+  });
+
+  it('a public Snap shows everywhere before anything happens, with Report on its page for a visitor only', () => {
+    const b = r.before;
+    assert.equal(b.framedVisitor.snap?.id, r.ids.adaPublic);
+    assert.equal(b.random, r.ids.adaPublic);
+    assert.deepEqual(b.publicOf, [r.ids.adaPublic]);
+    assert.equal(b.album.hidden, false);
+    assert.deepEqual([b.pageVisitor.status, b.pageVisitor.report, b.pageVisitor.reportScript], [200, true, true]);
+    assert.equal(b.pageOwner.report, false, 'never on your own Snap');
+    assert.equal(r.adminPrivatePicture.status, 404, 'an administrator never opens a private Snap nobody reported');
+  });
+
+  it('Report makes a ticket of the player-report kind with the Snap\'s id, caption, owner and picture', () => {
+    const rep = r.report;
+    assert.deepEqual([rep.first.status, rep.first.body.status], [201, 'reported']);
+    assert.equal(rep.ticket.subject, 'Reporting a snap by Zz Mod Ada');
+    assert.match(rep.message, /Caption: Ada on the wall/);
+    assert.match(rep.message, /Taken by: Zz Mod Ada \(#931\)/);
+    assert.match(rep.message, new RegExp(`Snap: ${r.ids.adaPublic} \\(/players/zz-mod-ada/snaps/${r.ids.adaPublic}/\\)`));
+    assert.match(rep.message, /Why: Not a nice picture/);
+    assert.equal(rep.ticket.context.page, `snap-report:931:${r.ids.adaPublic}`);
+    assert.deepEqual(rep.picture, { same: true, width: 960, height: 540 }, 'the Snap\'s own picture is the report\'s');
+    assert.deepEqual([rep.kind.linesStatus, rep.kind.reported, rep.kind.lines, rep.kind.snap.id], ['snap', { id: 931, name: 'Zz Mod Ada' }, [], r.ids.adaPublic]);
+    assert.deepEqual(rep.listed, { id: 931, name: 'Zz Mod Ada' }, 'the Reports list marks it a player report');
+    assert.equal(rep.rows, 1);
+    assert.equal(rep.again.body.status, 'already', 'once a login a Snap');
+    assert.deepEqual([rep.own.status, rep.own.code], [400, 'groddle_snap_report_self']);
+    for (const k of ['private', 'blocked', 'missing']) assert.deepEqual([rep[k].status, rep[k].code], [404, 'groddle_snap_missing'], k);
+    assert.deepEqual([rep.admin.status, rep.admin.code], [403, 'groddle_snap_none'], 'players report snaps; the site\'s own people have no character');
+  });
+
+  it('the console lists it reported, hides it, and records it', () => {
+    assert.deepEqual(r.listReported.body.snaps.map((x) => [x.id, x.reports, x.hidden]), [[r.ids.adaPublic, 1, false]]);
+    assert.deepEqual([r.hide.status, r.hide.body.hidden], [200, true]);
+    assert.match(r.hide.body.text, /hidden/);
+    assert.deepEqual([r.hideMissing.status, r.hideMissing.code], [404, 'groddle_admin_no_snap']);
+    assert.deepEqual(r.listHidden.body.snaps.map((x) => x.id), [r.ids.adaPublic]);
+    assert.deepEqual(r.listPublic.body.snaps, [], 'off the public list');
+    assert.equal(r.threadAfterHide.snap.hidden, true);
+    assert.deepEqual(r.actions.map((a) => [a.admin_user_id, a.player_user_id, a.kind, a.delivery]), [[930, 931, 'snap_hide', 'stored'], [930, 931, 'snap_unhide', 'stored']]);
+  });
+
+  it('a hidden Snap is never served: frames empty for everyone (the owner told why), no Camera, profile, page or picture', () => {
+    const h = r.hidden;
+    assert.deepEqual([h.framedVisitor.snap, h.framedVisitor.hidden], [null, null], 'a visitor sees an empty frame, no reason');
+    assert.deepEqual([h.framedOwner.snap, h.framedOwner.hidden], [null, true], 'its owner sees an empty frame and why');
+    assert.equal(h.random, null);
+    assert.deepEqual(h.publicOf, []);
+    assert.deepEqual([h.album.hidden, h.album.page], [true, null], 'the owner\'s album marks it hidden, with no page to share');
+    assert.equal(h.pictureVisitor.status, 404);
+    assert.equal(h.pictureSignedOut.status, 404);
+    assert.deepEqual([h.pictureOwner.status, h.pictureOwner.cache], [200, 'private, no-store']);
+    assert.deepEqual([h.pictureAdmin.status, h.pictureAdmin.cache], [200, 'private, no-store']);
+    assert.equal(h.pageVisitor.status, 404);
+    assert.deepEqual([h.pageOwner.status, h.pageOwner.hiddenNote, h.pageOwner.noindex, h.pageOwner.ogImage], [200, true, true, false]);
+    assert.deepEqual([r.reportHidden.status, r.reportHidden.code], [404, 'groddle_snap_missing']);
+    assert.equal(r.stillHidden.snap, null, 'made private and public again by its owner: still hidden');
+  });
+
+  it('Show again puts it back as it was', () => {
+    assert.deepEqual([r.unhide.status, r.unhide.body.hidden], [200, false]);
+    assert.equal(r.shown.framedVisitor.snap?.id, r.ids.adaPublic);
+    assert.equal(r.shown.random, r.ids.adaPublic);
+    assert.equal(r.shown.album.hidden, false);
+    assert.equal(r.shown.pictureVisitor.status, 200);
+  });
+
+  it('the routes: Report signed in, the console\'s for administrators only', () => {
+    const src = readFileSync(join(SITE_DIR, 'src/SnapModeration.php'), 'utf8');
+    assert.match(src, /#\[Route\(Method::Post, '\/groddle\/v1\/snaps\/\{owner:\[1-9\]\[0-9\]\{0,18\}\}\/\{id:\[1-9\]\[0-9\]\{0,18\}\}\/report', policy: new Policy\(Access::SignedIn\)\)\]/);
+    assert.match(src, /#\[Route\(Method::Get, '\/groddle\/v1\/admin\/snaps', policy: new Policy\(Access::Cap, self::ADMIN\)\)\]/);
+    assert.match(src, /#\[Route\(Method::Post, '\/groddle\/v1\/admin\/snap_hide', policy: new Policy\(Access::Cap, self::ADMIN\)\)\]/);
+    assert.match(src, /private const ADMIN = 'manage_options';/);
+    assert.match(readFileSync(join(SITE_DIR, 'src/Extension.php'), 'utf8'), /new SnapModeration\(\$minn\)/);
+  });
+});
+
+describe('the console\'s Snaps (console/console.js, src/AdminConsolePage.php)', { skip: !HAS_SITE && 'no site repo' }, async () => {
+  const mod = HAS_SITE ? await import(pathToFileURL(join(SITE_DIR, 'console/console.js')).href) : {};
+
+  it('words a Snap\'s state, its Hide or Show again, a Snap report and the activity log line', () => {
+    assert.equal(mod.snapStatus({ public: true }), 'Public');
+    assert.equal(mod.snapStatus({ public: true, hidden: true }), 'Hidden by moderators');
+    assert.equal(mod.snapStatus({ public: false }), 'Private');
+    assert.equal(mod.snapStatus({ gone: true }), 'Deleted by its owner');
+    assert.deepEqual(mod.snapAction({ hidden: false }), { hidden: true, label: 'Hide' });
+    assert.deepEqual(mod.snapAction({ hidden: true }), { hidden: false, label: 'Show again' });
+    assert.equal(mod.snapAction({ gone: true }), null);
+    assert.match(mod.playerReportNote({ linesStatus: 'snap', reported: { name: 'Ada' } }), /^A report of one of Ada's snaps\. No chat goes with it/);
+    const street = { tsid: 'LLI32G3NUTD100I', label: 'Gregarious Grange' };
+    assert.equal(mod.logWords({ kind: 'snap_hide', detail: { caption: 'Hi', street, by: 'Ada' }, delivery: 'stored', player: { id: 7, name: 'Ada' } }), 'hid Ada\'s snap “Hi” taken on Gregarious Grange');
+    assert.equal(mod.logWords({ kind: 'snap_unhide', detail: { caption: 'Hi', by: 'Ada' }, delivery: 'stored', player: { id: 7, name: 'Ada' } }), 'showed Ada\'s snap “Hi” again');
+    for (const w of [mod.COPY.snapHideConfirm('Ada'), mod.COPY.snapHideNote('Ada'), mod.COPY.snapShowConfirm('Ada'), mod.COPY.snapShowNote, mod.PICTURE_HINT.snap, ...Object.values(mod.COPY.snapNone)]) assert.ok(!/[—–]|Glitch/.test(w), w);
+  });
+
+  it('the page: a Snaps panel under the board notes, with its filter; Hide only from a confirm step', () => {
+    const page = readFileSync(join(SITE_DIR, 'src/AdminConsolePage.php'), 'utf8');
+    assert.match(page, /public const ASSET_KEY = 'skin-19';/);
+    const boards = page.slice(page.indexOf('data-console-tabpanel="boards"'), page.indexOf('data-console-tabpanel="community"'));
+    assert.match(boards, /<ul class="console-snaplist" data-console-snaps hidden><\/ul>/);
+    for (const show of ['reported', 'public', 'hidden']) assert.match(boards, new RegExp(`data-show="${show}"`));
+    assert.match(page, /data-console-player-report-snap hidden/);
+    const src = readFileSync(join(SITE_DIR, 'console/console.js'), 'utf8');
+    const set = src.slice(src.indexOf('function setSnapHidden('), src.indexOf("$('[data-console-snap-filter]')"));
+    assert.match(set, /dialog\(hidden \? COPY\.snapHideConfirm/);
+    assert.match(set, /api\.call\('admin\/snap_hide', \{ method: 'POST', body: \{ id: s\.id, hidden \} \}\)/);
+    assert.doesNotMatch(src.slice(src.indexOf('function renderSnaps('), src.indexOf('async function loadSnaps(')), /innerHTML/);
   });
 });

@@ -36,9 +36,9 @@ import {
   setPaused,
   queueSetActive,
 } from '../public/js/craftybot.js?v=f599007e';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=70b4d378';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ab07d00c';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=49d2b4fc';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=6025ae17';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=35cd6a54';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=eb6ccf7f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = join(ROOT, 'public/assets/content/craftybot-specs.json');

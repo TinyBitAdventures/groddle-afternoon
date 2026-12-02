@@ -12,31 +12,42 @@
  *   on each row): the picture comes from the site's snaps/framed route, only while the Snap is
  *   public (framedSnapPicture). Solo has no site, so no picture: an empty frame.
  * - Solo: Choose a Snap is off and says Snaps need an online character.
+ * - Report (Austin 2026-12-02, before the frame ships; ours, inventions snap-report-hide): in a house you visit, each frame
+ *   showing a Snap has a target with Report, a ticket for the administrators with the Snap's id,
+ *   caption, owner and picture (the site's SnapModeration), never an IM. neighbours-mp-feature
+ *   hands the visit's pieces over (query snapFrameVisit) for every room it draws.
+ * - Hidden by moderators (the console's Hide): every frame showing it goes empty; on your own frame
+ *   the matte says so (homes-feature addFramedSnap), its subtitle too, and the chooser greys it.
  *
  * QA: window.groddleSnapFrame: state(), verbs(uid), open(uid), pick(uid, snapId) (from the open
- * chooser's album), frame(uid, snapId) (no album), clear(uid); canvas data
- * snapFrames (uid:snap, ';'), snapFrameWin (open uid or ''), snapFrameLast.
+ * chooser's album), frame(uid, snapId) (no album), clear(uid), visitVerbs(uid), report(uid) (a
+ * visited frame's Report window); canvas data snapFrames (uid:snap, ';'), snapFrameVisit
+ * (owner:uid:snap:shown, ';'), snapFrameWin (open uid or ''), snapFrameLast.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=50b2ea63';
+import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { isSnapUrl } from '../snaps.js?v=b5be8bff';
-import { furnitureDef } from '../home-decor.js?v=e92f91e1';
-import { homesFeature } from './homes-feature.js?v=ab07d00c';
+import { isSnapUrl } from '../snaps.js?v=1b4695d7';
+import { furnitureDef } from '../home-decor.js?v=4988fdd6';
+import { openReportView } from '../note-view.js?v=c512b345';
+import { homesFeature } from './homes-feature.js?v=35cd6a54';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,
   canFrame,
   forgetFramedSnaps,
+  frameReportState,
   framedAnswer,
   framedSnapId,
+  reportAnswerText,
   setFramedSnapSource,
   snapFrameChoices,
-} from '../snap-frame.js?v=c8beaef2';
+} from '../snap-frame.js?v=47ce0a32';
 
 export const SNAP_FRAME_ID = 'snap-frame';
 export const CLASS_SNAP_FRAME_TARGET = 'snap_frame';
 const VERB = 'snap_frame_choose';
+const VERB_REPORT = 'snap_frame_report';
 
 const STYLE = `
 .snap-frame-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); background: color-mix(in srgb, var(--c-mauve-23) 28%, transparent); display: flex; align-items: flex-start; justify-content: center; padding: calc(7vh + var(--safe-t, 0px)) var(--sp-8) var(--sp-8); pointer-events: auto; }
@@ -69,6 +80,8 @@ let drawnKey = '';
 /** The chooser open now: { uid, root, close() } or null. */
 let win = null;
 let last = '';
+/** The house you visit now (snapFrameVisit): { tsid, owner, name, pieces } or null. */
+let visit = null;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
 
@@ -118,6 +131,25 @@ function framesHere(engine) {
     .filter(Boolean);
 }
 
+/** The frames of the house you visit, on show here, that keep a Snap (a visit's pieces: { item, box }). */
+function visitFramesHere(engine) {
+  if (!visit || visit.tsid !== engine?.streetTsid) return [];
+  return (visit.pieces || [])
+    .filter((p) => p?.item?.classTsid === SNAP_FRAME_CLASS && framedSnapId(p.item) > 0 && p.box && !p.box.destroyed)
+    .map(({ item, box }) => ({ row: item, x: (box.parent?.x || 0) + box.x, y: box.y, box, owner: visit.owner, name: visit.name }));
+}
+
+/** What a frame's furniture view shows now: { id, picture, caption } once its Snap's picture is in, else null. */
+function shownIn(box) {
+  const pic = box?.snapPicture?.snapShown;
+  return pic?.picture ? pic : null;
+}
+
+/** Whether your own frame's Snap was hidden by moderators (the site told you, homes-feature drew it). */
+function hiddenIn(box) {
+  return box?.snapPicture?.snapHidden === true;
+}
+
 // ~~ Targets ~~
 
 function clearDrawn(engine) {
@@ -128,16 +160,25 @@ function clearDrawn(engine) {
   drawn = new Map();
 }
 
-function subtitle(row) {
+function subtitle(row, box = null) {
+  if (hiddenIn(box)) return T.subtitleHidden;
   return framedSnapId(row) ? T.subtitleFramed : T.subtitleEmpty;
+}
+
+function visitSubtitle(f) {
+  const shown = shownIn(f.box);
+  return shown ? shown.caption || T.visitorSubtitle(f.name) : T.subtitleEmpty;
 }
 
 function sceneKey(engine) {
   const here = framesHere(engine);
-  if (!here.length) return '';
+  const away = visitFramesHere(engine);
+  if (!here.length && !away.length) return '';
   const st = homesFeature._state?.();
   if (st?.scene && !st.scene.__snapFrameId) st.scene.__snapFrameId = Math.random().toString(36).slice(2);
-  return `${engine.streetTsid}:${st?.scene?.__snapFrameId || ''}|${here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}`).join(',')}`;
+  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}`).join(',');
+  const theirs = away.map(({ row, x, y, owner }) => `v${owner}:${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}`).join(',');
+  return `${engine.streetTsid}:${st?.scene?.__snapFrameId || ''}:${visit?.seq || 0}|${own}|${theirs}`;
 }
 
 function draw(engine) {
@@ -145,10 +186,10 @@ function draw(engine) {
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer) return;
   const def = furnitureDef(SNAP_FRAME_CLASS);
-  for (const { row, x, y } of framesHere(engine)) {
-    const w = def?.art?.w || 174;
-    const h = def?.art?.h || 100;
-    // An invisible hit box over the frame (as home-storage-feature's over a cabinet); its rim is the frame's own art.
+  const w = def?.art?.w || 174;
+  const h = def?.art?.h || 100;
+  // An invisible hit box over the frame (as home-storage-feature's over a cabinet); its rim is the frame's own art.
+  const hitBox = (x, y, rim) => {
     const box = new PIXI.Container();
     box.x = Math.round(x);
     box.y = Math.round(y);
@@ -158,19 +199,47 @@ function draw(engine) {
     box.addChild(g);
     box._worldHitW = w;
     box._worldHitH = h;
-    box.rimArt = () => homesFeature._state?.()?.scene?.furnitureViews?.get(row.id)?.art || null;
+    box.rimArt = rim;
     engine.entityLayer.addChild(box);
+    return box;
+  };
+  const views = () => homesFeature._state?.()?.scene?.furnitureViews;
+  for (const { row, x, y } of framesHere(engine)) {
+    const box = hitBox(x, y, () => views()?.get(row.id)?.art || null);
     const target = engine.register({
       featureId: SNAP_FRAME_ID,
       classId: CLASS_SNAP_FRAME_TARGET,
       label: def?.label || 'Snap Frame',
-      subtitle: subtitle(row),
+      subtitle: subtitle(row, views()?.get(row.id)),
       sprite: box,
       chooserIcon: def?.art?.path || '',
       // uid: the piece's id, so pressing on it still lifts it to move (homes-feature targetIsPiece).
       state: { uid: row.id, itemClass: SNAP_FRAME_CLASS },
     });
-    drawn.set(row.id, { target, box });
+    drawn.set(row.id, { target, box, view: () => views()?.get(row.id), row });
+  }
+  // A house you visit: Report on each frame that shows a Snap (never `uid`: that is your own pieces').
+  for (const f of visitFramesHere(engine)) {
+    const box = hitBox(f.x, f.y, () => f.box?.art || null);
+    const target = engine.register({
+      featureId: SNAP_FRAME_ID,
+      classId: CLASS_SNAP_FRAME_TARGET,
+      label: def?.label || 'Snap Frame',
+      subtitle: visitSubtitle(f),
+      sprite: box,
+      chooserIcon: def?.art?.path || '',
+      state: { visitUid: f.row.id, owner: f.owner, itemClass: SNAP_FRAME_CLASS },
+    });
+    drawn.set(`v${f.row.id}`, { target, box, visitor: f });
+  }
+}
+
+/** Subtitles follow the pictures as the site answers (a Snap shown, or hidden by moderators). */
+function freshenSubtitles() {
+  for (const e of drawn.values()) {
+    if (!e.target) continue;
+    const next = e.visitor ? visitSubtitle(e.visitor) : subtitle(e.row, e.view?.());
+    if (e.target.subtitle !== next) e.target.subtitle = next;
   }
 }
 
@@ -184,7 +253,64 @@ function redraw(engine) {
 
 // ~~ Choose a Snap ~~
 
+/** A frame of the house you visit, by its piece's id: { row, box, owner, name, ... } or null. */
+function visitFrame(engine, uid) {
+  return visitFramesHere(engine).find((f) => f.row.id === Number(uid)) || null;
+}
+
+function visitVerbs(target, engine) {
+  const f = visitFrame(engine, target?.state?.visitUid);
+  if (!f) return [];
+  const gate = frameReportState({ online: multiplayer(engine), shown: shownIn(f.box) });
+  return [{ id: VERB_REPORT, label: T.report, tooltip: gate.enabled ? T.reportTip : gate.reason, enabled: gate.enabled, reason: gate.reason, primary: true, durationMs: 0 }];
+}
+
+/**
+ * The Report window's options for the Snap a visited frame shows (note-view openReportView: why,
+ * optional, then Send to the site's report route), or { gate } when Report is off.
+ */
+export function snapReportOptions(engine, f) {
+  const shown = shownIn(f?.box);
+  const gate = frameReportState({ online: multiplayer(engine), shown });
+  if (!gate.enabled) return { gate };
+  const owner = Number(f.owner);
+  const snapId = Number(shown.id);
+  return {
+    owner,
+    snapId,
+    kicker: T.reportKicker(f.name),
+    title: T.reportTitle,
+    label: T.reportLabel,
+    hint: T.reportHint,
+    send: T.reportSend,
+    onSend: async (why) => {
+      if (!account?.reportSnap) return { ok: false, text: T.reportFailed };
+      try {
+        const out = reportAnswerText(await account.reportSnap(owner, snapId, String(why || '').slice(0, 500)));
+        note(engine, out.text, 2600);
+        last = `report:${owner}:${snapId}`;
+        publish(engine);
+        return out;
+      } catch (err) {
+        return { ok: false, text: String(err?.message || T.reportFailed) };
+      }
+    },
+  };
+}
+
+function openReport(engine, f) {
+  const opts = snapReportOptions(engine, f);
+  if (opts.gate) {
+    note(engine, opts.gate.reason);
+    return null;
+  }
+  last = 'report';
+  publish(engine);
+  return openReportView(opts);
+}
+
 function verbsFor(target, engine) {
+  if (target?.state?.owner) return visitVerbs(target, engine);
   const row = ownRow(engine, target?.state?.uid);
   if (!row) return [];
   const online = multiplayer(engine);
@@ -192,13 +318,22 @@ function verbsFor(target, engine) {
 }
 
 function runVerb(target, verbId, engine) {
+  if (verbId === VERB_REPORT) {
+    const f = visitFrame(engine, target?.state?.visitUid);
+    if (f) openReport(engine, f);
+    return true;
+  }
   if (verbId !== VERB) return false;
   const uid = Number(target?.state?.uid);
   if (!multiplayer(engine)) {
     note(engine, T.solo);
     return true;
   }
-  if (ownRow(engine, uid)) openChooser(engine, uid);
+  if (ownRow(engine, uid)) {
+    // Moderators hid the Snap in it: say so, then let the owner choose another.
+    if (hiddenIn(drawn.get(uid)?.view?.())) note(engine, T.hiddenToast);
+    openChooser(engine, uid);
+  }
   return true;
 }
 
@@ -317,6 +452,7 @@ function publish(engine) {
   const e = engine || engineRef;
   if (!e?.setData) return;
   e.setData('snapFrames', framesHere(e).map(({ row }) => `${row.id}:${framedSnapId(row)}`).join(';'));
+  e.setData('snapFrameVisit', visitFramesHere(e).map((f) => `${f.owner}:${f.row.id}:${framedSnapId(f.row)}:${shownIn(f.box) ? 1 : 0}`).join(';'));
   e.setData('snapFrameWin', win ? String(win.uid) : '');
   e.setData('snapFrameLast', last);
 }
@@ -338,6 +474,9 @@ function qa(engine) {
     clear: (uid) => setFrame(engineRef, uid, 0),
     // QA only: put a Snap id in a frame without the album (the picture still comes from the source).
     frame: (uid, snapId) => setFrame(engineRef, uid, snapId),
+    visit: () => visitFramesHere(engineRef).map((f) => ({ owner: f.owner, uid: f.row.id, snap: framedSnapId(f.row), shown: shownIn(f.box)?.id || 0, x: Math.round(f.x), y: Math.round(f.y) })),
+    visitVerbs: (uid) => visitVerbs({ state: { visitUid: uid, owner: visit?.owner } }, engineRef),
+    report: (uid) => runVerb({ state: { visitUid: uid, owner: visit?.owner } }, VERB_REPORT, engineRef),
   });
   void engine;
 }
@@ -362,6 +501,21 @@ export const snapFrameFeature = {
     engineRef = engine;
     if (win && !ownRow(engine, win.uid)) closeChooser();
     redraw(engine);
+    freshenSubtitles();
+  },
+
+  /**
+   * neighbours-mp-feature, after it draws a room of a house you visit ({ owner, name, room, floor,
+   * spots }): the frames there get Report. Answers null so other features hear it too.
+   */
+  snapFrameVisit(info, engine) {
+    const owner = Math.floor(Number(info?.owner) || 0);
+    visit = owner > 0 && engine?.mode === 'multiplayer'
+      ? { tsid: engine.streetTsid, owner, name: String(info?.name || ''), pieces: Array.isArray(info?.spots?.pieces) ? info.spots.pieces : [], seq: (visit?.seq || 0) + 1 }
+      : null;
+    drawnKey = '';
+    redraw(engine);
+    return null;
   },
 
   onStreetClear(engine) {
@@ -378,6 +532,16 @@ export const snapFrameFeature = {
 
   verbsFor(target, engine) {
     return target?.classId === CLASS_SNAP_FRAME_TARGET ? verbsFor(target, engine) : null;
+  },
+
+  _visit() {
+    return visit;
+  },
+
+  /** Tests: the Report window's options for a visited frame by its piece's id. */
+  _reportOptions(uid, engine = engineRef) {
+    const f = visitFrame(engine, uid);
+    return f ? snapReportOptions(engine, f) : null;
   },
 
   runVerb(target, verbId, engine) {

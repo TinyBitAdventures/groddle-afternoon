@@ -123,7 +123,7 @@ import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=433ca65b';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
 import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=ba94133e';
-import { CAMERA_OFFER } from '../public/js/snaps.js?v=b5be8bff';
+import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=b13cbb55';
 

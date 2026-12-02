@@ -767,6 +767,10 @@
   "public/js/features/smuggling-feature.js": {
     "remake-own: false); the give Smuggler then stays hidden. The remake's own rule (Glitch had every": "smuggler-hidden-no-walkable-run"
   },
+  "public/js/features/snap-frame-feature.js": {
+    "invented: 2026-12-02, before the frame ships; ours, inventions snap-report-hide): in a house you visit, each": "snap-report-hide",
+    "ours: (Austin 2026-12-02, before the frame ships; ours, inventions snap-report-hide): in a house you": "snap-report-hide"
+  },
   "public/js/features/snaps-feature.js": {
     "glitch-had-none: * camera-solo-download): Glitch had no solo game; its snaps always went to the": "camera-solo-download",
     "invented: * A remake addition (inventions: camera-whole-house): Glitch's camera snapped": "camera-whole-house",
@@ -1636,13 +1640,16 @@
   },
   "public/js/snap-frame.js": {
     "invented: * Ours (inventions: snap-frame,": "snap-frame",
+    "invented: Hide (Austin 2026-12-02, before the frame ships; inventions snap-report-hide):": "snap-report-hide",
     "no-source: picture: Promise of { id, picture } or null (no source, a private or deleted Snap,": "not-an-invention",
     "ours: * Ours (inventions: snap-frame,": "snap-frame",
     "ours: * Ours: the Furniture Store's price for it (a call for": "snap-frame-store"
   },
   "public/js/snaps.js": {
     "glitch-had-none: * as Glitch had no solo": "camera-solo-download",
+    "invented: // Hidden by moderators (ours, inventions snap-report-hide; the site's SnapModeration):": "snap-report-hide",
     "invented: of the site (snapFileName); a remake addition (inventions:": "camera-solo-download",
+    "ours: // Hidden by moderators (ours, inventions snap-report-hide; the site's": "snap-report-hide",
     "remake-own: * device instead of the site (snapFileName); a remake addition (inventions:": "camera-solo-download",
     "remake-own: CAPTION_MAX).join('')); // the remake's own word filter (the site's Snaps::caption": "word-filter"
   },

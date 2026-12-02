@@ -19,7 +19,7 @@ import { HOME_POOL_REFRESH_MS, collectAmount, normalizePool, poolView } from '..
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
 import { CULTIVATION_REWARDS_CAP, imgRewards, imgRewardLine } from '../public/js/magic-rock-home.js?v=11f070be';
 import { DROP_TEXT, eatenStack, normalizeGroundStack, pigAnimalKey } from '../public/js/drops-mp.js?v=b13cbb55';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=49d2b4fc';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=eb6ccf7f';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from '../public/js/game-day.js?v=72598839';
 import { normalizeToolConditionState } from '../public/js/tools.js?v=de68495a';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
@@ -134,7 +134,7 @@ describe('the game shows the site\'s pool (home-pool-mp)', () => {
   });
 
   it('the rock hands over the site\'s amount in multiplayer, after the site marked the day', async () => {
-    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=ab07d00c');
+    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=35cd6a54');
     homesFeature.restore({ decor: {}, cult: {}, magicRock: { cultivate: 'cultivate_complete', changestyle: 'howto_shown', expand: 'howto_shown' } });
     const beats = [];
     const data = {};

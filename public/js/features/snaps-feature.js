@@ -59,7 +59,7 @@
  * QA (solo only): &snapcard=1 gives the player the Snapshottery card on arrival (G1314's phone Snap).
  */
 
-import { createMinnAccount } from '../minn-account.js?v=50b2ea63';
+import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { worldCanvasFont } from '../world-text.js?v=6b49f88c';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
@@ -67,8 +67,8 @@ import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=b8ea30df';
 import {
   CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, TRAVEL,
   SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapPlace,
-  snapFileName, snapResolution, snapShareUrl, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
-} from '../snaps.js?v=b5be8bff';
+  snapFileName, snapResolution, snapShareUrl, snapStanding, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
+} from '../snaps.js?v=1b4695d7';
 import { VINTAGE_TEXT, applyFilter, filterComponents, filtersFor } from '../snap-filters.js?v=32315cf1';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=8198618a';
 import { renderHomeLocation } from '../home-shot-render.js?v=63f0b83c';
@@ -121,6 +121,7 @@ const STYLE = `
 .snap-card-open:focus-visible { outline: 2px solid var(--c-violet-50); outline-offset: 2px; }
 .snap-card img { display: block; width: 100%; height: auto; max-height: min(420px, 60vh); object-fit: contain; background: var(--c-grey-90); border-radius: var(--radius-xs); }
 .snap-card-badge { position: absolute; left: var(--sp-2); top: var(--sp-2); padding: 1px var(--sp-3); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--c-black) 65%, transparent); color: var(--text-inverse); font: 700 var(--fs-xs)/var(--lh-snug) var(--font-system); }
+.snap-card-badge.snap-card-hidden { background: color-mix(in srgb, var(--c-red-37) 85%, transparent); }
 .snap-card b { font-size: var(--fs-sm); color: var(--c-violet-36); }
 .snap-card i { font-size: var(--fs-sm); color: var(--c-mauve-46); overflow-wrap: anywhere; }
 .snap-card .snap-link { align-self: flex-start; font-size: var(--fs-sm); }
@@ -884,7 +885,10 @@ function openAlbum(engine, s) {
       // Its own width and height: the card takes the Snap's shape before the picture loads.
       const size = snap.width > 0 && snap.height > 0 ? { width: String(snap.width), height: String(snap.height) } : {};
       open.append(el('img', { alt: '', src: isSnapUrl(snap.small) ? snap.small : snap.url, loading: 'lazy', decoding: 'async', ...size }));
-      if (snap.public === true) open.append(el('span', { class: 'snap-card-badge', 'data-snap-public': '' }, T.publicBadge));
+      // Hidden by moderators (the site's SnapModeration) shows before public: only you see it.
+      const standing = snapStanding(snap);
+      if (standing.kind === 'hidden') open.append(el('span', { class: 'snap-card-badge snap-card-hidden', 'data-snap-hidden': '' }, standing.badge));
+      else if (standing.kind === 'public') open.append(el('span', { class: 'snap-card-badge', 'data-snap-public': '' }, standing.badge));
       open.addEventListener('click', () => openViewer(engine, s, index, open));
       c.append(open);
       const where = placeText(snap.street);
@@ -990,7 +994,7 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     caption.textContent = snap.caption || '';
     caption.hidden = !snap.caption;
     meta.textContent = [placeText(snap.street), snapDate(snap.at), T.position(v.index + 1, list().length)].filter(Boolean).join(' · ');
-    state.textContent = snap.public === true ? T.publicNote : T.privateNote;
+    state.textContent = snapStanding(snap).note;
     prev.disabled = viewerStep(list().length, v.index, -1) < 0;
     next.disabled = viewerStep(list().length, v.index, 1) < 0;
     confirm.hidden = true;
