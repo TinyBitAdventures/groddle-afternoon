@@ -41,7 +41,7 @@ import {
 } from '../public/js/tree-poison.js?v=340a14ce';
 import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=77161ad7';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=df5a0315';
+import { FEATURES } from '../public/js/features/index.js?v=f7731a82';
 import { adoptedPlan } from '../public/js/features/patches-feature.js?v=6a0397b9';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=6a0397b9';
 import {

@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a422719c';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=df5a0315';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f7731a82';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1213,7 +1213,7 @@ import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=4a8beb8b';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b91a2591';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=cbd2f353';
@@ -2041,6 +2041,8 @@ const itemInfoWindow = createItemInfoWindow({
   hasItem: (cls) => Boolean(ITEM_CATALOG[cls]),
   linkMarkup: (cls) => encyclopedia.linkMarkup(encyclopediaItemSubject(cls), 'item-info-ency'),
   onSkill: (id) => engine.openSkillTree(id),
+  // #894: a vendor named in a card's tip sets the route to the nearest one (the top bar's vendor finder).
+  findVendor: (key) => features.query('vendorFinderFind', key, engine),
   playSound: (key) => playSound(key),
   card: (cls) => (itemInfoExtras ? itemInfoCardFor(cls) : loadItemInfoExtras().then((extras) => itemInfoCardFor(cls, extras))),
   onClose: () => app?.canvas?.removeAttribute('data-item-info'),

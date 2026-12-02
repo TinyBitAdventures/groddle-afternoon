@@ -9,7 +9,7 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=c6ce46b5';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=e3f5d100';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=be7fb194';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=80f4f96c';
 import { findRoute } from '../public/js/map-routes.js?v=1742a79b';
 import { streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
@@ -146,6 +146,7 @@ describe('G774: the feature (features/vendor-finder-feature.js)', () => {
     assert.match(e.toasts[0], /^Helga's Liquor Store is in .+\. It is set as your destination\.$/);
     assert.equal(e.log[0], e.toasts[0]);
     assert.equal(e.data.vendorFinder, 'liquor@GM413RQ6LRG9N');
+    assert.equal(res.line, e.toasts[0], '#894: the item card shows the same line');
   });
 
   it('on a street with one it says so and sets nothing', () => {
@@ -155,13 +156,16 @@ describe('G774: the feature (features/vendor-finder-feature.js)', () => {
     assert.equal(res.here, true);
     assert.equal(e.asked.length, 0);
     assert.equal(e.toasts[0], 'The nearest Groceries Vendor is right here in your location!');
+    assert.equal(res.line, e.toasts[0]);
   });
 
   it('the Map\'s refusal (at home, no way there) is said as it is', () => {
     setStreetEcologyCatalog(ecology);
     const e = engine({ query: () => ({ ok: false, error: 'Leave your home first.' }) });
-    vendorFinderFeature.vendorFinderFind('toys', e);
+    const res = vendorFinderFeature.vendorFinderFind('toys', e);
     assert.equal(e.toasts[0], 'Leave your home first.');
+    assert.equal(res.line, 'Leave your home first.');
+    assert.equal(res.ok, false);
     assert.equal(e.data.vendorFinder, 'toys:Leave your home first.');
   });
 });

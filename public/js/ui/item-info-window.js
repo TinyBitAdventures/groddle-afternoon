@@ -17,12 +17,14 @@ import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=b2067ccf';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=a7400b30';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { armEnterCard } from './enter-primary.js?v=76fa702a';
+import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=acd7b975';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
  * deps: { host(), iconUrl(cls), linkMarkup(cls) -> html (the Encyclopedia link), onSkill(id),
- *         playSound(key), card(cls) -> itemInfoCard answer (or a Promise of one), label(cls) }
+ *         playSound(key), card(cls) -> itemInfoCard answer (or a Promise of one), label(cls),
+ *         findVendor(key) -> the vendor finder's answer with its `line` (#894) }
  */
 export function createItemInfoWindow(deps = {}) {
   let root = null;
@@ -58,6 +60,7 @@ export function createItemInfoWindow(deps = {}) {
       e.preventDefault();
       const [kind, id] = String(link.dataset.gi).split(':');
       if (kind === 'item') openItem(id, { push: true });
+      else if (kind === 'vendor') findVendor(link, id);
       else if (kind === 'skill') {
         close();
         deps.onSkill?.(id);
@@ -78,9 +81,32 @@ export function createItemInfoWindow(deps = {}) {
     if (piece?.dataset.trophySound) deps.playSound?.(piece.dataset.trophySound);
   }
 
-  /** A link to an item the game has no card for (a vendor's class) reads as plain words. */
+  /**
+   * A vendor's link (#894, js/vendor-links.js) finds the nearest one; a link to any other item the
+   * game has no card for reads as plain words.
+   */
   function links(html) {
-    return String(html).replace(/<a data-gi="item:([a-z0-9_]+)">([\s\S]*?)<\/a>/g, (whole, cls, words) => (deps.hasItem?.(cls) === false ? words : whole));
+    return String(html).replace(/<a data-gi="item:([a-z0-9_]+)">([\s\S]*?)<\/a>/g, (whole, cls, words) => {
+      const key = vendorLinkKey(cls);
+      if (key) return `<a data-gi="vendor:${key}" class="item-info-vendor" title="${esc(vendorLinkTip(words.replace(/<[^>]+>/g, '')))}">${words}</a>`;
+      return deps.hasItem?.(cls) === false ? words : whole;
+    });
+  }
+
+  /**
+   * #894: a vendor link sets the route to the nearest one (the vendor finder's), and the card says
+   * where under the tip, as Glitch's vendor card did ("The nearest Produce Vendor is in ...",
+   * GetInfoDialog.as setFindNearest 1090-1116). The card stays open.
+   */
+  function findVendor(link, key) {
+    const res = deps.findVendor?.(key);
+    const line = res?.line || '';
+    root.querySelector('[data-item-info-near]')?.remove();
+    if (!line) return;
+    const tip = link.closest?.('li');
+    if (!tip) return;
+    tip.insertAdjacentHTML('afterend', `<li class="item-info-near" data-item-info-near data-near-vendor="${esc(key)}" role="status">${esc(line)}</li>`);
+    root.querySelector('[data-item-info-near]')?.scrollIntoView?.({ block: 'nearest' });
   }
 
   function rowsHtml(card) {

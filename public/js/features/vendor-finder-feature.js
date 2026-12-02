@@ -6,8 +6,9 @@
  * the rows, 'set' for a click, so a street under construction is passed over when an open one has
  * the same vendor (G780).
  *
- * Hooks (game.js passes them to the top bar): query('vendorFinderRows', engine) -> rows with
- * `where` (the street and how far), query('vendorFinderFind', key, engine) -> the route's answer.
+ * Hooks (game.js passes them to the top bar and, #894, to the item card's vendor links,
+ * js/vendor-links.js): query('vendorFinderRows', engine) -> rows with `where` (the street and how
+ * far), query('vendorFinderFind', key, engine) -> the route's answer with the `line` it said.
  * QA canvas data: vendorFinder (`<key>@<street>`, `<key>@here`, `<key>:<error>`).
  */
 import { getStreetEcologyCatalog } from '../street-ecology.js?v=80f4f96c';
@@ -56,13 +57,13 @@ export const vendorFinderFeature = {
     if (kind.streets.some((t) => sameStreet(t, engine.streetTsid))) {
       say(VENDOR_FINDER_TEXT.hereLine(kind), 3200);
       engine.setData?.('vendorFinder', `${key}@here`);
-      return { ok: true, here: true };
+      return { ok: true, here: true, line: VENDOR_FINDER_TEXT.hereLine(kind) };
     }
     const res = engine.query?.('mapRoute', 'set', { to: kind.streets, source: 'player' }, engine);
     if (!res || res.ok === false) {
-      say(res?.error || VENDOR_FINDER_TEXT.none(kind));
+      const line = say(res?.error || VENDOR_FINDER_TEXT.none(kind));
       engine.setData?.('vendorFinder', `${key}:${res?.error || 'none'}`);
-      return res || { ok: false };
+      return { ...(res || { ok: false }), line };
     }
     const to = res.route?.destination || '';
     const street = streetLabel(to);
@@ -70,7 +71,7 @@ export const vendorFinderFeature = {
     say(line);
     engine.pushActivity?.(line);
     engine.setData?.('vendorFinder', `${key}@${to || 'pending'}`);
-    return res;
+    return { ...res, line };
   },
 
   /** Tests: forget the kinds worked out from the catalog. */

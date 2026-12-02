@@ -4573,6 +4573,7 @@
 :root[data-ui="classic"] #game-root .item-info-block.is-warn { background: var(--c-classic-info-warn); color: var(--c-classic-panel); }
 :root[data-ui="classic"] #game-root .item-info-block.is-tip { background: var(--c-classic-info-tip); color: var(--c-classic-text); }
 :root[data-ui="classic"] #game-root .item-info-row { font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root .item-info-near { font: 700 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); color: var(--c-classic-text); }
 :root[data-ui="classic"] #game-root .item-info-pieces li { background: none; border: 0; border-radius: 0; }
 :root[data-ui="classic"] #game-root .item-info-ok {
   min-width: calc(70 * var(--cu));
