@@ -38,6 +38,15 @@
  * planks before stopping." in the activity feed. The server counts The Swarm
  * from every player's figures on the street (cubi_swarm grants it).
  *
+ * Online too (R3, the #896 follow-up): a figure set free poofs in and flies off
+ * for everyone on the street, and a figure's new name is said over its owner to
+ * the street, as Glitch's location saw them (onConversation 855
+ * createItemStackWithPoof, setFree 1041 apiMoveToXY with setAndBroadcastState;
+ * include/animal_naming.js 49 sendBubble with no pc: location.apiSendMsg,
+ * item.js 562-599). The goodbye and SPINACHJUMP stay the owner's, as in Glitch
+ * (sendResponse and announce_sound to the pc). Your game tells the realtime
+ * server (cubimal_free.go: cubi_free, cubi_named), which tells the street.
+ *
  * Tottly's Toys (solo Feats, G143): a race of 5 planks or more gives +2
  * (raceEnd, npc_cubimal_*.js:942). Battles are features/cubimal-battle-feature.js
  * (G40); a figure's battle level rides in its copy's words beside its name, so
@@ -79,6 +88,7 @@ import {
   cubimalFreeQuestion,
   cubimalFreeResponseIndex,
   cubimalInfo,
+  cubimalNameBubble,
   cubimalNameVerb,
   cubimalRaceEndMessage,
   cubimalRaceOutcome,
@@ -150,6 +160,9 @@ let session = null;
 const others = new Map();
 let raceRef = 0;
 let heard = '';
+/** R3: the last free and name heard from another player (canvas QA). */
+let freeHeard = '';
+let nameHeard = '';
 /** How long another player's figure that stopped waits for its owner's planks before it goes. */
 const OTHER_END_WAIT_MS = 8_000;
 
@@ -180,6 +193,8 @@ function publish(engine) {
   engine.setData('cubimalStep', step);
   engine.setData('cubimalRaceOthers', String(others.size));
   engine.setData('cubimalRaceHeard', heard);
+  engine.setData('cubimalFreeHeard', freeHeard);
+  engine.setData('cubimalNameHeard', nameHeard);
   if (engine.inv) {
     const owned = Object.keys(engine.inv).filter((k) => isCubimal(k) && countItem(engine.inv, k) > 0);
     engine.setData('cubimalInPack', owned.map((k) => k.replace('npc_cubimal_', '')).join(','));
@@ -552,6 +567,9 @@ function ensureSession(engine) {
   });
   on('msg:cubi_race_end', (msg, e) => otherEnd(e, msg));
   on('msg:cubi_race_gone', (msg, e) => removeOther(e, String(msg.id || '')));
+  // R3: a figure set free and a figure named, as the street sees them.
+  on('msg:cubi_free', (msg, e) => otherFlight(e, msg));
+  on('msg:cubi_named', (msg, e) => otherNamed(e, msg));
   // isSwarm: 31 figures racing on the street, every player's counted.
   on('msg:cubi_swarm', (msg, e) => {
     for (const id of Array.isArray(msg.grant) ? msg.grant : []) if (id === CUBIMAL_RACE.swarmAchievement) e.grantAchievement?.(id);
@@ -566,6 +584,11 @@ function closeNameModal() {
   nameModal = null;
 }
 
+/** The Name Me! box's OK (exported for the tests, which have no page). */
+export function applyCubimalName(engine, classTsid, value, copy = null) {
+  return applyName(engine, classTsid, value, copy);
+}
+
 function applyName(engine, classTsid, value, copy = null) {
   eng = engine;
   const at = engine.toolState ? copyForVerb(engine.toolState, classTsid, copy) : -1;
@@ -578,6 +601,7 @@ function applyName(engine, classTsid, value, copy = null) {
   if (player) engine.say?.({ sprite: player, label: cubimalInfo(classTsid)?.label || '' }, res.bubble, res.bubbleMs);
   else engine.toast?.(res.bubble, res.bubbleMs);
   engine.achievement?.(res.counter, 1);
+  tellNamed(engine, classTsid, res.name);
   // The pack card and slot tooltip read the name (itemDisplayName).
   engine.refreshPack?.();
   engine.save?.();
@@ -641,9 +665,9 @@ function openNameModal(engine, classTsid, copy = null) {
 
 // —— Set free, with love ——————————————————————————————————————————————————
 
-function startFlight(engine, classTsid, response, { done = null, roll = 0 } = {}) {
+function startFlight(engine, classTsid, response, { done = null, roll = 0, label = null } = {}) {
   const player = engine.player;
-  if (!player) return;
+  if (!player) return null;
   const x = Math.round(player.x + CUBIMAL_FREE.offsetX);
   const y = Math.round(player.y + CUBIMAL_FREE.offsetY);
   poof(engine, x, y);
@@ -651,7 +675,7 @@ function startFlight(engine, classTsid, response, { done = null, roll = 0 } = {}
   flights.push({
     classTsid,
     sprite,
-    target: { sprite, label: labelFor(classTsid) },
+    target: { sprite, label: label ?? labelFor(classTsid) },
     response,
     y0: y,
     at: now(),
@@ -661,6 +685,51 @@ function startFlight(engine, classTsid, response, { done = null, roll = 0 } = {}
     paid: !done,
   });
   publish(engine);
+  return { x, y };
+}
+
+/**
+ * R3: another player's figure set free on this street (cubi_free): it poofs in where their game put
+ * it and flies off on the same clock. Its goodbye and SPINACHJUMP were its owner's (sendResponse and
+ * announce_sound to the pc), so it says nothing here and nobody is paid.
+ */
+function otherFlight(engine, msg) {
+  if (!isCubimal(msg.c) || Number(msg.owner) === myId()) return;
+  const x = Math.round(Number(msg.x));
+  const y = Math.round(Number(msg.y));
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  poof(engine, x, y);
+  const sprite = makeFigure(engine, msg.c, x, y);
+  const kind = cubimalInfo(msg.c)?.label || 'Cubimal';
+  flights.push({ classTsid: msg.c, sprite, target: { sprite, label: String(msg.label || kind) }, response: null, y0: y, at: now(), phase: 'poof', done: null, roll: 0, paid: true, other: true });
+  freeHeard = `${Number(msg.owner) || 0}:${msg.c}:${x},${y}`;
+  publish(engine);
+}
+
+/** R3: another player named a figure (cubi_named): the bubble over them, as the location heard it. */
+function otherNamed(engine, msg) {
+  if (!isCubimal(msg.c) || Number(msg.owner) === myId()) return;
+  const name = String(msg.label || '').slice(0, CUBIMAL_NAMING.maxLength);
+  if (!name) return;
+  const bubble = cubimalNameBubble(name);
+  nameHeard = `${Number(msg.owner) || 0}:${bubble}`;
+  const root = engine.query?.('remoteAvatar', Number(msg.owner));
+  if (root) engine.say?.({ sprite: root, label: String(msg.name || '') }, bubble, 5_000);
+  publish(engine);
+}
+
+/** R3: onConversation's poof and setFree's flight, for the street. */
+function tellFreed(engine, classTsid, name, at) {
+  if (!at || !isMp(engine)) return;
+  const client = ensureSession(engine)?.client;
+  if (client?.state === 'online') client.send('cubi_free', { c: classTsid, name: name || '', x: at.x, y: at.y });
+}
+
+/** R3: animal_naming.js's bubble, for the street. */
+function tellNamed(engine, classTsid, name) {
+  if (!name || !isMp(engine)) return;
+  const client = ensureSession(engine)?.client;
+  if (client?.state === 'online') client.send('cubi_named', { c: classTsid, name });
 }
 
 function tickFlights(engine) {
@@ -678,7 +747,7 @@ function tickFlights(engine) {
     if (f.phase === 'farewell' && age >= CUBIMAL_FREE.flyAtMs && engine.param('cubimalflighthold') !== '1') {
       f.phase = 'rising';
       f.sprite?.gotoAndPlay?.(0);
-      engine.playSound?.(CUBIMAL_FREE.sound, { volume: 0.7 });
+      if (!f.other) engine.playSound?.(CUBIMAL_FREE.sound, { volume: 0.7 });
       payFlight(engine, f);
       publish(engine);
     }
@@ -720,6 +789,7 @@ function confirmFree(engine, classTsid, done, copy = null) {
       // beside the player, says goodbye at 300 ms, and setFree pays at 2.5 s.
       // The figure picked is the one set free, its name with it (onTrade deletes user_name).
       const at = engine.toolState ? copyForVerb(engine.toolState, classTsid, copy) : -1;
+      const name = at >= 0 ? nameOf(classTsid, at) : '';
       if (at >= 0 && countItem(engine.inv, classTsid) > 0) {
         engine.query?.('packTakeUnit', classTsid, at, 1, engine);
         takeToolCopy(engine.toolState, classTsid, { copy: at });
@@ -730,7 +800,9 @@ function confirmFree(engine, classTsid, done, copy = null) {
       }
       const roll = freeRoll(engine);
       engine.refreshPack?.();
-      startFlight(engine, classTsid, CUBIMAL_FREE_RESPONSES[cubimalFreeResponseIndex(roll)], { done, roll });
+      const label = name || cubimalInfo(classTsid)?.label || 'Cubimal';
+      const spot = startFlight(engine, classTsid, CUBIMAL_FREE_RESPONSES[cubimalFreeResponseIndex(roll)], { done, roll, label });
+      tellFreed(engine, classTsid, name, spot);
       engine.save?.();
     },
   });

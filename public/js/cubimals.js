@@ -448,6 +448,11 @@ export function cubimalNameVerb(names, classTsid) {
 }
 
 /** onInputBoxResponse 43-49: an empty or unchanged name does nothing. */
+/** include/animal_naming.js 49: the bubble a newly named figure says (to the whole location, R3). */
+export function cubimalNameBubble(name) {
+  return `And they shall call me "${name}"`;
+}
+
 export function nameCubimal(names, classTsid, value) {
   if (!isCubimal(classTsid)) return { ok: false, reason: 'not_cubimal' };
   const name = filterText(sanitizeCubimalName(value)); // the remake's own word filter (js/word-filter.js)
@@ -458,7 +463,7 @@ export function nameCubimal(names, classTsid, value) {
     ok: true,
     name,
     previous,
-    bubble: `And they shall call me "${name}"`,
+    bubble: cubimalNameBubble(name),
     bubbleMs: 5_000,
     counter: `animals_named:${classTsid}`,
   };
