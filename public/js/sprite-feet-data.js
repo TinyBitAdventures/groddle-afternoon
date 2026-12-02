@@ -2484,6 +2484,8 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/rooks/rook-head-stunnedHit.webp": [108,127,57.5,115],
   "assets/sprites/rooks/rook-head-taunt.webp": [108,127,57.5,116],
   "assets/sprites/rooks/rook-hover.webp": [496,300,248,246],
+  "assets/sprites/rooks/rook-scratch-fx.webp": [1707,416,853.5,412],
+  "assets/sprites/rooks/rook-scratch-rook-2.webp": [1626,521,813,520],
   "assets/sprites/rooks/rook-side.webp": [296,290,142.5,257],
   "assets/sprites/rooks/rooked-halo.webp": [124,46,63,42],
   "assets/sprites/rube/rube_fade_out.webp": [108,154,50,153],

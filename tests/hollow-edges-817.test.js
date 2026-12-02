@@ -12,7 +12,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=76a58a4f';
-import * as mod from '../public/js/quest-rooms/esquibeth.js?v=b49e5d1a';
+import * as mod from '../public/js/quest-rooms/esquibeth.js?v=662c88f1';
 import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=39abefe9';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=af87f39f';
 import { FakeEl, fakePixi } from './fake-scene.js';

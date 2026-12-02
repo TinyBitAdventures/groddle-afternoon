@@ -72,7 +72,7 @@ describe('Light Beam in Shim Shiri (puzzles-feature)', () => {
     globalThis.PIXI = { Sprite, Container: Display, Graphics: Display, Texture, ImageSource, Rectangle: class {} };
     globalThis.Image = class { set src(v) { this._s = v; } decode() { return Promise.resolve(); } };
     globalThis.fetch = async () => ({ json: async () => raw });
-    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=502d3000'));
+    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=f7867167'));
     ({ locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=65f2806b'));
   });
 
