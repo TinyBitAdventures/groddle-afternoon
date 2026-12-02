@@ -39,7 +39,7 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b5fa1ec7';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=6fbfc930';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -131,8 +131,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=a440212c';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=4e8d39b7';
 import { textureFromUrl } from '../textures.js?v=876c267d';
-import { butlerApi } from './butler-feature.js?v=290726de';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=59cc0b05';
+import { butlerApi } from './butler-feature.js?v=b903b594';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=5828ae09';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';

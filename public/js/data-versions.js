@@ -9148,6 +9148,8 @@
       "assets/sprites/furniture/furniture_house_radio.webp": "53d01b46",
       "assets/sprites/furniture/furniture_house_radio@1.5x.webp": "4d0cc1af",
       "assets/sprites/furniture/furniture_house_radio@3x.webp": "8768106a",
+      "assets/sprites/furniture/furniture_snap_frame.webp": "1a121791",
+      "assets/sprites/furniture/furniture_snap_frame@3x.webp": "03d5259d",
       "assets/sprites/furniture/upgrades/furniture_door/270@3x.webp": "6db701a6",
       "assets/sprites/furniture/upgrades/furniture_door/270_down@3x.webp": "6db701a6",
       "assets/sprites/furniture/upgrades/furniture_door/270_up@3x.webp": "6db701a6",

@@ -53,15 +53,16 @@ import {
   FURNITURE_STARTER_KIT,
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
-} from './homes-catalog.js?v=9b699005';
+} from './homes-catalog.js?v=ecb4b58a';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=7e91f0f5';
-import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=9b3b3156';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=1b2d631e';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=81bb30a7';
 import { stackMaxOf } from './pack-slots.js?v=db784d43';
 import { canBeTraded } from './tradeable.js?v=d0a29cb4';
-import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=baeb41a2';
+import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e90d262a';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=62b36528';
+import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=c8beaef2';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -490,6 +491,11 @@ function normalizePlaced(row) {
   if (isCabinetClass(classTsid) && Array.isArray(row?.contents) && row.contents.some(Boolean)) {
     out.contents = normalizeContents(classTsid, row.contents, (c) => stackMaxOf(c));
     if (!out.contents.some(Boolean)) delete out.contents;
+  }
+  // #897: the Snap a Snap Frame shows (its id at the site; js/snap-frame.js), kept with the house.
+  if (classTsid === SNAP_FRAME_CLASS) {
+    const snap = cleanSnapId(row?.snap);
+    if (snap) out.snap = snap;
   }
   // G683: a 2011 trophy case's trophies on show (js/old-house-storage.js).
   if (isTrophyCaseClass(classTsid) && Array.isArray(row?.trophies)) {

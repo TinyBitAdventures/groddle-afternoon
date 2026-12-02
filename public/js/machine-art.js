@@ -37,7 +37,7 @@
  */
 
 import { MACHINE_ART_LOOPERS, MACHINE_ART_SHEETS, MACHINE_APART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
-import { SPLIT_SPRITES } from './sprite-hires.js?v=65c67f3e';
+import { SPLIT_SPRITES } from './sprite-hires.js?v=f1632931';
 
 export { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS };
 

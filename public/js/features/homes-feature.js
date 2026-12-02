@@ -121,7 +121,7 @@ import {
   CULTIVATION_CLASSES,
   FURNITURE_CATALOG,
   FURNITURE_STORE,
-} from '../homes-catalog.js?v=9b699005';
+} from '../homes-catalog.js?v=ecb4b58a';
 import {
   INTERIOR,
   PLAT_UNDER_ALLOWANCE,
@@ -166,9 +166,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=7f966b84';
+} from '../home-decor.js?v=e92f91e1';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=b679063b';
-import { grantFurnishings } from '../old-house-storage.js?v=9b3b3156';
+import { grantFurnishings } from '../old-house-storage.js?v=81bb30a7';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f7725d29';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=34050caf';
@@ -190,7 +190,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=3205fe83';
+} from '../ui/home-builder.js?v=2592f87f';
 import { RECIPE_CATALOG } from '../making.js?v=d608a92f';
 import { plotGivenBack } from '../garden.js?v=bf7f6f5b';
 import {
@@ -239,23 +239,24 @@ import {
   setRadioState,
   removeCultivation,
   towerItem,
-} from '../home-cultivation.js?v=efb9e772';
+} from '../home-cultivation.js?v=21d15c87';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
+import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, coverScale, framedSnapId, framedSnapPicture } from '../snap-frame.js?v=c8beaef2';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioPlaced, normalizeHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=cfb4b8a6';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b5fa1ec7';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=6fbfc930';
 import { fadeInNewNear } from '../poof-fade.js?v=50f012ac';
-import { projectApi } from './street-jobs-feature.js?v=fecbfeaa';
+import { projectApi } from './street-jobs-feature.js?v=66426317';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=6d5e5d1e';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=8967944c';
+import { renderHomeLocation } from '../home-shot-render.js?v=63f0b83c';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=5123db5c';
-import { patchesFeature, plotStill } from './patches-feature.js?v=b5bf5786';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=9fbabb5f';
+import { patchesFeature, plotStill } from './patches-feature.js?v=f87d5ee3';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=77161ad7';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -303,7 +304,7 @@ import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=7e91f0f5';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=1b2d631e';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -335,7 +336,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=acc55c79';
+} from '../home-floors.js?v=d9e702db';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=73835e56';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -344,7 +345,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=cd64925d';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=35fc0ff0';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=de316fae';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=019d77af';
@@ -634,7 +635,8 @@ export function furnitureStoreProfile() {
     badge: 'F',
     color: 0xa0703c,
     desc: 'Chairs, beds, sofas and doors for a house that is starting to feel like a home.',
-    offers: FURNITURE_STORE.offers
+    // #897: and the Snap Frame (ours: the source sold it nowhere; js/snap-frame.js SNAP_FRAME_OFFER).
+    offers: [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER]
       .filter((offer) => ITEM_CATALOG[offer.classTsid] || FURNITURE_CATALOG[offer.classTsid])
       .map((offer) => ({
         classTsid: offer.classTsid,
@@ -3594,10 +3596,50 @@ function furnitureView(PIXI, item) {
     // G1287 (#669): no count on the box. Glitch drew only the item (bag_furniture_sdb.js getExtraConfig
     // 909-930) and named the count in the hover (Itemstack.as getTooltip 509-521): the subtitle here.
   }
+  // #897: a Snap Frame's picture over its matte (js/snap-frame.js), when its Snap is still public.
+  if (item.classTsid === SNAP_FRAME_CLASS) addFramedSnap(PIXI, box, item);
   box.x = item.x;
   box.y = item.y;
   box.furnitureId = item.id;
   return box;
+}
+
+/**
+ * #897: a Snap Frame's picture (HandleSpecialConfigsCmd.as do_TYPE_SNAP_FRAME 213-260): the 144 x 70
+ * picture centred 50 px over the frame's point, never flipped with the frame, with the client's 1 px
+ * inner shadow along its top (black1px90DegreesInner_DropShadowA, alpha .6). The site gives it only
+ * while the Snap is public (framedSnapPicture: `frameOwner` names a visited house's owner, none your
+ * own); otherwise the frame keeps its empty matte. The picture fills the box keeping its shape.
+ */
+function addFramedSnap(PIXI, box, item) {
+  const id = framedSnapId(item);
+  if (!id) return;
+  const F = SNAP_FRAME;
+  const holder = new PIXI.Container();
+  holder.label = 'snap-frame-picture';
+  holder.y = F.pictureDy;
+  holder.eventMode = 'none';
+  box.addChild(holder);
+  box.snapPicture = holder;
+  framedSnapPicture(item.frameOwner || 0, id).then((pic) => {
+    if (!pic || holder.destroyed) return;
+    const spr = new PIXI.Sprite(textureFromUrl(pic.picture));
+    spr.anchor.set(0.5);
+    const fit = () => {
+      if (spr.destroyed) return;
+      spr.scale.set(coverScale(spr.texture.width, spr.texture.height));
+    };
+    if (isLoaded(spr.texture)) fit();
+    else {
+      spr.scale.set(0);
+      onLoaded(spr.texture, fit);
+    }
+    const mask = new PIXI.Graphics().rect(-F.snapW / 2, -F.snapH / 2, F.snapW, F.snapH).fill(0xffffff);
+    const shade = new PIXI.Graphics().rect(-F.snapW / 2, -F.snapH / 2, F.snapW, F.shadowPx).fill({ color: 0x000000, alpha: F.shadowAlpha });
+    spr.mask = mask;
+    holder.addChild(spr, mask, shade);
+    holder.snapId = pic.id;
+  });
 }
 
 /**
@@ -9139,7 +9181,7 @@ export function visitorHomeState(view = {}) {
   const slice = view?.homes && typeof view.homes === 'object' ? view.homes : {};
   const style = ['meadow', 'firebog', 'uralia'].includes(view?.home?.style) ? view.home.style : 'meadow';
   const tower = normalizeTowerState(slice.tower || {});
-  return {
+  const v = {
     // G796: the owner's house as their save holds it (systems.home.house, sent with the home);
     // a site or save from before it gives none and the house is the original their style moved to.
     house: normalizeHouse(view?.home?.house, style),
@@ -9161,6 +9203,24 @@ export function visitorHomeState(view = {}) {
     streetStyle: STREET_STYLE_BY_KEY[slice.streetStyle]?.built ? slice.streetStyle : null,
     yardStyle: YARD_STYLE_BY_KEY[slice.yardStyle]?.built ? slice.yardStyle : null,
   };
+  // #897: a Snap Frame here shows its owner's Snap (the site checks it is theirs and still public).
+  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, ...v.towerDecor], view?.owner?.id);
+  return v;
+}
+
+/** #897: name the house's owner on each Snap Frame row of `rooms` (a visit's copies, never a save). */
+export function stampFrameOwner(rooms, owner) {
+  const id = Math.floor(Number(owner) || 0);
+  if (id <= 0) return 0;
+  let n = 0;
+  for (const room of rooms) {
+    for (const row of Array.isArray(room?.placed) ? room.placed : []) {
+      if (row?.classTsid !== SNAP_FRAME_CLASS) continue;
+      row.frameOwner = id;
+      n += 1;
+    }
+  }
+  return n;
 }
 
 /**

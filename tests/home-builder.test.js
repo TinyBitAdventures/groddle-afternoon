@@ -28,7 +28,7 @@ import {
   placeCostText,
   touchTileMove,
   trayFilters,
-} from '../public/js/ui/home-builder.js?v=3205fe83';
+} from '../public/js/ui/home-builder.js?v=2592f87f';
 import {
   INTERIOR,
   createHomeDecorState,
@@ -38,8 +38,8 @@ import {
   placeFurniture,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=7f966b84';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
+} from '../public/js/home-decor.js?v=e92f91e1';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=ecb4b58a';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

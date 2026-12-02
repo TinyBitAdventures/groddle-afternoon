@@ -82805,5 +82805,23 @@
    0.9796,
    0.9776
   ]
+ },
+ "assets/sprites/furniture/furniture_snap_frame.webp": {
+  "animal": "furniture_snap_frame",
+  "source": "tools/snap-frame",
+  "swf": "furniture/furniture_base/furniture_snap_frame/furniture_snap_frame.swf",
+  "status": "ok",
+  "hires": "assets/sprites/furniture/furniture_snap_frame@3x.webp",
+  "cells": 1,
+  "fw": 174,
+  "fh": 100,
+  "scoreKind": "the SWF shapes drawn at 3x vs at 1x (3:1 box downscale)",
+  "score": 0.9999,
+  "minFrame": 0.9999,
+  "drift": [],
+  "firstDraw": true,
+  "frameScores": [
+   0.9999
+  ]
  }
 }

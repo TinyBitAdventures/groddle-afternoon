@@ -20,9 +20,9 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { TRANT_META, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { TRANT_STAGES, trantFruitShown, trantLook, trantLookFiles, trantStage } from '../public/js/trant-looks.js?v=82cb6e8e';
+import { TRANT_STAGES, trantFruitShown, trantLook, trantLookFiles, trantStage } from '../public/js/trant-looks.js?v=8769ce3b';
 import { TRANT_FRUIT_PIECES } from '../public/js/trant-fruit-pieces.js?v=b1fbc950';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=65c67f3e';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=f1632931';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

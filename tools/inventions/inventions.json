@@ -9133,6 +9133,54 @@
    "ruling": "Austin 2026-12-02 (#894, idea I330): approved, the count editable past what you have, Make disabled while too high",
    "noCompare": "A count field on the Make window; there is no picture to show beside Glitch's.",
    "rows": []
+  },
+  {
+   "id": "snap-frame",
+   "title": "The Snap Frame finished: Choose a Snap on a placed frame (its owner only) lists your Snaps, public ones to pick and private ones greyed with \"Make it public to frame it\"; the frame keeps the Snap's id in the house save and shows it, to visitors too, only while it stays public (made private or deleted later, the frame is empty); solo frames stay empty; the picture fills the 144 x 70 keeping its shape",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-frame.js"
+    },
+    {
+     "file": "public/js/features/snap-frame-feature.js"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "addFramedSnap"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "normalizePlaced"
+    }
+   ],
+   "why": "Glitch never finished the piece: items/furniture_snap_frame.js getExtraConfig 382-407 always showed one fixed test photo (if (true) with a c6.glitch.bz address) and no verb chose a snap; the client could draw it (HandleSpecialConfigsCmd.as 213-260, 144 x 70, stretched). The site's snaps/framed route (groddle-afternoon-site src/Snaps.php framable) gives a frame's picture only while the Snap is public.",
+   "ruling": "Austin 2026-12-02 (#897, idea I331): build a Snap Frame that shows one of your Snaps at home, public Snaps only; a private snap can't be framed",
+   "rows": [
+    "G332"
+   ]
+  },
+  {
+   "id": "snap-frame-store",
+   "title": "The Furniture Store sells the Snap Frame for 350 currants (store 23 itself stays the source's four pieces)",
+   "kind": "data",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/snap-frame.js",
+     "symbol": "SNAP_FRAME_OFFER"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "furnitureStoreProfile"
+    }
+   ],
+   "why": "No store sold it and its base_cost is 0 (items/furniture_snap_frame.js, catalog_stores.js store 23). The price is the Wall Decoration's base_cost (items/furniture_walldeco.js 350), the nearest wall frame the source priced.",
+   "ruling": "A call for Austin: the price and the place it is sold (lane snap1202)",
+   "rows": [
+    "G332"
+   ]
   }
  ]
 }

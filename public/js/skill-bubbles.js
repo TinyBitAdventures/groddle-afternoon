@@ -38,7 +38,7 @@
 import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=b2a88469';
 import { loadTexture, textureFromUrl } from './textures.js?v=876c267d';
 import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
-import { playItemOverlay } from './item-overlay.js?v=1d3ffb41';
+import { playItemOverlay } from './item-overlay.js?v=204d52a1';
 import { jobWorkToolSheet } from './job-work-fx.js?v=3f13f155';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
 import { ROCK_CATALOG } from './mining.js?v=0fcefbd9';

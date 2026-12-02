@@ -45,13 +45,13 @@ import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
 import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=653a04ee';
 import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=77161ad7';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=72598839';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=39f9e508';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=a705caa8';
 import { STICK_ANIMAL } from './yard-wander.js?v=cd64925d';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=75228082';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=efb9e772';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=21d15c87';
 import { forceMetabolic } from './metabolics.js?v=48f784bf';
-import { HOME_LIMITS } from './homes-catalog.js?v=9b699005';
+import { HOME_LIMITS } from './homes-catalog.js?v=ecb4b58a';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';
 /** js/features/homes-feature.js HOME_STREET_TSID: where an owner's save keeps the home street. */

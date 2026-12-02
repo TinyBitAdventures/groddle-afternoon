@@ -80,7 +80,7 @@ describe('js/sprite-hires.js: the copy by drawn size', () => {
   let hires;
   let renderer;
   before(async () => {
-    hires = await import('../public/js/sprite-hires.js?v=65c67f3e');
+    hires = await import('../public/js/sprite-hires.js?v=f1632931');
     hires.installHiresSprites({ addUrlRoute() {} }, { dpr: 2, viewWidth: 1352 });
     // A 1352 px window at DPR 2: 2.7 device px per stage px (render-density.js).
     renderer = { uid: 7, resolution: 2.7, texture: { _initSource: (s) => { s._gpuData[7] = {}; return {}; }, initSource(s) { if (!s._gpuData[7]) this._initSource(s); } }, renderPipes: { sprite: { _updateBatchableSprite() {}, _initGPUSprite: () => ({}) } } };

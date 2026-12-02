@@ -44,7 +44,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadItem } from '../../build-recipes.mjs';
-import { FURNITURE_CATALOG } from '../../public/js/homes-catalog.js?v=9b699005';
+import { FURNITURE_CATALOG } from '../../public/js/homes-catalog.js?v=ecb4b58a';
 import { encodeLosslessWebp } from '../webp-lossless.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');

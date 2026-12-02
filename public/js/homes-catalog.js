@@ -1184,6 +1184,27 @@ export const FURNITURE_CATALOG = Object.freeze({
     },
     "storeCost": 2500,
     "source": "items/furniture_door.js"
+  },
+  "furniture_snap_frame": {
+    "classTsid": "furniture_snap_frame",
+    "label": "Snap Frame",
+    "desc": "",
+    "baseCost": 0,
+    "placementSet": [
+      "wall"
+    ],
+    "slot": "wall",
+    "tabletop": false,
+    "canFlip": true,
+    "art": {
+      "path": "assets/sprites/furniture/furniture_snap_frame.webp",
+      "w": 174,
+      "h": 100
+    },
+    "upgrades": 0,
+    "recipe": null,
+    "storeCost": null,
+    "source": "items/furniture_snap_frame.js"
   }
 });
 

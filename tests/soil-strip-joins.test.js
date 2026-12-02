@@ -15,11 +15,11 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { readImage } from '../tools/builder/art-image.mjs';
-import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=9b699005';
-import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=efb9e772';
+import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=ecb4b58a';
+import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=21d15c87';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import { SOIL_JOIN, soilTiles } from '../public/js/landscape-reach.js?v=994ebcfc';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=034598e4';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=5ad90717';
 import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=08f4a5cd';
 import { FakeEl, fakePixi } from './fake-scene.js';
 

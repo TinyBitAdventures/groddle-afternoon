@@ -37,6 +37,7 @@ import { encodeLosslessWebp } from './tools/webp-lossless.mjs';
 import { basePlats, itemLines, surfaceTop } from './tools/furniture-upgrades/build.mjs';
 import { stageFoot } from './tools/swf-stage.mjs';
 import { finishShown } from './tools/home-wallpaper/configs.mjs';
+import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W } from './tools/snap-frame/build.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const AUDIT = join(process.env.HOME || '', 'Documents/glitch-audit');
@@ -103,8 +104,15 @@ const FURNITURE_CLASSES = [
   'furniture_largewalldeco', 'furniture_ceilingdeco', 'furniture_roomdeco', 'furniture_tabledeco',
   'furniture_smalltabledeco', 'furniture_largetabledeco', 'furniture_smallbackfloordeco',
   'furniture_largebackfloordeco', 'furniture_smallfrontfloordeco', 'furniture_largefrontfloordeco',
-  'furniture_door',
+  'furniture_door', 'furniture_snap_frame',
 ];
+
+/**
+ * Classes whose world art no OGA frame holds, drawn from their own SWF by a tool of their own: { w, h }
+ * of the frame it draws (their pack icon is their OGA iconic, kept as it is). #897: the Snap Frame
+ * (tools/snap-frame/build.mjs, the SWF's two shapes at the 144 x 70 picture size).
+ */
+const BUILT_ART = { furniture_snap_frame: { w: SNAP_FRAME_ART_W, h: SNAP_FRAME_ART_H } };
 
 /**
  * Remake layout facts for the un-upgraded frame. `surface` marks a piece things
@@ -257,13 +265,13 @@ function buildFurniture() {
   const missing = [];
   for (const classTsid of FURNITURE_CLASSES) {
     const row = loadItem(classTsid, GSJS);
-    const art = ogaFrame(classTsid);
+    const art = BUILT_ART[classTsid] || ogaFrame(classTsid);
     if (!row || !art) {
       missing.push(classTsid);
       continue;
     }
     const placementSet = String(row.classProps.placement_set || '').split(',').map((s) => s.trim()).filter(Boolean);
-    const { w, h } = artSize(classTsid, art);
+    const { w, h } = BUILT_ART[classTsid] || artSize(classTsid, art);
     const rest = baseSurface(classTsid, w, h, slotFor(placementSet));
     const offer = store.offers.find((o) => o.classTsid === classTsid);
     catalog[classTsid] = {
@@ -454,6 +462,8 @@ function copyArt(furniture) {
   };
   let thumbs = 0;
   for (const classTsid of Object.keys(furniture)) {
+    // Its own tool draws its frame; its icon is its OGA iconic.
+    if (BUILT_ART[classTsid]) continue;
     const sheet = SHEET_ART[classTsid];
     let src = ogaFrame(classTsid);
     const world = join(furnDir, `${classTsid}.webp`);

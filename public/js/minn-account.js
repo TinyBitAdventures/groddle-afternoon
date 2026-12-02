@@ -523,5 +523,13 @@ export function createMinnAccount(opts = {}) {
       const q = exclude ? `?exclude=${encodeURIComponent(String(exclude))}` : '';
       return buddyCall('Finding a snap', `snaps/random${q}`);
     },
+
+    /**
+     * #897: a Snap Frame's picture: the owner's (0: yours) Snap `id` while it is public
+     * (src/Snaps.php framed): { snap: { id, url, small, caption } | null }.
+     */
+    async framedSnap(owner, id) {
+      return buddyCall('Loading a framed snap', `snaps/framed/${Math.max(0, Math.floor(Number(owner) || 0))}/${Math.floor(Number(id) || 0)}`);
+    },
   });
 }

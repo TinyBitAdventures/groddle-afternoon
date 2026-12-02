@@ -16,8 +16,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=9b699005';
-import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=efb9e772';
+import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=ecb4b58a';
+import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=21d15c87';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import {
   FIELD_DEPTH,
@@ -26,7 +26,7 @@ import {
   nearFeetY,
   streetNearSkip,
   towerDoorway,
-} from '../public/js/features/homes-feature.js?v=034598e4';
+} from '../public/js/features/homes-feature.js?v=5ad90717';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', 'js', rel), 'utf8');
 const FIREBOG = ['firebog_1_high', 'firebog_1b_high', 'firebog_3_high', 'firebog_4_high', 'firebog_2_high', 'firebog_4a_high'];

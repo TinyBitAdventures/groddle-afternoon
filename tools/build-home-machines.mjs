@@ -43,12 +43,12 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'home-machines.json');
 
 export async function homeMachinesJson() {
-  const hm = await import('../public/js/home-machines.js?v=35fc0ff0');
+  const hm = await import('../public/js/home-machines.js?v=de316fae');
   const { MACHINE_SKILLS } = await import('../public/js/machine-rooms.js?v=1a46f38c');
   const { FRESH_FUEL, MACHINE_IDS, MACHINE_ASSEMBLIES, MACHINE_STAND } = await import('../public/js/machines.js?v=0f3863b7');
-  const decor = await import('../public/js/home-decor.js?v=7f966b84');
-  const { HOME_LIMITS } = await import('../public/js/homes-catalog.js?v=9b699005');
-  const { houseCostTable } = await import('../public/js/home-costs.js?v=baeb41a2');
+  const decor = await import('../public/js/home-decor.js?v=e92f91e1');
+  const { HOME_LIMITS } = await import('../public/js/homes-catalog.js?v=ecb4b58a');
+  const { houseCostTable } = await import('../public/js/home-costs.js?v=e90d262a');
   const tower = decor.interiorBounds({ layout: 'tower' });
   const machineRooms = Object.fromEntries(Object.values(hm.MACHINE_ROOM_PLACES).map((place) => [hm.roomName(place), { l: hm.MACHINE_ROOM_BOUNDS.l, r: hm.MACHINE_ROOM_BOUNDS.r, fixed: hm.roomFixedXs(place) }]));
   const rooms = { segmentW: decor.SEGMENT_W, minSegments: HOME_LIMITS.MIN_WALL_SEGMENTS, startSegments: HOME_LIMITS.START_WALL_SEGMENTS, maxSegments: HOME_LIMITS.MAX_WALL_SEGMENTS, endCap: decor.INTERIOR.endCapW, towerLeft: tower.left, towerRight: tower.right, yardStart: HOME_LIMITS.START_BACKYARD_SEGMENTS, yardMax: HOME_LIMITS.MAX_BACKYARD_SEGMENTS, yardWayIn: hm.YARD_WAY_IN };

@@ -38,8 +38,8 @@ import {
   snapPlacement,
   standSetAt,
   standingSets,
-} from '../public/js/home-decor.js?v=7f966b84';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
+} from '../public/js/home-decor.js?v=e92f91e1';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=ecb4b58a';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9dd8e06';
 
 const root = join(import.meta.dirname, '..');

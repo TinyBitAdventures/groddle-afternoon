@@ -571,6 +571,7 @@
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
+    "ours: // #897: and the Snap Frame (ours: the source sold it nowhere; js/snap-frame.js": "snap-frame-store",
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
@@ -1632,6 +1633,12 @@
     "reimagined: * bouncing once at half height. Reimagined around the apiHitTheBall": "ball-hit-arc",
     "reimagined: // source; the meanings given them below are reimagined": "ball-hit-arc",
     "remake-own: * remake's own. #737: under the street's `gravity` (px/s^2) the": "ball-hit-arc"
+  },
+  "public/js/snap-frame.js": {
+    "invented: * Ours (inventions: snap-frame,": "snap-frame",
+    "no-source: picture: Promise of { id, picture } or null (no source, a private or deleted Snap,": "not-an-invention",
+    "ours: * Ours (inventions: snap-frame,": "snap-frame",
+    "ours: * Ours: the Furniture Store's price for it (a call for": "snap-frame-store"
   },
   "public/js/snaps.js": {
     "glitch-had-none: * as Glitch had no solo": "camera-solo-download",

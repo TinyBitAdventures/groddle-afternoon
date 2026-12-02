@@ -88,7 +88,7 @@ import {
   stillWaitsToStart,
 } from '../machines.js?v=0f3863b7';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
-import { createSheetLoader } from '../sprite-sheets.js?v=b5fa1ec7';
+import { createSheetLoader } from '../sprite-sheets.js?v=6fbfc930';
 import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=58764dc1';
 import {
   BUREAUCRACY_ITEMS,

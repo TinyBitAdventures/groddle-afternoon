@@ -57,7 +57,7 @@
  */
 
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=ad7dab31';
+import { createMinnAccount } from '../minn-account.js?v=50b2ea63';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import {
   CHANNELS,

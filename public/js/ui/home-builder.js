@@ -60,7 +60,8 @@ const ALL_PANES = Object.freeze([...FURNITURE_PANES, ...OURS_PANES]);
 /** The remake's classes the source list does not name, by family (see FURNITURE_PANES). */
 const FAMILY = Object.freeze([
   [/^furniture_\w*window$/, 'windows'],
-  [/^furniture_\w*(deco|decor|painting)$/, 'decorations'],
+  // #897: the Snap Frame hangs on the wall as a picture does.
+  [/^furniture_\w*(deco|decor|painting|snap_frame)$/, 'decorations'],
   [/^furniture_\w*lamp$/, 'lights'],
   [/^furniture_\w*cabinet$/, 'storage'],
 ]);
