@@ -71,7 +71,7 @@ import {
 } from '../snaps.js?v=1b4695d7';
 import { VINTAGE_TEXT, applyFilter, filterComponents, filtersFor } from '../snap-filters.js?v=32315cf1';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=8198618a';
-import { renderHomeLocation } from '../home-shot-render.js?v=6843f221';
+import { renderHomeLocation } from '../home-shot-render.js?v=8b5aa099';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

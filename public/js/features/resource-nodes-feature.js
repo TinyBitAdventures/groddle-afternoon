@@ -67,7 +67,7 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=3be7988a';
 import { setToolRemaining, toolCopies } from '../tools.js?v=de68495a';
 import { isItemFloor, platformYAt } from '../street-model.js?v=a9a05f9d';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=f1632931';
-import { rollResourceNodeDrop } from './drops-feature.js?v=9862f816';
+import { rollResourceNodeDrop } from './drops-feature.js?v=f7e48966';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -104,7 +104,7 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=22cd0223';
+} from '../resource-nodes.js?v=224429ae';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=ba94133e';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=b2a88469';
@@ -113,8 +113,8 @@ import { playItemOverlay } from '../item-overlay.js?v=204d52a1';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=a3147943';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { salmonSwimAt } from '../street-creatures.js?v=cc4abd28';
-import { GAME_EPOCH_MS } from '../game-day.js?v=6ddf2464';
+import { salmonSwimAt } from '../street-creatures.js?v=17674e90';
+import { GAME_EPOCH_MS } from '../game-day.js?v=2a244305';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=73835e56';
 

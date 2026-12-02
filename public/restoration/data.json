@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4848,
+  "commits": 4850,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The save cloud no longer flashes \"Not saved yet\" while the game sets itself up"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2918,11 +2923,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "Buff chips no longer cover the close button of a phone's full sheets"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A thing's hover label draws over the house buttons and the HUD"
    }
   ]
  },

@@ -24,10 +24,10 @@ import {
   woodTreeSide,
 } from '../public/js/pack-tree-verbs.js?v=bfcb87be';
 import { packTreeVerbsFeature, runPackTreeVerb } from '../public/js/features/pack-tree-verbs-feature.js?v=28455215';
-import { getVerbsFor } from '../public/content.js?v=9b1427da';
-import { plotVerbs } from '../public/js/patches.js?v=52eec49c';
+import { getVerbsFor } from '../public/content.js?v=adf00e1a';
+import { plotVerbs } from '../public/js/patches.js?v=4b97a921';
 import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=de68495a';
-import { FEATURES } from '../public/js/features/index.js?v=939ed7e6';
+import { FEATURES } from '../public/js/features/index.js?v=4948f0be';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

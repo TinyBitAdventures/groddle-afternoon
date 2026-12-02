@@ -34,7 +34,7 @@ import {
   imgRewards,
   rewardsCap,
 } from '../public/js/magic-rock-home.js?v=11f070be';
-import { getGameDayKey } from '../public/js/game-day.js?v=6ddf2464';
+import { getGameDayKey } from '../public/js/game-day.js?v=2a244305';
 
 const spike = join(import.meta.dirname, '..');
 const GS = join(spike, '../glitch-GameServerJS');
@@ -156,11 +156,11 @@ describe('source wording', { skip: !existsSync(ROCK_JS) }, () => {
  * shiftCKeyHandler 816-828; HouseManager.as startCultivation 102-118).
  */
 describe('the home street rock (G231)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=fe827c8d');
-  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=47d9645a');
-  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=6477d516');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=664b3cf4');
+  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=ec5f0399');
+  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=1264f9ec');
   const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=5f5d7f1c');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=6076fd5c');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=c7121689');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };
@@ -285,7 +285,7 @@ describe('the home street rock (G231)', async () => {
  * (NCMsgHandler.as 3093-3096). Solo: no visitors, so only the stipend.
  */
 describe('the rock’s daily iMG and the house sign (G232)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=fe827c8d');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=664b3cf4');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const quiet = { active: {}, completed: [], offers: {} };

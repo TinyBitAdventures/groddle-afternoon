@@ -25,7 +25,7 @@
  */
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=bf7f6f5b';
-import { normalizeParcelBox, stackCopy } from './butler.js?v=7a5b530c';
+import { normalizeParcelBox, stackCopy } from './butler.js?v=ec0ee065';
 import { normalizeVisitGnomes } from './garden-gnome.js?v=c7c726c3';
 import { normalizeVisitIcons } from './giant-icons.js?v=216cc373';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=b13cbb55';

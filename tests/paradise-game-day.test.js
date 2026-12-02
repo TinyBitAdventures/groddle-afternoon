@@ -12,8 +12,8 @@ import {
   createParadiseState,
   normalizeParadiseState,
   paradiseDayKey,
-} from '../public/js/paradise-flight.js?v=ba562c41';
-import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=6ddf2464';
+} from '../public/js/paradise-flight.js?v=b0180362';
+import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=2a244305';
 
 const opts = (now) => ({ imagination: 999999, quoinMultiplier: 1, now });
 

@@ -20,7 +20,7 @@ import {
   saveNightTint,
   worldTintOpacity,
 } from '../public/js/night-tint.js?v=1dfc9c89';
-import { daylightState, timestampForGameHour } from '../public/js/game-day.js?v=6ddf2464';
+import { daylightState, timestampForGameHour } from '../public/js/game-day.js?v=2a244305';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

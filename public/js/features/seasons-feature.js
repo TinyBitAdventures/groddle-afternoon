@@ -36,10 +36,10 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
-import { getGameDayKey } from '../game-day.js?v=6ddf2464';
+import { getGameDayKey } from '../game-day.js?v=2a244305';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=bf7f6f5b';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=bf7f6f5b';
-import { setSeasonalRecipeCheck } from '../making.js?v=6d851279';
+import { setSeasonalRecipeCheck } from '../making.js?v=2a210c86';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=de68495a';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=73835e56';
 
@@ -78,12 +78,12 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=f2efa10d';
-import { emblemCostFor } from '../shrines.js?v=3c7ae147';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=78e6a9ef';
+import { emblemCostFor } from '../shrines.js?v=6cdd5795';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
-import { payDrop } from './drops-feature.js?v=9862f816';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=9e39eb07';
+import { payDrop } from './drops-feature.js?v=f7e48966';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=9d1f39a1';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

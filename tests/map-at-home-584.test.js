@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROUTE_TEXT } from '../public/js/map-routes.js?v=1742a79b';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=cf4ae01b';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=327c3618';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=9cf83974';

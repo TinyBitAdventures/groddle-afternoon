@@ -28,7 +28,7 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=ecb4b58a';
 import { arrangeStarterRoom, createHomeDecorState, grantStarterKit } from '../public/js/home-decor.js?v=3bc0dd4a';
 import { takeFromHouse } from '../public/js/ledger-house.js?v=b34f5c89';
-import { applyCorrection } from '../public/js/features/ledger-feature.js?v=0c390b11';
+import { applyCorrection } from '../public/js/features/ledger-feature.js?v=713ba8c9';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

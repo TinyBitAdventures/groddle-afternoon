@@ -22,8 +22,8 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=3be7988a';
-import { getGameDayKey } from '../game-day.js?v=6ddf2464';
-import { hellFeature } from './hell-feature.js?v=68d815b8';
+import { getGameDayKey } from '../game-day.js?v=2a244305';
+import { hellFeature } from './hell-feature.js?v=e2ebb7e4';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=10923559';
 import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { wallsScreen } from '../street-model.js?v=a9a05f9d';

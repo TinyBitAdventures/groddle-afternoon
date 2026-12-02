@@ -16,11 +16,11 @@ import {
   ensureMakingItems,
   loadRecipeCatalogFromFile,
   makingXpCeiling,
-} from '../public/js/making.js?v=6d851279';
+} from '../public/js/making.js?v=2a210c86';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { GAME_DAY_MS } from '../public/js/game-day.js?v=6ddf2464';
+import { GAME_DAY_MS } from '../public/js/game-day.js?v=2a244305';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=0f02da19';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=01fdf92a';
 
 before(async () => {
   await loadRecipeCatalogFromFile(join(fileURLToPath(new URL('../public/assets/content', import.meta.url)), 'recipes.json'));
