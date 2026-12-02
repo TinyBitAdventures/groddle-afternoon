@@ -218,7 +218,7 @@ import { groupHallStreetFeature } from './group-hall-street-feature.js?v=f30147d
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
 import { groupHallSocialFeature } from './group-hall-social-feature.js?v=917cbbf7'; FEATURES.push(groupHallSocialFeature);
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
-import { hallBooksFeature } from './hall-books-feature.js?v=6d627ad0'; FEATURES.push(hallBooksFeature);
+import { hallBooksFeature } from './hall-books-feature.js?v=28f7cc46'; FEATURES.push(hallBooksFeature);
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=6713dc8a'; FEATURES.push(communityMapFeature);
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.

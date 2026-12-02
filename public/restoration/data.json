@@ -2360,8 +2360,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1092,
-  "sharp": 1089
+  "items": 1093,
+  "sharp": 1090
  },
  "imagination": {
   "total": 275,
@@ -2801,9 +2801,49 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4928,
+  "commits": 4941,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "The charter wall shows the hall's finished upgrades with their dates"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Bind notes into a Book, and a Group Hall's Bookcase and charter wall"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Group halls together: roles, a hall room to decorate, a group cabinet, a members' shop, Go to my hall and the open house"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "A Group Hall grows with its group: a clubhouse after the garden, a mansion after the mining area"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "A Group Hall's members build it up: a Community Garden, then a Mining Area"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "A Group Hall's hut door opens on the group's own Community Machine Room"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "The Menu button's invitation count is styled outside the modern-only top bar block"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The \"why can't I\" tip clears an upright phone's status bar"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2883,49 +2923,9 @@
     "date": "2026-12-02",
     "kind": "new",
     "text": "Tools go in a Storage Display Box, each with its own wear, and sell to other players"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Open chats follow your character across devices, group chats open by themselves, Mute, and group invitations arrive at once"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Meditation Station counts 60 seconds of meditation anywhere, as in Glitch"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Others on the street see your Cubimal set free poof in and fly off, and hear its new name"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A written note given in a trade, a letter or an auction keeps its words and who wrote it"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A visitor sees a home's rocks, piles and Patches where the owner does"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Things unpacked from a Moving Box land on the floor you can see"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "No unread mail line in your apartment's Home window"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Rugs woven on the Loomer count toward Domestic Completist"
    }
   ]
  },
- "tests": 1817,
+ "tests": 1824,
  "generatedAt": "2026-12-02"
 }
