@@ -108,7 +108,7 @@ describe('Community follows the device\'s dark mode under System (site repo styl
     assert.match(head, /'<script src="' \. self::keyed\('\/site\/theme\.js'\) \. '"><\/script>'/, 'Extension::head loads theme.js');
     const community = site('src/CommunityPages.php');
     assert.ok(community.indexOf('Extension::head()') < community.indexOf('community.css?v='), 'theme.js before community.css');
-    assert.match(community, /ASSET_KEY = 'community-25'/);
+    assert.match(community, /ASSET_KEY = 'community-26'/);
     assert.match(site('src/AdminConsolePage.php'), /SERVER_ASSET_KEY = 'server-5'/);
   });
 });
