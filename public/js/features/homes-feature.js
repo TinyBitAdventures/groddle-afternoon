@@ -538,6 +538,27 @@ export function rockItems(items) {
 }
 
 /**
+ * #883: how far each of a visited yard's rows (the site's rocks `rock:<i>`, nodes `node:<cls>:<n>`,
+ * Patches `<patch|patch_dark>:<n>`) moves to stand where the owner's game draws it: a stored save can
+ * hold a cultivation the yard's rules settle elsewhere (normalizeCultivationState settleGardens: off
+ * the signpost and fixtures), which the owner's game does on load and the site's rows (raw rx) do not.
+ * `rawItems` the save's items as stored, `st` the same yard normalized. Map row id -> px.
+ */
+export function yardRowShifts(rawItems, st, now = Date.now()) {
+  const rawRx = new Map((Array.isArray(rawItems) ? rawItems : []).map((r) => [Number(r?.id), Number(r?.rx)]));
+  const byId = new Map((st?.items || []).map((item) => [item.id, item]));
+  const shift = (item) => {
+    const was = rawRx.get(Number(item?.id));
+    return item && Number.isFinite(was) && Number.isFinite(item.rx) ? item.rx - was : 0;
+  };
+  const out = new Map();
+  rockItems(st?.items || []).forEach((item, i) => out.set(`rock:${i}`, shift(item)));
+  for (const [id, keys] of nodeKeyMap(st?.items || [], now)) for (const key of keys) out.set(`node:${key}`, shift(byId.get(id)));
+  for (const [id, keys] of soilKeyMap(st?.items || [])) for (const key of keys) out.set(key, shift(byId.get(id)));
+  return out;
+}
+
+/**
  * The street's saved rock slots after the rock list changed (index = order
  * among live rocks). A rock that is new here gets an empty slot (null), so
  * spawnMineRock starts it fresh and the others keep their own state.

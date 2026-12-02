@@ -89,7 +89,7 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=21d15c87';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=b0e34be8';
 import { saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=1cfc1f15';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=76ca9285';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=3ffd6aad';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=f3a8d191';
 import {
@@ -291,9 +291,13 @@ function createSession(engine, client) {
     visit.fixturesKey = yardFixturesKey(rows);
   }
 
+  /** The visited yard as the owner's game has it (normalized: settled off the signpost and fixtures). */
+  function yardState(view) {
+    return view.place === 'yard' ? createBackYardState(view.cult || {}) : normalizeCultivationState(view.cult || {});
+  }
+
   function houseX(view) {
-    if (view.place === 'yard') return homeStreetLayout(createBackYardState(view.cult || {})).houseX;
-    return homeStreetLayout(normalizeCultivationState(view.cult || {})).houseX;
+    return homeStreetLayout(yardState(view)).houseX;
   }
 
   function soilSprite(plot) {
@@ -446,11 +450,14 @@ function createSession(engine, client) {
     const back = view.place === 'yard';
     visit = { owner: view.owner, name, tsid, view, place: back ? 'yard' : 'street', prefix: back ? BACK_YARD_PREFIX : '', groundY: back ? BACK_YARD_GROUND_Y : STREET_GROUND_Y, idsKey: yardIdsKey(view), plots: new Map(), trees: new Map(), animals: new Map(), rocks: new Map(), nodes: new Map(), fixtures: [], fixturesKey: '' };
     const hx = houseX(view);
-    view.patches.forEach((p, i) => drawPatch(p, hx + p.rx, i));
+    // #883: each row where the owner's game stands it (a stored rx its yard rules settle elsewhere).
+    const shifts = yardRowShifts(view.cult?.items, yardState(view));
+    const at = (id, rx) => hx + rx + (shifts.get(id) || 0);
+    view.patches.forEach((p, i) => drawPatch(p, at(p.key, p.rx), i));
     for (const row of view.animals) drawAnimal(row);
     drawFixtures(view);
-    for (const row of view.stock.rocks) drawRock(row, hx + row.rx);
-    spawnNodes(view, hx);
+    for (const row of view.stock.rocks) drawRock(row, at(row.id, row.rx));
+    spawnNodes(view, at);
     publish();
   }
 
@@ -491,7 +498,7 @@ function createSession(engine, client) {
    * site's stock, the visitor's own daily counts) that never reaches the
    * visitor's save.
    */
-  function spawnNodes(view, hx) {
+  function spawnNodes(view, at) {
     const rows = view.stock.nodes;
     if (!rows.length) return;
     const slot = { nodes: {} };
@@ -502,7 +509,7 @@ function createSession(engine, client) {
       const cls = row.key.split(':')[0];
       slot.nodes[row.key] = visitorNode(row, view.mine, dayKey);
       population.resourceNodeClasses.push(row.classTsid);
-      (points[`resource:${cls}`] ||= []).push({ x: hx + row.rx, y: groundY() + row.dy });
+      (points[`resource:${cls}`] ||= []).push({ x: at(`node:${row.key}`, row.rx), y: groundY() + row.dy });
       visit.nodes.set(row.id, { id: row.id, key: row.key, cls, target: null, node: null, refresh: null, ready: null });
     }
     const shim = Object.create(engine, {
