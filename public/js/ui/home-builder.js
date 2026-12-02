@@ -26,6 +26,7 @@
 
 import { mountPackClearance } from './pack-row.js?v=7c84d750';
 import { markOff } from './why-off.js?v=98613a13';
+import { isTrophyDecor } from '../home-trophies.js?v=b679063b';
 
 /**
  * DecorateModel.as furniture_panesA: the furniture bag's filter categories, in the source's
@@ -45,7 +46,8 @@ export const FURNITURE_PANES = Object.freeze([
   { id: 'windows', label: 'window', plural: 'windows', items: ['furniture_window'] },
   { id: 'doors', label: 'door', plural: 'doors', items: ['furniture_door'] },
   { id: 'decorations', label: 'decoration', plural: 'decorations', items: ['furniture_walldeco', 'furniture_tabledeco', 'furniture_roomdeco', 'furniture_ceilingdeco'] },
-  { id: 'trophies', label: 'trophy', plural: 'trophies', items: [], prefixes: ['trophy_'] },
+  // #919: a trophy by its kind (js/home-trophies.js TROPHY_DECOR: Pot's Cornucopia has no trophy_ prefix).
+  { id: 'trophies', label: 'trophy', plural: 'trophies', items: [], prefixes: ['trophy_'], test: isTrophyDecor },
 ]);
 
 /**
@@ -74,7 +76,7 @@ export const ALL_PANE = Object.freeze({ id: 'all', label: 'furniture item', plur
 export function furniturePane(classTsid) {
   const cls = String(classTsid || '');
   for (const pane of ALL_PANES) {
-    if (pane.items.includes(cls) || (pane.prefixes || []).some((p) => cls.startsWith(p))) return pane.id;
+    if (pane.items.includes(cls) || (pane.prefixes || []).some((p) => cls.startsWith(p)) || pane.test?.(cls)) return pane.id;
   }
   for (const [re, id] of FAMILY) if (re.test(cls)) return id;
   return null;

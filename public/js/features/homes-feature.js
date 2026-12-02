@@ -190,7 +190,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=862bae17';
+} from '../ui/home-builder.js?v=11720236';
 import { RECIPE_CATALOG } from '../making.js?v=fc9c4554';
 import { plotGivenBack } from '../garden.js?v=bf7f6f5b';
 import {
