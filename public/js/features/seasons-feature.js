@@ -83,7 +83,7 @@ import { emblemCostFor } from '../shrines.js?v=8d161b0a';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=c512b345';
 import { payDrop } from './drops-feature.js?v=fe8a8ba4';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=acb1ef71';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=cad02cfc';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -140,7 +140,7 @@ import {
   yetiQuote,
 } from '../seasons.js?v=7868507f';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
-import { playOverlay } from '../overlays.js?v=fe6d7a0b';
+import { playOverlay } from '../overlays.js?v=b2a88469';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';

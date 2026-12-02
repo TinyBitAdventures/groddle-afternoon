@@ -59,7 +59,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining } from '../tools.js?v=e147c237';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=ba8a4eee';
 import { listDroppedStacks } from '../world-items.js?v=bcfc34bb';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=27ebb0d4';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=102007d5';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=e1520611';
 import {
   CRAFTYBOT,
@@ -100,7 +100,7 @@ import {
 } from '../craftybot.js?v=f599007e';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=91a20f77';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=cfb4b8a6';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=de434291';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';

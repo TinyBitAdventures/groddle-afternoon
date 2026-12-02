@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=e7c8a7a3';
+import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=de163064';
 import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=bccad3ea';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=9b699005';
 import { typingElsewhere } from '../public/js/screen-fx.js?v=f94ef097';

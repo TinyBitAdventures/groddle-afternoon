@@ -63,7 +63,7 @@ import {
   stepRide,
   ticketOffer,
 } from '../public/js/subway.js?v=3072975b';
-import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=d5150471';
+import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=ea59bbe6';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

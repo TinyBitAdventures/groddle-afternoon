@@ -32,9 +32,9 @@ import {
   pigPose,
   touches,
 } from '../hog-haul-mp.js?v=67f873fe';
-import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=40ad3de1';
+import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=ea25abbf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { playCountdownArt } from '../overlays.js?v=fe6d7a0b';
+import { playCountdownArt } from '../overlays.js?v=b2a88469';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { standOnFeet } from '../sprite-feet.js?v=c82fbba7';
 

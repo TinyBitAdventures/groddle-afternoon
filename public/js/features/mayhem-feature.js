@@ -47,7 +47,7 @@ import {
 } from '../math-mayhem.js?v=9c703611';
 import { platformYNear } from '../location-navigation.js?v=e9221d85';
 import { hasRaceDispenser } from '../races.js?v=ab22a079';
-import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=fe6d7a0b';
+import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=b2a88469';
 import { textureFromUrl } from '../textures.js?v=876c267d';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';

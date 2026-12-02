@@ -120,10 +120,10 @@ import { DEAD_TRANT_CLASSES } from '../patches.js?v=0a4a06a7';
 import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=6a472f2b';
 import { hellFeature } from './hell-feature.js?v=6c417b8b';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=91a20f77';
-import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=afa918cc';
+import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=cfb4b8a6';
+import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=aea33b13';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=fcd18855';
-import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=fe6d7a0b';
+import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=b2a88469';
 import {
   POWDER_MP,
   POWDER_MP_TEXT,

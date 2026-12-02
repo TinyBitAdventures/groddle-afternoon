@@ -166,9 +166,9 @@ import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
 import * as kit from '../quest-rooms/kit.js?v=0081f294';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=876c267d';
-import { upgradeSource } from '../sprite-hires.js?v=c3becdda';
+import { upgradeSource } from '../sprite-hires.js?v=65c67f3e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=91a20f77';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=cfb4b8a6';
 import { HOME_MACHINE } from '../home-ticket.js?v=8a110721';
 import { createAnimalState } from '../animals.js?v=83b08edb';
 import {

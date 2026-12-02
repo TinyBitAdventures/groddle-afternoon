@@ -48,7 +48,7 @@
  *   towerWork, towerAutoplay, towerSecrets, towerRock, towerVisited, towerTopY (street).
  */
 
-import { playOverlay } from '../overlays.js?v=fe6d7a0b';
+import { playOverlay } from '../overlays.js?v=b2a88469';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=e147c237';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=7c1955bd';

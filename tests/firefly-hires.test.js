@@ -14,7 +14,7 @@ const pub = join(root, 'public');
 const SHEETS = ['firefly-full-path', 'firefly-half-path', 'firefly-small-path'].map((n) => `assets/sprites/resources/${n}.webp`);
 
 test('every firefly path sheet has a 3x twin exactly three times its size', async () => {
-  const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=c3becdda');
+  const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=65c67f3e');
   const results = JSON.parse(readFileSync(join(root, 'tools/vector-sprites/results.json'), 'utf8'));
   for (const path of SHEETS) {
     const twin = HIRES_SPRITES.get(path);
