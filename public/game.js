@@ -30936,6 +30936,22 @@ function mapPlacesCut(places) {
   return { full, cut: Math.max(0, list - MAP_PLACES_COUNTED) };
 }
 
+/**
+ * #895: how far the Map's head runs past its room (px). Its scroll width misses a row that only runs into
+ * the head's right padding, where Classic's close button sits (absolutely placed, Dialog.as 221-243): the
+ * region picker ran under it once the card hugged a small map (#895 follow-up).
+ */
+function mapHeadOver(head) {
+  let over = head.scrollWidth - head.clientWidth;
+  const hs = getComputedStyle(head);
+  const room = head.getBoundingClientRect().right - (parseFloat(hs.paddingRight) || 0) - (parseFloat(hs.borderRightWidth) || 0);
+  for (const kid of head.children) {
+    if (!kid.getClientRects().length || getComputedStyle(kid).position === 'absolute') continue;
+    over = Math.max(over, kid.getBoundingClientRect().right + (parseFloat(getComputedStyle(kid).marginRight) || 0) - room);
+  }
+  return over;
+}
+
 function fitMapCanvas(panel = document.getElementById('map-panel')) {
   const card = panel?.querySelector('.map-card');
   const canvas = panel?.querySelector('.map-canvas');
@@ -30996,9 +31012,9 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
     card.style.removeProperty('--map-card-min');
     card.dataset.mapHeadTight = '0';
     const head = card.querySelector(':scope > .map-head');
-    if (head && head.scrollWidth > head.clientWidth + 1) {
+    if (head && mapHeadOver(head) > 1) {
       card.dataset.mapHeadTight = '1';
-      const over = head.scrollWidth - head.clientWidth;
+      const over = mapHeadOver(head);
       if (over > 1) card.style.setProperty('--map-card-min', `${Math.ceil(card.offsetWidth + over)}px`);
     }
     // The Retina files once the map draws past 760 x 460 (a region's painting, the Subway paper, the World view's charts).

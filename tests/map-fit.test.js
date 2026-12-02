@@ -212,7 +212,8 @@ describe('ticket 76: the Map grows with the window (MAPSIZE)', () => {
     assert.match(css, /\.map-card\.map-hub\[data-map-compact="1"\] > \.map-hint \{ display: none; \}/);
     const classic = read('public/css/classic.css');
     assert.match(classic, /#map-panel:not\(\[hidden\]\) \{ padding: calc\(10 \* var\(--cu\)\) calc\(20 \* var\(--cu\)\); grid-template: minmax\(0, 1fr\) \/ minmax\(0, 1fr\); \}/);
-    assert.match(classic, /#map-panel > \.map-card\[data-map-fit\] \{ width: min\(max\(calc\(764 \* var\(--cu\)\), var\(--map-card-w, 0px\)\), 100%\); \}/);
+    // #895 follow-up: Classic's card hugs the map as Modern's does (it was held at 764, a blank band beside a smaller map).
+    assert.match(classic, /#map-panel > \.map-card\[data-map-fit\] \{ width: min\(max\(var\(--map-card-min, 520px\), var\(--map-card-w, 0px\)\), 100%\); \}/);
     assert.match(classic, /#map-panel > \.map-card\[data-map-fit="on"\] > \.map-canvas \{ flex: 0 1 auto; align-self: center; width: var\(--map-fit-w, 100%\); height: var\(--map-fit-h\);/);
   });
 });
