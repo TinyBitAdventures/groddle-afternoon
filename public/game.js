@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=da3d5c49';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1faedc1a';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=aef5060e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -990,8 +990,9 @@ import {
   vendorSellUnitPrice,
   vendorBuyUnitPrice,
   VENDOR_BAG_HOLDS,
+  vendorSellLine,
   itemBaseCost,
-} from './js/vendor.js?v=daf3a45f';
+} from './js/vendor.js?v=b6f5a5d5';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -35189,7 +35190,7 @@ function renderVendorList() {
         <p>${
           isBuy
             ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
-            : `Will pay ${unit} currants each. You have ${have}.`
+            : vendorSellLine(quote)
         }</p>${slotFit ? `
         <p class="vendor-slot-fit">${slotFit}</p>` : ''}
         <div class="qty-row">
@@ -35222,6 +35223,8 @@ function renderVendorList() {
       closeVendor();
       runPackCardVerb(cls, 'auctions_find', 'auctions');
     });
+    // #889: a tool sells one at a time (vendorSellLine says so), so its -, + and Max are not live.
+    if (!isBuy && quote.tool) detail.querySelectorAll('[data-vq]').forEach((b) => { b.disabled = true; });
     detail.querySelector('[data-vq="-"]')?.addEventListener('click', () => applyQ(vendorQty - 1));
     detail.querySelector('[data-vq="+"]')?.addEventListener('click', () => applyQ(vendorQty + 1));
     detail.querySelector('[data-vq="max"]')?.addEventListener('click', () => applyQ(maxQ));

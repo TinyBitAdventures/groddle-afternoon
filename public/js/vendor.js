@@ -28,6 +28,19 @@ const BUYBACK_MULTIPLIER = 0.66;
  * TradeDialog.as:1052-1054) and the vendors' own refusals.
  */
 export const VENDOR_BAG_HOLDS = "You can't sell a bag with stuff in it. Empty it first.";
+/**
+ * #889: a tool sells one at a time. Glitch's sell check marked every has_custom_basecost item
+ * (tool_base: each copy priced by its own wear) single_stack_only (inc_stores.js 508-510), and its
+ * sell form then capped the count at 1 and left out "You have N." (StoreSellUI.as 309-311, 339).
+ */
+export const VENDOR_TOOL_ONE = 'Tools sell one at a time.';
+
+/** The Sell count's price line: "Will pay 792 currants each. Tools sell one at a time." */
+export function vendorSellLine(quote) {
+  const unit = Number(quote?.unitPrice) || 0;
+  const pay = `Will pay ${unit} ${unit === 1 ? 'currant' : 'currants'} each.`;
+  return quote?.tool ? `${pay} ${VENDOR_TOOL_ONE}` : `${pay} You have ${quote?.have ?? 0}.`;
+}
 
 /**
  * How many of a bag class can go to the vendor (opts.emptyBags(classTsid): only empty bags, see

@@ -20,7 +20,7 @@ import {
   toolWornBaseCost,
 } from '../public/js/tools.js?v=e147c237';
 import { addItem, countItem, createInventory, ensureItem } from '../public/js/inventory.js?v=3be7988a';
-import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=daf3a45f';
+import { VENDOR_TOOL_ONE, createVendorSellQuote, listSellOffers, vendorSell, vendorSellLine } from '../public/js/vendor.js?v=b6f5a5d5';
 import { createShrineState, donateToShrine, listShrineDonationOptions, quoteShrineDonation } from '../public/js/shrines.js?v=8d161b0a';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -179,6 +179,31 @@ describe('vendors buy tools (inc_stores.js storeSell)', () => {
     assert.equal(pc.currants, 66);
     assert.equal(countItem(inv, 'pick'), 1);
     assert.equal(getToolCondition(state, 'pick', { copy: 0 }).remaining, 100, 'the working Pick stays');
+  });
+});
+
+describe('#889: a tool sells one at a time, and the Sell count says so', () => {
+  // Glitch's sell check marked every has_custom_basecost item (tool_base, focusing_orb.js 2502)
+  // single_stack_only (inc_stores.js 508-510); its form capped the count at 1 (StoreSellUI.as 339).
+  it('4 Focusing Orbs, asked to sell 3: one goes, the line says why, and -, + and Max are not live', () => {
+    ensureItem('focusing_orb', { isTool: true, baseCost: 1200 });
+    const inv = createInventory({});
+    for (const k of Object.keys(inv)) delete inv[k];
+    addItem(inv, 'focusing_orb', 4);
+    addItem(inv, 'cherry', 4);
+    const opts = { toolBaseCost: () => 1200 };
+    const quote = createVendorSellQuote(inv, [], 'focusing_orb', 3, [], opts);
+    assert.deepEqual([quote.ok, quote.tool, quote.have, quote.qty, quote.maxQty], [true, true, 4, 1, 1]);
+    assert.equal(vendorSellLine(quote), `Will pay ${quote.unitPrice} currants each. ${VENDOR_TOOL_ONE}`);
+    assert.equal(VENDOR_TOOL_ONE, 'Tools sell one at a time.');
+    const cherries = createVendorSellQuote(inv, [], 'cherry', 3, [], opts);
+    assert.deepEqual([cherries.qty, cherries.maxQty], [3, 4], 'anything else still sells several');
+    assert.match(vendorSellLine(cherries), /You have 4\.$/);
+    const game = read('game.js');
+    const draw = game.slice(game.indexOf('function renderVendorList('), game.indexOf('function renderVendorList(') + 12000);
+    assert.match(draw, /: vendorSellLine\(quote\)\n/);
+    assert.doesNotMatch(draw, /Will pay \$\{unit\} currants each\. You have \$\{have\}\./);
+    assert.match(draw, /if \(!isBuy && quote\.tool\) detail\.querySelectorAll\('\[data-vq\]'\)\.forEach\(\(b\) => \{ b\.disabled = true; \}\);/);
   });
 });
 
