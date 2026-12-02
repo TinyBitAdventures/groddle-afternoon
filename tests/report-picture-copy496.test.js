@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import {
   unicodeRangeKey, loadedFontFaces, fontFaceCss, fontsSettled, redrawCount, MIN_REDRAWS,
   markScrolls, restoreScrolls,
-} from '../public/js/features/bug-report-feature.js?v=bd52d0c8';
+} from '../public/js/features/bug-report-feature.js?v=0abe2ad7';
 
 const root = join(import.meta.dirname, '..');
 const src = readFileSync(join(root, 'public/js/features/bug-report-feature.js'), 'utf8');

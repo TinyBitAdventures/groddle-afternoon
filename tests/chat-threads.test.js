@@ -20,7 +20,7 @@ import {
   summaryText,
   threadTarget,
 } from '../public/js/chat-threads.js?v=bd738410';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=65ecb7f8';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=cca3240a';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=b0224578';
 import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=21272297';

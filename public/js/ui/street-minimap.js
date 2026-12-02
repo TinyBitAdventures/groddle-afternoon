@@ -95,7 +95,7 @@
  * streetMapWalk (the last click's kind:x, or "refused").
  */
 
-import { bindContextTrigger } from './context-menu.js?v=34050caf';
+import { bindContextTrigger } from './context-menu.js?v=80c8984b';
 import { canvasTransparent, readbackCanvas } from '../render-probe.js?v=519c86ef';
 
 export const MAP_WIDTH = 160;

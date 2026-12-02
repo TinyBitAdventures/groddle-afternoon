@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FakeEl, matches } from './social-fake-dom.js';
-import { createQuestSheet, questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=e11e8bf0';
+import { createQuestSheet, questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=a390fd09';
 
 class El extends FakeEl {
   get className() { return this.attrs.class || ''; }

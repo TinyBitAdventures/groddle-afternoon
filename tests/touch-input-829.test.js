@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOUCH_INPUT_CLASS, installTouchInput } from '../public/js/touch-controls.js?v=8f3e1ad7';
+import { TOUCH_INPUT_CLASS, installTouchInput } from '../public/js/touch-controls.js?v=4ad9de23';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

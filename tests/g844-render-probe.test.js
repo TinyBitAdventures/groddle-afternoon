@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=519c86ef';
-import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=018bc13a';
+import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=ab98d3d6';
 import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=f7ec0fbc';
-import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=bd52d0c8';
+import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=0abe2ad7';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

@@ -22,8 +22,8 @@ import {
   knobOffset,
   stickKeys,
   touchTapPlan,
-} from '../public/js/touch-controls.js?v=8f3e1ad7';
-import { chooseVerbRow, stepVerbRow } from '../public/js/ui/verb-menu.js?v=f0d7cf7e';
+} from '../public/js/touch-controls.js?v=4ad9de23';
+import { chooseVerbRow, stepVerbRow } from '../public/js/ui/verb-menu.js?v=5887d5f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

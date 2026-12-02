@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lockVerbMenuSize, phraseMarkup, setVerbMenuIcon, setVerbMenuNoDetail } from '../public/js/ui/verb-menu.js?v=f0d7cf7e';
+import { lockVerbMenuSize, phraseMarkup, setVerbMenuIcon, setVerbMenuNoDetail } from '../public/js/ui/verb-menu.js?v=5887d5f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

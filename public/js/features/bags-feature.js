@@ -147,7 +147,7 @@ import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=8c1a7514';
+import { openListDialog } from '../ui/storage-windows.js?v=79dd37d0';
 
 export const BAGS_FEATURE_ID = 'bags';
 /** #870: the ground verb's id, and its place on the menu (before rename's sort_on 67). */

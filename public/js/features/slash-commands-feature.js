@@ -68,7 +68,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=8aebae35';
-import { butlerApi } from './butler-feature.js?v=2180c376';
+import { butlerApi } from './butler-feature.js?v=09cc0cb8';
 import { hellFeature } from './hell-feature.js?v=4b97f524';
 import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
 import { towerApi } from './home-tower-feature.js?v=6d5e5d1e';
@@ -79,7 +79,7 @@ import { minnUrls } from '../minn-account.js?v=4fc1df20';
 import { readVisitScene } from '../neighbours-mp.js?v=99f396ae';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
+import { isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

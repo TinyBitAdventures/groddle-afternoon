@@ -13,7 +13,7 @@ import {
   createVogOverlay,
   vogKeyAction,
   vogLines,
-} from '../public/js/vog-overlay.js?v=ff0f7fc2';
+} from '../public/js/vog-overlay.js?v=d3b3a9b5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
