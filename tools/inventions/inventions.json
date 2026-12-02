@@ -9349,6 +9349,44 @@
    "why": "Glitch showed only the count (n / N), so a player could not tell which piece, region or Giant was missing.",
    "rows": [],
    "noCompare": "A list of words in the Badges window, not a picture."
+  },
+  {
+   "id": "sloth-snails-activity-line",
+   "title": "A Sloth's Snails write \"You got 3 Snails.\" to the Activity log as each round reaches the pack",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "paySlothSnails"
+    }
+   ],
+   "why": "Glitch's createSnailItem (npc_sloth.js 423-430, players/inc_items.js 521-563 createItemFromSource) gave the Snails with no line; they only floated, so a player feeding a Sloth saw nothing in the log (#915).",
+   "ruling": "Austin 2026-12-02 (#915): log the Snails when they arrive",
+   "rows": []
+  },
+  {
+   "id": "machine-collect-names-items",
+   "title": "Collecting from a machine names what came out: \"You collected 6 Fuel Cells from a Fuelmaker.\"",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/machine-rooms.js",
+     "symbol": "collectLine"
+    },
+    {
+     "file": "public/js/features/home-machines-feature.js",
+     "symbol": "collected, goodsCounts"
+    },
+    {
+     "file": "public/js/features/machine-rooms-feature.js",
+     "symbol": "collect"
+    }
+   ],
+   "why": "Glitch's collect handler (fuelmaker.js and the other machines, buildVerbMessage 'collect from') named only the machine, so the log never said what was collected (#921).",
+   "ruling": "Austin 2026-12-02 (#921): name what came out",
+   "rows": []
   }
  ]
 }

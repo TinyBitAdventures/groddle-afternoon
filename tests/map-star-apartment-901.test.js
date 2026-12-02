@@ -9,8 +9,8 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHomeState, imagineHome, beginHomeVisit, homeFromApartment, apartmentReturn } from '../public/js/homes.js?v=c0d7f9fd';
-import { findCurrentStreet, homeDoorMapSpot, pickMapSpot, towerMapStreet } from '../public/js/map-graph.js?v=9cf83974';
-import { TOWERS, TOWER_FLOORS } from '../public/js/tower-floors.js?v=b557c9ec';
+import { findCurrentStreet, homeDoorMapSpot, pickMapSpot, towerMapStreet } from '../public/js/map-graph.js?v=bf926107';
+import { TOWERS, TOWER_FLOORS } from '../public/js/tower-floors.js?v=df91afd0';
 
 const PUBLIC = new URL('../public/', import.meta.url);
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, PUBLIC), 'utf8'));

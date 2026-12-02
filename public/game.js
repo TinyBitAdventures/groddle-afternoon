@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=995d15f7';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=32573bb6';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8b2d27b7';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -782,7 +782,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=9afda2c2';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=dbe4970d';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=c9baa7d4';
@@ -821,7 +821,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=90752890';
+} from './js/street-render.js?v=9adfcb2a';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1120,7 +1120,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=9cf83974';
+} from './js/map-graph.js?v=bf926107';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=bdc3528c';
@@ -1220,7 +1220,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=d741585e';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=13be13f8';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=516ef8c0';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -39410,6 +39410,8 @@ async function main() {
     groundSkirt: () => (bgLayer?.groundSkirt ? { ...bgLayer.groundSkirt } : null),
     /** EDGE MIRROR QA: the street's mirrored end strips (street-render attachEdgeMirrors): sizes, resolution, bytes, builds. */
     edgeMirrors: () => bgLayer?.edgeMirrorStats?.() || null,
+    // #914: the END SHADE a reopened tower floor draws past its ends instead (street-render attachEndShade).
+    endShade: () => bgLayer?.endShade || null,
     /** RECOLOUR QA (#284): the street's recoloured deco copies (street-render recolourStats): entries, baked, GPU MB. */
     recolourStats: () => bgLayer?.recolourStats?.() || null,
     /** BLUR DENSITY QA: the street's blurred layers (street-render blurTileStats): box, bake density, tiles, GPU MB. */

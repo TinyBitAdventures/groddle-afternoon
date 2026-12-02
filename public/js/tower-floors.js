@@ -1225,6 +1225,10 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
     noMap: true,
     // A lit floor's sky through its open windows; a dark one's dark above the hall, as in Hauki Seeks Manor's panoramas.
     gradient: layout.light ? { top: '8FB9E6', bottom: 'EEF4F6' } : { top: '0A0705', bottom: '2B2018' },
+    // #914 (Austin 2026-12-02; interim, until the street-ends project reaches them): a reopened floor
+    // fades to black past its ends, as its basement does (street-render END SHADE), not sky over a
+    // mirrored floor. Ours (inventions: tower-floor-end-shade).
+    ...(layout.clean ? { endShade: true } : {}),
     ladders: [],
     ...(quarter ? { quarter } : {}),
     why: {

@@ -3201,6 +3201,72 @@ export function sceneEdgeObjects(boxes, x, c0, c1) {
     && !(b.x0 <= c0 + 1 && b.x1 >= c1 - 1));
 }
 
+/**
+ * END SHADE (#914, Austin 2026-12-02; interim, until the street-ends project reaches them): a street
+ * with `endShade` (the reopened apartment tower floors, tools/build-tower-floors.mjs) gets no edge
+ * mirror; past each end it fades to black instead, as the towers' basements do with their own
+ * shadow decos (firebog_linear_gradient_shadow, wallpaper_back_shadow_right at their ends). The
+ * shade starts END_SHADE.inside px inside the end and is solid END_SHADE.ramp px past it, drawn over
+ * the street's front (the avatar at the very end is in it, as in a basement). Ours (inventions:
+ * tower-floor-end-shade).
+ */
+export const END_SHADE = Object.freeze({ inside: 120, ramp: 160, far: 8000 });
+
+/** PURE (END SHADE): the shade's alpha `d` px past the end (negative inside the street): 0 inside, 1 past the ramp, smoothstep between. */
+export function endShadeAlpha(d, shade = END_SHADE) {
+  const t = Math.min(1, Math.max(0, (Number(d) + shade.inside) / (shade.inside + shade.ramp)));
+  return t * t * (3 - 2 * t);
+}
+
+/** END SHADE: a 256 x 1 ramp of endShadeAlpha across inside + ramp, for the shade's soft edge. */
+function endShadeTexture(PIXI, shade = END_SHADE) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(256, 1);
+  const span = shade.inside + shade.ramp;
+  for (let i = 0; i < 256; i++) img.data[i * 4 + 3] = Math.round(endShadeAlpha(((i + 0.5) / 256) * span - shade.inside, shade) * 255);
+  ctx.putImageData(img, 0, 0);
+  return PIXI.Texture.from(canvas);
+}
+
+/** END SHADE: the shade past both ends of a street W wide, in `front` (the street's front layers). Returns its QA record. */
+function attachEndShade(PIXI, front, W, sourceH, shade = END_SHADE) {
+  if (typeof document === 'undefined') return null;
+  const tex = endShadeTexture(PIXI, shade);
+  const span = shade.inside + shade.ramp;
+  const top = -shade.far;
+  const h = sourceH + 2 * shade.far;
+  const out = { inside: shade.inside, ramp: shade.ramp, sides: [] };
+  for (const side of ['left', 'right']) {
+    const g = new PIXI.Container();
+    g.label = `end-shade-${side}`;
+    g.zIndex = 1e6;
+    g.eventMode = 'none';
+    const ramp = new PIXI.Sprite(tex);
+    ramp.width = span;
+    ramp.height = h;
+    ramp.y = top;
+    const solid = new PIXI.Graphics();
+    solid.rect(0, top, shade.far, h).fill({ color: 0x000000, alpha: 1 });
+    if (side === 'right') {
+      ramp.x = W - shade.inside;
+      solid.x = W + shade.ramp;
+    } else {
+      // Mirrored: the ramp runs from the left end outwards.
+      ramp.scale.x = -Math.abs(ramp.scale.x);
+      ramp.x = shade.inside;
+      solid.x = -shade.ramp - shade.far;
+    }
+    g.addChild(ramp, solid);
+    front.addChild(g);
+    out.sides.push(side);
+  }
+  front.once?.('destroyed', () => tex.destroy(true));
+  return out;
+}
+
 /** EDGE MIRROR GROUND BAND: a 1 x 64 ramp, erase alpha 1 at its top to 0 at its bottom (smoothstep). */
 function edgeMirrorBandTexture(PIXI) {
   const canvas = document.createElement('canvas');
@@ -4154,8 +4220,11 @@ export function buildStreetView(street, PIXI, opts = {}) {
     const fronts = layerContainers.filter((lc) => lc.inFront);
     buildGroundSkirt(PIXI, opts.renderer, root, grounds, W, sourceH, skirtDepth, Number.isFinite(parsed) ? parsed : null, fallback, fronts, deepestPlatformY - sourceH, Math.max(0, Number(opts.skirtRight) || 0));
   }
-  // EDGE MIRROR (G582): each layer's art mirrored past its ends, where the camera can show past them.
-  if (opts.edgeMirror && opts.renderer) {
+  // END SHADE (#914, interim): a street that asks for it gets a dark shade past its ends, not mirrors.
+  if (street.endShade && opts.edgeMirror && opts.renderer) {
+    root.endShade = attachEndShade(PIXI, front, W, sourceH);
+  } else if (opts.edgeMirror && opts.renderer) {
+    // EDGE MIRROR (G582): each layer's art mirrored past its ends, where the camera can show past them.
     // GROUND BAND: the walk line at each end, where the walking layers' reflections keep their ground band.
     const ground = { left: edgeMirrorGroundY(plats, 'left', sourceH), right: edgeMirrorGroundY(plats, 'right', sourceH) };
     attachEdgeMirrors(PIXI, opts.renderer, root, layerContainers, W, sourceH, opts.edgeMirror.insetShare || 0, ground);

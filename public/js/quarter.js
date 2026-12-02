@@ -65,7 +65,7 @@
  * - Solo: your own lot and the For Sale houses, no made-up neighbours.
  */
 
-import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=b557c9ec';
+import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
 

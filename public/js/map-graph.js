@@ -8,7 +8,7 @@ import { listMapDestinations, planTravel, resolveLoadedTsid, tsidAliases } from 
 import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=d6a23c90';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
-import { towerFloorFor } from './tower-floors.js?v=b557c9ec';
+import { towerFloorFor } from './tower-floors.js?v=df91afd0';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';

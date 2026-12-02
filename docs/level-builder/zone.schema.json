@@ -550,6 +550,7 @@
         "eventBoxes": { "type": "array", "items": { "$ref": "#/$defs/eventBox" } },
 
         "reconstructed": { "type": "boolean", "description": "Feature-owned: a street the remake rebuilt by hand." },
+        "endShade": { "type": "boolean", "description": "Feature-owned (#914, interim): past its ends the street fades to black instead of its edge mirror (street-render END SHADE)." },
         "why": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Feature-owned: sources for a rebuilt street." },
         "template": { "type": "string", "description": "Feature-owned." },
         "ownLight": { "type": "boolean", "description": "Feature-owned." },
