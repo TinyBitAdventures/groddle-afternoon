@@ -1,7 +1,8 @@
 /**
  * Page art (tools/page-art/render.py): sharp renders of small pictures for the Encyclopedia and the
  * Item catalog, at k times the 1x file, under public/assets/page-art/<path under assets/>@<k>x.webp.
- * The game never loads them. The page builders read the folder here and draw every picture with all
+ * The game's textures never load them; only its big DOM pictures do (js/sharp-art.js: the Get Info
+ * card and the award card, listed by tools/page-art/game-list.mjs). The page builders read the folder here and draw every picture with all
  * its files in a width-described srcset (sources()), so a browser takes the smallest file that
  * covers the drawn size at the screen's density.
  */

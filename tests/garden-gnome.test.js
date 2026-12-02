@@ -42,7 +42,7 @@ import { worldArtFor } from '../public/js/world-art.js?v=a67514c8';
 import { GNOME_ART, GNOME_ART_DIR } from '../public/js/garden-gnome-art.js?v=994b7c76';
 import { HOME_STREET_TSID } from '../public/js/homes.js?v=c0d7f9fd';
 import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=99f396ae';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e2d88405';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=821e0f5c';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

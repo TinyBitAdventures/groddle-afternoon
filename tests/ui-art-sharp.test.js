@@ -15,6 +15,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import '../tools/qa/playwright-env.mjs';
 import { judgePictures, picturesOnPage, publicPath, rate, sharpestWidth, SHARP_SLACK } from '../tools/qa/ui-sharp.mjs';
+import { ART_SLACK, artFit, pageArtUrl, sharpestArtUrl } from '../public/js/sharp-art.js?fresh=ui-art-sharp';
+import { source as pageArtListSource } from '../tools/page-art/game-list.mjs';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');
@@ -40,12 +42,15 @@ describe('the rule', () => {
     assert.equal(feat.best, 'assets/sprites/feat_badge_small.svg', 'its vector twin is the sharpest file');
     assert.equal(feat.sharper, true);
     assert.equal(judgePictures([row('/assets/sprites/feat_badge_small.svg', 30, 400)], pub).length, 0);
-    // The Construction Tool icon: 48 px at 40 css px is 1.67 over, its @3x (144 px) is in the game.
+    // The Construction Tool icon: 48 px at 40 css px is 1.67 over; its @3x (144 px) and its page-art
+    // render (432 px, js/sharp-art.js) are in the game, the render the sharpest.
     const tool = rate(row('/assets/sprites/icons/construction_tool.webp', 48, 40), pub);
     assert.equal(tool.sharper, true);
-    assert.equal(tool.best, 'assets/sprites/icons/construction_tool@3x.webp');
+    assert.equal(tool.best, 'assets/page-art/sprites/icons/construction_tool@9x.webp');
     assert.equal(judgePictures([row('/assets/sprites/icons/construction_tool@3x.webp', 144, 40)], pub).length, 0);
-    assert.deepEqual(sharpestWidth('assets/sprites/icons/construction_tool.webp', 48, pub), { width: 144, file: 'assets/sprites/icons/construction_tool@3x.webp' });
+    assert.deepEqual(sharpestWidth('assets/sprites/icons/construction_tool.webp', 48, pub), { width: 432, file: 'assets/page-art/sprites/icons/construction_tool@9x.webp' });
+    assert.deepEqual(sharpestWidth('assets/sprites/icons/construction_tool@3x.webp', 144, pub), { width: 432, file: 'assets/page-art/sprites/icons/construction_tool@9x.webp' });
+    assert.deepEqual(sharpestWidth('assets/page-art/sprites/icons/construction_tool@9x.webp', 432, pub), { width: 432, file: 'assets/page-art/sprites/icons/construction_tool@9x.webp' });
     assert.equal(publicPath('http://127.0.0.1:1/assets/a%20b.webp?v=12'), 'assets/a b.webp');
   });
 
@@ -58,6 +63,35 @@ describe('the rule', () => {
       assert.match(read(page), /<img src="assets\/sprites\/feat_badge_small\.svg\?v=[0-9a-f]{8}" class="ui-sheet-icon"/, page);
       assert.doesNotMatch(read(page), /feat_badge_small\.webp/, page);
     }
+  });
+});
+
+describe('big pictures from the sharpest art (R59b, lane disc1202b)', () => {
+  // Austin 2026-12-02, the first-time item discovery card at 2x: "This icon is blurry." The card drew the
+  // Bugsbury Creme Egg's 72 x 57 @3x icon across 88 css px, 2.44 device px a file px.
+  it('an icon takes its page-art render, else its @3x, else itself', () => {
+    assert.equal(ART_SLACK, SHARP_SLACK);
+    assert.equal(sharpestArtUrl('assets/sprites/icons/egghunt_egg_2.webp'), 'assets/page-art/sprites/icons/egghunt_egg_2@9x.webp');
+    assert.equal(sharpestArtUrl('assets/sprites/icons/egghunt_egg_2@3x.webp'), 'assets/page-art/sprites/icons/egghunt_egg_2@9x.webp');
+    assert.equal(pageArtUrl('assets/badges/1star_cuisinartist.webp'), 'assets/page-art/badges/1star_cuisinartist@2x.webp');
+    // No page art (no vector source drew it sharper than its @3x): the @3x.
+    assert.equal(sharpestArtUrl('assets/sprites/icons/focusing_orb.webp'), 'assets/sprites/icons/focusing_orb@3x.webp');
+    // Only a 1x (the remade Batterfly Bar): itself.
+    assert.equal(sharpestArtUrl('assets/sprites/icons/batterfly_bar.webp'), 'assets/sprites/icons/batterfly_bar.webp');
+    assert.equal(sharpestArtUrl(''), '');
+  });
+
+  it('a picture fills its box only as far as its file is sharp', () => {
+    // The egg's page art (216 x 171) fills the 88 px box on a 2x screen.
+    assert.deepEqual(artFit({ w: 216, h: 171, boxW: 88, boxH: 88, dpr: 2 }), { w: 88, h: 69.67, capped: false });
+    // Its @3x (72 x 57) would be held to 45 css px: 1.25 device px a file px.
+    assert.deepEqual(artFit({ w: 72, h: 57, boxW: 88, boxH: 88, dpr: 2 }), { w: 45, h: 35.63, capped: true });
+    assert.equal(artFit({ w: 30, h: 30, boxW: 88, boxH: 88, dpr: 2, url: 'a.svg' }).capped, false);
+    assert.equal(artFit({ w: 0, h: 10, boxW: 88, boxH: 88 }), null);
+  });
+
+  it('js/page-art-list.js lists the page art on disk (node tools/page-art/game-list.mjs)', () => {
+    assert.equal(read('public/js/page-art-list.js'), pageArtListSource(pub));
   });
 });
 
@@ -135,5 +169,78 @@ describe('the game UI in Chrome at 1440 x 900, 2x', { skip: !chromium && 'no pla
     assert.deepEqual(unknown, [], 'drawn bigger than any file the game has: make a sharper file or name it in NO_SHARPER_FILE');
     const flagged = new Set(bad.map((r) => r.file));
     assert.deepEqual(Object.keys(NO_SHARPER_FILE).filter((f) => !flagged.has(f)), [], 'NO_SHARPER_FILE names only pictures still drawn too big');
+  });
+});
+
+/**
+ * The first-time item discovery card (#861) and every Get Info card share its picture (js/ui/item-info-window.js).
+ * Reproduction: fails on integ090 4169f7b8245 (the Bugsbury Creme Egg's @3x drawn at 2.44 device px a file px).
+ */
+describe('the Get Info card\'s picture in Chrome at 1440 x 900, 2x', { skip: !chromium && 'no playwright' }, () => {
+  let server = null;
+  let chrome = null;
+  let page = null;
+  const cards = {};
+  const q = 'autostart=1&resetgame=1&fresh=1&questoffer=off&qurazy=off&companions=0&hstip=0';
+  // Page art, a capped @3x (focusing_orb) and a 1x only (batterfly_bar), newest on top: Back walks the rest.
+  const BATCH = ['pickle', 'cloud_11_smoothie', 'hot_pepper', 'focusing_orb', 'batterfly_bar'];
+  const measure = async () => {
+    const cls = await page.evaluate(() => document.getElementById('item-info')?.dataset.itemInfo || '');
+    const pic = '#item-info:not([hidden]) .item-info-pic img:not(.item-info-burst)';
+    await page.waitForFunction((sel) => document.querySelector(sel)?.complete && document.querySelector(sel).naturalWidth, pic, { timeout: 15_000 });
+    await page.waitForTimeout(200);
+    const rows = (await picturesOnPage(page, '#item-info .item-info-pic')).filter((r) => !/burst/.test(r.url));
+    const capped = await page.evaluate((sel) => document.querySelector(sel)?.dataset.artCapped || '', pic);
+    cards[cls] = { row: rows[0], capped };
+  };
+  before(async () => {
+    const { openBrowser } = await import('../tools/qa/browser.mjs');
+    const { startServer } = await import('../tools/qa/serve.mjs');
+    server = await startServer({ root: pub });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    chrome = await openBrowser({ label: 'ui art sharp test (get info)', waitMs: 30 * 60_000 });
+    const ctx = await chrome.browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+    page = await ctx.newPage();
+    const card = () => page.waitForFunction(() => document.querySelector('#item-info:not([hidden]) .item-info-card.is-new'), null, { timeout: 45_000 });
+    await page.goto(`${base}/play/?${q}&discoverydemo=1&discoveryitem=egghunt_egg_2`);
+    await card();
+    await measure();
+    await page.goto(`${base}/play/?${q}&discoverydemo=batch&discoveryitem=${BATCH.join(',')}`);
+    await card();
+    for (let i = 0; i < BATCH.length; i += 1) {
+      await measure();
+      const back = page.locator('#item-info [data-item-info-back]');
+      if (!(await back.count())) break;
+      await back.click();
+    }
+  }, { timeout: 31 * 60_000 });
+  after(async () => {
+    await chrome?.close();
+    await server?.stop?.();
+  });
+
+  it('the Bugsbury Creme Egg is drawn from its page-art render, filling the box, sharp', () => {
+    const egg = cards.egghunt_egg_2;
+    assert.ok(egg?.row, 'the discovery card shows the egg');
+    const r = rate(egg.row, pub);
+    assert.equal(r.file, 'assets/page-art/sprites/icons/egghunt_egg_2@9x.webp', `drawn from ${r.file}`);
+    assert.ok(r.over <= SHARP_SLACK, `${r.over} device px a file px`);
+    assert.ok(egg.row.drawn >= 86, `as wide as the 88 px box (${egg.row.drawn})`);
+    assert.equal(egg.capped, '');
+  });
+
+  it('every card in a batch draws the sharpest file it has, never past 1.25 device px a file px', () => {
+    for (const cls of BATCH) {
+      const c = cards[cls];
+      assert.ok(c?.row, `${cls}: its card was shown`);
+      const r = rate(c.row, pub);
+      assert.equal(r.sharper, false, `${cls}: ${r.file} drawn, ${r.best} is sharper`);
+      assert.ok(r.over <= SHARP_SLACK, `${cls}: ${r.file} at ${r.over} device px a file px`);
+    }
+    // Page art fills the box; the two with no sharp file are held smaller, centred in it.
+    for (const cls of ['pickle', 'cloud_11_smoothie', 'hot_pepper']) assert.equal(cards[cls].capped, '', cls);
+    assert.equal(cards.focusing_orb.capped, '1');
+    assert.equal(publicPath(cards.focusing_orb.row.url), 'assets/sprites/icons/focusing_orb@3x.webp');
+    assert.equal(cards.batterfly_bar.capped, '1');
   });
 });

@@ -18,8 +18,8 @@ import {
   momentMoreText,
   rewardChips,
   rewardIcon,
-} from '../public/js/ui/moment-card.js?v=843e277c';
-import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=f94ef097';
+} from '../public/js/ui/moment-card.js?v=b560ef3b';
+import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=3ac410c5';
 import { questRewardSummary } from '../public/js/quests.js?v=4ad34914';
 import { questAwardPayload } from '../public/js/quest-offers.js?v=ba94133e';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
@@ -42,7 +42,8 @@ describe('moment card helpers', () => {
   });
 
   it('gives every moment art: its own, else the quest book or the iMG mark', () => {
-    assert.equal(momentArt({ kind: 'achievement', iconUrl: 'assets/badges/confident_petter.webp' }), 'assets/badges/confident_petter.webp');
+    // Its own, from its sharpest file (lane disc1202b: the 180 px badge's 360 px page-art render, js/sharp-art.js).
+    assert.equal(momentArt({ kind: 'achievement', iconUrl: 'assets/badges/confident_petter.webp' }), 'assets/page-art/badges/confident_petter@2x.webp');
     assert.equal(momentArt({ kind: 'quest' }), 'assets/ui/quest-book-solid.webp');
     // A paged quest's own book (game.js iconUrl) is the solid copy too: no rays through the pages.
     assert.equal(momentArt({ kind: 'quest', iconUrl: 'assets/ui/quest-book.webp' }), 'assets/ui/quest-book-solid.webp');

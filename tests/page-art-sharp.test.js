@@ -137,8 +137,13 @@ describe('density files', () => {
     }
     for (const id of ['quoin', 'moving_quoin', 'bean_egg', 'apple']) assert.ok(pageArt.has(`assets/sprites/icons/${id}.webp`), id);
     assert.ok(pageArt.has('assets/sprites/butterfly_rest_single.webp'));
-    // The game keeps its own 1x/3x files and texture budgets: nothing it runs names the folder.
-    const game = walk(join(pub, 'js'), (f) => f.endsWith('.js')).filter((f) => !f.endsWith('data-versions.js'));
+    // The game keeps its own 1x/3x files and texture budgets: nothing it runs names the folder, but for
+    // js/sharp-art.js and its list (lane disc1202b, R59b), which only the DOM's big pictures use: the Get
+    // Info card and the award card (<img>, one at a time), never a Pixi texture.
+    const DOM_ONLY = ['js/sharp-art.js', 'js/page-art-list.js'];
+    const game = walk(join(pub, 'js'), (f) => f.endsWith('.js')).filter((f) => !f.endsWith('data-versions.js') && !DOM_ONLY.includes(relative(pub, f)));
     for (const f of [...game, join(pub, 'game.js')]) assert.doesNotMatch(readFileSync(f, 'utf8'), /page-art/, relative(pub, f));
+    const users = [...game, join(pub, 'game.js')].filter((f) => /from '[^']*sharp-art\.js/.test(readFileSync(f, 'utf8'))).map((f) => relative(pub, f)).sort();
+    assert.deepEqual(users, ['js/ui/item-info-window.js', 'js/ui/moment-card.js'], 'sharp-art.js is for DOM pictures only');
   });
 });

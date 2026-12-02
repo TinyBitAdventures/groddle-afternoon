@@ -32,6 +32,8 @@ filters or shadow shift it past MAX_DIFF).
     python3 -I tools/page-art/render.py WORKDIR [--write] [path ...]
 
 Without --write the renders go to WORKDIR/page; WORKDIR/report.json lists each with its diff.
+After --write, run node tools/page-art/game-list.mjs (public/js/page-art-list.js: the game's Get Info
+and award cards draw page art where it exists, js/sharp-art.js).
 """
 import json, math, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor

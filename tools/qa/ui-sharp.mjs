@@ -3,7 +3,7 @@
  * The website pages have tests/page-art-sharp.test.js; this is the same check for the game: every picture
  * the page shows (an <img>, or a CSS background on an element or its ::before / ::after) is measured in the
  * browser, drawn size against the pixels of the file the browser picked, and judged against the sharpest
- * file the game ships for it: an @3x sibling of a 1x .webp/.png, or a vector .svg twin.
+ * file the game ships for it: an @3x sibling of a 1x .webp/.png, its page-art render, or a vector .svg twin.
  *
  *   picturesOnPage(page, rootSelector) -> [{ where, url, natural, drawn, dpr }]: `drawn` css px painted
  *                                         from a file `natural` px wide, on a `dpr` screen
@@ -158,15 +158,30 @@ export function publicPath(url) {
 
 /**
  * The sharpest file the game ships for a picture, in px of width: Infinity for an .svg (or a raster
- * with an .svg twin beside it), else the widest of the file and its @3x sibling.
+ * with an .svg twin beside it), else the widest of the file, its @3x sibling and its page-art render
+ * (assets/page-art/<path under assets/>@<k>x.webp, js/sharp-art.js; lane disc1202b).
  */
 export function sharpestWidth(rel, natural, publicDir) {
   if (/\.svg$/i.test(rel)) return { width: Infinity, file: rel };
-  const one = rel.replace(/@\d+x(\.\w+)$/, '$1');
+  const page = /^assets\/page-art\/(.+)@\d+x\.webp$/.exec(rel);
+  const one = page ? `assets/${page[1]}.webp` : rel.replace(/@\d+x(\.\w+)$/, '$1');
   const twin = one.replace(/\.(webp|png|jpe?g|gif)$/i, '.svg');
   if (twin !== one && existsSync(join(publicDir, twin))) return { width: Infinity, file: twin };
   let width = natural;
   let file = rel;
+  for (let k = 9; k >= 2; k -= 1) {
+    if (!/^assets\/[^@]+\.webp$/.test(one)) break;
+    const art = `assets/page-art/${one.slice('assets/'.length, -'.webp'.length)}@${k}x.webp`;
+    const abs = join(publicDir, art);
+    if (existsSync(abs)) {
+      const s = imageSize(abs);
+      if (s && s.w > width) {
+        width = s.w;
+        file = art;
+      }
+      break;
+    }
+  }
   for (const k of [3, 2]) {
     const dense = one.replace(/\.(webp|png)$/i, `@${k}x.$1`);
     const abs = join(publicDir, dense);

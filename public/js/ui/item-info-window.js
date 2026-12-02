@@ -18,6 +18,7 @@ import { DISCOVERY_TEXT } from '../item-discovery.js?v=a7400b30';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { armEnterCard } from './enter-primary.js?v=76fa702a';
 import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=a21aa838';
+import { artFit, sharpestArtUrl } from '../sharp-art.js?v=260e6f7c';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -109,6 +110,32 @@ export function createItemInfoWindow(deps = {}) {
     root.querySelector('[data-item-info-near]')?.scrollIntoView?.({ block: 'nearest' });
   }
 
+  /**
+   * The picture's size once its file is in (R59b): the box's (style.css .item-info-pic img, 88 css px,
+   * 60 on a phone), or smaller when the file is too small to fill it sharply on this screen
+   * (js/sharp-art.js artFit). data-art-capped marks a picture held under the box.
+   */
+  function fitPicture(img) {
+    const cs = getComputedStyle(img);
+    const fit = artFit({
+      w: img.naturalWidth,
+      h: img.naturalHeight,
+      boxW: parseFloat(cs.getPropertyValue('--item-info-art')) || parseFloat(cs.width) || 0,
+      boxH: parseFloat(cs.getPropertyValue('--item-info-art')) || parseFloat(cs.height) || 0,
+      dpr: globalThis.devicePixelRatio || 1,
+      url: img.currentSrc || img.getAttribute('src') || '',
+    });
+    if (!fit) return;
+    img.dataset.artCapped = fit.capped ? '1' : '';
+    if (fit.capped) {
+      img.style.width = `${fit.w}px`;
+      img.style.height = `${fit.h}px`;
+    } else {
+      img.style.removeProperty('width');
+      img.style.removeProperty('height');
+    }
+  }
+
   function rowsHtml(card) {
     const block = (html, warn) => `<li class="item-info-block ${warn ? 'is-warn' : 'is-tip'}"><img src="${warn ? ITEM_INFO_ART.warn : ITEM_INFO_ART.tip}" alt="" class="item-info-block-icon" /><span>${links(html)}</span></li>`;
     const warnings = card.warnings?.length ? `<ul class="item-info-blocks item-info-warnings">${card.warnings.map((w) => block(w, true)).join('')}</ul>` : '';
@@ -155,10 +182,17 @@ export function createItemInfoWindow(deps = {}) {
       el.dataset.itemInfo = entry.cls;
       el.dataset.infoKind = entry.kind;
       el.dataset.infoNew = entry.discovery ? '1' : '';
+      const art = el.querySelector('.item-info-art');
+      if (art) {
+        if (art.complete && art.naturalWidth) fitPicture(art);
+        else art.addEventListener('load', () => fitPicture(art), { once: true });
+      }
     };
     // #861: the burst behind a new item's picture (glitch-client item_info_burst.swf, a slowly turning star).
     const burst = entry.discovery ? `<img class="item-info-burst" src="${ITEM_INFO_ART.burst}" alt="" />` : '';
-    const pic = `<div class="item-info-pic${burst ? ' has-burst' : ''}">${burst}<img src="${esc(deps.iconUrl?.(entry.cls) || '')}" alt="" /></div>`;
+    // R59b: the sharpest real art for the picture (js/sharp-art.js: its page art render, else its @3x),
+    // drawn no bigger than that file holds (fitPicture), never a small icon stretched over the box.
+    const pic = `<div class="item-info-pic${burst ? ' has-burst' : ''}">${burst}<img class="item-info-art" src="${esc(sharpestArtUrl(deps.iconUrl?.(entry.cls) || ''))}" alt="" /></div>`;
     if (entry.kind === 'trophy') {
       const t = entry.card;
       const pieces = t.pieces.length

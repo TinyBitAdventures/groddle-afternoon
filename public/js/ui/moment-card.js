@@ -13,6 +13,7 @@
 
 import { MOMENT_SHARP } from '../moment-art-list.js?v=e51336e6';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
+import { pageArtUrl } from '../sharp-art.js?v=260e6f7c';
 
 /**
  * The award card's quest book (2026-11-12, Austin: "ship it if it matches"): a faithful 6x redraw
@@ -51,11 +52,14 @@ const SMALL_ART = /^(.*?)assets\/sprites\/(?:icons|street-jobs)\/([a-z0-9_]+)(?:
  * A small icon's sharp render for the card, when there is one (lane momentart, 2026-11-15: the
  * Feat Completed card drew the 60 px @3x Small Petrified Rock across about 500 device px on an
  * iPhone). js/moment-art-list.js lists the renders (assets/sprites/moment/<id>.webp, 498 px on the
- * long side, from Tiny Speck's vector SWFs); any other URL comes back as it is. Both skins use it.
+ * long side, from Tiny Speck's vector SWFs); else its page art render (lane disc1202b, R59b: an item
+ * or a badge drawn from Tiny Speck's vector art at up to 9 times the 1x, js/sharp-art.js); any other
+ * URL comes back as it is. Both skins use it.
  */
 export function momentSharpUrl(url) {
   const m = SMALL_ART.exec(String(url || ''));
-  return m && MOMENT_SHARP.has(m[2]) ? `${m[1]}assets/sprites/moment/${m[2]}.webp` : url;
+  if (m && MOMENT_SHARP.has(m[2])) return `${m[1]}assets/sprites/moment/${m[2]}.webp`;
+  return (url && pageArtUrl(url)) || url;
 }
 
 /** Device pixels the card may spend on one pixel of raster art before it reads as blurred. */

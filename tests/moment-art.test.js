@@ -12,7 +12,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOMENT_SHARP } from '../public/js/moment-art-list.js?v=e51336e6';
-import { artDensity, momentArt, momentArtCap, momentSharpUrl } from '../public/js/ui/moment-card.js?v=843e277c';
+import { artDensity, momentArt, momentArtCap, momentSharpUrl } from '../public/js/ui/moment-card.js?v=b560ef3b';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,8 +45,10 @@ describe('moment card art', () => {
     assert.equal(momentSharpUrl('assets/sprites/icons/emblem_mab.webp'), 'assets/sprites/moment/emblem_mab.webp');
     assert.equal(momentSharpUrl('assets/sprites/street-jobs/sign_stake.webp'), 'assets/sprites/moment/sign_stake.webp');
     assert.equal(momentArt({ kind: 'badge', iconUrl: 'assets/sprites/icons/emblem_ti.webp' }), 'assets/sprites/moment/emblem_ti.webp');
-    assert.equal(momentSharpUrl('assets/sprites/icons/apple.webp'), 'assets/sprites/icons/apple.webp');
-    assert.equal(momentSharpUrl('assets/badges/1star_cuisinartist.webp'), 'assets/badges/1star_cuisinartist.webp');
+    // Lane disc1202b (R59b): no moment render, so the page-art render (js/sharp-art.js); else as given.
+    assert.equal(momentSharpUrl('assets/sprites/icons/apple.webp'), 'assets/page-art/sprites/icons/apple@9x.webp');
+    assert.equal(momentSharpUrl('assets/badges/1star_cuisinartist.webp'), 'assets/page-art/badges/1star_cuisinartist@2x.webp');
+    assert.equal(momentSharpUrl('assets/sprites/icons/focusing_orb.webp'), 'assets/sprites/icons/focusing_orb.webp');
     assert.equal(momentSharpUrl(null), null);
   });
 

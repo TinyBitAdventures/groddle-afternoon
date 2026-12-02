@@ -16763,7 +16763,7 @@ body.is-booting .touch-controls { display: none; }
 .item-info-cols { display: grid; grid-template-columns: 116px 1fr; gap: var(--sp-6); align-items: start; }
 .item-info-side { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); min-width: 0; }
 .item-info-pic { width: 112px; height: 112px; display: grid; place-items: center; background: var(--surface-bright); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.item-info-pic img { width: 88px; height: 88px; object-fit: contain; }
+.item-info-pic img { --item-info-art: 88px; width: var(--item-info-art); height: var(--item-info-art); object-fit: contain; }
 .item-info-side .item-info-ency { font-size: var(--fs-sm); text-align: center; }
 .item-info-main { min-width: 0; }
 .item-info-body p { margin: 0 0 var(--sp-3); font-size: var(--fs-md); }
@@ -16820,10 +16820,10 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-phone .item-info-cols { grid-template-columns: 1fr; }
 :root.touch-phone .item-info-side { flex-direction: row; justify-content: flex-start; }
 :root.touch-phone .item-info-pic { width: 72px; height: 72px; }
-:root.touch-phone .item-info-pic img { width: 60px; height: 60px; }
+:root.touch-phone .item-info-pic img { --item-info-art: 60px; }
 @media (max-width: 560px) {
   .item-info-pic { width: 72px; height: 72px; }
-  .item-info-pic img { width: 60px; height: 60px; }
+  .item-info-pic img { --item-info-art: 60px; }
 }
 /* === MENU822 (lane menuk) === */
 /* Report #822 (Austin 2026-11-29: "I like the redesign"; the approved mock is the spec): the Modern Menu
