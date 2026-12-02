@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { assignQuest, createQuestState } from '../public/js/quests.js?v=4ad34914';
-import { createAchievementState } from '../public/js/achievements.js?v=04c53566';
+import { createAchievementState } from '../public/js/achievements.js?v=1432bfe1';
 import { countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=17e8203d';
 import { STATION_X, stationScreen, surfaceStation } from '../public/js/subway.js?v=3072975b';
@@ -38,7 +38,7 @@ import {
   legalizeObjective,
   legalizeReloadLocation,
   legalizeWayBack,
-} from '../public/js/legalize-it.js?v=7f01e28e';
+} from '../public/js/legalize-it.js?v=e6e06819';
 import { closeQuestRoomConverse } from '../public/js/features/quest-instances-feature.js?v=9f528f2c';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

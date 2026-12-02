@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=6c2220c6';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b3ea8d83';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=447d570e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -149,7 +149,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=7f01e28e';
+} from './js/legalize-it.js?v=e6e06819';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=8b66b396';
@@ -463,7 +463,7 @@ import {
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=04c53566';
+} from './js/achievements.js?v=1432bfe1';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -33504,18 +33504,12 @@ function noteMadeUnit(record, madeInv, stringBefore) {
   );
   // inc_making.js:881: cooking tools count each output under making_food
   // (Chowhound, Culinarian Supreme: distinct foods made).
-  // construction_tool.js:314: every furniture piece made (Domestic Completist).
-  if (record.recipe.tool === 'construction_tool') {
-    for (const output of record.recipe.outputs || []) {
-      achievementUpdates.push(...applyAchievementProgress(achieveState, `furniture_made:${output.classTsid}`, output.qty || 1, pc));
-    }
-  }
   if (MAKING_TOOL_SKILLS[record.recipe.tool]?.makingType === 'cooking') {
     for (const output of record.recipe.outputs || []) {
       achievementUpdates.push(...applyAchievementProgress(achieveState, `making_food:${output.classTsid}`, 1, pc));
     }
   }
-  // Refined elements, ingots, crystals, furniture (js/achievements.js).
+  // Refined elements, ingots, crystals, furniture made on the Construction Tool or the Loomer (js/achievements.js).
   const spin = { unitIndex: record.made, batchQty: record.qty, string: (madeInv.string || 0) > stringBefore };
   for (const row of makingOutputAchievementCounters(record.recipe.tool, record.recipe.outputs, spin)) {
     achievementUpdates.push(...applyAchievementProgress(achieveState, row.counter, row.amount, pc));

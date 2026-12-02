@@ -40,7 +40,7 @@ import { planStreetTrophies } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { planEggTrophy } from '../public/js/seasons.js?v=b3046de4';
 import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=6a9777de';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=04c53566';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=1432bfe1';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GS = join(here, '../../glitch-GameServerJS');

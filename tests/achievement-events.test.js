@@ -22,7 +22,7 @@ import {
   consumeAchievementCounters,
   resetAchievementCounter,
   purchaseAchievementUpdates,
-} from '../public/js/achievements.js?v=04c53566';
+} from '../public/js/achievements.js?v=1432bfe1';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=2c60fe77';
 import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=76010259';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=653a04ee';
@@ -265,7 +265,7 @@ describe('GSJS counter groups wired for G116-G119', () => {
     assertEarns('crucible_jockey', smelt, 1);
     assertEarns('plain_crystallizer', makingOutputAchievementCounters('crystallizer', [{ classTsid: 'plain_crystal', qty: 1 }]), 1);
     const lamp = makingOutputAchievementCounters('construction_tool', [{ classTsid: 'furniture_floorlamp', qty: 1 }]);
-    assert.deepEqual(lamp.map((r) => r.counter), ['furniture_items:made', 'furniture_lamps:made']);
+    assert.deepEqual(lamp.map((r) => r.counter), ['furniture_made:furniture_floorlamp', 'furniture_items:made', 'furniture_lamps:made']);
     assertEarns('novice_furniturer', lamp, 1);
     assertEarns('into_the_light', lamp, 1);
     assertEarns('captain_tchotchke', makingOutputAchievementCounters('construction_tool', [{ classTsid: 'furniture_roomdeco', qty: 1 }]), 1);

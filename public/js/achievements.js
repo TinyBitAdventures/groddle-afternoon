@@ -286,9 +286,12 @@ const FURNITURE_SEATS = Object.freeze(['furniture_stool', 'furniture_bench', 'fu
  *   made, smelter:metal_smelted by the Metal Rocks used (5 per ingot).
  * - crystallizer.js crystalmalize: items/item.js:738 notifyVerb counts
  *   crystallizer:crystalmalize once per successful verb (one Plain Crystal).
- * - construction_tool.js:314-328 onMakingComplete: furniture_items:made for
- *   every piece (its note_pole / wall_segment guard is always true), plus
- *   furniture_decos / furniture_cabinets / furniture_lamps / furniture_seats.
+ * - construction_tool.js:314-328 onMakingComplete: furniture_made:<piece> and
+ *   furniture_items:made for every piece (its note_pole / wall_segment guard is
+ *   always true), plus furniture_decos / furniture_cabinets / furniture_lamps /
+ *   furniture_seats.
+ * - loomer.js:314-316 onMakingComplete: a Rug (recipe 296) counts
+ *   furniture_made:furniture_rug (Domestic Completist), nothing else.
  * - spindle.js / splendid_spindle.js:431-438 onSpinComplete, once per spin
  *   (`spin` = { unitIndex, batchQty, string }): spun:straight_to_string when
  *   the Giants turned the thread to String, spun:two_thousand_fiber when the
@@ -315,11 +318,16 @@ export function makingOutputAchievementCounters(toolClassTsid, outputs = [], spi
     } else if (tool === 'crystallizer') {
       rows.push({ counter: 'crystallizer:crystalmalize', amount: 1 });
     } else if (tool === 'construction_tool') {
+      // construction_tool.js:314: every piece made counts toward Domestic Completist.
+      rows.push({ counter: achievementCounter('furniture_made', classTsid), amount: qty });
       rows.push({ counter: 'furniture_items:made', amount: qty });
       if (FURNITURE_DECOS.includes(classTsid)) rows.push({ counter: 'furniture_decos:made', amount: qty });
       else if (FURNITURE_CABINETS.includes(classTsid)) rows.push({ counter: 'furniture_cabinets:made', amount: qty });
       else if (FURNITURE_LAMPS.includes(classTsid)) rows.push({ counter: 'furniture_lamps:made', amount: qty });
       else if (FURNITURE_SEATS.includes(classTsid)) rows.push({ counter: 'furniture_seats:made', amount: qty });
+    } else if (tool === 'loomer' && classTsid === 'furniture_rug') {
+      // R62: loomer.js 314-316 onMakingComplete (recipe 296): a rug woven counts as furniture made.
+      rows.push({ counter: achievementCounter('furniture_made', classTsid), amount: qty });
     }
   }
   return rows;
