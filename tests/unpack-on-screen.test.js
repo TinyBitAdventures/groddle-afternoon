@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { UNPACK_MARGIN, unpackSpots } from '../public/js/old-house-storage.js?v=4008ab67';
+import { UNPACK_MARGIN, unpackSpots } from '../public/js/old-house-storage.js?v=b7d9491e';
 
 const box = { items: [{ classTsid: 'apple', count: 3 }, { classTsid: 'plank', count: 2 }, { classTsid: 'bag_generic', count: 1, contents: [{ classTsid: 'cherry', count: 4 }] }] };
 const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };

@@ -742,6 +742,9 @@
     "invented: * G1203 (an invention, Austin 2026-11-23): a click or a tap on a": "winter-walk-icicle-chime",
     "ours: the dark letters readable where a trunk passes (ours: the snaps": "ours-rebuilt-rooms"
   },
+  "public/js/features/resource-nodes-feature.js": {
+    "ours: says so in the Activity log, \"You got 3 Snails.\" Ours:": "sloth-snails-activity-line"
+  },
   "public/js/features/rube-feature.js": {
     "ours: * Ours: Glitch's server path finder had no such case to": "rube-comes-round",
     "stand-in: * off ends as the Crowns stand-ins do (nav-graph.js navStepMs, navStepPoint), his": "solo-stand-ins"
@@ -1108,6 +1111,7 @@
   },
   "public/js/machine-rooms.js": {
     "glitch-had-none: * done on one; Glitch never said so. Tiny Speck's quest text stays as": "pit-stop-machine-room-hint",
+    "ours: \"You collected 6 Fuel Cells from a Fuelmaker.\" Ours:": "machine-collect-names-items",
     "ours: * Ours (Austin 2026-11-27): the quest log's help line": "pit-stop-machine-room-hint",
     "ours: * Ours (lane pitfix, #781): said when a machine is": "pit-stop-machine-room-hint"
   },

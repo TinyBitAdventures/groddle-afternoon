@@ -96,7 +96,7 @@ export function isTrophyCaseClass(cls) {
 /**
  * #919 (Austin 2026-12-02): a trophy let go over a trophy case in Decorate said nothing and stood on
  * the floor in front of it. Now it stays where it was and this says how a case works (its Open,
- * bag_trophycase_base verbs.open). Our own words.
+ * bag_trophycase_base verbs.open).
  */
 export const TROPHY_CASE_HINT = 'Click the case and choose Open to arrange your trophies.';
 

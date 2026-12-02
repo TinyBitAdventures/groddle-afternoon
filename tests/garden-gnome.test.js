@@ -36,13 +36,13 @@ import {
   teachMenu,
   tickGnome,
   visitGnomePlace,
-} from '../public/js/garden-gnome.js?v=bafd81ec';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=06c68010';
+} from '../public/js/garden-gnome.js?v=1886e74e';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=e752c0a7';
 import { worldArtFor } from '../public/js/world-art.js?v=a67514c8';
 import { GNOME_ART, GNOME_ART_DIR } from '../public/js/garden-gnome-art.js?v=994b7c76';
 import { HOME_STREET_TSID } from '../public/js/homes.js?v=c0d7f9fd';
-import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=225a887d';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=172ae449';
+import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=cdab9572';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=16041ef9';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

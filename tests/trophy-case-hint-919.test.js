@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TROPHY_CASE_HINT, trophyCaseUnderDrop } from '../public/js/old-house-storage.js?v=4008ab67';
+import { TROPHY_CASE_HINT, trophyCaseUnderDrop } from '../public/js/old-house-storage.js?v=b7d9491e';
 
 const root = join(import.meta.dirname, '..');
 // A case on the wall at x 577, its bottom at y 427 (as the trace put one), 120 x 110.
