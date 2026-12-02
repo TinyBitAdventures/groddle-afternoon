@@ -33,6 +33,7 @@ use Minn\Content\Reader;
 use Minn\Content\Site;
 use Minn\Db;
 use Minn\Extension\Seams;
+use Minn\Http\Fake;
 use Minn\Http\Method;
 use Minn\Http\Request;
 use Minn\Http\Response;
@@ -174,6 +175,21 @@ try {
     $out['titleOutsider'] = $title(ADA, CY, 'Guest');
     $out['charter'] = $charter(DI);
     $out['charterCy'] = $charter(CY);
+    // == The charter's upgrades: the realtime server's hall_upgrades (a fake answers it; a made-up secret signs it) ==
+    $secretFile = (string) tempnam(sys_get_temp_dir(), 'hallbooks');
+    file_put_contents($secretFile, str_repeat('hall-books-test-secret-', 3));
+    $site->setOption('groddle_realtime_secret_file', $secretFile);
+    $server = new Fake(['*' => ['status' => 'ok', 'upgrades' => [
+        ['id' => 'garden', 'job' => 'hall692-garden', 'at' => strtotime('2026-11-01 09:00:00 UTC') * 1000],
+        ['id' => 'garden', 'job' => 'hall692-garden', 'at' => strtotime('2026-11-28 09:00:00 UTC') * 1000],
+        ['id' => 'mining', 'job' => 'hall692-mining', 'at' => strtotime('2026-11-30 15:45:00 UTC') * 1000],
+        ['id' => 'moat', 'job' => 'hall692-moat', 'at' => strtotime('2026-11-30 16:00:00 UTC') * 1000],
+    ]]]);
+    $r = $request(Method::Get, '/groddle/v1/hall-charter/692');
+    $out['charterUpgrades'] = $answer(static fn (): Response => (new HallLibrary(new Seams($db, $site, $r, Reader::forUser(DI, $caps, '', 'token-' . DI), $server->http())))->charter($r, '692'));
+    $out['charterAsked'] = array_map(static fn ($o): array => ['url' => $o->url, 'body' => json_decode((string) $o->body, true)], $server->sent());
+    $site->setOption('groddle_realtime_secret_file', '');
+    @unlink($secretFile);
     $out['titleClear'] = $title(ADA, DI, '');
 
     // == Reports: a member reports a book once ==

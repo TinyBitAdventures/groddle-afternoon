@@ -89,6 +89,7 @@ export const HALL_BOOKS_TEXT = Object.freeze({
   notBuilt: 'Hall built recently',
   upgradesHead: 'Upgrades',
   noUpgrades: 'No upgrades finished yet.',
+  upgrade: (label, date) => (date ? `${label}, finished on ${date}` : label),
   membersHead: 'Members',
   admin: 'Administrator',
   noTitle: 'No title',
@@ -163,7 +164,7 @@ export function charterRows(data = {}) {
     name: String(group.name || ''),
     founded: founded ? HALL_BOOKS_TEXT.founded(person(group.founder)?.name || '', founded) : '',
     built: built ? HALL_BOOKS_TEXT.built(built) : HALL_BOOKS_TEXT.notBuilt,
-    upgrades: (Array.isArray(data.upgrades) ? data.upgrades : []).map((u) => String(u?.label || '')).filter(Boolean),
+    upgrades: (Array.isArray(data.upgrades) ? data.upgrades : []).filter((u) => u?.label).map((u) => HALL_BOOKS_TEXT.upgrade(String(u.label), charterDate(u.at))),
     members,
     admin: data.admin === true,
   };

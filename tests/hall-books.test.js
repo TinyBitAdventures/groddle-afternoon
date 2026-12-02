@@ -27,12 +27,12 @@ import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/
 import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=566a4559';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=7d18ff79';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=8903c028';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=02d7f43e';
 import { OPEN_HALL_STREETS, floorYAt } from '../public/js/group-hall-lot.js?v=92476b34';
 import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=76d57cd3';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=6d627ad0';
-import { FEATURES } from '../public/js/features/index.js?v=e3119cee';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=28f7cc46';
+import { FEATURES } from '../public/js/features/index.js?v=45b8f664';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -558,6 +558,19 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
     assert.deepEqual(c.members[0].books.map((b) => b.title), ['Groddle Botany'], 'on the shelf or out, it is still hers');
     assert.deepEqual(c.members[2].books.map((b) => b.title).sort(), ['Copy', 'bField/b #!@$ notes'], 'Di wrote a page of each');
     assert.equal(c.admin, false, 'Di is no administrator');
+  });
+
+  it('the charter lists the hall\'s finished upgrades with their dates, as the realtime server keeps them', () => {
+    assert.equal(r.charterUpgrades.status, 200);
+    assert.deepEqual(r.charterUpgrades.body.upgrades, [
+      { id: 'garden', label: 'Community Garden', at: '2026-11-28T09:00:00Z' },
+      { id: 'mining', label: 'Mining Area', at: '2026-11-30T15:45:00Z' },
+    ], 'oldest first; one finished before this hall was built and an unknown one are left out');
+    assert.equal(r.charterAsked.length, 1);
+    assert.match(r.charterAsked[0].url, /[?&]call=hall_upgrades\b/);
+    assert.deepEqual(r.charterAsked[0].body, { job: '692' });
+    const rows = charterRows(r.charterUpgrades.body);
+    assert.deepEqual(rows.upgrades, ['Community Garden, finished on 28 November 2026', 'Mining Area, finished on 30 November 2026']);
   });
 
   it('titles: the administrators give them; a member cannot; only to members; short and filtered', () => {
