@@ -258,6 +258,10 @@ function publish(engine, s) {
 function note(engine, s, line) {
   s.last = line;
   publish(engine, s);
+  // #897: a Snap made public or private, or deleted: the Snap Frames showing it look again
+  // (features/snap-frame-feature.js snapChanged, which also tells the visitors at your home).
+  const m = /^(public|private|deleted):(\d+)$/.exec(String(line || ''));
+  if (m) engine?.query?.('snapChanged', { id: Number(m[2]), what: m[1] }, engine);
 }
 
 /** The album from a site answer ({ snaps, max }): the site's own pictures only. */

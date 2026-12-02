@@ -18,11 +18,18 @@
  *   hands the visit's pieces over (query snapFrameVisit) for every room it draws.
  * - Hidden by moderators (the console's Hide): every frame showing it goes empty; on your own frame
  *   the matte says so (homes-feature addFramedSnap), its subtitle too, and the chooser greys it.
+ * - Keeping up (ours, the #897 review): entering any place forgets what the site said (onStreetClear:
+ *   a visited house is a scene, with no onStreetEnter); online, the frames on show ask again every
+ *   FRAMED_RECHECK_MS while the page is in view and are drawn again where the answer changed; and when
+ *   you make a framed Snap public or private or delete it (snaps-feature, query snapChanged), your
+ *   frames ask at once and everyone at your home is sent home_refresh "home", on which theirs ask at
+ *   once too. A moderator's Hide reaches the frames by the re-check only (the site tells no server).
  *
  * QA: window.groddleSnapFrame: state(), verbs(uid), open(uid), pick(uid, snapId) (from the open
  * chooser's album), frame(uid, snapId) (no album), clear(uid), visitVerbs(uid), report(uid) (a
  * visited frame's Report window); canvas data snapFrames (uid:snap, ';'), snapFrameVisit
- * (owner:uid:snap:shown, ';'), snapFrameWin (open uid or ''), snapFrameLast.
+ * (owner:uid:snap:shown, ';'), snapFrameWin (open uid or ''), snapFrameLast, snapFrameRecheck
+ * (re-checks:repaints); recheck() asks again now.
  */
 
 import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
@@ -38,10 +45,13 @@ import {
   forgetFramedSnaps,
   frameReportState,
   framedAnswer,
+  framedRecheckDue,
   framedSnapId,
+  refreshFramedHolder,
   reportAnswerText,
   setFramedSnapSource,
   snapFrameChoices,
+  snapFramedIn,
 } from '../snap-frame.js?v=47ce0a32';
 
 export const SNAP_FRAME_ID = 'snap-frame';
@@ -82,6 +92,13 @@ let win = null;
 let last = '';
 /** The house you visit now (snapFrameVisit): { tsid, owner, name, pieces } or null. */
 let visit = null;
+/** When the frames on show last asked the site again (0: not since entering; the next tick starts the clock). */
+let recheckAt = 0;
+/** How many re-checks ran, and how many changed a picture (QA: snapFrameRecheck). */
+let rechecks = 0;
+let repaints = 0;
+/** The realtime client whose home_refresh this feature listens to. */
+let homeClient = null;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
 
@@ -446,6 +463,81 @@ function openChooser(engine, uid) {
   return handle;
 }
 
+// ~~ Re-check (the #897 review: a Snap made private or hidden left a frame only on the next visit) ~~
+
+/** The picture holders of the frames on show that keep a Snap: your own room's and the house you visit. */
+function framedHolders(engine) {
+  const views = homesFeature._state?.()?.scene?.furnitureViews;
+  const own = framesHere(engine).map(({ row }) => views?.get(row.id)?.snapPicture);
+  const away = visitFramesHere(engine).map((f) => f.box?.snapPicture);
+  return [...own, ...away].filter((h) => h && !h.destroyed && Number(h.snapAskId) > 0);
+}
+
+/**
+ * Every frame on show asks the site again (never the kept answer) and is drawn again where the answer
+ * changed: a Snap made private, deleted, hidden or shown again. Returns how many it asked.
+ */
+function recheck(engine, now = Date.now()) {
+  recheckAt = now;
+  const holders = framedHolders(engine);
+  if (!holders.length) return 0;
+  rechecks += 1;
+  for (const holder of holders) {
+    refreshFramedHolder(holder, (h, pic) => homesFeature.paintFramedSnap?.(engine, h, pic), { fresh: true, now })
+      .then((painted) => {
+        if (!painted) return;
+        repaints += 1;
+        freshenSubtitles();
+        publish(engine);
+      })
+      .catch(() => {});
+  }
+  publish(engine);
+  return holders.length;
+}
+
+function pageVisible() {
+  return typeof document === 'undefined' || document.visibilityState !== 'hidden';
+}
+
+/** Your own frames, in every room of your home (the house's floors, the Tower, your apartment). */
+function ownFramedRooms() {
+  const st = homesFeature._state?.() || {};
+  return [st.houseDecor, ...(st.floors?.upper || []), ...(Array.isArray(st.towerDecor) ? st.towerDecor : []), st.aptDecor].filter(Boolean);
+}
+
+/**
+ * The realtime server's home_refresh "home" (homes_street.go refresh: to everyone at the sender's home,
+ * every floor): a visitor's frames ask again at once. The owner sends it when a framed Snap changes.
+ */
+function listen(engine) {
+  const client = engine?.query?.('realtimeClient');
+  if (!client?.on || client === homeClient) return;
+  homeClient = client;
+  client.on('msg:home_refresh', (msg) => {
+    if (msg?.what !== 'home' || !visit || Number(msg.owner) !== visit.owner) return;
+    last = `pushed:${visit.owner}`;
+    recheck(engineRef);
+  });
+}
+
+/**
+ * snaps-feature: you made Snap `id` public or private, or deleted it. Your own frames forget what the
+ * site said and ask again now, and when the Snap is in one of your frames everyone at your home is told
+ * to look again (home_refresh "home": no server change; they read the home and their frames ask).
+ */
+function onSnapChanged(info, engine) {
+  if (!multiplayer(engine)) return;
+  forgetFramedSnaps();
+  recheck(engine);
+  if (!snapFramedIn(ownFramedRooms(), info?.id)) return;
+  const client = engine.query?.('realtimeClient');
+  if (client?.state === 'online' && client.send?.('home_refresh', { what: 'home' }) !== false) {
+    last = `told:${Number(info.id)}`;
+    publish(engine);
+  }
+}
+
 // ~~ QA ~~
 
 function publish(engine) {
@@ -455,6 +547,7 @@ function publish(engine) {
   e.setData('snapFrameVisit', visitFramesHere(e).map((f) => `${f.owner}:${f.row.id}:${framedSnapId(f.row)}:${shownIn(f.box) ? 1 : 0}`).join(';'));
   e.setData('snapFrameWin', win ? String(win.uid) : '');
   e.setData('snapFrameLast', last);
+  e.setData('snapFrameRecheck', `${rechecks}:${repaints}`);
 }
 
 function qa(engine) {
@@ -474,6 +567,8 @@ function qa(engine) {
     clear: (uid) => setFrame(engineRef, uid, 0),
     // QA only: put a Snap id in a frame without the album (the picture still comes from the source).
     frame: (uid, snapId) => setFrame(engineRef, uid, snapId),
+    // Ask the site again for every frame on show now (the re-check runs on its own every FRAMED_RECHECK_MS).
+    recheck: () => recheck(engineRef),
     visit: () => visitFramesHere(engineRef).map((f) => ({ owner: f.owner, uid: f.row.id, snap: framedSnapId(f.row), shown: shownIn(f.box)?.id || 0, x: Math.round(f.x), y: Math.round(f.y) })),
     visitVerbs: (uid) => visitVerbs({ state: { visitUid: uid, owner: visit?.owner } }, engineRef),
     report: (uid) => runVerb({ state: { visitUid: uid, owner: visit?.owner } }, VERB_REPORT, engineRef),
@@ -502,6 +597,17 @@ export const snapFrameFeature = {
     if (win && !ownRow(engine, win.uid)) closeChooser();
     redraw(engine);
     freshenSubtitles();
+    if (!multiplayer(engine)) return;
+    listen(engine);
+    // The clock starts on the first tick in a place (its frames have just asked); then every FRAMED_RECHECK_MS while in view.
+    if (!recheckAt) recheckAt = now;
+    else if (framedRecheckDue(recheckAt, now, pageVisible())) recheck(engine, now);
+  },
+
+  /** snaps-feature, after Make public / Make private / Delete on one of your Snaps ({ id, what }). Answers null. */
+  snapChanged(info, engine) {
+    onSnapChanged(info, engine);
+    return null;
   },
 
   /**
@@ -522,11 +628,14 @@ export const snapFrameFeature = {
     clearDrawn(engine);
     drawnKey = '';
     closeChooser();
+    // The next place's frames ask the site afresh: a scene (a house you visit, a room of your own
+    // home) gets no onStreetEnter, and its frames ask while it is built, so the kept answers go here.
+    forgetFramedSnaps();
+    recheckAt = 0;
   },
 
   onStreetEnter(street, engine) {
     drawnKey = '';
-    forgetFramedSnaps();
     publish(engine);
   },
 

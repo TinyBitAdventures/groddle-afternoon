@@ -243,7 +243,7 @@ import {
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
-import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, framedSnapPicture } from '../snap-frame.js?v=47ce0a32';
+import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=47ce0a32';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioPlaced, normalizeHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=cfb4b8a6';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=6fbfc930';
@@ -3614,44 +3614,58 @@ function furnitureView(PIXI, item) {
 function addFramedSnap(PIXI, box, item) {
   const id = framedSnapId(item);
   if (!id) return;
-  const F = SNAP_FRAME;
   const holder = new PIXI.Container();
   holder.label = 'snap-frame-picture';
-  holder.y = F.pictureDy;
+  holder.y = SNAP_FRAME.pictureDy;
   holder.eventMode = 'none';
+  // What the holder is for, so snap-frame-feature can ask again (the re-check, refreshFramedHolder).
+  holder.snapOwner = item.frameOwner || 0;
+  holder.snapAskId = id;
   box.addChild(holder);
   box.snapPicture = holder;
-  framedSnapPicture(item.frameOwner || 0, id).then((pic) => {
-    if (!pic || holder.destroyed) return;
-    if (pic.hidden) {
-      // Hidden by moderators (the site tells only the owner): the empty matte says why, in small words.
-      holder.snapHidden = true;
-      const why = new PIXI.Text({ text: SNAP_FRAME_TEXT.hidden, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 11, fontWeight: '700', fill: 0x6b5a66, align: 'center', wordWrap: true, wordWrapWidth: F.snapW - 16 } });
-      why.resolution = 3;
-      why.anchor.set(0.5);
-      why.label = 'snap-frame-hidden';
-      holder.addChild(why);
-      return;
-    }
-    if (!pic.picture) return;
-    const spr = new PIXI.Sprite(textureFromUrl(pic.picture));
-    spr.anchor.set(0.5);
-    const fit = () => {
-      if (spr.destroyed) return;
-      spr.scale.set(coverScale(spr.texture.width, spr.texture.height));
-    };
-    if (isLoaded(spr.texture)) fit();
-    else {
-      spr.scale.set(0);
-      onLoaded(spr.texture, fit);
-    }
-    const mask = new PIXI.Graphics().rect(-F.snapW / 2, -F.snapH / 2, F.snapW, F.snapH).fill(0xffffff);
-    const shade = new PIXI.Graphics().rect(-F.snapW / 2, -F.snapH / 2, F.snapW, F.shadowPx).fill({ color: 0x000000, alpha: F.shadowAlpha });
-    spr.mask = mask;
-    holder.addChild(spr, mask, shade);
-    holder.snapId = pic.id;
-    holder.snapShown = pic;
-  });
+  refreshFramedHolder(holder, (h, pic) => paintFramedSnap(PIXI, h, pic));
+}
+
+/**
+ * A frame's picture holder drawn for a site answer (framedSnapPicture): the picture, the hidden
+ * note, or nothing (empty matte). Drawn again in place when a re-check answers differently.
+ */
+function paintFramedSnap(PIXI, holder, pic) {
+  if (!holder || holder.destroyed) return;
+  for (const child of holder.removeChildren()) child.destroy?.({ children: true });
+  holder.snapHidden = false;
+  holder.snapShown = null;
+  holder.snapId = 0;
+  if (!pic) return;
+  const F = SNAP_FRAME;
+  if (pic.hidden) {
+    // Hidden by moderators (the site tells only the owner): the empty matte says why, in small words.
+    holder.snapHidden = true;
+    const why = new PIXI.Text({ text: SNAP_FRAME_TEXT.hidden, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 11, fontWeight: '700', fill: 0x6b5a66, align: 'center', wordWrap: true, wordWrapWidth: F.snapW - 16 } });
+    why.resolution = 3;
+    why.anchor.set(0.5);
+    why.label = 'snap-frame-hidden';
+    holder.addChild(why);
+    return;
+  }
+  if (!pic.picture) return;
+  const spr = new PIXI.Sprite(textureFromUrl(pic.picture));
+  spr.anchor.set(0.5);
+  const fit = () => {
+    if (spr.destroyed) return;
+    spr.scale.set(coverScale(spr.texture.width, spr.texture.height));
+  };
+  if (isLoaded(spr.texture)) fit();
+  else {
+    spr.scale.set(0);
+    onLoaded(spr.texture, fit);
+  }
+  const mask = new PIXI.Graphics().rect(-F.snapW / 2, -F.snapH / 2, F.snapW, F.snapH).fill(0xffffff);
+  const shade = new PIXI.Graphics().rect(-F.snapW / 2, -F.snapH / 2, F.snapW, F.shadowPx).fill({ color: 0x000000, alpha: F.shadowAlpha });
+  spr.mask = mask;
+  holder.addChild(spr, mask, shade);
+  holder.snapId = pic.id;
+  holder.snapShown = pic;
 }
 
 /**
@@ -11477,6 +11491,11 @@ export const homesFeature = {
       engine.save?.();
     }
     return given;
+  },
+
+  /** #897 (snap-frame-feature's re-check): a frame's picture holder drawn again for a new site answer. */
+  paintFramedSnap(engine, holder, pic) {
+    if (engine?.PIXI) paintFramedSnap(engine.PIXI, holder, pic);
   },
 
   refreshFurniture(engine) {

@@ -54,6 +54,14 @@ export const SNAP_FRAME_OFFER = Object.freeze({ classTsid: SNAP_FRAME_CLASS, cos
 /** A site answer for a framed picture is kept this long before it is asked again (a Snap made private shows empty next time). */
 export const FRAMED_KEEP_MS = 30_000;
 
+/**
+ * Ours (the #897 review): while a house with framed Snaps is on screen online, and the page is in
+ * view, each frame asks the site again this often, so a Snap made private or hidden by moderators
+ * leaves the frame within it for everyone there (Glitch's frame never changed: one fixed photo).
+ * Entering a house or scene forgets every kept answer (snap-frame-feature onStreetClear).
+ */
+export const FRAMED_RECHECK_MS = 15_000;
+
 /** The most Snaps one house's frames ask the site for at once. */
 export const FRAMED_ASK_MAX = 24;
 
@@ -201,14 +209,15 @@ export function forgetFramedSnaps() {
 
 /**
  * A frame's picture: Promise of { id, picture } or null (no source, a private or deleted Snap, an
- * error). `owner` is the house's owner's id, 0 for your own home. Answers are kept FRAMED_KEEP_MS.
+ * error). `owner` is the house's owner's id, 0 for your own home. Answers are kept FRAMED_KEEP_MS;
+ * `fresh` asks the site again whatever is kept (the re-check), and keeps that answer.
  */
-export function framedSnapPicture(owner, id, now = Date.now()) {
+export function framedSnapPicture(owner, id, now = Date.now(), { fresh = false } = {}) {
   const sid = Number(id);
   if (!source || !Number.isInteger(sid) || sid <= 0) return Promise.resolve(null);
   const key = `${Math.max(0, Math.floor(Number(owner) || 0))}:${sid}`;
   const hit = kept.get(key);
-  if (hit && now - hit.at < FRAMED_KEEP_MS) return hit.promise;
+  if (!fresh && hit && now - hit.at < FRAMED_KEEP_MS) return hit.promise;
   if (kept.size >= FRAMED_ASK_MAX * 4) kept.clear();
   const promise = Promise.resolve()
     .then(() => source(Math.max(0, Math.floor(Number(owner) || 0)), sid))
@@ -216,4 +225,49 @@ export function framedSnapPicture(owner, id, now = Date.now()) {
     .then((v) => v || null);
   kept.set(key, { at: now, promise });
   return promise;
+}
+
+/** What a site answer shows in a frame, as one string: '' empty, 'hidden', or `<id>:<picture>`. */
+export function framedShownKey(pic) {
+  if (!pic) return '';
+  if (pic.hidden === true) return 'hidden';
+  return pic.picture ? `${Number(pic.id) || 0}:${pic.picture}` : '';
+}
+
+/** What a frame's picture holder (homes-feature addFramedSnap) shows now, as framedShownKey. */
+export function framedHolderKey(holder) {
+  if (!holder) return '';
+  if (holder.snapHidden === true) return 'hidden';
+  const shown = holder.snapShown;
+  return shown?.picture ? `${Number(shown.id) || 0}:${shown.picture}` : '';
+}
+
+/**
+ * Ask the site for the Snap a frame's picture holder is for (holder.snapOwner, holder.snapAskId) and
+ * call paint(holder, answer) when the answer differs from what it shows (always the first time). The
+ * latest ask wins: an older answer arriving after it is dropped. Promise<boolean>: whether it painted.
+ */
+export function refreshFramedHolder(holder, paint, { fresh = false, now = Date.now() } = {}) {
+  const id = Number(holder?.snapAskId);
+  if (!holder || holder.destroyed || !Number.isInteger(id) || id <= 0) return Promise.resolve(false);
+  const seq = (holder.snapAsk = (Number(holder.snapAsk) || 0) + 1);
+  return framedSnapPicture(holder.snapOwner || 0, id, now, { fresh }).then((pic) => {
+    if (holder.destroyed || seq !== holder.snapAsk) return false;
+    if (holder.snapPainted && framedShownKey(pic) === framedHolderKey(holder)) return false;
+    paint(holder, pic);
+    holder.snapPainted = true;
+    return true;
+  });
+}
+
+/** Whether the frames on show are due a re-check: the page in view and FRAMED_RECHECK_MS since the last. */
+export function framedRecheckDue(lastAt, now, visible = true) {
+  return visible !== false && Number(now) - (Number(lastAt) || 0) >= FRAMED_RECHECK_MS;
+}
+
+/** Whether `id` is the Snap in any frame of these rooms (each { placed }): its owner's change reaches the visitors there. */
+export function snapFramedIn(rooms, id) {
+  const sid = Number(id);
+  if (!Number.isInteger(sid) || sid <= 0) return false;
+  return (Array.isArray(rooms) ? rooms : []).some((room) => (Array.isArray(room?.placed) ? room.placed : []).some((row) => framedSnapId(row) === sid));
 }
