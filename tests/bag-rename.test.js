@@ -28,10 +28,10 @@ import {
   renamedTo,
   BAG_RENAME_HINT,
 } from '../public/js/bag-names.js?v=a93d53c4';
-import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=db784d43';
+import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=eece6ee3';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=c398d593';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=2f6784a3';
+import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=54bfd8d2';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=ca77243e';
 import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=4524d626';
 import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=ca401704';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

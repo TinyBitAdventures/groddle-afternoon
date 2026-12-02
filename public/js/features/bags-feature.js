@@ -139,7 +139,7 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=db784d43';
+} from '../pack-slots.js?v=eece6ee3';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=5a05a265';
 import { createMinnAccount } from '../minn-account.js?v=1be79a95';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -524,8 +524,7 @@ function reconcile(engine) {
     if (starterOpen(engine)) changes.holding = changes.holding.filter((r) => !isBag(r.cls));
     if (changes.holding.length) noteRockWent(engine, changes.holding);
     if (changes.given.length && before) {
-      const total = changes.given.reduce((a, r) => a + r.n, 0);
-      say(engine, PACK_COPY.rockGiven(listText(changes.given.map((r) => countOf(r.cls, r.n))), total > 1));
+      say(engine, PACK_COPY.rockGiven(listText(changes.given.map((r) => countOf(r.cls, r.n)))));
     }
     slice.prefs = layout.prefs;
     slice.rock = { ...layout.rock };

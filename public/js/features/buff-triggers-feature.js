@@ -59,11 +59,11 @@ import {
 import { husbandryPack } from '../animal-husbandry.js?v=563f73ad';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=ffb9ee4f';
-import { teleportationFeature } from './teleportation-feature.js?v=0d52e6ca';
+import { meditationFeature } from './meditation-feature.js?v=ab5735bc';
+import { teleportationFeature } from './teleportation-feature.js?v=7accfc55';
 import { rookAttackFeature } from './rook-attack-feature.js?v=4f658e18';
 import { rubeFeature } from './rube-feature.js?v=fa403d40';
-import { smugglingFeature } from './smuggling-feature.js?v=cae4cc48';
+import { smugglingFeature } from './smuggling-feature.js?v=5417dfbd';
 import { hellFeature } from './hell-feature.js?v=0844dc0f';
 import { isPooped } from '../hell.js?v=e2ae83c7';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';

@@ -33,7 +33,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { energyMax, moodMax } from '../metabolics.js?v=48f784bf';
-import { listDroppedStacks } from '../world-items.js?v=c398d593';
+import { listDroppedStacks } from '../world-items.js?v=54bfd8d2';
 import {
   GARLIC_EAT_COUNTER,
   ITEM_VERBS,
@@ -45,7 +45,7 @@ import {
   itemVerbsFor,
   runItemVerb,
 } from '../item-verbs.js?v=ecade42e';
-import { homesFeature } from './homes-feature.js?v=4605a0cb';
+import { homesFeature } from './homes-feature.js?v=77a869cb';
 import { CROWNS_STREET } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { isRaceSceneTsid } from '../races.js?v=ab22a079';

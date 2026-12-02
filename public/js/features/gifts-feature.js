@@ -38,12 +38,12 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, 
 import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy, takeToolCopy } from '../tools.js?v=5a05a265';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=4fc30800';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=8a8f19d7';
-import { unitRankAt } from '../pack-slots.js?v=db784d43';
+import { unitRankAt } from '../pack-slots.js?v=eece6ee3';
 import { createMinnAccount } from '../minn-account.js?v=1be79a95';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a8f442b1';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=5fc9027b';
 import {
   BOX_KEEP,
   BOX_SLOTS,
@@ -67,7 +67,7 @@ import {
 } from '../gifts.js?v=76c89e80';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=62824cbd';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=dd5b097a';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';

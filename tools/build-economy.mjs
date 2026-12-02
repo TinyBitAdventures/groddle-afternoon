@@ -125,7 +125,7 @@ import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=433ca65b';
 import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=4423e0a3';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=7fba38bd';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=3a3a9e0b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'economy.json');

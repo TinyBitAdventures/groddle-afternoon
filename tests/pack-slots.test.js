@@ -20,9 +20,9 @@ import {
   roomFor,
   splitStacks,
   stackMaxOf,
-} from '../public/js/pack-slots.js?v=db784d43';
+} from '../public/js/pack-slots.js?v=eece6ee3';
 import { STACKMAX } from '../public/js/pack-slots-data.js?v=800f664c';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=2f6784a3';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=ca77243e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -68,7 +68,7 @@ describe('source constants', () => {
     assert.equal(PACK_COPY.buyNone, "You can't buy that -- there's no more room in your inventory!");
     assert.equal(PACK_COPY.buyPartial(3), " And 3 didn't fit in your inventory, so you weren't charged for them.");
     assert.equal(PACK_COPY.rockHolding('3 Cherries', true), 'Your magic rock is holding 3 Cherries for you. Make room in your pack to hold them.');
-    assert.equal(PACK_COPY.rockGiven('3 Cherries', true), 'Your 3 Cherries have been given to you.');
+    assert.equal(PACK_COPY.rockGiven('3 Cherries'), 'Your magic rock gave back 3 Cherries.');
     if (existsSync(join(GSJS, 'items/include/takeable.js'))) {
       const take = readFileSync(join(GSJS, 'items/include/takeable.js'), 'utf8');
       assert.ok(take.includes(PACK_COPY.pickupDisabled) && take.includes(PACK_COPY.pickupFull));

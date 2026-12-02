@@ -335,8 +335,12 @@ export const PACK_COPY = Object.freeze({
    * (players/inc_items.js 521-560 createItemFromSource) and kept rewards_store's words for rewards.
    */
   rockWent: (list) => `${list.charAt(0).toUpperCase()}${list.slice(1)} went to your magic rock.`,
-  /** inc_rewards.js:140-155 rewards_return. */
-  rockGiven: (list, many) => `Your ${list} ${many ? 'have' : 'has'} been given to you.`,
+  /**
+   * #923 (Austin 2026-12-02): what the magic rock moved back into the pack, with Glitch's count
+   * (inc_rewards.js:140-155 rewards_return through common.js pluralize). Glitch's own words were
+   * "Your 1 Grain has been given to you.", which read like a refund after a feed.
+   */
+  rockGiven: (list) => `Your magic rock gave back ${list}.`,
   /** PackDisplayManager.as:733 and 761, the drag tips. */
   moveTo: (label) => `Move to ${label}`,
   moveHere: 'Move here',
