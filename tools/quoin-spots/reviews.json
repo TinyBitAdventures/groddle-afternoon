@@ -1,0 +1,104 @@
+{
+  "note": "Hand verdicts for tools/quoin-spots/measure.py, checked by eye on its crop sheets (--crops). accept: sightings applied although under the auto threshold or seen on one loosely placed screenshot; reject: sightings that are not natural quoins or are misplaced; both are [x, y] in street px, matched within 14 px. pictures: pictures placed by hand ({file, street, scale, offset}) or added to a street the index does not link them to ({file, street}). Verdicts 2026-12-01: rejects are Radial Heights' moon spots, Blooian's two silhouettes, a red ring on Flipside and Hauki Seeks Manor's four from a screenshot placed on the wrong room; accepts are quoins on 1:1 screenshots whose placement was checked against the template side by side (Nia Sra, Dokk Rokk, Zug Zug, Flogan Shames, Bonebottle Sands) and Kelba Vallu's time quoin (two pictures).",
+  "accept": {
+    "GA9M05J386A296V": [
+      [
+        176,
+        2164
+      ]
+    ],
+    "GA9RPI1P1QA2IMQ": [
+      [
+        2328,
+        288
+      ],
+      [
+        2358,
+        248
+      ]
+    ],
+    "GHV7LLAAIDB35G2": [
+      [
+        89,
+        898
+      ],
+      [
+        310,
+        898
+      ]
+    ],
+    "GA9UQB74CHN2DCL": [
+      [
+        1148,
+        574
+      ],
+      [
+        1412,
+        606
+      ]
+    ],
+    "GHV1F2U5M212P9C": [
+      [
+        4093,
+        493
+      ]
+    ],
+    "GCR117DK18O11FF": [
+      [
+        2063,
+        723
+      ],
+      [
+        2113,
+        725
+      ]
+    ]
+  },
+  "reject": {
+    "GHFQOLEIHN63P27": [
+      [
+        938,
+        1086
+      ],
+      [
+        985,
+        930
+      ]
+    ],
+    "GHVP8TCLT40336S": [
+      [
+        3102,
+        182
+      ],
+      [
+        4671,
+        899
+      ]
+    ],
+    "GM410QQ0CHARO": [
+      [
+        5369,
+        348
+      ]
+    ],
+    "GA9H1V6OGRU2FSB": [
+      [
+        606,
+        309
+      ],
+      [
+        682,
+        322
+      ],
+      [
+        736,
+        382
+      ],
+      [
+        783,
+        334
+      ]
+    ]
+  },
+  "pictures": []
+}

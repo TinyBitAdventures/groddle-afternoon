@@ -19,8 +19,8 @@ import {
   heldItemClasses,
   newClassesIn,
   normalizeDiscoveryState,
-} from '../public/js/item-discovery.js?v=9eeb446b';
-import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=3116e5d5';
+} from '../public/js/item-discovery.js?v=a7400b30';
+import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=9f706b8d';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${root}${p}`, 'utf8');

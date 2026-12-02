@@ -400,6 +400,9 @@ for (const [tsid, meta] of Object.entries(index.streets || {})) {
     counts,
     ...(ecology.giantId ? { giantId: ecology.giantId } : {}),
     ...(ecology.spawners ? { spawners: ecology.spawners } : {}),
+    // Ruling (b), Austin 2026-12-01 (#885): the street's own quoin count, its file's Quoin and Coin
+    // objrefs, instead of the outdoor eight (street-ecology.js plannedQuoinCount).
+    archivedQuoins: labels.filter((label) => QUOIN_LABELS.has(label)).length,
     ...(instance && (counts.npc_piggy || counts.npc_chicken) ? { caps: { piggies: RENDER_ANIMAL_CAPS.npc_piggy, chickens: RENDER_ANIMAL_CAPS.npc_chicken } } : {}),
   };
 }

@@ -12,11 +12,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildArrivals, render } from '../tools/build-street-arrivals.mjs';
-import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=ce93fbc1';
+import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=702f2b25';
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=b8ea30df';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
-import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=f15a4db3';
-import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=87170522';
+import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=746d1f84';
+import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=8150ae14';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -117,7 +117,8 @@ describe('game.js: every arrival with no spot takes the default arrival', () => 
 
   it('#718: neither solo nor multiplayer keeps the arrival clear: one layout, the server\'s, however you came in', () => {
     assert.doesNotMatch(enter, /key: 'saved-arrival'/);
-    assert.match(enter, /const reserved = streetReservedSpots\(data\);[\s\S]{0,600}currentStreetPlacement = planStreetPlacements\(/);
+    // #885: the planner's core groups (coreRequests) sit between the keep-clear spots and the call.
+    assert.match(enter, /const reserved = streetReservedSpots\(data\);[\s\S]{0,600}const coreRequests = \[[\s\S]{0,2400}currentStreetPlacement = planStreetPlacements\(/);
     assert.doesNotMatch(enter.slice(enter.indexOf('const reserved = streetReservedSpots(data);'), enter.indexOf('currentStreetPlacement = planStreetPlacements(')), /reserved\.push/);
   });
 

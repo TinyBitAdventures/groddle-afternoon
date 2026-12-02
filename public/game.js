@@ -5,9 +5,9 @@
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ee2ac844';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=7472e855';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=84e3aa32';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=82f82a1f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -151,7 +151,7 @@ import {
 } from './js/legalize-it.js?v=2c5f2814';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=190841f5';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=3ecdb040';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -225,7 +225,7 @@ import {
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from './js/summers-day.js?v=5ffa5056';
+} from './js/summers-day.js?v=7dfff9cf';
 import {
   ROOK_AVATAR_HIT,
   ROOK_CRUSHERS,
@@ -421,7 +421,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=b3c0de6c';
+} from './js/paradise-flight.js?v=7828dd96';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -562,8 +562,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=3d674a56';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=3d674a56';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=8de97613';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=8de97613';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -585,7 +585,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=aec1fcda';
+} from './js/player-save.js?v=9b7eb776';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -776,7 +776,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=91565aab';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=8fe9e789';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=0156ba43';
@@ -798,8 +798,8 @@ import {
   stuckWay,
 } from './js/street-model.js?v=a9a05f9d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=0192e447';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=ce93fbc1';
-import { tripStartSpot } from './js/trip-save.js?v=c2b0b9d7';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=702f2b25';
+import { tripStartSpot } from './js/trip-save.js?v=616f608d';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -996,7 +996,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=3d674a56';
+} from './js/animals.js?v=8de97613';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1092,7 +1092,7 @@ import {
   creditQuoinStat,
   creditMetabolicReward,
   streetQuoinPoints,
-} from './js/quoins.js?v=4d75aec0';
+} from './js/quoins.js?v=93f196b0';
 import { isPartyStreet } from './js/party-spaces.js?v=91ce15c5'; // G869: a Party Space's quoins are the party classes
 import { greedyReplayEvents, heldPlaceHold, heldPlaceKind, shiftHeldClock } from './js/party-held-places.js?v=23e86d0b'; // G911
 import {
@@ -1127,6 +1127,9 @@ import {
   ecologyForStreet,
   shrineStreetsFor,
   populationForStreet,
+  moreQuoinsRequest,
+  plannedQuoinSpots,
+  QUOINS_MORE,
   planStreetPlacements,
   streetReservedSpots,
   streetGardenBoxBeds,
@@ -1140,8 +1143,8 @@ import {
   gardenPlacementRequest,
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
-} from './js/street-ecology.js?v=f15a4db3';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=4b222cc1';
+} from './js/street-ecology.js?v=746d1f84';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=3868875f';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=ff84c00b';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=aea33b13';
@@ -1206,10 +1209,10 @@ import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settl
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=90dc9838';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=ad08922a';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
-import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9eeb446b';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=3906e699';
+import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=fbe616da';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -29201,32 +29204,41 @@ async function enterStreet(tsid, opts = {}) {
   // animal in one place, the realtime server's (tools/build-realtime-objects.mjs), however you came in.
   // Glitch kept each thing on a street at its own spot for everyone; solo once kept its arrival clear,
   // which reseated the whole plan (Clam Calumny's floor Jellisacs stood 700 px from the server's).
+  const coreRequests = [
+    { key: 'player', count: 1, clearance: 190 },
+    // Trees the snaps show stand where they show them, at their own index (fixed points), the rest are planned.
+    treePlacementRequest(currentStreetPopulation),
+    // G940 (#469): every Garden the street names, the beds its snaps show where they show them (fixed).
+    gardenPlacementRequest(currentStreetPopulation),
+    { key: 'vendor', count: currentStreetPopulation.vendor ? 1 : 0, clearance: 120 },
+    // The shrine where its street's picture shows it (fixed), else planned.
+    shrinePlacementRequest(currentStreetPopulation),
+    // Rocks the snaps show stand where they show them (fixed points), the rest are planned.
+    rockPlacementRequest(currentStreetPopulation),
+    { key: 'piggies', count: currentStreetPopulation.piggies, clearance: 92 },
+    { key: 'chickens', count: currentStreetPopulation.chickens, clearance: 86 },
+    { key: 'butterflies', count: currentStreetPopulation.butterflies, clearance: 62 },
+    { key: 'flyingButterflies', count: currentStreetPopulation.flyingButterflies, clearance: 58 },
+    // G943: Glitch put no loose Apples on streets; their spots stay planned, empty, so nothing else moves.
+    { key: 'apples', count: currentStreetPopulation.apples, clearance: 30 },
+    { key: 'musicblocks', count: currentStreetPopulation.musicblocks, clearance: 45 },
+    // The planner's quoin slots stay as many as ever (quoinSlotCount), so nothing planned after them moves.
+    { key: 'quoins', count: currentStreetPopulation.quoinSlots, clearance: 28 },
+  ];
   currentStreetPlacement = planStreetPlacements(
     streetPlatforms,
-    [
-      { key: 'player', count: 1, clearance: 190 },
-      // Trees the snaps show stand where they show them, at their own index (fixed points), the rest are planned.
-      treePlacementRequest(currentStreetPopulation),
-      // G940 (#469): every Garden the street names, the beds its snaps show where they show them (fixed).
-      gardenPlacementRequest(currentStreetPopulation),
-      { key: 'vendor', count: currentStreetPopulation.vendor ? 1 : 0, clearance: 120 },
-      // The shrine where its street's picture shows it (fixed), else planned.
-      shrinePlacementRequest(currentStreetPopulation),
-      // Rocks the snaps show stand where they show them (fixed points), the rest are planned.
-      rockPlacementRequest(currentStreetPopulation),
-      { key: 'piggies', count: currentStreetPopulation.piggies, clearance: 92 },
-      { key: 'chickens', count: currentStreetPopulation.chickens, clearance: 86 },
-      { key: 'butterflies', count: currentStreetPopulation.butterflies, clearance: 62 },
-      { key: 'flyingButterflies', count: currentStreetPopulation.flyingButterflies, clearance: 58 },
-      // G943: Glitch put no loose Apples on streets; their spots stay planned, empty, so nothing else moves.
-      { key: 'apples', count: currentStreetPopulation.apples, clearance: 30 },
-      { key: 'musicblocks', count: currentStreetPopulation.musicblocks, clearance: 45 },
-      { key: 'quoins', count: currentStreetPopulation.quoins, clearance: 28 },
-      ...features.collect('placementGroups', currentStreetPopulation, data, engine),
-    ],
+    [...coreRequests, ...features.collect('placementGroups', currentStreetPopulation, data, engine)],
     { worldW: WORLD_W, seed: data.tsid, reserved }
   );
   const placement = (key) => currentStreetPlacement.groups[key] || [];
+  // Ruling (b) (#885): a street whose 2012 file names more quoins than the slots gets the rest right
+  // after the core groups' quoins, in a plan without the features' groups (moreQuoinsRequest), as the
+  // realtime server lays them out (tools/build-realtime-quoins.mjs).
+  const moreQuoins = moreQuoinsRequest(currentStreetPopulation);
+  const quoinGroups = {
+    quoins: placement('quoins'),
+    [QUOINS_MORE]: moreQuoins ? planStreetPlacements(streetPlatforms, [...coreRequests, moreQuoins], { worldW: WORLD_W, seed: data.tsid, reserved }).groups[QUOINS_MORE] || [] : [],
+  };
 
   // Place living content on its reserved real-platform anchors.
   const pigPoints = placement('piggies');
@@ -29271,7 +29283,7 @@ async function enterStreet(tsid, opts = {}) {
   // A rebuilt room whose picture shows where its quoins sit hands them in (features' quoinSpots: screen-space centres).
   // G271: elsewhere a street players snapped in 2012 has its quoins where the snaps show them (quoins.js streetQuoinPoints).
   const roomQuoins = features.query('quoinSpots', data, engine);
-  quoins = spawnQuoins(Array.isArray(roomQuoins) ? roomQuoins : streetQuoinPoints(data.tsid, placement('quoins'), { count: currentStreetPopulation.quoins }));
+  quoins = spawnQuoins(Array.isArray(roomQuoins) ? roomQuoins : streetQuoinPoints(data.tsid, plannedQuoinSpots(currentStreetPopulation, quoinGroups), { count: currentStreetPopulation.quoins }));
 
   // Signposts are manually hit-tested by individual destination board.
   portalSprites = bgLayer.signViews || [];

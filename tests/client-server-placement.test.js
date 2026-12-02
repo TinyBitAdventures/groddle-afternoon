@@ -22,14 +22,14 @@ import { join } from 'node:path';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
-import { ecologyForStreet, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=f15a4db3';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=8d63ac66';
-import { FEATURES } from '../public/js/features/index.js?v=84e3aa32';
+import { ecologyForStreet, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=746d1f84';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=9483e38f';
+import { FEATURES } from '../public/js/features/index.js?v=82f82a1f';
 import { streetGardenBeds } from '../public/js/garden.js?v=36c0022e';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { partySpaceForStreet } from '../public/js/party-spaces.js?v=91ce15c5';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
-import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=ce93fbc1';
+import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=702f2b25';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -39,8 +39,9 @@ const game = read('public/game.js');
 
 /** game.js enterStreet's planner call, from `currentStreetPlacement = planStreetPlacements(` to its options. */
 function plannerCall() {
-  const at = game.indexOf('currentStreetPlacement = planStreetPlacements(');
-  assert.ok(at > 0, 'game.js enterStreet plans the street with planStreetPlacements');
+  // The core groups (coreRequests, #885) and the call that plans them with the features' groups after.
+  const at = game.indexOf('const coreRequests = [');
+  assert.ok(at > 0 && game.indexOf('currentStreetPlacement = planStreetPlacements(', at) > at, 'game.js enterStreet plans the street with planStreetPlacements');
   return game.slice(at, game.indexOf('const placement = (key) => currentStreetPlacement.groups[key]', at));
 }
 
@@ -127,7 +128,8 @@ const SOLO_ENGINE = { ...PAGE_ENGINE, mode: 'solo' };
  */
 function keepClear(mode, opts, entry) {
   const from = game.indexOf('const reserved = streetReservedSpots(data);');
-  const code = game.slice(from + 'const reserved = streetReservedSpots(data);'.length, game.indexOf('currentStreetPlacement = planStreetPlacements(', from));
+  // Up to the planner's core groups (coreRequests, #885), which come after the keep-clear spots.
+  const code = game.slice(from + 'const reserved = streetReservedSpots(data);'.length, game.indexOf('const coreRequests = [', from));
   const reserved = [];
   // eslint-disable-next-line no-new-func
   new Function('GAME_MODE', 'opts', 'entry', 'reserved', code)(mode, opts, entry, reserved);

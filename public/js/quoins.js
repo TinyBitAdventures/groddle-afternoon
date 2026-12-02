@@ -3,6 +3,7 @@
 import { energyMax, gainMetabolic, metabolicGain, moodMax } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
+import { PICTURE_QUOIN_COINS, PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 
 export const DEFAULT_DAILY_QUOIN_LIMIT = 100;
 export const QUOIN_SHEET = Object.freeze({
@@ -156,13 +157,16 @@ export function planStreetQuoins(streetTsid, count = 8) {
 
 /**
  * G271/G257: the street's quoins as players' 2012 snaps show them, or null
- * (tools/snap-placements/quoins.py, assets/content/quoin-spots.json): each
+ * (tools/snap-placements/quoins.py, assets/content/quoin-spots.json; #885: else players' other pictures,
+ * tools/quoin-spots/measure.py, quoin-picture-spots-data.js): each
  * spot's cell centre in street px and the kind its art shows, in the shape a
  * feature's quoinSpots hands game.js (exactY: no planner lift).
  */
 export function measuredStreetQuoins(streetTsid) {
   const tsid = String(streetTsid || '');
-  const rows = QUOIN_SPOTS[tsid] || (tsid.startsWith('L') ? QUOIN_SPOTS[`G${tsid.slice(1)}`] : null);
+  const g = tsid.startsWith('L') ? `G${tsid.slice(1)}` : tsid;
+  // The Eleven snaps first; then players' other pictures of the street (#885, tools/quoin-spots/measure.py).
+  const rows = QUOIN_SPOTS[tsid] || QUOIN_SPOTS[g] || PICTURE_QUOIN_SPOTS[g];
   if (!rows?.length) return null;
   // A kind of '' is a quoin the snaps show only as a shape (Umbra's silhouettes): its kind is hashed as elsewhere.
   return rows
@@ -213,7 +217,7 @@ export const MEASURED_QUOIN_CLEARANCE = 80;
  * and so does one whose population has no quoins (`count` 0: a feature's
  * private instance or an emptied street).
  */
-export function streetQuoinPoints(streetTsid, planned = [], { count = null, coins = QUOIN_COIN_COUNTS[streetTsid] } = {}) {
+export function streetQuoinPoints(streetTsid, planned = [], { count = null, coins = QUOIN_COIN_COUNTS[streetTsid] ?? PICTURE_QUOIN_COINS[streetTsid] } = {}) {
   const plan = quoinsIntoReach(streetTsid, Array.isArray(planned) ? planned : []);
   const measured = count === 0 ? null : measuredStreetQuoins(streetTsid);
   if (!measured) return plan;

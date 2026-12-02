@@ -53,7 +53,7 @@ import {
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from '../public/js/summers-day.js?v=5ffa5056';
+} from '../public/js/summers-day.js?v=7dfff9cf';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

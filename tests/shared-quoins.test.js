@@ -24,7 +24,7 @@ import {
   shardFor,
   statusOf,
 } from '../public/js/shared-quoins.js?v=393445d8';
-import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=38b383d6';
+import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=510c1aa9';
 import {
   QUOIN_SHARD_FLOOR,
   QUOIN_SHARD_NEAR,
@@ -33,8 +33,8 @@ import {
   QUOIN_SHARD_FALL,
 } from '../public/js/quoin-shards.js?v=121156a0';
 import { placementRequests, streetQuoinLayout, classTable, mysteryTable } from '../tools/build-realtime-quoins.mjs';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f15a4db3';
-import { QUOIN_CLASSES } from '../public/js/quoins.js?v=4d75aec0';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=746d1f84';
+import { QUOIN_CLASSES } from '../public/js/quoins.js?v=93f196b0';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -340,7 +340,8 @@ describe('the server data', () => {
   it('lays out quoins with game.js enterStreet planner groups, in its order', () => {
     const game = read('public/game.js');
     // The rocks' request is rockPlacementRequest (key 'rocks', clearance 74, its measured rocks fixed).
-    const call = game.slice(game.indexOf('currentStreetPlacement = planStreetPlacements('))
+    // The core groups (coreRequests, #885), then the features' (planStreetPlacements' second list).
+    const call = game.slice(game.indexOf('const coreRequests = ['))
       .replace(/rockPlacementRequest\(currentStreetPopulation\)/, "{ key: 'rocks', count: rocks, clearance: 74 }")
       // The trees' request is treePlacementRequest (key 'trees', clearance 135, the trees the snaps show fixed).
       .replace(/treePlacementRequest\(currentStreetPopulation\)/, "{ key: 'trees', count: trees, clearance: 135 }")

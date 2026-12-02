@@ -30,14 +30,17 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a
 import {
   ecologyForStreet,
   planStreetPlacements,
+  moreQuoinsRequest,
+  plannedQuoinSpots,
   populationForStreet,
+  quoinSlotCount,
   rockPlacementRequest,
   shrinePlacementRequest,
   treePlacementRequest,
   gardenPlacementRequest,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=f15a4db3';
+} from '../public/js/street-ecology.js?v=746d1f84';
 import {
   MYSTERY_QUOIN_KINDS,
   QUOIN_CLASSES,
@@ -48,7 +51,7 @@ import {
   planStreetQuoins,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=4d75aec0';
+} from '../public/js/quoins.js?v=93f196b0';
 import { isPartyStreet, partyEcologyEntry, partySpaceForStreet } from '../public/js/party-spaces.js?v=91ce15c5';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 
@@ -76,7 +79,7 @@ export function placementRequests(population) {
     { key: 'flyingButterflies', count: population.flyingButterflies, clearance: 58 },
     { key: 'apples', count: population.apples, clearance: 30 },
     { key: 'musicblocks', count: population.musicblocks, clearance: 45 },
-    { key: 'quoins', count: population.quoins, clearance: 28 },
+    { key: 'quoins', count: quoinSlotCount(population), clearance: 28 },
   ];
 }
 
@@ -96,14 +99,17 @@ export function streetQuoinLayout(data, { starter = false, ecology = streetEcolo
   const population = populationForStreet(data.tsid, ecology, { starter });
   if (!population.quoins) return [];
   const reserved = streetReservedSpots(data);
-  const plan = planStreetPlacements(platformsScreen(data), placementRequests(population), {
+  // Ruling (b) (#885): a street's quoins past the planner's slots come right after the core groups'
+  // quoins (moreQuoinsRequest), in the same one plan game.js makes for them.
+  const more = moreQuoinsRequest(population);
+  const plan = planStreetPlacements(platformsScreen(data), [...placementRequests(population), ...(more ? [more] : [])], {
     worldW: streetWidth(data),
     seed: data.tsid,
     reserved,
   });
   // G271: a street players snapped in 2012 has its quoins where the snaps show them, of the kind they show
   // (game.js enterStreet streetQuoinPoints; a measured spot's y is the quoin's own, exactY).
-  const points = streetQuoinPoints(data.tsid, plan.groups.quoins || [], { count: population.quoins });
+  const points = streetQuoinPoints(data.tsid, plannedQuoinSpots(population, plan.groups), { count: population.quoins });
   const types = planStreetQuoins(data.tsid, points.length);
   // G869: a Party Space's quoins are the party classes (game.js naturalQuoinPlan does the same).
   const party = isPartyStreet(data.tsid);

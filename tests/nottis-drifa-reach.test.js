@@ -30,11 +30,11 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a
 import { avatarHitBox, behindFloor, boxesTouch } from '../public/js/reach.js?v=4a16bf56';
 import { verbRange } from '../public/js/walk-over.js?v=277ab977';
 import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=39abefe9';
-import { QUOIN_REACH_MOVES, quoinTouches } from '../public/js/quoins.js?v=4d75aec0';
+import { QUOIN_REACH_MOVES, quoinTouches } from '../public/js/quoins.js?v=93f196b0';
 import { rockShapeSheet } from '../public/js/mining.js?v=60c19186';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=318de075';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=f15a4db3';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=8d63ac66';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=746d1f84';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=9483e38f';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
@@ -184,7 +184,8 @@ describe('Nottis and Drifa: every placed rock, quoin and Ice Nubbin is in a play
 
   it('every quoin is touched standing or with a plain jump from a standing spot', () => {
     const total = results.reduce((n, s) => n + s.items.filter((it) => it.kind === 'quoin').length, 0);
-    if (!process.env.GRODDLE_REACH_HUBS) assert.equal(total, 256);
+    // #885 ruling (b): each street has its 2012 file's count (213 on these 32 streets), not eight each (256).
+    if (!process.env.GRODDLE_REACH_HUBS) assert.equal(total, 213);
     assert.deepEqual(misses('quoin'), []);
   });
 
@@ -205,8 +206,10 @@ describe('Nottis and Drifa: every placed rock, quoin and Ice Nubbin is in a play
       }).groups.quoins || [];
       const layout = streetQuoinLayout(street);
       for (const [fx, fy, tx, ty] of moves) {
-        assert.ok(planned.some((p) => Math.abs(p.x - fx) < 0.1 && Math.abs(p.y - fy) < 0.1), `${street.label}: the planner no longer gives ${fx},${fy}`);
-        assert.ok(layout.some(([x, y]) => x === tx && y === ty), `${street.label}: ${tx},${ty} in the layout`);
+        const at = planned.findIndex((p) => Math.abs(p.x - fx) < 0.1 && Math.abs(p.y - fy) < 0.1);
+        assert.ok(at >= 0, `${street.label}: the planner no longer gives ${fx},${fy}`);
+        // #885: a street has as many quoins as its 2012 file names; a slot past that count is not laid out.
+        if (at < pop.quoins) assert.ok(layout.some(([x, y]) => x === tx && y === ty), `${street.label}: ${tx},${ty} in the layout`);
       }
     }
   });

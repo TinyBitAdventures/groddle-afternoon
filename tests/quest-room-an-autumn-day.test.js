@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=0081f294';
+import * as kit from '../public/js/quest-rooms/kit.js?v=76a58a4f';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=dc74ba84';
 import {

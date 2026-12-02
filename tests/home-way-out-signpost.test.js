@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor } from '../public/content.js?v=ee2ac844';
+import { getVerbsFor } from '../public/content.js?v=7472e855';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=2b0c0613';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=d2207d33';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=7e0e80f3';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=f1c84df6';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=563451fe';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,

@@ -8,6 +8,7 @@ import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, 
 import { behindFloor } from './reach.js?v=4a16bf56';
 import { MAILBOX_SHEETS, measuredMailboxes, measuredStones } from './street-furniture.js?v=071203fc';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
+import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { nudgedBarnacleSpots } from './barnacle-nudges.js?v=159f11bf';
 import { BARNACLE_SPOTS } from './barnacle-spots-data.js?v=cea3daec';
 import { BARNACLE_LEFTOVER_SPOTS, BARNACLE_WALL_SPOTS } from './barnacle-wall-spots-data.js?v=8ba1ff7d';
@@ -778,6 +779,7 @@ function emptyPopulation({ source, sourceTsid = null }) {
     apples: 0,
     musicblocks: 0,
     quoins: 0,
+    quoinSlots: 0,
     companions: false,
     resourceCounts: {},
     featureCounts: {},
@@ -832,6 +834,7 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
       apples: 0,
       musicblocks: 0,
       quoins: whole(entry.quoins, 0, 40),
+      quoinSlots: whole(entry.quoins, 0, 40),
       companions: entry.companions !== false,
       resourceCounts: resourceCountsFrom(counts),
       featureCounts: featureCountsFrom(counts),
@@ -915,7 +918,9 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     // G938: the street drop that drew a block here is gone (no source); the planner keeps the spot
     // so no street's layout moves.
     musicblocks: Number.isFinite(entry?.musicblocks) ? whole(entry.musicblocks, 0, 2) : 1,
-    quoins: Number.isFinite(entry?.quoins) ? whole(entry.quoins, 0, 40) : 8,
+    quoins: plannedQuoinCount(tsid, entry),
+    // The planner's own quoin group keeps the count it always had, so nothing planned after it moves (quoinSlotCount).
+    quoinSlots: Number.isFinite(entry?.quoins) ? whole(entry.quoins, 0, 40) : 8,
     companions: entry?.companions !== false,
     resourceCounts: resourceCountsFrom(counts),
     featureCounts: featureCountsFrom(counts),
@@ -925,6 +930,52 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     ...shrineSpotField(shrine && entry ? tsid : null),
     ...(starterRockSpots ? { starterRockSpots } : {}),
   };
+}
+
+/**
+ * Ruling (b), Austin 2026-12-01 (#885): a street's natural quoins are as many as its 2012 file names
+ * (archivedQuoins: its Quoin and Coin objrefs, build-street-ecology.mjs), not the outdoor eight the
+ * planner used to give every street. A feature row's own count still wins (party spaces, rebuilt rooms).
+ * Two cases keep the eight for now:
+ * - a street the Eleven snaps measured (quoin-spots-data.js): its count stays as measured (the snapped
+ *   spots topped up to the file's count by streetQuoinPoints), as the ruling says;
+ * - a street whose file names no quoin at all (283 streets): taking their quoins away is a call for
+ *   Austin, so they keep the planner's eight until he makes it.
+ * The daily quoin limit still caps what a player earns.
+ */
+function plannedQuoinCount(tsid, entry) {
+  if (Number.isFinite(entry?.quoins)) return whole(entry.quoins, 0, 40);
+  const archived = Number(entry?.archivedQuoins);
+  if (Number.isFinite(archived) && archived > 0 && !snapMeasuredRows(tsid)) return whole(archived, 0, 60);
+  return 8;
+}
+
+/**
+ * The planner's quoin group: as many spots as it always planned (`quoinSlots`: 8 outdoors, a feature
+ * row's own count), whatever the street's count now is (plannedQuoinCount), so every group planned
+ * after the quoins (the features' nodes, dispensers, furniture, Batterflies) stands where it stood.
+ */
+export function quoinSlotCount(population) {
+  return Number.isFinite(population?.quoinSlots) ? population.quoinSlots : whole(population?.quoins, 0, 40);
+}
+
+/** The planner group for a street's quoins past its slots (QUOINS_MORE), or null. */
+export const QUOINS_MORE = 'quoinsMore';
+
+/**
+ * The request for the quoins a street has past the planner's slots (a street whose file names more
+ * than eight), or null. It goes right after the core groups' quoins in a plan of its own (game.js
+ * enterStreet, tools/build-realtime-quoins.mjs), so the features' groups never see it: solo and the
+ * shared layout agree, and nothing else moves.
+ */
+export function moreQuoinsRequest(population) {
+  const more = whole(population?.quoins, 0, 60) - quoinSlotCount(population);
+  return more > 0 ? { key: QUOINS_MORE, count: more, clearance: 28 } : null;
+}
+
+/** A street's planned quoin spots: its slots, then the ones past them, as many as its count (first ones kept). */
+export function plannedQuoinSpots(population, groups) {
+  return [...(groups?.quoins || []), ...(groups?.[QUOINS_MORE] || [])].slice(0, whole(population?.quoins, 0, 60));
 }
 
 /**
@@ -2053,8 +2104,20 @@ function runAt(spans, x) {
  * spot: with every floor height planned they would land on the measured coins' floors and the
  * top-up would come up short (Hechey Track 34 of its 36).
  */
+function snapMeasuredRows(tsid) {
+  const id = String(tsid || '');
+  return QUOIN_SPOTS[id] || QUOIN_SPOTS[`G${id.slice(1)}`] || null;
+}
+
+/** The quoins' planner groups: the slots and the ones past them (QUOINS_MORE) are planned alike. */
+function isQuoinGroup(key) {
+  return key === 'quoins' || key === QUOINS_MORE;
+}
+
 function nearMeasuredQuoin(tsid) {
-  const rows = QUOIN_SPOTS[String(tsid || '')] || QUOIN_SPOTS[`G${String(tsid || '').slice(1)}`];
+  const id = String(tsid || '');
+  // #885: a street measured on players' pictures (quoin-picture-spots-data.js) is topped up the same way.
+  const rows = snapMeasuredRows(id) || PICTURE_QUOIN_SPOTS[id] || PICTURE_QUOIN_SPOTS[`G${id.slice(1)}`];
   if (!rows?.length) return null;
   return (spot) => rows.some((m) => m[2] !== 'qurazy' && Math.abs(m[0] - spot.x) < 80 && Math.abs(m[1] - (spot.y - 92)) < 160);
 }
@@ -2282,7 +2345,7 @@ export function planStreetPlacements(
   const reachMoved = [];
   const intoReach = [];
   // A moved quoin hangs over its floor: later groups may stand under it, so only the others are kept clear.
-  const crowdsReachMoved = (candidate, clearance) => reachMoved.some((m) => m.key !== 'quoins' && scaledDistance(candidate, m) < Math.max(1, clearance + m.clearance));
+  const crowdsReachMoved = (candidate, clearance) => reachMoved.some((m) => !isQuoinGroup(m.key) && scaledDistance(candidate, m) < Math.max(1, clearance + m.clearance));
   // The spots the groups after a request (by its index) up to REACH_LOOKAHEAD_END take when nothing moves into reach.
   let lookahead = null;
   const laterSpots = (requestIndex) => {
@@ -2320,7 +2383,7 @@ export function planStreetPlacements(
     // stands while any spot there is left; outside it, the nearer the better.
     const zone = Number.isFinite(request?.zone?.lo) && Number.isFinite(request?.zone?.hi) ? request.zone : null;
     const zoneMiss = (candidate) => (zone ? Math.max(0, zone.lo - candidate.x, candidate.x - zone.hi) : 0);
-    const measuredQuoin = request.key === 'quoins' ? nearMeasuredQuoin(tsid) : null;
+    const measuredQuoin = isQuoinGroup(request.key) ? nearMeasuredQuoin(tsid) : null;
     const avatar = request.key === 'player' || request.avatar === true;
     const footprint = avatar ? 0 : Number.isFinite(request?.footprint)
       ? Math.max(0, request.footprint)
@@ -2531,7 +2594,7 @@ export function planStreetPlacements(
     // whatever it plans after them, has them at the same spots. Moved after the whole plan, Lonkari
     // Line's Peat Bog stood where the page's mailbox had been planned clear of its first spot.
     // `reseat: false` (tests only): the plan as it was before #490, to show what reseatHiddenNodes moved.
-    if (reseat && fits.has(request.key)) moved.push(...reseatHiddenNodes({ groups, occupied: reachMoved.length ? [...occupied, ...reachMoved.filter((m) => m.key !== 'quoins')] : occupied, candidates, used, fronts, fits, keys: [request.key] }));
+    if (reseat && fits.has(request.key)) moved.push(...reseatHiddenNodes({ groups, occupied: reachMoved.length ? [...occupied, ...reachMoved.filter((m) => !isQuoinGroup(m.key))] : occupied, candidates, used, fronts, fits, keys: [request.key] }));
     // A rock or quoin (NEW_PLAYER_REACH_GROUPS) on a floor only a triple jump lands on (`plainOut`) moves
     // now to the nearest free spot a plain jump reaches, ranked as the loop above ranks (tierOf; a rock
     // also keeps off the spots the later groups would take, laterSpots), then keeping half of every
@@ -2540,12 +2603,12 @@ export function planStreetPlacements(
     // group ranks last (REACH_MOVED_TIER) rather than scores against: so every group after it is
     // planned as before but where it would crowd a moved rock, and a street's layout changes only there.
     const ghosts = new Map();
-    if (plainUnreached && NEW_PLAYER_REACH_GROUPS.includes(request.key)) {
+    if (plainUnreached && (NEW_PLAYER_REACH_GROUPS.includes(request.key) || request.key === QUOINS_MORE)) {
       let later = null;
       for (const [index, point] of groups[request.key].entries()) {
         if (!point || point.fixed || !pool.find((c) => c.id === point.id)?.plainOut) continue;
         // A thing later groups keep clear of (not a quoin) also keeps off the spots they would take.
-        if (!later) later = request.key === 'quoins' ? [] : laterSpots(requestIndex);
+        if (!later) later = isQuoinGroup(request.key) ? [] : laterSpots(requestIndex);
         let best = null;
         let bestRank = null;
         for (const c of pool) {

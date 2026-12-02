@@ -86,7 +86,7 @@
       "assets/content/skills.json": "0ca17efd",
       "assets/content/sound-keys.json": "84c3e614",
       "assets/content/street-arrivals.json": "6c508241",
-      "assets/content/street-ecology.json": "0109a2b2",
+      "assets/content/street-ecology.json": "0b99c57a",
       "assets/content/street-jobs.json": "52f091d9",
       "assets/content/style-profiles.json": "0862cde0",
       "assets/content/trade-items.json": "ae81f583",

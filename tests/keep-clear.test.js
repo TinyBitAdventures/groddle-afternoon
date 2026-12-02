@@ -45,7 +45,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=f15a4db3';
+} from '../public/js/street-ecology.js?v=746d1f84';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=c45dc2c2';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=2b0c0613';
@@ -136,7 +136,7 @@ describe('the keep-clear spots (streetReservedSpots)', () => {
   it('are the one list game.js, the realtime builders and the level builder plan with', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     // #718: and only that list, solo as online (no arrival kept clear).
-    assert.match(game, /const reserved = streetReservedSpots\(data\);(?:(?!reserved\.push)[\s\S]){0,600}currentStreetPlacement = planStreetPlacements\(/);
+    assert.match(game, /const reserved = streetReservedSpots\(data\);(?:(?!reserved\.push)[\s\S]){0,600}const coreRequests = \[(?:(?!reserved\.push)[\s\S]){0,2400}currentStreetPlacement = planStreetPlacements\(/);
     for (const tool of ['build-realtime-objects', 'build-realtime-quoins', 'build-realtime-rook']) {
       const src = readFileSync(join(root, `tools/${tool}.mjs`), 'utf8');
       assert.match(src, /const reserved = streetReservedSpots\(data\);/, tool);

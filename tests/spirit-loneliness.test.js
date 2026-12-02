@@ -48,9 +48,9 @@ import {
   spiritAxis,
   spiritCrySheet,
 } from '../public/js/street-spirits.js?v=49f1b706';
-import { spiritLonelinessFeature } from '../public/js/features/spirit-loneliness-feature.js?v=a84c7fc6';
+import { spiritLonelinessFeature } from '../public/js/features/spirit-loneliness-feature.js?v=dd05a8ae';
 import { ROUTE_SOURCES } from '../public/js/map-routes.js?v=4fcd193b';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f15a4db3';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=746d1f84';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -26,11 +26,12 @@ import {
   quoinRespawnMs,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=4d75aec0';
+} from '../public/js/quoins.js?v=93f196b0';
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
+import { PICTURE_QUOIN_SPOTS } from '../public/js/quoin-picture-spots-data.js?v=e7a976fa';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f15a4db3';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=746d1f84';
 
 const root = join(import.meta.dirname, '..');
 const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
@@ -144,7 +145,8 @@ describe('G271: a street\'s quoin points', () => {
   });
 
   it('a street with no measured spots, or whose population has no quoins, keeps the planner\'s', () => {
-    const unmeasured = Object.keys(index.streets).find((t) => t.startsWith('G') && !QUOIN_SPOTS[t]);
+    // #885: nor one measured on players' other pictures (quoin-picture-spots-data.js).
+    const unmeasured = Object.keys(index.streets).find((t) => t.startsWith('G') && !QUOIN_SPOTS[t] && !PICTURE_QUOIN_SPOTS[t]);
     assert.ok(unmeasured);
     assert.equal(measuredStreetQuoins(unmeasured), null);
     assert.equal(streetQuoinPoints(unmeasured, planned), planned);
@@ -163,7 +165,7 @@ describe('G271: a street\'s quoin points', () => {
 
   it('game.js lays measured spots out with their kinds (enterStreet, naturalQuoinPlan)', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /spawnQuoins\(Array\.isArray\(roomQuoins\) \? roomQuoins : streetQuoinPoints\(data\.tsid, placement\('quoins'\), \{ count: currentStreetPopulation\.quoins \}\)\)/);
+    assert.match(game, /spawnQuoins\(Array\.isArray\(roomQuoins\) \? roomQuoins : streetQuoinPoints\(data\.tsid, plannedQuoinSpots\(currentStreetPopulation, quoinGroups\), \{ count: currentStreetPopulation\.quoins \}\)\)/);
     assert.match(game, /if \(QUOIN_TYPES\[spot\?\.type\]\) plan\[i\] = spot\.type;/);
     assert.match(game, /q\.baseY = opts\.useExactY \? spot\.y :/);
     assert.match(game, /useExactY: spot\.exactY === true/);
