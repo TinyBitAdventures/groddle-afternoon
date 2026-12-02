@@ -20,6 +20,7 @@ import { FOOT, withMade, withOurs, withSections } from '../tools/made-art/to-min
 import { madeBand, oursBand, restorationContent } from '../tools/restoration/to-minn.mjs';
 import { COMPARE_MADE, compareProblems, loadCompare, loadRegister } from '../tools/inventions/scan.mjs';
 import { GAME_DIR, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
+import { PHP } from './php.js';
 
 const readJson = (path) => JSON.parse(readFileSync(join(GAME_DIR, path), 'utf8'));
 const made = readJson('public/restoration/made.json');
@@ -29,7 +30,7 @@ const register = loadRegister();
 
 let hasPhp = true;
 try {
-  execFileSync('php', ['-v'], { stdio: 'ignore' });
+  execFileSync(PHP, ['-v'], { stdio: 'ignore' });
 } catch {
   hasPhp = false;
 }
@@ -41,7 +42,7 @@ function drawOurs(data) {
   const file = join(dir, 'in.json');
   writeFileSync(file, JSON.stringify(data));
   try {
-    return execFileSync('php', ['-r', `require ${JSON.stringify(join(SITE_DIR, 'src/RestorationMade.php'))}; echo Groddle\\Minn\\RestorationMade::drawOurs(json_decode(file_get_contents(${JSON.stringify(file)}), true));`], { encoding: 'utf8' });
+    return execFileSync(PHP, ['-r', `require ${JSON.stringify(join(SITE_DIR, 'src/RestorationMade.php'))}; echo Groddle\\Minn\\RestorationMade::drawOurs(json_decode(file_get_contents(${JSON.stringify(file)}), true));`], { encoding: 'utf8' });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -169,7 +170,8 @@ describe('Our additions on the site (src/RestorationMade.php drawOurs)', () => {
   it('draws each addition as a Made card, the original first, SVGs allowed, marked for the popup', { skip: skipPhp }, () => {
     const html = drawOurs(made);
     assert.match(html, /^<div class="made-list made-ours" data-kicker="Our addition">/);
-    assert.equal((html.match(/<article class="made-piece"/g) || []).length, made.ours.length);
+    // A new way to play's card adds made-piece-feature (lane promo1202).
+    assert.equal((html.match(/<article class="made-piece[" ]/g) || []).length, made.ours.length);
     assert.match(html, /<article class="made-piece" id="ours-stat-icons"/);
     assert.match(html, /<p class="made-when">Kept 25 November 2026<\/p>/);
     assert.match(html, /<img src="\/assets\/made-art\/compare\/stat-icons-ours\.svg"/);
