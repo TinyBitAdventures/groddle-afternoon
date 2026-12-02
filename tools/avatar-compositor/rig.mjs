@@ -102,7 +102,10 @@ function blendGroup(bm, ops, a, n) {
  * { bm, ops, a? } (bm a Flash blend mode name: the ops paint into their own
  * layer, which composites onto what is beneath with that mode at alpha a;
  * 'layer' is a plain isolated group). `stop(name, path)` may return a marker
- * to emit instead of descending (slots).
+ * to emit instead of descending (slots). `playback`: nested clips run from
+ * the frame they were placed on, looping, as a playing movie (and FFDec)
+ * shows them; without it every clip is at frame n, as AvatarSwf's
+ * recursive gotoAndStop leaves them (tools/avatar-compositor/reference.mjs).
  */
 export function flattenSprite(swf, id, n, opts = {}, m = IDENTITY, a = 1, groups = [], path = '', level = 0) {
   const t = swf.sprites.get(id);
@@ -115,6 +118,13 @@ export function flattenSprite(swf, id, n, opts = {}, m = IDENTITY, a = 1, groups
     return inner.length ? [blendGroup('layer', inner, a)] : [];
   }
   return flattenList(swf, list, n, opts, m, a, groups, path, level);
+}
+
+/** The frame a placed clip shows when its parent is at frame n (see flattenSprite `playback`). */
+function childFrame(swf, p, n, opts) {
+  if (!opts.playback) return n;
+  const fc = swf.sprites.get(p.id)?.frameCount || 1;
+  return ((Math.max(0, n - (p.since || 1))) % fc) + 1;
 }
 
 /** flattenSprite for one display list (depth order); level 0 is the flattened sprite's own children. */
@@ -135,7 +145,7 @@ function flattenList(swf, list, n, opts, m, a, groups, path, level) {
       // A mask layer: its shapes clip the following depths up to clipDepth.
       const clip = kind === 'shape' || kind === 'morph'
         ? [{ s: kind === 'morph' ? morphShapeId(p.id, p.ratio || 0) : p.id, m: roundMatrix(pm) }]
-        : unblend(flattenSprite(swf, p.id, n, {}, pm, 1, [], childPath, level + 1));
+        : unblend(flattenSprite(swf, p.id, childFrame(swf, p, n, opts), { playback: opts.playback }, pm, 1, [], childPath, level + 1));
       stack.push({ group: { clip, ops: [] }, until: p.clipDepth });
       continue;
     }
@@ -152,7 +162,7 @@ function flattenList(swf, list, n, opts, m, a, groups, path, level) {
       ops = [op];
     } else if (kind === 'sprite') {
       const blended = p.blendMode && p.blendMode !== 'normal';
-      ops = flattenSprite(swf, p.id, n, opts, pm, blended ? 1 : pa, g, childPath, level + 1);
+      ops = flattenSprite(swf, p.id, childFrame(swf, p, n, opts), opts, pm, blended ? 1 : pa, g, childPath, level + 1);
       const cp = colorPart(p.cxform);
       if (cp) tintOps(ops, cp);
     } else ops = [];
