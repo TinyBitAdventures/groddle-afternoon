@@ -34,6 +34,24 @@ export const GIFT_NOTE = 'note';
 export const GIFT_PAPER = 'paper';
 /** bag_gift_box.js onCreate 687. */
 export const BOX_SLOTS = 3;
+/**
+ * catalog_stores.js 1430-1433 (store 19, the Toy Vendor): the Wrappable Gift Box at 440 currants.
+ * Online only, as the Gift Box itself is (Austin 2026-12-02); the solo Toy Vendor leaves it out
+ * (build-stores.mjs: bag_ classes without a pack slot).
+ */
+export const GIFT_BOX_OFFER = Object.freeze({ store: 'toys', classTsid: GIFT_BOX, label: 'Wrappable Gift Box', cost: 440 });
+
+/** The Toy Vendor's stock with the Wrappable Gift Box added (multiplayer); null when nothing changes. */
+export function withGiftBox(profile) {
+  if (!profile || profile.key !== GIFT_BOX_OFFER.store || !Array.isArray(profile.offers)) return null;
+  if (profile.offers.some((o) => o?.classTsid === GIFT_BOX)) return null;
+  const buyMultiplier = Number(profile.buyMultiplier) || 0.66;
+  return {
+    ...profile,
+    offers: [...profile.offers, { classTsid: GIFT_BOX, label: GIFT_BOX_OFFER.label, buyPrice: GIFT_BOX_OFFER.cost, sellPrice: Math.max(1, Math.floor(GIFT_BOX_OFFER.cost * buyMultiplier)) }],
+  };
+}
+
 /** Wrapped boxes the slice keeps (LedgerGift::BOX_KEEP). */
 export const BOX_KEEP = 40;
 /** bag_gift_box.js modal_callback 677-678: the box and three more. */

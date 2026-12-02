@@ -63,8 +63,9 @@ import {
   stackMax,
   unwrapGrowl,
   unwrapPack,
+  withGiftBox,
   wrapBox,
-} from '../gifts.js?v=76c89e80';
+} from '../gifts.js?v=65ef285b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=dd5b097a';
@@ -881,6 +882,13 @@ export const giftsFeature = {
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;
     ensure(engine)?.tick(Date.now());
+  },
+
+  /** catalog_stores.js 1430-1433: the Toy Vendor's Wrappable Gift Box, in multiplayer (Austin 2026-12-02). */
+  vendorProfile(profile, engine) {
+    if (engine?.mode !== 'multiplayer' || !engine.query?.('realtimeClient')) return null;
+    ensureGiftItems();
+    return withGiftBox(profile);
   },
 
   /** QUESTS (G329): the hand-out quests are offered once a Give to a player works. */

@@ -124,6 +124,7 @@ import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=433ca65b';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
 import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=4423e0a3';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=65ef285b';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=3a3a9e0b';
 
@@ -387,6 +388,8 @@ export async function economyTable() {
   // to its stock at run time, so job-obtainable never sees it): an ordinary class, not a drop capped at
   // 5 a day (a 6th bought in a day was taken back).
   ordinary.add(CAMERA_OFFER.classTsid);
+  // The Wrappable Gift Box too (js/gifts.js withGiftBox, Austin 2026-12-02).
+  ordinary.add(GIFT_BOX_OFFER.classTsid);
   const drops = dropCounts();
   const items = {};
   for (const [c, row] of Object.entries(trade.items)) {
