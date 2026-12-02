@@ -4,9 +4,9 @@
  * src/AdminBuilderPage.php shell, drawn by MapsPages at /maps/make/ and by the level builder at
  * /console/builder/) draws the chat app's header, as /chat/ and the console do: SiteNav::nav with the app
  * layout, full width over the editor, the bell for a signed-in reader, the Console link for an administrator
- * (the page being read on the level builder, under /console/), and the phone menu button. It loads only the
- * header's parts of the chat app (community.css, app-header.css, app-header.js, which loads the bell's panel,
- * community/notifications.js), never chat-app.js. The reading pages (/maps/, /maps/agents/ and the maker's
+ * (the page being read on the level builder, under /console/), and the phone menu button (run by site/theme.js,
+ * the site's one phone menu, #899). It loads only the header's parts of the chat app (community.css,
+ * app-header.css, app-header.js, which loads the bell's panel, community/notifications.js), never chat-app.js. The reading pages (/maps/, /maps/agents/ and the maker's
  * plain notes) keep the site's centred header.
  */
 import assert from 'node:assert/strict';
@@ -140,28 +140,8 @@ describe('the header\'s look and moving parts on the editor\'s shell (community/
     assert.deepEqual(await down('notifications'), { ok: false, status: 0, data: { message: 'offline', code: '' } }, 'never a throw');
   });
 
-  it('wireMenu: the menu button shows, opens and closes the links (community.css data-menu)', async () => {
-    const { wireMenu } = await import(pathToFileURL(sitePath('community/app-header.js')).href);
-    const on = {};
-    const el = (extra = {}) => ({ attrs: {}, dataset: {}, hidden: true, listeners: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { this.listeners[t] = f; }, focus() {}, querySelector: () => null, contains: () => false, ...extra });
-    const button = el();
-    const links = el({ querySelector: (s) => (s === 'a' ? el() : null) });
-    const nav = el({ querySelector: (s) => ({ '.site-nav-menu': button, '.site-nav-links': links })[s] ?? null });
-    const prev = globalThis.document;
-    globalThis.document = { addEventListener: (t, f) => { on[t] = f; } };
-    try {
-      const menu = wireMenu(nav, { matches: true, addEventListener() {} });
-      assert.ok(menu);
-      assert.equal(button.hidden, false, 'shown once the script runs');
-      assert.equal(nav.dataset.menu, 'closed');
-      button.listeners.click();
-      assert.equal(nav.dataset.menu, 'open');
-      assert.equal(button.attrs['aria-expanded'], 'true');
-      on.pointerdown({ target: {} });
-      assert.equal(nav.dataset.menu, 'closed', 'a press outside closes it');
-      assert.equal(wireMenu(el({ querySelector: () => null })), null, 'no menu button: nothing to wire');
-    } finally {
-      globalThis.document = prev;
-    }
+  it('app-header.js runs no phone menu: the site\'s own does (site/theme.js, #899)', () => {
+    const js = site('community/app-header.js');
+    assert.doesNotMatch(js, /wireMenu|\.site-nav-menu'|dataset\.menu =/);
   });
 });

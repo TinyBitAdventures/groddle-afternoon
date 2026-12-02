@@ -222,7 +222,7 @@ describe('the site draws it only on the console (groddle-afternoon-site src/Site
     assert.match(js, /const to = \{ ArrowDown: at \+ 1, ArrowUp: at - 1, ArrowRight: at \+ 1, ArrowLeft: at - 1, Home: 0, End: tabs\.length - 1 \}\[e\.key\];/);
     assert.match(js, /root\.querySelector\('\.console-body'\)\?\.addEventListener\('scroll', \(\) => closeMenu\(false\), \{ passive: true \}\);/);
     assert.match(js, /export function wireAppHeader\(api = createApi\(\)\)/);
-    assert.match(js, /appNav\.dataset\.menu = on \? 'open' : 'closed';/, 'the phone menu (community.css data-menu)');
+    assert.doesNotMatch(js, /dataset\.menu = /, 'the phone menu is the site\'s own (site/theme.js, #899)');
     assert.match(js, /import\(`\/wp-content\/themes\/groddle\/community\/notifications\.js\?v=\$\{encodeURIComponent\(v\)\}`\)\s*\.then\(\(m\) => m\.startNotifications\(\{ call \}\)\)/);
     // notifications.js speaks community.js's call: an answer object, never a throw.
     assert.match(js, /return \{ ok: true, status: 200, data: await api\.call\(path, opts\) \};/);

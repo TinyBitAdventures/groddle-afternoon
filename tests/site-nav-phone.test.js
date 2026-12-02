@@ -13,15 +13,15 @@ const css = readFileSync(join(pub, 'site/site-nav.css'), 'utf8');
 const theme = readFileSync(join(pub, 'site/theme.js'), 'utf8');
 
 describe('the site header on a phone', () => {
-  it('only folds the links when the script ran, and leaves the chat app its own menu', () => {
-    assert.match(css, /:root\[data-site-menu\] \.site-nav:not\(\.site-nav-app\) \.site-nav-links \{/);
+  it('only folds the links when the script ran; the chat app\'s header folds into the same menu (#899)', () => {
+    assert.match(css, /:root\[data-site-menu\] \.site-nav \.site-nav-links \{/);
     assert.match(theme, /root\.setAttribute\('data-site-menu', ''\)/);
-    assert.match(theme, /querySelectorAll\('\.site-nav:not\(\.site-nav-app\)'\)/);
+    assert.match(theme, /querySelectorAll\('\.site-nav'\)/);
   });
 
   it('keeps Play in the bar and out of the panel, and the extra controls off wide screens', () => {
     assert.match(css, /\.site-nav-bar-play, \.site-nav-menu-btn \{ display: none; \}/);
-    assert.match(css, /\.site-nav-links > \.site-nav-play \{ display: none; \}/);
+    assert.match(css, /\.site-nav:not\(\.site-nav-app\) \.site-nav-links > \.site-nav-play \{ display: none; \}/, 'the chat app\'s bar has no Play: its stays in the list');
     assert.match(theme, /inBar\.classList\.add\('site-nav-bar-play'\)/);
   });
 

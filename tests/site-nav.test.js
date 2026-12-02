@@ -146,7 +146,7 @@ describe('site colour theme', () => {
     assert.match(css, /\.site-nav-row \{ position: relative; \}/);
     // The phone menu (data-site-menu) is the one exception: the links are the panel there, and a submenu
     // sits inside them, unpositioned, so there is nothing for them to clip.
-    assert.match(css, /:root\[data-site-menu\] \.site-nav:not\(\.site-nav-app\) \.site-nav-panel \{\n\s*position: static;/);
+    assert.match(css, /:root\[data-site-menu\] \.site-nav \.site-nav-panel \{\n\s*position: static;/);
     for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       if (selector.includes('[data-site-menu]')) continue;
       if (/\.site-nav-(links|sub)\b(?![-\w])/.test(selector.split(',').map((x) => x.trim().split(/\s+/).at(-1)).join(' '))) {
@@ -156,7 +156,7 @@ describe('site colour theme', () => {
     assert.match(css, /\.site-nav-panel \{\n\s*position: absolute; z-index: 30;[^}]*left: var\(--site-nav-panel-left, 0\)/);
     assert.match(css, /\.site-nav-panel\[hidden\] \{ display: none; \}/);
     assert.match(css, /:root\[data-theme-mode\] \.site-nav-toggle \{/, 'the toggle shows only once theme.js runs');
-    assert.match(css, /@media \(max-width: 640px\) \{\n\s*\.site-nav-panel \{\n\s*top: calc\(100% \+ 1px\); left: 0; right: 0;/, 'narrow, it spans the row');
+    assert.match(css, /@media \(max-width: 720px\) \{\n\s*\.site-nav-panel \{\n\s*top: calc\(100% \+ 1px\); left: 0; right: 0;/, 'narrow, it spans the row');
     assert.match(css, /prefers-reduced-motion[^\n]*\.site-nav-toggle::before/);
   });
 

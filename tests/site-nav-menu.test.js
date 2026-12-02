@@ -327,8 +327,9 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.match(phone, /\.site-nav-panel-nest \{ display: block; \}/, 'not the plain panel\'s two columns');
     assert.ok(css.indexOf('.site-nav-panel-nest { display: block; }') > css.indexOf('display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'), 'after the two-column rule it overrides');
     if (!skipWithoutSite) {
+      // The chat app's header folds into the site's own phone menu (#899), so the rule above is its too.
       const chat = readFileSync(sitePath('community/community.css'), 'utf8');
-      assert.match(chat, /\.site-nav-app\[data-menu\] \.site-nav-panel-nest, \.site-nav-app\[data-menu\] \.site-nav-panel-nest\[hidden\] \{ display: block; \}/, 'the chat app\'s phone menu keeps it one column');
+      assert.doesNotMatch(chat, /\.site-nav-panel-nest/, 'no second copy of the phone menu in the chat app\'s stylesheet');
     }
   });
 

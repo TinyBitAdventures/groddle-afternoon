@@ -300,37 +300,47 @@
 // Phones: the bar holds the mark, Play, the theme button and a Menu button; the links open under it
 // (site-nav.css). Set before anything paints, so the strip of links never flashes. Built here rather
 // than in the markup, so a page without this script keeps its plain links.
+// The chat app's header (#899) keeps its bar: its own button (.site-nav-menu) and data-menu for its styles.
 (() => {
   const root = document.documentElement;
   root.setAttribute('data-site-menu', '');
-  const narrow = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+  const narrow = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
 
   function wire(nav, index) {
     const links = nav.querySelector('.site-nav-links');
     const theme = nav.querySelector('.site-nav-theme');
     if (!links || !theme || nav.dataset.menuWired) return;
+    const app = nav.classList.contains('site-nav-app');
+    let button = app ? nav.querySelector('.site-nav-menu') : null;
+    if (app && (!button || !button.hidden)) return; // none, or an older page script runs it
     nav.dataset.menuWired = '1';
     if (!links.id) links.id = `site-nav-links-${index}`;
-    const play = links.querySelector(':scope > .site-nav-play');
-    if (play) {
-      const inBar = play.cloneNode(true);
-      inBar.classList.add('site-nav-bar-play');
-      theme.before(inBar);
+    if (button) {
+      button.hidden = false;
+    } else {
+      const play = links.querySelector(':scope > .site-nav-play');
+      if (play) {
+        const inBar = play.cloneNode(true);
+        inBar.classList.add('site-nav-bar-play');
+        theme.before(inBar);
+      }
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'site-nav-menu-btn';
+      button.setAttribute('aria-label', 'Menu');
+      theme.after(button);
     }
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'site-nav-menu-btn';
-    button.setAttribute('aria-label', 'Menu');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', links.id);
     if (links.querySelector('.site-nav-badge')) button.dataset.news = '1';
-    theme.after(button);
 
     function setOpen(open, focusButton) {
       links.classList.toggle('is-open', open);
       button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (app) nav.dataset.menu = open ? 'open' : 'closed';
       if (focusButton) button.focus();
     }
+    setOpen(false, false);
     button.addEventListener('click', () => setOpen(!links.classList.contains('is-open'), false));
     links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false, false); });
     document.addEventListener('pointerdown', (e) => {
@@ -343,7 +353,7 @@
   }
 
   function wireAll() {
-    document.querySelectorAll('.site-nav:not(.site-nav-app)').forEach(wire);
+    document.querySelectorAll('.site-nav').forEach(wire);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireAll);
   else wireAll();

@@ -82,13 +82,14 @@ html { scroll-padding-top: calc(var(--site-nav-h) + 12px); }
   background: var(--cx-soft, color-mix(in srgb, var(--accent) 18%, transparent));
 }
 .site-nav-console[aria-current="page"] .site-nav-console-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-.site-nav-app .site-nav-console { min-width: 32px; height: 32px; }
-.site-nav-app .site-nav-console[aria-current="page"] { padding: 0 12px 0 9px; }
+/* The chat app's: with its word (#899). */
+.site-nav-app .site-nav-console { min-width: 32px; height: 32px; padding: 0 12px 0 9px; }
+.site-nav-app .site-nav-console .site-nav-console-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 @media (max-width: 440px) {
   .site-nav-console { min-width: 30px; height: 30px; }
   .site-nav-console::before { width: 16px; height: 16px; }
-  .site-nav-console[aria-current="page"], .site-nav-app .site-nav-console[aria-current="page"] { padding: 0; }
-  .site-nav-console[aria-current="page"] .site-nav-console-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .site-nav-console[aria-current="page"], .site-nav-app .site-nav-console { padding: 0; }
+  .site-nav-console[aria-current="page"] .site-nav-console-word, .site-nav-app .site-nav-console .site-nav-console-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 
 /* Its right-click menu: Light, Dark, System (built by site/theme.js, fixed under the button). */
@@ -197,8 +198,8 @@ html { scroll-padding-top: calc(var(--site-nav-h) + 12px); }
 }
 .site-nav-links .site-nav-panel a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 /* The page being read: the header's own accent underline, under the word. */
-.site-nav-links .site-nav-panel a[aria-current="page"] {
-  text-decoration: underline; text-decoration-color: var(--accent);
+.site-nav-links .site-nav-panel a[aria-current="page"], .site-nav-app .site-nav-links a[aria-current="page"] {
+  color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent);
   text-decoration-thickness: 2px; text-underline-offset: 6px;
 }
 /* A panel with a third level (a Navigation submenu with a url inside the submenu, Austin 2026-11-12:
@@ -229,7 +230,7 @@ html { scroll-padding-top: calc(var(--site-nav-h) + 12px); }
 }
 .site-nav-links .site-nav-panel-foot a { font-size: 14px; color: var(--muted); }
 .site-nav-links .site-nav-panel-foot a:hover, .site-nav-links .site-nav-panel-foot a[aria-current="page"] { color: var(--fg); }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .site-nav-panel {
     top: calc(100% + 1px); left: 0; right: 0; min-width: 0;
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -241,7 +242,7 @@ html { scroll-padding-top: calc(var(--site-nav-h) + 12px); }
 }
 /* Narrow, the groups stack under their headings, two links to a row, and the panel scrolls
    inside the screen when it is taller than it. */
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .site-nav-panel-groups {
     display: block; padding: 8px 12px 10px;
     max-height: calc(100dvh - var(--site-nav-h) - 8px); overflow-y: auto; overscroll-behavior: contain;
@@ -267,9 +268,9 @@ html { scroll-padding-top: calc(var(--site-nav-h) + 12px); }
 /* Phones (Austin 2026-11-06): a sideways strip of links hid most of them and ran under Play. With
    site/theme.js the bar holds the mark, Play, the theme button and a Menu button that opens the links
    as a panel under the bar. Without the script none of this applies and the strip above still works.
-   The chat app's own header (.site-nav-app) has its own menu. */
+   The chat app's header keeps its bar and opens this panel (#899); all fold at 720 px. */
 .site-nav-bar-play, .site-nav-menu-btn { display: none; }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-row { gap: 8px; }
   :root[data-site-menu] .site-nav:not(.site-nav-app) .wordmark { margin-right: auto; }
   :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-bar-play {
@@ -297,33 +298,34 @@ html { scroll-padding-top: calc(var(--site-nav-h) + 12px); }
     content: ''; position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%;
     background: var(--accent); border: 2px solid var(--bg);
   }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-links {
+  :root[data-site-menu] .site-nav .site-nav-links {
     display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 30; margin: 0;
-    flex-direction: column; align-items: stretch; gap: 0; padding: 6px 16px 12px;
-    max-height: calc(100dvh - var(--site-nav-h)); overflow: hidden auto; overscroll-behavior: contain;
+    flex-direction: column; align-items: stretch; gap: 0; padding: 6px 16px 12px; box-sizing: border-box;
+    max-height: calc(100dvh - var(--site-nav-h) - var(--site-nav-inset-top, 0px)); overflow: hidden auto; overscroll-behavior: contain;
     background: var(--surface); color: var(--fg);
     border-bottom: 1px solid var(--border); border-radius: 0 0 16px 16px;
     box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.45);
   }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-links.is-open { display: flex; }
+  :root[data-site-menu] .site-nav .site-nav-links.is-open { display: flex; }
   /* Play is in the bar, always in reach. */
   :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-links > .site-nav-play { display: none; }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-links > a,
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-sub > a {
+  :root[data-site-menu] .site-nav .site-nav-links > a:not(.site-nav-play),
+  :root[data-site-menu] .site-nav .site-nav-sub > a {
     display: flex; align-items: center; min-height: 46px; padding: 0 8px; border: 0; border-radius: 8px;
-    color: var(--fg); font-size: 17px; font-weight: 700; white-space: normal;
+    color: var(--fg); font-size: 17px; font-weight: 700; white-space: normal; text-decoration: none;
   }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-links > a[aria-current="page"],
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-sub > a[aria-current="page"] {
+  :root[data-site-menu] .site-nav .site-nav-links > a[aria-current="page"],
+  :root[data-site-menu] .site-nav .site-nav-sub > a[aria-current="page"] {
     background: color-mix(in srgb, var(--accent) 18%, transparent);
   }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; align-items: center; flex-shrink: 0; }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-toggle { width: 46px; height: 46px; margin: 0; }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-panel {
+  :root[data-site-menu] .site-nav .site-nav-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; align-items: center; flex-shrink: 0; }
+  :root[data-site-menu] .site-nav .site-nav-toggle { width: 46px; height: 46px; margin: 0; }
+  :root[data-site-menu] .site-nav .site-nav-panel {
     position: static; grid-column: 1 / -1; max-height: none; overflow: visible; padding: 0 0 8px 8px;
     border: 0; border-radius: 0; box-shadow: none; background: transparent;
   }
-  :root[data-site-menu] .site-nav:not(.site-nav-app) .site-nav-panel::before { display: none; }
+  :root[data-site-menu] .site-nav .site-nav-panel::before { display: none; }
+  :root[data-site-menu] .site-nav .site-nav-panel a { padding-top: 8px; padding-bottom: 8px; white-space: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) { .site-nav-play, .site-nav-theme, .site-nav-console, .site-nav-toggle::before { transition: none; } }

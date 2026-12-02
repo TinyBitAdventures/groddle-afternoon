@@ -526,10 +526,11 @@ describe('the chat app\'s header, its bell and its right-click menus (/chat/, Au
     assert.match(css, /\n\.cx\[data-cx-around="off"\] \.cx-around \{ display: none; \}/);
     assert.match(css, /\.cx-side \{ position: absolute; z-index: 25; grid-column: auto; grid-row: auto; top: 0; right: 0; bottom: 0;/);
     assert.doesNotMatch(css, /position: fixed; z-index: 25;/);
-    // The header: compact, the app's palette and surface, one hairline, the page being read as a soft pill.
+    // The header: compact, the app's palette and surface, one hairline; the section being read is the site's own
+    // underline (site/site-nav.css), never a soft pill that reads as a link held open (#899).
     assert.match(css, /\.community-page \{ --site-nav-h: 48px;/);
     assert.match(css, /\.community-page \.site-nav\.site-nav-app \{[^}]*background: var\(--surface\);[^}]*backdrop-filter: none;[^}]*border-bottom: 1px solid var\(--border\);/);
-    assert.match(css, /\.site-nav-app \.site-nav-links a\[aria-current="page"\] \{ color: var\(--fg\); background: var\(--cx-soft\); \}/);
+    assert.doesNotMatch(css, /\.site-nav-app \.site-nav-links a\[aria-current="page"\] \{/);
     assert.match(css, /\n\.community-page, \.console-page, \.cx \{\n  --bg:/, 'the header wears the app\'s tokens (and the console, which shares the look)');
   });
 
