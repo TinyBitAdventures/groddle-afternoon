@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ee2ac844';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=fb3a1350';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=84e3aa32';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -776,7 +776,7 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=3dcccfad';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=91565aab';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=0156ba43';
@@ -814,7 +814,8 @@ import {
   signpostBoardAt,
   signpostGlowFilters,
   signpostGlowParts,
-} from './js/street-render.js?v=65f98ad0';
+  sceneEdgeObjects,
+} from './js/street-render.js?v=2b0c0613';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1208,7 +1209,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=90dc9838';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9eeb446b';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=677d0099';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=3906e699';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -3051,13 +3052,17 @@ function followDrawerInset() {
  * (TSMainView.as loc_vp_w = the window less right_col_w) and never showed past the end. The drawer
  * floats over the world, so what shows around it past the end was the renderer's clear colour
  * (light blue on screen, black in a report's picture). Streets mirror each layer's end there
- * (street-render attachEdgeMirrors, G582); a scene is one background, so its right end is copied
- * once into a strip, flipped about the end, just above the background and under everything else.
+ * (street-render attachEdgeMirrors, G582); a scene is one background, so one column of its picture
+ * just inside the end is drawn on across the strip, the room's objects there left out of it
+ * (sceneEdgeObjects): the wall and the floor carry on, and no cabinet or counter stands twice, as
+ * a flipped copy of the end had drawn them. Just above the background, under everything else.
  * Art only, nothing walkable (the scene's walls stop the avatar). Made when the camera first shows
  * past the end, again while the scene's pictures arrive (SCENE_MIRROR_BUILDS), and when the view
  * widens. A scene whose own art already runs past its end that far (a house's outer wall) gets none.
  */
 const SCENE_MIRROR_BUILDS = 4;
+/** SCENE EDGE: how far in from a room's end the band's column is taken (clear of a soft last pixel). */
+const SCENE_EDGE_SAMPLE_IN = 3;
 let sceneMirror = null;
 
 function dropSceneMirror() {
@@ -3096,18 +3101,49 @@ function buildSceneEdgeMirror(width, builds) {
   }
   const height = Math.max(1, Math.ceil(bottom));
   const resolution = Math.min(2, app.renderer.resolution || 1);
-  const rt = PIXI.RenderTexture.create({ width, height, resolution });
+  // SCENE EDGE (root R34): one column of the room's own picture just inside its end, drawn on
+  // across the strip past it. A flipped copy of the end showed Bureaucratic Hall's filing cabinets
+  // and counter twice, side by side; a band holds the wall, the floor and what runs along them,
+  // and nothing stands twice.
+  const sx = Math.max(0, Math.floor(Math.min(right, WORLD_W)) - SCENE_EDGE_SAMPLE_IN);
+  const rt = PIXI.RenderTexture.create({ width: 1, height, resolution });
   // Drawn alone in a throwaway parent at the origin (as street-render renderEdgeStrip does), then put back.
   const home = { index: world.getChildIndex(bg), x: bg.x, y: bg.y };
   const shell = new PIXI.Container();
   shell.addChild(bg);
   bg.position.set(0, 0);
+  const hidden = [];
   try {
-    app.renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -(WORLD_W - width), 0), clear: true });
+    const transform = new PIXI.Matrix(1, 0, 0, 1, -sx, 0);
+    app.renderer.render({ container: shell, target: rt, transform, clear: true });
+    // Then again without the objects crossing that column (sceneEdgeObjects), over the first: the
+    // wall and floor behind them win wherever they are drawn, so no cabinet streaks along the band.
+    const leaves = [];
+    (function walk(node) {
+      for (const child of node.children || []) {
+        if (!child.visible) continue;
+        if (child.children?.length) walk(child);
+        else leaves.push(child);
+      }
+    })(bg);
+    const boxes = leaves.map((leaf) => {
+      try {
+        const b = leaf.getBounds();
+        return { x0: b.minX, x1: b.maxX, leaf };
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
+    for (const b of sceneEdgeObjects(boxes, sx, WORLD_W - width, WORLD_W)) {
+      b.leaf.visible = false;
+      hidden.push(b.leaf);
+    }
+    if (hidden.length) app.renderer.render({ container: shell, target: rt, transform, clear: false });
   } catch {
     rt.destroy(true);
     return;
   } finally {
+    for (const leaf of hidden) leaf.visible = true;
     bg.position.set(home.x, home.y);
     world.addChildAt(bg, Math.min(home.index, world.children.length));
     shell.destroy();
@@ -3115,12 +3151,12 @@ function buildSceneEdgeMirror(width, builds) {
   const sprite = new PIXI.Sprite(rt);
   sprite.label = 'scene-edge-mirror';
   sprite.eventMode = 'none';
-  // Flipped about the scene's right end: the strip's right edge meets the end itself.
-  sprite.scale.x = -1;
-  sprite.position.set(bg.x + WORLD_W + width, bg.y);
+  // From the sampled column on past the end, over the room's last few px (no seam).
+  sprite.position.set(bg.x + sx, bg.y);
+  sprite.width = WORLD_W + width - sx;
   world.addChildAt(sprite, world.getChildIndex(bg) + 1);
-  sceneMirror = { bg, width, builds, at: performance.now(), sprite, rt };
-  if (app?.canvas) app.canvas.dataset.sceneEdgeMirror = `${width}x${height}@${builds}`;
+  sceneMirror = { bg, width, builds, at: performance.now(), sprite, rt, left: hidden.length };
+  if (app?.canvas) app.canvas.dataset.sceneEdgeMirror = `${width}x${height}@${builds}:band:${hidden.length}`;
 }
 
 /** #854: how far left of 0 the scene reaches (bgLayer.worldLeft: an apartment's open air), else 0. */

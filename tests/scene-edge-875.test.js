@@ -76,7 +76,7 @@ describe('#875 the report picture shows what the screen shows past a scene\'s en
   });
 });
 
-describe('#875 a scene\'s right end is mirrored where the view shows past it, as a street\'s is', () => {
+describe('#875 a scene\'s right end carries on where the view shows past it, as a street\'s does', () => {
   it('runs every frame for any scene enterScene made, once the camera shows past the end', () => {
     assert.match(fn('followDrawerInset'), /syncSceneEdgeMirror\(\);/);
     const sync = fn('syncSceneEdgeMirror');
@@ -87,11 +87,15 @@ describe('#875 a scene\'s right end is mirrored where the view shows past it, as
     assert.match(sync, /sceneMirror\.bg !== bgLayer/);
   });
 
-  it('copies the scene\'s end, flipped about it, just above the background', () => {
+  it('draws one column of the scene just inside its end on past it, just above the background', () => {
+    // Root R34 (edge1201): a flipped copy of the end drew Bureaucratic Hall's cabinets twice; the
+    // band is the wall and floor only (tests/scene-edge-band.test.js).
     const build = fn('buildSceneEdgeMirror');
-    assert.match(build, /transform: new PIXI\.Matrix\(1, 0, 0, 1, -\(WORLD_W - width\), 0\)/);
-    assert.match(build, /sprite\.scale\.x = -1;/);
-    assert.match(build, /sprite\.position\.set\(bg\.x \+ WORLD_W \+ width, bg\.y\);/);
+    assert.match(build, /PIXI\.RenderTexture\.create\(\{ width: 1, height, resolution \}\)/);
+    assert.match(build, /new PIXI\.Matrix\(1, 0, 0, 1, -sx, 0\)/);
+    assert.doesNotMatch(build, /scale\.x = -1/);
+    assert.match(build, /sprite\.position\.set\(bg\.x \+ sx, bg\.y\);/);
+    assert.match(build, /sprite\.width = WORLD_W \+ width - sx;/);
     assert.match(build, /world\.addChildAt\(sprite, world\.getChildIndex\(bg\) \+ 1\);/);
     // A scene that draws its own art that far past its end (a house's outer wall) is left alone.
     assert.match(build, /right >= WORLD_W \+ width - 1/);

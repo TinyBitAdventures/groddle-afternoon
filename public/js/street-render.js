@@ -3195,6 +3195,17 @@ export function edgeMirrorBandTop(groundY, lh, sourceH, keep = EDGE_MIRROR_GROUN
   return { top: y - keep - fade, solid: y - keep };
 }
 
+/**
+ * PURE (SCENE EDGE, root R34): the pieces of a room's picture left out of the band drawn past its
+ * right end (game.js buildSceneEdgeMirror): those crossing the sampled column `x` that do not run
+ * right across the room's last `c0`..`c1` (a filing cabinet, a chair, a lamp), so the band is the
+ * wall, the floor and what runs along them, never a cross-section of an object.
+ */
+export function sceneEdgeObjects(boxes, x, c0, c1) {
+  return (boxes || []).filter((b) => b && b.x0 <= x + 1 && b.x1 >= x
+    && !(b.x0 <= c0 + 1 && b.x1 >= c1 - 1));
+}
+
 /** EDGE MIRROR GROUND BAND: a 1 x 64 ramp, erase alpha 1 at its top to 0 at its bottom (smoothstep). */
 function edgeMirrorBandTexture(PIXI) {
   const canvas = document.createElement('canvas');
