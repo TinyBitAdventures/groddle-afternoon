@@ -15,8 +15,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { EXPAND_DIALOG, addFloor, createFloorsState, expandCountText, expandRowStatus, houseExpandView, wallExpandItems } from '../public/js/home-floors.js?v=49b45576';
-import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=e73f7744';
+import { EXPAND_DIALOG, addFloor, createFloorsState, expandCountText, expandRowStatus, houseExpandView, wallExpandItems } from '../public/js/home-floors.js?v=f97833d5';
+import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=0474a7ec';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

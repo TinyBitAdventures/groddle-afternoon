@@ -108,7 +108,7 @@ describe('the Butler on an Ur-day', () => {
   });
 
   it('knows when its owner was made: the site online, the save solo', async () => {
-    const { ownerImagined } = await import('../public/js/features/butler-feature.js?v=aa5a08ef');
+    const { ownerImagined } = await import('../public/js/features/butler-feature.js?v=a82e6d2f');
     const saved = globalThis.GRODDLE_MP_BOOT;
     try {
       globalThis.GRODDLE_MP_BOOT = { player: { id: 7, name: 'Ada', imagined: '2026-11-29T18:00:00Z' } };

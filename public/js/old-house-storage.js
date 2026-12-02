@@ -93,6 +93,29 @@ export function isTrophyCaseClass(cls) {
   return Object.prototype.hasOwnProperty.call(OLD_TROPHY_CASES, String(cls || ''));
 }
 
+/**
+ * #919 (Austin 2026-12-02): a trophy let go over a trophy case in Decorate said nothing and stood on
+ * the floor in front of it. Now it stays where it was and this says how a case works (its Open,
+ * bag_trophycase_base verbs.open). Our own words.
+ */
+export const TROPHY_CASE_HINT = 'Click the case and choose Open to arrange your trophies.';
+
+/**
+ * The trophy case a trophy (`cls`, `h` tall) let go at room point `at` falls on: its feet or its
+ * middle inside a case's bounds (`boundsOf(item)` → { x, y, w, h }). `pieces` front-most first.
+ * Null for anything else, or off every case.
+ */
+export function trophyCaseUnderDrop(cls, at, h, pieces, boundsOf) {
+  if (!isTrophyDecor(cls) || !at || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return null;
+  const points = [at, { x: at.x, y: at.y - Math.max(0, Number(h) || 0) / 2 }];
+  for (const item of pieces || []) {
+    if (!isTrophyCaseClass(item?.classTsid)) continue;
+    const b = boundsOf(item);
+    if (b && points.some((p) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h)) return item;
+  }
+  return null;
+}
+
 export function isOldSdbClass(cls) {
   return cls === OLD_SDB_CLASS;
 }

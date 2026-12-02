@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=e73f7744';
+import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=0474a7ec';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
 import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=eece6ee3';
@@ -54,8 +54,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=5a05a265';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=dd5b097a';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=4fc30800';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=333f89ee';
-import { homesFeature } from './homes-feature.js?v=3c37aec2';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=225a887d';
+import { homesFeature } from './homes-feature.js?v=007e25da';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -87,7 +87,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayCopies,
-} from '../home-storage.js?v=edb93c1a';
+} from '../home-storage.js?v=5dcdebc2';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -99,7 +99,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=fe907b09';
+} from '../old-house-storage.js?v=4008ab67';
 import {
   closeStorageWindow,
   openCabinetWindow,
