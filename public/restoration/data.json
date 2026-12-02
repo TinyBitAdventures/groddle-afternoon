@@ -2801,9 +2801,44 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4876,
+  "commits": 4884,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "People met only inside a quest say where on their encyclopedia pages"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "A badge not begun says Not started on its card"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The save cloud says \"Not saved yet, still trying\" unless you really are offline"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Your Snap Frame's menu says it is empty when its Snap went private"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "Currants on the top bar read with commas, as iMG does"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The rare item vendor's page says where to find them, and the Smuggler's level reads 11"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The magic rock says how many it gave back"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2888,44 +2923,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "A click on a Snap Frame's picture opens the frame, not the shelf under it"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A reload after walking out of your house comes back on the street"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The online save never gets stuck behind a write that does not answer"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Item pictures on the Get Info and new item cards are sharp"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The vendor finder no longer says a vendor is in a street of its own name"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Classic: X waits behind an award screen, so one Esc closes Your places"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "On a phone, Act reads Locked on a verb that can't be done, not Choose"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Report a Snap in a Snap Frame, and a Snap hidden by moderators leaves its frame empty"
    }
   ]
  },
- "tests": 1786,
+ "tests": 1793,
  "generatedAt": "2026-12-02"
 }
