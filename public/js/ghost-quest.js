@@ -316,6 +316,53 @@ export function fallbackPhantomSpot(floors, playerX) {
 }
 
 /**
+ * #916 (Austin 2026-12-02): the Faded Heart's Remember shows the memory at a random one of the
+ * street's ghost spots each press, as Glitch's did (faded_heart.js 77-95: choose_one of the street's
+ * phantom_glitch quest spawners, quests_get_spawners), which is how groups saw several. The
+ * spawners' x and y were never archived, so the street's spots are its own spot (`own`,
+ * phantomSpotFor: the one the hunt uses) and a point every `step` px along each floor an item rests
+ * on (`floors`, { x1, y1, x2, y2 } in the caller's coordinates), `inset` px in from each floor's ends
+ * and not within step / 2 of another spot. Ours (inventions: faded-heart-remember-spots).
+ */
+export const REMEMBER_SPOT_STEP = 320;
+
+export function rememberSpots(own, floors, { step = REMEMBER_SPOT_STEP, inset = 60 } = {}) {
+  const out = own && Number.isFinite(own.x) && Number.isFinite(own.y) ? [{ x: own.x, y: own.y, own: true }] : [];
+  for (const f of floors || []) {
+    const a = Math.min(f.x1, f.x2);
+    const b = Math.max(f.x1, f.x2);
+    const len = b - a - 2 * inset;
+    if (!(len >= 0)) continue;
+    const n = Math.floor(len / step) + 1;
+    const pad = (len - (n - 1) * step) / 2;
+    for (let i = 0; i < n; i++) {
+      const x = a + inset + pad + i * step;
+      const t = f.x2 === f.x1 ? 0 : (x - f.x1) / (f.x2 - f.x1);
+      const y = f.y1 + (f.y2 - f.y1) * t;
+      if (out.some((p) => Math.abs(p.x - x) < step / 2 && Math.abs(p.y - y) < 120)) continue;
+      out.push({ x, y, own: false });
+    }
+  }
+  return out;
+}
+
+/**
+ * choose_one among the street's spots (rememberSpots), from those in the view (`view`: { x0, x1 }
+ * the camera's span, less what the Social drawer covers; y0, y1 its top and bottom when given: the
+ * ghost's feet low enough for it to stand in sight) when any is, so the memory is in sight; else from
+ * them all. Returns { spot, index, of } or null.
+ */
+export function chooseRememberSpot(spots, view, rng = Math.random) {
+  const all = spots || [];
+  if (!all.length) return null;
+  const inY = (p) => !Number.isFinite(view?.y0) || !Number.isFinite(view?.y1) || (p.y >= view.y0 + 140 && p.y <= view.y1 - 10);
+  const seen = view ? all.filter((p) => p.x >= view.x0 + 40 && p.x <= view.x1 - 40 && inY(p)) : [];
+  const pool = seen.length ? seen : all;
+  const spot = pool[Math.min(pool.length - 1, Math.floor((Number(rng()) || 0) * pool.length))];
+  return { spot, index: all.indexOf(spot), of: all.length };
+}
+
+/**
  * #801 (Austin 2026-11-29): the quest card names the regions the cold spots still to find are in,
  * not the streets: "2 in Chakra Phool · 1 in Bortola". `info(tsid)` gives { hubName }
  * (assets/streets/index.json); a street with none counts under "Ur".

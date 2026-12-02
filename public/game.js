@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=995d15f7';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8b2d27b7';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=72531bd4';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -67,8 +67,10 @@ import {
   isPhantomHauntStreet,
   phantomSpotFor,
   fallbackPhantomSpot,
+  rememberSpots,
+  chooseRememberSpot,
   phantomRegionsLine,
-} from './js/ghost-quest.js?v=6424290b';
+} from './js/ghost-quest.js?v=98babb85';
 import {
   HOG_HAUL_QUEST_ID,
   HOG_HAUL_STREET_ID,
@@ -589,7 +591,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=0614f2fb';
+} from './js/player-save.js?v=f84d650a';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -1220,7 +1222,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=d741585e';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=516ef8c0';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=5ca2f7d2';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -20285,12 +20287,22 @@ function rememberFadedHeartInWorld() {
   }
   closePackPopover();
   // G389 faded_heart.js 85-93: Tiny Speck's 2011 phantom_glitch location_overlay at the spawn
-  // point, under the decos, for 15 s (js/overlays.js), not the 2012 item's appear sheet; #801: the
-  // street's own spot (phantomSpotHere), in its middleground under the decos.
-  const point = phantomSpotHere();
-  const underDecos = streetUnderDecos(point.overDecos);
-  playOverlay(PIXI, 'phantom_glitch', { layer: underDecos?.layer || entityLayer, at: () => ({ x: point.x, y: point.y + 2 }), durationMs: 15_000, zIndex: underDecos?.zIndex ?? -10 });
-  if (app?.canvas) app.canvas.dataset.ghostMemoryArt = 'phantom_glitch';
+  // point for 15 s (js/overlays.js), not the 2012 item's appear sheet. #916: a random one of the
+  // street's spots each press (choose_one(spawners); rememberSpots, chooseRememberSpot), in view when
+  // one is, drawn over the middleground's decos so it can be seen (Glitch's sat under them). The
+  // hunt's own ghost keeps its one spot (phantomSpotHere, #801/#864).
+  const spots = rememberSpots(phantomSpotHere(), (streetPlatforms || []).filter(isItemFloor));
+  const camX = -(world?.x || 0);
+  const camY = -(world?.y || 0);
+  const view = { x0: camX, x1: camX + horizontalLocationViewWidth(), y0: camY, y1: camY + LOCATION_VIEW_H };
+  const picked = chooseRememberSpot(spots, view) || { spot: phantomSpotHere(), index: 0, of: 1 };
+  const point = picked.spot;
+  const overDecos = streetUnderDecos(true);
+  playOverlay(PIXI, 'phantom_glitch', { layer: overDecos?.layer || entityLayer, at: () => ({ x: point.x, y: point.y + 2 }), durationMs: 15_000, zIndex: overDecos?.zIndex ?? -10 });
+  if (app?.canvas) {
+    app.canvas.dataset.ghostMemoryArt = 'phantom_glitch';
+    app.canvas.dataset.ghostMemorySpot = `${Math.round(point.x)},${Math.round(point.y)}:${picked.index + 1}/${picked.of}:over`;
+  }
   // faded_heart.js 95-102: the memory always plays; only a new haunt counts for the quest.
   if (!result.counted) {
     pushActivity('You remembered the half-forgotten Glitch.');

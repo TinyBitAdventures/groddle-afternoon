@@ -30,7 +30,7 @@ import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=0751a5bc';
 import { createToolConditionState } from '../public/js/tools.js?v=5a05a265';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=0614f2fb';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=f84d650a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

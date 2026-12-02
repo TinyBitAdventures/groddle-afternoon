@@ -882,6 +882,8 @@
     "remake-own: * These words are the remake's own (the original had no such hint). They hold for": "gem-hints"
   },
   "public/js/ghost-quest.js": {
+    "invented: * and not within step / 2 of another spot. Ours (inventions:": "faded-heart-remember-spots",
+    "ours: * and not within step / 2 of another spot. Ours (inventions:": "faded-heart-remember-spots",
     "stand-in: (OFFICIAL_PHANTOM_HAUNTS), plus the stand-ins": "ours-ghost-quest",
     "stand-in: * already chosen, else a reachable stand-in (opts.info); with none left it stays (the": "ours-ghost-quest",
     "stand-in: * to be built): reachable stand-ins from the haunts' own regions (opts.info,": "ours-ghost-quest"

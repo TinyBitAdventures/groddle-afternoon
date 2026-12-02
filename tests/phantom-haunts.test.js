@@ -23,16 +23,16 @@ import {
   noticePhantom,
   phantomHauntPool,
   phantomPlaceNeed,
-} from '../public/js/ghost-quest.js?v=6424290b';
+} from '../public/js/ghost-quest.js?v=98babb85';
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { routeGraph } from '../public/js/map-routes.js?v=ddb0a365';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { placeIndex, questHold, questStoryNeeds } from '../public/js/quest-reach.js?v=73ce6f26';
+import { placeIndex, questHold, questStoryNeeds } from '../public/js/quest-reach.js?v=7773627d';
 import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=76ca4d27';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=75142db1';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');

@@ -9387,6 +9387,47 @@
    "why": "Glitch's collect handler (fuelmaker.js and the other machines, buildVerbMessage 'collect from') named only the machine, so the log never said what was collected (#921).",
    "ruling": "Austin 2026-12-02 (#921): name what came out",
    "rows": []
+  },
+  {
+   "id": "tower-floor-end-shade",
+   "title": "The reopened apartment tower floors fade to black past their ends (interim, to be replaced by the street-ends project)",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-render.js",
+     "symbol": "END_SHADE, endShadeAlpha, attachEndShade"
+    },
+    {
+     "file": "public/js/tower-floors.js",
+     "symbol": "towerFloorStreet endShade"
+    }
+   ],
+   "why": "Glitch's view ended beside its right column (TSMainView.as loc_vp_w), so it never showed past a location's end; ours does around the Social drawer, where streets show a mirror of their end (G582). On the rebuilt hall floors that read as sky over a smeared floor (#914). Their basements' own art fades to black at the ends (firebog_linear_gradient_shadow, wallpaper_back_shadow_right), so the floors do the same past theirs until the street-ends project reaches them.",
+   "ruling": "Austin 2026-12-02 (#914): interim, until the street-ends project (G1360) reaches the tower floors; then replaced",
+   "noCompare": "A fade to black past a location's end, not a picture; Glitch never drew past a location's end to set beside it.",
+   "rows": [
+    "G1360"
+   ]
+  },
+  {
+   "id": "faded-heart-remember-spots",
+   "title": "The Faded Heart's Remember shows the memory at a random one of the street's spots each press, over the scenery: the street's own spot and a point every 320 px along its item floors, in view when one is",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ghost-quest.js",
+     "symbol": "rememberSpots, chooseRememberSpot, REMEMBER_SPOT_STEP"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "rememberFadedHeartInWorld"
+    }
+   ],
+   "why": "Glitch chose one of the street's phantom_glitch quest spawners at random each press (faded_heart.js 77-95, choose_one(spawners)) and drew the 15 s overlay under the decos; the spawners' x and y were never archived (only one spot per street is known, phantom-spots-data.js). The floor points stand in for the lost spawners, the pick prefers one in view, and the memory draws over the middleground's decos so it can be seen (#916). The hunt's own ghost keeps its one spot (#801/#864).",
+   "ruling": "Austin 2026-12-02 (#916): a random spot per press, as Glitch, drawn over the scenery",
+   "rows": []
   }
  ]
 }
