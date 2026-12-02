@@ -2717,7 +2717,7 @@ function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gr
     // G582: the band's last `pad` px, flipped about the street's right end, down the same tiles.
     const pad = Math.max(0, Math.min(Math.ceil(Number(rightPad) || 0), Math.floor(W)));
     if (pad > 0 && band > 0) {
-      // Whole texels ending on the street's end (edgeMirrorTexels): a texture Pixi rounded down
+      // Whole texels ending on the street's end: a texture Pixi rounded down
       // would stop short of the end, flipped, and leave a gap there.
       const padW = wholeTexels(pad, res) / res;
       const rt = ensureDepthStencil(renderer, PIXI.RenderTexture.create({ width: padW, height: band, resolution: res }));
@@ -3035,29 +3035,6 @@ export function edgeMirrorStrip(side, width, layerW, boxes, bottom = Infinity, t
   return { side, x0: right ? end - w : end, y0, w, h: y1 - y0, at: right ? end + w : end, end };
 }
 
-/**
- * PURE (EDGE MIRROR, the right-end seam, Middle Arbor 2026-11-12): a strip's render texture in whole
- * texels, laid so its seam edge sits exactly on the layer's end. Pixi rounds a render texture to
- * whole pixels (TextureSource.resize: Math.round(width x resolution)) and sizes the sprite by that,
- * so at a resolution where w x res rounded down (sky 324 px at 1.52: 492.48 to 492) the strip came
- * out 0.32 px short; drawn flipped from `at` (its far side) it stopped short of the end and left a
- * thin gap all the way down the layer, the sky gradient showing through. The texels are rounded up
- * instead, and the column rendered is the last `width` px before the strip's `end` (right) or the
- * first after it (left; `end` is the layer's end, or its art's edge, edgeMirrorStrip), so the edge
- * texel is the art at the end whatever the rounding.
- * Returns { width, height, pixelWidth, pixelHeight, x0, at }: the texture's size (whole texels over
- * res), the layer x rendered at the texture's left edge, and the x of the sprite drawn with scale.x -1.
- */
-export function edgeMirrorTexels(strip, layerW, res = 1) {
-  const r = Number(res) > 0 ? Number(res) : 1;
-  const pixelWidth = wholeTexels(strip.w, r);
-  const pixelHeight = wholeTexels(strip.h, r);
-  const width = pixelWidth / r;
-  const height = pixelHeight / r;
-  const right = strip.side === 'right';
-  const end = Number.isFinite(strip.end) ? strip.end : right ? layerW : 0;
-  return { width, height, pixelWidth, pixelHeight, x0: right ? end - width : end, at: right ? end + width : end };
-}
 
 /** PURE (EDGE MIRROR): the whole texels covering `size` px at `res` (a hair under an integer keeps it). */
 export function wholeTexels(size, res = 1) {
@@ -3080,26 +3057,6 @@ export function edgeMirrorLeavesOut(child) {
   return EDGE_MIRROR_USABLE.test(String(child.glitchDecoSprite || ''));
 }
 
-/** EDGE MIRROR (#380): the share of a strip's width, from the seam out, over which the walkable layers fade away. */
-export const EDGE_MIRROR_FADE = 0.85;
-
-/**
- * PURE (EDGE MIRROR, #380): how much of a walkable layer's reflection shows at `t` (0 at the street's
- * end, 1 at the strip's outer edge): all of it at the seam, so the art still meets itself there,
- * easing to none by EDGE_MIRROR_FADE of the way out. The far layers behind keep their reflection
- * whole, so the space past the end still reads as scenery.
- */
-export function edgeMirrorKeep(t, fade = EDGE_MIRROR_FADE) {
-  const x = Math.min(1, Math.max(0, (Number(t) || 0) / (fade > 0 ? fade : 1)));
-  return 1 - x * x * (3 - 2 * x);
-}
-
-/** PURE (EDGE MIRROR, #380): the layers whose reflection fades: the middleground and every layer at or in front of it. */
-export function edgeMirrorFades(lc, middleZ) {
-  if (!lc) return false;
-  if (lc.label === 'middleground' || lc.inFront) return true;
-  return Number.isFinite(middleZ) && Number(lc.zIndex) >= middleZ;
-}
 
 /**
  * EDGE MIRROR GROUND BAND (Grimssea Hollow 2026-12-01, root R34): how far above the walk line at a street's
@@ -3139,7 +3096,7 @@ export function edgeMirrorGroundY(plats, side, fallback) {
  * - 'whole': the far layers (behind the middleground and narrower than the street: sky, hills,
  *   far woods, sliding slower than the walk) and a backdrop (a layer behind the middleground whose
  *   art spans the strip's whole column top to bottom: a hollow's bark, a cave's wall) are mirrored
- *   whole, as before: past the end the scenery carries on.
+ *   whole (all their art in their column): past the end the scenery carries on.
  * - 'objects': a street-size layer behind the middleground (not a backdrop) keeps its hills and
  *   ground but leaves out its trees and rocks (edgeMirrorObjects): cut to the band it left holes
  *   where its hills had covered the sky (Nila Nila's back meadow).
@@ -3221,21 +3178,6 @@ function edgeMirrorBandTexture(PIXI) {
   return PIXI.Texture.from(canvas);
 }
 
-/** EDGE MIRROR (#380): a 64 x 1 ramp, erase alpha 0 at its right end to 1 at its left (edgeMirrorKeep). */
-function edgeMirrorFadeTexture(PIXI) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 1;
-  const ctx = canvas.getContext('2d');
-  const img = ctx.createImageData(64, 1);
-  for (let i = 0; i < 64; i++) {
-    // Column i: t runs 1 (left, the outer edge of a right strip) to 0 (right, the seam).
-    const t = 1 - (i + 0.5) / 64;
-    img.data[i * 4 + 3] = Math.round((1 - edgeMirrorKeep(t)) * 255);
-  }
-  ctx.putImageData(img, 0, 0);
-  return PIXI.Texture.from(canvas);
-}
 
 /** PURE (EDGE MIRROR): the strips' render resolution: the renderer's (2 at most), lowered to fit `budget`. */
 export function edgeMirrorResolution(strips, base = 1, budget = EDGE_MIRROR_BYTES) {
@@ -3263,22 +3205,26 @@ function layerArtBoxes(PIXI, lc) {
 }
 
 /**
- * EDGE MIRROR: render one layer's strip column as on screen (its colour filter applied, its blur
- * tiles and recoloured copies there baked, nothing culled), the layer alone in a throwaway parent
- * (as buildGroundSkirt does), then put it back where it was.
+ * EDGE COLUMN: render one layer's column (edgeColumnX, 1 px wide, the strip's height) as on screen
+ * (its colour filter applied, its blur tiles and recoloured copies there baked, nothing culled),
+ * the layer alone in a throwaway parent (as buildGroundSkirt does), then put it back where it was.
+ * Left out while it renders: what looks usable (#380), an 'objects' layer's trees and rocks, and
+ * what would streak along the band (edgeColumnHides). A 'band' layer's column is erased above
+ * its ground band.
  */
-function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res, texels, fade = false, band = null) {
-  const x0 = texels.x0;
-  const x1 = x0 + texels.width;
-  const y1 = strip.y0 + texels.height;
+function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res) {
+  const columns = strip.columns || [strip.column];
+  const x0 = Math.min(...columns);
+  const x1 = Math.max(...columns) + 1;
+  const height = wholeTexels(strip.h, res) / res;
+  const y1 = strip.y0 + height;
   const unculled = [];
-  // #380: ladders, signposts, doors and the like stay out of the reflection.
   const hidden = [];
+  const out = new Set([...(strip.leaveOut || []), ...(strip.hide || [])]);
   for (const b of boxes) {
     if (b.x1 <= x0 || b.x0 >= x1 || b.y1 <= strip.y0 || b.y0 >= y1) continue;
     const child = b.child;
-    // GROUND BAND: so do an 'objects' layer's trees and rocks (edgeMirrorObjects).
-    if (child.visible && (edgeMirrorLeavesOut(child) || strip.leaveOut?.includes(b))) {
+    if (child.visible && (edgeMirrorLeavesOut(child) || out.has(b))) {
       child.visible = false;
       hidden.push(child);
       continue;
@@ -3290,19 +3236,24 @@ function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res, texels, fa
       unculled.push(child);
     }
   }
-  const home = { parent: lc.parent, index: lc.parent ? lc.parent.getChildIndex(lc) : -1, x: lc.x, y: lc.y, tint: lc.tint };
+  const home = { parent: lc.parent, index: lc.parent ? lc.parent.getChildIndex(lc) : -1, x: lc.x, y: lc.y, tint: lc.tint, alpha: lc.alpha };
   const shell = new PIXI.Container();
   shell.addChild(lc);
   lc.x = 0;
   lc.y = 0;
-  // #761: the layer's sky-clock tint (setSkyLook) stays out of the bake. The mirror's view carries
-  // it, retinted with the layer as the clock moves; baked in too, the reflection came out tinted
-  // twice (darker boxes past the right end at night) and kept the hour it was built at.
+  // #761: the layer's sky-clock tint (setSkyLook) stays out of the bake. The strip's view carries
+  // it, retinted with the layer as the clock moves; baked in too, it came out tinted twice.
   if (home.tint !== undefined) lc.tint = 0xffffff;
-  const rt = PIXI.RenderTexture.create({ width: texels.width, height: texels.height, resolution: res });
+  const rt = PIXI.RenderTexture.create({ width: 1, height, resolution: res });
   try {
-    renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -texels.x0, -strip.y0), clear: true });
+    // The columns averaged: each drawn over the last at 1/(i+1), a running mean, so the band is the
+    // end's colours row by row, not one column's grain drawn out into stripes.
+    columns.forEach((x, i) => {
+      lc.alpha = (home.alpha ?? 1) / (i + 1);
+      renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -x, -strip.y0), clear: i === 0 });
+    });
   } finally {
+    lc.alpha = home.alpha ?? 1;
     if (home.tint !== undefined) lc.tint = home.tint;
     lc.x = home.x;
     lc.y = home.y;
@@ -3311,53 +3262,30 @@ function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res, texels, fa
     for (const child of unculled) child.culled = true;
     for (const child of hidden) child.visible = true;
   }
-  if (fade) {
-    // #380: the walkable layers fade out toward the strip's outer edge (edgeMirrorKeep), erased
-    // from the texture once, so nothing past the street's end looks like ground to walk on.
-    root.edgeMirrorFade ||= edgeMirrorFadeTexture(PIXI);
-    const ramp = new PIXI.Sprite(root.edgeMirrorFade);
-    ramp.blendMode = 'erase';
-    ramp.width = texels.width;
-    ramp.height = texels.height;
-    // The ramp's seam end is its right: a right strip's seam is the texture's right edge, a left one's its left.
-    if (strip.side === 'left') {
-      ramp.scale.x = -Math.abs(ramp.scale.x);
-      ramp.x = texels.width;
-    }
-    // Pixi 8 draws the container it is handed with its own blend mode left out (normal): the
-    // ramp goes in a throwaway parent, or it painted the reflection black instead of erasing it.
-    const shell = new PIXI.Container();
-    shell.addChild(ramp);
-    try {
-      renderer.render({ container: shell, target: rt, clear: false });
-    } finally {
-      shell.destroy({ children: true });
-    }
-  }
+  const band = strip.band;
   if (band && band.solid > strip.y0) {
-    // GROUND BAND: a 'band' layer's reflection is only its ground: everything over the band's top is
-    // erased, fading in down to `solid` (edgeMirrorLayerMode), so nothing standing near the end
-    // (a tree, a trunk, a ledge) is drawn again past it.
+    // GROUND BAND: a 'band' layer's column is only its ground: everything over the band's top is
+    // erased, fading in down to `solid` (edgeMirrorLayerMode). Drawn inside a throwaway parent:
+    // Pixi 8 leaves out the blend mode of the container it is handed (it painted black, #380).
     root.edgeMirrorBand ||= edgeMirrorBandTexture(PIXI);
     const ramp = new PIXI.Sprite(root.edgeMirrorBand);
     ramp.blendMode = 'erase';
-    ramp.width = texels.width;
+    ramp.width = 1;
     ramp.height = Math.max(1, band.solid - band.top);
     ramp.y = band.top - strip.y0;
     const above = band.top > strip.y0 ? new PIXI.Sprite(PIXI.Texture.WHITE) : null;
     if (above) {
       above.blendMode = 'erase';
-      above.width = texels.width;
+      above.width = 1;
       above.height = band.top - strip.y0;
     }
-    // In a throwaway parent, so the erase blend holds (as the #380 ramp above).
-    const shell = new PIXI.Container();
-    shell.addChild(ramp);
-    if (above) shell.addChild(above);
+    const wrap = new PIXI.Container();
+    wrap.addChild(ramp);
+    if (above) wrap.addChild(above);
     try {
-      renderer.render({ container: shell, target: rt, clear: false });
+      renderer.render({ container: wrap, target: rt, clear: false });
     } finally {
-      shell.destroy({ children: true });
+      wrap.destroy({ children: true });
     }
   }
   return rt;
@@ -3375,25 +3303,71 @@ export function edgeMirrorLayerStrip(layer, side, width, { streetW, sourceH, bot
   if (!w || !layer) return null;
   let band = null;
   let leaveOut = [];
+  let line = Infinity;
+  const c0 = side === 'right' ? layer.lw - w : 0;
   if (ground && Number.isFinite(ground[side])) {
-    const c0 = side === 'right' ? layer.lw - w : 0;
     const mode = edgeMirrorLayerMode({ ...layer, streetW, c0, c1: c0 + w });
     const cut = edgeMirrorBandTop(ground[side], layer.lh, sourceH);
-    if (mode === 'band') band = cut;
-    else if (mode === 'objects') leaveOut = edgeMirrorObjects(layer.boxes, c0, c0 + w, cut.top);
+    if (mode === 'band') {
+      band = cut;
+      line = cut.solid + EDGE_MIRROR_GROUND_KEEP;
+    } else if (mode === 'objects') leaveOut = edgeMirrorObjects(layer.boxes, c0, c0 + w, cut.top);
   }
   const kept = leaveOut.length ? layer.boxes.filter((b) => !leaveOut.includes(b)) : layer.boxes;
   const s = edgeMirrorStrip(side, w, layer.lw, kept, bottom, band ? band.top : -Infinity);
-  return s ? { ...s, band, leaveOut } : null;
+  if (!s) return null;
+  // EDGE COLUMN: the columns averaged into the one drawn on past the end, and what is left out of them.
+  const columns = edgeColumnXs(s);
+  const x = columns[0];
+  const hide = edgeColumnHides(kept, Math.min(...columns), c0, c0 + w, line, Math.max(...columns));
+  return { ...s, band, leaveOut, column: x, columns, hide };
+}
+
+/** EDGE COLUMN (Grimssea Hollow's slit, 2026-12-01): how far in from a layer's end its column is taken (clear of a soft last pixel). */
+export const EDGE_COLUMN_IN = 3;
+
+/** PURE (EDGE COLUMN): the layer x of the 1 px column a strip draws on past its end (EDGE_COLUMN_IN inside `end`). */
+export function edgeColumnX(strip) {
+  return strip.side === 'right' ? strip.end - EDGE_COLUMN_IN : strip.end + EDGE_COLUMN_IN - 1;
+}
+
+/** EDGE COLUMN: how many columns, EDGE_COLUMN_STEP px apart, are averaged into the one drawn (one column of rock read as stripes). */
+export const EDGE_COLUMN_SAMPLES = 8;
+export const EDGE_COLUMN_STEP = 6;
+
+/** PURE (EDGE COLUMN): the columns averaged, from edgeColumnX inward. */
+export function edgeColumnXs(strip) {
+  const x = edgeColumnX(strip);
+  const dir = strip.side === 'right' ? -1 : 1;
+  return Array.from({ length: EDGE_COLUMN_SAMPLES }, (_, i) => x + dir * i * EDGE_COLUMN_STEP);
+}
+
+/**
+ * PURE (EDGE COLUMN, root R34, Austin on Grimssea Hollow 2026-12-01: "I still see what looks like
+ * an inside of the tree being double on the outside of the tree"): the art left out of a layer's
+ * column. A strip is no longer the end flipped (a reflection repeats whatever lies within its width
+ * of the end: the hollow's lit slit stood twice, either side of a dark band) but one column just
+ * inside the end, drawn on across the strip, so nothing past the end can stand twice. Left out of
+ * that column: art crossing it (`x`, or the columns `x`..`xTo` averaged into it) that does not run right across the strip's column `c0`..`c1`
+ * (a cloud, a crack of light, a far tree, a moss patch), so it does not streak along the band;
+ * kept: the tiles, hills and ground that do. On a 'band' layer (`line`, its walk line in its own
+ * y) a piece reaching down into the ground is kept whatever its width (the ground carries on),
+ * and what only stands on it (a tuft, a flower) is left out.
+ */
+export function edgeColumnHides(boxes, x, c0, c1, line = Infinity, xTo = x) {
+  return (boxes || []).filter((b) => b && b.x0 <= xTo + 1 && b.x1 >= x
+    && !(b.x0 <= c0 + 1 && b.x1 >= c1 - 1)
+    && !(Number.isFinite(line) && b.y1 >= line + 16));
 }
 
 /**
  * EDGE MIRROR (G582, Austin 2026-11-11): the camera stops with a street's right end left of the
  * Modern skin's Social drawer (game.js syncCameraSafeArea), and the drawer is a floating card, so
  * the world past the end shows below and around it; on a street narrower than the view, past both
- * ends. Each layer gets its own strip there: its art at that end, as drawn, flipped about the
- * layer's own end, in a container beside the layer that moves with it (updateParallax), so the
- * seam holds at every camera position whatever each layer's parallax. Art only: entities, items,
+ * ends. Each layer gets its own strip there: one column of its art just inside that end, as
+ * drawn, carried on across the strip (EDGE COLUMN: a flipped copy repeated whatever stood near
+ * the end), in a container beside the layer that moves with it (updateParallax), so the seam
+ * holds at every camera position whatever each layer's parallax. Art only: entities, items,
  * signposts and platforms live elsewhere, and nothing past the end is walkable. One render texture
  * per layer end, made once the street's art has loaded and the view width is known, made again
  * when the view width (zoom, window) needs other widths or the renderer's resolution changes, and
@@ -3455,21 +3429,17 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       }
     }
     const res = edgeMirrorResolution(strips, base);
-    const middleZ = layers.find((lc) => lc.label === 'middleground')?.zIndex ?? NaN;
     const views = new Map();
     for (const s of strips) {
       const lc = s.plan.lc;
-      const texels = edgeMirrorTexels(s, s.plan.lw, res);
       let rt;
       try {
-        // GROUND BAND: a band strip is only ground, so it carries on to the strip's outer edge
-        // unfaded (#380's fade, once it truly erased, left the sky colour showing under the grass).
-        rt = renderEdgeStrip(PIXI, renderer, root, lc, s, s.boxes, res, texels, edgeMirrorFades(lc, middleZ) && !s.band, s.band);
+        rt = renderEdgeStrip(PIXI, renderer, root, lc, s, s.boxes, res);
       } catch {
         continue;
       }
       state.textures.push(rt);
-      state.bytes += texels.pixelWidth * texels.pixelHeight * 4;
+      state.bytes += wholeTexels(1, res) * wholeTexels(s.h, res) * 4;
       let view = views.get(lc);
       if (!view) {
         view = new PIXI.Container();
@@ -3487,14 +3457,16 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
         views.set(lc, view);
         state.views.push(view);
       }
+      // EDGE COLUMN: the column drawn on from itself to the strip's outer edge (over the layer's
+      // last few px, so no seam), never the end flipped: nothing past the end stands twice.
       const spr = new PIXI.Sprite(rt);
-      spr.scale.x = -1;
-      spr.x = texels.at;
+      spr.x = s.side === 'right' ? s.column : s.end - s.w;
+      spr.width = s.side === 'right' ? s.end + s.w - s.column : s.column + 1 - (s.end - s.w);
       spr.y = s.y0;
       spr.edgeSide = s.side;
       spr.edgeLayerW = s.plan.lw;
       view.addChild(spr);
-      state.strips.push({ layer: lc.label, side: s.side, w: s.w, h: s.h, y: s.y0, fades: edgeMirrorFades(lc, middleZ) && !s.band, mode: s.band ? 'band' : s.leaveOut?.length ? 'objects' : 'whole', ...(s.band ? { top: Math.round(s.band.top) } : {}), ...(s.leaveOut?.length ? { leftOut: s.leaveOut.length } : {}) });
+      state.strips.push({ layer: lc.label, side: s.side, w: s.w, h: s.h, y: s.y0, column: Math.round(s.column), hid: s.hide.length, mode: s.band ? 'band' : s.leaveOut?.length ? 'objects' : 'whole', ...(s.band ? { top: Math.round(s.band.top) } : {}), ...(s.leaveOut?.length ? { leftOut: s.leaveOut.length } : {}) });
     }
     // Art that overhangs a mirrored end (Groddle Forest Junction's dirt lip runs 133 px on, higher
     // than its reflection) would show over the reflection's clear pixels: those layers are clipped
@@ -3583,8 +3555,6 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     if (state.timer !== null) clearTimeout(state.timer);
     state.timer = null;
     free();
-    root.edgeMirrorFade?.destroy(true);
-    root.edgeMirrorFade = null;
     root.edgeMirrorBand?.destroy(true);
     root.edgeMirrorBand = null;
   });

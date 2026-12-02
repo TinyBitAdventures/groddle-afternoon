@@ -16,14 +16,12 @@ import {
   attachEdgeMirrors,
   edgeMirrorResolution,
   edgeMirrorStrip,
-  edgeMirrorTexels,
-  edgeMirrorFades,
-  edgeMirrorKeep,
+  edgeColumnX,
   edgeMirrorLeavesOut,
   edgeMirrorWidths,
   parallaxLayerOffset,
   wholeTexels,
-} from '../public/js/street-render.js?v=5ea9cc1a';
+} from '../public/js/street-render.js?v=d505ffaf';
 import { cameraTargetX } from '../public/js/movement.js?v=fb03196e';
 
 describe('edge mirror widths', () => {
@@ -110,8 +108,8 @@ describe('edge mirror strip geometry', () => {
     assert.equal(r.end, 5998.6);
     assert.equal(r.x0, 5898.6);
     assert.equal(r.at, 6098.6);
-    const t = edgeMirrorTexels(r, 6000, 1.52);
-    assert.ok(Math.abs(t.at - Math.round(t.width * 1.52) / 1.52 - 5998.6) < 1e-6);
+    // The column drawn on past it is taken just inside the art's own edge.
+    assert.equal(edgeColumnX(r), 5998.6 - 3);
     // Art that stops well short is a real gap at the end, mirrored as drawn.
     assert.equal(edgeMirrorStrip('right', 100, 6000, [{ x0: 5000, y0: 0, x1: 5990, y1: 100 }]).end, 6000);
     assert.equal(edgeMirrorStrip('left', 100, 6000, [{ x0: 5, y0: 0, x1: 90, y1: 100 }]).end, 0);
@@ -133,38 +131,15 @@ describe('edge mirror strip geometry', () => {
   });
 });
 
-describe('edge mirror seam (Middle Arbor, 2026-11-12: a thin light line at the right end)', () => {
-  // Pixi sizes a render texture in whole pixels (TextureSource.resize) and a sprite by that.
-  const pixiWidth = (width, res) => Math.round(width * res) / res;
-
-  it('the old texture came out short at a resolution that rounded down (the gap)', () => {
-    // Middle Arbor at 910 css px on a 2x screen: sky strip 324 px at 1.52 is 492.48 texels, 492 kept.
-    assert.ok(pixiWidth(324, 1.52) < 324);
-    // Drawn flipped from its far side (at = end + w), it stopped 0.32 px short of the end.
-    assert.ok(6000 + 324 - pixiWidth(324, 1.52) - 6000 > 0.3);
-  });
-
-  it('meets the end exactly at every resolution and width, and never comes out short', () => {
-    const resolutions = [];
-    for (let r = 0.5; r <= 2.0001; r += 0.05) resolutions.push(r, r / 1.25, r / 1.25 / 1.25);
-    for (const res of resolutions) {
-      for (let w = 1; w <= 900; w += 1) {
-        for (const lw of [6000, 4700, 5400.5]) {
-          const right = edgeMirrorTexels({ side: 'right', w, h: 977 }, lw, res);
-          const drawn = pixiWidth(right.width, res);
-          assert.equal(Math.round(right.width * res), right.pixelWidth, `res ${res} w ${w}`);
-          assert.ok(drawn >= w - 1e-9, `res ${res} w ${w}: ${drawn} short`);
-          // The sprite, scale.x -1 at `at`, spans [at - drawn, at]: its seam edge on the end.
-          assert.ok(Math.abs(right.at - drawn - lw) < 1e-6, `res ${res} w ${w} lw ${lw}: seam at ${right.at - drawn}`);
-          // The texture's right edge is the layer's end: the texel at the seam is the end's art.
-          assert.ok(Math.abs(right.x0 + drawn - lw) < 1e-6);
-          const left = edgeMirrorTexels({ side: 'left', w, h: 977 }, lw, res);
-          assert.equal(left.x0, 0);
-          assert.equal(left.at, 0);
-          assert.ok(pixiWidth(left.width, res) >= w - 1e-9);
-        }
-      }
+describe('edge column seam (Middle Arbor, 2026-11-12: a thin light line at the right end)', () => {
+  it('starts the column a few px inside the end, so the drawn band always covers the end itself', () => {
+    // The old flipped strip came out a fraction of a px short at resolutions that rounded down.
+    // The column's band starts at the column (EDGE_COLUMN_IN inside the end) and runs past it.
+    for (const end of [6000, 5998.6, 1125]) {
+      const x = edgeColumnX({ side: 'right', end });
+      assert.ok(x < end - 1 && x > end - 8);
     }
+    assert.ok(edgeColumnX({ side: 'left', end: 0.5 }) > 0.5 && edgeColumnX({ side: 'left', end: 0.5 }) < 8);
   });
 
   it('keeps a width already on whole texels and rounds the rest up', () => {
@@ -297,15 +272,10 @@ describe('edge mirror lifecycle', () => {
     assert.equal(stats.builds, 1);
     assert.deepEqual(stats.strips.map((s) => `${s.layer}:${s.side}:${s.w}`).sort(), ['bg_1:right:394', 'middleground:right:444']);
     assert.equal(made.length, 2);
-    // #380: two strips, and the middleground's faded once (an erase ramp over its texture); the far layer keeps its whole reflection.
-    assert.equal(renders.length, 3);
-    const ramps = renders.filter((r) => r.clear === false);
-    assert.equal(ramps.length, 1);
-    // The ramp is drawn inside a throwaway parent: Pixi 8 leaves out the blend mode of the
-    // container it is handed, and the ramp painted the reflection black instead of erasing it.
-    assert.deepEqual(ramps[0].blends, ['erase']);
-    assert.notEqual(ramps[0].container.blendMode, 'erase');
-    assert.deepEqual(stats.strips.map((s) => `${s.layer}:${s.fades}`).sort(), ['bg_1:false', 'middleground:true']);
+    // EDGE COLUMN: per strip the averaged columns (EDGE_COLUMN_SAMPLES renders), each texture one column wide.
+    assert.equal(renders.length, 16);
+    assert.equal(renders.filter((r) => r.clear !== false).length, 2);
+    assert.ok(made.every((t) => t.width === 1));
     // Each strip in its own container beside its layer, moving with it, over it.
     assert.equal(ground.edgeMirror.parent, root);
     assert.equal(ground.edgeMirror.zIndex, 0.5);
@@ -318,9 +288,11 @@ describe('edge mirror lifecycle', () => {
     assert.ok(ground.mask && ground.mask.edgeClip);
     root.edgeMirrorFrame(0, 1000);
     assert.equal(ground.mask, null, 'no clip while the end is off screen');
+    // Not flipped: the column, 3 px inside the end, drawn on to the strip's outer edge.
     const sprite = ground.edgeMirror.children[0];
-    assert.equal(sprite.scale.x, -1);
-    assert.equal(sprite.x, 6444);
+    assert.equal(sprite.scale.x, 1);
+    assert.equal(sprite.x, 5997);
+    assert.equal(sprite.width, 447);
     assert.equal(sprite.visible, false);
     // Wider view (zoom out): built again, the old textures freed.
     root.edgeMirrorFrame(0, 1500);
@@ -328,15 +300,13 @@ describe('edge mirror lifecycle', () => {
     assert.equal(root.edgeMirrorStats().builds, 2);
     assert.equal(made.length, 4);
     assert.ok(made.slice(0, 2).every((t) => t.destroyed));
-    // Leaving the street frees every strip, and the fade ramp.
-    const fadeRamp = root.edgeMirrorFade;
+    // Leaving the street frees every strip.
     root.destroy({ children: true });
     assert.ok(made.every((t) => t.destroyed));
-    assert.ok(fadeRamp.destroyed);
     assert.equal(root.edgeMirrorStats().textures, 0);
   });
 
-  it('renders whole texels ending on the layer end and draws the strip from there (no seam at 1.9)', async () => {
+  it('renders one column just inside the end and draws it on across the strip (no seam at 1.9)', async () => {
     const { PIXI, made } = fakePixi();
     const renders = [];
     const renderer = { resolution: 1.9, render: (o) => renders.push(o) };
@@ -353,14 +323,15 @@ describe('edge mirror lifecycle', () => {
     // The strip renders on a later tick; under a loaded full suite one tick is not always enough.
     for (let i = 0; i < 100 && !made.length; i++) await tick();
     const [rt] = made;
-    const res = rt.resolution;
-    // 444 px at 1.9 is 843.6 texels: Pixi would keep 844 (fine) but 1.8 or 1.52 lose the last.
-    assert.ok(Number.isInteger(Math.round(rt.width * res)) && Math.abs(rt.width * res - Math.round(rt.width * res)) < 1e-6);
-    assert.ok(rt.width >= 444);
-    // The column rendered ends at the layer's end, and the flipped sprite's seam edge sits on it.
-    assert.ok(Math.abs(-renders[0].transform.m[4] + rt.width - 6000) < 1e-6);
+    assert.equal(rt.width, 1);
+    // Its height on whole texels (Pixi rounds a render texture to whole pixels).
+    assert.ok(Math.abs(rt.height * rt.resolution - Math.round(rt.height * rt.resolution)) < 1e-6);
+    assert.ok(rt.height >= 200);
+    // The column rendered is x 5997, and the band drawn from it covers the end and the strip.
+    assert.equal(-renders[0].transform.m[4], 5997);
     const strip = ground.edgeMirror.children[0];
-    assert.ok(Math.abs(strip.x - rt.width - 6000) < 1e-6);
+    assert.equal(strip.x, 5997);
+    assert.equal(strip.x + strip.width, 6444);
   });
 
   it('builds nothing on a wide street where nothing covers the world (Classic)', async () => {
@@ -447,7 +418,7 @@ describe('edge mirror lifecycle', () => {
   });
 });
 
-describe('edge mirror leaves out what looks usable and fades the walkable layers (#380)', () => {
+describe('edge mirror leaves out what looks usable (#380)', () => {
   it('leaves out ladders, ladder tiling, signposts, doors and stairs, keeps ground and scenery', () => {
     for (const sprite of ['zutto_ladder_tile_center_01_stone', 'ladder_tile_cap_1_stone', 'trunk_ladder_3', 'heights_ladderbed_2', 'signpost_asset_elevator',
       'groddle_sign_blank', 'door_asset_yellow', 'cliff_cover_door_2', 'stairs_blue_1', 'jethimadh_int_steps_2', 'climbingtree_1_piece_2', 'vine_rope', 'apartment_hall_elevator']) {
@@ -483,38 +454,22 @@ describe('edge mirror leaves out what looks usable and fades the walkable layers
     for (const d of hollows) assert.equal(edgeMirrorLeavesOut({ glitchDecoSprite: d.sprite }), true, `${d.sprite} at ${d.x}`);
   });
 
-  it('keeps the seam whole and is gone before the outer edge', () => {
-    assert.equal(edgeMirrorKeep(0), 1);
-    assert.equal(edgeMirrorKeep(0.85), 0);
-    assert.equal(edgeMirrorKeep(1), 0);
-    assert.ok(edgeMirrorKeep(0.2) > 0.8 && edgeMirrorKeep(0.6) < 0.25);
-    // Arjun Plunge: its right ladder stands 207 px in from the end; at 1280 x 800 with the Social drawer open the strip is about 260 px.
-    assert.ok(edgeMirrorKeep(207 / 260) < 0.02);
-  });
-
-  it('fades the middleground and the layers at or in front of it, never the far ones', () => {
-    assert.equal(edgeMirrorFades({ label: 'middleground', zIndex: 0 }, 0), true);
-    assert.equal(edgeMirrorFades({ label: 'T_1', zIndex: 10, inFront: true }, 0), true);
-    assert.equal(edgeMirrorFades({ label: 'middle_plus', zIndex: 5 }, 0), true);
-    assert.equal(edgeMirrorFades({ label: 'bg_1', zIndex: -10 }, 0), false);
-    assert.equal(edgeMirrorFades({ label: 'bg_1', zIndex: -10 }, NaN), false);
-  });
-
   it('hides the usable decos only while the strip renders', async () => {
     const { PIXI, made } = fakePixi();
     const seen = [];
     const root = new PIXI.Container();
     const ground = new PIXI.Container();
     ground.label = 'middleground';
-    const mk = (sprite, x) => {
-      const spr = new PIXI.Sprite({ orig: { width: 60, height: 200 }, source: {} });
+    const mk = (sprite, x, width) => {
+      const spr = new PIXI.Sprite({ orig: { width, height: 200 }, source: {} });
       spr.x = x;
       spr.y = 900;
       spr.glitchDecoSprite = sprite;
       return spr;
     };
-    const ladder = mk('zutto_ladder_tile_center_01_stone', 5800);
-    const rock = mk('cave_gr_platform_1', 5850);
+    // Both cross the column (x 5997); the ground runs right across the strip.
+    const ladder = mk('zutto_ladder_tile_center_01_stone', 5960, 60);
+    const rock = mk('cave_gr_platform_1', 5500, 520);
     ground.addChild(ladder, rock);
     root.addChild(ground);
     const renderer = { resolution: 1, render: (o) => { if (o.clear !== false) seen.push([ladder.visible, rock.visible]); } };

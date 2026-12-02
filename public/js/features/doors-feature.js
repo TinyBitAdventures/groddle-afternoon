@@ -29,7 +29,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { loadDecoManifest } from '../street-render.js?v=5ea9cc1a';
+import { loadDecoManifest } from '../street-render.js?v=d505ffaf';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,

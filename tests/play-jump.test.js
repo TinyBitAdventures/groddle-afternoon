@@ -11,7 +11,7 @@ import { PLAY_JUMP, playJumpFixed, setPlayJump } from '../public/js/builder/play
 import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=05e9669e';
 import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=ea1366d4';
 import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=39abefe9';
-import { startDraftPlay } from '../public/js/builder/draft-play.js?v=3317e287';
+import { startDraftPlay } from '../public/js/builder/draft-play.js?v=ead062bc';
 import { setCommunityMap } from '../public/js/community-map.js?v=b19fffb9';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2c959c73';

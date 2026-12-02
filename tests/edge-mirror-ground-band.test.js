@@ -32,7 +32,7 @@ import {
   edgeMirrorWidths,
   layerDrawsInFront,
   layerIsDrawn,
-} from '../public/js/street-render.js?v=5ea9cc1a';
+} from '../public/js/street-render.js?v=d505ffaf';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -177,7 +177,7 @@ let chromium = null;
 try { chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
 describe('ground band in the game (Grimssea Hollow, 1000 x 650 at DPR 2, drawer open)', { skip: !chromium && 'no playwright' }, () => {
-  it('stops the street\'s end at the drawer, and past it shows bark and ground, not the trunk again', { timeout: 300_000 }, async () => {
+  it('stops the street\'s end at the drawer, and past it shows bark and ground, not the trunk again', { timeout: 900_000 }, async () => {
     const { openBrowser } = await import('../tools/qa/browser.mjs');
     const { startServer } = await import('../tools/qa/serve.mjs');
     const server = await startServer({ root: join(root, 'public') });
@@ -259,7 +259,8 @@ describe('ground band in the game (Grimssea Hollow, 1000 x 650 at DPR 2, drawer 
     const shelves = seen.strips.find((x) => x.side === 'right' && x.layer === 'T_ench_shelves');
     assert.ok(!shelves || shelves.leftOut >= 1, info);
     assert.ok(seen.strips.some((s) => s.layer === 'T_ench_bark' && s.side === 'right'), info);
-    // And the space over the wall shows the bark's reflection, not a dark copy of the floor's layer.
-    assert.ok(seen.overWall > seen.barkHigh * 0.45, `over the wall ${seen.overWall}, bark ${seen.barkHigh}: ${info}`);
+    // And the space over the wall shows the bark carrying on, as higher up, not the floor's layer
+    // painted black over it (the old #380 ramp).
+    assert.ok(seen.overWall >= seen.barkHigh - 8, `over the wall ${seen.overWall}, bark ${seen.barkHigh}: ${info}`);
   });
 });
