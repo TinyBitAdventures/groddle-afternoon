@@ -39,7 +39,7 @@ import {
   renderX,
   roomMachineVerbs,
   tankFuel,
-} from '../public/js/machine-rooms.js?v=b4517685';
+} from '../public/js/machine-rooms.js?v=f9669e83';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=5f7e4589';
 import { FRESH_FUEL, MAX_FUEL, refuelMachine } from '../public/js/machines.js?v=86834e77';
 import { DROP_TABLES, applyDropResult, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
@@ -50,7 +50,7 @@ import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/str
 import { worldToScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=ff8a2979';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=56756eaa';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');
@@ -326,6 +326,9 @@ describe('wait, collect and lock: the source rules (G175)', () => {
     assert.equal(machineMadeLine('Fuel Cell', 2, 20), 'You made Fuel Cell (x2) +20 iMG. Make sure to pick up your stuff soon, or it might disappear!');
     assert.ok(src('items/fuelmaker.js').includes("this.buildVerbMessage(msg.count, 'collect from', 'collected from'"));
     assert.equal(collectLine('metalmaker'), 'You collected from a Metal Machine.');
+    // #921: what came out, named (ours: Glitch's line named only the machine).
+    assert.equal(collectLine('fuelmaker', { fuel_cell: 6 }), 'You collected 6 Fuel Cells from a Fuelmaker.');
+    assert.equal(collectLine('woodworker', { plank: 1, board: 2 }), 'You collected 1 Plank and 2 Boards from a Woodworker.');
   });
 
   it('a job takes count * each input from the pack up front, or nothing', () => {
@@ -505,7 +508,7 @@ describe('the feature in a room', () => {
       assert.ok(back.log.some((l) => /^say fuelmaker: /.test(l) && CALL_PLAYER_LINES.includes(l.slice('say fuelmaker: '.length))));
       machineRoomsFeature.runVerb(fm2, 'collect', back);
       assert.equal(shared.inv.fuel_cell, 2);
-      assert.ok(back.log.includes('You collected from a Fuelmaker.'));
+      assert.ok(back.log.includes('You collected 2 Fuel Cells from a Fuelmaker.'), back.log.join('|'));
       assert.ok(back.sounds.includes('COLLECT'));
       assert.deepEqual(machineRoomsFeature.verbsFor(fm2, back).map((v) => v.id), ['use', 'refuel']);
       // A Woodworker job finishes with no bonus (recipe 192 only, woodworker.js:862).

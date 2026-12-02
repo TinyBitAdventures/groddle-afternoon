@@ -85,7 +85,7 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=b4517685';
+} from '../machine-rooms.js?v=f9669e83';
 import { refuelMachine, MAX_FUEL } from '../machines.js?v=86834e77';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -425,7 +425,7 @@ function collect(engine, m) {
   collectedAt[id] = now();
   for (const [cls, n] of Object.entries(row.items)) addItem(engine.inv, cls, n);
   engine.playSound?.('COLLECT', { volume: 0.6 });
-  const line = collectLine(m.def.classTsid);
+  const line = collectLine(m.def.classTsid, row.items);
   m.target.subtitle = subtitle(m);
   m.near = false;
   engine.updateHud?.();

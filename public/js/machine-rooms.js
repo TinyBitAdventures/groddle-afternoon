@@ -55,6 +55,7 @@
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from './forest-machine-room.js?v=5f7e4589';
 import { MACHINE_ROOMS } from './exploration.js?v=ec37615e';
 import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=86834e77';
+import { ITEM_CATALOG } from './inventory.js?v=3be7988a';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';
 
 /** config_prod.js:1332 machine_rooms, as built (G prefix). */
@@ -285,8 +286,25 @@ export function machineMadeLine(recipeName, count, xp) {
   return `You made ${recipeName} (x${count})${xpBit}. Make sure to pick up your stuff soon, or it might disappear!`;
 }
 
-/** buildVerbMessage(count, 'collect from', 'collected from') with the machine's article (item.js:26-75). */
-export const collectLine = (classTsid) => `You collected from a ${MACHINE_LABELS[classTsid] || classTsid}.`;
+/** "6 Fuel Cells", "1 Metal Rod and 2 Planks" (common.js pluralize; the item's own plural). */
+function collectedItems(items) {
+  const parts = Object.entries(items || {}).filter(([, n]) => Number(n) > 0).map(([cls, n]) => {
+    const meta = ITEM_CATALOG[cls];
+    const single = meta?.label || String(cls).replace(/_/g, ' ');
+    return Number(n) === 1 ? `1 ${single}` : `${n} ${meta?.namePlural || `${single}s`}`;
+  });
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts.join('');
+}
+
+/**
+ * buildVerbMessage(count, 'collect from', 'collected from') with the machine's article (item.js:26-75),
+ * and (#921, Austin 2026-12-02) what came out: "You collected 6 Fuel Cells from a Fuelmaker." Ours:
+ * Glitch's line named only the machine (fuelmaker.js collect handler, self_msgs empty).
+ */
+export const collectLine = (classTsid, items) => {
+  const what = collectedItems(items);
+  return `You collected ${what ? `${what} ` : ''}from a ${MACHINE_LABELS[classTsid] || classTsid}.`;
+};
 
 /**
  * Metal Music (metalmaker.js:46-101): Turn Music Off / On, only with the
