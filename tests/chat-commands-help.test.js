@@ -22,12 +22,12 @@ import {
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=f6c7864b';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=9661d3df';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=3372f788';
-import { FEATURES } from '../public/js/features/index.js?v=73018093';
+} from '../public/js/slash-commands.js?v=2e1c0a49';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=df488fd0';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=80cd9185';
+import { FEATURES } from '../public/js/features/index.js?v=cf1c73dd';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=b95a243e';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=1d5deb29';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -72,12 +72,12 @@ function fakeEngine(over = {}) {
 afterEach(() => slashCommandsFeature._reset());
 
 describe('the chat command list (js/slash-commands.js COMMAND_HELP)', () => {
-  it('is the player commands minus the left-out ones, plus /stuck and /apartment (#865)', () => {
+  it('is the player commands minus the left-out ones, plus /stuck, /apartment (#865) and /hall (lane hallsocial1203)', () => {
     const want = [...PLAYER_COMMANDS.filter((c) => !(c in COMMAND_HELP_LEFT_OUT)), ...Object.keys(REMAKE_COMMANDS)].sort();
     assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd).sort(), want);
     assert.deepEqual(Object.keys(COMMAND_HELP_LEFT_OUT).sort(), ['/beans', '/makegod', '/xyzzy']);
     for (const c of Object.keys(COMMAND_HELP_LEFT_OUT)) assert.ok(PLAYER_COMMANDS.includes(c), `${c} is a player command, only unlisted`);
-    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/leave', '/stuck', '/who', '/butler']);
+    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/leave', '/stuck', '/who', '/butler', '/hall']);
   });
 
   it('lists only commands the game answers, one plain line each', () => {

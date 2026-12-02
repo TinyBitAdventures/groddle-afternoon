@@ -156,9 +156,13 @@ export function normalizeGroup(g) {
     description: str(g?.description),
     mode: g?.mode === 'private' ? 'private' : 'public',
     members: n0(g?.members),
-    role: g?.role === 'admin' ? 'admin' : 'member',
+    // Glitch's Administrator and Member (group.js:46-50) and an Officer between (ours, lane hallsocial1203).
+    role: g?.role === 'admin' || g?.role === 'officer' ? g.role : 'member',
     member: g?.member === true,
     hall: hallOf(g?.hall),
+    // May decorate the group's hall (the site's word: administrators and officers, and the members they let).
+    decorate: g?.decorate === true,
+    founder: g?.founder === true,
   };
 }
 

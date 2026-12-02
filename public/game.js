@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=995d15f7';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=73018093';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=cf1c73dd';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1216,13 +1216,13 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=5887d5f0';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=df488fd0';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=d741585e';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=9a1c33fb';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=1e012cd7';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -27805,7 +27805,9 @@ function homePlaceHere() {
  */
 function homePlaceCount() {
   if (homeState.owned !== true) return 0;
-  return features.query('apartmentShortcut', engine) ? 2 : 1;
+  // Lane hallsocial1203: your groups' halls are places too (features/group-hall-social-feature.js hallPlaces).
+  const halls = features.query('hallPlaces', engine);
+  return (features.query('apartmentShortcut', engine) ? 2 : 1) + (Array.isArray(halls) ? halls.length : 0);
 }
 
 /** #865: in your home proper (its street, the house, a Tower floor), not your apartment. */
@@ -27911,6 +27913,11 @@ function renderHomePanel() {
       here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment.tip,
     });
   }
+  // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups' halls online (Teleport home's rules).
+  const halls = features.query('hallPlaces', engine);
+  for (const h of Array.isArray(halls) ? halls : []) {
+    places.push({ id: h.id, pic: 'hall', name: h.name, sub: h.sub, here: h.here === true, action: 'hall', job: h.job, go: 'Teleport', tip: h.tip });
+  }
   // Austin 2026-12-02: with two places the window is X then H's places picker: each card says Teleport,
   // carries its number key (1, 2: js/ui/home-places-keys.js), and the first one you can go to has focus.
   const picker = places.length > 1;
@@ -27921,7 +27928,7 @@ function renderHomePanel() {
         <span class="home-place-go">${p.here ? HOME_PLACE_TEXT.here : escapeHtml(p.go)}</span>${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
     return p.here
       ? `<div class="home-place is-here" role="listitem" aria-current="location" data-home-place="${p.id}">${inner}</div>`
-      : `<button type="button" class="home-place" role="listitem" data-home-place="${p.id}" data-home-action="${p.action}" title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
+      : `<button type="button" class="home-place" role="listitem" data-home-place="${p.id}" data-home-action="${p.action}"${p.job ? ` data-home-hall="${escapeHtml(p.job)}"` : ''} title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
   };
   // Out in the world with both, the window speaks of both places, not of one home: off your home it is
   // titled "Your places" (at home, still "<Region> home").
@@ -27953,6 +27960,17 @@ function renderHomePanel() {
     </div>` : ''}
   `;
   body.querySelectorAll('[data-home-place-pic]').forEach((slot) => {
+    // Lane hallsocial1203: a hall's card shows its Community Machine Room hut (Tiny Speck's community_machine_room_ext).
+    if (slot.dataset.homePlacePic === 'hall') {
+      const img = document.createElement('img');
+      img.src = 'assets/decos/groddle/community_machine_room_ext.webp';
+      img.alt = '';
+      img.width = 72;
+      img.height = 60;
+      img.style.objectFit = 'contain';
+      slot.append(img);
+      return;
+    }
     slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(apartment?.tower, { w: 72, h: 60 }) : houseThumb(homeState.house, { w: 72, h: 60 }));
   });
   body.querySelectorAll('[data-home-action]').forEach((button) => {
@@ -27965,6 +27983,7 @@ function renderHomePanel() {
       else if (action === 'outside') await switchHomeRoom('street');
       else if (action === 'mail') openMailboxPanel();
       else if (action === 'apartment') features.query('apartmentShortcutGo', engine);
+      else if (action === 'hall') features.query('hallPlaceGo', button.dataset.homeHall, engine);
     });
   });
 }

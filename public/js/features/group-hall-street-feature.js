@@ -86,13 +86,16 @@ function replanIfBuiltUp(engine) {
 /** The game's view of whether you may go into hall `job` (js/group-hall-street.js hallEntry). */
 export function hallEntryFor(engine, job) {
   const c = client(engine);
-  return hallEntry({
+  const entry = hallEntry({
     mp: mp(engine),
     online: c?.state === 'online',
     owner: engine.query?.('groupHallOwner', job) || null,
     myGroups: engine.query?.('myGroupIds', engine) ?? null,
     open: hallStreetOpen(job),
   });
+  // Lane hallsocial1203: while the hall is open to everyone (features/group-hall-social-feature.js), anyone may go in.
+  if (!entry.ok && (entry.why === 'member' || entry.why === 'checking' || entry.why === 'unbuilt') && engine.query?.('hallOpenHouse', job) === true) return { ok: true, open: true };
+  return entry;
 }
 
 function publish(engine) {

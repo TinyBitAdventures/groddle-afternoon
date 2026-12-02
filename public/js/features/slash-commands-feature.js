@@ -69,12 +69,12 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=891a9452';
+import { butlerApi } from './butler-feature.js?v=a21c17ea';
 import { hellFeature } from './hell-feature.js?v=0844dc0f';
 import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
 import { towerApi } from './home-tower-feature.js?v=03222265';
 import { platformYAt, platformsScreen } from '../street-model.js?v=a9a05f9d';
-import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=f6c7864b';
+import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=2e1c0a49';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=4019d8b9';
 import { readVisitScene } from '../neighbours-mp.js?v=cdab9572';
@@ -468,6 +468,10 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
   } else if (plan.apartment) {
     // #865: the apartment shortcut's own trip (its checks, its words).
     const went = engine.query?.('apartmentShortcutGo', engine);
+    last = `${plan.command}:${went === true ? 'travelling' : went === false ? 'refused' : 'none'}`;
+  } else if (plan.hall) {
+    // Lane hallsocial1203: to your group's hall (its checks, its picker, its words).
+    const went = engine.query?.('hallGo', engine);
     last = `${plan.command}:${went === true ? 'travelling' : went === false ? 'refused' : 'none'}`;
   } else if (plan.butler) {
     last = `${plan.command}:butler`;

@@ -1,0 +1,250 @@
+/**
+ * Lane hallsocial1203 (Austin 2026-12-02): group roles and a group hall's room, cabinet, shop and
+ * open house on the site (groddle-afternoon-site src/Groups.php setMember, src/HallSocial.php).
+ * Glitch's role names are reused (groups/group.js:46-50: level 1 "Administrator", level 2
+ * "Member"); the officer between them is ours, as Glitch let administrators add their own roles
+ * (admin_add_role 586-679). tests/fixtures/hall-social/hall-social.php runs the site's classes on
+ * a throwaway MariaDB database (test_groddle_hallsoc_<hex>) and drops it; a fake answers the
+ * site's signed calls to the realtime server. Without the site, the engine, php or a database it
+ * skips. The halls with a street are the game's OPEN_HALL_STREETS (compared below).
+ *
+ * Run: GRODDLE_SITE_DIR=<site> node --test tests/hall-social-site.test.js
+ */
+import assert from 'node:assert/strict';
+import { before, describe, it } from 'node:test';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
+import { HAS_PHP, PHP, phpSkip } from './php.js';
+import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=92476b34';
+
+function mysql() {
+  const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
+  if (env) {
+    const [host, user, ...pass] = env.split(/\s+/);
+    return { host, user, pass: pass.join(' ') };
+  }
+  const cfg = join(homedir(), 'Cove/Sites/groddle.localhost/public/wp-config.php');
+  if (!existsSync(cfg)) return null;
+  const text = readFileSync(cfg, 'utf8');
+  const def = (k) => text.match(new RegExp(`define\\(\\s*'${k}',\\s*'([^']*)'`))?.[1];
+  const host = def('DB_HOST');
+  const user = def('DB_USER');
+  return host && user ? { host, user, pass: def('DB_PASSWORD') || '' } : null;
+}
+const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
+const hasPhp = HAS_PHP;
+const phpArgs = hasPhp && spawnSync(PHP, ['-r', 'exit(class_exists("mysqli") ? 0 : 1);']).status !== 0 ? ['-d', 'extension=mysqli'] : [];
+const db = mysql();
+const reachable = db && hasPhp && spawnSync(PHP, [...phpArgs, '-r', 'mysqli_report(MYSQLI_REPORT_OFF); $m = @new mysqli($argv[1], $argv[2], $argv[3]); exit($m->connect_errno ? 1 : 0);', db.host, db.user, db.pass]).status === 0;
+const hasHallSocial = HAS_SITE && existsSync(join(SITE_DIR, 'src/HallSocial.php'));
+const skipDb = (!HAS_SITE && 'no site repo')
+  || (!hasHallSocial && 'the site has no src/HallSocial.php (lane hallsocial1203)')
+  || phpSkip('mysqli')
+  || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
+  || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
+
+const ADA = 930;
+const BEA = 931;
+const CY = 932;
+const DI = 933;
+
+describe('hallsocial1203: the site keeps the halls with a street as the game does', { skip: !hasHallSocial && 'no site HallSocial.php' }, () => {
+  it('HallSocial::STREETS is OPEN_HALL_STREETS', () => {
+    const php = readFileSync(join(SITE_DIR, 'src/HallSocial.php'), 'utf8');
+    const m = php.match(/public const STREETS = \[([^\]]*)\]/);
+    assert.ok(m, 'STREETS constant');
+    assert.deepEqual(m[1].split(',').map((s) => s.trim().replace(/'/g, '')), [...OPEN_HALL_STREETS]);
+  });
+
+  it('the new tables and the decorate column are declared', () => {
+    const manifest = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8'));
+    for (const t of ['groddle_hall_social', 'groddle_hall_boxes', 'groddle_hall_ops']) assert.ok(manifest.tables[t], t);
+    assert.ok(manifest.tables.groddle_group_members.some((c) => c.startsWith('decorate ')));
+  });
+});
+
+describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open house (throwaway database)', { skip: skipDb }, () => {
+  let r;
+  before(() => {
+    r = JSON.parse(execFileSync(PHP, [...phpArgs, join(GAME_DIR, 'tests/fixtures/hall-social/hall-social.php'), engineDir, SITE_DIR, db.host, db.user, db.pass], { timeout: 90000 }).toString());
+  });
+
+  it('ran on its own database and dropped it', () => {
+    assert.equal(r.error, undefined, r.error);
+    assert.match(r.db, /^test_groddle_hallsoc_[0-9a-f]{8}$/);
+    assert.equal(r.dropped, true);
+  });
+
+  it('the administrator names officers; nobody else does, and an administrator stays one', () => {
+    const R = r.roles;
+    assert.equal(R.adminNamesOfficer.status, 200);
+    assert.equal(R.adminNamesOfficer.body.people.find((p) => p.id === CY).role, 'officer');
+    assert.equal(R.memberNamesOfficer.code, 'groddle_group_not_admin');
+    assert.equal(R.officerNamesOfficer.code, 'groddle_group_not_admin');
+    assert.equal(R.officerDemotesAdmin.code, 'groddle_group_not_admin');
+    assert.equal(R.adminDemotesSelf.code, 'groddle_group_role');
+    assert.equal(R.adminDemotesSelf.message, 'An administrator stays an administrator.');
+    assert.equal(R.bad.status, 400);
+  });
+
+  it('the administrator and officers choose who decorates; a member or an outsider cannot', () => {
+    assert.equal(r.roles.memberSetsDecorate.code, 'groddle_group_not_officer');
+    assert.equal(r.roles.outsider.status, 403);
+    assert.equal(r.roles.notInGroup.status, 404);
+    assert.equal(r.letBea, 200);
+  });
+
+  it('the groups list says each member\'s role, whether they decorate and who founded it', () => {
+    assert.deepEqual(r.groupsAnswer, {
+      [ADA]: { role: 'admin', decorate: true, founder: true },
+      [BEA]: { role: 'member', decorate: false, founder: false },
+      [CY]: { role: 'officer', decorate: true, founder: false },
+    });
+  });
+
+  it('a hall is shown to everyone (its shop stands on a public street); the room and cabinet to members', () => {
+    const v = r.viewBefore;
+    assert.equal(v.ada.body.job, '692');
+    assert.equal(v.ada.body.member, true);
+    assert.deepEqual(v.ada.body.decor, { placed: [] });
+    assert.equal(v.ada.body.cabinet.length, 32);
+    assert.equal(v.ada.body.boxes.length, 4);
+    assert.equal(v.bea.body.decorate, false);
+    assert.equal(v.di.body.member, false);
+    assert.equal(v.di.body.decor, null);
+    assert.equal(v.di.body.cabinet, null);
+    assert.equal(v.di.body.boxes[0].income, undefined, 'takings are the decorators\'');
+    // quest.js 1849-1854: a private group's hall is "A Private Group" to anyone outside it.
+    assert.equal(v.diPrivate.body.group.name, 'A Private Group');
+    for (const k of ['far', 'none', 'missing']) assert.equal(v[k].code, 'groddle_hall_none', k);
+  });
+
+  it('decorating moves the pieces between the decorator\'s ledger and the hall, once per op', () => {
+    assert.equal(r.decorBea.code, 'groddle_hall_decorate');
+    assert.equal(r.decorPlace.body.status, 'settled');
+    assert.equal(r.decorPlace.body.rev, 1);
+    assert.deepEqual(r.decorPlace.body.gave, { furniture_chair: 2 });
+    assert.equal(r.decorPlace.body.decor.storage, undefined, 'the hall keeps no furniture bag');
+    assert.equal(r.decorPlaceTrade.length, 1);
+    assert.equal(r.decorPlaceTrade[0].a_id, ADA);
+    assert.equal(r.afterPlace[ADA].items.furniture_chair, undefined);
+    assert.equal(r.decorAgain.body.again, true);
+    assert.equal(r.decorAgain.body.rev, 1);
+    assert.equal(r.decorOtherOp.body.status, 'refused');
+    // Bea, let decorate, takes a chair out: it is hers now.
+    assert.deepEqual(r.decorTake.body.got, { furniture_chair: 1 });
+    assert.equal(r.afterTake[BEA].items.furniture_chair, 1);
+    assert.equal(r.viewAfterDecor.rev, 2);
+    assert.deepEqual(r.decorCalls.map((c) => c.body.rev), [1, 2]);
+  });
+
+  it('refuses a stale layout (with the hall\'s own), what you lack, what cannot trade, and a bad or huge layout', () => {
+    assert.equal(r.decorStale.status, 409);
+    assert.equal(r.decorStale.code, 'groddle_hall_rev');
+    assert.equal(r.decorStale.top.rev, 1);
+    assert.equal(r.decorStale.top.decor.placed.length, 2);
+    assert.equal(r.decorShort.body.why, 'short');
+    assert.equal(r.decorCant.body.why, 'cant', 'contraband');
+    assert.equal(r.decorBad.code, 'groddle_hall_decor');
+    assert.equal(r.decorBig.message, 'That hall layout is too big.');
+  });
+
+  it('classes the ledger does not carry (furniture, trophies) move in the trade row only, applied once by the save', () => {
+    assert.equal(r.decorUntracked.body.status, 'settled');
+    assert.deepEqual(r.decorUntracked.body.gave, { bag_trophycase_base: 1, furniture_painting: 1, trophy_fruit: 1 });
+    assert.equal(r.decorUntrackedTrade.length, 1);
+    assert.equal(r.decorUntrackedTrade[0].a_id, ADA);
+    assert.match(r.decorUntrackedTrade[0].a_gave, /furniture_painting/);
+    assert.deepEqual(r.decorUntrackedPickUp.body.got, { furniture_painting: 1 });
+    assert.equal(r.decorUntrackedPickUpTrade[0].a_id, BEA);
+    assert.match(r.decorUntrackedPickUpTrade[0].b_gave, /furniture_painting/);
+    assert.equal(r.afterUntracked[ADA].items.furniture_painting, undefined, 'never in the ledger');
+    assert.equal(r.afterUntracked[BEA].items.furniture_painting, undefined);
+    assert.deepEqual(r.afterUntracked[ADA].items, r.afterTake[ADA].items);
+  });
+
+  it('the administrator or an officer opens the hall for an hour; Global hears it at most every three hours', () => {
+    assert.equal(r.openMember.code, 'groddle_hall_open_role');
+    assert.equal(r.openOfficer.body.announced, true);
+    assert.equal(r.openAgain.body.announced, false);
+    assert.equal(r.openAgain.body.open.until, r.openOfficer.body.open.until, 'already open: as it was');
+    assert.ok(r.viewOpenDi.open && r.viewOpenDi.decor, 'anyone sees the room while it is open');
+    assert.equal(r.viewOpenDi.cabinet, null, 'never the cabinet');
+    assert.equal(r.closeMember.status, 403);
+    assert.equal(r.close.status, 200);
+    assert.equal(r.viewClosedDi.open, null);
+    assert.equal(r.viewClosedDi.decor, null);
+    assert.equal(r.reopenSoon.body.announced, false);
+    assert.equal(r.reopenLater.body.announced, true);
+    const calls = r.openCalls.map((c) => [c.body.until > 0, c.body.announce, c.body.by]);
+    assert.deepEqual(calls.slice(0, 2), [[true, true, 'Zz Cy'], [true, false, 'Zz Ada']]);
+    assert.ok(r.openCalls.some((c) => c.body.until === 0), 'closing tells the server');
+    assert.equal(r.openOffline, 200, 'the realtime server not answering changes nothing');
+  });
+
+  it('decorators stock, price, take back and collect from the shop\'s boxes', () => {
+    assert.equal(r.stockMember.body.status, 'settled');
+    assert.equal(r.stockTool.body.why, 'tool');
+    assert.equal(r.stockFurniture.body.why, 'cant');
+    assert.equal(r.stockShort.body.why, 'short');
+    assert.deepEqual([r.stock.body.n, r.stock.body.stock], [10, 10]);
+    assert.equal(r.stockAgain.body.again, true);
+    assert.equal(r.stockOther.body.why, 'other');
+    assert.equal(r.stockNoBox.code, 'groddle_hall_box');
+    assert.equal(r.afterStock[ADA].items.apple, 10);
+    assert.equal(r.priceMember.code, 'groddle_hall_decorate');
+    assert.deepEqual(r.viewShopDi[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true });
+    assert.equal(r.collectMember.status, 403);
+    assert.deepEqual([r.collect.body.status, r.collect.body.currants], ['collected', 12]);
+    assert.equal(r.collectAgain.body.again, true);
+    assert.equal(r.collectNothing.code, 'groddle_box_nothing');
+    assert.equal(r.take.body.n, 4);
+    assert.equal(r.take.body.stock, 0);
+    assert.equal(r.takeEmpty.body.why, 'gone');
+    assert.equal(r.afterShop[BEA].currants, 112);
+    assert.deepEqual(r.shopNotes, [
+      "Zz Cy put 1 Plum in the hall's shop.",
+      "Zz Ada put 10 Apples in the hall's shop.",
+      "Zz Bea priced the hall's Plums at 12 currants each.",
+      "Zz Bea collected 12 currants from the hall's shop.",
+      "Zz Bea put 4 Apples in the hall's shop.",
+      "Zz Ada took 4 Apples from the hall's shop.",
+    ]);
+  });
+
+  it('anyone buys through the realtime server: the price shown, what they can afford, cut to the stock', () => {
+    assert.equal(r.buyUnsigned.status, 401);
+    assert.equal(r.buyPrice.body.why, 'price');
+    assert.equal(r.buyZero.body.why, 'zero');
+    assert.equal(r.buyAfford.body.why, 'short');
+    assert.deepEqual([r.buy.body.n, r.buy.body.total, r.buy.body.stock], [1, 12, 0], 'three asked, one there');
+    assert.equal(r.buy.body.note, "Zz Di bought 1 Plum from the hall's shop for 12 currants.");
+    assert.equal(r.buyAgain.body.again, true);
+    assert.equal(r.buyAgain.body.note, undefined, 'the group chat heard it once');
+    assert.equal(r.buyTrade[0].a_id, DI);
+    assert.equal(r.buySoldOut.body.why, 'gone');
+    assert.equal(r.afterBuy[DI].currants, 988);
+    assert.equal(r.afterBuy[DI].items.plum, 1);
+    assert.equal(r.boxAfterBuy.income, 12, 'the takings wait on the box');
+  });
+
+  it('members put in and take out of the group cabinet; tools, outsiders and a full cabinet are refused', () => {
+    assert.equal(r.cabOutsider.body.why, 'member');
+    assert.equal(r.cabTool.body.why, 'tool');
+    assert.equal(r.cabShort.body.why, 'short');
+    assert.equal(r.cabPut.body.note, 'Zz Bea put 3 Apples in the group cabinet.');
+    assert.deepEqual(r.cabPut.body.contents[2], { classTsid: 'apple', count: 3 });
+    assert.equal(r.cabPutAgain.body.again, true);
+    assert.equal(r.cabTake.body.note, 'Zz Cy took 2 Apples from the group cabinet.');
+    assert.equal(r.cabTakeTooMany.body.n, 1, 'cut to what is there');
+    assert.equal(r.cabEmpty.body.why, 'gone');
+    assert.equal(r.afterCab[BEA].items.apple, 5);
+    assert.equal(r.afterCab[CY].items.apple, 3);
+    assert.equal(r.cabinetView.di, null);
+    assert.equal(r.cabFull.body.why, 'full');
+  });
+});

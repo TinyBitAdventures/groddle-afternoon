@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { HALL_BUILDINGS, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=fb909956';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=02d7f43e';
 import { hallRoomTsid } from '../public/js/group-hall-room.js?v=2a27405b';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9d6377a5';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f30147dd';
 import { doorDestination } from '../public/js/doors.js?v=c5d2fa14';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';

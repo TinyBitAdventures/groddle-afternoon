@@ -250,7 +250,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=f0eb8648';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { fadeInNewNear } from '../poof-fade.js?v=a905d7f4';
-import { projectApi } from './street-jobs-feature.js?v=4034933c';
+import { projectApi } from './street-jobs-feature.js?v=f4f42568';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b3889473';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=03222265';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -9508,6 +9508,45 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
       return { door: null, doors, gardens: [], pieces, roomX: 0 };
     },
   };
+}
+
+/**
+ * A group hall's room (features/group-hall-social-feature.js, inventions group-hall-social): a room drawn
+ * as a house room is, from the hall's decor (the site's copy, js/group-hall-social.js hallRoomDecor): its
+ * walls, floor, ceiling and furniture, display only (the hall's own panel changes it). Returns the scene
+ * parts for engine.enterScene and populate(engine), which draws the furniture and answers { pieces }
+ * ({ item, box }, room x). The player's own home state is put back before this returns.
+ */
+export function hallRoomScene(engine, hallDecor = {}) {
+  const room = normalizeHomeDecorState(hallDecor || {});
+  const v = { ...visitorHomeState({}), decor: room };
+  const shim = Object.create(engine, {
+    homeContext: { value: () => ({ inHome: false, room: 'tower', owned: true, style: v.style, house: v.house, returnLabel: '', unread: 0 }) },
+  });
+  return withOwnersHome(v, () => {
+    const background = interiorBackground(shim, {});
+    const width = interiorWidth(room);
+    const furniture = renderOrder(room).map((item) => ({ ...item }));
+    return {
+      width,
+      height: background.worldH,
+      groundY: GROUND_Y,
+      background,
+      platforms: background.platformsScreen,
+      populate(eng) {
+        const { PIXI } = eng;
+        const layers = addFurnitureLayers(eng, 0);
+        const pieces = [];
+        furniture.forEach((item, i) => {
+          const box = furnitureView(PIXI, item);
+          box.zIndex = i;
+          furnitureHolder(layers, item).addChild(box);
+          pieces.push({ item, box });
+        });
+        return { pieces };
+      },
+    };
+  });
 }
 
 /**

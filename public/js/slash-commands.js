@@ -132,6 +132,13 @@ export const REMAKE_COMMANDS = Object.freeze({
    * apartmentShortcutGo, under Teleport home's rules; inventions home-places-and-apartment-command). Glitch had none: /home went home from one.
    */
   '/apartment': "To your apartment's door, if you have one.",
+  /**
+   * Lane hallsocial1203 (Austin 2026-12-02, inventions group-hall-social): to your group's hall, with
+   * a picker when you are in several groups with halls; the halls open to everyone are listed too
+   * (features/group-hall-social-feature.js hallGo, Teleport home's rules). Glitch planned a group
+   * hall ferry and never wrote it (inc_transit.js:561).
+   */
+  '/hall': "To your group's hall, if it has one.",
 });
 
 /** The commands a regular player could use (main.js:1850-1916), in source order. */
@@ -162,6 +169,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/stuck', 'Go back to where you arrived on this street (once every 5 minutes)']),
   Object.freeze(['/who', 'See who is here with you']),
   Object.freeze(['/butler', 'Talk to your Butler, if you have one']),
+  Object.freeze(['/hall', "Go to your group's hall, if it has one"]),
 ]);
 
 /** Player commands the list leaves out, with why (they still work when typed). */
@@ -283,6 +291,7 @@ function travelBlock(ctx) {
  *                                    'house-from-tower' | 'tower'
  *   { command, butler: true }        the Butler IMs you
  *   { command, apartment: true }     #865: to your apartment's door (the apartment shortcut)
+ *   { command, hall: true }          lane hallsocial1203: to your group's hall (features/group-hall-social-feature.js hallGo)
  *   { command, stuck: 'arrival' | 'home-door' | 'tower-door' | 'quest-room' }  /stuck's move
  * ctx.questRoom: the quest room you are in ({ title, solved }), else null.
  *   { command, silent: true }        the source returns without a word
@@ -325,6 +334,11 @@ export function slashPlan(text, ctx = {}) {
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
       return { command, apartment: true };
+    }
+    case '/hall': {
+      const block = travelBlock(ctx);
+      if (block) return { command, say: block };
+      return { command, hall: true };
     }
     case '/leave':
       if (!home.inHome) return { command, say: SLASH_TEXT.leaveNotHome };

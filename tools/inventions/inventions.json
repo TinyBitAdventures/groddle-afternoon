@@ -9551,6 +9551,51 @@
    "why": "Glitch chose one of the street's phantom_glitch quest spawners at random each press (faded_heart.js 77-95, choose_one(spawners)) and drew the 15 s overlay under the decos; the spawners' x and y were never archived (only one spot per street is known, phantom-spots-data.js). The floor points stand in for the lost spawners, the pick prefers one in view, and the memory draws over the middleground's decos so it can be seen (#916). The hunt's own ghost keeps its one spot (#801/#864).",
    "ruling": "Austin 2026-12-02 (#916): a random spot per press, as Glitch, drawn over the scenery",
    "rows": []
+  },
+  {
+   "id": "group-hall-social",
+   "title": "Group halls together: roles (an Officer between Glitch's Administrator and Member) choosing who decorates; the hall's room (HALLCLUB_<job>) decorated with the homes' furniture and swatches through a door in the hall street's tree; a shared group cabinet with Activity lines in the group chat; a members' shop of four display boxes at the lot; Go to my hall (Home window places, /hall); an hour's open house announced in Global",
+   "kind": "feature",
+   "status": "kept",
+   "ruling": "Austin 2026-12-02 (group halls decision page): decorate together, a shared cabinet, a members' shop, Go to my hall and the open house approved",
+   "where": [
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "HALL_TEXT"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "roleControls"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "HALL_ROOM_DOORS"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "shopBoxXs"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "groupHallSocialFeature"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "hallRoomScene"
+    },
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "REMAKE_COMMANDS"
+    }
+   ],
+   "why": "Glitch never finished group halls: a members-only street with a locked hut (inc_pols.js pols_canEnter 286-349, quest.js:188), and Tiny Speck meant halls to hold private versions of shared places (blog 2011-06-01). Its groups had Administrator and Member levels and let administrators add roles (group.js:46-50, admin_add_role 586-679); the Officer, who decorates, the hall's room and its door, the group cabinet, the shop at the lot, the open house and its Global line, the three-hour announce limit and Go to my hall (Glitch's hall ferry, inc_transit.js:561, was a TODO) are ours. The cabinet and display boxes keep bag_furniture_cabinet.js and bag_furniture_sdb.js rules.",
+   "rows": [
+    "G331",
+    "G1312"
+   ],
+   "rulingHints": [
+    "Austin 2026-12-02: the five hall ideas approved for lane hallsocial1203"
+   ]
   }
  ]
 }

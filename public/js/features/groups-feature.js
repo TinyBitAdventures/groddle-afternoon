@@ -108,7 +108,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=b95a243e';
+} from '../groups.js?v=1d5deb29';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
@@ -1029,6 +1029,17 @@ function createSession(engine, client) {
     return search.groups;
   }
 
+  /** A group's people as the site lists them: Glitch's Administrator and Member, an Officer between (ours), who decorates its hall. */
+  function peopleOf(answer) {
+    return (Array.isArray(answer?.people) ? answer.people : []).map((p) => ({ id: Number(p.id) || 0, name: String(p.name || UNNAMED_PLAYER), role: p.role === 'admin' || p.role === 'officer' ? p.role : 'member', decorate: p.decorate === true }));
+  }
+
+  /** Lane hallsocial1203: a person's role changed (features/group-hall-social-feature.js): the site's new list of them. */
+  function peopleChanged(groupId, answer) {
+    if (answer && Array.isArray(answer.people)) people.set(Number(groupId), peopleOf(answer));
+    render();
+  }
+
   async function showPeople(group) {
     if (people.has(group.id)) {
       people.delete(group.id);
@@ -1037,7 +1048,7 @@ function createSession(engine, client) {
     }
     try {
       const answer = await account.group(group.id);
-      people.set(group.id, (Array.isArray(answer?.people) ? answer.people : []).map((p) => ({ id: Number(p.id) || 0, name: String(p.name || UNNAMED_PLAYER), role: p.role === 'admin' ? 'admin' : 'member' })));
+      people.set(group.id, peopleOf(answer));
     } catch (err) {
       say0(err?.message || GROUP_TEXT.failed, 'bad');
     }
@@ -1170,6 +1181,9 @@ function createSession(engine, client) {
       for (const p of who) {
         const c = el('span', { class: 'sw-pchip' }, p.name);
         if (p.role === 'admin') c.append(swChip(GROUP_TEXT.admin, 'acc'));
+        // Lane hallsocial1203: an officer, who decorates the hall, and what you may change about them.
+        const extra = engine.query?.('groupPersonExtras', { group: g, person: p, me: userId(), changed: (answer) => peopleChanged(g.id, answer) }, engine);
+        if (Array.isArray(extra)) c.append(...extra);
         chips.append(c);
       }
       box.append(chips);
@@ -1486,6 +1500,14 @@ function createSession(engine, client) {
     groupIds() {
       return list ? list.groups.map((g) => g.id) : null;
     },
+    /** Lane hallsocial1203: your groups from the site's list ({ id, name, role, decorate, hall }), or null before it has come. */
+    groupList() {
+      return list ? list.groups.map((g) => ({ ...g })) : null;
+    },
+    /** Lane hallsocial1203: ask the site for the list again (a role changed). */
+    reload() {
+      return refresh();
+    },
     /** What the dock's submit does with a line (QA and tests). */
     submit(text) {
       if (!input) return false;
@@ -1529,6 +1551,12 @@ export const groupsFeature = {
   myGroupIds(engine) {
     if (engine?.mode !== 'multiplayer') return null;
     return session?.groupIds?.() ?? null;
+  },
+
+  /** Lane hallsocial1203: your groups ({ id, name, role, decorate, hall }) from the site's list, or null before it has come. */
+  myGroupList(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return session?.groupList?.() ?? null;
   },
 
   /** Greeters (greeters-feature): ask the site for the list again (a new watch token: the server learns gr). */

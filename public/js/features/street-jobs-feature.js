@@ -154,13 +154,13 @@ import {
 } from '../street-jobs-mp.js?v=38cc2154';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
-import { normalizeGroups } from '../groups.js?v=b95a243e';
+import { normalizeGroups } from '../groups.js?v=1d5deb29';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=f236b907';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
 import { hallLevel } from '../group-hall-upgrades.js?v=fb909956';
 import { hallStreetOf } from '../group-hall-street.js?v=02d7f43e';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=9d6377a5';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=f30147dd';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=3f13f155';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=ddb0a365';
@@ -3962,7 +3962,7 @@ export const streetJobsFeature = {
   /** G1312: where the lot of hall `jobId` stands on this street ({ x, y } world px, in front of its sign), or null. */
   groupHallLotSpot(jobId) {
     if (!lot || String(lot.jobId) !== String(jobId || '')) return null;
-    return { x: Math.round(lot.sign.x - lot.side * 60), y: Math.round(lot.sign.y) };
+    return { x: Math.round(lot.sign.x - lot.side * 60), y: Math.round(lot.sign.y), side: lot.side };
   },
 
   /** Streets whose road is still closed (signposts into them are blocked): map routes go round them (G177). */

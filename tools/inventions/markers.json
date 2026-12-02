@@ -45,6 +45,7 @@
     "invented: * #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
     "invented: * #833 follow-up (ours, inventions project-ask-make): where a recipe opened from": "project-ask-make",
     "invented: * G1009 (ours, inventions feast-day-piles): whether `classTsid` could be": "feast-day-piles",
+    "invented: // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups'": "group-hall-social",
     "no-source: // G258: jumping costs no energy (no source; players/player.js onPeriodicEnergyLoss is the": "jump-no-energy",
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
@@ -535,6 +536,9 @@
     "ours: land; nobody coming is the familiar's apology (ours:": "self-sufficient-greeters",
     "ours: up (what the source gave, and the welcome note; ours: once a real day), mute": "self-sufficient-greeters"
   },
+  "public/js/features/group-hall-social-feature.js": {
+    "invented: * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as": "group-hall-social"
+  },
   "public/js/features/group-hall-street-feature.js": {
     "ours: * ours): a Community Garden's bed, then a Mining Area's": "group-hall-upgrades",
     "ours: Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same": "group-hall-machine-room",
@@ -543,6 +547,7 @@
   "public/js/features/groups-feature.js": {
     "ours: * Ours: Glitch's client kept its open chat panes itself": "chats-kept-per-character",
     "ours: // G1300: a group of ours renamed by its administrator (the site's call,": "not-an-invention",
+    "ours: Administrator and Member, an Officer between (ours), who decorates its hall.": "group-hall-social",
     "remake-own: thread reply is chat-threads-feature's. The remake's own:": "chat-threads"
   },
   "public/js/features/gwendolyn-room-23-feature.js": {
@@ -577,6 +582,7 @@
     "guess: * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny": "apartment-interior",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
+    "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
@@ -607,6 +613,7 @@
   "public/js/features/index.js": {
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
+    "ours: members' shop, the open house and Go to my hall (ours).": "group-hall-social",
     "ours: of an apartment, onto its tower's street (ours).": "apartment-balcony-jump"
   },
   "public/js/features/interrogation-room-feature.js": {
@@ -928,6 +935,19 @@
     "ours: * Ours (inventions:": "group-hall-machine-room",
     "remake-own: * - The board starts empty (no notice of the remake's own is pinned": "group-hall-machine-room"
   },
+  "public/js/group-hall-social.js": {
+    "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
+    "ours: (Administrator, Member); Officer is ours.": "group-hall-social",
+    "ours: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
+    "ours: // Decorating (ours).": "group-hall-social",
+    "ours: // Go to my hall (ours; inc_transit.js:561's ferry was never": "group-hall-social",
+    "ours: // Roles (group.js:46-50; Officer ours).": "group-hall-social",
+    "ours: // The open house (ours).": "group-hall-social",
+    "ours: // The room (ours).": "group-hall-social",
+    "ours: door to the hall's room on the hall's street (ours: a wooden door in the street's own": "group-hall-social",
+    "ours: ferry that was never written: \"Go to my hall\" is ours in its place,": "group-hall-social",
+    "ours: here are those two, and an Officer between (ours,": "group-hall-social"
+  },
   "public/js/group-hall-street.js": {
     "invented: * Ours (inventions:": "group-hall-street-layout",
     "ours: * Ours (inventions:": "group-hall-street-layout",
@@ -945,6 +965,7 @@
     "ours: said (reference for the shape; all of this is ours: inventions": "group-hall-upgrades"
   },
   "public/js/groups.js": {
+    "ours: Member (group.js:46-50) and an Officer between (ours, lane": "group-hall-social",
     "remake-own: (features/groups-feature.js channel_joined), the remake's own": "remake-copy",
     "remake-own: // The word filter (the remake's own addition): a name with a bad word is refused, as": "word-filter"
   },
@@ -1655,6 +1676,7 @@
   },
   "public/js/slash-commands.js": {
     "glitch-had-none: inventions home-places-and-apartment-command). Glitch had none: /home went home from": "home-places-and-apartment-command",
+    "invented: * Lane hallsocial1203 (Austin 2026-12-02, inventions group-hall-social): to your group's hall,": "group-hall-social",
     "invented: under Teleport home's rules; inventions home-places-and-apartment-command). Glitch had": "home-places-and-apartment-command",
     "no-source: /stuck's words (the remake's own, no source line).": "stuck-command",
     "ours: * #827, ours: a Party Space, a race, Crowns, Mayhem and the": "home827-own-way-out",

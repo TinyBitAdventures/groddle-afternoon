@@ -1,0 +1,324 @@
+<?php
+/**
+ * Runs the site repo's group roles (src/Groups.php setMember) and a group hall's room, cabinet,
+ * shop and open house (src/HallSocial.php, lane hallsocial1203) against a throwaway MariaDB
+ * database and prints what happened as JSON (tests/hall-social-site.test.js). The database
+ * (test_groddle_hallsoc_<hex>) is made here from the site's minn.json and dropped at the end;
+ * a fake answers the site's signed calls to the realtime server. The players are made-up fixtures.
+ *
+ *   php tests/fixtures/hall-social/hall-social.php <engine public/minn> <groddle-afternoon-site> <host> <user> <pass>
+ */
+
+declare(strict_types=1);
+
+[, $engine, $extension, $host, $user, $pass] = $argv;
+define('ABSPATH', sys_get_temp_dir() . '/');
+define('MINN_ENGINE_DIR', $engine);
+// A made-up secret, so the site signs its realtime calls; a fake answers them (nothing leaves the process).
+define('GRODDLE_REALTIME_SECRET', 'hall-social-test-secret-hall-social-test-secret');
+require $engine . '/src/Minn/Autoloader.php';
+Minn\Autoloader::register();
+spl_autoload_register(static function (string $class) use ($extension): void {
+    $prefix = 'Groddle\\Minn\\';
+    if (str_starts_with($class, $prefix) && is_file($file = $extension . '/src/' . substr($class, strlen($prefix)) . '.php')) {
+        require $file;
+    }
+});
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+use Groddle\Minn\Characters;
+use Groddle\Minn\Economy;
+use Groddle\Minn\Groups;
+use Groddle\Minn\HallSocial;
+use Groddle\Minn\Ledger;
+use Groddle\Minn\LedgerHall;
+use Groddle\Minn\ServiceCall;
+use Minn\Auth\Capabilities;
+use Minn\Content\Reader;
+use Minn\Content\Site;
+use Minn\Db;
+use Minn\Extension\Seams;
+use Minn\Http\Fake;
+use Minn\Http\Method;
+use Minn\Http\Request;
+use Minn\Http\Response;
+use Minn\RestError;
+
+const PREFIX = 'wp_';
+const SECRET = 'hall-social-test-secret-hall-social-test-secret';
+const ADA = 930;   // made the Sunday Club: its administrator
+const BEA = 931;   // a member
+const CY = 932;    // a member Ada names an officer
+const DI = 933;    // not in it: a shopper
+const ED = 934;    // made the Quiet Ones (private)
+
+function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
+{
+    $m = new mysqli($host, $user, $pass, $db ?? '');
+    $m->set_charset('utf8mb4');
+    return $m;
+}
+
+$name = 'test_groddle_hallsoc_' . bin2hex(random_bytes(4));
+$root = connect($host, $user, $pass);
+$root->query("CREATE DATABASE `{$name}`");
+$out = ['db' => $name];
+try {
+    $conn = connect($host, $user, $pass, $name);
+    $conn->query("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+    $manifest = json_decode((string) file_get_contents($extension . '/minn.json'), true);
+    foreach ($manifest['tables'] as $t => $cols) {
+        $conn->query('CREATE TABLE ' . PREFIX . $t . ' (' . implode(', ', $cols) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    $conn->query('CREATE TABLE ' . PREFIX . "users (ID bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_login varchar(60) NOT NULL DEFAULT '', user_pass varchar(255) NOT NULL DEFAULT '', user_nicename varchar(50) NOT NULL DEFAULT '', user_email varchar(100) NOT NULL DEFAULT '', user_url varchar(100) NOT NULL DEFAULT '', user_registered datetime NOT NULL, user_activation_key varchar(255) NOT NULL DEFAULT '', user_status int(11) NOT NULL DEFAULT 0, display_name varchar(250) NOT NULL DEFAULT '', PRIMARY KEY (ID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $conn->query('CREATE TABLE ' . PREFIX . "options (option_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, option_name varchar(191) NOT NULL DEFAULT '', option_value longtext NOT NULL, autoload varchar(20) NOT NULL DEFAULT 'yes', PRIMARY KEY (option_id), UNIQUE KEY option_name (option_name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $conn->query('CREATE TABLE ' . PREFIX . 'usermeta (umeta_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned NOT NULL DEFAULT 0, meta_key varchar(255) DEFAULT NULL, meta_value longtext, PRIMARY KEY (umeta_id), KEY user_id (user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $db = new Db($conn, PREFIX);
+    $site = new Site($db);
+    $site->setOption('home', 'https://groddle.test');
+    $now = time();
+    $at = static fn (int $t): string => gmdate('Y-m-d H:i:s', $t);
+
+    // == Players, their saves (the ledger seeds from them) ==
+    $packs = [
+        ADA => [['furniture_chair' => 2, 'apple' => 20, 'pick' => 1], 50],
+        BEA => [['apple' => 12], 100],
+        CY => [['plum' => 4], 0],
+        DI => [[], 1000],
+        ED => [[], 0],
+    ];
+    foreach ([ADA => 'Zz Ada', BEA => 'Zz Bea', CY => 'Zz Cy', DI => 'Zz Di', ED => 'Zz Ed'] as $id => $character) {
+        $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
+        $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize(['subscriber' => true])]);
+        $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - 86400)]);
+        [$inv, $currants] = $packs[$id];
+        $state = ['inventory' => (object) $inv, 'player' => ['currants' => $currants], 'systems' => ['features' => []]];
+        $save = json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode($state)]]);
+        $db->execute('INSERT INTO ' . $db->table('groddle_mp_saves') . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)', [$id, $save, $at($now)]);
+    }
+
+    // == Groups: the Sunday Club (public, hall 692 built), the Quiet Ones (private, hall 697), the Far Club (hall 694: no street) ==
+    $groups = $db->table(Groups::TABLE);
+    $members = $db->table(Groups::MEMBERS);
+    $group = static function (string $gname, string $mode, int $by, array $join, ?string $job) use ($db, $groups, $members, $at, $now): int {
+        $db->execute("INSERT INTO {$groups} (name, name_key, description, mode, created_by, created_at) VALUES (?, ?, '', ?, ?, ?)", [$gname, strtolower($gname), $mode, $by, $at($now - 5000)]);
+        $id = $db->insertId();
+        $db->execute("INSERT INTO {$members} (group_id, user_id, role, joined_at) VALUES (?, ?, 'admin', ?)", [$id, $by, $at($now - 5000)]);
+        foreach ($join as $i => $who) {
+            $db->execute("INSERT INTO {$members} (group_id, user_id, role, joined_at) VALUES (?, ?, 'member', ?)", [$id, $who, $at($now - 4000 + $i * 100)]);
+        }
+        if ($job !== null) {
+            $db->execute('INSERT INTO ' . $db->table(LedgerHall::TABLE) . " (claim_id, job_id, group_id, claimer_id, currants, status, claimed_at, built_at) VALUES (?, ?, ?, ?, 200, 'built', ?, ?)", ["job-g-{$job}-{$id}", $job, $id, $by, $at($now - 3000), $at($now - 2000)]);
+        }
+        return $id;
+    };
+    $sun = $group('Sunday Club', 'public', ADA, [BEA, CY], '692');
+    $quiet = $group('Quiet Ones', 'private', ED, [], '697');
+    $far = $group('Far Club', 'public', ED, [], '694');
+    $none = $group('No Hall', 'public', ED, [], null);
+
+    $caps = Capabilities::fromDb($db);
+    $server = new Fake(['*' => ['status' => 'ok']]);
+    $request = static fn (Method $method, string $path, array $body = [], array $headers = [], string $raw = ''): Request => new Request($method, $path, [], $headers, [], $raw !== '' ? $raw : ($body === [] ? '' : json_encode($body)), true, 'groddle.test');
+    $answer = static function (Closure $call): array {
+        try {
+            $r = $call();
+            return ['status' => $r->status, 'body' => json_decode($r->body, true)];
+        } catch (RestError $e) {
+            return ['status' => $e->status, 'code' => $e->errorCode, 'message' => $e->getMessage(), 'top' => $e->topLevel];
+        }
+    };
+    $seams = static fn (int $as, Request $r): Seams => new Seams($db, $site, $r, Reader::forUser($as, $caps, '', 'token-' . $as), $server->http());
+    $hall = static function (int $as, Method $m, string $path, string $fn, array $args, array $body = []) use ($request, $answer, $seams): array {
+        $r = $request($m, $path, $body);
+        $h = new HallSocial($seams($as, $r));
+        return $answer(static fn (): Response => $h->{$fn}($r, ...$args));
+    };
+    $groupsAs = static function (int $as, Method $m, string $path, string $fn, array $args, array $body = []) use ($request, $answer, $seams): array {
+        $r = $request($m, $path, $body);
+        $g = new Groups($seams($as, $r));
+        return $answer(static fn (): Response => $g->{$fn}($r, ...$args));
+    };
+    $calls = static fn (): array => array_map(static function ($o): array {
+        parse_str((string) parse_url($o->url, PHP_URL_QUERY), $q);
+        return ['call' => $q['call'] ?? '', 'body' => json_decode((string) $o->body, true)];
+    }, $server->sent());
+    $ledger = new Ledger($db, Economy::shared(), Ledger::RATE, Ledger::CAPACITY);
+    $peek = static function () use ($ledger): array {
+        $o = [];
+        foreach ([ADA, BEA, CY, DI] as $id) {
+            $p = $ledger->peek($id);
+            $o[$id] = ['currants' => $p['currants'] ?? null, 'items' => $p['items'] ?? []];
+        }
+        return $o;
+    };
+    $trades = static fn (string $op): array => $db->rows('SELECT a_id, b_id, a_gave, b_gave, status FROM ' . $db->table(Ledger::TRADES) . ' WHERE trade_id = ?', [$op]);
+    $op = static fn (string $prefix): string => $prefix . '-' . bin2hex(random_bytes(8));
+    $memberPath = static fn (int $gid, int $uid): string => "/groddle/v1/groups/{$gid}/members/{$uid}";
+
+    // == Roles ==
+    $out['roles'] = [
+        'memberNamesOfficer' => $groupsAs(BEA, Method::Put, $memberPath($sun, CY), 'setMember', [(string) $sun, (string) CY], ['role' => 'officer']),
+        'adminNamesOfficer' => $groupsAs(ADA, Method::Put, $memberPath($sun, CY), 'setMember', [(string) $sun, (string) CY], ['role' => 'officer']),
+        'officerDemotesAdmin' => $groupsAs(CY, Method::Put, $memberPath($sun, ADA), 'setMember', [(string) $sun, (string) ADA], ['role' => 'member']),
+        'adminDemotesSelf' => $groupsAs(ADA, Method::Put, $memberPath($sun, ADA), 'setMember', [(string) $sun, (string) ADA], ['role' => 'member']),
+        'officerNamesOfficer' => $groupsAs(CY, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['role' => 'officer']),
+        'memberSetsDecorate' => $groupsAs(BEA, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['decorate' => true]),
+        'outsider' => $groupsAs(DI, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['decorate' => true]),
+        'notInGroup' => $groupsAs(ADA, Method::Put, $memberPath($sun, DI), 'setMember', [(string) $sun, (string) DI], ['decorate' => true]),
+        'bad' => $groupsAs(ADA, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['role' => 'admin']),
+    ];
+    $out['groupsAnswer'] = [];
+    foreach ([ADA, BEA, CY] as $id) {
+        $g = $groupsAs($id, Method::Get, '/groddle/v1/groups', 'mine', [])['body']['groups'][0] ?? [];
+        $out['groupsAnswer'][$id] = ['role' => $g['role'] ?? null, 'decorate' => $g['decorate'] ?? null, 'founder' => $g['founder'] ?? null];
+    }
+
+    // == The hall, before Bea may decorate ==
+    $view = static fn (int $as, int $gid): array => $hall($as, Method::Get, "/groddle/v1/halls/{$gid}", 'show', [(string) $gid]);
+    $out['viewBefore'] = ['ada' => $view(ADA, $sun), 'bea' => $view(BEA, $sun), 'di' => $view(DI, $sun), 'diPrivate' => $view(DI, $quiet), 'far' => $view(ADA, $far), 'none' => $view(ADA, $none), 'missing' => $view(ADA, 99999)];
+
+    // == Decor ==
+    $decorPath = "/groddle/v1/halls/{$sun}/decor";
+    $decor = static fn (int $as, array $body) => $hall($as, Method::Put, $decorPath, 'decorRoute', [(string) $sun], $body);
+    $chair = static fn (int $id, int $x) => ['id' => $id, 'classTsid' => 'furniture_chair', 'x' => $x, 'y' => 500];
+    $out['decorBea'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 0, 'decor' => ['placed' => [$chair(1, 300)]]]);
+    $first = $op('hd');
+    $out['decorPlace'] = $decor(ADA, ['op' => $first, 'rev' => 0, 'decor' => ['placed' => [$chair(1, 300), $chair(2, 500)], 'wall' => 'creamy_stripes', 'storage' => ['furniture_bed' => 3]]]);
+    $out['decorPlaceTrade'] = $trades($first);
+    $out['afterPlace'] = $peek();
+    $out['decorAgain'] = $decor(ADA, ['op' => $first, 'rev' => 0, 'decor' => ['placed' => []]]);
+    $out['decorOtherOp'] = $decor(CY, ['op' => $first, 'rev' => 1, 'decor' => ['placed' => []]]);
+    $out['decorStale'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 0, 'decor' => ['placed' => []]]);
+    $out['decorShort'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => [$chair(1, 300), $chair(2, 500), $chair(3, 700)]]]);
+    $out['decorCant'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => [$chair(1, 300), $chair(2, 500), ['id' => 4, 'classTsid' => 'contraband', 'x' => 100, 'y' => 500]]]]);
+    $out['decorBad'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => [['id' => 1, 'classTsid' => 'Not A Class']]]]);
+    $out['decorBig'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => array_map($chair, range(1, 201), range(1, 201))]]);
+    // Ada lets Bea decorate; Bea takes one chair out of the hall: it is hers.
+    $out['letBea'] = $groupsAs(ADA, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['decorate' => true])['status'];
+    $take = $op('hd');
+    $out['decorTake'] = $decor(BEA, ['op' => $take, 'rev' => 1, 'decor' => ['placed' => [$chair(2, 520)], 'wall' => 'creamy_stripes']]);
+    $out['afterTake'] = $peek();
+    $out['decorCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => ($c['body']['kind'] ?? '') === 'decor'));
+    $out['viewAfterDecor'] = $view(BEA, $sun)['body'];
+    // Classes the ledger does not carry (furniture_painting, a trophy case and its trophy): the trade row only.
+    $painting = ['id' => 5, 'classTsid' => 'furniture_painting', 'x' => 200, 'y' => 300];
+    $case = ['id' => 6, 'classTsid' => 'bag_trophycase_base', 'x' => 800, 'y' => 500, 'trophies' => ['trophy_fruit']];
+    $untracked = $op('hd');
+    $out['decorUntracked'] = $decor(ADA, ['op' => $untracked, 'rev' => 2, 'decor' => ['placed' => [$chair(2, 520), $painting, $case], 'wall' => 'creamy_stripes']]);
+    $out['decorUntrackedTrade'] = $trades($untracked);
+    $pickUp = $op('hd');
+    $out['decorUntrackedPickUp'] = $decor(BEA, ['op' => $pickUp, 'rev' => 3, 'decor' => ['placed' => [$chair(2, 520), $case], 'wall' => 'creamy_stripes']]);
+    $out['decorUntrackedPickUpTrade'] = $trades($pickUp);
+    $out['afterUntracked'] = $peek();
+
+    // == Open house ==
+    $open = static fn (int $as, int $gid) => $hall($as, Method::Post, "/groddle/v1/halls/{$gid}/open", 'openRoute', [(string) $gid]);
+    $close = static fn (int $as, int $gid) => $hall($as, Method::Delete, "/groddle/v1/halls/{$gid}/open", 'closeRoute', [(string) $gid]);
+    $openCalls = static fn (): array => array_values(array_filter($calls(), static fn (array $c): bool => $c['call'] === 'hall_open'));
+    $out['openMember'] = $open(BEA, $sun);
+    $out['openOfficer'] = $open(CY, $sun);
+    $out['openAgain'] = $open(ADA, $sun);
+    $out['viewOpenDi'] = $view(DI, $sun)['body'];
+    $out['viewOpenPrivate'] = $view(DI, $quiet)['body'];
+    $out['closeMember'] = $close(BEA, $sun);
+    $out['close'] = $close(ADA, $sun);
+    $out['viewClosedDi'] = $view(DI, $sun)['body'];
+    $out['reopenSoon'] = $open(ADA, $sun);
+    $close(ADA, $sun);
+    // Three hours on (the announcement is older than ANNOUNCE_EVERY): heard again.
+    $db->execute('UPDATE ' . $db->table(HallSocial::TABLE) . ' SET announced_at = ? WHERE group_id = ?', [$at($now - HallSocial::ANNOUNCE_EVERY - 5), $sun]);
+    $out['reopenLater'] = $open(ADA, $sun);
+    $out['openCalls'] = $openCalls();
+    $close(ADA, $sun);
+    // The realtime server not answering: opening works all the same.
+    $server = new Fake([]);
+    $out['openOffline'] = $open(CY, $sun)['status'];
+    $close(CY, $sun);
+    $server = new Fake(['*' => ['status' => 'ok']]);
+
+    // == The shop ==
+    $boxPath = static fn (int $uid, string $what = ''): string => "/groddle/v1/halls/{$sun}/boxes/{$uid}" . ($what !== '' ? "/{$what}" : '');
+    $stock = static fn (int $as, int $uid, array $body) => $hall($as, Method::Post, $boxPath($uid, 'stock'), 'stockRoute', [(string) $sun, (string) $uid], $body);
+    $out['stockMember'] = $stock(CY, 1, ['op' => $op('hb'), 'class' => 'plum', 'n' => 1]);
+    $out['stockTool'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'pick', 'n' => 1]);
+    $out['stockFurniture'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'furniture_chair', 'n' => 1]);
+    $out['stockShort'] = $stock(ADA, 3, ['op' => $op('hb'), 'class' => 'apple', 'n' => 50]);
+    $stockOp = $op('hb');
+    $out['stock'] = $stock(ADA, 3, ['op' => $stockOp, 'class' => 'apple', 'n' => 10]);
+    $out['stockAgain'] = $stock(ADA, 3, ['op' => $stockOp, 'class' => 'apple', 'n' => 10]);
+    $out['stockOther'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'apple', 'n' => 1]);
+    $out['stockNoBox'] = $stock(ADA, 9, ['op' => $op('hb'), 'class' => 'apple', 'n' => 1]);
+    $out['afterStock'] = $peek();
+    $price = static fn (int $as, int $uid, int $p) => $hall($as, Method::Put, $boxPath($uid), 'priceRoute', [(string) $sun, (string) $uid], ['price' => $p]);
+    $out['priceMember'] = $price(DI, 1, 12);
+    $out['price'] = $price(BEA, 1, 12);
+    $out['viewShopDi'] = $view(DI, $sun)['body']['boxes'];
+    $out['viewShopBea'] = $view(BEA, $sun)['body']['boxes'];
+
+    // Buying (the realtime server's signed call)
+    $sdb = static function (array $body, bool $sign = true) use ($request, $answer, $seams): array {
+        $raw = json_encode($body);
+        $headers = $sign ? [ServiceCall::HEADER => ServiceCall::sign('POST', HallSocial::ROUTE_SDB, time(), bin2hex(random_bytes(8)), $raw, SECRET)] : [];
+        $r = $request(Method::Post, HallSocial::ROUTE_SDB, [], $headers, $raw);
+        $h = new HallSocial($seams(0, $r));
+        return $answer(static fn (): Response => $h->buyRoute($r));
+    };
+    $buy = static fn (int $buyer, int $count, int $p, ?string $o = null): array => $sdb(['op' => $o ?? ('hsdb-' . bin2hex(random_bytes(8))), 'buyer' => $buyer, 'group' => $sun, 'uid' => 1, 'count' => $count, 'price' => $p]);
+    $out['buyUnsigned'] = $sdb(['op' => 'hsdb-' . bin2hex(random_bytes(8)), 'buyer' => DI, 'group' => $sun, 'uid' => 1, 'count' => 1, 'price' => 12], false);
+    $out['buyPrice'] = $buy(DI, 1, 11);
+    $out['buyZero'] = $buy(DI, 0, 12);
+    $out['buyAfford'] = $buy(CY, 1, 12);
+    $buyOp = 'hsdb-' . bin2hex(random_bytes(8));
+    $out['buy'] = $buy(DI, 3, 12, $buyOp);
+    $out['buyAgain'] = $buy(DI, 3, 12, $buyOp);
+    $out['buyTrade'] = $trades($buyOp);
+    $out['buyMore'] = $buy(DI, 50, 12);
+    $out['buySoldOut'] = $buy(DI, 1, 12);
+    $out['afterBuy'] = $peek();
+    $out['boxAfterBuy'] = $view(ADA, $sun)['body']['boxes'][0];
+
+    // Collect, and take back
+    $collect = static fn (int $as, int $uid, string $o) => $hall($as, Method::Post, $boxPath($uid, 'collect'), 'collectRoute', [(string) $sun, (string) $uid], ['op' => $o]);
+    $collectOp = $op('hbc');
+    $out['collectMember'] = $collect(DI, 1, $op('hbc'));
+    $out['collect'] = $collect(BEA, 1, $collectOp);
+    $out['collectAgain'] = $collect(BEA, 1, $collectOp);
+    $out['collectNothing'] = $collect(BEA, 1, $op('hbc'));
+    $out['stockAgainForTake'] = $stock(BEA, 2, ['op' => $op('hb'), 'class' => 'apple', 'n' => 4]);
+    $take = static fn (int $as, int $uid, int $n) => $hall($as, Method::Post, $boxPath($uid, 'take'), 'takeRoute', [(string) $sun, (string) $uid], ['op' => $op('hb'), 'n' => $n]);
+    $out['take'] = $take(ADA, 2, 10);
+    $out['takeEmpty'] = $take(ADA, 2, 1);
+    $out['afterShop'] = $peek();
+    $out['shopNotes'] = array_values(array_map(static fn (array $c): string => (string) ($c['body']['text'] ?? ''), array_filter($calls(), static fn (array $c): bool => $c['call'] === 'hall_note' && ($c['body']['kind'] ?? '') === 'shop')));
+
+    // == The group cabinet (the realtime server's signed call) ==
+    $cab = static function (int $actor, string $kind, string $class, int $n, ?int $slot = null, ?string $o = null) use ($request, $answer, $seams, $sun): array {
+        $body = ['op' => $o ?? ('hcab-' . bin2hex(random_bytes(8))), 'actor' => $actor, 'group' => $sun, 'kind' => $kind, 'slot' => $slot, 'class' => $class, 'n' => $n];
+        $raw = json_encode($body);
+        $r = $request(Method::Post, HallSocial::ROUTE_CABINET, [], [ServiceCall::HEADER => ServiceCall::sign('POST', HallSocial::ROUTE_CABINET, time(), bin2hex(random_bytes(8)), $raw, SECRET)], $raw);
+        $h = new HallSocial($seams(0, $r));
+        return $answer(static fn (): Response => $h->cabinetRoute($r));
+    };
+    $out['cabOutsider'] = $cab(DI, 'put', 'apple', 1);
+    $out['cabTool'] = $cab(ADA, 'put', 'pick', 1);
+    $out['cabShort'] = $cab(BEA, 'put', 'apple', 99);
+    $putOp = 'hcab-' . bin2hex(random_bytes(8));
+    $out['cabPut'] = $cab(BEA, 'put', 'apple', 3, 2, $putOp);
+    $out['cabPutAgain'] = $cab(BEA, 'put', 'apple', 3, 2, $putOp);
+    $out['cabTake'] = $cab(CY, 'take', 'apple', 2);
+    $out['cabTakeTooMany'] = $cab(CY, 'take', 'apple', 5);
+    $out['cabEmpty'] = $cab(CY, 'take', 'apple', 1);
+    $out['afterCab'] = $peek();
+    $out['cabinetView'] = ['bea' => $view(BEA, $sun)['body']['cabinet'], 'di' => $view(DI, $sun)['body']['cabinet']];
+    // A full cabinet: all 32 slots taken (stored straight, as a long-running group's would be).
+    $full = array_fill(0, 32, ['classTsid' => 'plum', 'count' => 100]);
+    $db->execute('UPDATE ' . $db->table(HallSocial::TABLE) . ' SET cabinet = ? WHERE group_id = ?', [json_encode($full), $sun]);
+    $out['cabFull'] = $cab(ADA, 'put', 'apple', 1);
+} catch (Throwable $e) {
+    $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();
+} finally {
+    $root->query("DROP DATABASE IF EXISTS `{$name}`");
+    $out['dropped'] = true;
+}
+echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";

@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=9661d3df';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=df488fd0';
 import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=0f82b5c4';
 
 const here = dirname(fileURLToPath(import.meta.url));
