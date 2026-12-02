@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HUB_REFUSAL_LINES, hubRefusal } from '../public/js/ui/imagination-hub.js?v=85d41288';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=a9aa9045';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=b0e34be8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

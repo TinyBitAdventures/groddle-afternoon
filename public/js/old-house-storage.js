@@ -360,6 +360,9 @@ export function movingBoxSpots(arrivalX, count) {
 /** upgrades_fix_location's margin (inc_upgrades.js 676-684): a stack set down stays this far in from each end. */
 export const UNPACK_MARGIN = 150;
 
+/** How far in from the edge of the screen an unpacked stack stays (about a bag's width; past Glitch, see unpackSpots). */
+export const UNPACK_VIEW_MARGIN = 40;
+
 /**
  * unpack (bag_moving_box.js 220-239): where each stack goes, around the box. range = max(min(200 x
  * stacks / 10, 600), 200); the centre moves in from a wall so the spread stays 150 px clear of each end
@@ -367,19 +370,31 @@ export const UNPACK_MARGIN = 150;
  * 676-684). Past Glitch (#873): in a room narrower than the spread, the spread shrinks to the walkable floor
  * between those margins, so nothing piles at a wall; and a spot behind a piece drawn in front of you
  * (`hide`: [{ l, r }] room x spans, homes-feature homeFrontSpans) moves out to the nearer side of it that
- * is still on the floor, so nothing lands where it can't be seen. `rand` 0..1. Returns
+ * is still on the floor, so nothing lands where it can't be seen. And the floor is the part of it on
+ * screen (`view`: { l, r } world x, the camera's span) when that holds the spread's margins, so a phone's
+ * narrow view never has a bag land off its edge (homes review 12-02). `rand` 0..1. Returns
  * [{ ...stack (whole), x }].
  */
-export function unpackSpots(box, { x = 0, l = -Infinity, r = Infinity, rand = Math.random, hide = [] } = {}) {
+export function unpackSpots(box, { x = 0, l = -Infinity, r = Infinity, rand = Math.random, hide = [], view = null } = {}) {
   const items = Array.isArray(box?.items) ? box.items : [];
   let range = Math.max(Math.min(200 * items.length / 10, 600), 200);
-  const lo = l + UNPACK_MARGIN;
-  const hi = r - UNPACK_MARGIN;
+  let lo = l + UNPACK_MARGIN;
+  let hi = r - UNPACK_MARGIN;
+  const narrow = hi < lo;
+  // On screen: the room's floor within the camera's span, when some of it is.
+  if (!narrow && Number.isFinite(view?.l) && Number.isFinite(view?.r)) {
+    const vl = Math.max(lo, view.l + UNPACK_VIEW_MARGIN);
+    const vr = Math.min(hi, view.r - UNPACK_VIEW_MARGIN);
+    if (vr > vl) {
+      lo = vl;
+      hi = vr;
+    }
+  }
   if (Number.isFinite(lo) && Number.isFinite(hi)) range = Math.min(range, Math.max(0, Math.floor((hi - lo) / 2)));
   let center = Math.round(x);
-  if (r - UNPACK_MARGIN < center + range) center = r - UNPACK_MARGIN - range;
-  else if (l + UNPACK_MARGIN > center - range) center = l + UNPACK_MARGIN + range;
-  const onFloor = (v) => Math.round(hi < lo ? (l + r) / 2 : Math.max(lo, Math.min(hi, v)));
+  if (hi < center + range) center = hi - range;
+  else if (lo > center - range) center = lo + range;
+  const onFloor = (v) => Math.round(narrow ? (l + r) / 2 : Math.max(lo, Math.min(hi, v)));
   const spans = (Array.isArray(hide) ? hide : []).filter((h) => Number.isFinite(h?.l) && Number.isFinite(h?.r) && h.r > h.l);
   const hidden = (v) => spans.find((h) => v > h.l && v < h.r);
   const inView = (v) => {

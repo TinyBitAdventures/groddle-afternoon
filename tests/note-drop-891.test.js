@@ -20,11 +20,11 @@ import { join } from 'node:path';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=de68495a';
 import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=89c982a0';
-import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=1b2d631e';
-import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=81bb30a7';
+import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=52480bb5';
+import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=240d1d70';
 import { wholeStack } from '../public/js/whole-stack.js?v=47305b37';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=7ed58f75';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=7ba30bed';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=201160e9';
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=b13cbb55';
 import { cleanCopyTag } from '../public/js/tools.js?v=de68495a';
 

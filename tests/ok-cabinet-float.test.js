@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, platLineY } from '../public/js/home-decor.js?v=4a6a1c3a';
+import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, platLineY } from '../public/js/home-decor.js?v=0a8cad76';
 import { OLD_CABINETS } from '../public/js/old-house-storage-data.js?v=93264939';
 
 it('an OK cabinet stands where a 2012 Cabinet stands', () => {

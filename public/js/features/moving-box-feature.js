@@ -26,10 +26,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { INTERIOR } from '../home-decor.js?v=4a6a1c3a';
+import { INTERIOR } from '../home-decor.js?v=0a8cad76';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { standOnFeet } from '../sprite-feet.js?v=f37567de';
-import { homesFeature } from './homes-feature.js?v=207068b7';
+import { homesFeature } from './homes-feature.js?v=1cfc1f15';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,
@@ -38,7 +38,7 @@ import {
   normalizeMovingBox,
   packMovingBox,
   unpackSpots,
-} from '../old-house-storage.js?v=81bb30a7';
+} from '../old-house-storage.js?v=240d1d70';
 
 export const MOVING_BOX_ID = 'moving-box';
 const BOX_CLASS = 'moving_box';
@@ -149,7 +149,10 @@ export function unpackBox(engine, id) {
   const box = boxes[i];
   const span = homesFeature.homeRoomSpan?.(engine) || {};
   const hide = homesFeature.homeFrontSpans?.(engine) || [];
-  const spots = unpackSpots(box, { x: box.x ?? engine.player?.x ?? 0, l: span.l, r: span.r, hide });
+  // On screen: the camera's span of the room (a phone's view is narrower than the room).
+  const cam = engine.camera;
+  const view = Number.isFinite(cam?.x) && cam?.w > 0 ? { l: cam.x, r: cam.x + cam.w } : null;
+  const spots = unpackSpots(box, { x: box.x ?? engine.player?.x ?? 0, l: span.l, r: span.r, hide, view });
   let n = 0;
   const kept = [];
   for (const s of spots) {
