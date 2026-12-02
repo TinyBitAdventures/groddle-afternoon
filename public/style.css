@@ -17156,7 +17156,7 @@ body.is-booting .touch-controls { display: none; }
 /* === end ICONSK === */
 /* #904 (R60, js/ui/why-off.js): a control that can't be used now says why on a tap; this notice sits
    beside it when its panel has no line of its own for the reason. Over every panel, window and page. */
-.why-off-tip { position: fixed; z-index: calc(var(--z-top) + 100); left: 16px; top: 16px; max-width: min(320px, calc(100vw - 32px));
+.why-off-tip { position: fixed; z-index: calc(var(--z-top) + 100); left: 16px; top: calc(var(--safe-t) + 16px); max-width: min(320px, calc(100vw - 32px));
   padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-md); background: var(--surface-bright); color: var(--text);
   border: 1px solid var(--border-strong); box-shadow: var(--shadow-2); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); pointer-events: none; }
 .why-off-tip[hidden] { display: none; }
