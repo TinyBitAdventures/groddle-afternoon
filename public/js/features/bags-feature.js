@@ -139,7 +139,7 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=242f5118';
+} from '../pack-slots.js?v=db784d43';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=e147c237';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -280,11 +280,37 @@ function publish(engine, layout) {
   engine.setData('packBagNames', Object.values(layout.bags).filter((b) => b.name).map((b) => `${b.key}:${b.cls}:${b.name}`).join(','));
 }
 
-function say(engine, text) {
+function say(engine, text, ms = 5000) {
   if (!text) return;
   engine?.setData?.('packLast', text);
   engine?.pushActivity?.(text);
-  engine?.toast?.(text, 5000);
+  engine?.toast?.(text, ms);
+}
+
+/** #886: how long the magic rock's line stays up (a give's own line comes just before it). */
+export const ROCK_NOTICE_MS = 8000;
+/** What went to the magic rock since its last line, per class, waiting to be said once. */
+const rockWent = new Map();
+let rockWentQueued = false;
+
+/**
+ * #886 (root R15, Austin 2026-12-01): the one notice for overflow, raised where the pack's layout
+ * decides it (reconcile, whatever gave the items: a machine, the Still, a recipe, a reward, a vendor,
+ * mail, a trade). It waits for the end of the give (a microtask), so it comes after the give's own
+ * line and everything that overflowed in that give is one line.
+ */
+function noteRockWent(engine, holding) {
+  for (const r of holding) rockWent.set(r.cls, (rockWent.get(r.cls) || 0) + r.n);
+  if (rockWentQueued) return;
+  rockWentQueued = true;
+  queueMicrotask(() => sayRockWent(engine));
+}
+
+function sayRockWent(engine) {
+  rockWentQueued = false;
+  const parts = [...rockWent].filter(([, n]) => n > 0).map(([cls, n]) => nameOf(cls, n));
+  rockWent.clear();
+  if (parts.length) say(engine, PACK_COPY.rockWent(listText(parts)), ROCK_NOTICE_MS);
 }
 
 /** Solo saves from before bags: pack them into bags once. */
@@ -489,10 +515,7 @@ function reconcile(engine) {
     const changes = rockChanges(slice.rock, layout.rock, before?.slotted || layout.slotted, layout.slotted);
     // Starter bags a load already applied wait for the site's answer, which lays them out (no rock line for them).
     if (starterOpen(engine)) changes.holding = changes.holding.filter((r) => !isBag(r.cls));
-    if (changes.holding.length) {
-      const total = changes.holding.reduce((a, r) => a + r.n, 0);
-      say(engine, PACK_COPY.rockHolding(listText(changes.holding.map((r) => nameOf(r.cls, r.n))), total > 1));
-    }
+    if (changes.holding.length) noteRockWent(engine, changes.holding);
     if (changes.given.length && before) {
       const total = changes.given.reduce((a, r) => a + r.n, 0);
       say(engine, PACK_COPY.rockGiven(listText(changes.given.map((r) => nameOf(r.cls, r.n).replace(/^an? /, ''))), total > 1));

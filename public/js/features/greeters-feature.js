@@ -60,9 +60,9 @@ import {
 } from '../greeters.js?v=b9cb8379';
 import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { readHomeStreet } from '../neighbours-mp.js?v=21067126';
+import { readHomeStreet } from '../neighbours-mp.js?v=6827869c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=cbede947';
+import { giveCarriedNote } from './street-furniture-feature.js?v=5337147f';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=451dfb18';
 
 export const GREETERS_FEATURE_ID = 'greeters';

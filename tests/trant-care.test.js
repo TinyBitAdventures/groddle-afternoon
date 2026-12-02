@@ -24,7 +24,7 @@ import {
   getToolCondition,
   setToolRemaining,
 } from '../public/js/tools.js?v=e147c237';
-import { getVerbsFor, runVerb } from '../public/content.js?v=0e7919fb';
+import { getVerbsFor, runVerb } from '../public/content.js?v=2e63dc35';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');

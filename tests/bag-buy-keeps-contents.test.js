@@ -33,10 +33,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, addItem, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { BAG_DEFS, PACK_CAPACITY, PACK_COPY, arrangeIntoBags, bagAccepts, layoutPack, moveStack, roomFor } from '../public/js/pack-slots.js?v=242f5118';
+import { BAG_DEFS, PACK_CAPACITY, PACK_COPY, arrangeIntoBags, bagAccepts, layoutPack, moveStack, roomFor } from '../public/js/pack-slots.js?v=db784d43';
 import { TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { vendorBuy } from '../public/js/vendor.js?v=039e915e';
-import { applyStarter, bagsFeature } from '../public/js/features/bags-feature.js?v=e58e1a8a';
+import { applyStarter, bagsFeature } from '../public/js/features/bags-feature.js?v=1e195459';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -291,7 +291,7 @@ describe('through the bags feature (every way a bag arrives adds it to the pack)
 
   for (const mode of ['solo', 'multiplayer']) {
     for (const how of ['vendor', 'quest reward', 'gift', 'mail', 'pick up', 'made']) {
-      it(`${mode}: a Bigger Bag by ${how}`, () => {
+      it(`${mode}: a Bigger Bag by ${how}`, async () => {
         const { inv, prefs } = fixture(true);
         // Online the save comes back through the site; its inventory may list classes in any order.
         const listed = mode === 'multiplayer' ? Object.fromEntries(Object.keys(inv).sort().map((c) => [c, inv[c]])) : inv;
@@ -307,6 +307,7 @@ describe('through the bags feature (every way a bag arrives adds it to the pack)
         const saved = JSON.parse(JSON.stringify(bagsFeature.save()));
         bagsFeature.restore(saved, e);
         assert.deepEqual(contents(bagsFeature.packLayout(e)), contents(after));
+        await Promise.resolve();
         assert.ok(!e.said.some((t) => /magic rock/.test(t)), 'nothing goes to the magic rock');
       });
     }

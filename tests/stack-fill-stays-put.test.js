@@ -26,9 +26,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, addItem, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=242f5118';
+import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=db784d43';
 import { vendorBuy } from '../public/js/vendor.js?v=039e915e';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=e58e1a8a';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=1e195459';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -204,7 +204,7 @@ describe('every way more arrives keeps the stacks held where they are', () => {
   };
   for (const mode of ['solo', 'multiplayer']) {
     for (const [how, add] of Object.entries(gain)) {
-      it(`${mode}: planks by ${how} fill the bag's stack in place`, () => {
+      it(`${mode}: planks by ${how} fill the bag's stack in place`, async () => {
         const { inv, prefs } = fixture();
         // Online the save comes back through the site; its inventory may list classes in any order.
         const listed = mode === 'multiplayer' ? Object.fromEntries(Object.keys(inv).sort().map((c) => [c, inv[c]])) : inv;
@@ -223,6 +223,7 @@ describe('every way more arrives keeps the stacks held where they are', () => {
         assert.deepEqual(picture(bagsFeature.packLayout(e)), more, 'loaded again: the same slots');
         add(e, 1);
         assert.deepEqual(picture(bagsFeature.packLayout(e)), { pack: ['@b1', 'apple:3', 'grain:2', 'plank:4'], b1: ['cherry:5', `plank:${MAX}`] });
+        await Promise.resolve();
         assert.ok(!e.said.some((t) => /magic rock/.test(t)));
       });
     }

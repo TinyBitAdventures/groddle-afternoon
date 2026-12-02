@@ -1263,6 +1263,7 @@
     "glitch-had-none: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's sort): the item whose icon stands": "ours-bag-sort-badge",
     "not-source: for the house too (js/home-trophies.js), made, not in the GSJS": "pot-luck-cornucopia",
     "ours: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's": "ours-bag-sort-badge",
+    "ours: * Ours: Glitch dropped what a give could not fit on the": "pack-overflow-magic-rock",
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
     "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
     "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): dropped on a slot holding": "bag-packing-setting",

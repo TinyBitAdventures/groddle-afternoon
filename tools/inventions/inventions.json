@@ -7620,6 +7620,25 @@
    "ruling": "Austin 2026-11-28 (report #786 calls): keep ours; a bag arriving into a full pack takes the leftmost stack it can hold, in that stack's slot"
   },
   {
+   "id": "pack-overflow-magic-rock",
+   "title": "What a give can't fit in the pack goes to the magic rock, with one plain line: \"11 Hooches went to your magic rock.\"",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "PACK_COPY.rockWent"
+    },
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "noteRockWent"
+    }
+   ],
+   "why": "Glitch dropped what a give could not fit on the floor beside the player (players/inc_items.js 521-560 createItemFromSource: the Still's Hooch landed beside the Still) and kept the magic rock (inc_rewards.js 66-155 rewards_store) for rewards, with \"Your magic rock is holding ... for you.\" Ours: every give (machines, the Still, recipes, rewards, vendors, mail, trades) sends the rest to the magic rock, and the pack's layout says it once per give, after the give's own line, everything that went in one line, in our words.",
+   "ruling": "Austin 2026-12-01 (report #886): keep the magic rock, with a clear message",
+   "rows": []
+  },
+  {
    "id": "pack-slot-swap",
    "title": "A stack dropped on a slot holding a different item swaps places with it, in the pack row, inside a bag, and between a bag and the row",
    "kind": "behaviour",

@@ -15,9 +15,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { BAG_DEFS, PACK_CAPACITY, STARTER_FLOOR, arrangeIntoBags, isBagClass, layoutPack, packIntoBags, starterKit } from '../public/js/pack-slots.js?v=242f5118';
+import { BAG_DEFS, PACK_CAPACITY, STARTER_FLOOR, arrangeIntoBags, isBagClass, layoutPack, packIntoBags, starterKit } from '../public/js/pack-slots.js?v=db784d43';
 import { STACKMAX, TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
-import { applyStarter, bagsFeature, starterMint, starterText } from '../public/js/features/bags-feature.js?v=e58e1a8a';
+import { applyStarter, bagsFeature, starterMint, starterText } from '../public/js/features/bags-feature.js?v=1e195459';
 import { sitePackSlotsJson, OUT } from '../tools/build-site-pack-slots.mjs';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -234,12 +234,13 @@ describe('the page applies starter bags once and packs into them', () => {
     assert.doesNotMatch(e.said.join(' '), /—/);
   });
 
-  it('bags a load already applied (Ledger::catchUp) are laid out, not added again', () => {
+  it('bags a load already applied (Ledger::catchUp) are laid out, not added again', async () => {
     const e = engineFor({ ...singles(30), bag_bigger: 2 });
     e.applied.add('starter-bags-7');
     bagsFeature.restore({ v: 1, migrated: true }, e);
     bagsFeature.packLayout(e);
-    assert.ok(!e.said.some((t) => /magic rock is holding .*Bigger Bag/.test(t)), 'no rock line for the bags while the answer is on its way');
+    await Promise.resolve();
+    assert.ok(!e.said.some((t) => /Bigger Bag.*went to your magic rock/.test(t)), 'no rock line for the bags while the answer is on its way');
     assert.equal(applyStarter(e, answer), true);
     assert.equal(e.inv.bag_bigger, 2);
     assert.equal(bagsFeature.packLayout(e).rockStacks, 0);

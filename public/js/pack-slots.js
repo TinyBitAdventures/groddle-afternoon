@@ -328,6 +328,13 @@ export const PACK_COPY = Object.freeze({
   buyPartial: (n) => ` And ${n} didn't fit in your inventory, so you weren't charged for them.`,
   /** inc_rewards.js:80-84 rewards_store. */
   rockHolding: (name, many) => `Your magic rock is holding ${name} for you. Make room in your pack to hold ${many ? 'them' : 'it'}.`,
+  /**
+   * #886 (Austin 2026-12-01): the line said whenever anything gives more than the pack holds, one
+   * line for everything that went at once ("11 Hooches and a Cherry went to your magic rock.").
+   * Ours: Glitch dropped what a give could not fit on the floor beside the player
+   * (players/inc_items.js 521-560 createItemFromSource) and kept rewards_store's words for rewards.
+   */
+  rockWent: (list) => `${list.charAt(0).toUpperCase()}${list.slice(1)} went to your magic rock.`,
   /** inc_rewards.js:140-155 rewards_return. */
   rockGiven: (list, many) => `Your ${list} ${many ? 'have' : 'has'} been given to you.`,
   /** PackDisplayManager.as:733 and 761, the drag tips. */

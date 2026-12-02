@@ -7,22 +7,22 @@
  * log kept only "You mine 3 Sparkly...", so a player looking back saw no gem.
  *
  * With the pack full, the gem is held by the magic rock (js/pack-slots.js), and the bags feature
- * says so in Glitch's rewards_store words (inc_rewards.js 80-84, PACK_COPY.rockHolding) when the
+ * says so (#886: PACK_COPY.rockWent, "A ... went to your magic rock.") when the
  * pack is laid out again, which runVerbFinish does (updateHud) after it logs the verb's lines.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runVerb } from '../public/content.js?v=0e7919fb';
+import { runVerb } from '../public/content.js?v=2e63dc35';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createMineRock, setMiningBuffs } from '../public/js/mining.js?v=60c19186';
 import { createToolConditionState } from '../public/js/tools.js?v=e147c237';
 import { GEM_ITEMS } from '../public/js/imagination-effects.js?v=70169933';
 import { dropItemName } from '../public/js/drop-tables.js?v=1ed0b596';
 import { ITEM_PLURALS } from '../public/js/item-plurals-data.js?v=62e96051';
-import { PACK_COPY } from '../public/js/pack-slots.js?v=242f5118';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=e58e1a8a';
+import { PACK_COPY } from '../public/js/pack-slots.js?v=db784d43';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=1e195459';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -102,7 +102,7 @@ describe('#672 a gem while mining is its own Activity line', () => {
 });
 
 describe('#672 a full pack: the magic rock holds the gem and says so', () => {
-  it('the pack laid out after the swing says "Your magic rock is holding a <gem> for you..."', () => {
+  it('the pack laid out after the swing says "A <gem> went to your magic rock." (#886)', async () => {
     // A full pack: the pick, a Sparkly stack with room (so the chunks fit) and 14 other stacks.
     const inv = createInventory({});
     for (const k of Object.keys(inv)) if (typeof inv[k] === 'number') inv[k] = 0;
@@ -123,10 +123,13 @@ describe('#672 a full pack: the magic rock holds the gem and says so', () => {
     const after = bagsFeature.packLayout(engine);
     assert.deepEqual(after.rock, { [gem]: 1 }, 'only the gem is held by the magic rock');
     const a = /^[aeiou]/i.test(GEM_ITEMS[gem].label) ? 'an' : 'a';
-    assert.deepEqual(said, [PACK_COPY.rockHolding(`${a} ${GEM_ITEMS[gem].label}`, false)]);
-    assert.equal(said[0], `Your magic rock is holding ${a} ${GEM_ITEMS[gem].label} for you. Make room in your pack to hold it.`);
+    // #886: said once the give is over (a microtask), after the give's own line.
+    await Promise.resolve();
+    assert.deepEqual(said, [PACK_COPY.rockWent(`${a} ${GEM_ITEMS[gem].label}`)]);
+    assert.equal(said[0], `${a === 'an' ? 'An' : 'A'} ${GEM_ITEMS[gem].label} went to your magic rock.`);
     // Laid out again with nothing new: said once.
     bagsFeature.packLayout(engine);
+    await Promise.resolve();
     assert.equal(said.length, 1);
   });
 });

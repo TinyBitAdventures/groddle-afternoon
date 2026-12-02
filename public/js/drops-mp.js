@@ -55,7 +55,7 @@
  */
 
 import { cleanCopyTag } from './tools.js?v=e147c237';
-import { pileMaxOf } from './world-items.js?v=dac18e0f';
+import { pileMaxOf } from './world-items.js?v=bcfc34bb';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 
