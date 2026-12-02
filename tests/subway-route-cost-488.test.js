@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SUBWAY_BOARD_STREETS, findRoute, loadStreetGraph, roadsFor, streetGraph, worldRoads } from '../public/js/street-graph.js?v=d9b504f9';
-import { createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=4fcd193b';
+import { createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=1742a79b';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=067111a2';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=2609655b';
 import { gateRefusal } from '../public/js/subway.js?v=3072975b';
 
 const PUB = join(import.meta.dirname, '..', 'public');

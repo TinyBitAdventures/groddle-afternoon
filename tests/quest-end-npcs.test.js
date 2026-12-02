@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { classifyQuests, heldForNpcTurnIn } from '../public/js/quest-offers.js?v=7c1955bd';
 import { vendorStreetsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { findRoute, routeGraph, ROUTE_SOURCES } from '../public/js/map-routes.js?v=4fcd193b';
+import { findRoute, routeGraph, ROUTE_SOURCES } from '../public/js/map-routes.js?v=1742a79b';
 import { MERCHANT_ROUTE_SOURCE, routeHeldQuests } from '../public/js/features/vendor-npcs-feature.js?v=626988e6';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');

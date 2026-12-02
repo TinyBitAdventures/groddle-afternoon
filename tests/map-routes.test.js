@@ -29,8 +29,8 @@ import {
   routeStopsLine,
   ROUTE_STOPS_SHOWN,
   signpostToward,
-} from '../public/js/map-routes.js?v=4fcd193b';
-import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=1f5f1ad5';
+} from '../public/js/map-routes.js?v=1742a79b';
+import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=87e2c391';
 import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=57ebc6e6';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=4b97f524';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
@@ -39,11 +39,11 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=9d42ca2d';
 import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=9288393d';
-import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=4fcd193b';
+import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=1742a79b';
 import { streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=f94ef097';
 import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=7c1955bd';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=f410f8ff';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=99779bb4';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
 import { resurrect } from '../public/js/hell.js?v=9d42ca2d';
 
@@ -262,21 +262,52 @@ describe('the street and the Map', () => {
     }
   });
 
-  it('hub drawing: the remaining streets joined end to end, the pin, the exit', () => {
+  it('hub drawing (#890, MapHub.as drawSegmentPath): from the star to where the streets meet, the pin, the exit', () => {
     const segs = [
       { key: 'GA', x1: 0, y1: 0, x2: 10, y2: 0 },
       { key: 'GB', x1: 12, y1: 0, x2: 20, y2: 10 },
       { key: 'GC', x1: 50, y1: 50, x2: 60, y2: 50 },
     ];
     const hubOf = (t) => (t === 'GX' ? '58' : '56');
-    const d = hubRouteDrawing(['GA', 'GB', 'GX'], segs, hubOf, '56');
-    assert.equal(d.lines.length, 2);
-    assert.deepEqual(d.joins, [{ x1: 10, y1: 0, x2: 12, y2: 0 }]);
+    // Standing at x 3 on GA: to GB's start (GA reaches LINE_BUFFER past its end), then GB to the GO button for 58.
+    const d = hubRouteDrawing(['GA', 'GB', 'GX'], segs, hubOf, '56', { you: { tsid: 'LA', x: 3, y: 0 }, goAt: (h) => (h === '58' ? { x: 24, y: 14 } : null) });
+    assert.deepEqual(d.lines.map((l) => [l.key, Math.round(l.x1), Math.round(l.y1), Math.round(l.x2), Math.round(l.y2)]), [['GA', 3, 0, 12, 0], ['GB', 12, 0, 20, 10]]);
+    assert.deepEqual(d.joins, [], 'the streets meet: no join');
     assert.equal(d.exitHub, '58');
     assert.equal(d.pin, null, 'the destination is in another hub');
-    const here = hubRouteDrawing(['LA', 'GB'], segs, hubOf, '56');
+    // Arriving from GA onto GB, the destination: the line ends at GB's middle, under the pin.
+    const here = hubRouteDrawing(['LA', 'GB'], segs, hubOf, '56', { you: { tsid: 'GA', x: 1, y: 0 } });
     assert.deepEqual(here.pin, { x: 16, y: 5 });
+    assert.deepEqual(here.lines.map((l) => [l.x1, l.y1, l.x2, l.y2].map((v) => Math.round(v))), [[1, 0, 12, 0], [12, 0, 16, 5]]);
     assert.equal(here.exitHub, '');
+    // Streets that don't meet: to the nearest end, then across (the remake's stand-in for the to/from percents).
+    const apart = hubRouteDrawing(['GB', 'GC'], segs, hubOf, '56', { you: { tsid: 'GB', x: 16, y: 5 } });
+    assert.deepEqual(apart.lines.map((l) => [l.x1, l.y1, l.x2, l.y2]), [[16, 5, 20, 10], [50, 50, 55, 50]]);
+    assert.deepEqual(apart.joins, [{ x1: 20, y1: 10, x2: 50, y2: 50 }]);
+  });
+
+  it('#890: a route through part of a street draws only that part, never doubling back', () => {
+    const hub = JSON.parse(read(join(PUBLIC, 'assets/maps/hubs/hub-56.json')));
+    const segs = hub.streets.map((s) => ({ key: s.tsid, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }));
+    const GFJ = 'GLI3272LOTD1B1F';
+    const PASHA = 'GLI2HVHUM4F16B0';
+    const SCRIBE = 'GLICFILAMTI11QV';
+    const gfj = segs.find((s) => sameKey(s.key, GFJ));
+    const pasha = segs.find((s) => sameKey(s.key, PASHA));
+    // Standing a fifth of the way along Groddle Forest Junction (its (318,232) end).
+    const you = { tsid: GFJ, x: gfj.x1 + (gfj.x2 - gfj.x1) * 0.2, y: gfj.y1 + (gfj.y2 - gfj.y1) * 0.2 };
+    for (const route of [[GFJ, PASHA], [GFJ, PASHA, SCRIBE]]) {
+      const d = hubRouteDrawing(route, segs, () => '56', '56', { you });
+      const pts = [...d.lines, ...d.joins].flatMap((l) => [[l.x1, l.y1], [l.x2, l.y2]]);
+      assert.ok(!pts.some(([x, y]) => Math.hypot(x - gfj.x2, y - gfj.y2) < 5), 'drawn to the far end of the Junction');
+      assert.deepEqual(d.joins, [], 'no join doubling back between street ends');
+      assert.deepEqual([d.lines[0].x1, d.lines[0].y1], [you.x, you.y], 'starts at the star');
+      // It turns onto Pasha's Place where Pasha's Place leaves the Junction.
+      assert.ok(Math.hypot(d.lines[0].x2 - pasha.x1, d.lines[0].y2 - pasha.y1) < 6, `turns at ${d.lines[0].x2},${d.lines[0].y2}`);
+    }
+    const toPasha = hubRouteDrawing([GFJ, PASHA], segs, () => '56', '56', { you });
+    const last = toPasha.lines[toPasha.lines.length - 1];
+    assert.deepEqual({ x: last.x2, y: last.y2 }, toPasha.pin, "ends at Pasha's Place's middle, under the pin");
   });
 
   it('the Naraka hub map holds the whole Beelzebooze route', () => {

@@ -92,7 +92,7 @@ import {
   startCut,
   subwayRides,
   tsidAliases,
-} from '../map-routes.js?v=4fcd193b';
+} from '../map-routes.js?v=1742a79b';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=d9b504f9';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
@@ -1066,6 +1066,30 @@ function refresh(engine) {
 
 /* ------------------------------------------------------------ Map */
 
+/** The "you" star on the hub map: its street and centre (map-graph.js renderHubMapSvg, hubYouPoints), or null. */
+function mapYou(svg) {
+  const street = svg.querySelector('g.map-street.current');
+  const star = svg.querySelector('polygon.map-you');
+  if (!street || !star) return null;
+  // game.js followMapYou keeps the moved star's centre in data-you-at; else the star's top point is 14 above it.
+  const moved = String(star.dataset?.youAt || '').split(',').map(Number);
+  let at = moved.length === 2 && moved.every(Number.isFinite) ? { x: moved[0], y: moved[1] } : null;
+  if (!at) {
+    const top = String(star.getAttribute('points') || '').trim().split(/\s+/)[0]?.split(',').map(Number) || [];
+    if (top.length === 2 && top.every(Number.isFinite)) at = { x: top[0], y: top[1] + 14 };
+  }
+  return at ? { tsid: street.getAttribute('data-tsid') || '', ...at } : null;
+}
+
+/** A neighbouring region's GO button centre on the hub map, or null. */
+function mapGo(svg, hubId) {
+  const go = [...svg.querySelectorAll('g.map-hub-go')].find((g) => g.getAttribute('data-hub') === String(hubId));
+  const ring = go?.querySelector('circle.map-go-ring');
+  const x = Number(ring?.getAttribute('cx'));
+  const y = Number(ring?.getAttribute('cy'));
+  return Number.isFinite(x) && Number.isFinite(y) && ring ? { x, y } : null;
+}
+
 /** Draw the route over the hub map that openMap just rendered. */
 function decorateMap(engine) {
   if (typeof document === 'undefined') return;
@@ -1088,7 +1112,8 @@ function decorateMap(engine) {
     hubId ||= hubOf(key);
     segments.push({ key, x1: Number(line.getAttribute('x1')), y1: Number(line.getAttribute('y1')), x2: Number(line.getAttribute('x2')), y2: Number(line.getAttribute('y2')) });
   });
-  const draw = hubRouteDrawing(remaining, segments, hubOf, hubId);
+  // #890: the route starts at the "you" star on your street and leaves by the GO buttons (MapHub.as drawSegmentPath).
+  const draw = hubRouteDrawing(remaining, segments, hubOf, hubId, { you: mapYou(svg), goAt: (h) => mapGo(svg, h) });
   const ns = 'http://www.w3.org/2000/svg';
   const group = document.createElementNS(ns, 'g');
   group.setAttribute('class', 'map-route');

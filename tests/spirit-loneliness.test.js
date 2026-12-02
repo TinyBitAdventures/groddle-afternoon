@@ -48,8 +48,8 @@ import {
   spiritAxis,
   spiritCrySheet,
 } from '../public/js/street-spirits.js?v=49f1b706';
-import { spiritLonelinessFeature } from '../public/js/features/spirit-loneliness-feature.js?v=8c075b6f';
-import { ROUTE_SOURCES } from '../public/js/map-routes.js?v=4fcd193b';
+import { spiritLonelinessFeature } from '../public/js/features/spirit-loneliness-feature.js?v=a117dbcd';
+import { ROUTE_SOURCES } from '../public/js/map-routes.js?v=1742a79b';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2c959c73';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 

@@ -628,47 +628,134 @@ export function doorToward(doors, nextTsid) {
   return found;
 }
 
+/** How far past each end a street reaches when the route looks for where two streets meet (MapHub.as drawSegmentPath LINE_BUFFER). */
+export const ROUTE_LINE_BUFFER = 20;
+
 /**
- * The path lines for one hub map (MapHub.updateLocPath): every remaining route
- * street drawn on this hub, in route order, joined end to end; the hub exit
- * (GO) to light when the route leaves this hub; the destination pin.
+ * Where segment p1-p2 crosses segment p3-p4, or null (DrawUtil.as pointIntersection: parallel lines,
+ * or a crossing outside either segment, give null). A hair of slack on the bounds keeps an upright
+ * or level street from missing by a rounding error.
+ */
+export function pointIntersection(p1, p2, p3, p4) {
+  const [x1, y1] = p1;
+  const [x2, y2] = p2;
+  const [x3, y3] = p3;
+  const [x4, y4] = p4;
+  const z1 = x1 - x2;
+  const z2 = x3 - x4;
+  const z3 = y1 - y2;
+  const z4 = y3 - y4;
+  const d = z1 * z4 - z3 * z2;
+  if (Math.abs(d) < 1e-9) return null;
+  const pre = x1 * y2 - y1 * x2;
+  const post = x3 * y4 - y3 * x4;
+  const x = (pre * z2 - z1 * post) / d;
+  const y = (pre * z4 - z3 * post) / d;
+  const e = 1e-6;
+  const within = (v, a, b) => v >= Math.min(a, b) - e && v <= Math.max(a, b) + e;
+  if (!within(x, x1, x2) || !within(x, x3, x4) || !within(y, y1, y2) || !within(y, y3, y4)) return null;
+  return { x, y };
+}
+
+/** A street's two ends pushed `buf` px further out along its line (the street's -w/2 and +w/2 plus LINE_BUFFER). */
+function reachedEnds(seg, buf) {
+  const dx = seg.x2 - seg.x1;
+  const dy = seg.y2 - seg.y1;
+  const len = Math.hypot(dx, dy);
+  const ux = len ? dx / len : 0;
+  const uy = len ? dy / len : 0;
+  return [[seg.x1 - ux * buf, seg.y1 - uy * buf], [seg.x2 + ux * buf, seg.y2 + uy * buf]];
+}
+
+/**
+ * The path lines for one hub map (MapHub.as updateLocPath and drawSegmentPath 269-477, #890): one
+ * line through the remaining route streets drawn on this hub, as the original drew it. It starts where
+ * you stand on your street (`opts.you`, the "you" star: { tsid, x, y }), or, coming from another
+ * region, at the end of the street by that region's GO button (`opts.goAt(hubId)` gives its centre).
+ * From there it runs to where each street meets the next (each reaching LINE_BUFFER past its ends),
+ * so a street you only cross part of is drawn only that far, and it ends at the destination street's
+ * middle, under the pin. Where two streets don't meet, it runs to the end nearest the next street and
+ * joins across (the original used the route's to/from percents there; those are server data the
+ * remake doesn't have, so the nearest ends stand in). Leaving the hub, it runs to the end by the
+ * next region's GO button.
  * @param {string[]} remaining  route street keys from here on
  * @param {{ key: string, x1: number, y1: number, x2: number, y2: number }[]} segments  this hub's drawn streets
  * @param {(tsid: string) => string} hubOf  street key -> hub id
  * @param {string} hubId  the hub on screen
+ * @param {{ you?: { tsid: string, x: number, y: number }|null, goAt?: (hubId: string) => ({ x: number, y: number }|null) }} [opts]
+ * @returns {{ lines: object[], joins: object[], exitHub: string, pin: object|null, pinVia: string }}
+ *   lines: the part of each street the route walks ({ key, x1, y1, x2, y2 }); joins: the jumps between
+ *   streets that don't meet.
  */
-export function hubRouteDrawing(remaining, segments, hubOf, hubId) {
+export function hubRouteDrawing(remaining, segments, hubOf, hubId, { you = null, goAt = null } = {}) {
   const byKey = new Map();
   for (const seg of segments || []) for (const a of tsidAliases(seg.key)) byKey.set(a, seg);
+  const mid = (seg) => ({ x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2 });
+  const ends = (seg) => [{ x: seg.x1, y: seg.y1 }, { x: seg.x2, y: seg.y2 }];
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const nearerEnd = (seg, p) => ends(seg).sort((a, b) => dist(a, p) - dist(b, p))[0];
+  const ring = (h) => {
+    const at = h && typeof goAt === 'function' ? goAt(String(h)) : null;
+    return at && Number.isFinite(at.x) && Number.isFinite(at.y) ? at : null;
+  };
+  const youHere = (tsid) => Boolean(you && Number.isFinite(you.x) && Number.isFinite(you.y) && sameStreet(you.tsid, tsid));
   const lines = [];
   const joins = [];
-  let prev = null;
+  let current = null;
   let exitHub = '';
   const list = remaining || [];
   for (let i = 0; i < list.length; i++) {
     const seg = byKey.get(list[i]);
     if (!seg) {
       const h = hubOf(list[i]);
-      if (prev && h && String(h) !== String(hubId) && !exitHub) exitHub = String(h);
-      prev = null;
+      if (current && h && String(h) !== String(hubId) && !exitHub) exitHub = String(h);
+      current = null;
       continue;
     }
-    lines.push({ key: list[i], x1: seg.x1, y1: seg.y1, x2: seg.x2, y2: seg.y2 });
-    if (prev) {
-      // Join the closest ends of the two streets.
-      const ends = (s) => [[s.x1, s.y1], [s.x2, s.y2]];
-      let best = null;
-      for (const [ax, ay] of ends(prev)) {
-        for (const [bx, by] of ends(seg)) {
-          const d = Math.hypot(ax - bx, ay - by);
-          if (!best || d < best.d) best = { d, x1: ax, y1: ay, x2: bx, y2: by };
-        }
+    if (!current) {
+      if (youHere(list[i])) {
+        // Where we are standing.
+        current = { x: you.x, y: you.y };
+      } else if (i > 0) {
+        // Coming in from another region: the end by its GO button (else the street's start).
+        const go = ring(hubOf(list[i - 1]));
+        current = go ? nearerEnd(seg, go) : ends(seg)[0];
+      } else {
+        // The first street with no star on it: its middle.
+        current = mid(seg);
       }
-      if (best && best.d > 0.5) joins.push({ x1: best.x1, y1: best.y1, x2: best.x2, y2: best.y2 });
     }
-    prev = seg;
+    const nextKey = i < list.length - 1 ? list[i + 1] : '';
+    const next = nextKey ? byKey.get(nextKey) : null;
+    const turn = next ? pointIntersection(...reachedEnds(seg, ROUTE_LINE_BUFFER), ...reachedEnds(next, ROUTE_LINE_BUFFER)) : null;
+    let to;
+    if (turn) {
+      to = turn;
+    } else if (i === list.length - 1) {
+      // The destination: on to the street's middle, where the pin stands.
+      to = mid(seg);
+    } else if (next) {
+      // Streets that don't meet: the end nearest the next street, then across to it.
+      let best = null;
+      for (const a of ends(seg)) for (const b of ends(next)) if (!best || dist(a, b) < best.d) best = { d: dist(a, b), a, b };
+      lines.push({ key: list[i], x1: current.x, y1: current.y, x2: best.a.x, y2: best.a.y });
+      if (best.d > 0.5) joins.push({ x1: best.a.x, y1: best.a.y, x2: best.b.x, y2: best.b.y });
+      current = best.b;
+      continue;
+    } else {
+      const h = hubOf(nextKey);
+      if (h && String(h) === String(hubId)) {
+        // A door-only room in this hub (the Hell Bar, G192): its door's street, to the middle.
+        to = mid(seg);
+      } else {
+        // Leaving the region: the end by its GO button, else the far end.
+        const go = ring(h);
+        to = go ? nearerEnd(seg, go) : ends(seg).sort((a, b) => dist(b, current) - dist(a, current))[0];
+      }
+    }
+    lines.push({ key: list[i], x1: current.x, y1: current.y, x2: to.x, y2: to.y });
+    current = { x: to.x, y: to.y };
   }
-  const mid = (seg) => ({ x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2 });
   const last = list.length ? byKey.get(list[list.length - 1]) : null;
   let pin = last ? mid(last) : null;
   let pinVia = '';
