@@ -28,8 +28,15 @@ export const VENDOR_FINDER_TEXT = Object.freeze({
   noWay: 'No road there yet',
   rowTip: (label) => `Set the nearest ${label} as your destination`,
   hops: (n) => `${n} ${n === 1 ? 'street' : 'streets'}`,
-  /** One of a kind ("Helga's Liquor Store is in ..."), else the nearest of several. */
-  found: (kind, street) => `${kind.streets.length === 1 ? kind.label : `The nearest ${kind.label}`} is in ${street}. It is set as your destination.`,
+  /**
+   * One of a kind ("Helga's Liquor Store is in ..."), else the nearest of several. A street named
+   * for its vendor (Uncle Friendly's Emporium) is not said twice (polish1202).
+   */
+  found: (kind, street) => {
+    const who = kind.streets.length === 1 ? kind.label : `The nearest ${kind.label}`;
+    if (streetNamesVendor(street, kind.label)) return `${who} is set as your destination.`;
+    return `${who} is in ${street}. It is set as your destination.`;
+  },
   set: (kind) => `Directions to the nearest ${kind.label} are set.`,
   /** The shrine finder's words for "on this street" (game.js findNearestShrine). */
   hereLine: (kind) => `${kind.streets.length === 1 ? kind.label : `The nearest ${kind.label}`} is right here in your location!`,
@@ -42,6 +49,18 @@ export const VENDOR_FINDER_TEXT = Object.freeze({
 });
 
 const G = (t) => String(t || '').replace(/^L/, 'G');
+
+const plainName = (t) => String(t || '').toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim();
+
+/**
+ * PURE (polish1202): the street's name is the vendor's, or holds it ("Uncle Friendly's Emporium is
+ * in Uncle Friendly's Emporium."), so the finder's line names it once.
+ */
+export function streetNamesVendor(street, label) {
+  const s = plainName(street);
+  const l = plainName(label);
+  return Boolean(s) && Boolean(l) && s.includes(l);
+}
 
 export { STORE_OVERRIDES };
 export const sameStreet = (a, b) => Boolean(a) && Boolean(b) && G(a) === G(b);
