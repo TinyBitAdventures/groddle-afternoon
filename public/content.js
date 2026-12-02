@@ -16,7 +16,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=bc79161d';
+} from './js/trant-care.js?v=22808144';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -61,7 +61,7 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=83b08edb';
+} from './js/animals.js?v=3d674a56';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
@@ -75,7 +75,7 @@ import {
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=2464aa0f';
+} from './js/woodcutting.js?v=935df0a4';
 import { findWorkingRookTool } from './js/rook-woods.js?v=257d6223';
 import {
   HERDKEEPING,
@@ -86,7 +86,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=53fbae26';
+} from './js/animal-husbandry.js?v=d8d2052e';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=3374cf3a';

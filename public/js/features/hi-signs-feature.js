@@ -66,7 +66,7 @@
  */
 
 import { isPhoneDevice } from '../touch-controls.js?v=8f3e1ad7';
-import { butlerApi } from './butler-feature.js?v=ec1bf3f5';
+import { butlerApi } from './butler-feature.js?v=dbdb2584';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=876c267d';
 import { offlineLine } from '../online-request.js?v=5fa7a635';

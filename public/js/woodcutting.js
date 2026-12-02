@@ -12,7 +12,7 @@
 
 import { canUseTool, useToolCondition } from './tools.js?v=e147c237';
 import { woodHarvestOverrides } from './imagination-effects.js?v=70169933';
-import { ENCHANTED_WOOD_TREE } from './enchanted-forests.js?v=17ac01e4';
+import { ENCHANTED_WOOD_TREE } from './enchanted-forests.js?v=f280df86';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 
 export const WOOD_TREE_SOURCE = 'tinyspeck/glitch-GameServerJS CC0';

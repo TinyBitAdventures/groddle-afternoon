@@ -469,6 +469,130 @@ const FUNGUS = Object.freeze(['fungus_oyster_01c_et1', 'fungus_oyster_01a_et1', 
 const FUNGUS_TOP = 0.66;
 /** No fungus piece deeper than this (a short shelf is one wide piece, as flat as the long ones). */
 const FUNGUS_MAX_H = 112;
+/**
+ * Each cap's drawn top: how far down its box (a share of its height) the art starts (alpha 128 or
+ * more), at 41 points from its left edge to its right, read off the art (tests/hollow-trees-on-caps.test.js
+ * checks it against the files). A cap is drawn from above: its top is the far rim, high in the
+ * middle and low at the ends, and its pale top face runs from there down to the front lip; 1 is no
+ * art in that column.
+ */
+export const FUNGUS_TOP_PROFILES = Object.freeze({
+  fungus_oyster_01a_et1: Object.freeze([0.435, 0.39, 0.377, 0.377, 0.377, 0.357, 0.325, 0.286, 0.221, 0.182, 0.169, 0.156, 0.149, 0.149, 0.162, 0.169, 0.195, 0.221, 0.24, 0.247, 0.26, 0.26, 0.26, 0.253, 0.24, 0.234, 0.227, 0.227, 0.24, 0.253, 0.253, 0.253, 0.253, 0.24, 0.234, 0.273, 0.331, 0.344, 0.409, 1, 1]),
+  fungus_oyster_01b_et1: Object.freeze([0.479, 0.444, 0.438, 0.444, 0.424, 0.403, 0.382, 0.368, 0.34, 0.299, 0.229, 0.16, 0.16, 0.16, 0.146, 0.139, 0.146, 0.125, 0.188, 0.194, 0.208, 0.215, 0.215, 0.215, 0.215, 0.229, 0.25, 0.285, 0.319, 0.333, 0.319, 0.319, 0.34, 0.326, 0.326, 0.319, 0.368, 0.41, 0.528, 0.59, 0.646]),
+  fungus_oyster_01c_et1: Object.freeze([0.36, 0.32, 0.3, 0.287, 0.273, 0.26, 0.24, 0.2, 0.14, 0.12, 0.107, 0.107, 0.14, 0.14, 0.147, 0.153, 0.18, 0.187, 0.207, 0.2, 0.2, 0.193, 0.2, 0.233, 0.28, 0.293, 0.293, 0.293, 0.307, 0.32, 0.32, 0.307, 0.293, 0.287, 0.287, 0.313, 0.333, 0.36, 0.413, 0.48, 1]),
+  fungus_oyster_01d_et1: Object.freeze([0.465, 0.424, 0.41, 0.403, 0.396, 0.382, 0.361, 0.347, 0.326, 0.306, 0.271, 0.243, 0.215, 0.174, 0.153, 0.167, 0.181, 0.16, 0.139, 0.139, 0.139, 0.132, 0.153, 0.167, 0.174, 0.194, 0.208, 0.194, 0.194, 0.188, 0.194, 0.229, 0.278, 0.313, 0.319, 0.354, 0.361, 0.424, 0.486, 1, 1]),
+});
+/**
+ * How the caps sit under what stands on them. The panoramas give the walk lines and the trees'
+ * feet; the caps are laid by this builder, and a cap laid level at the line's height at its middle
+ * left a tree near its end, or on a rise of the line, on the far rim or over it (Grimssea Hollow's
+ * top left shelf). So each cap is moved up or down, and turned a little, until every tree on its
+ * share of the shelf stands `treeSink` px into its top face and the walk line along the share's
+ * middle `walkSink` px, and nothing sinks deeper than `sinkMax` of its height (the front lip). A cap
+ * that already holds them stays where it was.
+ */
+export const CAP_FIT = Object.freeze({ treeSink: 14, walkSink: 4, sinkMax: 0.4, trunkHalf: 8, treeDrop: 2, turnMax: 8, turnStep: 0.5, moveMax: 40, walkFrom: 0.2, walkTo: 0.8 });
+
+/** PURE: a profile's share at u (0..1 across the art), linear between its points; 1 outside. */
+function profileAt(profile, u) {
+  if (!(u >= 0 && u <= 1)) return 1;
+  const n = profile.length - 1;
+  const k = u * n;
+  const i = Math.min(n - 1, Math.floor(k));
+  return profile[i] + (profile[i + 1] - profile[i]) * (k - i);
+}
+
+/**
+ * PURE: a cap's drawn top as the street draws it ({ x, y, w, h, flip, r }: bottom centre, turned r
+ * degrees about it, as js/street-render.js does), a function of world x giving the top's y
+ * (Infinity where the cap draws nothing).
+ */
+export function capTop(sprite, cap) {
+  const profile = FUNGUS_TOP_PROFILES[sprite];
+  if (!profile) return () => Infinity;
+  const r = ((cap.r || 0) * Math.PI) / 180;
+  const c = Math.cos(r);
+  const s = Math.sin(r);
+  const pts = [];
+  const N = 160;
+  for (let k = 0; k <= N; k += 1) {
+    const u = k / N;
+    const share = profileAt(profile, cap.flip ? 1 - u : u);
+    if (share >= 1) continue;
+    const px = (u - 0.5) * cap.w;
+    const up = cap.h * (1 - share);
+    pts.push([cap.x + px * c + up * s, cap.y + px * s - up * c]);
+  }
+  pts.sort((a, b) => a[0] - b[0]);
+  return (x) => {
+    if (!pts.length || x < pts[0][0] || x > pts[pts.length - 1][0]) return Infinity;
+    for (let i = 1; i < pts.length; i += 1) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      if (x <= x1) return x1 - x0 < 1e-9 ? Math.min(y0, y1) : y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+    }
+    return pts[pts.length - 1][1];
+  };
+}
+
+/**
+ * PURE: fits one shelf's caps (world { sprite, x, y, w, h, flip, share: [lo, hi] }, in order) to
+ * what stands on it: each cap's y and turn r (degrees). `trees` are the shelf's tree spots (world
+ * x, y), `line` the shelf's walk line (world polyline) or null when nothing walks on it. Caps are
+ * fitted in turn against the others as they stand; a constraint another cap already holds costs
+ * nothing.
+ */
+export function fitShelfCaps(caps, trees, line, fit = CAP_FIT) {
+  const out = caps.map((p) => ({ ...p, r: p.r || 0 }));
+  const tops = out.map((p) => capTop(p.sprite, p));
+  out.forEach((p, i) => {
+    const [lo, hi] = p.share;
+    const last = i === out.length - 1;
+    const mine = trees.filter((t) => t.x >= lo && (t.x < hi || (last && t.x <= hi)));
+    const walk = [];
+    if (line) for (let x = lo + fit.walkFrom * (hi - lo); x <= lo + fit.walkTo * (hi - lo); x += 4) walk.push([x, polylineY(line, x)]);
+    if (!mine.length && !walk.length) return;
+    // The other caps' top at each x this cap answers for, as they stand now.
+    const others = (x) => tops.reduce((y, f, j) => (j === i ? y : Math.min(y, f(x))), Infinity);
+    const treeRows = mine.map((t) => {
+      const xs = [];
+      for (let dx = -fit.trunkHalf; dx <= fit.trunkHalf; dx += 2) xs.push(t.x + dx);
+      return { foot: t.y + fit.treeDrop, xs, rest: xs.map(others) };
+    });
+    const walkRows = walk.map(([x, y]) => ({ x, y, rest: others(x) }));
+    const deepest = fit.sinkMax * p.h;
+    const cost = (cap) => {
+      const own = capTop(p.sprite, cap);
+      let v = 0;
+      for (const t of treeRows) {
+        let art = -Infinity;
+        t.xs.forEach((x, k) => { art = Math.max(art, Math.min(own(x), t.rest[k])); });
+        const sink = t.foot - art;
+        v += 3 * (Math.max(0, fit.treeSink - sink) + Math.max(0, sink - deepest));
+      }
+      for (const w of walkRows) {
+        const sink = w.y - Math.min(own(w.x), w.rest);
+        if (Number.isFinite(sink)) v += (Math.max(0, fit.walkSink - sink) + Math.max(0, sink - deepest)) / walkRows.length;
+      }
+      return v;
+    };
+    let best = { v: cost(p), dy: 0, r: 0 };
+    if (best.v > 0) {
+      for (let r = -fit.turnMax; r <= fit.turnMax + 1e-9; r += fit.turnStep) {
+        for (let dy = -fit.moveMax; dy <= fit.moveMax; dy += 1) {
+          const v = cost({ ...p, y: p.y + dy, r: round(r) });
+          const better = v < best.v - 1e-9
+            || (Math.abs(v - best.v) <= 1e-9 && (Math.abs(r) < Math.abs(best.r) - 1e-9 || (Math.abs(Math.abs(r) - Math.abs(best.r)) <= 1e-9 && Math.abs(dy) < Math.abs(best.dy))));
+          if (better) best = { v, dy, r: round(r) };
+        }
+      }
+    }
+    p.y += best.dy;
+    p.r = best.r;
+    tops[i] = capTop(p.sprite, p);
+  });
+  return out;
+}
 /** The floor art's floor lies this share of its height above its foot (tree_floor_01a_et1). */
 const FLOOR_TOP = 0.27;
 /**
@@ -602,6 +726,7 @@ export function buildEnchantedForestStreet(forest, parent) {
     // A layout's `fungus` and a shelf's `pieces` set the pieces as its picture shows them.
     const n = s.pieces || Math.max(1, Math.round(span / 250));
     const step = span / n;
+    const caps = [];
     for (let i = 0; i < n; i += 1) {
       const sprite = FUNGUS[(si + i) % FUNGUS.length];
       const [nw, nh] = size(sprite);
@@ -609,7 +734,11 @@ export function buildEnchantedForestStreet(forest, parent) {
       const ph = Math.min(layout.fungus?.maxH ?? FUNGUS_MAX_H, (pw * nh) / nw);
       const cx = x1 + (i + 0.5) * step;
       const top = polylineY(s.pts, cx);
-      shelfArt.push({ sprite, ...local(cx, top + FUNGUS_TOP * ph), w: Math.round(pw), h: Math.round(ph), z: 100 + si * 10 + (i % 2 ? 0 : 5), r: 0, ...((si + i) % 2 ? { flip: true } : {}) });
+      caps.push({ sprite, x: cx, y: top + FUNGUS_TOP * ph, w: Math.round(pw), h: Math.round(ph), flip: Boolean((si + i) % 2), share: [x1 + i * step, x1 + (i + 1) * step], z: 100 + si * 10 + (i % 2 ? 0 : 5) });
+    }
+    // Then set under what stands on them (CAP_FIT): the trees' feet and the walk line.
+    for (const c of fitShelfCaps(caps, s.trees, s.walk ? s.pts : null)) {
+      shelfArt.push({ sprite: c.sprite, ...local(c.x, c.y), w: c.w, h: c.h, z: c.z, r: c.r, ...(c.flip ? { flip: true } : {}) });
     }
   });
   g.ladders.forEach((l, li) => {

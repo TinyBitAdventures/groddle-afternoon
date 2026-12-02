@@ -36,10 +36,10 @@
 import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=60c19186';
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=70169933';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=cf0fe1a3';
-import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=bc79161d';
+import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=22808144';
 import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=318de075';
 import { highestAnimalKinshipRank } from './animal-kinship.js?v=034d5e4f';
-import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=6dc47586';
+import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=4b222cc1';
 
 /** The resource-node classes whose stock is shared (the "N uses left, then regrows" nodes). */
 /**

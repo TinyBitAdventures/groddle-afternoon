@@ -11,7 +11,7 @@ import {
   resolveTrantCarePackage,
   quoteTrantCare,
   performTrantCare,
-} from '../public/js/trant-care.js?v=bc79161d';
+} from '../public/js/trant-care.js?v=22808144';
 import {
   createTrantState,
   livingTrantPlanForStreet,
@@ -24,7 +24,7 @@ import {
   getToolCondition,
   setToolRemaining,
 } from '../public/js/tools.js?v=e147c237';
-import { getVerbsFor, runVerb } from '../public/content.js?v=2e63dc35';
+import { getVerbsFor, runVerb } from '../public/content.js?v=5fae8902';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
