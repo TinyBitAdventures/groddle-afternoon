@@ -131,8 +131,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=a440212c';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=4e8d39b7';
 import { textureFromUrl } from '../textures.js?v=876c267d';
-import { butlerApi } from './butler-feature.js?v=b903b594';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=5828ae09';
+import { butlerApi } from './butler-feature.js?v=5562b1ec';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=2dae86b9';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';

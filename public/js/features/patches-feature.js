@@ -160,15 +160,29 @@ export function adoptedPlan(slot, treeSpot = null) {
   for (const [key, spot] of Object.entries(slot?.adopted || {})) {
     const plot = normalizePlot(slot.plots?.[key]);
     if (!plot || !Number.isFinite(spot?.x) || !Number.isFinite(spot?.y)) continue;
-    const m = /^tree:(\d+)$/.exec(key);
-    const tree = m && typeof treeSpot === 'function' ? treeSpot(Number(m[1])) : null;
-    if (Number.isFinite(tree?.x) && Number.isFinite(tree?.y)) {
-      slot.adopted[key] = { x: Math.round(tree.x), y: Math.round(tree.y - 2) };
-    }
-    const at = slot.adopted[key];
+    const at = followTreeSpot(key, spot, treeSpot);
+    if (at !== spot) slot.adopted[key] = at;
     plan.push({ key, classTsid: plot.classTsid, x: at.x, y: at.y, adopted: true });
   }
   return plan;
+}
+
+/**
+ * Where a `tree:<i>` plot stands: under street tree i's planned spot this visit
+ * (`treeSpot(i)`, engine.placement('trees')[i]: its x, its feet (spot y + 2)
+ * less 4, as tree death and the server's adopt place it), else `at` as given.
+ * The save's own plots (adoptedPlan) and the server's shared ones (streetItems)
+ * both follow it, so when the layout moves a tree (lane trees1202 moved 94 off
+ * ledges, Austin 2026-12-02) its dead tree's Patch and whatever grows there
+ * move with it. Returns `at` itself when nothing moved.
+ */
+export function followTreeSpot(key, at, treeSpot = null) {
+  const m = /^tree:(\d+)$/.exec(String(key));
+  const tree = m && typeof treeSpot === 'function' ? treeSpot(Number(m[1])) : null;
+  if (!Number.isFinite(tree?.x) || !Number.isFinite(tree?.y)) return at;
+  const x = Math.round(tree.x);
+  const y = Math.round(tree.y - 2);
+  return at && at.x === x && at.y === y ? at : { x, y };
 }
 
 /** Reuse saved plots (whatever stage they reached) or create fresh ones. */
@@ -865,16 +879,18 @@ function sharedHandle(engine) {
 /** This street's plots with their positions: the shared ones, or the save's own (with the demo and catch-up). */
 function streetItems(engine) {
   const shared = sharedHandle(engine);
+  const treeSpot = (index) => engine.placement?.('trees')?.[index];
   if (shared) {
     const items = lastPlan.map((item) => ({ ...item, plot: shared.plot(item.key, item.classTsid), shared: true }));
     for (const extra of shared.extras() || []) {
-      if (!items.some((item) => item.key === extra.key)) items.push({ ...extra, adopted: true, shared: true });
+      // A dead street tree's plot stands where its tree stands on this page (followTreeSpot).
+      if (!items.some((item) => item.key === extra.key)) items.push({ ...extra, ...followTreeSpot(extra.key, extra, treeSpot), adopted: true, shared: true });
     }
     return items.filter((item) => item.plot);
   }
   const slot = engine.streetSlot(PATCHES_FEATURE_ID);
   const now = Date.now();
-  let planned = [...lastPlan, ...adoptedPlan(slot, (index) => engine.placement('trees')?.[index])];
+  let planned = [...lastPlan, ...adoptedPlan(slot, treeSpot)];
   planned = setupDemo(engine, slot, planned);
   const items = prepareStreetPlots(slot, planned, { tsid: engine.streetTsid, hubId: hubIdOf(engine), now });
   // Catch up on time spent away (seedlings, regrowth, tree maturity).

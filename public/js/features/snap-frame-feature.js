@@ -22,7 +22,7 @@ import { createMinnAccount } from '../minn-account.js?v=50b2ea63';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { isSnapUrl } from '../snaps.js?v=b5be8bff';
 import { furnitureDef } from '../home-decor.js?v=e92f91e1';
-import { homesFeature } from './homes-feature.js?v=5ad90717';
+import { homesFeature } from './homes-feature.js?v=ab07d00c';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,

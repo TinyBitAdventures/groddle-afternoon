@@ -34,9 +34,9 @@ import {
   soilRolls,
   stripSharedPlots,
 } from '../public/js/shared-patches.js?v=6dcb79bc';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=bdfc2852';
-import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=f87d5ee3';
-import { FEATURES } from '../public/js/features/index.js?v=715fbf06';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=0c501685';
+import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=9bc116db';
+import { FEATURES } from '../public/js/features/index.js?v=b1824987';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fcb2cbd3';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
@@ -458,6 +458,26 @@ describe('the feature', () => {
     e.plot.dueAt = Date.now() - 1;
     patchesFeature.onTick(16, Date.now() + 1000, r.engine);
     assert.equal(e.plot.stage, 'clean', 'no local regrowth on a shared plot');
+    restore();
+  });
+
+  it('a dead street tree\'s plot from the server stands where its tree stands on the page, with what grows there (Austin 2026-12-02)', async () => {
+    // Lane trees1202 moved tree 6 off a ledge: from 1200 to 1460. A server or a state file from before
+    // the move still names the old spot; the plot and the tree growing in it go with the tree.
+    const r = rig();
+    const plan = r.engine.placement;
+    r.engine.placement = (key) => (key === 'trees' ? [0, 1, 2, 3, 4, 5].map((i) => ({ x: 300 * i, y: 900 })).concat([{ x: 1460, y: 962 }]) : plan(key));
+    restore = await boot(r);
+    snapshot(r, {
+      'tree:6': { class: 'trant_bean_dead', kind: 'patch', stage: 'tree', x: 1200, y: 960, tree: { class: 'trant_spice', maturity: 5, health: 7, fruit: 2, cap: 9 } },
+    });
+    await tick();
+    const e = patchesFeature.entityByKey('tree:6');
+    assert.equal(e.x, 1460, 'the plot stands under its tree, not at the old spot');
+    assert.equal(e.y, 960, 'the tree\'s feet (spot y + 2) less 4, as the server\'s adopt');
+    assert.equal(stage('tree:6'), 'tree');
+    assert.equal(target(r, 'tree:6').state.maturity, 5, 'what grows there keeps its state');
+    assert.equal(r.interactables.filter((t) => t.sharedPatch === 'tree:6').length, 1, 'one plot, no copy at the old spot');
     restore();
   });
 
