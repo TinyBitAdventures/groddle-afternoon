@@ -98,6 +98,8 @@ import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoa
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
 /** One-way roads (player report 82, tools/routes/build-one-way.mjs); js/data-urls.js keys the URL. */
 const ONE_WAY_URL = 'assets/content/one-way-roads.json';
+/** G1363: where you leave and arrive on linked streets whose map lines don't meet (tools/build-map-route-ends.mjs). */
+const ROUTE_ENDS_URL = 'assets/content/map-route-ends.json';
 
 let state = createRouteState();
 /**
@@ -162,6 +164,9 @@ let lastHudKey = '';
 let auto = { at: 0, key: '' };
 let demoDone = false;
 let canvasBound = false;
+/** G1363: map-route-ends.json's `ends` once loaded, and its fetch. */
+let routeEnds = null;
+let routeEndsPromise = null;
 /** R24: the gate's answer last seen for this player ('' when it lets you through, else its code), null before the roads load. */
 let lastGate = null;
 
@@ -179,6 +184,30 @@ function loadGraph() {
     return ok;
   });
   return graphPromise;
+}
+
+/** map-route-ends.json (G1363), fetched once; redraws an open Map when it lands. */
+function loadRouteEnds(engine) {
+  if (routeEnds || typeof fetch !== 'function') return Promise.resolve(Boolean(routeEnds));
+  routeEndsPromise ||= fetchRetry(ROUTE_ENDS_URL)
+    .then((r) => r.json())
+    .then((json) => {
+      routeEnds = json?.ends && typeof json.ends === 'object' ? json.ends : {};
+      if (engine) redrawOpenMap(engine);
+      return true;
+    })
+    .catch(() => {
+      routeEndsPromise = null;
+      return false;
+    });
+  return routeEndsPromise;
+}
+
+/** The to/from percents for leaving street `a` for `b` (MapHub.as segment to/from), or null. */
+function routeEndsFor(a, b) {
+  if (!routeEnds) return null;
+  for (const x of tsidAliases(a)) for (const y of tsidAliases(b)) if (routeEnds[`${x}>${y}`]) return routeEnds[`${x}>${y}`];
+  return null;
 }
 
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -1113,7 +1142,9 @@ function decorateMap(engine) {
     segments.push({ key, x1: Number(line.getAttribute('x1')), y1: Number(line.getAttribute('y1')), x2: Number(line.getAttribute('x2')), y2: Number(line.getAttribute('y2')) });
   });
   // #890: the route starts at the "you" star on your street and leaves by the GO buttons (MapHub.as drawSegmentPath).
-  const draw = hubRouteDrawing(remaining, segments, hubOf, hubId, { you: mapYou(svg), goAt: (h) => mapGo(svg, h) });
+  // G1363: streets whose lines don't meet join where you really leave and arrive (the street files' signposts and doors).
+  if (!routeEnds) loadRouteEnds(engine);
+  const draw = hubRouteDrawing(remaining, segments, hubOf, hubId, { you: mapYou(svg), goAt: (h) => mapGo(svg, h), ends: routeEndsFor });
   const ns = 'http://www.w3.org/2000/svg';
   const group = document.createElementNS(ns, 'g');
   group.setAttribute('class', 'map-route');

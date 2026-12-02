@@ -632,6 +632,15 @@ export function doorToward(doors, nextTsid) {
 export const ROUTE_LINE_BUFFER = 20;
 
 /**
+ * A to/from share this close to 50 says nothing about which end you leave or arrive by (a door or
+ * arrival point midway along): there the end nearest the other street stands in.
+ */
+export const ROUTE_SHARE_MIDDLE = 15;
+
+/** How straight back a leg must turn (cosine) to count as doubling back over the one before (about 155 degrees). */
+export const ROUTE_TURN_BACK = 0.9;
+
+/**
  * Where segment p1-p2 crosses segment p3-p4, or null (DrawUtil.as pointIntersection: parallel lines,
  * or a crossing outside either segment, give null). A hair of slack on the bounds keeps an upright
  * or level street from missing by a rounding error.
@@ -674,20 +683,25 @@ function reachedEnds(seg, buf) {
  * region, at the end of the street by that region's GO button (`opts.goAt(hubId)` gives its centre).
  * From there it runs to where each street meets the next (each reaching LINE_BUFFER past its ends),
  * so a street you only cross part of is drawn only that far, and it ends at the destination street's
- * middle, under the pin. Where two streets don't meet, it runs to the end nearest the next street and
- * joins across (the original used the route's to/from percents there; those are server data the
- * remake doesn't have, so the nearest ends stand in). Leaving the hub, it runs to the end by the
- * next region's GO button.
+ * middle, under the pin. Where two streets don't meet, it runs to where you leave the street and joins
+ * across to where you arrive on the next: the original used the route's to/from percents there (server
+ * data the remake doesn't have); `opts.ends(from, to)` gives them from the street files' signposts and
+ * doors (tools/build-map-route-ends.mjs, G1363), and as there each picks the end (past halfway, the
+ * street's end; else its start); a share midway (a door partway along) or no data, the ends nearest each
+ * other stand in. Two such ends within LINE_BUFFER of each other meet in
+ * the middle, with no jump, and the line never turns straight back over the stretch it just drew
+ * (#890: the nearest ends of touching streets made a little spur back at the junction). Leaving the
+ * hub, it runs to the end by the next region's GO button.
  * @param {string[]} remaining  route street keys from here on
  * @param {{ key: string, x1: number, y1: number, x2: number, y2: number }[]} segments  this hub's drawn streets
  * @param {(tsid: string) => string} hubOf  street key -> hub id
  * @param {string} hubId  the hub on screen
- * @param {{ you?: { tsid: string, x: number, y: number }|null, goAt?: (hubId: string) => ({ x: number, y: number }|null) }} [opts]
+ * @param {{ you?: { tsid: string, x: number, y: number }|null, goAt?: (hubId: string) => ({ x: number, y: number }|null), ends?: (from: string, to: string) => (number[]|null) }} [opts]
  * @returns {{ lines: object[], joins: object[], exitHub: string, pin: object|null, pinVia: string }}
  *   lines: the part of each street the route walks ({ key, x1, y1, x2, y2 }); joins: the jumps between
  *   streets that don't meet.
  */
-export function hubRouteDrawing(remaining, segments, hubOf, hubId, { you = null, goAt = null } = {}) {
+export function hubRouteDrawing(remaining, segments, hubOf, hubId, { you = null, goAt = null, ends: routeEnds = null } = {}) {
   const byKey = new Map();
   for (const seg of segments || []) for (const a of tsidAliases(seg.key)) byKey.set(a, seg);
   const mid = (seg) => ({ x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2 });
@@ -699,8 +713,34 @@ export function hubRouteDrawing(remaining, segments, hubOf, hubId, { you = null,
     return at && Number.isFinite(at.x) && Number.isFinite(at.y) ? at : null;
   };
   const youHere = (tsid) => Boolean(you && Number.isFinite(you.x) && Number.isFinite(you.y) && sameStreet(you.tsid, tsid));
-  const lines = [];
-  const joins = [];
+  // The drawn legs in order. A leg that would turn straight back over the one before it (an end just
+  // past where the next street was met) runs on from that leg's start instead, so the line never doubles back.
+  const legs = [];
+  const leg = (kind, key, from, to) => {
+    if (Math.hypot(to.x - from.x, to.y - from.y) < 0.5) return;
+    const last = legs[legs.length - 1];
+    if (last && Math.abs(last.x2 - from.x) < 1e-6 && Math.abs(last.y2 - from.y) < 1e-6) {
+      const ax = last.x2 - last.x1;
+      const ay = last.y2 - last.y1;
+      const bx = to.x - from.x;
+      const by = to.y - from.y;
+      const la = Math.hypot(ax, ay);
+      const lb = Math.hypot(bx, by);
+      if (la > 0 && (ax * bx + ay * by) / (la * lb) < -ROUTE_TURN_BACK) {
+        last.x2 = to.x;
+        last.y2 = to.y;
+        if (Math.hypot(last.x2 - last.x1, last.y2 - last.y1) < 0.5) legs.pop();
+        return;
+      }
+    }
+    legs.push({ kind, key, x1: from.x, y1: from.y, x2: to.x, y2: to.y });
+  };
+  // The end a 0-100 share points at (MapHub.as: to > 50 the street's end, else its start), or null midway.
+  const endBy = (seg, pct) => (Math.abs(pct - 50) < ROUTE_SHARE_MIDDLE ? null : ends(seg)[pct > 50 ? 1 : 0]);
+  const shares = (a, b) => {
+    const v = typeof routeEnds === 'function' ? routeEnds(a, b) : null;
+    return Array.isArray(v) && v.length === 2 && v.every((n) => Number.isFinite(Number(n))) ? v.map(Number) : null;
+  };
   let current = null;
   let exitHub = '';
   const list = remaining || [];
@@ -735,11 +775,25 @@ export function hubRouteDrawing(remaining, segments, hubOf, hubId, { you = null,
       // The destination: on to the street's middle, where the pin stands.
       to = mid(seg);
     } else if (next) {
-      // Streets that don't meet: the end nearest the next street, then across to it.
-      let best = null;
-      for (const a of ends(seg)) for (const b of ends(next)) if (!best || dist(a, b) < best.d) best = { d: dist(a, b), a, b };
-      lines.push({ key: list[i], x1: current.x, y1: current.y, x2: best.a.x, y2: best.a.y });
-      if (best.d > 0.5) joins.push({ x1: best.a.x, y1: best.a.y, x2: best.b.x, y2: best.b.y });
+      // Streets that don't meet: to where you leave this one, then across to where you arrive on the next
+      // (the route's to/from percents, else the ends nearest each other).
+      const pct = shares(list[i], nextKey) || [50, 50];
+      let a = endBy(seg, pct[0]);
+      let b = endBy(next, pct[1]);
+      if (!a && !b) {
+        for (const p of ends(seg)) for (const q of ends(next)) if (!a || dist(p, q) < dist(a, b)) [a, b] = [p, q];
+      } else if (!a) a = nearerEnd(seg, b);
+      else if (!b) b = nearerEnd(next, a);
+      const best = { a, b };
+      if (dist(best.a, best.b) <= ROUTE_LINE_BUFFER) {
+        // Ends that nearly touch: the streets meet in the middle of the gap.
+        const at = { x: (best.a.x + best.b.x) / 2, y: (best.a.y + best.b.y) / 2 };
+        leg('line', list[i], current, at);
+        current = at;
+        continue;
+      }
+      leg('line', list[i], current, best.a);
+      leg('join', '', best.a, best.b);
       current = best.b;
       continue;
     } else {
@@ -753,9 +807,11 @@ export function hubRouteDrawing(remaining, segments, hubOf, hubId, { you = null,
         to = go ? nearerEnd(seg, go) : ends(seg).sort((a, b) => dist(b, current) - dist(a, current))[0];
       }
     }
-    lines.push({ key: list[i], x1: current.x, y1: current.y, x2: to.x, y2: to.y });
+    leg('line', list[i], current, to);
     current = { x: to.x, y: to.y };
   }
+  const lines = legs.filter((l) => l.kind === 'line').map(({ key, x1, y1, x2, y2 }) => ({ key, x1, y1, x2, y2 }));
+  const joins = legs.filter((l) => l.kind === 'join').map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
   const last = list.length ? byKey.get(list[list.length - 1]) : null;
   let pin = last ? mid(last) : null;
   let pinVia = '';

@@ -310,6 +310,92 @@ describe('the street and the Map', () => {
     assert.deepEqual({ x: last.x2, y: last.y2 }, toPasha.pin, "ends at Pasha's Place's middle, under the pin");
   });
 
+  it('G1363: streets whose map lines don\'t meet join where you leave and arrive, and no route doubles back', () => {
+    const out = execFileSync(process.execPath, [join(spike, 'tools/build-map-route-ends.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' });
+    assert.match(out, /map route ends current/);
+    const ENDS = JSON.parse(read(join(PUBLIC, 'assets/content/map-route-ends.json'))).ends;
+    const endsFor = (a, b) => ENDS[`G${String(a).slice(1)}>G${String(b).slice(1)}`] || ENDS[`${a}>${b}`] || null;
+    const k = (t) => String(t).slice(1);
+    const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    // Two consecutive legs of the drawn line pointing straight back over each other (more than ~155 degrees).
+    const doublesBack = (d) => {
+      const legs = [];
+      for (const l of d.lines) {
+        const j = d.joins.find((x) => Math.abs(x.x2 - l.x1) < 1e-6 && Math.abs(x.y2 - l.y1) < 1e-6);
+        if (j) legs.push(j);
+        legs.push(l);
+      }
+      for (let i = 1; i < legs.length; i++) {
+        const a = legs[i - 1];
+        const b = legs[i];
+        const [ax, ay, bx, by] = [a.x2 - a.x1, a.y2 - a.y1, b.x2 - b.x1, b.y2 - b.y1];
+        const la = Math.hypot(ax, ay);
+        const lb = Math.hypot(bx, by);
+        if (la >= 1 && lb >= 1 && (ax * bx + ay * by) / (la * lb) < -0.9) return [a, b];
+      }
+      return null;
+    };
+    const mapIndex = JSON.parse(read(join(PUBLIC, 'assets/maps/index.json')));
+    let apart = 0;
+    let routes = 0;
+    const bad = [];
+    for (const hub of Object.values(mapIndex.hubs)) {
+      const map = JSON.parse(read(join(PUBLIC, hub.file)));
+      const by = new Map(map.streets.map((s) => [k(s.tsid), s]));
+      const segs = map.streets.map((s) => ({ key: s.tsid, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }));
+      const nb = (t) => [...new Set((GRAPH[`G${k(t)}`] || []).map(k))].filter((x) => by.has(x));
+      for (const s of map.streets) {
+        for (const t of nb(s.tsid)) {
+          if (t === k(s.tsid) || !endsFor(s.tsid, `L${t}`)) continue;
+          apart++;
+          // Every way through the pair: from each drawn neighbour (or standing on it), on to each drawn neighbour.
+          for (const p of [null, ...nb(s.tsid).filter((x) => x !== t && x !== k(s.tsid))]) {
+            for (const q of [null, ...nb(t).filter((x) => x !== t && x !== k(s.tsid))]) {
+              for (const share of [0.2, 0.5, 0.8]) {
+                const route = [p, k(s.tsid), t, q].filter(Boolean).map((x) => by.get(x).tsid);
+                const f = by.get(k(route[0]));
+                const you = { tsid: route[0], x: f.x1 + (f.x2 - f.x1) * share, y: f.y1 + (f.y2 - f.y1) * share };
+                const d = hubRouteDrawing(route, segs, () => String(map.hubId), String(map.hubId), { you, ends: endsFor });
+                routes++;
+                if (doublesBack(d)) bad.push(`${map.hubName}: ${route.map((x) => by.get(k(x)).name).join(' > ')} at ${share}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    assert.ok(apart >= 110, `the linked pairs whose lines don't meet (${apart})`);
+    assert.ok(routes > 1500);
+    assert.deepEqual([...new Set(bad)].slice(0, 12), [], `${bad.length} of ${routes} routes double back`);
+    // Bortola: Akas Apparata leaves for Borem Summon by its left-end signpost and arrives at Borem's right end,
+    // where the two lines touch end to end (parallel, so they never cross): one turn, no jump.
+    const bortola = JSON.parse(read(join(PUBLIC, 'assets/maps/hubs/hub-75.json')));
+    const bsegs = bortola.streets.map((s) => ({ key: s.tsid, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }));
+    const akas = bsegs.find((s) => sameKey(s.key, 'GHVAKM1MR032IGJ'));
+    const borem = bsegs.find((s) => sameKey(s.key, 'GHV2CGP55U22T4Q'));
+    assert.deepEqual(endsFor('GHVAKM1MR032IGJ', 'GHV2CGP55U22T4Q').map((v) => v < 50), [true, false], 'Akas left end to Borem right end');
+    const youAkas = { tsid: akas.key, x: akas.x1 + (akas.x2 - akas.x1) * 0.7, y: akas.y1 };
+    const d = hubRouteDrawing([akas.key, borem.key], bsegs, () => '75', '75', { you: youAkas, ends: endsFor });
+    assert.deepEqual(d.joins, []);
+    assert.ok(near({ x: d.lines[0].x2, y: d.lines[0].y2 }, { x: akas.x1, y: akas.y1 }) < 2, 'turns where Akas meets Borem');
+    assert.deepEqual({ x: d.lines.at(-1).x2, y: d.lines.at(-1).y2 }, d.pin, "on to Borem's middle");
+    // Ilmenskie Caverns: The Drop, Karpal Tunnel and The Entrance don't meet on the map. Each join runs end to
+    // end, the ends the signposts say (The Drop's lower end, Karpal's two ends), and The Entrance's arrival
+    // midway takes the end nearest Karpal Tunnel; then along The Entrance to the pin.
+    const ilm = JSON.parse(read(join(PUBLIC, 'assets/maps/hubs/hub-50.json')));
+    const isegs = ilm.streets.map((s) => ({ key: s.tsid, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }));
+    const [drop, karpal, entrance] = ['GHH12E1QP611OPA', 'GLI14TT8T921J21', 'GHH101L162117H2'].map((t) => isegs.find((s) => sameKey(s.key, t)));
+    const youDrop = { tsid: drop.key, x: drop.x1 + (drop.x2 - drop.x1) * 0.9, y: drop.y1 + (drop.y2 - drop.y1) * 0.9 };
+    const di = hubRouteDrawing([drop.key, karpal.key, entrance.key], isegs, () => '50', '50', { you: youDrop, ends: endsFor });
+    const onEnd = (p) => [drop, karpal, entrance].some((s) => near(p, { x: s.x1, y: s.y1 }) < 1 || near(p, { x: s.x2, y: s.y2 }) < 1);
+    assert.ok(di.joins.length >= 1);
+    for (const j of di.joins) assert.ok(onEnd({ x: j.x1, y: j.y1 }) && onEnd({ x: j.x2, y: j.y2 }), `join ${JSON.stringify(j)} runs end to end`);
+    assert.ok(near({ x: di.joins[0].x1, y: di.joins[0].y1 }, { x: drop.x2, y: drop.y2 }) < 1, "leaves The Drop by its lower end");
+    const lastLine = di.lines.at(-1);
+    assert.equal(lastLine.key, entrance.key, 'the route ends along The Entrance');
+    assert.deepEqual({ x: lastLine.x2, y: lastLine.y2 }, di.pin);
+  });
+
   it('the Naraka hub map holds the whole Beelzebooze route', () => {
     const hub = JSON.parse(read(join(PUBLIC, 'assets/maps/hubs/hub-40.json')));
     const segs = hub.streets.map((s) => ({ key: s.tsid, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }));
