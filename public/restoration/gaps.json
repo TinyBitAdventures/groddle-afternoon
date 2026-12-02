@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 3,
     "known": 30,
-    "unreleased": 0,
-    "fixed": 778,
+    "unreleased": 5,
+    "fixed": 773,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -1240,6 +1240,12 @@
           "state": "known"
         },
         {
+          "id": "F282",
+          "text": "Quoins on many streets hung in made-up spots instead of where Glitch put them, Kelba Vallu's skill shot among them, and online a street showed only its first eight.",
+          "report": 885,
+          "state": "unreleased"
+        },
+        {
           "id": "F14",
           "text": "Rainbow Run and Top of the Tree quoins vanish without paying once you reach the daily quoin limit.",
           "state": "fixed",
@@ -1259,13 +1265,6 @@
           "version": "v0.42.3"
         },
         {
-          "id": "F282",
-          "text": "Quoins on many streets hung in made-up spots instead of where Glitch put them, Kelba Vallu's skill shot among them, and online a street showed only its first eight.",
-          "report": 885,
-          "state": "fixed",
-          "version": "v0.89.0"
-        },
-        {
           "id": "G271",
           "text": "Where Glitch put the Qurazy quoin markers was never archived, so each street picks its own spot.",
           "state": "lost"
@@ -1279,6 +1278,11 @@
           "id": "G412",
           "text": "Rare items from the Penalty Box shop are not numbered and do not stay tied to their first owner yet.",
           "state": "known"
+        },
+        {
+          "id": "F296",
+          "text": "Some items could be dropped, or picked up by anyone, where Glitch did not allow it, rare items and the Faded Heart among them.",
+          "state": "unreleased"
         },
         {
           "id": "F83",
@@ -1346,12 +1350,6 @@
           "version": "v0.89.0"
         },
         {
-          "id": "F296",
-          "text": "Some items could be dropped, or picked up by anyone, where Glitch did not allow it, rare items and the Faded Heart among them.",
-          "state": "fixed",
-          "version": "v0.89.0"
-        },
-        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -1380,6 +1378,17 @@
           "id": "G1353",
           "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused.",
           "state": "known"
+        },
+        {
+          "id": "F285",
+          "text": "A restoration finished at someone else's home showed only to the player who finished it, and a finished one could be done again for free.",
+          "report": 883,
+          "state": "unreleased"
+        },
+        {
+          "id": "F298",
+          "text": "A Storage Display Box could sell an item that can't be traded.",
+          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -1993,22 +2002,9 @@
           "version": "v0.89.0"
         },
         {
-          "id": "F285",
-          "text": "A restoration finished at someone else's home showed only to the player who finished it, and a finished one could be done again for free.",
-          "report": 883,
-          "state": "fixed",
-          "version": "v0.89.0"
-        },
-        {
           "id": "F286",
           "text": "Dragging a finger in Decorate with a swatch picked painted instead of moving the room.",
           "report": 869,
-          "state": "fixed",
-          "version": "v0.89.0"
-        },
-        {
-          "id": "F298",
-          "text": "A Storage Display Box could sell an item that can't be traded.",
           "state": "fixed",
           "version": "v0.89.0"
         },
@@ -2658,6 +2654,12 @@
           "state": "known"
         },
         {
+          "id": "F297",
+          "text": "The Greeter Twig was offered to sellers and display boxes, topping up filled your own stacks instead of the badge, and greeters in training could never unmute or be called to new players.",
+          "report": 868,
+          "state": "unreleased"
+        },
+        {
           "id": "F35",
           "text": "Appear offline still shows you to players on the same street.",
           "state": "fixed",
@@ -2824,13 +2826,6 @@
           "text": "Online, Rainbow Juice, the Embiggenifying and De-Embiggenifying clouds and Alphabet Sauce showed up only for the player who poured them.",
           "state": "fixed",
           "version": "v0.82.0"
-        },
-        {
-          "id": "F297",
-          "text": "The Greeter Twig was offered to sellers and display boxes, topping up filled your own stacks instead of the badge, and greeters in training could never unmute or be called to new players.",
-          "report": 868,
-          "state": "fixed",
-          "version": "v0.89.0"
         }
       ]
     },
