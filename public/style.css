@@ -6776,6 +6776,11 @@ body.buff-purple-pulse::after {
   aspect-ratio: auto;
   max-height: none;
 }
+/* #895: an open Places list scrolls in the room the map leaves it (game.js fitMapCanvas --map-places-max). */
+.map-card.map-hub[data-map-fit="on"] > .map-places { max-height: var(--map-places-max, none); overflow-y: auto; }
+/* #895: a head too wide for the card keeps the view buttons as icons only, as on a phone. */
+.map-card.map-hub[data-map-head-tight="1"] .map-head .map-view-btn { padding: 0 var(--sp-2); }
+.map-card.map-hub[data-map-head-tight="1"] .map-head .map-view-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .map-card.map-hub[data-map-fit="measure"] { max-height: none; }
 .map-card.map-hub[data-map-fit="measure"] > .map-canvas {
   flex: none;

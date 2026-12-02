@@ -188,7 +188,8 @@ describe('ticket 76: the Map grows with the window (MAPSIZE)', () => {
     const game = read('public/game.js');
     assert.match(game, /arrangeMapCards\(panel\);\n  panel\.hidden = false;\n  fitMapCanvas\(panel\);/);
     assert.match(game, /const availW = panel\.clientWidth - px\(ps\.paddingLeft\) - px\(ps\.paddingRight\);/);
-    assert.match(game, /const chromeH = card\.offsetHeight - canvas\.offsetHeight;/);
+    // #895: an open Places list counts only up to MAP_PLACES_COUNTED (tests/map-places-fit-895.test.js).
+    assert.match(game, /const chromeH = card\.offsetHeight - canvas\.offsetHeight - placesCut\.cut;/);
     assert.match(game, /const next = mapFitSize\(\{ availW, availH, chromeW, chromeH, compactChromeH, frameW, frameH, minH \}\);/);
     // MAPFRAME: measured across the whole room first, then again at the map's own width until it holds.
     assert.match(game, /let trialW = availW;\n    for \(let pass = 0; pass < 5; pass\+\+\) \{\n      card\.style\.setProperty\('--map-card-w', `\$\{Math\.floor\(trialW\)\}px`\);/);

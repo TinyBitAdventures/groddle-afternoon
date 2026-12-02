@@ -30819,6 +30819,21 @@ function focusMapOn(canvas, tsid) {
  */
 let mapFitObserver = null;
 let mapFitBusy = false;
+/** #895: the most of an open Places list the Map counts above itself (about two rows of its buttons). */
+const MAP_PLACES_COUNTED = 64;
+
+/**
+ * #895: how much of the Places line (an open <details>) the Map's fit leaves out: the open list past
+ * MAP_PLACES_COUNTED. `full` is the line's whole height (0 when shut or absent).
+ */
+function mapPlacesCut(places) {
+  if (!places?.open) return { full: 0, cut: 0 };
+  const full = places.offsetHeight;
+  const summary = places.querySelector(':scope > summary');
+  const list = Math.max(0, full - (summary ? summary.offsetHeight : full));
+  return { full, cut: Math.max(0, list - MAP_PLACES_COUNTED) };
+}
+
 function fitMapCanvas(panel = document.getElementById('map-panel')) {
   const card = panel?.querySelector('.map-card');
   const canvas = panel?.querySelector('.map-canvas');
@@ -30839,18 +30854,24 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
     // (no height, or the skin's floor), so nothing above it gives way; first across the whole room, then
     // again at the map's own width (MAPFRAME: the card hugs the map, so no plain bands beside it), which
     // can wrap a line, until it holds.
+    // #895: the open Places list (js/map-places.js) counts only up to two rows above the map; the map is
+    // sized without the rest, and the list scrolls in the room left beside it (--map-places-max).
+    const places = card.querySelector(':scope > .map-places');
+    let placesRoom = null;
     let trialW = availW;
     for (let pass = 0; pass < 5; pass++) {
       card.style.setProperty('--map-card-w', `${Math.floor(trialW)}px`);
       card.dataset.mapFit = 'measure';
       card.dataset.mapCompact = '0';
+      const placesCut = mapPlacesCut(places);
       const chromeW = card.offsetWidth - canvas.offsetWidth;
-      const chromeH = card.offsetHeight - canvas.offsetHeight;
+      const chromeH = card.offsetHeight - canvas.offsetHeight - placesCut.cut;
       card.dataset.mapCompact = '1';
-      const compactChromeH = card.offsetHeight - canvas.offsetHeight;
+      const compactChromeH = card.offsetHeight - canvas.offsetHeight - placesCut.cut;
       const next = mapFitSize({ availW, availH, chromeW, chromeH, compactChromeH, frameW, frameH, minH });
       if (!next) break;
       fit = next;
+      placesRoom = placesCut.full ? placesCut.full - placesCut.cut + Math.max(0, Math.floor(availH - (fit.compact ? compactChromeH : chromeH) - fit.h)) : null;
       const cardW = fit.w + chromeW;
       card.style.setProperty('--map-card-w', `${cardW}px`);
       card.style.setProperty('--map-fit-w', `${fit.w}px`);
@@ -30863,7 +30884,20 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
     if (!fit) {
       delete card.dataset.mapFit;
       delete card.dataset.mapCompact;
+      card.style.removeProperty('--map-places-max');
       return null;
+    }
+    if (placesRoom == null) card.style.removeProperty('--map-places-max');
+    else card.style.setProperty('--map-places-max', `${placesRoom}px`);
+    // #895: a head wider than the card (the view buttons' words, the region box) keeps its buttons as
+    // icons, as on a phone; if it is still too wide, the card is never narrower than the head.
+    card.style.removeProperty('--map-card-min');
+    card.dataset.mapHeadTight = '0';
+    const head = card.querySelector(':scope > .map-head');
+    if (head && head.scrollWidth > head.clientWidth + 1) {
+      card.dataset.mapHeadTight = '1';
+      const over = head.scrollWidth - head.clientWidth;
+      if (over > 1) card.style.setProperty('--map-card-min', `${Math.ceil(card.offsetWidth + over)}px`);
     }
     // The Retina files once the map draws past 760 x 460 (a region's painting, the Subway paper, the World view's charts).
     if (fit.scale * (Number(globalThis.devicePixelRatio) || 1) > 1.01) {
