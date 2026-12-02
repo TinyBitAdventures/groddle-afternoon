@@ -163,9 +163,8 @@ const REQUIREMENT_OVERRIDES = {
   // Cold Comfort (6d318f972c): the counter counts seconds (focusing_orb.js 831, 980), as the quest's own
   // words say ("for a full minute"); the source line read "Replenish 60 energy".
   meditativearts_maintain_energy_in_wintry_place: [{ id: 'r219', type: 'counter', name: 'wintry_place_meditation', num: 60, classId: 'focusing_orb', desc: 'Meditate for 60 seconds in Wintry Place without leaving' }],
-  // Source: any 60 s meditation counted; the text asks for the same street on 11 game days, gaps of 6 at most
-  // (js/meditation-station.js).
-  meditativearts_meditation_station: [{ id: 'r470', type: 'counter', name: 'meditation_station_days', num: 11, classId: 'focusing_orb', desc: 'Meditate on the same street on 11 game days' }],
+  // meditativearts_meditation_station keeps the source's r470, meditation_time 60, counted anywhere
+  // (focusing_orb.js 845; #856, Austin 2026-12-02: the same-street, 11-day rule is retired).
   // soilappreciation_1 keeps the source's one "Do it all!" flag: its practice street is rebuilt
   // (G682, js/practice-streets.js), so the flag is set at the exit as in skillquest_sa.js.
   // Ticket 88: the source counter is VERB:very_stinky_cheese:poke, but notifyVerb counts the item's class

@@ -35,7 +35,7 @@ import {
   requirementRoute,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=847dca89';
+} from '../public/js/quest-offers.js?v=df680737';
 import { createMineRock } from '../public/js/mining.js?v=2496c414';
 import { rockId } from '../public/js/street-objects.js?v=224c0e86';
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';

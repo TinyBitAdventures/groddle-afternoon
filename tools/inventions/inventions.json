@@ -8952,23 +8952,26 @@
    "id": "meditation-station-same-street",
    "title": "Meditation Station counts only one street (the station), 60 seconds a game day, 11 game days, starting over after 6 away; the quest card names the station and today's seconds",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "dropped",
    "where": [
     {
      "file": "public/js/meditation-station.js",
-     "symbol": "recordStationSession, stationMessage, stationHint"
+     "symbol": "recordStationSession, stationMessage, stationHint",
+     "gone": true
     },
     {
      "file": "public/js/features/meditation-feature.js",
-     "symbol": "stationAfterSession, meditationStationHint"
+     "symbol": "stationAfterSession, meditationStationHint",
+     "gone": true
     },
     {
      "file": "public/game.js",
-     "symbol": "renderQuestPanel STATION_QUEST hint"
+     "symbol": "renderQuestPanel STATION_QUEST hint",
+     "gone": true
     }
    ],
    "why": "Glitch's shipped quest (quests/meditativearts_meditation_station.js) kept one requirement, meditation_time 60, so any 60 seconds of meditation anywhere finished it; the server never tracked the street or the days its text names. The remake runs the text as written (288ed4385df). #856: a line after every meditation off the station (\"Your meditation station is X. Meditate there...\") read as the quest cutting the meditation short, so the quest now says nothing off the station and the Quests sheet card names the station, today's seconds and how long you may stay away.",
-   "ruling": "No ruling: the same-street rule came with the Tower lane; #856 only moved its words to the card",
+   "ruling": "Austin 2026-12-02 (#856): go back to Glitch's rule, 60 seconds of meditation anywhere (requirement r470 meditation_time, focusing_orb.js 845); a run under this rule carries over as the full 60 seconds once it shows any meditation (js/meditation-station.js settleStationQuest). Was: No ruling: the same-street rule came with the Tower lane; #856 only moved its words to the card",
    "rows": []
   },
   {

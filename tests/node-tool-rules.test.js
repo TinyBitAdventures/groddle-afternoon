@@ -16,7 +16,7 @@ import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopi
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=65a15d7d';
 import { CHOICE_MS, chooseTool, clearToolChoice, peekToolChoice, takeToolChoice } from '../public/js/tool-choice.js?v=e0dcb60e';
 import { PACK_TOOL_TEXT, nodesFor, packToolButtons, packToolCondition, planPackToolVerb } from '../public/js/pack-tool-verbs.js?v=479afbd9';
-import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=6891e69d';
+import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=225ea249';
 import { CREW_NODES, CREW_VERBS, HELP_SCRAPE_LABEL, helpScrapeMessage } from '../public/js/help-dig.js?v=7a854b00';
 import { nodePerks } from '../public/js/street-objects.js?v=224c0e86';
 

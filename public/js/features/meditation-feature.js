@@ -42,15 +42,8 @@
  */
 
 import { addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
-import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../game-day.js?v=1d62b128';
-import {
-  STATION_COUNTER,
-  STATION_QUEST,
-  normalizeStationState,
-  recordStationSession,
-  stationHint,
-  stationMessage,
-} from '../meditation-station.js?v=c7e99261';
+import { getGameDayKey } from '../game-day.js?v=1d62b128';
+import { legacyStationPending } from '../meditation-station.js?v=a6f0aea9';
 import {
   FOCUS_POCUS_FLAG,
   FOCUS_POCUS_NEED,
@@ -118,8 +111,11 @@ const ORB_HELD_SIZE = ORB_TOOL_SHEET.displaySize;
 const JUMP_KEYS = new Set([' ', 'w', 'W']);
 
 let state = normalizeMeditationState();
-/** Meditation Station practice (js/meditation-station.js), saved beside the meditation state. */
-let station = normalizeStationState();
+/**
+ * #856: the retired Meditation Station practice record (js/meditation-station.js), kept from the save
+ * only until a run under the old rule has carried over (quest-offers-feature settleStationQuest).
+ */
+let legacyStation = null;
 let session = null; // transient: { kind, focus, startedAt, durationMs, x, ticks, stopMusic, streetTsid, streetLabel }
 let fx = null; // Pixi container + parts while meditating
 let levFx = null;
@@ -411,7 +407,6 @@ function end(engine, reason = 'timer', at = Date.now()) {
     engine.achievement(event.counter, event.amount);
   }
   if (done.kind === 'focused') focusPocusNote(engine, done.focus, done.focus === 'energy' ? energy : mood, before);
-  stationAfterSession(engine, out.seconds, done);
   engine.setData('meditationLast', `${reason}:${out.seconds}s:e${energy}:m${mood}:i${out.img}:${out.full ? 'full' : 'part'}${out.imgBonus ? `:bonus${out.imgBonus}` : ''}${out.maxRelax ? ':maxrelax' : ''}`);
   engine.updateHud();
   engine.save();
@@ -429,32 +424,6 @@ function focusPocusNote(engine, focus, gained, before) {
   const best = bestFocusGain({ learned: learned(engine), upgrades: upgrades(engine), tank: before.energyMax });
   const line = focusPocusHint({ focus, gained, room, best, learned: learned(engine) });
   if (line) engine.pushActivity(line);
-}
-
-/**
- * Meditation Station: one counted game day per 60 s on the same street (quest active only).
- * The street is the one the session started on, not where a teleport left the player.
- */
-const stationDay = (now = Date.now()) => Math.floor(getGameDayStartMs(now) / GAME_DAY_MS);
-
-function stationAfterSession(engine, seconds, done = null) {
-  const quest = engine.questState?.active?.[STATION_QUEST];
-  if (!quest) {
-    station = normalizeStationState();
-    return;
-  }
-  const res = recordStationSession(station, {
-    tsid: done?.streetTsid || engine.streetTsid,
-    label: done?.streetLabel || engine.street?.label || engine.streetTsid,
-    seconds,
-    day: stationDay(),
-  });
-  station = res.state;
-  if (res.reset && quest.progress) quest.progress[STATION_COUNTER] = 0;
-  if (res.counted) engine.achievement(STATION_COUNTER, 1);
-  const msg = stationMessage(res);
-  if (msg) engine.pushActivity(msg);
-  engine.setData('meditationStation', `${station.tsid}:${station.days}:${station.todaySeconds}`);
 }
 
 function levitate(engine) {
@@ -985,12 +954,16 @@ export const meditationFeature = {
   },
 
   save() {
-    return { ...state, station };
+    // #856: the old record goes once its run has carried over (or none under the old rule is active).
+    const qs = engineRef?.questState;
+    if (legacyStation && qs && !legacyStationPending(qs)) legacyStation = null;
+    return legacyStation ? { ...state, station: legacyStation } : { ...state };
   },
 
   restore(slice) {
     state = normalizeMeditationState(slice || {});
-    station = normalizeStationState(slice?.station);
+    const old = slice?.station;
+    legacyStation = old && typeof old === 'object' ? { ...old } : null;
   },
 
   onStreetEnter(street, engine) {
@@ -1008,10 +981,14 @@ export const meditationFeature = {
     return { value: Math.floor(day.energyToday), max: dailyEnergyLimit(tankOf(engine), upgrades(engine)), limited: MEDITATION_DAILY_LIMIT };
   },
 
-  /** #856: the Meditation Station card's line in the Quests sheet (game.js), while the quest is active. */
-  meditationStationHint(engine) {
-    if (!(engine || engineRef)?.questState?.active?.[STATION_QUEST]) return null;
-    return stationHint(station, stationDay());
+  /**
+   * #856: the retired Meditation Station practice record, for the one carry-over of a run under the old
+   * rule (quest-offers-feature). Dropped once no such run is active.
+   */
+  meditationStationLegacy(engine) {
+    const qs = (engine || engineRef)?.questState;
+    if (legacyStation && qs && !legacyStationPending(qs)) legacyStation = null;
+    return legacyStation;
   },
 
   /** A quest offer would break the meditation; wait until it ends. */

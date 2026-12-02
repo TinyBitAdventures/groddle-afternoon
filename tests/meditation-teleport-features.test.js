@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=9d4063b0';
-import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=891626fb';
+import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=b300fca6';
 import { TOUCH_JUMP_EVENT } from '../public/js/touch-controls.js?v=4ad9de23';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=da4c23e4';
 
@@ -150,11 +150,11 @@ describe('a teleport mid-meditation (#316)', () => {
       engine.street = { label: 'Gregarious Grange' };
       meditationFeature.onStreetClear(engine);
       assert.equal(meditationFeature.holdQuestOffers(), null, 'the teleport ended it');
-      const station = meditationFeature.save().station;
-      assert.equal(station.tsid, 'GLI2V0UN7RD1T2J');
-      assert.equal(station.label, 'Hechey Track');
-      assert.equal(station.todaySeconds, 30);
-      assert.match(data.meditationStation, /^GLI2V0UN7RD1T2J:/);
+      // #856: Meditation Station counts meditation_time anywhere (Glitch's rule), so the session's 30 s go
+      // to the quest engine as meditation_seconds and nothing pins a street.
+      assert.deepEqual(engine.events.filter(([c]) => c === 'meditation_seconds'), [['meditation_seconds', 30]]);
+      assert.equal(meditationFeature.save().station, undefined);
+      assert.match(data.meditationLast || '', /:30s:/);
     } finally {
       Date.now = realNow;
       globalThis.PIXI = prevPixi;

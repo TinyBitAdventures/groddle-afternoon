@@ -29438,10 +29438,10 @@
    {
     "id": "r470",
     "type": "counter",
-    "name": "meditation_station_days",
-    "num": 11,
+    "name": "meditation_time",
+    "num": 60,
     "classId": "focusing_orb",
-    "desc": "Meditate on the same street on 11 game days"
+    "desc": "Meditate for 60 seconds"
    }
   ],
   "rewards": {

@@ -1187,7 +1187,6 @@ export const EMITTED_EVENTS = Object.freeze([
   { event: 'contraband_delivered', note: 'features/smuggling-feature.js sets it when the contact takes the box' },
   { event: 'cultivate_tower', note: 'features/home-tower-feature.js on cultivating the Tower' },
   { event: 'build_tower', note: 'features/home-tower-feature.js when the Tower project finishes' },
-  { event: 'meditation_station_days', note: 'js/meditation-station.js, one per counted game day' },
   { event: 'hell_hole_jumped', note: 'features/hell-feature.js on arriving in Mahatam Audarika (G163)' },
   { event: 'map_destination_reached', note: 'features/map-routes-feature.js on entering a route destination (locations/location.js 310-313 map_dest_reached; G177, G192)' },
   { event: 'help_mine', note: 'features/help-mine-feature.js when your swing lands on a rock a companion was already mining (G207)' },

@@ -114,9 +114,10 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=847dca89';
+} from '../quest-offers.js?v=df680737';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
+import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=a6f0aea9';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=4ad34914';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
@@ -816,6 +817,14 @@ export const questOffersFeature = {
         engine.pushActivity(PEAT_TEXT.retired);
         engine.save();
         engine.updateHud?.();
+      }
+      // #856: Meditation Station is Glitch's 60 seconds of meditation anywhere again; a run under the
+      // retired same-street rule carries over once (js/meditation-station.js), solo and online.
+      const station = settleStationQuest(qs, engine.query?.('meditationStationLegacy', engine));
+      if (station) {
+        engine.updateHud?.();
+        engine.save();
+        if (station.complete) finish([{ classTsid: STATION_QUEST, def: getQuestCatalog()[STATION_QUEST] }], engine);
       }
       // A quest no longer offered because it can never be finished (js/retired-quests.js), solo and online.
       const retired = retireDeadQuests(qs);

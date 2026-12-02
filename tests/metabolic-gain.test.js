@@ -11,7 +11,7 @@ import { metabolicGain, setMetabolicGainGate } from '../public/js/metabolics.js?
 import { applyRewards, createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { collectQuoin, createQuoinState, creditQuoinStat } from '../public/js/quoins.js?v=93f196b0';
 import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=e2ae83c7';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=c2a9f2da';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=7e34db44';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

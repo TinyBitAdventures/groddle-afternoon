@@ -21,7 +21,7 @@ import {
 } from '../public/js/ui/moment-card.js?v=b560ef3b';
 import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=3ac410c5';
 import { questRewardSummary } from '../public/js/quests.js?v=4ad34914';
-import { questAwardPayload } from '../public/js/quest-offers.js?v=847dca89';
+import { questAwardPayload } from '../public/js/quest-offers.js?v=df680737';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
 import { statIconUrl } from '../public/js/stat-icons.js?v=bda12122';
 
