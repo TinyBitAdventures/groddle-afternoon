@@ -16181,7 +16181,7 @@ body.is-booting .touch-controls { display: none; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-card { width: min(760px, 100%); height: 100%; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 36%);
-    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-areas: "label label" "text pic" "text add" "text ext" "text ." "tray send";
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "label label" "text pic" "text add" "ext add" "tray send";
     gap: var(--space-2) var(--space-3);
   }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-new-title { display: none; }
@@ -16190,8 +16190,11 @@ body.is-booting .touch-controls { display: none; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-picture-row { grid-area: pic; flex-direction: column; align-items: stretch; min-height: 0; overflow-y: auto; }
   /* G857 (#406): Add pictures and Take a picture (G791) are a second picture row, and they shared the Attach
      row's cell, so the buttons lay over its words; each row, and the tray of waiting pictures, has its own. */
-  :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-picture-row.reports-new-pictures { grid-area: add; align-items: flex-start; overflow: visible; }
-  /* #585: Browser extensions you use (optional): its own cell under Add pictures, without the hint. */
+  :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-picture-row.reports-new-pictures { grid-area: add; align-self: start; align-items: flex-start; overflow: visible; }
+  /* #585: Browser extensions you use (optional): its own cell, without the hint. #866: it stands under the big box,
+     not under Add pictures: the right column had no room for Attach, Add pictures with its hint, the field and
+     Send at 402 px tall, so the hint's last line ("only you and the administrators see them") drew over the
+     field's label. Add pictures keeps the right column down to Send. */
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-new-view > .reports-ext-row { grid-area: ext; }
   :root.touch-phone[data-ui="modern"] #game-root #bug-report-panel .reports-ext-row .reports-hint { display: none; }
   /* #866: the tray had the right column's last free row, and the rows above it (and the extensions field, drawn

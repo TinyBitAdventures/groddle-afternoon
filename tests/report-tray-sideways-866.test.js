@@ -7,6 +7,10 @@
  * height, so the tray got 0 px and its thumbnails were clipped away. Upright the view is a column.
  * WebKit as an iPhone 15 Pro, the real report window on a bare page (tests/report-window-harness.js): three
  * added pictures each show in full, upright (the control) and at both sideways sizes.
+ * Review (sideways 812 x 402 and 874 x 402): the Add pictures hint's last line ("only you and the administrators
+ * see them") drew over the "Browser extensions you use (optional)" label: the right column had no room for
+ * Attach, Add pictures with its hint, the field and Send, so the grid squeezed the hint's row. The field now
+ * stands under the big box; nothing in the view overlaps.
  * Run: node --test tests/report-tray-sideways-866.test.js
  */
 import { describe, it, before, after } from 'node:test';
@@ -32,6 +36,31 @@ const trayLook = (tab) => tab.evaluate(() => {
   const card = document.querySelector('#bug-report-panel .reports-card').getBoundingClientRect();
   const send = document.querySelector('#bug-report-panel [data-bug-report-send]').getBoundingClientRect();
   const ext = document.querySelector('#bug-report-panel [data-reports-extensions]').getBoundingClientRect();
+  // The texts and controls of the view that show, to check that none draws over another.
+  const parts = [...document.querySelectorAll('#bug-report-panel .reports-new-view :is(.reports-label, .reports-hint, .reports-text, .reports-btn, .reports-check)')]
+    .filter((n) => n.getClientRects().length && !n.closest('[hidden]') && getComputedStyle(n).visibility !== 'hidden')
+    .map((n) => {
+      // What shows of it: clipped by every scrolling or clipping box it sits in.
+      const r = n.getBoundingClientRect();
+      const box = { what: (n.textContent || n.getAttribute('class')).trim().slice(0, 40), top: r.top, bottom: r.bottom, left: r.left, right: r.right, n };
+      for (let p = n.parentElement; p && p.id !== 'bug-report-panel'; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+        const c = p.getBoundingClientRect();
+        box.top = Math.max(box.top, c.top); box.bottom = Math.min(box.bottom, c.bottom);
+        box.left = Math.max(box.left, c.left); box.right = Math.min(box.right, c.right);
+      }
+      return box;
+    });
+  const overlaps = [];
+  for (const [i, a] of parts.entries()) {
+    for (const b of parts.slice(i + 1)) {
+      if (a.n.contains(b.n) || b.n.contains(a.n)) continue;
+      const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (x > 1 && y > 1) overlaps.push(`${a.what} / ${b.what}`);
+    }
+  }
   const thumbs = [...tray.querySelectorAll('[data-reports-held-picture] img')].map((img) => {
     const r = img.getBoundingClientRect();
     const top = Math.max(r.top, t.top, card.top, 0);
@@ -45,6 +74,7 @@ const trayLook = (tab) => tab.evaluate(() => {
     card: { bottom: Math.round(card.bottom) },
     send: { top: Math.round(send.top), bottom: Math.round(send.bottom) },
     ext: { top: Math.round(ext.top), bottom: Math.round(ext.bottom) },
+    overlaps,
     thumbs,
   };
 });
@@ -76,7 +106,9 @@ describe('#866: added pictures show in the new report (WebKit, iPhone 15 Pro)', 
       const base = `http://127.0.0.1:${server.address().port}`;
       const { ctx, tab, errors } = await openNewReport(webkit.browser, base, vp, safe, playwright.devices);
       await tab.locator('#bug-report-panel .reports-new-view .reports-text').first().fill(WORDS);
-      await tab.locator('[data-reports-file]').setInputFiles(await pictures(tab, 3, 1280, 589));
+      // One upright screenshot and two sideways ones, as the review's: the upright thumbnail is the tallest (72 px).
+      const files = [...await pictures(tab, 1, 589, 1280), ...await pictures(tab, 2, 1280, 589)].map((f, i) => ({ ...f, name: `IMG_${100 + i}.png` }));
+      await tab.locator('[data-reports-file]').setInputFiles(files);
       await tab.waitForFunction(() => document.querySelectorAll('#bug-report-panel [data-reports-tray="new"] [data-reports-held-picture] img').length === 3, null, { timeout: 10_000 });
       await tab.waitForTimeout(400);
       const got = await trayLook(tab);
@@ -85,6 +117,7 @@ describe('#866: added pictures show in the new report (WebKit, iPhone 15 Pro)', 
       const all = JSON.stringify(got);
       assert.deepEqual(errors, []);
       assert.equal(got.tray.hidden, false);
+      assert.deepEqual(got.overlaps, [], `parts of the view draw over each other: ${all}`);
       for (const [i, th] of got.thumbs.entries()) {
         assert.ok(th.h > 20 && th.shownH >= th.h - 1 && th.shownW >= th.w - 1, `picture ${i + 1}: ${th.shownW} x ${th.shownH} of ${th.w} x ${th.h} px show: ${all}`);
       }
