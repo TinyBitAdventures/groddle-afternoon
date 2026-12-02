@@ -34,7 +34,7 @@ import {
   browseAchievementLog,
   achievementCategories,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=1432bfe1';
+} from '../public/js/achievements.js?v=2399f37c';
 import {
   createSkillState,
   canLearnSkill,

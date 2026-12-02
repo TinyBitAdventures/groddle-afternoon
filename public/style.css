@@ -6638,6 +6638,44 @@ body.buff-purple-pulse::after {
 .badge-condition {
   overflow-wrap: anywhere;
 }
+/* #920: a "collect them all" badge's parts, a tick for each done and a circle for each not yet. */
+.badge-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.1rem var(--sp-3);
+  margin: var(--sp-1) 0 var(--sp-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.badge-part {
+  display: flex;
+  gap: 0.3rem;
+  align-items: baseline;
+  min-width: 0;
+}
+.badge-part.is-done {
+  color: var(--text-moss);
+  font-weight: 700;
+}
+.badge-part-mark {
+  flex: none;
+  width: 1em;
+  text-align: center;
+  color: var(--c-sand-67b);
+}
+.badge-part.is-done .badge-part-mark {
+  color: var(--c-lime-51);
+}
+.badge-part-name {
+  overflow-wrap: anywhere;
+}
+.badge-parts-note {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  font-style: italic;
+}
 .badge-category {
   display: inline-block;
   margin: var(--sp-1) 0 0.18rem;

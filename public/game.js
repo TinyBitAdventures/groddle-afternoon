@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=6b4aaafe';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4462d3b8';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c37715b9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -149,7 +149,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=e6e06819';
+} from './js/legalize-it.js?v=008da7ed';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=8b66b396';
@@ -459,11 +459,13 @@ import {
   purchaseAchievementUpdates,
   getAchievementProgress,
   achievementConditionText,
+  achievementConditionParts,
+  achievementPartsNote,
   currantsAchievementUpdates,
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=1432bfe1';
+} from './js/achievements.js?v=2399f37c';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -32410,9 +32412,11 @@ function renderAchievePanel() {
   // #879: updateHud calls this about every 0.67 s. Emptying the list and building new lazy, async badge
   // <img>s each time made the pictures blink on an iPhone; the cards are drawn only when they change.
   const condTexts = visibleRows.map((row) => (row.redacted ? [] : (row.conditions || []).map((c) => achievementConditionText(c, ITEM_CATALOG[c.name]?.label || ''))));
+  // #920: a "collect them all" badge lists its parts, done or not yet (not once it is earned).
+  const condParts = visibleRows.map((row) => (row.redacted || row.unlocked ? [] : (row.conditions || []).map((c) => achievementConditionParts(c, achieveState))));
   const drawKey = [achievementBrowser.status, achievementBrowser.category, achievementBrowser.query, allRows.length,
-    ...visibleRows.map((row, i) => `${row.redacted ? 'secret' : row.def.classTsid || row.classTsid || ''}:${row.status}:${row.unlocked ? 1 : 0}:${condTexts[i].join('|')}`)].join('\n');
-  if (achieveRedraw.changed(box, drawKey)) drawAchieveCards(box, allRows, visibleRows, condTexts);
+    ...visibleRows.map((row, i) => `${row.redacted ? 'secret' : row.def.classTsid || row.classTsid || ''}:${row.status}:${row.unlocked ? 1 : 0}:${condTexts[i].join('|')}:${condParts[i].map((p) => (p ? p.parts.map((x) => (x.done ? 1 : 0)).join('') : '')).join('|')}`)].join('\n');
+  if (achieveRedraw.changed(box, drawKey)) drawAchieveCards(box, allRows, visibleRows, condTexts, condParts);
   box.dataset.badgeMatching = String(allRows.length);
   box.dataset.badgeRendered = String(visibleRows.length);
   box.dataset.badgeCatalog = String(catN);
@@ -32426,7 +32430,7 @@ function renderAchievePanel() {
 }
 
 /** The Achievements window's cards (renderAchievePanel draws them when they change); each badge keeps its <img>. */
-function drawAchieveCards(box, allRows, visibleRows, condTexts) {
+function drawAchieveCards(box, allRows, visibleRows, condTexts, condParts = []) {
   box.innerHTML = '';
   if (!visibleRows.length) {
     const empty = document.createElement('div');
@@ -32505,11 +32509,13 @@ function drawAchieveCards(box, allRows, visibleRows, condTexts) {
       note.title = 'The original badge image was not archived, so this one was redrawn in its style.';
       body.appendChild(note);
     }
-    for (const text of condTexts[rowIndex]) {
+    for (const [condIndex, text] of condTexts[rowIndex].entries()) {
       const r = document.createElement('div');
       r.className = 'q-req badge-condition';
       r.textContent = text;
       body.appendChild(r);
+      const parts = condParts[rowIndex]?.[condIndex];
+      if (parts) body.appendChild(achievementPartsList(parts));
     }
     // inc_achievements.js 520-544: these count what is in the pack at one time, so say so (report #199).
     if (!row.redacted && !row.unlocked && HELD_AT_ONCE.includes(tsid)) {
@@ -32534,6 +32540,45 @@ function drawAchieveCards(box, allRows, visibleRows, condTexts) {
     box.appendChild(more);
   }
   achievePictures.sweep();
+}
+
+/**
+ * #920: a badge's parts under its condition row, each with a tick (done) or a circle (not yet),
+ * and, when fewer than all of them earn it, how many do.
+ */
+function achievementPartsList(parts) {
+  const wrap = document.createElement('div');
+  wrap.className = 'badge-parts-wrap';
+  const list = document.createElement('ul');
+  list.className = 'badge-parts';
+  list.dataset.badgeParts = parts.group;
+  list.dataset.badgePartsDone = String(parts.done);
+  for (const part of parts.parts) {
+    const li = document.createElement('li');
+    li.className = 'badge-part' + (part.done ? ' is-done' : '');
+    li.dataset.badgePart = part.label;
+    const mark = document.createElement('span');
+    mark.className = 'badge-part-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = part.done ? '✓' : '○';
+    const name = document.createElement('span');
+    name.className = 'badge-part-name';
+    name.textContent = part.name;
+    const state = document.createElement('span');
+    state.className = 'visually-hidden';
+    state.textContent = part.done ? ', done' : ', not yet';
+    li.append(mark, name, state);
+    list.appendChild(li);
+  }
+  wrap.appendChild(list);
+  const note = achievementPartsNote(parts);
+  if (note) {
+    const p = document.createElement('div');
+    p.className = 'badge-parts-note';
+    p.textContent = note;
+    wrap.appendChild(p);
+  }
+  return wrap;
 }
 
 function resetAchievementBrowserPage() {

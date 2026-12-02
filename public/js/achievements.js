@@ -6,6 +6,7 @@ import { getAchievementCatalog } from './content-catalogs.js?v=b4cdcc48';
 import { applyRewards } from './quests.js?v=4ad34914';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=70169933';
 import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=e7e0ed7d';
+import { BADGE_PART_GROUPS } from './badge-parts-data.js?v=d56699e9';
 
 export function createAchievementState() {
   return {
@@ -260,6 +261,28 @@ export function achievementConditionText(condition = {}, catalogLabel = '') {
   }
   const n = (v) => (condition.type === 'has_currants' ? v.toLocaleString('en-US') : String(v));
   return `${achievementConditionLabel(condition, catalogLabel)}: ${n(cur)} / ${n(num)}`;
+}
+
+/**
+ * #920 (Austin 2026-12-02): a "collect them all" condition's parts, each done or not yet, from the
+ * labels the save holds (state.groups, recorded by applyAchievementProgress) and every part the
+ * game has (js/badge-parts-data.js, tools/badge-parts/build.mjs). null for any other condition.
+ * `any` is the count that earns it when that is fewer than all of them (Domestic Completist:
+ * any 27 of the 30 pieces), else 0.
+ */
+export function achievementConditionParts(condition = {}, state = null) {
+  const group = String(condition.group || '');
+  const rows = condition.type === 'group_count' ? BADGE_PART_GROUPS[group] : null;
+  if (!rows) return null;
+  const have = new Set(state?.groups?.[group] || []);
+  const parts = rows.map(([label, name]) => ({ label, name, done: have.has(label) }));
+  const num = Math.max(0, Number(condition.num) || 0);
+  return { group, parts, done: parts.filter((p) => p.done).length, any: num && num < parts.length ? num : 0 };
+}
+
+/** The line under a parts list when fewer than all of them earn the badge. */
+export function achievementPartsNote(parts) {
+  return parts?.any ? `Any ${parts.any} of these ${parts.parts.length} earn it.` : '';
 }
 
 /** Backward-compatible first counter for code that only expects one event. */

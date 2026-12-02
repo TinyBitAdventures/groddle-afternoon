@@ -2218,6 +2218,11 @@
 :root[data-ui="classic"] #game-root #skills-panel .skill-badge,
 :root[data-ui="classic"] #game-root #achieve-panel .badge-category { border-radius: 3px; background: var(--c-classic-page); color: var(--c-classic-tab-off); font: 700 calc(var(--fs-classic-count) * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-body); box-shadow: none; }
 :root[data-ui="classic"] #game-root #achieve-panel .badge-art { width: calc(60 * var(--cu)); height: calc(60 * var(--cu)); }
+/* #920: a badge's parts in the row's own type, a step smaller; done ones in the title colour. */
+:root[data-ui="classic"] #game-root #achieve-panel :is(.badge-parts, .badge-parts-note) { color: var(--c-classic-text); font: calc(var(--fs-classic-count) * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root #achieve-panel .badge-part { color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root #achieve-panel .badge-part.is-done,
+:root[data-ui="classic"] #game-root #achieve-panel .badge-part.is-done .badge-part-mark { color: var(--c-classic-title); font-weight: 700; }
 :root[data-ui="classic"] #game-root #buffs-panel .buff-card-head img { width: calc(40 * var(--cu)); height: calc(40 * var(--cu)); }
 /* The Quest Log's requirement pills: 33 tall, a 23 px icon, #dbdbdb at .6 when met (spec §12b). */
 :root[data-ui="classic"] #game-root #quest-panel .qc-chip {
