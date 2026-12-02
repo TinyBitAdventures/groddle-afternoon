@@ -4516,12 +4516,26 @@ function pourWine(engine, id) {
   return confirmPour(engine, row);
 }
 
+/**
+ * A worn-out item's own menu (#905): Remove, Restore, Pour Wine of the Dead. Every proto_*.js lists
+ * verbs.remove first (sort_on 50, before restore 52; proto_herb_garden_large.js 32-80): the owner's
+ * only (pols_is_owner; protos are spawned only in your own yard), refused while a project runs, else
+ * the same Please Confirm! as Cultivate's Remove.
+ */
 function protoVerbs(item, engine) {
   const jobId = restoreJobId(item, activeCult());
   const running = projectApi.inProgress(jobId);
   const wine = countItem(engine.inv, WOTD) > 0;
   const ready = projectApi.registered(jobId);
+  const chassis = item.endClass === TOWER_CHASSIS;
   return [
+    {
+      id: 'remove',
+      label: 'remove',
+      enabled: !running && !chassis,
+      tooltip: chassis ? 'A finished Tower stays.' : running ? 'Pour some Wine of the Dead to cancel the project first.' : 'Remove from the location',
+      durationMs: 0,
+    },
     { id: 'restore', label: 'restore', enabled: ready, tooltip: ready ? 'Start a project to restore this item' : 'Loading the project…', durationMs: 0 },
     {
       id: 'pour_wotd',
@@ -6348,9 +6362,8 @@ function patchGrowing(engine, st, item) {
  * <name>?" with Yes and Nevermind (items/proto_crop_garden_large.js 66-79, every proto_*.js),
  * then the removal. Nothing comes back for it, so it is never one click (Live Help 2026-11-12).
  */
-function confirmRemove(engine) {
-  if (selected?.kind !== 'cultivation') return false;
-  const id = selected.id;
+function confirmRemove(engine, id = selected?.kind === 'cultivation' ? selected.id : null) {
+  if (id == null) return false;
   const item = activeCult().items.find((row) => row.id === id);
   if (!item) return false;
   const label = cultivationDef(item.protoClass)?.label || 'thing';
@@ -11294,6 +11307,10 @@ export const homesFeature = {
     const id = target?.state?.cultivationId;
     const item = id != null ? activeCult().items.find((row) => row.id === id) : null;
     if (!item?.depleted) return false;
+    if (verbId === 'remove') {
+      if (!confirmRemove(engine, item.id)) engine.toast('Nothing to remove.');
+      return true;
+    }
     if (verbId === 'restore') return projectApi.open(engine, restoreJobId(item, activeCult())) || true;
     if (verbId === 'pour_wotd') {
       if (!pourWine(engine, item.id)) engine.toast('Nothing to cancel.');
