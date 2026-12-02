@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.90.0",
+      "date": "2026-12-02",
+      "lines": [
+        "Your places: with a house and an apartment, X then H shows both and takes you to either.",
+        "Cubimal races show for everyone on the street, with how far each one went.",
+        "A note dropped on a street or at a home can be read by everyone there.",
+        "The Make window offers Find for a missing ingredient, and the count can go past what you can make now.",
+        "A Snap Frame for your wall shows one of your public Snaps."
+      ]
+    },
+    {
       "version": "v0.89.0",
       "date": "2026-12-01",
       "lines": [
@@ -198,17 +209,6 @@
       "lines": [
         "Walking up to your house or pointing at it no longer makes the world blink out or go blank.",
         "The glow around Helga and other vendors stays on their body through every animation."
-      ]
-    },
-    {
-      "version": "v0.73.0",
-      "date": "2026-11-25",
-      "lines": [
-        "Giant Icons can be placed at home, and visitors can Ruminate, Revere, Reflect and Tithe.",
-        "One click or tap on a garden plot does its job: harvest, hoe, water or fertilize.",
-        "A group's administrator can rename the group and change its description.",
-        "Coming back to the game from another page reconnects it, so chat and shared actions work again.",
-        "On a computer, things in reach glow, as in Glitch, instead of a label following you."
       ]
     }
   ]
