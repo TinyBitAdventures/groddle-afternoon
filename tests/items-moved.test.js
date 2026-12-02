@@ -91,7 +91,23 @@ describe('the old /items/ addresses (site src/MovedPages.php)', { skip: skipPhp 
     assert.equal(out['/items//elsewhere.example'], 'miss');
   });
 
-  it('are registered before the built folders, so they answer first', () => {
+  it('the old group hall street page answers a 301 to Archimedes Acres\'s hall street (doon1202)', () => {
+    const paths = ['/encyclopedia/streets/a-group-hall', '/encyclopedia/streets/a-group-hall/', '/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/', '/encyclopedia/streets/a-group-hall-ga947slpdpb22if/'];
+    let out;
+    try {
+      out = JSON.parse(execFileSync(PHP, [join(root, 'tests/fixtures/moved-pages/moved-pages.php'), engine, sitePath(''), ...paths], { encoding: 'utf8' }));
+    } catch (err) {
+      if (err.code === 'ENOENT') return; // no php here
+      throw err;
+    }
+    assert.equal(out['/encyclopedia/streets/a-group-hall'].location, '/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/');
+    assert.equal(out['/encyclopedia/streets/a-group-hall/'].location, '/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/');
+    assert.equal(out['/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/'], null, 'the new page itself is served');
+    assert.equal(out['/encyclopedia/streets/a-group-hall-ga947slpdpb22if/'], null);
+    assert.ok(existsSync(join(root, 'public/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/index.html')), 'the target page is built');
+  });
+
+    it('are registered before the built folders, so they answer first', () => {
     const ext = readFileSync(sitePath('src/Extension.php'), 'utf8');
     const moved = ext.indexOf('new MovedPages(');
     assert.ok(moved > 0 && moved < ext.indexOf('new StaticPages('));

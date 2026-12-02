@@ -38,8 +38,8 @@ foreach ($paths as $raw) {
         if (!preg_match($route->regex(), $path, $m)) {
             continue;
         }
-        $from = explode('/', ltrim($route->pattern, '/'))[0];
-        $from = preg_replace('/\{.*$/', '', $from);
+        // The old path is the pattern before its first placeholder (items, giants, encyclopedia/streets/a-group-hall).
+        $from = preg_replace('/\{.*$/', '', ltrim($route->pattern, '/'));
         try {
             $out[$raw] = ['method' => $route->method->value, 'name' => $name, 'location' => MovedPages::target($from, (string) ($m['rest'] ?? ''), $query)];
         } catch (RouteMiss) {
