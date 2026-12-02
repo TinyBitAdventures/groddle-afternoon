@@ -231,6 +231,13 @@ function nameOf(cls, n) {
   return n === 1 ? `${/^[aeiou]/i.test(single) ? 'an' : 'a'} ${single}` : `${n} ${plural}`;
 }
 
+/** common.js pluralize: the count even for one ("1 Grain"), as rewards_return words it (#923). */
+function countOf(cls, n) {
+  const meta = ITEM_CATALOG[cls];
+  const single = meta?.label || String(cls).replace(/_/g, ' ');
+  return `${n} ${n === 1 ? single : meta?.namePlural || `${single}s`}`;
+}
+
 function listText(parts) {
   if (parts.length > 4) parts = [...parts.slice(0, 3), `${parts.length - 3} more things`];
   if (parts.length <= 1) return parts[0] || '';
@@ -518,7 +525,7 @@ function reconcile(engine) {
     if (changes.holding.length) noteRockWent(engine, changes.holding);
     if (changes.given.length && before) {
       const total = changes.given.reduce((a, r) => a + r.n, 0);
-      say(engine, PACK_COPY.rockGiven(listText(changes.given.map((r) => nameOf(r.cls, r.n).replace(/^an? /, ''))), total > 1));
+      say(engine, PACK_COPY.rockGiven(listText(changes.given.map((r) => countOf(r.cls, r.n))), total > 1));
     }
     slice.prefs = layout.prefs;
     slice.rock = { ...layout.rock };
