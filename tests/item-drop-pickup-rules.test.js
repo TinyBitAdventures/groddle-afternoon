@@ -100,7 +100,7 @@ describe('every Glitch drop and pickup rule has an answer in the remake (R64)', 
 
 describe('the drop refusals this lane added (R64), as game.js asks them (packDropBlockReason)', () => {
   it('Hog-tied Piggy: Release is its way down (hogtied_piggy.js verbs.drop {state: null})', async () => {
-    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=c4336e39');
+    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=beb87773');
     assert.equal(animalHusbandryFeature.packDropBlockReason('hogtied_piggy'), 'Use Release to set the Piggy down.');
     assert.equal(animalHusbandryFeature.packDropBlockReason('piglet'), null);
   });

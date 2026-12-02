@@ -9011,6 +9011,21 @@
    "ruling": "Austin 2026-12-01 (#881): approved, an item info button on the picture or elsewhere on each auction",
    "noCompare": "A button on a list row; the web page it stands in for was never a picture to compare.",
    "rows": []
+  },
+  {
+   "id": "rook-scratch-timing",
+   "title": "The screen rooks' timing and choices: when they come after a wing beat, how many, how often they scratch or peck, how fast the damage heals, which peck makes each hole stage",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/rook-scratch.js",
+     "symbol": "ROOK_SCRATCH_SETTINGS"
+    }
+   ],
+   "why": "Glitch's client read every number of its screen rooks from a `rook_attack` stylesheet (RookManager.as init 120-133) that is lost; RookModel.as's own defaults turn the rooks off. The rules are the client's; the numbers are ours, guessed from the attack recordings (dEHsDFxaNno 10:30-16:00, 5yDUo41IQls): rooks from 5 s after a wing beat for 100 s, one more per wing beat up to 3, an attack loop every 2.5 s, scratch 30%, peck 55%, repeat peck 55%, fly off 35%, hop 20%, at most 2 tears, a heal step about every 12 s (8 s loop, 35% idle), rooks 260-340 px. The peck each hole stage takes and the frame its beak lands on were read off the art. The rooks' 'fly-forward' count is the Rook's wing beats here (the remake's Rook has no fly-forward). The client placed every tear on the screen's diagonal (x and y both from the point's y, moveRAVToScratch 2050-2055); ours uses the point.",
+   "ruling": "Austin 2026-12-01 approved bringing the screen rooks back as Glitch had them; the timing is ours, no ruling on it yet",
+   "rows": []
   }
  ]
 }

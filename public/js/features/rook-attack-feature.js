@@ -3349,6 +3349,15 @@ export const rookAttackFeature = {
     return [{ street: a.tsid, since: a.startedAt || 0 }];
   },
 
+  /**
+   * The screen rooks (features/rook-scratch-feature.js): this street's attack, solo or online, as
+   * { phase, wingBeats, swooping }, or null when the Rook is not here.
+   */
+  rookScreenState(engine) {
+    const a = here(engine);
+    return a ? { phase: a.phase, wingBeats: Math.max(0, Math.floor(a.wingBeats || 0)), swooping: Boolean(swoop) } : null;
+  },
+
   /** game.js beginVerbAction: a revive dose's 10 s began (include/rook.js startRevive): the street counts it (G605). */
   verbStarted(target, verb, engine) {
     // Apply Balm: the tube's own pouring animation on the rooked thing for the pour's 2.5 s

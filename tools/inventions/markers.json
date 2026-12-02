@@ -1526,6 +1526,12 @@
     "ours: * floor at y 500). The ends are ours: the left wall just past the": "ours-rook-museum",
     "ours: come through rookMuseumWorldPoint; the rest is ours,": "ours-rook-museum"
   },
+  "public/js/rook-scratch.js": {
+    "guess: * holds our guesses, from the client's structure and the attack": "rook-scratch-timing",
+    "invented: * next street too. They are ours (tools/inventions/inventions.json": "rook-scratch-timing",
+    "ours: (2050-2055), so every tear fell on one diagonal; ours uses the": "rook-scratch-timing",
+    "ours: * next street too. They are ours (tools/inventions/inventions.json": "rook-scratch-timing"
+  },
   "public/js/rook-woods.js": {
     "ours: * (spawnRookEgg); the size is ours.": "ours-rook-woods",
     "ours: route, the Crusher spots and the nest's spot are ours.": "ours-rook-woods",
