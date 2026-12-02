@@ -8,6 +8,7 @@ import { listMapDestinations, planTravel, resolveLoadedTsid, tsidAliases } from 
 import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=d6a23c90';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
+import { towerFloorFor } from './tower-floors.js?v=b557c9ec';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';
@@ -80,6 +81,7 @@ export function noteMapTrail(trail, street) {
  */
 export function pickMapSpot(candidates, hubHasMap, streetOnHub, fallback = '56') {
   const rows = (candidates || [])
+    .map((c) => (c?.tsid && towerMapStreet(c.tsid)) || c)
     .filter((c) => c && c.tsid && c.hubId != null && c.hubId !== '')
     .map((c) => ({ tsid: String(c.tsid), hubId: String(c.hubId) }));
   const here = String(candidates?.find((c) => c?.tsid)?.tsid || '');
@@ -92,12 +94,26 @@ export function pickMapSpot(candidates, hubHasMap, streetOnHub, fallback = '56')
 }
 
 /**
+ * #901: a tower floor (an apartment hall, js/tower-floors.js TOWERS) is drawn on no region map; the Map
+ * stands you on its tower's lobby street instead, as Glitch's getMapInfo climbed from a room to the
+ * building's own street (locations/location.js getMapInfo: mapParent up to the mapLocation). Returns
+ * { tsid, hubId } for a floor (either prefix), null for any other street. PURE.
+ */
+export function towerMapStreet(tsid) {
+  const tower = towerFloorFor(tsid)?.tower;
+  return tower ? { tsid: tower.lobby, hubId: String(tower.hub.hubId) } : null;
+}
+
+/**
  * #584: at home (your home street or house, on no region map) the Map stands you on the street your
  * way out leads to (`door`: { tsid }), on its region. The street index gives its hub; null when it
  * has none.
  */
 export function homeDoorMapSpot(door, streetIndex) {
   const tsid = String(door?.tsid || '');
+  // #901: the way back into an apartment leads to its hall, a tower floor: stand on the tower's street.
+  const tower = towerMapStreet(tsid);
+  if (tower) return tower;
   const hubId = tsid ? streetIndex?.[tsid]?.hubId : null;
   return hubId == null || hubId === '' ? null : { tsid, hubId: String(hubId) };
 }
