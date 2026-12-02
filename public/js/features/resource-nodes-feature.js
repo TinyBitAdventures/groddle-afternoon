@@ -1128,8 +1128,10 @@ function playSloth(engine, entity, event, opts = {}) {
  * createSnail / createSnailItem (367-430): each round of 1-4 Snails goes into the pack 1.2 s after
  * its spit (resource-nodes.js takeDueSnails), floated over the player as it lands. Rounds due while
  * you were away are waiting when you come back, as they lay on the street's floor in Glitch.
+ * #915 (Austin 2026-12-02): each round also says so in the Activity log, "You got 3 Snails." Ours:
+ * createSnailItem gave them with no line (players/inc_items.js 521-563 createItemFromSource sends none).
  */
-function paySlothSnails(engine, entity, now) {
+export function paySlothSnails(engine, entity, now) {
   const n = takeDueSnails(entity.node, now);
   if (!n) return 0;
   // #861: npc_sloth.js 425 gives these with suppress_discovery (a first Snail pays its iMG, no card).
@@ -1137,6 +1139,7 @@ function paySlothSnails(engine, entity, now) {
   addItem(engine.inv, 'snail', n);
   const p = engine.player;
   if (p) floatGain(engine, p.x, (p.y || 0) - 130, 'snail', n);
+  engine.pushActivity?.(`You got ${n} Snail${n === 1 ? '' : 's'}.`);
   engine.refreshPack?.();
   engine.save?.();
   return n;
