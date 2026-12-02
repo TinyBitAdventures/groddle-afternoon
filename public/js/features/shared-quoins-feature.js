@@ -126,6 +126,19 @@ function spawnShared(engine, spot) {
   return q;
 }
 
+/**
+ * How many of the server's spots this street shows: game.js's own layout of its natural quoins
+ * (engine.naturalQuoinCount), the same list the server shares, measured spots and all. Before #885's
+ * follow-up it was population.quoins, the planner's count: on the 169 streets the Eleven snaps measured
+ * with more than eight (Hechey Track's 36) only the first eight showed online.
+ */
+function streetQuoinCount(engine, fallback) {
+  const own = engine.naturalQuoinCount?.();
+  if (Number.isInteger(own)) return own;
+  const planned = Number(engine.population?.quoins);
+  return Number.isFinite(planned) ? planned : fallback;
+}
+
 /** Put the server's view of this street in the world. */
 function applySync(engine) {
   const street = entered;
@@ -138,7 +151,7 @@ function applySync(engine) {
   }
   for (const q of naturalQuoins(engine)) engine.takeQuoin(q);
   // Only the spots this street has here (a feature may give it fewer).
-  const count = Number.isFinite(Number(engine.population?.quoins)) ? Number(engine.population.quoins) : spots.size;
+  const count = streetQuoinCount(engine, spots.size);
   for (const spot of spots.values()) {
     if (spot.i >= count || book.isGone(street, spot.i)) continue;
     spawnShared(engine, spot);
@@ -238,7 +251,7 @@ function onBack(engine, msg) {
   book.back(street, i);
   if (street !== entered || applied !== street) return;
   const spot = book.spotsFor(street)?.get(i);
-  const count = Number.isFinite(Number(engine.population?.quoins)) ? Number(engine.population.quoins) : Infinity;
+  const count = streetQuoinCount(engine, Infinity);
   if (spot && spot.i < count && !findQuoin(engine, i)) spawnShared(engine, spot);
   publish(engine, `back:${i}`);
 }

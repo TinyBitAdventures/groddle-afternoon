@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=7472e855';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=82f82a1f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=949d125d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -15597,6 +15597,12 @@ const engine = {
   get quoins() {
     return quoins;
   },
+  /**
+   * How many natural quoins this street's layout has (spawnQuoins: the measured spots and the planned
+   * ones, or a room's own), the same list the realtime server shares (tools/build-realtime-quoins.mjs),
+   * or null before the street has quoins. Not population.quoins: a measured street has more (Hechey Track's 36).
+   */
+  naturalQuoinCount: () => (naturalQuoins.tsid && naturalQuoins.tsid === currentStreetTsid ? naturalQuoins.points.length : null),
   get localCompanions() {
     return localCompanions;
   },
