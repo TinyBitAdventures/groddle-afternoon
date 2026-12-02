@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4860,
+  "commits": 4862,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Open chats come back after a phone sleeps, and count what was said meanwhile"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2918,14 +2923,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "One phone menu for the whole site: Community, the console and the map maker fold their sections too"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Online, a note dropped on a street or at someone's home is readable by everyone there"
    }
   ]
  },
- "tests": 1777,
+ "tests": 1778,
  "generatedAt": "2026-12-02"
 }
