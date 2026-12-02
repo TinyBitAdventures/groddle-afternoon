@@ -29,7 +29,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=80f4f96c';
+} from '../public/js/street-ecology.js?v=fcb2cbd3';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
@@ -92,8 +92,9 @@ function load() {
 /**
  * A street's layouts as game.js enterStreet plans them: its own (upgrade null) and each street
  * upgrade's that changes it: [{ upgrade, plan }], with its platforms; null when the street has no file.
+ * `options` go to planStreetPlacements (tests: `crownLedges: false`, the plan before #892).
  */
-export function streetPlans(tsid) {
+export function streetPlans(tsid, options = {}) {
   const { index, ecology, jobs } = load();
   let data;
   try {
@@ -112,7 +113,7 @@ export function streetPlans(tsid) {
   const plans = layouts.map(([upgrade, entry]) => {
     const pop = populationForStreet(tsid, entry, { starter });
     const requests = creatureRequests(pop, data, ecology);
-    return { upgrade, plan: planStreetPlacements(platforms, requests, { worldW: streetWidth(data), seed: tsid, reserved }) };
+    return { upgrade, plan: planStreetPlacements(platforms, requests, { worldW: streetWidth(data), seed: tsid, reserved, ...options }) };
   });
   return { label: index.streets[tsid]?.label || tsid, platforms, plans };
 }

@@ -28,10 +28,10 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   measuredTreeSpots,
-} from '../public/js/street-ecology.js?v=80f4f96c';
+} from '../public/js/street-ecology.js?v=fcb2cbd3';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=6ad38d92';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=630cd830';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=b5bf5786';
 import { createPlot } from '../public/js/patches.js?v=77161ad7';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -188,9 +188,14 @@ describe('the archived streets', () => {
     assert.equal(shown.length, measuredTreeSpots(data.tsid).length);
     assert.ok(shown.length >= 5 && shown.every((spot) => spot.y > 1000), shown.map((p) => `${p.x},${p.y}`).join(' '));
     const byId = new Map(buildPlatformCandidates(platformsScreen(data), { worldW: streetWidth(data), seed: data.tsid }).map((c) => [c.id, c]));
-    for (const spot of plan.groups.trees.filter((t) => !t.fixed)) {
+    // #892: the tree planned on the rock face (tree 6) had the rock's top ledge in its crown; it moves up
+    // onto that ledge (room for it, every floor spot near covers a signpost, the subway door or the shrine's place).
+    const lifted = new Set((plan.crownMoved || []).map((m) => m.index));
+    assert.deepEqual([...lifted], [6]);
+    for (const [i, spot] of plan.groups.trees.entries()) {
+      if (spot.fixed) continue;
       const c = byId.get(spot.id);
-      assert.ok(c.room >= TREE_FOOTPRINT && c.under < TREE_FOOTPRINT, `${spot.id} room ${c.room} under ${c.under}`);
+      assert.ok(c.room >= TREE_FOOTPRINT && (lifted.has(i) || c.under < TREE_FOOTPRINT), `${spot.id} room ${c.room} under ${c.under}`);
     }
   });
 

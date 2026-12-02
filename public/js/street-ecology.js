@@ -1476,6 +1476,40 @@ function canopyOf(point) {
   const w = TREE_CANOPY.w / 2;
   return { ...point, key: 'canopy', block: { l: point.x - w, r: point.x + w, t: point.y - TREE_CANOPY.h, b: point.y } };
 }
+/**
+ * #892 (root R2): a planned Fruit Tree on Essec Zyte stood with its crown under a ledge players stand
+ * on, so a player on the ledge was drawn in front of the crown (trees are background items under the
+ * avatar, as in Glitch). Glitch set every tree down by hand, so none stood under a ledge; the archive
+ * kept no position for this one and the planner chose it. A planned tree's crown keeps clear of every
+ * standable line (street-model.js isStandable): `side` of TREE_CANOPY.w each side of the trunk (the
+ * crown proper, not its tips), from `minUp` over the tree's feet (above its own floor) to `maxUp` (a
+ * ledge at the crown's very top shows the avatar over it), wherever a player standing on the line
+ * (`stand` px from either end, half an avatar) is inside that box.
+ */
+export const TREE_CROWN_LEDGE = Object.freeze({ side: 0.4, minUp: 40, maxUp: TREE_CANOPY.h - 30, stand: 30 });
+
+/**
+ * The standable line a tree at `spot` ({ x, y }, screen space) would have in its crown
+ * (TREE_CROWN_LEDGE): { id, up, run } (px over the tree's feet, px of the line inside the crown), or null.
+ */
+export function crownLedge(platforms, spot) {
+  const { side, minUp, maxUp, stand } = TREE_CROWN_LEDGE;
+  const l = spot.x - TREE_CANOPY.w * side;
+  const r = spot.x + TREE_CANOPY.w * side;
+  for (const p of platforms || []) {
+    if (!isStandable(p) || ![p?.x1, p?.y1, p?.x2, p?.y2].every(Number.isFinite)) continue;
+    const lo = Math.min(p.x1, p.x2);
+    const hi = Math.max(p.x1, p.x2);
+    const a = Math.max(l, lo + stand);
+    const b = Math.min(r, hi - stand);
+    if (a >= b) continue;
+    const mid = (a + b) / 2;
+    const y = p.y1 + ((p.y2 - p.y1) * (mid - p.x1)) / ((p.x2 - p.x1) || 1);
+    const up = spot.y - y;
+    if (up >= minUp && up <= maxUp) return { id: p.id ?? null, up: Math.round(up), run: Math.round(b - a) };
+  }
+  return null;
+}
 export const LADDER_FOOT_PX = 120;
 /** Below a door's floor point, how far a spot still counts as its doorstep (a sloped floor). */
 export const DOORWAY_DROP_PX = 40;
@@ -2174,6 +2208,14 @@ export function buildPlatformCandidates(platforms, { worldW = 2500, seed = '', u
   };
   const candidates = [];
   const seen = new Set();
+  // #892: which floor run (and span of it) a spot is on, `ground` (a tree moved off a ledge stays on its ground).
+  const runIds = new Map();
+  const groundOf = (runSpans, x) => {
+    if (!runSpans) return null;
+    if (!runIds.has(runSpans)) runIds.set(runSpans, runIds.size);
+    const k = runSpans.findIndex(([lo, hi]) => x >= lo - 0.01 && x <= hi + 0.01);
+    return k < 0 ? null : `${runIds.get(runSpans)}:${k}`;
+  };
   for (let pIndex = 0; pIndex < pool.length; pIndex += 1) {
     const platform = pool[pIndex];
     const width = Math.abs(platform.x2 - platform.x1);
@@ -2206,6 +2248,7 @@ export function buildPlatformCandidates(platforms, { worldW = 2500, seed = '', u
         // STEADY_FLOOR_GROUPS: the line's rise over run and its floor run's width.
         slope: Math.abs(platform.y2 - platform.y1) / Math.max(1e-6, width),
         run: item ? runAt(spans.get(platform), x) : 0,
+        ground: item ? groundOf(spans.get(platform), x) : null,
         // On a run a plain jump does not get to (plainUnreachedFloorsFor): NEW_PLAYER_REACH_GROUPS move off it.
         ...(plainUnreached && inUnreachedRun(plainUnreached, platform, x) ? { plainOut: true } : {}),
       });
@@ -2284,7 +2327,7 @@ function scaledDistance(a, b, verticalScale = 1.75) {
 export function planStreetPlacements(
   platforms,
   requests,
-  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true } = {}
+  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true, crownLedges = true } = {}
 ) {
   const candidates = buildPlatformCandidates(platforms, { worldW, seed, unreached, plainUnreached });
   // Front decos (frontDecoCovers) keep nothing clear; they only rank the spots they hide.
@@ -2342,6 +2385,9 @@ export function planStreetPlacements(
   // NEW_PLAYER_REACH_GROUPS things moved into a new player's reach, where they now stand (their old spots are ghosts in `occupied`).
   const reachMoved = [];
   const intoReach = [];
+  // #892: planned trees moved off a ledge in their crown ({ key, index, from, ledge }), and any left there (no clear spot).
+  const crownMoved = [];
+  const crownLeft = [];
   // A moved quoin hangs over its floor: later groups may stand under it, so only the others are kept clear.
   const crowdsReachMoved = (candidate, clearance) => reachMoved.some((m) => !isQuoinGroup(m.key) && scaledDistance(candidate, m) < Math.max(1, clearance + m.clearance));
   // The spots the groups after a request (by its index) up to REACH_LOOKAHEAD_END take when nothing moves into reach.
@@ -2350,7 +2396,7 @@ export function planStreetPlacements(
     if (!lookahead) {
       const end = (requests || []).findIndex((r) => r?.key === REACH_LOOKAHEAD_END);
       const base = end > requestIndex
-        ? planStreetPlacements(platforms, requests.slice(0, end + 1), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat })
+        ? planStreetPlacements(platforms, requests.slice(0, end + 1), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false })
         : null;
       lookahead = { base, end };
     }
@@ -2638,6 +2684,68 @@ export function planStreetPlacements(
         else delete point.afloat;
       }
     }
+    // #892: a planned tree with a standable ledge in its crown (crownLedge) moves now, as a rock moves
+    // into reach above: to the nearest free spot whose crown is clear, on the same ground (its floor
+    // run) while one is left, kept as far from the other trees as the planner keeps them (a spot
+    // inside a tree's clearance only when none is left), off the spots the big scenery after it would
+    // take (laterSpots: beds, the vendor, a shrine, rocks keep their places), ranked as the loop ranks
+    // (tierOf), then the nearest. Its old spot stays taken (a ghost; its canopy
+    // still keeps the nodes out), so the groups after it are planned as before but where they would
+    // crowd the moved tree (REACH_MOVED_TIER). A tree pinned from a picture (`fixed`) never moves.
+    // `crownLedges: false` (laterSpots' lookahead, as it plans without the reach moves; tests) plans without it.
+    if (crownLedges && request.key === 'trees') {
+      let later = null;
+      const clear = new Map();
+      const crownClear = (c) => {
+        if (!clear.has(c.id)) clear.set(c.id, !crownLedge(platforms, c));
+        return clear.get(c.id);
+      };
+      for (const [index, point] of groups.trees.entries()) {
+        if (!point || point.fixed) continue;
+        const ledge = crownLedge(platforms, point);
+        if (!ledge) continue;
+        if (!later) later = laterSpots(requestIndex);
+        const ground = pool.find((c) => c.id === point.id)?.ground ?? null;
+        let best = null;
+        let bestRank = null;
+        for (const c of pool) {
+          if (used.has(c.id) || c.item === false || !steadyAt(c) || !crownClear(c)) continue;
+          let near = 2;
+          let treeNear = 2;
+          for (const o of [...occupied, ...reachMoved]) {
+            if (o === point || o.ghost) continue;
+            const r = scaledDistance(c, o) / Math.max(1, clearance + o.clearance);
+            near = Math.min(near, r);
+            if (o.key === 'trees') treeNear = Math.min(treeNear, r);
+          }
+          // First what the loop takes only when nothing else is left (a door, signpost or ladder foot
+          // covered, behind the front art, on branch art, steep, in a pen: tierOf's 4 and up) and less
+          // room than the tree had; then the other trees' clearance, the same ground, the big scenery's spots, crowding, nearness.
+          const cramped = footprint > 0 && (c.room || 0) < Math.min(footprint, point.room || footprint) ? 1 : 0;
+          // The big scenery planned after the trees (PLACEMENT_HEIGHTS: beds, the vendor, a shrine, rocks)
+          // keeps its spot where a spot as near is left; animals, apples and quoins move round the tree.
+          const crowdsLater = later.some((o) => PLACEMENT_HEIGHTS[o.key] && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
+          const rank = [Math.floor(tierOf(c, 2) / 4) + cramped, treeNear < 1 ? 1 : 0, ground != null && c.ground === ground ? 0 : 1, crowdsLater, tierOf(c, near), Math.abs(c.x - point.x) + Math.abs(c.y - point.y)];
+          if (bestRank && (rank[0] - bestRank[0] || rank[1] - bestRank[1] || rank[2] - bestRank[2] || rank[3] - bestRank[3] || rank[4] - bestRank[4] || rank[5] - bestRank[5]) >= 0) continue;
+          best = c;
+          bestRank = rank;
+        }
+        if (!best) {
+          crownLeft.push({ key: 'trees', index, ledge: ledge.id });
+          continue;
+        }
+        const ghost = { ...point, ghost: true };
+        occupied[occupied.indexOf(point)] = ghost;
+        ghosts.set(point, ghost);
+        reachMoved.push(point);
+        used.add(best.id);
+        crownMoved.push({ key: 'trees', index, from: { x: point.x, y: point.y }, ledge: ledge.id, ...(bestRank[2] ? { otherGround: true } : {}), ...(bestRank[1] ? { crowded: true } : {}), ...(bestRank[0] ? { last: true } : {}) });
+        Object.assign(point, { x: best.x, y: best.y, id: best.id, room: best.room || 0 });
+        if (best.afloat) point.afloat = true;
+        else delete point.afloat;
+        canopies.push(canopyOf(point));
+      }
+    }
     let plannedIndex = 0;
     for (const point of groups[request.key]) {
       if (!point || point.fixed) continue;
@@ -2661,7 +2769,7 @@ export function planStreetPlacements(
   }
 
   const seated = seatOnFloor(groups, requests, platforms);
-  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, seated };
+  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, seated };
 }
 
 /**

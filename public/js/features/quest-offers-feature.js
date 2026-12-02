@@ -121,7 +121,7 @@ import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=4ad34
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
 import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { ecologyForStreet } from '../street-ecology.js?v=80f4f96c';
+import { ecologyForStreet } from '../street-ecology.js?v=fcb2cbd3';
 
 const OFFER_CHECK_MS = 30_000;
 /** QuestElementUI.as setTryButton 247-258 and ConversationManager.as 584. */

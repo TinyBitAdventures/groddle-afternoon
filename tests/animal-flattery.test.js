@@ -18,7 +18,7 @@ import {
   wisdomPool,
 } from '../public/js/animal-flattery.js?v=3374cf3a';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { getVerbsFor, runVerb } from '../public/content.js?v=2d8ed4b0';
+import { getVerbsFor, runVerb } from '../public/content.js?v=a7b315a6';
 import { getGameDayKey } from '../public/js/game-day.js?v=72598839';
 
 const here = dirname(fileURLToPath(import.meta.url));
