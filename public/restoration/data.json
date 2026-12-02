@@ -2801,9 +2801,29 @@
   "deployed": "2026-12-01"
  },
  "git": {
-  "commits": 4779,
+  "commits": 4785,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Enter is OK on a new item's card, and no key reaches the street under it"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "The half-forgotten Glitch stands clear of front scenery and away from shrines, vendors and trees"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "Sideways on a phone, the report window's picture hint no longer draws over the extensions label"
+   },
+   {
+    "date": "2026-12-01",
+    "kind": "fix",
+    "text": "A sideways report picture previewed upright on a phone sits centred and fits the width"
+   },
    {
     "date": "2026-12-01",
     "kind": "fix",
@@ -2903,29 +2923,9 @@
     "date": "2026-12-01",
     "kind": "fix",
     "text": "Anything the pack can't hold now says \"11 Hooches went to your magic rock.\""
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "The Make panel's Max stops at what the tool has uses left for"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "The Feat badge on the start card and the Feat panel is sharp on 2x screens"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "The Home window knows your apartment is its own place, with a way home and pictures of your places"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "A finger drag pans the room in Decorate while a swatch is picked"
    }
   ]
  },
- "tests": 1746,
+ "tests": 1747,
  "generatedAt": "2026-12-01"
 }
