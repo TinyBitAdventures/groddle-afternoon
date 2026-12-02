@@ -9089,6 +9089,50 @@
    "why": "Glitch's Salmon came from each street's spawner (npc_salmon.js:224 apiDelete()s a pocketed one), and those spawner configs are lost, so 10 s is spawner.js's default spawn_interval taken as a guess, never marked until #902. A Salmon released from a pack is one-shot as Glitch's (salmon.js:71, npc_salmon.js:224) and never comes back. The Fireflies use the same 10 s default (respawnSource). Whether 10 s is right is Austin's call.",
    "ruling": "Austin 2026-12-02 (round 12-02, salmon lane): keep the 10 s swim-back",
    "rows": []
+  },
+  {
+   "id": "make-find-vendor",
+   "title": "Find beside an ingredient you are short of routes to the nearest vendor that sells it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "makeIngredientRowHtml (data-make-ingredient-find), makeFindIngredient, makeFindNote"
+    },
+    {
+     "file": "public/js/vendor-finder.js",
+     "symbol": "kindsSelling, VENDOR_FINDER_TEXT.findLabel, findTip, noneOf"
+    },
+    {
+     "file": "public/js/features/vendor-finder-feature.js",
+     "symbol": "vendorFinderSellers, vendorFinderFind (several keys)"
+    }
+   ],
+   "why": "Glitch's Make window offered Make for an ingredient you could make (MakingComponentUI.as 159-217), but nothing for one you could only buy. Ours: an ingredient you are short of that a vendor sells has a Find button beside its Make; it sets the route to the nearest street with any vendor whose store (catalog_stores.js) sells it (Potatoes: the Produce Vendor, the Gardening Tools Vendor or Uncle Friendly's Emporium), through the vendor finder, and its line (\"The nearest X is in <street>\") stays under the row. The Make window stays open.",
+   "ruling": "Austin 2026-12-02 (#894, idea I329): approved, a Find button beside an ingredient that a vendor sells",
+   "noCompare": "A button on a Make window row; there is no picture to show beside Glitch's.",
+   "rows": []
+  },
+  {
+   "id": "make-count-over-have",
+   "title": "The Make window's count goes past what you can make now, to plan a batch",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "renderMakePanel detail (countCap, goState, applyQty, syncGo)"
+    },
+    {
+     "file": "public/js/make-ingredients.js",
+     "symbol": "makeCountCap, clampMakeCount, makeCountFits, makeTooManyLine, ingredientNeed, MAKE_COUNT_FALLBACK"
+    }
+   ],
+   "why": "Glitch hid the count picker until you had every ingredient and capped it at what you could make (MakingDetailsUI.as setTitle 165-181). Ours: the count goes up to the recipe's batch limit (task_limit after the batch-size cards; 99 for a verb batch with none) whatever you carry; Make greys out while the count is more than you can make now and comes back when it fits, and each ingredient row names the amount that count needs, so you can plan what to fetch.",
+   "ruling": "Austin 2026-12-02 (#894, idea I330): approved, the count editable past what you have, Make disabled while too high",
+   "noCompare": "A count field on the Make window; there is no picture to show beside Glitch's.",
+   "rows": []
   }
  ]
 }

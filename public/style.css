@@ -6430,6 +6430,8 @@ body.buff-purple-pulse::after {
 .make-ing-make:hover { border-color: var(--border-strong); }
 .make-ing-make:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .make-ing-tool { flex: none; width: 26px; height: 26px; object-fit: contain; }
+/* #894 (I329, ours): Find beside an ingredient you are short of, and the vendor finder's line under the row. */
+.make-ing-near { flex: 1 0 100%; margin: 0; font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); color: var(--text); }
 .qty-row {
   display: flex;
   align-items: center;

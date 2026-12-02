@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MENU_ROWS, MODERN_MENU_ROWS, MODERN_MENU_SECTIONS, modernMenuRowFor } from '../public/js/ui/topbar.js?v=32395919';
+import { MENU_ROWS, MODERN_MENU_ROWS, MODERN_MENU_SECTIONS, modernMenuRowFor } from '../public/js/ui/topbar.js?v=ee98406a';
 import { SETTINGS_HINTS, SETTINGS_TABS, accountRows, settingsTabs } from '../public/js/ui/settings-window.js?v=0aee07d5';
 // Before playwright loads: its Linux build choice for WebKit (tools/qa/setup-webkit.sh).
 import '../tools/qa/playwright-env.mjs';

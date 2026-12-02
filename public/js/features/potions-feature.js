@@ -84,7 +84,7 @@ import { gainMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { quoinDailyLimitFor } from '../quoins.js?v=93f196b0';
 import { emblemCostFor } from '../shrines.js?v=8d161b0a';
 import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=77161ad7';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=de885e42';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=da8ea06f';
 import { isPoisoned } from '../tree-poison.js?v=340a14ce';
 import { furnitureSize } from '../home-decor.js?v=7f966b84';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=bb4a80c2';
@@ -147,10 +147,10 @@ import {
   usePotion,
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { patchesFeature } from './patches-feature.js?v=6a0397b9';
-import { homesFeature } from './homes-feature.js?v=09f64dad';
-import { streetTreeIndex } from './tree-death-feature.js?v=0fe0e19f';
-import { questRoomConverse } from './quest-instances-feature.js?v=9902cf85';
+import { patchesFeature } from './patches-feature.js?v=630cd830';
+import { homesFeature } from './homes-feature.js?v=6fba785f';
+import { streetTreeIndex } from './tree-death-feature.js?v=c1582d86';
+import { questRoomConverse } from './quest-instances-feature.js?v=3d887bf0';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=fd13c1ad';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=de68495a';

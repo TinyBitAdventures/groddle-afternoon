@@ -59,7 +59,9 @@ describe('#675 a machine recipe shows its fuel', () => {
     assert.match(detail, /const blockedLine = makeBlockedLine\(recipe, check\) \|\| \(fuelOne\?\.short \? MAKE_FUEL_TIP : ''\);/);
     assert.match(detail, /if \(fuelOne\) m = fuelOne\.max\(m\);/);
     assert.match(detail, /data-make-fuel/);
-    assert.match(detail, /data-make-go \$\{maxMake < 1 \? `disabled title="\$\{escapeHtml\(blockedLine\)\}"` : ''\}/);
+    // #894: Make is off while the count does not fit, with the blocked line when nothing can be made.
+    assert.match(detail, /data-make-go \$\{go0\.fits \? '' : `disabled title="\$\{escapeHtml\(go0\.why\)\}"`\}/);
+    assert.match(game, /why: maxMake < 1 \? blockedLine : fits \? '' : makeTooManyLine\(maxMake\)/);
     assert.match(read('public/style.css'), /\.make-detail-body \.make-fuel\.is-short \{[^}]*color: var\(--text-danger\)/);
     // Both machine kinds hand the Make panel their tank.
     assert.match(read('public/js/features/home-machines-feature.js'), /toolState: tankOf\(m\),\n\s+homeMachine: m\.id,/);

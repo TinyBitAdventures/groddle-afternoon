@@ -23,7 +23,7 @@ import {
   makingForLine,
   pickIngredientRecipe,
   pluralName,
-} from '../public/js/make-ingredients.js?v=48feaf89';
+} from '../public/js/make-ingredients.js?v=a9123960';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
@@ -94,7 +94,8 @@ describe('#833 the Make window (game.js)', () => {
     assert.match(row, /data-make-ingredient-make="\$\{escapeHtml\(sub\.key\)\}"/);
     assert.match(row, /data-make-ingredient-why/);
     assert.match(row, /class="make-ing-tool"/);
-    assert.match(game, /const inputsHtml = \(recipe\.inputs \|\| \[\]\)\.map\(\(i\) => makeIngredientRowHtml\(recipe, i, recipeOpts\)\)\.join\(''\);/);
+    // #894: the rows are drawn for the count chosen (and again when it changes).
+    assert.match(game, /const ingredientsHtml = \(\) => \(recipe\.inputs \|\| \[\]\)\.map\(\(i\) => makeIngredientRowHtml\(recipe, i, recipeOpts, makeQty\)\)\.join\(''\);/);
     assert.doesNotMatch(game, /<div class="q-req">\$\{makeRowIconHtml\(i\.classTsid\)\} <strong>\$\{i\.qty\} \$\{lab\}<\/strong> · you have \$\{have\}<\/div>/, 'the inert row is gone');
   });
 

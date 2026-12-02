@@ -9,11 +9,15 @@
  * Hooks (game.js passes them to the top bar and, #894, to the item card's vendor links,
  * js/vendor-links.js): query('vendorFinderRows', engine) -> rows with `where` (the street and how
  * far), query('vendorFinderFind', key, engine) -> the route's answer with the `line` it said.
- * QA canvas data: vendorFinder (`<key>@<street>`, `<key>@here`, `<key>:<error>`).
+ * #894 (I329, ours): the Make window's Find button asks query('vendorFinderSellers', classTsid,
+ * engine) for the kinds whose store sells an ingredient, and passes them all to vendorFinderFind
+ * (an array of keys): the route goes to the nearest street with any of them.
+ * QA canvas data: vendorFinder (`<key>@<street>`, `<key>@here`, `<key>:<error>`; several keys
+ * joined with `+`).
  */
 import { getStreetEcologyCatalog } from '../street-ecology.js?v=80f4f96c';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { VENDOR_FINDER_TEXT, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=c6ce46b5';
+import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=01facdce';
 
 export const VENDOR_FINDER_FEATURE_ID = 'vendor-finder';
 
@@ -47,31 +51,43 @@ export const vendorFinderFeature = {
     return rows.map((r) => ({ ...r, where: vendorRowWhere(r, streetLabel), tip: VENDOR_FINDER_TEXT.rowTip(r.label) }));
   },
 
+  /** #894: the kinds of vendor that sell this item (the Make window's Find), [] when none stands anywhere. */
+  vendorFinderSellers(classTsid) {
+    return kindsSelling(kinds(), classTsid);
+  },
+
+  /** `key`: one kind, or (#894, the Make window's Find) several: the nearest of any of them. */
   vendorFinderFind(key, engine) {
-    const kind = kinds().find((k) => k.key === key);
-    if (!kind || !engine) return null;
+    const wanted = (Array.isArray(key) ? key : [key]).map((k) => kinds().find((x) => x.key === k)).filter(Boolean);
+    if (!wanted.length || !engine) return null;
+    const tag = wanted.map((k) => k.key).join('+');
     const say = (line, ms = 4000) => {
       engine.toast?.(line, ms);
       return line;
     };
-    if (kind.streets.some((t) => sameStreet(t, engine.streetTsid))) {
-      say(VENDOR_FINDER_TEXT.hereLine(kind), 3200);
-      engine.setData?.('vendorFinder', `${key}@here`);
-      return { ok: true, here: true, line: VENDOR_FINDER_TEXT.hereLine(kind) };
+    const kindAt = (t) => wanted.find((k) => k.streets.some((s) => sameStreet(s, t)));
+    const here = kindAt(engine.streetTsid);
+    if (here) {
+      say(VENDOR_FINDER_TEXT.hereLine(here), 3200);
+      engine.setData?.('vendorFinder', `${tag}@here`);
+      return { ok: true, here: true, key: here.key, line: VENDOR_FINDER_TEXT.hereLine(here) };
     }
-    const res = engine.query?.('mapRoute', 'set', { to: kind.streets, source: 'player' }, engine);
+    const streets = [...new Set(wanted.flatMap((k) => k.streets))].sort();
+    const res = engine.query?.('mapRoute', 'set', { to: streets, source: 'player' }, engine);
     if (!res || res.ok === false) {
-      const line = say(res?.error || VENDOR_FINDER_TEXT.none(kind));
-      engine.setData?.('vendorFinder', `${key}:${res?.error || 'none'}`);
+      const line = say(res?.error || (wanted.length === 1 ? VENDOR_FINDER_TEXT.none(wanted[0]) : VENDOR_FINDER_TEXT.noneOf()));
+      engine.setData?.('vendorFinder', `${tag}:${res?.error || 'none'}`);
       return { ...(res || { ok: false }), line };
     }
     const to = res.route?.destination || '';
     const street = streetLabel(to);
+    // Of several kinds, the one standing on the street the route goes to.
+    const kind = kindAt(to) || wanted[0];
     const line = street ? VENDOR_FINDER_TEXT.found(kind, street) : VENDOR_FINDER_TEXT.set(kind);
     say(line);
     engine.pushActivity?.(line);
-    engine.setData?.('vendorFinder', `${key}@${to || 'pending'}`);
-    return { ...res, line };
+    engine.setData?.('vendorFinder', `${tag}@${to || 'pending'}`);
+    return { ...res, key: kind.key, line };
   },
 
   /** Tests: forget the kinds worked out from the catalog. */

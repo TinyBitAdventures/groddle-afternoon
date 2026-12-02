@@ -51,7 +51,7 @@
 
 import { isCostume } from './pot-luck.js?v=e704c060';
 import { GAME_EPOCH_MS } from './game-day.js?v=72598839';
-import { INCUBATION } from './animal-husbandry.js?v=f21d5637';
+import { INCUBATION } from './animal-husbandry.js?v=bb2a6037';
 import { isStandable } from './street-model.js?v=a9a05f9d';
 import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=80f4f96c';
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES } from './heli-kitties.js?v=e4af4096';

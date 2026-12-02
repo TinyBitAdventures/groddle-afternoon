@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { LANDSCAPE_PHONE_ZOOM_ENDS, PHONE_ZOOM_ENDS, createWorldZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText } from '../public/js/world-zoom.js?v=917f486e';
-import { zoomSlider } from '../public/js/ui/topbar.js?v=32395919';
+import { zoomSlider } from '../public/js/ui/topbar.js?v=ee98406a';
 
 function fakeDoc(win) {
   const make = (tag) => {

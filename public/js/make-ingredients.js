@@ -88,3 +88,40 @@ export function haveLine(have, need) {
   if (n >= need) return { text: `You have ${n}`, short: false };
   return { text: n === 0 ? "You don't have any!" : `You only have ${n}!`, short: true };
 }
+
+/**
+ * #894 (idea I330, Austin 2026-12-02; the remake's own): the Make window's count goes past what you
+ * can make now, so you can plan a batch: Make greys out while the count is too high and comes back
+ * when it fits, and each ingredient row names the amount for the chosen count. Glitch hid the count
+ * picker until you had every ingredient, and capped it at what you could make (MakingDetailsUI.as
+ * setTitle 165-181: qp.visible only when missing_count is 0, qp.max_value = make_total).
+ *
+ * The highest count: the recipe's batch limit (task_limit after the batch-size cards, the most one
+ * make can ever ask for; making.js recipeTaskLimit). A verb batch has none (Infinity: its pack and
+ * energy set it), so it goes to MAKE_COUNT_FALLBACK (making.js DEFAULT_TASK_LIMIT, 99), or to what
+ * you can make now when that is more.
+ */
+export const MAKE_COUNT_FALLBACK = 99;
+
+/** The count row's top: the batch limit, never below 1 or what you can make now. */
+export function makeCountCap(taskLimit, canMakeNow = 0) {
+  const now = Math.max(0, Math.floor(Number(canMakeNow)) || 0);
+  const limit = Number(taskLimit);
+  const top = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : Math.max(MAKE_COUNT_FALLBACK, now);
+  return Math.max(1, top, now);
+}
+
+/** A count typed or stepped to, kept within 1..cap. */
+export function clampMakeCount(n, cap) {
+  const want = Math.floor(Number(n)) || 1;
+  return Math.max(1, Math.min(Math.max(1, cap), want));
+}
+
+/** Whether Make takes this count now: you can make at least one, and no more than you can. */
+export const makeCountFits = (count, canMakeNow) => canMakeNow >= 1 && count <= canMakeNow;
+
+/** The Make button's tip while the count is more than you can make now. */
+export const makeTooManyLine = (canMakeNow) => (canMakeNow >= 1 ? `You can make up to ${canMakeNow} now.` : '');
+
+/** How many of an ingredient the chosen count needs (an input's qty for each one made). */
+export const ingredientNeed = (qtyEach, count) => Math.max(1, Math.floor(Number(qtyEach)) || 1) * Math.max(1, Math.floor(Number(count)) || 1);

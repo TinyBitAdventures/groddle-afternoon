@@ -24,7 +24,7 @@
 import { ITEM_CATALOG } from './inventory.js?v=3be7988a';
 import { registerDropTarget } from './drop-targets.js?v=d5325567';
 import { draggedStack } from './drag-stack.js?v=aa613446';
-import { showWorldDropTip } from './features/world-drop-feature.js?v=7e2f8d81';
+import { showWorldDropTip } from './features/world-drop-feature.js?v=a27a93bf';
 import { VISITOR_BUTLER_TEXT } from './neighbours-mp.js?v=ee076141';
 
 /** leave_package's drop_tip (bag_butler.js 1003). */

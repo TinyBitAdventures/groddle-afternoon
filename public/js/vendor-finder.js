@@ -34,6 +34,11 @@ export const VENDOR_FINDER_TEXT = Object.freeze({
   /** The shrine finder's words for "on this street" (game.js findNearestShrine). */
   hereLine: (kind) => `${kind.streets.length === 1 ? kind.label : `The nearest ${kind.label}`} is right here in your location!`,
   none: (kind) => `Can’t find a way to a ${kind.label} from here.`,
+  /** #894 (I329): no road to any of the vendors that sell an ingredient. */
+  noneOf: () => 'Can’t find a way to a vendor that sells this from here.',
+  /** #894 (I329): the Make window's Find button beside an ingredient you are short of. */
+  findLabel: 'Find',
+  findTip: (item) => `Set the nearest vendor that sells ${item} as your destination`,
 });
 
 const G = (t) => String(t || '').replace(/^L/, 'G');
@@ -58,6 +63,20 @@ export function vendorKinds(ecology, streetIndex, stores = STORE_CATALOG) {
   return stores
     .map((s) => ({ key: s.key, label: s.label, icon: storeIconUrl(s.key), streets: [...byKey.get(s.key)].sort() }))
     .filter((k) => k.streets.length);
+}
+
+/**
+ * #894 (idea I329, Austin 2026-12-02; the remake's own: Glitch's Make window had no Find): the
+ * kinds of vendor whose store sells `classTsid`, in catalog_stores.js order. Several can (Potatoes:
+ * the Produce Vendor, the Gardening Tools Vendor and Uncle Friendly's Emporium), and the Make
+ * window's Find button routes to the nearest of any of them.
+ * @returns {string[]} kind keys
+ */
+export function kindsSelling(kinds, classTsid, stores = STORE_CATALOG) {
+  const cls = String(classTsid || '');
+  if (!cls) return [];
+  const sells = new Set(stores.filter((s) => (s.offers || []).some((o) => o.classTsid === cls)).map((s) => s.key));
+  return (kinds || []).filter((k) => sells.has(k.key)).map((k) => k.key);
 }
 
 /**

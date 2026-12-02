@@ -75,7 +75,9 @@ describe('report 119: a recipe that can\'t be made says why', () => {
   it('the panel: a blocked recipe offers none, shows the line and disables Make', () => {
     assert.match(game, /if \(!check\.ok\) return 0;/);
     assert.match(game, /class="make-why" data-make-why/);
-    assert.match(game, /data-make-go \$\{maxMake < 1 \? `disabled title="\$\{escapeHtml\(blockedLine\)\}"` : ''\}/);
+    // #894: Make is off while the count does not fit, with the blocked line when nothing can be made.
+    assert.match(game, /data-make-go \$\{go0\.fits \? '' : `disabled title="\$\{escapeHtml\(go0\.why\)\}"`\}/);
+    assert.match(game, /why: maxMake < 1 \? blockedLine : fits \? '' : makeTooManyLine\(maxMake\)/);
     assert.match(game, /toast\(makeBlockedLine\(recipe, check\)\);/);
     assert.doesNotMatch(game, /Not enough resources/);
   });

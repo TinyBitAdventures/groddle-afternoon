@@ -52,10 +52,16 @@
     "ours: * #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: * #833 follow-up (ours, inventions project-ask-make): where a recipe": "project-ask-make",
     "ours: * #842 (Austin 2026-11-30, ours): a region map's short list of special places": "map-places",
+    "ours: * #894 (I329, ours): an ingredient you are short of that a vendor": "make-find-vendor",
+    "ours: * #894 (I329, ours): an ingredient's Find sets the route to the": "make-find-vendor",
+    "ours: * #894 (I329, ours): the line the vendor finder said for an": "make-find-vendor",
+    "ours: * #894 (I330, ours): `count` is the Make window's count; the row": "make-count-over-have",
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
     "ours: // #722 (ours): House and Tower beside it, run as /house and": "map-home-shortcuts",
     "ours: // #745 (Austin 2026-11-28, ours): the card's What's new lines stop here; a first": "whats-new-fast-boot-link",
+    "ours: // #894 (I329, ours): Find routes to the nearest vendor that sells": "make-find-vendor",
+    "ours: // #894 (I330, ours): the count goes past what you can make now, up": "make-count-over-have",
     "ours: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: // Only ours (important): Pixi's own inline size stays, under": "not-an-invention",
     "ours: // Ours (apartment-shortcut, Austin 2026-11-30): after": "apartment-shortcut",
@@ -816,6 +822,9 @@
   "public/js/features/tree-death-feature.js": {
     "stand-in: pours by itself: the drawn drops were its stand-in.": "not-an-invention"
   },
+  "public/js/features/vendor-finder-feature.js": {
+    "ours: * #894 (I329, ours): the Make window's Find button asks": "make-find-vendor"
+  },
   "public/js/features/vine-radio-feature.js": {
     "glitch-had-none: * Ours: Glitch had no radio a player could": "ours-vine-radio",
     "made-up: * made-up save, as the site sends it to a visitor let in):": "ours-house-radio",
@@ -1098,7 +1107,8 @@
   },
   "public/js/make-ingredients.js": {
     "invented: * #833 follow-up (ours, inventions project-ask-make): a recipe opened from a street": "project-ask-make",
-    "ours: * #833 follow-up (ours, inventions project-ask-make): a recipe opened": "project-ask-make"
+    "ours: * #833 follow-up (ours, inventions project-ask-make): a recipe opened": "project-ask-make",
+    "remake-own: * #894 (idea I330, Austin 2026-12-02; the remake's own): the Make window's count goes past what": "make-count-over-have"
   },
   "public/js/make-tools.js": {
     "ours: * groups are ours. They follow what the tools make, close to the": "make-window",
@@ -1881,6 +1891,7 @@
     "invented: default is the real calendar (js/calendar.js, inventions real-world-calendar).": "real-world-calendar"
   },
   "public/js/vendor-finder.js": {
+    "remake-own: * #894 (idea I329, Austin 2026-12-02; the remake's own: Glitch's Make window had no Find):": "make-find-vendor",
     "remake-own: * The remake's own: Glitch's currants opened nothing (glitch-client": "vendor-finder",
     "remake-own: The panel's words (the remake's own).": "vendor-finder"
   },
@@ -1981,6 +1992,7 @@
     "ours: #745 fast boot fallback (Austin 2026-11-28, ours; js/whats-new.js offerWhatsNewFallback): a": "whats-new-fast-boot-link",
     "ours: #782 the House Radio (ours; js/house-radio.js,": "ours-house-radio",
     "ours: #842 (Austin 2026-11-30, ours; js/map-places.js): a region's special places, a": "map-places",
+    "ours: #894 (I329, ours): Find beside an ingredient you are short of,": "make-find-vendor",
     "ours: G1245 Vine Radio (#661, ours; js/features/vine-radio-feature.js): Choose": "ours-vine-radio",
     "ours: G1246 (ours, Austin 2026-11-24): a sorted bag's badge, its": "ours-bag-sort-badge",
     "reimagined: .avatar-reimagined-tag": "ours-style-css",

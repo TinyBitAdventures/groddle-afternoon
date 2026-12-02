@@ -34,7 +34,7 @@ import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '
 import { layoutPack, unitPlaces, unitRankAt } from '../public/js/pack-slots.js?v=db784d43';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=ba94133e';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=ec4918b6';
-import { createAnimalState } from '../public/js/animals.js?v=90b5ca09';
+import { createAnimalState } from '../public/js/animals.js?v=fd656df4';
 
 const remaining = (tools, cls) => toolCopies(tools, cls).map((c) => c.remaining);
 

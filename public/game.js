@@ -5,9 +5,9 @@
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a422719c';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2d8ed4b0';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f7731a82';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6c705c26';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -562,8 +562,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=90b5ca09';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=90b5ca09';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=fd656df4';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=fd656df4';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -709,7 +709,8 @@ import {
   pluralizeItem,
 } from './js/making.js?v=d608a92f';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=35fc0ff0';
-import { backToLabel, backToMakingLabel, haveLine, ingredientAction, ingredientRecipes, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=48feaf89';
+import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeCountCap, makeCountFits, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a9123960';
+import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=01facdce';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=356eee5a';
@@ -998,7 +999,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=90b5ca09';
+} from './js/animals.js?v=fd656df4';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1146,7 +1147,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=80f4f96c';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=23b0a611';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=f08372b6';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=ff84c00b';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=1d3ffb41';
@@ -1179,7 +1180,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=32395919';
+import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=ee98406a';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1213,10 +1214,10 @@ import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b91a2591';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=9836ce3b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=cbd2f353';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=91cb46df';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -33822,11 +33823,24 @@ function itemMakeOffer(classTsid, { skip = [], check = (r) => canCraft(inv, r, c
   return { key: sub.key, recipe: sub.recipe, ...act };
 }
 
-/** #833 MakingComponentUI: one ingredient row: icon, its name (Get Info), what you carry, and its Make or the reason not. */
-function makeIngredientRowHtml(recipe, input, recipeOpts) {
+/**
+ * #894 (I329, ours): the line the vendor finder said for an ingredient's Find, shown under its row
+ * while that recipe is open and you are still short of it: { recipe, cls, line }.
+ */
+let makeFindNote = null;
+
+/**
+ * #833 MakingComponentUI: one ingredient row: icon, its name (Get Info), what you carry, and its Make or the reason not.
+ * #894 (I330, ours): `count` is the Make window's count; the row names the amount that many need.
+ * #894 (I329, ours): an ingredient you are short of that a vendor sells has a Find button beside its Make.
+ */
+function makeIngredientRowHtml(recipe, input, recipeOpts, count = 1) {
   const have = recipeInputHave(inv, input, recipeOpts(recipe).toolState);
-  const lab = recipeInputLabel(recipe, input);
-  const hv = haveLine(have, input.qty);
+  const need = ingredientNeed(input.qty, count);
+  const one = recipeInputLabel(recipe, { ...input, qty: need });
+  // MakingComponentUI.as 60-62: the plural name when the count is not 1 ("30 Potatoes").
+  const lab = need !== 1 && one === (ITEM_CATALOG[input.classTsid]?.label || input.classTsid) ? pluralName(ITEM_CATALOG[input.classTsid], input.classTsid) : one;
+  const hv = haveLine(have, need);
   const skip = [...makeStack.map((e) => e.key), makeSelected];
   const offer = itemMakeOffer(input.classTsid, { skip, check: (r) => canCraft(inv, r, recipeOpts(r)) });
   let side = '';
@@ -33846,13 +33860,40 @@ function makeIngredientRowHtml(recipe, input, recipeOpts) {
       side = `<span class="make-ing-side"><span class="make-ing-why" data-make-ingredient-why>${words}</span>${toolIcon}</span>`;
     }
   }
+  // #894 (I329, ours): Find routes to the nearest vendor that sells it (the vendor finder's).
+  const sellers = hv.short ? features.query('vendorFinderSellers', input.classTsid, engine) || [] : [];
+  if (sellers.length) {
+    const name = pluralName(ITEM_CATALOG[input.classTsid], input.classTsid);
+    const find = `<button type="button" class="make-ing-make make-ing-find" data-make-ingredient-find="${escapeHtml(input.classTsid)}" data-find-kinds="${escapeHtml(sellers.join(' '))}" title="${escapeHtml(VENDOR_FINDER_TEXT.findTip(name))}" aria-label="${escapeHtml(`${VENDOR_FINDER_TEXT.findLabel}: ${VENDOR_FINDER_TEXT.findTip(name)}`)}">${escapeHtml(VENDOR_FINDER_TEXT.findLabel)}</button>`;
+    side = side ? side.replace('<span class="make-ing-side">', `<span class="make-ing-side">${find}`) : `<span class="make-ing-side">${find}</span>`;
+  }
+  const note = hv.short && sellers.length && makeFindNote?.recipe === makeSelected && makeFindNote.cls === input.classTsid ? makeFindNote.line : '';
   // MakingComponentUI 64-82: the name is a button that opens Get Info, the making_info mark beside it.
   return `<div class="make-ingredient${hv.short ? ' is-short' : ''}" data-make-ingredient="${escapeHtml(input.classTsid)}">
     ${makeRowIconHtml(input.classTsid)}
-    <span class="make-ing-text"><button type="button" class="make-ing-name" data-item-info-open="${escapeHtml(input.classTsid)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"><strong>${escapeHtml(`${input.qty} ${lab}`)}</strong><img src="${ITEM_INFO_ART.making_info}" alt="" width="13" height="13"/></button>
-    <span class="make-ing-have">${escapeHtml(hv.text)}</span></span>
+    <span class="make-ing-text"><button type="button" class="make-ing-name" data-item-info-open="${escapeHtml(input.classTsid)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"><strong data-make-need="${need}">${escapeHtml(`${need} ${lab}`)}</strong><img src="${ITEM_INFO_ART.making_info}" alt="" width="13" height="13"/></button>
+    <span class="make-ing-have" data-make-have-count="${Math.max(0, Math.floor(have) || 0)}">${escapeHtml(hv.text)}</span></span>
     ${side}
+    ${note ? `<p class="make-ing-near" data-make-ingredient-near role="status">${escapeHtml(note)}</p>` : ''}
   </div>`;
+}
+
+/**
+ * #894 (I329, ours): an ingredient's Find sets the route to the nearest vendor that sells it, of any
+ * kind that does (the vendor finder's, features/vendor-finder-feature.js), and its line stays under
+ * the row. The Make window stays open.
+ */
+function makeFindIngredient(recipeKey, btn) {
+  const cls = btn?.dataset?.makeIngredientFind || '';
+  const kinds = String(btn?.dataset?.findKinds || '').split(' ').filter(Boolean);
+  if (!cls || !kinds.length) return;
+  const res = features.query('vendorFinderFind', kinds, engine);
+  const line = res?.line || '';
+  makeFindNote = line ? { recipe: recipeKey, cls, line } : null;
+  const row = btn.closest('[data-make-ingredient]');
+  document.querySelector('#make-panel [data-make-ingredient-near]')?.remove();
+  if (line && row) row.insertAdjacentHTML('beforeend', `<p class="make-ing-near" data-make-ingredient-near role="status">${escapeHtml(line)}</p>`);
+  if (app?.canvas) app.canvas.dataset.makeFind = `${cls}:${res?.key || ''}:${res?.ok === false ? 'no' : 'ok'}`;
 }
 
 /** The pill over the panel (#make-tools-back) and Backspace: a recipe or its result back to the list, where it was; else the tools. */
@@ -34147,9 +34188,18 @@ function renderMakePanel() {
         if (m > 0) m = Math.min(m, toolRunsLeft(inv, recipe, craftOpts(recipe), m));
         return Math.max(0, m);
       })();
-      makeQty = Math.max(1, Math.min(makeQty, Math.max(1, maxMake || 1)));
+      // #894 (I330, ours): the count goes past what you can make now, up to the batch limit, so you can plan.
+      const countCap = makeCountCap(recipeTaskLimit(recipe, pc.imaginationUpgrades), maxMake);
+      makeQty = clampMakeCount(makeQty, countCap);
+      if (makeFindNote && makeFindNote.recipe !== key) makeFindNote = null;
       // #833: each ingredient as Glitch's MakingComponentUI drew it (Get Info, Make or why not).
-      const inputsHtml = (recipe.inputs || []).map((i) => makeIngredientRowHtml(recipe, i, recipeOpts)).join('');
+      const ingredientsHtml = () => (recipe.inputs || []).map((i) => makeIngredientRowHtml(recipe, i, recipeOpts, makeQty)).join('');
+      const inputsHtml = ingredientsHtml();
+      const goState = () => {
+        const fits = makeCountFits(makeQty, maxMake);
+        return { fits, why: maxMake < 1 ? blockedLine : fits ? '' : makeTooManyLine(maxMake) };
+      };
+      const go0 = goState();
       // MakingDialog.as onRecipeClick: "Making Buns for Sammiches" under the title.
       const forLine = makeStack.length ? makingForLine(recipeOutputPlural(key), recipeOutputPlural(makeStack[makeStack.length - 1].key)) : makeReturn ? makingForLine(recipeOutputPlural(key), makeReturn.label) : '';
       // #365: how many of the product you already carry, as the ingredient lines say it.
@@ -34174,18 +34224,41 @@ function renderMakePanel() {
           <div class="make-ingredients" data-make-ingredients>${inputsHtml}</div>
           <div class="qty-row">
             <button type="button" data-mq="-">−</button>
-            <input type="number" min="1" max="${Math.max(1, maxMake)}" value="${makeQty}" data-mq-val />
+            <input type="number" min="1" max="${countCap}" value="${makeQty}" data-mq-val />
             <button type="button" data-mq="+">+</button>
             <button type="button" class="btn-max" data-mq="max">Max</button>
-            <button type="button" class="btn-glitch-primary" data-make-go ${maxMake < 1 ? `disabled title="${escapeHtml(blockedLine)}"` : ''}>${recipe.tool === 'fruit_changing_machine' ? 'Transmogrify' : 'Make'}</button>
+            <button type="button" class="btn-glitch-primary" data-make-go ${go0.fits ? '' : `disabled title="${escapeHtml(go0.why)}"`}>${recipe.tool === 'fruit_changing_machine' ? 'Transmogrify' : 'Make'}</button>
           </div>
         </div>`;
       // restructure to match grid CSS (back spans full)
       detail.style.display = 'block';
+      // #894: the ingredient rows follow the count (amounts, short rows, Find).
+      const bindIngredients = () => {
+        for (const btn of detail.querySelectorAll('[data-make-ingredient-make]')) btn.addEventListener('click', (e) => makeIngredient(e.currentTarget.dataset.makeIngredientMake, e));
+        for (const btn of detail.querySelectorAll('[data-make-ingredient-skill]')) btn.addEventListener('click', (e) => engine.openSkillTree(e.currentTarget.dataset.makeIngredientSkill));
+        for (const btn of detail.querySelectorAll('[data-make-ingredient-find]')) btn.addEventListener('click', (e) => makeFindIngredient(key, e.currentTarget));
+      };
+      const syncGo = () => {
+        const go = detail.querySelector('[data-make-go]');
+        const st = goState();
+        if (go) {
+          go.disabled = !st.fits;
+          if (st.why) go.title = st.why;
+          else go.removeAttribute('title');
+        }
+        if (app?.canvas) app.canvas.dataset.makeCount = `${makeQty}/${maxMake}/${countCap}`;
+      };
       const applyQty = (n) => {
-        makeQty = Math.max(1, Math.min(maxMake || 1, n));
+        const before = makeQty;
+        makeQty = clampMakeCount(n, countCap);
         const inp = detail.querySelector('[data-mq-val]');
         if (inp) inp.value = String(makeQty);
+        const rows = detail.querySelector('[data-make-ingredients]');
+        if (rows && makeQty !== before) {
+          rows.innerHTML = ingredientsHtml();
+          bindIngredients();
+        }
+        syncGo();
         // The fuel line follows the count, as getFuelCost did (MakingDetailsUI.as 317-334).
         const fuelLine = detail.querySelector('[data-make-fuel]');
         const f = fuelAt(makeQty);
@@ -34198,15 +34271,17 @@ function renderMakePanel() {
       // inc_making.js 1708 skills_linkify: the skill opens in the Skills panel, focused on it.
       detail.querySelector('[data-make-skill]')?.addEventListener('click', (e) => engine.openSkillTree(e.currentTarget.dataset.makeSkill));
       // #833: an ingredient's Make opens its recipe; its skill opens in the Skills panel.
-      for (const btn of detail.querySelectorAll('[data-make-ingredient-make]')) btn.addEventListener('click', (e) => makeIngredient(e.currentTarget.dataset.makeIngredientMake, e));
-      for (const btn of detail.querySelectorAll('[data-make-ingredient-skill]')) btn.addEventListener('click', (e) => engine.openSkillTree(e.currentTarget.dataset.makeIngredientSkill));
+      bindIngredients();
+      syncGo();
       detail.querySelector('[data-mq="-"]')?.addEventListener('click', () => applyQty(makeQty - 1));
       detail.querySelector('[data-mq="+"]')?.addEventListener('click', () => applyQty(makeQty + 1));
+      // Max: the most you can make now (1 when none).
       detail.querySelector('[data-mq="max"]')?.addEventListener('click', () => applyQty(maxMake || 1));
       detail.querySelector('[data-mq-val]')?.addEventListener('change', (e) => {
         applyQty(Number(e.target.value) || 1);
       });
       detail.querySelector('[data-make-go]')?.addEventListener('click', () => {
+        if (!makeCountFits(makeQty, maxMake)) return;
         runMakeCraft(key, makeQty);
       });
       return;
@@ -34393,6 +34468,7 @@ function closeMakePanel() {
   }
   testTubePanel.close();
   makeStation = null;
+  makeFindNote = null;
   clearMakeFeedback();
   setMakeCraftingUi(false);
   if (panel) panel.hidden = true;
