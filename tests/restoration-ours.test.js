@@ -53,12 +53,14 @@ describe('Our additions data (made.json ours, from tools/made-art/compare.json)'
     const dates = made.ours.map((p) => p.decided);
     assert.deepEqual(dates, [...dates].sort().reverse());
     for (const p of made.ours) {
-      assert.ok(p.original?.src && p.image?.src, p.id);
-      assert.equal(p.original.kind, 'original');
+      // A new way to play (kind "feature", lane promo1202) shows a few words on how Glitch did it in place of a Tiny Speck picture.
+      if (p.kind === 'feature') assert.ok(p.inGlitch?.label && p.inGlitch?.text && p.image?.src && !p.original, p.id);
+      else assert.ok(p.original?.src && p.image?.src, p.id);
+      if (p.kind !== 'feature') assert.equal(p.original.kind, 'original');
       assert.match(p.when, /^Kept \d{1,2} [A-Z][a-z]+ 20\d\d$/);
       assert.match(p.anchor, /^ours-[a-z0-9-]+$/);
       assert.equal(p.facts.at(-1).label, 'Licence');
-      for (const v of [p.original, p.image, ...(p.parts || []).flatMap((x) => [x.original, x.image])]) {
+      for (const v of [p.original, p.image, ...(p.parts || []).flatMap((x) => [x.original, x.image])].filter(Boolean)) {
         assert.match(v.src, /^\/assets\/[A-Za-z0-9_@./-]+\.(?:webp|svg)$/, v.src);
         assert.ok(v.w > 0 && v.h > 0 && v.label && v.alt, v.src);
       }
@@ -111,7 +113,7 @@ describe('Our additions data (made.json ours, from tools/made-art/compare.json)'
     const sources = Object.entries(compare.files).flatMap(([file, row]) => [file, ...(row.from || []).map((f) => f.file || f.shot || '')]);
     for (const s of sources) assert.doesNotMatch(s, /snap|shot|footage|video|frames?\//i, s);
     for (const p of made.ours) {
-      for (const v of [p.original, p.image, ...(p.parts || []).flatMap((x) => [x.original, x.image])]) {
+      for (const v of [p.original, p.image, ...(p.parts || []).flatMap((x) => [x.original, x.image])].filter(Boolean)) {
         assert.match(v.src, /^\/assets\/(?:made-art\/compare|classic|imagination)\//, v.src);
       }
     }

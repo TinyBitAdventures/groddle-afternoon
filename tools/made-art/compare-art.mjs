@@ -16,7 +16,10 @@
  *             greyscale file beside our first colourway, from the bare figures of
  *             tools/avatar-compositor/showcase.mjs --figures --max 1 (Chrome), and two side by side for the card.
  *
- *   node tools/made-art/compare-art.mjs [--only stats,wardrobe] [--wardrobe <showcase out dir>]
+ *   places    the places picker (Austin 2026-12-02): the game's Home window with a house and an apartment,
+ *             drawn by the game in Chrome at device scale 2 and cut to the window (needs the browser lock).
+ *
+ *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places] [--wardrobe <showcase out dir>] [--port <n>]
  *
  * --only recomposes those groups and keeps every other record. Only Tiny Speck's CC0 art and our
  * own: never a player's snap, footage or video frame.
@@ -173,18 +176,72 @@ function wardrobe(files, dir) {
   }
 }
 
-function main(argv) {
+/**
+ * The places picker (Austin 2026-12-02, lane promo1202): the game's own Home window as a player with a
+ * house and an apartment sees it out in the world (X then H), drawn by the game in Chrome at twice the
+ * pixels and cut to the window, nothing behind it. The QA route seeds a Meadow home and 240 Gregarious
+ * Towers on a Quarter street (the same route tests/home-places-picker-1202.test.js walks).
+ */
+export const PLACES_ROUTE = '/play/?autostart=1&questoffer=off&hstip=0&awardautoclose=1&resetgame=1&streetdemo=GQRMM1100BLOCK1&homedemo=owned&homeapt=1';
+
+async function places(files, port) {
+  await import('../qa/playwright-env.mjs');
+  const { openBrowser } = await import('../qa/browser.mjs');
+  const { startServer } = await import('../qa/serve.mjs');
+  const server = await startServer({ root: abs('public'), port: Number(port) || 0 });
+  const chrome = await openBrowser({ label: 'compare-art-places', waitMs: 20 * 60_000 });
+  const tmp = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'compare-'));
+  try {
+    const ctx = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
+    const page = await ctx.newPage();
+    await page.goto(`http://127.0.0.1:${server.port}${PLACES_ROUTE}`);
+    await page.waitForFunction(() => !document.body.classList.contains('is-booting') && document.getElementById('overlay')?.classList.contains('hidden'), null, { timeout: 90_000 });
+    await page.waitForFunction(() => window.groddleQA?.snapshot?.()?.street?.tsid, null, { timeout: 30_000 });
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (b.textContent.trim() === 'Got it' && b.offsetParent) b.click(); });
+    await page.evaluate(() => document.activeElement?.blur?.());
+    for (let i = 0; i < 10; i++) {
+      await page.keyboard.press('x');
+      if (await page.waitForFunction(() => document.querySelector('[data-hub-tile="home"]')?.offsetParent, null, { timeout: 1000 }).then(() => true, () => false)) break;
+    }
+    await page.keyboard.press('h');
+    await page.waitForFunction(() => document.querySelectorAll('#home-body [data-home-place]').length === 2, null, { timeout: 15_000 });
+    await page.waitForTimeout(800);
+    // Only the window: the street, the bars and the window's own shadow and focus ring left out.
+    await page.addStyleTag({ content: 'html, body { background: transparent !important; } body * { visibility: hidden !important; } #home-panel .home-card, #home-panel .home-card * { visibility: visible !important; } #home-panel .home-card { box-shadow: none !important; }' });
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await page.waitForTimeout(300);
+    const png = join(tmp, 'places.png');
+    await page.locator('#home-panel .home-card').screenshot({ path: png, omitBackground: true, animations: 'disabled' });
+    await ctx.close();
+    const out = join(tmp, 'places.webp');
+    run('cwebp', ['-quiet', '-q', '90', '-alpha_q', '100', png, '-o', out]);
+    record(files, 'places-picker-ours.webp', readFileSync(out), 'The Home window out in the world with a house and an apartment (Your places: Your Meadow home, 240 Gregarious Towers), as X then H opens it',
+      `the game's own window in Chrome at 1280x800, device scale 2, cut to .home-card with nothing behind it (${PLACES_ROUTE}), cwebp -q 90`);
+  } finally {
+    await chrome.close();
+    await server.stop();
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+/** Which recorded files a group writes. */
+const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/ });
+
+async function main(argv) {
   const opt = (name) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : null);
-  const only = opt('only')?.split(',') || ['stats', 'wardrobe'];
+  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places'];
   const compare = JSON.parse(readFileSync(COMPARE, 'utf8'));
   mkdirSync(abs(DIR), { recursive: true });
-  const keep = Object.fromEntries(Object.entries(compare.files || {}).filter(([file]) => !only.some((g) => (g === 'stats' ? /\/(?:stat|card)-/ : /\/wardrobe-/).test(file))));
+  const keep = Object.fromEntries(Object.entries(compare.files || {}).filter(([file]) => !only.some((g) => GROUP_FILES[g]?.test(file))));
   const files = { ...keep };
   if (only.includes('stats')) stats(files);
   if (only.includes('wardrobe')) wardrobe(files, opt('wardrobe'));
+  if (only.includes('places')) await places(files, opt('port'));
   compare.files = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(COMPARE, `${JSON.stringify(compare, null, 1)}\n`);
   console.log(`wrote ${Object.keys(files).length - Object.keys(keep).length} picture(s) to ${DIR}, recorded in tools/made-art/compare.json`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));
+if (import.meta.url === `file://${process.argv[1]}`) await main(process.argv.slice(2));

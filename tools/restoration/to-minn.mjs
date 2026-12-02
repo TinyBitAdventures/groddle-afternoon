@@ -40,7 +40,7 @@ export const madeBand = () => band('made', true, 'Made for Groddle', [
  * tools/made-art/to-minn.mjs adds it after the Made for Groddle band on a page made before it.
  */
 export const oursBand = () => band('ours', false, 'Our additions', [
-  p('section-lead', 'A few things in Groddle Afternoon are our own additions rather than Tiny Speck’s. Where Tiny Speck drew something for the same job, the original is shown beside ours, so it is clear what is theirs and what is new. Click either picture to flip between the two.'),
+  p('section-lead', 'A few things in Groddle Afternoon are our own additions rather than Tiny Speck’s. Where Tiny Speck drew something for the same job, the original is shown beside ours, so it is clear what is theirs and what is new. Where Groddle plays differently, a few words say how Glitch did it. Click a picture to see it larger or flip between the two.'),
   data('ours'),
 ]);
 

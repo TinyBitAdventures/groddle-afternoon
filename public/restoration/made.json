@@ -1125,6 +1125,41 @@
   ],
   "ours": [
     {
+      "id": "house-and-apartment",
+      "invention": "home-places-picker",
+      "anchor": "ours-a-house-and-an-apartment",
+      "name": "A house and an apartment",
+      "decided": "2026-12-02",
+      "when": "Kept 2 December 2026",
+      "caption": "Keep your house and an apartment at the same time. Glitch let you own one home; Groddle lets you keep both. Press X, then H, from any street, and Your places shows a card for each: pick one and you go there.",
+      "display": {
+        "w": 446,
+        "h": 300
+      },
+      "image": {
+        "src": "/assets/made-art/compare/places-picker-ours.webp",
+        "w": 1040,
+        "h": 700,
+        "label": "Your places, after X then H",
+        "alt": "The Home window titled Your places. Where to? Your home and your apartment are one thought away. Two cards: 1, Your Meadow home, Groddle Cottage, with a stone cottage; 2, 240 Gregarious Towers, with the apartment tower. Each says Teleport."
+      },
+      "kind": "feature",
+      "inGlitch": {
+        "label": "In Glitch",
+        "text": "One home at a time. A house or an apartment for sale told you: “You already own a location, which you'll need to sell before you can buy a new one.” By the last version, with the 2012 home streets, apartments could no longer be bought at all."
+      },
+      "facts": [
+        {
+          "label": "In the game",
+          "text": "The house and its home street are free, as in 2012; an apartment costs 1,500 currants and sells back at 80%. With only a house, X then H still takes you straight home."
+        },
+        {
+          "label": "Licence",
+          "text": "The window is the game's own, drawn by its code under the project's MIT licence; the house and tower pictures in it are Tiny Speck's, under CC0 1.0."
+        }
+      ]
+    },
+    {
       "id": "stat-icons",
       "invention": "stat-icons",
       "anchor": "ours-stat-icons",

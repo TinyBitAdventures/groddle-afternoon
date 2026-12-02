@@ -350,7 +350,8 @@ export function registerProblems(register, root = ROOT) {
  * addition, then standardize it"). Every kept visual entry either names where its Tiny Speck original
  * is shown beside ours (`compare`: an entry id of tools/made-art/compare.json, or "made" for the Made
  * for Groddle band) or says in `noCompare` why it has none; and every compare.json entry names a
- * visual entry of the register that points back at it.
+ * visual entry of the register that points back at it (a feature entry, kind "feature", any entry that
+ * points back: lane promo1202, the places picker).
  */
 export function compareProblems(register, compare = { entries: [] }) {
   const out = [];
@@ -368,7 +369,8 @@ export function compareProblems(register, compare = { entries: [] }) {
   for (const c of compare.entries || []) {
     const e = byId.get(c.invention);
     if (!e) out.push(`compare ${c.id}: names no register entry (${c.invention})`);
-    else if (e.kind !== 'visual') out.push(`compare ${c.id}: ${e.id} is not a visual invention`);
+    // A new way to play (kind "feature": ours beside a few words on how Glitch did it) may show any kept invention.
+    else if (e.kind !== 'visual' && c.kind !== 'feature') out.push(`compare ${c.id}: ${e.id} is not a visual invention`);
     else if (e.compare !== c.id) out.push(`compare ${c.id}: ${e.id} should say compare: "${c.id}"`);
   }
   return out;

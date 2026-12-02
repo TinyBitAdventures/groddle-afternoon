@@ -8,7 +8,8 @@
  * (made.json `parts`: More region maps) steps through each region's two pictures in turn. Without
  * JavaScript the band stays as drawn: nothing here is in its markup. The Our additions section
  * (made.json `ours`, Austin 2026-11-25) is drawn with the same cards, each addition of ours beside
- * the Tiny Speck original, and opens here too, its kicker from its list. Styles: restoration.css
+ * the Tiny Speck original, and opens here too, its kicker from its list; a new way to play (made.json
+ * `ours` kind "feature") has one picture beside its In Glitch words, so it opens alone, nothing to flip. Styles: restoration.css
  * (.made-modal, .mm-*). Austin 2026-11-13: "a modal popup with left/right arrows to do a true compare".
  */
 
@@ -114,8 +115,11 @@ export function setupMadeCompare(madeUrl) {
     show();
   };
 
+  /** A card's pictures: its figures with an image (a new way to play's In Glitch words are not one). */
+  const figsOf = (piece) => [...piece.querySelectorAll('.made-pair > .made-fig')].filter((fig) => $('.made-frame img', fig));
+
   async function open(piece, view, frac, from) {
-    const figs = [...piece.querySelectorAll('.made-pair > .made-fig')];
+    const figs = figsOf(piece);
     const parts = (await partsFor)[piece.id];
     pairs = parts ? parts.map((p) => [partView(p.original, false), partView(p.image, true)]) : [figs.map(figView)];
     steps = compareSteps(pairs);
@@ -134,7 +138,7 @@ export function setupMadeCompare(madeUrl) {
   }
 
   for (const piece of pieces) {
-    const figs = [...piece.querySelectorAll('.made-pair > .made-fig')];
+    const figs = figsOf(piece);
     const name = $('.made-words h3', piece)?.textContent || '';
     figs.forEach((fig, view) => {
       const frame = $('.made-frame', fig);

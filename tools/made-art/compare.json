@@ -1,6 +1,6 @@
 {
  "format": "groddle-compare/1",
- "about": "The Our additions section of /restoration/ (Austin 2026-11-25, #699, G1308): each addition of ours that has a Tiny Speck original, the original beside ours. Every word players read is here; tools/made-art/build-data.mjs writes them into public/restoration/made.json `ours` with each picture's size read from its file, and the site's groddle/restoration-ours block draws them. `invention` names the entry in tools/inventions/inventions.json; every kept visual invention there names a compare entry here, \"made\" (the Made for Groddle band shows it) or says in `noCompare` why it has none (tests/inventions-register.test.js). Pictures under public/assets/made-art/compare/ are composed by tools/made-art/compare-art.mjs and recorded in `files` with their sha256; anything else is a shipped file of the game. `parts` steps the compare popup through pairs; `partsFrom` builds them from the game's data. Only Tiny Speck's CC0 art and our own: never a player's snap, footage or video frame.",
+ "about": "The Our additions section of /restoration/ (Austin 2026-11-25, #699, G1308): each addition of ours that has a Tiny Speck original, the original beside ours; a new way to play (`kind` \"feature\", lane promo1202, 2026-12-02) shows ours beside `inGlitch`, a few words on how Glitch did it, in place of an original picture. Every word players read is here; tools/made-art/build-data.mjs writes them into public/restoration/made.json `ours` with each picture's size read from its file, and the site's groddle/restoration-ours block draws them. `invention` names the entry in tools/inventions/inventions.json; every kept visual invention there names a compare entry here, \"made\" (the Made for Groddle band shows it) or says in `noCompare` why it has none (tests/inventions-register.test.js). Pictures under public/assets/made-art/compare/ are composed by tools/made-art/compare-art.mjs and recorded in `files` with their sha256; anything else is a shipped file of the game. `parts` steps the compare popup through pairs; `partsFrom` builds them from the game's data. Only Tiny Speck's CC0 art and our own: never a player's snap, footage or video frame.",
  "entries": [
   {
    "id": "stat-icons",
@@ -179,6 +179,33 @@
      "alt": "A Glitch wearing the {name} in our {colours}."
     }
    }
+  },
+  {
+   "id": "house-and-apartment",
+   "invention": "home-places-picker",
+   "kind": "feature",
+   "name": "A house and an apartment",
+   "decided": "2026-12-02",
+   "caption": "Keep your house and an apartment at the same time. Glitch let you own one home; Groddle lets you keep both. Press X, then H, from any street, and Your places shows a card for each: pick one and you go there.",
+   "display": {
+    "h": 300
+   },
+   "inGlitch": {
+    "label": "In Glitch",
+    "text": "One home at a time. A house or an apartment for sale told you: “You already own a location, which you'll need to sell before you can buy a new one.” By the last version, with the 2012 home streets, apartments could no longer be bought at all."
+   },
+   "image": {
+    "file": "public/assets/made-art/compare/places-picker-ours.webp",
+    "label": "Your places, after X then H",
+    "alt": "The Home window titled Your places. Where to? Your home and your apartment are one thought away. Two cards: 1, Your Meadow home, Groddle Cottage, with a stone cottage; 2, 240 Gregarious Towers, with the apartment tower. Each says Teleport."
+   },
+   "facts": [
+    {
+     "label": "In the game",
+     "text": "The house and its home street are free, as in 2012; an apartment costs 1,500 currants and sells back at 80%. With only a house, X then H still takes you straight home."
+    }
+   ],
+   "licence": "game-window"
   }
  ],
  "files": {
@@ -194,6 +221,13 @@
      "sha256": "bc876f9cb87b3fc3a69542f210ff6ece86453ddd85a5bb45252abcd27fd3a2a9"
     }
    ]
+  },
+  "public/assets/made-art/compare/places-picker-ours.webp": {
+   "what": "The Home window out in the world with a house and an apartment (Your places: Your Meadow home, 240 Gregarious Towers), as X then H opens it",
+   "w": 1040,
+   "h": 700,
+   "sha256": "920aae249acd26cbb096432cd232b1cfe75e43bb90c7958279c7be95d69cd872",
+   "made": "the game's own window in Chrome at 1280x800, device scale 2, cut to .home-card with nothing behind it (/play/?autostart=1&questoffer=off&hstip=0&awardautoclose=1&resetgame=1&streetdemo=GQRMM1100BLOCK1&homedemo=owned&homeapt=1), cwebp -q 90"
   },
   "public/assets/made-art/compare/stat-currants-ours.svg": {
    "what": "Our currants icon (js/stat-icons.js statIconSvg at 64 px)",

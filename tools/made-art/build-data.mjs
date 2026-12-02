@@ -25,7 +25,8 @@
  * 2026-11-25, #699, G1308): each addition of ours that has a Tiny Speck original, the original
  * beside ours, from tools/made-art/compare.json (buildOurs). Its composed pictures
  * (public/assets/made-art/compare/, tools/made-art/compare-art.mjs) are checked against their
- * sha256 there; sizes are read from the files, SVG included.
+ * sha256 there; sizes are read from the files, SVG included. A new way to play (kind "feature") shows
+ * the game's picture beside a few words on how Glitch did it (inGlitch), with no Tiny Speck picture.
  *
  *   node tools/made-art/build-data.mjs           write made.json
  *   node tools/made-art/build-data.mjs --check   exit 1 when made.json is stale or breaks the page's rules
@@ -274,7 +275,7 @@ export function build(provenance, curated, read = (file) => readFileSync(join(GA
 /** What each licence of an addition of ours means for players. */
 const OURS_LICENCES = {
   'code-MIT': 'Ours, drawn by the game\'s own code under the project\'s MIT licence. The Tiny Speck pictures beside them are CC0 1.0.',
-  'cc0-colours': 'The drawing is Tiny Speck\'s, under CC0 1.0; only the colours are ours, set in the game\'s own data.',
+  'cc0-colours': 'The drawing is Tiny Speck\'s, under CC0 1.0; only the colours are ours, set in the game\'s own data.',  'game-window': 'The window is the game\'s own, drawn by its code under the project\'s MIT licence; the house and tower pictures in it are Tiny Speck\'s, under CC0 1.0.',
 };
 
 /**
@@ -325,7 +326,12 @@ export function buildOurs(compare, read = (file) => readFileSync(join(GAME_DIR, 
     ids.add(c.id);
     const licence = OURS_LICENCES[c.licence];
     if (!licence) throw new Error(`${c.id}: no words for the licence ${c.licence}`);
-    if (!c.original || !c.image) throw new Error(`${c.id}: an addition needs the original and ours`);
+    // A new way to play (kind "feature", lane promo1202): a few words on how Glitch did it (inGlitch) stand where a Tiny Speck picture would.
+    const feature = c.kind === 'feature';
+    if (c.kind !== undefined && !feature) throw new Error(`${c.id}: unknown kind ${c.kind}`);
+    if (feature ? !(c.inGlitch?.label && c.inGlitch?.text) || c.original || c.parts || c.partsFrom || !c.image : !c.original || !c.image) {
+      throw new Error(feature ? `${c.id}: a feature needs its image and inGlitch (label and text), and neither a Tiny Speck picture nor parts` : `${c.id}: an addition needs the original and ours`);
+    }
     const parts = c.parts || (c.partsFrom ? partsFromData(c, data) : null);
     const fill = (text) => text.replace(/\{(\w+)\}/g, (all, key) => {
       const value = { count: parts?.length }[key];
@@ -333,7 +339,7 @@ export function buildOurs(compare, read = (file) => readFileSync(join(GAME_DIR, 
       return String(value);
     });
     const image = view(c.id, c.image);
-    const original = { ...view(c.id, c.original), kind: 'original' };
+    const original = feature ? null : { ...view(c.id, c.original), kind: 'original' };
     const h = c.display.h;
     return {
       order,
@@ -347,7 +353,7 @@ export function buildOurs(compare, read = (file) => readFileSync(join(GAME_DIR, 
         caption: fill(c.caption),
         display: { w: Math.round((h * image.w) / image.h), h },
         image,
-        original,
+        ...(feature ? { kind: 'feature', inGlitch: { label: c.inGlitch.label, text: fill(c.inGlitch.text) } } : { original }),
         facts: [...(c.facts || []).map((f) => ({ label: f.label, text: fill(f.text) })), { label: 'Licence', text: licence }],
         ...(parts ? { parts: parts.map((p) => ({ name: p.name, original: view(c.id, p.original), image: view(c.id, p.image) })) } : {}),
       },
@@ -361,7 +367,7 @@ export function buildOurs(compare, read = (file) => readFileSync(join(GAME_DIR, 
 
 /** What players read in made.json: every word, no URLs (they are the page's images, not its text). */
 export function playerWords(data) {
-  return [...data.pieces, ...(data.ours || [])].map((p) => [p.name, p.madeLabel, p.when, p.caption, p.image.label, p.image.alt, p.original?.label, p.original?.alt, ...p.facts.flatMap((f) => [f.label, f.text]),
+  return [...data.pieces, ...(data.ours || [])].map((p) => [p.name, p.madeLabel, p.when, p.caption, p.image.label, p.image.alt, p.original?.label, p.original?.alt, p.inGlitch?.label, p.inGlitch?.text, ...p.facts.flatMap((f) => [f.label, f.text]),
     ...(p.parts || []).flatMap((part) => [part.name, part.original.label, part.original.alt, part.image.label, part.image.alt])].filter(Boolean));
 }
 
