@@ -95,7 +95,8 @@ describe('ticket 37: a road under construction says what is true', () => {
 
   it('#339 (G761): online, the spirit gives once the server says it has a project (not only on arrival)', () => {
     const feature = read('public/js/features/street-jobs-feature.js');
-    assert.match(feature, /const refresh = \(\) => \{\n\s+\/\/ #339[^\n]*\n\s+syncGiver\(engine\);/);
+    // R59b: refresh first clears its throttle timer (refreshTimer, refreshAt), then gives as before.
+    assert.match(feature, /const refresh = \(\) => \{\n\s+if \(refreshTimer\) clearTimeout\(refreshTimer\);\n\s+refreshTimer = null;\n\s+refreshAt = Date\.now\(\);\n\s+\/\/ #339[^\n]*\n\s+syncGiver\(engine\);/);
     assert.match(feature, /\} else syncGiver\(engine\);/);
     const body = feature.slice(feature.indexOf('function syncGiver('), feature.indexOf('function spawnGiver('));
     assert.match(body, /if \(want && !giver\) spawnGiver\(engine, spirit\);/);
