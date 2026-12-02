@@ -7808,6 +7808,190 @@
       ]
     },
     {
+      "id": "F308",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The Map's route line ran every street end to end and doubled back where you leave a street partway, instead of starting at you and turning where streets meet.",
+      "report": 890,
+      "commits": [
+        "game:5d47483523d"
+      ]
+    },
+    {
+      "id": "F309",
+      "area": "Items",
+      "show": "fixing",
+      "text": "A note dropped, stored or picked up came back blank, without its title, words or writer.",
+      "report": 891,
+      "commits": [
+        "game:43eac30d8f3"
+      ]
+    },
+    {
+      "id": "F310",
+      "area": "Trees",
+      "show": "fixing",
+      "text": "A few planned trees had a ledge players stand on inside their leaves, so a player up there was drawn over the tree.",
+      "report": 892,
+      "commits": [
+        "game:6a1ae00f66a",
+        "server:a1fc6d5"
+      ]
+    },
+    {
+      "id": "F311",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On an upright phone, a running buff could cover the close button of Make, Quests, Skills and other full sheets.",
+      "report": 893,
+      "commits": [
+        "game:21c4ced9b8c"
+      ]
+    },
+    {
+      "id": "F312",
+      "area": "Items",
+      "show": "fixing",
+      "text": "Vendors named in an item's tips were plain words, not links to the nearest one, and the vendor finder could name a vendor's street after the vendor itself.",
+      "report": 894,
+      "commits": [
+        "game:21339ecc7ed",
+        "game:0bd98786b9f"
+      ]
+    },
+    {
+      "id": "F313",
+      "area": "Map",
+      "show": "fixing",
+      "text": "With Places open the Map shrank to a small box, and its head could run wider than its card.",
+      "report": 895,
+      "commits": [
+        "game:29ff75da8ec"
+      ]
+    },
+    {
+      "id": "F314",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Online, other players on the street could not see your Cubimal race or how far it went.",
+      "report": 896,
+      "commits": [
+        "game:a0fa9402dd4",
+        "server:10dc2c1"
+      ]
+    },
+    {
+      "id": "F315",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A thing's hover label could go under the house buttons and other parts of the screen.",
+      "report": 898,
+      "commits": [
+        "game:a4cbe6bc54b"
+      ]
+    },
+    {
+      "id": "F316",
+      "area": "Site",
+      "show": "fixing",
+      "text": "On a phone, the menu on Community, the moderators page and the map maker opened every section at once and could not scroll to its last link.",
+      "report": 899,
+      "commits": [
+        "game:9d0c946d293",
+        "site:36b11fd",
+        "site:3273cbe"
+      ]
+    },
+    {
+      "id": "F317",
+      "area": "Map",
+      "show": "fixing",
+      "text": "After going home from an apartment, the Map's star stayed on the street before and the way back led elsewhere.",
+      "report": 901,
+      "commits": [
+        "game:a1bc0662b93"
+      ]
+    },
+    {
+      "id": "F318",
+      "area": "Feats",
+      "show": "fixing",
+      "text": "Heebo's Happy Accident read as if a Salmon had to be both caught and released, and a released Salmon came back again after it was pocketed.",
+      "report": 902,
+      "commits": [
+        "game:2b366b7cf7b",
+        "game:47ae7f8a09f"
+      ]
+    },
+    {
+      "id": "F319",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "A Piggy Feeder's Max offered all the food you held, not what the feeder had room for.",
+      "report": 903,
+      "commits": [
+        "game:c1570056b3d"
+      ]
+    },
+    {
+      "id": "F320",
+      "area": "Saving",
+      "show": "fixing",
+      "text": "Online, a save that never got an answer could stop every later save without a word, and a reload after walking out of your house put you back inside.",
+      "report": 906,
+      "commits": [
+        "game:97e26c319c6",
+        "game:3038d609d97",
+        "game:158054f997d"
+      ]
+    },
+    {
+      "id": "F321",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "Item pictures on the Get Info and new item cards looked blurry on sharp screens.",
+      "commits": [
+        "game:f12b8d628c8"
+      ]
+    },
+    {
+      "id": "F322",
+      "area": "Classic",
+      "show": "fixing",
+      "text": "In the Classic look, the X menu could open over an award screen, so closing what it opened took two presses of Esc.",
+      "commits": [
+        "game:38a01109c52"
+      ]
+    },
+    {
+      "id": "F323",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone, the Act button read Choose on an action that could not be done, instead of showing it locked.",
+      "commits": [
+        "game:b089ae44088"
+      ]
+    },
+    {
+      "id": "F324",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Past a street's end beside the Social drawer, the far scenery stopped and left a bare band of one colour.",
+      "commits": [
+        "game:8f9cea3dbd6"
+      ]
+    },
+    {
+      "id": "F325",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Online, a dead tree's Patch, and what grew in it, stayed where the tree used to stand after the tree moved.",
+      "commits": [
+        "game:0945baf31d3",
+        "server:b6b63e5"
+      ]
+    },
+    {
       "id": "G1350",
       "area": "Classic",
       "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives."
@@ -7826,6 +8010,56 @@
       "id": "G1353",
       "area": "Homes",
       "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused."
+    },
+    {
+      "id": "G1360",
+      "area": "Streets",
+      "text": "On wide screens with the Social drawer open, the view shows a strip past the end of a street. A proper continuation for every street is planned."
+    },
+    {
+      "id": "G1361",
+      "area": "Items",
+      "text": "A written note traded or given to another player still arrives blank."
+    },
+    {
+      "id": "G1362",
+      "area": "Multiplayer",
+      "text": "Setting a cubimal free, and its naming bubble, are seen only by its owner."
+    },
+    {
+      "id": "G1363",
+      "area": "Map",
+      "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture."
+    },
+    {
+      "id": "G1364",
+      "area": "Street projects",
+      "text": "Eight of the ten streets where the Smuggler stands are street projects not built yet, so he is hard to find."
+    },
+    {
+      "id": "G1365",
+      "area": "Wardrobe",
+      "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face."
+    },
+    {
+      "id": "G1366",
+      "area": "Chat",
+      "text": "Which chats are open is remembered by each device, not by your character, so a phone and a computer can differ, and after waking up a chat can look open without being joined."
+    },
+    {
+      "id": "G1367",
+      "area": "Meditation",
+      "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so."
+    },
+    {
+      "id": "G1368",
+      "area": "Homes",
+      "text": "A worn-out garden or other cultivated thing can only be removed from Cultivate, not from its own menu."
+    },
+    {
+      "id": "G1369",
+      "area": "Animals",
+      "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant."
     }
   ]
 }

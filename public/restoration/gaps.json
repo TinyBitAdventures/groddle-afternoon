@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.89.0",
+  "release": "v0.90.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 3,
-    "known": 30,
+    "known": 40,
     "unreleased": 0,
-    "fixed": 778,
+    "fixed": 796,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -496,6 +496,11 @@
           "state": "known"
         },
         {
+          "id": "G1360",
+          "text": "On wide screens with the Social drawer open, the view shows a strip past the end of a street. A proper continuation for every street is planned.",
+          "state": "known"
+        },
+        {
           "id": "G678",
           "text": "In Thornfad Layers, the letter or heart that shows over your head by the locked door is not drawn yet.",
           "state": "fixed",
@@ -938,6 +943,12 @@
           "report": 875,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F324",
+          "text": "Past a street's end beside the Social drawer, the far scenery stopped and left a bare band of one colour.",
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -1035,6 +1046,11 @@
     {
       "name": "Map",
       "items": [
+        {
+          "id": "G1363",
+          "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture.",
+          "state": "known"
+        },
         {
           "id": "G471",
           "text": "There is no world map or subway map view yet, and GO buttons do not take the colour of the region they lead to.",
@@ -1155,6 +1171,27 @@
           "text": "Map routes counted every subway ride the same, so they sometimes chose a line with more stops.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F308",
+          "text": "The Map's route line ran every street end to end and doubled back where you leave a street partway, instead of starting at you and turning where streets meet.",
+          "report": 890,
+          "state": "fixed",
+          "version": "v0.90.0"
+        },
+        {
+          "id": "F313",
+          "text": "With Places open the Map shrank to a small box, and its head could run wider than its card.",
+          "report": 895,
+          "state": "fixed",
+          "version": "v0.90.0"
+        },
+        {
+          "id": "F317",
+          "text": "After going home from an apartment, the Map's star stayed on the street before and the way back led elsewhere.",
+          "report": 901,
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -1281,6 +1318,11 @@
           "state": "known"
         },
         {
+          "id": "G1361",
+          "text": "A written note traded or given to another player still arrives blank.",
+          "state": "known"
+        },
+        {
           "id": "F83",
           "text": "The top line over a picked-up Musicblock vanished too fast to read.",
           "report": 311,
@@ -1352,6 +1394,20 @@
           "version": "v0.89.0"
         },
         {
+          "id": "F309",
+          "text": "A note dropped, stored or picked up came back blank, without its title, words or writer.",
+          "report": 891,
+          "state": "fixed",
+          "version": "v0.90.0"
+        },
+        {
+          "id": "F312",
+          "text": "Vendors named in an item's tips were plain words, not links to the nearest one, and the vendor finder could name a vendor's street after the vendor itself.",
+          "report": 894,
+          "state": "fixed",
+          "version": "v0.90.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -1379,6 +1435,11 @@
         {
           "id": "G1353",
           "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused.",
+          "state": "known"
+        },
+        {
+          "id": "G1368",
+          "text": "A worn-out garden or other cultivated thing can only be removed from Cultivate, not from its own menu.",
           "state": "known"
         },
         {
@@ -2013,6 +2074,13 @@
           "version": "v0.89.0"
         },
         {
+          "id": "F315",
+          "text": "A thing's hover label could go under the house buttons and other parts of the screen.",
+          "report": 898,
+          "state": "fixed",
+          "version": "v0.90.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2067,6 +2135,11 @@
     {
       "name": "Street projects",
       "items": [
+        {
+          "id": "G1364",
+          "text": "Eight of the ten streets where the Smuggler stands are street projects not built yet, so he is hard to find.",
+          "state": "known"
+        },
         {
           "id": "F17",
           "text": "Street projects never ask how many to give, and online helpers from an earlier phase get no completion card or reward.",
@@ -2292,6 +2365,11 @@
           "state": "known"
         },
         {
+          "id": "G1369",
+          "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant.",
+          "state": "known"
+        },
+        {
           "id": "G642",
           "text": "Chickens squawk and flutter off when you walk into them.",
           "state": "fixed",
@@ -2479,6 +2557,13 @@
           "report": 810,
           "state": "fixed",
           "version": "v0.84.0"
+        },
+        {
+          "id": "F319",
+          "text": "A Piggy Feeder's Max offered all the food you held, not what the feeder had room for.",
+          "report": 903,
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -2658,6 +2743,11 @@
           "state": "known"
         },
         {
+          "id": "G1362",
+          "text": "Setting a cubimal free, and its naming bubble, are seen only by its owner.",
+          "state": "known"
+        },
+        {
           "id": "F35",
           "text": "Appear offline still shows you to players on the same street.",
           "state": "fixed",
@@ -2831,6 +2921,19 @@
           "report": 868,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F314",
+          "text": "Online, other players on the street could not see your Cubimal race or how far it went.",
+          "report": 896,
+          "state": "fixed",
+          "version": "v0.90.0"
+        },
+        {
+          "id": "F325",
+          "text": "Online, a dead tree's Patch, and what grew in it, stayed where the tree used to stand after the tree moved.",
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -3456,6 +3559,19 @@
           "report": 874,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F311",
+          "text": "On an upright phone, a running buff could cover the close button of Make, Quests, Skills and other full sheets.",
+          "report": 893,
+          "state": "fixed",
+          "version": "v0.90.0"
+        },
+        {
+          "id": "F323",
+          "text": "On a phone, the Act button read Choose on an action that could not be done, instead of showing it locked.",
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -3497,6 +3613,12 @@
           "report": 306,
           "state": "fixed",
           "version": "v0.38.0"
+        },
+        {
+          "id": "F322",
+          "text": "In the Classic look, the X menu could open over an award screen, so closing what it opened took two presses of Esc.",
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -4087,6 +4209,13 @@
           "text": "Online, the Feat card did not say that your kindnesses wait until you leave the street.",
           "state": "fixed",
           "version": "v0.83.0"
+        },
+        {
+          "id": "F318",
+          "text": "Heebo's Happy Accident read as if a Salmon had to be both caught and released, and a released Salmon came back again after it was pocketed.",
+          "report": 902,
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -4322,6 +4451,13 @@
           "text": "The restoration report's Gone for good list was empty.",
           "state": "fixed",
           "version": "v0.45.1"
+        },
+        {
+          "id": "F316",
+          "text": "On a phone, the menu on Community, the moderators page and the map maker opened every section at once and could not scroll to its last link.",
+          "report": 899,
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -4693,6 +4829,11 @@
           "state": "known"
         },
         {
+          "id": "G1366",
+          "text": "Which chats are open is remembered by each device, not by your character, so a phone and a computer can differ, and after waking up a chat can look open without being joined.",
+          "state": "known"
+        },
+        {
           "id": "G1025",
           "text": "A reply to an older chat line could be refused after a server restart, and the typed words were lost.",
           "state": "fixed",
@@ -4887,6 +5028,13 @@
           "text": "Some Wood Trees in the Enchanted Forest hollows seemed to float above their fungus caps.",
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F310",
+          "text": "A few planned trees had a ledge players stand on inside their leaves, so a player up there was drawn over the tree.",
+          "report": 892,
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -4981,6 +5129,12 @@
           "text": "How many menus could wrap their buttons, put the key hint outside or show an empty box.",
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F321",
+          "text": "Item pictures on the Get Info and new item cards looked blurry on sharp screens.",
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -5243,6 +5397,13 @@
           "text": "Reloading online could put a player back at a spot from earlier instead of where they stood.",
           "state": "fixed",
           "version": "v0.59.0"
+        },
+        {
+          "id": "F320",
+          "text": "Online, a save that never got an answer could stop every later save without a word, and a reload after walking out of your house put you back inside.",
+          "report": 906,
+          "state": "fixed",
+          "version": "v0.90.0"
         }
       ]
     },
@@ -5544,6 +5705,11 @@
       "name": "Meditation",
       "items": [
         {
+          "id": "G1367",
+          "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so.",
+          "state": "known"
+        },
+        {
           "id": "F263",
           "text": "Meditation kept going through other actions, such as a repair; in Glitch any action ends it.",
           "report": 814,
@@ -5566,6 +5732,16 @@
           "text": "A Rook fight could stall when the Rook arrived, at a stun or at a wing beat, and busy fights could stutter.",
           "state": "fixed",
           "version": "v0.89.0"
+        }
+      ]
+    },
+    {
+      "name": "Wardrobe",
+      "items": [
+        {
+          "id": "G1365",
+          "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face.",
+          "state": "known"
         }
       ]
     }
