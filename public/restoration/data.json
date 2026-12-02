@@ -2801,9 +2801,49 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4910,
+  "commits": 4920,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The Faded Heart's memory shows at a random spot in sight, over the scenery"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "The reopened tower floors fade to black past their ends, as their basements do"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A trophy let go over a trophy case says how the case works"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Removing a worn-out cultivated thing gives back its materials"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "The Toy Vendor sells the Wrappable Gift Box online"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "Feeding a Sloth logs the Snails it gives"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "Collecting from a machine says what came out"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The magic rock says \"Your magic rock gave back 1 Grain.\""
+   },
    {
     "date": "2026-12-02",
     "kind": "new",
@@ -2883,49 +2923,9 @@
     "date": "2026-12-02",
     "kind": "improve",
     "text": "A badge not begun says Not started on its card"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The save cloud says \"Not saved yet, still trying\" unless you really are offline"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Your Snap Frame's menu says it is empty when its Snap went private"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "Currants on the top bar read with commas, as iMG does"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The rare item vendor's page says where to find them, and the Smuggler's level reads 11"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The magic rock says how many it gave back"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The Map's Places list stops under a whole row instead of cutting one in half"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The Classic Map's card hugs the map instead of leaving a wide blank band beside it"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "An open quest offer is no longer see-through over the Play full screen tip"
    }
   ]
  },
- "tests": 1807,
+ "tests": 1814,
  "generatedAt": "2026-12-02"
 }
