@@ -2801,9 +2801,39 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4884,
+  "commits": 4892,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A visitor sees a home's rocks, piles and Patches where the owner does"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Things unpacked from a Moving Box land on the floor you can see"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "No unread mail line in your apartment's Home window"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Rugs woven on the Loomer count toward Domestic Completist"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Decorate's trophy filter counts Pot's Cornucopia"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Remove on a worn-out cultivated item's own menu"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2893,39 +2923,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "X opens the Imagination menu on a visit to another player's home or Tower"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "Report error lists keep real errors: a short stack for rejections, repeats counted"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "No error from a trophy case redrawn before its icons arrive"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A tap on a project step you can't give to says why"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The save cloud no longer flashes \"Not saved yet\" while the game sets itself up"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A Snap made private or hidden leaves its frames while people are in the house"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A click on a Snap Frame's picture opens the frame, not the shelf under it"
    }
   ]
  },
- "tests": 1793,
+ "tests": 1799,
  "generatedAt": "2026-12-02"
 }
