@@ -26,10 +26,10 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=bf7f6f5b';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=7a5b530c';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=1326d4c9';
-import { normalizeVisitIcons } from './giant-icons.js?v=94cb4b9f';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=c7c726c3';
+import { normalizeVisitIcons } from './giant-icons.js?v=216cc373';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=b13cbb55';
-import { housePlace, isHousePlace } from './home-floors.js?v=845569ad';
+import { housePlace, isHousePlace } from './home-floors.js?v=03fb4c34';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=019d77af';
 
 /** The realtime server's street for a player's home street (homes.go). */

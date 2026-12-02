@@ -9137,7 +9137,7 @@
   },
   {
    "id": "snap-frame",
-   "title": "The Snap Frame finished: Choose a Snap on a placed frame (its owner only) lists your Snaps, public ones to pick and private ones greyed with \"Make it public to frame it\"; the frame keeps the Snap's id in the house save and shows it, to visitors too, only while it stays public (made private or deleted later, the frame is empty); solo frames stay empty; the picture fills the 144 x 70 keeping its shape",
+   "title": "The Snap Frame finished: Choose a Snap on a placed frame (its owner only) lists your Snaps, public ones to pick and private ones greyed with \"Make it public to frame it\"; the frame keeps the Snap's id in the house save and shows it, to visitors too, only while it stays public (made private or deleted later, the frame is empty); solo frames stay empty; the picture fills the 144 x 70 keeping its shape; online the frames on show ask the site again every 15 s while the page is in view, and an owner's change to a framed Snap tells everyone at the home to look at once",
    "kind": "feature",
    "status": "kept",
    "where": [

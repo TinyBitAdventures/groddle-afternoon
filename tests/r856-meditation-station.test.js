@@ -20,7 +20,7 @@ import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=de68495a';
 import { GAME_DAY_MS, getGameDayStartMs } from '../public/js/game-day.js?v=6ddf2464';
 import { STATION_COUNTER, STATION_QUEST, normalizeStationState, recordStationSession, stationHint, stationMessage } from '../public/js/meditation-station.js?v=c7e99261';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=ac601df6';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=97d4874b';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 
