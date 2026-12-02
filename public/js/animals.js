@@ -7,7 +7,7 @@
 import {
   ensureAnimalKinshipState,
   resetAnimalKinshipDay,
-} from './animal-kinship.js?v=034d5e4f';
+} from './animal-kinship.js?v=ec4918b6';
 import {
   BABY_ANIMALS,
   babyFoodOptions,
@@ -18,7 +18,7 @@ import {
   isFoodItem,
   itemLabel,
   itemStackMax,
-} from './animal-husbandry.js?v=cd54b14c';
+} from './animal-husbandry.js?v=f21d5637';
 import { ensurePiggyMood, piggyMoodLabel } from './animal-mood.js?v=c8cc8797';
 
 export const ANIMAL_CLASS_IDS = Object.freeze([

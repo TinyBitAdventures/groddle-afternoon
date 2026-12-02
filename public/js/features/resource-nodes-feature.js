@@ -64,7 +64,7 @@
  */
 
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=3be7988a';
-import { setToolRemaining, toolCopies } from '../tools.js?v=e147c237';
+import { setToolRemaining, toolCopies } from '../tools.js?v=de68495a';
 import { isItemFloor, platformYAt } from '../street-model.js?v=a9a05f9d';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=65c67f3e';
 import { rollResourceNodeDrop } from './drops-feature.js?v=fe8a8ba4';
@@ -104,16 +104,16 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=cbc73b5a';
+} from '../resource-nodes.js?v=ef0570d0';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=7c1955bd';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=ba94133e';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=b2a88469';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=cfb4b8a6';
 import { playItemOverlay } from '../item-overlay.js?v=1d3ffb41';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=a3147943';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { salmonSwimAt } from '../street-creatures.js?v=b2837378';
+import { salmonSwimAt } from '../street-creatures.js?v=23b0a611';
 import { GAME_EPOCH_MS } from '../game-day.js?v=72598839';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=73835e56';

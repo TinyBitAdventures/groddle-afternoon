@@ -56,8 +56,8 @@ import {
 } from './homes-catalog.js?v=9b699005';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=e1520611';
-import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=5b43312e';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=7e91f0f5';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=9b3b3156';
 import { stackMaxOf } from './pack-slots.js?v=db784d43';
 import { canBeTraded } from './tradeable.js?v=d0a29cb4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=baeb41a2';

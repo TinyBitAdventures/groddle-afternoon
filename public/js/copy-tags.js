@@ -31,6 +31,12 @@
  *    PIGGY_CROP_SEEDS), n a whole number from 1 to `max` (doPlop's randInt(2, 7)). G605: a shared
  *    Plop takes its seeds along (groddle-afternoon-server objects_pigs_plops.go). The Plop is not a
  *    tool: COPY_TAG_CLASSES names it.
+ *  - note: a Note's words (note.js contents, title, last_editor; stackmax 1), kept beside each copy
+ *    in the save, on the ground, in a cabinet and in a Moving Box (#891, R63), but never on the
+ *    wire: cleanCopyTagOf answers null, so a note given, traded, mailed or auctioned arrives as it
+ *    always did. Shared written notes need the realtime server, the site's ledger, the word filter
+ *    and Report (Austin's call), so the trade table names no kind for it (tools/build-realtime-trade.mjs
+ *    tags only the kinds here in COPY_TAG_RULES).
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
@@ -67,6 +73,15 @@ export const COPY_TAG_RULES = Object.freeze({
     max: 7,
   }),
 });
+
+/**
+ * The most JSON text one copy's words take where they are kept (the save, a stack on the ground, a
+ * cabinet slot, a Moving Box row). A written note is the longest: a 150 character title and a 1000
+ * character body, with the street's own words beside them on a note picked up from a street, each
+ * maybe twice as long once escaped (js/street-furniture.js NOTE_LIMITS, noteWords). Every other kind
+ * is far smaller and its rules above cut it first.
+ */
+export const COPY_TAG_JSON_MAX = 6000;
 
 /** Classes that keep words but are not tools (js/tools.js copyTagKind reads these after the tool catalog). */
 export const COPY_TAG_CLASSES = Object.freeze({ plop: 'plop' });
@@ -176,6 +191,8 @@ export function cleanCopyTagOf(kind, value, { now = Date.now(), rules = COPY_TAG
     case 'still': return cleanStill(value, rules.still, now);
     case 'script': return cleanScript(value, rules.script);
     case 'plop': return cleanPlop(value, rules.plop);
+    // A note's words stay in the player's own save (see `note` above): none go between players.
+    case 'note': return null;
     default: return null;
   }
 }

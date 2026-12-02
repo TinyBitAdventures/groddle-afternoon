@@ -24,12 +24,12 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=36c0022e';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=bf7f6f5b';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=8aebae35';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=736746a2';
-import { normalizeVisitIcons } from './giant-icons.js?v=d2f98ffd';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=d49d4bc3';
-import { housePlace, isHousePlace } from './home-floors.js?v=9cbbacbb';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=a6259de2';
+import { normalizeVisitIcons } from './giant-icons.js?v=92608782';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=0cd90a08';
+import { housePlace, isHousePlace } from './home-floors.js?v=acc55c79';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=019d77af';
 
 /** The realtime server's street for a player's home street (homes.go). */

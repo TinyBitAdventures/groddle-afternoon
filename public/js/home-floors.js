@@ -66,7 +66,7 @@
  */
 
 import { HOME_LIMITS } from './homes-catalog.js?v=9b699005';
-import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=bccad3ea';
+import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=7f966b84';
 import { FLOOR_PRICE_GLITCH, FLOOR_PRICE_PLANKS, floorBuildCost, floorPrices, wallExpandItems } from './home-costs.js?v=baeb41a2';
 
 export { FLOOR_PRICE_GLITCH, FLOOR_PRICE_PLANKS, floorBuildCost, wallExpandItems };

@@ -10,7 +10,9 @@
  * - Notes (135 archived; 63 sit on the curated-empty Stoot memorial and stay
  *   unspawned) can be read, written on (Penpersonship + a working Quill, one
  *   Quill use) and picked up. Paper becomes a Note through the pack ("Write
- *   on"); carried notes keep their text and can be read from the pack.
+ *   on"); each note keeps its own words on its copy (#891), so they go with it
+ *   wherever it goes, and it can be read and written on in the pack and on the
+ *   ground.
  * - Notice Boards (7 archived) hold up to 10 notes: view, read, take, add.
  *   In multiplayer a board is everyone's on the street (features/boards-mp-feature.js
  *   answers sharedBoard and friends; the realtime server and the site keep the notes),
@@ -41,7 +43,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=b5fa1ec7';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { canUseTool, useToolCondition } from '../tools.js?v=e147c237';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=de68495a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { runStreetTransition } from '../screen-fx.js?v=f94ef097';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=ec37615e';
@@ -85,10 +87,12 @@ import {
   mailboxSubtitle,
   normalizeNote,
   noteContent,
+  noteFromWords,
   notePositions,
   noteReadVerb,
   noteView,
   noteWriteVerb,
+  noteWords,
   openMailboxView,
   paperWriteVerb,
   pinNote,
@@ -102,7 +106,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=071203fc';
+} from '../street-furniture.js?v=7ed58f75';
 import {
   CHORES,
   NEIGHBOURS,
@@ -124,11 +128,12 @@ import {
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=08f4a5cd';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=c512b345';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ba766683';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=a440212c';
 import { textureFromUrl } from '../textures.js?v=876c267d';
-import { butlerApi } from './butler-feature.js?v=903dd67c';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=3d07803a';
+import { butlerApi } from './butler-feature.js?v=17863e93';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=3ccf4f40';
 import { itemZ } from '../item-bands.js?v=66a98f62';
+import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=73835e56';
 
@@ -253,10 +258,61 @@ function ensureItems() {
 // Carried notes (paper.js / note.js in the pack)
 // ---------------------------------------------------------------------------
 
+/*
+ * #891 (R63): each note in the pack keeps its own words on its copy (js/tools.js row.tags, kind
+ * `note`), as Glitch kept title, contents and last_editor on the item (note.js 228-260). So every
+ * move that carries a copy's words (a drop and a pickup, a cabinet, a bag, a Moving Box) carries a
+ * note's too. Before, the words were a list beside the pack count: a note dropped lost them, and the
+ * one picked up again was a blank note nobody wrote ("This is not your note.").
+ *
+ * `carried` is the pack's notes in pack order, read from the copies (syncCarried). The save keeps it
+ * as well (the slice's `carried`): the site edits that list in a stored save when a gift or a board
+ * pin or take is settled while the game was away (groddle-afternoon-site LedgerGift::apply,
+ * LedgerBoard::apply), so on load the slice's list is the pack's notes and the copies take its words.
+ * A save from before #891 kept only that list, so it loads the same way.
+ */
+let restoredFromSave = false;
+let engineRef = null;
+
+/** The words every note copy in the pack keeps, or null when this engine keeps none (tests' engines). */
+function heldNoteWords(engine) {
+  if (!engine?.toolState) return null;
+  // None held: no row is made for them.
+  return countItem(engine.inv, NOTE_CLASS) > 0 ? copyTags(engine.toolState, NOTE_CLASS) : [];
+}
+
+/** Write `carried` onto the note copies, one each in pack order. */
+function writeCarried(engine) {
+  if (!engine?.toolState) return;
+  const held = countItem(engine.inv, NOTE_CLASS);
+  carried.slice(0, held).forEach((n, i) => setCopyTag(engine.toolState, NOTE_CLASS, i, noteWords(n)));
+}
+
 function syncCarried(engine) {
-  const out = reconcileCarried(carried, countItem(engine.inv, NOTE_CLASS), nextNoteId);
-  carried = out.notes;
-  nextNoteId = out.nextId;
+  if (engine) engineRef = engine;
+  const words = heldNoteWords(engine);
+  if (!words) {
+    const out = reconcileCarried(carried, countItem(engine?.inv || {}, NOTE_CLASS), nextNoteId);
+    carried = out.notes;
+    nextNoteId = out.nextId;
+    return;
+  }
+  if (restoredFromSave) {
+    // The saved list is the pack's notes (see above): its words go onto the copies, in order.
+    restoredFromSave = false;
+    carried.slice(0, words.length).forEach((n, i) => {
+      words[i] = noteWords(n);
+      setCopyTag(engine.toolState, NOTE_CLASS, i, words[i]);
+    });
+  }
+  carried = words.map((w, i) => {
+    if (w?.id) return noteFromWords(w);
+    // A note that came with no words (bought, made, from an older place): a blank one of its own.
+    const note = noteFromWords(w, `n${nextNoteId}`);
+    nextNoteId += 1;
+    setCopyTag(engine.toolState, NOTE_CLASS, i, noteWords(note));
+    return note;
+  });
 }
 
 function addCarried(engine, note) {
@@ -264,6 +320,7 @@ function addCarried(engine, note) {
   addItem(engine.inv, NOTE_CLASS, 1);
   carried.push(normalizeNote({ ...note, id: `n${nextNoteId}` }));
   nextNoteId += 1;
+  writeCarried(engine);
   engine.refreshPack();
 }
 
@@ -271,10 +328,90 @@ function removeCarried(engine, id) {
   syncCarried(engine);
   const index = carried.findIndex((n) => n.id === id);
   if (index < 0) return null;
+  // That copy goes, with its words (js/tools.js takeToolCopy moves it last; the count going down takes it).
+  if (engine.toolState) takeToolCopy(engine.toolState, NOTE_CLASS, { copy: index });
   const [note] = carried.splice(index, 1);
   removeItem(engine.inv, NOTE_CLASS, 1);
+  writeCarried(engine);
   engine.refreshPack();
   return note;
+}
+
+/** The pack note a verb is about: the copy picked in the pack, else the first. -1 when none is held. */
+function carriedIndex(engine, copy = null) {
+  if (!carried.length) return -1;
+  const n = Number(copy);
+  if (copy != null && Number.isInteger(n) && n >= 0 && n < carried.length) return n;
+  return engine?.toolState ? Math.max(0, copyForVerb(engine.toolState, NOTE_CLASS, copy)) : 0;
+}
+
+/** A pack note's words changed (Write on): its copy keeps them. */
+function saveCarried(engine, id, next) {
+  syncCarried(engine);
+  const i = carried.findIndex((n) => n.id === id);
+  if (i < 0) return;
+  carried[i] = normalizeNote({ ...next, id });
+  writeCarried(engine);
+}
+
+/*
+ * #891: a note on the ground keeps its words (the stack's tags, as a copy's in the pack) and offers
+ * Read and Write on there as in the pack (note.js ok_states in_location, 109/166), beside Pick up.
+ * Only the player's own stacks: a note never goes on the shared ground (js/drops-mp.js KEPT_OWN), so
+ * no other player sees it online.
+ */
+const GROUND_READ = 'note_read';
+const GROUND_WRITE = 'note_write_on';
+
+/** A note of the player's own lying here (a dropped_item target): { record, note }, or null. */
+function groundNote(target, engine) {
+  if (target?.classId !== 'dropped_item' || target.state?.classTsid !== NOTE_CLASS || target.state?.shared) return null;
+  const id = target.state.id || target.worldItemId;
+  const record = ownGroundRows(engine, engine?.dropTsid).find((r) => r.id === id && r.classTsid === NOTE_CLASS);
+  if (!record) return null;
+  return { record, note: noteFromWords(Array.isArray(record.tags) ? record.tags[0] : null, `n${nextNoteId}`) };
+}
+
+function groundNoteVerbs(target, verbs, engine) {
+  const g = groundNote(target, engine);
+  if (!g) return null;
+  const out = [...verbs];
+  // takeable pick up 50, note.js write_on 53, read 54.
+  const write = noteWriteVerb(g.note, penCtx(engine));
+  if (write) out.push({ ...write, id: GROUND_WRITE, label: 'write on', sort: 13, energy: 0, durationMs: 0 });
+  const read = noteReadVerb(g.note);
+  out.push({ ...read, id: GROUND_READ, label: 'read', sort: 14, energy: 0, durationMs: 0 });
+  return out;
+}
+
+function runGroundNoteVerb(target, verbId, engine) {
+  if (verbId !== GROUND_READ && verbId !== GROUND_WRITE) return null;
+  const g = groundNote(target, engine);
+  if (!g) return null;
+  const save = (next) => {
+    const tags = Array.isArray(g.record.tags) ? g.record.tags.slice() : [];
+    tags[0] = noteWords({ ...next, id: g.note.id });
+    if (g.note.id === `n${nextNoteId}`) nextNoteId += 1;
+    g.record.tags = tags;
+    engine.droppedItemsChanged?.();
+  };
+  if (verbId === GROUND_READ) {
+    const read = noteReadVerb(g.note);
+    if (!read.enabled) {
+      engine.toast(read.reason, 2200);
+      return true;
+    }
+    showNote(engine, g.note, { kicker: 'Note · on the ground', save });
+    engine.pushActivity(`You read a note: ${noteTitle(g.note)}`);
+    return true;
+  }
+  const gate = noteWriteVerb(g.note, penCtx(engine));
+  if (!gate?.enabled) {
+    engine.toast(gate?.reason || NOTE_TEXT.notYours, 2200);
+    return true;
+  }
+  showNote(engine, g.note, { kicker: 'Note · on the ground', startEdit: true, save });
+  return true;
 }
 
 function noteTitle(note) {
@@ -358,20 +495,25 @@ function showNote(engine, note, { kicker = 'Note', startEdit = false, save = nul
   publish(engine, true);
 }
 
-function readCarried(engine) {
+/**
+ * Read (note.js verbs.read, in_pack) or Write on (verbs.write_on): the note picked in the pack
+ * (`copy`, its place among the notes), as Glitch's verbs named the itemstack; with none picked and
+ * several held, the player chooses.
+ */
+function readCarried(engine, { copy = null, startEdit = false } = {}) {
   syncCarried(engine);
   if (!carried.length) return engine.toast('You have no notes.', 1800);
   const open = (id) => {
     const note = carried.find((n) => n.id === id);
     if (!note) return;
-    showNote(engine, note, {
-      kicker: 'Note · in your pack',
-      save: (next) => {
-        const i = carried.findIndex((n) => n.id === id);
-        if (i >= 0) carried[i] = { ...next, id };
-      },
-    });
+    if (startEdit) {
+      const gate = noteWriteVerb(note, penCtx(engine));
+      if (!gate?.enabled) return engine.toast(gate?.reason || NOTE_TEXT.notYours, 2200);
+    }
+    showNote(engine, note, { kicker: 'Note · in your pack', startEdit, save: (next) => saveCarried(engine, id, next) });
   };
+  const picked = copy != null ? carriedIndex(engine, copy) : -1;
+  if (picked >= 0) return open(carried[picked].id);
   if (carried.length === 1) return open(carried[0].id);
   openNotePicker({ title: 'Which note?', notes: carried.map((n) => ({ id: n.id, title: noteTitle(n) })), onPick: open });
 }
@@ -397,6 +539,7 @@ function writeOnPaper(engine) {
       addItem(engine.inv, NOTE_CLASS, 1);
       carried.push(out.note);
       nextNoteId += 1;
+      writeCarried(engine);
       engine.pushActivity(`You turned a piece of Paper into a note: ${noteTitle(out.note)}`);
       if (wear?.msg) engine.pushActivity(wear.msg);
       engine.playSound('CRAFT_DONE', { volume: 0.5 });
@@ -1379,6 +1522,7 @@ function setupDemos(engine) {
               addItem(engine.inv, NOTE_CLASS, 1);
               carried.push(out.note);
               nextNoteId += 1;
+              writeCarried(engine);
               lastAction = `paper:${noteTitle(out.note)}`;
             }
             addToBoard(engine, board);
@@ -1588,22 +1732,60 @@ export const streetFurnitureFeature = {
     return false;
   },
 
-  packVerbs(classTsid, engine) {
+  /** #891: Read and Write on for a note of one's own on the ground. */
+  decorateVerbs(target, verbs, engine) {
+    if (!Array.isArray(verbs)) return null;
+    return groundNoteVerbs(target, verbs, engine);
+  },
+
+  runVerbOverride(target, verbId, engine) {
+    return runGroundNoteVerb(target, verbId, engine);
+  },
+
+  /** note.js getLabel 209-218: a note goes by its title, in the pack and on the ground. */
+  itemDisplayName(classTsid, copy = null, engine = null, tag = undefined) {
+    if (classTsid !== NOTE_CLASS) return null;
+    let note = null;
+    if (tag !== undefined) note = tag ? noteFromWords(tag) : null;
+    else {
+      const eng = engine || engineRef;
+      if (!eng?.toolState) return null;
+      syncCarried(eng);
+      const at = carriedIndex(eng, copy);
+      note = at >= 0 ? carried[at] : null;
+    }
+    const title = note ? noteContent(note).title : '';
+    return title && title !== NOTE_TEXT.defaultTitle ? { label: title, kind: 'Note', one: true, wrap: true } : null;
+  },
+
+  packVerbs(classTsid, engine, opts = {}) {
     if (classTsid === PAPER_CLASS) return [paperWriteVerb(penCtx(engine))];
     if (classTsid === NOTE_CLASS) {
       syncCarried(engine);
-      return [{ id: 'read_note', label: 'Read', tooltip: 'What does it say?', enabled: carried.length > 0, reason: carried.length ? '' : NOTE_TEXT.blank, primary: true }];
+      // note.js verbs.read and write_on (ok_states in_pack, 109/166): the note picked, its own words.
+      // Read is greyed on a blank one ("It is blank :(", 179); Write on is only for its last writer (126).
+      const at = carriedIndex(engine, opts.copy);
+      const note = at >= 0 ? carried[at] : null;
+      const read = note ? noteReadVerb(note) : { enabled: false, reason: NOTE_TEXT.blank };
+      const verbs = [{ id: 'read_note', label: 'Read', tooltip: 'What does it say?', enabled: read.enabled, reason: read.reason, primary: read.enabled }];
+      const write = note ? noteWriteVerb(note, penCtx(engine)) : null;
+      if (write) verbs.push({ ...write, id: 'write_on_note', primary: !read.enabled && write.enabled });
+      return verbs;
     }
     return [];
   },
 
-  runPackVerb(classTsid, verbId, engine) {
+  runPackVerb(classTsid, verbId, engine, opts = {}) {
     if (classTsid === PAPER_CLASS && verbId === 'write_note') {
       writeOnPaper(engine);
       return true;
     }
     if (classTsid === NOTE_CLASS && verbId === 'read_note') {
-      readCarried(engine);
+      readCarried(engine, { copy: opts.copy ?? null });
+      return true;
+    }
+    if (classTsid === NOTE_CLASS && verbId === 'write_on_note') {
+      readCarried(engine, { copy: opts.copy ?? null, startEdit: true });
       return true;
     }
     return false;
@@ -1625,6 +1807,8 @@ export const streetFurnitureFeature = {
   },
 
   save() {
+    // The pack's notes as they are now (the copies' words), unless a load is still to put them there.
+    if (engineRef?.toolState && !restoredFromSave) syncCarried(engineRef);
     return {
       carried,
       nextNoteId,
@@ -1634,10 +1818,13 @@ export const streetFurnitureFeature = {
     };
   },
 
-  restore(slice) {
+  restore(slice, engine) {
     const s = slice || {};
     carried = (Array.isArray(s.carried) ? s.carried : []).slice(0, 200).map(normalizeNote);
     nextNoteId = Math.max(1, Math.floor(Number(s.nextNoteId)) || carried.length + 1);
+    // The saved list goes onto the copies at the first sync (now, when the pack is here).
+    restoredFromSave = true;
+    if (engine?.toolState) syncCarried(engine);
     seenStone = s.seenStone === true;
     welcomed = s.welcomed === true;
     nb = normalizeNeighbourState(s.neighbours || {});

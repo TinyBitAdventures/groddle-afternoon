@@ -8,7 +8,7 @@
 import { GAME_MODE } from './game-mode.js?v=1ecf2899';
 import { repairGivesMood } from './imagination-effects.js?v=70169933';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { COPY_TAG_CLASSES, cleanCopyTagOf } from './copy-tags.js?v=7eec7d48';
+import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, cleanCopyTagOf } from './copy-tags.js?v=9049df5e';
 
 export const TOOL_CONDITION_CATALOG = Object.freeze({
   butterfly_lotion: {
@@ -153,6 +153,10 @@ function taggedClasses() {
     // teleportation_script.js 15-19 stackmax 1, has_instance_props; destination and is_imbued per script
     // (setTarget 298-319, getLabel 254-260), which never share a stack, on the ground either (ownStack).
     ['teleportation_script', { ...tagged('Teleportation Script', 'teleportation_script.js destination, is_imbued', 'script'), ownStack: true }],
+    // #891 (R63): note.js 15 stackmax 1, its contents, title and last_editor on the item itself (onInputBoxResponse
+    // 228-260), so a note dropped, stored or packed keeps them. Not ownStack: stackmax 1 already keeps one to a pile,
+    // and its words never go on the shared ground (js/drops-mp.js KEPT_OWN, js/copy-tags.js `note`).
+    ['note', tagged('Note', 'note.js contents, title, last_editor', 'note')],
     // emotional_bear.js 620-641: this.upgrades per bear. Bit 1 Lips (kiss), bit 2 Moon.
     ['emotional_bear', { label: 'Emotional Bear', capacity: 3, baseCost: 0, repairable: false, contents: true, empty: 0, bits: ['kiss', 'moon'], noMeter: true, source: 'emotional_bear.js upgrades' }],
   ]);
@@ -330,12 +334,12 @@ function clampPoints(def, value) {
   return Math.max(def.charges ? 1 : 0, Math.min(def.capacity, finiteInt(value, newPoints(def))));
 }
 
-/** A copy's own words, JSON-safe and small (a name, phrases, a Still's contents), else null. */
+/** A copy's own words, JSON-safe and small (a name, phrases, a Still's contents, a note), else null. */
 function cleanTag(value) {
   if (value == null) return null;
   try {
     const text = JSON.stringify(value);
-    return text && text.length <= 600 ? JSON.parse(text) : null;
+    return text && text.length <= COPY_TAG_JSON_MAX ? JSON.parse(text) : null;
   } catch {
     return null;
   }

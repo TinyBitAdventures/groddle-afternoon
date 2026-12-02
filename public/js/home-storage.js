@@ -50,7 +50,8 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=5b43312e';
+import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=9049df5e';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=9b3b3156';
 
 /**
  * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four and the
@@ -246,7 +247,7 @@ function slotTag(value) {
   if (value == null) return null;
   try {
     const text = JSON.stringify(value);
-    return text && text.length <= 600 ? JSON.parse(text) : null;
+    return text && text.length <= COPY_TAG_JSON_MAX ? JSON.parse(text) : null;
   } catch {
     return null;
   }

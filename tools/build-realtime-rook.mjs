@@ -38,12 +38,12 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=2c959c73';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=80f4f96c';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=ba8a4eee';
+import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=d608a92f';
 import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=8d161b0a';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=e147c237';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=de68495a';
 import { placementRequests } from './build-realtime-objects.mjs';
 import { streetIsRookable } from '../public/js/rook-attack.js?v=18ceb3b4';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
@@ -113,7 +113,9 @@ export function offerValues() {
     const tags = meta.tags || [];
     // shrines.js donate_to drop_ok_code 318-330: no bags, emblems (but the shrine's own), machines, no_donate.
     // A class only the base-cost table knows is a tool when it carries wear (tools.js); a known class says itself.
-    if (meta.isTool || (!ITEM_CATALOG[id] && TOOL_CONDITION_CATALOG[id]) || meta.donatable === false || tags.includes('emblem') || tags.includes('machine') || tags.includes('no_donate') || id.startsWith('emblem_') || id.startsWith('bag_')) {
+    // A Note keeps its words there (#891), not wear: it is given to a shrine as it always was.
+    const tool = TOOL_CONDITION_CATALOG[id] && TOOL_CONDITION_CATALOG[id].tag !== 'note';
+    if (meta.isTool || (!ITEM_CATALOG[id] && tool) || meta.donatable === false || tags.includes('emblem') || tags.includes('machine') || tags.includes('no_donate') || id.startsWith('emblem_') || id.startsWith('bag_')) {
       refused.push(id);
       continue;
     }

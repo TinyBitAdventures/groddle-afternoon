@@ -112,24 +112,24 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=54ff5305';
-import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=655324bc';
+} from '../home-machines.js?v=35fc0ff0';
+import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=1a46f38c';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=e7a9b675';
-import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=de5953f9';
+import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=0f3863b7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { receiveToolCopy, takeToolCopy } from '../tools.js?v=e147c237';
-import { markLeaving, takeCopies } from '../copy-picks.js?v=2f827f34';
-import { RECIPE_CATALOG } from '../making.js?v=ba8a4eee';
+import { receiveToolCopy, takeToolCopy } from '../tools.js?v=de68495a';
+import { markLeaving, takeCopies } from '../copy-picks.js?v=08add9f7';
+import { RECIPE_CATALOG } from '../making.js?v=d608a92f';
 import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=efb9e772';
 import { lookOf, poseOf } from './realtime-feature.js?v=ac0597e8';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=d738b3e4';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=976fc58d';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { createSheetLoader } from '../sprite-sheets.js?v=b5fa1ec7';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=b4b0febe';
-import { payAltarBonus } from './machine-rooms-feature.js?v=1d2facc0';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=673e1c74';
+import { payAltarBonus } from './machine-rooms-feature.js?v=65531a33';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { standOnFeet } from '../sprite-feet.js?v=73835e56';

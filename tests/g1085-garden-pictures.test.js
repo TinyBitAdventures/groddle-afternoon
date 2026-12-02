@@ -26,14 +26,14 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=2c959c73';
+} from '../public/js/street-ecology.js?v=80f4f96c';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { gardenBedWidth, measuredGardenVendor } from '../public/js/garden-beds.js?v=8b7b6b5b';
 import { VENDOR_NPC_ART, VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcStoreProfile, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=b6f5a5d5';
-import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=2cff9188';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=58dfce8a';
+import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=1e2b73f9';
 import { followFloorY } from '../public/js/walk-surface.js?v=ba5ef893';
-import { streetGardenBeds } from '../public/js/garden.js?v=36c0022e';
+import { streetGardenBeds } from '../public/js/garden.js?v=bf7f6f5b';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

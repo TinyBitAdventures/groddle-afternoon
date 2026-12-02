@@ -536,8 +536,32 @@ export function writePaperNote(carried = [], { title = '', body = '' } = {}, ctx
 }
 
 /**
- * Keep the carried-note texts in step with the pack count: a note dropped as
- * a plain stack loses its text, and a note from elsewhere arrives blank.
+ * A note's words as its copy keeps them (#891, R63: js/tools.js row.tags, a dropped stack's tags, a
+ * cabinet slot, a Moving Box row). In Glitch the title, contents and last_editor were the item's own
+ * (note.js onInputBoxResponse 228-260), so they went wherever the note went. Only what is set is kept;
+ * the edit history (note.js 254-257, never shown) stays behind. `id` names the copy for the pickers.
+ */
+export function noteWords(note) {
+  const n = normalizeNote(note);
+  const out = {};
+  if (n.id) out.id = n.id;
+  for (const k of ['title', 'body', 'initialTitle', 'initialText', 'authorName']) if (n[k]) out[k] = n[k];
+  if (n.lastEditor) out.lastEditor = n.lastEditor;
+  if (n.lastEdited) out.lastEdited = n.lastEdited;
+  if (n.remakeText) out.remakeText = true;
+  return out;
+}
+
+/** The note a copy's words make (noteWords' other way); a copy with none is a blank note. */
+export function noteFromWords(words, id = '') {
+  const w = words && typeof words === 'object' && !Array.isArray(words) ? words : {};
+  return normalizeNote({ ...w, id: w.id || id });
+}
+
+/**
+ * A pack without per-copy words (tests' engines with no tool state): the carried-note texts are kept
+ * in step with the pack count, the newest going first and a note from elsewhere arriving blank. The
+ * game itself keeps each note's words on its copy (street-furniture-feature syncCarried).
  */
 export function reconcileCarried(carried = [], packCount = 0, nextId = 1) {
   const want = whole(packCount);

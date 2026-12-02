@@ -24,11 +24,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floorshare';
-import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=68b03dd4';
-import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=bcfc34bb';
+import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=ec6a7f39';
+import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=89c982a0';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { layoutPack } from '../public/js/pack-slots.js?v=db784d43';
-import { TOOL_CONDITION_CATALOG, keepsOwnStack } from '../public/js/tools.js?v=e147c237';
+import { TOOL_CONDITION_CATALOG, keepsOwnStack } from '../public/js/tools.js?v=de68495a';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=0cd90a08';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const TABLE = { items: { honey: { max: 40 }, emblem_mab: { max: 1 }, gem_moonstone: { max: 3 } }, untradeable: {} };
@@ -292,6 +293,13 @@ describe('piles at home have no stack limit: shelves, tables and the floor (the 
     assert.deepEqual(own.sort(), ['still', 'teleportation_script']);
     for (const c of own) assert.ok(table.items[c]?.tag, `${c} is tagged`);
     for (const [c, row] of Object.entries(table.items)) {
+      // A note keeps its words in its player's own save and never goes on the shared floor (js/drops-mp.js
+      // KEPT_OWN, #891): the trade table names no kind for it, and the game keeps one note to a pile.
+      if (c === 'note') {
+        assert.equal(KEPT_OWN.note, 'note');
+        assert.equal(pileMaxOf(c), 1, c);
+        continue;
+      }
       assert.equal(pileMaxOf(c), row.pts > 0 || row.tag ? 1 : FLOOR_PILE_MAX, c);
     }
     // One helper: the shared floor's drop and move read pileMaxOf, and the stackmax-1 case is gone.

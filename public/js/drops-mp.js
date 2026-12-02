@@ -54,8 +54,8 @@
  * name ...) ride with a one-copy stack as "t", as its wear rides as "r".
  */
 
-import { cleanCopyTag } from './tools.js?v=e147c237';
-import { pileMaxOf } from './world-items.js?v=bcfc34bb';
+import { cleanCopyTag } from './tools.js?v=de68495a';
+import { pileMaxOf } from './world-items.js?v=89c982a0';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 
@@ -223,7 +223,10 @@ export function isSharedStreet(street) {
 
 /**
  * The classes a player keeps their own on a shared street, house or Tower floor, and why (shareReason):
- * a note's writing would not travel; a Still works on the ground (#285: Distill, Collect, its hopper
+ * a note's writing would not travel (#891: the note keeps its words on its own ground, js/copy-tags.js `note`,
+ * but a written note other players could read needs the realtime server to carry the words, the site's
+ * ledger, the word filter and Report: Austin's call, so it stays the dropper's own, unseen online by
+ * anyone else); a Still works on the ground (#285: Distill, Collect, its hopper
  * running), and the shared ground keeps a stack's words but has no verbs to change them. Glitch let only
  * a home's owner pick a Still up there (items/still.js canPickup 386-389). The one list: the site's
  * economy table carries it as each class's "own" (tools/build-economy.mjs), which its house-floor move
@@ -254,7 +257,7 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   if (!isSharedStreet(street)) return 'private';
   if (!table?.items) return 'table';
   if (!table.items[c]) return 'type';
-  // A note, and a Still (#285), stay the player's own (KEPT_OWN).
+  // A note (its words are its own: shared notes wait on Austin's call, #891), and a Still (#285), stay the player's own (KEPT_OWN).
   if (Object.hasOwn(KEPT_OWN, c)) return KEPT_OWN[c];
   if (ownHome && herdFood && homeStreetOwner(street) > 0) return 'herd'; // the owner's animals eat it from the owner's own stacks
   return '';

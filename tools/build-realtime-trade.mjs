@@ -64,10 +64,10 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=e147c237';
-import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=cd54b14c';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=de68495a';
+import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=f21d5637';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
-import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=7eec7d48';
+import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=9049df5e';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
 
@@ -117,8 +117,10 @@ export function tradeTable(gsjs = GSJS) {
     tradeable[it.id] = { max: Math.max(1, Math.min(SLOT_MAX, stackmax)), name, plural };
     const pts = Math.floor(Number(TOOL_CONDITION_CATALOG[it.id]?.capacity) || 0);
     if (pts > 0) tradeable[it.id].pts = pts;
+    // Only the kinds whose words travel between players (js/copy-tags.js COPY_TAG_RULES): a note's stay
+    // in its player's own save (#891), so the server and the site carry none for it.
     const tag = copyTagKind(it.id);
-    if (tag) tradeable[it.id].tag = tag;
+    if (tag && Object.hasOwn(COPY_TAG_RULES, tag)) tradeable[it.id].tag = tag;
     // G605: a crop's seed class, which a street Piggy fed it counts toward a Plop (objects_pigs_plops.go).
     if (PIGGY_CROP_SEEDS[it.id]) tradeable[it.id].seed = PIGGY_CROP_SEEDS[it.id];
     // #764: itemDef obey_physics false, it stays where it is dropped, mid-air included (drops.go dropFloatAt).

@@ -9,7 +9,8 @@
  * Box row), is these fields and no others:
  * - classTsid (a pack row's `cls` is read as it), count;
  * - points: each copy's own wear, lined up with its first units, null for a full one (js/tools.js);
- * - tags: each copy's own words, lined up the same way (js/tools.js copyTagKind);
+ * - tags: each copy's own words, lined up the same way (js/tools.js copyTagKind): a Cubimal's name, a
+ *   note's title, words and writer (#891), at most COPY_TAG_JSON_MAX of JSON each;
  * - contents: what a bag holds, each a whole stack itself (js/world-items.js cleanContents,
  *   js/home-storage.js cleanHeldList);
  * - name: a bag's own name (js/bag-names.js), sort and sortNamed: its specialization (js/pack-slots.js
@@ -24,6 +25,7 @@
  */
 
 import { cleanBagName } from './bag-names.js?v=a93d53c4';
+import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=9049df5e';
 
 /** The fields a stack is (the rest is where it lies). */
 export const STACK_FIELDS = Object.freeze(['classTsid', 'count', 'points', 'tags', 'contents', 'name', 'sort', 'sortNamed']);
@@ -56,7 +58,7 @@ function cleanTag(t) {
   if (t == null) return null;
   try {
     const text = JSON.stringify(t);
-    return text && text.length <= 600 ? JSON.parse(text) : null;
+    return text && text.length <= COPY_TAG_JSON_MAX ? JSON.parse(text) : null;
   } catch {
     return null;
   }
