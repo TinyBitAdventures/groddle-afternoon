@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4788,
+  "commits": 4790,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Past a street's end the far scenery carries on, not a bare band"
+   },
    {
     "date": "2026-12-01",
     "kind": "fix",
@@ -2918,14 +2923,9 @@
     "date": "2026-12-01",
     "kind": "new",
     "text": "The Map's Places lists the streets behind a door, and its street count matches the Completist"
-   },
-   {
-    "date": "2026-12-01",
-    "kind": "fix",
-    "text": "Anything the pack can't hold now says \"11 Hooches went to your magic rock.\""
    }
   ]
  },
- "tests": 1747,
- "generatedAt": "2026-12-01"
+ "tests": 1748,
+ "generatedAt": "2026-12-02"
 }
