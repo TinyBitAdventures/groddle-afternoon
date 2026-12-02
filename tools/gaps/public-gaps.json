@@ -7498,6 +7498,334 @@
         "game:1867ac18941",
         "site:2063c70"
       ]
+    },
+    {
+      "id": "F279",
+      "area": "Items",
+      "show": "fixing",
+      "text": "The first time you got an item you never had, no card, sound or iMG came with it as in Glitch.",
+      "report": 861,
+      "commits": [
+        "game:d46a8eb5fc4",
+        "game:04c38dc83cc"
+      ]
+    },
+    {
+      "id": "F280",
+      "area": "Rook",
+      "show": "fixing",
+      "text": "In a Rook attack, rooks never came onto your screen to scratch and peck it.",
+      "commits": [
+        "game:c295c55b642",
+        "game:332a07f8547"
+      ]
+    },
+    {
+      "id": "F281",
+      "area": "Rook",
+      "show": "fixing",
+      "text": "A Rook fight could stall when the Rook arrived, at a stun or at a wing beat, and busy fights could stutter.",
+      "commits": [
+        "game:792aed24e08",
+        "game:7cf3e544693",
+        "game:1ee212b30a8",
+        "game:6a189c69b3c"
+      ]
+    },
+    {
+      "id": "F282",
+      "area": "Quoins",
+      "show": "fixing",
+      "text": "Quoins on many streets hung in made-up spots instead of where Glitch put them, Kelba Vallu's skill shot among them, and online a street showed only its first eight.",
+      "report": 885,
+      "commits": [
+        "game:ad493999d8e",
+        "game:1fca4de4edc",
+        "game:53a351e710c",
+        "server:bcfac0f",
+        "server:2cc4cb9"
+      ]
+    },
+    {
+      "id": "F283",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Earned trophies did not go into trophy storage, so a trophy case could not show them all.",
+      "report": 876,
+      "commits": [
+        "game:1ae237aadfc"
+      ]
+    },
+    {
+      "id": "F284",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Home window did not treat your apartment as its own place, with no way home from it and no pictures of your places.",
+      "report": 865,
+      "commits": [
+        "game:f7bb5e25760"
+      ]
+    },
+    {
+      "id": "F285",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A restoration finished at someone else's home showed only to the player who finished it, and a finished one could be done again for free.",
+      "report": 883,
+      "commits": [
+        "game:54db8469d7e",
+        "server:4629b3d",
+        "server:ef70fec",
+        "site:9234514"
+      ]
+    },
+    {
+      "id": "F286",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Dragging a finger in Decorate with a swatch picked painted instead of moving the room.",
+      "report": 869,
+      "commits": [
+        "game:86915557a71"
+      ]
+    },
+    {
+      "id": "F287",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "The half-forgotten Glitch could hide behind scenery on some streets, or stand against a shrine.",
+      "report": 864,
+      "commits": [
+        "game:e3aca96b7c2",
+        "game:1043f8a1cfa"
+      ]
+    },
+    {
+      "id": "F288",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "Sideways on a phone, the Menu ran past its column, and the report window's picture hint drew over its other words.",
+      "report": 866,
+      "commits": [
+        "game:f33f9a8933e",
+        "game:10ab9a9c493"
+      ]
+    },
+    {
+      "id": "F289",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On an iPhone, a report picture's Close button and bars sat under the status bar and home bar, and a sideways picture shown upright ran off the screen.",
+      "report": 880,
+      "commits": [
+        "game:8420525c3ca",
+        "game:dc001b0ea91"
+      ]
+    },
+    {
+      "id": "F290",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "Badge pictures blinked while Achievements was open on an iPhone.",
+      "report": 879,
+      "commits": [
+        "game:d835c646f52"
+      ]
+    },
+    {
+      "id": "F291",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "The green OK in naming boxes looked greyed out on an iPhone.",
+      "report": 874,
+      "commits": [
+        "game:c9e41c90c56"
+      ]
+    },
+    {
+      "id": "F292",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "The Upgrade window and the Imagination menu showed iMG with a cloud instead of the top bar's pentagon.",
+      "report": 878,
+      "commits": [
+        "game:8a80a380bbc"
+      ]
+    },
+    {
+      "id": "F293",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "The Feat badge on the start card and the Feat window looked blurry on sharp screens.",
+      "commits": [
+        "game:d928fa0f870"
+      ]
+    },
+    {
+      "id": "F294",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "How many menus could wrap their buttons, put the key hint outside or show an empty box.",
+      "commits": [
+        "game:f9e0c254e14"
+      ]
+    },
+    {
+      "id": "F295",
+      "area": "Items",
+      "show": "fixing",
+      "text": "An Icon could be dropped as a plain stack that lost its actions, instead of only being placed.",
+      "report": 867,
+      "commits": [
+        "game:3eec15d2048",
+        "game:854ad07e753"
+      ]
+    },
+    {
+      "id": "F296",
+      "area": "Items",
+      "show": "fixing",
+      "text": "Some items could be dropped, or picked up by anyone, where Glitch did not allow it, rare items and the Faded Heart among them.",
+      "commits": [
+        "game:3da40ca51e9",
+        "game:23f83bc05a8",
+        "game:e983475cff3",
+        "server:d727821",
+        "site:06489ed"
+      ]
+    },
+    {
+      "id": "F297",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "The Greeter Twig was offered to sellers and display boxes, topping up filled your own stacks instead of the badge, and greeters in training could never unmute or be called to new players.",
+      "report": 868,
+      "commits": [
+        "game:d71f7b399a5",
+        "game:6f84354def7",
+        "server:43d61ff",
+        "site:55c53ba"
+      ]
+    },
+    {
+      "id": "F298",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A Storage Display Box could sell an item that can't be traded.",
+      "commits": [
+        "site:f41f90a",
+        "game:8ec25c54999"
+      ]
+    },
+    {
+      "id": "F299",
+      "area": "Badges",
+      "show": "fixing",
+      "text": "Some badge progress rows showed a counter name instead of plain words.",
+      "report": 863,
+      "commits": [
+        "game:12a85e35127"
+      ]
+    },
+    {
+      "id": "F300",
+      "area": "Badges",
+      "show": "fixing",
+      "text": "Completist badges counted streets nothing leads to, and the region picker's street count did not match the map's.",
+      "commits": [
+        "game:d4fc0e02453",
+        "game:3a1e68796e7"
+      ]
+    },
+    {
+      "id": "F301",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Past a street's end beside the Social drawer, trees, trunks and other scenery stood a second time.",
+      "commits": [
+        "game:e930625c0b3",
+        "game:3951430e60f"
+      ]
+    },
+    {
+      "id": "F302",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Past the end of a hall or quest room the screen showed light blue or a second row of furniture, and a report picture had a black strip.",
+      "report": 875,
+      "commits": [
+        "game:25f43f05111",
+        "game:8093023fdd8"
+      ]
+    },
+    {
+      "id": "F303",
+      "area": "Trees",
+      "show": "fixing",
+      "text": "Some Wood Trees in the Enchanted Forest hollows seemed to float above their fungus caps.",
+      "commits": [
+        "game:d704ec59b01"
+      ]
+    },
+    {
+      "id": "F304",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "Items that did not fit in the pack went to your magic rock with a line that was easy to miss.",
+      "report": 886,
+      "commits": [
+        "game:6c82d70d12e"
+      ]
+    },
+    {
+      "id": "F305",
+      "area": "Making",
+      "show": "fixing",
+      "text": "The Make window's Max offered more than a worn tool could make, and the make was then refused.",
+      "report": 884,
+      "commits": [
+        "game:4e95f541bc8"
+      ]
+    },
+    {
+      "id": "F306",
+      "area": "Vendors",
+      "show": "fixing",
+      "text": "Selling a tool showed + and Max as if several could go at once, but tools sell one at a time.",
+      "report": 889,
+      "commits": [
+        "game:ddf0eaec522"
+      ]
+    },
+    {
+      "id": "F307",
+      "area": "Travel",
+      "show": "fixing",
+      "text": "At a Quarter signpost, the number key took the 1100 block at once, so the other blocks never showed.",
+      "report": 888,
+      "commits": [
+        "game:6c1c94a9bab"
+      ]
+    },
+    {
+      "id": "G1350",
+      "area": "Classic",
+      "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives."
+    },
+    {
+      "id": "G1351",
+      "area": "Multiplayer",
+      "text": "On 14 shared objects, the line you walk on runs over a part of the picture that is missing."
+    },
+    {
+      "id": "G1352",
+      "area": "Chat",
+      "text": "Whether the Greeters chat is open is remembered by each browser, not by your character."
+    },
+    {
+      "id": "G1353",
+      "area": "Homes",
+      "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused."
     }
   ]
 }
