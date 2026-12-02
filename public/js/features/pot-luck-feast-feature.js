@@ -32,15 +32,15 @@ import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, 
 import { giveTrophy } from '../home-trophies.js?v=b679063b';
 import { getGameDayKey } from '../game-day.js?v=72598839';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=ba8a4eee';
-import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=7868507f';
+import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=b3046de4';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=876c267d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { SEED_CATALOG } from '../garden.js?v=92a309f8';
+import { SEED_CATALOG } from '../garden.js?v=36c0022e';
 import { openListDialog } from '../ui/storage-windows.js?v=49b8076b';
-import { feastDayKey, servingsText } from '../feast-day.js?v=d5750021';
+import { feastDayKey, servingsText } from '../feast-day.js?v=a746830c';
 import {
   DISHES_NEEDED,
   DISH_BOX,

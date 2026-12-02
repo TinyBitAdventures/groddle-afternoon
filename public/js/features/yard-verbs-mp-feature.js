@@ -87,9 +87,9 @@ import { woodTreeStatusLabel } from '../woodcutting.js?v=935df0a4';
 import { animalStatusLabel } from '../animals.js?v=3d674a56';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=efb9e772';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=6827869c';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=2119faf4';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=b1da00e9';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=0ca5cfc4';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=23044370';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=5d9b1199';
 import {

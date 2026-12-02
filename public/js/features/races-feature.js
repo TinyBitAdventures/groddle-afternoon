@@ -88,6 +88,7 @@ import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3b
 import { runStreetTransition } from '../screen-fx.js?v=f94ef097';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=0986a9b4';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=ea25abbf';
 import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=fda1bbbc';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=c8cc895f';
@@ -1957,6 +1958,16 @@ export const racesFeature = {
    * accept_and_start are disabled (quest-offers-feature startBlockedReason).
    * null elsewhere, so another feature can answer.
    */
+  /**
+   * R64, pig_bait.js canDrop 93-97: no Pig Bait down in a race location (location.is_race: the
+   * multiplayer quest instances, quest.js 405, here the race courses and The Great Hog Haul).
+   */
+  packDropBlockReason(classTsid, engine) {
+    if (classTsid !== 'pig_bait') return null;
+    const tsid = engine?.streetTsid;
+    return isRaceSceneTsid(tsid) || tsid === HOG_HAUL_STREET_ID ? GROUND_RULE_TEXT.pigBait : null;
+  },
+
   noStartingQuests(engine) {
     const tsid = engine.streetTsid;
     return isRaceSceneTsid(tsid) || tsid === HOG_HAUL_STREET_ID || tsid === CROWNS_STREET ? true : null;

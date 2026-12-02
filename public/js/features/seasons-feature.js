@@ -37,8 +37,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=72598839';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=92a309f8';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=92a309f8';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=36c0022e';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=36c0022e';
 import { setSeasonalRecipeCheck } from '../making.js?v=ba8a4eee';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=e147c237';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c82fbba7';
@@ -138,7 +138,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=7868507f';
+} from '../seasons.js?v=b3046de4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { playOverlay } from '../overlays.js?v=b2a88469';
 import { itemZ } from '../item-bands.js?v=66a98f62';
@@ -1508,6 +1508,8 @@ export const seasonsFeature = {
    */
   packDropBlockReason(classTsid) {
     if (CARVED_CLASSES.includes(classTsid) || LIT_CLASSES.includes(classTsid)) return SOURCE_LINES.usePlace;
+    // R64, glitchmas_cracker.js 88-96 verbs.drop: not while it is being pulled (isPulled).
+    if (classTsid === 'glitchmas_cracker' && cracker) return SOURCE_LINES.crackerNoDrop;
     return classTsid === 'pumpkin' && carving ? SOURCE_LINES.noDropCarving : null;
   },
 

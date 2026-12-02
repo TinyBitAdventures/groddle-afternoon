@@ -311,6 +311,7 @@ export const SOURCE_LINES = Object.freeze({
   crackerWait: 'You are waiting for somebody to help pull your Glitchmas Cracker.',
   crackerAway: 'You put your Glitchmas Cracker away.',
   crackerAlready: 'You are already pulling a Glitchmas Cracker!',
+  crackerNoDrop: 'You have to stop pulling the Glitchmas Cracker before you can drop it.', // glitchmas_cracker.js:94 verbs.drop
   crackerJoke: 'You got a joke from the Glitchmas Cracker. Happy Glitchmas!',
   nog: 'You nogged an egg. It was a creamy, but ultimately unsatisfying experience.',
   nogDone: "You've already nogged an Egg today.",

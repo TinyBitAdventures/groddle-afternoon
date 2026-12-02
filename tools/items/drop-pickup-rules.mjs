@@ -111,6 +111,26 @@ export const RULES = Object.freeze([
   { kind: 'pickup', classes: ['npc_piggy_explorer'], status: 'remake', note: 'Ilmenskie Jones: once',
     marks: [['public/content.js', 'enabled: Boolean(rescue?.metJones) && !rescue?.pickedUpJones,']] },
 
+  // R64 second lane (Austin 2026-12-01: "Owner only, like Glitch"; "Close the seven smaller drop and pickup differences now")
+  { kind: 'pickup', classes: RARE, status: 'remake', note: 'rare_item canPickup: only its owner, the dropper ("This does not belong to you!"); online the server (drops.go) and the site (LedgerDrop::give) refuse the take too',
+    marks: [['public/js/ground-rules.js', 'return by > 0 && by !== mine ? GROUND_RULE_TEXT.rare : \'\';'], ['public/js/features/drops-mp-feature.js', 'return rarePickupRule(target.state.classTsid, target.state.by?.id, session.client.me?.id);'], ['tools/build-realtime-trade.mjs', "if (it.parents.includes('rare_item')) tradeable[it.id].rare = true;"]] },
+  { kind: 'drop', classes: MACHINE_PARTS, status: 'remake', note: 'machine_part_base canDrop: with Engineering I, Drop greyed while a machine within 200 px takes the part next',
+    marks: [['public/js/home-machines.js', 'export function partDropMachine(cls, near'], ['public/js/features/home-machines-feature.js', 'return (session && session.partDropBlock(classTsid)) || null;']] },
+  { kind: 'drop', classes: ['pig_bait'], status: 'remake', note: 'pig_bait canDrop: "You can\'t do that here." in a race (the race courses, The Great Hog Haul)',
+    marks: [['public/js/features/races-feature.js', 'return isRaceSceneTsid(tsid) || tsid === HOG_HAUL_STREET_ID ? GROUND_RULE_TEXT.pigBait : null;']] },
+  { kind: 'drop', classes: ['glitchmas_cracker'], status: 'remake', note: 'verbs.drop: not while it is being pulled',
+    marks: [['public/js/features/seasons-feature.js', "if (classTsid === 'glitchmas_cracker' && cracker) return SOURCE_LINES.crackerNoDrop;"]] },
+  { kind: 'drop', classes: ['conch'], status: 'remake', note: 'verbs.drop: greyed after the Last Pilgrimage of Esquibeth until the Conch is blown',
+    marks: [['public/js/features/ground-rules-feature.js', "return classTsid === 'conch' ? conchDropRule(classTsid, conchOpen(engine)) || null : null;"], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
+  { kind: 'pickup', classes: ['conch'], status: 'remake', note: 'verbs.pickup: greyed after the Last Pilgrimage of Esquibeth until the Conch is blown',
+    marks: [['public/js/ground-rules.js', 'if (c === CONCH_CLASS && !conchOpen) return GROUND_RULE_TEXT.conchPickup;'], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
+  { kind: 'pickup', classes: NOTES, status: 'remake', note: 'note canPickup: none on a greeting location (Gentle Island, the Start streets)',
+    marks: [['public/js/ground-rules.js', 'if (NOTES.has(c) && isGreetingStreet(street)) return GROUND_RULE_TEXT.note;'], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
+  { kind: 'pickup', classes: ['cup_of_water'], status: 'remake', note: 'verbs.pickup {state: null}: a cup set down is never picked back up',
+    marks: [['public/js/ground-rules.js', 'if (c === CUP_OF_WATER_CLASS) return GROUND_RULE_TEXT.cup;'], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
+  { kind: 'pickup', classes: ['faded_heart'], status: 'remake', note: 'verbs.pickup: at home only (houses_is_at_home)',
+    marks: [['public/js/ground-rules.js', 'if (c === FADED_HEART_CLASS && !atHome) return GROUND_RULE_TEXT.heart;'], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
+
   // ---- difference: reasoned
   { kind: 'drop', classes: ['emotional_bear', 'butterfly_milker', 'meat_collector'], status: 'difference',
     reason: "relaxes, refuses nothing more: the class's own drop conditions are takeable's without the soulbound check (the collector and milker's drop is their Place, animal-husbandry-feature packDrop)" },
@@ -121,16 +141,7 @@ export const RULES = Object.freeze([
   { kind: 'drop', classes: [/^mental_/, 'note_manor_mystery'], status: 'difference', unbuilt: true, reason: 'not in the game' },
   { kind: 'pickup', classes: [/^mental_/, 'pareidolic_cosma_toast', 'note_manor_mystery'], status: 'difference', unbuilt: true, reason: 'not in the game' },
 
-  // ---- open: Glitch's rule, not in the remake yet (R64 report)
-  { kind: 'drop', classes: ['pig_bait'], status: 'open', glitch: 'canDrop: "You can\'t do that here." in a race location (is_race)' },
-  { kind: 'drop', classes: MACHINE_PARTS, status: 'open', glitch: 'machine_part_base canDrop: with Engineering I, no Drop while a machine that takes the part is in reach (it goes onto the machine), nor for a part no machine takes' },
-  { kind: 'drop', classes: ['glitchmas_cracker'], status: 'open', glitch: 'verbs.drop: "You have to stop pulling the Glitchmas Cracker before you can drop it."' },
-  { kind: 'drop', classes: ['conch'], status: 'open', glitch: 'verbs.drop hidden after the Last Pilgrimage of Esquibeth until the conch is blown' },
-  { kind: 'pickup', classes: ['conch'], status: 'open', glitch: 'verbs.pickup hidden after the Last Pilgrimage of Esquibeth until the conch is blown' },
-  { kind: 'pickup', classes: RARE, status: 'open', glitch: 'rare_item canPickup: only its owner ("This does not belong to you!"); online a dropped rare item joins the shared ground' },
-  { kind: 'pickup', classes: NOTES, status: 'open', glitch: 'note canPickup: none on a greeting (new player) location' },
-  { kind: 'pickup', classes: ['cup_of_water'], status: 'open', glitch: 'verbs.pickup hidden: a cup set down is never picked up (it goes in 5 minutes)' },
-  { kind: 'pickup', classes: ['faded_heart'], status: 'open', glitch: 'verbs.pickup only at home' },
+  // ---- open: Glitch's rule, not in the remake yet (none since R64's second lane, 2026-12-01)
 ]);
 
 /** Each `function <name>(...){ // defined by <parent>` body in `text`. */

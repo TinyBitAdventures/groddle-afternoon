@@ -111,7 +111,8 @@ import {
   buildChoices,
   isStandRow,
   partWhy,
-} from '../home-machines.js?v=b228e8f1';
+  partDropMachine,
+} from '../home-machines.js?v=54ff5305';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=655324bc';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=e7a9b675';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=de5953f9';
@@ -122,12 +123,12 @@ import { RECIPE_CATALOG } from '../making.js?v=ba8a4eee';
 import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=efb9e772';
 import { lookOf, poseOf } from './realtime-feature.js?v=de163064';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=6827869c';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=2119faf4';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=d57ca7dd';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { createSheetLoader } from '../sprite-sheets.js?v=b5fa1ec7';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=b1da00e9';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=0ca5cfc4';
 import { payAltarBonus } from './machine-rooms-feature.js?v=3555384f';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
@@ -1613,6 +1614,14 @@ function createSession(engine, client) {
       }
       return [{ id: 'machine_place', label: T.placeVerb, tooltip: T.placeTip, enabled: ok, reason: ok ? '' : T.placeHome }];
     },
+    /** R64 (machine_part_base canDrop): the line greying a part's Drop while a machine beside you takes it next, or ''. */
+    partDropBlock(cls) {
+      const p = engine.player;
+      if (!p) return '';
+      const near = [...drawn.values()].filter((e) => e.sprite && !e.sprite.destroyed).map((e) => ({ m: seen(e.m), x: e.sprite.x, y: e.sprite.y }));
+      const m = partDropMachine(cls, near, { x: p.x, y: p.y, learned: engine.learnedSkills || [] });
+      return m ? T.partDrop(apartLabel(m)) : '';
+    },
     placeFromPack,
     canSlide,
     move,
@@ -1795,6 +1804,14 @@ export const homeMachinesFeature = {
    */
   packOwnDrop(classTsid) {
     return classTsid === MACHINE_STAND ? true : null;
+  },
+
+  /**
+   * R64, machine_part_base canDrop (blockmaker_chassis.js 437-456): with Engineering I, a part the machine
+   * beside you (200 px) takes next goes onto it, not the ground; Drop is greyed with the machine's name.
+   */
+  packDropBlockReason(classTsid) {
+    return (session && session.partDropBlock(classTsid)) || null;
   },
 
   /**

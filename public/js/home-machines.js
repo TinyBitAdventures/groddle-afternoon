@@ -292,6 +292,9 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   noNextPart: "You don't have the next part.", // fuelmaker.js:138
   noNextPartPick: "You don't have the next part for this machine!", // fuelmaker.js:171
   notNeeded: 'There are no nearby machines currently in need of this part.', // machine_stand.js:584 (the part's own place)
+  // R64: machine_part_base canDrop (blockmaker_chassis.js 437-456) hid Drop while a machine within 200 px takes the
+  // part next (getCloseMachine, 483-505); here Drop is greyed with this line saying why.
+  partDrop: (label) => `This part goes on the ${label} beside you.`,
   installVerb: 'Install', // fuelmaker.js:203 "install"
   installTip: (cost) => `Install the current machine part. Costs ${cost} energy`, // fuelmaker.js:211
   standAssembleVerb: 'Assemble', // machine_stand.js:653 "assemble"
@@ -755,6 +758,25 @@ export function partWhy(m, cls) {
   if (!isHomeMachineClass(m?.classTsid) || m.loose || apartStep(m.classTsid, m.step) === 4) return 'state';
   if (cls === nextPart(m)) return '';
   return MACHINE_ASSEMBLIES[m.classTsid].parts.includes(cls) ? 'order' : 'fit';
+}
+
+/** machine_part_base getCloseMachine: pc.findCloseStack(..., 200) (blockmaker_chassis.js 489, 496). */
+export const PART_DROP_RADIUS = 200;
+
+/**
+ * R64, machine_part_base canDrop (blockmaker_chassis.js 437-456): with Engineering I, a part a machine
+ * within 200 px takes next (an assembled stand for a first part, getCloseMachine 483-505) is not dropped,
+ * it goes onto the machine (Place, Add component). `near`: the machines drawn here, [{ m, x, y }] in world
+ * px; `at`: { x, y, learned }. The machine it would go on, or null. A part no machine takes (the Machine
+ * Stand) has its own rule (its Place, home-machines-feature packOwnDrop).
+ */
+export function partDropMachine(cls, near, { x = 0, y = 0, learned = [] } = {}) {
+  if (cls === MACHINE_STAND || !isPart(cls) || !(Array.isArray(learned) && learned.includes(ASSEMBLY_SKILL))) return null;
+  for (const e of Array.isArray(near) ? near : []) {
+    if (!e?.m || Math.hypot((Number(e.x) || 0) - x, (Number(e.y) || 0) - y) > PART_DROP_RADIUS) continue;
+    if (!partWhy(e.m, cls)) return e.m;
+  }
+  return null;
 }
 
 /**

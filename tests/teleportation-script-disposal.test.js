@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addItem, createInventory, ensureItem } from '../public/js/inventory.js?v=3be7988a';
 import { SCRIPT_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=8668892e';
-import { vendorSellValue } from '../public/js/vendor.js?v=039e915e';
+import { vendorSellValue } from '../public/js/vendor.js?v=daf3a45f';
 import { createShrineState, quoteShrineDonation } from '../public/js/shrines.js?v=8d161b0a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
