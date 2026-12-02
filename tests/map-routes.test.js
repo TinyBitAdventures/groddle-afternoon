@@ -30,22 +30,22 @@ import {
   ROUTE_STOPS_SHOWN,
   signpostToward,
 } from '../public/js/map-routes.js?v=1742a79b';
-import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=d19584c8';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=73ce8410';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=88a2c152';
+import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=ed6d3947';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=70d214b1';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=8c0b13db';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
-import { HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=0f33446c';
+import { HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=bfa8504f';
 import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=0f2fdd6b';
 import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=1742a79b';
 import { streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=3ac410c5';
 import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=ba94133e';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=05bd59b7';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=dc85f449';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
-import { resurrect } from '../public/js/hell.js?v=0f33446c';
+import { resurrect } from '../public/js/hell.js?v=bfa8504f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(spike, 'public');
@@ -1084,13 +1084,17 @@ describe('G192 the loading card first', () => {
     assert.equal(engine.log.prompts.length, 0, 'not while the card is up');
     finishCard();
     await flush();
-    t.mock.timers.tick(999);
-    assert.equal(engine.log.prompts.length, 0);
-    t.mock.timers.tick(1);
+    // #911: the croak leaves you Pooped (player.js 1257-1261), and its prompt comes first.
+    t.mock.timers.tick(0);
     assert.equal(engine.log.prompts.length, 1);
+    assert.match(engine.log.prompts[0].text, /^You are seriously pooped!/);
+    t.mock.timers.tick(999);
+    assert.equal(engine.log.prompts.length, 1);
+    t.mock.timers.tick(1);
+    assert.equal(engine.log.prompts.length, 2);
     // G230: text only (location.js 321-331 sends no title).
-    assert.deepEqual({ ...engine.log.prompts[0], text: '' }, { text: '', timeoutMs: 10000 });
-    assert.match(engine.log.prompts[0].text, /^Uh oh\. You croaked! Bummer!/);
+    assert.deepEqual({ ...engine.log.prompts[1], text: '' }, { text: '', timeoutMs: 10000 });
+    assert.match(engine.log.prompts[1].text, /^Uh oh\. You croaked! Bummer!/);
     hellFeature.restore({});
   });
 

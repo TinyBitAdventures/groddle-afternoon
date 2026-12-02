@@ -18,11 +18,11 @@ import { STRAY_FALLBACK_TSID, streetsReachingUr } from '../public/js/quest-insta
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=88d2c5ad';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=221b67a9';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=5ddb964d';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=46355542';
 import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=c4d7fc81';
 import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=b2d72084';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=dcc7bcf4';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=88a2c152';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=8c0b13db';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=453cb5d1';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=49539bda';
 import { newxpFeature } from '../public/js/features/newxp-feature.js?v=6255e9f2';

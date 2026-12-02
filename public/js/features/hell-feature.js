@@ -56,14 +56,18 @@ import {
   shouldCroak,
   squishGrape,
   wineDrinkConditions,
+  goreWarningDue,
+  markGoreWarned,
+  HELL_GORE_WARNING,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=0f33446c';
+} from '../hell.js?v=bfa8504f';
 import { getGameDayKey } from '../game-day.js?v=2a244305';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=8d7a8f4e';
 import { standOnFeet } from '../sprite-feet.js?v=f37567de';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=c93b545a';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);
@@ -77,6 +81,9 @@ let autoplayAt = 0;
 let holeDropping = false;
 /** &helldemo ran this page load (G198: one-shot). */
 let demoRan = false;
+/** #911: the gore warning is on screen; it is locking (location.js 1336), so the avatar stands still. */
+let goreLocked = false;
+let goreCheckAt = 0;
 
 function clearPromptTimers() {
   for (const id of promptTimers) clearTimeout(id);
@@ -98,6 +105,7 @@ function publish(engine) {
   engine.setData('hellGrapesOnGround', String(grapeTargets.length));
   engine.setData('hellDeaths', String(state.totalDeaths));
   engine.setData('hellPooped', state.pooped?.kind || '');
+  engine.setData('hellGoreWarning', goreLocked ? 'showing' : state.hellWarningShown ? 'shown' : '');
   engine.setData('hellEnergyConsumed', String(Math.round(energyConsumedTodayFor(state, Date.now()))));
 }
 
@@ -297,6 +305,27 @@ function spawnGrave(street, engine) {
   });
 }
 
+/**
+ * #911: Glitch's one-time warning before Mada Tamaha (location.js 1329-1346): entering Ratna
+ * Vitteha's hell_01 box, a character not yet warned gets three locking click-to-advance pages
+ * (vp_overlay, top_y 15%); it is marked warned as it is sent, so it never shows again.
+ */
+function checkGoreWarning(engine, now) {
+  if (goreLocked || now - goreCheckAt < 200 || !engine.player) return;
+  goreCheckAt = now;
+  if (!goreWarningDue(state, { tsid: engine.streetTsid, boxes: engine.street?.boxes, x: engine.player.x, y: engine.player.y })) return;
+  state = markGoreWarned(state);
+  engine.save();
+  goreLocked = true;
+  publish(engine);
+  const pages = HELL_GORE_WARNING.pages.map((text) => ({ lines: [text], clickToAdvance: true, topY: '15%' }));
+  // A street change cancels the overlay and with it the lock (vp-overlay.js, G313).
+  vpSequence(engine, pages).finally(() => {
+    goreLocked = false;
+    publish(engine);
+  });
+}
+
 function demoSetup(engine) {
   const demo = engine.param('helldemo');
   if (!demo || demoRan) return;
@@ -401,6 +430,7 @@ export const hellFeature = {
   },
 
   physics() {
+    if (goreLocked) return { speed: 0, jump: 0 };
     return hellPhysics(state, Date.now());
   },
 
@@ -428,6 +458,7 @@ export const hellFeature = {
 
   onTick(dtMs, now, engine) {
     if (!engine.started) return;
+    checkGoreWarning(engine, now);
     if (state.isDead) {
       // The Hell Hole: falling through Hell One's only floor gap.
       const hole = HELL_LOCATION.hellHole;

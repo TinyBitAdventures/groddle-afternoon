@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=ba94133e';
-import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=0f33446c';
-import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=e50f6e8c';
+import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=bfa8504f';
+import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=754a1370';
 import {
   GRAVE_VISIT,
   GRAVE_VISITORS,
@@ -26,13 +26,13 @@ import {
   planGraveVisit,
   recognitionBranch,
   ticketDue,
-} from '../public/js/hell-tickets.js?v=138daa9a';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=73ce8410';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=88a2c152';
-import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=26c9018d';
+} from '../public/js/hell-tickets.js?v=03185dce';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=70d214b1';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=8c0b13db';
+import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=16b6c195';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=20bb4122';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=f13fadda';
+import { FEATURES } from '../public/js/features/index.js?v=28bdbb5b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');
@@ -321,7 +321,10 @@ describe('the chain in play (features, fake engine)', () => {
     assert.equal(engine.questState.active.hell_quest.progress.buy_wotd, 1);
     assert.equal(engine.questState.active.hell_quest.progress.drink_wotd, 0);
 
-    // The dead are not Pooped after a first croak, so they cannot drink it yet.
+    // #911: a croak leaves you Pooped (player.js 1257-1261), so the dead can drink it (wine_of_the_dead.js 73).
+    assert.equal(hellFeature.packVerbs('wine_of_the_dead')[0].enabled, true);
+    // Not Pooped (the wine already drunk, or eaten past 5%): refused.
+    hellFeature.restore({ ...hellFeature._state(), pooped: null });
     assert.equal(hellFeature.packVerbs('wine_of_the_dead')[0].enabled, false);
     // #151: while Beelzebooze waits on the drink, the refusal says how to finish it.
     const [held] = hellFeature.packVerbs('wine_of_the_dead', engine);

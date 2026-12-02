@@ -352,12 +352,15 @@ export const HELL_BAR = Object.freeze({
 });
 
 /**
- * Gory-level overlay (location.js 1330): shown once per player when entering
- * Ratna Vitteha's `hell_01` box on the way to Mada Tamaha. clearHellWarning()
- * resets `hasBeenWarned` (test utility). Kept as data for the lead.
+ * Gory-level overlay (location.js 1329-1346): shown once per player
+ * (pc.hasBeenWarned, kept here as `hellWarningShown`) when entering Ratna
+ * Vitteha's `hell_01` box on the way to Mada Tamaha (LA524M0OMOE2OGT): a
+ * locking vp_overlay of three click-to-advance pages, no spacebar advance.
+ * player.js clearHellWarning() 3324 was a god-only reset.
  */
 export const HELL_GORE_WARNING = Object.freeze({
   triggerStreetSourceTsid: 'LA5Q57C99OE2GNU',
+  triggerStreetTsid: 'GA5Q57C99OE2GNU',
   triggerBoxId: 'hell_01',
   targetLabel: 'Mada Tamaha',
   pages: Object.freeze([
@@ -635,6 +638,33 @@ export function normalizeHellState(saved = {}) {
 }
 
 /* ------------------------------------------------------------------ */
+/* The gore warning                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * #911: location.js 1329-1346 runs on every box a player enters: on Ratna
+ * Vitteha's `hell_01`, a player not yet warned gets the warning. The box is the
+ * street JSON's (screen space, bottom-centre, as doors.js insideBottomRect); x
+ * and y are the avatar's feet in the same space. Dead or alive, as the source.
+ * @param {{ tsid?: string, boxes?: object[], x: number, y: number }} ctx
+ */
+export function goreWarningDue(state, { tsid, boxes = [], x, y } = {}) {
+  const s = normalizeHellState(state);
+  if (s.hellWarningShown || streetKey(tsid) !== streetKey(HELL_GORE_WARNING.triggerStreetTsid)) return false;
+  const box = (boxes || []).find((b) => b?.id === HELL_GORE_WARNING.triggerBoxId);
+  if (!box) return false;
+  const half = Math.max(1, num(box.w, 50)) / 2;
+  const px = num(x);
+  const py = num(y);
+  return px >= box.x - half && px <= box.x + half && py >= box.y - num(box.h) && py <= box.y;
+}
+
+/** pc.hasBeenWarned = true (location.js 1346): set as the overlay is sent, so it never shows again. */
+export function markGoreWarned(state) {
+  return { ...normalizeHellState(state), hellWarningShown: true };
+}
+
+/* ------------------------------------------------------------------ */
 /* Low-energy warning                                                  */
 /* ------------------------------------------------------------------ */
 
@@ -769,8 +799,17 @@ export function croak(state, ctx = {}) {
       }
     : null;
 
+  // #911: player.js croak() 1257-1261 bumps deaths_today and empties the energy tank before it sets
+  // is_dead (1288), so metabolics_lose_energy (inc_metabolics.js 124-155) counts the loss toward
+  // energy_consumed and, already croaked today and at 0%, applies Pooped (or Super Pooped) to the
+  // next game day: every croak leaves you Pooped (half speed, half jump, catalog_buffs.js 1689-1704)
+  // unless Wine of the Dead protected you (dontGetPooped).
+  const counted = noteEnergyConsumed(s, num(ctx.pc?.energy), now);
+  const croaked = { ...counted, deathsToday, deathsDayKey: today };
+  const pooped = checkPooped(croaked, { ...(ctx.pc || {}), energy: 0 }, now);
+
   const next = {
-    ...s,
+    ...pooped.state,
     isDead: true,
     deathsToday,
     deathsDayKey: today,
@@ -807,6 +846,7 @@ export function croak(state, ctx = {}) {
     { type: 'metabolics', set: { mood: 0, energy: 0 } },
     { type: 'remove_followers' },
     { type: 'remove_buffs', buffs: [...HELL_BUFFS.removedOnCroak] },
+    ...pooped.effects,
     ...(atHomeInterior ? [{ type: 'achievement', counter: 'croaked:at_home', amount: 1 }] : []),
     { type: 'achievement', counter: 'player:deaths', amount: 1 },
     ...(graveMarker ? [{ type: 'grave_marker', ...graveMarker }] : []),

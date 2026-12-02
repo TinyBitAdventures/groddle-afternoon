@@ -52,6 +52,7 @@ import {
   noteEnergyConsumed,
   noteNarakaVisit,
   onEnergyGained,
+  isPooped,
   planHellGrapes,
   recognizeDeath,
   remainingGrapes,
@@ -61,9 +62,9 @@ import {
   shouldWarnLowEnergy,
   squishGrape,
   wineDrinkConditions,
-} from '../public/js/hell.js?v=0f33446c';
+} from '../public/js/hell.js?v=bfa8504f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=88a2c152';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=8c0b13db';
 import { Display, fakePixi } from './fake-scene.js';
 import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=2a244305';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
@@ -336,7 +337,7 @@ describe('croak to resurrect lifecycle', () => {
     assert.deepEqual(r.state.resurrectLocation, { tsid: STREET.streetTsid, x: 1840, y: 905 });
     assert.deepEqual(
       r.effects.map((e) => e.type),
-      ['stop_all_music', 'sound', 'activity', 'metabolics', 'remove_followers', 'remove_buffs', 'achievement', 'grave_marker', 'teleport', 'music', 'prompt']
+      ['stop_all_music', 'sound', 'activity', 'metabolics', 'remove_followers', 'remove_buffs', 'buff', 'prompt', 'achievement', 'grave_marker', 'teleport', 'music', 'prompt']
     );
     assert.equal(r.effects.find((e) => e.type === 'sound').key, 'CROAK');
     assert.deepEqual(r.effects.find((e) => e.type === 'metabolics').set, { mood: 0, energy: 0 });
@@ -369,7 +370,8 @@ describe('croak to resurrect lifecycle', () => {
     const up = resurrect(last.state, pc(0, 0), DAY0 + 30);
     assert.equal(up.ok, true);
     assert.equal(up.state.isDead, false);
-    assert.deepEqual(up.metabolics, { energy: 10, mood: 0, pooped: false });
+    // #911: the croak left you Pooped, so you come back at 5% (player.js 1344-1347).
+    assert.deepEqual(up.metabolics, { energy: 5, mood: 0, pooped: true });
     assert.deepEqual({ tsid: up.target.tsid, x: up.target.x, y: up.target.y }, { tsid: STREET.streetTsid, x: 1840, y: 905 });
     const types = up.effects.map((e) => e.type);
     assert.deepEqual(types, ['remove_grave_marker', 'music_stop', 'metabolics', 'quest_flag', 'clear_map_path', 'remove_followers', 'teleport']);
@@ -413,7 +415,10 @@ describe('croak to resurrect lifecycle', () => {
   });
 
   it('croaks only once per game day, then Pooped takes over', () => {
-    const s = resurrect(squishMany(croaked().state, 11), pc(), DAY0).state;
+    // #911: the croak itself leaves you Pooped (player.js 1257-1261); eating over 5% ends it.
+    const back = resurrect(squishMany(croaked().state, 11), pc(), DAY0).state;
+    assert.equal(isPooped(back, DAY0), 'pooped');
+    const s = onEnergyGained(back, pc(6), DAY0).state;
     assert.equal(deathsTodayFor(s, DAY0), 1);
     assert.equal(shouldCroak(pc(0), s, { streetTsid: STREET.streetTsid, now: DAY0 + 60000 }), false);
     const poop = checkPooped(s, pc(5), DAY0 + 60000);
@@ -458,7 +463,7 @@ describe('croak to resurrect lifecycle', () => {
     assert.equal(noteEnergyConsumed(croaked().state, 50, DAY0).energyConsumedToday, 0, 'the dead lose nothing');
 
     // Croaked today and at 5%: Pooped below 20x the tank, Super Pooped at it.
-    const alive = resurrect(squishMany(croaked().state, 11), pc(), DAY0).state;
+    const alive = onEnergyGained(resurrect(squishMany(croaked().state, 11), pc(), DAY0).state, pc(6), DAY0).state;
     const under = noteEnergyConsumed(alive, 1999, DAY0);
     assert.equal(checkPooped(under, pc(5), DAY0 + 1000).applied, 'pooped');
     const at = noteEnergyConsumed(under, 1, DAY0);
