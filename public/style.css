@@ -12352,14 +12352,6 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
   border-radius: var(--radius-pill); background: var(--danger); color: var(--c-white);
   font-size: var(--fs-xs); font-weight: var(--fw-heavy); line-height: var(--lh-none);
 }
-/* Group invitations waiting (Austin 2026-12-02, groups-feature): their count on the Menu button, either skin. */
-#more-btn:has(> .more-invites:not([hidden])) { position: relative; }
-#more-btn > .more-invites {
-  position: absolute; top: -4px; right: -4px; display: inline-grid; place-items: center; box-sizing: border-box;
-  min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--danger); color: var(--c-white);
-  font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: var(--lh-none); box-shadow: 0 0 0 2px var(--surface-raised); pointer-events: none;
-}
-#more-btn > .more-invites[hidden] { display: none; }
 [data-ui="modern"] .top-bar[data-mail-waits] #more-btn { position: relative; }
 [data-ui="modern"] .top-bar[data-mail-waits] #more-btn::after {
   content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px;
@@ -12422,6 +12414,14 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] body.nx-hide-map .more-list #menu-map-btn,
 [data-ui="modern"] body.nx-hide-currants .more-list #menu-currants { display: none; }
 /* —— end PAPER —— */
+/* Group invitations waiting (Austin 2026-12-02, groups-feature): their count on the Menu button, either skin, so outside PAPER. */
+#more-btn:has(> .more-invites:not([hidden])) { position: relative; }
+#more-btn > .more-invites {
+  position: absolute; top: -4px; right: -4px; display: inline-grid; place-items: center; box-sizing: border-box;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--danger); color: var(--c-white);
+  font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: var(--lh-none); box-shadow: 0 0 0 2px var(--surface-raised); pointer-events: none;
+}
+#more-btn > .more-invites[hidden] { display: none; }
 /* === G919 (fix29): the phone's quest button === */
 /* G919 (Austin 2026-11-17, his iPhone): the pinned quests took a whole row upright and sat over the stick
    sideways, so a phone shows them as one round button beside Quests and Report a problem
