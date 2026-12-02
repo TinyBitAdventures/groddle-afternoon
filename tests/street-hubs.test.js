@@ -69,7 +69,7 @@ test('every street on the map lists has its own location hub, which the map data
 
 test('rebuilt rooms (no location XML) keep a hub the map data lists them under', () => {
   const rebuilt = rows.filter((r) => !r.own);
-  assert.equal(rebuilt.length, 62); // + Doon Way's Group Hall (G1312, hub 56), Archimedes Acres's Group Hall (G1312, hub 58), Marylpole Mount Quarter's two blocks (G1186, hub 58), Mien Evoke Quarter's block (G1186, hub 75), the two practice streets (G682, hub 132 Skill Quests), the Interrogation room (G352), Louise Pasture Villa (G371), Snowed In, Ethereal Endeavour, Martleby Hare, Growing Stuff (G157-G159), Winter Walk, Winter Haven, the 15 abandoned-tower floors (G144)
+  assert.equal(rebuilt.length, 64); // + the two Group Halls' machine rooms (GHALLROOM00692/697, their hall's hub), Doon Way's Group Hall (G1312, hub 56), Archimedes Acres's Group Hall (G1312, hub 58), Marylpole Mount Quarter's two blocks (G1186, hub 58), Mien Evoke Quarter's block (G1186, hub 75), the two practice streets (G682, hub 132 Skill Quests), the Interrogation room (G352), Louise Pasture Villa (G371), Snowed In, Ethereal Endeavour, Martleby Hare, Growing Stuff (G157-G159), Winter Walk, Winter Haven, the 15 abandoned-tower floors (G144)
   // The abandoned towers' floors were quarter streets, never on a map list: they keep their lobby's hub.
   const floors = rebuilt.filter((r) => r.meta.internalLabel === `Abandoned ${r.meta.label}` && /, floor \d$/.test(r.meta.label));
   assert.equal(floors.length, 15);
@@ -79,9 +79,9 @@ test('rebuilt rooms (no location XML) keep a hub the map data lists them under',
   assert.equal(blocks.length, 3);
   for (const r of blocks) assert.deepEqual(r.maps, [], `${r.tsid} ${r.meta.label}`);
   // G1312: a group hall's street was made beforehand and kept locked, never on a map list: its lot street's hub.
-  const halls = rebuilt.filter((r) => r.tsid === 'GA51318ODPB2UF7' || r.tsid === 'GA947SLPDPB22IF');
-  assert.equal(halls.length, 2);
-  for (const r of halls) assert.deepEqual([r.maps, r.meta.hubId], [[], r.tsid === 'GA51318ODPB2UF7' ? '58' : '56'], `${r.tsid} ${r.meta.label}`);
+  const halls = rebuilt.filter((r) => ['GA51318ODPB2UF7', 'GHALLROOM00692', 'GA947SLPDPB22IF', 'GHALLROOM00697'].includes(r.tsid));
+  assert.equal(halls.length, 4);
+  for (const r of halls) assert.deepEqual([r.maps, r.meta.hubId], [[], /692|GA51318/.test(r.tsid) ? '58' : '56'], `${r.tsid} ${r.meta.label}`);
   for (const r of rebuilt.filter((x) => !floors.includes(x) && !blocks.includes(x) && !halls.includes(x))) assert.deepEqual(r.maps, [r.meta.hubId], `${r.tsid} ${r.meta.label}`);
 });
 

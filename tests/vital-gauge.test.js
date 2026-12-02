@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { resolveTokens } from './css-tokens.js';
 import { parseColour, oklch } from '../tools/tokens/colour.mjs';
 import { energyGaugePixel, energyGaugeStep, moodGauge, MOOD_GAUGES } from '../public/js/vitals.js?v=5efac5f3';
-import { vitalRing } from '../public/js/ui/topbar.js?v=bb4e7c74';
+import { vitalRing } from '../public/js/ui/topbar.js?v=0f82b5c4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

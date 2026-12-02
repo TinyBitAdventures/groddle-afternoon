@@ -22,7 +22,8 @@
  * Mien Evoke (composeBlockBase), and the QUARTER signpost on Mien Evoke.
  * Also the built Group Halls (public/js/group-hall-street.js, G1312): Archimedes Acres's (job 692,
  * laid on Fanfoot Flare) and Doon Way's (job 697, laid on Verdant Green), each with one signpost
- * back to its lot street (the lot is the way in).
+ * back to its lot street (the lot is the way in), and each hall's Community Machine Room behind its
+ * hut's door (public/js/group-hall-room.js, GHALLROOM<job>).
  * Each door's own connect x/y is kept and snapped to the rebuilt floor. Safe to
  * re-run; run it again after a street re-import or a build-street-navigation.mjs
  * pass.
@@ -113,7 +114,8 @@ import {
   quarterSignpost,
   quarterStreet,
 } from '../public/js/quarter.js?v=a0819652';
-import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=13ee522d';
+import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=4439a1d5';
+import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=95dff921';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -327,8 +329,24 @@ for (const [job, row] of Object.entries(HALL_STREET_JOBS)) {
   const inside = arrivalInTarget(hall, row.layout.arrive.x, row.layout.arrive.y);
   if (!inside?.snapped) throw new Error(`no floor beside ${row.lotName}'s hall's signpost`);
   if (!same(inside, row.inside)) throw new Error(`HALL_STREET_JOBS[${job}].inside is ${inside.x},${inside.y} now`);
+  // Its Community Machine Room (js/group-hall-room.js, ours): in by the hut's door, out by the room's.
+  const H = row.layout.hut;
+  const stepX = H.x + HUT_DOOR.dx + HUT_DOOR_STEP;
+  const outside = arrivalInTarget(hall, stepX, H.y + HUT_DOOR.dy);
+  if (!outside?.snapped) throw new Error(`no floor at ${row.lotName}'s hall's hut door`);
+  const room = hallRoomStreet(read(`${HALL_ROOM_TEMPLATE_TSID}.json`), job, {
+    hallArrive: { x: outside.x, y: outside.y },
+    hallXY: { x: outside.x + hall.bounds.l, y: outside.y + hall.bounds.t },
+  });
+  const roomArrive = arrivalInTarget(room, HALL_ROOM_ARRIVE.x, HALL_ROOM_ARRIVE.y);
+  if (!roomArrive?.snapped) throw new Error(`no floor in ${row.lotName}'s hall's machine room`);
+  hall.doors = [hutDoor(row, job, { bounds: hall.bounds, roomArrive: { x: roomArrive.x, y: roomArrive.y } })];
+  hall.stats.doorCount = hall.doors.length;
+  hall.why.room = "Ours: the hut's door (as Middle Valley Clearing's on the same hut) opens on the group's own Community Machine Room (js/group-hall-room.js).";
   put(`${hall.tsid}.json`, `${JSON.stringify(hall)}\n`);
   indexRow(hall.tsid, groupHallIndexEntry(hall));
+  put(`${room.tsid}.json`, `${JSON.stringify(room)}\n`);
+  indexRow(room.tsid, hallRoomIndexEntry(room));
 }
 
 if (indexChanged) put('index.json', `${JSON.stringify(index, null, 2)}\n`);

@@ -28,8 +28,8 @@ import {
   sameWords,
 } from '../public/js/boards-mp.js?v=a440212c';
 import { BOARD_PINS, NOTE_LIMITS, REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, noteContent, normalizeNote, noteWriteVerb } from '../public/js/street-furniture.js?v=7ed58f75';
-import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=f913067d';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=5ef9e3ae';
+import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=a8a3fda9';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=017dbb9d';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -301,7 +301,8 @@ describe('the realtime server\'s data (tools/build-realtime-boards.mjs)', { skip
     assert.equal(readFileSync(serverPath('data', 'boards.json'), 'utf8'), want, 'run node tools/build-realtime-boards.mjs');
     const d = boardsData();
     assert.equal(d.capacity, 10);
-    assert.equal(Object.keys(d.boards).length, 8);
+    assert.equal(Object.keys(d.boards).length, 10); // + the two built Group Halls' machine rooms (js/group-hall-room.js), empty
+    assert.deepEqual([d.boards.GHALLROOM00692, d.boards.GHALLROOM00697], [{ seeds: [] }, { seeds: [] }]);
     for (const [tsid, pins] of Object.entries(BOARD_PINS)) assert.deepEqual(d.boards[tsid].seeds.map((s) => s.title), pins.map((p) => p.title), tsid);
     assert.ok(d.boards.GIF16EM56A12FSB, 'the Forest machine room\'s board');
   });

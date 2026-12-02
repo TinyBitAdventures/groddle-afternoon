@@ -4,7 +4,8 @@
  *   - every street with a board: the archived rows with a bag_notice_board in
  *     assets/content/street-ecology.json (7, build-street-ecology.mjs
  *     `furniture`) and the three Community Machine Rooms, whose board
- *     js/machine-rooms.js hangs on the wall (G169);
+ *     js/machine-rooms.js hangs on the wall (G169), and each built Group Hall's own room
+ *     (js/group-hall-room.js; only its group's members get in, group_hall_streets.go);
  *   - the notices each board starts with (js/street-furniture.js BOARD_PINS,
  *     the remake's own words, marked as such), pinned online once;
  *   - capacity 10 (items/bag_notice_board.js onCreate 155) and the note's
@@ -27,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
 import { BOARD_CAPACITY, BOARD_CLASS, NOTE_LIMITS, REMAKE_NOTE_TEXTS, boardPinSeeds } from '../public/js/street-furniture.js?v=7ed58f75';
-import { MACHINE_ROOM_TSIDS } from '../public/js/machine-rooms.js?v=f9669e83';
+import { ALL_MACHINE_ROOM_TSIDS } from '../public/js/machine-rooms.js?v=d8842a0d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = serverPath('data', 'boards.json');
@@ -39,7 +40,7 @@ export function boardStreets() {
   for (const [tsid, row] of Object.entries(ecology.furniture || {})) {
     if (Number(row?.[BOARD_CLASS]) > 0) out.add(tsid.replace(/^L/, 'G'));
   }
-  for (const tsid of MACHINE_ROOM_TSIDS) out.add(String(tsid).replace(/^L/, 'G'));
+  for (const tsid of ALL_MACHINE_ROOM_TSIDS) out.add(String(tsid).replace(/^L/, 'G'));
   return [...out].sort();
 }
 

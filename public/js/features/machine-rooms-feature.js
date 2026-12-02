@@ -64,7 +64,7 @@ import {
   CALL_PLAYER_LINES,
   MACHINE_HITBOX,
   MACHINE_LABELS,
-  MACHINE_ROOM_TSIDS,
+  ALL_MACHINE_ROOM_TSIDS,
   MACHINE_SKILLS,
   SOLO_USER,
   altarBonusLine,
@@ -85,7 +85,7 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=f9669e83';
+} from '../machine-rooms.js?v=d8842a0d';
 import { refuelMachine, MAX_FUEL } from '../machines.js?v=86834e77';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -681,7 +681,7 @@ export const machineRoomsFeature = {
   },
 
   restore(slice) {
-    const rooms = new Set(MACHINE_ROOM_TSIDS);
+    const rooms = new Set(ALL_MACHINE_ROOM_TSIDS);
     const ok = (row) => row && typeof row === 'object' && rooms.has(row.room);
     jobs = {};
     contents = {};

@@ -20,12 +20,12 @@ import { FIRST_SKILLS } from '../public/js/newxp.js?v=88d2c5ad';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=221b67a9';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=fbd7be3c';
 import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=c4d7fc81';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=638b6cb9';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=21cddf0c';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=dcc7bcf4';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=0844dc0f';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=3dc61969';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=49539bda';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=0937e351';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=d22580e7';
 import { Display, fakePixi } from './fake-scene.js';
 
 /** fake-scene's Pixi, with a texture source js/textures.js can wait on (the image never loads in Node). */

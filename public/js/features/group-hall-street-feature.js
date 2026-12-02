@@ -16,13 +16,23 @@
  *   once it is placed. A reload in the hall starts there too (the owner's row comes after the
  *   street is drawn, so the hall cannot be checked at boot).
  * - Nothing grows or lives there (ecologyOverride: no ecology row survives).
+ * - Its Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same gate
+ *   (travelGate, the server's join check and its walk-out), indoors (ecologyOverride), and a reload
+ *   there starts at the lot as in the hall. Its machines and Notice Board are
+ *   features/machine-rooms-feature.js's and the shared boards' (features/boards-mp-feature.js).
+ * - Only a hall in OPEN_HALL_STREETS (js/group-hall-lot.js) lets anyone in, its room too (Austin
+ *   2026-12-02: a hall not ready stays shut).
  *
- * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745.
- * Canvas data: groupHall (the job id on a hall street, else ''), groupHallLast (entered:<job> |
- * refused:<why> | out:<job> | lot:<job>).
+ * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745;
+ * the room: &streetdemo=GHALLROOM00692 (&machineroomdemo=fuelmaker&machineroomautoplay=1 runs a job).
+ * Canvas data: groupHall (the job id on a hall street or in its room, else ''), groupHallRoom (the job
+ * id in a hall's room, else ''), groupHallLast (entered:<job> | room:<job> | refused:<why> | out:<job> |
+ * lot:<job>).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=13ee522d';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=4439a1d5';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=95dff921';
+import { hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -36,6 +46,9 @@ let retry = false; // one join refused before the groups list came: join again w
 
 const mp = (engine) => engine?.mode === 'multiplayer';
 
+/** The hall job of a hall's street or of its machine room ('' elsewhere). */
+export const hallPlaceJob = (tsid) => hallStreetJob(tsid) || hallRoomJob(tsid);
+
 function client(engine) {
   return mp(engine) ? engine.query?.('realtimeClient') || null : null;
 }
@@ -48,11 +61,13 @@ export function hallEntryFor(engine, job) {
     online: c?.state === 'online',
     owner: engine.query?.('groupHallOwner', job) || null,
     myGroups: engine.query?.('myGroupIds', engine) ?? null,
+    open: hallStreetOpen(job),
   });
 }
 
 function publish(engine) {
-  engine.setData?.('groupHall', hallStreetJob(engine.streetTsid));
+  engine.setData?.('groupHall', hallPlaceJob(engine.streetTsid));
+  engine.setData?.('groupHallRoom', hallRoomJob(engine.streetTsid));
   engine.setData?.('groupHallLast', last);
 }
 
@@ -99,7 +114,7 @@ function bind(engine) {
   bound = c;
   c.on('error', ({ code, message }) => {
     if (code !== 'hall_members') return;
-    const job = hallStreetJob(engine.streetTsid);
+    const job = hallPlaceJob(engine.streetTsid);
     if (!job) return;
     // A new socket's join can beat the groups list: once, wait for it while the game counts you in.
     if (!retry && hallEntryFor(engine, job).ok) {
@@ -113,7 +128,7 @@ function bind(engine) {
   });
   c.on('msg:groups_status', () => {
     if (!retry) return;
-    const job = hallStreetJob(engine.streetTsid);
+    const job = hallPlaceJob(engine.streetTsid);
     if (!job || !engine.player || !c.wanted) {
       retry = false;
       return;
@@ -122,7 +137,7 @@ function bind(engine) {
   });
   c.on('msg:hall_out', (msg) => {
     const job = String(msg?.job || '');
-    if (!job || hallStreetJob(engine.streetTsid) !== job) return;
+    if (!job || hallPlaceJob(engine.streetTsid) !== job) return;
     last = `out:${job}`;
     leaveHall(engine, job, String(msg.text || ''));
     publish(engine);
@@ -133,7 +148,7 @@ export const groupHallStreetFeature = {
   id: GROUP_HALL_STREET_FEATURE_ID,
 
   ecologyOverride(street) {
-    return hallStreetEcology(street?.tsid);
+    return hallStreetEcology(street?.tsid) || hallRoomEcology(street?.tsid);
   },
 
   /** The hall's name from its group (the server's row); "A Group Hall" until it is known. */
@@ -143,9 +158,9 @@ export const groupHallStreetFeature = {
     street.label = hallLabel(engine.query?.('groupHallOwner', job)?.group?.name);
   },
 
-  /** Every way into a hall street (the Map, a teleport, the lot) asks the same as the lot does. */
+  /** Every way into a hall street or its room (the Map, a teleport, the lot, the hut's door) asks the same as the lot does. */
   travelGate(tsid, engine) {
-    const job = hallStreetJob(tsid);
+    const job = hallPlaceJob(tsid);
     if (!job) return null;
     const entry = hallEntryFor(engine, job);
     return entry.ok ? null : { ok: false, msg: entry.text };
@@ -159,9 +174,9 @@ export const groupHallStreetFeature = {
     return null;
   },
 
-  /** A reload in a hall starts on its lot street, at the lot (the hall is checked again from there). */
+  /** A reload in a hall or its room starts on its lot street, at the lot (the hall is checked again from there). */
   reloadLocation(saved) {
-    const job = hallStreetJob(saved?.tsid);
+    const job = hallPlaceJob(saved?.tsid);
     if (!job) return null;
     const hall = HALL_STREET_JOBS[job];
     toLot = { job, until: Date.now() + LOT_WAIT_MS };
@@ -169,9 +184,9 @@ export const groupHallStreetFeature = {
   },
 
   onStreetEnter(street, engine) {
-    const job = hallStreetJob(street?.tsid);
+    const job = hallPlaceJob(street?.tsid);
     if (job) {
-      last = `entered:${job}`;
+      last = `${hallRoomJob(street?.tsid) ? 'room' : 'entered'}:${job}`;
       retry = false;
     }
     if (toLot && street?.tsid !== hallStreetOf(toLot.job)?.lot) toLot = null;

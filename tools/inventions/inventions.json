@@ -7003,6 +7003,39 @@
    ]
   },
   {
+   "id": "group-hall-machine-room",
+   "title": "A Group Hall's hut door opens on the group's own Community Machine Room: the Meadow room's geometry, machines (Woodworker, two Blockmakers, Fuelmaker, Metal Machine) and Altar bonus, and a Notice Board, for its members only",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-room.js",
+     "symbol": "hallRoomStreet"
+    },
+    {
+     "file": "public/js/group-hall-room.js",
+     "symbol": "hutDoor"
+    },
+    {
+     "file": "public/js/machine-rooms.js",
+     "symbol": "hallRoomLayout"
+    },
+    {
+     "file": "public/js/features/group-hall-street-feature.js",
+     "symbol": "hallPlaceJob"
+    }
+   ],
+   "why": "Glitch's halls never opened: the hall street's Community Machine Room hut stood locked (video PUzIKuL2tPo), and Tiny Speck's 2011-06-01 post says Machine Rooms and Community Gardens are public, shared versions of what players would build as private locations in Group Halls; the job promised only members could go in (quest.js:188, inc_pols.js pols_canEnter 286-349). The room is the Meadow Community Machine Room as archived (bldg_int_machine.swf, LCR101Q98A12EHH.xml machines and board), the door Middle Valley Clearing's door on the same hut; the room itself, its street id GHALLROOM<job>, the Altar bonus there and the empty board are ours.",
+   "rows": [
+    "G1312",
+    "G331"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-02: build something that feels complete for the opened halls, from Glitch's stated intent (the private machine room)"
+   ]
+  },
+  {
    "id": "save-takeover-reloads-stored-save",
    "title": "Keep this window's game reloads the stored save when the site added what the copy missed",
    "kind": "behaviour",

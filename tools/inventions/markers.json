@@ -535,6 +535,9 @@
     "ours: land; nobody coming is the familiar's apology (ours:": "self-sufficient-greeters",
     "ours: up (what the source gave, and the welcome note; ours: once a real day), mute": "self-sufficient-greeters"
   },
+  "public/js/features/group-hall-street-feature.js": {
+    "ours: Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same": "group-hall-machine-room"
+  },
   "public/js/features/groups-feature.js": {
     "ours: * Ours: Glitch's client kept its open chat panes itself": "chats-kept-per-character",
     "ours: // G1300: a group of ours renamed by its administrator (the site's call,": "not-an-invention",
@@ -916,6 +919,11 @@
   "public/js/group-hall-lot.js": {
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"
   },
+  "public/js/group-hall-room.js": {
+    "invented: * Ours (inventions:": "group-hall-machine-room",
+    "ours: * Ours (inventions:": "group-hall-machine-room",
+    "remake-own: * - The board starts empty (no notice of the remake's own is pinned": "group-hall-machine-room"
+  },
   "public/js/group-hall-street.js": {
     "invented: * Ours (inventions:": "group-hall-street-layout",
     "ours: * Ours (inventions:": "group-hall-street-layout",
@@ -1118,8 +1126,10 @@
   "public/js/machine-rooms.js": {
     "glitch-had-none: * done on one; Glitch never said so. Tiny Speck's quest text stays as": "pit-stop-machine-room-hint",
     "ours: \"You collected 6 Fuel Cells from a Fuelmaker.\" Ours:": "machine-collect-names-items",
+    "ours: * A Group Hall's room (js/group-hall-room.js, ours): the Meadow room's machine set where it": "group-hall-machine-room",
     "ours: * Ours (Austin 2026-11-27): the quest log's help line": "pit-stop-machine-room-hint",
-    "ours: * Ours (lane pitfix, #781): said when a machine is": "pit-stop-machine-room-hint"
+    "ours: * Ours (lane pitfix, #781): said when a machine is": "pit-stop-machine-room-hint",
+    "ours: Group Hall's own room (js/group-hall-room.js, ours: GHALLROOM<job>).": "group-hall-machine-room"
   },
   "public/js/mailbox.js": {
     "ours: G570: the subjects of the game's own letters (ours; plain and short).": "ours-mailbox",
@@ -2115,6 +2125,9 @@
   "tools/build-realtime-trade.mjs": {
     "ours: // G1195: Happy New Ur's pieces (ours) stay out of trades: the keepsake is a keepsake;": "new-ur-party",
     "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing"
+  },
+  "tools/build-rebuilt-rooms.mjs": {
+    "ours: Community Machine Room (js/group-hall-room.js, ours): in by the hut's door, out by the": "group-hall-machine-room"
   },
   "tools/build-signpost-graph.mjs": {
     "no-source: 12 had no source). tools/job-obtainable.mjs is the remake's own": "ours-tools-build-signpost-graph",

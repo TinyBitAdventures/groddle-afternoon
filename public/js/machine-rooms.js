@@ -57,9 +57,12 @@ import { MACHINE_ROOMS } from './exploration.js?v=ec37615e';
 import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=86834e77';
 import { ITEM_CATALOG } from './inventory.js?v=3be7988a';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';
+import { HALL_ROOM_TSIDS, hallRoomJob } from './group-hall-room.js?v=95dff921';
 
 /** config_prod.js:1332 machine_rooms, as built (G prefix). */
 export const MACHINE_ROOM_TSIDS = Object.freeze([...MACHINE_ROOMS]);
+/** Those and each built Group Hall's own room (js/group-hall-room.js, ours: GHALLROOM<job>). */
+export const ALL_MACHINE_ROOM_TSIDS = Object.freeze([...MACHINE_ROOM_TSIDS, ...HALL_ROOM_TSIDS]);
 
 /** Machine Shop Pit Stop (quests/engineering_assemble_machine.js, G443): assemble and take apart a machine in 2 minutes. */
 export const PIT_STOP_QUEST = 'engineering_assemble_machine';
@@ -82,7 +85,7 @@ export const PIT_STOP_HINT = "Fold the stand with Disassemble and set it up agai
  * while the quest is active, so the 0/1 row is not left without a reason (Glitch said nothing).
  */
 export const PIT_STOP_NOT_COUNTED = "That stand was left standing, so this machine doesn't count for Machine Shop Pit Stop. Fold the stand with Disassemble, set it up again, build a machine, take it apart, then fold the stand.";
-export const isMachineRoomTsid = (tsid) => MACHINE_ROOMS.has(String(tsid || '').replace(/^L/, 'G'));
+export const isMachineRoomTsid = (tsid) => MACHINE_ROOMS.has(String(tsid || '').replace(/^L/, 'G')) || Boolean(hallRoomJob(tsid));
 
 /** fuelmaker.js:863. */
 export const ALTAR_PREFACE = 'Altar bonus! You used a Machine in a Machine Room: ';
@@ -168,10 +171,30 @@ export const MACHINE_ROOM_LAYOUTS = Object.freeze({
   }),
 });
 
+/**
+ * A Group Hall's room (js/group-hall-room.js, ours): the Meadow room's machine set where it stands
+ * there (Woodworker, two Blockmakers, Fuelmaker, Metal Machine; LCR101Q98A12EHH.xml objrefs) and its
+ * Notice Board, each machine with the room's own id so its tank is the hall's.
+ */
+export function hallRoomLayout(job) {
+  const meadow = MACHINE_ROOM_LAYOUTS.GCR101Q98A12EHH;
+  return Object.freeze({
+    label: 'Community Machine Room',
+    sourceTsid: '',
+    hallJob: String(job),
+    machines: Object.freeze(meadow.machines.map((m, i) => machine(`hall${job}-${i}`, m.classTsid, m.x, `ours: the Meadow room's ${m.classTsid} (${m.why})`))),
+    board: MACHINE_ROOM_BOARD,
+    boardWhy: "ours: hung where the public rooms' boards hang",
+  });
+}
+
+const HALL_ROOM_LAYOUTS = Object.freeze(Object.fromEntries(HALL_ROOM_TSIDS.map((t) => [t, hallRoomLayout(hallRoomJob(t))])));
+
 /** Layout for a room (G or L prefix), or null. */
 export function machineRoomLayout(tsid) {
   if (!isMachineRoomTsid(tsid)) return null;
-  return MACHINE_ROOM_LAYOUTS[String(tsid).replace(/^L/, 'G')] || null;
+  const g = String(tsid).replace(/^L/, 'G');
+  return MACHINE_ROOM_LAYOUTS[g] || HALL_ROOM_LAYOUTS[g] || null;
 }
 
 /**

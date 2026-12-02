@@ -203,9 +203,12 @@ export const hallStreetOf = (jobId) => HALL_STREET_JOBS[String(jobId || '')] || 
  * - mp: the game is online; online: the realtime client is connected.
  * - owner: the hall's row from the server (hall.owned, hall.group { id, name }), or null.
  * - myGroups: the ids of the groups the site's list has you in, or null before it has come.
+ * - open: the hall is in OPEN_HALL_STREETS (js/group-hall-lot.js hallStreetOpen).
  */
-export function hallEntry({ mp = false, online = false, owner = null, myGroups = null } = {}) {
+export function hallEntry({ mp = false, online = false, owner = null, myGroups = null, open = true } = {}) {
   if (!mp) return { ok: false, why: 'solo', text: HALL_STREET_TEXT.solo };
+  // A hall left out of OPEN_HALL_STREETS (js/group-hall-lot.js) stays shut, its room too.
+  if (!open) return { ok: false, why: 'closed', text: HALL_STREET_TEXT.notBuilt };
   if (!online) return { ok: false, why: 'offline', text: HALL_STREET_TEXT.offline };
   if (!owner?.owned) return { ok: false, why: 'unbuilt', text: HALL_STREET_TEXT.notBuilt };
   if (!Array.isArray(myGroups)) return { ok: false, why: 'checking', text: HALL_STREET_TEXT.checking };

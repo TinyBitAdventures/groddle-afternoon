@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATION_MARK, markHasMenu, stationMarks, tipFor } from '../public/js/ui/street-minimap.js?v=ab98d3d6';
-import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=ea7bcc2b';
+import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=15b290c6';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=3dc61969';
 import { STATIONS } from '../public/js/subway.js?v=3072975b';
 
