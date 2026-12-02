@@ -44,7 +44,7 @@
  * played. &crabautoplay=...,radioquest answers the offer with Deal!
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=6fbfc930';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=3be7988a';
 import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=7f9b7337';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
@@ -88,7 +88,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=acdc4f47';
-import { standOnFeet } from '../sprite-feet.js?v=73835e56';
+import { standOnFeet } from '../sprite-feet.js?v=f37567de';
 
 const ART = 'assets/sprites/crabs/';
 /** OGA npc_crab sheets: 131x129 cells, 6 columns; populated counts measured. */

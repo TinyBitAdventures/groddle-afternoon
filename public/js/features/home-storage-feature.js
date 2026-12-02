@@ -48,14 +48,14 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
 import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=3bc0dd4a';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
-import { onLoaded, textureFromUrl } from '../textures.js?v=876c267d';
+import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=db784d43';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=de68495a';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=aa613446';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36174d91';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=15c69596';
-import { homesFeature } from './homes-feature.js?v=9b56a185';
+import { homesFeature } from './homes-feature.js?v=5f0d2609';
 import { saveStore, savedThrough } from '../save-store.js?v=6a67da1e';
 import {
   SDB_PRICE_MAX,
@@ -111,7 +111,7 @@ import {
 } from '../ui/storage-windows.js?v=79dd37d0';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b37c63e0';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
-import { anchorBottomCentre } from '../sprite-feet.js?v=73835e56';
+import { anchorBottomCentre } from '../sprite-feet.js?v=f37567de';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const HOME_STORAGE_ID = 'home-storage';
@@ -393,6 +393,8 @@ function drawCaseTrophies(engine, row, x, y, w, h) {
     const { dx, footBelowTop } = caseTrophySpot(w, slot);
     spr.anchor.set(0.5);
     const fit = () => {
+      // #913-#922: a room redraw (clearDrawn) can destroy the trophy before its icon lands.
+      if (spr.destroyed) return;
       const tw = spr.texture?.width || CASE_ICON;
       const th = spr.texture?.height || CASE_ICON;
       const k = Math.min(CASE_ICON / tw, CASE_ICON / th);
@@ -400,7 +402,7 @@ function drawCaseTrophies(engine, row, x, y, w, h) {
       spr.height = Math.round(th * k);
     };
     fit();
-    onLoaded(spr.texture, fit);
+    onLoaded(spr.texture, fit, { owner: spr });
     spr.x = Math.round(x + dx);
     spr.y = Math.round(y - h + footBelowTop - CASE_ICON / 2);
     spr.zIndex = 40;

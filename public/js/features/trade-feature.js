@@ -45,7 +45,7 @@ import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem }
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=de68495a';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36174d91';
 import { saveStore, savedThrough } from '../save-store.js?v=6a67da1e';
-import { playOverlay } from '../overlays.js?v=b2a88469';
+import { playOverlay } from '../overlays.js?v=6917182e';
 import {
   APPLIED_KEEP,
   TRADE_SLOTS,

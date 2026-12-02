@@ -22,7 +22,7 @@ import {
   chickenWaitPose,
 } from '../public/js/chicken-idles.js?v=eef0279b';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
-import { packedCell, packedDurationMs, packedFrameAt, packedRect } from '../public/js/packed-sheets.js?v=51faab41';
+import { packedCell, packedDurationMs, packedFrameAt, packedRect } from '../public/js/packed-sheets.js?v=648312a9';
 import { CHICKEN_PAUSE, chickenPlan, chickenSeed, chickenWalkAt } from '../public/js/street-creatures.js?v=17674e90';
 import { yardPlan, yardWanderAt, followYardPath } from '../public/js/yard-wander.js?v=57df5490';
 import { imageSize } from '../tools/image-size.mjs';
@@ -286,7 +286,7 @@ describe('the pose on a sprite', () => {
   const table = { chickenWalk: { frames: frames(24, 'walk') }, chickenStand: { frames: frames(1, 'stand') }, chickenPeck: { frames: frames(32, 'peck') } };
 
   it('pecking_once plays once from the shared frame and holds; walk and stand are as they were', async () => {
-    const { chickenPose, showsChickenIdle } = await import('../public/js/chicken-idle-art.js?v=01643bcc');
+    const { chickenPose, showsChickenIdle } = await import('../public/js/chicken-idle-art.js?v=1357cbb0');
     const spr = sprite(table.chickenWalk.frames.slice(0, 6));
     assert.equal(chickenPose(null, table, spr, 'pecking_once', 500), 'pecking_once');
     assert.equal(spr.textures, table.chickenPeck.frames);
@@ -316,7 +316,7 @@ describe('the pose on a sprite', () => {
   });
 
   it('a state whose sheet is not in yet shows the still, and a squeeze is left to finish', async () => {
-    const { chickenPose } = await import('../public/js/chicken-idle-art.js?v=01643bcc');
+    const { chickenPose } = await import('../public/js/chicken-idle-art.js?v=1357cbb0');
     const spr = sprite(table.chickenWalk.frames.slice(0, 6));
     assert.equal(chickenPose(null, table, spr, 'idle2', 100), 'stand', 'no Pixi here, so no sheet: the still');
     assert.equal(spr.textures, table.chickenStand.frames);

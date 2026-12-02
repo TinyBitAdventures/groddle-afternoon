@@ -35,6 +35,7 @@
  */
 
 import { isLoadTimeout, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from './load-retry.js?v=477aa7a7';
+import { createErrorOnce, reportPageError } from './feature-host.js?v=b695918d';
 
 /** @type {Map<string, any>} url -> TextureSource */
 const sources = new Map();
@@ -674,14 +675,38 @@ export function whenLoaded(textureOrSource) {
   return state.promise;
 }
 
-/** Run fn now if loaded, else once when it loads (never on failure). */
-export function onLoaded(textureOrSource, fn) {
+/**
+ * Errors thrown by a late onLoaded callback, reported once per message through the game's guarded
+ * error path (feature-host reportPageError: the console and the report form's error list hear it,
+ * named "image loaded"). Before (#913-#922), a callback that set the size of a sprite a room redraw
+ * had already destroyed threw inside the promise and escaped as an unhandled rejection, five at a
+ * time for a trophy case, filling players' report error lists.
+ */
+const loadedCallbackFailed = createErrorOnce({ report: reportPageError });
+
+/** True when the thing a callback draws on is gone (a destroyed Pixi object or source). */
+const gone = (thing) => Boolean(thing && thing.destroyed);
+
+/**
+ * Run fn now if loaded, else once when it loads (never on failure). `owner`, when given, is what fn
+ * draws on (the sprite it sizes): fn is skipped once the owner is destroyed, or once the source
+ * itself is. A late fn that throws is reported once per message (loadedCallbackFailed), never left
+ * as an unhandled rejection; a fn that runs at once throws to its caller as before.
+ */
+export function onLoaded(textureOrSource, fn, { owner = null } = {}) {
   if (!textureOrSource) return;
   if (isLoaded(textureOrSource)) {
-    fn();
+    if (!gone(owner)) fn();
     return;
   }
-  whenLoaded(textureOrSource).then(() => fn(), () => {});
+  whenLoaded(textureOrSource).then(() => {
+    if (gone(owner) || gone(sourceOf(textureOrSource))) return;
+    try {
+      fn();
+    } catch (err) {
+      loadedCallbackFailed('image loaded', err);
+    }
+  }, () => {});
 }
 
 /** Run fn once if the image fails to load. */

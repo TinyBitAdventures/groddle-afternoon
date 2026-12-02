@@ -62,8 +62,8 @@ import {
 import { getGameDayKey } from '../game-day.js?v=2a244305';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=876c267d';
-import { standOnFeet } from '../sprite-feet.js?v=73835e56';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=8d7a8f4e';
+import { standOnFeet } from '../sprite-feet.js?v=f37567de';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);

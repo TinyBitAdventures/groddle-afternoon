@@ -29,7 +29,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { streetStats, editsOn } from '../../public/js/builder/zone.js?v=cddeed9c';
-import { arriveFor } from '../../public/js/builder/geometry-handles.js?v=600508bf';
+import { arriveFor } from '../../public/js/builder/geometry-handles.js?v=b7a07578';
 import { isZoneTsid, withoutZoneConnects } from '../../public/js/zone-streets.js?v=b40010d5';
 
 export const ZONES_DIR = 'public/assets/zones';

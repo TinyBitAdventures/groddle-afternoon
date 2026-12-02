@@ -53,9 +53,9 @@ import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rock
 import { jumpApex } from '../avatar-step.js?v=af87f39f';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5e79786f';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=33d3df32';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=e13c0169';
-import { postOffFloor, offFloorWords } from './posts.js?v=a2217067';
+import { postOffFloor, offFloorWords } from './posts.js?v=e5f8a3a2';
 import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=f4254e96';
 import { PLAYER_LIMITS } from './limits.js?v=f8eb9de1';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=f7426e2d';

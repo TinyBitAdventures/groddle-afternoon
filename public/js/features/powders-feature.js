@@ -118,12 +118,12 @@ import { migrateClassValue } from '../tools.js?v=de68495a';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=4b97a921';
 import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=bc6ba8c5';
-import { hellFeature } from './hell-feature.js?v=e2ebb7e4';
+import { hellFeature } from './hell-feature.js?v=88a2c152';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=cfb4b8a6';
-import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=204d52a1';
+import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
+import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=fdceec0f';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=fcd18855';
-import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=b2a88469';
+import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=6917182e';
 import {
   POWDER_MP,
   POWDER_MP_TEXT,

@@ -143,7 +143,7 @@ describe('js/sprite-hires.js: the copy by drawn size', () => {
 
 describe('seven orb glows share one set of frames', () => {
   it('after the first loop no glow redraws or uploads its picture', async () => {
-    const { playOverlay } = await import('../public/js/overlays.js?v=b2a88469');
+    const { playOverlay } = await import('../public/js/overlays.js?v=6917182e');
     const counts = { canvases: 0, draws: 0, updates: 0 };
     globalThis.Image = class { constructor() { this.complete = true; } set src(v) { this._src = v; } async decode() {} removeAttribute() {} };
     globalThis.document = { createElement: () => { counts.canvases += 1; return { width: 0, height: 0, getContext: () => ({ clearRect() {}, drawImage() { counts.draws += 1; } }) }; } };

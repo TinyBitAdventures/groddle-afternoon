@@ -19,7 +19,7 @@
  */
 
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=3be7988a';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import {
   CLOSE_AFTER_MS,
   DOOR_DRINK,
@@ -41,7 +41,7 @@ import {
   prunePortals,
   useDoorDrink,
 } from '../door-drink.js?v=a75153b7';
-import { standOnFeet } from '../sprite-feet.js?v=73835e56';
+import { standOnFeet } from '../sprite-feet.js?v=f37567de';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 
 export const DOOR_DRINK_FEATURE_ID = 'door-drink';

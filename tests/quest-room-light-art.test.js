@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RIG_ART } from '../public/js/quest-rooms/light-rig-art.js?v=0879697a';
+import { RIG_ART } from '../public/js/quest-rooms/light-rig-art.js?v=46a39498';
 import { webpSize } from '../tools/made-art/build-data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,8 +52,8 @@ describe('the light rig\'s made art and its provenance', () => {
 /* The rooms build with the made art, and still solve                   */
 /* ------------------------------------------------------------------ */
 
-const textures = await import('../public/js/textures.js?v=876c267d');
-const kit = await import('../public/js/quest-rooms/kit.js?v=76a58a4f');
+const textures = await import('../public/js/textures.js?v=8d7a8f4e');
+const kit = await import('../public/js/quest-rooms/kit.js?v=63d2e37e');
 const { Display, FakeEl, fakePixi } = await import('./fake-scene.js');
 const { playRoomAutoplay } = await import('../public/js/autoplay-log.js?v=55bb4823');
 
@@ -112,7 +112,7 @@ const madeAsked = () => new Set([...asked].map((u) => /assets\/decos\/groddle\/(
 
 describe('Walk Toward the Light draws the made art', () => {
   it('builds with every lp piece, the bulbs and the knobs, and no vector dish, pole or rock left', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=377f474f');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=0354e674');
     asked.clear();
     const ctx = fakeCtx();
     const built = room.build(ctx);
@@ -126,7 +126,7 @@ describe('Walk Toward the Light draws the made art', () => {
   });
 
   it('still solves: the intended run lights the way, and the exit door sets solved_puzzle', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=377f474f');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=0354e674');
     const ctx = fakeCtx();
     room.build(ctx);
     room.enter(ctx);
@@ -145,7 +145,7 @@ describe('Walk Toward the Light draws the made art', () => {
 
 describe('Radiant Glare draws the made art', () => {
   it('builds with the spotlights, dishes, ledges, bulbs and knobs', async () => {
-    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=52a41d77');
+    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=be995e63');
     asked.clear();
     const ctx = fakeCtx();
     const built = room.build(ctx);
@@ -160,7 +160,7 @@ describe('Radiant Glare draws the made art', () => {
   });
 
   it('still solves: lamps, the green mix, the totem\'s purple, then the EXIT sets solved_puzzle', async () => {
-    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=52a41d77');
+    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=be995e63');
     const ctx = fakeCtx();
     room.build(ctx);
     room.enter(ctx);

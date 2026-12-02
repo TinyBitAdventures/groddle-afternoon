@@ -67,9 +67,9 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=de68495a';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=6fbfc930';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=cfb4b8a6';
+import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=f0eb8648';
 import {
   CUBIMAL_FREE,
   CUBIMAL_FREE_RESPONSES,
@@ -93,7 +93,7 @@ import {
 import { cleanCopyTagOf } from '../copy-tags.js?v=9049df5e';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=f03ffcda';
-import { standOnFeet } from '../sprite-feet.js?v=73835e56';
+import { standOnFeet } from '../sprite-feet.js?v=f37567de';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';
 const DEMO_DEFAULT = 'npc_cubimal_chick';

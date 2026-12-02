@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=a9a05f9d';
 import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=48938c8f';
-import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=a85b7bee';
+import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=beb66fc5';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../public/js/winter-walk.js?v=faad1d46';
 import {
   WINTER_HAVEN_BOARDWALK_Y,
@@ -44,7 +44,7 @@ import {
   isWinterStreetTsid,
   winterStreetEcology,
 } from '../public/js/winter-walk-streets.js?v=c921bf92';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=8aaaa099';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=5f6c2bf7';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=39abefe9';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=af87f39f';
 

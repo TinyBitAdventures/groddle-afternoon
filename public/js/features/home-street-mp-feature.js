@@ -66,17 +66,17 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=21d15
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=9309e9f3';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=fbda2f8a';
-import { textureFromUrl } from '../textures.js?v=876c267d';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=f7ec0fbc';
-import { addQuarterArm } from './quarter-feature.js?v=edc9bfcb';
+import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=90752890';
+import { addQuarterArm } from './quarter-feature.js?v=3b60a5f4';
 import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=df82c5a0';
 import { openNotePicker, openNoteView } from '../note-view.js?v=98d611ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=15c69596';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=9b56a185';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=a0ea7c92';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=5f0d2609';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=8a28c8c9';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=b29407df';
-import { projectApi } from './street-jobs-feature.js?v=97062cd0';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=96055458';
+import { projectApi } from './street-jobs-feature.js?v=bc36ee5b';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=bdee8c8a';
 import { saveStore, savedThrough } from '../save-store.js?v=6a67da1e';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -116,7 +116,7 @@ import {
   signpostArms,
   signpostCandidates,
 } from '../home-street-mp.js?v=850b5399';
-import { standOnFeet } from '../sprite-feet.js?v=73835e56';
+import { standOnFeet } from '../sprite-feet.js?v=f37567de';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=5f9dfb0d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
