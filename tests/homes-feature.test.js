@@ -20,7 +20,7 @@ import {
   rockItems,
   soilKeyMap,
   yardSoilInput,
-} from '../public/js/features/homes-feature.js?v=673e1c74';
+} from '../public/js/features/homes-feature.js?v=09f64dad';
 import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=6a0397b9';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=9b699005';

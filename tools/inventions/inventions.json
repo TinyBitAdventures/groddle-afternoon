@@ -257,6 +257,25 @@
    "rows": []
   },
   {
+   "id": "ground-note-report",
+   "title": "Report on a note lying on the shared ground, and its removal from the console",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ground-notes.js",
+     "symbol": "groundNoteReportable"
+    },
+    {
+     "file": "public/js/features/street-furniture-feature.js",
+     "symbol": "reportGroundNote"
+    }
+   ],
+   "why": "Glitch had no report on a note (items/note.js verbs: pickup, give, drop, write_on, read); a written note others read online needs one, as the shared Notice Boards' notes have. Report sends a note somebody else wrote to the administrators as a ticket with its words and writer, never an IM (site src/GroundNotes.php), and the console's Boards tab lists ground notes beside board notes with Remove (src/AdminBoards.php; the server's drop_remove).",
+   "ruling": "Austin 2026-12-02 (#891): online, a note dropped on a street or at someone's home is readable by everyone there, as in Glitch, with the filter and Report",
+   "rows": []
+  },
+  {
    "id": "reports-older-pages",
    "title": "Older reports: the game's Reports list in pages, the next one at the end of the list",
    "kind": "UI",

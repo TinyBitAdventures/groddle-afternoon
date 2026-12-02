@@ -36,10 +36,10 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=673e1c74');
+const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=09f64dad');
 const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=acc55c79');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=976fc58d');
-const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=0cd90a08');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=ee076141');
+const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=b13cbb55');
 const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=a6259de2');
 
 const root = join(import.meta.dirname, '..');

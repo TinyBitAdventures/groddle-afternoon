@@ -46,11 +46,17 @@
  * upper floor (HOUSE_<owner>_<floor>, G153) is shared as the ground floor is,
  * its x its own.
  *
- * Ours: a class the ledger does not carry (the trade table), a note (its
- * writing would not travel) and anything dropped in a private place (a
+ * Notes (#891, Austin 2026-12-02: "as Glitch"): a note dropped on a shared
+ * street or at someone's home lies there for everyone, its title, words and
+ * writer riding as its "t" (js/ground-notes.js; the server's drops_notes.go),
+ * once the server says it carries them (ground_state "notes").
+ *
+ * Ours: a class the ledger does not carry (the trade table), a note on a
+ * server that carries no note words, and anything dropped in a private place (a
  * party space, a race) stay the player's own, as in solo; a stack nobody
  * picks up in seven days goes back to its dropper, but for the owner's own
- * at their own home. A copy's own words (a Cubimal's
+ * at their own home, and a note left at someone's home (#891: it stays for
+ * visitors until someone picks it up). A copy's own words (a Cubimal's
  * name ...) ride with a one-copy stack as "t", as its wear rides as "r".
  */
 
@@ -58,6 +64,7 @@ import { cleanCopyTag } from './tools.js?v=de68495a';
 import { pileMaxOf } from './world-items.js?v=89c982a0';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
+import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=4e8d39b7';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
 export const DROP_OP = /^drop-[0-9a-f]{16}$/;
@@ -223,10 +230,9 @@ export function isSharedStreet(street) {
 
 /**
  * The classes a player keeps their own on a shared street, house or Tower floor, and why (shareReason):
- * a note's writing would not travel (#891: the note keeps its words on its own ground, js/copy-tags.js `note`,
- * but a written note other players could read needs the realtime server to carry the words, the site's
- * ledger, the word filter and Report: Austin's call, so it stays the dropper's own, unseen online by
- * anyone else); a Still works on the ground (#285: Distill, Collect, its hopper
+ * a note, unless the server carries its words (#891: shareReason's `notes`, from ground_state "notes";
+ * the site's economy table keeps "own" for it, so its house-floor move (HouseFloors) leaves a save's old
+ * floor notes where they lie, as their words never went to the site); a Still works on the ground (#285: Distill, Collect, its hopper
  * running), and the shared ground keeps a stack's words but has no verbs to change them. Glitch let only
  * a home's owner pick a Still up there (items/still.js canPickup 386-389). The one list: the site's
  * economy table carries it as each class's "own" (tools/build-economy.mjs), which its house-floor move
@@ -249,7 +255,7 @@ const ICON_CLASSES = new Set(Object.values(GIANT_ICON_DATA).map((d) => d.iconCla
  * dropKey, the game's names for the place, are checked by the feature: a
  * shared place is one the server and the scene agree on.)
  */
-export function shareReason(classTsid, table, { street = '', ownHome = false, herdFood = false } = {}) {
+export function shareReason(classTsid, table, { street = '', ownHome = false, herdFood = false, notes = false } = {}) {
   const c = String(classTsid || '');
   // #782: the House Radio never lies where another player could take it (a hard rule, js/house-radio.js).
   if (houseRadioRefusal(c)) return 'kept';
@@ -257,7 +263,9 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   if (!isSharedStreet(street)) return 'private';
   if (!table?.items) return 'table';
   if (!table.items[c]) return 'type';
-  // A note (its words are its own: shared notes wait on Austin's call, #891), and a Still (#285), stay the player's own (KEPT_OWN).
+  // #891: a note goes down for everyone with its words once the server says it carries them.
+  if (c === NOTE_CLASS && notes) return '';
+  // A note on a server from before (its words would not travel), and a Still (#285), stay the player's own (KEPT_OWN).
   if (Object.hasOwn(KEPT_OWN, c)) return KEPT_OWN[c];
   if (ownHome && herdFood && homeStreetOwner(street) > 0) return 'herd'; // the owner's animals eat it from the owner's own stacks
   return '';
@@ -314,7 +322,7 @@ function finite(v, d = 0) {
 }
 
 /** One stack as the server sends it, as game.js's dropped-stack path draws it; null when it is not one. */
-export function normalizeGroundStack(raw, street = '') {
+export function normalizeGroundStack(raw, street = '', me = 0) {
   if (!raw || typeof raw !== 'object' || !DROP_OP.test(String(raw.id || ''))) return null;
   const classTsid = String(raw.c || '').replace(/[^a-z0-9_]/g, '');
   const count = Math.floor(finite(raw.n));
@@ -334,6 +342,15 @@ export function normalizeGroundStack(raw, street = '') {
   };
   if (raw.r != null && Number.isFinite(Number(raw.r))) out.r = Math.max(0, Math.floor(Number(raw.r)));
   // One copy's own words (a named Cubimal on the ground shows its name: game.js reads tags[0]).
+  // #891: a note's words as the server sends them (t), and as its copy keeps them (tags: the note views).
+  if (classTsid === NOTE_CLASS) {
+    const note = count === 1 ? cleanGroundNote(raw.t) : null;
+    if (note) {
+      out.t = note;
+      out.tags = [noteCopyWords(note, me)];
+    }
+    return out;
+  }
   const t = count === 1 && raw.t != null ? cleanCopyTag(classTsid, raw.t) : null;
   if (t != null) {
     out.t = t;
@@ -372,10 +389,11 @@ export function pigAnimalKey(street, pig) {
 }
 
 /** A street's stacks from ground_state, oldest first. */
-export function groundFrom(msg) {
+export function groundFrom(msg, me = 0) {
   const street = String(msg?.street || '');
   const list = Array.isArray(msg?.stacks) ? msg.stacks : [];
-  return { street, stacks: list.map((s) => normalizeGroundStack(s, street)).filter(Boolean) };
+  // #891: notes: true, the server carries a note's words (drops_notes.go).
+  return { street, stacks: list.map((s) => normalizeGroundStack(s, street, me)).filter(Boolean), notes: msg?.notes === true };
 }
 
 /** An item the server or the site says moved ({ c, n, r? }); null when it is not one. */
@@ -385,7 +403,8 @@ export function normalizeItem(raw) {
   if (!c || n < 1) return null;
   const out = { c, n };
   if (raw.r != null && Number.isFinite(Number(raw.r))) out.r = Math.max(0, Math.floor(Number(raw.r)));
-  const t = n === 1 && raw.t != null ? cleanCopyTag(c, raw.t) : null;
+  // #891: a note's words as the server sends them (the pack's copy takes them: drops-mp-feature apply).
+  const t = n === 1 && raw.t != null ? (c === NOTE_CLASS ? cleanGroundNote(raw.t) : cleanCopyTag(c, raw.t)) : null;
   if (t != null) out.t = t;
   return out;
 }

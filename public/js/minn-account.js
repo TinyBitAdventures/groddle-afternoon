@@ -336,6 +336,11 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Checking your drops', 'drops');
     },
 
+    /** #891: report a note lying on the shared ground (groddle-afternoon-site src/GroundNotes.php): { status: reported|already }. */
+    async reportGroundNote(id, why = '') {
+      return buddyCall('Reporting that note', `drops/${encodeURIComponent(id)}/report`, { method: 'POST', body: { why } });
+    },
+
     /**
      * Notice Boards shared online (groddle-afternoon-site/src/LedgerBoard.php):
      * { boards: [{ op, side: pinned|took, id, note: { id, title, body, author, remake, at } }] },

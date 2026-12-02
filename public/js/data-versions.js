@@ -89,7 +89,7 @@
       "assets/content/street-ecology.json": "0b99c57a",
       "assets/content/street-jobs.json": "52f091d9",
       "assets/content/style-profiles.json": "0862cde0",
-      "assets/content/trade-items.json": "ae81f583",
+      "assets/content/trade-items.json": "6c7b17ef",
       "assets/content/zone.schema.json": "3227755b",
       "assets/decos/animated/Glints_3.json": "9c301239",
       "assets/decos/animated/Glints_3.webp": "608bc2b1",

@@ -72,13 +72,14 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
-import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy, takeToolCopy } from '../tools.js?v=de68495a';
-import { createMinnAccount } from '../minn-account.js?v=4e6ec98c';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=de68495a';
+import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=4e8d39b7';
+import { createMinnAccount } from '../minn-account.js?v=ad7dab31';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=89c982a0';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=0cd90a08';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=b13cbb55';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=0986a9b4';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -137,6 +138,10 @@ function createSession(engine, client) {
   let picking = null;
   /** The owner's floor-to-floor move the server is weighing: { id, at }. */
   let moving = null;
+  /** #891: the server carries a note's words (ground_state "notes"), so a note goes down for everyone. */
+  let notesShared = false;
+  /** #891: the Write on the server is weighing: { id, at }. */
+  let writing = null;
   let lastLine = '';
   let lastEaten = '';
   // G1327: un-expands told to the server (drops.go ground_shift), one at a time, and how the last one went.
@@ -368,7 +373,7 @@ function createSession(engine, client) {
    * is the trade table's (include/food.js, what the original's Piggies ate from the ground).
    */
   function reasonAt(p, c) {
-    return shareReason(c, table, { street: p.street, ownHome: p.ownHome, herdFood: p.ownHome && table?.items?.[c]?.food === true });
+    return shareReason(c, table, { street: p.street, ownHome: p.ownHome, herdFood: p.ownHome && table?.items?.[c]?.food === true, notes: notesShared });
   }
 
   /** A stack of the server's, where this game draws it. */
@@ -381,8 +386,21 @@ function createSession(engine, client) {
    * the one that goes (js/tools.js takeToolCopy); null leaves the last one, as before.
    */
   function leaveCopy(c, copy) {
-    if (copy == null || !TOOL_CONDITION_CATALOG[c] || !engine.toolState) return;
+    if (!TOOL_CONDITION_CATALOG[c] || !engine.toolState) return;
+    if (copy == null) return;
     if (copy < countItem(engine.inv, c)) takeToolCopy(engine.toolState, c, { copy });
+  }
+
+  /** #891: the pack note whose words a drop carried (the last such), or null. */
+  function noteCopyIndex(t) {
+    if (!engine.toolState) return null;
+    const want = noteDropWire(noteCopyWords(t, me().id));
+    const list = copyTags(engine.toolState, NOTE_CLASS);
+    for (let i = list.length - 1; i >= 0; i -= 1) {
+      const w = noteDropWire(list[i]);
+      if (w.title === want.title && w.body === want.body) return i;
+    }
+    return null;
   }
 
   /**
@@ -427,6 +445,8 @@ function createSession(engine, client) {
     const fx = dropEffect(side, item, itemLabel);
     if (!fx) return false;
     const inv = engine.inv;
+    // #891: a note dropped with no copy named (an answer that came late, or on the next load) is the one with its words.
+    if (side === 'dropped' && copy == null && item?.c === NOTE_CLASS && item.t) copy = noteCopyIndex(item.t);
     for (const [c, d] of Object.entries(fx.pack)) {
       if (d < 0 && side === 'dropped') leaveCopy(c, copy);
       if (d > 0) addItem(inv, c, d);
@@ -437,6 +457,11 @@ function createSession(engine, client) {
     if (fx.tool && TOOL_CONDITION_CATALOG[fx.tool.c] && engine.toolState && (fx.pack[fx.tool.c] || 0) > 0) {
       // As a trade does (trade-feature applyDone): the tools picked up keep the stack's wear; yours keep their own.
       receiveToolCopy(engine.toolState, fx.tool.c, fx.tool.r, fx.pack[fx.tool.c], fx.tool.t ?? null);
+    }
+    // #891: a note picked up (or come home) takes its words, its writer and who that is to this player.
+    if (side !== 'dropped' && item?.c === NOTE_CLASS && item.n === 1 && item.t && engine.toolState) {
+      const held = countItem(inv, NOTE_CLASS);
+      if (held > 0) setCopyTag(engine.toolState, NOTE_CLASS, held - 1, noteCopyWords(item.t, me().id));
     }
     if (at && Number.isFinite(at.x)) {
       const it = item.n === 1 ? itemLabel(item.c) : itemLabel(item.c, item.n);
@@ -469,7 +494,8 @@ function createSession(engine, client) {
   }
 
   client.on('msg:ground_state', (msg) => {
-    const g = groundFrom(msg);
+    const g = groundFrom(msg, me().id);
+    if (g.notes) notesShared = true;
     street = g.street;
     stacks.clear();
     for (const s of g.stacks) stacks.set(s.id, s);
@@ -477,7 +503,7 @@ function createSession(engine, client) {
   });
 
   client.on('msg:ground_added', (msg) => {
-    const s = normalizeGroundStack(msg.stack, street);
+    const s = normalizeGroundStack(msg.stack, street, me().id);
     if (!s || !street || street !== client.street) return;
     const was = stacks.get(s.id);
     // The stack a drop or a move in flight joins grew: the join landed (the answer follows), so it is not drawn twice.
@@ -541,7 +567,7 @@ function createSession(engine, client) {
       pump();
       return;
     }
-    const s = normalizeGroundStack(msg.stack, street);
+    const s = normalizeGroundStack(msg.stack, street, me().id);
     if (s && street && street === client.street) stacks.set(s.id, s);
     if (q) {
       q.op = s ? s.id : String(msg.into || '');
@@ -671,6 +697,65 @@ function createSession(engine, client) {
     publish();
   });
 
+  /**
+   * #891: Write on, on a note lying on the shared ground (note.js write_on, in_location): its new words
+   * go to the server, which filters them and tells the street (ground_added). True when sent.
+   */
+  function writeNote(id, title, body) {
+    const sid = String(id || '');
+    const s = stacks.get(sid);
+    if (!DROP_OP.test(sid) || !s || s.classTsid !== NOTE_CLASS) {
+      engine.toast?.(DROP_TEXT.gone, 2400);
+      return false;
+    }
+    if (client.state !== 'online') {
+      engine.toast?.(offlineLine(client), 2400);
+      return false;
+    }
+    if (writing && Date.now() - writing.at < WAIT_MS) {
+      engine.toast?.(GROUND_NOTE_TEXT.writing, 2400);
+      return false;
+    }
+    if (!bucketTake(rate, Date.now()).ok) {
+      engine.toast?.(DROP_TEXT.slow, 2400);
+      return false;
+    }
+    // The words show at once on this page; the server's ground_added brings them as everyone reads them.
+    const shown = { ...s, tags: [{ ...(s.tags?.[0] || {}), title: String(title || ''), body: String(body || ''), lastEditor: 'player' }] };
+    writing = { id: sid, at: Date.now(), was: s, shown };
+    stacks.set(sid, shown);
+    redraw();
+    const ox = here()?.ox || 0;
+    return client.send('ground_write', { id: sid, title: String(title || ''), body: String(body || ''), ...(ox ? { ox } : {}) });
+  }
+
+  client.on('msg:ground_written', (msg) => {
+    const id = String(msg.id || '');
+    const w = writing?.id === id ? writing : null;
+    if (w) writing = null;
+    if (msg.status !== 'settled') {
+      tell(String(msg.text || GROUND_NOTE_TEXT.writeFailed));
+      // Refused: the words shown at once go back to what the street holds.
+      if (w && stacks.get(id) === w.shown) {
+        stacks.set(id, w.was);
+        redraw();
+      }
+    }
+    publish();
+  });
+
+  /** #891: Report a note on the ground to the administrators: { ok, text }. */
+  async function reportNote(id, why = '') {
+    const sid = String(id || '');
+    if (!DROP_OP.test(sid) || !account?.reportGroundNote) return { ok: false, text: GROUND_NOTE_TEXT.reportFailed };
+    try {
+      const r = await account.reportGroundNote(sid, String(why || '').slice(0, 500));
+      return { ok: true, text: r?.status === 'already' ? GROUND_NOTE_TEXT.reportedAlready : GROUND_NOTE_TEXT.reported };
+    } catch (err) {
+      return { ok: false, text: String(err?.message || GROUND_NOTE_TEXT.reportFailed) };
+    }
+  }
+
   /** The site's drops and takes this save has not applied (an answer that never arrived). */
   async function sync() {
     if (syncing) return;
@@ -720,7 +805,8 @@ function createSession(engine, client) {
     // queued drop with nothing left to send was skipped).
     const visible = countItem(engine.inv, c) - (held()?.[c] || 0);
     if (visible < 1) return true;
-    const n = Math.min(Math.max(1, Math.floor(Number(count) || 1)), visible);
+    // #891: each note keeps its own words (note.js stackmax 1): one at a time.
+    const n = c === NOTE_CLASS ? 1 : Math.min(Math.max(1, Math.floor(Number(count) || 1)), visible);
     const q = showDrop(p, { c, n, x, y, into: into ? String(into) : null, merge: merge !== false });
     queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: into ? String(into) : null, merge: merge !== false, pend: q });
     pendingChanged();
@@ -822,6 +908,11 @@ function createSession(engine, client) {
       // Its own words go down with it (a named Cubimal on the ground keeps its name).
       const t = leavingCopyTag(engine.toolState, c, n, chosen);
       if (t != null) item.t = t;
+    }
+    // #891: one note goes down with its words and who wrote it (the copy chosen, else the one the count going down takes).
+    if (c === NOTE_CLASS && n === 1 && engine.toolState) {
+      const at = chosen != null ? chosen : countItem(engine.inv, c) - 1;
+      item.t = noteDropWire(copyTag(engine.toolState, c, at));
     }
     // G605: one Plop dropped takes its seeds down as its words (the pack's first, which the count going down takes).
     if (c === 'plop' && n === 1) {
@@ -1117,6 +1208,10 @@ function createSession(engine, client) {
     get queued() { return queue.map((q) => ({ ...q })); },
     get picking() { return picking; },
     get moving() { return moving; },
+    get notesShared() { return notesShared; },
+    get writing() { return writing; },
+    writeNote,
+    reportNote,
     get pending() { return pending.filter((q) => !q.done).map((q) => ({ ...q })); },
     get claims() { return claims.filter((q) => !q.done).map((q) => ({ ...q })); },
     held,
@@ -1330,5 +1425,24 @@ export const dropsMpFeature = {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     const out = session.list(String(tsid || ''));
     return out.length ? out : null;
+  },
+
+  /** #891 (street-furniture-feature): the words of a note lying on the shared ground (its copy's shape), or null. */
+  sharedGroundNoteWords(id, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    const s = session.stacks.find((x) => x.id === String(id || ''));
+    return s?.classTsid === NOTE_CLASS ? s.tags?.[0] || {} : null;
+  },
+
+  /** #891 (street-furniture-feature): Write on, on a note lying on the shared ground; true when sent. */
+  sharedGroundNoteWrite(id, title, body, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.writeNote(id, title, body);
+  },
+
+  /** #891: Report a note lying on the shared ground: a promise of { ok, text }. */
+  sharedGroundNoteReport(id, why, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.reportNote(id, why);
   },
 };

@@ -129,9 +129,10 @@ import {
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=08f4a5cd';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=c512b345';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=a440212c';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=4e8d39b7';
 import { textureFromUrl } from '../textures.js?v=876c267d';
-import { butlerApi } from './butler-feature.js?v=17863e93';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=3ccf4f40';
+import { butlerApi } from './butler-feature.js?v=d0486ad4';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=9ae8c1f7';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
@@ -357,16 +358,23 @@ function saveCarried(engine, id, next) {
 /*
  * #891: a note on the ground keeps its words (the stack's tags, as a copy's in the pack) and offers
  * Read and Write on there as in the pack (note.js ok_states in_location, 109/166), beside Pick up.
- * Only the player's own stacks: a note never goes on the shared ground (js/drops-mp.js KEPT_OWN), so
- * no other player sees it online.
+ * Online, a note dropped on a shared street or at someone's home is everyone's there (Austin
+ * 2026-12-02, "as Glitch"): its words come with the shared stack (features/drops-mp-feature.js,
+ * js/ground-notes.js), anyone reads it, its writer (anyone, on a note nobody wrote) writes on it for
+ * everyone, and Report sends one somebody else wrote to the administrators.
  */
 const GROUND_READ = 'note_read';
 const GROUND_WRITE = 'note_write_on';
+const GROUND_REPORT = 'note_report';
 
-/** A note of the player's own lying here (a dropped_item target): { record, note }, or null. */
+/** A note lying here (a dropped_item target): { record, note } of your own, { shared, id, note } of the shared ground, or null. */
 function groundNote(target, engine) {
-  if (target?.classId !== 'dropped_item' || target.state?.classTsid !== NOTE_CLASS || target.state?.shared) return null;
+  if (target?.classId !== 'dropped_item' || target.state?.classTsid !== NOTE_CLASS) return null;
   const id = target.state.id || target.worldItemId;
+  if (target.state?.shared) {
+    const words = engine?.query?.('sharedGroundNoteWords', id, engine);
+    return words ? { shared: true, id, note: noteFromWords(words, `g${id}`) } : null;
+  }
   const record = ownGroundRows(engine, engine?.dropTsid).find((r) => r.id === id && r.classTsid === NOTE_CLASS);
   if (!record) return null;
   return { record, note: noteFromWords(Array.isArray(record.tags) ? record.tags[0] : null, `n${nextNoteId}`) };
@@ -381,13 +389,37 @@ function groundNoteVerbs(target, verbs, engine) {
   if (write) out.push({ ...write, id: GROUND_WRITE, label: 'write on', sort: 13, energy: 0, durationMs: 0 });
   const read = noteReadVerb(g.note);
   out.push({ ...read, id: GROUND_READ, label: 'read', sort: 14, energy: 0, durationMs: 0 });
+  // Ours (inventions: ground-note-report): a note somebody else wrote can go to the administrators.
+  if (g.shared && groundNoteReportable(g.note)) out.push({ id: GROUND_REPORT, label: 'report', tooltip: GROUND_NOTE_TEXT.reportTitle, enabled: true, sort: 15, energy: 0, durationMs: 0 });
   return out;
 }
 
+/** #891: Report a note on the shared ground (a ticket with its words and writer, never an IM). */
+function reportGroundNote(engine, g) {
+  openReportView({
+    kicker: `${GROUND_NOTE_TEXT.kicker} · ${noteTitle(g.note)}`,
+    title: GROUND_NOTE_TEXT.reportTitle,
+    label: GROUND_NOTE_TEXT.reportLabel,
+    hint: GROUND_NOTE_TEXT.reportHint,
+    send: GROUND_NOTE_TEXT.reportSend,
+    onBack: () => showNote(engine, g.note, { kicker: GROUND_NOTE_TEXT.kicker }),
+    onSend: async (why) => {
+      const out = await (engine.query?.('sharedGroundNoteReport', g.id, why, engine) ?? { ok: false, text: GROUND_NOTE_TEXT.reportFailed });
+      if (out?.ok) engine.toast?.(out.text, 2600);
+      lastAction = out?.ok ? `ground:report:${g.id}` : 'ground:report:failed';
+      publish(engine, true);
+      return out;
+    },
+  });
+  lastAction = 'ground:report';
+  publish(engine, true);
+}
+
 function runGroundNoteVerb(target, verbId, engine) {
-  if (verbId !== GROUND_READ && verbId !== GROUND_WRITE) return null;
+  if (verbId !== GROUND_READ && verbId !== GROUND_WRITE && verbId !== GROUND_REPORT) return null;
   const g = groundNote(target, engine);
   if (!g) return null;
+  if (g.shared) return runSharedGroundNoteVerb(g, verbId, engine);
   const save = (next) => {
     const tags = Array.isArray(g.record.tags) ? g.record.tags.slice() : [];
     tags[0] = noteWords({ ...next, id: g.note.id });
@@ -411,6 +443,35 @@ function runGroundNoteVerb(target, verbId, engine) {
     return true;
   }
   showNote(engine, g.note, { kicker: 'Note · on the ground', startEdit: true, save });
+  return true;
+}
+
+/** #891: Read, Write on and Report on a note lying on the shared ground. */
+function runSharedGroundNoteVerb(g, verbId, engine) {
+  const report = groundNoteReportable(g.note) ? [{ label: GROUND_NOTE_TEXT.report, onClick: () => reportGroundNote(engine, g) }] : [];
+  // Its writer's new words go to the server, which filters them and shows them to everyone there.
+  const save = (next) => engine.query?.('sharedGroundNoteWrite', g.id, next.title, next.body, engine);
+  if (verbId === GROUND_REPORT) {
+    if (!report.length) return true;
+    reportGroundNote(engine, g);
+    return true;
+  }
+  if (verbId === GROUND_READ) {
+    const read = noteReadVerb(g.note);
+    if (!read.enabled) {
+      engine.toast(read.reason, 2200);
+      return true;
+    }
+    showNote(engine, g.note, { kicker: GROUND_NOTE_TEXT.kicker, save: noteWriteVerb(g.note, penCtx(engine)) ? save : null, extra: report });
+    engine.pushActivity(`You read a note: ${noteTitle(g.note)}`);
+    return true;
+  }
+  const gate = noteWriteVerb(g.note, penCtx(engine));
+  if (!gate?.enabled) {
+    engine.toast(gate?.reason || NOTE_TEXT.notYours, 2200);
+    return true;
+  }
+  showNote(engine, g.note, { kicker: GROUND_NOTE_TEXT.kicker, startEdit: true, save });
   return true;
 }
 

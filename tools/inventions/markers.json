@@ -768,6 +768,10 @@
     "remake-own: * A remake addition (inventions: camera-whole-house): Glitch's": "camera-whole-house",
     "remake-own: snapFileName) and Close (openDownload). A remake addition": "camera-solo-download"
   },
+  "public/js/features/street-furniture-feature.js": {
+    "invented: // Ours (inventions: ground-note-report): a note somebody else wrote": "ground-note-report",
+    "ours: // Ours (inventions: ground-note-report): a note": "ground-note-report"
+  },
   "public/js/features/street-jobs-feature.js": {
     "invented: * #833 follow-up (ours, inventions project-ask-make): an item ask's Make: this": "project-ask-make",
     "invented: // #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
@@ -876,6 +880,10 @@
     "ours: and the thanks are Glitch's, the middle is ours": "self-sufficient-greeters",
     "ours: mentor's (location.js 590) or the new player's (ours).": "self-sufficient-greeters",
     "ours: read \"You requested backup a Greeter Badge.\"; ours drops the": "self-sufficient-greeters"
+  },
+  "public/js/ground-notes.js": {
+    "invented: * Ours (inventions: ground-note-report): Report (a ticket for the": "ground-note-report",
+    "ours: * Ours (inventions: ground-note-report): Report (a": "ground-note-report"
   },
   "public/js/group-hall-lot.js": {
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"

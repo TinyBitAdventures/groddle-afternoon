@@ -54,8 +54,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=de68495a';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=aa613446';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36174d91';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=976fc58d';
-import { homesFeature } from './homes-feature.js?v=673e1c74';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ee076141';
+import { homesFeature } from './homes-feature.js?v=09f64dad';
 import { saveStore, savedThrough } from '../save-store.js?v=d57ca7dd';
 import {
   SDB_PRICE_MAX,
