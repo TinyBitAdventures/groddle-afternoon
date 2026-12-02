@@ -27909,8 +27909,10 @@ function renderHomePanel() {
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
            <button type="button" data-home-action="return">Return to Ur</button>`
     : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>` : '';
-  const metaLine = `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
-  if (homeMeta && !actions) homeMeta.textContent = `${homeMeta.textContent} · ${metaLine}`;
+  // The home's visits and unread mail, by the home's actions (its mailbox); none in your apartment,
+  // which has no mailbox (an old leftover of #865: "2 unread" beside Leave apartment).
+  const metaLine = inApartment ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
+  if (homeMeta && !actions && metaLine) homeMeta.textContent = `${homeMeta.textContent} · ${metaLine}`;
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
@@ -27922,7 +27924,7 @@ function renderHomePanel() {
     <div class="home-places" role="list" aria-label="Your places">${places.map((p, i) => placeRow(p, i)).join('')}</div>
     ${actions ? `<div class="home-owned-actions">
       ${actions}
-      <span class="home-owned-meta">${metaLine}</span>
+      ${metaLine ? `<span class="home-owned-meta">${metaLine}</span>` : ''}
     </div>` : ''}
   `;
   body.querySelectorAll('[data-home-place-pic]').forEach((slot) => {
