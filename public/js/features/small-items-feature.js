@@ -27,7 +27,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { openNoteView, openNotePicker } from '../note-view.js?v=98d611ae';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7e859083';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=02804ab7';
 import {
   BALL,
   BALL_HIT,

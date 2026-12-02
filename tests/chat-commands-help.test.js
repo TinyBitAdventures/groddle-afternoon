@@ -24,10 +24,10 @@ import {
   strayLetterCommand,
 } from '../public/js/slash-commands.js?v=f6c7864b';
 import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=9661d3df';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=1aa2d8e2';
-import { FEATURES } from '../public/js/features/index.js?v=72531bd4';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=74179dcc';
+import { FEATURES } from '../public/js/features/index.js?v=5a5e1156';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=cf2d6a14';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=b95a243e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

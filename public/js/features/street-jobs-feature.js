@@ -154,12 +154,12 @@ import {
 } from '../street-jobs-mp.js?v=ff00582a';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=1be79a95';
-import { normalizeGroups } from '../groups.js?v=cf2d6a14';
+import { normalizeGroups } from '../groups.js?v=b95a243e';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=f236b907';
-import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
-import { hallStreetOf } from '../group-hall-street.js?v=fa1921ad';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=59e2a499';
+import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
+import { hallStreetOf } from '../group-hall-street.js?v=13ee522d';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=bad1a05d';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=3f13f155';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=ddb0a365';
@@ -862,7 +862,7 @@ function spawnLot(engine, at, head, owner = null) {
     engine.entityLayer.addChild(plate);
   }
   const target = owner
-    ? engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label: OWNED_TEXT.name(owner.group), subtitle: OWNED_TEXT.closed, sprite: sign })
+    ? engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label: OWNED_TEXT.name(owner.group), subtitle: hallStreetOpen(head.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed, sprite: sign })
     : engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label: LOT_TEXT.label, subtitle: LOT_TEXT.desc, sprite: sign });
   const indicator = createJobIndicator(PIXI, { onClick: () => openLot(engine), textureFor: textureFromUrl });
   indicator.root.label = 'job-indicator-lot';

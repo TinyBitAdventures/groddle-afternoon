@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MIN_PACK_HEIGHT, PHONE_GROUND_MIN_CLEARANCE, groundFitScale, phoneGroundWorldHeight, reachableFloorY, sceneBottomLine, stageFor } from '../public/js/location-view.js?v=00e0bcb2';
+import { MIN_PACK_HEIGHT, PHONE_GROUND_MIN_CLEARANCE, groundFitScale, phoneGroundWorldHeight, reachableFloorY, sceneBottomLine, stageFor } from '../public/js/location-view.js?v=15a532e3';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=fb03196e';
-import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=4daa1c3b';
+import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=374713c4';
 import { MAIN as AUTUMN } from '../public/js/quest-rooms/an-autumn-day.js?v=69eca566';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

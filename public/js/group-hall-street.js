@@ -32,6 +32,8 @@
  *   archived meadow street of exactly that shape, three tiers of grass over earth banks on its left,
  *   a long lower path to the right, and one signpost, on its upper ledge at the left. Its sky,
  *   hills, banks and plants as they are; its hidden box left out.
+ * - Verdant Green (GCR10S7GVKJ1ABI, hub 56 Groddle Forest, as Doon Way's hall is; Austin
+ *   2026-12-02): chosen by the same rules (DOON_TEMPLATE_TSID).
  * - The Community Machine Room's exterior (community_machine_room_ext, its arched door drawn in),
  *   with the walkable roof Tiny Speck gave it on Middle Valley Clearing (GLI23FELDHD1O3C: the roof
  *   line 210 px left and 152 px right of the hut's middle, 353 px up), and a wooden ladder drawn
@@ -47,34 +49,16 @@
  * - Nothing grows or lives here yet (no ecology row survives for any hall street).
  */
 
-import { OWNED_TEXT } from './group-hall-lot.js?v=045c799a';
+import { OWNED_TEXT } from './group-hall-lot.js?v=92476b34';
 
-/** The template street the hall is laid on (CC0 geometry and decos). */
+/** Archimedes Acres's hall's template street (CC0 geometry and decos). */
 export const HALL_TEMPLATE_TSID = 'GCR10M2FUJK177P';
 
 /**
- * The halls whose street is built, by job id: the hall's street (its target_street, G-prefixed as
- * the game's streets are) and the public street its lot stands on. Phase 1: Archimedes Acres only.
+ * Archimedes Acres's hall's placements (world px, the template's bounds -3000..3000 x -1000..0).
+ * Each built hall has its own (HALL_STREET_JOBS[job].layout); the hut's roof and ladder are the
+ * same art on every hall.
  */
-export const HALL_STREET_JOBS = Object.freeze({
-  692: Object.freeze({
-    tsid: 'GA51318ODPB2UF7',
-    lot: 'GLI32N0F1UD114O',
-    lotName: 'Archimedes Acres',
-    hubId: '58',
-    hubName: 'Groddle Meadow',
-    // Screen space, on the floor (tools/build-rebuilt-rooms.mjs checks both): where you land in the
-    // hall (beside its signpost, HALL_LAYOUT.arrive) and on the lot street mid-street (world 0, -60),
-    // where the game then stands you at the lot (features/group-hall-street-feature.js).
-    inside: Object.freeze({ x: 230, y: 560 }),
-    lotOut: Object.freeze({ x: 3000, y: 914 }),
-  }),
-});
-
-/** Archimedes Acres's hall (job 692). */
-export const ARCHIMEDES_HALL = HALL_STREET_JOBS[692];
-
-/** Hall street placements (world px, the template's bounds -3000..3000 x -1000..0). */
 export const HALL_LAYOUT = Object.freeze({
   /** The template's one signpost, on the upper ledge at the left: its way back to the lot street. */
   signId: 'signpost_2',
@@ -86,7 +70,82 @@ export const HALL_LAYOUT = Object.freeze({
   roof: Object.freeze({ l: -210, r: 200, dy: -353 }),
   /** The ladder up the hut's right side, from the middle tier to the roof (h: whole 50 px rungs, its top at the roof). */
   ladder: Object.freeze({ dx: 185, w: 50, h: 350 }),
+  /** The ground art the hut stands in front of (it draws after them; the plants after it). */
+  behind: /^mound_dirt|^evenground/,
 });
+
+/**
+ * Doon Way's hall's template (job 697, Austin 2026-12-02): Verdant Green (GCR10S7GVKJ1ABI, hub 56
+ * Groddle Forest, as the hall is). By Archimedes Acres's rules: of the hall's own hub, the street
+ * with one signpost, on its upper ledge at the left, and a long lower path to the right. It is the
+ * only such street in Groddle Forest (Mossystep and Grimssea Bottom have theirs at the right, on
+ * the ground). None of them has the video's three tiers, so its one walk runs down from the
+ * signpost's ledge to the lower path.
+ */
+export const DOON_TEMPLATE_TSID = 'GCR10S7GVKJ1ABI';
+
+/** Doon Way's hall's placements (world px, Verdant Green's bounds -3000..3000 x -1000..0). */
+export const DOON_LAYOUT = Object.freeze({
+  /** Verdant Green's one signpost, on its upper ledge at the left. */
+  signId: 'signpost_1',
+  /** Beside it, on that ledge (the walk at y -277 there). */
+  arrive: Object.freeze({ x: -2700, y: -282 }),
+  /**
+   * The hut on the street's flattest run clear of tree trunks, the lower path at x 452..1008 (the
+   * walk y -49..-36..-45 under it; trunks' roots at 300 and 1018), y -36 under its middle, its
+   * foot 8 px into the ground.
+   */
+  hut: Object.freeze({ sprite: 'community_machine_room_ext', x: 730, y: -28, w: 556, h: 393 }),
+  roof: HALL_LAYOUT.roof,
+  ladder: HALL_LAYOUT.ladder,
+  /** The ground strips and the back bank's bushes behind the hut. */
+  behind: /^dirt_platform|^bush_3/,
+});
+
+/**
+ * The halls whose street is built, by job id: the hall's street (its target_street, G-prefixed as
+ * the game's streets are), the public street its lot stands on, the template street it is laid on
+ * and where its pieces go. Archimedes Acres first (2026-11-25), Doon Way second (2026-12-02).
+ */
+export const HALL_STREET_JOBS = Object.freeze({
+  692: Object.freeze({
+    tsid: 'GA51318ODPB2UF7',
+    lot: 'GLI32N0F1UD114O',
+    lotName: 'Archimedes Acres',
+    hubId: '58',
+    hubName: 'Groddle Meadow',
+    // Screen space, on the floor (tools/build-rebuilt-rooms.mjs checks both): where you land in the
+    // hall (beside its signpost, layout.arrive) and on the lot street mid-street (world 0, -60),
+    // where the game then stands you at the lot (features/group-hall-street-feature.js).
+    inside: Object.freeze({ x: 230, y: 560 }),
+    lotOut: Object.freeze({ x: 3000, y: 914 }),
+    template: HALL_TEMPLATE_TSID,
+    layout: HALL_LAYOUT,
+    source: `reconstruction: Archimedes Acres's Group Hall (LA51318ODPB2UF7, hall job 692; not in tinyspeck/glitch-locations); Fanfoot Flare's geometry and decos (GCR10M2FUJK177P, locations-xml.zip, CC0) with the Community Machine Room exterior and its roof as on Middle Valley Clearing (GLI23FELDHD1O3C), and a wood ladder`,
+    geometry: "Fanfoot Flare (hub 58, as this hall's): an archived meadow street of the video hall's shape, three grass tiers over earth banks, a long lower path and one signpost on the upper ledge at the left.",
+    hutWhy: 'The video hall\'s Community Machine Room hut on the middle tier, its roof walkable (Middle Valley Clearing\'s roof line) and a ladder up its right side; its door is the hut\'s own art (locked in the video).',
+  }),
+  697: Object.freeze({
+    tsid: 'GA947SLPDPB22IF',
+    lot: 'GLIF37ASJFE1AVQ',
+    lotName: 'Doon Way',
+    hubId: '56',
+    hubName: 'Groddle Forest',
+    inside: Object.freeze({ x: 300, y: 723 }),
+    lotOut: Object.freeze({ x: 3000, y: 969 }),
+    template: DOON_TEMPLATE_TSID,
+    layout: DOON_LAYOUT,
+    source: `reconstruction: Doon Way's Group Hall (LA947SLPDPB22IF, hall job 697; not in tinyspeck/glitch-locations); Verdant Green's geometry and decos (GCR10S7GVKJ1ABI, locations-xml.zip, CC0) with the Community Machine Room exterior and its roof as on Middle Valley Clearing (GLI23FELDHD1O3C), and a wood ladder`,
+    geometry: "Verdant Green (hub 56, as this hall's): the hub's one street with a single signpost on an upper ledge at the left and a long lower path to the right; none of its one-signpost streets has the video's three tiers.",
+    hutWhy: 'The video hall\'s Community Machine Room hut on the street\'s flattest run clear of trunks, its roof walkable (Middle Valley Clearing\'s roof line) and a ladder up its right side; its door is the hut\'s own art (locked in the video).',
+  }),
+});
+
+/** Archimedes Acres's hall (job 692). */
+export const ARCHIMEDES_HALL = HALL_STREET_JOBS[692];
+
+/** Doon Way's hall (job 697). */
+export const DOON_WAY_HALL = HALL_STREET_JOBS[697];
 
 /**
  * The wood ladder's art: placed middleground decos, as Tiny Speck drew the ladders of streets laid by
@@ -182,26 +241,26 @@ function floorAt(platforms, x, near) {
   return Math.round(best ?? near);
 }
 
-/** The hut's pieces on the template (world px; the middleground is the street's own size). */
-export function hutPieces(platforms = []) {
-  const H = HALL_LAYOUT.hut;
-  const R = HALL_LAYOUT.roof;
-  const L = HALL_LAYOUT.ladder;
+/** The hut's pieces on the template (world px; the middleground is the street's own size), by `layout` (Archimedes Acres's by default). */
+export function hutPieces(platforms = [], layout = HALL_LAYOUT) {
+  const H = layout.hut;
+  const R = layout.roof;
+  const L = layout.ladder;
   const floorY = H.y - 8;
   const roofY = H.y + R.dy;
   return {
     hut: { sprite: H.sprite, x: H.x, y: H.y, w: H.w, h: H.h },
     roof: { id: 'plat_group_hall_roof', x1: H.x + R.l, y1: roofY, x2: H.x + R.r, y2: roofY, pc_perm: -1, item_perm: -1 },
-    // The ladder's foot on the middle tier where it stands.
+    // The ladder's foot on the ground where it stands.
     ladder: { id: 'ladder_group_hall_roof', x: H.x + L.dx, y: floorAt(platforms, H.x + L.dx, floorY), w: L.w, h: L.h },
   };
 }
 
 /**
- * The hall's street JSON: the template's layers and ground, the hut on its middle tier, the roof
- * and the ladder, and one signpost back to the lot street.
- * @param {object} template the GCR10M2FUJK177P street JSON
- * @param {string} jobId the hall job (692)
+ * The hall's street JSON: the template's layers and ground, the hut, the roof and the ladder, and
+ * one signpost back to the lot street.
+ * @param {object} template the hall's template street JSON (HALL_STREET_JOBS[jobId].template)
+ * @param {string} jobId the hall job (692, 697)
  * @param {{ lotArrive: { x: number, y: number } }} at where the way out lands (the lot street's screen space)
  */
 export function groupHallStreet(template, jobId, { lotArrive }) {
@@ -210,9 +269,12 @@ export function groupHallStreet(template, jobId, { lotArrive }) {
   const layers = clone(template.layers);
   const platforms = clone(template.platforms);
   const mg = layers.find((l) => l.name === 'middleground');
-  const p = hutPieces(platforms);
+  const layout = hall.layout;
+  const p = hutPieces(platforms, layout);
   // The hut stands behind the plants in front of it (they draw after it) and in front of the banks behind.
-  const z = 1 + Math.max(...mg.decos.filter((d) => /^mound_dirt|^evenground/.test(d.sprite)).map((d) => d.z));
+  const behind = mg.decos.filter((d) => layout.behind.test(d.sprite));
+  if (!behind.length) throw new Error(`${template.label} has none of the ground art the hut stands in front of`);
+  const z = 1 + Math.max(...behind.map((d) => d.z));
   mg.decos = [
     ...mg.decos.map((d) => (d.z >= z ? { ...d, z: d.z + 1 } : d)),
     { ...p.hut, id: 'deco_group_hall_hut', z, r: 0 },
@@ -221,14 +283,14 @@ export function groupHallStreet(template, jobId, { lotArrive }) {
   mg.decos.push(...ladderDecos(p.ladder, 1 + Math.max(...mg.decos.map((d) => d.z))));
   platforms.push(p.roof);
   const ladders = [{ ...p.ladder }];
-  const sign = template.signposts.find((s) => s.id === HALL_LAYOUT.signId);
-  if (!sign) throw new Error(`${template.label} has no ${HALL_LAYOUT.signId}`);
+  const sign = template.signposts.find((s) => s.id === layout.signId);
+  if (!sign) throw new Error(`${template.label} has no ${layout.signId}`);
   const signposts = [{
     ...clone(sign),
     connects: [{ tsid: `L${hall.lot.slice(1)}`, label: hall.lotName, hub_id: hall.hubId, arrive: { ...lotArrive } }],
   }];
   return {
-    source: `reconstruction: Archimedes Acres's Group Hall (LA51318ODPB2UF7, hall job 692; not in tinyspeck/glitch-locations); Fanfoot Flare's geometry and decos (GCR10M2FUJK177P, locations-xml.zip, CC0) with the Community Machine Room exterior and its roof as on Middle Valley Clearing (GLI23FELDHD1O3C), and a wood ladder`,
+    source: hall.source,
     reconstructed: true,
     tsid: hall.tsid,
     label: HALL_STREET_TEXT.unnamed,
@@ -253,8 +315,8 @@ export function groupHallStreet(template, jobId, { lotArrive }) {
     },
     why: {
       street: 'quest.js 1831-1863: the hall job finished on a street made beforehand (its target_street); none of the ten survives, nor any group template.',
-      geometry: "Fanfoot Flare (hub 58, as this hall's): an archived meadow street of the video hall's shape, three grass tiers over earth banks, a long lower path and one signpost on the upper ledge at the left.",
-      hut: 'The video hall\'s Community Machine Room hut on the middle tier, its roof walkable (Middle Valley Clearing\'s roof line) and a ladder up its right side; its door is the hut\'s own art (locked in the video).',
+      geometry: hall.geometry,
+      hut: hall.hutWhy,
       name: "quest.js 1849-1854 named it after the group ('A Private Group' for a private one); here \"<group>'s Group Hall\" (Austin 2026-11-25).",
       entry: 'inc_pols.js pols_canEnter 286-349: members only; the realtime server checks each join against the site\'s signed groups list.',
       wayOut: 'Its one signpost leads back to the lot street, in front of the lot.',

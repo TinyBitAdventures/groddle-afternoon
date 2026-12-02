@@ -6944,13 +6944,17 @@
   },
   {
    "id": "group-hall-street-layout",
-   "title": "Group Hall street (G1312): Archimedes Acres's hall laid on Fanfoot Flare with the Community Machine Room hut, its roof and a ladder; named \"<group>'s Group Hall\"; entered from the lot; empty of life; our refusal and wait words",
+   "title": "Group Hall streets (G1312): Archimedes Acres's hall laid on Fanfoot Flare and Doon Way's on Verdant Green, each with the Community Machine Room hut, its roof and a ladder; named \"<group>'s Group Hall\"; entered from the lot; empty of life; our refusal and wait words",
    "kind": "content",
    "status": "proposed",
    "where": [
     {
      "file": "public/js/group-hall-street.js",
      "symbol": "HALL_LAYOUT"
+    },
+    {
+     "file": "public/js/group-hall-street.js",
+     "symbol": "DOON_LAYOUT"
     },
     {
      "file": "public/js/group-hall-street.js",
@@ -6969,13 +6973,14 @@
      "symbol": "HALL_TEXT.openStreet"
     }
    ],
-   "why": "No hall street or group template survives (quest.js 1846 TODO; the ten target streets and the GOL templates are not in the archive). The shape follows GlitchAddict's video PUzIKuL2tPo (a three-tier Groddle street, one signpost back on the upper ledge, the Community Machine Room hut on the middle tier with a ladder to its roof); the template street, the hut's spot, the ladder, the name's suffix, the lot as the way in, the empty ecology and the words for not built, solo, offline and checking are ours. The refusal is inc_houses.js:500's.",
+   "why": "No hall street or group template survives (quest.js 1846 TODO; the ten target streets and the GOL templates are not in the archive). The shape follows GlitchAddict's video PUzIKuL2tPo (a three-tier Groddle street, one signpost back on the upper ledge, the Community Machine Room hut on the middle tier with a ladder to its roof); the template street (each hall's from its own hub: Doon Way's on Verdant Green, Austin 2026-12-02), the hut's spot, the ladder, the name's suffix, the lot as the way in, the empty ecology and the words for not built, solo, offline and checking are ours. The refusal is inc_houses.js:500's.",
    "rows": [
     "G1312",
     "G331"
    ],
    "rulingHints": [
-    "Austin 2026-11-25: one hall first, a layout for his review before the other nine"
+    "Austin 2026-11-25: one hall first, a layout for his review before the other nine",
+    "Austin 2026-12-02: open Doon Way's hall (job 697) by the Archimedes Acres pattern"
    ]
   },
   {

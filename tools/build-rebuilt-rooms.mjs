@@ -20,8 +20,9 @@
  * 1100 block on Whipping Cross Crossing, 1200 block on Herring Bone Hatch, and the QUARTER
  * signpost on Marylpole Mount that leads to each; Mien Evoke Quarter, 1100 block, composed from
  * Mien Evoke (composeBlockBase), and the QUARTER signpost on Mien Evoke.
- * Also Archimedes Acres's Group Hall (public/js/group-hall-street.js, G1312): the hall job 692's own
- * street, laid on Fanfoot Flare, its one signpost back to Archimedes Acres (the lot is the way in).
+ * Also the built Group Halls (public/js/group-hall-street.js, G1312): Archimedes Acres's (job 692,
+ * laid on Fanfoot Flare) and Doon Way's (job 697, laid on Verdant Green), each with one signpost
+ * back to its lot street (the lot is the way in).
  * Each door's own connect x/y is kept and snapped to the rebuilt floor. Safe to
  * re-run; run it again after a street re-import or a build-street-navigation.mjs
  * pass.
@@ -112,7 +113,7 @@ import {
   quarterSignpost,
   quarterStreet,
 } from '../public/js/quarter.js?v=a0819652';
-import { ARCHIMEDES_HALL, HALL_LAYOUT, HALL_TEMPLATE_TSID, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=fa1921ad';
+import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=13ee522d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -314,18 +315,18 @@ for (const quarter of QUARTERS) {
   put(`${quarter.parent}.json`, `${JSON.stringify(parent)}\n`);
 }
 
-// G1312: Archimedes Acres's Group Hall (job 692), in by the lot's verb, out by its signpost.
-{
-  const lot = read(`${ARCHIMEDES_HALL.lot}.json`);
-  // The way out lands mid-street on Archimedes Acres; the game then stands you at the lot (its spot is planned at load).
+// G1312: the built Group Halls (Archimedes Acres's, job 692; Doon Way's, job 697), in by the lot's verb, out by its signpost.
+for (const [job, row] of Object.entries(HALL_STREET_JOBS)) {
+  const lot = read(`${row.lot}.json`);
+  // The way out lands mid-street on the lot street; the game then stands you at the lot (its spot is planned at load).
   const lotArrive = arrivalInTarget(lot, 0, -60);
-  if (!lotArrive?.snapped) throw new Error('no floor mid-street on Archimedes Acres');
+  if (!lotArrive?.snapped) throw new Error(`no floor mid-street on ${row.lotName}`);
   const same = (a, b) => a.x === b.x && a.y === b.y;
-  if (!same(lotArrive, ARCHIMEDES_HALL.lotOut)) throw new Error(`ARCHIMEDES_HALL.lotOut is ${lotArrive.x},${lotArrive.y} now`);
-  const hall = groupHallStreet(read(`${HALL_TEMPLATE_TSID}.json`), '692', { lotArrive: { ...ARCHIMEDES_HALL.lotOut } });
-  const inside = arrivalInTarget(hall, HALL_LAYOUT.arrive.x, HALL_LAYOUT.arrive.y);
-  if (!inside?.snapped) throw new Error("no floor beside the hall's signpost");
-  if (!same(inside, ARCHIMEDES_HALL.inside)) throw new Error(`ARCHIMEDES_HALL.inside is ${inside.x},${inside.y} now`);
+  if (!same(lotArrive, row.lotOut)) throw new Error(`HALL_STREET_JOBS[${job}].lotOut is ${lotArrive.x},${lotArrive.y} now`);
+  const hall = groupHallStreet(read(`${row.template}.json`), job, { lotArrive: { ...row.lotOut } });
+  const inside = arrivalInTarget(hall, row.layout.arrive.x, row.layout.arrive.y);
+  if (!inside?.snapped) throw new Error(`no floor beside ${row.lotName}'s hall's signpost`);
+  if (!same(inside, row.inside)) throw new Error(`HALL_STREET_JOBS[${job}].inside is ${inside.x},${inside.y} now`);
   put(`${hall.tsid}.json`, `${JSON.stringify(hall)}\n`);
   indexRow(hall.tsid, groupHallIndexEntry(hall));
 }

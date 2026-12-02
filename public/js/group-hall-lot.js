@@ -132,7 +132,7 @@ export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name
  * G1312: the halls whose own street is built (js/group-hall-street.js HALL_STREET_JOBS, the same
  * ids; tests/g1312-group-hall-street.test.js keeps them equal). The others' lots still say later.
  */
-export const OPEN_HALL_STREETS = Object.freeze(['692']);
+export const OPEN_HALL_STREETS = Object.freeze(['692', '697']);
 
 /** Has hall job `jobId` its own street yet? */
 export const hallStreetOpen = (jobId) => OPEN_HALL_STREETS.includes(String(jobId || ''));

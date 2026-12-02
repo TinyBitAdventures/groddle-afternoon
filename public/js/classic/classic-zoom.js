@@ -7,8 +7,8 @@
  * It runs on the window's resize ahead of the game's own handler (game.js imports this before
  * main() adds its listener), so the stage measures the cell at the new u.
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=327b9cf8';
-import { classicLayout } from './classic-layout.js?v=bed8a96b';
+import { uiState, onUiModeChange } from './ui-mode.js?v=027d4928';
+import { classicLayout } from './classic-layout.js?v=65e47e15';
 import { worldZoom, onZoomChange } from '../world-zoom.js?v=917f486e';
 
 /** PURE: the --cu-zoom value for a window and state, or null to clear it. */

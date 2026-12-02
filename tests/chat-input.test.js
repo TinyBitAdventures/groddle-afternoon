@@ -247,7 +247,7 @@ describe('the chat box: wired', () => {
   });
 
   it('#639: a line comes back as long as it went out, in every chat: channels, IM, party, Local', async () => {
-    const { chatLine } = await import('../public/js/groups.js?v=cf2d6a14');
+    const { chatLine } = await import('../public/js/groups.js?v=b95a243e');
     const { normalLine } = await import('../public/js/player-im.js?v=f2570c54');
     const long = 'a'.repeat(CHAT_MAX_CHARS);
     assert.equal(chatLine({ id: 1, name: 'n', text: long }).text, long, 'Global, Help, Trade and group channels');
