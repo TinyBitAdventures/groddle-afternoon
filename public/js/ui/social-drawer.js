@@ -641,6 +641,8 @@ export function mountSocialDrawer({
       since: was?.since || Date.now(),
       /** THREADS: its lines take replies in threads. */
       threads: opts.threads ?? was?.threads ?? false,
+      /** Muted (Austin 2026-12-02): it keeps its lines and count, without counting toward the tabs or the rail. */
+      muted: opts.muted ?? was?.muted ?? false,
     };
     tabs.set(id, t);
     return t;
@@ -781,14 +783,14 @@ export function mountSocialDrawer({
 
   /** The Chats list, sectioned and in order. */
   function listed() {
-    return chatSections(conversations().map((t) => ({ id: t.id, label: t.label, section: t.section, unread: t.unread, lastAt: t.lines.at(-1)?.at || t.since, t })));
+    return chatSections(conversations().map((t) => ({ id: t.id, label: t.label, section: t.section, unread: t.muted ? 0 : t.unread, lastAt: t.lines.at(-1)?.at || t.since, t })));
   }
 
   function unreadOf(t) {
     if (t.kind === 'activity') return notifier.unread;
     if (t.kind === 'buddies') return addsUnread;
-    if (t.kind === 'chats') return conversations().reduce((n, c) => n + c.unread, 0);
-    return t.unread;
+    if (t.kind === 'chats') return conversations().reduce((n, c) => n + (c.muted ? 0 : c.unread), 0);
+    return t.muted ? 0 : t.unread;
   }
 
   function markSeen() {
@@ -932,14 +934,14 @@ export function mountSocialDrawer({
         const last = lastLineText(t.lines, { label: t.label, section: t.section });
         const b = el('button', {
           type: 'button',
-          class: `social-chat-row${n ? ' is-unread' : ''}`,
+          class: `social-chat-row${n && !t.muted ? ' is-unread' : ''}${t.muted ? ' is-muted' : ''}`,
           'data-social-chat': t.id,
           'data-section': t.section,
           // RIGHTCLICK: its menu (Open, the conversation's head buttons).
           'data-ctx': 'chat',
           'aria-haspopup': 'menu',
           'aria-keyshortcuts': 'Shift+F10',
-          'aria-label': `${[t.label, note, n ? `${n} new` : '', last].filter(Boolean).join(', ')}. ${MORE_KEYS_LABEL}`,
+          'aria-label': `${[t.label, note, t.muted ? 'muted' : '', n ? `${n} new` : '', last].filter(Boolean).join(', ')}. ${MORE_KEYS_LABEL}`,
         });
         const txt = el('span', { class: 'social-chat-txt' });
         const name = el('span', { class: 'social-chat-name' });
@@ -947,7 +949,8 @@ export function mountSocialDrawer({
         if (note) name.append(el('small', { class: 'social-chat-note' }, note));
         txt.append(name, el('span', { class: `social-chat-last${last ? '' : ' is-empty'}` }, last || t.empty || 'Nothing said yet.'));
         b.append(chatAvatar(t), txt);
-        if (n) b.append(el('span', { class: 'social-badge', 'aria-hidden': 'true' }, badgeText(n)));
+        // A muted chat's count is quiet (grey), and it never jumps to the top of its section.
+        if (n) b.append(el('span', { class: t.muted ? 'social-badge is-quiet' : 'social-badge', 'aria-hidden': 'true' }, badgeText(n)));
         // As the tabs: a click opens it without taking the keyboard (Enter on a focused row moves it in).
         b.addEventListener('pointerdown', (e) => e.preventDefault?.());
         b.addEventListener('click', () => {
@@ -2065,7 +2068,7 @@ export function mountSocialDrawer({
       return listed().flatMap((sec) => sec.rows.map((r) => r.id));
     },
     /** The Chats list as drawn: [{ id, title, rows: [{ id, label, note, unread, last }] }]. */
-    chatList: () => listed().map((sec) => ({ id: sec.id, title: sec.title, rows: sec.rows.map(({ t }) => ({ id: t.id, label: t.label, note: noteOf(t), unread: t.unread, last: lastLineText(t.lines, { label: t.label, section: t.section }) })) })),
+    chatList: () => listed().map((sec) => ({ id: sec.id, title: sec.title, rows: sec.rows.map(({ t }) => ({ id: t.id, label: t.label, note: noteOf(t), unread: t.unread, muted: t.muted, last: lastLineText(t.lines, { label: t.label, section: t.section }) })) })),
     /** Back from a conversation to the Chats list. */
     back: (opts) => back(opts),
     isOpen: () => open,

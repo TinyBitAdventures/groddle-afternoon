@@ -532,6 +532,7 @@
     "ours: up (what the source gave, and the welcome note; ours: once a real day), mute": "self-sufficient-greeters"
   },
   "public/js/features/groups-feature.js": {
+    "ours: * Ours: Glitch's client kept its open chat panes itself": "chats-kept-per-character",
     "ours: // G1300: a group of ours renamed by its administrator (the site's call,": "not-an-invention",
     "remake-own: thread reply is chat-threads-feature's. The remake's own:": "chat-threads"
   },

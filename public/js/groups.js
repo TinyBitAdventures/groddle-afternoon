@@ -25,6 +25,11 @@ export const WATCH_REFRESH_MS = 30 * 60 * 1000;
 export const WATCH_TTL_S = 3600;
 /** A token this close to its end is not sent again (the server would refuse it on the way). */
 export const WATCH_MARGIN_MS = 60 * 1000;
+/**
+ * A new connection asks the site for the list again when it is at least this old (Austin 2026-12-02): the
+ * chats kept may have changed on another device meanwhile. Playing somewhere else always asks again.
+ */
+export const CHATS_SYNC_MS = 60 * 1000;
 
 /**
  * PURE (#910): how long to wait before asking the site for the groups list again after a failed ask
@@ -96,6 +101,13 @@ export const GROUP_TEXT = Object.freeze({
   renamed: (name) => `You renamed the group to ${name}.`,
   invited: (who, group) => `You invited ${who} to ${group}.`,
   invitedYou: (who, group) => `${who} invited you to ${group}.`,
+  // Austin 2026-12-02: the toast and Activity line when an invitation comes (the server's group_invited).
+  invitedYouJoin: (who, group) => `${who} invited you to ${group}. Join it from Menu, Groups.`,
+  invitesWaiting: (n) => `${n} group ${n === 1 ? 'invitation' : 'invitations'} waiting`,
+  // Mute (Austin 2026-12-02): a muted chat stays open and keeps its lines, without counting on the Chats button.
+  mute: 'Mute',
+  unmute: 'Unmute',
+  muted: 'Muted',
   declined: (group) => `You declined ${group}.`,
   leaveConfirm: (name) => `Leave ${name}?`,
   leaveLastConfirm: (name) => `Leave ${name}? You are its last member, so the group ends.`,
@@ -182,7 +194,24 @@ export function normalizeGroups(answer) {
     },
     token: typeof answer?.watch?.token === 'string' ? answer.watch.token : '',
     tokenTtl: n0(answer?.watch?.expiresIn) || WATCH_TTL_S,
+    // The chats this character keeps open (keptChats): undefined from a site that does not keep them yet,
+    // null when it keeps none yet (the game sends this browser's, once).
+    kept: answer && Object.hasOwn(answer, 'chats') ? keptChats(answer.chats) : undefined,
   };
+}
+
+/**
+ * PURE (Austin 2026-12-02): the chats a character keeps open, as the site keeps them (Groups::chatsShape):
+ * { channels: open channels, muted: muted chat names, closed: group ids whose chat was closed }; null for
+ * none. A group's chat opens by itself for its members unless its id is in closed.
+ */
+export function keptChats(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const channels = [...new Set(list(raw.channels).filter((c) => isChannel(c)))];
+  const muted = [...new Set(list(raw.muted).filter((c) => knownChat(c)))].slice(0, 64);
+  const closed = [...new Set(list(raw.closed).map(n0).filter(Boolean))].slice(0, 64);
+  return { channels, muted, closed };
 }
 
 /** The chat name of a group on the realtime server (channels.go "group:<id>"). */
@@ -322,7 +351,7 @@ export function groupNameProblem(name) {
 
 /** What the game remembers per player: the chats open and the tab in front (a per-viewer convenience). */
 export function readMemory(storage, userId) {
-  const blank = { open: [], tab: 'street', intro: {}, seen: {} };
+  const blank = { open: [], tab: 'street', intro: {}, seen: {}, muted: [], closed: [] };
   if (!storage || !n0(userId)) return blank;
   try {
     const raw = JSON.parse(storage.getItem(`groddle-chats:${n0(userId)}`) || 'null');
@@ -331,7 +360,9 @@ export function readMemory(storage, userId) {
     const tab = typeof raw.tab === 'string' && (raw.tab === 'street' || raw.tab === 'party' || knownChat(raw.tab)) ? raw.tab : 'street';
     const intro = {};
     for (const k of ['help', 'trade']) if (raw.intro?.[k] === true) intro[k] = true;
-    return { open: [...new Set(open)], tab, intro, seen: seenOf(raw.seen) };
+    const muted = [...new Set((Array.isArray(raw.muted) ? raw.muted : []).filter(knownChat))].slice(0, 64);
+    const closed = [...new Set((Array.isArray(raw.closed) ? raw.closed : []).map(n0).filter(Boolean))].slice(0, 64);
+    return { open: [...new Set(open)], tab, intro, seen: seenOf(raw.seen), muted, closed };
   } catch {
     return blank;
   }
@@ -340,7 +371,11 @@ export function readMemory(storage, userId) {
 export function writeMemory(storage, userId, memory) {
   if (!storage || !n0(userId)) return false;
   try {
-    storage.setItem(`groddle-chats:${n0(userId)}`, JSON.stringify({ open: [...new Set(memory.open || [])].filter(knownChat), tab: memory.tab || 'street', intro: memory.intro || {}, seen: seenOf(memory.seen) }));
+    const out = { open: [...new Set(memory.open || [])].filter(knownChat), tab: memory.tab || 'street', intro: memory.intro || {}, seen: seenOf(memory.seen) };
+    // The character's mutes and closed group chats (the site keeps them; this is the copy for the next load).
+    if (memory.muted?.length) out.muted = [...new Set(memory.muted)].filter(knownChat);
+    if (memory.closed?.length) out.closed = [...new Set(memory.closed.map(n0))].filter(Boolean);
+    storage.setItem(`groddle-chats:${n0(userId)}`, JSON.stringify(out));
     return true;
   } catch {
     return false;

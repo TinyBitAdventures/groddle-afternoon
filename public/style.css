@@ -11044,6 +11044,9 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-chat-last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--text-muted); }
 .social-chat-row.is-unread .social-chat-last { font-weight: 700; color: var(--text); }
 .social-chat-row .social-badge { flex: none; box-shadow: none; }
+/* Muted (Austin 2026-12-02): the chat keeps its lines and count, quietly. */
+.social-badge.is-quiet { color: var(--text-muted); background: var(--surface-sunken); }
+.social-chat-row.is-muted .social-chat-label { color: var(--text-muted); }
 /* A conversation opened from Chats: the back pill, its circle and name over its lines. */
 .social-conv-head { display: flex; flex: none; align-items: center; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); border-bottom: 1px solid var(--border); background: var(--surface-parchment); font-size: var(--fs-base); font-weight: 800; }
 .social-back {
@@ -12311,6 +12314,14 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
   border-radius: var(--radius-pill); background: var(--danger); color: var(--c-white);
   font-size: var(--fs-xs); font-weight: var(--fw-heavy); line-height: var(--lh-none);
 }
+/* Group invitations waiting (Austin 2026-12-02, groups-feature): their count on the Menu button, either skin. */
+#more-btn:has(> .more-invites:not([hidden])) { position: relative; }
+#more-btn > .more-invites {
+  position: absolute; top: -4px; right: -4px; display: inline-grid; place-items: center; box-sizing: border-box;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--danger); color: var(--c-white);
+  font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: var(--lh-none); box-shadow: 0 0 0 2px var(--surface-raised); pointer-events: none;
+}
+#more-btn > .more-invites[hidden] { display: none; }
 [data-ui="modern"] .top-bar[data-mail-waits] #more-btn { position: relative; }
 [data-ui="modern"] .top-bar[data-mail-waits] #more-btn::after {
   content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px;

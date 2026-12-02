@@ -18,8 +18,21 @@
  *   you type goes to the party, as /p does), then each chat you have open:
  *   Live Help, Global Chat, Trade Channel, then your groups by name
  *   (BaseContacts.as:163-177). A tab not in front counts its new lines (the
- *   contact list's activity counter, ContactElement.as:317-322). The open
- *   chats and the tab in front are remembered for next time.
+ *   contact list's activity counter, ContactElement.as:317-322). The tab in
+ *   front is remembered on this browser for next time.
+ * - The chats a character keeps (Austin 2026-12-02, idea I334): the channels
+ *   open, the chats muted and the group chats closed are kept on the site
+ *   (groddle/v1/groups/chats; every groups list carries them), so a phone and
+ *   a computer show the same chats; the first list from a site that keeps none
+ *   takes this browser's (once). A group's chat opens by itself for its
+ *   members unless they closed it. Mute keeps a chat open and its lines and
+ *   count, quietly (not on the Chats button or the rail); Close still closes.
+ *   The list is asked for again on a new connection after a minute or after
+ *   playing somewhere else, so the device in hand takes the other's changes.
+ *   Ours: Glitch's client kept its open chat panes itself and had no mute.
+ * - An invitation (the server's group_invited, told by the site as it stores
+ *   it): the list comes again at once, with a toast, an Activity line, and a
+ *   count on the Menu button (and on its Groups row) while invitations wait.
  * - Menu, Groups: the People window's Groups tab (SOCIALUI, Austin 2026-11-30,
  *   js/ui/social-window.js; Buddies is its other tab): Find Groups as the search box at the top
  *   (public ones by name) with Make a group beside it (name, description, public or private, as a
@@ -57,7 +70,7 @@
  */
 
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
+import { createMinnAccount } from '../minn-account.js?v=1be79a95';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import {
   CHANNELS,
@@ -65,6 +78,7 @@ import {
   CHANNEL_WELCOME,
   DESCRIPTION_MAX,
   GROUP_TEXT,
+  CHATS_SYNC_MS,
   WATCH_MARGIN_MS,
   WATCH_REFRESH_MS,
   chatLabel,
@@ -94,7 +108,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=d8406074';
+} from '../groups.js?v=cf2d6a14';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=045c799a';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
@@ -175,6 +189,21 @@ function createSession(engine, client) {
   let rememberTimer = null;
   let memory = readMemory(storage(), userId());
   let tab = memory.tab;
+  /**
+   * The chats this character keeps (Austin 2026-12-02; the site's `chats`, groups.js keptChats): the
+   * channels open, the chats muted, the groups whose chat was closed. Until the list comes, this
+   * browser's copy.
+   */
+  let kept = { channels: new Set(memory.open.filter(isChannel)), muted: new Set(memory.muted), closed: new Set(memory.closed) };
+  /** Whether the site keeps them: undefined before the first list (and from a site that does not), then true. */
+  let keeps;
+  /** Changes not yet stored on the site: a list that comes meanwhile does not undo them. */
+  let dirty = false;
+  let pushing = null;
+  let pushAgain = false;
+  /** When the list last came, and whether this character was playing somewhere else (the next hello asks again). */
+  let listAt = 0;
+  let replaced = false;
   let search = { q: '', groups: null, busy: false };
   /** group id -> people (from groddle/v1/groups/{id}), shown under the group. */
   const people = new Map();
@@ -197,7 +226,8 @@ function createSession(engine, client) {
   const boxTitle = el('b', {});
   const whoBtn = el('button', { type: 'button', 'data-groups-who': '' }, 'Who is here');
   const closeBtn = el('button', { type: 'button', 'data-groups-close-chat': '' }, 'Close');
-  boxHead.append(boxTitle, whoBtn, closeBtn);
+  const muteBtn = el('button', { type: 'button', 'data-groups-mute': '' }, GROUP_TEXT.mute);
+  boxHead.append(boxTitle, whoBtn, muteBtn, closeBtn);
   const lines = el('ol', { class: 'grp-lines', 'data-groups-lines': '' });
   box.append(boxHead, lines);
   const social = engine.social || null;
@@ -222,11 +252,14 @@ function createSession(engine, client) {
       h = el('div', { class: 'social-chan-head', 'data-groups-box': channel });
       const w = el('button', { type: 'button', 'data-groups-who': channel }, 'Who is here');
       const c = el('button', { type: 'button', 'data-groups-close-chat': channel }, 'Close');
+      // Mute (Austin 2026-12-02): stays open, keeps its lines and count, quietly.
+      const mu = el('button', { type: 'button', 'data-groups-mute': channel }, GROUP_TEXT.mute);
       w.addEventListener('click', () => who(channel));
+      mu.addEventListener('click', () => mute(channel, !kept.muted.has(channel)));
       c.addEventListener('click', () => closeChat(channel));
       // #910: Connecting / Reconnecting while the server has not opened this chat on this connection.
       const st = el('small', { class: 'social-chat-note', 'data-groups-state': channel, hidden: true });
-      h.append(st, w, c);
+      h.append(st, w, mu, c);
       if (historyKey(channel)) {
         // The site keeps every line: scroll back past the server's last CHAT_LINES (ChatHistory).
         const e = el('button', { type: 'button', 'data-groups-earlier': channel }, EARLIER_TEXT.more);
@@ -306,18 +339,24 @@ function createSession(engine, client) {
     order.forEach((ch, i) => {
       const label = chatLabel(ch, list);
       const state = stateOf(ch);
-      const note = state || (isChannel(ch) ? '' : membersNote(ch));
-      const sig = `${label}|${i}|${note}`;
+      const muted = kept.muted.has(ch);
+      const note = state || (muted ? GROUP_TEXT.muted : isChannel(ch) ? '' : membersNote(ch));
+      const sig = `${label}|${i}|${note}|${muted}`;
       const head = headFor(ch);
       const st = head.querySelector?.('[data-groups-state]');
       if (st) {
         st.textContent = state;
         st.hidden = !state;
       }
+      const mu = head.querySelector?.('[data-groups-mute]');
+      if (mu) {
+        mu.textContent = muted ? GROUP_TEXT.unmute : GROUP_TEXT.mute;
+        mu.setAttribute('aria-pressed', String(muted));
+      }
       if (handed.get(ch) === sig && social.has(ch)) return;
       handed.set(ch, sig);
       // THREADS: every channel and group line takes replies (features/chat-threads-feature.js).
-      social.channel(ch, { label, header: head, placeholder: state ? `${state} to ${label}` : chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, ...(ch === 'help' ? { initial: '?' } : {}) });
+      social.channel(ch, { label, header: head, placeholder: state ? `${state} to ${label}` : chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, muted, ...(ch === 'help' ? { initial: '?' } : {}) });
       social.setLines(ch, (chats.get(ch)?.lines || []).map(drawerLine));
     });
     for (const ch of [...handed.keys()]) {
@@ -345,6 +384,7 @@ function createSession(engine, client) {
     publish();
   });
   whoBtn.addEventListener('click', () => who(tab));
+  muteBtn.addEventListener('click', () => mute(tab, !kept.muted.has(tab)));
   closeBtn.addEventListener('click', () => closeChat(tab));
 
   // —— The panel: the People window's Groups tab (SOCIALUI, js/ui/social-window.js) ——
@@ -389,6 +429,14 @@ function createSession(engine, client) {
     else menu.append(menuBtn);
   }
   const shown = () => pw.isOpen && pw.tab === 'groups';
+  // Austin 2026-12-02: invitations waiting, counted on the Menu button itself (either skin).
+  const moreBtn = document.getElementById?.('more-btn');
+  const moreLabel = moreBtn?.getAttribute?.('aria-label') || 'Menu';
+  let moreCount = null;
+  if (moreBtn) {
+    moreCount = el('span', { class: 'more-invites', hidden: true, 'aria-hidden': 'true', 'data-groups-invites-count': '' });
+    moreBtn.append(moreCount);
+  }
 
   function toggleMake(on = !making) {
     making = on;
@@ -406,7 +454,7 @@ function createSession(engine, client) {
     const seen = {};
     for (const ch of parked) if (memory.seen?.[ch]) seen[ch] = memory.seen[ch];
     for (const [ch, chat] of chats) if (chat.mark) seen[ch] = [chat.mark.lid, chat.mark.at];
-    memory = { ...memory, open: [...chats.keys(), ...parked], tab, seen };
+    memory = { ...memory, open: [...chats.keys(), ...parked], tab, seen, muted: [...kept.muted], closed: [...kept.closed] };
     writeMemory(storage(), userId(), memory);
   }
 
@@ -440,6 +488,14 @@ function createSession(engine, client) {
     engine.setData?.('groupsUnread', [...chats.entries()].filter(([, c]) => c.unread).map(([k, c]) => `${k}:${c.unread}`).join(','));
     engine.setData?.('groupsLastSaid', lastSaid);
     if (menuBtn) menuBtn.textContent = list?.invites.length ? `${GROUP_TEXT.title} (${list.invites.length})` : GROUP_TEXT.title;
+    const invites = list?.invites.length || 0;
+    if (moreCount) {
+      moreCount.hidden = !invites;
+      moreCount.textContent = invites ? String(Math.min(invites, 99)) : '';
+      moreBtn.setAttribute?.('aria-label', invites ? `${moreLabel}, ${GROUP_TEXT.invitesWaiting(invites)}` : moreLabel);
+    }
+    engine.setData?.('groupsInvites', String(invites));
+    engine.setData?.('groupsMuted', [...kept.muted].filter((c) => chats.has(c)).join(','));
     pw.setCount('groups', list ? list.groups.length : null);
     if (list) pw.hint('groups', GROUP_TEXT.hint(list.groups.length, list.max));
   }
@@ -461,7 +517,7 @@ function createSession(engine, client) {
       const b = el('button', { type: 'button', role: 'tab', class: 'grp-tab', 'aria-selected': String(t === tab), 'data-groups-tab': t });
       b.append(document.createTextNode(label));
       const unread = chats.get(t)?.unread || 0;
-      if (unread && t !== tab) b.append(el('span', { class: 'grp-unread', 'aria-label': `${unread} new` }, String(Math.min(unread, 99))));
+      if (unread && t !== tab) b.append(el('span', { class: kept.muted.has(t) ? 'grp-unread is-quiet' : 'grp-unread', 'aria-label': `${unread} new` }, String(Math.min(unread, 99))));
       b.addEventListener('click', () => setTab(t));
       return b;
     }));
@@ -478,6 +534,7 @@ function createSession(engine, client) {
     if (input) input.placeholder = show ? chatPlaceholder(tab, chatLabel(tab, list)) : tab === 'party' ? 'Say something to your party' : streetPlaceholder;
     if (!show) return;
     boxTitle.textContent = chatLabel(tab, list);
+    muteBtn.textContent = kept.muted.has(tab) ? GROUP_TEXT.unmute : GROUP_TEXT.mute;
     lines.replaceChildren(...chat.lines.map((line) => {
       const li = el('li', line.note ? { class: 'is-note' } : {});
       if (line.note) li.textContent = line.text;
@@ -649,7 +706,7 @@ function createSession(engine, client) {
     chatOf(channel);
     if (focus) tab = channel;
     client.send('channel_join', { channel });
-    remember();
+    keep(channel, true);
     renderTabs();
     if (focus && social) {
       social.select(channel);
@@ -660,20 +717,119 @@ function createSession(engine, client) {
   }
 
   function closeChat(channel) {
-    parked.delete(channel);
-    if (!chats.has(channel)) return;
-    chats.delete(channel);
-    client.send('channel_leave', { channel });
-    if (tab === channel) tab = 'street';
-    remember();
+    const was = parked.delete(channel);
+    if (!chats.has(channel)) {
+      if (was) keep(channel, false);
+      return;
+    }
+    dropChat(channel);
+    keep(channel, false);
     renderTabs();
     render();
+  }
+
+  /** A chat off this game (closed here or on another device): left on the server too. */
+  function dropChat(channel) {
+    if (!chats.delete(channel)) return;
+    client.send('channel_leave', { channel });
+    if (tab === channel) tab = 'street';
+  }
+
+  /** The character keeps a chat open (or not): a channel in its channels, a group out of (or in) closed. */
+  function keep(channel, open) {
+    const id = groupIdOf(channel);
+    let changed = false;
+    if (isChannel(channel)) {
+      changed = open !== kept.channels.has(channel);
+      if (open) kept.channels.add(channel);
+      else kept.channels.delete(channel);
+    } else if (id) {
+      changed = open === kept.closed.has(id);
+      if (open) kept.closed.delete(id);
+      else kept.closed.add(id);
+    }
+    if (!open && kept.muted.delete(channel)) changed = true;
+    if (changed) keepChanged();
+    else remember();
+  }
+
+  /** Mute (Austin 2026-12-02): the chat stays open and keeps its lines and count, quietly. */
+  function mute(channel, on = true) {
+    if (!chats.has(channel) || on === kept.muted.has(channel)) return false;
+    if (on) kept.muted.add(channel);
+    else kept.muted.delete(channel);
+    keepChanged();
+    renderTabs();
+    return true;
+  }
+
+  function keptBody() {
+    return { channels: [...kept.channels], muted: [...kept.muted], closed: [...kept.closed] };
+  }
+
+  function keepChanged() {
+    dirty = true;
+    remember();
+    pushKept();
+  }
+
+  /** Stores the chats this character keeps on the site (once the site is known to keep them). */
+  function pushKept() {
+    if (keeps !== true) return null;
+    if (pushing) {
+      pushAgain = true;
+      return pushing;
+    }
+    pushAgain = false;
+    pushing = (async () => {
+      try {
+        await account.keepChats(keptBody());
+        if (!pushAgain) dirty = false;
+        engine.setData?.('groupsKept', 'stored');
+      } catch (err) {
+        // Kept dirty: the next list sends them again.
+        console.warn('[groups]', err?.message || err);
+        engine.setData?.('groupsKept', 'failed');
+      } finally {
+        pushing = null;
+        if (pushAgain) pushKept();
+      }
+    })();
+    return pushing;
+  }
+
+  /** The site's word on the chats this character keeps: open those, close the ones closed elsewhere. */
+  function takeKept(k) {
+    kept = { channels: new Set(k.channels), muted: new Set(k.muted), closed: new Set(k.closed) };
+    for (const ch of k.channels) if (!chats.has(ch) && !parked.has(ch)) chatOf(ch);
+    for (const ch of [...chats.keys()]) if (isChannel(ch) && !kept.channels.has(ch)) dropChat(ch);
+    for (const ch of [...parked]) if (!kept.channels.has(ch)) parked.delete(ch);
+  }
+
+  /** A group's chat opens by itself for its members, unless they closed it (Austin 2026-12-02). */
+  function openGroups() {
+    for (const g of list?.groups || []) {
+      const ch = groupChannel(g.id);
+      if (kept.closed.has(g.id)) dropChat(ch);
+      else if (!chats.has(ch)) chatOf(ch);
+    }
   }
 
   // —— The list ——
   function apply(answer) {
     list = normalizeGroups(answer);
     tokenAt = Date.now();
+    listAt = tokenAt;
+    if (list.kept !== undefined) {
+      keeps = true;
+      if (list.kept === null || dirty) {
+        // None on the site yet: this browser's chats go up (once). Or changes here not stored yet: they win.
+        dirty = true;
+        pushKept();
+      } else takeKept(list.kept);
+      openGroups();
+      remember();
+    }
     watch();
     renderTabs();
     render();
@@ -746,6 +902,7 @@ function createSession(engine, client) {
     return act(() => account.leaveGroup(group.id), () => {
       const ch = groupChannel(group.id);
       chats.delete(ch);
+      if (kept.closed.delete(group.id) | kept.muted.delete(ch)) keepChanged();
       if (tab === ch) tab = 'street';
       people.delete(group.id);
       remember();
@@ -1125,10 +1282,15 @@ function createSession(engine, client) {
   client.on('hello', () => {
     allowed = null;
     renderTabs();
+    const ask = replaced || (listAt && Date.now() - listAt >= CHATS_SYNC_MS);
+    replaced = false;
     rewatch();
+    // Austin 2026-12-02: the chats kept may have changed on another device (played there meanwhile).
+    if (ask && !loading) refresh();
   });
   // #910: a dropped connection has no chat open: say so on each, until the next hello opens them again.
   client.on('state', ({ state } = {}) => {
+    if (state === 'replaced') replaced = true;
     if (state === 'online' || !allowed) return;
     allowed = null;
     renderTabs();
@@ -1247,6 +1409,20 @@ function createSession(engine, client) {
     renderTabs();
     if (shown()) render();
   });
+  // Austin 2026-12-02: a member invited you (the site told the server, group_invite.go): the list now, a toast,
+  // an Activity line, and the count on the Menu button (publish).
+  client.on('msg:group_invited', (msg) => {
+    const id = Math.floor(Number(msg.group));
+    const name = String(msg.name ?? '').slice(0, 32).trim();
+    if (!(id > 0) || !name) return;
+    const by = String(msg.by ?? '').slice(0, 32).trim() || UNNAMED_PLAYER;
+    const text = GROUP_TEXT.invitedYouJoin(by, name);
+    engine.toast?.(text, 5000);
+    engine.pushActivity?.(text);
+    engine.setData?.('groupsInvited', `${id}:${name}`);
+    // A list on its way may have been read before the invitation was stored: ask once more after it.
+    Promise.resolve(loading).then(() => refresh());
+  });
   client.on('msg:party', (msg) => {
     inParty = Boolean(msg.party);
     if (!inParty && tab === 'party') tab = 'street';
@@ -1277,6 +1453,8 @@ function createSession(engine, client) {
     refresh,
     openChat,
     closeChat,
+    mute,
+    get kept() { return keptBody(); },
     setTab,
     say,
     join,

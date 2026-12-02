@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=d8406074';
-import { createMinnAccount } from '../public/js/minn-account.js?v=4fc1df20';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=8f0332da';
-import { FEATURES } from '../public/js/features/index.js?v=dc8c0774';
+} from '../public/js/groups.js?v=cf2d6a14';
+import { createMinnAccount } from '../public/js/minn-account.js?v=1be79a95';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=5ba2573a';
+import { FEATURES } from '../public/js/features/index.js?v=2eab6e69';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -127,13 +127,13 @@ describe('groups rules (js/groups.js)', () => {
     const store = new Map();
     const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
     assert.ok(writeMemory(storage, 5, { open: ['global', 'group:3', 'bogus', 'global'], tab: 'group:3', intro: { help: true } }));
-    assert.deepEqual(readMemory(storage, 5), { open: ['global', 'group:3'], tab: 'group:3', intro: { help: true }, seen: {} });
-    assert.deepEqual(readMemory(storage, 6), { open: [], tab: 'street', intro: {}, seen: {} });
+    assert.deepEqual(readMemory(storage, 5), { open: ['global', 'group:3'], tab: 'group:3', intro: { help: true }, seen: {}, muted: [], closed: [] });
+    assert.deepEqual(readMemory(storage, 6), { open: [], tab: 'street', intro: {}, seen: {}, muted: [], closed: [] });
     // #910: the newest line held per chat, checked.
     assert.ok(writeMemory(storage, 5, { open: ['global'], tab: 'street', seen: { global: [41, 1700], bogus: [1, 1], help: ['x', -2], trade: 'no' } }));
     assert.deepEqual(readMemory(storage, 5).seen, { global: [41, 1700] });
     const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
-    assert.deepEqual(readMemory(broken, 5), { open: [], tab: 'street', intro: {}, seen: {} });
+    assert.deepEqual(readMemory(broken, 5), { open: [], tab: 'street', intro: {}, seen: {}, muted: [], closed: [] });
     assert.equal(writeMemory(broken, 5, { open: [] }), false);
   });
 
@@ -637,7 +637,9 @@ describe('groups across the repos', () => {
     assert.ok(manifest.tables.groddle_group_invites.includes('PRIMARY KEY  (group_id,user_id)'));
     const php = readFileSync(sitePath('src/Groups.php'), 'utf8');
     for (const route of ["'/groddle/v1/groups'", "'/groddle/v1/groups/search'", "'/groddle/v1/groups/{id:\\d+}'", "'/groddle/v1/groups/{id:\\d+}/members'", "'/groddle/v1/groups/{id:\\d+}/invites'"]) assert.ok(php.includes(route), route);
-    assert.equal((php.match(/Access::SignedIn/g) || []).length, 9, 'every route is signed-in only');
+    assert.equal((php.match(/Access::SignedIn/g) || []).length, 10, 'every route is signed-in only');
+    assert.match(php, /#\[Route\(Method::Put, '\/groddle\/v1\/groups\/chats'/, 'the chats a character keeps open (Austin 2026-12-02)');
+    assert.match(php, /->post\('group_invite', \['player' => \$who, 'group' => \$gid/, 'an invitation is told to the realtime server');
     assert.match(php, /#\[Route\(Method::Put, '\/groddle\/v1\/groups\/\{id:\\d\+\}'/, '#698: the administrator\'s edit');
     assert.match(php, /->post\('group_rename', \['group' => \$gid, 'name' => \$changes\['name'\], 'by' => \$by\]\)/, 'G1300: a new name is told to the realtime server');
     assert.ok(!/\$request->json\(\)\[['"](user|sub|user_id)/.test(php), 'the user never comes from the request');
@@ -658,6 +660,9 @@ describe('groups across the repos', () => {
     const rename = readFileSync(serverPath('group_rename.go'), 'utf8');
     assert.ok(rename.includes('serviceHandlers["group_rename"]'));
     assert.ok(rename.includes('"group_renamed"') && rename.includes('" renamed the group to "'));
+    // Austin 2026-12-02: the site's group_invite call tells the invitee's game.
+    const invite = readFileSync(serverPath('group_invite.go'), 'utf8');
+    assert.ok(invite.includes('serviceHandlers["group_invite"]') && invite.includes('"group_invited"'));
     assert.ok(go.includes('c.K != "groups"'));
     const feature = read('public/js/features/groups-feature.js');
     for (const k of ['groups_watch', 'channel_join', 'channel_leave', 'channel_say', 'channel_who', 'groups_status', 'channel_joined', 'channel_left', 'channel_said', 'channel_note']) assert.ok(feature.includes(k), k);

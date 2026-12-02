@@ -90,7 +90,7 @@ export function createMinnAccount(opts = {}) {
     /**
      * Groups (register G326, groddle-afternoon-site/src/Groups.php): groups()
      * and every change answer the caller's { max, count, groups, invites,
-     * channels: { global, help, trade, silenced }, watch: { token,
+     * channels: { global, help, trade, silenced }, chats, watch: { token,
      * expiresIn } }, the token being what the realtime server lets the
      * socket open group chat and the channels with (groups_watch).
      * searchGroups answers { q, groups } (public ones), group(id) one group
@@ -136,6 +136,15 @@ export function createMinnAccount(opts = {}) {
 
     async declineGroupInvite(id) {
       return buddyCall('Declining', `groups/${Number(id)}/invites`, { method: 'DELETE' });
+    },
+
+    /**
+     * The chats this character keeps open (Austin 2026-12-02): { channels, muted, closed }, kept on
+     * the site so a phone and a computer match; answers { chats } as stored. Every groups answer carries
+     * them as `chats` (null until the first is stored).
+     */
+    async keepChats({ channels = [], muted = [], closed = [] } = {}) {
+      return buddyCall('Saving your chats', 'groups/chats', { method: 'PUT', body: { channels: [...channels], muted: [...muted], closed: [...closed] } });
     },
 
     /**

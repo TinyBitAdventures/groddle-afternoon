@@ -9225,6 +9225,23 @@
    "why": "Glitch's client had no badge browser, so there are no original words for a badge nobody has begun. Its filter said Locked, then Not started (c4ba390514b, #860); a player still read untouched badges as locked or broken, so each card now says Not started too. A secret badge not begun keeps Secret Achievement.",
    "ruling": "Idea I311 (a player's), folded into the v0.91 round with no objection from Austin (research/plans/next-release-v0.91-2026-12-02.md)",
    "rows": []
+  },
+  {
+   "id": "chats-kept-per-character",
+   "title": "Open chats kept per character, group chats opening by themselves, and Mute",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/groups-feature.js"
+    },
+    {
+     "file": "public/js/ui/social-drawer.js"
+    }
+   ],
+   "why": "Glitch's client kept its open chat panes itself and had no mute. Ours: the channels open, the chats muted and the group chats closed are kept on the site per character (groddle/v1/groups/chats), so a phone and a computer show the same chats; a group's chat opens by itself for its members; a muted chat stays joined and keeps its lines and count without counting on the Chats button.",
+   "ruling": "Austin 2026-12-02 (#910, idea I334: remember open chats per character, group chats open by themselves, mute instead of close, close still exists)",
+   "rows": []
   }
  ]
 }
