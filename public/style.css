@@ -1162,6 +1162,9 @@ body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
   color: var(--text-inverse); background: var(--c-violet-54); }
 .hs-tip.is-floating { position: fixed; z-index: var(--z-overlay); left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 32px));
   top: calc(var(--safe-t) + 64px); }
+/* Review 906b: an open quest offer or conversation covers the tip. Its bubble is Glitch's 0x0a181d at 0.9
+   (QuestConversationUI.as), so the tip's words showed through it; the tip steps away until the offer closes. */
+:root:has(#quest-dialogue:not([hidden])) .hs-tip.is-floating { visibility: hidden; }
 /* G1117 (#592): the step bar under the words (js/boot-progress.js sets --boot-progress). */
 .boot-loader-card .boot-loader-bar { display: block; height: 6px; margin-top: var(--sp-2); border-radius: var(--radius-pill); overflow: hidden; background: color-mix(in srgb, var(--c-lime-51b) 18%, transparent); }
 .boot-loader-card .boot-loader-bar[hidden] { display: none; }
