@@ -1007,6 +1007,7 @@
   "public/js/home-storage.js": {
     "ours: ${total === 1 ? 'currant' : 'currants'}.`, // ours": "remake-copy",
     "ours: 'That did not work. Try again in a moment.', // ours": "remake-copy",
+    "ours: * owner's Remove takes the newest (ours: Glitch's remove also took the oldest, but the": "display-box-tool-wear",
     "ours: // buildVerbMessage 'stopped selling', ours in": "ours-home-storage",
     "ours: === 1 ? 'currant' : 'currants'} each.`, // ours": "remake-copy",
     "ours: Box shows off one kind of thing at a time.', // ours (drop_ok_code": "remake-copy",

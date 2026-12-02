@@ -103,19 +103,19 @@
  */
 
 import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=c7270ab0';
+import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=c398d593';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=30e78f11';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
-import { keepsOwnStack } from '../tools.js?v=9d4063b0';
+import { keepsOwnStack, lastCopyPoints, receiveToolCopies } from '../tools.js?v=5a05a265';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=00e0bcb2';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=db784d43';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=bf75875a';
-import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=10c2c2ef';
+import { showWorldDropTip } from './world-drop-feature.js?v=13704114';
+import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=62824cbd';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
   CULTIVATION_CLASSES,
@@ -128,6 +128,7 @@ import {
   arrangeStarterRoom,
   createHomeDecorState,
   displayDeposit,
+  displayKeepsCopies,
   displayRefusal,
   displayWithdraw,
   DISPLAY_TEXT,
@@ -166,7 +167,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=33ff4383';
+} from '../home-decor.js?v=c79aa48b';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=b679063b';
 import { grantFurnishings } from '../old-house-storage.js?v=fe907b09';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
@@ -191,8 +192,8 @@ import {
   swatchFilters,
   trayFilters,
 } from '../ui/home-builder.js?v=11720236';
-import { RECIPE_CATALOG } from '../making.js?v=f0aa6208';
-import { plotGivenBack } from '../garden.js?v=c22b0b43';
+import { RECIPE_CATALOG } from '../making.js?v=74ca42fe';
+import { plotGivenBack } from '../garden.js?v=7cc086c7';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
@@ -248,17 +249,17 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=f0eb8648';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { fadeInNewNear } from '../poof-fade.js?v=a905d7f4';
-import { projectApi } from './street-jobs-feature.js?v=953f70b1';
+import { projectApi } from './street-jobs-feature.js?v=c4c02cdc';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=d9f4e70a';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=a7b4be0e';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=4d77214c';
+import { renderHomeLocation } from '../home-shot-render.js?v=3a21283b';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=225ea249';
-import { patchesFeature, plotStill } from './patches-feature.js?v=b491d5ec';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b2b63fb8';
+import { patchesFeature, plotStill } from './patches-feature.js?v=3484d014';
 import { depthZ } from '../item-bands.js?v=66a98f62';
-import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=65f51053';
+import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=017fbcfc';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -281,7 +282,7 @@ import {
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a67514c8';
 import { oneArmSignpost } from '../street-render.js?v=90752890';
-import { ROCK_CATALOG } from '../mining.js?v=2496c414';
+import { ROCK_CATALOG } from '../mining.js?v=37188b3a';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -304,7 +305,7 @@ import { pickFront } from '../pick.js?v=a43f94f8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=fb03196e';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=fc010b3e';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=edb93c1a';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -336,7 +337,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=b7775a83';
+} from '../home-floors.js?v=0ec1546f';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=f37567de';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -345,7 +346,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=8d831cfc';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c4bd4980';
 import { YARD_WALL_DX } from '../yard-wander.js?v=215f483e';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=e36850bf';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=b7a63640';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=019d77af';
@@ -6027,7 +6028,8 @@ function runFurnitureAction(engine, action, arg) {
       engine.pushActivity(`You picked up the ${result.pieces.map((p) => pieceLabel(p, furnitureDef(p.classTsid).label)).join(', ')}. It went into your furniture storage.`);
     }
   } else if (action === 'deposit') {
-    result = displayDeposit(decor, engine.inv, id, arg, engine.inv[arg] || 1);
+    const n = engine.inv[arg] || 1;
+    result = displayDeposit(decor, engine.inv, id, arg, n, { points: boxCopiesLeaving(engine, arg, n) });
     if (result.ok) engine.refreshPack();
   } else if (action === 'withdraw') {
     result = withdrawWhatFits(engine, id);
@@ -6055,6 +6057,7 @@ function withdrawWhatFits(engine, id) {
   if (fits < 1) return { ok: false, reason: 'pack', msg: STORAGE_TEXT.noRoom };
   const result = displayWithdraw(decor, engine.inv, id, fits);
   if (!result.ok) return result;
+  boxCopiesArrived(engine, cls, result.points);
   engine.refreshPack();
   if (box.display?.count > 0) engine.toast(STORAGE_TEXT.noRoom);
   return result;
@@ -6077,9 +6080,10 @@ function boxToFloor(engine, id) {
   const out = {};
   const taken = displayWithdraw(decor, out, id);
   if (!taken.ok) return taken;
-  const res = engine.dropWorldStack(cls, taken.qty, spot.x + roomX0(), spot.y, undefined, undefined, { merge: true });
+  // #922: tools go down with their own wear, as a Drop's do.
+  const res = engine.dropWorldStack(cls, taken.qty, spot.x + roomX0(), spot.y, taken.points, undefined, { merge: true });
   if (!res?.ok) {
-    displayDeposit(decor, out, id, cls, taken.qty);
+    displayDeposit(decor, out, id, cls, taken.qty, { points: taken.points });
     return { ok: false, reason: res?.reason || 'drop', msg: res?.msg || '' };
   }
   settleRoomStacks(engine);
@@ -7020,6 +7024,17 @@ function redrawPreview(engine) {
 // many, drop_many), and a box that will not take it says why instead of letting it fall to the floor
 // behind (the original simply was not a target there).
 
+/** #922: the wear of the `n` tools of a class about to leave the pack for a box (the last ones held). */
+function boxCopiesLeaving(engine, cls, n) {
+  return displayKeepsCopies(cls) && engine.toolState ? lastCopyPoints(engine.toolState, cls, n) : [];
+}
+
+/** #922: tools that came out of a box keep their own wear (the newest copies: the count went up first). */
+function boxCopiesArrived(engine, cls, points) {
+  if (!Array.isArray(points) || !points.length || !engine.toolState) return;
+  receiveToolCopies(engine.toolState, cls, points.map((r) => ({ r })));
+}
+
 /** What the Display rule needs to know of a class (displayRefusal). */
 function displayMeta(cls) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
@@ -7089,7 +7104,8 @@ function depositInBox(engine, box, cls, count, ds = null) {
   const n = Math.min(Math.max(1, Math.floor(Number(count) || 1)), Number(engine.inv[cls]) || 0);
   if (!n) return { ok: false, reason: 'missing', msg: 'That stack is no longer in your pack.' };
   if (ds) takeDragged(engine, ds, n);
-  const result = displayDeposit(decor, engine.inv, box.id, cls, n);
+  // #922: a tool goes in with its own wear (the dragged one is last now, js/drag-stack.js takeDragged).
+  const result = displayDeposit(decor, engine.inv, box.id, cls, n, { points: boxCopiesLeaving(engine, cls, n) });
   if (result.ok) {
     engine.refreshPack();
     engine.playSound?.('ITEM_DROP', { volume: 0.45 });
@@ -7770,7 +7786,7 @@ function stackIntoBox(engine, id, hit) {
       engine.setData('homeStackLast', `refused:${id}:${taken?.reason || 'gone'}`);
       return { ok: false, reason: taken?.reason || 'gone' };
     }
-    res = displayDeposit(decor, { [cls]: taken.count }, hit.box.id, cls, taken.count);
+    res = displayDeposit(decor, { [cls]: taken.count }, hit.box.id, cls, taken.count, { points: taken.points });
     if (res.ok) {
       engine.playSound?.('ITEM_DROP', { volume: 0.45 });
       renderFurniture(engine);

@@ -33,12 +33,12 @@
  * keeps a dig crew (diggers) as a rock keeps miners.
  */
 
-import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=2496c414';
+import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=37188b3a';
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=70169933';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=cf0fe1a3';
-import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=52001933';
-import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=e8d14123';
-import { highestAnimalKinshipRank } from './animal-kinship.js?v=a5eb04ee';
+import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=8c1709b0';
+import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=41f2da47';
+import { highestAnimalKinshipRank } from './animal-kinship.js?v=6bfb7196';
 import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=bf68edf0';
 
 /** The resource-node classes whose stock is shared (the "N uses left, then regrows" nodes). */

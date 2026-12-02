@@ -113,6 +113,11 @@ const CSS = `
 .hst-store .hst-have { margin: 0 0 var(--sp-4); color: var(--text-muted); }
 .hst-store .count-pop-step { justify-content: flex-start; margin: var(--sp-3) 0; }
 .hst-store .hst-buy { width: 100%; margin-top: var(--sp-3); }
+/* #922: a box of tools lists each one with its own wear, oldest first; the ones this purchase takes are marked. */
+.hst-store .hst-copies { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-1); max-height: 9.5rem; overflow: auto; font-size: var(--fs-sm); font-weight: 700; }
+.hst-store .hst-copies li { display: flex; gap: var(--sp-3); align-items: center; padding: 3px 8px; border-radius: var(--radius-md); background: var(--surface-parchment); color: var(--text-muted); }
+.hst-store .hst-copies li.is-in { color: inherit; box-shadow: inset 3px 0 0 var(--accent); }
+.hst-store .hst-copies .hst-copy-n { flex: none; min-width: 1.6em; color: var(--text-muted); }
 .hst-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); max-height: 50vh; overflow: auto; }
 .hst-list button { box-sizing: border-box; width: 100%; min-width: 0; display: flex; align-items: center; gap: var(--sp-4); padding: 6px 10px; text-align: left; font: inherit; font-weight: 700;
   border: 0; border-radius: var(--radius-md); background: var(--surface-parchment); color: inherit; cursor: pointer; }
@@ -163,6 +168,8 @@ const CSS = `
 :root[data-ui="classic"] .hst-pick, :root[data-ui="classic"] .hst-list button { background: var(--c-navy-34b); color: var(--c-grey-94); }
 :root[data-ui="classic"] .hst-case h3, :root[data-ui="classic"] .hst-case-empty { color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-read li { background: var(--c-navy-34b); color: var(--c-grey-94); }
+:root[data-ui="classic"] .hst-store .hst-copies li { background: var(--c-navy-34b); color: var(--c-grey-87); }
+:root[data-ui="classic"] .hst-store .hst-copies li.is-in { color: var(--c-grey-94); }
 :root[data-ui="classic"] .hst-read .hst-who, :root[data-ui="classic"] .hst-read li.hst-last { color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-read li.hst-last { background: transparent; }
 :root[data-ui="classic"] .hst-btn { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
@@ -698,6 +705,18 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
     body.append(el('p', { class: 'hst-have' }, text.youHave(have())));
     const most = max(cur);
     n = Math.max(1, Math.min(n, Math.max(1, most)));
+    // #922: each tool in the box with its own wear, in the order a purchase takes them (the first n).
+    const list = Array.isArray(cur.copies) && cur.copies.length ? el('ol', { class: 'hst-copies', 'data-hst-copies': String(cur.copies.length), 'aria-label': text.copiesLabel || 'In the box' }) : null;
+    const markCopies = () => list?.querySelectorAll('li').forEach((li, i) => li.classList.toggle('is-in', i < n));
+    if (list) {
+      cur.copies.forEach((words, i) => {
+        const li = el('li', { 'data-hst-copy': String(i) });
+        li.append(el('span', { class: 'hst-copy-n' }, `${i + 1}.`), el('span', {}, words || cur.label));
+        list.append(li);
+      });
+      markCopies();
+      body.append(list);
+    }
     const step = el('div', { class: 'count-pop' });
     step.innerHTML = countStepMarkup({ value: n, max: Math.max(1, most), verb: 'Buy', attrs: { dec: 'data-hst-dec', inc: 'data-hst-inc', num: 'data-hst-num', max: 'data-hst-max' } });
     body.append(step);
@@ -722,6 +741,7 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
     const preview = (v) => {
       n = Math.max(1, Math.min(Math.max(1, most), v));
       buy.textContent = text.buyButton(n, n * cur.cost);
+      markCopies();
     };
     // #832: Just One buys one, in one press.
     const justOne = () => { set(1); body.querySelector('[data-hst-buy]')?.click(); };

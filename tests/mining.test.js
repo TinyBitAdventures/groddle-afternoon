@@ -27,7 +27,7 @@ import {
   starterMiningTools,
   miningVendorOffers,
   STARTER_MINING_SKILLS,
-} from '../public/js/mining.js?v=2496c414';
+} from '../public/js/mining.js?v=37188b3a';
 import {
   createInventory,
   countItem,
@@ -41,9 +41,9 @@ import {
   craftRecipe,
   ensureMakingItems,
   TOOL_CATALOG,
-} from '../public/js/making.js?v=f0aa6208';
-import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=2b8ceb66';
-import { bindToolInventory, createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=9d4063b0';
+} from '../public/js/making.js?v=74ca42fe';
+import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=c31e4ff5';
+import { bindToolInventory, createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=5a05a265';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SPIKE = join(__dirname, '../public');

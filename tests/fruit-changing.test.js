@@ -17,7 +17,7 @@ import {
   loadRecipeCatalogFromFile,
   starterCraftIngredients,
   starterToolsInventory,
-} from '../public/js/making.js?v=f0aa6208';
+} from '../public/js/making.js?v=74ca42fe';
 import {
   ITEM_CATALOG,
   countItem,

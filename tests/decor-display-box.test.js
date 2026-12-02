@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=33ff4383';
+import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=c79aa48b';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9dd8e06';
 import { basePlats } from '../tools/furniture-upgrades/build.mjs';
 
@@ -52,7 +52,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
     for (const row of Object.values(FURNITURE_UPGRADES.bag_furniture_sdb.upgrades)) assert.equal(row.platY, undefined, row.name);
   });
 
-  it('takes its own kind or anything into an empty box; refuses furniture, bags, tools and quest things', () => {
+  it('takes its own kind or anything into an empty box; refuses furniture, bags and quest things (#922: tools go in)', () => {
     const state = room();
     const [a, b] = state.placed;
     assert.equal(displayRefusal(a, 'plain_bubble'), null);
@@ -63,7 +63,8 @@ describe('a Storage Display Box takes things, as the original did', () => {
     assert.equal(displayDeposit(state, inv, 8, 'grain', 6).reason, 'other_class');
     assert.equal(inv.grain, 6, 'a refusal takes nothing');
     assert.equal(displayRefusal(b, 'grain'), null);
-    for (const meta of [{ tool: true }, { bag: true }, { blocked: true }]) assert.equal(displayRefusal(b, 'grain', meta).reason, 'bad_item');
+    for (const meta of [{ bag: true }, { blocked: true }]) assert.equal(displayRefusal(b, 'grain', meta).reason, 'bad_item');
+    assert.equal(displayRefusal(b, 'pick', { tool: true }), null, '#922: a tool goes in, with its wear');
     assert.equal(displayRefusal(b, 'furniture_chair').reason, 'bad_item');
     assert.equal(displayRefusal({ classTsid: 'furniture_shelf' }, 'grain').reason, 'not_box');
     assert.doesNotMatch(`${DISPLAY_TEXT.dropTip}${DISPLAY_TEXT.otherClass}${DISPLAY_TEXT.badItem}`, /—|Glitch/);
@@ -102,7 +103,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
     const fn = homes.slice(homes.indexOf('function stackIntoBox('), homes.indexOf('let stackCount = null;'));
     // The player's own plain stack: taken from the floor and deposited, the pack untouched.
     assert.match(fn, /if \(!row\.shared && !row\.contents\?\.length && !row\.name && engine\.takeDroppedStack\) \{\s+const taken = engine\.takeDroppedStack\(id\);/);
-    assert.match(fn, /displayDeposit\(decor, \{ \[cls\]: taken\.count \}, hit\.box\.id, cls, taken\.count\)/);
+    assert.match(fn, /displayDeposit\(decor, \{ \[cls\]: taken\.count \}, hit\.box\.id, cls, taken\.count, \{ points: taken\.points \}\)/);
     assert.ok(fn.indexOf('takeDroppedStack') < fn.indexOf('pickUpDroppedStack'), 'the pack only for a shared, bag or named stack');
     // A shared stack is the street's: its own Pick up first, then the deposit.
     assert.match(fn, /depositInBox\(engine, hit\.box, cls, got\)/);
@@ -114,7 +115,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
   });
 
   it('#473: forty emblems on the floor all go in, whatever room the pack has (capacity 1000 stacks, stackmax 1)', async () => {
-    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=c7270ab0');
+    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=c398d593');
     const state = room();
     const dropped = createDroppedItemState();
     const inv = { emblem_alph: 40 };
@@ -152,7 +153,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
  * side (ItemIconView.as 315-321), keeping its shape.
  */
 describe('#314 the shown item keeps its shape', async () => {
-  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=6337596c');
+  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=1af01de7');
   it('fits the longer side into 34 px', () => {
     assert.equal(SDB_ITEM_WH, 34);
     const wine = displayIconScale(15, 48);
@@ -197,7 +198,7 @@ describe('G1205: Set down, from a box to the floor without the pack (#384)', () 
   const fn = homes.slice(homes.indexOf('function boxToFloor('), homes.indexOf('function expandHouse('));
 
   it('what the box holds goes onto the floor beside it, the pack never holding it', async () => {
-    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=c7270ab0');
+    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=c398d593');
     const state = room();
     const inv = { emblem_alph: 40 };
     displayDeposit(state, inv, 8, 'emblem_alph', 40);
@@ -217,10 +218,10 @@ describe('G1205: Set down, from a box to the floor without the pack (#384)', () 
     assert.match(homes, /label: `Set down \$\{item\.display\.count\}`, title: 'Set them on the floor beside the box', attrs: \{ 'data-home-action': 'floor' \}/);
     assert.match(homes, /\} else if \(action === 'floor'\) \{\s+result = boxToFloor\(engine, id\);/);
     assert.match(fn, /const taken = displayWithdraw\(decor, out, id\);/);
-    assert.match(fn, /engine\.dropWorldStack\(cls, taken\.qty, spot\.x \+ roomX0\(\), spot\.y, undefined, undefined, \{ merge: true \}\)/);
+    assert.match(fn, /engine\.dropWorldStack\(cls, taken\.qty, spot\.x \+ roomX0\(\), spot\.y, taken\.points, undefined, \{ merge: true \}\)/);
     assert.doesNotMatch(fn, /engine\.inv/);
     // A refused drop puts them back in the box.
-    assert.match(fn, /if \(!res\?\.ok\) \{\s+displayDeposit\(decor, out, id, cls, taken\.qty\);/);
+    assert.match(fn, /if \(!res\?\.ok\) \{\s+displayDeposit\(decor, out, id, cls, taken\.qty, \{ points: taken\.points \}\);/);
     assert.match(fn, /stackSurfaceAt\(decor, b\.x \+ b\.w \+ 24, INTERIOR\.floorY\)/);
   });
 });

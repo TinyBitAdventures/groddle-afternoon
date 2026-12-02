@@ -14,10 +14,10 @@ import {
   partyScrapingVerb,
   resolveResourceSkillPackage,
   runPartyScrapingVerb,
-} from '../public/js/resource-nodes.js?v=e8d14123';
-import { createToolConditionState } from '../public/js/tools.js?v=9d4063b0';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=b0c82d5d';
-import { partyScrapingFeature as feature } from '../public/js/features/party-scraping-feature.js?v=245204d9';
+} from '../public/js/resource-nodes.js?v=41f2da47';
+import { createToolConditionState } from '../public/js/tools.js?v=5a05a265';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=0614f2fb';
+import { partyScrapingFeature as feature } from '../public/js/features/party-scraping-feature.js?v=988b9061';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');
 const CARD = 'barnacle_scraping_speed_1';

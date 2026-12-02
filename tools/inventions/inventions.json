@@ -9242,6 +9242,25 @@
    "why": "Glitch's client kept its open chat panes itself and had no mute. Ours: the channels open, the chats muted and the group chats closed are kept on the site per character (groddle/v1/groups/chats), so a phone and a computer show the same chats; a group's chat opens by itself for its members; a muted chat stays joined and keeps its lines and count without counting on the Chats button.",
    "ruling": "Austin 2026-12-02 (#910, idea I334: remember open chats per character, group chats open by themselves, mute instead of close, close still exists)",
    "rows": []
+  },
+  {
+   "id": "display-box-tool-wear",
+   "title": "A Storage Display Box of tools lists each tool's own wear in its store, oldest first; the owner's Remove takes the newest; a buy whose tools changed is refused",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-storage.js",
+     "symbol": "takeDisplayCopies"
+    },
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "storeCopies"
+    }
+   ],
+   "why": "Glitch's box was a bag of stacks, a tool one to a stack with its own points_remaining, and a sale took the bag's stacks in order (bag_furniture_sdb.js sellItem 1215-1219, remove apiBagGetItems); its store (StoreBuyUI.as) showed the class, the count and the price, never a tool's wear. Ours: the store lists each tool's wear in the order a sale takes them, the buy names the ones shown and the site refuses it if the box changed ('Oops, the tools in that box have changed. Please try your purchase again.', site src/LedgerBoxes.php), and the owner's Remove takes the newest so a tool already sold at the site is never the one the owner takes back.",
+   "ruling": "Austin 2026-12-02 (#922): every tool goes in a display box with its wear, a buyer gets exactly the tool shown (lane sdbtools1202); the list and the newest-first Remove are the lane's, no ruling yet",
+   "rows": []
   }
  ]
 }

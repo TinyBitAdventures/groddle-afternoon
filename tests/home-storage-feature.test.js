@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { saleVerbs } from '../public/js/home-street-mp.js?v=9f138f9d';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=84245d58';
+import { saleVerbs } from '../public/js/home-street-mp.js?v=ac8cd7d8';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=d628f3ff';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -49,7 +49,7 @@ describe('the storage feature is registered and gated', () => {
 
 describe('every purchase and move is the server\'s and the site\'s, applied once', () => {
   it('sends the price the store showed and its own op, and applies the answer through ledgerReceipt', () => {
-    assert.match(feature, /const frame = \{ owner: visit\.owner, uid: visitUid\(uid\), op: newOpId\('sdb'\), count: n, price \};/);
+    assert.match(feature, /const frame = \{ owner: visit\.owner, uid: visitUid\(uid\), op: newOpId\('sdb'\), count: n, price, \.\.\.\(Array\.isArray\(points\) \? \{ points: points\.slice\(0, n\) \} : \{\}\) \};/);
     assert.match(feature, /client\.send\('sdb_buy', frame\)/);
     const bought = feature.slice(feature.indexOf('function bought('), feature.indexOf('function setVisitCount('));
     assert.match(bought, /engine\.query\?\.\('ledgerReceipt', op, engine\) !== false && cls && n/);
@@ -180,7 +180,7 @@ describe('names from neighbours-mp.js are imported wherever a feature calls them
 
 describe('#511 (G1027): the display box lists every item it takes', () => {
   it('no cap at 80: items late in the alphabet are offered', async () => {
-    const { depositChoices } = await import('../public/js/features/home-storage-feature.js?v=84245d58');
+    const { depositChoices } = await import('../public/js/features/home-storage-feature.js?v=d628f3ff');
     const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=3be7988a');
     // 120 plain things in the pack (the catalog in node holds only the starter items).
     const added = [];

@@ -10,7 +10,7 @@ import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=3be7988a';
 import { canRenameBag, cleanBagName } from './bag-names.js?v=a93d53c4';
 import { bagKeep, stackMaxOf } from './pack-slots.js?v=db784d43';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
-import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=9d4063b0';
+import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=5a05a265';
 import { isWholeBag, wholeStack } from './whole-stack.js?v=30e78f11';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=88b4668b';
 

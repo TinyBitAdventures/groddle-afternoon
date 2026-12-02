@@ -140,14 +140,14 @@ import {
   unitPlaces,
   unitRankAt,
 } from '../pack-slots.js?v=db784d43';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=9d4063b0';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=5a05a265';
 import { createMinnAccount } from '../minn-account.js?v=1be79a95';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=79dd37d0';
+import { openListDialog } from '../ui/storage-windows.js?v=84e73e21';
 
 export const BAGS_FEATURE_ID = 'bags';
 /** #870: the ground verb's id, and its place on the menu (before rename's sort_on 67). */

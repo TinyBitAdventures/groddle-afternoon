@@ -46,16 +46,16 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=33ff4383';
+import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=c79aa48b';
 import { pieceLabel } from '../furniture-upgrades.js?v=f7725d29';
 import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=db784d43';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=9d4063b0';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=10c2c2ef';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=5a05a265';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=62824cbd';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=4fc30800';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=2b1234b1';
-import { homesFeature } from './homes-feature.js?v=6337596c';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=95a70202';
+import { homesFeature } from './homes-feature.js?v=1af01de7';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -70,6 +70,7 @@ import {
   cabinetRoom,
   cabinetTake,
   cabinetVerbs,
+  addDisplayCopies,
   isCabinetClass,
   isSdbClass,
   isStorageClass,
@@ -85,7 +86,8 @@ import {
   sdbVerbs,
   setSdbPrice,
   slotsUsed,
-} from '../home-storage.js?v=fc010b3e';
+  takeDisplayCopies,
+} from '../home-storage.js?v=edb93c1a';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -108,7 +110,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=79dd37d0';
+} from '../ui/storage-windows.js?v=84e73e21';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b37c63e0';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f37567de';
@@ -160,6 +162,29 @@ function metaOf(cls) {
   return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop'), noBag: NO_BAG_CLASSES.has(cls) };
 }
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
+
+/** #922: the wear of the `n` copies of a class about to leave the pack (the last ones), for a box; [] for a class a box keeps no copies of. */
+function leavingCopies(engine, cls, n) {
+  return displayKeepsCopies(cls) && engine.toolState ? lastCopyPoints(engine.toolState, cls, n) : [];
+}
+
+/** #922: copies that just came into the pack from a box keep their own wear (the newest ones: the count went up first). */
+function arrivedCopies(engine, cls, points) {
+  if (!Array.isArray(points) || !points.length || !engine.toolState || !TOOL_CONDITION_CATALOG[cls]) return;
+  receiveToolCopies(engine.toolState, cls, points.map((r) => ({ r: r == null ? null : r })));
+}
+
+/**
+ * #922: what one tool in a box says of itself, as its pack card does ("Condition 80/100", "Uses 3/5",
+ * "Fireflies 2/7"; js/tools.js copyMeterNote), for points `r` (null: a new one). '' with no meter.
+ */
+export function boxCopyNote(cls, r) {
+  const def = TOOL_CONDITION_CATALOG[cls];
+  if (!def || def.noMeter) return '';
+  const remaining = r == null ? (def.contents ? Math.max(0, Math.floor(Number(def.empty) || 0)) : def.capacity) : Math.max(0, Math.min(def.capacity, Math.floor(Number(r) || 0)));
+  const cond = { tracked: true, remaining, capacity: def.capacity, broken: !def.contents && remaining <= 0 };
+  return copyMeterNote(cls, cond) || `${cond.broken ? 'Broken' : 'Condition'} ${remaining}/${def.capacity}`;
+}
 
 function notice(engine, text, ms = 3600) {
   if (!text) return;
@@ -993,9 +1018,12 @@ function sdbRemove(engine, row, n) {
   const cls = row.display?.classTsid;
   if (!cls) return 0;
   const k = Math.min(n, row.display.count);
+  // #922: the newest tools come out, each with its own wear.
+  const points = displayKeepsCopies(cls) ? takeDisplayCopies(row.display, k) : null;
   row.display.count -= k;
   ensureItem(cls);
   addItem(engine.inv, cls, k);
+  arrivedCopies(engine, cls, points);
   engine.refreshPack?.();
   const emptied = sdbCheckEmpty(row);
   if (emptied && mp(engine) && ownState().shared && ownBoxes.get(ownUid(row.id))?.selling) {
@@ -1030,8 +1058,12 @@ function sdbDeposit(engine, row, cls, n) {
   if (refused) return notice(engine, refused.msg, 2600);
   const k = Math.min(n, countItem(engine.inv, cls));
   if (!k) return undefined;
+  // #922: a tool goes in with its own wear (the last ones held: the ones the count going down takes).
+  const points = leavingCopies(engine, cls, k);
   removeItem(engine.inv, cls, k);
-  row.display = { classTsid: cls, count: (row.display?.count || 0) + k };
+  const had = row.display?.classTsid === cls ? row.display : null;
+  row.display = { classTsid: cls, count: (had?.count || 0) + k, ...(had?.points ? { points: had.points } : {}) };
+  if (displayKeepsCopies(cls)) addDisplayCopies(row.display, k, points);
   engine.refreshPack?.();
   engine.playSound?.('ITEM_DROP', { volume: 0.45 });
   if (mp(engine) && ownState().shared) flush(engine).then(() => client?.send?.('home_refresh', { what: 'boxes' }));
@@ -1078,7 +1110,7 @@ function openStore(engine, row) {
   if (!b || !(b.stock > 0)) return notice(engine, T.noLongerSelling, 2600);
   const cls = String(b.class);
   ensureItem(cls);
-  const item = { cls, label: labelOf(cls), plural: pluralOf(cls), icon: iconOf(cls), cost: Number(b.price), count: Number(b.stock) };
+  const item = { cls, label: labelOf(cls), plural: pluralOf(cls), icon: iconOf(cls), cost: Number(b.price), count: Number(b.stock), ...storeCopies(cls, b) };
   const handle = openStoreDialog({
     title: furnitureDef(row.classTsid)?.label || 'Storage Display Box',
     sub: possessive(visit.name),
@@ -1090,7 +1122,7 @@ function openStore(engine, row) {
       return Number.isFinite(room) ? Math.min(most, room) : most;
     },
     text: T,
-    onBuy: (n, it) => buy(engine, row.id, cls, n, it.cost),
+    onBuy: (n, it) => buy(engine, row.id, cls, n, it.cost, it.points),
     onClose: () => {
       if (win?.handle === handle) win = null;
       publish(engine);
@@ -1101,12 +1133,26 @@ function openStore(engine, row) {
   return undefined;
 }
 
-/** purchase -> sellItem: the count and the price the store showed; the server and the site do the rest. */
-function buy(engine, uid, cls, n, price) {
+/**
+ * #922: a box of tools shows each one with its own wear, oldest first (the order a sale takes them,
+ * the site's LedgerBoxes::copiesFor): `copies` the words for each, `points` what each holds (null:
+ * new). None for a box of plain things.
+ */
+function storeCopies(cls, b) {
+  if (!Array.isArray(b?.points) || !displayKeepsCopies(cls)) return { copies: null, points: null };
+  const points = b.points.slice(0, Math.max(0, Number(b.stock) || 0)).map((r) => (r == null ? null : Math.max(0, Math.floor(Number(r) || 0))));
+  return { copies: points.map((r) => boxCopyNote(cls, r)), points };
+}
+
+/**
+ * purchase -> sellItem: the count and the price the store showed; the server and the site do the rest.
+ * #922: and the tools it showed, so the buyer gets exactly those (the site refuses if the box changed).
+ */
+function buy(engine, uid, cls, n, price, points = null) {
   const q = sdbQuote({ classTsid: cls, cost: price, count: n }, { count: n, price, currants: engine.pc?.currants || 0 });
   if (!q.ok) return q.msg;
   if (!client || client.state !== 'online') return T.offline;
-  const frame = { owner: visit.owner, uid: visitUid(uid), op: newOpId('sdb'), count: n, price };
+  const frame = { owner: visit.owner, uid: visitUid(uid), op: newOpId('sdb'), count: n, price, ...(Array.isArray(points) ? { points: points.slice(0, n) } : {}) };
   remember({ t: 'sdb_buy', ...frame });
   client.send('sdb_buy', frame);
   return new Promise((resolve) => {
@@ -1153,6 +1199,8 @@ function bought(engine, msg) {
     engine.pc.currants = Math.max(0, (engine.pc.currants || 0) - total);
     ensureItem(cls);
     addItem(engine.inv, cls, n);
+    // #922: each tool bought keeps the wear the store showed (the site's answer names them).
+    arrivedCopies(engine, cls, Array.isArray(msg.points) ? msg.points.slice(0, n) : null);
     engine.refreshPack?.();
     engine.updateHud?.();
     engine.playSound?.('PURCHASE_ITEM', { volume: 0.6 });
@@ -1167,10 +1215,12 @@ function bought(engine, msg) {
     const local = visitLocal(msg.uid);
     const b = visitBox(local);
     if (b) b.stock = Math.max(0, Number(msg.stock) || 0);
+    // #922: the tools sold were the box's oldest.
+    if (b && Array.isArray(b.points)) b.points.splice(0, n);
     setVisitCount(engine, local, Math.max(0, Number(msg.stock) || 0));
     if (win?.kind === 'store' && win.uid === local) {
-      if (b && b.stock > 0) win.handle.update({ count: b.stock });
-      else win.handle.update({ count: 0 });
+      if (b && b.stock > 0) win.handle.update({ count: b.stock, ...storeCopies(cls, b) });
+      else win.handle.update({ count: 0, copies: [], points: [] });
     }
     redraw(engine, true);
   }
@@ -1228,11 +1278,11 @@ async function refreshVisit(engine) {
     if (win?.kind === 'store' && win.owner === owner) {
       const b = visitBox(win.uid);
       const was = win.handle.item();
-      if (!b) win.handle.update({ count: 0 }, T.noLongerSelling, true);
+      if (!b) win.handle.update({ count: 0, copies: [], points: [] }, T.noLongerSelling, true);
       else if (Number(b.price) !== was.cost) {
-        win.handle.update({ cost: Number(b.price), count: Number(b.stock) });
+        win.handle.update({ cost: Number(b.price), count: Number(b.stock), ...storeCopies(win.cls, b) });
         engine.prompt?.({ title: T.priceChangedTitle, text: T.priceChanged(was.cost, Number(b.price)), choices: [{ label: T.thanks, value: true }] });
-      } else win.handle.update({ count: Number(b.stock) });
+      } else win.handle.update({ count: Number(b.stock), ...storeCopies(win.cls, b) });
     }
   } catch (err) {
     console.warn('[home-storage]', err?.message || err);
@@ -1260,6 +1310,11 @@ function wire(engine) {
     const b = visitBox(local);
     if (b) b.stock = Math.max(0, Number(msg.stock) || 0);
     setVisitCount(engine, local, Math.max(0, Number(msg.stock) || 0));
+    // #922: someone else bought from a box of tools: which ones are left comes from the site.
+    if (Array.isArray(b?.points)) {
+      refreshVisit(engine);
+      return;
+    }
     if (win?.kind === 'store' && win.uid === local) win.handle.update({ count: b?.stock || 0 });
     redraw(engine, true);
   });
@@ -1363,7 +1418,7 @@ function qa(engine) {
     caseTake: (slot) => (win?.kind === 'trophycase' ? win.handle.take(slot) : null),
     buy: (n, price = null) => {
       if (win?.kind !== 'store') return Promise.resolve('no store open');
-      return Promise.resolve(buy(engine, win.uid, win.cls, n, price ?? win.handle.item().cost));
+      return Promise.resolve(buy(engine, win.uid, win.cls, n, price ?? win.handle.item().cost, win.handle.item().points));
     },
     /** QA tamper: send a purchase as a modified client would, straight to the server. */
     rawBuy: (frame) => client?.send?.('sdb_buy', { op: newOpId('sdb'), ...frame }),

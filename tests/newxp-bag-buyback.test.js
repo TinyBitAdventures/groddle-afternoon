@@ -12,8 +12,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CHEAP_BAG_PRICE, cheapBagPrice } from '../public/js/newxp.js?v=88d2c5ad';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=2a18a2fc';
-import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=2b8ceb66';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=11f656c1';
+import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=c31e4ff5';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
 
 const GSJS = join(import.meta.dirname, '..', '..', 'glitch-GameServerJS');

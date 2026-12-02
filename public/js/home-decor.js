@@ -56,7 +56,8 @@ import {
 } from './homes-catalog.js?v=ecb4b58a';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f7725d29';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock } from './home-storage.js?v=fc010b3e';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, displayCopies, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayCopies } from './home-storage.js?v=edb93c1a';
+import { TOOL_CONDITION_CATALOG } from './tools.js?v=5a05a265';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=fe907b09';
 import { stackMaxOf } from './pack-slots.js?v=db784d43';
 import { canBeTraded } from './tradeable.js?v=d0a29cb4';
@@ -480,6 +481,8 @@ function normalizePlaced(row) {
   if (isSdbClass(classTsid) && row?.display?.classTsid) {
     const count = Math.max(0, Math.min(SDB_COUNT_MAX, Math.floor(finite(row.display.count, 0))));
     if (count > 0) out.display = { classTsid: cleanKey(row.display.classTsid), count };
+    // #922: a tool's box keeps each tool's own wear (js/home-storage.js displayCopies).
+    if (out.display && displayKeepsCopies(out.display.classTsid)) out.display.points = displayCopies({ count, points: Array.isArray(row.display.points) ? row.display.points : [] });
   }
   // Ticket 51 (G404, js/home-storage.js): a box's selling price, and a cabinet's slots. A save from
   // before either has none, and the box is not selling, the cabinet empty.
@@ -1263,25 +1266,41 @@ export const DISPLAY_TEXT = Object.freeze({
 });
 
 /**
+ * #922: whether a box keeps each unit of a class as its own copy (display.points): a tool, a potion
+ * or powder with uses or charges, a jar's Fireflies, a bear's upgrades (js/tools.js copies).
+ */
+export function displayKeepsCopies(classTsid) {
+  const def = TOOL_CONDITION_CATALOG[classTsid];
+  return Boolean(def && !def.tags);
+}
+
+/**
  * Whether a Storage Display Box takes a class (bag_furniture_sdb.js verbs.deposit drop_ok_code
  * 624-636 and valid_items 668-708): not furniture, a bag (`bag`) or something that may not leave
- * the pack (`blocked`: a quest item, no_drop), and its own kind or an empty box. `tool`: the
- * remake keeps tools out (their wear is per copy in the pack, js/tools.js), as Display always has.
- * Returns null, or { reason, msg }.
+ * the pack (`blocked`: a quest item, no_drop), and its own kind or an empty box. Returns null, or
+ * { reason, msg }.
+ *
+ * #922 (Austin 2026-12-02: every tool, as Glitch): a tool goes in with its own wear (`tool` no longer
+ * refuses; drop_ok_code refused only bags, trophies, furniture and no_bag). A copy with words of its
+ * own (a Cubimal's name, a note, a Still, a script, a Draught's Giant: js/tools.js `tags`) stays out
+ * for now: the box carries wear, not words.
  */
-export function displayRefusal(box, classTsid, { tool = false, bag = false, blocked = false } = {}) {
+export function displayRefusal(box, classTsid, { bag = false, blocked = false } = {}) {
   if (!box || !isSdbClass(box.classTsid)) return { reason: 'not_box', msg: '' };
   const cls = cleanKey(classTsid);
   // #868: a box is a shop for other players, so nothing that may never go to one (js/tradeable.js:
   // soulbound or no_trade; Glitch's drop_ok_code, bag_furniture_sdb.js 624-636, refused the soulbound
   // twig through takeable_drop_conditions, and its Find Sellers only showed for what a box takes).
-  if (!cls || isFurniture(cls) || tool || bag || blocked || !canBeTraded(cls)) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
+  if (!cls || isFurniture(cls) || bag || blocked || TOOL_CONDITION_CATALOG[cls]?.tags || !canBeTraded(cls)) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
   if (box.display && box.display.classTsid !== cls) return { reason: 'other_class', msg: DISPLAY_TEXT.otherClass };
   return null;
 }
 
-/** Storage Display Box: deposit pack items of one class (bag_furniture_sdb). */
-export function displayDeposit(state, inv, id, classTsid, qty = 1) {
+/**
+ * Storage Display Box: deposit pack items of one class (bag_furniture_sdb). #922: `points`, the
+ * copies' own wear for a tool (the caller took them from js/tools.js), go in after the rest.
+ */
+export function displayDeposit(state, inv, id, classTsid, qty = 1, { points = [] } = {}) {
   const box = itemById(state, id);
   if (!box || !isSdbClass(box.classTsid)) return { ok: false, reason: 'not_box' };
   const cls = cleanKey(classTsid);
@@ -1289,19 +1308,24 @@ export function displayDeposit(state, inv, id, classTsid, qty = 1) {
   const refused = displayRefusal(box, cls);
   if (refused) return { ok: false, ...refused };
   inv[cls] -= n;
-  box.display = { classTsid: cls, count: (box.display?.count || 0) + n };
+  const display = { ...(box.display || {}), classTsid: cls, count: (box.display?.count || 0) + n };
+  if (displayKeepsCopies(cls)) addDisplayCopies(display, n, points);
+  else delete display.points;
+  box.display = display;
   return { ok: true, display: { ...box.display } };
 }
 
+/** #922: `points`, the copies that came out (the newest), for the caller to give their wear back. */
 export function displayWithdraw(state, inv, id, qty = Infinity) {
   const box = itemById(state, id);
   if (!box?.display) return { ok: false, reason: 'empty' };
   const n = Math.min(box.display.count, Math.max(1, Math.floor(finite(qty, box.display.count))));
   inv[box.display.classTsid] = (inv[box.display.classTsid] || 0) + n;
+  const points = displayKeepsCopies(box.display.classTsid) ? takeDisplayCopies(box.display, n) : null;
   box.display.count -= n;
   const classTsid = box.display.classTsid;
   if (box.display.count <= 0) delete box.display;
-  return { ok: true, classTsid, qty: n };
+  return { ok: true, classTsid, qty: n, ...(points ? { points } : {}) };
 }
 
 /**

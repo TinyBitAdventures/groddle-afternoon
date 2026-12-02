@@ -37,7 +37,8 @@
  *   each tool's wear (js/tools.js copies), one per unit, and `tags` each copy's
  *   own words (a Cubimal's name, a Still's Hooch ...: js/tools.js row.tags). The ledger counts
  *   what a cabinet holds as the save's own (site LedgerMath::holdings).
- * - A box keeps `display` ({ classTsid, count }, as before), `selling` and
+ * - A box keeps `display` ({ classTsid, count }, as before; #922 a tool's box adds
+ *   `points`, each tool's own wear, displayCopies), `selling` and
  *   `price` on its row. Online the site keeps the price and the income
  *   (groddle_home_boxes), never a client's word.
  * - Tools go in with their wear. A bag goes in whole, with what it holds and
@@ -479,6 +480,65 @@ export function setSdbPrice(box, price, { forSale = false } = {}) {
   return { ok: true, selling: box.selling === true, price: whole(box.price) };
 }
 
+/*
+ * #922: a box's tools, one per unit (display.points, beside the count): each copy's own wear, uses,
+ * charges or contents (js/tools.js copies), null for a new one. Glitch's box was a bag of item
+ * stacks, a tool one to a stack with its own points_remaining (tool_base), so each tool kept its own
+ * wear in the box. A sale takes the oldest first (sellItem 1215-1219 runs remove, whose
+ * apiBagGetItems hands back the bag's stacks in order); a deposit goes in after the rest. The
+ * owner's Remove takes the newest (ours: Glitch's remove also took the oldest, but the oldest may
+ * be sold already at the site while the owner's save has not heard, and the buyer must get the one
+ * they were shown).
+ */
+
+/** One copy's points as a box keeps them: a whole number, or null for a new one. */
+export function boxCopyPoint(p) {
+  if (p == null || p === '') return null;
+  const n = Math.floor(Number(p));
+  return Number.isFinite(n) ? Math.max(0, Math.min(1_000_000, n)) : null;
+}
+
+/** A box's copies, as many as it holds (null for each new one), or null when it keeps none (not a tool). */
+export function displayCopies(display) {
+  if (!display || !Array.isArray(display.points)) return null;
+  const count = whole(display.count, SDB_COUNT_MAX);
+  const out = display.points.slice(0, count).map(boxCopyPoint);
+  while (out.length < count) out.push(null);
+  return out;
+}
+
+/**
+ * `n` copies into a box after the rest (`points` theirs, missing ones new). Called once the count
+ * has gone up by `n`: the copies already there are the first count - n.
+ */
+export function addDisplayCopies(display, n, points = []) {
+  const k = whole(n, SDB_COUNT_MAX);
+  const have = displayCopies({ count: Math.max(0, whole(display.count, SDB_COUNT_MAX) - k), points: Array.isArray(display.points) ? display.points : [] });
+  const list = Array.isArray(points) ? points : [];
+  display.points = [...have, ...Array.from({ length: k }, (_, i) => boxCopyPoint(list[i]))];
+  return display.points;
+}
+
+/**
+ * `n` copies out of a box, the newest (`front`: the oldest, a sale's), their points in box order.
+ * The count is the caller's; a box that keeps no copies gives [].
+ */
+export function takeDisplayCopies(display, n, { front = false } = {}) {
+  const have = displayCopies(display);
+  if (!have) return [];
+  const k = Math.min(have.length, whole(n, SDB_COUNT_MAX));
+  const out = front ? have.splice(0, k) : have.splice(have.length - k, k);
+  display.points = have;
+  return out;
+}
+
+/** Keep a box's copies as many as its count after a count went down elsewhere (the newest go). */
+export function trimDisplayCopies(display) {
+  if (!display || !Array.isArray(display.points)) return;
+  const count = whole(display.count, SDB_COUNT_MAX);
+  if (display.points.length > count) display.points.length = count;
+}
+
 /** checkEmpty 896-907: an emptied box stops selling (its price stays for next time). */
 export function sdbCheckEmpty(box) {
   if (box?.display?.count > 0) return false;
@@ -663,6 +723,8 @@ export function applyOwnerOp(decor, op, { max = () => Infinity } = {}) {
     let left = n;
     if (row && isSdbClass(row.classTsid) && row.display?.classTsid === cls) {
       const k = Math.min(row.display.count, left);
+      // #922: the tools sold are the oldest in the box, the ones the buyer was shown (the site's LedgerBoxes::copiesFor).
+      takeDisplayCopies(row.display, k, { front: true });
       row.display.count -= k;
       left -= k;
       sdbCheckEmpty(row);

@@ -27,12 +27,12 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createMinnAccount } from '../minn-account.js?v=1be79a95';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=3be7988a';
-import { isFurniture } from '../home-decor.js?v=33ff4383';
+import { isFurniture } from '../home-decor.js?v=c79aa48b';
 import { isBagClass } from '../pack-slots.js?v=db784d43';
-import { TOOL_CONDITION_CATALOG } from '../tools.js?v=9d4063b0';
+import { TOOL_CONDITION_CATALOG } from '../tools.js?v=5a05a265';
 import { canBeTraded } from '../tradeable.js?v=d0a29cb4';
-import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=c8d82179';
-import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=bb7cc063';
+import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=9164b74f';
+import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=68f79d1d';
 
 export const FIND_SELLERS_FEATURE_ID = 'find-sellers';
 export const FIND_SELLERS_VERB = 'sellers_find';
@@ -45,7 +45,8 @@ const online = (engine) => engine?.mode === 'multiplayer';
 
 function seekable(cls) {
   const c = String(cls || '');
-  return canSeekSellers(c, { furniture: isFurniture(c), tool: Boolean(TOOL_CONDITION_CATALOG[c]), bag: isBagClass(c), traded: canBeTraded(c) });
+  // #922: a tool goes in a box (with its wear), so its sellers are listed; a copy with words of its own does not.
+  return canSeekSellers(c, { furniture: isFurniture(c), tool: Boolean(TOOL_CONDITION_CATALOG[c]?.tags), bag: isBagClass(c), traded: canBeTraded(c) });
 }
 
 function labelFor(cls, n = 1) {

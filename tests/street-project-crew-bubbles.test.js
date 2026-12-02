@@ -16,9 +16,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=953f70b1';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=c4c02cdc';
 import { soloNeed } from '../public/js/street-jobs.js?v=f7d2dd8d';
-import { createToolConditionState } from '../public/js/tools.js?v=9d4063b0';
+import { createToolConditionState } from '../public/js/tools.js?v=5a05a265';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

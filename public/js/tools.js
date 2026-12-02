@@ -668,6 +668,16 @@ export function leavingCopyTag(state, classTsid, n = 1, copy = null) {
 }
 
 /**
+ * #922: the points of the last `n` copies of a class held, oldest first: the ones a count going down
+ * takes (the dragged copy is moved last first: js/drag-stack.js takeDragged). [] for a class with none.
+ */
+export function lastCopyPoints(state, classTsid, n = 1) {
+  if (!TOOL_CONDITION_CATALOG[classTsid] || !state) return [];
+  const k = Math.max(0, Math.floor(Number(n) || 0));
+  return k ? ensureToolCondition(state, classTsid).copies.slice(-k) : [];
+}
+
+/**
  * Copies that came one to a slot, each with its own wear and words (a trade's slots of a class
  * that holds its words): the newest list.length copies, in order, take [{ r, t }].
  */
