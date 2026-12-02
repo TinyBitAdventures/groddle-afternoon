@@ -28,16 +28,16 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=5a05a265';
-import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=88b4668b';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=afb3236b';
-import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=701ec9bf';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=3a3a9e0b';
-import { normalizeListing } from '../public/js/auctions.js?v=a0264427';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=6af6e8f8';
+} from '../public/js/tools.js?v=566a4559';
+import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=93c2fa98';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=8e25c8ea';
+import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=613c678d';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=cf1484ad';
+import { normalizeListing } from '../public/js/auctions.js?v=714d27fe';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=c67eeb50';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=e2411bbd';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=86834e77';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=a53e1cf7';
 import { teachPhrase } from '../public/js/seasons.js?v=b3046de4';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { HAS_PHP, PHP } from './php.js';
@@ -235,7 +235,8 @@ const vectors = JSON.parse(readFileSync(join(root, 'tests/fixtures/copy-tag-vect
 describe('a copy\'s words: what may travel (js/copy-tags.js)', () => {
   it('every class that keeps words names its kind; the rules are the game\'s own numbers', () => {
     for (const [cls, def] of Object.entries(TOOL_CONDITION_CATALOG)) {
-      if (def.tags) assert.ok(['name', 'phrases', 'giant', 'still', 'script', 'note'].includes(copyTagKind(cls)), cls);
+      // lane hallbooks1203: a Book's words (kept whole, never a traveling copy's: js/copy-tags.js BOOK_RULES).
+      if (def.tags) assert.ok(['name', 'phrases', 'giant', 'still', 'script', 'note', 'book'].includes(copyTagKind(cls)), cls);
       else assert.equal(copyTagKind(cls), '', cls);
     }
     assert.equal(copyTagKind('npc_cubimal_rook'), 'name');

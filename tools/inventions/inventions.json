@@ -9596,6 +9596,85 @@
    "rulingHints": [
     "Austin 2026-12-02: the five hall ideas approved for lane hallsocial1203"
    ]
+  },
+  {
+   "id": "hall-books",
+   "title": "Books: written notes bound into a Book (a title, an author line from the notes' own writers, its pages), read page by page and reported; a Group Hall's Bookcase where members shelve, read and take out Books, logged",
+   "kind": "feature",
+   "status": "proposed",
+   "items": [
+    "book"
+   ],
+   "where": [
+    {
+     "file": "public/js/books.js",
+     "symbol": "bindBook"
+    },
+    {
+     "file": "public/js/books.js",
+     "symbol": "BOOK_ITEM"
+    },
+    {
+     "file": "public/js/copy-tags.js",
+     "symbol": "BOOK_RULES"
+    },
+    {
+     "file": "public/js/tools.js",
+     "symbol": "taggedClasses"
+    },
+    {
+     "file": "public/js/book-view.js",
+     "symbol": "openBookcaseView"
+    },
+    {
+     "file": "public/js/group-hall-books.js",
+     "symbol": "HALL_BOOK_PLACES"
+    },
+    {
+     "file": "public/js/features/hall-books-feature.js",
+     "symbol": "hallBooksFeature"
+    },
+    {
+     "file": "public/js/features/index.js",
+     "symbol": "hallBooksFeature"
+    }
+   ],
+   "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours.",
+   "rows": [],
+   "rulingHints": [
+    "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS"
+   ],
+   "noCompare": "made of Tiny Speck art as it is: the k04_book_01_blue deco scaled to an icon, the furniture_bookcase furniture; nothing drawn"
+  },
+  {
+   "id": "hall-charter",
+   "title": "A Group Hall's charter wall: the group's name, founder and founding date, when the hall was built, its finished upgrades, and each member with a title the administrators give and the Books they wrote",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-books.js",
+     "symbol": "charterRows"
+    },
+    {
+     "file": "public/js/group-hall-books.js",
+     "symbol": "CHARTER_ART"
+    },
+    {
+     "file": "public/js/book-view.js",
+     "symbol": "openCharterView"
+    },
+    {
+     "file": "public/js/features/hall-books-feature.js",
+     "symbol": "openCharter"
+    }
+   ],
+   "why": "Glitch had no charter wall; a group's levels had names its administrators chose (groups/group.js 46-58 label_single), which a member's title echoes: one short line (24 characters, word-filtered), given by an administrator (site src/HallLibrary.php setTitle). The publications list is every Book of the group's halls whose pages a member wrote. The sign is Tiny Speck's sign_blank_wide_g1 deco with the group's name on it; its place by the hut is ours.",
+   "rows": [],
+   "rulingHints": [
+    "lane hallbooks1203 (2026-12-03): the clubs asked to grant degrees and keep a list of their members' publications"
+   ],
+   "noCompare": "Tiny Speck's sign_blank_wide_g1 deco as it is, with the group's name lettered on it"
   }
  ]
 }

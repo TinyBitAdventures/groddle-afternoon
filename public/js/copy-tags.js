@@ -44,6 +44,14 @@
  *    word filter, as they go to another player (drops_notes.go); a blank note is no words. The
  *    server (trade.go, the giver's writer) or the site (LedgerMail, LedgerAuction: GroundNotes'
  *    writer) names who wrote it; the game that gets it keeps them as noteWords (noteArrivedWords).
+ *  - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js) keeps its title and
+ *    pages, each a note's words and writer, as the pack keeps a note's: { key?, title, pages: [{ title,
+ *    body, by, name? }], boundAt? }, by 'player' (yours), 'player:<id>' (another's, with their name) or ''
+ *    (nobody's), key the site's when it has been on a Group Hall's Bookcase. A Book is no tradeable class,
+ *    so its words never travel between players as a copy's: it moves only whole (the pack, the ground, a
+ *    cabinet, a bag, a Moving Box) and through the Bookcase, where the site keeps its words
+ *    (groddle-afternoon-site src/HallLibrary.php). So `book` is not in COPY_TAG_RULES (the server and the
+ *    site never clean one); BOOK_RULES are its limits.
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
@@ -84,14 +92,18 @@ export const COPY_TAG_RULES = Object.freeze({
   }),
 });
 
+/** A Book's limits (js/books.js): its title, its pages, and each page as a note's (note.js 246-247). */
+export const BOOK_RULES = Object.freeze({ title: 64, pages: 10, pageTitle: 150, body: 1000, name: 64 });
+
 /**
  * The most JSON text one copy's words take where they are kept (the save, a stack on the ground, a
  * cabinet slot, a Moving Box row). A written note is the longest: a 150 character title and a 1000
  * character body, with the street's own words beside them on a note picked up from a street, each
- * maybe twice as long once escaped (js/street-furniture.js NOTE_LIMITS, noteWords). Every other kind
- * is far smaller and its rules above cut it first.
+ * maybe twice as long once escaped (js/street-furniture.js NOTE_LIMITS, noteWords). A Book holds up to
+ * ten notes' words (BOOK_RULES), and js/books.js bindBook refuses one whose words would not fit here.
+ * Every other kind is far smaller and its rules above cut it first.
  */
-export const COPY_TAG_JSON_MAX = 6000;
+export const COPY_TAG_JSON_MAX = 16000;
 
 /** Classes that keep words but are not tools (js/tools.js copyTagKind reads these after the tool catalog). */
 export const COPY_TAG_CLASSES = Object.freeze({ plop: 'plop' });
@@ -202,6 +214,7 @@ export function cleanCopyTagOf(kind, value, { now = Date.now(), rules = COPY_TAG
     case 'script': return cleanScript(value, rules.script);
     case 'plop': return cleanPlop(value, rules.plop);
     case 'note': return cleanNote(value, rules.note);
+    case 'book': return cleanBook(value);
     default: return null;
   }
 }
@@ -272,6 +285,34 @@ function cleanNote(value, rules) {
   }
   const words = noteText(title, body, rules);
   return words.title || words.body ? { ...words, author } : null;
+}
+
+// —— A Book's words (lane hallbooks1203, see `book` above) ——
+
+const BOOK_BY = /^player(:\d{1,15})?$/;
+const BOOK_KEY = /^[0-9a-f]{16}$/;
+
+/** One page of a Book as its copy keeps it, or null when it has no words. */
+function cleanBookPage(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const title = filterText(cleanNoteText(value.title, BOOK_RULES.pageTitle, false));
+  const body = filterText(cleanNoteText(value.body, BOOK_RULES.body, true));
+  if (!title && !body) return null;
+  const by = typeof value.by === 'string' && BOOK_BY.test(value.by) ? value.by : '';
+  const page = { title, body, by };
+  if (by.startsWith('player:')) page.name = cleanNoteText(value.name, BOOK_RULES.name, false) || 'Someone';
+  return page;
+}
+
+/** A Book's words as its copy keeps them (`book` above), or null when no page has words. */
+function cleanBook(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(value.pages)) return null;
+  const pages = value.pages.slice(0, BOOK_RULES.pages).map(cleanBookPage).filter(Boolean);
+  if (!pages.length) return null;
+  const out = { title: filterText(cleanNoteText(value.title, BOOK_RULES.title, false)) || pages[0].title.slice(0, BOOK_RULES.title), pages };
+  if (typeof value.key === 'string' && BOOK_KEY.test(value.key)) out.key = value.key;
+  if (typeof value.boundAt === 'number' && Number.isFinite(value.boundAt) && value.boundAt > 0) out.boundAt = Math.floor(value.boundAt);
+  return out;
 }
 
 /** This character's id online (js/realtime-client.js on hello), so a note of yours that comes back is yours. */

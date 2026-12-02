@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=995d15f7';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4cf785f6';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=37188b3a';
-import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=7cc086c7';
-import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=5a05a265';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=67d5cb70';
+import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=1ab954a2';
+import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=ef0175a8';
+import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=566a4559';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=e80e105a';
 
 const root = join(import.meta.dirname, '..');
 const icons = join(root, 'public/assets/sprites/icons');

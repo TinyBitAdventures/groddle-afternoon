@@ -10,8 +10,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addItem, createInventory, ensureItem } from '../public/js/inventory.js?v=3be7988a';
-import { SCRIPT_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=4fc30800';
-import { vendorSellValue } from '../public/js/vendor.js?v=c31e4ff5';
+import { SCRIPT_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=36252e84';
+import { vendorSellValue } from '../public/js/vendor.js?v=273d42a2';
 import { createShrineState, quoteShrineDonation } from '../public/js/shrines.js?v=342ed6fd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

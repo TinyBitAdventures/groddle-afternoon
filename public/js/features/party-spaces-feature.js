@@ -54,7 +54,7 @@
 
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=3be7988a';
-import { teleportEnergyCost } from '../teleportation.js?v=4fc30800';
+import { teleportEnergyCost } from '../teleportation.js?v=36252e84';
 import {
   PARTY_GUESTS,
   PARTY_PACKS,
@@ -87,7 +87,7 @@ import {
   teleporterPhase,
 } from '../party-spaces.js?v=91ce15c5';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { readVisitScene } from '../neighbours-mp.js?v=cdab9572';
+import { readVisitScene } from '../neighbours-mp.js?v=8a114ff3';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';

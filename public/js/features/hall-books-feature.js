@@ -1,0 +1,650 @@
+/**
+ * Books and a Group Hall's Bookcase and charter wall (lane hallbooks1203, idea I270; ours, inventions:
+ * hall-books, hall-charter). Rules and words in js/books.js and js/group-hall-books.js; the windows in
+ * js/book-view.js; the site keeps the shelves, the log and the titles (groddle-afternoon-site
+ * src/HallLibrary.php).
+ *
+ * - Bind: the pack's Note offers "Bind into a book": pick written notes in page order, give a title,
+ *   and they become one Book (the notes go). Anywhere, solo or online.
+ * - Read: a Book in the pack (or lying on your own ground) reads page by page, a cover first, each page
+ *   with who wrote it. One the site keeps (it has been on a Bookcase) and somebody else wrote a page of
+ *   can be Reported, as a note on the shared ground can.
+ * - The Bookcase on a hall's street (only halls in js/group-hall-lot.js OPEN_HALL_STREETS; the hall
+ *   is members only): browse its Books by title and author, read them, take one out (the first has
+ *   it; who took what is logged and shown), shelve one of yours. Online only; the site checks the
+ *   membership on every call.
+ * - The charter wall beside the hut: the group's name, founder and founding date, when the hall was
+ *   built, its finished upgrades, and each member with their title and the Books they wrote. The
+ *   group's administrators give titles there.
+ *
+ * QA (solo, the street only, a made-up bookcase in this page):
+ *   ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2100&streety=745&hallbooksdemo=1
+ *   &hallbooksautoplay=bookcase|charter|read|bind opens that window. Canvas data: hallBooks (the hall
+ *   job here, else ''), hallBooksLast (the last thing done), hallBooksShelf (Books drawn on the shelves),
+ *   hallBooksAt (bookcase x,y|charter x,y in the street's world px, where they stand on its floor), books (Books in the pack).
+ */
+
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=566a4559';
+import { NOTE_CLASS, noteContent } from '../street-furniture.js?v=7ed58f75';
+import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=76d57cd3';
+import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload } from '../books.js?v=a21a6266';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=7d18ff79';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=1de63380';
+import { createMinnAccount } from '../minn-account.js?v=cf6fd3b4';
+import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { floorYAt } from '../group-hall-lot.js?v=92476b34';
+import { itemZ } from '../item-bands.js?v=66a98f62';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+
+export const HALL_BOOKS_FEATURE_ID = 'hall-books';
+
+const BOOK_READ_GROUND = 'book_read';
+
+let account = null;
+let pieces = null; // { job, bookcase: { root, art, shelf, target, x, y }, charter: { root, plate, target, x, y } }
+let shelfCount = 0;
+let last = '';
+let demo = null; // QA: a made-up bookcase in this page (hallbooksdemo)
+let engineRef = null;
+
+function ensureItems() {
+  ensureItem(BOOK_CLASS, { ...BOOK_ITEM });
+}
+ensureItems();
+
+const mp = (engine) => engine?.mode === 'multiplayer';
+
+/** Your id online (0 solo). */
+function myId(engine) {
+  const c = mp(engine) ? engine.query?.('realtimeClient') : null;
+  return Number(c?.me?.id || globalThis.GRODDLE_MP_BOOT?.player?.id) || 0;
+}
+
+/** What a page you wrote calls you: your name online, "you" solo. */
+function meName(engine) {
+  return mp(engine) ? String(engine.playerLabel || BOOK_TEXT.you) : BOOK_TEXT.you;
+}
+
+function siteAccount(engine) {
+  if (demo) return demo;
+  if (!mp(engine)) return null;
+  if (!account && typeof document !== 'undefined') account = createMinnAccount({ baseUri: document.baseURI, nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' });
+  return account;
+}
+
+function publish(engine) {
+  engine?.setData?.('hallBooks', pieces?.job || '');
+  engine?.setData?.('hallBooksLast', last);
+  engine?.setData?.('hallBooksShelf', String(shelfCount));
+  engine?.setData?.('hallBooksAt', pieces ? `${Math.round(pieces.bookcase.x)},${Math.round(pieces.bookcase.y)}|${Math.round(pieces.charter.x)},${Math.round(pieces.charter.y)}` : '');
+  engine?.setData?.('books', String(engine?.inv ? countItem(engine.inv, BOOK_CLASS) : 0));
+}
+
+// ---------------------------------------------------------------------------
+// Books in the pack
+// ---------------------------------------------------------------------------
+
+/** Every Book copy's words in pack order (null for a copy with none). */
+export function packBooks(engine) {
+  if (!engine?.toolState || !engine.inv || countItem(engine.inv, BOOK_CLASS) <= 0) return [];
+  return copyTags(engine.toolState, BOOK_CLASS).map((t) => cleanBookWords(t));
+}
+
+/** A new Book in the pack with these words (the newest copy, last in pack order). */
+export function giveBook(engine, words) {
+  const book = cleanBookWords(words);
+  if (!book || !engine?.inv) return false;
+  addItem(engine.inv, BOOK_CLASS, 1);
+  if (engine.toolState) setCopyTag(engine.toolState, BOOK_CLASS, countItem(engine.inv, BOOK_CLASS) - 1, book);
+  engine.refreshPack?.();
+  return true;
+}
+
+/** One Book copy out of the pack (that copy, with its words). */
+function takeBook(engine, copy) {
+  if (!engine?.inv || countItem(engine.inv, BOOK_CLASS) <= copy) return false;
+  if (engine.toolState) takeToolCopy(engine.toolState, BOOK_CLASS, { copy });
+  removeItem(engine.inv, BOOK_CLASS, 1);
+  engine.refreshPack?.();
+  return true;
+}
+
+/** The written notes in the pack, as the binding window lists them. */
+function bindableNotes(engine) {
+  return carriedNoteList(engine).filter(noteHasWords);
+}
+
+function openBind(engine) {
+  const notes = bindableNotes(engine);
+  if (!notes.length) {
+    engine.toast?.(BOOK_TEXT.bindNone, 2400);
+    return;
+  }
+  openBindView({
+    notes: notes.map((n) => ({ id: n.id, title: noteContent(n).title })),
+    max: BOOK_LIMITS.pages,
+    onBind: (ids, title) => {
+      const picked = ids.map((id) => notes.find((n) => n.id === id)).filter(Boolean);
+      const out = bindBook(picked, title);
+      if (!out.ok) return out.error;
+      for (const n of picked) takeCarriedNote(engine, n.id);
+      giveBook(engine, out.book);
+      last = `bound:${out.book.pages.length}`;
+      engine.pushActivity?.(BOOK_TEXT.bound(out.book.title));
+      engine.save?.();
+      publish(engine);
+      return true;
+    },
+  });
+  last = 'bind';
+  publish(engine);
+}
+
+/** Read a Book's words, cover first; Report when it is reportable and you are online. */
+export function readBook(engine, words, { at = 0, onClose } = {}) {
+  const book = cleanBookWords(words);
+  if (!book) return false;
+  const acc = siteAccount(engine);
+  const report = acc && bookReportable(book) ? () => reportBook(engine, book) : null;
+  openBookReader({ leaves: readerLeaves(book, meName(engine)), at, report, onClose });
+  last = `read:${book.key || 'pack'}`;
+  publish(engine);
+  return true;
+}
+
+function reportBook(engine, book) {
+  openBookReport({
+    kicker: `${BOOK_TEXT.kicker} · ${book.title}`,
+    title: BOOK_TEXT.reportTitle,
+    label: BOOK_TEXT.reportLabel,
+    hint: BOOK_TEXT.reportHint,
+    send: BOOK_TEXT.reportSend,
+    onBack: () => readBook(engine, book),
+    onSend: async (why) => {
+      try {
+        const out = await siteAccount(engine).reportHallBook(book.key, why);
+        engine.toast?.(out?.status === 'already' ? BOOK_TEXT.reportedAlready : BOOK_TEXT.reported, 2600);
+        last = `report:${book.key}`;
+        publish(engine);
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, text: err?.message || BOOK_TEXT.reportFailed };
+      }
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The Bookcase and the charter wall
+// ---------------------------------------------------------------------------
+
+function canUseHall(engine) {
+  if (demo) return true;
+  if (!mp(engine)) {
+    engine.toast?.(HALL_BOOKS_TEXT.solo, 2600);
+    return false;
+  }
+  return true;
+}
+
+const newOp = () => {
+  const bytes = new Uint8Array(8);
+  globalThis.crypto?.getRandomValues?.(bytes);
+  if (!bytes.some(Boolean)) for (let i = 0; i < 8; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  return `hb-${[...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+};
+
+export async function openBookcase(engine, { note = '' } = {}) {
+  const job = pieces?.job;
+  if (!job || !canUseHall(engine)) return false;
+  let data;
+  try {
+    data = await siteAccount(engine).hallLibrary(job);
+  } catch (err) {
+    engine.toast?.(err?.message || HALL_BOOKS_TEXT.failed, 3000);
+    last = 'bookcase:failed';
+    publish(engine);
+    return false;
+  }
+  const rows = libraryRows(data);
+  drawShelf(engine, rows.books.length);
+  const mine = packBooks(engine).filter(Boolean);
+  const full = rows.capacity > 0 && rows.books.length >= rows.capacity;
+  openBookcaseView({
+    title: rows.group.name ? HALL_BOOKS_TEXT.bookcaseOf(rows.group.name) : HALL_BOOKS_TEXT.bookcase,
+    rows,
+    note,
+    shelveEnabled: mine.length > 0 && !full,
+    shelveReason: full ? HALL_BOOKS_TEXT.full : mine.length ? '' : HALL_BOOKS_TEXT.shelveNone,
+    onRead: (key) => readShelved(engine, key),
+    onTake: (key) => takeShelved(engine, key),
+    onShelve: () => pickToShelve(engine),
+  });
+  last = `bookcase:${rows.books.length}`;
+  publish(engine);
+  return true;
+}
+
+async function readShelved(engine, key) {
+  try {
+    const book = bookFromSite(await siteAccount(engine).hallBook(key), myId(engine));
+    if (book) readBook(engine, book, { onClose: null });
+  } catch (err) {
+    engine.toast?.(err?.message || HALL_BOOKS_TEXT.failed, 3000);
+  }
+}
+
+async function takeShelved(engine, key) {
+  const job = pieces?.job;
+  if (!job) return;
+  let out;
+  try {
+    out = await siteAccount(engine).takeHallBook(job, key);
+  } catch (err) {
+    await openBookcase(engine, { note: err?.data?.text || err?.message || HALL_BOOKS_TEXT.failed });
+    return;
+  }
+  const book = out?.status === 'taken' ? bookFromSite(out.book, myId(engine)) : null;
+  if (!book) {
+    await openBookcase(engine, { note: out?.text || HALL_BOOKS_TEXT.failed });
+    return;
+  }
+  giveBook(engine, book);
+  engine.save?.();
+  engine.pushActivity?.(HALL_BOOKS_TEXT.took(book.title));
+  last = `took:${key}`;
+  await openBookcase(engine, { note: HALL_BOOKS_TEXT.took(book.title) });
+}
+
+function pickToShelve(engine) {
+  const books = packBooks(engine).map((b, copy) => (b ? { copy, title: b.title } : null)).filter(Boolean);
+  if (!books.length) return;
+  if (books.length === 1) {
+    shelve(engine, books[0].copy);
+    return;
+  }
+  openBookPicker({ books, onPick: (copy) => shelve(engine, copy), onClose: () => openBookcase(engine) });
+}
+
+async function shelve(engine, copy) {
+  const job = pieces?.job;
+  const words = packBooks(engine)[copy];
+  if (!job || !words) return;
+  let out;
+  try {
+    out = await siteAccount(engine).shelveHallBook(job, { op: newOp(), book: shelvePayload(words) });
+  } catch (err) {
+    await openBookcase(engine, { note: err?.data?.text || err?.message || HALL_BOOKS_TEXT.failed });
+    return;
+  }
+  if (out?.status !== 'shelved') {
+    await openBookcase(engine, { note: out?.text || HALL_BOOKS_TEXT.failed });
+    return;
+  }
+  // The copy that went: the same words (the pack may have moved while the site answered).
+  const want = JSON.stringify(words);
+  const at = packBooks(engine).findIndex((b) => JSON.stringify(b) === want);
+  if (at >= 0) takeBook(engine, at);
+  engine.save?.();
+  engine.pushActivity?.(HALL_BOOKS_TEXT.shelved(out.book?.title || words.title));
+  last = `shelved:${out.book?.key || ''}`;
+  await openBookcase(engine, { note: HALL_BOOKS_TEXT.shelved(out.book?.title || words.title) });
+}
+
+export async function openCharter(engine, { note = '' } = {}) {
+  const job = pieces?.job;
+  if (!job || !canUseHall(engine)) return false;
+  let data;
+  try {
+    data = await siteAccount(engine).hallCharter(job);
+  } catch (err) {
+    engine.toast?.(err?.message || HALL_BOOKS_TEXT.charterFailed, 3000);
+    last = 'charter:failed';
+    publish(engine);
+    return false;
+  }
+  showCharter(engine, data, note);
+  return true;
+}
+
+function showCharter(engine, data, note = '') {
+  const rows = charterRows(data);
+  openCharterView({
+    rows,
+    note,
+    onTitle: async (memberId, title) => {
+      const clean = cleanMemberTitle(title);
+      try {
+        const next = await siteAccount(engine).setHallTitle(pieces?.job, memberId, clean);
+        const member = charterRows(next).members.find((m) => m.id === memberId);
+        last = `title:${memberId}`;
+        showCharter(engine, next, HALL_BOOKS_TEXT.titleSaved(member?.name || '', member?.title || ''));
+      } catch (err) {
+        showCharter(engine, data, err?.message || HALL_BOOKS_TEXT.charterFailed);
+      }
+      publish(engine);
+    },
+  });
+  last = `charter:${rows.members.length}`;
+  publish(engine);
+}
+
+// ---------------------------------------------------------------------------
+// The pieces on the hall's street
+// ---------------------------------------------------------------------------
+
+function clearPieces(engine) {
+  if (!pieces) return;
+  for (const p of [pieces.bookcase, pieces.charter]) {
+    if (p.target) engine?.unregister?.(p.target);
+    if (p.root && !p.root.destroyed) p.root.destroy({ children: true });
+  }
+  pieces = null;
+  shelfCount = 0;
+}
+
+/** The Books drawn on the shelves: `n` of them (as many as fit), lying on the boards. */
+function drawShelf(engine, n) {
+  shelfCount = Math.max(0, Math.floor(Number(n) || 0));
+  const shelf = pieces?.bookcase?.shelf;
+  const PIXI = engine?.PIXI;
+  if (!shelf || shelf.destroyed || !PIXI) return;
+  shelf.removeChildren().forEach((c) => c.destroy());
+  const h = (SHELF_BOOK_W * BOOK_ART.h) / BOOK_ART.w;
+  for (const spot of shelfSpots(shelfCount)) {
+    const b = new PIXI.Sprite(textureFromUrl(BOOK_ART.icon));
+    // Scaled, not sized: a sprite sized before its picture loads keeps the wrong size.
+    b.scale.set(SHELF_BOOK_W / BOOK_ART.w);
+    b.x = spot.x - SHELF_BOOK_W / 2;
+    b.y = spot.y - h;
+    shelf.addChild(b);
+  }
+  publish(engine);
+}
+
+function charterName(engine, job) {
+  return String(engine.query?.('groupHallOwner', job)?.group?.name || '');
+}
+
+function spawnPieces(engine, job, street) {
+  const { PIXI } = engine;
+  if (!PIXI || !engine.entityLayer) return;
+  const place = HALL_BOOK_PLACES[job];
+  // The places are the street's world px; the game draws and walks in screen space (x - bounds.l, y - bounds.t).
+  const dx = -(Number(street?.bounds?.l) || 0);
+  const dy = -(Number(street?.bounds?.t) || 0);
+  const at = (p) => ({ x: p.x + dx, y: floorYAt(engine.platforms, p.x + dx, p.y + dy) });
+  // The Bookcase: Tiny Speck's furniture_bookcase, its foot on the floor, Books on its boards.
+  const b = at(place.bookcase);
+  const bookcase = new PIXI.Container();
+  bookcase.label = 'hall-bookcase';
+  // The @3x file draws at its 1x size (js/textures.js reads the resolution from the name).
+  const art = new PIXI.Sprite(textureFromUrl(BOOKCASE_ART.url));
+  art.x = -BOOKCASE_ART.w / 2;
+  art.y = -BOOKCASE_ART.h;
+  const shelf = new PIXI.Container();
+  shelf.label = 'hall-bookcase-books';
+  bookcase.addChild(art, shelf);
+  bookcase.x = b.x;
+  bookcase.y = b.y;
+  bookcase.zIndex = itemZ('furniture_bookcase');
+  bookcase._worldHitW = BOOKCASE_ART.w;
+  bookcase._worldHitH = BOOKCASE_ART.h;
+  // The charter wall: Tiny Speck's wide blank sign, the group's name on its board.
+  const c = at(place.charter);
+  const charter = new PIXI.Container();
+  charter.label = 'hall-charter-wall';
+  const sign = new PIXI.Sprite(textureFromUrl(CHARTER_ART.url));
+  sign.scale.set(CHARTER_ART.scale);
+  sign.x = -CHARTER_ART.w / 2;
+  sign.y = -CHARTER_ART.h;
+  const board = CHARTER_ART.board;
+  const plate = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x4a2e14, align: 'center', wordWrap: true, wordWrapWidth: board.w - 16, padding: 2 } });
+  plate.resolution = 3;
+  plate.anchor?.set(0.5, 0.5);
+  plate.x = board.x + board.w / 2;
+  plate.y = board.y + board.h / 2;
+  charter.addChild(sign, plate);
+  charter.x = c.x;
+  charter.y = c.y;
+  charter.zIndex = itemZ('furniture_bookcase');
+  charter._worldHitW = CHARTER_ART.w;
+  charter._worldHitH = CHARTER_ART.h;
+  engine.entityLayer.addChild(bookcase, charter);
+  const bookcaseTarget = engine.register({ featureId: HALL_BOOKS_FEATURE_ID, classId: BOOKCASE_CLASS, label: HALL_BOOKS_TEXT.bookcase, subtitle: HALL_BOOKS_TEXT.bookcaseSub, sprite: bookcase, hallPiece: 'bookcase' });
+  const charterTarget = engine.register({ featureId: HALL_BOOKS_FEATURE_ID, classId: CHARTER_CLASS, label: HALL_BOOKS_TEXT.charter, subtitle: '', sprite: charter, hallPiece: 'charter' });
+  pieces = {
+    job,
+    bookcase: { root: bookcase, art, shelf, target: bookcaseTarget, x: b.x - dx, y: b.y - dy },
+    charter: { root: charter, plate, target: charterTarget, x: c.x - dx, y: c.y - dy, name: null },
+  };
+  nameCharter(engine);
+}
+
+/** The group's name on the charter wall (the hall's owner row can come after the street). */
+function nameCharter(engine) {
+  const ch = pieces?.charter;
+  if (!ch || ch.plate.destroyed) return;
+  const name = demo ? demo.groupName : charterName(engine, pieces.job);
+  if (name === ch.name) return;
+  ch.name = name;
+  ch.plate.text = name ? `${name}\n${HALL_BOOKS_TEXT.charter}` : HALL_BOOKS_TEXT.charter;
+  if (ch.target) ch.target.subtitle = name ? HALL_BOOKS_TEXT.charterSub(name) : '';
+}
+
+/** On arrival online, the Books on the shelves (drawn from the site's count). */
+async function fillShelf(engine, job) {
+  const acc = siteAccount(engine);
+  if (!acc) return;
+  try {
+    const data = await acc.hallLibrary(job);
+    if (pieces?.job === job) drawShelf(engine, libraryRows(data).books.length);
+  } catch {
+    // Not a member, offline: the shelves stay bare until the bookcase is opened.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// QA: a made-up bookcase in this page (solo, hallbooksdemo)
+// ---------------------------------------------------------------------------
+
+/** An account-shaped stand-in kept in this page (QA only; tests pass their own through _setAccount). */
+export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1, name: 'You' } } = {}) {
+  const people = { 1: me, 2: { id: 2, name: 'Mabbie Grendel' }, 3: { id: 3, name: 'Tinker Pot' } };
+  let n = 0;
+  const key = () => (n += 1).toString(16).padStart(16, '0');
+  const books = [
+    { key: key(), title: 'A History of Groddle', pages: [{ title: 'Before the Giants', body: 'Nobody remembers. That is the first lesson of history.', author: people[2] }, { title: 'After', body: 'Then there were piggies.', author: people[3] }], shelvedBy: people[2] },
+    { key: key(), title: 'Field Notes on Moss', pages: [{ title: 'North', body: 'Moss grows on the north side, mostly.', author: people[3] }], shelvedBy: people[3] },
+  ];
+  const log = [{ what: 'shelved', title: 'Field Notes on Moss', who: people[3], at: '2026-12-01T10:00:00Z' }, { what: 'shelved', title: 'A History of Groddle', who: people[2], at: '2026-12-01T09:00:00Z' }];
+  const titles = { 2: 'Provost', 3: 'Archivist' };
+  const card = (b) => ({ key: b.key, title: b.title, authors: [...new Map(b.pages.map((p) => [p.author.id, p.author])).values()], pages: b.pages.length, shelvedBy: b.shelvedBy });
+  const charter = () => ({
+    group: { id: 9, name: groupName, founded: '2026-11-20T10:00:00Z', founder: people[2] },
+    builtAt: '2026-11-26T12:30:00Z',
+    upgrades: [],
+    members: [people[2], people[1], people[3]].map((p) => ({ id: p.id, name: p.name, role: p.id === 2 ? 'admin' : 'member', title: titles[p.id] || '', books: books.filter((b) => b.pages.some((pg) => pg.author.id === p.id)).map((b) => ({ key: b.key, title: b.title })) })),
+    admin: true,
+  });
+  return {
+    groupName,
+    async hallLibrary() {
+      return { group: { id: 9, name: groupName }, admin: false, capacity: 60, books: books.filter((b) => !b.out).map(card), log };
+    },
+    async hallBook(k) {
+      const b = books.find((x) => x.key === k);
+      if (!b) throw Object.assign(new Error('That book is not in any bookcase.'), { status: 404 });
+      return { ...card(b), pages: b.pages };
+    },
+    async takeHallBook(_job, k) {
+      const b = books.find((x) => x.key === k && !x.out);
+      if (!b) return { status: 'refused', why: 'gone', text: HALL_BOOKS_TEXT.gone };
+      b.out = true;
+      log.unshift({ what: 'took', title: b.title, who: me });
+      return { status: 'taken', book: { ...card(b), pages: b.pages } };
+    },
+    async shelveHallBook(_job, { book }) {
+      const pages = book.pages.map((p) => ({ title: p.title, body: p.body, author: p.author && people[p.author] ? people[p.author] : me }));
+      const b = { key: book.key && books.some((x) => x.key === book.key) ? book.key : key(), title: book.title || pages[0].title, pages, shelvedBy: me };
+      const at = books.findIndex((x) => x.key === b.key);
+      if (at >= 0) books[at].out = false;
+      else books.unshift(b);
+      log.unshift({ what: 'shelved', title: b.title, who: me });
+      return { status: 'shelved', book: { ...card(b), pages: b.pages } };
+    },
+    async reportHallBook() {
+      return { status: 'reported', ticket: 1 };
+    },
+    async hallCharter() {
+      return charter();
+    },
+    async setHallTitle(_job, id, title) {
+      if (title) titles[id] = title;
+      else delete titles[id];
+      return charter();
+    },
+  };
+}
+
+function demoStart(engine) {
+  const mode = engine.param?.('hallbooksdemo');
+  if (!mode || !pieces || demo) return;
+  demo = demoAccount();
+  nameCharter(engine);
+  drawShelf(engine, 2);
+  const auto = engine.param?.('hallbooksautoplay');
+  if (!auto) return;
+  setTimeout(() => {
+    if (auto === 'bookcase') openBookcase(engine);
+    else if (auto === 'charter') openCharter(engine);
+    else if (auto === 'read') readShelved(engine, '0000000000000001');
+    else if (auto === 'bind') openBind(engine);
+  }, 600);
+}
+
+// ---------------------------------------------------------------------------
+
+export const hallBooksFeature = {
+  id: HALL_BOOKS_FEATURE_ID,
+
+  onStreetEnter(street, engine) {
+    engineRef = engine;
+    ensureItems();
+    clearPieces(engine);
+    const job = hallBooksJob(street?.tsid);
+    if (job && !engine.transientInstance?.()) {
+      spawnPieces(engine, job, street);
+      demoStart(engine);
+      if (!demo && mp(engine)) fillShelf(engine, job);
+    }
+    publish(engine);
+  },
+
+  onStreetClear(engine) {
+    clearPieces(engine);
+    publish(engine);
+  },
+
+  onTick(_dtMs, _now, engine) {
+    if (pieces) nameCharter(engine);
+  },
+
+  verbsFor(target) {
+    if (target?.featureId !== HALL_BOOKS_FEATURE_ID) return null;
+    if (target.hallPiece === 'bookcase') return [{ id: 'browse', label: HALL_BOOKS_TEXT.browse, tooltip: HALL_BOOKS_TEXT.bookcaseSub, enabled: true, durationMs: 0 }];
+    if (target.hallPiece === 'charter') return [{ id: 'read_charter', label: HALL_BOOKS_TEXT.read, tooltip: HALL_BOOKS_TEXT.charter, enabled: true, durationMs: 0 }];
+    return null;
+  },
+
+  runVerb(target, verbId, engine) {
+    if (target?.featureId !== HALL_BOOKS_FEATURE_ID) return false;
+    if (verbId === 'browse') openBookcase(engine);
+    else if (verbId === 'read_charter') openCharter(engine);
+    return true;
+  },
+
+  packVerbs(classTsid, engine, opts = {}) {
+    if (classTsid === NOTE_CLASS) {
+      const any = bindableNotes(engine).length > 0;
+      return [{ id: 'bind_book', label: BOOK_TEXT.bindVerb, tooltip: BOOK_TEXT.bindTip, enabled: any, reason: any ? '' : BOOK_TEXT.bindNone }];
+    }
+    if (classTsid === BOOK_CLASS) {
+      const words = packBooks(engine)[Math.max(0, copyForVerb(engine.toolState, BOOK_CLASS, opts.copy ?? null))];
+      return [{ id: 'read_book', label: BOOK_TEXT.readVerb, tooltip: BOOK_TEXT.readTip, enabled: Boolean(words), reason: words ? '' : 'It is blank :(', primary: Boolean(words) }];
+    }
+    return [];
+  },
+
+  runPackVerb(classTsid, verbId, engine, opts = {}) {
+    if (classTsid === NOTE_CLASS && verbId === 'bind_book') {
+      openBind(engine);
+      return true;
+    }
+    if (classTsid === BOOK_CLASS && verbId === 'read_book') {
+      const words = packBooks(engine)[Math.max(0, copyForVerb(engine.toolState, BOOK_CLASS, opts.copy ?? null))];
+      if (words) readBook(engine, words);
+      return true;
+    }
+    return false;
+  },
+
+  /** A Book goes by its title, in the pack and on the ground (as a note does). */
+  itemDisplayName(classTsid, copy = null, engine = null, tag = undefined) {
+    if (classTsid !== BOOK_CLASS) return null;
+    let book = null;
+    if (tag !== undefined) book = cleanBookWords(tag);
+    else {
+      const eng = engine || engineRef;
+      if (!eng?.toolState) return null;
+      book = packBooks(eng)[Math.max(0, copyForVerb(eng.toolState, BOOK_CLASS, copy))] || null;
+    }
+    return book?.title ? { label: book.title, kind: 'Book', one: true, wrap: true } : null;
+  },
+
+  /** A Book of your own lying on the ground reads there too. */
+  decorateVerbs(target, verbs, engine) {
+    if (!Array.isArray(verbs) || target?.classId !== 'dropped_item' || target.state?.classTsid !== BOOK_CLASS || target.state?.shared) return null;
+    const words = groundBook(target, engine);
+    return [...verbs, { id: BOOK_READ_GROUND, label: 'read', tooltip: BOOK_TEXT.readTip, enabled: Boolean(words), reason: words ? '' : 'It is blank :(', sort: 14, energy: 0, durationMs: 0 }];
+  },
+
+  runVerbOverride(target, verbId, engine) {
+    if (verbId !== BOOK_READ_GROUND || target?.state?.classTsid !== BOOK_CLASS) return null;
+    const words = groundBook(target, engine);
+    if (words) readBook(engine, words);
+    return true;
+  },
+
+  restore(_slice, engine) {
+    engineRef = engine;
+    ensureItems();
+  },
+
+  /** Tests: the site account (a fake), the pieces and the state. */
+  _setAccount(a) {
+    account = a;
+  },
+  _state() {
+    return { job: pieces?.job || '', shelf: shelfCount, last, bookcase: pieces ? { x: pieces.bookcase.x, y: pieces.bookcase.y } : null, charter: pieces ? { x: pieces.charter.x, y: pieces.charter.y, name: pieces.charter.name } : null };
+  },
+  _reset() {
+    account = null;
+    pieces = null;
+    shelfCount = 0;
+    last = '';
+    demo = null;
+    closeBookView({ silent: true });
+  },
+};
+
+function groundBook(target, engine) {
+  const id = target.state?.id || target.worldItemId;
+  const record = ownGroundRows(engine, engine?.dropTsid).find((r) => r.id === id && r.classTsid === BOOK_CLASS);
+  return record && Array.isArray(record.tags) ? cleanBookWords(record.tags[0]) : null;
+}
+
+// Keep the catalog row's words even when ITEM_CATALOG was rebuilt before this module ran.
+if (!ITEM_CATALOG[BOOK_CLASS]) ensureItems();

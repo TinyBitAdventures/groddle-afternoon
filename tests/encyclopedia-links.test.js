@@ -26,7 +26,7 @@ import {
   isEncyclopediaKey,
 } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
 import { GIANTS } from '../public/js/shrines.js?v=342ed6fd';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=c31e4ff5';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=273d42a2';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=df488fd0';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=0f82b5c4';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=a390fd09';

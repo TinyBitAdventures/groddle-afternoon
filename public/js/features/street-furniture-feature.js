@@ -43,10 +43,10 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=5a05a265';
-import { noteArrivedWords } from '../copy-tags.js?v=88b4668b';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=566a4559';
+import { noteArrivedWords } from '../copy-tags.js?v=93c2fa98';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { runStreetTransition } from '../screen-fx.js?v=3ac410c5';
+import { runStreetTransition } from '../screen-fx.js?v=2b8e3cf7';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=ec37615e';
 import {
   BOARD_ART,
@@ -128,12 +128,12 @@ import {
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=320bff61';
-import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=98d611ae';
+import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=a440212c';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=4e8d39b7';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { butlerApi } from './butler-feature.js?v=a21c17ea';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=ad6e7c73';
+import { butlerApi } from './butler-feature.js?v=5459a1ba';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=0f0d0e97';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';

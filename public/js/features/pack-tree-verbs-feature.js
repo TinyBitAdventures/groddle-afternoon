@@ -22,7 +22,7 @@
  */
 
 import { countItem } from '../inventory.js?v=3be7988a';
-import { getToolCondition } from '../tools.js?v=5a05a265';
+import { getToolCondition } from '../tools.js?v=566a4559';
 import {
   PACK_TREE_REACH,
   deadTreeSide,

@@ -6,8 +6,8 @@
  */
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getVerbsFor } from '../public/content.js?v=995d15f7';
-import { RESOURCE_NODE_CATALOG, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=41f2da47';
+import { getVerbsFor } from '../public/content.js?v=4cf785f6';
+import { RESOURCE_NODE_CATALOG, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=c7367a68';
 
 const care = (ids) => ids.filter((id) => ['harvest', 'pet', 'water'].includes(id));
 const ctx = { pc: { energy: 100, mood: 100 }, inv: { watering_can: 1 }, tools: {}, skills: { learned: [] }, learned: [] };

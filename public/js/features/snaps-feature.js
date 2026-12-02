@@ -59,7 +59,7 @@
  * QA (solo only): &snapcard=1 gives the player the Snapshottery card on arrival (G1314's phone Snap).
  */
 
-import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
+import { createMinnAccount } from '../minn-account.js?v=cf6fd3b4';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { worldCanvasFont } from '../world-text.js?v=6b49f88c';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
@@ -71,7 +71,7 @@ import {
 } from '../snaps.js?v=1b4695d7';
 import { VINTAGE_TEXT, applyFilter, filterComponents, filtersFor } from '../snap-filters.js?v=32315cf1';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=8198618a';
-import { renderHomeLocation } from '../home-shot-render.js?v=df37f8ce';
+import { renderHomeLocation } from '../home-shot-render.js?v=e0471c2e';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

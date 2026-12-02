@@ -13,9 +13,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { COPY } from '../public/js/street-objects.js?v=dde1a397';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=a9e3ecab';
-import { createResourceNode, harvestResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=41f2da47';
+import { COPY } from '../public/js/street-objects.js?v=7d679c8b';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=4d5f47fb';
+import { createResourceNode, harvestResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=c7367a68';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

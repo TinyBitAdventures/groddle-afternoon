@@ -28,7 +28,7 @@
  * 'stopped' (stop() was called).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { setCopyTagSelf } from './copy-tags.js?v=88b4668b';
+import { setCopyTagSelf } from './copy-tags.js?v=93c2fa98';
 
 export const CLOSE_REPLACED = 4001;
 export const CLOSE_TICKET = 4003;

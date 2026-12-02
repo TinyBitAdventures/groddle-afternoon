@@ -91,6 +91,7 @@ const ALLOWED = [
   { file: 'public/js/features/neighbours-mp-feature.js', has: 'disabled: here, title: here ? T.alreadyHere', why: 'row() marks a key action off with its title', via: ['public/js/features/neighbours-mp-feature.js', 'markOff(button, b.title)'] },
   { file: 'public/js/note-view.js', has: 'b.disabled = Boolean(disabled);', why: 'the branch with no reason: button() marks one with a title off', via: ['public/js/note-view.js', 'markOff(b, title)'] },
   { file: 'public/js/note-view.js', has: 'disabled: !opts.addEnabled, title: opts.addReason', why: 'button() marks it off with its reason', via: ['public/js/note-view.js', 'markOff(b, title)'] },
+  { file: 'public/js/book-view.js', has: 'disabled: !opts.shelveEnabled, title: opts.shelveReason', why: 'button() marks it off with its reason (the Bookcase is full, or no Book to shelve)', via: ['public/js/book-view.js', 'markOff(b, title)'] },
   { file: 'public/js/features/vine-radio-feature.js', has: "disabled: !check.ok, title: check.ok ? '' : check.text", why: 'the reason is written beside it (vr-buy-have)' },
   { file: 'public/js/home-ticket.js', has: 'title: verb.tooltip, disabled: have < 1', why: 'the title is the style\'s description, not a reason; the card counts the tickets you have' },
   { file: 'public/js/ui/storage-windows.js', has: 'buy.disabled = busy || most < 1;', why: 'the reason is the status line under it (hst-note, role=status)' },

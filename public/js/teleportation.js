@@ -27,7 +27,7 @@
  * duplicate them.
  */
 
-import { cleanCopyTagOf } from './copy-tags.js?v=88b4668b';
+import { cleanCopyTagOf } from './copy-tags.js?v=93c2fa98';
 
 export const TELEPORT_SKILLS = Object.freeze([
   'teleportation_1',

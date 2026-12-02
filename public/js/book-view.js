@@ -1,0 +1,267 @@
+/**
+ * The Book's windows (lane hallbooks1203, DOM only, no game state): binding notes into a Book,
+ * reading one page by page, a Group Hall's Bookcase and its charter wall. All in the note card's look
+ * and shell (js/note-view.js mountNoteView, `.glitch-modal`), so engine.busy() and the pack-safe
+ * layout treat them like every other panel, and one closes the other. Used by
+ * js/features/hall-books-feature.js.
+ */
+
+import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=e6c257ae';
+import { markOff } from './ui/why-off.js?v=98613a13';
+import { BOOK_LIMITS, BOOK_TEXT } from './books.js?v=a21a6266';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=7d18ff79';
+
+export { closeNoteView as closeBookView, openReportView as openBookReport };
+
+const STYLE_ID = 'book-view-style';
+const CSS = `
+.note-view .book-card { width: min(560px, 94vw); }
+.note-view .book-pick { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+.note-view .book-pick button { display: flex; gap: var(--sp-4); align-items: baseline; text-align: left; font: inherit; font-size: var(--fs-base); border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: 0.45rem var(--sp-5); cursor: pointer; overflow-wrap: anywhere; color: var(--c-sand-33); }
+.note-view .book-pick button[aria-pressed="true"] { background: var(--surface-moss); border-color: var(--c-lime-77b); }
+.note-view .book-pick .book-order { min-width: 1.4rem; font-weight: 700; color: var(--c-gold-63); }
+.note-view .book-shelf { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
+.note-view .book-row { display: flex; gap: var(--sp-5); align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-4) var(--sp-5); }
+.note-view .book-row strong { display: block; font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
+.note-view .book-row .book-meta { font-size: var(--fs-sm); color: var(--c-gold-59); font-style: italic; overflow-wrap: anywhere; }
+.note-view .book-row .note-actions { margin-top: 0; }
+.note-view .book-log { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--c-sand-44b); }
+.note-view .book-log h3, .note-view .charter-card h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-base); color: var(--c-gold-63); letter-spacing: 0.04em; text-transform: uppercase; }
+.note-view .book-log ul, .note-view .charter-card ul { margin: 0; padding-left: 1.1rem; }
+.note-view .charter-card .charter-line { margin: var(--sp-1) 0; font-size: var(--fs-base); color: var(--c-sand-44b); }
+.note-view .charter-member { border-top: 1px solid var(--c-cream-91); padding: var(--sp-4) 0; display: grid; gap: var(--sp-1); }
+.note-view .charter-member strong { font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
+.note-view .charter-member .charter-title { font-style: italic; color: var(--c-umber-48b); }
+.note-view .charter-member .charter-books { font-size: var(--fs-sm); color: var(--c-sand-44b); overflow-wrap: anywhere; }
+.note-view .charter-member form { display: flex; gap: var(--sp-3); align-items: center; }
+.note-view .charter-member form input { flex: 1; }
+.note-view .charter-member form button { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-5); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
+`;
+
+function ensureStyle() {
+  if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  style.textContent = CSS;
+  document.head.appendChild(style);
+}
+
+function el(tag, attrs = {}, text = '') {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === 'className') node.className = value;
+    else if (value != null) node.setAttribute(key, value);
+  }
+  if (text) node.textContent = text;
+  return node;
+}
+
+function button(label, onClick, { primary = false, disabled = false, title = '', data = null } = {}) {
+  const b = el('button', { type: 'button', className: primary ? 'is-primary' : '' }, label);
+  // #904 (R60): an off button with a reason says it on a tap (js/ui/why-off.js), as note-view's do.
+  // Every off button here has its reason (the Bookcase's Shelve a book: full, or no Book to shelve).
+  if (disabled) markOff(b, title);
+  else if (title) b.title = title;
+  if (data) for (const [k, v] of Object.entries(data)) b.dataset[k] = v;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function card(kicker, title, { wide = false, extra = '' } = {}) {
+  ensureStyle();
+  const c = el('div', { className: `note-card${wide ? ' book-card' : ''}${extra ? ` ${extra}` : ''}` });
+  c.appendChild(el('div', { className: 'note-kicker' }, kicker));
+  c.appendChild(el('h2', {}, title));
+  return c;
+}
+
+/**
+ * Bind written notes into a Book: pick them in page order, give it a title, Bind.
+ * opts: { notes: [{ id, title }], max, onBind(ids, title) -> string (an error) | true, onClose }
+ */
+export function openBindView(opts = {}) {
+  if (typeof document === 'undefined') return null;
+  const max = opts.max || BOOK_LIMITS.pages;
+  const c = card(BOOK_TEXT.bindKicker, BOOK_TEXT.bindHead, { extra: 'book-bind' });
+  c.appendChild(el('div', { className: 'note-byline' }, BOOK_TEXT.bindHint(max)));
+  const picked = [];
+  const list = el('div', { className: 'book-pick' });
+  const title = el('input', { id: 'book-bind-title', type: 'text', maxlength: String(BOOK_LIMITS.title), autocomplete: 'off', spellcheck: 'true' });
+  const rows = (opts.notes || []).map((n) => {
+    const order = el('span', { className: 'book-order' }, '');
+    const b = el('button', { type: 'button', 'aria-pressed': 'false', 'data-note': n.id });
+    b.appendChild(order);
+    b.appendChild(el('span', {}, n.title));
+    b.addEventListener('click', () => {
+      const at = picked.indexOf(n.id);
+      if (at >= 0) picked.splice(at, 1);
+      else if (picked.length < max) picked.push(n.id);
+      for (const r of rows) {
+        const i = picked.indexOf(r.id);
+        r.b.setAttribute('aria-pressed', i >= 0 ? 'true' : 'false');
+        r.order.textContent = i >= 0 ? `${i + 1}.` : '';
+      }
+      if (!String(title.value || '').trim() || title.dataset.auto === '1') {
+        const first = (opts.notes || []).find((x) => x.id === picked[0]);
+        title.value = first ? first.title.slice(0, BOOK_LIMITS.title) : '';
+        title.dataset.auto = '1';
+      }
+    });
+    list.appendChild(b);
+    return { id: n.id, b, order };
+  });
+  c.appendChild(list);
+  const form = el('form');
+  form.appendChild(el('label', { for: 'book-bind-title' }, BOOK_TEXT.titleLabel));
+  title.addEventListener('input', () => { title.dataset.auto = '0'; });
+  form.appendChild(title);
+  const error = el('div', { className: 'note-reason', role: 'status' });
+  form.appendChild(error);
+  const actions = el('div', { className: 'note-actions' });
+  actions.appendChild(button('Cancel', () => closeNoteView()));
+  actions.appendChild(el('button', { type: 'submit', className: 'is-primary', 'data-book-bind': '' }, BOOK_TEXT.bindButton));
+  form.appendChild(actions);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const out = opts.onBind ? opts.onBind([...picked], String(title.value || '')) : true;
+    if (typeof out === 'string' && out) {
+      error.textContent = out;
+      return;
+    }
+    closeNoteView();
+  });
+  c.appendChild(form);
+  return mountNoteView(c, { label: BOOK_TEXT.bindHead, onClose: opts.onClose });
+}
+
+/**
+ * Read a Book, leaf by leaf (js/books.js readerLeaves: the cover, then each page with its writer).
+ * opts: { leaves, at, report: () => void | null, onClose }
+ */
+export function openBookReader(opts = {}) {
+  const leaves = opts.leaves || [];
+  if (!leaves.length) return null;
+  const at = Math.max(0, Math.min(leaves.length - 1, Math.floor(Number(opts.at) || 0)));
+  const leaf = leaves[at];
+  const go = (n) => openBookReader({ ...opts, at: n });
+  const extra = [];
+  if (at > 0) extra.push({ label: BOOK_TEXT.prev, onClick: () => go(at - 1) });
+  if (opts.report) extra.push({ label: BOOK_TEXT.report, onClick: () => opts.report() });
+  if (at < leaves.length - 1) extra.push({ label: BOOK_TEXT.next, onClick: () => go(at + 1), primary: true });
+  const view = openNoteView({ kicker: leaf.kicker, title: leaf.title || BOOK_TEXT.kicker, body: leaf.body, byline: leaf.byline, extra, onClose: opts.onClose });
+  if (view) {
+    view.dataset.bookLeaf = String(at);
+    view.dataset.bookLeaves = String(leaves.length);
+  }
+  return view;
+}
+
+/**
+ * Pick one Book from the pack (to shelve). opts: { books: [{ copy, title }], onPick(copy), onClose }
+ */
+export function openBookPicker(opts = {}) {
+  if (typeof document === 'undefined') return null;
+  const c = card(HALL_BOOKS_TEXT.bookcase, HALL_BOOKS_TEXT.shelve);
+  const list = el('div', { className: 'note-list' });
+  for (const b of opts.books || []) {
+    list.appendChild(button(b.title, () => {
+      closeNoteView({ silent: true });
+      opts.onPick?.(b.copy);
+    }, { data: { bookCopy: String(b.copy) } }));
+  }
+  c.appendChild(list);
+  const actions = el('div', { className: 'note-actions' });
+  actions.appendChild(button('Cancel', () => closeNoteView()));
+  c.appendChild(actions);
+  return mountNoteView(c, { label: HALL_BOOKS_TEXT.shelve, onClose: opts.onClose });
+}
+
+/**
+ * The Bookcase: its Books (title, author line, pages) with Read and Take out, Shelve a book, and the
+ * log of who shelved and took out what.
+ * opts: { title, rows: js/group-hall-books.js libraryRows, shelveEnabled, shelveReason, note,
+ *         onRead(key), onTake(key), onShelve(), onClose }
+ */
+export function openBookcaseView(opts = {}) {
+  if (typeof document === 'undefined') return null;
+  const rows = opts.rows || { books: [], log: [], capacity: 0 };
+  const c = card(opts.title || HALL_BOOKS_TEXT.bookcase, `${HALL_BOOKS_TEXT.bookcase} · ${rows.books.length}/${rows.capacity || rows.books.length}`, { wide: true, extra: 'bookcase-card' });
+  const head = el('div', { className: 'note-actions' });
+  head.style.justifyContent = 'flex-start';
+  head.appendChild(button(HALL_BOOKS_TEXT.shelve, () => opts.onShelve?.(), { primary: true, disabled: !opts.shelveEnabled, title: opts.shelveReason || '', data: { bookShelve: '' } }));
+  c.appendChild(head);
+  if (opts.note) c.appendChild(el('div', { className: 'note-reason', role: 'status' }, opts.note));
+  if (!rows.books.length) c.appendChild(el('div', { className: 'note-byline' }, HALL_BOOKS_TEXT.empty));
+  const shelf = el('div', { className: 'book-shelf' });
+  for (const b of rows.books) {
+    const row = el('div', { className: 'book-row', 'data-book-key': b.key });
+    const text = el('div');
+    text.appendChild(el('strong', {}, b.title));
+    text.appendChild(el('div', { className: 'book-meta' }, [b.by ? BOOK_TEXT.by(b.by) : '', HALL_BOOKS_TEXT.pages(b.pages)].filter(Boolean).join(' · ')));
+    row.appendChild(text);
+    const actions = el('div', { className: 'note-actions' });
+    actions.appendChild(button(BOOK_TEXT.readVerb, () => opts.onRead?.(b.key), { data: { bookRead: b.key } }));
+    actions.appendChild(button(HALL_BOOKS_TEXT.takeOut, () => opts.onTake?.(b.key), { data: { bookTake: b.key } }));
+    row.appendChild(actions);
+    shelf.appendChild(row);
+  }
+  c.appendChild(shelf);
+  if (rows.log.length) {
+    const log = el('div', { className: 'book-log' });
+    log.appendChild(el('h3', {}, HALL_BOOKS_TEXT.logHead));
+    const ul = el('ul');
+    for (const line of rows.log) ul.appendChild(el('li', {}, line));
+    log.appendChild(ul);
+    c.appendChild(log);
+  }
+  const close = el('div', { className: 'note-actions' });
+  close.appendChild(button('Close', () => closeNoteView()));
+  c.appendChild(close);
+  return mountNoteView(c, { label: HALL_BOOKS_TEXT.bookcase, onClose: opts.onClose });
+}
+
+/**
+ * The charter wall: the group's name, who founded it and when, when the hall was built, its finished
+ * upgrades, and each member with their title and the Books they wrote. An administrator gives titles.
+ * opts: { rows: js/group-hall-books.js charterRows, note, onTitle(memberId, title) -> Promise, onClose }
+ */
+export function openCharterView(opts = {}) {
+  if (typeof document === 'undefined') return null;
+  const r = opts.rows || { name: '', members: [], upgrades: [] };
+  const c = card(HALL_BOOKS_TEXT.charter, r.name || HALL_BOOKS_TEXT.charter, { wide: true, extra: 'charter-card' });
+  if (r.founded) c.appendChild(el('div', { className: 'charter-line' }, r.founded));
+  if (r.built) c.appendChild(el('div', { className: 'charter-line' }, r.built));
+  if (opts.note) c.appendChild(el('div', { className: 'note-reason', role: 'status' }, opts.note));
+  c.appendChild(el('h3', {}, HALL_BOOKS_TEXT.upgradesHead));
+  if (r.upgrades.length) {
+    const ul = el('ul');
+    for (const u of r.upgrades) ul.appendChild(el('li', {}, u));
+    c.appendChild(ul);
+  } else {
+    c.appendChild(el('div', { className: 'charter-line' }, HALL_BOOKS_TEXT.noUpgrades));
+  }
+  c.appendChild(el('h3', {}, HALL_BOOKS_TEXT.membersHead));
+  for (const m of r.members) {
+    const row = el('div', { className: 'charter-member', 'data-member': String(m.id) });
+    row.appendChild(el('strong', {}, m.admin ? `${m.name} · ${HALL_BOOKS_TEXT.admin}` : m.name));
+    row.appendChild(el('span', { className: 'charter-title' }, m.title || HALL_BOOKS_TEXT.noTitle));
+    row.appendChild(el('span', { className: 'charter-books' }, m.books.length ? `${HALL_BOOKS_TEXT.wrote}: ${m.books.join(', ')}` : HALL_BOOKS_TEXT.noBooks));
+    if (r.admin && opts.onTitle) {
+      const form = el('form');
+      const input = el('input', { type: 'text', maxlength: String(CHARTER_TITLE_MAX), autocomplete: 'off', 'aria-label': `${HALL_BOOKS_TEXT.giveTitle}: ${m.name}`, placeholder: HALL_BOOKS_TEXT.giveTitle });
+      input.value = m.title;
+      form.appendChild(input);
+      form.appendChild(el('button', { type: 'submit', 'data-title-save': String(m.id) }, HALL_BOOKS_TEXT.titleSave));
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        opts.onTitle(m.id, input.value);
+      });
+      row.appendChild(form);
+    }
+    c.appendChild(row);
+  }
+  const close = el('div', { className: 'note-actions' });
+  close.appendChild(button('Close', () => closeNoteView()));
+  c.appendChild(close);
+  return mountNoteView(c, { label: HALL_BOOKS_TEXT.charter, onClose: opts.onClose });
+}

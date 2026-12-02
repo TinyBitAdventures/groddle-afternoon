@@ -21,11 +21,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { createHomeDecorState, displayDeposit, displayKeepsCopies, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=a12cf7a0';
-import { applyOwnerOp, displayCopies, takeDisplayCopies } from '../public/js/home-storage.js?v=6af6e8f8';
+import { createHomeDecorState, displayDeposit, displayKeepsCopies, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=18817316';
+import { applyOwnerOp, displayCopies, takeDisplayCopies } from '../public/js/home-storage.js?v=c67eeb50';
 import { canBeTraded } from '../public/js/tradeable.js?v=d0a29cb4';
-import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=7ffcd1e2';
-import { bindToolInventory, createToolConditionState, lastCopyPoints, receiveToolCopies, toolCopies } from '../public/js/tools.js?v=5a05a265';
+import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=b06912d7';
+import { bindToolInventory, createToolConditionState, lastCopyPoints, receiveToolCopies, toolCopies } from '../public/js/tools.js?v=566a4559';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

@@ -32,7 +32,7 @@ import {
   youBox,
 } from '../public/js/map-graph.js?v=bf926107';
 import { mapIconStep, mapIconTipPlace } from '../public/js/ui/map-icon-tips.js?v=6b3eb3f9';
-import { selectVendorProfile } from '../public/js/vendor.js?v=c31e4ff5';
+import { selectVendorProfile } from '../public/js/vendor.js?v=273d42a2';
 import { CLASSIC_ART } from '../public/js/classic/classic-art.js?v=37201593';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

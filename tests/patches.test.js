@@ -22,9 +22,9 @@ import {
   soilSpawnClasses,
   tickPlot,
   archivedSeedlingTrant,
-} from '../public/js/patches.js?v=017fbcfc';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=5a05a265';
-import { harvestWoodTree, noteWoodCare } from '../public/js/woodcutting.js?v=5ad6017f';
+} from '../public/js/patches.js?v=d860f01a';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=566a4559';
+import { harvestWoodTree, noteWoodCare } from '../public/js/woodcutting.js?v=4ca9de1e';
 
 const seq = (...values) => {
   let i = 0;

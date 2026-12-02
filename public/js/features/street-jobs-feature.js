@@ -53,16 +53,16 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=3be7988a';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=5a05a265';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=566a4559';
 import { ecologyForStreet } from '../street-ecology.js?v=fcb2cbd3';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { signArmWidth } from '../street-render.js?v=9adfcb2a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { listRecipesProducing } from '../making.js?v=74ca42fe';
+import { listRecipesProducing } from '../making.js?v=68533948';
 import { GIANTS } from '../shrines.js?v=342ed6fd';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=76c8e898';
+import { teleportationFeature } from './teleportation-feature.js?v=351e8706';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -121,7 +121,7 @@ import {
 } from '../street-jobs.js?v=caf09b26';
 import { gateTerms } from '../subway.js?v=3072975b';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=7773627d';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=368bd15d';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';
 import { doorKeysHeld } from '../doors.js?v=c5d2fa14';
 import { openWorld } from '../open-roads.js?v=3c207c57';
@@ -153,7 +153,7 @@ import {
   leaderboard,
 } from '../street-jobs-mp.js?v=38cc2154';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
+import { createMinnAccount } from '../minn-account.js?v=cf6fd3b4';
 import { normalizeGroups } from '../groups.js?v=1d5deb29';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=f236b907';

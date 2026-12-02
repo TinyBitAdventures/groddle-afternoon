@@ -22,10 +22,10 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=5a05a265';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=8a8f19d7';
-import { scriptTag } from '../public/js/teleportation.js?v=4fc30800';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=560d2e38';
+} from '../public/js/tools.js?v=566a4559';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=ba67f231';
+import { scriptTag } from '../public/js/teleportation.js?v=36252e84';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=69fc432c';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=40209326';
 
 const root = join(import.meta.dirname, '..');
@@ -163,7 +163,7 @@ describe('R18 a hand-over takes the copy chosen', () => {
     const missing = [];
     for (const [c, def] of Object.entries(TOOL_CONDITION_CATALOG)) {
       const { state } = pack({ [c]: 2 });
-      if (def.tags) setCopyTag(state, c, 0, { name: 'Rufus', giant: 'alph', phrases: ['Boo'], still: { hopper: 1, hooch: 2, workingSince: 0 }, script: scriptTag({ destination: A }), note: { id: 'n1', title: 'Hi', body: 'There', lastEditor: 'player' } }[def.tag] ?? null);
+      if (def.tags) setCopyTag(state, c, 0, { name: 'Rufus', giant: 'alph', phrases: ['Boo'], still: { hopper: 1, hooch: 2, workingSince: 0 }, script: scriptTag({ destination: A }), note: { id: 'n1', title: 'Hi', body: 'There', lastEditor: 'player' }, book: { title: 'Hi', pages: [{ title: 'Hi', body: 'There', by: 'player' }] } }[def.tag] ?? null);
       if (def.capacity > 1) setToolRemaining(state, c, 1, { copy: 1 });
       const items = packPicks(state, [{ c, label: c, count: 2, max: 2 }]);
       if (items.length < 2 || items.some((it) => !Number.isInteger(it.copy) || !copyWire(c, it, 1))) missing.push(c);

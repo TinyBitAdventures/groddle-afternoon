@@ -23,7 +23,7 @@ import { NAMES_SHOWN, PICKER_COLUMNS, REACTIONS, pickerMove } from '../public/js
 import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityNotice } from '../public/js/community-notices.js?v=f676c372';
 import { EARLIER_MAX, WEB_TAG, chatLine, historyKey, mergeEarlier, oldestLid, shownName } from '../public/js/groups.js?v=1d5deb29';
 import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=f2570c54';
-import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=953a20c6';
+import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=6abf5c8c';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

@@ -224,6 +224,12 @@
     "remake-own: * Ours: the opening notices are the remake's own (BOARD_PINS), pinned": "ours-boards",
     "remake-own: * normalizeNote shape): the remake's own words as initial text with remakeText (so the": "remake-copy"
   },
+  "public/js/books.js": {
+    "glitch-had-none: * Glitch had no books a player could make. What a Book keeps is": "hall-books",
+    "invented: * Books (lane hallbooks1203, idea I270; ours, inventions: hall-books): written notes bound into": "hall-books",
+    "not-source: (js/whole-stack.js). It is no tradeable class (not in GameServerJS, so not in": "hall-books",
+    "ours: * Books (lane hallbooks1203, idea I270; ours, inventions: hall-books): written notes bound": "hall-books"
+  },
   "public/js/buddies.js": {
     "ours: * ours: Glitch showed no notice at all, Austin": "buddy-notice-threshold"
   },
@@ -354,6 +360,9 @@
   "public/js/conversations.js": {
     "remake-own: * `heard` is the remake's own: when the player first opened": "ours-conversations",
     "stand-in: * street and position (the remake's stand-in for its itemstack tsid;": "ours-conversations"
+  },
+  "public/js/copy-tags.js": {
+    "ours: * - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js)": "hall-books"
   },
   "public/js/craftybot.js": {
     "glitch-had-none: // #753 (ours, Austin 2026-11-27): Glitch never said when the queue was done; one feed line when": "craftybot-queue-done-line",
@@ -553,6 +562,14 @@
   "public/js/features/gwendolyn-room-23-feature.js": {
     "ours: * no disabled reason of our own": "ours-gwendolyn-room-23"
   },
+  "public/js/features/hall-books-feature.js": {
+    "invented: wall (lane hallbooks1203, idea I270; ours, inventions:": "hall-books",
+    "made-up: * QA (solo, the street only, a made-up bookcase in this": "hall-books",
+    "made-up: QA: a made-up bookcase in this page (solo,": "hall-books",
+    "made-up: demo = null; // QA: a made-up bookcase in this page": "hall-books",
+    "ours: and charter wall (lane hallbooks1203, idea I270; ours,": "hall-books",
+    "stand-in: An account-shaped stand-in kept in this page (QA only; tests pass their own": "hall-books"
+  },
   "public/js/features/hell-feature.js": {
     "invented: // invented \"Naraka\" / \"Energy\" kickers and a title": "invented-prompt-kickers"
   },
@@ -612,6 +629,7 @@
   },
   "public/js/features/index.js": {
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
+    "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
     "ours: members' shop, the open house and Go to my hall (ours).": "group-hall-social",
     "ours: of an apartment, onto its tower's street (ours).": "apartment-balcony-jump"
@@ -926,6 +944,10 @@
   "public/js/ground-notes.js": {
     "invented: * Ours (inventions: ground-note-report): Report (a ticket for the": "ground-note-report",
     "ours: * Ours (inventions: ground-note-report): Report (a": "ground-note-report"
+  },
+  "public/js/group-hall-books.js": {
+    "invented: their members' publications. All of it is ours (inventions: hall-books, hall-charter): Glitch's": "hall-charter",
+    "ours: * their members' publications. All of it is ours (inventions: hall-books, hall-charter): Glitch's": "hall-charter"
   },
   "public/js/group-hall-lot.js": {
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"
@@ -1861,7 +1883,8 @@
     "ours: * #834 (ours, Austin 2026-11-30): a mix that exactly matches": "test-tube-known-compound-line"
   },
   "public/js/tools.js": {
-    "ours: * Ours: a whole Tinkertool dropped onto a broken one": "ours-tools"
+    "ours: * Ours: a whole Tinkertool dropped onto a broken one": "ours-tools",
+    "ours: // Lane hallbooks1203 (ours, js/books.js): a Book keeps its title and pages,": "hall-books"
   },
   "public/js/tower-challenge-rooms.js": {
     "no-source: size: 'Remake: 2600 wide, 2100 above y 0 (no source bounds survive); the archived arrival y -1701": "ours-tower-challenge-rooms"

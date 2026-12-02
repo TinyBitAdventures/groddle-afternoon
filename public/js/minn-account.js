@@ -478,6 +478,44 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * A Group Hall's Bookcase and charter wall (lane hallbooks1203, groddle-afternoon-site
+     * src/HallLibrary.php), members of the hall's group only:
+     * hallLibrary(job) { job, group, admin, capacity, books: [{ key, title, authors, pages, shelvedBy, at }], log };
+     * hallBook(key) one Book with its pages [{ title, body, author }];
+     * shelveHallBook(job, { op, book }) { status: shelved, book } (a refusal throws with .data { why, text });
+     * takeHallBook(job, key) { status: taken, book }; reportHallBook(key, why) { status: reported | already };
+     * hallCharter(job) { group, builtAt, upgrades, members: [{ id, name, role, title, books }], admin };
+     * setHallTitle(job, user, title) (an administrator) answers as hallCharter.
+     */
+    async hallLibrary(job) {
+      return buddyCall('Opening the bookcase', `hall-library/${encodeURIComponent(String(job))}`);
+    },
+
+    async hallBook(key) {
+      return buddyCall('Opening that book', `hall-library/books/${encodeURIComponent(String(key))}`);
+    },
+
+    async shelveHallBook(job, { op, book }) {
+      return buddyCall('Shelving that book', `hall-library/${encodeURIComponent(String(job))}/shelve`, { method: 'POST', body: { op, book } });
+    },
+
+    async takeHallBook(job, key) {
+      return buddyCall('Taking that book out', `hall-library/${encodeURIComponent(String(job))}/take`, { method: 'POST', body: { key } });
+    },
+
+    async reportHallBook(key, why = '') {
+      return buddyCall('Reporting that book', `hall-library/books/${encodeURIComponent(String(key))}/report`, { method: 'POST', body: { why } });
+    },
+
+    async hallCharter(job) {
+      return buddyCall('Reading the charter', `hall-charter/${encodeURIComponent(String(job))}`);
+    },
+
+    async setHallTitle(job, user, title = '') {
+      return buddyCall('Giving that title', `hall-charter/${encodeURIComponent(String(job))}/titles/${Number(user)}`, { method: 'PUT', body: { title } });
+    },
+
+    /**
      * Mail between players (register G478, groddle-afternoon-site/src/LedgerMail.php).
      * playerMail() { letters, sent, next, receipts, rules, now };
      * sendMail({ id, to, text, item: { c, n, r? } | null, currants, reply }) { status: sent, letter, receipt, tell };

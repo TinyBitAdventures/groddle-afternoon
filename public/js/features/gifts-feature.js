@@ -35,15 +35,15 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=3be7988a';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy, takeToolCopy } from '../tools.js?v=5a05a265';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=4fc30800';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=8a8f19d7';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy, takeToolCopy } from '../tools.js?v=566a4559';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=ba67f231';
 import { unitRankAt } from '../pack-slots.js?v=eece6ee3';
-import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
+import { createMinnAccount } from '../minn-account.js?v=cf6fd3b4';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=b2630d94';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=76d57cd3';
 import { noteDropWire } from '../ground-notes.js?v=4e8d39b7';
 import {
   BOX_KEEP,
@@ -66,10 +66,10 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=701ec9bf';
+} from '../gifts.js?v=613c678d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=dd5b097a';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=3169736e';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';

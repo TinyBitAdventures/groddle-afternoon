@@ -118,6 +118,15 @@ function mount(card, { label = 'Note', onClose } = {}) {
   return wrap;
 }
 
+/**
+ * Another window in the note card's look and shell (js/book-view.js: a Book's binding, a Bookcase,
+ * a charter wall): one at a time with the notes' own, Escape and a click outside close it.
+ */
+export function mountNoteView(card, opts = {}) {
+  if (typeof document === 'undefined') return null;
+  return mount(card, opts);
+}
+
 export function noteViewOpen() {
   return Boolean(wrap?.parentElement);
 }

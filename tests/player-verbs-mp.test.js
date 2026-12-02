@@ -27,10 +27,10 @@ import {
   targetSide,
   underTheInfluence,
 } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=49ebf114';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=9cfaa7ac';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
-import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=4423e0a3';
+import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=74f84869';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, MP_FACTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=275665d7';
 import { economyCredits } from '../tools/build-economy.mjs';

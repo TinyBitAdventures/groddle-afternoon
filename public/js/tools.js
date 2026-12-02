@@ -8,7 +8,7 @@
 import { GAME_MODE } from './game-mode.js?v=1ecf2899';
 import { repairGivesMood } from './imagination-effects.js?v=70169933';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=88b4668b';
+import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=93c2fa98';
 
 export const TOOL_CONDITION_CATALOG = Object.freeze({
   butterfly_lotion: {
@@ -157,6 +157,9 @@ function taggedClasses() {
     // 228-260), so a note dropped, stored or packed keeps them. Not ownStack: stackmax 1 already keeps one to a pile,
     // and its words never go on the shared ground (js/drops-mp.js KEPT_OWN, js/copy-tags.js `note`).
     ['note', tagged('Note', 'note.js contents, title, last_editor', 'note')],
+    // Lane hallbooks1203 (ours, js/books.js): a Book keeps its title and pages, each a note's words and
+    // writer, on its copy (stackmax 1), so it goes whole wherever a note goes in your own keeping.
+    ['book', tagged('Book', 'ours: js/books.js, pages bound from notes', 'book')],
     // emotional_bear.js 620-641: this.upgrades per bear. Bit 1 Lips (kiss), bit 2 Moon.
     ['emotional_bear', { label: 'Emotional Bear', capacity: 3, baseCost: 0, repairable: false, contents: true, empty: 0, bits: ['kiss', 'moon'], noMeter: true, source: 'emotional_bear.js upgrades' }],
   ]);

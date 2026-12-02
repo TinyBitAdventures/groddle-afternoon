@@ -7,7 +7,7 @@
 import {
   ensureAnimalKinshipState,
   resetAnimalKinshipDay,
-} from './animal-kinship.js?v=6bfb7196';
+} from './animal-kinship.js?v=92475b92';
 import {
   BABY_ANIMALS,
   babyFoodOptions,

@@ -1,0 +1,16 @@
+{
+  "source": "assets/decos/groddle/k04_book_01_blue.webp",
+  "sourceSha256": "90097587f791d489a0d4c06eeb031b08f13b6f3d80af06bf76fb2a50a29ea3bb",
+  "files": {
+    "assets/sprites/icons/book.webp": {
+      "w": 48,
+      "h": 24,
+      "sha256": "afdcc1eb4946959d87b397798ed2ba6dfa00892700de113b3b081f68617c87f3"
+    },
+    "assets/sprites/icons/book@3x.webp": {
+      "w": 144,
+      "h": 72,
+      "sha256": "d7cbec14a5d96577908e1df5e35ab86b782c985bb529970a2c289139c9b4094b"
+    }
+  }
+}

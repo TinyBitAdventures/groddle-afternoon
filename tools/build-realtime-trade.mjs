@@ -64,10 +64,10 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=5a05a265';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=566a4559';
 import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=563f73ad';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
-import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=88b4668b';
+import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=93c2fa98';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
 import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=0986a9b4';

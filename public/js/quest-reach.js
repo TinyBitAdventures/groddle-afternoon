@@ -24,7 +24,7 @@
  * (quest-offers.js routesForCounter): a requirement is bound to streets only when
  * every route that can advance it happens on named streets.
  */
-import { routesForCounter, WINTRY_PLACE_STREETS } from './quest-offers.js?v=4423e0a3';
+import { routesForCounter, WINTRY_PLACE_STREETS } from './quest-offers.js?v=74f84869';
 import { PHANTOM_QUEST_ID, phantomPlaceNeed } from './ghost-quest.js?v=98babb85';
 
 const G = (t) => String(t || '').replace(/^L/, 'G');

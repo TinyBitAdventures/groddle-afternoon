@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCRIPT_ITEM } from '../public/js/teleportation.js?v=4fc30800';
+import { SCRIPT_ITEM } from '../public/js/teleportation.js?v=36252e84';
 import { SKILL_TEXT_OVERRIDES, applySkillOverrides } from '../tools/skill-overrides.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

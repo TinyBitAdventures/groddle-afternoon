@@ -35,11 +35,11 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=a12cf7a0';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=18817316';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f37567de';
-import { TOOL_CONDITION_CATALOG } from '../tools.js?v=5a05a265';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=6af6e8f8';
+import { TOOL_CONDITION_CATALOG } from '../tools.js?v=566a4559';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=c67eeb50';
 import { stackMaxOf } from '../pack-slots.js?v=eece6ee3';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=84e73e21';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
@@ -69,8 +69,8 @@ import {
   shopBoxVerbs,
   shopBoxXs,
 } from '../group-hall-social.js?v=dffb8048';
-import { hallRoomScene } from './homes-feature.js?v=04b41627';
-import { drawTowerExit } from './home-tower-feature.js?v=03222265';
+import { hallRoomScene } from './homes-feature.js?v=5d251291';
+import { drawTowerExit } from './home-tower-feature.js?v=fdc71ddb';
 import { enterHall } from './group-hall-street-feature.js?v=f30147dd';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
