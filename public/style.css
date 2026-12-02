@@ -9852,6 +9852,17 @@ button.home-place:focus-visible {
   color: var(--c-mauve-53);
 }
 
+/* Austin 2026-12-02: the places picker's number keys (1, 2), in the card's corner (hidden on a phone: .touch-phone .kcap). */
+.home-place {
+  position: relative;
+}
+
+.home-place-key {
+  position: absolute;
+  top: var(--sp-4);
+  left: var(--sp-4);
+}
+
 .home-owned-meta {
   margin-left: auto;
   color: var(--c-mauve-53);

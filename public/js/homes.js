@@ -252,6 +252,9 @@ export const HOME_PLACE_TEXT = Object.freeze({
   apartment: 'You are in your apartment.',
   away: 'Your home is one thought away.',
   here: 'You are here',
+  /** Austin 2026-12-02: the window as X then H's places picker out in the world, with a house and an apartment. */
+  yourPlaces: 'Your places',
+  awayBoth: 'Your home and your apartment are one thought away.',
   /** Map travel and signposts, by where you are. */
   leaveHome: 'Use the signpost by your house, or Back to world on X, to leave home.',
   leaveApartment: 'Use the door to leave your apartment, or teleport home.',

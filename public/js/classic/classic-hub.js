@@ -9,7 +9,7 @@
  *   Your looks (Y): the Look builder (no outfit history exists); Teleport (T): the saved teleport
  *   points (Shift+T); Go home (H): straight home (#853: engine.homeTravel('teleport'), the Home window's
  *   own Teleport home with its rules and messages, as ImgMenuView.as onHomeClick sent /home; before you
- *   have a home street, the Home window); Shift+H: the Home window; Back to world (B): closes the hub. GATESIGN: at home the
+ *   have a home street, or with your house and an apartment, the Home window's places picker); Shift+H: the Home window; Back to world (B): closes the hub. GATESIGN: at home the
  *   home cloud reads Back to world and takes you back to the street you came from (ImgMenuHome.as
  *   onHomeClick /leave), its tip that street and hub; on a visit to another player's home the
  *   world cloud takes you back (ImgMenuBackToWorld.as /leave). Both ask engine.homeWayOut().
@@ -68,10 +68,12 @@ export function placeClouds(atHome) {
  * PURE (#853): what the Go home cloud does: 'way-out' at home (Back to world), 'teleport' out in the
  * world with a home street, else (no home street yet, or Shift+H) 'window', the Home window.
  */
-export function classicHomePick({ owned = false, atHome = false, wayOut = false, shift = false } = {}) {
+export function classicHomePick({ owned = false, atHome = false, wayOut = false, shift = false, places = 1 } = {}) {
   if (shift) return 'window';
   if (atHome && wayOut) return 'way-out';
-  return owned && !atHome ? 'teleport' : 'window';
+  // Austin 2026-12-02: with your house and an apartment (`places` 2) Go home is the Home window's
+  // places picker, as Modern's Home tile; at home the cloud still reads Back to world (above).
+  return owned && !atHome && places < 2 ? 'teleport' : 'window';
 }
 
 /** PURE: the cloud a key picks inside the hub, or null. */
@@ -247,10 +249,14 @@ function createHub(doc, win, { engine = null, avatarPortrait = null } = {}) {
   const owned = () => {
     try { return Boolean(engine?.homeContext?.()?.owned); } catch { return false; }
   };
+  // Your places: 2 with your house and an apartment (game.js homePlaceCount).
+  const places = () => {
+    try { return Number(engine?.homePlaceCount?.()) || 0; } catch { return 0; }
+  };
   function pick(id) {
     api.close();
     // #853: the Go home cloud's trip, decided as the hub closes (classicHomePick).
-    const how = id === 'home' ? classicHomePick({ owned: owned(), atHome: atHome(), wayOut: Boolean(wayOut()) }) : '';
+    const how = id === 'home' ? classicHomePick({ owned: owned(), atHome: atHome(), wayOut: Boolean(wayOut()), places: places() }) : '';
     // After the hub has gone, so the panel's own focus and keys take over.
     win.setTimeout(() => {
       if (id === 'skills') click('skills-btn');

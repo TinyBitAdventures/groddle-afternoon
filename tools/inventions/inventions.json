@@ -6765,6 +6765,35 @@
    ]
   },
   {
+   "id": "home-places-picker",
+   "title": "With a house and an apartment, X then H opens the Home window's places picker from anywhere, quick by keys (the first place focused, Enter, 1 or 2, the arrows)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/imagination-hub.js",
+     "symbol": "hubHomeAction"
+    },
+    {
+     "file": "public/js/classic/classic-hub.js",
+     "symbol": "classicHomePick"
+    },
+    {
+     "file": "public/js/ui/home-places-keys.js",
+     "symbol": "homePlaceKey, runHomePlaceKey, firstPlaceCard"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "homePlaceCount, renderHomePanel, openHomePanel"
+    }
+   ],
+   "why": "Glitch's Go home cloud sent /home straight away (ImgMenuView.as onHomeClick), and a player had one home. Ours: with your house and an apartment the Home tile (Modern) and the Go home cloud out in the world (Classic) open the Home window instead, its place cards each going there by the same trip as before (Teleport home; the apartment shortcut), the cards numbered 1 and 2, the first place you can go to focused. With one place, out in the world, it still goes home at once (#853).",
+   "ruling": "Austin 2026-12-02: when the player owns both a house and an apartment, X then H always opens the places picker, from anywhere; with only one, keep the immediate teleport",
+   "rows": [
+    "G144"
+   ]
+  },
+  {
    "id": "whos-here-online-link",
    "title": "Who's here's online count line, a link to the website's chat (\"8 other players online. See who\")",
    "kind": "UI",

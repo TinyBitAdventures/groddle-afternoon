@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createPlayerSave, serializePlayerSave, stringifyCreatedSave } from '../public/js/player-save.js?v=990ec728';
+import { createPlayerSave, serializePlayerSave, stringifyCreatedSave } from '../public/js/player-save.js?v=4475e72b';
 import { SAVE_MIN_GAP_MS, SAVE_SAFETY_MS, SAVE_SOON_MS, createSavePace } from '../public/js/save-pace.js?v=219464d3';
 import { createPackRow } from '../public/js/ui/pack-row.js?v=7c84d750';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=d57ca7dd';

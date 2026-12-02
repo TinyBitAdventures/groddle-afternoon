@@ -21,8 +21,8 @@ import {
   homeTrophyCount,
   isTrophyClass,
   itemVerbsFeature,
-} from '../public/js/features/item-verbs-feature.js?v=263280c8';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ab092652';
+} from '../public/js/features/item-verbs-feature.js?v=29808c85';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b3405260';
 import {
   applyAchievementProgress,
   createAchievementState,

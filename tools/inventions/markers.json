@@ -1807,6 +1807,13 @@
     "ours: * Panes for pieces of our own that no source pane fits, after the source's:": "ours-house-radio",
     "ours: moved onto the floor in Decoration Mode (ours; the floor is anyone's, as": "home-stack-marks"
   },
+  "public/js/ui/home-places-keys.js": {
+    "invented: places picker by keys (Austin 2026-12-02, ours: inventions": "home-places-picker",
+    "ours: places picker by keys (Austin 2026-12-02, ours: inventions": "home-places-picker"
+  },
+  "public/js/ui/imagination-hub.js": {
+    "ours: * Menu's Home button. Ours (Austin 2026-12-02): with your house and an": "home-places-picker"
+  },
   "public/js/ui/map-icon-tips.js": {
     "ours: for a key, or -1 when the key is not one of ours": "not-an-invention"
   },

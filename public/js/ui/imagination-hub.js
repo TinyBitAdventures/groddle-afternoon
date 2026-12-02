@@ -15,7 +15,8 @@
  * Teleport home: its rules and its messages), as Glitch's Go home cloud did (ImgMenuView.as
  * onHomeClick sent /home, no window between). Before you have a home street, and at home, it opens
  * the Home window; Shift+H opens the Home window from anywhere (actions.homeWindow), as does the
- * Menu's Home button.
+ * Menu's Home button. Ours (Austin 2026-12-02): with your house and an apartment, Home always opens
+ * the Home window, its places picker, a key or a tap from either place (game.js homePlaceCount).
  *
  * Keys while it is open (ImgMenuView.as 498-524 listened for its own letters and the arrows):
  * S, Q, U, L, T, H and B open their tile; Shift+H the Home window; the arrows (and Tab) move between tiles; Enter or Space
@@ -92,9 +93,13 @@ export function hubTileForKey(e, tiles = HUB_TILES) {
   return tiles.find((t) => t.key === k) || null;
 }
 
-/** PURE (#853): what the Home tile does: 'teleport' out in the world with a home street, else 'window'. */
-export function hubHomeAction({ owned = false, atHome = false } = {}) {
-  return owned && !atHome ? 'teleport' : 'window';
+/**
+ * PURE (#853): what the Home tile does: 'teleport' out in the world with a home street, else 'window'.
+ * Austin 2026-12-02: with two places (your house and an apartment, `places` 2) it is always the
+ * window, its places picker, from anywhere; with one, out in the world, home at once as before.
+ */
+export function hubHomeAction({ owned = false, atHome = false, places = 1 } = {}) {
+  return owned && !atHome && places < 2 ? 'teleport' : 'window';
 }
 
 /** PURE (#853): Shift+H inside the hub, the Home window (plain H goes home). */

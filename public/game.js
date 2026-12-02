@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=da3d5c49';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=363d1119';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d4f4dc28';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -585,7 +585,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=990ec728';
+} from './js/player-save.js?v=4475e72b';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -607,11 +607,12 @@ import {
   imagineHome,
   isHomePlaceTsid,
   setHomeHouse,
-} from './js/homes.js?v=5d7f1691';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=8a110721';
+} from './js/homes.js?v=336fd9fb';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=6f95e0ec';
 import { houseLabel } from './js/home-house.js?v=8d831cfc';
 import { houseThumb } from './js/ui/house-picker.js?v=c4bd4980';
 import { towerThumb } from './js/apartment-tower-look.js?v=8b842cee';
+import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -921,7 +922,7 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=018bc13a';
 import './js/classic/classic-zoom.js?v=886b757a';
-import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v=abeca292';
+import { mountImaginationHub, hubHomeAction } from './js/ui/imagination-hub.js?v=4072e49a';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
@@ -1215,7 +1216,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=4a8beb8b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=d153e04c';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=a183ce19';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1223,7 +1224,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=65fcbe43';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=2e05a404';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=876c267d';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a67514c8';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1256,7 +1257,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=a502c28a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=a644ef3d';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=f2fe6fdd';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=73835e56';
@@ -16472,6 +16473,10 @@ const engine = {
    * Slash commands (features/slash-commands-feature.js, main.js doChatCommand /home, /house, /leave):
    * the Home panel's own travel. 'teleport' | 'teleport-inside' | 'inside' | 'outside' | 'return'.
    */
+  /** Austin 2026-12-02: your places (game.js homePlaceCount), for Classic's Go home cloud (js/classic/classic-hub.js). */
+  homePlaceCount() {
+    return homePlaceCount();
+  },
   homeTravel(action, { door = '' } = {}) {
     // `door`: through a Quarter lot's front or an apartment door (features/quarter-feature.js), named on the home card.
     if (action === 'teleport' || action === 'teleport-inside') return teleportHome({ room: action === 'teleport-inside' ? 'interior' : 'street', door });
@@ -27730,6 +27735,17 @@ function homePlaceHere() {
   return homePlaceOf(homeState, { tsid: currentStreetTsid, towerFloor: features.query('towerFloorHere', engine) === true });
 }
 
+/**
+ * Austin 2026-12-02: how many places of your own the Home window lists: 0 before a home street, 1
+ * with it, 2 with an apartment too (features/quarter-feature.js apartmentShortcut). With 2, X then
+ * H (Modern's Home tile, Classic's Go home cloud) opens the window's places picker from anywhere
+ * (imagination-hub.js hubHomeAction, classic-hub.js classicHomePick).
+ */
+function homePlaceCount() {
+  if (homeState.owned !== true) return 0;
+  return features.query('apartmentShortcut', engine) ? 2 : 1;
+}
+
 /** #865: in your home proper (its street, the house, a Tower floor), not your apartment. */
 function atHomeHere() {
   return atHomeProper(homePlaceHere());
@@ -27833,23 +27849,29 @@ function renderHomePanel() {
       here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment.tip,
     });
   }
-  const placeRow = (p) => {
+  // Austin 2026-12-02: with two places the window is X then H's places picker: each card says Teleport,
+  // carries its number key (1, 2: js/ui/home-places-keys.js), and the first one you can go to has focus.
+  const picker = places.length > 1;
+  if (picker && !atHome) places[0].go = 'Teleport';
+  const placeRow = (p, i) => {
     const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"></span>
         <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.sub)}</small></span>
-        <span class="home-place-go">${p.here ? HOME_PLACE_TEXT.here : escapeHtml(p.go)}</span>`;
+        <span class="home-place-go">${p.here ? HOME_PLACE_TEXT.here : escapeHtml(p.go)}</span>${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
     return p.here
       ? `<div class="home-place is-here" role="listitem" aria-current="location" data-home-place="${p.id}">${inner}</div>`
-      : `<button type="button" class="home-place" role="listitem" data-home-place="${p.id}" data-home-action="${p.action}" title="${escapeHtml(p.tip)}">${inner}</button>`;
+      : `<button type="button" class="home-place" role="listitem" data-home-place="${p.id}" data-home-action="${p.action}" title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
   };
+  // Out in the world with both, the window speaks of both places, not of one home.
+  const awayBoth = picker && !place;
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
       <div>
-        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : `Your ${escapeHtml(style.label)} home`}</h3>
-        <p>${escapeHtml(locationCopy)}</p>
+        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : awayBoth ? HOME_PLACE_TEXT.yourPlaces : `Your ${escapeHtml(style.label)} home`}</h3>
+        <p>${escapeHtml(awayBoth ? HOME_PLACE_TEXT.awayBoth : locationCopy)}</p>
       </div>
     </div>
-    <div class="home-places" role="list" aria-label="Your places">${places.map(placeRow).join('')}</div>
+    <div class="home-places" role="list" aria-label="Your places">${places.map((p, i) => placeRow(p, i)).join('')}</div>
     <div class="home-owned-actions">
       ${atHome
         ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
@@ -27914,6 +27936,16 @@ function openHomePanel() {
   renderHomePanel();
   const panel = document.getElementById('home-panel');
   if (panel) panel.hidden = false;
+  // Austin 2026-12-02: the places picker (a house and an apartment) gives the first place you can go to
+  // the focus, so X, H, Enter gets you there. Two frames on: after the panel shell's title focus (Modern).
+  // Not on a phone: no keys there, and the focus ring would read as a choice made.
+  if (homePlaceCount() > 1 && !TOUCH_PHONE) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const body = document.getElementById('home-body');
+      if (!isHomePanelOpen() || body?.querySelector('.home-place:focus')) return;
+      firstPlaceCard(body)?.focus({ preventScroll: true });
+    }));
+  }
 }
 
 function closeMailboxPanel() {
@@ -38235,6 +38267,12 @@ async function main() {
     ) {
       // Report #206: from a side sheet or a store, another window's key opens it in this one's place,
       // as its top-bar button does; a modal panel (mail, home, garden, looks, shrine) keeps its keys.
+      // Austin 2026-12-02: the Home window's places picker: 1 and 2 go, the arrows step between the cards.
+      if (isHomePanelOpen() && !isMailboxOpen() && runHomePlaceKey(document.getElementById('home-body'), e)) {
+        e.preventDefault();
+        keys.delete(e.key);
+        return;
+      }
       const swapTo = isMailboxOpen() || isHomePanelOpen() || isGardenOpen() || isAvatarOpen() || isShrineOpen() ? null : panelSwapOpener(e);
       if (swapTo) {
         e.preventDefault();
@@ -39748,7 +39786,9 @@ async function main() {
       teleport: () => features.query('teleportPointsKey', engine),
       // #853: out in the world Home goes home at once, by the Home window's own Teleport home (its rules and
       // messages), as Glitch's Go home cloud sent /home; with no home street, or at home, the Home window.
-      home: () => (hubHomeAction({ owned: homeState.owned === true, atHome: homeIsInstanced() }) === 'teleport' ? teleportHome() : document.getElementById('home-btn')?.click()),
+      // Austin 2026-12-02: with your house and an apartment (homePlaceCount 2) Home is always the Home
+      // window, its places picker, the first place you can go to focused (one more key: Enter, 1 or 2).
+      home: () => (hubHomeAction({ owned: homeState.owned === true, atHome: homeIsInstanced(), places: homePlaceCount() }) === 'teleport' ? teleportHome() : document.getElementById('home-btn')?.click()),
       // #853: Shift+H, the Home window (Teleport home, your apartment, the mailbox).
       homeWindow: () => document.getElementById('home-btn')?.click(),
       // GATESIGN: Back to world (ImgMenuHome.as at home, ImgMenuBackToWorld.as on a visit).
@@ -39757,7 +39797,7 @@ async function main() {
     // Back to world is dimmed out in the world, as the original's cloud was (enabled only in a home).
     tileState: (id) => {
       // #853: the tip says what H does here.
-      if (id === 'home') return hubHomeAction({ owned: homeState.owned === true, atHome: homeIsInstanced() }) === 'teleport' ? { tip: 'Teleport home (Shift+H: the Home window)' } : null;
+      if (id === 'home') return hubHomeAction({ owned: homeState.owned === true, atHome: homeIsInstanced(), places: homePlaceCount() }) === 'teleport' ? { tip: 'Teleport home (Shift+H: the Home window)' } : null;
       if (id !== 'back') return null;
       const way = homeWayOut();
       // Out in the world the cloud shows where you are, dimmed (ImgMenuBackToWorld.as: "where we are now").

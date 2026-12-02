@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hubHomeAction, hubHomeWindowKey } from '../public/js/ui/imagination-hub.js?v=abeca292';
+import { hubHomeAction, hubHomeWindowKey } from '../public/js/ui/imagination-hub.js?v=4072e49a';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=9661d3df';
-import { classicHomePick } from '../public/js/classic/classic-hub.js?v=690a19f7';
+import { classicHomePick } from '../public/js/classic/classic-hub.js?v=bbc65226';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
@@ -38,7 +38,8 @@ describe('#853 X then H goes home (Modern hub)', () => {
     const at = game.indexOf('imaginationHub = mountImaginationHub(document, {');
     assert.ok(at > 0);
     const block = game.slice(at, game.indexOf('onOpenChange:', at));
-    assert.match(block, /home: \(\) => \(hubHomeAction\(\{ owned: homeState\.owned === true, atHome: homeIsInstanced\(\) \}\) === 'teleport' \? teleportHome\(\) : document\.getElementById\('home-btn'\)\?\.click\(\)\),/);
+    // Austin 2026-12-02: with a house and an apartment (homePlaceCount 2) the window instead (home-places-picker-1202).
+    assert.match(block, /home: \(\) => \(hubHomeAction\(\{ owned: homeState\.owned === true, atHome: homeIsInstanced\(\), places: homePlaceCount\(\) \}\) === 'teleport' \? teleportHome\(\) : document\.getElementById\('home-btn'\)\?\.click\(\)\),/);
     assert.match(block, /homeWindow: \(\) => document\.getElementById\('home-btn'\)\?\.click\(\),/);
     // The Home window's Teleport home button runs the same function, so the rules and messages match.
     assert.match(game, /if \(action === 'teleport'\) await teleportHome\(\);/);

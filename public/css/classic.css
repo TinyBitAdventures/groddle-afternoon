@@ -4796,3 +4796,6 @@
 :root[data-ui="classic"] .sw-st[data-tone="good"] { color: var(--c-classic-online); }
 :root[data-ui="classic"] .sw-st[data-tone="bad"] { color: var(--c-classic-close); }
 :root[data-ui="classic"] .sw-kcap { border-color: var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-text); }
+
+/* Austin 2026-12-02: the Home window's places picker number keys (1, 2), as the classic key caps. */
+:root[data-ui="classic"] #home-panel .home-place-key { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); line-height: var(--lh-none); }
