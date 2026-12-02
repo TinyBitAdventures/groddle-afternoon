@@ -2,7 +2,8 @@
  * A Storage Display Box can't sell what may not trade (Austin 2026-12-01: "Stop new sales; leave the item
  * in the box"). The site's cabinet path asked Economy::tradeable (LedgerBoxes::cabinetMove), the box's
  * buy did not, so a box put on sale while its class still traded (the Greeter Twig, untradeable since
- * 2026-12-01) kept selling it. The buy now refuses with the box's own line and leaves the item where it is.
+ * 2026-12-01) kept selling it. The buy now refuses with the box's own line and leaves the item where it is,
+ * and the box is no longer listed for sale (G1353: LedgerBoxes::shown, BoxSellers::find).
  * Runs on a throwaway MariaDB database (tests/fixtures/home-storage/untradeable-box.php).
  * Run: node --test tests/r64-untradeable-box.test.js
  */
@@ -54,6 +55,11 @@ describe('a Storage Display Box never sells an untradeable item (LedgerBoxes::bu
     assert.deepEqual(r.buyTwig, { status: 'refused', why: 'untradeable', text: 'Oops, that store is no longer selling.' });
     assert.deepEqual([r.after.buyerTwig, r.after.ownerTwig, r.after.buyerCurrants, r.after.stock, r.after.ops], [0, 1, 100, 1, 0]);
     assert.deepEqual([r.after.box.class_tsid, Number(r.after.box.selling)], ['greeter_twig', 1], 'the box itself is left as the owner set it');
+  });
+
+  it('G1353: a visitor\'s house view and Find Sellers leave the Twig out; the apple box is still listed', () => {
+    assert.deepEqual(r.shown, [{ uid: 6, class: 'apple', price: 3, stock: 2 }]);
+    assert.deepEqual(r.sellersTwig, { class: 'greeter_twig', page: 1, per: 10, total: 0, more: false, sellers: [] });
   });
 
   it('a tradeable box still sells', () => {

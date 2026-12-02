@@ -2,7 +2,8 @@
 /**
  * A Storage Display Box still holding stock of a class that may not trade (soulbound or no_trade, here
  * the Greeter Twig, tradeable until 2026-12-01) against a throwaway MariaDB database
- * (groddle-afternoon-site src/LedgerBoxes.php buy): nobody can buy it, and it stays in the box.
+ * (groddle-afternoon-site src/LedgerBoxes.php buy): nobody can buy it, and it stays in the box; nor is it
+ * listed for sale (LedgerBoxes::shown, BoxSellers::find; G1353).
  * Printed as JSON for tests/r64-untradeable-box.test.js; the database (test_groddle_sdbx_<hex>) is
  * dropped at the end.
  *
@@ -24,6 +25,7 @@ spl_autoload_register(static function (string $class) use ($extension): void {
 });
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+use Groddle\Minn\BoxSellers;
 use Groddle\Minn\Economy;
 use Groddle\Minn\Ledger;
 use Groddle\Minn\LedgerBoxes;
@@ -77,6 +79,13 @@ try {
     LedgerBoxes::setPrice($db, OWNER, 6, 3, $now);
     $out['tradeable'] = [Economy::shared()->tradeable(TWIG), Economy::shared()->tradeable('apple')];
     $out['stockBefore'] = LedgerBoxes::stockOf($db, OWNER, Neighbours::state($db, OWNER), 4, TWIG);
+    // G1353: what a visitor's house view lists for sale, and Find Sellers for the Twig.
+    $out['shown'] = LedgerBoxes::shown($db, OWNER, Neighbours::state($db, OWNER));
+    try {
+        $out['sellersTwig'] = BoxSellers::find($db, BUYER, TWIG);
+    } catch (Throwable $e) {
+        $out['sellersTwig'] = 'error: ' . $e->getMessage();
+    }
     $out['buyTwig'] = $run(fn () => LedgerBoxes::buy($db, $ledger, 'sdb-' . bin2hex(random_bytes(8)), BUYER, OWNER, 4, 1, 5, $now));
     $peek = static fn (int $id, string $c): int => (int) (((array) ($ledger->peek($id)['items'] ?? []))[$c] ?? 0);
     $out['after'] = [
