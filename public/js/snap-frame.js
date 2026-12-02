@@ -81,6 +81,8 @@ export const SNAP_FRAME_TEXT = Object.freeze({
   current: 'In the frame',
   subtitleEmpty: 'Empty',
   subtitleFramed: 'Showing one of your Snaps',
+  // The site gave no picture for the frame's Snap (made private or deleted since): the frame is empty.
+  subtitleGone: 'Empty: its Snap is private or deleted',
   close: 'Close',
   // Hidden by moderators (the site's SnapModeration): the owner is told why the frame is empty.
   hidden: 'Hidden by moderators',
@@ -102,6 +104,19 @@ export const SNAP_FRAME_TEXT = Object.freeze({
   reportFailed: "That didn't send. Try again in a moment.",
   visitorSubtitle: (name) => (name ? `${name}'s Snap` : 'A Snap'),
 });
+
+/**
+ * Your own frame's subtitle from what it really shows (the online3 review: a frame whose Snap was made
+ * private still said it showed one). `holder` is its picture holder (homes-feature addFramedSnap):
+ * hidden by moderators, a picture shown, the site's answer with none (private or deleted), or no
+ * answer yet (empty for now).
+ */
+export function ownFrameSubtitle(row, holder = null) {
+  if (holder?.snapHidden === true) return SNAP_FRAME_TEXT.subtitleHidden;
+  if (!framedSnapId(row)) return SNAP_FRAME_TEXT.subtitleEmpty;
+  if (holder?.snapShown?.picture) return SNAP_FRAME_TEXT.subtitleFramed;
+  return holder?.snapPainted ? SNAP_FRAME_TEXT.subtitleGone : SNAP_FRAME_TEXT.subtitleEmpty;
+}
 
 /** The Snap id a placed frame row keeps (a positive whole number), or 0. */
 export function framedSnapId(row) {

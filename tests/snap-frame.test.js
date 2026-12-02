@@ -31,13 +31,13 @@ import { pathToFileURL } from 'node:url';
 import {
   SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT,
   canFrame, cleanSnapId, coverScale, forgetFramedSnaps, frameReportState, framedAnswer, framedSnapId, framedSnapPicture, reportAnswerText, setFramedSnapSource, snapFrameChoices,
-} from '../public/js/snap-frame.js?v=5f9dfb0d';
+} from '../public/js/snap-frame.js?v=3afa9ae2';
 import { isSnapUrl, snapStanding, viewerActions } from '../public/js/snaps.js?v=1b4695d7';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=ecb4b58a';
-import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=3bc0dd4a';
-import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=d6e2a330';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=fed8f4d0';
-import { FEATURES } from '../public/js/features/index.js?v=a6c118cc';
+import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=4a6a1c3a';
+import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=63d0c32b';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=96c4634d';
+import { FEATURES } from '../public/js/features/index.js?v=eee130b3';
 import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W, SNAP_FRAME_SOURCE, artColour, renderSnapFrame } from '../tools/snap-frame/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { inflateSwf } from '../tools/avatar-compositor/swf.mjs';

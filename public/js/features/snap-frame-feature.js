@@ -35,9 +35,9 @@
 import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { isSnapUrl } from '../snaps.js?v=1b4695d7';
-import { furnitureDef } from '../home-decor.js?v=3bc0dd4a';
+import { furnitureDef } from '../home-decor.js?v=4a6a1c3a';
 import { openReportView } from '../note-view.js?v=98d611ae';
-import { homesFeature } from './homes-feature.js?v=d6e2a330';
+import { homesFeature } from './homes-feature.js?v=63d0c32b';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,
@@ -47,12 +47,13 @@ import {
   framedAnswer,
   framedRecheckDue,
   framedSnapId,
+  ownFrameSubtitle,
   refreshFramedHolder,
   reportAnswerText,
   setFramedSnapSource,
   snapFrameChoices,
   snapFramedIn,
-} from '../snap-frame.js?v=5f9dfb0d';
+} from '../snap-frame.js?v=3afa9ae2';
 
 export const SNAP_FRAME_ID = 'snap-frame';
 export const CLASS_SNAP_FRAME_TARGET = 'snap_frame';
@@ -177,9 +178,9 @@ function clearDrawn(engine) {
   drawn = new Map();
 }
 
+/** Your frame's subtitle as it really is (ownFrameSubtitle): a Snap made private leaves it empty. */
 function subtitle(row, box = null) {
-  if (hiddenIn(box)) return T.subtitleHidden;
-  return framedSnapId(row) ? T.subtitleFramed : T.subtitleEmpty;
+  return ownFrameSubtitle(row, box?.snapPicture);
 }
 
 function visitSubtitle(f) {
