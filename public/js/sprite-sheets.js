@@ -1,4 +1,5 @@
-import { upgradeSource } from './sprite-hires.js?v=c3becdda';
+import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=65c67f3e';
+import { touchSources } from './upload-pump.js?v=d79e2717';
 import { frameTexture, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=876c267d';
 
 /**
@@ -45,6 +46,9 @@ export function createSheetLoader(PIXI) {
   const bases = new Map();
   const loads = new Map();
   const textures = new Map();
+  /** path -> the frame Textures cut from it (they move with its sharp copy's bands). */
+  const cut = new Map();
+  const framesOfPath = (path) => () => [...(cut.get(path) || [])];
   return {
     load(def) {
       if (bases.has(def.path)) return Promise.resolve(bases.get(def.path));
@@ -72,21 +76,52 @@ export function createSheetLoader(PIXI) {
     ready(def) {
       return bases.has(def.path);
     },
+    /** The loaded TextureSource of a sheet, or null. */
+    source(def) {
+      return bases.get(def.path) || null;
+    },
     frames(def) {
       const base = bases.get(def.path);
       if (!base) return [];
-      // Features load every sheet on each street; only drawn ones swap to 3x.
-      upgradeSource(base, def.path, whenLoaded);
+      // R59b: the sharp copy comes on first draw (js/sprite-hires.js installHiresFirstDraw), sized
+      // by how big the frames are drawn, not here when a clip is chosen; the grid lets it come in
+      // bands of whole rows, a few MB a frame.
+      noteSheetGrid(base, def, framesOfPath(def.path));
       const out = [];
       for (let i = 0; i < def.frames; i += 1) {
         const r = cellRect(def, i);
         const key = textureKey(def.path, r);
         if (!textures.has(key)) {
-          textures.set(key, frameTexture(base, new PIXI.Rectangle(r.x, r.y, r.w, r.h)));
+          const texture = frameTexture(base, new PIXI.Rectangle(r.x, r.y, r.w, r.h));
+          textures.set(key, texture);
+          if (!cut.has(def.path)) cut.set(def.path, new Set());
+          cut.get(def.path).add(texture);
+          // Cut after the copy's bands arrived: drawn from its band at once.
+          if (base.hiresParts) pointAtPart(base, texture);
         }
         out.push(textures.get(key));
       }
       return out;
+    },
+    /**
+     * R59b: load `defs` and put each one's copy for the size it will be drawn at
+     * (`drawScale(def)`: stage px per 1x art px) on the GPU ahead of its first draw, spread over
+     * frames (js/upload-pump.js). Resolves once all are there. Not in lite mode (setLazySheets).
+     */
+    preload(defs, { drawScale = () => 0 } = {}) {
+      // G663 lite mode (phones): only what is drawn is held; their 1x sheets are small to upload.
+      if (lazySheets) return Promise.resolve([]);
+      return Promise.all(defs.map((def) => this.load(def).then((base) => {
+        if (!base) return false;
+        this.frames(def);
+        return preloadSource(base, def.path, whenLoaded, { drawScale: Number(drawScale(def)) || 0 });
+      })));
+    },
+    /** Keep `defs`' GPU copies (and their bands) from Pixi's texture GC while they may be drawn any moment. */
+    keepAlive(defs) {
+      const list = [];
+      for (const def of defs) list.push(...drawnSources(bases.get(def.path)));
+      touchSources(list);
     },
   };
 }

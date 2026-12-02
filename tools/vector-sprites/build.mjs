@@ -692,7 +692,25 @@ export function moduleText(results) {
  * reads resolution 3 from the \`@3x\` name, so frame rectangles stay in 1x units.
  */
 
-import { fetchRetry } from './${moduleUrl('js/load-retry.js', ROOT).slice(3)}';
+import { configureHires } from './${moduleUrl('js/sprite-hires-runtime.js', ROOT).slice(3)}';
+
+// The runtime (density by drawn size, uploads spread over frames, preloads) is hand-written there.
+export {
+  cutPlan,
+  densityFor,
+  drawnSources,
+  hiresSpriteUrl,
+  installHiresFirstDraw,
+  installHiresSprites,
+  noteDrawScale,
+  noteSheetGrid,
+  pointAtPart,
+  preloadSource,
+  sourceSheet,
+  upgradeSource,
+  watchDrawnScale,
+} from './${moduleUrl('js/sprite-hires-runtime.js', ROOT).slice(3)}';
+
 export const HIRES_SPRITES = new Map([
 ${entries}
 ]);
@@ -719,196 +737,7 @@ export const FIRST_DRAW_SPRITES = new Set([
 ${firstDraw}
 ]);
 
-let enabled = true;
-/** js/textures.js, for the frames of split sheets (installHiresSprites). */
-let frameSource = null;
-
-/** The 3x URL for a sheet URL (query string kept), or null (split sheets too). */
-export function hiresSpriteUrl(url) {
-  if (!enabled) return null;
-  const s = String(url || '');
-  const q = s.indexOf('?');
-  const hi = HIRES_SPRITES.get(sheetPath(s));
-  return hi ? hi + (q < 0 ? '' : s.slice(q)) : null;
-}
-
-/** A sheet URL as its HIRES_SPRITES key (from \`assets/\`, no query). */
-function sheetPath(url) {
-  const s = String(url || '');
-  const q = s.indexOf('?');
-  const path = q < 0 ? s : s.slice(0, q);
-  const at = path.indexOf('assets/');
-  return at < 0 ? path.replace(/^\\.?\\//, '') : path.slice(at);
-}
-
-/**
- * Route listed sheets to their 3x file when js/textures.js loads them
- * (game.js SHEETS, features, quest rooms). Only when sprites are drawn at
- * 1.5+ device pixels per art pixel (DPR x the 960px view's zoom): below that
- * the 1x sheets already fill the screen, and a 3x texture would only cost
- * memory and alias when minified. First-draw sheets stay 1x here. Split
- * sheets have their frame Textures tracked so they can move to the parts.
- * @param {{ addUrlRoute: Function, trackFrameTextures?: Function, framesOf?: Function }} textures the js/textures.js module
- */
-export function installHiresSprites(textures, { dpr = globalThis.devicePixelRatio || 1, viewWidth = globalThis.innerWidth || 960 } = {}) {
-  enabled = dpr * Math.max(1, viewWidth / 960) >= 1.5;
-  if (!enabled || typeof textures?.addUrlRoute !== 'function') return;
-  textures.addUrlRoute('hires-sprites', (url) => (FIRST_DRAW_SPRITES.has(sheetPath(url)) ? null : hiresSpriteUrl(url)));
-  if (typeof textures.trackFrameTextures === 'function' && typeof textures.framesOf === 'function') {
-    frameSource = textures;
-    textures.trackFrameTextures({
-      match: (url) => SPLIT_SPRITES.has(sheetPath(url)),
-      added: (source, texture) => {
-        if (source.hiresParts) pointAtPart(source, texture);
-      },
-    });
-  }
-}
-
-/**
- * Swap a 1x TextureSource to its 3x file in place, once, after the 1x image
- * has loaded. Every Texture already cut from it keeps its 1x frame rect and
- * turns sharp. Feature sheet loaders call this when a sheet is first drawn,
- * so sheets that are only preloaded never pay for 3x pixels. Resolves true
- * once swapped. A split sheet loads its parts instead and its frames move
- * to them.
- * @param {any} source a Pixi 8 TextureSource
- * @param {string} url its 1x sheet URL
- * @param {(source: any) => Promise<any>} [whenLoaded] js/textures.js whenLoaded
- */
-export function upgradeSource(source, url, whenLoaded = (s) => Promise.resolve(s)) {
-  const split = enabled ? SPLIT_SPRITES.get(sheetPath(url)) : null;
-  if (split) return upgradeSplit(source, split, whenLoaded);
-  const hi = hiresSpriteUrl(url);
-  if (!hi || !source || source.destroyed) return Promise.resolve(false);
-  if (source.hiresUpgrade) return source.hiresUpgrade;
-  source.hiresUpgrade = Promise.resolve(whenLoaded(source))
-    .then(() => fetchRetry(hi))
-    .then((res) => {
-      if (!res.ok) throw new Error(\`\${hi}: \${res.status}\`);
-      return res.blob();
-    })
-    .then((blob) => createImageBitmap(blob))
-    .then((bitmap) => {
-      if (source.destroyed) {
-        bitmap.close?.();
-        return false;
-      }
-      const old = source.resource;
-      source.resource = bitmap;
-      source.hiresSrc = hi;
-      // Same logical size, three times the pixels: frames stay in 1x units.
-      if (!source.resize(source.width, source.height, 3)) source.update();
-      if (old && old !== bitmap) old.close?.();
-      return true;
-    })
-    .catch(() => false);
-  return source.hiresUpgrade;
-}
-
-/** Load a split sheet's parts as resolution-3 sources and move its frames there. */
-function upgradeSplit(source, split, whenLoaded) {
-  if (!source || source.destroyed || !frameSource) return Promise.resolve(false);
-  if (source.hiresUpgrade) return source.hiresUpgrade;
-  const bitmap = (url) => fetchRetry(url).then((res) => {
-    if (!res.ok) throw new Error(\`\${url}: \${res.status}\`);
-    return res.blob();
-  }).then((blob) => createImageBitmap(blob));
-  source.hiresUpgrade = Promise.resolve(whenLoaded(source))
-    .then(() => Promise.all(split.parts.map(([url]) => bitmap(url))))
-    .then((bitmaps) => {
-      if (source.destroyed) {
-        for (const b of bitmaps) b.close?.();
-        return false;
-      }
-      const Source = source.constructor;
-      source.hiresSplit = split;
-      source.hiresParts = split.parts.map(([url, from, count, cols], i) => {
-        const part = new Source({
-          resource: bitmaps[i],
-          resolution: 3,
-          label: url,
-          alphaMode: source.alphaMode,
-          scaleMode: source.scaleMode,
-          autoGarbageCollect: source.autoGarbageCollect,
-        });
-        // A frame moved here is still a frame of the 1x sheet: js/textures.js askedUrl answers
-        // with that sheet's URL, so its foot (js/sprite-feet.js) and the like stay the sheet's.
-        part.hiresSheet = source;
-        return { from, count, cols, source: part };
-      });
-      for (const texture of frameSource.framesOf(source)) pointAtPart(source, texture);
-      return true;
-    })
-    .catch(() => false);
-  return source.hiresUpgrade;
-}
-
-/**
- * Point one frame Texture of a split sheet at the part holding its cell
- * (same 1x size, the cell's place in the part). Frames that span cells or
- * fall outside every part stay on the 1x sheet.
- */
-export function pointAtPart(source, texture) {
-  const split = source?.hiresSplit;
-  const frame = texture?.frame;
-  if (!split || !frame || texture.destroyed || texture.source !== source) return false;
-  const col = Math.floor((frame.x + 0.5) / split.fw);
-  const row = Math.floor((frame.y + 0.5) / split.fh);
-  const dx = frame.x - col * split.fw;
-  const dy = frame.y - row * split.fh;
-  if (col >= split.cols || dx + frame.width > split.fw + 0.5 || dy + frame.height > split.fh + 0.5) return false;
-  const cell = row * split.cols + col;
-  const part = source.hiresParts.find((p) => cell >= p.from && cell < p.from + p.count);
-  if (!part || part.source.destroyed) return false;
-  const j = cell - part.from;
-  frame.x = (j % part.cols) * split.fw + dx;
-  frame.y = Math.floor(j / part.cols) * split.fh + dy;
-  texture.source = part.source;
-  texture.update();
-  return true;
-}
-
-/** The listed 1x sheet a TextureSource was loaded from, or null. */
-export function sourceSheet(source) {
-  const ids = [source?.label, source?.groddleUrl];
-  for (const id of ids) {
-    if (typeof id !== 'string' || !id) continue;
-    const path = sheetPath(id);
-    if (HIRES_SPRITES.has(path) || SPLIT_SPRITES.has(path)) return path;
-  }
-  return null;
-}
-
-/**
- * Swap any listed sheet to 3x the first time the renderer uploads its 1x
- * texture (the WebGL or WebGPU texture system's _initSource runs once per
- * TextureSource, and again after Pixi's texture GC unloads it), whatever
- * loaded it: game.js SHEETS, quest-room kits, feature modules. Sheets that
- * are loaded but never drawn keep their 1x pixels. A split sheet drawn
- * again at 1x (a frame cut after its parts arrived) re-points its frames.
- * @param {any} renderer a Pixi 8 renderer
- * @param {(source: any) => Promise<any>} [whenLoaded] js/textures.js whenLoaded
- */
-export function installHiresFirstDraw(renderer, whenLoaded) {
-  const system = renderer?.texture;
-  if (!enabled || typeof system?._initSource !== 'function' || system.hiresFirstDraw) return;
-  const init = system._initSource.bind(system);
-  system._initSource = (source) => {
-    const gpu = init(source);
-    // #577/#578: a destroyed source is drawn as nothing (js/pixi-fixes.js guardDestroyedSources)
-    // and never swapped to 3x.
-    if (!source || source.destroyed) return gpu;
-    if (source.hiresParts && frameSource) {
-      for (const texture of frameSource.framesOf(source)) pointAtPart(source, texture);
-    } else {
-      const path = source?.hiresUpgrade ? null : sourceSheet(source);
-      if (path) upgradeSource(source, path, whenLoaded);
-    }
-    return gpu;
-  };
-  system.hiresFirstDraw = true;
-}
+configureHires({ hires: HIRES_SPRITES, split: SPLIT_SPRITES, firstDraw: FIRST_DRAW_SPRITES });
 `;
 }
 
