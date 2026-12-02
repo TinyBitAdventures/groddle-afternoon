@@ -25,12 +25,15 @@ Chosen spot, per street (world coordinates, the street JSON's):
   - behind the scenery: how much of that box the street's decos cover (they draw over the
     ghost), best near COVER_AIM and never over COVER_MAX, so the shape still shows. That is the
     middleground and street-sized layers at 1:1, and every layer in front of the middleground
-    that slides against it (a foreground wider than the street) where it is drawn while the player
-    walks up to the spot (the camera at APPROACH offsets from it, at each of VIEWS: street-render.js
-    parallaxLayerOffset); that front art alone never covers more than FRONT_MAX of it on average (report #864: Vekke Vets' 4400 px foreground
-    put a pillar over 99% of the ghost, and the old test never looked at it). The trees, Street
-    Spirit, shrine and rocks the street plans (tools/phantom-spots/planned.mjs, game.js
-    enterStreet's planner) stand in front of it too: those never cover more than THINGS_MAX;
+    that slides against it (a foreground wider than the street) where it is drawn at every camera
+    from which any of the ghost is on screen (each CAM_STEP px, at each of VIEWS, the views stageFor
+    gives 1352 x 802 to 1920 x 1080 windows at every zoom: street-render.js parallaxLayerOffset); that
+    front art alone never covers more than FRONT_MAX of it at the worst of them (report #864: Vekke
+    Vets' 4400 px foreground put a pillar over 99% of the ghost; the review of its fix: a mean over
+    nine cameras still let its dark spike cover half of it at several). The rocks the street plans
+    (tools/phantom-spots/planned.mjs, game.js enterStreet's planner) stand in front of it too: those
+    never cover more than THINGS_MAX; its planned shrine, Street Spirit and trees are kept THING_GAP
+    px from the ghost's feet, so its glow is not taken for theirs;
   - away from the entry: the distance to the nearest signpost or door (ENTRY_FAR or more when
     the street has room). Glitch's own 40 spots measured this way: cover 0 to 0.3, 200 to
     2300 px from the nearest entry (half of them over 750), in the darkest part of the view.
@@ -59,15 +62,23 @@ STEP = 30
 END_INSET = 120
 COVER_AIM = 0.2
 COVER_MAX = 0.7
-FRONT_MAX = 0.2     # the most of the ghost sliding front art may cover on the way up to it, at any view (#864)
-THINGS_MAX = 0.2    # the most of it the street's planned trees, Street Spirit, shrine and rocks may cover (#864)
+FRONT_MAX = 0.08    # the most of the ghost sliding front art may cover, at any camera that shows it (#864 review)
+THINGS_MAX = 0.2    # the most of it the street's planned rocks may cover (#864)
+# #864 review: the ghost's feet stay this far from a planned shrine's, Street Spirit's or tree's box, so
+# its glow is never read as theirs (Vekke Vets' spot stood against the shrine).
+THING_GAP = 160
+THING_GAP_KINDS = ('shrine', 'vendor', 'trees')
 ENTRY_FAR = 450
-# Views the front layers are measured at: world px a window shows (Wide zoom on a large screen to
-# Original's 1000 x 600 max_vp), the camera holding the feet at 0.75 of the view's height.
-VIEWS = ((1000, 600), (1400, 820), (1800, 1040))
+# Views the front layers are measured at (#864 review): the world px (location view, under the pack)
+# js/location-view.js stageFor gives the players' usual windows, 1352 x 802, 1536 x 897 and
+# 1920 x 1080, at Wide, halfway and Original zoom; the camera holds the feet at 0.75 of its height.
+VIEWS = ((1352, 670), (1163, 557), (1000, 461), (1459, 720), (1208, 573), (1000, 451),
+         (1515, 720), (1231, 560), (1000, 430))
 CAM_ANCHOR = 0.75
-# Where the camera's centre is, from the ghost, while a player walks up to it from either side.
-APPROACH = tuple(range(-400, 401, 100))
+# Every camera from which some of the ghost is on screen, each CAM_STEP px: its centre within half a
+# view and the ghost's half-width (GHOST_HALF_W) of it, inside the street's camera clamp.
+CAM_STEP = 10
+GHOST_HALF_W = 30
 # The ghost as an echo draws it (game.js spawnPhantomQuestEncounter: phantomAppear's last frame at
 # 0.62, standing on its foot, js/sprite-feet-data.js): the front art and planned things are measured
 # over its own shape, not the box, since a pillar narrower than the box can hide all of it.
@@ -184,9 +195,23 @@ def cover_map(street):
     return np.asarray(canvas, dtype=np.float32) / 255.0
 
 
+def ghost_reach(arr, weights):
+    """The cover of the ghost (weights) with its window's top-left on each pixel of arr (scale S):
+    out[v, u] = sum(weights * arr[v:v+gh, u:u+gw]), by FFT."""
+    gh, gw = weights.shape
+    H, W = arr.shape
+    fh, fw = H + gh, W + gw
+    a = np.fft.rfft2(arr, (fh, fw))
+    k = np.fft.rfft2(weights[::-1, ::-1], (fh, fw))
+    full = np.fft.irfft2(a * k, (fh, fw))
+    out = full[gh - 1:gh - 1 + H, gw - 1:gw - 1 + W]
+    return np.clip(out, 0.0, 1.0).astype(np.float32)
+
+
 def front_maps(street):
     """#864: the layers drawn in front of the middleground (layerDrawsInFront) that are not the
-    street's size, so they slide against it: (w, h, alpha at scale S in the layer's own coordinates)."""
+    street's size, so they slide against it: (w, h, alpha at scale S in the layer's own coordinates,
+    the ghost's cover with its window's top-left on each of its pixels)."""
     b = street['bounds']
     W, H = b['r'] - b['l'], b['b'] - b['t']
     mz = middle_z(street)
@@ -197,7 +222,8 @@ def front_maps(street):
         lw, lh = layer.get('w') or W, layer.get('h') or H
         canvas = Image.new('L', (max(1, int(lw * S)), max(1, int(lh * S))), 0)
         paint(canvas, layer.get('decos', []), 0, 0)
-        out.append((lw, lh, np.asarray(canvas, dtype=np.float32) / 255.0))
+        arr = np.asarray(canvas, dtype=np.float32) / 255.0
+        out.append((lw, lh, arr, ghost_reach(arr, ghost_shape()[0])))
     return out
 
 
@@ -251,26 +277,57 @@ def sample(arr, x0, y0, shape):
 
 
 def front_cover(fronts, gx, gy, W, H):
-    """How much of the ghost (feet at street-local gx, gy) the sliding front layers cover while a
-    player looks for it: the mean over the camera centred at APPROACH offsets either side of it, at
-    the worst of VIEWS. A layer wider than the street slides past the ground as the camera moves
-    (Vekke Vets' pillar crosses the ghost 1.15 px for each px walked), so one camera is not enough.
-    Returns that and the worst view's mean cover over the ghost's shape (scale S)."""
+    """How much of the ghost (feet at street-local gx, gy) the sliding front layers cover, at the
+    worst camera from which any of it is on screen (#864 review: Vekke Vets' dark spike slid over the
+    ghost at several camera positions; a mean over a few let it through), at each of VIEWS. The
+    camera's centre runs every CAM_STEP px over the stretch that shows the ghost, clamped to the
+    street as CameraMan does, the feet held at CAM_ANCHOR. Layers add (a cap of 1).
+    Returns that worst cover and the ghost's window of front art there (for the under-decos cover)."""
     weights, ox, oy = ghost_shape()
-    worst, worst_win = 0.0, None
+    gh, gw = weights.shape
+    worst, worst_at = -1.0, None
     for vw, vh in VIEWS:
-        wins = []
-        for d in APPROACH:
-            win = np.zeros(weights.shape, dtype=np.float32)
-            for lw, lh, arr in fronts:
-                lx, ly = layer_at(lw, lh, gx + d, gy, W, H, vw, vh)
-                np.maximum(win, sample(arr, gx + ox - lx, gy + oy - ly, weights.shape), out=win)
-            wins.append(win)
-        win = np.mean(wins, axis=0)
-        c = float((win * weights).sum())
-        if worst_win is None or c > worst:
-            worst, worst_win = c, win
-    return worst, worst_win
+        max_x, max_y = W - vw, H - vh
+        if max_x > 0:
+            lo = max(vw / 2, gx - vw / 2 - GHOST_HALF_W)
+            hi = min(W - vw / 2, gx + vw / 2 + GHOST_HALF_W)
+            cams = np.arange(lo, hi + CAM_STEP, CAM_STEP) if hi >= lo else np.array([lo])
+            cams = np.minimum(cams, hi)
+        else:
+            cams = np.array([W / 2])
+        total = np.zeros(cams.shape, dtype=np.float32)
+        for lw, lh, _arr, reach in fronts:
+            if max_x > 0:
+                cx = cams - vw / 2
+                lx = cx + cx / max_x * (vw - lw)
+            else:
+                lx = np.full(cams.shape, (W - lw) / 2)
+            _x, ly = layer_at(lw, lh, gx, gy, W, H, vw, vh)
+            u = np.rint((gx + ox - lx) * S).astype(int)
+            v = int(round((gy + oy - ly) * S))
+            got = np.zeros(cams.shape, dtype=np.float32)
+            if 0 <= v < reach.shape[0]:
+                ok = (u >= 0) & (u < reach.shape[1])
+                got[ok] = reach[v, u[ok]]
+            # A window starting left of or above the layer still overlaps its edge: measure those directly.
+            edge = ~((u >= 0) & (u < reach.shape[1])) | (v < 0) | (v >= reach.shape[0])
+            for i in np.nonzero(edge)[0]:
+                got[i] = float((sample(_arr, (gx + ox - lx[i]), gy + oy - ly, weights.shape) * weights).sum())
+            total += got
+        i = int(np.argmax(total))
+        c = min(1.0, float(total[i]))
+        if c > worst:
+            worst, worst_at = c, (vw, vh, float(cams[i]))
+    win = np.zeros(weights.shape, dtype=np.float32)
+    if worst_at:
+        vw, vh, cam = worst_at
+        for lw, lh, arr, _reach in fronts:
+            max_x = W - vw
+            cx = cam - vw / 2
+            lx = cx + cx / max_x * (vw - lw) if max_x > 0 else (W - lw) / 2
+            _x, ly = layer_at(lw, lh, gx, gy, W, H, vw, vh)
+            np.maximum(win, sample(arr, gx + ox - lx, gy + oy - ly, weights.shape), out=win)
+    return max(0.0, worst), win
 
 
 def strip_light(tsid, street):
@@ -315,12 +372,28 @@ def planned_things(tsids):
     return json.loads(run.stdout)
 
 
+def thing_gap(things, x, y):
+    """#864 review: how far the ghost's feet (world x, y) are from the nearest planned shrine's,
+    Street Spirit's or tree's box (0 inside one); 9999 with none on the street."""
+    best = 9999.0
+    for tx, ty, w, h, kind in things:
+        if kind not in THING_GAP_KINDS:
+            continue
+        dx = max(tx - w / 2 - x, 0.0, x - (tx + w / 2))
+        dy = max(ty - h - y, 0.0, y - ty)
+        best = min(best, (dx * dx + dy * dy) ** 0.5)
+    return best
+
+
 def things_cover(things, x, y):
-    """How much of the ghost (feet at world x, y) the planned things' boxes cover."""
+    """How much of the ghost (feet at world x, y) the planned rocks' boxes cover (the shrine, Street
+    Spirit and trees are kept THING_GAP away, thing_gap)."""
     weights, ox, oy = ghost_shape()
     gh, gw = weights.shape
     mask = np.zeros(weights.shape, dtype=bool)
-    for tx, ty, w, h, _kind in things:
+    for tx, ty, w, h, kind in things:
+        if kind in THING_GAP_KINDS:
+            continue
         x0, x1 = int(round((tx - w / 2 - (x + ox)) * S)), int(round((tx + w / 2 - (x + ox)) * S))
         y0, y1 = int(round((ty - h - (y + oy)) * S)), int(round((ty - (y + oy)) * S))
         x0, x1, y0, y1 = max(0, x0), min(gw, x1), max(0, y0), min(gh, y1)
@@ -354,7 +427,9 @@ def choose(tsid, street, things=()):
         rows[False].append((x, y, c, far, lit))
         rows[True].append((x, y, front, far, lit))
         # #864: how far over its limit the front art or a planned thing is (1 = at the limit).
-        blocked[(x, y)] = max(front / FRONT_MAX, things_cover(things, x, y) / THINGS_MAX)
+        gap = thing_gap(things, x, y)
+        near = 1.0 if gap >= THING_GAP else 1.0 + (THING_GAP - gap) / THING_GAP
+        blocked[(x, y)] = max(front / FRONT_MAX, things_cover(things, x, y) / THINGS_MAX, near)
     over = False
     seen = [r for r in rows[False] if r[2] <= COVER_MAX and blocked[(r[0], r[1])] <= 1]
     if not seen:

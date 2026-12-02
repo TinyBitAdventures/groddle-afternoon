@@ -19,8 +19,8 @@ import {
   fallbackPhantomSpot,
   phantomRegionsLine,
   phantomSpotFor,
-} from '../public/js/ghost-quest.js?v=a76793ee';
-import { PHANTOM_SPOTS } from '../public/js/phantom-spots-data.js?v=2e931fdf';
+} from '../public/js/ghost-quest.js?v=6424290b';
+import { PHANTOM_SPOTS } from '../public/js/phantom-spots-data.js?v=fa4fdb31';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

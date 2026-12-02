@@ -6,7 +6,7 @@
  * - quests/remember_ghosts_1.js
  * - items/faded_heart.js
  */
-import { PHANTOM_SPOTS } from './phantom-spots-data.js?v=2e931fdf';
+import { PHANTOM_SPOTS } from './phantom-spots-data.js?v=fa4fdb31';
 
 export const PHANTOM_QUEST_ID = 'phantom_glitch';
 export const REMEMBER_QUEST_ID = 'remember_ghosts_1';
