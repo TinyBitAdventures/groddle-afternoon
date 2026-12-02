@@ -11312,7 +11312,7 @@
       "play/houses/sample-house.json": "896a3ced",
       "play/whats-new-all.json": "a1f0e808",
       "play/whats-new.json": "1031710e",
-      "restoration/gaps.json": "6e259f1f",
+      "restoration/gaps.json": "f95fd22f",
       "restoration/made.json": "f61caa42",
       "restoration/maps.json": "9725e490",
       "restoration/maps/2012/alakol.webp": "33373357",
