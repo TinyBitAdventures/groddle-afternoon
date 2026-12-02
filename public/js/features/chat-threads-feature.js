@@ -29,7 +29,7 @@ import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.
 import { chatLine, shownName } from '../groups.js?v=b95a243e';
 import { drawerLine, normalLine } from '../player-im.js?v=f2570c54';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2c21ad4';
-import { createMinnAccount } from '../minn-account.js?v=1be79a95';
+import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
 
 export const CHAT_THREADS_FEATURE_ID = 'chat-threads';
 

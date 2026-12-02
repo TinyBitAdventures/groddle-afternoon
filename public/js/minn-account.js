@@ -472,6 +472,11 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Collecting the delivery', `auctions/${encodeURIComponent(String(id))}/collect`, { method: 'POST' });
     },
 
+    /** notes2: report a written note listed at the Auction House (groddle-afternoon-site LedgerAuction::report): { status: reported|already }. */
+    async reportAuctionNote(id, why = '') {
+      return buddyCall('Reporting that note', `auctions/${encodeURIComponent(String(id))}/report`, { method: 'POST', body: { why } });
+    },
+
     /**
      * Mail between players (register G478, groddle-afternoon-site/src/LedgerMail.php).
      * playerMail() { letters, sent, next, receipts, rules, now };

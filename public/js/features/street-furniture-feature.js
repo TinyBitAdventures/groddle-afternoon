@@ -132,8 +132,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=a440212c';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=4e8d39b7';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { butlerApi } from './butler-feature.js?v=57c2fe50';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=4bdc51c2';
+import { butlerApi } from './butler-feature.js?v=b4502dea';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=5ffcb418';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
@@ -495,6 +495,14 @@ export function writtenCarriedNotes(engine) {
 }
 
 /** Add one carried note with its text (QA seeding for other features). */
+/**
+ * notes2: read a note's words that lie somewhere else (a listing at the Auction House), as a note is
+ * read anywhere: its title, words and who wrote it, no Write on; `extra` adds buttons (Report).
+ */
+export function readNoteWords(engine, words, { kicker = 'Note', extra = [] } = {}) {
+  showNote(engine, noteFromWords(words, 'read'), { kicker, extra });
+}
+
 export function giveCarriedNote(engine, note) {
   addCarried(engine, note);
 }

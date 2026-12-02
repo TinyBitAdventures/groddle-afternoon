@@ -52,12 +52,12 @@ import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=4fc30800';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=5a05a265';
-import { createMinnAccount } from '../minn-account.js?v=1be79a95';
+import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=8a8f19d7';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=8a8f19d7';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -65,6 +65,8 @@ import {
   ENDED_GROUPS,
   ago,
   arrivedWhileOutText,
+  auctionNoteReportable,
+  auctionNoteWords,
   commission,
   countName,
   deliveryMail,
@@ -83,8 +85,11 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=26204379';
+} from '../auctions.js?v=a0264427';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
+import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=4e8d39b7';
+import { openReportView } from '../note-view.js?v=98d611ae';
+import { readNoteWords } from './street-furniture-feature.js?v=5ef9e3ae';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=deaeb165';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
@@ -505,7 +510,13 @@ function createSession(engine) {
   function listingRow(a, { actions = true, why = '' } = {}) {
     // A Teleportation Script goes by its street, here as everywhere (teleportation_script.js getLabel 254-260).
     const script = copyTagKind(a.c) === 'script' ? scriptFromTag(a.t) : null;
-    const name = script ? scriptLabel(script) : label(a.c, a.n);
+    // notes2: a written note goes by its title (note.js getLabel 209-218), and reads with its writer.
+    const noteWords = auctionNoteWords(a);
+    const name = script ? scriptLabel(script) : noteWords ? `${label(a.c, a.n)} ${copyNote(a.c, a.r ?? null, a.t)}` : label(a.c, a.n);
+    const noteItems = noteWords ? [
+      { label: T.readNote, sub: T.readNoteSub, attrs: { 'data-auction-read': a.id }, run: () => readNote(a) },
+      ...(auctionNoteReportable(a) ? [{ label: T.reportNote, sub: T.reportNoteSub, attrs: { 'data-auction-report': a.id }, run: () => reportNote(a) }] : []),
+    ] : [];
     // #881: the picture is the item's Get Info button (its "i" in the corner), as glitch.com's
     // list linked each picture to the auction's page with the item's description.
     const ic = el('button', { type: 'button', class: 'auc-icon auc-info', 'data-auction-info': a.c, title: T.infoTip, 'aria-label': T.infoLabel(name) });
@@ -538,11 +549,14 @@ function createSession(engine) {
       if (a.mine) {
         // Cancel auction: in the ... menu, red and last, and it asks first (the listing fee is kept).
         acts.push(sw.moreButton(name, () => [
+          ...noteItems,
           { label: T.findMore, sub: T.findMoreSub(label(a.c, 2)), attrs: { 'data-auction-find': a.id }, run: () => { Object.assign(filters, { c: a.c, q: '', cat: '', seller: null, page: 1 }); show('browse'); } },
           { sep: true },
           { label: T.cancelVerb, sub: T.cancelSub, danger: true, attrs: { 'data-auction-cancel': a.id }, disabled: busy, run: () => confirmCancel(a) },
         ], { attrs: { 'data-auction-more': a.id } }));
       } else {
+        // notes2: Read note and Report note sit in the ... menu beside Buy.
+        if (noteItems.length) acts.push(sw.moreButton(name, () => noteItems, { attrs: { 'data-auction-more': a.id } }));
         // Two clicks: Buy, then the price to confirm it (ours; the web page had its own purchase page).
         const b = swBtn('Buy', { kind: 'primary', cls: 'auc-buy auc-btn', attrs: { 'data-auction-buy': a.id }, disabled: busy });
         let armed = 0;
@@ -640,6 +654,41 @@ function createSession(engine) {
     say(line);
     await sync();
     search();
+  }
+
+  /** notes2: a listed note read as a note is anywhere: its words and who wrote it, with Report on somebody else's. */
+  function readNote(a) {
+    const words = auctionNoteWords(a);
+    if (!words) return;
+    const extra = auctionNoteReportable(a) ? [{ label: GROUND_NOTE_TEXT.report, onClick: () => reportNote(a) }] : [];
+    readNoteWords(engine, words, { kicker: T.noteKicker, extra });
+    engine.setData?.('auctionsNoteRead', a.id);
+  }
+
+  /**
+   * Ours (inventions: auction-note-report): Report a listed note to the administrators, as one on the
+   * ground (a ticket with its words, its writer and the listing, never an IM).
+   */
+  function reportNote(a) {
+    const words = auctionNoteWords(a);
+    openReportView({
+      kicker: `${T.noteKicker} · ${words?.title || words?.initialTitle || 'Note'}`,
+      title: GROUND_NOTE_TEXT.reportTitle,
+      label: GROUND_NOTE_TEXT.reportLabel,
+      hint: GROUND_NOTE_TEXT.reportHint,
+      send: GROUND_NOTE_TEXT.reportSend,
+      onBack: () => readNote(a),
+      onSend: async (why) => {
+        const r = await call(() => account.reportAuctionNote(a.id, String(why || '').slice(0, 500)));
+        const out = r.ok
+          ? { ok: true, text: r.data?.status === 'already' ? GROUND_NOTE_TEXT.reportedAlready : GROUND_NOTE_TEXT.reported }
+          : { ok: false, text: r.text || GROUND_NOTE_TEXT.reportFailed };
+        if (out.ok) engine.toast?.(out.text, 2600);
+        engine.setData?.('auctionsNoteReport', out.ok ? `reported:${a.id}` : 'failed');
+        return out;
+      },
+    });
+    engine.setData?.('auctionsNoteReport', 'open');
   }
 
   /** Cancel auction asks first: the listing fee is not refunded (ruling 6). */

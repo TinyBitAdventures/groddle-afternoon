@@ -276,6 +276,25 @@
    "rows": []
   },
   {
+   "id": "auction-note-report",
+   "title": "Read note and Report note on a written note listed at the Auction House",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/auctions.js",
+     "symbol": "auctionNoteReportable"
+    },
+    {
+     "file": "public/js/features/auctions-feature.js",
+     "symbol": "reportNote"
+    }
+   ],
+   "why": "Glitch had no report on a note, and its auction pages listed a note by name only. Here anyone browsing sees a listed note's words and writer (R63), so a note somebody else wrote can go to the administrators as a ticket with its words, writer and listing, never an IM (site src/LedgerAuction.php report), the same flow as a note on the ground.",
+   "ruling": "Austin 2026-12-02 (notes2): Report on a note listed at the Auction House, the same flow as ground notes",
+   "rows": []
+  },
+  {
    "id": "reports-older-pages",
    "title": "Older reports: the game's Reports list in pages, the next one at the end of the list",
    "kind": "UI",

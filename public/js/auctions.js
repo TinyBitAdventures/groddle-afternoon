@@ -29,6 +29,8 @@
 
 import { formatStack } from './gifts.js?v=701ec9bf';
 import { cleanCopyTag } from './tools.js?v=5a05a265';
+import { noteArrivedWords } from './copy-tags.js?v=88b4668b';
+import { groundNoteReportable } from './ground-notes.js?v=4e8d39b7';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { AUCTION_REFUSED } from './auction-refused-data.js?v=e1fa3ee9';
 
@@ -58,6 +60,12 @@ export const AUCTION_TEXT = Object.freeze({
   findMoreSub: (name) => `All auctions for ${name}`,
   // #881: the picture opens the item's Get Info (GetInfoDialog.as; the button's words, ITEM_INFO_TEXT.infoTip).
   infoTip: 'Get information.',
+  // notes2: a written note listed here reads with its writer; one somebody else wrote can be reported.
+  noteKicker: 'Note · at the Auction House',
+  readNote: 'Read note',
+  readNoteSub: 'What it says and who wrote it',
+  reportNote: 'Report note',
+  reportNoteSub: 'Send it to the administrators',
   infoLabel: (name) => `Get information on ${name}`,
   cancelVerb: 'Cancel auction',
   cancelSub: 'The listing fee is not refunded',
@@ -369,4 +377,23 @@ export function normalizeAuctionsSlice(s) {
   const told = (Array.isArray(s?.told) ? s.told : []).map(String).filter((x) => /^[0-9a-f]{16}$/.test(x));
   const seenOut = n0(s?.seenOut);
   return { told: [...new Set(told)].slice(-TOLD_KEEP), seenOut };
+}
+
+/**
+ * notes2: a listed note's words as a pack copy keeps them (js/copy-tags.js noteArrivedWords: the writer
+ * the site found, named; yours as "player"), or null for anything else or a blank note. Anyone browsing
+ * sees them (R63: the listing carries them), as a note on the ground is read by anyone there.
+ */
+export function auctionNoteWords(a) {
+  if (a?.c !== 'note' || a.n !== 1 || !a.t) return null;
+  return noteArrivedWords(a.t);
+}
+
+/**
+ * Ours (inventions: auction-note-report): Report on a note listed by someone else, active, that somebody
+ * else wrote (not yours, not the remake's, not a blank one), as on the ground (ground-notes.js
+ * groundNoteReportable; the site's POST groddle/v1/auctions/{id}/report).
+ */
+export function auctionNoteReportable(a) {
+  return !a?.mine && a?.status === 'active' && groundNoteReportable(auctionNoteWords(a));
 }

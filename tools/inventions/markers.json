@@ -143,6 +143,8 @@
     "ours: * #830, ours (Austin 2026-11-30, decision page, card": "pieces830-museum-donate"
   },
   "public/js/auctions.js": {
+    "invented: * Ours (inventions: auction-note-report): Report on a note listed": "auction-note-report",
+    "ours: * Ours (inventions: auction-note-report): Report on a": "auction-note-report",
     "ours: // Ours (#362): tradeable, but the site has not counted": "ours-auctions",
     "ours: // Ours (#84): Your auctions splits what ended; the 2012": "ours-auctions",
     "ours: // Ours: the create page picked a stack from your pack;": "ours-auctions",
@@ -447,7 +449,9 @@
     "ours: checks reach from where it keeps them; a walk of our own across the street": "ours-animal-mood"
   },
   "public/js/features/auctions-feature.js": {
+    "invented: * Ours (inventions: auction-note-report): Report a listed note to": "auction-note-report",
     "ours: (GetInfoDialog.as:189) and Sell at auction (ours).": "ours-auctions",
+    "ours: * Ours (inventions: auction-note-report): Report a": "auction-note-report",
     "ours: * ours (reimagined: the pages themselves were never": "ours-auctions",
     "ours: Two clicks: Buy, then the price to confirm it (ours; the web page had its own purchase": "ours-auctions",
     "ours: the item's auctions page), and Sell at auction (ours: the create": "ours-auctions",
