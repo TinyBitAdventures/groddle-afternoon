@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=5fae8902';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=54184905';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=deb5cb07';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -17661,7 +17661,8 @@ function spawnDroppedItemStack(stack, mark = '') {
       ...(stack.contents?.length ? { contents: stack.contents.map((c) => ({ ...c })) } : {}),
       ...(stack.name ? { name: stack.name } : {}),
       ...(stack.sort ? { sort: stack.sort, ...(stack.sortNamed ? { sortNamed: true } : {}) } : {}),
-      ...(stack.shared ? { shared: true } : {}),
+      // R64: who dropped a shared stack (a rare item comes up only for its dropper: drops-mp-feature).
+      ...(stack.shared ? { shared: true, ...(stack.by?.id ? { by: { id: Number(stack.by.id) || 0, name: String(stack.by.name || '') } } : {}) } : {}),
     },
     worldItemId: stack.id,
     ...(mark ? { homeMark: mark, homeNote: homeMarkNote(mark) } : {}),

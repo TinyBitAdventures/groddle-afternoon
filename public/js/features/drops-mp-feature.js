@@ -79,6 +79,7 @@ import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=bcfc34bb';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
 import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=d49d4bc3';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=0986a9b4';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
 const TABLE_URL = 'assets/content/trade-items.json';
@@ -899,6 +900,9 @@ function createSession(engine, client) {
       redraw();
       return { ok: false, reason: 'gone', msg: DROP_TEXT.gone };
     }
+    // R64: a rare item someone else dropped stays theirs, even on the owner's own floor (rare_item canPickup).
+    const rare = rarePickupRule(s.classTsid, s.by?.id, me().id);
+    if (rare) return { ok: false, reason: 'rare', msg: rare };
     if (client.state !== 'online') return { ok: false, reason: 'offline', msg: offlineLine(client) };
     // Already on its way to a shelf, or too many waiting.
     const live = claims.filter((q) => !q.done);
@@ -1038,6 +1042,8 @@ function createSession(engine, client) {
     const out = [];
     for (const s of stacks.values()) {
       if (s.t != null || claims.some((q) => !q.done && q.sid === s.id) || moving?.id === s.id) continue;
+      // R64: a rare item another player dropped is theirs (rare_item canPickup): the bot leaves it.
+      if (rarePickupRule(s.classTsid, s.by?.id, me().id)) continue;
       out.push(stackAt(s, p.ox));
     }
     return out;
@@ -1175,6 +1181,13 @@ function createSession(engine, client) {
 
 let session = null;
 
+/** R64: why this player may not pick up a shared rare stack someone else dropped, or ''. */
+function rareRefusal(target, engine) {
+  if (!multiplayer || !session || engine?.mode !== 'multiplayer' || target?.classId !== 'dropped_item' || !target.state?.shared) return '';
+  if (!DROP_OP.test(String(target.state.id || ''))) return '';
+  return rarePickupRule(target.state.classTsid, target.state.by?.id, session.client.me?.id);
+}
+
 function ensure(engine) {
   if (session) return session;
   if (engine?.mode !== 'multiplayer' || typeof document === 'undefined') return null;
@@ -1228,6 +1241,21 @@ export const dropsMpFeature = {
     const id = String(target?.state?.id || target?.worldItemId || '');
     if (!DROP_OP.test(id) || session.client.state === 'online') return null;
     return offlineLine(session.client);
+  },
+
+  /**
+   * R64, rare_item canPickup (antique_spigot.js 326-334): a rare item on the shared ground comes up only
+   * for its owner, the player who dropped it ("This does not belong to you!"). Pick up is greyed with
+   * that line; the realtime server (drops.go) and the site (LedgerDrop::give) refuse the take as well.
+   */
+  decorateVerbs(target, verbs, engine) {
+    const why = rareRefusal(target, engine);
+    return why ? greyPickup(verbs, why) : null;
+  },
+
+  /** R64: and no other way up (game.js pickupDroppedWorldItem) takes it either. */
+  groundPickupRefused(target, engine) {
+    return rareRefusal(target, engine) || null;
   },
 
   /** R50 (homes-feature Decoration Mode): the owner moved a shared stack; it is set down in their save when the site says it moved. */
