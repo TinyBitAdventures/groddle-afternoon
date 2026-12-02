@@ -1080,7 +1080,8 @@
     "reason": "trade escrow: players/inc_trading.js:23 and the gift boxes (bag_gift_box.js:270, bag_gift_box_wrapped.js:436) hold items while two players trade",
     "register": "G125",
     "mp": "game 1fa394e5, server 89a0cde, game 3b2faba2, server dfe78b2, site 82e0574",
-    "mpReason": "a hidden bag the player never sees: the trade hold (trade.go keeps both offers, the site's ledger settles) and the wrapped gift box (groddle_gifts) are its escrow between real players"
+    "mpReason": "a hidden bag the player never sees: the trade hold (trade.go keeps both offers, the site's ledger settles) and the wrapped gift box (groddle_gifts) are its escrow between real players",
+    "mpHow": "You never hold one. In multiplayer it is the hidden bag that keeps items safe while two players trade, and inside a wrapped Gift Box."
   },
   "item:bag_greeter_badge": {
     "status": "excluded",
@@ -1098,21 +1099,24 @@
     "reason": "Toy Vendor sells it (catalog_stores.js:1431) to wrap a present for another player (bag_gift_box.js:283 wraps, bag_gift_box_wrapped.js is opened by the receiver)",
     "register": "G332",
     "mp": "game 3b2faba2, server dfe78b2, site 82e0574",
-    "mpReason": "wrap up to three stacks and give the box whole to a player on your street (gifts-feature.js, gifts.go, LedgerGift.php ledger/gift); Recycle into four Paper"
+    "mpReason": "wrap up to three stacks and give the box whole to a player on your street (gifts-feature.js, gifts.go, LedgerGift.php ledger/gift); Recycle into four Paper",
+    "mpHow": "In multiplayer, unwrap a Gift Box another player gives you and the empty box is yours to wrap and give again."
   },
   "item:bag_gift_box_wrapped": {
     "status": "lost",
     "reason": "a present wrapped for another player (bag_gift_box.js:283); bag_butler.js:1013 lets a Butler accept one from a visitor",
     "register": "G332",
     "mp": "game 3b2faba2, server dfe78b2, site 82e0574",
-    "mpReason": "the wrapped box is given whole and the receiver unwraps it (bag_gift_box_wrapped.js 419-484), the site counting the box and what is inside"
+    "mpReason": "the wrapped box is given whole and the receiver unwraps it (bag_gift_box_wrapped.js 419-484), the site counting the box and what is inside",
+    "mpHow": "In multiplayer, another player wraps up to three stacks in a Wrappable Gift Box and gives it to you to unwrap."
   },
   "item:pile_of_currants": {
     "status": "lost",
     "reason": "furniture_base sellItem (e.g. furniture_bed.js:609) drops the pile at your house when another player buys furniture you put up for sale",
     "register": "G125 G332",
     "mp": "game 0d37f882, server 7db54b1, site 7884001",
-    "mpReason": "a visitor buys furniture the owner put up for sale (homes_street.go furn_buy, site LedgerFurniture.php at the site's price, through the ledger); the currants wait in a pile where the piece stood, for the owner, and collect pays them out (pile_of_currants.js)"
+    "mpReason": "a visitor buys furniture the owner put up for sale (homes_street.go furn_buy, site LedgerFurniture.php at the site's price, through the ledger); the currants wait in a pile where the piece stood, for the owner, and collect pays them out (pile_of_currants.js)",
+    "mpHow": "In multiplayer, when a visitor buys furniture you put up for sale at home, the currants wait in a pile where the piece stood. Collect it to get them."
   },
   "item:gameserver": {
     "status": "excluded",
@@ -1168,7 +1172,8 @@
     "reason": "a Feat reward: the Large rock is 'drawn to the 13 who contributed the most awe' (items/petrified_rock_large.js:8); solo Feats are personal goals and give Small rocks only (G143, G171), so only a shared Feat ranks contributors (G120)",
     "register": "G125",
     "mp": "game 2c54a95e, server 6377b5d",
-    "mpReason": "the shared Feat (server feats.go end) gives places 1 to 13 a Large Petrified Rock (js/feats-mp.js LARGE_PLACES); js/features/solo-feats-feature.js applyReward puts it in the pack"
+    "mpReason": "the shared Feat (server feats.go end) gives places 1 to 13 a Large Petrified Rock (js/feats-mp.js LARGE_PLACES); js/features/solo-feats-feature.js applyReward puts it in the pack",
+    "mpHow": "In multiplayer, the 13 players who give the most to a shared Feat each get one."
   },
   "item:doll_ayn_rand": {
     "status": "excluded",
@@ -1195,7 +1200,8 @@
     "reason": "a notice pole for your home street or house (recipe 303, Furnituremaking I + Construction Tool): the owner posts a note, visitors read it; build-recipes.mjs skips it in solo",
     "register": "G125 G332",
     "mp": "game 0d37f882, server 7db54b1, site 7884001",
-    "mpReason": "multiplayer only: recipe 303 joins the Construction Tool, the pole is placed at home, the owner posts a note, customizes and picks it up, visitors read it with one click (note_pole.js; site HomeStreet.php sends visitors the poles; CC0 parts from note_pole.swf)"
+    "mpReason": "multiplayer only: recipe 303 joins the Construction Tool, the pole is placed at home, the owner posts a note, customizes and picks it up, visitors read it with one click (note_pole.js; site HomeStreet.php sends visitors the poles; CC0 parts from note_pole.swf)",
+    "mpHow": "In multiplayer, make it with the Construction Tool and place it at home, where you post a note for visitors to read."
   },
   "item:furniture_snap_frame": {
     "status": "unbuilt_original",
@@ -1207,7 +1213,8 @@
     "reason": "Toy Vendor sells it (catalog_stores.js:1455, 1100c), but take_picture (camera.js:93-119) only opens the client's snap_travel_screen, which loads a random player Snap from the web API (SnapTravelView.as:167 snapsRandomForCamera) and offers travel to it; there are no player Snaps",
     "register": "G332",
     "mp": "game ac959ce6, site ff4cd91",
-    "mpReason": "the Toy Vendor sells it online (1100); take a picture with opens the snap travel screen with another player's Snap (Snaps.php snaps/random, saved by Enter in Camera Mode with Snapshottery), Go there! teleports to its spot (camera_recharging 90 s, Forget it 15 s); snaps-feature.js"
+    "mpReason": "the Toy Vendor sells it online (1100); take a picture with opens the snap travel screen with another player's Snap (Snaps.php snaps/random, saved by Enter in Camera Mode with Snapshottery), Go there! teleports to its spot (camera_recharging 90 s, Forget it 15 s); snaps-feature.js",
+    "mpHow": "In multiplayer, the Toy Vendor sells it for 1,100 currants. Take a picture with it to see another player's Snap and go to where it was taken."
   },
   "item:mental_feeling": {
     "status": "unbuilt_original",
@@ -1710,7 +1717,8 @@
     "reason": "a Feat reward for the top contributors below the 13 Large ones (the blog's 'various tiers', 2012-10-12 'The Epic of Feats'), and the Large rock's 2% crack (items/petrified_rock_large.js:239-245, js/artifacts.js CRACK_STEPS); solo has neither (G143, G171)",
     "register": "G125",
     "mp": "game 2c54a95e, server 6377b5d",
-    "mpReason": "the shared Feat (server feats.go end) gives places 14 to 26 a Medium Petrified Rock; cracking a Large one can add a Medium (js/artifacts.js rollCrack)"
+    "mpReason": "the shared Feat (server feats.go end) gives places 14 to 26 a Medium Petrified Rock; cracking a Large one can add a Medium (js/artifacts.js rollCrack)",
+    "mpHow": "In multiplayer, the players in places 14 to 26 of a shared Feat each get one, and cracking a Large Petrified Rock can give one."
   },
   "item:golgi_apparatus": {
     "status": "source",

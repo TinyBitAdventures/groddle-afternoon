@@ -678,9 +678,29 @@ function evidenceWay(evidence, quests, takeable, questOffered = () => true) {
   return null;
 }
 
+/**
+ * #912: what an item page in multiplayer says gets it. Each multiplayer override
+ * (tools/inventory/overrides.json) carries `mpHow`, the player's words beside its `mpReason`;
+ * without one, the mpReason the inventory evidence carries ("multiplayer (<commits>): <reason>"),
+ * less its code references.
+ */
+export function readMpHows(path = join(root, 'tools', 'inventory', 'overrides.json')) {
+  const overrides = JSON.parse(readFileSync(path, 'utf8'));
+  return new Map(Object.entries(overrides).filter(([k, v]) => k.startsWith('item:') && v?.mpHow).map(([k, v]) => [k.slice(5), v.mpHow]));
+}
+
+export function mpHowOf(mpHow, evidence) {
+  const sentence = (t) => (t ? `${t[0].toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? '' : '.'}` : null);
+  if (mpHow) return sentence(String(mpHow).trim());
+  const m = /^multiplayer \([^)]*\): ([^|]+)/.exec(evidence || '');
+  if (!m) return null;
+  const code = /\.(?:js|go|php|swf|mjs)\b|\b[a-z]+_[a-z0-9_]+\b/;
+  return sentence(m[1].replace(/\s*\([^()]*\)/g, '').split(/;\s*/).filter((c) => !code.test(c)).join('; ').trim());
+}
+
 /* -- Build --------------------------------------------- */
 
-export async function buildCatalog({ inventory = readInventory(), evidence = readEvidence(), questStatus = readQuestStatus(), encyclopedia = null } = {}) {
+export async function buildCatalog({ inventory = readInventory(), evidence = readEvidence(), questStatus = readQuestStatus(), encyclopedia = null, mpHows = readMpHows() } = {}) {
   // The encyclopedia's cross references (tools/encyclopedia/data.mjs): quests, creatures, people and places of each item.
   const ency = encyclopedia || await loadEncyclopedia();
   const ids = [...inventory.keys()].filter((id) => existsSync(join(GSJS, 'items', `${id}.js`)));
@@ -738,6 +758,7 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
       icon: iconOf(it.id, iconFiles),
       ways,
       get: [...new Set(ways.map((w) => w.kind))],
+      mpHow: status === 'multiplayer' ? mpHowOf(mpHows.get(it.id), evidence.get(it.id)) : null,
     };
   });
 
@@ -1135,6 +1156,10 @@ ${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipeRows
 ${usesHtml.length ? `          <ul class="cat-list">
             ${usesHtml.join('\n            ')}
           </ul>\n` : ''}${useTiles ? `          ${useTiles}\n` : ''}` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
+    : e.status === 'multiplayer' && e.mpHow && !nr
+      ? `
+          <h3>How to get it</h3>
+          <p class="cat-mp-how">${esc(e.mpHow)}</p>`
     : `${isMusic ? `\n          <p class="cat-music"><a href="${musicHref}">Hear the Musicblocks on their own page</a></p>` : ''}${nr ? '' : `
           <p class="cat-muted">${e.status === 'missing' ? 'You can’t get it in the remake yet, so there is nothing to make with it or use it for here.' : 'There is no way to get it in the remake.'}</p>`}`;
 
