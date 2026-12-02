@@ -78,7 +78,7 @@ const G448_ART = ['overlay_sneezing_powder', 'focusing_orb_laser_beam', 'shrine_
 const SHARP1_MORE = ['trading', 'fox_bait_ignite', 'dice_overlay', 'twelve_sided_die', 'petrified_rock_open_overlay', 'right_arrow', 'crown_game_indicator_you', 'crown_game_indicator_someone_else', 'game_of_crowns_throbber'];
 const SHARP1_ART = ['poisoned', 'rooked', 'amorous_philtre_heart', 'play_glitch'];
 
-const overlays = () => import('../public/js/overlays.js?v=fe6d7a0b');
+const overlays = () => import('../public/js/overlays.js?v=b2a88469');
 const flush = async (n = 3) => {
   for (let i = 0; i < n; i += 1) {
     await new Promise((r) => setTimeout(r, 0));
@@ -265,7 +265,7 @@ describe('js/overlays.js players', () => {
   });
 
   it('G765: the Glitchmas Cracker draws each cell from its page (every page fits a 4096 px texture)', async () => {
-    const { cellRect, sheetTexture } = await import('../public/js/overlay-art.js?v=91a20f77');
+    const { cellRect, sheetTexture } = await import('../public/js/overlay-art.js?v=cfb4b8a6');
     const c = manifest.glitchmas_cracker;
     const perPage = c.cols * c.pageRows;
     const last = Math.max(...c.order);
@@ -385,7 +385,8 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
       assert.ok(dense.s.texture.source instanceof pixi.CanvasSource);
       assert.ok(dense.s.texture.source.resolution >= (400 / 330) * 3.3);
       assert.ok(draws.length >= 1 && draws[0][0] >= r.box[2] * 4, 'drawn at the screen\'s density');
-      assert.ok(dense.s.texture.destroyed, 'the canvas texture goes with the sprite');
+      // R59b: the sprite shows the frame's shared texture, freed with the frames after the linger.
+      assert.ok(dense.s.texture.destroyed || (await overlays()).vectorArtStats().some((e) => e.id.startsWith('rainbow_superharvest@') && e.lingering), 'the frame texture goes with the frames');
       const flat = await play(1);
       assert.equal(flat.h.art, 'sheet');
       assert.ok(Math.abs(dense.s.width - flat.s.width) < 0.01 && Math.abs(dense.s.y - flat.s.y) < 0.01);
@@ -418,7 +419,7 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
     // Nothing shows the race winner's rainbow (desk decisions), so it has no SVG frames.
     assert.ok(!art.rainbow_winner.vector);
     for (const f of ['player-verbs-mp-feature', 'rook-attack-feature', 'secret-spots-feature']) assert.match(read(`js/features/${f}.js`), /resolution: engine\.resolution \|\| 1/, f);
-    const oa = await import('../public/js/overlay-art.js?v=91a20f77');
+    const oa = await import('../public/js/overlay-art.js?v=cfb4b8a6');
     const ov = await overlays();
     assert.equal(ov.vectorDensity, oa.vectorDensity, 'one vector path');
     const y = art.rainbow_youdidit;
@@ -454,7 +455,7 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
       assert.equal(dense.h.art, 'vector');
       assert.ok(dense.sp.texture.source instanceof pixi.CanvasSource);
       assert.ok(draws.length >= 1 && draws[0][0] >= y.box[2] * 4);
-      assert.ok(dense.sp.texture.destroyed);
+      assert.ok(dense.sp.texture.destroyed || oa.vectorArtStats().some((e) => e.id.startsWith('rainbow_youdidit@') && e.lingering));
       const flat = await play(1);
       assert.equal(flat.h.art, 'sheet');
       assert.ok(Math.abs(dense.sp.width - flat.sp.width) < 0.01 && Math.abs(dense.sp.y - flat.sp.y) < 0.01);
@@ -540,9 +541,10 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
       }
       await h.done;
       assert.equal(vectorArtStats().filter((e) => e.users > 0).length, 0);
-      assert.equal(canvases.at(-1).width, 0, 'the canvas pixels go with the texture');
       t.mock.timers.tick(VECTOR_LINGER_MS);
       await new Promise((res) => setImmediate(res));
+      // R59b: the overlay's own canvas at its end, the shared frames' canvases with the frames.
+      assert.ok(canvases.length > 0 && canvases.every((c) => c.width === 0), 'the canvas pixels go with the textures');
       assert.equal(vectorArtStats().filter((e) => /@(2\.75|3\.25)$/.test(e.id)).length, 0);
     } finally {
       t.mock.timers.reset();
@@ -582,7 +584,7 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
 
   it('G448: playOverlay uses the default resolution when given none; the countdown window overlay draws SVG frames on a dense screen', async () => {
     const ov = await overlays();
-    const oa = await import('../public/js/overlay-art.js?v=91a20f77');
+    const oa = await import('../public/js/overlay-art.js?v=cfb4b8a6');
     const m = manifest['321_countdown'];
     const vtext = readFileSync(join(pub, 'assets/sprites/overlays', m.vector.file), 'utf8');
     const savedFetch = globalThis.fetch;

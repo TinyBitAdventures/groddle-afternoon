@@ -44,6 +44,7 @@
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { frameTexture, sourceFromUrl } from './textures.js?v=876c267d';
+import { queueUpload, uploadSource } from './upload-pump.js?v=d79e2717';
 
 export const OVERLAY_BASE = 'assets/sprites/overlays/';
 export const OVERLAY_MANIFEST_URL = `${OVERLAY_BASE}overlays.json?v=g448-2`;
@@ -427,6 +428,9 @@ const vectorArt = new Map(); // `${key}@${density}` -> { ready: Promise<{ imgs, 
 
 /** Let an overlay's decoded frames go: their blob URLs revoked, each image's src dropped. */
 function freeVectorArt(art) {
+  for (const cell of art.cells?.values() || []) dropCell(cell);
+  art.cells?.clear();
+  art.cachedBytes = 0;
   for (const url of art.urls) {
     try {
       URL.revokeObjectURL(url);
@@ -543,9 +547,75 @@ export async function holdVectorTexture(PIXI, key, meta, density) {
 }
 
 /**
+ * R59b (rook fight lag): the frames an overlay's holders share, each drawn once into a texture of
+ * its own and kept, so a looping overlay (an orb player's glow, the orb) uploads each picture once
+ * instead of redrawing and re-uploading its one canvas every animation frame, for every holder:
+ * seven players' glows and orbs were some 14 uploads a frame. Up to VECTOR_CELL_CACHE_BYTES per
+ * overlay and density; a frame not used for VECTOR_CELL_KEEP_MS may make room for a new one, and
+ * past that the holder draws into its own canvas as before.
+ */
+export const VECTOR_CELL_CACHE_BYTES = 64 * 1024 * 1024;
+export const VECTOR_CELL_KEEP_MS = 1500;
+
+function dropCell(cell) {
+  cell.texture?.destroy(true);
+  if (cell.canvas) {
+    cell.canvas.width = 0;
+    cell.canvas.height = 0;
+  }
+}
+
+const cellClock = () => globalThis.performance?.now?.() ?? Date.now();
+
+/** The shared texture of one SVG frame of `art`, drawn now if it fits the cache; null otherwise. */
+export function vectorCellTexture(PIXI, art, cell, t = cellClock()) {
+  if (!art || !PIXI?.CanvasSource || !PIXI?.Texture) return null;
+  art.cells ||= new Map();
+  art.cachedBytes ||= 0;
+  const hit = art.cells.get(cell);
+  if (hit) {
+    hit.usedAt = t;
+    return hit.texture;
+  }
+  const img = art.imgs?.[cell];
+  const doc = globalThis.document;
+  if (!img?.complete || !doc?.createElement) return null;
+  const bytes = art.w * art.h * 4;
+  if (art.cachedBytes + bytes > VECTOR_CELL_CACHE_BYTES) {
+    // Full: the frame unused longest (past VECTOR_CELL_KEEP_MS) gives its canvas and texture to
+    // this one (drawn over and updated in place: no new GPU texture), else this one is not kept.
+    let oldest = null;
+    for (const [k, c] of art.cells) if (t - c.usedAt > VECTOR_CELL_KEEP_MS && (!oldest || c.usedAt < oldest[1].usedAt)) oldest = [k, c];
+    if (!oldest) return null;
+    const [k, c] = oldest;
+    art.cells.delete(k);
+    const ctx = c.canvas.getContext('2d');
+    ctx.clearRect(0, 0, art.w, art.h);
+    ctx.drawImage(img, 0, 0, art.w, art.h);
+    c.texture.source.update?.();
+    c.usedAt = t;
+    art.cells.set(cell, c);
+    return c.texture;
+  }
+  const canvas = doc.createElement('canvas');
+  canvas.width = art.w;
+  canvas.height = art.h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, art.w, art.h);
+  const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear' });
+  const texture = new PIXI.Texture({ source });
+  art.cells.set(cell, { canvas, texture, usedAt: t });
+  art.cachedBytes += bytes;
+  return texture;
+}
+
+/**
  * A canvas texture the vector frames are drawn into (logical size = the box,
  * resolution = density, so the sprite keeps the sheet's sizes). Returns
- * { texture, draw(cell), destroy() } or null without a DOM or CanvasSource.
+ * { texture, draw(cell), frame(cell), destroy() } or null without a DOM or CanvasSource.
+ * frame(cell) is the texture to show for a cell: the frame's shared texture (vectorCellTexture),
+ * else this canvas with the cell drawn in.
  */
 export function vectorTexture(PIXI, art) {
   const doc = globalThis.document;
@@ -558,15 +628,22 @@ export function vectorTexture(PIXI, art) {
   const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear' });
   const texture = new PIXI.Texture({ source });
   let shown = -1;
+  const draw = (cell) => {
+    const img = art.imgs[cell];
+    if (cell === shown || !img?.complete) return;
+    shown = cell;
+    ctx.clearRect(0, 0, art.w, art.h);
+    ctx.drawImage(img, 0, 0, art.w, art.h);
+    source.update();
+  };
   return {
     texture,
-    draw(cell) {
-      const img = art.imgs[cell];
-      if (cell === shown || !img?.complete) return;
-      shown = cell;
-      ctx.clearRect(0, 0, art.w, art.h);
-      ctx.drawImage(img, 0, 0, art.w, art.h);
-      source.update();
+    draw,
+    frame(cell) {
+      const shared = vectorCellTexture(PIXI, art, cell);
+      if (shared) return shared;
+      draw(cell);
+      return texture;
     },
     destroy() {
       texture.destroy(true);
@@ -575,6 +652,60 @@ export function vectorTexture(PIXI, art) {
       canvas.height = 0;
     },
   };
+}
+
+/**
+ * R59b: draw and upload an overlay's SVG frames (the cells `cells`, else all) into its shared
+ * frame textures ahead of play, a few a frame (js/upload-pump.js). Holds the frames until
+ * release(). Returns { ready, release }; ready resolves how many frames are on the GPU.
+ */
+export function primeVectorFrames(PIXI, key, meta, density, cells = null) {
+  if (!(density > 0) || !meta?.vector || typeof Image !== 'function') return { ready: Promise.resolve(0), release() {}, sources: () => [] };
+  const hold = holdVectorArt(key, meta, density);
+  let held = null;
+  const ready = hold.ready.then((art) => {
+    held = art;
+    const want = [...new Set(cells || meta.vector.order)];
+    const bytes = art.w * art.h * 4;
+    return Promise.all(want.map((cell) => queueUpload(() => {
+      const t = vectorCellTexture(PIXI, art, cell);
+      return t ? uploadSource(t.source) || true : false;
+    }, bytes))).then((done) => done.filter(Boolean).length);
+  }).catch(() => 0);
+  return {
+    ready,
+    release: () => hold.release(),
+    /** The primed frames' textures, to keep them from the texture GC until play. */
+    sources: () => [...(held?.cells?.values() || [])].map((c) => c.texture?.source).filter(Boolean),
+  };
+}
+
+/** The SVG cells a state (or the whole timeline) shows. */
+export function vectorCellsOf(meta, state = null) {
+  const order = meta?.vector?.order || [];
+  const st = state ? meta?.states?.[state] : null;
+  return [...new Set(st ? order.slice(st.from, st.from + st.frames) : order)];
+}
+
+/**
+ * R59b: prime one overlay of overlays.json (playSheetOverlay's art) for drawing on `layer` at
+ * `wh` (as playSheetOverlay would size it), `state`'s frames only when given.
+ */
+export function primeOverlayFrames(PIXI, key, { layer = null, wh = 0, resolution = null, state = null } = {}) {
+  let release = () => {};
+  let sources = () => [];
+  let released = false;
+  const ready = loadOverlayManifest().then((manifest) => {
+    const meta = manifest?.[key];
+    if (released || !meta || meta.kind !== 'sheet') return 0;
+    const layerScale = Math.hypot(layer?.worldTransform?.a ?? 1, layer?.worldTransform?.b ?? 0) || 1;
+    const density = vectorDensity(meta, overlayDensity(meta, { wh, resolution: resolution ?? defaultOverlayResolution(), layerScale }));
+    const primed = primeVectorFrames(PIXI, key, meta, density, vectorCellsOf(meta, state));
+    release = primed.release;
+    sources = primed.sources;
+    return primed.ready;
+  }).catch(() => 0);
+  return { ready, release: () => { released = true; release(); }, sources: () => sources() };
 }
 
 /**
@@ -640,8 +771,7 @@ export function playSheetOverlay(PIXI, key, { layer, at, wh = 0, zoomAt = null, 
     handle.art = vector ? 'vector' : 'sheet';
     // The SVG frames are numbered on their own (identical frames kept once, meta.vector.order).
     const cellOf = (frame) => (vector ? meta.vector.order : meta.order)[Math.min(meta.order.length - 1, frame)];
-    if (vector) vector.draw(cellOf(0));
-    const sprite = new PIXI.Sprite(vector ? vector.texture : sheetTexture(PIXI, key, meta, meta.order[0]));
+    const sprite = new PIXI.Sprite(vector ? vector.frame(cellOf(0)) : sheetTexture(PIXI, key, meta, meta.order[0]));
     sprite.eventMode = 'none';
     sprite.zIndex = zIndex;
     sprite.alpha = 0;
@@ -670,8 +800,7 @@ export function playSheetOverlay(PIXI, key, { layer, at, wh = 0, zoomAt = null, 
         const p = at();
         if (handle.stateAt == null) handle.stateAt = ms;
         const frame = handle.state ? stateFrameAt(meta, handle.state, holdMs != null ? holdMs : ms - handle.stateAt) : overlayFrameAt(meta, ms, { loop });
-        if (vector) vector.draw(cellOf(frame));
-        else sprite.texture = sheetTexture(PIXI, key, meta, cellOf(frame));
+        sprite.texture = vector ? vector.frame(cellOf(frame)) : sheetTexture(PIXI, key, meta, cellOf(frame));
         const place = standPlacement(meta, p.x, p.y, wh, zoomAt ? zoomAt(ms) : 1);
         sprite.x = place.left;
         sprite.y = place.top;

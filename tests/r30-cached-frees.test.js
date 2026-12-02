@@ -41,7 +41,7 @@ const SOURCE_FREE = /[sS]ource\??\.destroy\(|\.destroy\(\s*true\s*\)|textureSour
  */
 const ALLOW = {
   'js/textures.js': [1, 'releaseTexture itself: the one place a cached source is destroyed'],
-  'js/overlay-art.js': [1, 'a CanvasSource the overlay painted itself'],
+  'js/overlay-art.js': [2, 'CanvasSources the overlay painted itself (its canvas, and its shared frames: R59b)'],
   'js/render-probe.js': [2, 'RenderTextures made for one readback'],
   'js/features/interrogation-room-feature.js': [1, 'only views marked _ownTexture (painted for the room)'],
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],

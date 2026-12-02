@@ -40,14 +40,16 @@ import {
   overlayDensity,
   overlayFrameAt,
   overlayLifeMs,
+  primeVectorFrames,
   sheetTexture,
   standPlacement,
   stateFrameAt,
   trackOverlay,
   vectorArtStats,
+  vectorCellsOf,
   vectorDensity,
   vectorFrameSvgs,
-} from './overlay-art.js?v=91a20f77';
+} from './overlay-art.js?v=cfb4b8a6';
 
 // G446: the SVG-frame helpers live in overlay-art.js (playSheetOverlay draws its rainbows the same way).
 // G448: an overlay holds its decoded frames only while it plays (holdVectorTexture).
@@ -251,8 +253,7 @@ export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, l
     handle.art = vector ? 'vector' : 'sheet';
     // The SVG frames are numbered on their own (identical frames kept once, meta.vector.order).
     const cellOf = (frame) => (vector ? meta.vector.order : meta.order)[Math.min(meta.order.length - 1, frame)];
-    if (vector) vector.draw(cellOf(0));
-    const sprite = new PIXI.Sprite(vector ? vector.texture : sheetTexture(PIXI, key, meta, meta.order[0]));
+    const sprite = new PIXI.Sprite(vector ? vector.frame(cellOf(0)) : sheetTexture(PIXI, key, meta, meta.order[0]));
     sprite.eventMode = 'none';
     sprite.zIndex = zIndex;
     sprite.alpha = 0;
@@ -280,8 +281,7 @@ export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, l
       if (ms >= 0) {
         if (handle.stateAt == null) handle.stateAt = ms;
         const frame = moreFrameAt(meta, holdMs != null ? holdMs : ms - handle.stateAt, { state: handle.state, loop });
-        if (vector) vector.draw(cellOf(frame));
-        else sprite.texture = sheetTexture(PIXI, key, meta, cellOf(frame));
+        sprite.texture = vector ? vector.frame(cellOf(frame)) : sheetTexture(PIXI, key, meta, cellOf(frame));
         const p = at();
         const place = standPlacement(meta, p.x, p.y, wh);
         sprite.x = place.left;
@@ -298,6 +298,28 @@ export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, l
   })).catch(() => false);
   handle.done.then(() => release());
   return handle;
+}
+
+/**
+ * R59b: draw and upload one overlay's SVG frames ahead of play (playOverlay then only swaps
+ * shared frame textures), sized as playOverlay would draw it on `layer` at `wh`; `state`'s frames
+ * only when given. Returns { ready, release }.
+ */
+export function primeMoreOverlayFrames(PIXI, key, { layer = null, wh = 0, resolution = null, state = null } = {}) {
+  let release = () => {};
+  let sources = () => [];
+  let released = false;
+  const ready = loadMoreOverlays().then((manifest) => {
+    const meta = manifest?.[key];
+    if (released || !meta) return 0;
+    const layerScale = Math.hypot(layer?.worldTransform?.a ?? 1, layer?.worldTransform?.b ?? 0) || 1;
+    const density = vectorDensity(meta, overlayDensity(meta, { wh, resolution: resolution ?? defaultOverlayResolution(), layerScale }));
+    const primed = primeVectorFrames(PIXI, key, meta, density, vectorCellsOf(meta, state));
+    release = primed.release;
+    sources = primed.sources;
+    return primed.ready;
+  }).catch(() => 0);
+  return { ready, release: () => { released = true; release(); }, sources: () => sources() };
 }
 
 /**
