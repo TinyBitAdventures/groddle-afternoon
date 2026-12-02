@@ -151,16 +151,16 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=751a55f1';
+} from '../street-jobs-mp.js?v=38cc2154';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=4019d8b9';
 import { normalizeGroups } from '../groups.js?v=b95a243e';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=f236b907';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
-import { hallLevel } from '../group-hall-upgrades.js?v=2bb4c7db';
+import { hallLevel } from '../group-hall-upgrades.js?v=fb909956';
 import { hallStreetOf } from '../group-hall-street.js?v=02d7f43e';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=e2efb265';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=9d6377a5';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=3f13f155';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=ddb0a365';
@@ -569,8 +569,8 @@ function boardHeadline(engine) {
  */
 /** A hall upgrade's completion line (ours). */
 const HALL_UPGRADE_DONE = Object.freeze({
-  garden: "Your Group Hall has a Community Garden now. Every member can tend its beds.",
-  mining: "Your Group Hall has a Mining Area now. Every member can mine its rocks.",
+  garden: "Your Group Hall has a Community Garden now, and the hall has grown into a clubhouse. Every member can tend its beds.",
+  mining: "Your Group Hall has a Mining Area now, and the hall has grown into a mansion. Every member can mine its rocks.",
 });
 
 export const SPIRIT_PROJECT_VERB = Object.freeze({ id: 'talk_to', label: 'talk to', tooltip: "See what's up with this spirit" });

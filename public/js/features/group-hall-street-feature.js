@@ -15,7 +15,9 @@
  * - The way out: the hall's one signpost, to the lot street, where you are stood in front of the lot
  *   once it is placed. A reload in the hall starts there too (the owner's row comes after the
  *   street is drawn, so the hall cannot be checked at boot).
- * - Nothing grows or lives there (ecologyOverride: no ecology row survives).
+ * - Nothing grows or lives there (ecologyOverride: no ecology row survives) until the group builds it
+ *   up (js/group-hall-upgrades.js), and the hall building grows with it: the hut, then a clubhouse,
+ *   then a mansion (prepareStreet, hallStreetAt), each the door into the machine room.
  * - Its Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same gate
  *   (travelGate, the server's join check and its walk-out), indoors (ecologyOverride), and a reload
  *   there starts at the lot as in the hall. Its machines and Notice Board are
@@ -34,7 +36,7 @@
 import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=02d7f43e';
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=2a27405b';
 import { hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
-import { hallUpgradeCounts } from '../group-hall-upgrades.js?v=2bb4c7db';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=fb909956';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -194,6 +196,8 @@ export const groupHallStreetFeature = {
     const job = hallStreetJob(street?.tsid);
     if (!job) return;
     street.label = hallLabel(engine.query?.('groupHallOwner', job)?.group?.name);
+    // The hall building grows with the group (js/group-hall-upgrades.js HALL_BUILDINGS, ours).
+    hallStreetAt(street, hallLevelOf(engine, job));
   },
 
   /** Every way into a hall street or its room (the Map, a teleport, the lot, the hut's door) asks the same as the lot does. */

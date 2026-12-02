@@ -125,7 +125,7 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
 
   it('has one row per library deco, with layer usage, sizes and flags', () => {
     const manifest = json('public/assets/decos/manifest.json');
-    assert.equal(cat.count, 2997); // + door_asset_striped_01a_newxpblack (G962, Mental Block), + rook_hall_placeholder_painting_frame (the Stoot shrine's empty frame), + door_asset_apartment_pol (apartments), + apartment_room (the apartment itself, js/apartment.js)
+    assert.equal(cat.count, 2999); // + the group hall clubhouse and mansion (js/group-hall-upgrades.js HALL_BUILDINGS), door_asset_striped_01a_newxpblack (G962, Mental Block), + rook_hall_placeholder_painting_frame (the Stoot shrine's empty frame), + door_asset_apartment_pol (apartments), + apartment_room (the apartment itself, js/apartment.js)
     assert.equal(cat.decos.length, manifest.length);
     assert.equal(cat.streetsScanned, 1486); // + the two practice streets (G682), the Quarters' three blocks (G1186), the Group Halls of Archimedes Acres and Doon Way (G1312) and their machine rooms
     assert.deepEqual(cat.decos.map((d) => d.name), [...manifest].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
@@ -134,7 +134,8 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
     // G962: Mental Block's striped end door is placed by its room's code, not by a street, so it joins the never-placed list.
     // G1312: the Group Hall street's ladder is the first to place the basicWood ladder tiles (136 since).
     // + apartment_room (the apartment, js/apartment.js): placed by its scene's code, not by a street.
-    assert.equal(cat.decos.length - placed.length, 137, 'spec 2.4: 137 library decos never placed (the Enchanted Forest door is a door sprite)');
+    // + the group hall clubhouse and mansion: placed by js/group-hall-upgrades.js hallStreetAt as the hall grows, not by a street file.
+    assert.equal(cat.decos.length - placed.length, 139, 'spec 2.4: 139 library decos never placed (the Enchanted Forest door is a door sprite)');
     assert.ok(placed.every((d) => Object.keys(d.layers).length > 0 && d.drawn && d.streets > 0));
     assert.ok(cat.decos.every((d) => Object.keys(d.layers).every((r) => LAYER_ROLES.includes(r))));
     assert.ok(cat.decos.every((d) => Array.isArray(d.size2) && d.size2.length === 2));

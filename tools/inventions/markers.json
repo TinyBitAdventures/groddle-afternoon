@@ -537,7 +537,8 @@
   },
   "public/js/features/group-hall-street-feature.js": {
     "ours: * ours): a Community Garden's bed, then a Mining Area's": "group-hall-upgrades",
-    "ours: Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same": "group-hall-machine-room"
+    "ours: Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same": "group-hall-machine-room",
+    "ours: group (js/group-hall-upgrades.js HALL_BUILDINGS, ours).": "group-hall-buildings"
   },
   "public/js/features/groups-feature.js": {
     "ours: * Ours: Glitch's client kept its open chat panes itself": "chats-kept-per-character",
@@ -940,6 +941,7 @@
   "public/js/group-hall-upgrades.js": {
     "invented: (reference for the shape; all of this is ours: inventions": "group-hall-upgrades",
     "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",
+    "ours: grows with the group (Austin 2026-12-02, ours)": "group-hall-buildings",
     "ours: said (reference for the shape; all of this is ours: inventions": "group-hall-upgrades"
   },
   "public/js/groups.js": {

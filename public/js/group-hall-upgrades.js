@@ -37,7 +37,7 @@ export const HALL_UPGRADES = Object.freeze([
     level: 1,
     classTsid: 'job_group_ph4_01c',
     title: 'Plant a Community Garden',
-    desc: "Plant a Community Garden beside your Group Hall: a crop bed every member can tend, as the public gardens are.",
+    desc: "Plant a Community Garden beside your Group Hall: a crop bed every member can tend, as the public gardens are. The hall grows into a clubhouse.",
     counts: Object.freeze({ garden: 1 }),
   }),
   Object.freeze({
@@ -45,7 +45,7 @@ export const HALL_UPGRADES = Object.freeze([
     level: 2,
     classTsid: 'job_group_ph1_02',
     title: 'Open a Mining Area',
-    desc: "Open a Mining Area at your Group Hall: four rocks for the members to mine, as any street's rocks are.",
+    desc: "Open a Mining Area at your Group Hall: four rocks for the members to mine, as any street's rocks are. The hall grows into a mansion.",
     counts: Object.freeze({ rock_metal_1: 2, rock_dullite_1: 1, rock_beryl_1: 1 }),
   }),
 ]);
@@ -116,3 +116,49 @@ export function hallUpgradeCounts(level) {
 
 /** The option the server names a hall street's built upgrade by (projects.go upgradeOn): '' at 0. */
 export const hallUpgradeOption = (level) => HALL_UPGRADES.find((u) => u.level === level)?.key || '';
+
+/* ------------------------------------------------------------------ */
+/* The hall building grows with the group (Austin 2026-12-02, ours)     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The hall building at each level: the Community Machine Room hut while the hall is new (the video's),
+ * then Tiny Speck's group hall placeholders (CC0, Children of Ur's coU-decos apartment_exterior
+ * group_hall_*_placeholder_bea1: a shack, a clubhouse and a mansion drawn for the halls that never
+ * came): the clubhouse once the Community Garden is built, the mansion once the Mining Area is. The
+ * building is the door into the group's Community Machine Room (js/group-hall-room.js), as a POL
+ * house's art is its door (door_asset_house_*). The shack is left out: the hut stands for the start.
+ * The Organization levels' member caps (11, 25, 80) are not used: a hall holds any number of members.
+ * w and h are the placed size (the 2x PNG's half); foot is how far above the art's bottom its floor
+ * line is (the clubhouse's porch step, the mansion's hedge bed), so it stands 6 px into the ground.
+ */
+export const HALL_BUILDINGS = Object.freeze({
+  1: Object.freeze({ sprite: 'group_hall_clubhouse_placeholder_bea1', w: 654, h: 498, foot: 30, name: 'clubhouse' }),
+  2: Object.freeze({ sprite: 'group_hall_mansion_placeholder_bea1', w: 733, h: 700, foot: 6, name: 'mansion' }),
+});
+const SINK = 6;
+
+/**
+ * The hall street as its group has built it up (in place; the street JSON as js/group-hall-street.js
+ * lays it, level 0, is returned unchanged): from level 1 the hut, its roof and its ladder give way to
+ * the level's building, which is the door into the machine room. Returns the street.
+ */
+export function hallStreetAt(street, level) {
+  const building = HALL_BUILDINGS[Math.min(2, Math.max(0, Math.floor(Number(level) || 0)))];
+  if (!building || !street?.layers) return street;
+  const mg = street.layers.find((l) => l.name === 'middleground');
+  // Where the hut stood (kept on the street, so a street built up twice in one load moves on again).
+  const hut = mg?.decos?.find((d) => d.id === 'deco_group_hall_hut') || street.hallHut;
+  if (!mg || !hut) return street;
+  street.hallHut = { x: hut.x, y: hut.y };
+  const floorY = hut.y - 8;
+  mg.decos = mg.decos.filter((d) => d.id !== 'deco_group_hall_hut' && !String(d.id || '').startsWith('deco_group_hall_ladder_'));
+  street.platforms = (street.platforms || []).filter((p) => p.id !== 'plat_group_hall_roof');
+  street.ladders = (street.ladders || []).filter((l) => l.id !== 'ladder_group_hall_roof');
+  street.doors = (street.doors || []).map((d) => (d.id === 'door_group_hall_room'
+    ? { ...d, sprite: building.sprite, x: hut.x - street.bounds.l, y: floorY + building.foot + SINK - street.bounds.t, w: building.w, h: building.h }
+    : d));
+  if (street.stats) Object.assign(street.stats, { platformCount: street.platforms.length, ladderCount: street.ladders.length, decoCount: street.layers.reduce((n, l) => n + (l.decos?.length || 0), 0) });
+  street.hallBuilding = building.name;
+  return street;
+}

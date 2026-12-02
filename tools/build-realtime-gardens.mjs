@@ -40,7 +40,7 @@ import { GARDEN_POTIONS, POTION_USES } from '../public/js/master-garden.js?v=b2c
 import { placementRequests } from './build-realtime-objects.mjs';
 import { HALL_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=5fb4dc46';
 import { hallStreetEcology } from '../public/js/group-hall-street.js?v=02d7f43e';
-import { hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=2bb4c7db';
+import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=fb909956';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -103,7 +103,8 @@ async function main() {
   // shut until the hall's upgrade is (projects.go upgradeOn).
   const upgraded = [];
   for (const tsid of [...HALL_GARDEN_STREETS].sort()) {
-    const data = await loadStreetDataFromFs(tsid, streetsDir);
+    // As the game plans the street once the garden is built: the clubhouse in the hut's place (hallStreetAt).
+    const data = hallStreetAt(await loadStreetDataFromFs(tsid, streetsDir), 1);
     const row = streetGardenLayout(data, hallStreetEcology(tsid, hallUpgradeCounts(1)));
     if (!row.length) throw new Error(`${tsid}: the hall's garden has no bed`);
     streets[tsid] = row;

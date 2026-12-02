@@ -118,7 +118,7 @@ import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups 
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=caf09b26';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=02d7f43e';
-import { HALL_UPGRADES, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=2bb4c7db';
+import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=fb909956';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=91ce15c5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -412,7 +412,9 @@ export function hallUpgradeLayouts(data) {
   const base = JSON.stringify(layoutRow(streetObjectLayout(data, { ecology: streetEcology(data.tsid) })));
   const out = {};
   for (const u of HALL_UPGRADES) {
-    const row = layoutRow(streetObjectLayout(data, { ecology: hallStreetEcology(data.tsid, hallUpgradeCounts(u.level)) }));
+    // The street as the game plans it at that level: the hall building in the hut's place (hallStreetAt).
+    const at = hallStreetAt(structuredClone(data), u.level);
+    const row = layoutRow(streetObjectLayout(at, { ecology: hallStreetEcology(data.tsid, hallUpgradeCounts(u.level)) }));
     if (JSON.stringify(row) !== base) out[u.key] = row;
   }
   return out;

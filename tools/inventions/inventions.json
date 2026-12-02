@@ -7073,6 +7073,35 @@
    ]
   },
   {
+   "id": "group-hall-buildings",
+   "title": "The Group Hall building grows with its group: the Community Machine Room hut, then Tiny Speck's group hall clubhouse once the Community Garden is built, then the mansion once the Mining Area is; each is the door into the hall's machine room",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "HALL_BUILDINGS"
+    },
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "hallStreetAt"
+    },
+    {
+     "file": "public/js/features/group-hall-street-feature.js",
+     "symbol": "prepareStreet"
+    }
+   ],
+   "why": "Tiny Speck drew group_hall_shack/clubhouse/mansion_placeholder_bea1 for the halls that never came (bldg_ext_apt.swf; Children of Ur's coU-decos apartment_exterior _png-2x, CC0), and Stoot described halls as frames extended by upgrade projects (forum general/10599). Which building goes with which upgrade, the shack left out, the building as the room's door, where it stands and the removal of the hut's roof and ladder are ours. The Organization member caps (11, 25, 80) are not used.",
+   "rows": [
+    "G1312",
+    "G331"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-02: the shack, clubhouse and mansion decos replace the hut as the hall is upgraded; no member caps"
+   ]
+  },
+  {
    "id": "save-takeover-reloads-stored-save",
    "title": "Keep this window's game reloads the stored save when the site added what the copy missed",
    "kind": "behaviour",
