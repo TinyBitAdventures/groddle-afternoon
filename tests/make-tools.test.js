@@ -225,7 +225,8 @@ describe('the window: tools first, a tool\'s screen with a way back, two searche
   });
 
   it('nothing about making changed: the recipe view, Make and the work are the same calls', () => {
-    assert.match(body, /detail\.querySelector\('\[data-make-go\]'\)\?\.addEventListener\('click', \(\) => \{\s*runMakeCraft\(key, makeQty\);/);
+    // #894 (making1202): a count past what you can make now plans a batch; Make waits until it fits.
+    assert.match(body, /detail\.querySelector\('\[data-make-go\]'\)\?\.addEventListener\('click', \(\) => \{\s*if \(!makeCountFits\(makeQty, maxMake\)\) return;\s*runMakeCraft\(key, makeQty\);/);
     // Austin 2026-11-11: one way back, the pill over the panel, named after where it goes.
     assert.ok(!body.includes('data-make-back') && !game.includes('data-mr-back'), 'no second Back in the recipe or its result');
     assert.match(body, /backEl\.hidden = !inTool && !makeSelected;/);
