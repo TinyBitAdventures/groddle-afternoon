@@ -8172,9 +8172,10 @@ function updateHud() {
   }
   const cur = String(pc.currants || 0);
   const curEl = document.getElementById('stat-currants');
-  drawHudCount(document, curEl, cur, TOUCH_PHONE);
+  // #868: currants in iMG's format (5,000); a phone still shortens both over 9,999.
+  drawHudCount(document, curEl, cur, TOUCH_PHONE, statAmount(pc.currants));
   const packCur = document.getElementById('pack-currants');
-  if (packCur) packCur.textContent = cur;
+  if (packCur) packCur.textContent = statAmount(pc.currants);
   const vCur = document.getElementById('vendor-currants');
   if (vCur) vCur.textContent = currantCount(pc.currants);
   const quoinEl = document.getElementById('quoin-stat');
