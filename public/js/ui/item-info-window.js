@@ -16,6 +16,7 @@
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=b2067ccf';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=a7400b30';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
+import { armEnterCard } from './enter-primary.js?v=76fa702a';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -115,7 +116,7 @@ export function createItemInfoWindow(deps = {}) {
         <div class="item-info-side">${side}</div>
         <div class="item-info-main">${main}</div>
       </div>
-      <div class="item-info-foot"><button type="button" class="item-info-ok btn-glitch-primary" data-item-info-ok>${ITEM_INFO_TEXT.ok}</button></div>
+      <div class="item-info-foot"><button type="button" class="item-info-ok btn-glitch-primary" data-item-info-ok data-enter-primary>${ITEM_INFO_TEXT.ok}</button></div>
     </div>`;
   }
 
@@ -161,6 +162,11 @@ export function createItemInfoWindow(deps = {}) {
     if (!root.hidden) return;
     opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     root.hidden = false;
+    // #861 review: Enter is OK wherever the focus is (js/ui/enter-primary.js; GetInfoDialog.as is a
+    // Dialog, whose Enter made its default choice), Back included; a card that pops up as you play
+    // waits ENTER_ARM_MS so a key meant for the street is not its answer. game.js keeps every other key
+    // off the street while it is up (gameplayInputBlocked, the key handler).
+    armEnterCard(root);
     keyHandler = (e) => {
       if (e.key !== 'Escape' || root.hidden) return;
       e.preventDefault();

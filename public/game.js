@@ -1210,7 +1210,7 @@ import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settl
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=9661d3df';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=ad08922a';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=4a8beb8b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=3ac10218';
@@ -18970,6 +18970,8 @@ function gameplayInputBlocked() {
     isRookMuseumExhibitOpen() ||
     isScreenFxBlocking() ||
     isPackPopoverOpen() ||
+    // #861 review: the Get Info window (a new item's card) holds the avatar as the pack's card does.
+    itemInfoWindow.isOpen() ||
     isMapOpen() ||
     // Quests, Make, Badges, Skills, Buffs, Feat and the vendors are side sheets: the avatar still walks (SIDE_SHEET_IDS).
     isGardenOpen() ||
@@ -38013,6 +38015,13 @@ async function main() {
     }
     if (isQuestDialogueOpen()) return;
     if (isEmotionalBearPickerOpen()) return;
+    // #861 review: no key reaches the street under the Get Info window (a new item's card pops up as you
+    // play): Enter is its OK (js/ui/enter-primary.js), Escape closes it, the rest wait for it to close.
+    if (itemInfoWindow.isOpen()) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(e.key)) e.preventDefault();
+      keys.delete(e.key);
+      return;
+    }
     // Bug report #5: while tending a garden its plots take the arrows, WASD, Enter and E.
     if (gardenTend && !menuTarget && !panelOnScreen() && gardenTendKey(e)) return;
     // Player report 17: walking no longer cancels a verb. The client held the avatar's keys while a
