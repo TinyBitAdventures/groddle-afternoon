@@ -5,9 +5,9 @@
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=26275e63';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=6b4aaafe';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2b1ab139';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4462d3b8';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -564,8 +564,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=0bb4d0c9';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=0bb4d0c9';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=69f2d35d';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=69f2d35d';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -1001,7 +1001,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=0bb4d0c9';
+} from './js/animals.js?v=69f2d35d';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1149,7 +1149,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=fcb2cbd3';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=bf68edf0';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=69e3b319';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=1357cbb0';
 import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
 import { itemOverlayStats } from './js/item-overlay.js?v=fdceec0f';
@@ -1218,7 +1218,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7ceffee5';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=71ebbcee';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b838bf9c';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -11094,6 +11094,28 @@ function closeFeedPicker(result = 'cancelled') {
   if (app?.canvas && result) app.canvas.dataset.feedPickerResult = result;
 }
 
+/**
+ * #903: a How many is on screen: the field every amount chooser shares (aria-label "How many": the
+ * feed picker's second step, js/ui/count-chooser.js countStepMarkup, a vendor's Buy and Sell), shown.
+ */
+function howManyOnScreen() {
+  for (const field of document.querySelectorAll('input[aria-label="How many"]')) {
+    if (field.getClientRects().length) return true;
+  }
+  return false;
+}
+
+/** The reason Act gives in a How many (its locked look; js/touch-controls.js actMenuLook). */
+const HOW_MANY_ACT_LINE = 'Tap a button to choose how many.';
+
+/**
+ * #903 (Austin 2026-12-02): Act's hands while a How many is up (js/touch-controls.js actMenu): a drag
+ * steps nothing and a press confirms nothing; Act shows locked, with the line above as its reason.
+ */
+function howManyActMenu() {
+  return { step() {}, choose() {}, locked: () => HOW_MANY_ACT_LINE };
+}
+
 /** Eligible stacks for the picker's verb (Feed keeps the original animal list). */
 function feedPickerChoices(target, verbId = feedPickerVerb) {
   // #197: a plot's seeds of its bed's kind (herb seeds for an herb bed), by name.
@@ -11116,7 +11138,9 @@ function pickTakesCount(target, verbId) {
   return features.query('pickerTakesCount', target, verbId, engine) ?? pickerTakesCount(target?.classId, verbId);
 }
 function pickMax(target, classTsid) {
-  return features.query('pickerMax', target, feedPickerVerb, classTsid, engine) ?? pickerMaxCount(target?.classId, classTsid, inv);
+  // #903: a Feed's Max is what still does something (a Batterfly's food counter is on its state).
+  return features.query('pickerMax', target, feedPickerVerb, classTsid, engine)
+    ?? pickerMaxCount(target?.classId, classTsid, inv, { state: target?.state, upgrades: pc.imaginationUpgrades || [] });
 }
 
 // add_component / place_part: a placed machine stand's Add component and a machine's Place (features/home-machines-feature.js;
@@ -38210,6 +38234,11 @@ async function main() {
     // A focused button in an open dialog (the subway's red button refusal and other
     // feature dialogs) takes Enter and Space itself: never the nearest thing's menu or a jump.
     if ((e.key === 'Enter' || e.key === ' ') && focusedDialogButton()) return;
+    // #903: the phone's Act never confirms a How many (its Enter, touchAct); the keyboard's Enter still does.
+    if (e.key === 'Enter' && e.touchAct && howManyOnScreen()) {
+      e.preventDefault();
+      return;
+    }
     // SIGNFOCUS: a post held by Enter takes its own keys first.
     if (signpostFocusKey(e)) return;
     keys.add(e.key);
@@ -39038,6 +39067,9 @@ async function main() {
       // ACTPRESS (Austin 2026-11-15): with the chooser or a verb menu open, Act drives it: a tap chooses
       // the lit row as a click on it would (js/ui/verb-menu.js chooseVerbRow), a drag steps it.
       actMenu: () => {
+        // #903 (Austin 2026-12-02, "Act no longer confirms an amount"): a How many takes a real tap on
+        // its button; Act's press and drag leave the amount alone.
+        if (howManyOnScreen()) return howManyActMenu();
         if (enterChooser?.isOpen()) return enterChooser;
         const menu = document.getElementById('verb-menu');
         // #586: one still waiting on the street keeps Act's presses for its answer (actVerbMenu).

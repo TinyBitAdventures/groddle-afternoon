@@ -9261,6 +9261,31 @@
    "why": "Glitch's box was a bag of stacks, a tool one to a stack with its own points_remaining, and a sale took the bag's stacks in order (bag_furniture_sdb.js sellItem 1215-1219, remove apiBagGetItems); its store (StoreBuyUI.as) showed the class, the count and the price, never a tool's wear. Ours: the store lists each tool's wear in the order a sale takes them, the buy names the ones shown and the site refuses it if the box changed ('Oops, the tools in that box have changed. Please try your purchase again.', site src/LedgerBoxes.php), and the owner's Remove takes the newest so a tool already sold at the site is never the one the owner takes back.",
    "ruling": "Austin 2026-12-02 (#922): every tool goes in a display box with its wear, a buyer gets exactly the tool shown (lane sdbtools1202); the list and the newest-first Remove are the lane's, no ruling yet",
    "rows": []
+  },
+  {
+   "id": "feed-max-what-counts",
+   "title": "A Feed's How many goes no higher than still does something: one of any food but a crop for a Piggy, up to a stack of a crop, and for a Batterfly what reaches its top Guano",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/animal-husbandry.js",
+     "symbol": "piggyFeedMax"
+    },
+    {
+     "file": "public/js/animal-husbandry.js",
+     "symbol": "batterflyFeedMax"
+    },
+    {
+     "file": "public/js/animals.js",
+     "symbol": "pickerMaxCount"
+    }
+   ],
+   "why": "Glitch fed up to one stack (npc_piggy.js feed 628-629: \"We will only feed one stack, so limit to stackmax\"), and food past the point that did anything was eaten for nothing: a Piggy's XP is once whatever the count (671-674) and only a crop's count feeds the plops (721-727); a Batterfly's food counter goes back to 0 at its top Guano (npc_batterfly.js 796-818). Eating already stops at full energy (include/food.js food_eat 105-116).",
+   "ruling": "Austin 2026-12-02 (#903): \"Can we only allow feeding to a max amount, similar to how eating works for players?\" (lane feed1202)",
+   "rows": [
+    "G1369"
+   ]
   }
  ]
 }

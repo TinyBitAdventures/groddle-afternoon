@@ -246,7 +246,8 @@ describe('Act drives an open menu (ACTPRESS)', () => {
   });
 
   it('game.js hands Act the chooser or the verb menu, and the cue is in tokens', () => {
-    assert.match(game, /actMenu: \(\) => \{\s*if \(enterChooser\?\.isOpen\(\)\) return enterChooser;[\s\S]{0,300}if \(menuTarget && menu && !menu\.hidden\) return actVerbMenu\(menu\);/);
+    // #903: a How many comes first (Act leaves its amount alone: game.js howManyActMenu).
+    assert.match(game, /actMenu: \(\) => \{[\s\S]{0,300}if \(howManyOnScreen\(\)\) return howManyActMenu\(\);\s*if \(enterChooser\?\.isOpen\(\)\) return enterChooser;[\s\S]{0,300}if \(menuTarget && menu && !menu\.hidden\) return actVerbMenu\(menu\);/);
     const cue = css.match(/\.touch-act\[data-menu="open"\] \{[^}]*\}/)?.[0] || '';
     assert.match(cue, /var\(--accent-soft\)/);
     assert.doesNotMatch(cue, /#[0-9a-f]{3,8}\b|\d+px\s*\/|font-size: \d/i);

@@ -11,14 +11,15 @@ import {
 import {
   BABY_ANIMALS,
   babyFoodOptions,
+  batterflyFeedMax,
   feedPiggyStack,
+  piggyFeedMax,
   piggySnackOnly,
   incubationEggOptions,
   INCUBATION,
   isFoodItem,
   itemLabel,
-  itemStackMax,
-} from './animal-husbandry.js?v=8bea47af';
+} from './animal-husbandry.js?v=563f73ad';
 import { ensurePiggyMood, piggyMoodLabel } from './animal-mood.js?v=c8cc8797';
 
 export const ANIMAL_CLASS_IDS = Object.freeze([
@@ -137,10 +138,17 @@ export function pickerTakesCount(classId, verbId = 'feed') {
   return verbId === 'feed' && (classId === 'npc_piggy' || classId === 'npc_batterfly');
 }
 
-/** Most you can give at once: one stack (npc_animal feed) and what you hold. */
-export function pickerMaxCount(classId, classTsid, inv = {}) {
+/**
+ * Most you can give at once: what you hold, and for a Feed no more than still does something (#903,
+ * Austin 2026-12-02, as eating stops at full energy): a Piggy one of anything but a crop and up to a
+ * stack of a crop (piggyFeedMax), a Batterfly up to its top Guano (batterflyFeedMax: its food
+ * counter, `state.foodCounter`, and the Guano cards in `upgrades`).
+ */
+export function pickerMaxCount(classId, classTsid, inv = {}, { state = null, upgrades = [] } = {}) {
   const have = Math.max(0, inv?.[classTsid] || 0);
-  return classId === 'npc_piggy' ? Math.min(have, itemStackMax(classTsid)) : have;
+  if (classId === 'npc_piggy') return Math.min(have, piggyFeedMax(classTsid));
+  if (classId === 'npc_batterfly') return Math.min(have, batterflyFeedMax(state?.foodCounter, classTsid, upgrades));
+  return have;
 }
 
 /** Choices for a target-item verb: Feed, Request incubation, Deposit. */

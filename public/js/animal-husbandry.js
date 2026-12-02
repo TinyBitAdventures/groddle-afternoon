@@ -209,9 +209,33 @@ export function guanoForFoodCounter(counter, upgrades = []) {
   return { guano: 0, response: 'feed_no_guano' };
 }
 
+/** One stack's most (bag.js removeItemStackSlot: a feed takes from one slot), or no limit when the catalog has not said. */
+function oneStackMost(classTsid) {
+  const known = Number(ITEM_CATALOG[classTsid]?.stackMax ?? HUSBANDRY_ITEMS[classTsid]?.stackMax) > 0;
+  return known || isCrop(classTsid) ? itemStackMax(classTsid) : Infinity;
+}
+
+/**
+ * #903 (Austin 2026-12-02: feed only as much as still does something, the way eating stops at full
+ * energy: food.js food_eat 105-116 eats ceil(energy needed / energy a unit)). The most of one food a
+ * Batterfly takes at once: what brings its food counter to the top Guano (npc_batterfly.js feed
+ * 796-816: 100 base cost gives 3, or 50 with batterfly_bonus_guano, 80 gives 5 with _2), then the
+ * counter goes back to 0 (818), so anything past it was eaten for nothing. Never more than a stack.
+ */
+export function batterflyFeedMax(counter, classTsid, upgrades = []) {
+  const cost = itemBaseCost(classTsid);
+  if (!(cost > 0)) return 1;
+  const owned = new Set(upgrades || []);
+  const top = owned.has('batterfly_bonus_guano_2') ? 80 : owned.has('batterfly_bonus_guano') ? 50 : 100;
+  const need = Math.ceil((top - Math.max(0, Number(counter) || 0)) / cost);
+  return Math.max(1, Math.min(need, oneStackMost(classTsid)));
+}
+
 /**
  * Feed `count` of one food to a Batterfly. Mutates the Batterfly state and the
  * pack. Returns the guano released (to drop on the ground) and the reply.
+ * The count is the one the verb carries (#903: the picker's Max is batterflyFeedMax; online the
+ * street's claim sends the same count, so it is not cut again here against a counter that moved).
  */
 export function feedBatterfly(state, inv, classTsid, count = 1, { upgrades = [], rng = Math.random } = {}) {
   const n = Math.max(1, Math.floor(Number(count) || 1));
@@ -342,13 +366,25 @@ export function piggySnackLine(state, classTsid, count = 1) {
 }
 
 /**
- * npc_animal feed for a Piggy: feed up to one stack at once. Mutates the
+ * #903 (Austin 2026-12-02: feed only as much as still does something, as eating stops at full
+ * energy, food.js food_eat 105-116). The most of one food a Piggy takes at once. Glitch took up to
+ * a stack (npc_piggy.js feed 628-629: "We will only feed one stack, so limit to stackmax"), but past
+ * the first only a crop does more: its count feeds the plops (686-693, 721-727: round(count / 3)
+ * seeds, a Pumpkin count * 2). Any other food gives the same 2 XP once (671-674), the same reply (676) and
+ * one animals_fed (704) whatever the count, so it is one.
+ */
+export function piggyFeedMax(classTsid) {
+  return isCrop(classTsid) ? itemStackMax(classTsid) : 1;
+}
+
+/**
+ * npc_animal feed for a Piggy: feed up to one stack at once (#903: piggyFeedMax). Mutates the
  * piggy state and returns the XP, plop entries to queue, the source line,
  * and `snack` (piggySnackLine) when the food did not fill a hungry Piggy.
  */
 export function feedPiggyStack(state, classTsid, requested = 1) {
   const s = state || {};
-  const count = Math.max(1, Math.min(Math.floor(Number(requested) || 1), itemStackMax(classTsid)));
+  const count = Math.max(1, Math.min(Math.floor(Number(requested) || 1), piggyFeedMax(classTsid)));
   let xp = 0;
   const snack = piggySnackLine(s, classTsid, count);
   const hungry = Number(s.hunger) !== 0;
