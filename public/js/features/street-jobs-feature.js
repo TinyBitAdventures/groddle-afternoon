@@ -2345,6 +2345,9 @@ function ensureMp(engine) {
   return mp;
 }
 
+/** R59b: the shortest gap between two redraws of the board and panel for the server's project messages (ms). */
+export const REFRESH_MS = 250;
+
 function createMp(engine, client) {
   let offset = 0;
   let synced = null;
@@ -2353,6 +2356,9 @@ function createMp(engine, client) {
     if (Number(msg?.now) > 0) offset = Number(msg.now) - Date.now();
   };
   const refresh = () => {
+    if (refreshTimer) clearTimeout(refreshTimer);
+    refreshTimer = null;
+    refreshAt = Date.now();
     // #339: the spirit's giver follows the server's project state, not only the state on arrival.
     syncGiver(engine);
     // #520: a Job Board put up for a project the server says is built comes down.
@@ -2360,6 +2366,16 @@ function createMp(engine, client) {
     drawPlate(engine);
     renderPanel(engine);
     publish(engine);
+  };
+  // R59b: a busy project sends project_state for every unit of work anyone puts in; for those the
+  // board and the panel are drawn again at most every REFRESH_MS (the first at once, the last always).
+  let refreshAt = 0;
+  let refreshTimer = null;
+  const refreshSoon = () => {
+    if (refreshTimer) return;
+    const wait = refreshAt + REFRESH_MS - Date.now();
+    if (wait <= 0) refresh();
+    else refreshTimer = setTimeout(refresh, wait);
   };
   s.sync = () => {
     synced = client.street || '';
@@ -2441,7 +2457,7 @@ function createMp(engine, client) {
     if (mineRows.has(jobId) || mineTotal(state.jobs[jobId]) > 0) mineRows.set(jobId, state.jobs[jobId]);
     // Someone else finished the step you work on: the next open one for your tool, else a quiet stop (retargetWork).
     if (work?.mp && work.jobId === jobId && !work.awaiting) retargetWork();
-    refresh();
+    refreshSoon();
   });
   // G656: the world's featured street project (projects_featured.go), on every sync and when it changes or moves.
   client.on('msg:project_featured', (msg) => {
