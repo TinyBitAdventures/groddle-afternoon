@@ -31,9 +31,11 @@ import { CARD_ART_LAYERS } from '../imagination-data.js?v=4a85e7fe';
 
 export const START_TODAY_ID = 'start-today';
 
-const FEAT_ICON = 'assets/sprites/feat_badge_small.webp';
+// Drawn at 40 css px: the Feat badge's vector trace (its bitmap is 30 x 25) and the Construction Tool's 3x icon
+// (its 1x is 48 x 36), so both stay sharp on a 2x screen (Austin 2026-12-01: "The Feat icon is blurry.").
+const FEAT_ICON = 'assets/sprites/feat_badge_small.svg';
 const IDLE_SKILL_ICON = 'assets/imagination/cards/art_brain.svg';
-const PROJECT_ICON = 'assets/sprites/icons/construction_tool.webp';
+const PROJECT_ICON = 'assets/sprites/icons/construction_tool@3x.webp';
 
 let mode = '';
 let tip = '';

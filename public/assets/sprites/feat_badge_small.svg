@@ -4,8 +4,10 @@
     glitch-client TSEngineAssets/src/assets/graphics; there is no larger original). Drawn over the
     enlarged bitmap on its own 30 x 25 grid with colours sampled from its pixels: the slate-blue
     medallion with its dark inner dome and pale top light, the cream FEAT lettering, the lit lower
-    dish and the cream wreath round its foot. The Modern Menu's Feat row shows it (style.css MENU822);
-    Classic keeps the bitmap.
+    dish and the cream wreath round its foot. The medallion keeps the bitmap's outline: the small knob on
+    top, the broad flat crown, the cut corners and the straight sides (measured row by row from its alpha,
+    within half a pixel; 2026-12-01). The game draws it wherever the badge is shown bigger than 30 x 25:
+    the start card's Today list, the Feat panel's header (tests/ui-art-sharp.test.js).
   -->
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
@@ -28,7 +30,7 @@
       <stop offset=".35" stop-color="#fbf9f1"/>
       <stop offset="1" stop-color="#e8e3d2"/>
     </linearGradient>
-    <path id="medal" d="M15 .4C18.5.9 21.8 2.3 24.6 5c2 2 2.8 4.5 2.7 7.5l-.3 4c-.6 4-5.5 7.1-12 7.1S3.6 20.5 3 16.5l-.3-4C2.6 9.5 3.4 7 5.4 5 8.2 2.3 11.5.9 15 .4z"/>
+    <path id="medal" d="M14 1.5a1 1 0 0 1 2 0l1.4.2 4.2.6 4.2 4.3.2 1V15l-.7 4-2.5 3-2.8 1.4h-10L7.2 22l-2.5-3L4 15V7.6l.2-1 4.2-4.3 4.2-.6z"/>
     <path id="wreath" d="M.4 12.9C.1 17.6 3.6 22.6 9.9 23.1v-2C5.6 20.6 2.9 17.7 2.7 13.2z"/>
   </defs>
   <use href="#medal" fill="url(#body)"/>

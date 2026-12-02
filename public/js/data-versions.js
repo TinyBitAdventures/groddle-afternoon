@@ -9120,7 +9120,7 @@
       "assets/sprites/emotional-bear/hug.webp": "ad0c0418",
       "assets/sprites/emotional-bear/kiss.webp": "a90930da",
       "assets/sprites/emotional-bear/moon.webp": "6d488333",
-      "assets/sprites/feat_badge_small.svg": "2a9b11dd",
+      "assets/sprites/feat_badge_small.svg": "21ff558b",
       "assets/sprites/foxes/brush-hit@3x.webp": "9779650c",
       "assets/sprites/foxes/brush-miss@3x.webp": "ca16950b",
       "assets/sprites/furniture/bag_cabinet_alakol_4_4.webp": "24f15ca1",
