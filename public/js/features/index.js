@@ -131,7 +131,7 @@ import { machineRoomsFeature } from './machine-rooms-feature.js?v=1d2facc0'; FEA
 import { gardenGuanoFeature } from './garden-guano-feature.js?v=7b503270'; FEATURES.push(gardenGuanoFeature);
 import { worldDropFeature } from './world-drop-feature.js?v=0d3f4f7c'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=fac7139d'; FEATURES.push(gardenNoticesFeature);
-import { soloFeatsFeature } from './solo-feats-feature.js?v=aad7bbd0'; FEATURES.push(soloFeatsFeature);
+import { soloFeatsFeature } from './solo-feats-feature.js?v=ff28874f'; FEATURES.push(soloFeatsFeature);
 import { slashCommandsFeature } from './slash-commands-feature.js?v=208d9a15'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=57ebc6e6'; FEATURES.push(hellTicketsFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=87eaac91'; FEATURES.push(packTreeVerbsFeature);
@@ -242,7 +242,7 @@ import { potLuckFeature } from './pot-luck-feature.js?v=eeeaa54f'; FEATURES.push
 import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=3a3d0202'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=f8ecd62c'; FEATURES.push(feastDayFeature);
-import { calendarFeature } from './calendar-feature.js?v=e2072c12'; FEATURES.push(calendarFeature);
+import { calendarFeature } from './calendar-feature.js?v=38d93783'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=b735e950'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=60bbd3c0'; FEATURES.push(newUrPartyFeature);

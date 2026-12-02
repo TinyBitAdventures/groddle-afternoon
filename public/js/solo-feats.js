@@ -275,7 +275,9 @@ export const SOLO_FEATS = Object.freeze([
     epic_id: 0,
     goal: 50,
     unit: 'animal interactions',
-    what: 'Pet, feed, nibble, squeeze, milk, massage, sing to, brush, hug and flatter animals, or pocket and release a Salmon. Each Piggy and Batterfly counts 3 feeds.',
+    // #902: "catch and release salmen" is Glitch's own Feat text (its feat page, quoted on the Glitchen
+    // wiki); each pocket and each release counts one (npc_salmon.js:207, salmon.js:92).
+    what: 'Pet, feed, nibble, squeeze, milk, massage, sing to, brush, hug and flatter animals, or catch and release salmen: a catch counts, and so does a release. Each Piggy and Batterfly counts 3 feeds.',
     source: 'feats_increment("animal_love") in npc_piggy, npc_chicken, npc_butterfly, npc_batterfly, npc_crab, npc_fox, npc_sloth, npc_kitty_chicken, npc_salmon, salmon (release), chick, piglet, caterpillar',
   }),
   feat('makeup_feat_redux', {

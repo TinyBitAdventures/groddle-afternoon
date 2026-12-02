@@ -41,10 +41,10 @@ import {
   reopenDueFeats,
   reopenText,
   reopensAt,
-} from '../public/js/solo-feats.js?v=a4799e40';
+} from '../public/js/solo-feats.js?v=564d4d60';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=72598839';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=aad7bbd0';
-import { FEATURES } from '../public/js/features/index.js?v=1f8c48f4';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=ff28874f';
+import { FEATURES } from '../public/js/features/index.js?v=8f5a91e8';
 import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=990ec728';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=318de075';
 

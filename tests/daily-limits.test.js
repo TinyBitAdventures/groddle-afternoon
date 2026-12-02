@@ -88,7 +88,7 @@ describe('the bars in the clock\'s window', () => {
   it('solo: the Calendar the clock opens starts with them', async () => {
     const { doc } = page();
     globalThis.document = doc;
-    const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=e2072c12');
+    const { openCalendar, closeCalendar } = await import('../public/js/features/calendar-feature.js?v=38d93783');
     const engine = soloEngine();
     openCalendar(engine);
     const box = doc.body.querySelector('.ur-calendar');

@@ -12,12 +12,12 @@ import { describe, it, afterEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=a4799e40';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=aad7bbd0';
+import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=564d4d60';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=ff28874f';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=362c7c63';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=88d2c5ad';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=1f8c48f4';
+import { FEATURES } from '../public/js/features/index.js?v=8f5a91e8';
 
 const ROOT = join(import.meta.dirname, '..');
 const host = createFeatureHost(FEATURES);

@@ -13,8 +13,8 @@ import { join } from 'node:path';
 
 import { androidBrowser, badgeCandidates, featTile, pickNudge, pickTip, projectTile, skillTile, START_TIPS, studyLeft, tipText } from '../public/js/start-today.js?v=963e02d5';
 import { FEATURED_MEMO_KEY, FEATURED_MEMO_MAX_MS, featuredFromServer, readFeaturedMemo, writeFeaturedMemo } from '../public/js/featured-project.js?v=c1cf482c';
-import { runAt } from '../public/js/feats-mp.js?v=c355e797';
-import { FEAT_BY_ID } from '../public/js/solo-feats.js?v=a4799e40';
+import { runAt } from '../public/js/feats-mp.js?v=f5e5df59';
+import { FEAT_BY_ID } from '../public/js/solo-feats.js?v=564d4d60';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', rel), 'utf8');
 
