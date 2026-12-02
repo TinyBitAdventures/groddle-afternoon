@@ -13,6 +13,8 @@
  * pack-safe layout treat it like every other panel.
  */
 
+import { markOff } from './ui/why-off.js?v=98613a13';
+
 const STYLE_ID = 'note-view-style';
 const CSS = `
 .note-view .note-card { background: var(--surface-card); border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); box-shadow: var(--shadow-4), inset 0 0 0 6px var(--c-cream-99); width: min(440px, 92vw); max-height: min(76vh, 620px); overflow: auto; padding: var(--sp-8) var(--sp-9) var(--sp-7); position: relative; }
@@ -28,7 +30,7 @@ const CSS = `
 .note-view .note-actions { display: flex; gap: var(--sp-4); justify-content: flex-end; flex-wrap: wrap; margin-top: 0.8rem; }
 .note-view .note-actions button { font: inherit; font-size: var(--fs-base); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-7); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
 .note-view .note-actions button.is-primary { background: var(--surface-moss); border-color: var(--c-lime-77b); font-weight: 700; }
-.note-view .note-actions button:disabled { opacity: 0.5; cursor: default; }
+.note-view .note-actions button:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: default; }
 .note-view input, .note-view textarea { font: inherit; width: 100%; box-sizing: border-box; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-card); padding: 0.45rem 0.55rem; color: var(--c-sand-33); }
 .note-view textarea { min-height: 9rem; resize: vertical; line-height: var(--lh-loose); }
 .note-view label { display: block; font-size: var(--fs-sm); color: var(--c-gold-59); margin: 0.45rem 0 0.2rem; }
@@ -78,8 +80,12 @@ function el(tag, attrs = {}, text = '') {
 
 function button(label, onClick, { primary = false, disabled = false, title = '' } = {}) {
   const b = el('button', { type: 'button', className: primary ? 'is-primary' : '' }, label);
-  b.disabled = Boolean(disabled);
-  if (title) b.title = title;
+  // #904 (R60): an off button with a reason says it on a tap (the title showed only on hover).
+  if (disabled && title) markOff(b, title);
+  else {
+    b.disabled = Boolean(disabled);
+    if (title) b.title = title;
+  }
   b.addEventListener('click', onClick);
   return b;
 }

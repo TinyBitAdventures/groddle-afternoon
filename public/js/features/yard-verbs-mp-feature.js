@@ -89,7 +89,7 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=21d15c87';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=15c69596';
 import { saveStore } from '../save-store.js?v=6a67da1e';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=664b3cf4';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation } from './homes-feature.js?v=9b56a185';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=b41db891';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=742675d3';
 import {

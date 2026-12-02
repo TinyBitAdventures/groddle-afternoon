@@ -40,6 +40,7 @@
 
 import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=d13046ef';
 import { featuredTag } from './featured-project.js?v=10433957';
+import { markOff } from './why-off.js?v=98613a13';
 
 export const PROJECTS_PANEL_ID = 'projects-panel';
 /** G1116: the chip a viewer last picked, kept in this browser only. */
@@ -374,8 +375,10 @@ export function projectCard(doc, e, o = {}) {
   const acts = el(doc, 'div', { class: 'pj-acts' });
   const button = (act, label, { disabled = false, tip = '' } = {}) => {
     const b = el(doc, 'button', { type: 'button', class: 'content-action-btn', dataset: { pjAct: act }, title: tip || null }, label);
-    b.disabled = disabled;
-    b.addEventListener('click', () => o.onAction?.(act, e));
+    // #904 (R60): an action that can't run says why on a tap (its reason was a hover tooltip only).
+    if (disabled && tip) markOff(b, tip);
+    else b.disabled = disabled;
+    b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') o.onAction?.(act, e); });
     acts.append(b);
     return b;
   };

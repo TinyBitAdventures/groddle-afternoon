@@ -88,6 +88,7 @@ import {
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { HOME_STREET_TSID } from '../homes.js?v=c0d7f9fd';
 import { readVisitScene } from '../neighbours-mp.js?v=15c69596';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';
 /** inc_teleportation.js 920-937: the cost is a share of your own energy tank (metabolics_get_max_energy). */
@@ -490,7 +491,7 @@ const CARD_CSS = `
 .tp-map-card .tp-actions>.content-action-btn{flex:none}
 .tp-map-card button{margin:0;white-space:nowrap}
 .tp-map-card .tp-set{background:var(--surface-bright);border:1px solid var(--c-violet-75);color:var(--c-violet-44);border-radius:var(--radius-md);padding:5px 9px;font:inherit;font-size:var(--fs-sm);cursor:pointer}
-.tp-map-card button[disabled]{opacity:.5;cursor:not-allowed}
+.tp-map-card button[disabled],.tp-map-card button[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 .tp-map-card li .tp-set{white-space:normal;text-align:center}
 .tp-map-card ol[hidden]{display:none}
 .tp-map-card .tp-confirm{margin-top:9px;padding:var(--sp-4);border-radius:var(--radius-md);background:color-mix(in srgb, var(--surface-bright) 55%, transparent)}
@@ -517,9 +518,10 @@ function teleportBlock(engine, target, cost, cooling) {
 }
 
 function syncTeleportButton(go, why) {
-  go.disabled = Boolean(why);
-  if (why) go.title = why;
-  else go.removeAttribute('title');
+  // #904 (R60): a tap on a Teleport that can't go now says why (it was a hover tooltip only).
+  go.disabled = false;
+  markOff(go, why);
+  if (!why) go.removeAttribute?.('title');
 }
 
 /**
@@ -581,8 +583,7 @@ function buildMapCard(engine) {
     set.dataset.teleportSet = String(id);
     set.textContent = target ? 'Edit' : 'Set this location as Teleport Point';
     if (target) set.setAttribute('aria-label', `Edit Point ${id}`);
-    set.disabled = !savable;
-    if (!savable) set.title = "You can't save this location as a Teleportation Point.";
+    if (!savable) markOff(set, "You can't save this location as a Teleportation Point.");
     set.addEventListener('click', () => confirmSetPoint(engine, card, id));
     const go = document.createElement('button');
     go.type = 'button';

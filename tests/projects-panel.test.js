@@ -28,7 +28,7 @@ import {
   shareLine,
   statusLine,
 } from '../public/js/projects-tracker.js?v=d13046ef';
-import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=2def2ea9';
+import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=f6f7a144';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=a0e82441';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=9661d3df';
@@ -296,8 +296,11 @@ describe('Projects panel (js/ui/projects-sheet.js)', () => {
     const buttons = (c) => c.all((n) => n.tagName === 'BUTTON');
     assert.deepEqual(buttons(cards[0]).map((b) => b.dataset.pjAct), ['route', 'teleport', 'map']);
     const tp = buttons(cards[0])[1];
-    assert.equal(tp.disabled, true);
+    // #904 (R60): off but tappable (aria-disabled), so a tap says why.
+    assert.equal(tp.getAttribute('aria-disabled'), 'true');
     assert.equal(tp.getAttribute('title'), 'Not enough energy.');
+    tp.click();
+    assert.deepEqual(acts, [], 'an off Teleport does nothing');
     buttons(cards[1])[0].click();
     buttons(cards[1])[1].click();
     buttons(cards[1])[2].click();

@@ -5130,7 +5130,7 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   font-size: var(--fs-sm);
   cursor: pointer;
 }
-.content-action-btn:disabled {
+.content-action-btn:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -6489,7 +6489,7 @@ body.buff-purple-pulse::after {
   font-size: var(--fs-base);
 }
 .btn-glitch-primary:hover { filter: brightness(1.06); }
-.btn-glitch-primary:disabled {
+.btn-glitch-primary:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -13650,8 +13650,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   font-weight: var(--fw-heavy);
   cursor: pointer;
 }
-[data-ui="modern"] #quest .qc-body .content-action-btn:hover:not(:disabled) { background: var(--accent-hover); }
-[data-ui="modern"] #quest .qc-body .content-action-btn:disabled { background: var(--surface-sunken); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
+[data-ui="modern"] #quest .qc-body .content-action-btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
+[data-ui="modern"] #quest .qc-body .content-action-btn:is(:disabled, [aria-disabled="true"]) { background: var(--surface-sunken); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
 [data-ui="modern"] #quest .qc-empty { margin: 0; padding: var(--space-6) var(--space-2); text-align: center; color: var(--text-muted); font-size: var(--fs-m); }
 /* #585: the browser hides the list (an ad blocker's rule): said above it (js/ui/quest-sheet.js markStyledOut). */
 #quest-panel .qc-styled-out { margin: 0 0 var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-m, 8px); background: var(--surface-sunken); color: var(--warn); font-size: var(--fs-s, 13px); font-weight: var(--fw-bold, 700); line-height: var(--lh-body, 1.4); }
@@ -13825,9 +13825,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   cursor: pointer;
 }
 [data-ui="modern"] #projects-list .pj-acts .content-action-btn[data-pj-act="route"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] #projects-list .pj-acts .content-action-btn:hover:not(:disabled) { background: var(--surface-hover); }
-[data-ui="modern"] #projects-list .pj-acts .content-action-btn[data-pj-act="route"]:hover:not(:disabled) { background: var(--accent-hover); }
-[data-ui="modern"] #projects-list .pj-acts .content-action-btn:disabled { background: var(--surface-sunken); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
+[data-ui="modern"] #projects-list .pj-acts .content-action-btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
+[data-ui="modern"] #projects-list .pj-acts .content-action-btn[data-pj-act="route"]:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
+[data-ui="modern"] #projects-list .pj-acts .content-action-btn:is(:disabled, [aria-disabled="true"]) { background: var(--surface-sunken); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
 [data-ui="modern"] #projects-list .pj-acts .content-action-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 [data-ui="modern"] #projects-list .pj-empty { margin: 0; padding: var(--space-3) var(--space-2); color: var(--text-muted); font-size: var(--fs-m); text-align: center; }
 /* G801: Roads to a region, folded after the open projects; its steps are the same cards, numbered. */
@@ -14698,10 +14698,10 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   cursor: pointer;
 }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled) { background: var(--surface-hover); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled) { background: var(--accent-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-[data-ui="modern"] :is(#home-panel, #mail-panel) button:disabled { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
+[data-ui="modern"] :is(#home-panel, #mail-panel) button:is(:disabled, [aria-disabled="true"]) { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
 /* Home: the owned card and the ticket machine. */
 [data-ui="modern"] #home-panel .home-body { max-height: none; padding: var(--space-1) var(--space-4) var(--space-4); }
 [data-ui="modern"] #home-panel .home-owned-hero { grid-template-columns: 72px 1fr; gap: var(--space-4); }
@@ -14901,12 +14901,12 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   white-space: nowrap;
   cursor: pointer;
 }
-[data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:hover:not(:disabled) { background: var(--surface-hover); }
+[data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
 [data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt.primary:hover:not(:disabled) { background: var(--accent-hover); }
+[data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt.primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
 /* #743: a toggle that is on (the Furniture Store button while the store is open). */
 [data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--text) 18%, transparent); }
-[data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:disabled { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
+[data-ui="modern"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:is(:disabled, [aria-disabled="true"]) { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
 [data-ui="modern"] #game-root .hb-banner .hb-btn-ic { font-size: var(--fs-m); line-height: var(--lh-none); }
 [data-ui="modern"] #game-root .hb-banner .hb-close { display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font: inherit; font-size: var(--fs-2xl); line-height: var(--lh-none); cursor: pointer; }
 [data-ui="modern"] #game-root .hb-banner .hb-close:hover { background: var(--surface-hover); color: var(--text); }
@@ -17088,3 +17088,9 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .top-bar #fullscreen-btn[aria-pressed="true"] { --bar-icon: url("assets/ui/menu/fullscreenexit.svg?v=73f759e5"); }
 [data-ui="modern"] .top-bar #social-btn { --bar-icon: url("assets/ui/menu/social.svg?v=91ae3168"); }
 /* === end ICONSK === */
+/* #904 (R60, js/ui/why-off.js): a control that can't be used now says why on a tap; this notice sits
+   beside it when its panel has no line of its own for the reason. Over every panel, window and page. */
+.why-off-tip { position: fixed; z-index: calc(var(--z-top) + 100); left: 16px; top: 16px; max-width: min(320px, calc(100vw - 32px));
+  padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-md); background: var(--surface-bright); color: var(--text);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow-2); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); pointer-events: none; }
+.why-off-tip[hidden] { display: none; }

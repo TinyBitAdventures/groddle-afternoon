@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=c1cf482c';
 import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=10433957';
-import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=2def2ea9';
+import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=f6f7a144';
 import { jobIndicatorView } from '../public/js/job-indicator.js?v=f236b907';
 import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=f7d2dd8d';
 import { rowFromServer } from '../public/js/street-jobs-mp.js?v=ff00582a';

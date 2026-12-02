@@ -150,8 +150,8 @@ describe('#894: the Make window (game.js)', () => {
     assert.doesNotMatch(detail, /Math\.min\(maxMake \|\| 1, n\)/, 'the old clamp to what you can make');
   });
   it('Make greys out while the count is too high, and Make refuses it', () => {
-    assert.match(detail, /data-make-go \$\{go0\.fits \? '' : `disabled title="\$\{escapeHtml\(go0\.why\)\}"`\}/);
-    assert.match(detail, /go\.disabled = !st\.fits;/);
+    assert.match(detail, /data-make-go \$\{go0\.fits \? '' : go0\.why \? `aria-disabled="true" data-why-off="\$\{escapeHtml\(go0\.why\)\}" title="\$\{escapeHtml\(go0\.why\)\}"` : 'disabled'\}/);
+    assert.match(detail, /go\.disabled = !st\.fits && !st\.why;\n\s*markOff\(go, st\.fits \? '' : st\.why\);/);
     assert.match(detail, /if \(!makeCountFits\(makeQty, maxMake\)\) return;\n\s*runMakeCraft\(key, makeQty\);/);
   });
   it('the ingredient rows follow the count', () => {

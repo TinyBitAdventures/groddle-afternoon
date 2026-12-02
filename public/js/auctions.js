@@ -37,6 +37,10 @@ export const AUCTION_SENDER = 'Auction Fulfillment and Logistics Corporation';
 export const TOLD_KEEP = 120;
 
 export const AUCTION_TEXT = Object.freeze({
+  // #904 (R60): why Post auction is off, said on a tap.
+  postNeedCount: 'Choose how many to sell.',
+  postNeedPrice: 'Set a price first.',
+  postTooDear: (max) => `The most you can ask is ${max}.`,
   title: 'Auctions',
   menuTip: 'Buy from and sell to other players',
   browse: 'All auctions',

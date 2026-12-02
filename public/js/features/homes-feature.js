@@ -190,7 +190,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=2592f87f';
+} from '../ui/home-builder.js?v=862bae17';
 import { RECIPE_CATALOG } from '../making.js?v=2a210c86';
 import { plotGivenBack } from '../garden.js?v=bf7f6f5b';
 import {
@@ -248,9 +248,9 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=cfb4b8a6';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=6fbfc930';
 import { fadeInNewNear } from '../poof-fade.js?v=50f012ac';
-import { projectApi } from './street-jobs-feature.js?v=375af265';
+import { projectApi } from './street-jobs-feature.js?v=97062cd0';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=b29407df';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=ec5f0399';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=a0ea7c92';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=8b5aa099';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';

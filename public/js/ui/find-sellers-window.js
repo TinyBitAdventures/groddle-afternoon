@@ -10,6 +10,7 @@
  * [data-find-sellers-visit], [data-find-sellers-page], [data-find-sellers-search].
  */
 
+import { markOff } from './why-off.js?v=98613a13';
 import { FIND_SELLERS_TEXT as T, alreadyThere, matchItems, saleLine } from '../find-sellers.js?v=744ed42d';
 
 const STYLE = `
@@ -41,7 +42,7 @@ const STYLE = `
 .fs-who.is-friend b { color: var(--c-violet-50); }
 .fs-who b { font-weight: 700; color: var(--text-heading); }
 .fs-visit { flex: none; font: 700 var(--fs-xs)/var(--lh-tight) var(--font-system); border: 0; border-radius: var(--radius-pill); padding: var(--sp-3) var(--sp-5); cursor: pointer; color: var(--text-inverse); background: var(--c-violet-50); box-shadow: var(--shadow-1); }
-.fs-visit:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+.fs-visit:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: default; box-shadow: none; }
 .fs-note { text-align: center; color: var(--text-subtle); padding: var(--sp-8) var(--sp-5); margin: 0; }
 .fs-note b { display: block; color: var(--text-heading); font: 700 var(--fs-lg)/var(--lh-tight) var(--font-ui); margin-bottom: var(--sp-2); }
 .fs-note.is-error { color: var(--text-danger); }
@@ -205,9 +206,10 @@ export function createFindSellersWindow({ doc = globalThis.document, iconFor = (
     sale.append(cost, who);
     const here = alreadyThere(s, where());
     const visit = el('button', { type: 'button', class: 'fs-visit', 'data-find-sellers-visit': String(s.owner.id), title: here ? T.alreadyHere : '' }, T.visit);
-    visit.disabled = here;
+    // #904 (R60): a tap on Visit where you already are says so (it was a hover tooltip only).
+    if (here) markOff(visit, T.alreadyHere);
     visit.addEventListener('click', () => {
-      if (visit.disabled) return;
+      if (visit.disabled || visit.getAttribute('aria-disabled') === 'true') return;
       visit.disabled = true;
       close();
       onVisit(s);

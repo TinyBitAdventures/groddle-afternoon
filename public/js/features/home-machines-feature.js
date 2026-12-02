@@ -128,13 +128,13 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=6a67da1e';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=876c267d';
 import { createSheetLoader } from '../sprite-sheets.js?v=6fbfc930';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=664b3cf4';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=9b56a185';
 import { payAltarBonus } from './machine-rooms-feature.js?v=6a1949eb';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { standOnFeet } from '../sprite-feet.js?v=73835e56';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
-import { DRAG_DIST } from '../ui/home-builder.js?v=2592f87f';
+import { DRAG_DIST } from '../ui/home-builder.js?v=862bae17';
 import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=80c8984b';
 
 export { HOME_MACHINES_ID };

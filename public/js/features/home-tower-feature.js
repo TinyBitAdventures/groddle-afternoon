@@ -54,7 +54,8 @@ import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=de6849
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=ba94133e';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { listRecipesProducing } from '../making.js?v=2a210c86';
-import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=32adbe89';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=1c6ed52a';
+import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
   BUILD_A_TOWER,
@@ -803,7 +804,9 @@ const CSS = `
 .ht-row.is-locked{opacity:.55;background:color-mix(in srgb, var(--surface-parchment) 80%, transparent)}
 .ht-card button{font:inherit;font-size:var(--fs-sm);font-weight:700;border-radius:var(--radius-md);border:1px solid var(--c-gold-78);background:var(--surface-bright);color:var(--c-umber-45);padding:.3rem var(--sp-5);cursor:pointer;white-space:nowrap}
 .ht-card button.primary{background:var(--c-gold-79);border-color:var(--c-gold-70);color:var(--c-umber-30)}
-.ht-card button[disabled]{opacity:.45;cursor:not-allowed}
+.ht-card button[disabled],.ht-card button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.ht-row small.ht-why{color:var(--c-umber-45);font-weight:700}
+.ht-row small.ht-why[hidden]{display:none}
 .ht-card button.is-on{background:var(--c-cream-96c);border-color:var(--c-gold-79);box-shadow:0 0 0 2px color-mix(in srgb, var(--c-gold-79) 35%, transparent)}
 .ht-styles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);margin:.2rem 0 var(--sp-5)}
 .ht-styles button{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:var(--sp-3);white-space:normal}
@@ -973,13 +976,22 @@ function renderProject(engine, q, body) {
     const getLink = getItLink(engine, itemAskSubject(r, itemLabel));
     if (getLink) text.append(getLink);
     const acts = el('div');
+    // #904 (R60), as a street project's row: a part you can't add to yet says why on a tap.
+    const check = r.open && r.type === 'work' ? workCheck(project.jobId, project.got, r.id, ctx) : null;
+    const have = r.type === 'item' ? countItem(engine.inv, r.classId) : 0;
+    const why = askOffReason(r, { open: true, have, left: r.need - r.got, work: check, plural: itemLabel(r.classId, 2) });
+    if (why) {
+      li.setAttribute(WHY_HOST, '');
+      markWhyRow(li, why);
+      text.append(el('small', { class: 'ht-why', role: 'status', 'aria-live': 'polite', hidden: '', [WHY_NOTE]: '', dataset: { htWhy: r.id } }));
+    }
     if (r.open && r.type === 'item') {
-      acts.append(givePicker(engine, r, Math.min(countItem(engine.inv, r.classId), r.need - r.got)));
+      acts.append(givePicker(engine, r, Math.min(have, r.need - r.got), why));
     } else if (r.open && r.type === 'work') {
-      const check = workCheck(project.jobId, project.got, r.id, ctx);
       const b = el('button', { type: 'button', class: 'primary', dataset: { htAct: 'work' } }, 'Work');
-      b.disabled = !check.ok;
-      b.title = check.ok ? `${r.need - r.got} units, 1.5s each` : check.msg;
+      if (check.ok) b.title = `${r.need - r.got} units, 1.5s each`;
+      else if (check.msg) markOff(b, check.msg);
+      else b.disabled = true;
       b.addEventListener('click', () => startWork(engine, r.id));
       acts.append(b);
     } else if (r.done) acts.append(el('small', {}, '✓'));
@@ -1017,12 +1029,13 @@ function getItLink(engine, subject) {
  * and the step still needs (216). The step row is the game's one chooser (js/ui/count-chooser.js);
  * the button says the count ("Add 3"). Nothing to give shows a greyed Add.
  */
-function givePicker(engine, r, max) {
+function givePicker(engine, r, max, why = '') {
   const top = Math.max(0, Math.floor(Number(max) || 0));
   const box = el('div', { class: 'ht-give', dataset: { htGive: r.id } });
   const go = el('button', { type: 'button', class: 'primary', dataset: { htAct: 'give' } }, 'Add');
   if (!top) {
-    go.disabled = true;
+    if (why) markOff(go, why);
+    else go.disabled = true;
     box.append(go);
     return box;
   }

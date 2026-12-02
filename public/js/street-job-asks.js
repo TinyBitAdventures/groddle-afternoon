@@ -27,7 +27,29 @@ export const JOB_ASK_TEXT = Object.freeze({
   noSkillNearStart: 'no skill needed this close to the start',
   // G802: after the skill's name when you have not learned it.
   notLearned: "you don't know it yet",
+  // #904 (R60): what a tap on an ask you can't give to yet says (it said nothing on a phone).
+  whyNoItem: (plural, left) => `You have no ${plural} to give. This step needs ${Number(left).toLocaleString('en-US')} more.`,
+  whyNoCurrants: 'You have no currants to give.',
+  whyLocked: 'This step opens once the steps above it are done.',
+  whyGiving: 'Your last gift is still being counted.',
+  whyHire: (cost) => `You need ${Number(cost).toLocaleString('en-US')} currants to hire a hand.`,
 });
+
+/**
+ * #904 (R60): why an open project's ask can't take anything from you right now, for a tap on it, or ''
+ * when it can (or is done). `ctx`: `{ open, unclaimed, have, left, busy, work: { ok, msg }, plural,
+ * lockedText }` where `have` is what you hold (items or currants) and `left` what the step still needs.
+ */
+export function askOffReason(r, ctx = {}) {
+  if (!r || r.done) return '';
+  if (ctx.unclaimed) return ctx.lockedText || JOB_ASK_TEXT.whyLocked;
+  if (!r.open) return JOB_ASK_TEXT.whyLocked;
+  if (!ctx.open) return '';
+  if (r.type === 'work') return ctx.work && !ctx.work.ok ? String(ctx.work.msg || '') : '';
+  if (!(Number(ctx.left) > 0)) return '';
+  if (!((Number(ctx.have) || 0) > 0)) return r.type === 'currants' ? JOB_ASK_TEXT.whyNoCurrants : JOB_ASK_TEXT.whyNoItem(ctx.plural || 'items', ctx.left);
+  return ctx.busy ? JOB_ASK_TEXT.whyGiving : '';
+}
 
 /**
  * #641: what an item ask's part takes to make, on the project row itself. Glitch's job window named

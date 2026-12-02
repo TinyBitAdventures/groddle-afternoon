@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=adf00e1a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4948f0be';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f915cb83';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -17,6 +17,7 @@ import { createPromptStack } from './js/prompt-stack.js?v=61574dfb';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
+import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=ea25abbf';
 import {
   actionDurationFor,
@@ -502,7 +503,7 @@ import {
 } from './js/skills.js?v=c74888e2';
 import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=91da17f4';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=4a85e7fe';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=d41e6c3b';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=8625fd03';
 import {
   createBuffState,
   applyBuff,
@@ -1217,7 +1218,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7ceffee5';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=b2067ccf';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=4843f7d8';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=f04b94fd';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1259,7 +1260,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=a502c28a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=7696b6f6';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=0bdb8df7';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=73835e56';
@@ -28285,7 +28286,7 @@ function renderMailboxReader(message) {
           <span>${message.attachmentsClaimed ? 'Collected' : notHere ? 'Waiting for you at any mailbox' : 'Waiting in this envelope'}</span>
         </div>
         ${canReceive && !notHere ? '<button type="button" class="btn-glitch-primary" data-mail-receive>Receive</button>' : ''}
-        ${notHere ? '<button type="button" class="btn-glitch-primary" data-mail-receive-away disabled title="You can only collect this at a mailbox.">Receive</button>' : ''}
+        ${notHere ? '<button type="button" class="btn-glitch-primary" data-mail-receive-away aria-disabled="true" data-why-off="You can only collect this at a mailbox." title="You can only collect this at a mailbox.">Receive</button>' : ''}
       </div>
       ${notHere ? '<p class="mail-collect-note" data-mail-collect-note>Open a mailbox to collect it: yours on your home street, or any mailbox on a street.</p>' : ''}` : ''}
     <div class="mail-message-actions">
@@ -28295,7 +28296,7 @@ function renderMailboxReader(message) {
       ${!message.outgoing && message.ledger && message.playerMail ? `${message.fromId ? '<button type="button" class="btn-glitch-primary" data-mail-reply>Reply</button>' : ''}
         <button type="button" data-mail-archive>${message.archived ? 'Move to inbox' : 'Archive'}</button>` : ''}
       ${message.ledger && message.attachmentsClaimed ? '<button type="button" data-mail-delete>Delete</button>' : ''}
-      ${message.ledger && message.playerMail && !message.attachmentsClaimed ? '<button type="button" data-mail-delete disabled title="You still have attachments!">Delete</button>' : ''}
+      ${message.ledger && message.playerMail && !message.attachmentsClaimed ? '<button type="button" data-mail-delete aria-disabled="true" data-why-off="You still have attachments!" title="You still have attachments!">Delete</button>' : ''}
     </div>
   `;
   reader.querySelector('[data-mail-receive]')?.addEventListener('click', () => {
@@ -31455,8 +31456,9 @@ function renderQuestDialogueBeat() {
           : beat.response || 'Continue';
     next.dataset.accept = mode === 'offer' && finalBeat ? '1' : '0';
     const blocked = finalBeat ? questDialogueState.primaryBlocked || '' : '';
-    next.disabled = Boolean(blocked);
-    next.title = blocked;
+    // #904 (R60): a blocked answer says why on a tap, not only in a hover tooltip.
+    next.disabled = false;
+    markOff(next, blocked);
   }
   if (cancel) {
     cancel.hidden = (mode === 'script' && questDialogueState.cancelable !== true) || questDialogueState.noDecline === true;
@@ -33755,8 +33757,8 @@ function makeIngredient(subKey, event = null) {
   makeQty = 1;
   renderMakePanel();
   setMakeScroll(0);
-  makeKeyFocus(event, '[data-make-go]:not(:disabled)');
-  if (event?.detail === 0 && !document.querySelector('#make-panel [data-make-go]:not(:disabled)')) makeKeyFocus(event, '#make-tools-back');
+  makeKeyFocus(event, '[data-make-go]:not(:disabled, [aria-disabled="true"])');
+  if (event?.detail === 0 && !document.querySelector('#make-panel [data-make-go]:not(:disabled, [aria-disabled="true"])')) makeKeyFocus(event, '#make-tools-back');
 }
 
 /** #833: back to the recipe the open one was made for, on its tool's screen, with its count. */
@@ -33773,7 +33775,7 @@ function makeBackToParent(event = null) {
   renderMakePanel();
   setMakeScroll(0);
   makeKeyFocus(event, `[data-make-ingredient-make="${from}"]`);
-  if (event?.detail === 0 && !document.querySelector(`#make-panel [data-make-ingredient-make="${from}"]`)) makeKeyFocus(event, '[data-make-go]:not(:disabled)');
+  if (event?.detail === 0 && !document.querySelector(`#make-panel [data-make-ingredient-make="${from}"]`)) makeKeyFocus(event, '[data-make-go]:not(:disabled, [aria-disabled="true"])');
 }
 
 /**
@@ -34231,7 +34233,7 @@ function renderMakePanel() {
             <input type="number" min="1" max="${countCap}" value="${makeQty}" data-mq-val />
             <button type="button" data-mq="+">+</button>
             <button type="button" class="btn-max" data-mq="max">Max</button>
-            <button type="button" class="btn-glitch-primary" data-make-go ${go0.fits ? '' : `disabled title="${escapeHtml(go0.why)}"`}>${recipe.tool === 'fruit_changing_machine' ? 'Transmogrify' : 'Make'}</button>
+            <button type="button" class="btn-glitch-primary" data-make-go ${go0.fits ? '' : go0.why ? `aria-disabled="true" data-why-off="${escapeHtml(go0.why)}" title="${escapeHtml(go0.why)}"` : 'disabled'}>${recipe.tool === 'fruit_changing_machine' ? 'Transmogrify' : 'Make'}</button>
           </div>
         </div>`;
       // restructure to match grid CSS (back spans full)
@@ -34246,9 +34248,9 @@ function renderMakePanel() {
         const go = detail.querySelector('[data-make-go]');
         const st = goState();
         if (go) {
-          go.disabled = !st.fits;
-          if (st.why) go.title = st.why;
-          else go.removeAttribute('title');
+          // #904 (R60): Make that can't run says why on a tap (aria-disabled), not only on hover.
+          go.disabled = !st.fits && !st.why;
+          markOff(go, st.fits ? '' : st.why);
         }
         if (app?.canvas) app.canvas.dataset.makeCount = `${makeQty}/${maxMake}/${countCap}`;
       };
@@ -34378,8 +34380,8 @@ function renderMakePanel() {
       makeQty = 1;
       renderMakePanel();
       setMakeScroll(0);
-      makeKeyFocus(event, '[data-make-go]:not(:disabled)');
-      if (event.detail === 0 && !document.querySelector('#make-panel [data-make-go]:not(:disabled)')) makeKeyFocus(event, '#make-tools-back');
+      makeKeyFocus(event, '[data-make-go]:not(:disabled, [aria-disabled="true"])');
+      if (event.detail === 0 && !document.querySelector('#make-panel [data-make-go]:not(:disabled, [aria-disabled="true"])')) makeKeyFocus(event, '#make-tools-back');
     });
     list.appendChild(tile);
   }
@@ -36694,6 +36696,8 @@ async function main() {
   });
   // ENTERKEY: Enter (and Space on a one-button card) presses the topmost card's primary button (js/ui/enter-primary.js).
   installEnterPrimary(window);
+  // #904 (R60): a control that can't be used now says why on a tap (js/ui/why-off.js).
+  installWhyOff(window);
   // VERBS: the panel shell: Quests, Make, Badges, Skills and Buffs are side sheets on the left (one at a
   // time, --inset-l while open); the Map is its centred size.
   if (MODERN_UI) {

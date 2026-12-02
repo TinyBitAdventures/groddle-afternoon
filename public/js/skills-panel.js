@@ -20,6 +20,7 @@ import { formatStudyTime, listStudyQueue } from './skills.js?v=c74888e2';
 import { getSkillCatalog } from './content-catalogs.js?v=b4cdcc48';
 import { learningTimeModifier } from './imagination-effects.js?v=70169933';
 import { cardBadgeLine } from './upgrade-badge-locks.js?v=982bb332';
+import { markOff } from './ui/why-off.js?v=98613a13';
 
 const ui = {
   query: '',
@@ -465,8 +466,9 @@ function unlearnButton(entry, ctx, actions, rerender) {
   btn.dataset.unlearn = entry.classTsid;
   if (!check.ok) {
     btn.textContent = 'Unlearn';
-    btn.disabled = true;
-    btn.title = check.msg || '';
+    // #904 (R60): a tap says why it can't be unlearned (the reason was a hover tooltip only).
+    if (check.msg) markOff(btn, check.msg);
+    else btn.disabled = true;
     return btn;
   }
   const time = formatStudyTime(check.seconds);

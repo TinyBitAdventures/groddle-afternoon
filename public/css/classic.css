@@ -2297,7 +2297,7 @@
 :root[data-ui="classic"] #game-root #projects-list .pj-need.is-some .pj-need-can { color: var(--c-classic-text); }
 :root[data-ui="classic"] #game-root #projects-list .pj-need.is-no .pj-need-can { color: var(--c-classic-unread); }
 :root[data-ui="classic"] #game-root #projects-list .pj-acts { display: flex; flex-wrap: wrap; gap: calc(8 * var(--cu)); margin-top: calc(8 * var(--cu)); }
-:root[data-ui="classic"] #game-root #projects-list .pj-acts .content-action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+:root[data-ui="classic"] #game-root #projects-list .pj-acts .content-action-btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: not-allowed; }
 :root[data-ui="classic"] #game-root #projects-list .pj-empty { margin: 0; padding: calc(10 * var(--cu)) 0; color: var(--c-classic-offline); }
 /* G801: Roads to a region as a folded row of the window, its steps the same rows, numbered. */
 :root[data-ui="classic"] #game-root #projects-list .pj-ahead { margin: calc(10 * var(--cu)) 0 0; padding: calc(8 * var(--cu)) 0; border-top: 1px solid var(--c-classic-row-rule); border-bottom: 1px solid var(--c-classic-row-rule); color: var(--c-classic-text); font: calc(var(--fs-classic-row) * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-body); }
@@ -4045,13 +4045,13 @@
   white-space: nowrap;
   cursor: pointer;
 }
-:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:hover:not(:disabled) { background: var(--c-classic-panel); }
+:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:hover:not(:disabled, [aria-disabled="true"]) { background: var(--c-classic-panel); }
 :root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt.primary { border-color: var(--c-classic-btn-dark-bottom); background: linear-gradient(var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-bottom)); color: var(--c-classic-btn-dark-label); }
 /* #743: a toggle that is on (the Furniture Store button while the store is open): pushed in, its gradient turned over and
    ringed in the label's blue, as the Map's pressed view button is sunken; the text colour alone did not show it. */
 :root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt[aria-pressed="true"],
-:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--c-classic-btn-minor-label); background: linear-gradient(var(--c-classic-btn-minor-bottom), var(--c-classic-btn-minor-top)); color: var(--c-classic-title); box-shadow: inset 0 0 0 1px var(--c-classic-btn-minor-label), inset 0 2px 4px color-mix(in srgb, var(--c-classic-ink) 30%, transparent); }
-:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:disabled { color: var(--c-classic-disabled); cursor: default; }
+:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"]) { border-color: var(--c-classic-btn-minor-label); background: linear-gradient(var(--c-classic-btn-minor-bottom), var(--c-classic-btn-minor-top)); color: var(--c-classic-title); box-shadow: inset 0 0 0 1px var(--c-classic-btn-minor-label), inset 0 2px 4px color-mix(in srgb, var(--c-classic-ink) 30%, transparent); }
+:root[data-ui="classic"] #game-root :is(.hb-banner, .hb-tray, .hb-pop) .hb-bt:is(:disabled, [aria-disabled="true"]) { color: var(--c-classic-disabled); cursor: default; }
 :root[data-ui="classic"] #game-root .hb-banner .hb-btn-ic { font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); line-height: 1; opacity: 0.7; }
 :root[data-ui="classic"] #game-root .hb-banner .hb-close {
   display: inline-grid;
@@ -4650,7 +4650,7 @@
   box-shadow: 0 1px 0 color-mix(in srgb, var(--c-classic-ink) 30%, transparent);
   font: 800 var(--fs-classic-body)/var(--lh-normal) var(--font-classic-title);
 }
-:root[data-ui="classic"] .fs-visit:disabled { opacity: 0.5; }
+:root[data-ui="classic"] .fs-visit:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; }
 :root[data-ui="classic"] .fs-note { color: var(--c-classic-text); font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-title); }
 :root[data-ui="classic"] .fs-note b { color: var(--c-classic-title); font-family: var(--font-classic-title); }
 :root[data-ui="classic"] .fs-pager { padding-bottom: calc(10 * var(--cu)); }

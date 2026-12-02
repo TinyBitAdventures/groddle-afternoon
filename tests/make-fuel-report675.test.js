@@ -60,7 +60,7 @@ describe('#675 a machine recipe shows its fuel', () => {
     assert.match(detail, /if \(fuelOne\) m = fuelOne\.max\(m\);/);
     assert.match(detail, /data-make-fuel/);
     // #894: Make is off while the count does not fit, with the blocked line when nothing can be made.
-    assert.match(detail, /data-make-go \$\{go0\.fits \? '' : `disabled title="\$\{escapeHtml\(go0\.why\)\}"`\}/);
+    assert.match(detail, /data-make-go \$\{go0\.fits \? '' : go0\.why \? `aria-disabled="true" data-why-off="\$\{escapeHtml\(go0\.why\)\}" title="\$\{escapeHtml\(go0\.why\)\}"` : 'disabled'\}/);
     assert.match(game, /why: maxMake < 1 \? blockedLine : fits \? '' : makeTooManyLine\(maxMake\)/);
     assert.match(read('public/style.css'), /\.make-detail-body \.make-fuel\.is-short \{[^}]*color: var\(--text-danger\)/);
     // Both machine kinds hand the Make panel their tank.

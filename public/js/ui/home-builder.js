@@ -25,6 +25,7 @@
  */
 
 import { mountPackClearance } from './pack-row.js?v=7c84d750';
+import { markOff } from './why-off.js?v=98613a13';
 
 /**
  * DecorateModel.as furniture_panesA: the furniture bag's filter categories, in the source's
@@ -287,7 +288,8 @@ function button(doc, b, cls = '') {
   const node = el(doc, 'button', {
     type: 'button',
     class: [cls, b.primary ? 'primary' : '', b.className || ''].filter(Boolean).join(' ') || false,
-    disabled: Boolean(b.disabled),
+    // #904 (R60): an off button with a reason stays tappable and says it (js/ui/why-off.js).
+    disabled: Boolean(b.disabled) && !b.title,
     title: b.title || false,
     'aria-label': b.ariaLabel || false,
     'aria-pressed': b.pressed == null ? false : String(Boolean(b.pressed)),
@@ -299,6 +301,7 @@ function button(doc, b, cls = '') {
     // `b.chip`: a small state chip on the button's corner (#789: a floor being built).
     ...(b.chip ? [el(doc, 'span', { class: 'hb-btn-chip', 'data-chip': '1', text: b.chip })] : []),
   ]);
+  if (b.disabled && b.title) markOff(node, b.title);
   if (b.onClick) node.addEventListener('click', (e) => b.onClick(e));
   return node;
 }

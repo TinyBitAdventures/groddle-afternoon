@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
 import { FIND_SELLERS_TEXT, alreadyThere, canSeekSellers, matchItems, normalizeSellers, saleLine } from '../public/js/find-sellers.js?v=744ed42d';
-import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=7b869fd1';
+import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=c1179bb6';
 
 const answer = (over = {}) => normalizeSellers({
   class: 'apple', page: 1, per: 10, total: 3, more: false,
@@ -118,7 +118,8 @@ describe('Find Sellers: the window lists and opens a visit (js/ui/find-sellers-w
     w.open('apple');
     w.show(answer());
     const b = doc.querySelector('[data-find-sellers-visit="4"]');
-    assert.equal(b.disabled, true);
+    // #904 (R60): off but still tappable, so a tap says why (js/ui/why-off.js).
+    assert.equal(b.getAttribute('aria-disabled'), 'true');
     assert.equal(b.title, 'You are already here!');
     b.click();
     assert.deepEqual(visited, []);

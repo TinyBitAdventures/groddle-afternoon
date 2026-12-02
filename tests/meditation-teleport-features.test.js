@@ -11,7 +11,7 @@ import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=de68495a';
 import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=d4f126be';
 import { TOUCH_JUMP_EVENT } from '../public/js/touch-controls.js?v=4ad9de23';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=9edb94ba';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=f51ebf29';
 
 function fakeEngine(overrides = {}) {
   const toasts = [];

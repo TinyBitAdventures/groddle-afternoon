@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { listRecipesProducing } from '../making.js?v=2a210c86';
 import { GIANTS } from '../shrines.js?v=6cdd5795';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=9edb94ba';
+import { teleportationFeature } from './teleportation-feature.js?v=f51ebf29';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -166,13 +166,14 @@ import { SIGN_ARMS } from '../map-routes.js?v=1742a79b';
 import { TELEPORTERS } from '../hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d13046ef';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=2def2ea9';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=f6f7a144';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=b679063b';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=c1cf482c';
 import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=10433957';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=4b65f7ac';
-import { JOB_ASK_TEXT, itemAskSubject, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=32adbe89';
+import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=1c6ed52a';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=5ec0deee';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=73835e56';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
@@ -1691,7 +1692,10 @@ const PANEL_CSS = `
 .sj-req .sj-acts{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end}
 .sj-req button,.sj-options button,.sj-hall button{font:inherit;font-size:var(--fs-sm);font-weight:700;border-radius:var(--radius-md);border:1px solid var(--c-gold-78);background:var(--surface-bright);color:var(--c-umber-45);padding:.3rem .55rem;cursor:pointer;white-space:nowrap}
 .sj-req button.primary,.sj-hall button.primary{background:var(--c-gold-79);border-color:var(--c-gold-70);color:var(--c-umber-30)}
-.sj-req button[disabled],.sj-hall button[disabled]{opacity:.45;cursor:not-allowed}
+.sj-req button[disabled],.sj-req button[aria-disabled="true"],.sj-hall button[disabled]{opacity:.45;cursor:not-allowed}
+.sj-req .sj-qty input:disabled{pointer-events:none}
+.sj-req small.sj-why{color:var(--c-umber-45);font-weight:700}
+.sj-req small.sj-why[hidden]{display:none}
 .sj-options{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin:var(--sp-1) 0 .55rem}
 .sj-options button{text-align:left;white-space:normal;padding:.45rem .55rem;line-height:var(--lh-snug)}
 .sj-options button.is-chosen{background:var(--c-cream-96c);border-color:var(--c-gold-79);box-shadow:0 0 0 2px color-mix(in srgb, var(--c-gold-79) 35%, transparent)}
@@ -1804,7 +1808,7 @@ const pickQty = new Map();
  * `max` (what you have and the step still needs, 216), starting at 1 (131). `go(n)` contributes n.
  * Nothing to give (max 0) shows the picker greyed out and Contribute off.
  */
-function qtyPicker({ jobId, rid, act, max, busy, go }) {
+function qtyPicker({ jobId, rid, act, max, busy, go, why = '' }) {
   const key = `${jobId}:${rid}`;
   const top = Math.max(0, Math.floor(Number(max) || 0));
   const box = el('span', { class: 'sj-qty', dataset: { sjQty: act } });
@@ -1825,6 +1829,11 @@ function qtyPicker({ jobId, rid, act, max, busy, go }) {
   set(pickQty.get(key) || 1);
   input.disabled = maxBtn.disabled = !top;
   goBtn.disabled = !top || busy;
+  // #904 (R60): with a reason, the dead buttons stay tappable and a tap says why (a disabled button
+  // took the tap silently on a phone; its title showed only under a mouse).
+  if (why) {
+    for (const b of top ? [goBtn] : [goBtn, maxBtn, minus, plus]) if (b.disabled) markOff(b, why);
+  }
   minus.addEventListener('click', () => set((pickQty.get(key) || 1) - 1));
   plus.addEventListener('click', () => set((pickQty.get(key) || 1) + 1));
   maxBtn.addEventListener('click', () => set(top));
@@ -2019,13 +2028,23 @@ function renderPanel(engine) {
     const acts = el('div', { class: 'sj-acts' });
     // JobDetailsUI.as 63-75, 131, 216: "How many?", from 1 to what you have and the step still needs, 1 to start, Max.
     const left = Math.max(0, r.need - r.got - (shared(jobId) ? n0(row.held?.[r.id]) : 0));
+    // #904 (R60): a step you can't give to (nothing to give, or it opens later) says why on a tap,
+    // in the row (a live region), where before only a mouse's hover tooltip told it.
+    const check = open && r.open && r.type === 'work' && !(work && work.jobId === jobId && work.rid === r.id) ? workCheck(state, catalog, jobId, r.id, ctx) : null;
+    const have = r.type === 'item' ? countItem(engine.inv, r.classId) : r.type === 'currants' ? n0(engine.pc.currants) : 0;
+    const why = askOffReason(r, { open, unclaimed, have, left, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText: HALL_TEXT.locked });
+    if (why) {
+      li.setAttribute(WHY_HOST, '');
+      markWhyRow(li, why);
+      text.append(el('small', { class: 'sj-why', role: 'status', 'aria-live': 'polite', hidden: '', [WHY_NOTE]: '', dataset: { sjWhy: r.id } }));
+    }
     if (open && r.open) {
       if (r.type === 'item') {
-        const max = Math.min(countItem(engine.inv, r.classId), left);
-        acts.append(qtyPicker({ jobId, rid: r.id, act: 'give', max, busy: Boolean(mp?.giving), go: (n) => doGive(engine, jobId, r.classId, n, r.id) }));
+        const max = Math.min(have, left);
+        acts.append(qtyPicker({ jobId, rid: r.id, act: 'give', max, busy: Boolean(mp?.giving), go: (n) => doGive(engine, jobId, r.classId, n, r.id), why }));
       } else if (r.type === 'currants') {
-        const max = Math.min(n0(engine.pc.currants), left);
-        acts.append(qtyPicker({ jobId, rid: r.id, act: 'currants', max, busy: Boolean(mp?.giving), go: (n) => doCurrants(engine, jobId, n, r.id) }));
+        const max = Math.min(have, left);
+        acts.append(qtyPicker({ jobId, rid: r.id, act: 'currants', max, busy: Boolean(mp?.giving), go: (n) => doCurrants(engine, jobId, n, r.id), why }));
       } else if (r.type === 'work') {
         const busy = work && work.jobId === jobId && work.rid === r.id;
         if (busy) {
@@ -2033,9 +2052,8 @@ function renderPanel(engine) {
           b.addEventListener('click', () => stopWork(engine, ''));
           acts.append(b);
         } else {
-          const check = workCheck(state, catalog, jobId, r.id, ctx);
-          const picker = qtyPicker({ jobId, rid: r.id, act: 'work', max: check.ok ? left : 0, busy: false, go: (n) => startWork(engine, jobId, r.id, n) });
-          picker.title = check.ok ? `${left} units, ${(WORK_UNIT_MS / 1000).toFixed(1)}s each` : check.msg;
+          const picker = qtyPicker({ jobId, rid: r.id, act: 'work', max: check.ok ? left : 0, busy: false, go: (n) => startWork(engine, jobId, r.id, n), why });
+          if (check.ok) picker.title = `${left} units, ${(WORK_UNIT_MS / 1000).toFixed(1)}s each`;
           acts.append(picker);
           // JobDetailsUI.as 165-167: "But! <the reason>" when you can't do this work.
           if (!check.ok) text.append(el('small', { class: 'sj-but', dataset: { sjBut: r.id } }, `But! ${check.msg}`));
@@ -2043,7 +2061,7 @@ function renderPanel(engine) {
             const quote = hireQuote(state, catalog, jobId, r.id);
             const h = el('button', { type: 'button', dataset: { sjAct: 'hire' } }, `Hire a hand · ${priceText(quote.cost)}`);
             h.title = `${check.msg} A neighbour who has it does the rest for its base cost.`;
-            h.disabled = (engine.pc.currants || 0) < quote.cost;
+            if ((engine.pc.currants || 0) < quote.cost) markOff(h, JOB_ASK_TEXT.whyHire(quote.cost));
             h.addEventListener('click', () => doHire(engine, jobId, r.id));
             acts.append(h);
           }

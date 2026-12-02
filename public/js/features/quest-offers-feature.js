@@ -122,6 +122,7 @@ import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
 import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { ecologyForStreet } from '../street-ecology.js?v=fcb2cbd3';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 
 const OFFER_CHECK_MS = 30_000;
 /** QuestElementUI.as setTryButton 247-258 and ConversationManager.as 584. */
@@ -392,8 +393,9 @@ export function putOffCards(engine) {
     go.className = 'content-action-btn';
     go.textContent = def.needsStart ? 'Try it' : def.acceptLabel || "Ok, I'll do it!";
     const blocked = def.needsStart ? startBlockedReason(engine) : '';
-    go.disabled = offerOpen || Boolean(blocked);
-    if (blocked) go.title = blocked;
+    // #904 (R60): a tap on a blocked Try it says why (the reason was a hover tooltip only).
+    if (blocked) markOff(go, blocked);
+    if (offerOpen) go.disabled = true;
     go.addEventListener('click', () => {
       if (offerOpen || engine.questDialogueOpen?.() || (def.needsStart && startBlockedReason(engine))) return;
       acceptCard(engine, classTsid, def);
@@ -424,9 +426,10 @@ export function questLogActions(engine, classTsid) {
   go.className = 'content-action-btn q-try';
   go.dataset.questTry = classTsid;
   go.textContent = failed ? 'Try again' : 'Try it';
-  go.disabled = !failed || Boolean(blocked) || offerOpen;
   const tip = !failed ? ALREADY_DOING_TIP : blocked;
-  if (tip) go.title = tip;
+  // #904 (R60): a tap says why it can't be tried now (the reason was a hover tooltip only).
+  if (tip) markOff(go, tip);
+  if (offerOpen) go.disabled = true;
   go.addEventListener('click', () => {
     if (go.disabled || engine.questDialogueOpen?.()) return;
     retryTimedQuest(engine, classTsid);

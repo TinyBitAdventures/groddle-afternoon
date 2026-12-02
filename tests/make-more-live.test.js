@@ -163,7 +163,7 @@ describe('in Chrome (1352x802 Modern): grind until energy runs low, eat from the
     // Make more: back to the recipe, which says why not yet.
     await tab.click('[data-mr-more]');
     await tab.waitForSelector('#make-panel [data-make-why]');
-    const recipe = await tab.evaluate(() => ({ result: document.getElementById('make-result')?.hidden, why: document.querySelector('#make-panel [data-make-why]').textContent.trim(), go: document.querySelector('#make-panel [data-make-go]').disabled }));
+    const recipe = await tab.evaluate(() => ({ result: document.getElementById('make-result')?.hidden, why: document.querySelector('#make-panel [data-make-why]').textContent.trim(), go: ((b) => b.disabled || b.getAttribute('aria-disabled') === 'true')(document.querySelector('#make-panel [data-make-go]')) }));
     assert.equal(recipe.result, true, 'the recipe pane, not the finished pane');
     assert.match(recipe.why, /energy/i, 'it says energy is short');
     assert.equal(recipe.go, true, 'its Make is off');
@@ -173,7 +173,7 @@ describe('in Chrome (1352x802 Modern): grind until energy runs low, eat from the
     await tab.click('#vitals-menu [data-vital-use="sammich"]');
     await tab.waitForFunction((e) => window.groddleQA.snapshot().player.energy > e + 10, before.energy);
     const after = await tab.evaluate(() => Math.floor(window.groddleQA.snapshot().player.energy));
-    await tab.waitForSelector('#make-panel [data-make-go]:not([disabled])', { timeout: 5000 });
+    await tab.waitForSelector('#make-panel [data-make-go]:not([disabled]):not([aria-disabled="true"])', { timeout: 5000 });
     assert.equal(await tab.evaluate(() => document.querySelector('#make-panel [data-make-why]')), null, 'no reason left');
     assert.match(await meta(), new RegExp(`energy now ${after}$`), 'the footer shows the energy after eating');
     assert.deepEqual(errors, []);

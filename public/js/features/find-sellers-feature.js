@@ -32,7 +32,7 @@ import { isBagClass } from '../pack-slots.js?v=db784d43';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=de68495a';
 import { canBeTraded } from '../tradeable.js?v=d0a29cb4';
 import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=744ed42d';
-import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=7b869fd1';
+import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=c1179bb6';
 
 export const FIND_SELLERS_FEATURE_ID = 'find-sellers';
 export const FIND_SELLERS_VERB = 'sellers_find';

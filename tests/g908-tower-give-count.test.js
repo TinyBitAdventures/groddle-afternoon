@@ -23,7 +23,8 @@ function body(name) {
 describe('G908: How many for a Tower part (#435)', () => {
   it('an item row asks with the shared chooser, not one all-or-none button', () => {
     const project = body('renderProject');
-    assert.match(project, /givePicker\(engine, r, Math\.min\(countItem\(engine\.inv, r\.classId\), r\.need - r\.got\)\)/);
+    assert.match(project, /const have = r\.type === 'item' \? countItem\(engine\.inv, r\.classId\) : 0;/);
+    assert.match(project, /givePicker\(engine, r, Math\.min\(have, r\.need - r\.got\), why\)/);
     assert.doesNotMatch(project, /`Add \$\{n\}`/, 'the old button gave everything you had');
     assert.match(src, /import \{[^}]*countStepMarkup[^}]*\} from '\.\.\/ui\/count-chooser\.js[^']*'/);
     const picker = body('givePicker');

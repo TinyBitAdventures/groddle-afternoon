@@ -94,6 +94,7 @@ import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f78
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=926436f0';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=73835e56';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const PARTY_FEATURE_ID = 'party-spaces';
 const HOLD = 'party';
@@ -251,7 +252,7 @@ const STYLE = `
 .party-map-card div { flex: 1; min-width: 0; display: grid; gap: var(--sp-1); }
 .party-map-card span { font-size: var(--fs-md); color: var(--c-umber-48); }
 .party-map-card button { border: 0; border-radius: var(--radius-pill); padding: var(--sp-3) var(--sp-6); font-weight: 800; cursor: pointer; color: var(--text-inverse); background: var(--c-violet-54); }
-.party-map-card button:disabled { opacity: .5; cursor: default; }
+.party-map-card button:is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: default; }
 @media (max-width: 520px) { .party-hud { top: 48px; font-size: var(--fs-sm); } .party-hud img { width: 26px; } }
 `;
 
@@ -353,8 +354,9 @@ function buildMapCard(engine) {
   const go = el('button', { type: 'button' });
   go.textContent = tpUp ? 'Open' : 'Join party';
   const blocked = !teleporterSpot(engine);
-  go.disabled = Boolean(tpUp || blocked);
-  if (blocked) go.title = "You can't make a party teleporter from here.";
+  // #904 (R60): a tap on Join party where no teleporter can stand says why (a hover tooltip before).
+  if (blocked && !tpUp) markOff(go, "You can't make a party teleporter from here.");
+  else go.disabled = Boolean(tpUp || blocked);
   go.addEventListener('click', () => {
     engine.closeMap();
     rejoin(engine);

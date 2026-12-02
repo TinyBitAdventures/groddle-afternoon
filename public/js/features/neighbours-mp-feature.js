@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=21d15
 import { getPlot, tickGarden } from '../garden.js?v=bf7f6f5b';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec0ee065';
-import { butlerApi } from './butler-feature.js?v=1264f9ec';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=664b3cf4';
+import { butlerApi } from './butler-feature.js?v=ec60cee6';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=9b56a185';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=c0d7f9fd';
@@ -197,6 +197,7 @@ import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f67d3048'
 import { takeDragged } from '../drag-stack.js?v=aa613446';
 import { worldPoint } from './world-drop-feature.js?v=1411eae2';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b29407df';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);
@@ -234,7 +235,7 @@ const STYLE = `
 .keys-panel li .key-what { flex: 1 1 12rem; }
 .keys-panel li .key-what small { display: block; opacity: 0.8; }
 .keys-panel button.key-act { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-md); padding: 0.3rem var(--sp-5); cursor: pointer; color: var(--text-moss); background: var(--surface-moss); box-shadow: inset 0 0 0 2px var(--c-lime-85); }
-.keys-panel button.key-act:disabled { opacity: 0.55; cursor: default; }
+.keys-panel button.key-act:is(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: default; }
 .keys-panel .keys-none { opacity: 0.75; font-style: italic; }
 .keys-panel .keys-place { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0; }
 .keys-panel .keys-place button { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-pill); padding: 0.25rem 0.75rem; cursor: pointer; color: var(--text-heading); background: var(--surface-parchment); }
@@ -1602,7 +1603,9 @@ function createSession(engine, client) {
     li.append(what);
     for (const b of buttons) {
       const button = el('button', { type: 'button', class: 'key-act', [`data-key-${b.kind}`]: String(entry.id), title: b.title || '' }, b.label);
-      button.disabled = busy || b.disabled === true;
+      // #904 (R60): an off key action with a reason says it on a tap (Visit where you already are).
+      if (!busy && b.disabled === true && b.title) markOff(button, b.title);
+      else button.disabled = busy || b.disabled === true;
       button.addEventListener('click', b.run);
       li.append(button);
     }

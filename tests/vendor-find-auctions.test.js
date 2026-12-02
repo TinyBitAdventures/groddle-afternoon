@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AUCTION_TEXT } from '../public/js/auctions.js?v=590aecb0';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=32ca40bc';
+import { AUCTION_TEXT } from '../public/js/auctions.js?v=86fe1de8';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=ba60fdd3';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

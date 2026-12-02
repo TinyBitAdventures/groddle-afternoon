@@ -30,7 +30,7 @@ import {
   retryTimedQuest,
   showWaitingOffer,
   startBlockedReason,
-} from '../public/js/features/quest-offers-feature.js?v=31394258';
+} from '../public/js/features/quest-offers-feature.js?v=20bb4122';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -282,7 +282,8 @@ describe('G255 game.js wiring', () => {
     assert.match(game, /primaryBlocked: acceptBlocked \|\| ''/);
     assert.match(game, /if \(!questDialogueState \|\| questAcceptBlocked\(\)\) return;/);
     assert.match(game, /return Boolean\(st\?\.primaryBlocked && st\.index >= \(st\.beats\?\.length \|\| 0\) - 1\);/);
-    assert.match(game, /next\.disabled = Boolean\(blocked\);/);
+    // #904 (R60): the blocked answer stays tappable (aria-disabled) and a tap says why.
+    assert.match(game, /markOff\(next, blocked\);/);
   });
 });
 

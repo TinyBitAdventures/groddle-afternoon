@@ -26,7 +26,7 @@
  */
 
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b4cdcc48';
-import { focusSkillInPanel } from '../skills-panel.js?v=d41e6c3b';
+import { focusSkillInPanel } from '../skills-panel.js?v=8625fd03';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
   UNLEARN_CARD,

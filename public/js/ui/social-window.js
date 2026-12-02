@@ -93,7 +93,7 @@ export const SW_STYLE = `
 .sw-btn.is-primary.is-armed { background: var(--text); }
 .sw-btn.is-quiet { background: var(--surface-hover); color: var(--text); }
 .sw-btn.is-quiet:hover { background: color-mix(in srgb, var(--surface-hover) 70%, var(--border-strong)); }
-.sw-btn:disabled { opacity: 0.55; cursor: default; }
+.sw-btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: default; }
 .sw-tools .sw-btn { height: 34px; }
 .sw-more { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-round); background: transparent; color: var(--text-muted); cursor: pointer; }
 .sw-more:hover, .sw-more[aria-expanded="true"] { background: var(--surface-hover); color: var(--text); }

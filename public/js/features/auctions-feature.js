@@ -56,6 +56,7 @@ import { createMinnAccount } from '../minn-account.js?v=4fc1df20';
 import { saveStore, savedThrough } from '../save-store.js?v=6a67da1e';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 import { copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=08add9f7';
 import {
   AUCTION_TEXT as T,
@@ -82,9 +83,9 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=590aecb0';
+} from '../auctions.js?v=86fe1de8';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=451dfb18';
+import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=deaeb165';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
 const TABLE_URL = 'assets/content/trade-items.json';
@@ -797,13 +798,18 @@ function createSession(engine) {
       each.textContent = `Your price per ${one}: ${n && cost ? priceText(unitPrice(cost, n)) : '–'}`;
       comm.replaceChildren(el('strong', {}, `Commission ${cost ? money(commission(cost, rules)) : '–'}`), el('small', {}, T.commissionDesc(rules)));
       fee.replaceChildren(el('strong', {}, `Listing fee ${cost ? money(listingFee(cost, rules)) : '–'}`), el('small', {}, T.feeDesc(rules)));
-      go.disabled = busy || n < 1 || cost < 1 || cost > rules.costMax;
+      // #904 (R60): Post that can't go yet says why on a tap (it greyed out with no word).
+      const why = n < 1 ? T.postNeedCount : cost < 1 ? T.postNeedPrice : cost > rules.costMax ? T.postTooDear(money(rules.costMax)) : '';
+      markOff(go, why);
+      go.disabled = busy && !why;
     };
     costIn.addEventListener('input', () => { pick.touched = true; readout(); });
     costIn.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !go.disabled) {
         e.preventDefault();
-        post(s);
+        // An off Post says why (js/ui/why-off.js), as a tap on it does.
+        if (go.getAttribute('aria-disabled') === 'true') go.click();
+        else post(s);
       }
     });
     go.addEventListener('click', () => post(s));

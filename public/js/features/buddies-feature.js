@@ -91,12 +91,12 @@ import {
   saveBuddySort,
   sortBuddies,
 } from '../buddies.js?v=1f136f8a';
-import { AUCTION_TEXT } from '../auctions.js?v=590aecb0';
+import { AUCTION_TEXT } from '../auctions.js?v=86fe1de8';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=8d7e5653';
-import { openReportView } from '../note-view.js?v=c512b345';
+import { openReportView } from '../note-view.js?v=98d611ae';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
-import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=451dfb18';
+import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=deaeb165';
 
 export const BUDDIES_FEATURE_ID = 'buddies';
 const VERB_IDS = new Set([...Object.values(BUDDY_VERBS), BUDDY_DESTINATION_VERB]);

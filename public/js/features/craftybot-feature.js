@@ -59,7 +59,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining } from '../tools.js?v=de68495a';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=2a210c86';
 import { listDroppedStacks } from '../world-items.js?v=89c982a0';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=664b3cf4';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=9b56a185';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=1b2d631e';
 import {
   CRAFTYBOT,
@@ -103,6 +103,7 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=cfb4b8a6';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=de434291';
+import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=73835e56';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 
@@ -1189,7 +1190,7 @@ const CSS = `
 .cb-card button.cb-btn.primary,.cb-label button.cb-btn.primary{background:var(--c-lime-71);border-color:var(--c-lime-61);color:var(--text-inverse)}
 .cb-card button.cb-btn.minor{background:var(--c-grey-94);border-color:var(--border-strong);color:var(--c-sand-39)}
 .cb-card button.cb-btn.danger{border-color:var(--c-red-76);color:var(--c-red-50b)}
-.cb-card button.cb-btn[disabled]{opacity:.45;cursor:not-allowed}
+.cb-card button.cb-btn[disabled],.cb-card button.cb-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .cb-round{width:38px;height:38px;border-radius:var(--radius-round);padding:0!important;font-size:var(--fs-lg)!important}
 .cb-confirm{padding:var(--sp-8) var(--sp-9);font-size:var(--fs-base);color:var(--c-sand-35)}
 .cb-confirm h3{margin:0 0 var(--sp-3);font-size:var(--fs-lg)}
@@ -1589,8 +1590,8 @@ function renderDetails(engine, body, v) {
     if (!job) {
       const add = el('button', { type: 'button', class: 'cb-btn primary', dataset: { cbQueue: cls } }, '+ Add to Queue');
       const full = v.jobs_count >= v.jobs_max;
-      add.disabled = full;
-      if (full) add.title = CRAFTYBOT_COPY.queueFull;
+      // #904 (R60): a tap on a full queue's Add says why (it was a hover tooltip only).
+      if (full) markOff(add, CRAFTYBOT_COPY.queueFull);
       add.addEventListener('click', () => {
         click(engine, !add.disabled);
         if (add.disabled) return;
