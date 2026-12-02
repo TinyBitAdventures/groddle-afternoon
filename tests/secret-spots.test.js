@@ -43,7 +43,7 @@ import {
   triggerSecretSpot,
 } from '../public/js/secret-spots.js?v=59a37384';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=2399f37c';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=275665d7';
 import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=8bbe5a04';
 import { SYNTH_RECIPES, recipeForKey } from '../public/js/synth-sfx.js?v=c30a1709';
 

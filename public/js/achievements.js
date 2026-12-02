@@ -431,6 +431,9 @@ export function seedAchievementNearCompletion(state, classTsid, distance = 1) {
   const progress = {};
   for (const condition of def.conditions || []) {
     progress[condition.name] = Math.max(0, (Number(condition.num) || 0) - gap);
+    // #920: a group count's parts list shows as many done as the count says (the first ones).
+    const parts = condition.type === 'group_count' ? BADGE_PART_GROUPS[condition.group] : null;
+    if (parts) for (const [label] of parts.slice(0, progress[condition.name])) noteGroupLabel(state, condition.group, label);
   }
   state.progress[classTsid] = { progress };
   return { ok: true, reason: 'seeded', def, progress: { ...progress } };

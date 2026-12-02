@@ -27,7 +27,7 @@ import { apartmentDecorSeed } from '../public/js/apartment.js?v=019d77af';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=4605a0cb';
 import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=6a9777de';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=2399f37c';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=275665d7';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -16,7 +16,8 @@ import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=2399f37c';
+  seedAchievementNearCompletion,
+} from '../public/js/achievements.js?v=275665d7';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { BADGE_PART_BADGES, BADGE_PART_GROUPS } from '../public/js/badge-parts-data.js?v=d56699e9';
 
@@ -56,6 +57,13 @@ describe('#920 badge part lists', () => {
     assert.deepEqual(built.parts.filter((p) => p.done).map((p) => p.name), ['Woodworker']);
     assert.equal(apart.parts.length, 4);
     assert.equal(apart.done, 0);
+  });
+
+  it('the badge QA seed (achievementdemo) ticks as many parts as it counts', () => {
+    const state = createAchievementState();
+    seedAchievementNearCompletion(state, 'domestic_completist', 3);
+    const [parts] = partsOf(state, 'domestic_completist');
+    assert.equal(parts.done, 24);
   });
 
   it('serves the seventeen collect-them-all badges, never an open-ended or secret one', () => {
