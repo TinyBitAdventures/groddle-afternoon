@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flamingGrinderFreeCrushes } from '../public/js/buff-triggers.js?v=9fd877c4';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=c7b6b8a4';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=c1613c6d';
 import { applyBuff, createBuffState, hasBuff, removeBuff, tickBuffs } from '../public/js/buffs.js?v=2ed49bc7';
 import {
   RECIPE_CATALOG,
@@ -25,7 +25,7 @@ import {
   makeEnergyCap,
   makingSkillAdjustments,
   setRecipeCatalog,
-} from '../public/js/making.js?v=7f1c5132';
+} from '../public/js/making.js?v=5356f31e';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');

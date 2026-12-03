@@ -1734,6 +1734,29 @@ export function advanceCraftSession(session, deltaMs) {
   return { session: next, unitsReady };
 }
 
+/**
+ * #952: how the Make window draws a batch's progress. A crush, smelt or spin (VERB_BATCH_TOOLS) was
+ * one timed run in Glitch with one bar: the verb ran its skill package once with the whole batch's
+ * add_duration (ore_grinder.js 505-531, smelter.js 524-540, spindle.js 389-400). So those get one bar
+ * that follows time (`oneBar`), not a bar per unit: a crush's first unit takes 1.4 s and the rest
+ * 0.1-0.2 s, so a count of units crawled then raced. Other recipes keep the item bar and the batch bar.
+ * @returns {{ oneBar: boolean, batch: number, unit: number }} fractions 0..1
+ */
+export function makeProgressView(session, recipe) {
+  if (!session) return { oneBar: isVerbBatchRecipe(recipe), batch: 0, unit: 0 };
+  if (!isVerbBatchRecipe(recipe)) {
+    return { oneBar: false, batch: Number(session.totalProgress) || 0, unit: Number(session.unitProgress) || 0 };
+  }
+  const qty = Math.max(1, Math.floor(Number(session.qty) || 1));
+  const each = (i) => session.durations?.[i] ?? session.durationMs ?? 0;
+  let total = 0;
+  for (let i = 0; i < qty; i += 1) total += each(i);
+  let elapsed = Number(session.unitElapsedMs) || 0;
+  for (let i = 0; i < Math.min(qty, session.completed || 0); i += 1) elapsed += each(i);
+  const batch = session.status === 'complete' ? 1 : total > 0 ? Math.max(0, Math.min(1, elapsed / total)) : 0;
+  return { oneBar: true, batch, unit: batch };
+}
+
 /** Cancel only the unfinished portion; completed units remain completed. */
 export function cancelCraftSession(session) {
   if (!session || session.status !== 'running') return session ? { ...session } : null;

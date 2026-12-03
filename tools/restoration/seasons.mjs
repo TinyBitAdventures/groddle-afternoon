@@ -37,7 +37,7 @@ import {
 } from '../../public/js/seasons.js?v=b3046de4';
 import { SEASON_DATA } from '../../public/js/seasons-data.js?v=b5174bc9';
 import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=ef0175a8';
-import { SEASONAL_RECIPES } from '../../public/js/making.js?v=7f1c5132';
+import { SEASONAL_RECIPES } from '../../public/js/making.js?v=5356f31e';
 import { SKILL_PACKAGES } from '../../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { TRANT_META } from '../../public/js/trants.js?v=cf0fe1a3';
 import { playHref } from './play-links.mjs';

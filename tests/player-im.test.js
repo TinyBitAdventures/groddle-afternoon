@@ -23,7 +23,7 @@ import {
   refusalText,
 } from '../public/js/player-im.js?v=f2570c54';
 import { playerImFeature } from '../public/js/features/player-im-feature.js?v=9fbd48d9';
-import { FEATURES } from '../public/js/features/index.js?v=7d2a7b51';
+import { FEATURES } from '../public/js/features/index.js?v=8716f2b2';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5213abe7';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { memoryStore, page } from './social-fake-dom.js';

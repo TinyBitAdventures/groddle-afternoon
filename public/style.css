@@ -4633,6 +4633,8 @@ button.play-context-head:focus-visible {
   width: 0;
   transition: width 0.12s ease;
 }
+/* #952: a crush, smelt or spin's one bar follows time each frame, so it draws where the run is, with no easing behind it. */
+.make-progress .mp-time-bar > i { transition: none; }
 .make-progress .mp-total-bar { height: 5px; }
 .make-progress .mp-total-bar > i {
   background: linear-gradient(90deg, var(--c-gold-81b), var(--c-orange-74));
