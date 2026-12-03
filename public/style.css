@@ -10824,10 +10824,13 @@ html[data-street-cards] .familiar-dialog,
   line-height: var(--lh-normal);
   text-align: center;
   overflow-wrap: anywhere;
-  pointer-events: auto;
-  cursor: pointer;
+  /* #956: a plain notice lets taps through to what is under it (Glitch's growls: GrowlQueue.as 171);
+     one with a link takes them, and a click dismisses it. */
+  pointer-events: none;
   animation: notifyIn 0.2s ease-out;
 }
+.notify-card[data-link] { pointer-events: auto; cursor: pointer; }
+.notify-card a, .notify-card button { pointer-events: auto; }
 .notify-card .act-gain, .activity-log .act-gain { color: var(--c-green-52); font-weight: 700; }
 .notify-card .act-loss, .activity-log .act-loss { color: var(--c-red-54); font-weight: 700; }
 .notify-card .act-base, .activity-log .act-base { font-weight: 600; }

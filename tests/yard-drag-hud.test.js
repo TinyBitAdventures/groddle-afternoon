@@ -310,7 +310,8 @@ describe('review 2026-11-27 leftover 2: what pops up by itself mid-drag leaves t
       got = await step(page, 'dragover', at);
       await page.waitForTimeout(100);
     }
-    assert.equal(got.under, 'notify-notices', 'the notice is under the pointer');
+    // #956: a plain notice lets the pointer through (GrowlQueue.as 171), so the room is what is under it.
+    assert.notEqual(got.under, 'notify-notices', 'a plain notice lets the pointer through');
     assert.equal(got.over, 'home-place:ok', 'the room takes it under the notice');
     got = await step(page, 'drop', at);
     await page.waitForTimeout(400);

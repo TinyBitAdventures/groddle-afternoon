@@ -93,6 +93,29 @@ export function isZoneDialog(d) {
   return true;
 }
 
+/**
+ * #956: the pack's own menus, rising from the pack row into the notices' room: a stack's menu
+ * (#pack-popover, with its Eat more and Drop count step) and the open bag's tray (#pack-bag).
+ * They are not zones (isZoneDialog: the interaction menus never step aside from them); the
+ * notices keep above them or wait, so a notice never lies over a verb the player is about to tap.
+ */
+export const PACK_MENU_SELECTORS = Object.freeze(['#pack-popover', '#pack-bag']);
+
+/** PURE (#956): the lowest a notice may reach with the pack's menus `boxes` open (their top less `margin`). */
+export function floorAbovePackMenus(floor, boxes = [], margin = 8) {
+  const tops = (boxes || []).filter(Boolean).map((b) => b.top - margin);
+  return tops.length ? Math.min(floor, ...tops) : floor;
+}
+
+/**
+ * PURE (#956): whether a notice's card takes taps. Glitch's growls let the mouse through unless
+ * the text held a link (GrowlQueue.as 58, 171); ours do the same, so a plain notice over a menu,
+ * a button or the world never eats the tap meant for it.
+ */
+export function noticeTakesTaps(html) {
+  return /<(a|button)\b/i.test(String(html || ''));
+}
+
 /** A visible element's rect relative to `root`'s, or null. */
 function relRect(el, rootRect) {
   if (!el || el.hidden) return null;
@@ -408,7 +431,6 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
         card = document.createElement('div');
         card.className = 'notify-card';
         card.setAttribute('role', 'status');
-        card.title = 'Click to dismiss';
         card.addEventListener('click', () => notifier.dismiss(n.id));
         card.innerHTML = '<span class="notify-text"></span><span class="notify-count" hidden></span>';
         cards.set(n.id, card);
@@ -419,6 +441,11 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
       if (card.dataset.html !== html) {
         textEl.innerHTML = html;
         card.dataset.html = html;
+        // #956: only a card with a link takes taps (style.css); the rest let them through.
+        const taps = noticeTakesTaps(html);
+        card.toggleAttribute('data-link', taps);
+        if (taps) card.title = 'Click to dismiss';
+        else card.removeAttribute('title');
       }
       const countEl = card.lastChild;
       countEl.hidden = n.count < 2;
@@ -528,6 +555,16 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
         region: true,
       });
     }
+    // #956: a stack's menu or the open bag's tray is the floor while it is up (on a phone it hangs up
+    // into the notice region); a stack that reaches it waits (layout's floor check, placeBelow).
+    const packMenus = PACK_MENU_SELECTORS.map((sel) => relRect(document.querySelector(sel), rr)).filter(Boolean);
+    if (packMenus.length) {
+      blockers.push(...packMenus);
+      zones.maxBottom = floorAbovePackMenus(zones.maxBottom, packMenus);
+      zones.floorBottom = floorAbovePackMenus(zones.floorBottom, packMenus);
+      zones.packMenus = true;
+    }
+    setData('notifyPackMenus', packMenus.length ? String(packMenus.length) : '');
   }
 
   /**
@@ -632,7 +669,8 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
       }
     }
     // PHONE LAYOUT: a stack that runs past the bottom of its region waits (placeBelow only waits after a move).
-    if (zones.region && !place.wait && zones.top + place.dy + (rect === centred ? ch : rect.bottom - rect.top) > zones.maxBottom) place = { dy: 0, wait: true };
+    // #956: so does one that would reach a pack menu.
+    if ((zones.region || zones.packMenus) && !place.wait && zones.top + place.dy + (rect === centred ? ch : rect.bottom - rect.top) > zones.maxBottom) place = { dy: 0, wait: true };
     setBeside(band || (rect === centred ? null : side));
     besideHold = rect === centred || band ? null : side;
     const top = Math.round(zones.top + place.dy);
