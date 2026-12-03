@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 4994,
+  "commits": 4997,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "The Firefly Jar opens from the pack and whistles Fireflies in, as Glitch's"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "A Chicken sitting on an egg sits and stays put until it hatches"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2913,14 +2923,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "The Meditation Station card asks for 60 seconds of meditating, anywhere"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Epic badges nobody can earn yet are shown, marked \"Can't be earned yet\""
    }
   ]
  },
- "tests": 1846,
+ "tests": 1848,
  "generatedAt": "2026-12-03"
 }
