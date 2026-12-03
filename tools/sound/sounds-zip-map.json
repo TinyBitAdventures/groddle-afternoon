@@ -1489,7 +1489,18 @@
    "md5": "e424469bd89f2c0491887418349172a3",
    "match": "filename",
    "why": "npc_butterfly.js:813 runs the massage with the Lotion as its tool, so inc_skill_packages.js:388 plays BUTTERFLY_LOTION for the massage. Massage_Butterfly_4.3 (2012-04-03) is the last of the server's massage takes (2.1 of 2012-03-29 is the archive.org unused set's take 2). Report #966 named it the butterfly massage sound. It replaces the archive.org unused set's 'massage butterfly 1', a take the server never held (none of the four unused takes matches 4.3: cross-correlation 0.02-0.28).",
-   "doubt": "Name match only: the sounds XML is lost."
+   "doubt": "Name match only: the sounds XML is lost.",
+   "levelDb": 7.0,
+   "shippedMd5": "ae6a1b4bbf69b1075fa8d0a5d572f44a",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -25.1 to -18.1 LUFS (target -18.1, the median of BUTTERFLY_SING and the Piggy and Chicken care sounds), true peak -17.3 to -10.3 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -25.1,
+    "sourceI": -26.9,
+    "sourceTP": -17.3,
+    "targetMmax": -18.1,
+    "shippedMmax": -18.1,
+    "shippedTP": -10.3
+   }
   },
   {
    "key": "BUTTERFLY_MILK",
@@ -1497,85 +1508,126 @@
    "md5": "4b67e5af8e67a9922c3893fadee378ab",
    "match": "filename",
    "why": "Milking a Butterfly (report #966). Uploaded 2012-03-29 with the server's other animal takes (Massage_Butterfly_2.1, Nibble_Piggy_1.1, Pet_Piggy_1.2, Harvest_2.1); the same recording as the archive.org unused set's butterfly-milk.mp3 (cross-correlation 0.93). Before, milking played BUTTERFLY_SING, the Sing to sound.",
-   "doubt": "The key is ours: GSJS announces no sound for milking (npc_butterfly.js:736 runs ak_butterfly_milk with no tool), and the sounds XML is lost."
+   "doubt": "The key is ours: GSJS announces no sound for milking (npc_butterfly.js:736 runs ak_butterfly_milk with no tool), and the sounds XML is lost.",
+   "levelDb": 8.5,
+   "shippedMd5": "02c1ce3263313be71ab3447d800b06b7",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -26.6 to -18.1 LUFS (target -18.1, the median of BUTTERFLY_SING and the Piggy and Chicken care sounds), true peak -10.7 to -2.4 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -26.6,
+    "sourceI": -30.9,
+    "sourceTP": -10.7,
+    "targetMmax": -18.1,
+    "shippedMmax": -18.1,
+    "shippedTP": -2.4
+   }
   },
   {
    "key": "CLOUD2",
    "zip": "1338400409-cloud_2.1.mp3",
    "md5": "ea52d647be8853adfccd863cdb9c4a17",
    "match": "filename",
-   "why": "ImgMenuQuests.as:37 plays CLOUD2 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+   "why": "ImgMenuQuests.as:37 plays CLOUD2 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "levelDb": 19.4,
+   "shippedMd5": "eaa393c83c9995ef158c75a270584fd6",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -40.0 to -20.6 LUFS (target -20.6, CLOUD1), true peak -24.4 to -5.0 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -40.0,
+    "sourceI": -40.0,
+    "sourceTP": -24.4,
+    "targetMmax": -20.6,
+    "shippedMmax": -20.6,
+    "shippedTP": -5.0
+   }
   },
   {
    "key": "CLOUD3",
    "zip": "1338400400-cloud_3.1.mp3",
    "md5": "1d61675124cabf087ca188d5c4e5be5e",
    "match": "filename",
-   "why": "ImgMenuUpgrade.as:26 plays CLOUD3 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+   "why": "ImgMenuUpgrade.as:26 plays CLOUD3 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "levelDb": 20.9,
+   "shippedMd5": "a64008bf33480168d243529ae0d52e1b",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -41.5 to -20.6 LUFS (target -20.6, CLOUD1), true peak -26.3 to -5.4 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -41.5,
+    "sourceI": -41.5,
+    "sourceTP": -26.3,
+    "targetMmax": -20.6,
+    "shippedMmax": -20.6,
+    "shippedTP": -5.4
+   }
   },
   {
    "key": "CLOUD4",
    "zip": "1338400379-cloud_4.1.mp3",
    "md5": "1ef600871de053f609364f9dd3e59834",
    "match": "filename",
-   "why": "ImgMenuKeys.as:27 plays CLOUD4 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+   "why": "ImgMenuKeys.as:27 plays CLOUD4 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "levelDb": 16.4,
+   "shippedMd5": "ad42551f2fa01ab8c06c218d955ba203",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -37.0 to -20.6 LUFS (target -20.6, CLOUD1), true peak -22.7 to -6.3 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -37.0,
+    "sourceI": -37.0,
+    "sourceTP": -22.7,
+    "targetMmax": -20.6,
+    "shippedMmax": -20.6,
+    "shippedTP": -6.3
+   }
   },
   {
    "key": "CLOUD5",
    "zip": "1338400369-cloud_5.1.mp3",
    "md5": "aaac4fb58fbb370a080174e7b2e1c929",
    "match": "filename",
-   "why": "ImgMenuTeleport.as:31 plays CLOUD5 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+   "why": "ImgMenuTeleport.as:31 plays CLOUD5 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "levelDb": 21.9,
+   "shippedMd5": "2d53300e8b390ebd413dfe7a2cb0d18c",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -42.5 to -20.6 LUFS (target -20.6, CLOUD1), true peak -26.7 to -4.8 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -42.5,
+    "sourceI": -42.5,
+    "sourceTP": -26.7,
+    "targetMmax": -20.6,
+    "shippedMmax": -20.6,
+    "shippedTP": -4.8
+   }
   },
   {
    "key": "CLOUD6",
    "zip": "1338400359-cloud_6.1.mp3",
    "md5": "0f0af273fa3fdaa2d69e55c49dc3545b",
    "match": "filename",
-   "why": "ImgMenuHome.as:30 plays CLOUD6 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+   "why": "ImgMenuHome.as:30 plays CLOUD6 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "levelDb": 20.6,
+   "shippedMd5": "ca0c9657b112eb137c974c1ba1ae3187",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -41.2 to -20.6 LUFS (target -20.6, CLOUD1), true peak -25.6 to -4.9 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -41.2,
+    "sourceI": -41.2,
+    "sourceTP": -25.6,
+    "targetMmax": -20.6,
+    "shippedMmax": -20.6,
+    "shippedTP": -4.9
+   }
   },
   {
    "key": "CLOUD7",
    "zip": "1338400347-cloud_7.1.mp3",
    "md5": "988011a3b69b442259c0aa9918dbb185",
    "match": "filename",
-   "why": "ImgMenuBackToWorld.as:28 plays CLOUD7 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
-  },
-  {
-   "key": "QUOIN_SHARD_6",
-   "zip": "1347062249-QS_six_1.4.mp3",
-   "md5": "84349c11015b61424643dd82f0aa64cd",
-   "match": "filename",
-   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_six (2012-09-03, one batch QS_five to QS_nine) is the six-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5.",
-   "doubt": "QUOIN_SHARD_5's archive.org file 'quoin shard-5' is this same recording (cross-correlation 0.91), not QS_five (0.62), so 5 and 6 sound alike until QUOIN_SHARD_5 takes QS_five (a call for Austin, report #966)."
-  },
-  {
-   "key": "QUOIN_SHARD_7",
-   "zip": "1347062249-QS_seven_1.3.mp3",
-   "md5": "2bd7796bacc3aa076196cb5829816aca",
-   "match": "filename",
-   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_seven (2012-09-03, one batch QS_five to QS_nine) is the seven-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5."
-  },
-  {
-   "key": "QUOIN_SHARD_8",
-   "zip": "1347062249-QS_eight_1.2.mp3",
-   "md5": "6353e740cbf4fc33998e30f2250b4ede",
-   "match": "filename",
-   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_eight (2012-09-03, one batch QS_five to QS_nine) is the eight-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5."
-  },
-  {
-   "key": "QUOIN_SHARD_9",
-   "zip": "1347062250-QS_nine_1.2.mp3",
-   "md5": "83de5a7b02e3903f41e5fe79e5bd2799",
-   "match": "filename",
-   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_nine (2012-09-03, one batch QS_five to QS_nine) is the nine-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5."
-  },
-  {
-   "key": "QUEST_DIALOGUE_BOX_CLOSE",
-   "zip": "1338483059-Quest_Dialog_Box_Close_1.1.mp3",
-   "md5": "f11e34e0bfcbb9dcfc2f260d25c356cc",
-   "match": "filename",
-   "why": "QuestsDialog.as:184 plays QUEST_DIALOGUE_BOX or QUEST_DIALOGUE_BOX_CLOSE as the quest log opens or closes. Quest_Dialog_Box_Close_1.1 (0.26 s) is a cut of the open sound (cross-correlation 1.00 with Quest_Dialog_Box_1.1). Until report #966 the close borrowed the open."
+   "why": "ImgMenuBackToWorld.as:28 plays CLOUD7 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "levelDb": 19.0,
+   "shippedMd5": "6c8dcf9aa56d22fe2bc889874bbaeb9e",
+   "levelWhy": "Report #966, Austin 2026-12-03: fit to the sounds around it. Static gain only, re-encoded libmp3lame VBR q2: momentary max -39.6 to -20.6 LUFS (target -20.6, CLOUD1), true peak -25.0 to -6.0 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's).",
+   "loudness": {
+    "sourceMmax": -39.6,
+    "sourceI": -39.6,
+    "sourceTP": -25.0,
+    "targetMmax": -20.6,
+    "shippedMmax": -20.6,
+    "shippedTP": -6.0
+   }
   }
  ],
  "aliases": {
@@ -1678,6 +1730,36 @@
    "zip": "1342025874-wm_g1.mp3",
    "md5": "9de8efb962de50d1b2b6b5d6132eaacf",
    "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
+  },
+  {
+   "key": "QUOIN_SHARD_6",
+   "zip": "1347062249-QS_six_1.4.mp3",
+   "md5": "84349c11015b61424643dd82f0aa64cd",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_six (2012-09-03, one batch QS_five to QS_nine) is the six-player take. Austin 2026-12-03 (report #966 compare page): keep ours, so the key borrows QUOIN_SHARD_5 as before."
+  },
+  {
+   "key": "QUOIN_SHARD_7",
+   "zip": "1347062249-QS_seven_1.3.mp3",
+   "md5": "2bd7796bacc3aa076196cb5829816aca",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_seven (2012-09-03, one batch QS_five to QS_nine) is the seven-player take. Austin 2026-12-03 (report #966 compare page): keep ours, so the key borrows QUOIN_SHARD_5 as before."
+  },
+  {
+   "key": "QUOIN_SHARD_8",
+   "zip": "1347062249-QS_eight_1.2.mp3",
+   "md5": "6353e740cbf4fc33998e30f2250b4ede",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_eight (2012-09-03, one batch QS_five to QS_nine) is the eight-player take. Austin 2026-12-03 (report #966 compare page): keep ours, so the key borrows QUOIN_SHARD_5 as before."
+  },
+  {
+   "key": "QUOIN_SHARD_9",
+   "zip": "1347062250-QS_nine_1.2.mp3",
+   "md5": "83de5a7b02e3903f41e5fe79e5bd2799",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_nine (2012-09-03, one batch QS_five to QS_nine) is the nine-player take. Austin 2026-12-03 (report #966 compare page): keep ours, so the key borrows QUOIN_SHARD_5 as before."
+  },
+  {
+   "key": "QUEST_DIALOGUE_BOX_CLOSE",
+   "zip": "1338483059-Quest_Dialog_Box_Close_1.1.mp3",
+   "md5": "f11e34e0bfcbb9dcfc2f260d25c356cc",
+   "why": "QuestsDialog.as:184 plays QUEST_DIALOGUE_BOX or QUEST_DIALOGUE_BOX_CLOSE as the quest log opens or closes. Quest_Dialog_Box_Close_1.1 (0.26 s) is a cut of the open sound (cross-correlation 1.00 with Quest_Dialog_Box_1.1). Austin 2026-12-03 (report #966 compare page): keep ours, so the key borrows QUEST_DIALOGUE_BOX as before."
   }
  ],
  "calls": [
@@ -1685,37 +1767,43 @@
    "key": "CLOUD1",
    "zip": "1338400417-cloud_1.1.mp3",
    "md5": "8e6668b21f75efd7e4eea22faa11bd16",
-   "why": "Report #966: the server's cloud_1.1 belongs with cloud_2.1-7.1 (now CLOUD2-7). CLOUD1 still plays archive.org's 'imagination cloud.mp3' (0.71 s), a different recording (cross-correlation 0.39), so the first cloud does not match the other six."
+   "why": "Report #966: the server's cloud_1.1 belongs with cloud_2.1-7.1 (now CLOUD2-7). CLOUD1 still plays archive.org's 'imagination cloud.mp3' (0.71 s), a different recording (cross-correlation 0.39), so the first cloud does not match the other six.",
+   "decision": "ours: Austin 2026-12-03 kept what the game plays (report #966 compare page)"
   },
   {
    "key": "QUOIN_SHARD_5",
    "zip": "1347062249-QS_five_1.3.mp3",
    "md5": "94b4248906f560b16e3572fc1ce198dd",
-   "why": "Report #966: QUOIN_SHARD_5 plays archive.org's 'quoin shard-5', which is the server's QS_six (0.91), now QUOIN_SHARD_6; QS_five (0.62) is the five-player take by name."
+   "why": "Report #966: QUOIN_SHARD_5 plays archive.org's 'quoin shard-5', which is the server's QS_six (0.91), now QUOIN_SHARD_6; QS_five (0.62) is the five-player take by name.",
+   "decision": "ours: Austin 2026-12-03 kept what the game plays (report #966 compare page)"
   },
   {
    "key": "PET_PIGGY",
    "zip": "1333399813-Pet_Piggy_2.1.mp3",
    "md5": "137f8cd25931d8422e0264c0ff747f8f",
-   "why": "Report #966: PET_PIGGY plays archive.org's 'piggy-pet result' (= the server's Pet_Piggy_Result_2.1). Pet_Piggy_2.1 (2.4 s, uploaded 11 s before it on 2012-04-02) is new to us; npc_piggy.js:956 plays PET_PIGGY as the 2 s pet starts, which suits it, but no key for the result take survives."
+   "why": "Report #966: PET_PIGGY plays archive.org's 'piggy-pet result' (= the server's Pet_Piggy_Result_2.1). Pet_Piggy_2.1 (2.4 s, uploaded 11 s before it on 2012-04-02) is new to us; npc_piggy.js:956 plays PET_PIGGY as the 2 s pet starts, which suits it, but no key for the result take survives.",
+   "decision": "ours: Austin 2026-12-03 kept what the game plays (report #966 compare page)"
   },
   {
    "key": "ICE_CUBE",
    "zip": "1351715553-Ice_Cube_1.3.mp3",
    "md5": "d80e35a2f88b02faa6c6f7ccdf5ef3e6",
-   "why": "Report #966: ICE_CUBE plays archive.org's 'ice cube', a third take (cross-correlation 0.45 with both); the server held Ice_Cube_1.1 (2012-10-25) and the later Ice_Cube_1.3 (2012-10-31)."
+   "why": "Report #966: ICE_CUBE plays archive.org's 'ice cube', a third take (cross-correlation 0.45 with both); the server held Ice_Cube_1.1 (2012-10-25) and the later Ice_Cube_1.3 (2012-10-31).",
+   "decision": "ours: Austin 2026-12-03 kept what the game plays (report #966 compare page)"
   },
   {
    "key": "CUBIMAL_RACE",
    "zip": "1315417773-Cubimal_Race_2.mp3",
    "md5": "f4be4033f1688b5ad5b6b04cc058d2da",
-   "why": "Report #966: CUBIMAL_RACE plays archive.org's 'cubimal-race' (3.5 s); the server's Cubimal_Race_2 (11.4 s, uploaded with Cubimal_Wind_Down_1, which CUBIMAL_WIND_DOWN plays) is a different recording (0.37)."
+   "why": "Report #966: CUBIMAL_RACE plays archive.org's 'cubimal-race' (3.5 s); the server's Cubimal_Race_2 (11.4 s, uploaded with Cubimal_Wind_Down_1, which CUBIMAL_WIND_DOWN plays) is a different recording (0.37).",
+   "decision": "ours: Austin 2026-12-03 kept what the game plays (report #966 compare page)"
   },
   {
    "key": "BUTTERFLY_MILK",
    "zip": "1333032505-Milk_Butterfly_No_Lotion_1.1.mp3",
    "md5": "c7f20513895a2f3bfd7a4badcbf50834",
-   "why": "Report #966: a second milk take, by its name for milking without the massage first (npc_butterfly.js:746, the 'No warmup?' refusal, which plays CLICK_FAILURE here and nothing named in GSJS). Not wired."
+   "why": "Report #966: a second milk take, by its name for milking without the massage first (npc_butterfly.js:746, the 'No warmup?' refusal, which plays CLICK_FAILURE here and nothing named in GSJS). Not wired.",
+   "decision": "ours: Austin 2026-12-03 kept what the game plays (report #966 compare page)"
   }
  ]
 }

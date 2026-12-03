@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUND_ALIASES, SOUND_FILES, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=b53b4c22';
+import { SOUND_ALIASES, SOUND_FILES, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=732e5ad1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -29,7 +29,8 @@ describe('Sounds.zip originals', () => {
     for (const row of map.files) {
       const file = row.sameAs || `assets/audio/sfx/${row.key}.mp3`;
       assert.ok(existsSync(join(pub, file)), `${row.key}: run tools/sound/install-sounds-zip.mjs`);
-      assert.equal(md5(join(pub, file)), row.md5, `${row.key} is not the zip's ${row.zip}`);
+      // Report #966: a row with levelDb ships the zip file at a static gain (shippedMd5); the rest are the zip's bytes.
+      assert.equal(md5(join(pub, file)), row.levelDb !== undefined ? row.shippedMd5 : row.md5, `${row.key} is not the zip's ${row.zip}`);
       assert.equal(SOUND_FILES[row.key], file, row.key);
       assert.equal(catalog[row.key].origin, 'sounds-zip', row.key);
       assert.equal(catalog[row.key].zipFile, row.zip, row.key);

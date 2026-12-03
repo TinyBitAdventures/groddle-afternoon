@@ -2344,14 +2344,14 @@
  "sounds": {
   "keys": 662,
   "deadKeys": 3,
-  "withFile": 518,
+  "withFile": 513,
   "playable": 600,
-  "soundsZip": 236,
+  "soundsZip": 231,
   "archiveorgSfx": 213,
   "recoveredWayback": 38,
   "downloadsBestFit": 27,
   "otherFiles": 4,
-  "aliases": 82,
+  "aliases": 87,
   "ambientTracks": 34,
   "musicTracks": 201
  },
@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5107,
+  "commits": 5108,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Gaare Grims' five puzzle lights play Glitch's own notes, not synth bells"
+   },
    {
     "date": "2026-12-03",
     "kind": "improve",
@@ -2918,11 +2923,6 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "The Map's Places list starts closed"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The bean regions quest names the regions done and where beans grow"
    }
   ]
  },

@@ -1,20 +1,22 @@
 /**
  * Report #966: a player's archive of Glitch's sound CDN (the same 789 files as Sounds.zip) named the
  * butterfly massage sound, 1333467531-Massage_Butterfly_4.3.mp3. Reviewing it against the catalog found
- * more moments that played a stand-in where the server held a recording of their own: milking played the
- * Sing to sound, CLOUD2-7 borrowed CLOUD1's take, QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5's and the quest
- * log's close borrowed its open. Each now plays the server's own file, byte for byte
- * (tools/sound/sounds-zip-map.json, installed by tools/sound/install-sounds-zip.mjs).
+ * more moments that played a stand-in where the server held a recording of their own. Austin's picks from the
+ * before/after page (2026-12-03): the massage, milking (it played the Sing to sound) and CLOUD2-7 (they borrowed
+ * CLOUD1's take) take the server's files, each levelled by a static gain to the sounds around it
+ * (tools/sound/sounds-zip-map.json levelDb, installed by tools/sound/install-sounds-zip.mjs); QUOIN_SHARD_6-9 and
+ * the quest log's close keep borrowing, as before; Gaare Grims' MB_ notes play the star-note files.
  * Run: node --test tests/sounds-player-archive-966.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=b53b4c22';
-import { resolveSound } from '../public/js/sound-board.js?v=722a6c17';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=732e5ad1';
+import { resolveSound } from '../public/js/sound-board.js?v=4d136df4';
 import { soundForVerb } from '../public/js/sound-moments.js?v=3c397ba9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,15 +41,32 @@ const WIRED_966 = {
   CLOUD5: '1338400369-cloud_5.1.mp3',
   CLOUD6: '1338400359-cloud_6.1.mp3',
   CLOUD7: '1338400347-cloud_7.1.mp3',
-  QUOIN_SHARD_6: '1347062249-QS_six_1.4.mp3',
-  QUOIN_SHARD_7: '1347062249-QS_seven_1.3.mp3',
-  QUOIN_SHARD_8: '1347062249-QS_eight_1.2.mp3',
-  QUOIN_SHARD_9: '1347062250-QS_nine_1.2.mp3',
-  QUEST_DIALOGUE_BOX_CLOSE: '1338483059-Quest_Dialog_Box_Close_1.1.mp3',
 };
+/** Austin kept ours for these (2026-12-03): each borrows the take it borrowed before. */
+const KEPT_OURS = { QUOIN_SHARD_6: 'QUOIN_SHARD_5', QUOIN_SHARD_7: 'QUOIN_SHARD_5', QUOIN_SHARD_8: 'QUOIN_SHARD_5', QUOIN_SHARD_9: 'QUOIN_SHARD_5', QUEST_DIALOGUE_BOX_CLOSE: 'QUEST_DIALOGUE_BOX' };
+/** The sounds each levelled file was fitted to (the median of their momentary max). */
+const SIBLINGS = {
+  CLOUD: ['CLOUD1'],
+  ANIMAL: ['BUTTERFLY_SING', 'PET_PIGGY', 'NIBBLE_PIGGY', 'FEED_PIGGY', 'CHICKEN_SQUEEZED', 'PIGGY_SCOFFS', 'RECEIVE_MEAT_FROM_PIGGY'],
+};
+const groupOf = (key) => (key.startsWith('CLOUD') ? 'CLOUD' : 'ANIMAL');
+
+/**
+ * Loudness of a short clip: the maximum EBU R128 momentary loudness (400 ms window) with 0.5 s of silence
+ * either side, so a 0.2 s cloud and a 2 s butterfly are measured the same way; and its true peak.
+ */
+function loudness(rel) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', join(pub, rel), '-map', '0:a:0',
+    '-af', 'adelay=500|500,apad=pad_dur=0.5,ebur128=peak=true:framelog=info', '-f', 'null', '-'], { encoding: 'utf8' });
+  const m = [...r.stderr.matchAll(/M:\s*(-?[\d.]+)/g)].map((x) => Number(x[1]));
+  const summary = r.stderr.slice(r.stderr.lastIndexOf('Summary:'));
+  return { mmax: Math.max(...m), tp: Number(summary.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]) };
+}
+const median = (a) => { const s = [...a].sort((x, y) => x - y); const h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+const noFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0 ? false : 'needs ffmpeg';
 
 describe('report #966: the server\'s own recordings from a player\'s archive', () => {
-  it('massaging a butterfly plays Massage_Butterfly_4.3, byte for byte', () => {
+  it('massaging a butterfly plays Massage_Butterfly_4.3, levelled', () => {
     const key = soundForVerb('npc_butterfly', 'massage');
     assert.equal(key, 'BUTTERFLY_LOTION');
     const p = plays(key);
@@ -55,7 +74,9 @@ describe('report #966: the server\'s own recordings from a player\'s archive', (
     assert.ok(p.own);
     assert.equal(p.zip, '1333467531-Massage_Butterfly_4.3.mp3');
     assert.equal(catalog[key].origin, 'sounds-zip');
-    assert.equal(md5(p.file), 'e424469bd89f2c0491887418349172a3');
+    const row = zipMap.files.find((r) => r.key === key);
+    assert.equal(row.md5, 'e424469bd89f2c0491887418349172a3');
+    assert.equal(md5(p.file), row.shippedMd5);
     // The archive.org unused set's take 1 is no longer what it plays.
     assert.equal(archiveMap.files.find((r) => r.key === 'BUTTERFLY_LOTION'), undefined);
     assert.ok(archiveMap.unmatched.some((r) => r.file === 'massage butterfly 1.mp3'));
@@ -78,7 +99,29 @@ describe('report #966: the server\'s own recordings from a player\'s archive', (
       const p = plays(key);
       assert.ok(p.own, `${key} still borrows ${SOUND_ALIASES[key]}`);
       assert.equal(p.zip, zip, key);
-      assert.equal(md5(p.file), row.md5, `${key} is not ${zip}`);
+      // Levelled (Austin 2026-12-03): no longer the zip's bytes; the map keeps both md5s.
+      assert.equal(typeof row.levelDb, 'number', key);
+      assert.equal(md5(p.file), row.shippedMd5, `${key} is not the levelled ${zip}`);
+      assert.notEqual(row.shippedMd5, row.md5, key);
+      assert.match(row.levelWhy, /No longer byte for byte/, key);
+    }
+  });
+
+  it('each levelled file sits within 1.5 LU of its siblings, true peak at most -1 dBTP', { skip: noFfmpeg }, () => {
+    const targets = Object.fromEntries(Object.entries(SIBLINGS).map(([g, keys]) => [g, median(keys.map((k) => loudness(SOUND_FILES[k]).mmax))]));
+    for (const key of Object.keys(WIRED_966)) {
+      const l = loudness(SOUND_FILES[key]);
+      assert.ok(Math.abs(l.mmax - targets[groupOf(key)]) <= 1.5, `${key}: ${l.mmax} LUFS vs ${targets[groupOf(key)]}`);
+      assert.ok(l.tp <= -1, `${key}: true peak ${l.tp} dBTP`);
+    }
+  });
+
+  it('the quoin shards for 6-9 players and the quest log\'s close keep ours (Austin\'s pick)', () => {
+    for (const [key, target] of Object.entries(KEPT_OURS)) {
+      assert.equal(SOUND_ALIASES[key], target, key);
+      assert.equal(SOUND_FILES[key], undefined, key);
+      const held = zipMap.held.find((r) => r.key === key);
+      assert.ok(held && /keep ours/.test(held.why), key);
     }
   });
 
@@ -96,7 +139,7 @@ describe('report #966: the server\'s own recordings from a player\'s archive', (
       assert.ok(p.own, `${row.key} has a recording but borrows ${SOUND_ALIASES[row.key]}`);
       assert.equal(p.file, `assets/audio/sfx/${row.key}.mp3`, row.key);
     }
-    // An alias may only borrow where no take of its own survives: none of the keys wired here is one.
+    // None of the keys wired here borrows.
     for (const key of Object.keys(WIRED_966)) assert.equal(SOUND_ALIASES[key], undefined, key);
     // The calls for Austin are keys that already play a recording (a different take), never a fill.
     for (const c of zipMap.calls) {

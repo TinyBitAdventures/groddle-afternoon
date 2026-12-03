@@ -15,9 +15,15 @@
  *
  * --check writes nothing and fails when a shipped file is missing or its md5
  * differs from the map (no source needed).
+ *
+ * A row with `levelDb` is the exception to byte for byte (report #966, Austin 2026-12-03: fit the new
+ * files to the level of the sounds around them): a static gain, nothing else (no compression or EQ),
+ * re-encoded as tools/sound/install-archiveorg-sfx.mjs re-encodes a levelled short clip (libmp3lame
+ * VBR q2, tags dropped). `md5` stays the zip file's; `shippedMd5` is the levelled file's.
  */
 
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,7 +45,7 @@ const bad = [];
 let copied = 0;
 for (const row of map.files) {
   const dest = join(root, 'public', shippedFile(row));
-  const ok = existsSync(dest) && md5(dest) === row.md5;
+  const ok = existsSync(dest) && md5(dest) === (row.levelDb !== undefined ? row.shippedMd5 : row.md5);
   if (CHECK || row.sameAs) {
     if (!ok) bad.push(row.key);
     continue;
@@ -48,7 +54,12 @@ for (const row of map.files) {
   const src = join(SRC, row.zip);
   if (!existsSync(src)) throw new Error(`missing source ${src} (unzip Sounds.zip there, or set GLITCH_SOUNDS_ZIP)`);
   if (md5(src) !== row.md5) throw new Error(`${row.zip}: md5 ${md5(src)} is not the map's ${row.md5}`);
-  copyFileSync(src, dest);
+  if (row.levelDb !== undefined) {
+    const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-y', '-i', src, '-map', '0:a:0', '-map_metadata', '-1',
+      '-id3v2_version', '0', '-write_id3v1', '0', '-af', `volume=${row.levelDb}dB`, '-c:a', 'libmp3lame', '-q:a', '2', dest], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(`ffmpeg failed for ${row.key}: ${r.stderr}`);
+    if (md5(dest) !== row.shippedMd5) console.warn(`${row.key}: levelled file md5 ${md5(dest)} is not the map's shippedMd5 ${row.shippedMd5} (another ffmpeg build?)`);
+  } else copyFileSync(src, dest);
   copied += 1;
   console.log(`${row.key.padEnd(28)} <- ${row.zip}`);
 }

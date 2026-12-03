@@ -201,6 +201,8 @@ for (const row of ZIP_MAP.files) {
     ...(row.doubt ? { doubt: row.doubt } : {}),
     ...(row.sameAs ? { why: `the zip's ${row.zip} is ${row.sameAs.split('/').pop()} byte for byte` } : {}),
     ...(row.why ? { why: row.why } : {}),
+    // Report #966: a static level fitted to the sounds around it, re-encoded (install-sounds-zip.mjs).
+    ...(row.levelDb !== undefined ? { levelDb: row.levelDb, shippedMd5: row.shippedMd5, levelWhy: row.levelWhy } : {}),
   };
   if (row.gainDb !== undefined) {
     if (!Number.isFinite(row.gainDb) || !Number.isFinite(row.peakDb) || !row.gainWhy) throw new Error(`${row.key}: gainDb needs the file's measured peakDb and a gainWhy`);
@@ -665,7 +667,8 @@ for (const [key, row] of Object.entries(SOUNDS_ZIP)) {
     throw new Error(`${key}: ${row.zipFile} is not its music_map url ${entry.url}`);
   }
   Object.assign(entry, { file: row.file, origin: 'sounds-zip', zipFile: row.zipFile, zipMd5: row.zipMd5, zipMatch: row.match,
-    why: row.why, doubt: row.doubt, gainDb: row.gainDb, peakDb: row.peakDb, gainWhy: row.gainWhy });
+    why: row.why, doubt: row.doubt, gainDb: row.gainDb, peakDb: row.peakDb, gainWhy: row.gainWhy,
+    levelDb: row.levelDb, shippedMd5: row.shippedMd5, levelWhy: row.levelWhy });
   if (row.url) entry.url = row.url;
   if (!existsSync(join(PUBLIC, row.file))) throw new Error(`missing Sounds.zip file ${row.file} (run tools/sound/install-sounds-zip.mjs)`);
 }
@@ -719,6 +722,7 @@ for (const key of [...keys.keys()].sort((a, b) => a.localeCompare(b))) {
     ...(row.mirrorSource ? { mirrorSource: row.mirrorSource, mirrorFile: row.mirrorFile } : {}),
     ...(row.zipFile ? { zipFile: row.zipFile, zipMd5: row.zipMd5, zipMatch: row.zipMatch } : {}),
     ...(row.gainDb !== undefined ? { gainDb: row.gainDb, peakDb: row.peakDb, gainWhy: row.gainWhy } : {}),
+    ...(row.levelDb !== undefined ? { levelDb: row.levelDb, shippedMd5: row.shippedMd5, levelWhy: row.levelWhy } : {}),
     ...(row.fit && !row.source ? { fit: row.fit } : {}),
     ...(ALIASES[key] ? { alias: ALIASES[key] } : {}),
     ...(dead ? { dead: 'commented out in the final client', commentedOut: row.commentedOut } : {}),
