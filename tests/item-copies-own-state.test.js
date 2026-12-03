@@ -38,7 +38,7 @@ import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=eece6ee3';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=b8238e7a';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=273d42a2';
-import { createResourceNode, harvestResourceNode, ensureResourceItems } from '../public/js/resource-nodes.js?v=0b42a934';
+import { ensureResourceItems } from '../public/js/resource-nodes.js?v=0b42a934';
 import {
   fireflyJarCounts,
   fireflyJarInUse,
