@@ -277,11 +277,28 @@ export function achievementConditionParts(condition = {}, state = null) {
   const have = new Set(state?.groups?.[group] || []);
   const parts = rows.map(([label, name]) => ({ label, name, done: have.has(label) }));
   const num = Math.max(0, Number(condition.num) || 0);
-  return { group, parts, done: parts.filter((p) => p.done).length, any: num && num < parts.length ? num : 0 };
+  return {
+    group, parts, done: parts.filter((p) => p.done).length, any: num && num < parts.length ? num : 0,
+    // calls1203: more than the game has (Epic Poet asks for 3 epics; only 2 survive in the Feats data).
+    short: num > parts.length ? num : 0,
+  };
 }
 
-/** The line under a parts list when fewer than all of them earn the badge. */
+/**
+ * calls1203 (Austin 2026-12-02, card epic): a badge that asks for more parts than the game has, so
+ * nobody can earn it yet (Epic Poet 3, Epic Urian 7, Covered in Epic Win 13 epics; Glitch's archive
+ * keeps only 2 epics, inc_data_feats_prod.js epic_id). Shown, marked, never hidden.
+ */
+export const CANT_EARN_YET_TEXT = "Can't be earned yet";
+
+/** Whether a badge's conditions ask for more parts than the game has (CANT_EARN_YET_TEXT). */
+export function achievementOutOfReach(def) {
+  return (def?.conditions || []).some((c) => Boolean(achievementConditionParts(c)?.short));
+}
+
+/** The line under a parts list: how many earn it when fewer than all, or that none can yet. */
 export function achievementPartsNote(parts) {
+  if (parts?.short) return `${CANT_EARN_YET_TEXT}: it needs ${parts.short} of these, and only ${parts.parts.length} are in the game.`;
   return parts?.any ? `Any ${parts.any} of these ${parts.parts.length} earn it.` : '';
 }
 

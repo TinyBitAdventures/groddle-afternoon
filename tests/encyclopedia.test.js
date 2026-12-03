@@ -57,7 +57,8 @@ describe('encyclopedia', () => {
       for (const e of built) {
         // Quests Tiny Speck never shipped carry the encyclopedia's own status (unshipped-quests.mjs).
         assert.equal(e.status, kind === 'quest' ? questStatusOf(e.id, inv[kind].get(e.id)?.status) : inv[kind].get(e.id).status, e.key);
-        assert.match(read(pageOf(e.key)), new RegExp(`<span class="pill st-${e.status}">`), e.key);
+        // calls1203: a badge nobody can earn yet (data.mjs cantEarnYet) is marked so, in the not-yet colour.
+        assert.match(read(pageOf(e.key)), new RegExp(e.cantEarn ? '<span class="pill st-missing">Can’t be earned yet</span>' : `<span class="pill st-${e.status}">`), e.key);
       }
     }
     for (const e of [...d.entries.values()].filter((x) => x.section === 'animals' || x.section === 'people')) {

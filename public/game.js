@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4cf785f6';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=34fe536e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=55ca147b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b37c63e0';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -151,7 +151,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=ab257acd';
+} from './js/legalize-it.js?v=b74ecb62';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3072975b';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=dcad17c2';
@@ -462,12 +462,14 @@ import {
   getAchievementProgress,
   achievementConditionText,
   achievementConditionParts,
+  achievementOutOfReach,
   achievementPartsNote,
+  CANT_EARN_YET_TEXT,
   currantsAchievementUpdates,
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=275665d7';
+} from './js/achievements.js?v=147d0017';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -32511,8 +32513,18 @@ function drawAchieveCards(box, allRows, visibleRows, condTexts, condParts = []) 
       ? 'Keep exploring to reveal this badge.'
       : row.def.desc || row.def.statusText || '';
     body.appendChild(desc);
+    // calls1203 (Austin 2026-12-02): a badge asking for more than the game has is shown, marked.
+    const outOfReach = !row.redacted && !row.unlocked && achievementOutOfReach(row.def);
+    if (outOfReach) {
+      card.dataset.badgeCantEarn = '1';
+      const label = document.createElement('div');
+      label.className = 'badge-category badge-cant-earn';
+      label.dataset.badgeCantEarn = '1';
+      label.textContent = CANT_EARN_YET_TEXT;
+      body.appendChild(label);
+    }
     // I311: a badge not begun says so, never looking locked.
-    const notStarted = achievementStatusNote(row);
+    const notStarted = outOfReach ? '' : achievementStatusNote(row);
     if (notStarted) {
       const label = document.createElement('div');
       label.className = 'badge-category badge-not-started';

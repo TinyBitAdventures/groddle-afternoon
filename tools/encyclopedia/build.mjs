@@ -96,6 +96,8 @@ const STATUS_TEXT = {
   },
 };
 const statusText = (section, s) => STATUS_TEXT[section]?.[s] || `${statusLabel(s)}.`;
+/** calls1203: a badge asking for more than the game has (data.mjs cantEarnYet), on its pill and its tile. */
+const CANT_EARN_PILL = 'Can’t be earned yet';
 
 /** People met only inside a quest's own place (where-to-meet.mjs), set once the data is loaded. */
 let PEOPLE_WHERE = {};
@@ -178,7 +180,7 @@ function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = ''
         <div>
           <h1>${esc(e.name)}</h1>
           <p class="cat-plural">${subline || '&nbsp;'}</p>
-          <p class="cat-status">${unshippedChip(e.unshipped) ? `<span class="pill st-${esc(e.status)}">${esc(unshippedChip(e.unshipped))}</span>` : badge(e.status)}${nr ? ` ${neverReleasedTag()}` : ''}${caption ? ` <span class="cat-register">${esc(caption)}</span>` : ''}</p>${nr ? `\n          ${neverReleasedNote(nr)}` : ''}
+          <p class="cat-status">${unshippedChip(e.unshipped) ? `<span class="pill st-${esc(e.status)}">${esc(unshippedChip(e.unshipped))}</span>` : e.cantEarn ? `<span class="pill st-missing">${esc(CANT_EARN_PILL)}</span>` : badge(e.status)}${nr ? ` ${neverReleasedTag()}` : ''}${caption ? ` <span class="cat-register">${esc(caption)}</span>` : ''}</p>${nr ? `\n          ${neverReleasedNote(nr)}` : ''}
         </div>
       </div>
     </div>
@@ -187,7 +189,7 @@ function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = ''
 
 function remakeBand(e, extra = '') {
   const nr = neverReleased(e.key);
-  const words = nr ? nr.remake : e.unshipped?.remake || remakeWords(e);
+  const words = nr ? nr.remake : e.unshipped?.remake || e.cantEarn || remakeWords(e);
   return band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(words)}</p>${e.unshipped ? '' : extra}</div>`, { alt: true });
 }
 
@@ -947,7 +949,7 @@ function sectionIndex(sec, list, info, nameOf) {
   const byStatus = sec.key === 'quests' ? questStatusParts(list) : null;
   const groupHtml = groups.map((g) => {
     // A section's tilePic draws its cards with another picture than the entry's icon (the Giants' portraits).
-    const rows = list.filter((e) => e.group === g).map((e) => P.tile(e.key, { sub: `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`, ...(sec.tilePic?.(e) || {}) }).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}>`));
+    const rows = list.filter((e) => e.group === g).map((e) => P.tile(e.key, { sub: `${e.cantEarn ? `<span class="cat-st st-missing">${esc(CANT_EARN_PILL)}</span>` : `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>`}${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`, ...(sec.tilePic?.(e) || {}) }).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}>`));
     return `<section class="ency-group" aria-label="${esc(g)}" data-group="${esc(g)}"><h2>${esc(g)} <span class="count">${fmt(rows.length)}</span></h2>${P.tiles(rows, 'ency-grid')}</section>`;
   }).join('\n      ');
   const body = `

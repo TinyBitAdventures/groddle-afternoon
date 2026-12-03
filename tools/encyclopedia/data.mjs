@@ -36,6 +36,7 @@ import { addWhereToFind, GSJS_GIVER_HOW } from './where-to-find.mjs';
 import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
 import { pageArt } from '../page-art/index.mjs';
+import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=d56699e9';
 
 const root = join(import.meta.dirname, '..', '..');
 export const PUB = join(root, 'public');
@@ -196,6 +197,23 @@ export function ownOfferTriggers(id, triggers = [], skills = {}) {
   return triggers.filter((t) => !(t.type === 'skill' && (skills[t.skill]?.reqQuests || []).includes(id)));
 }
 
+/** What a too-short group counts, in its page's words. */
+const CANT_EARN_NOUN = { epics_completed: 'epics' };
+
+/**
+ * calls1203 (Austin 2026-12-02, card epic): a badge that asks for more parts than the game has can't be
+ * earned yet (Epic Poet 3, Epic Urian 7, Covered in Epic Win 13 epics; only 2 epics survive in the Feats
+ * data). Its page says so in our words; null for any other badge. The game's Badges window says the same
+ * (js/achievements.js achievementOutOfReach).
+ */
+export function cantEarnYet(a) {
+  for (const c of a?.conditions || []) {
+    const have = c.type === 'group_count' ? BADGE_PART_GROUPS[c.group]?.length : undefined;
+    if (have !== undefined && Number(c.num) > have) return `Can’t be earned yet: it needs ${Number(c.num)} ${CANT_EARN_NOUN[c.group] || 'parts'}, and only ${have} are in the game.`;
+  }
+  return null;
+}
+
 export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) {
   const live = (kind) => [...(inventory[kind] || new Map())].filter(([, r]) => r.status !== 'excluded');
   const entries = new Map(); // `${section}:${id}` -> entry
@@ -253,7 +271,7 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   for (const [id, r] of live('achievement')) {
     const a = achievements[id];
     if (!a) continue;
-    add('achievements', id, { name: a.name, status: r.status, register: r.register, ach: a, icon: picture(`assets/badges/${id}.webp`), group: a.category ? a.category[0].toUpperCase() + a.category.slice(1) : 'Other' });
+    add('achievements', id, { name: a.name, status: r.status, register: r.register, ach: a, icon: picture(`assets/badges/${id}.webp`), group: a.category ? a.category[0].toUpperCase() + a.category.slice(1) : 'Other', cantEarn: cantEarnYet(a) });
   }
 
   /* Animals, Cubimals and people (inventory kind npc), plus the item-class people and the stores. */
