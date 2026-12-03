@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.90.0",
+  "release": "v0.91.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 3,
-    "known": 40,
+    "known": 31,
     "unreleased": 0,
-    "fixed": 796,
+    "fixed": 831,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -459,6 +459,13 @@
           "report": 864,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F332",
+          "text": "Croaking did not leave you Pooped as in Glitch, and the warning before Mada Tamaha could show again and again.",
+          "report": 911,
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -949,6 +956,13 @@
           "text": "Past a street's end beside the Social drawer, the far scenery stopped and left a bare band of one colour.",
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F343",
+          "text": "The reopened tower floors showed a bare band past their ends instead of fading to black as their basements do.",
+          "report": 914,
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -1046,11 +1060,6 @@
     {
       "name": "Map",
       "items": [
-        {
-          "id": "G1363",
-          "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture.",
-          "state": "known"
-        },
         {
           "id": "G471",
           "text": "There is no world map or subway map view yet, and GO buttons do not take the colour of the region they lead to.",
@@ -1192,6 +1201,32 @@
           "report": 901,
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F329",
+          "text": "The corner map in a house or apartment kept the old wallpaper, floor or ceiling after a change.",
+          "report": 913,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F330",
+          "text": "Inside your house, the Map offered to take you home to the place you were already in.",
+          "report": 918,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F333",
+          "text": "The Classic Map's card left a wide blank band beside the map, and the Places list cut its last row in half.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "G1363",
+          "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -1318,11 +1353,6 @@
           "state": "known"
         },
         {
-          "id": "G1361",
-          "text": "A written note traded or given to another player still arrives blank.",
-          "state": "known"
-        },
-        {
           "id": "F83",
           "text": "The top line over a picked-up Musicblock vanished too fast to read.",
           "report": 311,
@@ -1408,6 +1438,26 @@
           "version": "v0.90.0"
         },
         {
+          "id": "F335",
+          "text": "The magic rock did not say how many it gave back.",
+          "report": 923,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F346",
+          "text": "The Faded Heart's memory showed in one fixed spot, and could hide behind the scenery.",
+          "report": 916,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "G1361",
+          "text": "A written note traded or given to another player still arrives blank.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -1430,16 +1480,6 @@
         {
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
-          "state": "known"
-        },
-        {
-          "id": "G1353",
-          "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused.",
-          "state": "known"
-        },
-        {
-          "id": "G1368",
-          "text": "A worn-out garden or other cultivated thing can only be removed from Cultivate, not from its own menu.",
           "state": "known"
         },
         {
@@ -2081,6 +2121,64 @@
           "version": "v0.90.0"
         },
         {
+          "id": "F327",
+          "text": "A visitor could see a home's rocks, piles and Patches in other spots than its owner did.",
+          "report": 883,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F328",
+          "text": "X did not open the Imagination menu on a visit to another player's home street, house or Tower.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F337",
+          "text": "Removing a worn-out garden or other cultivated thing gave none of its materials back.",
+          "report": 905,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F338",
+          "text": "Decorate's trophy filter left out Pot's Cornucopia, and a trophy let go over a trophy case did not say how the case works.",
+          "report": 919,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F341",
+          "text": "Things unpacked from a Moving Box could land on a floor out of sight.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F342",
+          "text": "Your apartment's Home window showed an unread mail line.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F347",
+          "text": "Tools could not go in a Storage Display Box, so they could not be sold to other players.",
+          "report": 922,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "G1353",
+          "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "G1368",
+          "text": "A worn-out garden or other cultivated thing can only be removed from Cultivate, not from its own menu.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2277,6 +2375,13 @@
           "text": "The featured street project card could show a project that no open road reaches.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F326",
+          "text": "Tapping a project step you couldn't give to did nothing and never said why.",
+          "report": 904,
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -2362,11 +2467,6 @@
         {
           "id": "G1347",
           "text": "A crab can offer Play a tune on its own on a fresh Hechey Track, and on a phone the offer covers open panels.",
-          "state": "known"
-        },
-        {
-          "id": "G1369",
-          "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant.",
           "state": "known"
         },
         {
@@ -2564,6 +2664,19 @@
           "report": 903,
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F344",
+          "text": "Feeding a Sloth did not log the Snails it gave.",
+          "report": 915,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "G1369",
+          "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -2740,11 +2853,6 @@
         {
           "id": "G1351",
           "text": "On 14 shared objects, the line you walk on runs over a part of the picture that is missing.",
-          "state": "known"
-        },
-        {
-          "id": "G1362",
-          "text": "Setting a cubimal free, and its naming bubble, are seen only by its owner.",
           "state": "known"
         },
         {
@@ -2934,6 +3042,12 @@
           "text": "Online, a dead tree's Patch, and what grew in it, stayed where the tree used to stand after the tree moved.",
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "G1362",
+          "text": "Setting a cubimal free, and its naming bubble, are seen only by its owner.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -3980,6 +4094,12 @@
           "report": 889,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F348",
+          "text": "The Toy Vendor did not sell the Wrappable Gift Box online, as it did in Glitch.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -4616,6 +4736,12 @@
           "text": "A vendor's window stayed open after a Ticket's teleport.",
           "state": "fixed",
           "version": "v0.42.2"
+        },
+        {
+          "id": "F334",
+          "text": "In a short window the Get Info card's OK button fell off the screen, and an open quest offer was see-through over the Play full screen tip.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -4652,6 +4778,19 @@
           "text": "Completist badges counted streets nothing leads to, and the region picker's street count did not match the map's.",
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F339",
+          "text": "Rugs woven on the Loomer did not count toward Domestic Completist, and collect-them-all badges did not list their parts.",
+          "report": 920,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F340",
+          "text": "Epic badges nobody can earn yet were missing instead of shown as not earnable yet.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -4817,22 +4956,26 @@
           "text": "Street pages showed only the starting tree counts; they now show what stands now.",
           "state": "fixed",
           "version": "v0.70.0"
+        },
+        {
+          "id": "F331",
+          "text": "Multiplayer items' encyclopedia pages did not say how to get them, and the items made for Groddle had no pages.",
+          "report": 912,
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F336",
+          "text": "The rare item vendor's page did not say where to find them, and people met only inside a quest did not say where to meet them.",
+          "report": 908,
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
     {
       "name": "Chat",
       "items": [
-        {
-          "id": "G1352",
-          "text": "Whether the Greeters chat is open is remembered by each browser, not by your character.",
-          "state": "known"
-        },
-        {
-          "id": "G1366",
-          "text": "Which chats are open is remembered by each device, not by your character, so a phone and a computer can differ, and after waking up a chat can look open without being joined.",
-          "state": "known"
-        },
         {
           "id": "G1025",
           "text": "A reply to an older chat line could be refused after a server restart, and the typed words were lost.",
@@ -4862,6 +5005,18 @@
           "text": "Players' names were all one colour in the Modern chat and in speech bubbles.",
           "state": "fixed",
           "version": "v0.74.0"
+        },
+        {
+          "id": "G1352",
+          "text": "Whether the Greeters chat is open is remembered by each browser, not by your character.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "G1366",
+          "text": "Which chats are open is remembered by each device, not by your character, so a phone and a computer can differ, and after waking up a chat can look open without being joined.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -5069,6 +5224,13 @@
           "text": "Machine Shop Pit Stop finished when a machine was taken apart, not when the stand was folded as in Glitch.",
           "state": "fixed",
           "version": "v0.83.0"
+        },
+        {
+          "id": "F345",
+          "text": "Collecting from a machine did not say what came out.",
+          "report": 921,
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -5319,6 +5481,11 @@
       "name": "Art",
       "items": [
         {
+          "id": "G1370",
+          "text": "Some sharp 3x pictures have jagged edges or thin seams where Flash drew them smooth. A re-render with smoothing is planned.",
+          "state": "known"
+        },
+        {
           "id": "G1162",
           "text": "Thin light lines showed inside many pictures where two colours met, on rocks, trees and walls.",
           "state": "fixed",
@@ -5404,6 +5571,12 @@
           "report": 906,
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F350",
+          "text": "The save cloud could say you were offline while the game was still trying to save.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -5450,6 +5623,12 @@
           "text": "The whole-house picture left out machines and the Crafty Bot on other floors, and drew attic and earth bands.",
           "state": "fixed",
           "version": "v0.71.0"
+        },
+        {
+          "id": "F349",
+          "text": "A Snap Frame's menu did not say the frame was empty after its Snap went private.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -5705,16 +5884,17 @@
       "name": "Meditation",
       "items": [
         {
-          "id": "G1367",
-          "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so.",
-          "state": "known"
-        },
-        {
           "id": "F263",
           "text": "Meditation kept going through other actions, such as a repair; in Glitch any action ends it.",
           "report": 814,
           "state": "fixed",
           "version": "v0.85.0"
+        },
+        {
+          "id": "G1367",
+          "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so.",
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     },
@@ -5741,7 +5921,8 @@
         {
           "id": "G1365",
           "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face.",
-          "state": "known"
+          "state": "fixed",
+          "version": "v0.91.0"
         }
       ]
     }

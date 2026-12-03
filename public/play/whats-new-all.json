@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.91.0",
+      "date": "2026-12-02",
+      "lines": [
+        "The loading card's street picture shows the sky at the hour you arrive.",
+        "Your groups' chats are on the website's Community pages too, for each group's members.",
+        "X opens the Imagination menu when you visit another player's home street, house or Tower.",
+        "Tools go in a Storage Display Box, each with its own wear, and sell to other players.",
+        "A written note keeps its words and who wrote it when traded, given, mailed or sold."
+      ]
+    },
+    {
       "version": "v0.90.0",
       "date": "2026-12-02",
       "lines": [

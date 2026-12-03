@@ -7992,6 +7992,257 @@
       ]
     },
     {
+      "id": "F326",
+      "area": "Street projects",
+      "show": "fixing",
+      "text": "Tapping a project step you couldn't give to did nothing and never said why.",
+      "report": 904,
+      "commits": [
+        "game:07ac0652bea",
+        "game:34dc2291206"
+      ]
+    },
+    {
+      "id": "F327",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A visitor could see a home's rocks, piles and Patches in other spots than its owner did.",
+      "report": 883,
+      "commits": [
+        "game:2f4c45d3ec8"
+      ]
+    },
+    {
+      "id": "F328",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "X did not open the Imagination menu on a visit to another player's home street, house or Tower.",
+      "commits": [
+        "game:b98daefe9ca"
+      ]
+    },
+    {
+      "id": "F329",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The corner map in a house or apartment kept the old wallpaper, floor or ceiling after a change.",
+      "report": 913,
+      "commits": [
+        "game:33bb19ad6a6"
+      ]
+    },
+    {
+      "id": "F330",
+      "area": "Map",
+      "show": "fixing",
+      "text": "Inside your house, the Map offered to take you home to the place you were already in.",
+      "report": 918,
+      "commits": [
+        "game:0e1e23f535f"
+      ]
+    },
+    {
+      "id": "F331",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "Multiplayer items' encyclopedia pages did not say how to get them, and the items made for Groddle had no pages.",
+      "report": 912,
+      "commits": [
+        "game:13286383995",
+        "game:5108cc054bf"
+      ]
+    },
+    {
+      "id": "F332",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "Croaking did not leave you Pooped as in Glitch, and the warning before Mada Tamaha could show again and again.",
+      "report": 911,
+      "commits": [
+        "game:897ccaf0021"
+      ]
+    },
+    {
+      "id": "F333",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The Classic Map's card left a wide blank band beside the map, and the Places list cut its last row in half.",
+      "commits": [
+        "game:39445dd6610",
+        "game:4e8e4371f10"
+      ]
+    },
+    {
+      "id": "F334",
+      "area": "Windows",
+      "show": "fixing",
+      "text": "In a short window the Get Info card's OK button fell off the screen, and an open quest offer was see-through over the Play full screen tip.",
+      "commits": [
+        "game:e420053675d",
+        "game:4aa4193abd2"
+      ]
+    },
+    {
+      "id": "F335",
+      "area": "Items",
+      "show": "fixing",
+      "text": "The magic rock did not say how many it gave back.",
+      "report": 923,
+      "commits": [
+        "game:8d4a6aafb86",
+        "game:08c7b4ded89"
+      ]
+    },
+    {
+      "id": "F336",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "The rare item vendor's page did not say where to find them, and people met only inside a quest did not say where to meet them.",
+      "report": 908,
+      "commits": [
+        "game:4b36cde2439",
+        "game:185d4d329cd"
+      ]
+    },
+    {
+      "id": "F337",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Removing a worn-out garden or other cultivated thing gave none of its materials back.",
+      "report": 905,
+      "commits": [
+        "game:037f835d9ae"
+      ]
+    },
+    {
+      "id": "F338",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Decorate's trophy filter left out Pot's Cornucopia, and a trophy let go over a trophy case did not say how the case works.",
+      "report": 919,
+      "commits": [
+        "game:2d2a0c2c654",
+        "game:c994aa22890"
+      ]
+    },
+    {
+      "id": "F339",
+      "area": "Badges",
+      "show": "fixing",
+      "text": "Rugs woven on the Loomer did not count toward Domestic Completist, and collect-them-all badges did not list their parts.",
+      "report": 920,
+      "commits": [
+        "game:a0f9ac254eb",
+        "game:14f37599e60"
+      ]
+    },
+    {
+      "id": "F340",
+      "area": "Badges",
+      "show": "fixing",
+      "text": "Epic badges nobody can earn yet were missing instead of shown as not earnable yet.",
+      "commits": [
+        "game:5f8f685f7f1"
+      ]
+    },
+    {
+      "id": "F341",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Things unpacked from a Moving Box could land on a floor out of sight.",
+      "commits": [
+        "game:b0aecc233ea"
+      ]
+    },
+    {
+      "id": "F342",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Your apartment's Home window showed an unread mail line.",
+      "commits": [
+        "game:5e594f637a2"
+      ]
+    },
+    {
+      "id": "F343",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The reopened tower floors showed a bare band past their ends instead of fading to black as their basements do.",
+      "report": 914,
+      "commits": [
+        "game:43e43562e5b"
+      ]
+    },
+    {
+      "id": "F344",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Feeding a Sloth did not log the Snails it gave.",
+      "report": 915,
+      "commits": [
+        "game:2f40df97fac"
+      ]
+    },
+    {
+      "id": "F345",
+      "area": "Machines",
+      "show": "fixing",
+      "text": "Collecting from a machine did not say what came out.",
+      "report": 921,
+      "commits": [
+        "game:dcd01fde116"
+      ]
+    },
+    {
+      "id": "F346",
+      "area": "Items",
+      "show": "fixing",
+      "text": "The Faded Heart's memory showed in one fixed spot, and could hide behind the scenery.",
+      "report": 916,
+      "commits": [
+        "game:b2a7a0288a4"
+      ]
+    },
+    {
+      "id": "F347",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Tools could not go in a Storage Display Box, so they could not be sold to other players.",
+      "report": 922,
+      "commits": [
+        "game:5721fee9530",
+        "server:6d99691",
+        "site:35f2c02"
+      ]
+    },
+    {
+      "id": "F348",
+      "area": "Vendors",
+      "show": "fixing",
+      "text": "The Toy Vendor did not sell the Wrappable Gift Box online, as it did in Glitch.",
+      "commits": [
+        "game:2b1920bd6b5"
+      ]
+    },
+    {
+      "id": "F349",
+      "area": "Snaps",
+      "show": "fixing",
+      "text": "A Snap Frame's menu did not say the frame was empty after its Snap went private.",
+      "commits": [
+        "game:949a865b909"
+      ]
+    },
+    {
+      "id": "F350",
+      "area": "Saving",
+      "show": "fixing",
+      "text": "The save cloud could say you were offline while the game was still trying to save.",
+      "commits": [
+        "game:15a5b1c0e3e"
+      ]
+    },
+    {
       "id": "G1350",
       "area": "Classic",
       "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives."
@@ -8004,12 +8255,21 @@
     {
       "id": "G1352",
       "area": "Chat",
-      "text": "Whether the Greeters chat is open is remembered by each browser, not by your character."
+      "text": "Whether the Greeters chat is open is remembered by each browser, not by your character.",
+      "commits": [
+        "game:fdc225b4a23",
+        "site:baa2ec4"
+      ]
     },
     {
       "id": "G1353",
       "area": "Homes",
-      "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused."
+      "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused.",
+      "commits": [
+        "game:f16499a9cab",
+        "site:c8043fd",
+        "site:791f734"
+      ]
     },
     {
       "id": "G1360",
@@ -8019,17 +8279,34 @@
     {
       "id": "G1361",
       "area": "Items",
-      "text": "A written note traded or given to another player still arrives blank."
+      "text": "A written note traded or given to another player still arrives blank.",
+      "commits": [
+        "game:b7ebceb0aa3",
+        "game:b2a064591ce",
+        "game:4a0d30713dd",
+        "game:c5955c27b38",
+        "server:32f87f8",
+        "server:6e5597b",
+        "site:b21abcd",
+        "site:6d160e4"
+      ]
     },
     {
       "id": "G1362",
       "area": "Multiplayer",
-      "text": "Setting a cubimal free, and its naming bubble, are seen only by its owner."
+      "text": "Setting a cubimal free, and its naming bubble, are seen only by its owner.",
+      "commits": [
+        "game:03aed23b9b1",
+        "server:ba6eab2"
+      ]
     },
     {
       "id": "G1363",
       "area": "Map",
-      "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture."
+      "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture.",
+      "commits": [
+        "game:2d2c66c1a39"
+      ]
     },
     {
       "id": "G1364",
@@ -8039,27 +8316,50 @@
     {
       "id": "G1365",
       "area": "Wardrobe",
-      "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face."
+      "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face.",
+      "commits": [
+        "game:91163442ec0"
+      ]
     },
     {
       "id": "G1366",
       "area": "Chat",
-      "text": "Which chats are open is remembered by each device, not by your character, so a phone and a computer can differ, and after waking up a chat can look open without being joined."
+      "text": "Which chats are open is remembered by each device, not by your character, so a phone and a computer can differ, and after waking up a chat can look open without being joined.",
+      "commits": [
+        "game:b2919f673e8",
+        "game:fdc225b4a23",
+        "site:baa2ec4"
+      ]
     },
     {
       "id": "G1367",
       "area": "Meditation",
-      "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so."
+      "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so.",
+      "commits": [
+        "game:cf9cbfb8f18",
+        "game:f4c3e336e03"
+      ]
     },
     {
       "id": "G1368",
       "area": "Homes",
-      "text": "A worn-out garden or other cultivated thing can only be removed from Cultivate, not from its own menu."
+      "text": "A worn-out garden or other cultivated thing can only be removed from Cultivate, not from its own menu.",
+      "commits": [
+        "game:e7de977fb31"
+      ]
     },
     {
       "id": "G1369",
       "area": "Animals",
-      "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant."
+      "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant.",
+      "commits": [
+        "game:8575635dd1c"
+      ]
+    },
+    {
+      "id": "G1370",
+      "area": "Art",
+      "text": "Some sharp 3x pictures have jagged edges or thin seams where Flash drew them smooth. A re-render with smoothing is planned."
     }
   ]
 }
