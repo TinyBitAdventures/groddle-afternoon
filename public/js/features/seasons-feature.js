@@ -37,8 +37,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ef0175a8';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ef0175a8';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=5b96f4b7';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=5b96f4b7';
 import { setSeasonalRecipeCheck } from '../making.js?v=5356f31e';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=566a4559';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=46171094';
@@ -138,7 +138,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=b3046de4';
+} from '../seasons.js?v=fe887220';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { playOverlay } from '../overlays.js?v=c0d540c7';
 import { itemZ } from '../item-bands.js?v=66a98f62';

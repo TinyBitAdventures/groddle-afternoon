@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { FLOATING_CLASSES, floatsWhereDropped } from '../public/js/item-floats-data.js?v=9e0726de';
 import { restingStackYAt } from '../public/js/walk-surface.js?v=ba5ef893';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=c82fe3b3';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=9db9bbc4';
 import { buildItemFloats } from '../tools/build-item-floats.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

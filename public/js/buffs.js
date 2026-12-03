@@ -10,7 +10,10 @@
 import { getBuffCatalog } from './content-catalogs.js?v=a1501c2e';
 import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH } from './buff-triggers.js?v=9fd877c4';
+import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=c9d5d1d3';
+import { ITEM_VERBS } from './item-verbs.js?v=ecade42e';
+import { SEASON_FOOD_BUFFS } from './seasons.js?v=fe887220';
+import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=f249024d';
 
 const SECOND = 1000;
 
@@ -216,8 +219,9 @@ export function getBuffItemInfo(classTsid) {
  * #948: every pack item that starts a buff, in ONE list made from the tables that apply them, so the
  * Buffs window's "From your pack" can't drift from what the game does: BUFF_ITEM_CATALOG (Spinach,
  * the herbs, the Essences: activate, munch, imbibe), buff-triggers.js CONSUME_BUFFS (the drinks and
- * foods: eat, drink) and the Gandlevery munch (buff-triggers.js GANDLEVERY_MUNCH). A row added to any
- * of them is listed. tests/r948-buffs-pack-list.test.js checks it against GameServerJS's items.
+ * foods: eat, drink), the Gandlevery munch (buff-triggers.js GANDLEVERY_MUNCH), the items other systems
+ * start a buff for (buff-triggers.js SYSTEM_BUFF_ITEMS, item-verbs.js ITEM_VERBS with a buff, Crabato
+ * Juice in crabs.js, the seasonal foods in seasons.js SEASON_FOOD_BUFFS). A row added to any of them is listed. tests/r948-buffs-pack-list.test.js checks it against GameServerJS's items.
  * `use`: how the window's button uses one ('pack' = the pack's own use, 'verb' = the pack verb `verbId`).
  * @type {ReadonlyArray<{ classTsid: string, buffId: string, verb: string, use: 'pack'|'verb', verbId?: string, refusedWhileActive: boolean, effectHint?: string }>}
  */
@@ -230,6 +234,14 @@ export const PACK_BUFF_ITEMS = Object.freeze([
     const [classTsid, verb] = row.event.split(':');
     return Object.freeze({ classTsid, buffId: row.buff, verb: verb.charAt(0).toUpperCase() + verb.slice(1), use: 'pack', refusedWhileActive: false });
   }),
+  // The systems that start a buff themselves: Beer, the Essences of Rookswort and Rubeweed (buff-triggers.js).
+  ...SYSTEM_BUFF_ITEMS.map((row) => Object.freeze({ classTsid: row.classTsid, buffId: row.buff, verb: row.verb, use: row.use, ...(row.verbId ? { verbId: row.verbId } : {}), refusedWhileActive: row.refusedWhileActive === true })),
+  // An item verb with a buff (item-verbs.js: Older Spice's Gaze at, Remembering).
+  ...ITEM_VERBS.filter((v) => v.buff).map((v) => Object.freeze({ classTsid: v.classTsid, buffId: v.buff, verb: v.label, use: 'verb', verbId: v.verb, refusedWhileActive: false })),
+  // Crabato Juice (crabs.js; crabs-feature restarts Crab State of Mind on each drink).
+  Object.freeze({ classTsid: CRABATO_JUICE, buffId: CRAB_STATE_OF_MIND, verb: CRABATO_JUICE_USE.verb, use: 'pack', refusedWhileActive: false }),
+  // The seasonal foods (seasons.js SEASON_FOOD_BUFFS); like every row, shown only while the pack holds one.
+  ...Object.entries(SEASON_FOOD_BUFFS).flatMap(([buffId, classes]) => classes.map((classTsid) => Object.freeze({ classTsid, buffId, verb: 'Eat', use: 'pack', refusedWhileActive: false }))),
 ].filter((row, i, all) => all.findIndex((r) => r.classTsid === row.classTsid) === i));
 
 export function listBuffItemsInPack(inv = {}) {

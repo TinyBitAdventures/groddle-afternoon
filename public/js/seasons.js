@@ -591,6 +591,18 @@ export function yetiMailDue(state, now = Date.now()) {
 export const EGG_CLASSES = Object.freeze([1, 2, 3, 4, 5].map((n) => `egghunt_egg_${n}`));
 
 /**
+ * #948: the seasonal foods that start a buff when eaten (features/seasons-feature.js _afterEat):
+ * candy Sugar Rush (birch_candy.js 146-189), Pepitas Smug Healthy Glow, Pumpkin Pie Full of Pie
+ * (pumpkin_pie.js 112-117), the egg-hunt eggs Chocolate High. The Buffs window lists them from here.
+ */
+export const SEASON_FOOD_BUFFS = Object.freeze({
+  sugar_rush: CANDY_CLASSES,
+  smug_healthy_glow: Object.freeze(['pepitas']),
+  full_of_pie: Object.freeze(['pumpkin_pie']),
+  chocolate_high: EGG_CLASSES,
+});
+
+/**
  * The Egg Hunter Trophy, the source way (inc_achievements.js 392-420): once
  * collection_egg_hunter is unlocked, however the fifth egg arrived, one of
  * each egg is destroyed (items_destroy(label, 1), so a missing one is simply

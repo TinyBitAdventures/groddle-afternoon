@@ -29,7 +29,7 @@
 
 import { TOOL_CONDITION_CATALOG, migrateClassValue } from '../tools.js?v=566a4559';
 import { ITEM_CATALOG, countItem, ensureItem } from '../inventory.js?v=3be7988a';
-import { SEED_CATALOG, listPlantableSeeds } from '../garden.js?v=ef0175a8';
+import { SEED_CATALOG, listPlantableSeeds } from '../garden.js?v=5b96f4b7';
 import {
   GARDEN_POTIONS,
   MASTER_GARDENER,
@@ -43,7 +43,7 @@ import {
   potionTendGarden,
   potionUsesLeft,
   usePotion,
-} from '../master-garden.js?v=4a82cd76';
+} from '../master-garden.js?v=52fa0556';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { payDrop } from './drops-feature.js?v=e1843b66';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';

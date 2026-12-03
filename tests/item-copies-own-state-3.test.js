@@ -38,7 +38,7 @@ import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../publ
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=e2411bbd';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
 import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=a53e1cf7';
-import { teachPhrase } from '../public/js/seasons.js?v=b3046de4';
+import { teachPhrase } from '../public/js/seasons.js?v=fe887220';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -57,6 +57,20 @@ export const CONSUME_BUFFS = Object.freeze([
 
 const CONSUME_BY_EVENT = new Map(CONSUME_BUFFS.map((row) => [row.event, row]));
 
+/**
+ * #948: pack items whose buff another system starts, not this module (the Buffs window's one list,
+ * buffs.js PACK_BUFF_ITEMS, reads them). `by` is the file that applies it; `use` how the window's
+ * button uses one ('pack': the pack's own eat or drink; 'verb': that system's pack verb `verbId`).
+ * tests/r948-buffs-pack-list.test.js checks each file still applies the buff for the item (`mirrored`: the
+ * system keeps its own timer, which buff-triggers-feature shows as the buff: rook armor, the Rube lure).
+ * @type {ReadonlyArray<{ classTsid: string, buff: string, verb: string, use: 'pack'|'verb', verbId?: string, refusedWhileActive?: boolean, mirrored?: boolean, by: string, source: string }>}
+ */
+export const SYSTEM_BUFF_ITEMS = Object.freeze([
+  Object.freeze({ classTsid: 'beer', buff: 'buff_buzzed', verb: 'Drink', use: 'pack', by: 'js/features/item-verbs-feature.js', source: 'items/beer.js:117' }),
+  Object.freeze({ classTsid: 'essence_of_rookswort', buff: 'rook_armor', verb: 'Imbibe', use: 'verb', verbId: 'rook_imbibe', refusedWhileActive: true, mirrored: true, by: 'js/features/rook-attack-feature.js', source: 'items/essence_of_rookswort.js verbs.imbibe' }),
+  Object.freeze({ classTsid: 'essence_of_rubeweed', buff: 'rube_lure', verb: 'Imbibe', use: 'verb', verbId: 'imbibe', mirrored: true, by: 'js/features/rube-feature.js', source: 'items/essence_of_rubeweed.js verbs.imbibe' }),
+]);
+
 /** The buff a consume event applies, or null. */
 export function consumeBuffFor(event) {
   return CONSUME_BY_EVENT.get(String(event || '')) || null;
