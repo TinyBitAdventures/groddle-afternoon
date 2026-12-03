@@ -41,7 +41,7 @@ import {
   craftRecipe,
   ensureMakingItems,
   TOOL_CATALOG,
-} from '../public/js/making.js?v=5356f31e';
+} from '../public/js/making.js?v=7ff860c8';
 import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=d84566b8';
 import { bindToolInventory, createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=566a4559';
 

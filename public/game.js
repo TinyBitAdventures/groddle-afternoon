@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e81e5cbc';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e616e915';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=28007450';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c0b80648';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -721,14 +721,14 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=5356f31e';
+} from './js/making.js?v=7ff860c8';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=47c43a7b';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeCountCap, makeCountFits, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a9123960';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=6746d365';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=ff2f36c8';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=ae48baed';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=eea05ef9';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=3d960214';
 import {
@@ -1236,7 +1236,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=c43ce517';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=3e2e45a2';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=89349833';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -33613,14 +33613,8 @@ function renderMakeProgressStage(record) {
         ${outputHtml}
       </div>
     </div>
-    ${makeProgressView(timer, recipe).oneBar
-    // #952: a crush, smelt or spin is one timed run with one bar, as Glitch (making.js makeProgressView).
-    ? `<div class="mp-unit-row"><span data-mp-count>0 of ${timer.qty} complete</span><span data-mp-total>0%</span></div>
-    <div class="mp-bar mp-time-bar" role="progressbar" aria-label="Whole batch" aria-valuemin="0" aria-valuemax="100" data-mp-one-bar><i data-mp-total-bar></i></div>`
-    : `<div class="mp-unit-row"><span>Current item</span><span data-mp-unit>0%</span></div>
-    <div class="mp-bar mp-unit-bar" role="progressbar" aria-label="Current item" aria-valuemin="0" aria-valuemax="100"><i data-mp-unit-bar></i></div>
-    <div class="mp-unit-row mp-overall-row"><span data-mp-count>0 of ${timer.qty} complete</span><span data-mp-total>0%</span></div>
-    <div class="mp-bar mp-total-bar" role="progressbar" aria-label="Whole batch" aria-valuemin="0" aria-valuemax="100"><i data-mp-total-bar></i></div>`}
+    <div class="mp-unit-row"><span data-mp-count>0 of ${timer.qty} complete</span><span data-mp-total>0%</span></div>
+    <div class="mp-bar mp-time-bar" role="progressbar" aria-label="Whole batch" aria-valuemin="0" aria-valuemax="100" data-mp-one-bar><i data-mp-total-bar></i></div>
     <button type="button" class="btn-glitch-back mp-cancel" data-make-cancel>Cancel</button>`;
   prog.querySelector('[data-make-cancel]')?.addEventListener('click', () => cancelMakeCraft());
   updateMakeProgressUi(record);
@@ -33631,20 +33625,13 @@ function updateMakeProgressUi(record) {
   if (!prog) return;
   const { timer, recipe } = record;
   const current = Math.min(timer.qty, timer.completed + 1);
-  // #952: a crush, smelt or spin's one bar follows time (making.js makeProgressView).
-  const view = makeProgressView(timer, recipe);
-  const unitPct = Math.round(view.unit * 100);
-  const totalPct = Math.round(view.batch * 100);
+  // #952: every batch's one bar follows time (making.js makeProgressView).
+  const totalPct = Math.round(makeProgressView(timer).batch * 100);
   const label = prog.querySelector('[data-mp-label]');
-  const unit = prog.querySelector('[data-mp-unit]');
-  const unitBar = prog.querySelector('[data-mp-unit-bar]');
   const count = prog.querySelector('[data-mp-count]');
   const total = prog.querySelector('[data-mp-total]');
   const totalBar = prog.querySelector('[data-mp-total-bar]');
   if (label) label.textContent = formatCraftProgress(current, timer.qty, recipe.name);
-  if (unit) unit.textContent = `${unitPct}%`;
-  if (unitBar) unitBar.style.width = `${unitPct}%`;
-  unitBar?.parentElement?.setAttribute('aria-valuenow', String(unitPct));
   if (count) count.textContent = `${record.made} of ${timer.qty} complete`;
   if (total) total.textContent = `${totalPct}%`;
   if (totalBar) totalBar.style.width = `${totalPct}%`;

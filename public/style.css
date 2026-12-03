@@ -4618,7 +4618,6 @@ button.play-context-head:focus-visible {
   font-size: var(--fs-xs);
   font-weight: 700;
 }
-.make-progress .mp-overall-row { margin-top: 0.42rem; opacity: 0.82; }
 .make-progress .mp-cancel { margin-top: var(--sp-5); }
 .make-progress .mp-bar {
   height: 8px;
@@ -4633,12 +4632,8 @@ button.play-context-head:focus-visible {
   width: 0;
   transition: width 0.12s ease;
 }
-/* #952: a crush, smelt or spin's one bar follows time each frame, so it draws where the run is, with no easing behind it. */
+/* #952: every batch's one bar follows time each frame, so it draws where the run is, with no easing behind it. */
 .make-progress .mp-time-bar > i { transition: none; }
-.make-progress .mp-total-bar { height: 5px; }
-.make-progress .mp-total-bar > i {
-  background: linear-gradient(90deg, var(--c-gold-81b), var(--c-orange-74));
-}
 @keyframes make-tool-work {
   from { transform: rotate(-7deg) translateY(3px); }
   to { transform: rotate(8deg) translateY(-3px); }

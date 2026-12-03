@@ -1735,18 +1735,17 @@ export function advanceCraftSession(session, deltaMs) {
 }
 
 /**
- * #952: how the Make window draws a batch's progress. A crush, smelt or spin (VERB_BATCH_TOOLS) was
- * one timed run in Glitch with one bar: the verb ran its skill package once with the whole batch's
- * add_duration (ore_grinder.js 505-531, smelter.js 524-540, spindle.js 389-400). So those get one bar
- * that follows time (`oneBar`), not a bar per unit: a crush's first unit takes 1.4 s and the rest
- * 0.1-0.2 s, so a count of units crawled then raced. Other recipes keep the item bar and the batch bar.
- * @returns {{ oneBar: boolean, batch: number, unit: number }} fractions 0..1
+ * #952: the Make window's one progress bar, for every batch made at the window (crush, smelt, spin, a
+ * cooking tool, the Fruit Changing Machine, Spice Mill, Bubble Tuner, Gassifier, a pack machine): the
+ * share of the batch's whole time gone by. Glitch ran a batch as one timed run with one bar (the verbs
+ * ore_grinder.js 505-531, smelter.js 524-540, spindle.js 389-400; a recipe's make in inc_making.js
+ * making_make_known 438-480, one wait for the count). A bar per unit, or a count of finished units,
+ * crawled then raced when units differ (a crush 1.4 s then 0.1 s; transmogrification 2, 1, 0.5, 0.2,
+ * 0.1 s) and a unit shorter than the bar's easing never filled.
+ * @returns {{ batch: number }} 0..1
  */
-export function makeProgressView(session, recipe) {
-  if (!session) return { oneBar: isVerbBatchRecipe(recipe), batch: 0, unit: 0 };
-  if (!isVerbBatchRecipe(recipe)) {
-    return { oneBar: false, batch: Number(session.totalProgress) || 0, unit: Number(session.unitProgress) || 0 };
-  }
+export function makeProgressView(session) {
+  if (!session) return { batch: 0 };
   const qty = Math.max(1, Math.floor(Number(session.qty) || 1));
   const each = (i) => session.durations?.[i] ?? session.durationMs ?? 0;
   let total = 0;
@@ -1754,7 +1753,7 @@ export function makeProgressView(session, recipe) {
   let elapsed = Number(session.unitElapsedMs) || 0;
   for (let i = 0; i < Math.min(qty, session.completed || 0); i += 1) elapsed += each(i);
   const batch = session.status === 'complete' ? 1 : total > 0 ? Math.max(0, Math.min(1, elapsed / total)) : 0;
-  return { oneBar: true, batch, unit: batch };
+  return { batch };
 }
 
 /** Cancel only the unfinished portion; completed units remain completed. */

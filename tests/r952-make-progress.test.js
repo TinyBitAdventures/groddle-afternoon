@@ -1,10 +1,10 @@
 /**
- * #952: the Make window's bars for a crush raced and finished early. The batch bar counted finished
- * units, not time: a crush's first unit takes 1.4 s and the rest 0.1-0.2 s (craftUnitDurations,
- * verbUnitAddMs), so it crawled, then raced; the Current item bar eased over 0.12 s, longer than a
- * 0.1 s unit, and never filled. Glitch ran a crush, smelt or spin as one timed run with one bar
- * (ore_grinder.js 505-531, smelter.js 524-540, spindle.js 389-400). Austin (12-03): one timed bar per
- * batch for those, no Current item bar.
+ * #952: the Make window's bars raced and finished early. The batch bar counted finished units, not
+ * time, and a unit shorter than the bars' 0.12 s easing never filled "Current item": a crush's units
+ * are 1.4 s then 0.1-0.2 s (verbUnitAddMs), a transmogrification's 2, 1, 0.5, 0.2, 0.1 s (the Fruit
+ * Changing Machine, Spice Mill, Bubble Tuner, Gassifier). Glitch ran a batch as one timed run with one
+ * bar (ore_grinder.js 505-531, smelter.js 524-540, spindle.js 389-400; inc_making.js making_make_known).
+ * Austin (12-03): one timed bar per batch, no Current item bar; the release review: for every tool.
  * Run: node --test tests/r952-make-progress.test.js
  */
 import { before, describe, it } from 'node:test';
@@ -20,54 +20,58 @@ import {
   createCraftSession,
   makeProgressView,
   setRecipeCatalog,
-} from '../public/js/making.js?v=5356f31e';
+} from '../public/js/making.js?v=7ff860c8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 before(() => setRecipeCatalog(JSON.parse(readFileSync(join(root, 'assets/content/recipes.json'), 'utf8'))));
 
-function run(key, qty, learned) {
-  const r = RECIPE_CATALOG[key];
-  const durations = craftUnitDurations(r, qty, learned, []);
-  const total = (durations || []).reduce((a, b) => a + b, 0) || craftDurationFor(r, learned) * qty;
-  let s = createCraftSession({ qty, durationMs: craftDurationFor(r, learned), durations });
+/** A batch of `qty` as game.js runMakeCraft starts it, walked at 60 fps. */
+function run(recipe, qty) {
+  const learned = recipe.skills || (recipe.skill ? [recipe.skill] : []);
+  const durationMs = craftDurationFor(recipe, learned);
+  const durations = craftUnitDurations(recipe, qty, learned, []);
+  const total = durations ? durations.reduce((a, b) => a + b, 0) : durationMs * qty;
+  let s = createCraftSession({ qty, durationMs, durations });
   const frames = [];
   let t = 0;
   while (s.status === 'running') {
     s = advanceCraftSession(s, 1000 / 60).session;
     t += 1000 / 60;
-    frames.push({ t, view: makeProgressView(s, r) });
+    frames.push({ t, batch: makeProgressView(s).batch });
   }
   return { frames, total };
 }
 
-describe('#952 Make progress: one timed bar for a crush, a smelt and a spin', () => {
-  for (const [key, learned] of [['crush_sparkly', ['refining_1']], ['plain_metal', ['smelting_1']]]) {
-    it(`${key} x20: one bar, and it follows time`, () => {
-      const { frames, total } = run(key, 20, learned);
-      assert.ok(frames.every((f) => f.view.oneBar), 'one bar');
-      for (const f of [0.25, 0.5, 0.75]) {
-        const at = frames.find((x) => x.t >= f * total);
-        assert.ok(Math.abs(at.view.batch - f) < 0.02, `at ${f * 100}% of the time the bar says ${Math.round(at.view.batch * 100)}%`);
-      }
-      assert.equal(frames.at(-1).view.batch, 1);
-    });
-  }
+describe('#952 Make progress: one timed bar for every tool', () => {
+  const tools = [...new Set(Object.values(RECIPE_CATALOG || {}).map((r) => r.tool))];
 
-  it('a spin is one bar too; a cooked dish keeps its item bar and batch bar', () => {
-    const spin = Object.values(RECIPE_CATALOG).find((r) => r.tool === 'spindle');
-    assert.ok(spin, 'a Spindle recipe');
-    assert.equal(makeProgressView(createCraftSession({ qty: 5, durationMs: 1000 }), spin).oneBar, true);
-    const dish = Object.values(RECIPE_CATALOG).find((r) => r.tool === 'frying_pan');
-    assert.equal(makeProgressView(createCraftSession({ qty: 5, durationMs: 1000 }), dish).oneBar, false);
+  it('walks every tool that runs timed batches at the Make window', () => {
+    const all = [...new Set(Object.values(JSON.parse(readFileSync(join(root, 'assets/content/recipes.json'), 'utf8'))).map((r) => r?.tool).filter(Boolean))];
+    for (const t of ['fruit_changing_machine', 'spice_mill', 'bubble_tuner', 'gassifier', 'ore_grinder', 'smelter', 'spindle', 'frying_pan', 'construction_tool']) assert.ok(all.includes(t), t);
+    assert.ok(all.length >= 30, `${all.length} tools`);
   });
 
-  it('the window draws that one bar with no Current item bar and no easing behind it', () => {
+  it('every tool: the one bar follows the batch\'s time, and ends full', () => {
+    const byTool = new Map();
+    for (const r of Object.values(RECIPE_CATALOG)) if (r?.tool && !byTool.has(r.tool)) byTool.set(r.tool, r);
+    assert.ok(byTool.size >= 30);
+    for (const [tool, recipe] of byTool) {
+      const { frames, total } = run(recipe, 20);
+      for (const f of [0.25, 0.5, 0.75]) {
+        const at = frames.find((x) => x.t >= f * total);
+        assert.ok(Math.abs(at.batch - f) < 0.02, `${tool}: at ${f * 100}% of the time the bar says ${Math.round(at.batch * 100)}%`);
+      }
+      assert.equal(frames.at(-1).batch, 1, `${tool}: full at the end`);
+    }
+    assert.ok(tools.length >= 30);
+  });
+
+  it('the window draws one bar for every batch: no Current item bar, no easing behind it', () => {
     const game = readFileSync(join(root, 'game.js'), 'utf8');
-    const stage = game.slice(game.indexOf('function renderMakeProgressStage'), game.indexOf('function updateMakeProgressUi'));
-    assert.match(stage, /makeProgressView\(timer, recipe\)\.oneBar/);
+    const stage = game.slice(game.indexOf('function renderMakeProgressStage'), game.indexOf('function finishMakeCraft'));
     assert.match(stage, /class="mp-bar mp-time-bar"[^>]*data-mp-one-bar><i data-mp-total-bar><\/i>/);
-    const update = game.slice(game.indexOf('function updateMakeProgressUi'), game.indexOf('function finishMakeCraft'));
-    assert.match(update, /const view = makeProgressView\(timer, recipe\);/);
+    assert.doesNotMatch(stage, /Current item|data-mp-unit|mp-unit-bar|oneBar/, 'no second path for any tool');
+    assert.match(stage, /makeProgressView\(timer\)\.batch/);
     const css = readFileSync(join(root, 'style.css'), 'utf8');
     assert.match(css, /\.make-progress \.mp-time-bar > i \{ transition: none; \}/);
   });

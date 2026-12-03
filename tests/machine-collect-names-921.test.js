@@ -11,7 +11,7 @@ import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { collectLine } from '../public/js/machine-rooms.js?v=5b0376c4';
-import { setMakingItemMeta } from '../public/js/making.js?v=5356f31e';
+import { setMakingItemMeta } from '../public/js/making.js?v=7ff860c8';
 
 const root = join(import.meta.dirname, '..');
 // The game loads the item names from making-items.json at boot (making.js loadRecipeCatalog).

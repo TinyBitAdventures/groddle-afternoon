@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
 import { PACK_COPY } from '../public/js/pack-slots.js?v=eece6ee3';
 import { STILL, createStillState, distillInStill, collectHooch } from '../public/js/machines.js?v=a53e1cf7';
-import { ensureMakingItems, setMakingItemMeta } from '../public/js/making.js?v=5356f31e';
+import { ensureMakingItems, setMakingItemMeta } from '../public/js/making.js?v=7ff860c8';
 import { bagsFeature, ROCK_NOTICE_MS } from '../public/js/features/bags-feature.js?v=b8238e7a';
 
 const root = join(import.meta.dirname, '..');
