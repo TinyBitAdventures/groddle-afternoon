@@ -31,8 +31,8 @@ import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDa
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=b2ab1db5';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
 import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=5ae6a45b';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=aae4041f';
-import { FEATURES } from '../public/js/features/index.js?v=8452b2f2';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=d8c50e00';
+import { FEATURES } from '../public/js/features/index.js?v=1efc4f3f';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

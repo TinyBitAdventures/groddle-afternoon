@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen } from '../public/js/group-hall-lot.js?v=1edeff77';
-import { FEATURES } from '../public/js/features/index.js?v=8452b2f2';
+import { FEATURES } from '../public/js/features/index.js?v=1efc4f3f';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { groupHallStreetFeature, hallLevelOf } from '../public/js/features/group-hall-street-feature.js?v=dc5258b3';
 import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=562035ce';
