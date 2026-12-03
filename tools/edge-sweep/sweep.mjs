@@ -1,0 +1,247 @@
+#!/usr/bin/env node
+/**
+ * EDGE SWEEP (root R34, Austin 2026-12-02: "We can review all edges and make improvements if
+ * needed?"): every street's right end as a player sees it at 1000 x 650 CSS at DPR 2 in Modern with
+ * the Social drawer open, scored for the defects seen past a street's end (score.mjs: streaks,
+ * flat, seam, doubles). A street's left end shows past the street only when the street is narrower
+ * than the view; at this screen none is, so only right ends are swept.
+ *
+ *   node tools/edge-sweep/sweep.mjs --out=<dir> [--streets=a,b] [--limit=N] [--batch-ms=45000] [--fresh]
+ *       Runs in batches, each holding the browser lock (tools/qa/browser-lock.mjs) under a minute
+ *       and releasing it between batches. Scores go to <dir>/scores.json (merged, so a stopped run
+ *       resumes), a small picture of each end to <dir>/ends/<tsid>.jpg. Research output: keep <dir>
+ *       outside the repo (research/edge-sweep/<run>).
+ *   node tools/edge-sweep/sweep.mjs --check=<dir>/scores.json [--known=tools/edge-sweep/known.json]
+ *       Exits 1 when a street shows a defect class not listed for it in known.json.
+ *   node tools/edge-sweep/sweep.mjs --sheet=<dir> [--worst=30] [--png=<file>]
+ *       A contact sheet of the worst ends (ImageMagick montage).
+ *   --screen=<preset> (STREET EXTENSIONS, the plan's gate at four screens): austin (1000 x 650 at
+ *       DPR 2, Wide, the default), fhd-wide (1920 x 950, Wide), qhd-original (2560 x 1310,
+ *       Original), phone (874 x 402 sideways at DPR 3, the phone layout); each with the Social drawer
+ *       open. --streets-file=<file> reads the street list (commas or lines). --port=<n> serves on it.
+ *
+ * Serves this checkout's public/ (tools/qa/serve.mjs), or --game=<checkout> (a before run on another
+ * commit). Never the live site.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { edgeDefects, scoreEdge } from './score.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const GAME = resolve(String(process.argv.find((a) => a.startsWith('--game='))?.slice(7) || ROOT));
+const args = Object.fromEntries(process.argv.slice(2).map((a) => {
+  const m = a.match(/^--([^=]+)(?:=(.*))?$/);
+  return m ? [m[1], m[2] ?? true] : [a, true];
+}));
+
+/** Every imported street with a street file, in index order. */
+function allStreets() {
+  const index = JSON.parse(readFileSync(join(ROOT, 'public/assets/streets/index.json'), 'utf8')).streets;
+  return Object.entries(index)
+    .filter(([tsid]) => existsSync(join(ROOT, 'public/assets/streets', `${tsid}.json`)))
+    .map(([tsid, v]) => ({ tsid, label: v.label, hub: v.hubName || '' }));
+}
+
+/** The defect classes per street, and their counts. */
+export function summarise(scores, known = {}) {
+  const counts = { streaks: 0, flat: 0, seam: 0, doubles: 0, error: 0 };
+  const unknown = [];
+  for (const [tsid, s] of Object.entries(scores)) {
+    if (s.error) {
+      counts.error++;
+      continue;
+    }
+    const found = edgeDefects(s.score);
+    for (const c of found) counts[c]++;
+    const k = known[tsid];
+    const allowed = new Set(Array.isArray(k) ? k : k?.classes || []);
+    const fresh = found.filter((c) => !allowed.has(c));
+    if (fresh.length) unknown.push({ tsid, label: s.label, classes: fresh });
+  }
+  return { streets: Object.keys(scores).length, counts, unknown };
+}
+
+/** How bad an end looks, to sort the worst first. */
+export function badness(s) {
+  if (!s?.score) return -1;
+  const sc = s.score;
+  return (sc.streaks / Math.max(1, sc.rows)) * 3 + (sc.flat / Math.max(1, sc.rows)) * 2 + Math.min(1, sc.seam / 200) * 2 + Math.min(1, sc.doubles / 8) * 3;
+}
+
+if (args.check) {
+  const scores = JSON.parse(readFileSync(args.check, 'utf8'));
+  const known = existsSync(args.known || join(ROOT, 'tools/edge-sweep/known.json')) ? JSON.parse(readFileSync(args.known || join(ROOT, 'tools/edge-sweep/known.json'), 'utf8')) : {};
+  const sum = summarise(scores, known.streets || known);
+  console.log(JSON.stringify({ streets: sum.streets, counts: sum.counts, unknown: sum.unknown.length }, null, 0));
+  for (const u of sum.unknown.slice(0, 40)) console.log(`${u.tsid} ${u.label}: ${u.classes.join(', ')}`);
+  process.exit(sum.unknown.length ? 1 : 0);
+}
+
+if (args.sheet) {
+  const dir = args.sheet;
+  const scores = JSON.parse(readFileSync(join(dir, 'scores.json'), 'utf8'));
+  const worst = Object.entries(scores).filter(([, s]) => s.score).sort((a, b) => badness(b[1]) - badness(a[1])).slice(0, Number(args.worst) || 30);
+  const tiles = [];
+  for (const [tsid, s] of worst) {
+    const pic = join(dir, 'ends', `${tsid}.jpg`);
+    if (!existsSync(pic)) continue;
+    const found = edgeDefects(s.score);
+    tiles.push('-label', `${s.label} ${tsid}\n${found.join(' ') || 'ok'} st${s.score.streaks} fl${s.score.flat} se${s.score.seam} db${s.score.doubles}`, pic);
+  }
+  const png = args.png || join(dir, 'worst.png');
+  execFileSync('montage', [...tiles, '-tile', '6x', '-geometry', '300x+4+4', '-pointsize', '11', '-background', 'white', png]);
+  console.log(png);
+  process.exit(0);
+}
+
+const out = resolve(args.out || join(ROOT, '..', 'research', 'edge-sweep', 'run'));
+mkdirSync(join(out, 'ends'), { recursive: true });
+const scoresPath = join(out, 'scores.json');
+const scores = !args.fresh && existsSync(scoresPath) ? JSON.parse(readFileSync(scoresPath, 'utf8')) : {};
+let todo = allStreets();
+if (args['streets-file']) args.streets = readFileSync(args['streets-file'], 'utf8').split(/[\s,]+/).filter(Boolean).join(',');
+if (args.streets) {
+  const want = new Set(String(args.streets).split(','));
+  todo = todo.filter((s) => want.has(s.tsid));
+}
+todo = todo.filter((s) => !scores[s.tsid]);
+if (args.limit) todo = todo.slice(0, Number(args.limit));
+const batchMs = Number(args["batch-ms"]) || 44_000;
+
+/** STREET EXTENSIONS: the four screens the plan gates on (drawer open on each). */
+export const SCREENS = {
+  austin: { viewport: { width: 1000, height: 650 }, deviceScaleFactor: 2, zoom: 0 },
+  'fhd-wide': { viewport: { width: 1920, height: 950 }, deviceScaleFactor: 1, zoom: 0 },
+  'qhd-original': { viewport: { width: 2560, height: 1310 }, deviceScaleFactor: 1, zoom: 1 },
+  phone: {
+    viewport: { width: 874, height: 402 }, deviceScaleFactor: 3, zoom: 0, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  },
+};
+const screen = SCREENS[args.screen || 'austin'];
+if (!screen) throw new Error(`unknown --screen ${args.screen}: ${Object.keys(SCREENS).join(', ')}`);
+
+const { openBrowser } = await import(join(ROOT, 'tools/qa/browser.mjs'));
+const { startServer } = await import(join(ROOT, 'tools/qa/serve.mjs'));
+const R = await import(join(GAME, 'public/js/street-render.js'));
+const { platformsScreen } = await import(join(GAME, 'public/js/street-model.js'));
+
+/** Where to stand at a street's right end: its width less 30, a little over the floor reaching furthest right. */
+function standAt(tsid) {
+  const street = JSON.parse(readFileSync(join(ROOT, 'public/assets/streets', `${tsid}.json`), 'utf8'));
+  const W = street.bounds.r - street.bounds.l;
+  const H = street.bounds.b - street.bounds.t;
+  return { W, x: W - 30, y: R.edgeMirrorGroundY(platformsScreen(street), 'right', H) - 20 };
+}
+
+// --port: the lane's own port (lane rules); 0 picks a free one.
+const server = await startServer({ root: join(GAME, 'public'), port: Number(args.port) || 0 });
+const base = `http://127.0.0.1:${server.address().port}`;
+const scoreSrc = `(${scoreEdge.toString()})`;
+let done = 0;
+try {
+  while (todo.length) {
+    const chrome = await openBrowser({ label: 'edge sweep', waitMs: 3_600_000 });
+    const t0 = Date.now();
+    try {
+      const { zoom, ...ctxOpts } = screen;
+      const ctx = await chrome.browser.newContext(ctxOpts);
+      await ctx.addInitScript((z) => {
+        try {
+          localStorage.setItem('groddle-social-drawer', 'open');
+          localStorage.setItem('groddle.zoom', String(z));
+          localStorage.setItem('groddle-play-device', 'qa-game');
+        } catch { /* private */ }
+      }, zoom);
+      const tab = await ctx.newPage();
+      let first = true;
+      while (todo.length && Date.now() - t0 < batchMs) {
+        const st = todo.shift();
+        const at = standAt(st.tsid);
+        try {
+          if (first) {
+            await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetdemo=${st.tsid}&streetx=${Math.round(at.x)}&streety=${Math.round(at.y)}`, { timeout: 40_000 });
+            first = false;
+          } else {
+            await tab.evaluate((t) => window.groddleQA.audio.travel(t), st.tsid);
+            await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, at.y]);
+          }
+          await tab.waitForTimeout(300);
+          // At rest at the right end (past where the camera stops without a reserve), the strips built.
+          await tab.waitForFunction((W) => {
+            const s = window.groddleQA?.edgeMirrors?.();
+            const f = window.groddleQA?.cameraFrame?.();
+            // A phone held sideways reserves nothing for its Social sheet (it docks beside the street): at rest at the end is enough.
+            return s?.ready && s.builds >= 1 && f?.rest?.x && f?.rest?.y && f.camX >= W - f.viewW - 1;
+          }, at.W, { timeout: 8_000 });
+          await tab.waitForTimeout(400);
+          await tab.evaluate(() => {
+            const c = document.querySelector('canvas');
+            for (const el of document.body.querySelectorAll('*')) {
+              if (el === c || el.contains(c)) continue;
+              if (el.parentElement && (el.parentElement === document.body || el.parentElement.contains(c))) el.style.opacity = '0';
+            }
+          });
+          await tab.waitForTimeout(150);
+          const png = (await tab.screenshot()).toString('base64');
+          const res = await tab.evaluate(async ({ png, W, src }) => {
+            const scoreEdge = (0, eval)(src);
+            const f = window.groddleQA.cameraFrame();
+            const mirrors = window.groddleQA.edgeMirrors();
+            const rect = document.querySelector('canvas').getBoundingClientRect();
+            const scale = rect.width / f.viewW;
+            const dpr = window.devicePixelRatio;
+            const toX = (x) => (rect.left + (x - f.camX) * scale) * dpr;
+            const toY = (y) => (rect.top + (y - f.camY) * scale) * dpr;
+            const img = new Image();
+            img.src = `data:image/png;base64,${png}`;
+            await img.decode();
+            const cv = new OffscreenCanvas(img.width, img.height);
+            const g = cv.getContext('2d');
+            g.drawImage(img, 0, 0);
+            const data = g.getImageData(0, 0, img.width, img.height);
+            const right = (mirrors?.strips || []).filter((s) => s.side === 'right');
+            const tops = right.filter((s) => s.mode === 'band').map((s) => s.top);
+            const slice = right.find((s) => s.slice);
+            const geo = {
+              endX: toX(W),
+              stripX1: (rect.right) * dpr - 1,
+              y0: rect.top * dpr,
+              y1: rect.bottom * dpr,
+              doublesY1: tops.length ? toY(Math.min(...tops)) : rect.bottom * dpr,
+              shift: slice ? slice.w * scale * dpr : 0,
+            };
+            const score = scoreEdge(data, geo);
+            const ext = window.groddleQA.streetExt?.() || null;
+            const frame = window.groddleQA.narrowFrame?.() || null;
+            return { score, camX: f.camX, viewW: f.viewW, endCss: geo.endX / dpr, strips: right.map((s) => `${s.layer}:${s.mode}${s.slice ? ':slice' : ''}`), past: geo.endX < geo.stripX1 - 40, ext: ext ? { drawn: ext.drawn, made: ext.made, flags: ext.flags } : null, framed: Boolean(frame?.shown) };
+          }, { png, W: at.W, src: scoreSrc });
+          // The right half of the view (all of it where a narrow street sits framed or centred).
+          const vw = screen.viewport.width;
+          const vh = screen.viewport.height;
+          const clipX = res.framed || res.endCss >= vw - 4 ? 0 : Math.max(0, Math.min(vw - 200, Math.round(Math.min(res.endCss - 160, vw * 0.45))));
+          await tab.screenshot({ path: join(out, 'ends', `${st.tsid}.jpg`), type: 'jpeg', quality: 70, scale: 'css', clip: { x: clipX, y: 0, width: vw - clipX, height: vh } });
+          scores[st.tsid] = { label: st.label, hub: st.hub, ...res };
+        } catch (e) {
+          scores[st.tsid] = { label: st.label, hub: st.hub, error: String(e.message || e).slice(0, 200) };
+          // A page that failed may be stuck: start the next street on a fresh load.
+          first = true;
+        }
+        done++;
+      }
+      await ctx.close();
+    } finally {
+      await chrome.close();
+    }
+    writeFileSync(scoresPath, JSON.stringify(scores));
+    const sum = summarise(scores);
+    console.log(`${done} swept, ${todo.length} left; ${JSON.stringify(sum.counts)}`);
+    // Let the reviewers' runs take the lock between batches.
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+} finally {
+  await server.stop();
+  writeFileSync(scoresPath, JSON.stringify(scores));
+}

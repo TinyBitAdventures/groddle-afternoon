@@ -9908,6 +9908,29 @@
    "why": "Glitch's crush and smelt verbs had no window; their count went to the stack and the free units were priced at the press (ore_grinder.js 454-482, smelter.js 446-490). The remake's Make window shows the plain price, so one short line says why the count is not capped by energy (#951).",
    "ruling": "Austin 2026-12-03 (#951): as Glitch, free crushes priced when you press crush, no energy cap",
    "rows": []
+  },
+  {
+   "id": "street-extensions",
+   "title": "Street extensions: past a street's right end, its own Tiny Speck decos carried on 480 px and fading out",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-ext.js",
+     "symbol": "STREET_EXT_W"
+    },
+    {
+     "file": "tools/street-ext/build.mjs",
+     "symbol": "buildExtension"
+    },
+    {
+     "file": "public/assets/street-ext/index.json"
+    }
+   ],
+   "why": "Glitch never drew past a location's end: its view stopped beside a 300 px right column (TSMainView.as resizeToStage). Modern's Social drawer floats over the world and the camera keeps the street's end left of it, so up to 455 world px past the end show. Ours: a builder places, per street, that street's own decos (its ground rows carried on at their own spacing and height, a few of its own small accents, no tree or building copied) past the end, stored as data, with a soft fade at the far edge; a hand pass will finish about 60 streets.",
+   "ruling": "Austin 2026-12-02 (street-ends decision page): keep the floating drawer, build a stored extension for every street from its own Tiny Speck decos ending in a soft fade, recorded as our invention; hand pass on about 60; 480 world px (lane ext1203, phase 1: 15 streets)",
+   "noCompare": "Tiny Speck's own street decos, placed past the end; Glitch drew nothing past a location's end, so there is no original to set beside it.",
+   "rows": []
   }
  ]
 }

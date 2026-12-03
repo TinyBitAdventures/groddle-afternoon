@@ -1803,6 +1803,11 @@
     "remake-own: // The starter's onboarding trees are the remake's own: they are": "starter-street-extras",
     "remake-own: The planner put Hechey Track's herb bed (the remake's own: the street had": "starter-street-extras"
   },
+  "public/js/street-ext.js": {
+    "glitch-had-none: in its own Tiny Speck art, stored as data. Ours: Glitch never": "street-extensions",
+    "invented: * resizeToStage), so these placements are an invention (inventions.json street-extensions);": "street-extensions",
+    "ours: on in its own Tiny Speck art, stored as data. Ours: Glitch never": "street-extensions"
+  },
   "public/js/street-furniture.js": {
     "invented: * The invented notices the boards carried before 2026-10-31. A": "invented-board-notices",
     "invented: * invented notices, untouched (see": "invented-board-notices",
@@ -2359,6 +2364,11 @@
     "stand-in: return { ...s, status: 'stand-in', label: `stand-in: ${s.label}`": "remake-sound-keys",
     "stand-in: tracks.length ? 'original' : own ? 'mixed' : 'stand-in';": "remake-sound-keys",
     "stand-in: what the remake plays now (the same original, a stand-in, a": "synth-stand-in-sounds"
+  },
+  "tools/street-ext/build.mjs": {
+    "glitch-had-none: Ours (inventions.json street-extensions): Glitch never drew past an": "street-extensions",
+    "invented: * public/js/street-ext.js). Ours (inventions.json street-extensions): Glitch never drew past": "street-extensions",
+    "ours: * public/js/street-ext.js). Ours (inventions.json street-extensions): Glitch": "street-extensions"
   },
   "tools/streetmusic/build-data.mjs": {
     "stand-in: * theme that is no place (the Musicblocks set, a stand-in, a single": "ours-tools-streetmusic"

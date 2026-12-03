@@ -792,7 +792,8 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=dd68bb32';
+import { loadStreetExt, narrowFrameRect, NARROW_FRAME_COLOUR } from './js/street-ext.js?v=86afb67d';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=afd456fb';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=9b380087';
@@ -1762,6 +1763,35 @@ function parallaxSnap() {
 }
 /** Holds the street's layers above the middleground (street-render frontView), over entityLayer. */
 let streetFrontLayer = null;
+/** NARROW FRAME: the page colour either side of a street narrower than the view (syncNarrowFrame). */
+let narrowFrame = null;
+/** The frame as last drawn (syncNarrowFrame redraws only when it moves). */
+let narrowFrameKey = '';
+
+/**
+ * NARROW FRAME (Austin 2026-12-02, the 21 narrow streets: "FRAMED like Glitch's grey page margins,
+ * not extended"): while a street narrower than the view sits centred (cameraTargetForPlayer), the
+ * page colour Glitch painted round its location view (LayoutModel.as bg_color 0xe6ecee) fills the
+ * view either side of it, the street's corners rounded as Glitch's view was (loc_vp_elipse_radius),
+ * so nothing past either end shows. Over the street and its avatars, under speech and effects.
+ * Street views only (bgLayer.narrowFrameOk); scenes and homes draw their own walls.
+ */
+function syncNarrowFrame() {
+  if (!narrowFrame || narrowFrame.destroyed) return;
+  const css = app?.canvas?.getBoundingClientRect?.().width || 0;
+  const rect = bgLayer?.narrowFrameOk && !bgLayer.destroyed
+    ? narrowFrameRect({ worldW: WORLD_W, viewW: VIEW_W, camY: -world.y, viewH: VIEW_H, cssPerWorld: css > 0 ? css / VIEW_W : 1 })
+    : null;
+  const key = rect ? `${Math.round(rect.hole.y)}|${rect.hole.w}|${rect.hole.h}|${rect.hole.r.toFixed(2)}` : '';
+  if (key === narrowFrameKey) return;
+  narrowFrameKey = key;
+  narrowFrame.clear();
+  narrowFrame.visible = Boolean(rect);
+  if (!rect) return;
+  const { outer, hole } = rect;
+  narrowFrame.rect(outer.x, outer.y, outer.w, outer.h).fill(NARROW_FRAME_COLOUR);
+  narrowFrame.roundRect(hole.x, hole.y, hole.w, hole.h, hole.r).cut();
+}
 /** The Dametime atmosphere (updateDametimeChrome): a multiply wash between the street and fxLayer. */
 let atmosphere = null;
 let hoveredSignBoard = null;
@@ -29440,6 +29470,8 @@ async function enterStreet(tsid, opts = {}) {
 
   const available = await loadDecoManifest();
   await loadSignpostTextures(PIXI);
+  // STREET EXTENSIONS (js/street-ext.js): the street's stored art past its right end, if it has one.
+  const streetExt = await loadStreetExt(data);
   if (load.stale()) return null;
   // G1208: the scene shown goes only now, right before this street's is built, so a load that
   // overlapped can never leave two scenes in the world (the older one drawn over the newer).
@@ -29468,6 +29500,10 @@ async function enterStreet(tsid, opts = {}) {
     // show past them (the Social drawer floats over the reserve). Classic covers nothing: narrow streets only.
     // G875: nothing reserved upright on a phone with the rail folded, so only the ends a narrow street shows.
     edgeMirror: { insetShare: () => (modernUi() && !cameraRailFloats ? CAMERA_RESERVE_SHARE : 0) },
+    // STREET EXTENSIONS: drawn in place of the right end's mirrored strips, fading out at their far end.
+    streetExt,
+    // NARROW FRAME: framed by the page colour while narrower than the view (syncNarrowFrame).
+    narrowFrame: true,
     // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
     signWords: !features.query('printsSignWords', data),
     // G663 (lite mode): a deco drawn within its usual file's texels never takes a big sharp copy.
@@ -37298,7 +37334,12 @@ async function main() {
   atmosphere.blendMode = 'multiply';
   atmosphere.alpha = 0;
   atmosphere.visible = false;
-  world.addChild(bgLayer, entityLayer, streetFrontLayer, atmosphere, fxLayer);
+  // NARROW FRAME (js/street-ext.js narrowFrameRect): Glitch's page colour beside a street narrower than the view.
+  narrowFrame = new PIXI.Graphics();
+  narrowFrame.label = 'narrow-frame';
+  narrowFrame.eventMode = 'none';
+  narrowFrame.visible = false;
+  world.addChild(bgLayer, entityLayer, streetFrontLayer, atmosphere, narrowFrame, fxLayer);
   app.stage.addChild(world);
 
   player = makePlayer();
@@ -39666,6 +39707,10 @@ async function main() {
     edgeMirrors: () => bgLayer?.edgeMirrorStats?.() || null,
     // #914: the END SHADE a reopened tower floor draws past its ends instead (street-render attachEndShade).
     endShade: () => bgLayer?.endShade || null,
+    /** STREET EXTENSIONS QA: the street's stored extension as drawn (street-render streetExt), or null. */
+    streetExt: () => (bgLayer?.streetExt ? { ...bgLayer.streetExt } : null),
+    /** NARROW FRAME QA: whether the page colour frames a narrow street now (syncNarrowFrame). */
+    narrowFrame: () => ({ shown: Boolean(narrowFrame?.visible), key: narrowFrameKey }),
     /** RECOLOUR QA (#284): the street's recoloured deco copies (street-render recolourStats): entries, baked, GPU MB. */
     recolourStats: () => bgLayer?.recolourStats?.() || null,
     /** BLUR DENSITY QA: the street's blurred layers (street-render blurTileStats): box, bake density, tiles, GPU MB. */
@@ -40413,6 +40458,7 @@ async function main() {
     syncStreetFront();
     bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
     bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
+    syncNarrowFrame();
     // SKY FILL: the band over a short street follows its sky at the camera's top edge.
     syncStageSky();
   };
