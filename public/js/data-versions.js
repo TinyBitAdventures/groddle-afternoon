@@ -12827,7 +12827,7 @@
       "encyclopedia/facts/stores.json": "b83b9962",
       "encyclopedia/facts/streets.json": "87eedf49",
       "encyclopedia/items/data.json": "6c395bf4",
-      "encyclopedia/items/facts.json": "5a12c25d",
+      "encyclopedia/items/facts.json": "183ce291",
       "encyclopedia/search.json": "52a2371c",
       "landing/card-explore.webp": "7a2c1124",
       "landing/full/card-explore.webp": "cbce4e96",

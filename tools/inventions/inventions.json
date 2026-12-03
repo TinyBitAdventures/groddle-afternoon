@@ -6981,6 +6981,26 @@
    "rows": []
   },
   {
+   "id": "firefly-jar-let-out-stay-out",
+   "title": "Fireflies a jar lets out are not drawn back in by the same whistle, and Fireflies fly at a set pace",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "drawFireflies"
+    },
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "FLY_SPEED"
+    }
+   ],
+   "why": "Opening a Firefly Jar lets out the Fireflies inside, and each flies to the nearest spawner (firefly_jar.js removeFirefly 444-470, npc_firefly.js escaping_onEnter 261-288); in Glitch one that got there inside the whistle's 12 seconds could be drawn back in by the same whistle (onAttract draws every wandering Firefly within 500 px). Ours: the ones this whistle let out are skipped by it, so a jar carried to another swampy street leaves its Fireflies there. Glitch's flight speeds (apiStartFlyingTo 15 to a jar, 5 escaping) have no known unit: ours fly 210 and 70 px a second.",
+   "ruling": null,
+   "rows": [],
+   "noCompare": "A rule of play, with no picture of its own."
+  },
+  {
    "id": "group-hall-street-layout",
    "title": "Group Hall streets (G1312): Archimedes Acres's hall laid on Fanfoot Flare and Doon Way's on Verdant Green, each with the Community Machine Room hut, its roof and a ladder; named \"<group>'s Group Hall\"; entered from the lot; empty of life; our refusal and wait words",
    "kind": "content",

@@ -23,7 +23,7 @@ import {
   sadnessMax,
   yardClassCap,
 } from '../public/js/animal-crowding.js?v=194c54a6';
-import { normalizeYardView, visitorHerdCap, yardStreetWidth } from '../public/js/yard-verbs-mp.js?v=21182843';
+import { normalizeYardView, visitorHerdCap, yardStreetWidth } from '../public/js/yard-verbs-mp.js?v=26e4c354';
 import { homeStreetLayout, normalizeCultivationState } from '../public/js/home-cultivation.js?v=bd58d8d7';
 import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=f32dc902';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';

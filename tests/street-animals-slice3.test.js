@@ -16,9 +16,9 @@ import { DRAGON_PLAN_MOVES, SALMON_SWIM, creatureOf, dragonPlan, dragonWalkAt, s
 import { FIRE_DRAGON_WALK } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=e68e35f9';
 import { FOX_TIMING } from '../public/js/foxes.js?v=3749fa19';
-import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=0c412029';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=366398aa';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=cadf88ff';
+import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=52ad4e4c';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=0b42a934';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=2eaf188d';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 describe('a shared Salmon', () => {

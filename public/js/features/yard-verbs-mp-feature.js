@@ -89,9 +89,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=bd58d8d7';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=c66d993b';
 import { saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=34f744e1';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=b80413b9';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=f32dc902';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=e398c891';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=0576cbf1';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -114,7 +114,7 @@ import {
   visitorRewardDelta,
   visitorRewardSnapshot,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=21182843';
+} from '../yard-verbs-mp.js?v=26e4c354';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=e81976ab';
@@ -122,10 +122,10 @@ import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0a54
 import { chickenWaitPose, chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=1ab954a2';
-import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=366398aa';
+import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=0b42a934';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { rockReady } from '../street-objects.js?v=0c412029';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=362d58c6';
+import { rockReady } from '../street-objects.js?v=52ad4e4c';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=14487825';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -134,7 +134,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=753b0775';
+} from '../yard-stock-mp.js?v=3c2ac11b';
 import { standOnFeet } from '../sprite-feet.js?v=46171094';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -623,10 +623,6 @@ function createSession(engine, client) {
       const def = getResourceNodeDef(n?.classTsid);
       if (n && def) n.units = Math.max(Number(n.units) || 0, def.stock.harvestableAt);
     }
-    // HOMES2: a whistle catches the Firefly asked for and those near it (resource-nodes harvestResourceNode).
-    const flies = ask.kind === 'node' && String(ask.id).startsWith('node:npc_firefly:')
-      ? [...visit.nodes.values()].filter((e) => e.id !== ask.id && e.node && !e.node.depleted)
-      : [];
     // G947 (M3): a home crew's help (the server's home_crew.go, which the site took and credited with
     // the act): the swing's own chunks are the take less the bonus (help-mine-feature adds the bonus
     // and names the helpers from grant.help); a dig's bonus items and Loam are help-mine-feature's
@@ -640,8 +636,6 @@ function createSession(engine, client) {
       grant = null;
     }
     setLeft(ask.kind, ask.id, act.left, Number(act.at) || Date.now());
-    // Each other Firefly the whistle took is told to the site after it (the site keeps the hive's count and the jar's pay).
-    for (const e of flies) if (e.node.depleted) send('node', e.id, 'open');
   }
 
   /** The site's answer for a yard, normalized: the street's, or (place 'yard') the back yard's with bare ids. */
@@ -1220,6 +1214,17 @@ function createSession(engine, client) {
       return grant && grant.target === target && grant.verbId === verbId ? { chunks: grant.chunks, help: grant.help || undefined } : null;
     },
     get applied() { return applied; },
+    /**
+     * #930: a visitor's open jar caught one of the hive's Fireflies (features/resource-nodes-feature.js
+     * fireflyReachedJar): told to the site as each one goes in, which keeps the hive's count and the
+     * jar's pay (the whistle itself is the visitor's own, firefly_jar.js verbs.open: no owner check).
+     */
+    nodeTaken(target, verb) {
+      const v = target?.yardVisit;
+      if (!visit || v?.kind !== 'node' || !visit.nodes.has(v.id)) return false;
+      send('node', v.id, verb);
+      return true;
+    },
     verbsFor,
     runVerb,
     beforeVerb,
@@ -1349,6 +1354,11 @@ export const yardVerbsMpFeature = {
     }
     engine?.toast?.(T.notYours(session.visit.name), 2400);
     return true;
+  },
+
+  /** #930: a Firefly at a visited hive went into the visitor's jar (resource-nodes-feature). */
+  yardNodeTaken(target, verb) {
+    return session && visitTarget(target) ? session.nodeTaken(target, verb) : null;
   },
 
   /** game.js runVerb / resource-nodes verbContext: the site's chunks for the swing it just allowed. */

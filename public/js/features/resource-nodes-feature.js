@@ -36,8 +36,10 @@
  * QA: ?autostart=1&fresh=1&resdemo=<classTsid> places that node beside the
  * player on the first street entered (and grants any tool, rods, or skill it
  * needs; &resdemobare=1 leaves the items out, &resdemonode=0 gives the kit
- * and places no node); &resautoplay=1 performs its main verb once. Canvas data attributes:
- * resourceNodeCount, resourceNodeClasses, resourceLastHarvest, fireflyJar,
+ * and places no node); &resautoplay=1 performs its main verb once (a Firefly's: opens the Firefly
+ * Jar, #930; &resjarflies=N puts N in the jar first). Canvas data attributes:
+ * resourceNodeCount, resourceNodeClasses, resourceLastHarvest, fireflyJar, fireflyWhistle
+ * (state:flies:ticksN:caughtN[:why it ended]), fireflyLoose (let-out Fireflies on the street),
  * resourceDemo, slothAnim (the QA Sloth's animation, `eat:rod3` with a rod),
  * slothSpots (the street's Sloths: key@x,y,dir), slothAnims (theirs: key:anim).
  *
@@ -77,6 +79,8 @@ import { SLOTH_ART_DIR, SLOTH_KNOCKER_ART, SLOTH_LOOPERS, SLOTH_SHEETS } from '.
 import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt, slothIdleTick, slothTimeline } from '../sloth-encounter.js?v=d78eba08';
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
+import { loseEnergy } from '../metabolics.js?v=48f784bf';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=6373d351';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -106,7 +110,7 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=366398aa';
+} from '../resource-nodes.js?v=0b42a934';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=74f84869';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0d540c7';
@@ -329,11 +333,13 @@ export function resourceDemoKit(classTsid) {
     if (tool) items[tool] = 1;
     for (const input of verb.inputs || []) items[input.classTsid] = Math.max(items[input.classTsid] || 0, 3);
   }
+  // #930: a Firefly has no verb of its own; the jar is opened from the pack.
+  if (id === 'npc_firefly') items[JAR] = 1;
   return {
     classTsid: id,
     items,
     skill: def.verbs.find((verb) => verb.skillGate)?.skillGate || null,
-    verb: RESOURCE_MAIN_VERB[id] || def.verbs[0].id,
+    verb: RESOURCE_MAIN_VERB[id] || def.verbs[0]?.id || '',
   };
 }
 
@@ -525,7 +531,9 @@ function stopNodeTool() {
   nodeTool = null;
 }
 let autoplayTimer = null;
-let jarFx = null;
+/** #930: the open jar beside the player ({ sprite, key }), and the whistle running (js/firefly-jar.js). */
+let jarView = null;
+let whistle = null;
 let releaseState = '';
 let releaseCount = 0;
 let releaseTimer = null;
@@ -662,6 +670,8 @@ function publish(engine) {
   engine.setData('resourceLastHarvest', lastHarvest);
   engine.setData('fireflyJar', String(fireflyJarInUse(engine).flies));
   engine.setData('fireflyJars', fireflyJarCounts(engine).join(','));
+  engine.setData('fireflyWhistle', whistleData());
+  engine.setData('fireflyLoose', String(entities.filter((e) => String(e.key).startsWith(JARFLY_PREFIX)).length));
   engine.setData(
     'resourceDemo',
     demoEntity ? `${demoEntity.classTsid}:${demoEntity.node.units}:${resourceNodeStatusLabel(demoEntity.node)}` : ''
@@ -682,7 +692,7 @@ function targetFor(engine, entity, sprite, extra = {}) {
     classId: entity.classTsid,
     featureId: RESOURCE_FEATURE_ID,
     label: def.label,
-    subtitle: resourceNodeStatusLabel(entity.node) || def.verbs[0].tooltip,
+    subtitle: resourceNodeStatusLabel(entity.node) || def.verbs[0]?.tooltip || (entity.classTsid === 'npc_firefly' ? FIREFLY_SUBTITLE : ''),
     sprite,
     resourceKey: entity.key,
     ...extra,
@@ -822,16 +832,56 @@ function buildFireflyView(engine, entity) {
     t: 0,
   };
   entity.target = targetFor(engine, entity, root, { airborne: true });
-  placeFirefly(entity, 0);
+  // #930: one let out of a jar starts at the player and escapes to its box (escaping_onEnter).
+  if (entity.escapeFrom) {
+    root.x = entity.escapeFrom.x;
+    root.y = entity.escapeFrom.y;
+    entity.view.flight = { mode: 'escape', to: fireflyBoxCentre(entity), speed: FLY_SPEED.escape };
+    delete entity.escapeFrom;
+    return;
+  }
+  placeFirefly(entity, 0, engine);
 }
 
-function placeFirefly(entity, dtMs) {
+function placeFirefly(entity, dtMs, engine = engineRef) {
   const view = entity.view;
   view.t += dtMs / 1000;
   const t = view.t;
   // GSJS wanders inside a fly box around the spawn point; ease through it.
-  view.sprite.x = entity.x + Math.sin(t * 0.37 + view.phase) * 96 + Math.sin(t * 0.91 + view.phase * 2) * 22;
-  view.sprite.y = entity.y - view.hover + Math.sin(t * 0.53 + view.phase * 3) * 24 + 32;
+  const wx = entity.x + Math.sin(t * 0.37 + view.phase) * 96 + Math.sin(t * 0.91 + view.phase * 2) * 22;
+  const wy = entity.y - view.hover + Math.sin(t * 0.53 + view.phase * 3) * 24 + 32;
+  const flight = view.flight;
+  if (flight) {
+    // #930: drawn to a jar, or escaping to a spawner (npc_firefly.js attractTo, escaping_onEnter).
+    const to = flight.mode === 'attract' ? jarMouth(engine) : flight.to;
+    const dx = to.x - view.sprite.x;
+    const dy = to.y - view.sprite.y;
+    const d = Math.hypot(dx, dy);
+    const step = (flight.speed * dtMs) / 1000;
+    if (d <= Math.max(6, step)) {
+      view.sprite.x = to.x;
+      view.sprite.y = to.y;
+      view.flight = null;
+      if (flight.mode === 'attract') fireflyReachedJar(engine, entity);
+      else settleFirefly(entity);
+      // Caught: its view is gone.
+      if (entity.view !== view) return;
+    } else {
+      view.sprite.x += (dx / d) * step + Math.sin(t * 9 + view.phase) * 0.6;
+      view.sprite.y += (dy / d) * step;
+    }
+  } else if (view.ease) {
+    // Back to wandering: eased from where its flight ended into its box.
+    view.ease.left = Math.max(0, view.ease.left - dtMs);
+    const k = 1 - view.ease.left / view.ease.ms;
+    const e = k * k * (3 - 2 * k);
+    view.sprite.x = view.ease.x + (wx - view.ease.x) * e;
+    view.sprite.y = view.ease.y + (wy - view.ease.y) * e;
+    if (!view.ease.left) view.ease = null;
+  } else {
+    view.sprite.x = wx;
+    view.sprite.y = wy;
+  }
   const bounds = frameBounds(view.sheet, view.fly.currentFrame);
   view.glow.x = bounds ? bounds.cx - view.sheet.frameWidth / 2 : 0;
   view.glow.y = view.fly.y + (bounds ? bounds.cy - view.sheet.frameHeight / 2 : 0);
@@ -1277,7 +1327,7 @@ function clearEffects() {
     if (!fx.display.destroyed) fx.display.destroy({ children: true });
   }
   effects = [];
-  jarFx = null;
+  jarView = null;
 }
 
 function tickEffects(dtMs) {
@@ -1289,52 +1339,6 @@ function tickEffects(dtMs) {
       if (!fx.display.destroyed) fx.display.destroy({ children: true });
     }
     return alive;
-  });
-}
-
-/** Captured Fireflies stream into the jar at the avatar's hand. */
-function flyToPlayer(engine, from, delayMs) {
-  if (!svgTextures?.glow) return;
-  const { PIXI } = engine;
-  const dot = new PIXI.Sprite(svgTextures.glow);
-  dot.anchor.set(0.5);
-  dot.blendMode = 'add';
-  dot.scale.set(0.45);
-  dot.x = from.x;
-  dot.y = from.y;
-  addEffect(engine, dot, (t) => {
-    const k = Math.min(1, Math.max(0, (t - delayMs) / 700));
-    const player = engine.player;
-    const tx = player.x + 18;
-    const ty = player.y - 64;
-    const e = k * k * (3 - 2 * k);
-    dot.x = from.x + (tx - from.x) * e + Math.sin(k * Math.PI * 3) * 14 * (1 - k);
-    dot.y = from.y + (ty - from.y) * e - Math.sin(k * Math.PI) * 30;
-    dot.scale.set(0.45 * (1 - k * 0.6));
-    return k < 1;
-  });
-}
-
-function showJar(engine, flies, state = 'closing') {
-  const def = fireflyJarSheet(flies, state);
-  ensureSheet(engine, def).then((sheet) => {
-    if (!sheet || !engine.player) return;
-    const frames = sheetFrames(engine, def);
-    if (!frames.length) return;
-    if (jarFx && !jarFx.destroyed) jarFx.alpha = 0;
-    const jarSprite = new engine.PIXI.AnimatedSprite(frames);
-    anchorBottomCentre(jarSprite, 'held');
-    jarSprite.scale.set(0.7);
-    jarSprite.loop = false;
-    jarSprite.animationSpeed = 0.35;
-    jarSprite.play();
-    jarFx = jarSprite;
-    addEffect(engine, jarSprite, (t) => {
-      jarSprite.x = engine.player.x + 30;
-      jarSprite.y = engine.player.y - 58;
-      jarSprite.alpha = t < 1600 ? 1 : Math.max(0, 1 - (t - 1600) / 400);
-      return t < 2000 && jarSprite.alpha > 0;
-    });
   });
 }
 
@@ -1358,17 +1362,6 @@ function spitSnail(engine, entity) {
 // ---------------------------------------------------------------------------
 // Verbs
 // ---------------------------------------------------------------------------
-
-function nearbyFireflies(engine, entity) {
-  const px = engine.player.x;
-  const py = engine.player.y;
-  return entities
-    .filter((other) => other !== entity && other.classTsid === 'npc_firefly' && other.view)
-    .map((other) => ({ other, d: Math.hypot(other.view.sprite.x - px, other.view.sprite.y - py) }))
-    .filter((row) => row.d <= WHISTLE_RADIUS)
-    .sort((a, b) => a.d - b.d)
-    .map((row) => row.other.node);
-}
 
 /**
  * The Shovels and Aces of Spades in the pack, unit by unit in pack order ({ cls, copy }): the
@@ -1432,12 +1425,8 @@ function verbContext(engine, entity, verbId) {
     achievements: engine.unlockedAchievements,
     toolState: engine.toolState,
     now: Date.now(),
-    // The jar this whistle fills (its own Fireflies); `copy` is which one, for applyResult.
-    jar: entity.classTsid === 'npc_firefly' ? (({ copy, flies }) => ({ flies, copy }))(fireflyJarInUse(engine)) : { flies: 0 },
-    nearby: entity.classTsid === 'npc_firefly' ? nearbyFireflies(engine, entity) : [],
     // The QA Sloth skips the Animal Kinship 3 gate; real Sloths keep it.
     requireSkill: entity !== demoEntity && !demoKitOnly,
-    // Firefly Whistling gates the jar (firefly_jar.js); the QA Firefly skips it.
     requireAchievement: entity !== demoEntity,
   };
 }
@@ -1537,13 +1526,11 @@ function notePublishResult(result) {
 }
 
 export function sfxFor(result) {
-  if (result.jarFull) return 'COMPLETE_QUEST_REQUIREMENT';
   if (result.classTsid === 'paper_tree') return result.verbId === 'pet' ? 'PET_TRANT' : result.verbId === 'water' ? 'WATERING_CAN' : 'PAPER_TREE';
   if (result.classTsid === 'dust_trap') return 'DUST_TRAP_SMACK_DOWN';
   // G889: the Sloth's sounds come at their own moments (the knock as it starts, js/sloth-encounter.js).
   if (result.classTsid === 'npc_sloth') return null;
   if (result.classTsid === 'npc_salmon') return 'SALMON_CATCH';
-  if (result.classTsid === 'npc_firefly') return 'BUTTERFLY_SING';
   // #310: the scraper sounded while the scrape ran (js/sound-moments.js actionLoopFor); the end is the
   // node's own: mortar_barnacle.js 296 BARNACLE_IS_RELEASED, ice_knob.js 320 ICE_CUBE.
   if (result.verbId === 'scrape' && result.classTsid === 'mortar_barnacle') return 'BARNACLE_IS_RELEASED';
@@ -1643,18 +1630,7 @@ function applyResult(engine, entity, result) {
   if (sfx) engine.playSound(sfx, { volume: 0.6, jitter: 0.05 });
   announceSuperHarvest(engine, result);
 
-  if (entity.classTsid === 'npc_firefly') {
-    const filled = normalizeFireflyJarState(result.jar || {});
-    if (Number.isInteger(result.jar?.copy) && result.jar.copy >= 0) setFireflyJar(engine, result.jar.copy, filled.flies);
-    (result.captured || []).forEach((node, index) => {
-      const owner = entities.find((other) => other.node === node);
-      if (owner?.view) {
-        flyToPlayer(engine, { x: owner.view.sprite.x, y: owner.view.sprite.y - 32 }, index * 140);
-        dropTarget(engine, owner);
-      }
-    });
-    showJar(engine, filled.flies);
-  } else if (entity.classTsid === 'npc_sloth' && result.verbId === 'knock' && result.slothAnswer && entity.view) {
+  if (entity.classTsid === 'npc_sloth' && result.verbId === 'knock' && result.slothAnswer && entity.view) {
     // callSloth 312-336: full, or no Metal Rod with you: it stays up in the leaves and says so.
     const view = entity.view;
     const now = Date.now();
@@ -1724,6 +1700,334 @@ function performVerb(engine, entity, verbId) {
   // Help dig in multiplayer (features/help-mine-feature.js): the crew's bonus, after the dig's own yield.
   if (result.ok && engine.mode === 'multiplayer') engine.query?.('resourceNodeUsed', entity.target, result, engine);
   return result;
+}
+
+// ---------------------------------------------------------------------------
+// Firefly Jar: open it from the pack and whistle (#930)
+// ---------------------------------------------------------------------------
+
+/** A Firefly's subtitle (it has no verb: the jar is opened from the pack). */
+export const FIREFLY_SUBTITLE = 'Open a Firefly Jar near it to catch it';
+/**
+ * Flight speeds (px/s). apiStartFlyingTo took 15 to a jar and 5 escaping (npc_firefly.js 188, 287):
+ * the remake keeps the 3 to 1 and picks a pace a 500 px draw finishes in under three seconds.
+ */
+export const FLY_SPEED = Object.freeze({ attract: 210, escape: 70 });
+/** Fireflies let out of a jar, kept per street (streetSlot jarFlies): keys jarfly:<n>. */
+export const JARFLY_PREFIX = 'jarfly:';
+/** The pack verb (firefly_jar.js verbs.open, the jar's default). */
+export const JAR_OPEN_VERB = Object.freeze({ id: 'open', label: 'Open', tooltip: 'Your whistling will attract Fireflies. Warning: this can use up to 60 energy' });
+
+/** Where the open jar's mouth is: the jar stands beside the player (the source's overlay at pc.x, pc.y - 80). */
+function jarMouth(engine) {
+  const p = engine?.player || { x: 0, y: 0 };
+  return { x: p.x + JAR_AT.x, y: p.y + JAR_AT.y - 52 };
+}
+const JAR_AT = Object.freeze({ x: 44, y: -58 });
+
+/** The middle of a Firefly's box, where it wanders (placeFirefly's sine path centre). */
+function fireflyBoxCentre(entity) {
+  return { x: entity.x, y: entity.y - fireflyHover(entity.key) + 32 };
+}
+
+/** buildFireflyView's hover for a key (74-143 px over its spot). */
+function fireflyHover(key) {
+  return 74 + (hash(key) % 70);
+}
+
+/** Its flight over: it wanders in a box round where it stopped (wandering_onEnter, box_center). */
+function settleFirefly(entity) {
+  const view = entity.view;
+  if (!view) return;
+  entity.x = view.sprite.x;
+  entity.y = view.sprite.y + fireflyHover(entity.key) - 32;
+  view.ease = { x: view.sprite.x, y: view.sprite.y, ms: 900, left: 900 };
+  rememberJarFly(entity);
+}
+
+/** The live Fireflies (drawn, not caught) within the whistle's reach of the player. */
+function firefliesNear(engine, { wandering = false } = {}) {
+  const p = engine.player;
+  if (!p) return [];
+  return entities.filter((e) => e.classTsid === 'npc_firefly' && e.view?.kind === 'firefly' && !e.node.depleted
+    && (!wandering || !e.view.flight)
+    && Math.hypot(e.view.sprite.x - p.x, e.view.sprite.y - p.y) <= JAR_RULES.radius);
+}
+
+/** The jar a pack card names (its copy), else the first with room (fireflyJarInUse). */
+function jarCopyFor(engine, opts = {}) {
+  const counts = fireflyJarCounts(engine);
+  if (!counts.length) return -1;
+  const n = Number(opts?.copy);
+  if (Number.isInteger(n) && n >= 0 && n < counts.length) return n;
+  return fireflyJarInUse(engine).copy;
+}
+
+/** verbs.open's conditions on the jar in the pack. */
+function jarGate(engine) {
+  return jarOpenConditions({
+    achievements: engine.unlockedAchievements,
+    // The QA Firefly route skips the badge, as its node did (resdemo=npc_firefly).
+    skipBadge: Boolean(demoEntity && demoEntity.classTsid === 'npc_firefly'),
+    capturing: Boolean(whistle?.session.capturing),
+    energy: engine.pc?.energy,
+    near: firefliesNear(engine).length,
+  });
+}
+
+/** The open jar's look: its Fireflies and state (opening, open, closing), following the player. */
+function setJarView(engine, flies, state) {
+  const def = fireflyJarSheet(flies, state);
+  const key = `${def.path}`;
+  if (jarView?.key === key) return;
+  ensureSheet(engine, def).then((sheet) => {
+    if (!sheet || !engine.player || !whistle) return;
+    const frames = sheetFrames(engine, def);
+    if (!frames.length) return;
+    let sprite = jarView?.sprite;
+    if (!sprite || sprite.destroyed) {
+      sprite = new engine.PIXI.AnimatedSprite(frames);
+      anchorBottomCentre(sprite, 'held');
+      sprite.scale.set(0.7);
+      addEffect(engine, sprite, () => {
+        if (!engine.player || jarView?.sprite !== sprite) return false;
+        sprite.x = engine.player.x + JAR_AT.x;
+        sprite.y = engine.player.y + JAR_AT.y;
+        return true;
+      });
+    }
+    sprite.textures = frames;
+    sprite.loop = def.loop === true;
+    sprite.animationSpeed = 0.35;
+    sprite.gotoAndPlay(0);
+    jarView = { sprite, key };
+  });
+}
+
+function hideJarView() {
+  const sprite = jarView?.sprite;
+  jarView = null;
+  if (sprite && !sprite.destroyed) sprite.visible = false;
+}
+
+/** One Firefly's jar count written to the jar it is in (js/tools.js copies). */
+function writeJar(engine) {
+  if (!whistle) return;
+  setFireflyJar(engine, whistle.copy, whistle.session.flies);
+  engine.refreshPack?.();
+}
+
+/** The street's let-out Fireflies, as saved (streetSlot jarFlies [{ n, x, y }]: their box centres). */
+function jarFliesSlot(engine) {
+  const slot = engine?.streetSlot?.(RESOURCE_FEATURE_ID);
+  if (!slot) return null;
+  if (!Array.isArray(slot.jarFlies)) slot.jarFlies = [];
+  return slot;
+}
+
+function rememberJarFly(entity, engine = engineRef) {
+  if (!String(entity.key).startsWith(JARFLY_PREFIX)) return;
+  const slot = jarFliesSlot(engine);
+  if (!slot) return;
+  const n = Number(String(entity.key).slice(JARFLY_PREFIX.length));
+  const c = fireflyBoxCentre(entity);
+  const row = { n, x: Math.round(c.x), y: Math.round(c.y) };
+  const i = slot.jarFlies.findIndex((r) => r.n === n);
+  if (i >= 0) slot.jarFlies[i] = row;
+  else slot.jarFlies.push(row);
+}
+
+function forgetJarFly(entity, engine = engineRef) {
+  if (!String(entity.key).startsWith(JARFLY_PREFIX)) return;
+  const slot = jarFliesSlot(engine);
+  if (!slot) return;
+  const n = Number(String(entity.key).slice(JARFLY_PREFIX.length));
+  slot.jarFlies = slot.jarFlies.filter((r) => r.n !== n);
+}
+
+/**
+ * The plan rows for the street's let-out Fireflies (onStreetEnter): half go when the street holds 50 or
+ * more (npc_firefly.js player_enter 440-443).
+ */
+export function jarFlyItems(slot, ownCount = 0, rng = Math.random) {
+  const kept = thinReleased(Array.isArray(slot?.jarFlies) ? slot.jarFlies : [], ownCount, rng)
+    .filter((r) => Number.isInteger(r?.n) && Number.isFinite(r?.x) && Number.isFinite(r?.y));
+  if (slot) slot.jarFlies = kept;
+  return kept.map((r) => {
+    const key = `${JARFLY_PREFIX}${r.n}`;
+    return {
+      key,
+      classTsid: 'npc_firefly',
+      x: r.x,
+      y: r.y + fireflyHover(key) - 32,
+      node: createResourceNode('npc_firefly', { seed: key, released: true }),
+    };
+  });
+}
+
+/** removeFirefly: one leaves the jar, a new Firefly at the player escaping to the nearest spawner. */
+function letOutFirefly(engine) {
+  const p = engine.player;
+  if (!p) return;
+  const slot = jarFliesSlot(engine);
+  const n = slot ? (slot.jarFlySeq = (Number(slot.jarFlySeq) || 0) + 1) : Date.now();
+  const key = `${JARFLY_PREFIX}${n}`;
+  const from = { x: p.x, y: p.y - 100 };
+  // The street's own Fireflies' boxes are its spawners (spawner.js spawn_class npc_firefly).
+  const spawners = entities.filter((e) => e.classTsid === 'npc_firefly' && !String(e.key).startsWith(JARFLY_PREFIX)).map(fireflyBoxCentre);
+  const to = escapeTarget(from, spawners);
+  const entity = {
+    key,
+    classTsid: 'npc_firefly',
+    x: to.x,
+    y: to.y + fireflyHover(key) - 32,
+    node: createResourceNode('npc_firefly', { seed: `${engine.streetTsid}:${key}`, released: true }),
+    target: null,
+    view: null,
+    escapeFrom: from,
+    letOutBy: whistle?.session || null,
+  };
+  entities.push(entity);
+  rememberJarFly(entity, engine);
+  if (!engine.entityLayer) return;
+  const frame = resourceNodeFrame(entity.node);
+  const myGeneration = generation;
+  Promise.all([ensureSvgTextures(engine), frame?.sheet ? ensureSheet(engine, frame.sheet) : null]).then(() => {
+    if (myGeneration === generation && entities.includes(entity)) refreshEntity(engine, entity);
+  });
+}
+
+/** attractTo: every wandering Firefly within reach flies to the jar. */
+function drawFireflies(engine) {
+  for (const entity of firefliesNear(engine, { wandering: true })) {
+    // Remake choice: the ones this jar just let out are not drawn back in by the same whistle (the
+    // source's escape flight is slow enough that they rarely were), so a jar carried to another
+    // swampy street does leave its Fireflies there.
+    if (whistle && entity.letOutBy === whistle.session) continue;
+    entity.view.flight = { mode: 'attract', speed: FLY_SPEED.attract };
+    entity.view.ease = null;
+  }
+}
+
+/** One reached the jar: in it goes (addFirefly), or, closed or full, it escapes again (204-212). */
+function fireflyReachedJar(engine, entity) {
+  if (!engine || !entities.includes(entity)) return;
+  if (!whistle || !jarAdd(whistle.session)) {
+    const spawners = entities.filter((e) => e !== entity && e.classTsid === 'npc_firefly' && !String(e.key).startsWith(JARFLY_PREFIX)).map(fireflyBoxCentre);
+    entity.view.flight = { mode: 'escape', to: escapeTarget({ x: entity.view.sprite.x, y: entity.view.sprite.y }, spawners), speed: FLY_SPEED.escape };
+    return;
+  }
+  writeJar(engine);
+  setJarView(engine, whistle.session.flies, 'open');
+  engine.achievement?.('firefly_jar:fireflies_caught', 1);
+  const p = engine.player;
+  if (p) engine.floatText?.(p.x + JAR_AT.x + 30, p.y - 150, String(whistle.session.flies), 0xfff4a8);
+  // HOMES2: a Firefly at someone's hive is the site's to take (features/yard-verbs-mp-feature.js).
+  if (entity.target) engine.query?.('yardNodeTaken', entity.target, 'open', engine);
+  entity.node.totalHarvests = (Number(entity.node.totalHarvests) || 0) + 1;
+  if (String(entity.key).startsWith(JARFLY_PREFIX) || entity.node.released) {
+    // A let-out one is gone for good (the jar's new npc_firefly had no spawner: apiDelete).
+    forgetJarFly(entity, engine);
+    if (entity.view) dropTarget(engine, entity);
+    entities = entities.filter((other) => other !== entity);
+  } else {
+    // A street's own comes back from its spawner (spawner.js spawn_interval 10 s).
+    entity.node.units = 0;
+    entity.node.depleted = true;
+    entity.node.respawnAt = Date.now() + (getResourceNodeDef('npc_firefly').respawnMs || 10000);
+    if (entity.view) dropTarget(engine, entity);
+  }
+  engine.save?.();
+  publish(engine);
+}
+
+/** Open a jar from the pack (firefly_jar.js verbs.open handler). */
+export function openFireflyJar(engine, opts = {}) {
+  const gate = jarGate(engine);
+  if (gate.state !== 'enabled') {
+    engine.toast?.(gate.reason, 2400);
+    return { ok: false, reason: gate.reason };
+  }
+  const copy = jarCopyFor(engine, opts);
+  if (copy < 0) return { ok: false, reason: 'no jar' };
+  const flies = fireflyJarCounts(engine)[copy] || 0;
+  const res = openJar(flies);
+  const now = Date.now();
+  whistle = { copy, session: res.session, nextTickAt: now + JAR_RULES.tickMs, releases: res.releaseAt.map((ms) => now + ms), sound: null, closeAt: 0 };
+  whistle.sound = engine.playSound?.(res.sound, { volume: 0.7 }) || null;
+  loseEnergy(engine.pc, res.energy);
+  for (const line of res.msgs) engine.pushActivity?.(line);
+  setJarView(engine, flies, 'opening');
+  drawFireflies(engine);
+  engine.updateHud?.();
+  publish(engine);
+  return { ok: true, copy, flies };
+}
+
+/** endAttract: the whistle stops and the jar closes a second later (onClose). */
+function endWhistle(engine) {
+  if (!whistle?.session.capturing) return;
+  const line = jarEnd(whistle.session);
+  if (line) engine.pushActivity?.(line);
+  try {
+    whistle.sound?.stop?.();
+  } catch {
+    /* already ended */
+  }
+  whistle.closeAt = Date.now() + JAR_RULES.closeMs;
+  setJarView(engine, whistle.session.flies, 'closing');
+  writeJar(engine);
+  engine.save?.();
+  publish(engine);
+}
+
+/** The whistle's clock, every frame: escapes, the once-a-second draw, the close. */
+function tickWhistle(engine, now) {
+  if (!whistle) return;
+  const s = whistle.session;
+  while (whistle.releases.length && whistle.releases[0] <= now) {
+    whistle.releases.shift();
+    if (jarRelease(s)) {
+      letOutFirefly(engine);
+      writeJar(engine);
+      setJarView(engine, s.flies, s.state === 'opening' ? 'opening' : 'open');
+    }
+  }
+  if (s.capturing && now >= whistle.nextTickAt) {
+    const out = jarTick(s, { energy: engine.pc?.energy, near: firefliesNear(engine).length });
+    if (out.draw) drawFireflies(engine);
+    if (out.energy) loseEnergy(engine.pc, out.energy);
+    if (out.full) {
+      engine.achievement?.('firefly_jar:full', 1);
+      // firefly_jar.js 383: cultivation_add_img_rewards, paid with no bonus.
+      const pc = engine.pc;
+      if (pc) {
+        pc.imagination = (Number(pc.imagination) || 0) + JAR_RULES.fullImg;
+        if (pc.xp != null) pc.xp = (Number(pc.xp) || 0) + JAR_RULES.fullImg;
+      }
+      const p = engine.player;
+      if (p) engine.floatText?.(p.x, p.y - 130, `+${JAR_RULES.fullImg} iMG`, 0xd7b8ff);
+      engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.6 });
+    }
+    if (out.energy || out.full) engine.updateHud?.();
+    if (out.end) endWhistle(engine);
+    else {
+      whistle.nextTickAt += JAR_RULES.tickMs;
+      if (s.state === 'open') setJarView(engine, s.flies, 'open');
+    }
+  }
+  if (!s.capturing && whistle.closeAt && now >= whistle.closeAt && !whistle.releases.length) {
+    hideJarView();
+    whistle = null;
+    publish(engine);
+  }
+}
+
+/** QA: the whistle as it stands (canvas fireflyWhistle). */
+function whistleData() {
+  if (!whistle) return '';
+  const s = whistle.session;
+  return `${s.capturing ? s.state : 'closed'}:${s.flies}:ticks${s.ticks}:caught${s.caught}${s.ended ? `:${s.ended}` : ''}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1840,6 +2144,9 @@ function setupDemo(engine, plan) {
     extra[0].sloth = { dir: 1, floor: at.y, knocker: { x: at.x - DEMO_SLOTH.knockerX, y: at.y - DEMO_SLOTH.knockerLift } };
   }
   if (kitInfo.classTsid === 'npc_firefly') {
+    // #930 QA: &resjarflies=N puts N Fireflies in the first jar, to see them let out when it opens.
+    const seeded = Number(engine.param('resjarflies'));
+    if (Number.isInteger(seeded) && seeded >= 0) setFireflyJar(engine, 0, Math.min(FIREFLY_JAR_MAX, seeded));
     // A small swarm, so one whistle shows several Fireflies streaming in.
     extra.push({ key: 'demo:npc_firefly:2', classTsid: 'npc_firefly', x: at.x + 70, y: at.y, demo: true });
     extra.push({ key: 'demo:npc_firefly:3', classTsid: 'npc_firefly', x: at.x - 40, y: at.y, demo: true });
@@ -1856,6 +2163,10 @@ function scheduleAutoplay(engine) {
     if (!entities.includes(demoEntity)) return;
     if (demoEntity.classTsid === 'dust_trap') {
       triggerTrap(engine, demoEntity);
+      return;
+    }
+    if (demoEntity.classTsid === 'npc_firefly') {
+      openFireflyJar(engine);
       return;
     }
     performVerb(engine, demoEntity, verb);
@@ -2079,9 +2390,11 @@ export const resourceNodesFeature = {
     const items = prepareStreetResourceNodes(slot, planned, { tsid: engine.streetTsid, now: Date.now() });
     // items/dust_trap.js onPlayerEnter: alone on the street, a trap is empty 20% of the time (online the server rolls it).
     if (engine.mode !== 'multiplayer') springDustTrapsOnArrival(items, { now: Date.now() });
+    // #930: Fireflies let out of a jar on this street live here.
+    const loose = jarFlyItems(slot, items.filter((item) => item.classTsid === 'npc_firefly').length);
     const all = setupDemo(engine, items).map((item) => (
       item.demo ? { ...item, node: createResourceNode(item.classTsid, { seed: item.key, now: Date.now() }) } : item
-    ));
+    )).concat(loose);
     publish(engine);
     pendingItems = all;
     if (all.length) spawnStreet(engine, all, myGeneration).catch((err) => console.warn('resource nodes', err?.message || err));
@@ -2098,6 +2411,16 @@ export const resourceNodesFeature = {
 
   onStreetClear() {
     stopNodeTool();
+    // A whistle ends with the street (the jar keeps what it caught; one still on its way out is let go).
+    if (whistle) {
+      try {
+        whistle.sound?.stop?.();
+      } catch {
+        /* already ended */
+      }
+      if (whistle.session.capturing) whistle.session.capturing = false;
+      whistle = null;
+    }
     generation += 1;
     clearTimeout(autoplayTimer);
     clearTimeout(releaseTimer);
@@ -2110,11 +2433,12 @@ export const resourceNodesFeature = {
   },
 
   onTick(dtMs, now, engine) {
+    tickWhistle(engine, now);
     if (!entities.length && !effects.length) return;
-    for (const entity of entities) {
+    for (const entity of entities.slice()) {
       const view = entity.view;
       if (!view) continue;
-      if (view.kind === 'firefly') placeFirefly(entity, dtMs);
+      if (view.kind === 'firefly') placeFirefly(entity, dtMs, engine);
       else if (view.kind === 'salmon') placeSalmon(entity, dtMs, engine);
       else if (view.kind === 'sloth') placeSloth(engine, entity, dtMs, now);
       else if (view.kind === 'trap' && entity.node.depleted) refreshTrap(engine, entity);
@@ -2205,6 +2529,11 @@ export const resourceNodesFeature = {
    * on a street whose water is full it stays on the card, greyed, with the reason (Glitch hid it).
    */
   packVerbs(classTsid, engine) {
+    // #930: the jar is opened from the pack (firefly_jar.js verbs.open: in_pack, is_default).
+    if (classTsid === JAR && countItem(engine.inv, JAR) > 0) {
+      const gate = jarGate(engine);
+      return [{ ...JAR_OPEN_VERB, enabled: gate.state === 'enabled', reason: gate.reason || '', primary: true, first: true }];
+    }
     if (classTsid !== SALMON_RELEASE.classTsid || countItem(engine.inv, classTsid) < 1) return [];
     const gate = releaseGate(engine);
     const row = salmonReleaseVerb(gate);
@@ -2213,7 +2542,11 @@ export const resourceNodesFeature = {
     return row ? [row] : [];
   },
 
-  runPackVerb(classTsid, verbId, engine) {
+  runPackVerb(classTsid, verbId, engine, opts = {}) {
+    if (classTsid === JAR && verbId === JAR_OPEN_VERB.id) {
+      openFireflyJar(engine, opts);
+      return true;
+    }
     if (classTsid !== SALMON_RELEASE.classTsid || verbId !== SALMON_RELEASE.verb) return false;
     runSalmonRelease(engine);
     return true;
@@ -2227,7 +2560,7 @@ export const resourceNodesFeature = {
    */
   streetResourceNodes(engine) {
     // A Salmon released from a pack (release:<n>) is the player's own, never the street's.
-    return entities.filter((entity) => entity !== demoEntity && !String(entity.key).startsWith('release:')).map((entity) => ({
+    return entities.filter((entity) => entity !== demoEntity && !String(entity.key).startsWith('release:') && !String(entity.key).startsWith(JARFLY_PREFIX)).map((entity) => ({
       key: entity.key,
       classTsid: entity.classTsid,
       node: entity.node,

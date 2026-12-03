@@ -38,13 +38,13 @@ import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=eece6ee3';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=b8238e7a';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=273d42a2';
-import { createResourceNode, harvestResourceNode, ensureResourceItems } from '../public/js/resource-nodes.js?v=366398aa';
+import { createResourceNode, harvestResourceNode, ensureResourceItems } from '../public/js/resource-nodes.js?v=0b42a934';
 import {
   fireflyJarCounts,
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=362d58c6';
+} from '../public/js/features/resource-nodes-feature.js?v=14487825';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=74f84869';
 
 const root = join(import.meta.dirname, '..');
@@ -221,12 +221,9 @@ describe('each Firefly Jar holds its own Fireflies', () => {
 
   it('whistling fills one jar; a jar bought afterwards is empty', () => {
     const engine = engineWith({ firefly_jar: 1 });
-    const fly = createResourceNode('npc_firefly', { now: 0 });
-    const nearby = Array.from({ length: 8 }, () => createResourceNode('npc_firefly', { now: 0 }));
+    // #930: the whistle (features/resource-nodes-feature.js openFireflyJar) writes each catch to the jar it opened.
     const jar = fireflyJarInUse(engine);
-    const result = harvestResourceNode(fly, engine.inv, engine.pc, { verbId: 'open', jar: { flies: jar.flies, copy: jar.copy }, nearby, achievements: ['firefly_whistling'], now: 1000, rng: () => 0.5 });
-    assert.equal(result.ok, true, result.message);
-    setFireflyJar(engine, result.jar.copy, result.jar.flies);
+    setFireflyJar(engine, jar.copy, 7);
     assert.deepEqual(fireflyJarCounts(engine), [7], 'the jar is full');
     addItem(engine.inv, 'firefly_jar', 1);
     assert.deepEqual(fireflyJarCounts(engine), [7, 0], 'the new jar is empty');

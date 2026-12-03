@@ -780,7 +780,8 @@
     "ours: the dark letters readable where a trunk passes (ours: the snaps": "ours-rebuilt-rooms"
   },
   "public/js/features/resource-nodes-feature.js": {
-    "ours: says so in the Activity log, \"You got 3 Snails.\" Ours:": "sloth-snails-activity-line"
+    "ours: says so in the Activity log, \"You got 3 Snails.\" Ours:": "sloth-snails-activity-line",
+    "remake-own: // Remake choice: the ones this jar just let out are not drawn": "firefly-jar-let-out-stay-out"
   },
   "public/js/features/rube-feature.js": {
     "ours: * Ours: Glitch's server path finder had no such case to": "rube-comes-round",

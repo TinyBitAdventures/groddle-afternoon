@@ -7,7 +7,7 @@
  * data. No Rhino APIs; every mutation is explicit and atomic.
  *
  * Sources (glitch-GameServerJS/items/):
- *   npc_firefly.js, firefly_jar.js (verb `open`, 7-fly jar, whistle energy),
+ *   npc_firefly.js, firefly_jar.js (the Firefly's art and stock; the jar's whistle is js/firefly-jar.js),
  *   npc_salmon.js, salmon.js, boot.js (verb `pocket`, 10% boot),
  *   mortar_barnacle.js, barnacle.js, scraper.js, super_scraper.js (verb `scrape`),
  *   ice_knob.js, ice.js, include/scraping.js (verb `scrape`, getIceAmount),
@@ -48,15 +48,12 @@
  *
  * ctx for verbs/harvest:
  *   { verbId?, skills?|learned?, upgrades?, achievements?, toolState?, rng?,
- *     now?, dayKey?, jar?, nearby?, requireSkill?, requireAchievement? }
+ *     now?, dayKey?, requireSkill?, requireAchievement? }
  *   - skills: learned skill ids (e.g. 'jellisac_hands_1', 'soil_appreciation_3',
  *     'bogspecialization_1', 'animalkinship_3').
  *   - upgrades: imagination upgrade ids (e.g. 'ice_scraping_yield').
  *   - achievements: achievement ids (Firefly Jar needs 'firefly_whistling').
  *   - toolState: tools.js condition state; wear is spent only on success.
- *   - jar: firefly jar state { flies } (mutated on success; created if absent
- *     and returned as result.jar).
- *   - nearby: other firefly nodes in whistle range (GSJS radius 500px).
  *
  * Harvest result (mirrors mining.js mineRock):
  *   { ok, reason, message, msgs[], classTsid, verbId,
@@ -403,25 +400,10 @@ export const RESOURCE_NODE_CATALOG = Object.freeze({
     stock: Object.freeze({ model: 'respawn', min: 0, max: 1, initial: 1, harvestableAt: 1 }),
     respawnMs: 10000,
     respawnSource: 'spawner.js default spawn_interval 10 s (per-street spawner configs not preserved)',
-    verbs: Object.freeze([
-      Object.freeze({
-        id: 'open',
-        label: 'Open Firefly Jar',
-        tooltip: 'Your whistling will attract Fireflies. Warning: this can use up to 60 energy',
-        tools: Object.freeze(['firefly_jar']),
-        consumesTool: false,
-        achievement: FIREFLY_WHISTLE_ACHIEVEMENT,
-        skillGate: null,
-        durationMs: 1000,
-        durationNote: '1 s per whistle tick (onAttract), up to 12 ticks',
-        energy: 5,
-        energyNote: '5 on open, then 5 per tick from the 2nd tick; ends when energy <= 10; needs > 20 to open',
-        mood: 0,
-        xp: 0,
-        toolWear: 0,
-        yields: Object.freeze([{ into: 'firefly_jar', what: 'Firefly', qty: 1, note: 'per Firefly captured, jar max 7; full jar grants +25 iMG' }]),
-      }),
-    ]),
+    // #930: no verb of its own. Glitch's Firefly is caught by opening a Firefly Jar from the pack
+    // near it (firefly_jar.js verbs.open 129-236, ok_states in_pack): js/firefly-jar.js and
+    // features/resource-nodes-feature.js run the whistle.
+    verbs: Object.freeze([]),
     art: 'raster',
     sprite: Object.freeze({
       sheets: Object.freeze({
@@ -431,7 +413,7 @@ export const RESOURCE_NODE_CATALOG = Object.freeze({
       }),
       defaultSheet: 'fullPath',
       variants: Object.freeze(['fullPath', 'halfPath', 'smallPath']),
-      frameRule: 'Present: loop the chosen path sheet (GSJS picks one of fullPath/halfPath/smallPath at random while wandering). Captured: hidden.',
+      frameRule: 'Present: loop the chosen path sheet (GSJS picks one of fullPath/halfPath/smallPath at random while wandering). Caught: gone (a spawner brings another 10 s later; one let out of a jar is gone for good).',
       jarSheets: FIREFLY_JAR_SHEETS,
     }),
     source: 'npc_firefly.js (wandering fly box, attractTo jar), firefly_jar.js verbs.open / onAttract / addFirefly (max 7, +25 iMG when full)',
@@ -1439,13 +1421,6 @@ function gateVerb(node, inv, pc, ctx = {}) {
     toolCopy = Number.isInteger(found.copy) ? found.copy : null;
   }
 
-  // Firefly-specific gates (firefly_jar.js open conditions).
-  if (def.classTsid === 'npc_firefly') {
-    const jar = normalizeFireflyJarState(ctx.jar || {});
-    if (jar.flies >= FIREFLY_JAR_MAX) return fail('jar_full', 'Your Firefly Jar is full!');
-    if ((pc?.energy || 0) <= 20) return fail('energy', "You don't have enough energy to do that.", { needed: 21 });
-  }
-
   // Energy (inc_skill_packages: fails when energy <= energy_cost).
   if (verb.skillPackage && costs.energy > 0 && (pc?.energy || 0) <= costs.energy) {
     // inc_skill_packages.js 177-179.
@@ -1555,32 +1530,6 @@ export function harvestResourceNode(node, inv, pc, ctx = {}) {
   // ---- Plan (rng rolls, no mutation) -------------------------------------
   let plan = null;
   switch (def.classTsid) {
-    case 'npc_firefly': {
-      const jar = ctx.jar && typeof ctx.jar === 'object' ? ctx.jar : createFireflyJarState();
-      const startFlies = normalizeFireflyJarState(jar).flies;
-      const candidates = [node, ...asList(ctx.nearby).filter((n) => n && n !== node
-        && n.classTsid === 'npc_firefly' && !n.depleted && n.units >= 1)];
-      let energy = (pc.energy || 0) - 5;
-      let flies = startFlies;
-      let ticks = 0;
-      const captured = [];
-      while (true) {
-        if (energy <= 10) break;
-        if (flies >= FIREFLY_JAR_MAX) break;
-        const next = candidates.shift();
-        if (!next) break;
-        captured.push(next);
-        flies += 1;
-        ticks += 1;
-        if (ticks >= 2) energy -= 5;
-        if (ticks >= 12) break;
-      }
-      const full = flies >= FIREFLY_JAR_MAX;
-      costs = { energy: (pc.energy || 0) - energy, mood: 0, xp: full ? 25 : 0, xpNoBonus: true, toolWear: 0 };
-      durationMs = 1000 * (ticks + 1);
-      plan = { jar, startFlies, flies, captured, full };
-      break;
-    }
     case 'npc_salmon': {
       const boot = rng() < 0.1;
       outputs.push(boot ? { classTsid: 'boot', qty: 1 } : { classTsid: 'salmon', qty: 1 });
@@ -1720,27 +1669,6 @@ export function harvestResourceNode(node, inv, pc, ctx = {}) {
   node.totalHarvests = whole(node.totalHarvests, 0) + 1;
 
   switch (def.classTsid) {
-    case 'npc_firefly': {
-      plan.jar.flies = plan.flies;
-      for (const captured of plan.captured) {
-        captured.units = 0;
-        captured.depleted = true;
-        captured.respawnAt = now + def.respawnMs;
-      }
-      const n = plan.captured.length;
-      extra.jar = plan.jar;
-      extra.fireflies = n;
-      extra.captured = plan.captured;
-      extra.jarFull = plan.full;
-      if (n) achievementCounters.push({ counter: 'firefly_jar:fireflies_caught', amount: n });
-      if (plan.full) achievementCounters.push({ counter: 'firefly_jar:full', amount: 1 });
-      msgs.push(n
-        ? `You whistle up ${n} ${n === 1 ? 'Firefly' : 'Fireflies'}. Your Firefly Jar holds ${plan.flies}/${FIREFLY_JAR_MAX}.`
-        : 'You whistle, but no Fireflies come.');
-      if (costs.energy > 5) msgs.push(`Whew! Whistlin' is hard work. You lose ${costs.energy} energy.`);
-      if (plan.full) msgs.push('Your Firefly Jar is full! +25 iMG');
-      break;
-    }
     case 'npc_salmon': {
       node.units = 0;
       node.depleted = true;

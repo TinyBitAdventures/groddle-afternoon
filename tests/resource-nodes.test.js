@@ -38,7 +38,7 @@ import {
   RESOURCE_DROP_TABLES,
   DUST_TRAP_RARE_KEY_CHANCE,
   DUST_TRAP_DROP_ITEM_DEFS
-} from '../public/js/resource-nodes.js?v=366398aa';
+} from '../public/js/resource-nodes.js?v=0b42a934';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import {
   TOOL_CONDITION_CATALOG,
@@ -89,7 +89,8 @@ describe('resource node catalog', () => {
     for (const def of Object.values(RESOURCE_NODE_CATALOG)) {
       assert.ok(def.label && def.labelPlural, def.classTsid);
       assert.match(def.source, /\.js/, def.classTsid);
-      assert.ok(def.verbs.length >= 1, def.classTsid);
+      // #930: a Firefly has none; the Firefly Jar is opened from the pack (tests/firefly-jar-930.test.js).
+      assert.ok(def.verbs.length >= (def.classTsid === 'npc_firefly' ? 0 : 1), def.classTsid);
       assert.ok(['grow', 'respawn', 'tend', 'session'].includes(def.stock.model), def.classTsid);
       for (const verb of def.verbs) {
         assert.ok(verb.id && verb.label, `${def.classTsid} verb`);
@@ -103,7 +104,7 @@ describe('resource node catalog', () => {
     assert.deepEqual(
       Object.fromEntries(Object.values(RESOURCE_NODE_CATALOG).map((d) => [d.classTsid, d.verbs.map((v) => v.id)])),
       {
-        npc_firefly: ['open'],
+        npc_firefly: [],
         npc_salmon: ['pocket'],
         mortar_barnacle: ['scrape'],
         ice_knob: ['scrape'],
@@ -463,56 +464,13 @@ describe('Salmon and Fireflies', () => {
     assert.equal(inv.boot, 1);
   });
 
-  it('fills a Firefly Jar by whistling, gated by the achievement, jar and energy', () => {
+  it('a Firefly has no one-tap verb: the jar is opened from the pack (#930, tests/firefly-jar-930.test.js)', () => {
     const node = createResourceNode('npc_firefly', { seed: 'ff' });
     assert.ok(['fullPath', 'halfPath', 'smallPath'].includes(node.variant));
-    const pc = { energy: 100, imagination: 0 };
-    const inv = { firefly_jar: 1 };
-    const jar = createFireflyJarState();
-
-    const noAch = harvestResourceNode(node, inv, pc, ctxBase({ jar }));
-    assert.equal(noAch.reason, 'achievement');
-    const noJar = harvestResourceNode(node, {}, pc, ctxBase({ jar, achievements: ['firefly_whistling'] }));
-    assert.equal(noJar.reason, 'no_tool');
-    const tired = { energy: 20 };
-    const before = snapshot(node, inv, tired, jar);
-    const lowEnergy = harvestResourceNode(node, inv, tired, ctxBase({ jar, achievements: ['firefly_whistling'] }));
-    assert.equal(lowEnergy.reason, 'energy');
-    assert.equal(snapshot(node, inv, tired, jar), before);
-
-    const swarm = Array.from({ length: 8 }, (_, i) => createResourceNode('npc_firefly', { seed: i }));
-    const r = harvestResourceNode(node, inv, pc, ctxBase({ jar, achievements: ['firefly_whistling'], nearby: swarm }));
-    assert.equal(r.ok, true);
-    assert.equal(r.verbId, 'open');
-    assert.equal(r.fireflies, FIREFLY_JAR_MAX);
-    assert.equal(jar.flies, 7);
-    assert.equal(r.jarFull, true);
-    assert.equal(r.costs.energy, 5 + 5 * 6, '5 to open + 5 per tick from the 2nd');
-    assert.equal(r.costs.xp, 25, 'full jar +25 iMG');
-    assert.equal(pc.energy, 65);
-    assert.equal(r.durationMs, 8000);
-    assert.equal(node.depleted, true);
-    assert.equal(swarm.filter((n) => n.depleted).length, 6);
-    assert.deepEqual(r.achievementCounters, [
-      { counter: 'firefly_jar:fireflies_caught', amount: 7 },
-      { counter: 'firefly_jar:full', amount: 1 },
-    ]);
-    const full = harvestResourceNode(swarm[7], inv, pc, ctxBase({ jar, achievements: ['firefly_whistling'] }));
-    assert.equal(full.reason, 'jar_full');
+    const r = harvestResourceNode(node, { firefly_jar: 1 }, { energy: 100 }, ctxBase({ verbId: 'open', achievements: ['firefly_whistling'] }));
+    assert.equal(r.ok, false);
+    assert.equal(node.depleted, false);
     assert.deepEqual(normalizeFireflyJarState({ num_flies: 99 }), { flies: 7 });
-  });
-
-  it('stops whistling when energy falls to 10', () => {
-    const jar = { flies: 0 };
-    const pc = { energy: 26 };
-    const swarm = Array.from({ length: 6 }, (_, i) => createResourceNode('npc_firefly', { seed: i }));
-    const r = harvestResourceNode(swarm[0], { firefly_jar: 1 }, pc, ctxBase({
-      jar, achievements: ['firefly_whistling'], nearby: swarm.slice(1),
-    }));
-    // 26 - 5 = 21 -> catch 1 (21) -> catch 2 (16) -> catch 3 (11) -> catch 4 (6) -> stop
-    assert.equal(r.fireflies, 4);
-    assert.equal(pc.energy, 6);
-    assert.equal(jar.flies, 4);
   });
 });
 
