@@ -29,7 +29,7 @@ describe('I311: badges not begun say Not started', () => {
   });
   it('the Achievements window puts it on the card, and its filter uses the same words', () => {
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
-    assert.match(game, /const notStarted = achievementStatusNote\(row\);[\s\S]{0,300}label\.textContent = notStarted;/);
+    assert.match(game, /const notStarted = (?:outOfReach \? '' : )?achievementStatusNote\(row\);[\s\S]{0,300}label\.textContent = notStarted;/);
     const page = readFileSync(new URL('../public/play/index.html', import.meta.url), 'utf8');
     assert.match(page, /data-achieve-status="locked" aria-pressed="false">Not started</);
   });
