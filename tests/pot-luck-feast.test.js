@@ -262,7 +262,7 @@ describe('Harvest Stuffing and Pot’s Cornucopia', () => {
     assert.ok(takesNoSlot(KEEPSAKE));
     const art = TROPHY_DECOR[KEEPSAKE].art;
     assert.ok(existsSync(join(pub, art.path)), art.path);
-    assert.deepEqual([art.w, art.h], [95, 81], "#652: cornucopia_crops at its own size");
+    assert.deepEqual([art.w, art.h], [95, 82], "#652: cornucopia_crops at its own size (smooth1203: the re-rendered art is 82 tall, as cornucopia_crops.js says)");
   });
 
   it('can be dropped on the table from the pack', () => {
