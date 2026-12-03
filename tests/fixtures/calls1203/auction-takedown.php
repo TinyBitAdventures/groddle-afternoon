@@ -129,6 +129,11 @@ try {
     $m = $mine();
     $out['sellerEnded'] = array_values(array_map(static fn (array $a): array => [$a['id'], $a['status']], $m['ended'] ?? []));
     $out['sellerDelivery'] = $m['deliveries'][0] ?? null;
+    // A listing the seller cancelled themselves comes back with no why.
+    $db->execute("INSERT INTO {$t} (id, seller_id, class_tsid, count, cost, tag, status, created_at, expires_at) VALUES ('d000000000000003', ?, 'cherry', 2, 4, NULL, 'active', ?, ?)", [BO, $stamp, $future]);
+    $as(BO, Method::Post, '/groddle/v1/auctions/d000000000000003/cancel', [], static fn (Seams $s, Request $r) => (new LedgerAuction($s))->cancel($r, 'd000000000000003'));
+    $m = $mine();
+    $out['ownCancel'] = array_values(array_filter($m['deliveries'] ?? [], static fn (array $d): bool => $d['id'] === 'd000000000000003'))[0] ?? null;
     $out['early'] = $as(BO, Method::Post, "/groddle/v1/auctions/{$listed}/collect", [], static fn (Seams $s, Request $r) => (new LedgerAuction($s))->collect($r, $listed));
     $db->execute("UPDATE {$t} SET deliver_at = ? WHERE id = ?", [gmdate('Y-m-d H:i:s', $now - 1), $listed]);
     $out['collect'] = $as(BO, Method::Post, "/groddle/v1/auctions/{$listed}/collect", [], static fn (Seams $s, Request $r) => (new LedgerAuction($s))->collect($r, $listed));

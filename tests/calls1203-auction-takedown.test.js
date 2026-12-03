@@ -5,7 +5,8 @@
  * listing and Take down (site src/AdminAuctions.php, POST groddle/v1/admin/auction_takedown,
  * administrators only, the console's REST nonce as every other write). It ends the listing as a cancel
  * does: the note goes back to its seller by mail, words and writer kept, collected the normal way; the
- * row keeps who took it down and when; the report tickets are closed; one admin action is logged.
+ * row keeps who took it down and when; the report tickets are closed; one admin action is logged. The
+ * seller's letter says the listing was taken down after a report and the item is returned (never who).
  *
  * The site's half runs on a throwaway database (tests/fixtures/calls1203/auction-takedown.php).
  * Run: GRODDLE_SITE_DIR=<site> node --test tests/calls1203-auction-takedown.test.js
@@ -19,6 +20,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
+import { deliveryMail } from '../public/js/auctions.js?v=8c7fda73';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
@@ -90,6 +92,9 @@ describe('calls1203: Take down a reported Auction House listing from the console
   it('the seller gets the note back the normal way, its words and writer intact', () => {
     assert.deepEqual(r.sellerEnded[0], ['d000000000000001', 'cancelled']);
     assert.equal(r.sellerDelivery.kind, 'cancelled');
+    assert.equal(r.sellerDelivery.why, 'reported', 'the delivery says why');
+    assert.equal(r.ownCancel.kind, 'cancelled');
+    assert.equal(r.ownCancel.why, undefined, 'a listing the seller cancelled says nothing more');
     assert.deepEqual(r.sellerDelivery.item, { c: 'note', n: 1, t: { title: 'Rude', body: 'Mean words', author: { id: 7, name: 'Ada' } } });
     assert.equal(r.early.why, 'early', 'after the delivery time, as any cancelled listing');
     assert.equal(r.collect.status, 'collected');
@@ -98,6 +103,20 @@ describe('calls1203: Take down a reported Auction House listing from the console
 
   it('administrators only (manage_options), like the console\'s other writes', () => {
     assert.deepEqual(r.policy, ['Cap', 'manage_options']);
+  });
+});
+
+describe("calls1203: the seller's letter says the listing was taken down after a report", () => {
+  it('a delivery marked reported comes with its own subject and words; no reporter named', () => {
+    const d = { id: 'd000000000000001', kind: 'cancelled', why: 'reported', item: { c: 'note', n: 1 }, at: 1000 };
+    const row = deliveryMail(d);
+    assert.equal(row.subject, 'Your auction was taken down');
+    assert.equal(row.text, 'Your auction was taken down after a report, and the item is returned to you here, courtesy of the Auction Fulfillment and Logistics Corporation.');
+    assert.equal(row.auction, 'cancelled', 'the frog brings it as a cancelled auction');
+    assert.deepEqual(row.attachment, { classTsid: 'note', count: 1 });
+    assert.doesNotMatch(row.text, /\u2014|\bwe\b/i);
+    const own = deliveryMail({ ...d, why: undefined });
+    assert.equal(own.subject, 'Your cancelled auction', 'a cancel of the seller\'s own reads as before');
   });
 });
 

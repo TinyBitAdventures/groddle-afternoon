@@ -145,7 +145,9 @@
   },
   "public/js/auctions.js": {
     "invented: * Ours (inventions: auction-note-report): Report on a note listed": "auction-note-report",
+    "invented: * and never who reported it. Ours (inventions: auction-note-report): Glitch's auctions had no": "auction-note-report",
     "ours: * Ours (inventions: auction-note-report): Report on a": "auction-note-report",
+    "ours: * and never who reported it. Ours (inventions: auction-note-report): Glitch's": "auction-note-report",
     "ours: // Ours (#362): tradeable, but the site has not counted": "ours-auctions",
     "ours: // Ours (#84): Your auctions splits what ended; the 2012": "ours-auctions",
     "ours: // Ours: the create page picked a stack from your pack;": "ours-auctions",

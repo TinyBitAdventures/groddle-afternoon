@@ -234,6 +234,16 @@ export function soldText(names) {
   return txt;
 }
 
+/**
+ * calls1203 (Austin 2026-12-02): a listing an administrator took down after a report (the site's
+ * Delivery "why": "reported", AdminAuctions) comes back to its seller with a letter that says so, plainly,
+ * and never who reported it. Ours (inventions: auction-note-report): Glitch's auctions had no takedown.
+ */
+export const TAKEN_DOWN_MAIL = Object.freeze({
+  subject: 'Your auction was taken down',
+  text: 'Your auction was taken down after a report, and the item is returned to you here, courtesy of the Auction Fulfillment and Logistics Corporation.',
+});
+
 /** inc_mail.js:764-770: the letter a delivery comes with. */
 export function mailText(kind) {
   const thing = kind === 'cancelled' ? 'cancelled auction' : kind === 'expired' ? 'expired auction' : 'auction purchase';
@@ -354,8 +364,8 @@ export function deliveryMail(d) {
   return {
     id: `auction-${id}`,
     sender: AUCTION_SENDER,
-    subject: mailSubject(d.kind),
-    text: mailText(d.kind),
+    subject: d.why === 'reported' ? TAKEN_DOWN_MAIL.subject : mailSubject(d.kind),
+    text: d.why === 'reported' ? TAKEN_DOWN_MAIL.text : mailText(d.kind),
     sentAt: n0(d.at),
     deliveryAt: n0(d.at),
     attachment: { classTsid: String(d.item.c), count: Math.max(1, n0(d.item.n)) },
