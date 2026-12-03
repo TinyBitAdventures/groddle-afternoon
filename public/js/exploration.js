@@ -167,6 +167,20 @@ export function streetVisitCounters({ tsid, hubId, visitedInHub = [], indexStree
   return out;
 }
 
+/** The groups a street visit's first counter is kept under (the Places checklist reads them). */
+export const VISIT_LABEL_GROUPS = Object.freeze(['locations_visited', 'hidden_locations_visited']);
+
+/** Keep a `locations_visited:<tsid>` / `hidden_locations_visited:<tsid>` label in state.groups (no badge count changes). */
+export function noteVisitLabel(state, counter) {
+  const at = String(counter || '').indexOf(':');
+  const group = at > 0 ? counter.slice(0, at) : '';
+  const label = at > 0 ? counter.slice(at + 1) : '';
+  if (!state || !VISIT_LABEL_GROUPS.includes(group) || !label) return;
+  if (!state.groups || typeof state.groups !== 'object') state.groups = {};
+  const list = state.groups[group] || (state.groups[group] = []);
+  if (!list.includes(label)) list.push(label);
+}
+
 /**
  * Emit one street entry's counters through `apply(counter, amount)` and
  * remember the street under its hub (the hub list is what streetVisitCounters
@@ -178,6 +192,10 @@ export function applyStreetVisit({ state, tsid, hubId, indexStreets = {}, apply 
   const counters = streetVisitCounters({ tsid, hubId, visitedInHub: state.groups?.[key] || [], indexStreets });
   const results = [];
   for (const { counter, amount } of counters) results.push(...(apply(counter, amount) || []));
+  // hunt1203 (Austin 2026-12-03): the Map's Places checklist reads where you have been from the
+  // location label, so it is kept on every visit, after the last badge that counts it too, and a
+  // machine room's hidden_locations_visited (which no badge counts) as well. Counters are unchanged.
+  noteVisitLabel(state, counters[0]?.counter);
   if (counters.some((c) => c.counter === `${key}:${tsid}`)) {
     if (!state.groups || typeof state.groups !== 'object') state.groups = {};
     const list = state.groups[key] || (state.groups[key] = []);

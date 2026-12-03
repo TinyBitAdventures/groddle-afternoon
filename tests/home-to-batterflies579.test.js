@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c655652b';
 import { animalHusbandryFeature, husbandryPendingRows } from '../public/js/features/animal-husbandry-feature.js?v=714b791b';
-import { homeToFeatures, streetFeaturesFromTargets } from '../public/js/exploration.js?v=ec37615e';
+import { homeToFeatures, streetFeaturesFromTargets } from '../public/js/exploration.js?v=77831ddc';
 
 const pub = join(import.meta.dirname, '../public');
 const LEVEL_1_WEST = 'GHH110KCF411NK6';

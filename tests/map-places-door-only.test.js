@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=ec37615e';
+import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=77831ddc';
 import { buildHubMapView } from '../public/js/map-graph.js?v=bf926107';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
-import { mapPlacesFor, mapPlacesSummary } from '../public/js/map-places.js?v=a502c28a';
+import { mapPlacesFor, mapPlacesSummary } from '../public/js/map-places.js?v=f461892e';
 import { doorWayIn, doorWords } from '../tools/map-places/build.mjs';
 
 const root = join(import.meta.dirname, '..');

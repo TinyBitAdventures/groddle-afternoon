@@ -85,10 +85,10 @@ import {
   renderRaceCourse,
 } from '../race-render.js?v=237c277e';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { runStreetTransition } from '../screen-fx.js?v=1ac40ec2';
+import { runStreetTransition } from '../screen-fx.js?v=af396b91';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=f9de5333';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=50dd6409';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=a5135532';
 import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=25509641';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=9adad78e';

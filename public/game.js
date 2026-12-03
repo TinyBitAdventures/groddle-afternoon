@@ -7,13 +7,13 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f5875c17';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=11d721df';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=bf3b6398';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=5120abef';
+import { createPromptStack } from './js/prompt-stack.js?v=42da932f';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -472,6 +472,8 @@ import {
 } from './js/achievements.js?v=e49b320e';
 import {
   applyStreetVisit,
+  isMachineRoom,
+  noteVisitLabel,
   topUpCompletists,
   hubStreetTotal,
   STREET_VISITS_SLOT,
@@ -481,7 +483,7 @@ import {
   loadingVisitLine,
   recordStreetEntry,
   streetLoadingVisit,
-} from './js/exploration.js?v=ec37615e';
+} from './js/exploration.js?v=77831ddc';
 import { createCombobox, createSuggestBox, watchSelects } from './js/combobox.js?v=d43209e8';
 import {
   INCANTATION_LINES,
@@ -716,7 +718,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=68533948';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=de2b8254';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=72c86086';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeCountCap, makeCountFits, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a9123960';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -789,7 +791,7 @@ import {
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=d61fc376';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=723b7bc0';
+import { bootHouseFile } from './js/house-file-loader.js?v=4fc9f46f';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -922,7 +924,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=1ac40ec2';
+} from './js/screen-fx.js?v=af396b91';
 import { momentMoreText } from './js/ui/moment-card.js?v=31e1f21d';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -939,7 +941,7 @@ import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imaginat
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=3f5e0331';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=b59148d8';
 import {
   planTravel,
   listMapDestinations,
@@ -1185,7 +1187,7 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=e80e105a';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=65017532';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=5b0376c4';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c9f';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
@@ -1229,7 +1231,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=bec67033';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=43ef23c1';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d65ba0a7';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1269,7 +1271,7 @@ import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlug
 import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own word filter
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=a7d7a071'; // the Map's Shortcuts
-import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=a502c28a'; // #842: a region's special places
+import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=f461892e'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=35b83113';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
@@ -14995,6 +14997,10 @@ function backfillStreetVisits() {
     for (const tsid of Object.keys(persistentWorldState.streets || {})) {
       updates.push(...recordStreetVisit(tsid, { announce: false }));
     }
+  }
+  // hunt1203: machine rooms walked before hidden_locations_visited was kept (the Map's Places checklist).
+  for (const tsid of Object.keys(persistentWorldState.streets || {})) {
+    if (isMachineRoom(tsid)) noteVisitLabel(achieveState, `hidden_locations_visited:${tsid}`);
   }
   // #154: Completists from the saved street lists (a condition added later, e.g.
   // Brillah Completist, never saw the streets walked before it), awarded as usual.
@@ -30963,8 +30969,11 @@ function showMapPlaces(panel, canvas, hubId) {
   const rows = hubId == null ? [] : mapPlacesFor(mapPlacesData, hubId);
   setCanvasData('mapPlaces', hubId == null ? '' : `${hubId}:${rows.length}`);
   if (!card || !canvas || !rows.length) return null;
+  // hunt1203: a checklist, each place ticked once you have been there (js/map-places.js).
+  setCanvasData('mapPlacesFound', `${mapPlacesTally(rows, mapPlaceSeen).found}/${rows.length}`);
   const el = buildMapPlaces(document, rows, {
     open: mapPlacesOpen ?? !phoneMapLayout(),
+    visited: mapPlaceSeen,
     // #939: opening or shutting the list fits the map again (it never did) and sizes the list's box.
     onToggle: (open) => {
       mapPlacesOpen = open;
@@ -30982,6 +30991,16 @@ function showMapPlaces(panel, canvas, hubId) {
     });
   }
   return el;
+}
+
+/**
+ * hunt1203 (Austin 2026-12-03): whether you have been to a street, for the Places checklist: the
+ * save's locations_visited labels, and hidden_locations_visited for a machine room (Glitch counted
+ * one as a hidden location, location.js:183; js/exploration.js noteVisitLabel keeps both).
+ */
+function mapPlaceSeen(tsid) {
+  const groups = achieveState.groups || {};
+  return Boolean(groups.locations_visited?.includes(tsid) || groups.hidden_locations_visited?.includes(tsid));
 }
 
 /**
@@ -40154,7 +40173,7 @@ async function main() {
   }
   // Loading card QA (js/loading-card-qa.js): ?loadcarddemo=<tsid>[,<tsid>].
   if (new URLSearchParams(location.search).has('loadcarddemo')) {
-    import('./js/loading-card-qa.js?v=a6641e4f').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: new URLSearchParams(location.search) }));
+    import('./js/loading-card-qa.js?v=d0a932da').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: new URLSearchParams(location.search) }));
   }
   installMoreMenu();
   installPlayerMenu();

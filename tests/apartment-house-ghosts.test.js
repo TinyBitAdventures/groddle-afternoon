@@ -47,11 +47,11 @@ globalThis.fetch = async (url) => {
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=22ee18cf');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=019d77af');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=c0d7f9fd');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=01489dbb');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=39ba56ad');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=7a3489cb');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=ba5f5deb');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=ca43b803');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=43ef23c1');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=8f2afbbf');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=bd790c7f');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=d65ba0a7');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -10,6 +10,12 @@
  * draw, with where its door is ("Grimssea Hollow · door on Grimssea Bottom"); its row carries `door`
  * (those words), `doorTsid` (the door's street) and `via` / `viaHub` (the street drawn on a map that
  * leads there), and a press sets the destination to the door's street.
+ * A checklist (hunt1203, Austin 2026-12-03, for secret hunters): a place you have been to shows its
+ * name with a tick; one you haven't shows only a hint ("Behind a door on Gregarious Towers", "A
+ * machine room on Otterlane") until you go there. Been there = the save's locations_visited labels
+ * plus hidden_locations_visited for the machine rooms (js/exploration.js noteVisitLabel); a machine
+ * room row (`room`, written by the builder) counts once you have been in the room itself. A hidden
+ * row whose hint names no street can't be pressed (it would find the street on the map).
  */
 
 export const MAP_PLACES_URL = 'assets/content/map-places.json';
@@ -26,21 +32,84 @@ export function mapPlacesSummary(rows) {
   return [...new Set((rows || []).flatMap((r) => r.what))].join(' · ');
 }
 
+/** The street a row is checked off by: a machine room row's room, else its own street. */
+export function mapPlaceVisitTsid(row) {
+  return String(row?.room || row?.tsid || '');
+}
+
+/** Whether a row's place has been visited; `visited` is a Set of tsids or a function (tsid) => boolean. */
+export function mapPlaceVisited(row, visited) {
+  const tsid = mapPlaceVisitTsid(row);
+  if (!tsid || !visited) return false;
+  return typeof visited === 'function' ? Boolean(visited(tsid)) : Boolean(visited.has?.(tsid));
+}
+
+/** What a hint calls each kind of place (lower case, for "A street with ..."). */
+export const MAP_PLACE_HINT_WORDS = Object.freeze({
+  'Dino travel door': 'a Dino travel door',
+  'Bureaucratic Hall': 'a Bureaucratic Hall',
+  'Peat Bog': 'a peat bog',
+  'Ice Nubbin': 'ice nubbins',
+  Firefly: 'fireflies',
+  'Jellisac Growth': 'jellisac growths',
+  'Mortar Barnacle': 'mortar barnacles',
+  'Fox brushing': 'fox brushing',
+});
+
 /**
- * The list: a <details class="map-places"> whose summary is "Places" and what they are, opening onto one
- * button per street ("Street · what it is"). `onPick(row)` when a row is pressed, `onToggle(open)` when
- * it is opened or shut.
+ * PURE: the hint an unvisited row shows instead of its name: where its door is ("Behind a door on
+ * Gregarious Towers, from Gregarious Grange"), the street its machine room opens off ("A machine room
+ * on Otterlane"), or only what it holds ("A street with fireflies").
  */
-export function buildMapPlaces(doc, rows, { open = false, onPick = () => {}, onToggle = () => {} } = {}) {
+export function mapPlaceHint(row) {
+  if (!row) return '';
+  if (row.door) return `Behind a ${row.door}`;
+  const what = Array.isArray(row.what) ? row.what : [];
+  if (what.includes('Community Machine Room')) return `A machine room on ${row.street}`;
+  const words = what.map((w) => MAP_PLACE_HINT_WORDS[w] || String(w).toLowerCase());
+  if (!words.length) return 'A special place in this region';
+  const list = words.length < 3 ? words.join(' and ') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+  return `A street with ${list}`;
+}
+
+/** PURE: whether a hidden row's hint names a street, so pressing it gives nothing away. */
+export function mapPlaceHintNamesStreet(row) {
+  return Boolean(row?.door || row?.what?.includes?.('Community Machine Room'));
+}
+
+/** PURE: how many of a region's rows have been visited. */
+export function mapPlacesTally(rows, visited) {
+  const list = rows || [];
+  return { found: list.filter((r) => mapPlaceVisited(r, visited)).length, total: list.length };
+}
+
+/**
+ * The list: a <details class="map-places"> whose summary is "Places", how many you have found and
+ * what they are, opening onto one button per place: "Street · what it is" with a tick once visited,
+ * its hint until then. `visited` (a Set of tsids or a function) makes it a checklist; without it every
+ * row shows its name, as before. `onPick(row)` when a row is pressed, `onToggle(open)` when it is
+ * opened or shut.
+ */
+export function buildMapPlaces(doc, rows, { open = false, visited = null, onPick = () => {}, onToggle = () => {} } = {}) {
   const details = doc.createElement('details');
   details.className = 'map-places';
   details.open = Boolean(open);
   const summary = doc.createElement('summary');
   const head = doc.createElement('strong');
   head.textContent = MAP_PLACES_TITLE;
+  summary.append(head);
+  if (visited) {
+    const { found, total } = mapPlacesTally(rows, visited);
+    const count = doc.createElement('em');
+    count.className = 'map-places-count';
+    count.dataset.mapPlacesCount = `${found}/${total}`;
+    count.textContent = `${found} of ${total}`;
+    count.title = `${found} of these ${total} places visited`;
+    summary.append(count);
+  }
   const line = doc.createElement('span');
   line.textContent = mapPlacesSummary(rows);
-  summary.append(head, line);
+  summary.append(line);
   const list = doc.createElement('ul');
   list.className = 'map-places-list';
   for (const row of rows) {
@@ -49,15 +118,45 @@ export function buildMapPlaces(doc, rows, { open = false, onPick = () => {}, onT
     b.type = 'button';
     b.className = 'map-places-row';
     b.dataset.mapPlace = row.tsid;
-    const name = doc.createElement('b');
-    name.textContent = row.street;
-    const what = doc.createElement('span');
-    what.textContent = row.door || row.what.join(', ');
-    b.append(name, what);
-    if (row.door) b.dataset.mapPlaceDoor = row.doorTsid || '';
-    b.title = row.door ? `Set your destination to ${row.door.replace(/^door on /, '').split(',')[0]}, where ${row.street}'s door is` : `Show ${row.street} on the map`;
+    const seen = visited ? mapPlaceVisited(row, visited) : true;
+    if (visited) b.dataset.mapPlaceVisited = seen ? '1' : '0';
+    if (visited) {
+      const mark = doc.createElement('i');
+      mark.className = 'map-places-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = seen ? '✓' : '○';
+      b.append(mark);
+    }
+    if (seen) {
+      const name = doc.createElement('b');
+      name.textContent = row.street;
+      const what = doc.createElement('span');
+      what.textContent = row.door || row.what.join(', ');
+      b.append(name, what);
+      if (row.door) b.dataset.mapPlaceDoor = row.doorTsid || '';
+      b.title = row.door ? `Set your destination to ${row.door.replace(/^door on /, '').split(',')[0]}, where ${row.street}'s door is` : `Show ${row.street} on the map`;
+    } else {
+      const hint = doc.createElement('span');
+      hint.className = 'map-places-hint';
+      hint.textContent = mapPlaceHint(row);
+      b.append(hint);
+      if (row.door) b.dataset.mapPlaceDoor = row.doorTsid || '';
+      if (mapPlaceHintNamesStreet(row)) {
+        b.title = row.door ? `Set your destination to ${row.door.replace(/^door on /, '').split(',')[0]}` : `Show ${row.street} on the map`;
+      } else {
+        b.disabled = true;
+        b.title = 'Not found yet. Visit it to see where it is.';
+      }
+    }
+    if (visited) {
+      const state = doc.createElement('span');
+      state.className = 'visually-hidden';
+      state.textContent = seen ? ', visited' : ', not found yet';
+      b.append(state);
+    }
     b.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (b.disabled) return;
       onPick(row);
     });
     li.append(b);

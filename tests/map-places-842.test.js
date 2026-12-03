@@ -85,7 +85,7 @@ describe('#842: the places data (tools/map-places/build.mjs)', () => {
 
 describe('#842: the list on the Map (js/map-places.js, game.js)', () => {
   it('rows and the summary line from the data', async () => {
-    const { mapPlacesFor, mapPlacesSummary, MAP_PLACES_URL, MAP_PLACES_TITLE } = await import('../public/js/map-places.js?v=a502c28a');
+    const { mapPlacesFor, mapPlacesSummary, MAP_PLACES_URL, MAP_PLACES_TITLE } = await import('../public/js/map-places.js?v=f461892e');
     assert.equal(MAP_PLACES_URL, DATA_PATH);
     assert.equal(MAP_PLACES_TITLE, 'Places');
     const data = { hubs: { 9: [{ tsid: 'GA', street: 'Alpha', what: ['Peat Bog'] }, { tsid: 'GB', street: 'Beta', what: ['Dino travel door', 'Peat Bog'] }] } };

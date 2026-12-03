@@ -1437,6 +1437,30 @@
    "rows": []
   },
   {
+   "id": "map-places-checklist",
+   "title": "The Map's Places list as a checklist: a tick and the name once visited, only a hint until then",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-places.js",
+     "symbol": "mapPlaceHint"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "mapPlaceSeen"
+    },
+    {
+     "file": "public/js/exploration.js",
+     "symbol": "noteVisitLabel"
+    }
+   ],
+   "why": "For secret hunters: a place you have been to shows its name with a tick; one you haven't shows only a hint (Behind a door on Gregarious Towers, A machine room on Otterlane, A street with fireflies) and a hint that names no street can't be pressed. Visited is the save's locations_visited labels plus the machine rooms, which Glitch counted as hidden locations (location.js:183); hidden_locations_visited is now kept for them, and no badge counts it.",
+   "ruling": "Austin 2026-12-03 (decision page, secret hunters 1)",
+   "noCompare": "a list of words, no picture",
+   "rows": []
+  },
+  {
    "id": "vendor-finder",
    "title": "The vendor finder panel from the currants counter",
    "kind": "UI",

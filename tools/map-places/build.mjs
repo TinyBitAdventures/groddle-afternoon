@@ -8,7 +8,8 @@
  *  - Dino travel door: a street door drawn as a dinosaur's mouth (js/ui/street-minimap.js doorLook),
  *    the six ways into the Giant's gut;
  *  - Bureaucratic Hall: the streets whose Hall the clerk stands outside (js/bureaucracy.js HALL_STREETS);
- *  - Community Machine Room: a street door into one of the machine rooms (js/exploration.js MACHINE_ROOMS);
+ *  - Community Machine Room: a street door into one of the machine rooms (js/exploration.js MACHINE_ROOMS),
+ *    with `room`, the room's tsid (the Map's Places checklist ticks the row once you have been in it);
  *  - a rare resource (peat, ice nubbins, fireflies, jellisac growths, barnacles, fox brushing): the
  *    region's streets that have it, when it has it on RARE_MAX streets or fewer (its only or rare source).
  *  - Behind a door (Austin 2026-12-01): a street the region's Completist counts (js/exploration.js
@@ -114,12 +115,14 @@ export async function buildMapPlaces() {
     const st = k && d.entries.get(k)?.street;
     return st?.map?.hubId ? { hubId: String(st.map.hubId), street: d.entries.get(k).name } : null;
   };
-  const rows = new Map(); // tsid -> { hubId, street, what: Set }
-  const add = (tsid, what) => {
+  const rows = new Map(); // tsid -> { hubId, street, what: Set, room? }
+  const add = (tsid, what, extra = {}) => {
     const at = onMap(tsid);
     if (!at) return;
     const t = G(tsid);
-    (rows.get(t) || rows.set(t, { tsid: t, ...at, what: new Set() }).get(t)).what.add(what);
+    const row = rows.get(t) || rows.set(t, { tsid: t, ...at, what: new Set() }).get(t);
+    row.what.add(what);
+    for (const [k, v] of Object.entries(extra)) row[k] ||= v;
   };
 
   // The doors, from each street's own file (and every door into a street, for Behind a door).
@@ -130,7 +133,8 @@ export async function buildMapPlaces() {
     for (const door of street.doors || []) {
       if (doorLook(door.sprite) === 'dino') add(tsid, 'Dino travel door');
       const to = G(door.connect?.street || door.connect?.tsid);
-      if (MACHINE_ROOMS.has(to)) add(tsid, 'Community Machine Room');
+      // hunt1203: `room`, the machine room itself, is what the Places checklist ticks it by.
+      if (MACHINE_ROOMS.has(to)) add(tsid, 'Community Machine Room', { room: to });
       if (to && to !== tsid) (doorsInto.get(to) || doorsInto.set(to, []).get(to)).push({ from: tsid, key: Number(door.key_id) || 0, hidden: Boolean(door.hidden) });
     }
   }
@@ -152,7 +156,7 @@ export async function buildMapPlaces() {
 
   const hubs = {};
   const order = (w) => KIND_ORDER.indexOf(w);
-  for (const r of rows.values()) (hubs[r.hubId] ||= []).push({ tsid: r.tsid, street: r.street, what: [...r.what].sort((a, b) => order(a) - order(b)) });
+  for (const r of rows.values()) (hubs[r.hubId] ||= []).push({ tsid: r.tsid, street: r.street, what: [...r.what].sort((a, b) => order(a) - order(b)), ...(r.room ? { room: r.room } : {}) });
 
   // Behind a door: the streets each region's Completist counts that its map doesn't draw.
   const { hubStreetTotal } = await import(join(PUB, 'js/exploration.js'));
