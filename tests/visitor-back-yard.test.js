@@ -35,7 +35,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState, yardDrawParts } = await import('../public/js/features/homes-feature.js?v=ecc75c1d');
+const { visitorHomeScene, visitorHomeState, yardDrawParts } = await import('../public/js/features/homes-feature.js?v=98afa336');
 const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=ecb4b58a');
 const { homeStreetLayout } = await import('../public/js/home-cultivation.js?v=bd58d8d7');
 

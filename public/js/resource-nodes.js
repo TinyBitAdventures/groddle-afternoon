@@ -42,7 +42,7 @@
  *   createFireflyJarState(seed?), normalizeFireflyJarState(seed?)
  *   fireflyJarSheet(flies, state)
  *   ensureResourceItems(), starterResourceTools(), resourceVendorOffers()
- *   SALMON_RELEASE, salmonReleaseConditions({ hubId, salmonCount }),
+ *   SALMON_RELEASE, salmonReleaseConditions({ hubId, salmonCount }), salmonReleaseVerb(gate),
  *   releaseSalmon(inv, pc, { hubId, salmonCount }), pickReleasedSalmon(rows, x),
  *   respawnReleasedSalmon(node), swimmingSalmonCount(rows)   (salmon.js release)
  *
@@ -1900,6 +1900,8 @@ export const SALMON_RELEASE = Object.freeze({
   xp: 5,
   sound: 'SALMON_RELEASE',
   counter: 'salmon:release',
+  // #941 (Austin 2026-12-03): Glitch hid Release once the street was full (state null); here it stays, greyed, with this.
+  crowdedReason: 'The water here is full: 71 Salmon already swim on this street. Release it on another street.',
   source: 'items/salmon.js 30-100 verbs.release',
 });
 
@@ -1908,6 +1910,17 @@ export function salmonReleaseConditions({ hubId = '', salmonCount = 0 } = {}) {
   if (!SALMON_RELEASE.hubs.includes(String(hubId ?? ''))) return { state: null, reason: 'hub' };
   if (whole(salmonCount) >= SALMON_RELEASE.maxSalmon) return { state: null, reason: 'crowded' };
   return { state: 'enabled' };
+}
+
+/**
+ * The Pocket Salmon card's Release row for a gate from salmonReleaseConditions: the enabled verb; on a full
+ * street (#941, Austin 2026-12-03; Glitch hid it) the same row greyed with crowdedReason; null outside Jal and Samudra.
+ */
+export function salmonReleaseVerb(gate) {
+  const row = { id: SALMON_RELEASE.verb, label: SALMON_RELEASE.label, tooltip: SALMON_RELEASE.tooltip, enabled: true };
+  if (gate?.state === 'enabled') return row;
+  if (gate?.reason === 'crowded') return { ...row, enabled: false, reason: SALMON_RELEASE.crowdedReason };
+  return null;
 }
 
 /**
@@ -1968,9 +1981,12 @@ export function respawnReleasedSalmon(node) {
   return true;
 }
 
-/** Live Salmon on the street (salmon.js:44 find_items('npc_salmon')). */
+/**
+ * Live Salmon on the street (salmon.js:44 find_items('npc_salmon')). #941 (Austin 2026-12-03): only the street's
+ * own count; a Salmon the player released (node.released) swims for that player alone and never fills the water.
+ */
 export function swimmingSalmonCount(rows) {
-  return (Array.isArray(rows) ? rows : []).filter((row) => row?.classTsid === 'npc_salmon' && !row.node?.depleted).length;
+  return (Array.isArray(rows) ? rows : []).filter((row) => row?.classTsid === 'npc_salmon' && !row.node?.depleted && !row.node?.released).length;
 }
 
 // ---------------------------------------------------------------------------

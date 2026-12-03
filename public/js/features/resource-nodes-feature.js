@@ -48,8 +48,9 @@
  *
  * Pocket Salmon: Release (G178, items/salmon.js 30-100; rules in
  * js/resource-nodes.js SALMON_RELEASE). A pack button on the Pocket Salmon,
- * shown only in Jal (hub 136) and Samudra (hub 140) while the street has
- * fewer than 71 Salmon swimming. It costs 4 energy, gives 5 iMG (mood bonus),
+ * shown only in Jal (hub 136) and Samudra (hub 140), greyed with its reason
+ * once 71 of the street's own Salmon swim (#941: the ones you released, yours
+ * alone, don't count). It costs 4 energy, gives 5 iMG (mood bonus),
  * plays SALMON_RELEASE and counts salmon:release (Heebo's Happy Accident +1).
  * The Salmon goes back in the water where you stand: the nearest pocketed
  * Salmon still waiting on its 10 s respawn swims again at once, beside you
@@ -98,13 +99,14 @@ import {
   resourceNodeStatusLabel,
   resourceNodeVerbs,
   salmonReleaseConditions,
+  salmonReleaseVerb,
   sheetFrameRect,
   starterResourceTools,
   swimmingSalmonCount,
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=c7367a68';
+} from '../resource-nodes.js?v=366398aa';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=74f84869';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=6917182e';
@@ -2198,14 +2200,17 @@ export const resourceNodesFeature = {
     return undefined;
   },
 
-  /** salmon.js 30-100: Release on the Pocket Salmon, hidden outside Jal and Samudra. */
+  /**
+   * salmon.js 30-100: Release on the Pocket Salmon, hidden outside Jal and Samudra. #941 (Austin 2026-12-03):
+   * on a street whose water is full it stays on the card, greyed, with the reason (Glitch hid it).
+   */
   packVerbs(classTsid, engine) {
     if (classTsid !== SALMON_RELEASE.classTsid || countItem(engine.inv, classTsid) < 1) return [];
     const gate = releaseGate(engine);
-    releaseState = gate.state === 'enabled' ? 'enabled' : `hidden:${gate.reason}`;
+    const row = salmonReleaseVerb(gate);
+    releaseState = gate.state === 'enabled' ? 'enabled' : `${row ? 'disabled' : 'hidden'}:${gate.reason}`;
     engine.setData?.('salmonRelease', releaseState);
-    if (gate.state !== 'enabled') return [];
-    return [{ id: SALMON_RELEASE.verb, label: SALMON_RELEASE.label, tooltip: SALMON_RELEASE.tooltip, enabled: true }];
+    return row ? [row] : [];
   },
 
   runPackVerb(classTsid, verbId, engine) {

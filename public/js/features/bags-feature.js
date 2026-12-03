@@ -796,6 +796,12 @@ const PUT_IN_DIRECT = 3;
 const PUT_IN_MORE = Object.freeze({ label: 'Put in another bag', tooltip: 'Choose a bag to put it in', back: "Back to what you can do with it" });
 
 /**
+ * #941: a greyed Take out row's reason names the take out, so it is never read as the reason another row on the
+ * card (a Pocket Salmon's Release) is missing or greyed. Glitch had drag only, so no words to copy.
+ */
+export const TAKE_OUT_FULL = (bag) => `Your pack is full, so this can't come out of ${bag}.`;
+
+/**
  * Every bag that can take a pack stack of cls, as Put in rows: bags that take only one kind
  * (a Spice Rack, a toolbox, an Alchemistry Kit) first, then the rest; bags with room before full ones in each.
  */
@@ -1259,7 +1265,7 @@ export const bagsFeature = {
       if (p.container === 'pack' || out.some((v) => v.id === `bags_take:${p.container}`)) continue;
       const box = layout.bags[p.container];
       const full = layout.free <= 0;
-      out.push({ id: `bags_take:${p.container}`, label: `Take out of ${box.label}`, enabled: !full, reason: full ? PACK_COPY.noRoom('your pack') : '', tooltip: PACK_COPY.moveHere });
+      out.push({ id: `bags_take:${p.container}`, label: `Take out of ${box.label}`, enabled: !full, reason: full ? TAKE_OUT_FULL(box.label) : '', tooltip: PACK_COPY.moveHere });
     }
     return out.length ? out : null;
   },
