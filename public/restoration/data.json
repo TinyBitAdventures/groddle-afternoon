@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4949,
+  "commits": 4950,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2913,11 +2913,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "A visitor sees a home's rocks, piles and Patches where the owner does"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Things unpacked from a Moving Box land on the floor you can see"
    }
   ]
  },
