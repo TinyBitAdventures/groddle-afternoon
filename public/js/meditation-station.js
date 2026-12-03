@@ -26,13 +26,25 @@ export const LEGACY_STATION_COUNTER = 'meditation_station_days';
 const whole = (v) => Math.max(0, Math.floor(Number(v) || 0));
 
 /**
+ * #947: whether the old practice record belongs to this run. The old rule counted a day in the record
+ * and in the run's progress together (a lapse reset both), but never cleared the record when the quest
+ * finished (the next meditation with no run active did), so a run taken again right after turning one
+ * in kept the finished run's record: 11 days, a street, 60 seconds. A record with more counted days
+ * than the run's progress is an earlier run's and carries nothing.
+ */
+export function stationRecordInRun(progress = {}, legacy = null) {
+  if (!legacy || typeof legacy !== 'object') return false;
+  return whole(legacy.days) <= whole(progress?.[LEGACY_STATION_COUNTER]);
+}
+
+/**
  * Seconds a run under the old rule carries into meditation_time: the full 60 when its progress or
- * the old practice record shows any meditation (a counted day, a pinned street, seconds today),
- * else none.
+ * its own practice record (stationRecordInRun) shows any meditation (a counted day, a pinned street,
+ * seconds today), else none.
  */
 export function stationCarrySeconds(progress = {}, legacy = null) {
   const days = whole(progress?.[LEGACY_STATION_COUNTER]);
-  const rec = legacy && typeof legacy === 'object' ? legacy : {};
+  const rec = stationRecordInRun(progress, legacy) ? legacy : {};
   const meditated = days > 0 || whole(rec.days) > 0 || whole(rec.todaySeconds) > 0 || Boolean(String(rec.tsid || '').trim());
   return meditated ? STATION_SECONDS : 0;
 }
