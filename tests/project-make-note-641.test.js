@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { itemMakeNote, skillRankLabel } from '../public/js/street-job-asks.js?v=1c6ed52a';
+import { itemMakeNote, skillRankLabel } from '../public/js/street-job-asks.js?v=6f9c24ff';
 import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=68533948';
 import { TOWER_JOBS } from '../public/js/home-tower.js?v=b3889473';
 

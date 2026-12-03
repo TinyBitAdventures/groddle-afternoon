@@ -174,7 +174,7 @@ import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, fe
 import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=10433957';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=4b65f7ac';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
-import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=1c6ed52a';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=6f9c24ff';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=5ec0deee';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
@@ -2020,9 +2020,13 @@ function renderPanel(engine) {
     };
     const text = el('div');
     const toolName = itemLabel(r.classIds?.[0] || r.classId);
+    // #944 (R5): a restoration's item ask names its item as Glitch did, its own line the tooltip.
+    const restoreAsk = job.kind === 'restore' && r.type === 'item';
     const title = r.type === 'work'
       ? `Contribute work: ${r.verb} with a ${toolName}`
-      : reqTitle(r) || (r.type === 'currants' ? 'Contribute currants' : `Contribute ${itemLabel(r.classId, 2)}`);
+      : restoreAsk ? itemAskWords(r, itemLabel)
+        : reqTitle(r) || (r.type === 'currants' ? 'Contribute currants' : `Contribute ${itemLabel(r.classId, 2)}`);
+    if (restoreAsk && reqTitle(r)) li.title = reqTitle(r);
     text.append(el('b', {}, title));
     const meta = [`${r.got.toLocaleString()} / ${r.need.toLocaleString()}`];
     if (r.type === 'item') meta.push(`you have ${countItem(engine.inv, r.classId)}`);

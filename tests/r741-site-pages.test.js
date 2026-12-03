@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE_PAGE_TEXT, openSitePage, plainLinkClick, setSitePageViewer, siteLinkTip, sitePageHref, sitePageTip, sitePageWhere } from '../public/js/site-pages.js?v=9b3049cf';
 import { createEncyclopedia, encyclopediaTip } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=29bd7c90';
-import { JOB_ASK_TEXT } from '../public/js/street-job-asks.js?v=1c6ed52a';
+import { JOB_ASK_TEXT } from '../public/js/street-job-asks.js?v=6f9c24ff';
 import { PROFILE_PAGE_COPY, profilePageVerb } from '../public/js/profiles.js?v=1daccbb9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

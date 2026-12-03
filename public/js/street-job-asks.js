@@ -122,6 +122,23 @@ export function workSkillMissing(r, learned = []) {
   return Boolean(r && r.type === 'work' && !r.done && r.skill && !(learned || []).includes(r.skill));
 }
 
+/**
+ * PURE #944 (R5): a restoration's item ask in Glitch's words. The archive's requirement line for a
+ * restoration ("Add fortitude", "Add crystals") never names the item; Glitch's job window said "We need
+ * 2 more Essences of Gandlevery" (glitch-client JobDetailsUI.as 193-198) and kept the line only as the
+ * icon's tooltip, "Done! 2 Essences of Gandlevery" once given (JobRequirementsUI.as 236-244).
+ * `itemLabel(cls, n)` gives the item's name for n of it (one or plural). Not an item ask: ''.
+ */
+export function itemAskWords(r, itemLabel = (cls) => String(cls)) {
+  if (!r || r.type !== 'item' || !r.classId) return '';
+  const need = Math.max(0, Number(r.need ?? r.num) || 0);
+  const got = Math.max(0, Number(r.got) || 0);
+  const left = Math.max(0, need - got);
+  const n = (x) => Number(x).toLocaleString('en-US');
+  if (r.done || left === 0) return `Done! ${n(need)} ${itemLabel(r.classId, need)}`;
+  return `We need ${n(left)} more ${itemLabel(r.classId, left)}`;
+}
+
 /** PURE: the Encyclopedia subject for an item ask still open, or null (js/encyclopedia-links.js subjects). */
 export function itemAskSubject(r, itemName = (id) => String(id)) {
   if (!r || r.type !== 'item' || r.done || !r.classId) return null;

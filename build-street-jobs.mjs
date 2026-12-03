@@ -475,6 +475,9 @@ const items = {};
 const rewardItemIds = new Set();
 for (const table of Object.values(drops)) for (const [, rows] of table.drops) for (const row of rows) if (row.class_id) rewardItemIds.add(row.class_id);
 for (const family of ['wood', 'earth', 'rock', 'dirt']) rewardItemIds.add(`trophy_street_creator_${family}`);
+// #944 (R5): a restoration's item asks are named in the window ("We need 2 more Essences of Gandlevery",
+// JobDetailsUI.as 193-198), so their names and plurals ride along for items the remake may not know yet.
+for (const id of restoreClasses) for (const r of classes[id]?.requirements || []) if (r.type === 'item' && r.classId) rewardItemIds.add(r.classId);
 for (const id of [...rewardItemIds].sort()) {
   const meta = await itemMeta(id);
   if (meta) items[id] = meta;
