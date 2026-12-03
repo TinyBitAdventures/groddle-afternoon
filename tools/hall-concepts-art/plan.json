@@ -14,10 +14,10 @@
    ],
    "w": 77,
    "h": 83,
-   "bytes": 9680,
+   "bytes": 8336,
    "lossless": false,
-   "error": 4.01,
-   "webp": "1915020db6a60fad"
+   "error": 3.92,
+   "webp": "a2073e9727ce2910"
   },
   {
    "name": "museum_fox_1",
@@ -32,10 +32,10 @@
    ],
    "w": 68,
    "h": 56,
-   "bytes": 19802,
+   "bytes": 16562,
    "lossless": true,
-   "error": 6.15,
-   "webp": "888636a23b0467aa"
+   "error": 5.96,
+   "webp": "daef2141077aefa8"
   },
   {
    "name": "museum_craftybot_1",
@@ -50,10 +50,10 @@
    ],
    "w": 97,
    "h": 123,
-   "bytes": 15696,
+   "bytes": 14378,
    "lossless": false,
-   "error": 3.88,
-   "webp": "71576df575518c78"
+   "error": 3.76,
+   "webp": "eaecf3873451aa3b"
   },
   {
    "name": "museum_butler_1",
@@ -68,10 +68,10 @@
    ],
    "w": 73,
    "h": 100,
-   "bytes": 49936,
+   "bytes": 46902,
    "lossless": true,
-   "error": 5.28,
-   "webp": "aa1f0c234673edcd"
+   "error": 4.94,
+   "webp": "7bca88cda9ab14e5"
   },
   {
    "name": "museum_deimaginator_1",
@@ -86,10 +86,10 @@
    ],
    "w": 195,
    "h": 86,
-   "bytes": 60294,
+   "bytes": 65928,
    "lossless": true,
-   "error": 5.16,
-   "webp": "c785a5820a084694"
+   "error": 4.86,
+   "webp": "a280f83895a36ebd"
   },
   {
    "name": "museum_ssgroddle_1",
@@ -104,10 +104,10 @@
    ],
    "w": 86,
    "h": 138,
-   "bytes": 14056,
+   "bytes": 10278,
    "lossless": false,
-   "error": 3.27,
-   "webp": "18cde0e94cbab66c"
+   "error": 3.21,
+   "webp": "4e63a8dc67e0ae19"
   },
   {
    "name": "museum_ssgroddle_2",
@@ -122,10 +122,10 @@
    ],
    "w": 183,
    "h": 148,
-   "bytes": 26668,
+   "bytes": 23280,
    "lossless": false,
-   "error": 2.37,
-   "webp": "256fc5da70c2fe77"
+   "error": 2.25,
+   "webp": "2cda6546f105e5e1"
   },
   {
    "name": "museum_bunny_1",
@@ -140,10 +140,10 @@
    ],
    "w": 46,
    "h": 49,
-   "bytes": 2610,
+   "bytes": 2478,
    "lossless": false,
-   "error": 2.95,
-   "webp": "aff105fe416f92ff"
+   "error": 2.89,
+   "webp": "1622de0e0e4a64f5"
   },
   {
    "name": "museum_dragon_1",
@@ -158,10 +158,10 @@
    ],
    "w": 122,
    "h": 49,
-   "bytes": 27184,
+   "bytes": 23620,
    "lossless": true,
-   "error": 6.85,
-   "webp": "74556925ca836fe8"
+   "error": 6.54,
+   "webp": "c3bdc32ac9f9d97e"
   },
   {
    "name": "museum_foodvendor_1",
@@ -176,10 +176,10 @@
    ],
    "w": 99,
    "h": 107,
-   "bytes": 35018,
+   "bytes": 33210,
    "lossless": true,
-   "error": 5.34,
-   "webp": "6b4a7d3cdf62c7cc"
+   "error": 5.0,
+   "webp": "675f97ac73fcff1f"
   },
   {
    "name": "museum_gardeningvendor_1",
@@ -194,10 +194,10 @@
    ],
    "w": 112,
    "h": 158,
-   "bytes": 17966,
+   "bytes": 16816,
    "lossless": false,
-   "error": 2.86,
-   "webp": "4353efd504e1044c"
+   "error": 2.61,
+   "webp": "94959176cf16778f"
   },
   {
    "name": "museum_wishdolly_1",
@@ -212,10 +212,10 @@
    ],
    "w": 56,
    "h": 57,
-   "bytes": 12056,
+   "bytes": 10380,
    "lossless": true,
-   "error": 5.09,
-   "webp": "8d319ee7f087d379"
+   "error": 4.88,
+   "webp": "e9e96f36f31ad486"
   },
   {
    "name": "museum_playerator_1",
@@ -230,10 +230,10 @@
    ],
    "w": 42,
    "h": 36,
-   "bytes": 7846,
+   "bytes": 7594,
    "lossless": true,
-   "error": 8.2,
-   "webp": "ba831f293f1a74d7"
+   "error": 7.78,
+   "webp": "a4e713d0b3efada1"
   },
   {
    "name": "museum_tools_1",
@@ -248,10 +248,10 @@
    ],
    "w": 397,
    "h": 73,
-   "bytes": 21738,
+   "bytes": 20576,
    "lossless": false,
-   "error": 3.71,
-   "webp": "3dd4cea3c6769c7d"
+   "error": 3.37,
+   "webp": "62f10dfa78dd277e"
   },
   {
    "name": "museum_stactus_1",
@@ -265,11 +265,11 @@
     0
    ],
    "w": 110,
-   "h": 269,
-   "bytes": 84582,
-   "lossless": true,
-   "error": 5.31,
-   "webp": "23a6fb01252785ef"
+   "h": 270,
+   "bytes": 33808,
+   "lossless": false,
+   "error": 4.48,
+   "webp": "24f40a4afe71d573"
   },
   {
    "name": "museum_avatars_1",
@@ -284,10 +284,10 @@
    ],
    "w": 320,
    "h": 103,
-   "bytes": 140396,
+   "bytes": 136700,
    "lossless": true,
-   "error": 4.95,
-   "webp": "0334893846f938d5"
+   "error": 4.54,
+   "webp": "fa9153c1e1fa12a9"
   },
   {
    "name": "museum_stand_1",
@@ -302,10 +302,10 @@
    ],
    "w": 122,
    "h": 58,
-   "bytes": 3742,
+   "bytes": 3748,
    "lossless": false,
-   "error": 1.88,
-   "webp": "497f79681bb96331"
+   "error": 1.75,
+   "webp": "56718e787abfbc32"
   }
  ]
 }

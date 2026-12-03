@@ -17,7 +17,7 @@ export const HALL_ART = Object.freeze({
   museum_wishdolly_1: Object.freeze({ file: 'museum_wishdolly_1@3x.webp', w: 56, h: 57, stage: [62, 65], trim: [6, 8] }),
   museum_playerator_1: Object.freeze({ file: 'museum_playerator_1@3x.webp', w: 42, h: 36, stage: [42, 36], trim: [0, 0] }),
   museum_tools_1: Object.freeze({ file: 'museum_tools_1@3x.webp', w: 397, h: 73, stage: [397, 73], trim: [0, 0] }),
-  museum_stactus_1: Object.freeze({ file: 'museum_stactus_1@3x.webp', w: 110, h: 269, stage: [110, 270], trim: [0, 0] }),
+  museum_stactus_1: Object.freeze({ file: 'museum_stactus_1@3x.webp', w: 110, h: 270, stage: [110, 270], trim: [0, 0] }),
   museum_avatars_1: Object.freeze({ file: 'museum_avatars_1@3x.webp', w: 320, h: 103, stage: [320, 103], trim: [0, 0] }),
   museum_stand_1: Object.freeze({ file: 'museum_stand_1@3x.webp', w: 122, h: 58, stage: [136, 60], trim: [7, 0] }),
 });
