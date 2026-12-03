@@ -188,8 +188,8 @@ describe('ticket 76: the Map grows with the window (MAPSIZE)', () => {
     const game = read('public/game.js');
     assert.match(game, /arrangeMapCards\(panel\);\n  panel\.hidden = false;\n  fitMapCanvas\(panel\);/);
     assert.match(game, /const availW = panel\.clientWidth - px\(ps\.paddingLeft\) - px\(ps\.paddingRight\);/);
-    // #895: an open Places list counts only up to MAP_PLACES_COUNTED (tests/map-places-fit-895.test.js).
-    assert.match(game, /const chromeH = card\.offsetHeight - canvas\.offsetHeight - placesCut\.cut;/);
+    // #939: an open Places list opens over the map, so only its line counts (tests/map-home-fit-939.test.js).
+    assert.match(game, /const chromeH = card\.offsetHeight - canvas\.offsetHeight;/);
     assert.match(game, /const next = mapFitSize\(\{ availW, availH, chromeW, chromeH, compactChromeH, frameW, frameH, minH \}\);/);
     // MAPFRAME: measured across the whole room first, then again at the map's own width until it holds.
     assert.match(game, /let trialW = availW;\n    for \(let pass = 0; pass < 5; pass\+\+\) \{\n      card\.style\.setProperty\('--map-card-w', `\$\{Math\.floor\(trialW\)\}px`\);/);
@@ -411,7 +411,8 @@ ${card('map-feature-card', 'Street projects here', 'Build Twickenrill Grotto (op
     const mod = read('public/js/map-extras.js');
     assert.match(mod, /el\.style\.gridRowEnd = `span \$\{Math\.max\(1, Math\.ceil\(el\.offsetHeight \+ gap\)\)\}`;/);
     assert.match(mod, /const room = Math\.floor\(card\.getBoundingClientRect\(\)\.bottom - grid\.getBoundingClientRect\(\)\.top - 8\);/);
-    assert.match(read('public/game.js'), /\n  fitMapExtras\(card\);\n  if \(!mapFitObserver\)/, 'a resize packs and caps it again');
+    // #939: the open Places list's box is sized there too (fitMapPlaces).
+    assert.match(read('public/game.js'), /\n  fitMapExtras\(card\);\n  fitMapPlaces\(card\);\n  if \(!mapFitObserver\)/, 'a resize packs and caps it again');
     const tp = read('public/js/features/teleportation-feature.js');
     assert.match(tp, /\.tp-map-card li\{display:flex;flex-wrap:wrap;/);
     assert.match(tp, /actions\.append\(set, go\);\n    row\.append\(info, actions\);/);

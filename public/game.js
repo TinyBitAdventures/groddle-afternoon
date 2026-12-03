@@ -1265,7 +1265,7 @@ import { STAT_PAINTS, statAmount } from './js/stat-icons.js?v=bda12122';
 import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlugs, formatSlugList, layoutSlugRow, slugBox, slugNumber, slugPaint, slugPillPath, slugSign, speechSlugList } from './js/speech-slugs.js?v=2fb98575';
 import { filterText } from './js/word-filter.js?v=9a7a7ebb'; // the remake's own word filter
 import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the start card names the save's street
-import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=16e261b1'; // the Map's Shortcuts
+import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=a7d7a071'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=a502c28a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=09a7555f';
@@ -30899,10 +30899,22 @@ function showMapPlaces(panel, canvas, hubId) {
   if (!card || !canvas || !rows.length) return null;
   const el = buildMapPlaces(document, rows, {
     open: mapPlacesOpen ?? !phoneMapLayout(),
-    onToggle: (open) => { mapPlacesOpen = open; },
+    // #939: opening or shutting the list fits the map again (it never did) and sizes the list's box.
+    onToggle: (open) => {
+      mapPlacesOpen = open;
+      if (isMapOpen()) fitMapCanvas(panel);
+    },
     onPick: (row) => (row.door ? pickDoorPlace(row, hubId) : openMap(hubId, { find: row.tsid })),
   });
   card.insertBefore(el, canvas);
+  // #939: open over the map, like the Shortcuts: a press anywhere else on the Map shuts it.
+  if (!card.dataset.placesShut) {
+    card.dataset.placesShut = '1';
+    card.addEventListener('pointerdown', (e) => {
+      const open = card.querySelector(':scope > .map-places[open]');
+      if (open && !open.contains(e.target)) open.open = false;
+    });
+  }
   return el;
 }
 
@@ -30984,27 +30996,13 @@ function focusMapOn(canvas, tsid) {
  */
 let mapFitObserver = null;
 let mapFitBusy = false;
-/** #895: the most of an open Places list the Map counts above itself (about two rows of its buttons). */
-const MAP_PLACES_COUNTED = 64;
-
-/**
- * #895: how much of the Places line (an open <details>) the Map's fit leaves out: the open list past
- * MAP_PLACES_COUNTED. `full` is the line's whole height (0 when shut or absent).
- */
-function mapPlacesCut(places) {
-  if (!places?.open) return { full: 0, cut: 0, ends: [] };
-  const full = places.offsetHeight;
-  const summary = places.querySelector(':scope > summary');
-  const list = Math.max(0, full - (summary ? summary.offsetHeight : full));
-  return { full, cut: Math.max(0, list - MAP_PLACES_COUNTED), ends: mapPlacesRowEnds(places) };
-}
-
 /**
  * #895 follow-up: where each line of Places buttons ends, from the top of the open list (px), so its
  * scroll box can stop under a whole line instead of halfway through one.
  */
 function mapPlacesRowEnds(places) {
-  const top = places.getBoundingClientRect().top;
+  const list = places.querySelector('.map-places-list');
+  const top = (list || places).getBoundingClientRect().top - (list ? list.scrollTop : 0);
   const ends = [];
   for (const row of places.querySelectorAll('.map-places-row')) {
     const r = row.getBoundingClientRect();
@@ -31013,7 +31011,6 @@ function mapPlacesRowEnds(places) {
     if (at) at.bottom = Math.max(at.bottom, r.bottom - top);
     else ends.push({ top: r.top - top, bottom: r.bottom - top });
   }
-  const list = places.querySelector('.map-places-list');
   const pad = list ? parseFloat(getComputedStyle(list).paddingBottom) || 0 : 0;
   ends.sort((a, b) => a.top - b.top);
   // A line ends halfway down the gap to the next one (no sliver of the next line shows), the last at the list's padding.
@@ -31025,6 +31022,23 @@ function mapPlacesWholeRows(room, cut) {
   if (room == null || !cut?.ends?.length || room >= cut.full) return room;
   const fits = cut.ends.filter((b) => b <= room);
   return fits.length ? fits[fits.length - 1] : cut.ends[0];
+}
+
+/**
+ * #939 (R1; Austin 2026-12-03: the map as wide and tall as it can be): an open Places
+ * list opens over the map, as the Shortcuts do (ticket 21), so the map keeps its size open or shut; only
+ * its one line sits above the map. The list's box stops above the card's bottom edge and ends under a
+ * whole line of buttons (#895 follow-up), scrolling when the region has more (--map-places-room).
+ */
+function fitMapPlaces(card) {
+  const places = card?.querySelector(':scope > .map-places');
+  const list = places?.querySelector(':scope > .map-places-list');
+  if (!places?.open || !list || !list.isConnected) return;
+  list.style.removeProperty('--map-places-room');
+  const room = Math.floor(card.getBoundingClientRect().bottom - list.getBoundingClientRect().top - 8);
+  const full = list.scrollHeight;
+  const whole = mapPlacesWholeRows(room, { full, ends: mapPlacesRowEnds(places) });
+  list.style.setProperty('--map-places-room', `${Math.max(48, whole ?? room)}px`);
 }
 
 /**
@@ -31040,6 +31054,9 @@ function mapHeadOver(head) {
     if (!kid.getClientRects().length || getComputedStyle(kid).position === 'absolute') continue;
     over = Math.max(over, kid.getBoundingClientRect().right + (parseFloat(getComputedStyle(kid).marginRight) || 0) - room);
   }
+  // #939: a region name squeezed narrower than its words ran on under the view buttons beside it.
+  const title = head.querySelector(':scope > h2');
+  if (title?.getClientRects().length) over = Math.max(over, title.scrollWidth - title.clientWidth);
   return over;
 }
 
@@ -31063,26 +31080,19 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
     // (no height, or the skin's floor), so nothing above it gives way; first across the whole room, then
     // again at the map's own width (MAPFRAME: the card hugs the map, so no plain bands beside it), which
     // can wrap a line, until it holds.
-    // #895: the open Places list (js/map-places.js) counts only up to two rows above the map; the map is
-    // sized without the rest, and the list scrolls in the room left beside it (--map-places-max).
-    const places = card.querySelector(':scope > .map-places');
-    let placesRoom = null;
+    // #939: an open Places list (js/map-places.js) opens over the map, so only its line counts here.
     let trialW = availW;
     for (let pass = 0; pass < 5; pass++) {
       card.style.setProperty('--map-card-w', `${Math.floor(trialW)}px`);
       card.dataset.mapFit = 'measure';
       card.dataset.mapCompact = '0';
-      const placesCut = mapPlacesCut(places);
       const chromeW = card.offsetWidth - canvas.offsetWidth;
-      const chromeH = card.offsetHeight - canvas.offsetHeight - placesCut.cut;
+      const chromeH = card.offsetHeight - canvas.offsetHeight;
       card.dataset.mapCompact = '1';
-      const compactChromeH = card.offsetHeight - canvas.offsetHeight - placesCut.cut;
+      const compactChromeH = card.offsetHeight - canvas.offsetHeight;
       const next = mapFitSize({ availW, availH, chromeW, chromeH, compactChromeH, frameW, frameH, minH });
       if (!next) break;
       fit = next;
-      placesRoom = placesCut.full ? placesCut.full - placesCut.cut + Math.max(0, Math.floor(availH - (fit.compact ? compactChromeH : chromeH) - fit.h)) : null;
-      // The scroll box ends under a whole line of buttons, never through one (#895 follow-up: a third line showed cut in half).
-      placesRoom = mapPlacesWholeRows(placesRoom, placesCut);
       const cardW = fit.w + chromeW;
       card.style.setProperty('--map-card-w', `${cardW}px`);
       card.style.setProperty('--map-fit-w', `${fit.w}px`);
@@ -31095,11 +31105,8 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
     if (!fit) {
       delete card.dataset.mapFit;
       delete card.dataset.mapCompact;
-      card.style.removeProperty('--map-places-max');
       return null;
     }
-    if (placesRoom == null) card.style.removeProperty('--map-places-max');
-    else card.style.setProperty('--map-places-max', `${placesRoom}px`);
     // #895: a head wider than the card (the view buttons' words, the region box) keeps its buttons as
     // icons, as on a phone; if it is still too wide, the card is never narrower than the head.
     card.style.removeProperty('--map-card-min');
@@ -31122,6 +31129,7 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
   // MAPZOOM: the zoom buttons take the corner that covers the least of this region.
   mapZoom?.placeControls();
   fitMapExtras(card);
+  fitMapPlaces(card);
   if (!mapFitObserver) {
     let queued = false;
     const again = () => {

@@ -6,6 +6,7 @@
  * - the list's scroll box stopped halfway through its third line of buttons. It now ends under a whole
  *   line (game.js mapPlacesWholeRows).
  *
+ * #939: the open list opens over the map (game.js fitMapPlaces), its box still ending under a whole line.
  * Browser part at 1440 x 727 (the #895 window), solo QA at home in Muufo (seven places). Holds the browser lock.
  * Run: node --test tests/map-classic-places-fit.test.js
  */
@@ -34,10 +35,13 @@ describe('#895 follow-ups: the Map with Places open, both skins, at 1440 x 727',
     const card = document.querySelector('#map-panel .map-card');
     const canvas = card.querySelector(':scope > .map-canvas');
     const places = card.querySelector(':scope > .map-places');
-    const box = places.getBoundingClientRect();
+    // #939: the open list's own box (it opens over the map) is the scroll box.
+    const list = places.querySelector('.map-places-list');
+    const box = (list || places).getBoundingClientRect();
     const rows = [...places.querySelectorAll('.map-places-row')].map((r) => r.getBoundingClientRect());
     return {
       open: places.open,
+      scrolls: list ? list.scrollHeight > list.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(list).overflowY) : false,
       rows: rows.length,
       shown: rows.filter((r) => r.bottom <= box.bottom + 0.5).length,
       // A row the scroll box cuts: part of it above the box's bottom edge, part below.
@@ -74,7 +78,8 @@ describe('#895 follow-ups: the Map with Places open, both skins, at 1440 x 727',
         await page.waitForTimeout(900);
         const open = await measure(page);
         assert.equal(open.open, true, 'Places opens as before');
-        assert.ok(open.rows > open.shown, `the list scrolls (${open.shown} of ${open.rows} shown)`);
+        // #939: over the map the list has the map's room; a region with more rows than that scrolls.
+        assert.ok(open.rows === open.shown || open.scrolls, `every place is shown or the list scrolls (${open.shown} of ${open.rows} shown)`);
         assert.equal(open.cut, 0, `${open.cut} Places row cut by the edge of its scroll box`);
         // The card hugs the map: no wider than the map and its frame, or than its own head needs.
         assert.ok(open.cardW <= Math.max(open.mapW + 60, open.floor) + 1, `a ${open.band} px band beside the map (card ${open.cardW}, map ${open.mapW}, head floor ${open.floor})`);

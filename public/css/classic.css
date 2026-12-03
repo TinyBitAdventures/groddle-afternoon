@@ -2367,6 +2367,7 @@
 :root[data-ui="classic"] #game-root #map-panel .map-extras { color: var(--c-classic-text); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
 :root[data-ui="classic"] #game-root #map-panel .map-places { color: var(--c-classic-text); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); border: 0; border-bottom: 1px solid var(--c-classic-row-rule); border-radius: 0; background: none; }
 :root[data-ui="classic"] #game-root #map-panel .map-places > summary { color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root #map-panel .map-places-list { padding: calc(10 * var(--cu)); border: 0; border-radius: 4px; background: var(--c-classic-panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-classic-ink) 37%, transparent), 0 0 1px 7px color-mix(in srgb, var(--c-classic-ink) 15%, transparent); }
 :root[data-ui="classic"] #game-root #map-panel .map-places > summary strong { color: var(--c-classic-title); }
 :root[data-ui="classic"] #game-root #map-panel .map-places-row { border: 1px solid var(--c-classic-btn-minor-border); border-radius: var(--radius-xs); color: var(--c-classic-btn-minor-label); background: linear-gradient(180deg, var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom)); font: 400 calc(var(--fs-classic-body) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
 :root[data-ui="classic"] #game-root #map-panel .map-places-row > b { color: var(--c-classic-title); }

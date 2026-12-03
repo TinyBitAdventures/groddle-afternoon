@@ -4,7 +4,8 @@
  * a door" rows) as fixed height above the map, so the map drew at 396 x 240.
  *
  * Now the map is sized as if Places showed at most about two rows (game.js MAP_PLACES_COUNTED); the
- * list scrolls in the room left to it (--map-places-max). A head wider than the card keeps the view
+ * list scrolls in the room left to it (--map-places-max). Since #939 the open list opens over the map,
+ * as the Shortcuts do (game.js fitMapPlaces), so the map keeps its size open or shut. A head wider than the card keeps the view
  * buttons as icons, as on a phone, and the card is never narrower than its head. Whether Places opens
  * by default is unchanged.
  *
@@ -41,16 +42,17 @@ describe('#895 the Map with Places open at 1440 x 727', { skip: !chromium && 'no
     const head = card.querySelector(':scope > .map-head');
     const places = card.querySelector(':scope > .map-places');
     const canvas = card.querySelector(':scope > .map-canvas');
-    const ps = getComputedStyle(places);
+    const list = places.querySelector('.map-places-list');
+    const ps = getComputedStyle(list);
     return {
       open: places.open,
       rows: places.querySelectorAll('.map-places-row').length,
       headOver: head.scrollWidth - head.clientWidth,
       cardW: card.offsetWidth,
       mapH: canvas.offsetHeight,
-      placesScrolls: places.scrollHeight <= places.clientHeight + 1 || /auto|scroll/.test(ps.overflowY),
-      placesBottom: places.getBoundingClientRect().bottom,
-      canvasTop: canvas.getBoundingClientRect().top,
+      placesScrolls: list.scrollHeight <= list.clientHeight + 1 || /auto|scroll/.test(ps.overflowY),
+      listBottom: list.getBoundingClientRect().bottom,
+      cardBottom: card.getBoundingClientRect().bottom,
     };
   });
 
@@ -71,8 +73,10 @@ describe('#895 the Map with Places open at 1440 x 727', { skip: !chromium && 'no
     const shut = await measure();
     assert.ok(open.headOver <= 1, `the head runs ${open.headOver} px out of the card (Places open)`);
     assert.ok(shut.headOver <= 1, `the head runs ${shut.headOver} px out of the card (Places shut)`);
-    assert.ok(open.mapH >= shut.mapH * 0.75, `the map is ${open.mapH} px tall with Places open, ${shut.mapH} shut`);
+    // #939: the list opens over the map, as the Shortcuts do, so the map keeps its size open or shut.
+    assert.ok(Math.abs(open.mapH - shut.mapH) <= 1, `the map is ${open.mapH} px tall with Places open, ${shut.mapH} shut`);
+    assert.equal(open.cardW, shut.cardW, 'Places open never narrows the card');
     assert.ok(open.placesScrolls, 'every place stays reachable: the list scrolls in its own room');
-    assert.ok(open.placesBottom <= open.canvasTop + 1, 'Places sits above the map, not over it');
+    assert.ok(open.listBottom <= open.cardBottom + 1, 'the open list stays inside the Map');
   });
 });

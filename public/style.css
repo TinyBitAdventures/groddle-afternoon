@@ -6832,8 +6832,6 @@ body.buff-purple-pulse::after {
   aspect-ratio: auto;
   max-height: none;
 }
-/* #895: an open Places list scrolls in the room the map leaves it (game.js fitMapCanvas --map-places-max). */
-.map-card.map-hub[data-map-fit="on"] > .map-places { max-height: var(--map-places-max, none); overflow-y: auto; }
 /* #895: a head too wide for the card keeps the view buttons as icons only, as on a phone. */
 .map-card.map-hub[data-map-head-tight="1"] .map-head .map-view-btn { padding: 0 var(--sp-2); }
 .map-card.map-hub[data-map-head-tight="1"] .map-head .map-view-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -6981,7 +6979,30 @@ body.buff-purple-pulse::after {
 .map-places[open] > summary::before { transform: rotate(90deg); }
 .map-places > summary strong { flex: none; color: var(--c-sand-33); }
 .map-places > summary span { min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; }
-.map-places-list { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); margin: 0; padding: 0 var(--sp-5) var(--sp-4); list-style: none; }
+/* #939 (R1): an open list opens over the map, as the Shortcuts do, so the map keeps its size; its box
+   stops above the card's bottom edge, ending under a whole line of buttons, and scrolls (game.js fitMapPlaces). */
+.map-places { position: relative; }
+.map-places[open] { z-index: calc(var(--z-raised) + 1); }
+.map-places-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  list-style: none;
+  max-height: var(--map-places-room, min(60vh, 360px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid color-mix(in srgb, var(--c-gold-59) 60%, transparent);
+  box-shadow: var(--shadow-4);
+}
 .map-places-row {
   display: inline-flex;
   align-items: baseline;
@@ -14042,7 +14063,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #map-panel .map-card.map-hub > .map-canvas { min-height: min(180px, 30vh); }
 /* What else sits above the map (a quest's card, the room picker under the route card) gives way first
    and scrolls in its own place; the row of Shortcuts and the route stays one line, open over the map. */
-[data-ui="modern"] #map-panel .map-card.map-hub > :not(.map-head, .map-canvas, .map-sub, .map-hint, .map-bar) { flex: 0 8 auto; min-height: 0; overflow-y: auto; }
+[data-ui="modern"] #map-panel .map-card.map-hub > :not(.map-head, .map-canvas, .map-sub, .map-hint, .map-bar, .map-places) { flex: 0 8 auto; min-height: 0; overflow-y: auto; }
 [data-ui="modern"] #map-panel .map-bar > [data-map-route] { max-height: 40vh; overflow-y: auto; }
 /* MAPSIZE: the Map's room is the window between the top bar and the pack (the panel already stops
    above it), inside an open side sheet (--inset-l) and the Social drawer or its rail (--inset-r). */
@@ -14082,6 +14103,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #map-panel .map-card.map-hub[data-map-compact="1"] > .map-sub { margin-top: var(--space-1); padding-top: var(--space-1); padding-bottom: var(--space-1); }
 [data-ui="modern"] #map-panel .map-card.map-hub[data-map-compact="1"] > .map-hint { padding: var(--space-1) 0; }
 [data-ui="modern"] #map-panel .map-extras-grid { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-3); }
+[data-ui="modern"] #map-panel .map-places-list { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-3); }
 [data-ui="modern"] #map-panel .map-head h2 { color: var(--text); }
 [data-ui="modern"] #map-panel .map-card.map-hub .map-sub { color: var(--text-muted); font-size: var(--fs-s); }
 [data-ui="modern"] #map-panel .map-card.map-hub .map-hint {

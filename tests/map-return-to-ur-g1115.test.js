@@ -40,8 +40,8 @@ describe('G1115 Return to Ur on the Map at home', () => {
     assert.match(part(game, 'function renderMapCards(panel) {', '\n}\n'), /renderHomeMapCallout\(panel\);/);
   });
 
-  it('on show above the map, not folded into the Shortcuts, in Modern and Classic', () => {
-    assert.match(read('js/map-extras.js'), /el\.classList\.contains\('map-home-card'\)[\s\S]{0,80}!el\.matches\('\[data-map-route\], \.nx-map-card, \.map-home-return'\)/);
+  it('folded into the Shortcuts like every other card (#939: the map keeps its size at home), in Modern and Classic', () => {
+    assert.match(read('js/map-extras.js'), /el\.classList\.contains\('map-home-card'\)[\s\S]{0,80}!el\.matches\('\[data-map-route\], \.nx-map-card'\)/);
     // One card in both: Modern's parchment card, Classic's row (classic.css).
     assert.match(read('style.css'), /\n\.map-home-card \{/);
     assert.match(read('css/classic.css'), /#map-panel :is\(\.map-feature-card, \.map-home-card, \.map-route-card\)/);
