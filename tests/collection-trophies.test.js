@@ -11,10 +11,10 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { applyAchievementProgress, createAchievementState, getAchievementProgress, resetAchievementCounter, unlockAchievement } from '../public/js/achievements.js?v=5154850b';
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, collectionClasses, heldChanges, planCollectionTrophies } from '../public/js/collection-trophies.js?v=e45565a7';
-import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=b679063b';
+import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=28e0e831';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { vendorSellValue } from '../public/js/vendor.js?v=d84566b8';
-import { collectionTrophiesFeature as feature } from '../public/js/features/collection-trophies-feature.js?v=df5d546b';
+import { collectionTrophiesFeature as feature } from '../public/js/features/collection-trophies-feature.js?v=a818fddb';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GS = join(here, '../../glitch-GameServerJS');

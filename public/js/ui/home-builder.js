@@ -26,7 +26,7 @@
 
 import { mountPackClearance } from './pack-row.js?v=7c84d750';
 import { markOff } from './why-off.js?v=98613a13';
-import { isTrophyDecor } from '../home-trophies.js?v=b679063b';
+import { isTrophyDecor } from '../home-trophies.js?v=28e0e831';
 
 /**
  * DecorateModel.as furniture_panesA: the furniture bag's filter categories, in the source's

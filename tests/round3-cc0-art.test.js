@@ -22,8 +22,8 @@ import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from 
 import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=d609a7d1';
 import { glitchLayerMatrix } from '../public/js/street-render.js?v=220048d9';
 import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=62e92492';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=aa6b95c7';
-import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=fe515887';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=a6ce0c73';
+import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=69de54da';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

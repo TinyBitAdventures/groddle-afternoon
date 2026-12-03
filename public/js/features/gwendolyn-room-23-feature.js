@@ -33,7 +33,7 @@ import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import * as kit from '../quest-rooms/kit.js?v=5f2ab4aa';
-import { GREETERBOT } from '../tower-mid-rooms.js?v=139ffa87';
+import { GREETERBOT } from '../tower-mid-rooms.js?v=a79baf7a';
 import { ROOM_23_FILES } from '../gwendolyn-room-23-art.js?v=1de55db7';
 import {
   EXIT_PROMPT,

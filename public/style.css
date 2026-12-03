@@ -11289,7 +11289,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   display: inline-block;
   width: 1.5em;
   height: calc(1.5em * 60 / 74);
-  background: url("assets/sprites/hi-signs/hi_hi_1@3x.webp?v=4774a7f0") no-repeat;
+  background: url("assets/sprites/hi-signs/hi_hi_1@3x.webp?v=15c7da0f") no-repeat;
   background-size: calc(1.5em * 444 / 74) calc(1.5em * 348 / 74);
   background-position: calc(1.5em * -197 / 74) calc(1.5em * -171 / 74);
 }

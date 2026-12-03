@@ -83,7 +83,7 @@ import { emblemCostFor } from '../shrines.js?v=cfebef35';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=e1843b66';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=50d5e4aa';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=741de9c9';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -144,7 +144,7 @@ import { playOverlay } from '../overlays.js?v=c0d540c7';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
-import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=b679063b';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=28e0e831';
 
 export const SEASONS_FEATURE_ID = 'seasons';
 const LANTERN_GROUP = 'seasons:lantern';

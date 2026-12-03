@@ -19,7 +19,7 @@
  * setState does not cancel: fed before it is said, the Sloth still says it.
  */
 
-import { SLOTH_FPS, SLOTH_SHEETS, SLOTH_STEP } from './sloth-art.js?v=a2768e2f';
+import { SLOTH_FPS, SLOTH_SHEETS, SLOTH_STEP } from './sloth-art.js?v=01556b75';
 
 /** A label's own length on the 30 fps timeline. */
 export function slothLabelMs(label) {

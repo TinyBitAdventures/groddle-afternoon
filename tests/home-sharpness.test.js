@@ -25,9 +25,9 @@ async function stageScale() {
 
 /** Every sharpened home graphic: { name, paths (1x URLs from public/), scale (largest world scale it is drawn at) }. */
 async function homeArt() {
-  const { TOWER_ART, TOWER_ART_DIR, TOWER_STYLES, TOWER_VARIANT_ART, PROTO_ART, composeTower } = await import('../public/js/home-tower.js?v=b3889473');
-  const { PROTO_DEPLETED_ART } = await import('../public/js/home-proto-art.js?v=9309e9f3');
-  const { NOTE_POLE_PARTS } = await import('../public/js/note-pole-art.js?v=fbda2f8a');
+  const { TOWER_ART, TOWER_ART_DIR, TOWER_STYLES, TOWER_VARIANT_ART, PROTO_ART, composeTower } = await import('../public/js/home-tower.js?v=4f3287a1');
+  const { PROTO_DEPLETED_ART } = await import('../public/js/home-proto-art.js?v=aece4221');
+  const { NOTE_POLE_PARTS } = await import('../public/js/note-pole-art.js?v=2689e40e');
   const { moduleConsts } = await import('./sheet-sources.js');
   const { FURNITURE_CATALOG } = await import('../public/js/homes-catalog.js?v=ecb4b58a');
   const rows = [];
@@ -44,7 +44,7 @@ async function homeArt() {
   }
   rows.push({ name: 'Tower articles', paths: articles, scale: towerScale });
   // G796: every piece of the ten houses (tools/house-art), at the largest scale js/home-house.js composeHouse draws any.
-  const { HOUSE_ART } = await import('../public/js/home-house-art.js?v=b949a0f7');
+  const { HOUSE_ART } = await import('../public/js/home-house-art.js?v=404470df');
   const pieces = new Set();
   let houseScale = 0;
   for (const a of Object.values(HOUSE_ART)) {

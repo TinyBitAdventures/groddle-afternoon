@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/vector-sprites/aligned-art.mjs';
-import { HOUSE_ART } from '../public/js/home-house-art.js?v=b949a0f7';
+import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

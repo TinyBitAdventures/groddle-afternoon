@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=b679063b';
+import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=28e0e831';
 import {
   createHomeDecorState,
   displayDeposit,
@@ -26,19 +26,19 @@ import {
   renderOrder,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=3d146f55';
-import { cabinetRefusal } from '../public/js/home-storage.js?v=4d693678';
-import { canSellClass } from '../public/js/home-street-mp.js?v=31a5ea8f';
-import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=11720236';
-import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=f7725d29';
+} from '../public/js/home-decor.js?v=3587a30c';
+import { cabinetRefusal } from '../public/js/home-storage.js?v=2caf6c21';
+import { canSellClass } from '../public/js/home-street-mp.js?v=b53a93c8';
+import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=4995ef90';
+import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=8d18ed33';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=eece6ee3';
-import { WORLD_ART } from '../public/js/world-art-list.js?v=932c8bcf';
-import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=7a59a1d1';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=9db9bbc4';
+import { WORLD_ART } from '../public/js/world-art-list.js?v=e3cada8f';
+import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=1080a679';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=7bfa217f';
 import { planStreetTrophies } from '../public/js/street-jobs.js?v=caf09b26';
 import { planEggTrophy } from '../public/js/seasons.js?v=fe887220';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=df5d546b';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=a818fddb';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=5154850b';
 
@@ -307,7 +307,7 @@ describe('a trophy that has left the pack is not given again', () => {
 
 describe('#652: Pot\'s Cornucopia is the size of Glitch\'s Cornucopia of Crops', () => {
   it('drawn at cornucopia_crops\' own size (position w 95, h 82; adjusted_scale 1), not 1.7x', async () => {
-    const { WORLD_ART } = await import('../public/js/world-art-list.js?v=932c8bcf');
+    const { WORLD_ART } = await import('../public/js/world-art-list.js?v=e3cada8f');
     const art = TROPHY_DECOR.pots_cornucopia.art;
     assert.deepEqual([art.w, art.h], WORLD_ART.cornucopia_crops['1']);
     assert.deepEqual(WORLD_ART.pots_cornucopia['1'], WORLD_ART.cornucopia_crops['1']);

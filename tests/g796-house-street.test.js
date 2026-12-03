@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOUSE_STYLES, HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=dfa90790';
-import { createHomeState, imagineHome } from '../public/js/homes.js?v=966c0c79';
-import { HOUSE_STYLE_KEYS, houseDoorway, houseFixtureX, houseFront } from '../public/js/features/homes-feature.js?v=9db9bbc4';
+import { HOUSE_STYLES, HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=0f84c694';
+import { createHomeState, imagineHome } from '../public/js/homes.js?v=01612caf';
+import { HOUSE_STYLE_KEYS, houseDoorway, houseFixtureX, houseFront } from '../public/js/features/homes-feature.js?v=7bfa217f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_DIR = process.env.GRODDLE_SITE_DIR || join(root, '../groddle-afternoon-site');

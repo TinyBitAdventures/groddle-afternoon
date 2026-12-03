@@ -55,9 +55,9 @@ import {
   STOOT_RETURN,
   boxToScreen,
   midTowerRoomByTsid,
-} from '../tower-mid-rooms.js?v=139ffa87';
+} from '../tower-mid-rooms.js?v=a79baf7a';
 import { touchWords } from '../touch-controls.js?v=4ad9de23';
-import { CLICK_ANYWHERE, HALL, HALL_ART, HALL_ART_ROOT, HALL_BUTTON_CLASS, HALL_WIDGET, WALL_BUTTON } from '../hall-rejected-concepts.js?v=d2d29ad6';
+import { CLICK_ANYWHERE, HALL, HALL_ART, HALL_ART_ROOT, HALL_BUTTON_CLASS, HALL_WIDGET, WALL_BUTTON } from '../hall-rejected-concepts.js?v=621b1b76';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 
 export const MID_TOWER_FEATURE_ID = 'mid-tower';

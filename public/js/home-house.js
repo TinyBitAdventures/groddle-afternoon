@@ -31,8 +31,8 @@
  * - Art: tools/house-art/build.mjs (every choice of every part, 1x + 3x WebP).
  */
 
-import { HOUSE_ART } from './home-house-art.js?v=b949a0f7';
-import { FURNITURE_PLATS } from './furniture-plats-data.js?v=fffc2498';
+import { HOUSE_ART } from './home-house-art.js?v=404470df';
+import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
 
 export { HOUSE_ART };
 

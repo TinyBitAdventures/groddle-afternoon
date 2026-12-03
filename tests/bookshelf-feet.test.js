@@ -17,10 +17,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=ecb4b58a';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9dd8e06';
-import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=aa75b6fd';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
+import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=483c4ffe';
 import { OLD_CABINETS, OLD_TROPHY_CASES } from '../public/js/old-house-storage-data.js?v=93264939';
-import { furnitureDef, pieceArt, platLineY, restY } from '../public/js/home-decor.js?v=3d146f55';
+import { furnitureDef, pieceArt, platLineY, restY } from '../public/js/home-decor.js?v=3587a30c';
 
 const root = join(import.meta.dirname, '..');
 const bookshelfClasses = () => [...new Set([...Object.keys(FURNITURE_CATALOG), ...Object.keys(OLD_STORAGE_DECOR)])]

@@ -25,8 +25,8 @@
  *   scratchLast, scratchMemory (decoded bytes held), scratchView (the view, w x h), scratchAt (damage spots).
  */
 
-import { ROOK_SCRATCH_ART } from '../rook-scratch-art.js?v=d3e57544';
-import { ROOK_SCRATCH_SETTINGS, allowedRooks, createRookScratch, peckStage, screenAttackWindow, sequenceFrame, tearSpan } from '../rook-scratch.js?v=fe1c1586';
+import { ROOK_SCRATCH_ART } from '../rook-scratch-art.js?v=cba8ad5a';
+import { ROOK_SCRATCH_SETTINGS, allowedRooks, createRookScratch, peckStage, screenAttackWindow, sequenceFrame, tearSpan } from '../rook-scratch.js?v=351cd812';
 import { frameTexture, loadHeldTexture, releaseTexture } from '../textures.js?v=8d7a8f4e';
 
 export const ROOK_SCRATCH_FEATURE_ID = 'rook-scratch';

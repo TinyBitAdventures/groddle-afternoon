@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
-import { SLOTH_ART_DIR, SLOTH_CANOPY, SLOTH_KNOCKER_ART, SLOTH_LAYER_FIT, SLOTH_SHEETS, SLOTH_STEP } from '../public/js/sloth-art.js?v=a2768e2f';
+import { SLOTH_ART_DIR, SLOTH_CANOPY, SLOTH_KNOCKER_ART, SLOTH_LAYER_FIT, SLOTH_SHEETS, SLOTH_STEP } from '../public/js/sloth-art.js?v=01556b75';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

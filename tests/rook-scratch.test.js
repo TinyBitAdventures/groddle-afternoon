@@ -30,9 +30,9 @@ import {
   screenAttackWindow,
   sequenceFrame,
   tearSpan,
-} from '../public/js/rook-scratch.js?v=fe1c1586';
-import { ROOK_SCRATCH_ART } from '../public/js/rook-scratch-art.js?v=d3e57544';
-import { demoSettings, makeScratchLayer, reducedMotion, rookScratchFeature, scratchArtBytes, seededRng } from '../public/js/features/rook-scratch-feature.js?v=7395d827';
+} from '../public/js/rook-scratch.js?v=351cd812';
+import { ROOK_SCRATCH_ART } from '../public/js/rook-scratch-art.js?v=cba8ad5a';
+import { demoSettings, makeScratchLayer, reducedMotion, rookScratchFeature, scratchArtBytes, seededRng } from '../public/js/features/rook-scratch-feature.js?v=9d894a0d';
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=5b13b80b';
 import { createRookAttack } from '../public/js/rook-attack.js?v=674f2ad0';
 import { check as checkArt } from '../tools/rook-scratch/build.mjs';

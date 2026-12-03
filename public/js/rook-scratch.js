@@ -36,7 +36,7 @@
  * to three at a time, for minutes; the tears and holes were still healing minutes later, on the
  * next street too. They are ours (tools/inventions/inventions.json rook-scratch-timing).
  */
-import { ROOK_SCRATCH_ART } from './rook-scratch-art.js?v=d3e57544';
+import { ROOK_SCRATCH_ART } from './rook-scratch-art.js?v=cba8ad5a';
 
 /** One place to tune it all. Times in ms, chances in percent, sizes in view px (the 960 px view). */
 export const ROOK_SCRATCH_SETTINGS = Object.freeze({

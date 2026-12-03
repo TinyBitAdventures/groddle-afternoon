@@ -57,7 +57,7 @@
  */
 
 import { DOOR, barriersFor, flat, plaque } from './tower-challenge-rooms.js?v=01f1c620';
-import { HALL_ART, HALL_ART_ROOT } from './hall-concepts-art.js?v=a86307eb';
+import { HALL_ART, HALL_ART_ROOT } from './hall-concepts-art.js?v=399eb84f';
 
 export const HALL_TSID = 'GA9L33D5CNE3I0J';
 export const HALL_SOURCE_TSID = 'LA9L33D5CNE3I0J';
