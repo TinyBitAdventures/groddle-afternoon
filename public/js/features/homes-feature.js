@@ -302,7 +302,7 @@ import {
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=17663d45';
-import { pickFront } from '../pick.js?v=b770916c';
+import { pickFront } from '../pick.js?v=6f9bc02a';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=d801e24c';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=36d2f6f9';
 import { payDrop } from './drops-feature.js?v=e1843b66';

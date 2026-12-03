@@ -128,7 +128,7 @@ import {
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=d9b504f9';
 import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=f37a25ba';
 import * as kit from '../quest-rooms/kit.js?v=5f2ab4aa';
-import { locationEventsApi } from './location-events-feature.js?v=790096be';
+import { locationEventsApi } from './location-events-feature.js?v=09b987ce';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -224,7 +224,7 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=69eca566'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=6fa4fd81'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=7d9c411d'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=2abef0c2'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=91b8447f'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=6355bab2'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=d4c1c8bf'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=824f67d3'),

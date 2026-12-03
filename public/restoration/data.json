@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5081,
+  "commits": 5086,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Gaare Grims' puzzle lights hover as Light, and no hover shows a raw class id"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Every tool's batch shows one timed bar in the Make window"
+   },
    {
     "date": "2026-12-03",
     "kind": "improve",
@@ -2913,19 +2923,9 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "Item and creature pictures on the website pages have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Animals, Cubimals, trees and resources have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Item icons have smooth edges"
    }
   ]
  },
- "tests": 1868,
+ "tests": 1869,
  "generatedAt": "2026-12-03"
 }
