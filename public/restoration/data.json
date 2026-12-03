@@ -2801,9 +2801,49 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5013,
+  "commits": 5024,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The Buffs window lists the other 15 buff foods and drinks too"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Sparkle Powder's hint names the quest that teaches it"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "A made piece that gets a bonus style still pays its new-item iMG"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Every tile in the Act chooser has a picture, Your House its door"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The Crafty Bot needs and empties a full Firefly Jar for a Plain Crystal"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Crush, smelt and spin show one timed bar in the Make window"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The Buffs window lists every buff drink and food in your pack"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Flaming Humbaba and Face Smelter price free crushes when you press crush"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2883,49 +2923,9 @@
     "date": "2026-12-03",
     "kind": "fix",
     "text": "Restoration project asks name the item they want"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Mini Me, Mini You's encyclopedia page lists who takes which cubimal, without the x7 Chick Cubimal"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "A primed shrine's Click to donate arrow opens the offering chooser in one click"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Released Salmon no longer fill the water, and a full street says why Release is greyed"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "new",
-    "text": "Unnu Slight's dragon eats 80 Broccoli for a Ruby"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Decos a street keeps hidden start hidden on every street"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Lotha Harte's Wood Tree no longer stands in the heart"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "The Offered tab lists every waiting quest again, and any one can be picked"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Meditation Station taken again no longer completes from the last run's practice"
    }
   ]
  },
- "tests": 1852,
+ "tests": 1859,
  "generatedAt": "2026-12-03"
 }
