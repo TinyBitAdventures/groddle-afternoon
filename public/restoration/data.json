@@ -2801,9 +2801,34 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 4997,
+  "commits": 5005,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The tutorial's phone pill fits Report a problem and the Menu at 360 px"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The sloth tree's branches and the training teleporter sit on their platforms"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The stone GLITCH letters stand above the clouds"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Tutorial keys stay shut until their window is shown; Settings and bug reports stay open"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "A new character starts in the clouds, with no Hechey Track first"
+   },
    {
     "date": "2026-12-03",
     "kind": "new",
@@ -2898,34 +2923,9 @@
     "date": "2026-12-02",
     "kind": "improve",
     "text": "The loading card's street picture shows the sky at the hour you arrive"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "A seller's auction taken down after a report comes back with a letter that says so"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "Group chats a first load keeps closed still count their new lines"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "An owner's display box of untradeable items shows as not for sale"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "A character's first load starts with group chats closed"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The Meditation Station card asks for 60 seconds of meditating, anywhere"
    }
   ]
  },
- "tests": 1848,
+ "tests": 1849,
  "generatedAt": "2026-12-03"
 }
