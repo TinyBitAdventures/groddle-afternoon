@@ -394,9 +394,6 @@
   "public/js/daily-limits.js": {
     "ours: // Ours: the top is gone (see above), so the row says so": "daily-limits-meditation-no-limit"
   },
-  "public/js/data-versions.js": {
-    "stand-in: \"assets/made-art/ezc-room-stand-ins.webp\":": "not-an-invention"
-  },
   "public/js/de-embiggenify.js": {
     "ours: * items. Ours, source x, y: on the floor just right of the": "ours-de-embiggenify",
     "ours: * shows it, with a glint, while you search. Ours: on the tabletop inside the archived": "ours-de-embiggenify"
