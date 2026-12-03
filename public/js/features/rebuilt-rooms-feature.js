@@ -126,7 +126,7 @@ function syncTaps(engine) {
       t.target = engine.register?.({
         featureId: REBUILT_ROOMS_FEATURE_ID,
         classId: 'clickable_broadcaster',
-        label: '',
+        label: 'Icicle',
         subtitle: '',
         sprite,
         clickOnly: true,

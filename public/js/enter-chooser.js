@@ -123,7 +123,7 @@ export function buildEnterChoices({ near = [], signpost = null } = {}) {
     choices.push({
       kind: choiceKind(g.target),
       classId: g.target.classId || '',
-      label: g.target.label || g.target.classId || '',
+      label: playerName(g.target),
       target: g.target,
       open: g.open,
       distance: g.distance,
@@ -207,6 +207,23 @@ export function sdbHoverLabel({ name, count = 0, label = '', plural = '', sellin
   return `${n} ${n === 1 ? label : many} (in a ${name})`;
 }
 
+/** A raw class id (lowercase words joined by underscores), never shown to a player as it is. */
+export const RAW_CLASS_ID = /^[a-z0-9]+(?:_[a-z0-9]+)+$/;
+
+/**
+ * A target's name for the player: its label, else its class id made readable ("Clickable broadcaster"),
+ * never the raw id (release review 2026-12-03: Gaare Grims' lights hovered as "clickable_broadcaster").
+ */
+export function playerName(target, fallback = '') {
+  const label = String(target?.label || '').trim();
+  if (label) return label;
+  const id = String(target?.classId || '').trim();
+  if (!id) return fallback;
+  if (!RAW_CLASS_ID.test(id) && !/^[a-z0-9]+$/.test(id)) return id;
+  const words = id.replace(/^npc_/, '').replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** #729: the hover words a target gives (its hoverLabel, a string or a function read now), else its label. */
 export function hoverText(target, fallback = 'interact') {
   let own = target?.hoverLabel;
@@ -217,7 +234,7 @@ export function hoverText(target, fallback = 'interact') {
       own = '';
     }
   }
-  return own || target?.label || target?.classId || fallback;
+  return own || playerName(target, fallback);
 }
 
 /**

@@ -23,8 +23,8 @@
  *   (1 while the heart's lock is set), streetToyAt (id:x,y,w,h of each hit box in world space, x, y its middle).
  */
 
-import { BROADCAST_DISTANCE, createGaareState, createNoteState, gaareLight, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=32e0fbe4';
-import { locationEventsApi } from './location-events-feature.js?v=790096be';
+import { BROADCAST_DISTANCE, createGaareState, createNoteState, gaareLight, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=16441fad';
+import { locationEventsApi } from './location-events-feature.js?v=09b987ce';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { TOY_CLICK, catchUpDangles, catchUpLotha, createToyTracker, toyEvents, toyMessageFor } from '../street-toys-mp.js?v=9eca3893';
 
@@ -113,7 +113,8 @@ function spawn(engine, street) {
     t.target = engine.register({
       featureId: STREET_TOYS_FEATURE_ID,
       classId: CLASS_ID,
-      label: '',
+      // Never the raw class id on a hover (release review 2026-12-03): the street's word for its toys.
+      label: toy.label || def.label || 'Light',
       subtitle: '',
       sprite,
       clickOnly: true,

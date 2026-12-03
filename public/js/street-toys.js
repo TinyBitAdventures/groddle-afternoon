@@ -24,6 +24,8 @@ export const STREET_TOYS = Object.freeze({
   GHV88RQU60B3Q0G: Object.freeze({
     name: 'Lotha Harte',
     script: 'lotha-notes',
+    // What a hover names a toy here (the broadcaster itself was invisible and nameless to the player).
+    label: 'Icicle',
     // LHV88RQU60B3Q0G.xml hidden_decos: the heart's rays, its nine light spots, the blue shaft and
     // the shooting star (wave3) start hidden; correct_order fades them in, light_fade out.
     hide: Object.freeze([
@@ -58,6 +60,7 @@ export const STREET_TOYS = Object.freeze({
   }),
   GHF70EIUS0D3RDM: Object.freeze({
     name: 'Icicle Dangles',
+    label: 'Light',
     // Not reachable by road until the road to ice opens (G645); built because its places come from its own decos.
     hide: Object.freeze([]),
     // #927: the location kept lights 2 and 3 out (LHF70EIUS0D3RDM.xml hidden_decos, hidden on arrival by
@@ -75,6 +78,7 @@ export const STREET_TOYS = Object.freeze({
   GA512IH5226256P: Object.freeze({
     name: 'Gaare Grims',
     script: 'gaare-lights',
+    label: 'Light',
     // The lights and the spirit picture start hidden from the location's hidden_decos (#927,
     // location-events-feature), so nothing is hidden here.
     hide: Object.freeze([]),

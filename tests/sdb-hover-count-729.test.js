@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as chooser from '../public/js/enter-chooser.js?v=c0b80648';
+import * as chooser from '../public/js/enter-chooser.js?v=f80a8688';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -39,7 +39,8 @@ describe('#729 the hover words (enter-chooser.js)', () => {
     assert.equal(hoverText({ label: 'Cherry', hoverLabel: '12 Cherries' }), '12 Cherries');
     assert.equal(hoverText({ label: 'Box', hoverLabel: () => '3 Plums (in a Box)' }), '3 Plums (in a Box)', 'read now, so a live count');
     assert.equal(hoverText({ label: 'Tree' }), 'Tree');
-    assert.equal(hoverText({ classId: 'x' }), 'x');
+    // Release review 2026-12-03: a class id alone is made readable, never shown raw (tests/hover-names-raw-id.test.js).
+    assert.equal(hoverText({ classId: 'x' }), 'X');
   });
 
   it('game.js: the hint chip says the hover words, and a put-down stack gives its count', () => {

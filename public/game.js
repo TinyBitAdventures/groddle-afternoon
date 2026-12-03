@@ -7,9 +7,9 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e81e5cbc';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=28007450';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2cbde6df';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
-import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c0b80648';
+import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=f80a8688';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
@@ -766,7 +766,7 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=fdcf4e8d';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
 import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=b770916c';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=6f9bc02a';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -1236,7 +1236,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=c43ce517';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=89349833';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=9e261249';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -10825,7 +10825,7 @@ function renderVerbMenu(target, verbs, level = null) {
   const sub = document.getElementById('verb-menu-sub');
   const icon = document.getElementById('verb-menu-icon');
   bindVerbMenu(menu);
-  title.textContent = target.label || target.classId;
+  title.textContent = playerName(target);
   // CHOOSER1201: the line breaks between phrases, never between a number and its word.
   setPhraseText(sub, level ? level.title : target.subtitle || 'What do you want to do?');
   // Decoration Mode marks (js/home-stack-marks.js): at your own home, who may pick this stack up.
@@ -11886,7 +11886,7 @@ function beginVerbAction(target, verb) {
       classId: target.classId,
       verbId: verb.id,
       verbLabel: verb.label,
-      targetLabel: target.label || target.classId,
+      targetLabel: playerName(target),
       durationMs,
     }),
     target,
@@ -12148,7 +12148,7 @@ function runVerbFinish(target, verbId) {
     reactionText = result.msgs?.[1] || result.msgs?.[0] || null;
     if (reactionText) {
       showSpeechBubble(target, {
-        speaker: target.label || target.classId,
+        speaker: playerName(target),
         text: reactionText,
         durationMs: clamp(2400 + reactionText.length * 30, 3200, 7200),
       });
