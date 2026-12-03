@@ -96,7 +96,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
     const place = map?.place || hubPlace.get(String(row.hubId));
     const inv = locInv.get(`L${g.slice(1)}`) || locInv.get(g);
     // The group hall work held back (public/js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02): no page for Doon Way's hall street or the halls' rooms until it is released.
-    if (hallHeldStreet(g)) continue;
+    if (hallHeldStreet(g)) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'held-back' }); continue; }
     if (inv?.status === 'excluded') { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'excluded' }); continue; }
     if (!place) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: row.hubName ? 'no-region' : 'no-hub' }); continue; }
     kept.push({ g, row, map, place, status: inv?.status || 'source' });
@@ -486,7 +486,7 @@ ${placesSorted.map((pk) => `              <option value="${esc(info(pk).name)}"$
       </div>
       <p class="cat-count" id="count" aria-live="polite">${fmt(list.length)} streets</p>
       ${groups}
-      <p class="cat-source">${fmt(d.streetsLeftOut.length)} more of the remake’s streets have no page: they belong to no region on the map (the old new-player streets of May 2010, and quest and party places you are sent to).</p>
+      <p class="cat-source">${fmt(d.streetsLeftOut.filter((x) => x.why !== 'held-back').length)} more of the remake’s streets have no page: they belong to no region on the map (the old new-player streets of May 2010, and quest and party places you are sent to).</p>
     </div>
   </main>
 `;

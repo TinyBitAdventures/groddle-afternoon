@@ -324,7 +324,8 @@ export function dayActivity(repos) {
         if (seen.has(c.key)) continue;
         seen.add(c.key);
       }
-      const kind = commitKind(c.subject);
+      // Held-back work (tools/release/held-back.json) counts as a commit, not as a listed change.
+      const kind = heldBack(c.subject) ? 'other' : commitKind(c.subject);
       const day = (days[c.date] ||= {});
       const repo = (day[name] ||= {});
       repo[kind] = (repo[kind] || 0) + 1;
