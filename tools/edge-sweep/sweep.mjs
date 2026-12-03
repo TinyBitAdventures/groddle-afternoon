@@ -155,6 +155,58 @@ try {
           localStorage.setItem('groddle.zoom', String(z));
           localStorage.setItem('groddle-play-device', 'qa-game');
         } catch { /* private */ }
+        // BARE: the sweep's own handle on the Pixi app (any build, a before run too), so it can show
+        // the street's sky gradient alone: every stage node off but the path to 'street-sky'.
+        const grab = () => {
+          const P = window.PIXI;
+          if (!P?.Application || P.edgeSweepGrab) return Boolean(P?.edgeSweepGrab);
+          P.edgeSweepGrab = true;
+          const init = P.Application.prototype.init;
+          P.Application.prototype.init = async function edgeSweepInit(...a) {
+            window.edgeSweepApp = this;
+            return init.apply(this, a);
+          };
+          return true;
+        };
+        if (!grab()) {
+          const t = setInterval(() => {
+            if (grab()) clearInterval(t);
+          }, 5);
+        }
+        window.edgeSweepSkyOnly = (on) => {
+          const app = window.edgeSweepApp;
+          if (!app) return false;
+          const keep = new Set();
+          const find = (c) => {
+            if (c.label === 'street-sky') {
+              for (let p = c; p; p = p.parent) keep.add(p);
+              return;
+            }
+            for (const k of c.children || []) find(k);
+          };
+          find(app.stage);
+          if (!keep.size) return false;
+          const walk = (c) => {
+            for (const k of c.children || []) {
+              if (on) {
+                if (k.label === 'street-sky') continue;
+                if (keep.has(k)) walk(k);
+                else {
+                  if (k.edgeSweepWas === undefined) k.edgeSweepWas = k.visible;
+                  k.visible = false;
+                }
+              } else {
+                if (k.edgeSweepWas !== undefined) {
+                  k.visible = k.edgeSweepWas;
+                  k.edgeSweepWas = undefined;
+                }
+                walk(k);
+              }
+            }
+          };
+          walk(app.stage);
+          return true;
+        };
       }, zoom);
       const tab = await ctx.newPage();
       let first = true;
@@ -187,13 +239,12 @@ try {
           });
           await tab.waitForTimeout(150);
           const png = (await tab.screenshot()).toString('base64');
-          // BARE: the same view with the sky gradient alone (groddleQA.skyOnly), for scoreEdge.
+          // BARE: the same view with the sky gradient alone (edgeSweepSkyOnly), for scoreEdge.
           let skyPng = null;
-          if (await tab.evaluate(() => typeof window.groddleQA?.skyOnly === 'function')) {
-            await tab.evaluate(() => window.groddleQA.skyOnly(true));
+          if (await tab.evaluate(() => window.edgeSweepSkyOnly?.(true))) {
             await tab.waitForTimeout(120);
             skyPng = (await tab.screenshot()).toString('base64');
-            await tab.evaluate(() => window.groddleQA.skyOnly(false));
+            await tab.evaluate(() => window.edgeSweepSkyOnly(false));
             await tab.waitForTimeout(80);
           }
           const res = await tab.evaluate(async ({ png, skyPng, W, src }) => {

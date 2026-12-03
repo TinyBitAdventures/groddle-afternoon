@@ -9927,8 +9927,8 @@
      "file": "public/assets/street-ext/index.json"
     }
    ],
-   "why": "Glitch never drew past a location's end: its view stopped beside a 300 px right column (TSMainView.as resizeToStage). Modern's Social drawer floats over the world and the camera keeps the street's end left of it, so up to 455 world px past the end show. Ours: a builder places, per street, that street's own decos (its ground rows carried on at their own spacing and height, a few of its own small accents, no tree or building copied) past the end, stored as data, with a soft fade at the far edge; a hand pass will finish about 60 streets.",
-   "ruling": "Austin 2026-12-02 (street-ends decision page): keep the floating drawer, build a stored extension for every street from its own Tiny Speck decos ending in a soft fade, recorded as our invention; hand pass on about 60; 480 world px (lane ext1203, phase 1: 15 streets)",
+   "why": "Glitch never drew past a location's end: its view stopped beside a 300 px right column (TSMainView.as resizeToStage). Modern's Social drawer floats over the world and the camera keeps the street's end left of it, so up to 455 world px past the end show. Ours: a builder places, per street, that street's own decos past the end, stored as data: each layer's end window (its own pieces 600 to 1100 px in, in Tiny Speck's arrangement) copied on and lifted to the end's slope, never a thing, a walking layer's tree, a landmark or a ledge, drawn behind the layer and clipped at its end, with the ground's colour under any gap and a soft fade at the far edge; a hand pass will finish about 60 streets.",
+   "ruling": "Austin 2026-12-02 (street-ends decision page): keep the floating drawer, build a stored extension for every street from its own Tiny Speck decos ending in a soft fade, recorded as our invention; hand pass on about 60; 480 world px (lane ext1203, phase 1: 15 streets; lane ext2, phase 2: every street, builder 2 after Austin's review of phase 1)",
    "noCompare": "Tiny Speck's own street decos, placed past the end; Glitch drew nothing past a location's end, so there is no original to set beside it.",
    "rows": []
   }

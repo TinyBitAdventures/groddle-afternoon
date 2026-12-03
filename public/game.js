@@ -39712,24 +39712,6 @@ async function main() {
     endShade: () => bgLayer?.endShade || null,
     /** STREET EXTENSIONS QA: the street's stored extension as drawn (street-render streetExt), or null. */
     streetExt: () => (bgLayer?.streetExt ? { ...bgLayer.streetExt } : null),
-    /**
-     * EDGE SWEEP QA (tools/edge-sweep `bare`): `true` shows only the street's sky gradient (every
-     * layer, entity and effect hidden), `false` puts them back; the sweep compares the two shots.
-     */
-    skyOnly: (on) => {
-      const parts = [...(bgLayer?.children || []), ...(streetFrontLayer?.children || []), entityLayer, atmosphere, narrowFrame, fxLayer].filter(Boolean);
-      for (const c of parts) {
-        if (c.label === 'street-sky') continue;
-        if (on) {
-          if (c.skyOnlyWas === undefined) c.skyOnlyWas = c.visible;
-          c.visible = false;
-        } else if (c.skyOnlyWas !== undefined) {
-          c.visible = c.skyOnlyWas;
-          c.skyOnlyWas = undefined;
-        }
-      }
-      return parts.length;
-    },
     /** NARROW FRAME QA: whether the page colour frames a narrow street now (syncNarrowFrame). */
     narrowFrame: () => ({ shown: Boolean(narrowFrame?.visible), key: narrowFrameKey }),
     /** RECOLOUR QA (#284): the street's recoloured deco copies (street-render recolourStats): entries, baked, GPU MB. */
