@@ -109,7 +109,7 @@ export function floorAbovePackMenus(floor, boxes = [], margin = 8) {
 
 /**
  * PURE (#956): whether a notice's card takes taps. Glitch's growls let the mouse through unless
- * the text held a link (GrowlQueue.as 58, 171); ours do the same, so a plain notice over a menu,
+ * the text held a link (GrowlQueue.as 58, 171); these notices do the same, so a plain one over a menu,
  * a button or the world never eats the tap meant for it.
  */
 export function noticeTakesTaps(html) {

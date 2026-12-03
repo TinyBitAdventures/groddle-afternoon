@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5071,
+  "commits": 5074,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The tutorial's home and practice streets hide Cultivate, Change Style and the pack's search too"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The route chip's words and canvas data follow the phone layout as it settles"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2913,16 +2923,6 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "Furniture styles have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The subway, the Rook's swoop and the Hall of Rejected Concepts have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Quest rooms, the Hell bar and the Tower rooms have smooth edges"
    }
   ]
  },
