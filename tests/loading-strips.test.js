@@ -74,6 +74,8 @@ describe('loading-card strips for every street (#543)', () => {
     // #749 on the card: its strip, painted with the sky at the hour or its own day sky.
     assert.match(game, /const strip = resolveLoadingStrip\(tsid\);\n  const loadingImg = strip\?\.local \|\| null;/);
     const fx = readFileSync(join(pub, 'js/screen-fx.js'), 'utf8');
-    assert.deepEqual(fx.match(/snap\.src = [^;]+;/g), ['snap.src = opts.loadingImg;', 'snap.src = painted.url;']);
+    // cardimg1203: one snapBox sets the src; the card shows the street's strip, or the painted copy of it.
+    assert.deepEqual(fx.match(/snap\.src = [^;]+;/g), ['snap.src = src;']);
+    assert.deepEqual(fx.match(/box\.show\([^)]*\)/g), ['box.show(opts.loadingImg, noPicture)', 'box.show(painted.url, plain)']);
   });
 });
