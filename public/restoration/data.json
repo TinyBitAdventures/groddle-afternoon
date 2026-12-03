@@ -2801,9 +2801,24 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 4984,
+  "commits": 4989,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Mini Me, Mini You's encyclopedia page lists who takes which cubimal, without the x7 Chick Cubimal"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "A primed shrine's Click to donate arrow opens the offering chooser in one click"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Released Salmon no longer fill the water, and a full street says why Release is greyed"
+   },
    {
     "date": "2026-12-03",
     "kind": "new",
@@ -2893,19 +2908,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "The \"why can't I\" tip clears an upright phone's status bar"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Tracy Turnblad hair and eight clothes draw their nested masks"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Read and Report a written note listed at the Auction House"
    }
   ]
  },
- "tests": 1839,
+ "tests": 1842,
  "generatedAt": "2026-12-03"
 }
