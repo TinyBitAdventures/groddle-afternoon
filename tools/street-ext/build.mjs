@@ -47,7 +47,7 @@ const OUT = join(ROOT, 'public', STREET_EXT_DIR);
 const HAND = join(ROOT, 'tools/street-ext/hand');
 
 /** The builder's own version: bump it when the placement rules change (every file rebuilds). */
-export const BUILDER_VERSION = 4;
+export const BUILDER_VERSION = 5;
 
 /** How far in from a layer's end its pieces are read for repeats and landmarks (its own px). */
 export const READ_WINDOW = 1400;
@@ -64,8 +64,8 @@ export const LANDMARK_PX = 420;
 
 /** Names that are things, never carried on anywhere: what would stand twice if copied. */
 export const OBJECT_NAME = /house|door|sign|ladder|lantern|lamp|statue|shrine|hall_|rug_|bureau|apartment|window|fence|_post|pole|bench|table|chair|machine|vendor|cart|barrel|crate|pipe|bridge|portal|teleport|subway|train|tower|pillar|column|archway|gate|well_|tent|hut_|cabin|castle|boat|ship|wheel|flag|banner|waterfall|fish|bird|owl|slug|snail|penaltybox|jethimadh|newxp|bag_|nailed|_board|board_|test|fountain|stair|mailbox|bath|grave(?!l)|tomb|skull|totem|gnome|idol|throne|piano|sculpt|clock|bell|chest|basket|anvil|cauldron|stove|oven|wagon|carriage|scarecrow|windmill|chimney|balloon|kite|wreck|hole_|_hole/;
-/** Names of trees and their parts: never carried on a walking layer; on a far layer only a repeated one (a far wood). */
-export const TREE_NAME = /tree(?!_background|_floor|_int_wall|_bark|_wall)|trunk|stump|_log|log_|branch|pinecluster/;
+/** Names of trees and their parts, crystals and big fungi: never carried on a walking layer (Arjun Plunge's crystal stood twice); on a far layer only a repeated one (a far wood, Grimssea Hollow's shelves). */
+export const TREE_NAME = /tree(?!_background|_floor|_int_wall|_bark|_wall)|trunk|stump|_log|log_|branch|pinecluster|crystal|mushroom|shroom|fungus/;
 /** Ends and shades (a vignette at the street's end): never carried. */
 export const END_NAME = /shadow_right|shadow_left|blackcover|end_shade|edge_fade|vignette/;
 /** Tree names that are bands of a far wood or a horizon (wide and low): carried like ground. */
