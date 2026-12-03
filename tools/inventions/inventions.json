@@ -9817,6 +9817,55 @@
    "why": "Glitch's card showed the street's picture as one loaded file. The remake paints the picture with the hour's sky (#749), which waited on the network on a first visit and showed an empty box with the street's name. Ours: the box holds the sky until the picture has loaded, then fades it in, and after each arrival the pictures of up to four unvisited streets reachable by signpost or door are fetched at idle, low priority (about 40 KB each), never with Save-Data on or on a 2G or 3G connection.",
    "ruling": "Austin 2026-12-03 (lane cardimg1203): never show the picture element without its picture; prefetch the neighbours' pictures if cheap and safe on phones",
    "rows": []
+  },
+  {
+   "id": "discovery-new-line-every-card",
+   "title": "Several new items at once: every card keeps its \"new item\" line, the ones behind Back too",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/item-info-window.js",
+     "symbol": "openItem"
+    }
+   ],
+   "why": "Glitch's showItemInfo showed the new line only on the newest card; the cards reached by Back lost it (GetInfoDialog.as startFromServer 464-489).",
+   "ruling": "Austin 2026-12-03 (#950): keep the new item line on every card",
+   "rows": []
+  },
+  {
+   "id": "chooser-fallback-picture",
+   "title": "The Act chooser's shared picture for a tile with no art of its own (Tiny Speck's Get Info burst), and Your House shown by Tiny Speck's way-in door",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/enter-chooser.js",
+     "symbol": "CHOOSER_FALLBACK_PICTURE"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "HOME_DOOR_PICTURE"
+    }
+   ],
+   "why": "Glitch drew every target's own view in its tile (InteractionMenu.as buildTargetItemCUIs 533-567, a DoorView for a door); the remake's hit areas (Your House, about 20 others) have no art to draw, so their tiles were empty (#953).",
+   "ruling": "Austin 2026-12-03 (#953): a shared fallback picture",
+   "rows": []
+  },
+  {
+   "id": "make-free-units-note",
+   "title": "The Make window says a running Flaming Grinder or Smelt It, Dealt It makes some crushes or smelts free, counted when you press",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "FREE_UNIT_NOTES"
+    }
+   ],
+   "why": "Glitch's crush and smelt verbs had no window; their count went to the stack and the free units were priced at the press (ore_grinder.js 454-482, smelter.js 446-490). The remake's Make window shows the plain price, so one short line says why the count is not capped by energy (#951).",
+   "ruling": "Austin 2026-12-03 (#951): as Glitch, free crushes priced when you press crush, no energy cap",
+   "rows": []
   }
  ]
 }

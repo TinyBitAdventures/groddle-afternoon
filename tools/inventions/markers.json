@@ -1958,6 +1958,9 @@
   "public/js/ui/imagination-hub.js": {
     "ours: * Menu's Home button. Ours (Austin 2026-12-02): with your house and an": "home-places-picker"
   },
+  "public/js/ui/item-info-window.js": {
+    "ours: #861) is a new item's card. #950 (Austin 12-03, ours): every new item's card keeps": "discovery-new-line-every-card"
+  },
   "public/js/ui/map-icon-tips.js": {
     "ours: for a key, or -1 when the key is not one of ours": "not-an-invention"
   },
