@@ -485,13 +485,24 @@ function noteTitle(note) {
 /**
  * Written notes in the pack, for other features (fortune_cookie.js add_note
  * takes a note whose `contents` are set and keeps last_editor as the author).
+ * Each keeps its writer as the pack copy has it (lastEditor and authorName, the
+ * shape noteDropWire and the note views read), so a note handed on names the
+ * one who wrote it, not the one handing it (note.js 228-260); `author` is the
+ * same writer for the fortune cookie and the note pole.
  */
 export function writtenCarriedNotes(engine) {
   syncCarried(engine);
   return carried
     .map((n) => normalizeNote(n))
     .filter((n) => n.body)
-    .map((n) => ({ id: n.id, title: noteTitle(n), body: n.body, author: n.lastEditor || PLAYER_ID }));
+    .map((n) => ({
+      id: n.id,
+      title: noteTitle(n),
+      body: n.body,
+      author: n.lastEditor || PLAYER_ID,
+      lastEditor: n.lastEditor || null,
+      ...(n.authorName ? { authorName: n.authorName } : {}),
+    }));
 }
 
 /** Add one carried note with its text (QA seeding for other features). */
