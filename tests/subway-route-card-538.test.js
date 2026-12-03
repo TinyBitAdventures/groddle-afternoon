@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gpsText, legStep, planRoute, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=ddb0a365';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=caf09b26';
-import { CAR_TSID, STATIONS, SUBWAY_LINE, findStation, stationByTsid } from '../public/js/subway.js?v=3072975b';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=b0e0ec11';
+import { CAR_TSID, STATIONS, SUBWAY_LINE, findStation, stationByTsid } from '../public/js/subway.js?v=daf579ec';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=436b8c52';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 

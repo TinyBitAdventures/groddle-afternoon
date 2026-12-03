@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { clampMapView, fitMapView, mapViewBox, viewWithPointAt } from '../public/js/map-zoom.js?v=6c01a35b';
-import { renderSubwayMapSvg } from '../public/js/map-views.js?v=bdc3528c';
+import { renderSubwayMapSvg } from '../public/js/map-views.js?v=c4e5d9ab';
 
 const root = join(import.meta.dirname, '..');
 const feature = readFileSync(join(root, 'public/js/features/subway-feature.js'), 'utf8');

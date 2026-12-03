@@ -296,6 +296,31 @@ export function cameraTargetY(playerY, worldHeight, locationViewHeight, anchorRa
 }
 
 /**
+ * #946 (R22; Austin 2026-12-03, as Glitch): true when the view already shows the street's whole height
+ * (`streetHeight` the street's own, `viewHeight` the location view, both world px; 2 px of rounding
+ * allowed). Glitch's CameraMan bounded the camera to the location, so on a street no taller than its view
+ * it never moved up or down; the remake's phone camera may still rise over the top (the top bar's slack,
+ * G928) and sink under the bottom (the feet over the controls, G1229), so a jump on an upright phone
+ * carried the whole street and its backdrop with it (58 px on Ilmenskie's Level 1 West). PURE.
+ */
+export function cameraHoldsStillY(streetHeight, viewHeight) {
+  const street = finite(streetHeight);
+  const view = finite(viewHeight);
+  return street > 0 && view > 0 && view >= street - 2;
+}
+
+/**
+ * #946: the feet height the vertical camera frames on a street that holds still (cameraHoldsStillY): the
+ * floor last stood on, so a jump, a fall or a climb moves nothing until the feet land on another floor.
+ * `prev` is the height kept so far (NaN for none); a new street starts from the feet where they are. PURE.
+ */
+export function cameraHoldFeetY(prev, { playerY, onGround = true, climbing = false } = {}) {
+  const y = finite(playerY);
+  if (!Number.isFinite(Number(prev))) return y;
+  return onGround && !climbing ? y : Number(prev);
+}
+
+/**
  * Report #808: under a house's upper floor, Glitch's view (max_vp_h 600, the avatar at y_cam_offset 150:
  * its feet 450 px under the view's top, CameraMan.as 121-138, 285) showed the floor above at a plain
  * jump's peak; the remake's shorter view (408 px in Modern at 1440x727) did not. The house was one tall

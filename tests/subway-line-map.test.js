@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STATIONS, createRide, lineText, lineView, messageText, nextStation, rideTiming, stepRide } from '../public/js/subway.js?v=3072975b';
+import { STATIONS, createRide, lineText, lineView, messageText, nextStation, rideTiming, stepRide } from '../public/js/subway.js?v=daf579ec';
 import { applyTrain } from '../public/js/subway-mp.js?v=ffd57d82';
 
 const root = join(import.meta.dirname, '..');
