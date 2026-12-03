@@ -548,6 +548,7 @@
           "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/eventAction" } }
         },
         "eventBoxes": { "type": "array", "items": { "$ref": "#/$defs/eventBox" } },
+        "hiddenDecos": { "type": "array", "items": { "type": "string" }, "description": "Deco ids (layer XML id) the location keeps hidden until an event shows them (L*.xml dynamic.hidden_decos, #927); written by build-street-events.mjs." },
 
         "reconstructed": { "type": "boolean", "description": "Feature-owned: a street the remake rebuilt by hand." },
         "endShade": { "type": "boolean", "description": "Feature-owned (#914, interim): past its ends the street fades to black instead of its edge mirror (street-render END SHADE)." },
@@ -623,6 +624,7 @@
                 "tsid": { "type": "string", "pattern": "^GZ[0-9A-Z]{13}$" },
                 "events": false,
                 "eventBoxes": false,
+                "hiddenDecos": false,
                 "physics": false,
                 "reconstructed": false,
                 "why": false,
