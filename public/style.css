@@ -1086,6 +1086,9 @@
 }
 
 :root { font-family: var(--font-ui); }
+/* #942 (R60): Safari on an iPhone turned sideways enlarges text it judges too small (text size adjust);
+   the play pages set their own sizes, as play/phone/phone.css and restoration.css already say. */
+:root { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :root[data-ui="modern"] { font-weight: var(--fw-regular); }
 
 * { box-sizing: border-box; }

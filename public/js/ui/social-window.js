@@ -121,6 +121,8 @@ button.sw-what { cursor: pointer; border-radius: var(--radius-xs); }
 .sw-l1 { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--text); }
 .sw-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sw-l2 { display: block; margin-top: 1px; color: var(--text-muted); font-size: var(--fs-sm); font-weight: var(--fw-regular); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-row.is-full .sw-l2 { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.sw-what[data-sw-reveal] { cursor: pointer; border-radius: var(--radius-xs); }
 .sw-l2 .sw-here { color: var(--status-good); font-weight: var(--fw-heavy); }
 .sw-l2 .sw-soon { color: var(--warn); font-weight: var(--fw-heavy); }
 .sw-l2 button.sw-link { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--accent); font-size: inherit; font-weight: var(--fw-heavy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
@@ -324,12 +326,39 @@ export function swRow({ pic = null, name = '', chips = [], meta = null, actions 
     what.append(l2);
   }
   li.append(what);
+  // #942 (R60): a row that keeps its whole line only in a hover tooltip (title) shows it on a tap or a
+  // click instead, so a phone can read it: the line wraps in full, and a second tap folds it again.
+  if (whatTag !== 'button' && attrs.title && li.querySelector?.('.sw-l2')) revealOnTap(li, what);
   const acts = swEl('div', { class: 'sw-acts' });
   for (const a of actions) if (a) acts.append(a);
   li.append(acts);
   li.swWhat = what;
   li.swActs = acts;
   return li;
+}
+
+/** #942: the row's second line in full on a tap of its text (Enter or Space from the keyboard). */
+function revealOnTap(li, what) {
+  what.setAttribute('data-sw-reveal', '');
+  what.setAttribute('role', 'button');
+  what.setAttribute('tabindex', '0');
+  what.setAttribute('aria-expanded', 'false');
+  const flip = () => {
+    const full = !li.classList.contains('is-full');
+    li.classList.toggle('is-full', full);
+    what.setAttribute('aria-expanded', String(full));
+  };
+  what.addEventListener?.('click', (e) => {
+    // A link or button inside the line keeps its own click.
+    const inner = e.target?.closest?.('a, button');
+    if (inner && inner !== what) return;
+    flip();
+  });
+  what.addEventListener?.('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    flip();
+  });
 }
 
 const phone = () => {
