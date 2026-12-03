@@ -2797,13 +2797,18 @@
   ]
  },
  "release": {
-  "game": "0.91.0",
+  "game": "0.92.0",
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5108,
+  "commits": 5115,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The new butterfly and cloud sounds sit at the game's level; quoin shards and the quest log close keep theirs"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2918,11 +2923,6 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "The tutorial's home street and practice street show only the pack, energy and mood"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The Map's Places list starts closed"
    }
   ]
  },
