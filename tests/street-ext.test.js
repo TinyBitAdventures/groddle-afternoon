@@ -21,7 +21,9 @@ import {
   narrowFrameRect,
   usableStreetExt,
 } from '../public/js/street-ext.js?v=a49808a6';
-import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, isLedge } from '../tools/street-ext/build.mjs';
+import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, isLedge, joinLift, layerJoinLift } from '../tools/street-ext/build.mjs';
+import { edgeMirrorGroundY } from '../public/js/street-render.js?v=9b0f751c';
+import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -58,7 +60,7 @@ describe('street extension data (public/assets/street-ext)', () => {
   it('holds only decos of the street\'s own art, never a platform, wall, ladder, box or signpost', () => {
     for (const tsid of listed) {
       const ext = json(`public/assets/street-ext/${tsid}.json`);
-      assert.deepEqual(Object.keys(ext.right).sort(), ['backstop', 'dy', 'fade', 'flags', 'groundTop', 'layers', 'shift', 'w'], `${tsid}: an extension is decos, its lift, its backstop line and its fade only`);
+      assert.deepEqual(Object.keys(ext.right).sort(), ['backstop', 'dy', 'fade', 'flags', 'groundTop', 'layers', 'lifts', 'shift', 'w'], `${tsid}: an extension is decos, its lifts, its backstop line and its fade only`);
       const street = json(`public/assets/streets/${tsid}.json`);
       for (const [layerId, decos] of Object.entries(ext.right.layers)) {
         const layer = street.layers.find((l) => l.id === layerId);
@@ -135,9 +137,37 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
     // Every copy is one of the layer's own pieces moved by the shift and the lift: the rows keep
     // their own spacing, turn and stacking, so no copied row meets the end at another height.
     const own = street.layers.find((l) => l.id === 'middleground').decos;
+    const lift = ext.right.lifts.middleground;
     for (const d of ext.right.layers.middleground) {
-      assert.ok(own.some((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x && (o.y + ext.right.dy === d.y || o.y === d.y) && (o.r || 0) === (d.r || 0)), `${d.sprite} at ${d.x},${d.y} is a moved piece`);
+      assert.ok(own.some((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x && (o.y + lift === d.y || o.y === d.y) && (o.r || 0) === (d.r || 0)), `${d.sprite} at ${d.x},${d.y} is a moved piece`);
     }
+  });
+
+  it('lines the copy\'s lip and soil band up with the end\'s at the join (Hechey Track at 1920, main\'s review 2026-12-03)', () => {
+    const street = json(`public/assets/streets/${HECHEY}.json`);
+    const ext = json(`public/assets/street-ext/${HECHEY}.json`);
+    const W = street.bounds.r - street.bounds.l;
+    const H = street.bounds.b - street.bounds.t;
+    const gy = edgeMirrorGroundY(platformsScreen(street), 'right', H);
+    const join = [];
+    for (const l of street.layers) {
+      const mg = l.id === 'middleground';
+      if (!mg && l.w !== W) continue;
+      const off = mg ? 0 : H - l.h;
+      for (const d of l.decos || []) {
+        const b = decoBox(d, mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
+        join.push({ box: { x0: b.x0, x1: b.x1, y0: b.y0 + off, y1: b.y1 + off } });
+      }
+    }
+    const j = joinLift(join, W, ext.right.shift, gy);
+    assert.ok(Math.abs(j.dy - ext.right.dy) <= 2, `lifted ${ext.right.dy}, the edges line up at ${j.dy}`);
+    assert.ok(j.off <= 8, `the edges either side of the join stay ${j.off.toFixed(1)} px apart`);
+    // Each walking layer meets its own top edge: the soil band (middleplus, in front of the grass) by its own lift.
+    assert.ok(ext.right.lifts.middleplus <= -50 && Math.abs(ext.right.lifts.middleground) <= 12, JSON.stringify(ext.right.lifts));
+    const strip = [{ box: { x0: 4000, x1: 6100, y0: 840, y1: 1000 } }, { box: { x0: 4800, x1: 5300, y0: 900, y1: 1000 } }];
+    assert.equal(layerJoinLift(strip, 6000, 800, 820, 0), 0, 'the top piece runs on past the end: met where it stops');
+    const flat = [{ box: { x0: 0, x1: 2000, y0: 500, y1: 520 } }, { box: { x0: 0, x1: 2000, y0: 600, y1: 900 } }];
+    assert.deepEqual(joinLift(flat, 2000, 800, 520), { dy: 0, off: 0 }, 'level ground: no lift');
   });
 
   it('lifts the copy with the walk line on a sloping end (ext2 defect 6: rows follow the slope)', () => {
@@ -164,7 +194,8 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
     for (const [tsid, layerId] of [[OTHER_DROP, 'middleground'], [HECHEY, 'middleplus']]) {
       const street = json(`public/assets/streets/${tsid}.json`);
       const ext = json(`public/assets/street-ext/${tsid}.json`);
-      assert.ok(ext.right.dy < 0, `${tsid}: the end rises, so the copy is lifted`);
+      const lift = ext.right.lifts[layerId];
+      assert.ok(lift < 0, `${tsid} ${layerId}: the end rises, so the copy is lifted`);
       const layer = street.layers.find((l) => l.id === layerId);
       const mg = layerId === 'middleground';
       const at = (d) => (mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
@@ -174,11 +205,11 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
       let rims = 0;
       let lifted = 0;
       for (const d of ext.right.layers[layerId].filter((c) => c.z % 1 === 0)) {
-        const src = layer.decos.find((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x && (o.y === d.y || o.y + ext.right.dy === d.y));
+        const src = layer.decos.find((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x && (o.y === d.y || o.y + lift === d.y));
         assert.ok(src, `${tsid} ${d.sprite} is a moved piece`);
         const sb = decoBox(src, at(src));
         const rim = sb.y1 >= lh - 2 && endRims.some((e) => e.d.sprite === src.sprite && Math.abs(e.b.y1 - sb.y1) <= 12);
-        assert.equal(d.y, rim ? src.y : src.y + ext.right.dy, `${tsid} ${d.sprite}: ${rim ? 'a rim stays' : 'lifted with the ground'}`);
+        assert.equal(d.y, rim ? src.y : src.y + lift, `${tsid} ${d.sprite}: ${rim ? 'a rim stays' : 'lifted with the ground'}`);
         if (rim) rims += 1;
         else lifted += 1;
       }

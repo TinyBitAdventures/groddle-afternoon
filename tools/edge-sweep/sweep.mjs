@@ -89,7 +89,7 @@ if (args.sheet) {
     const pic = join(dir, 'ends', `${tsid}.jpg`);
     if (!existsSync(pic)) continue;
     const found = edgeDefects(s.score);
-    tiles.push('-label', `${s.label} ${tsid}\n${found.join(' ') || 'ok'} st${s.score.streaks} fl${s.score.flat} se${s.score.seam} db${s.score.doubles} ba${s.score.bare ?? '-'}`, pic);
+    tiles.push('-label', `${s.label} ${tsid}\n${found.join(' ') || 'ok'} st${s.score.streaks} fl${s.score.flat} se${s.score.seam}/${s.score.step ?? '-'} db${s.score.doubles} ba${s.score.bare ?? '-'}`, pic);
   }
   const png = args.png || join(dir, 'worst.jpg');
   execFileSync('montage', [...tiles, '-tile', '6x', '-geometry', '300x+4+4', '-pointsize', '11', '-background', 'white', '-quality', '82', png]);
@@ -247,7 +247,7 @@ try {
             await tab.evaluate(() => window.edgeSweepSkyOnly(false));
             await tab.waitForTimeout(80);
           }
-          const res = await tab.evaluate(async ({ png, skyPng, W, src }) => {
+          const res = await tab.evaluate(async ({ png, skyPng, W, groundY, src }) => {
             const scoreEdge = (0, eval)(src);
             const f = window.groddleQA.cameraFrame();
             const mirrors = window.groddleQA.edgeMirrors();
@@ -282,12 +282,15 @@ try {
               doublesY1: tops.length ? toY(Math.min(...tops)) : rect.bottom * dpr,
               shift: slice ? slice.w * scale * dpr : 0,
               sky,
+              // STEP: the ground's band, 150 world px over the end's walk line to 250 under it.
+              stepY0: toY(groundY - 150),
+              stepY1: toY(groundY + 250),
             };
             const score = scoreEdge(data, geo);
             const ext = window.groddleQA.streetExt?.() || null;
             const frame = window.groddleQA.narrowFrame?.() || null;
             return { score, camX: f.camX, viewW: f.viewW, endCss: geo.endX / dpr, strips: right.map((s) => `${s.layer}:${s.mode}${s.slice ? ':slice' : ''}`), past: geo.endX < geo.stripX1 - 40, ext: ext ? { drawn: ext.drawn, made: ext.made, flags: ext.flags } : null, framed: Boolean(frame?.shown) };
-          }, { png, skyPng, W: at.W, src: scoreSrc });
+          }, { png, skyPng, W: at.W, groundY: at.y + 20, src: scoreSrc });
           // The right half of the view (all of it where a narrow street sits framed or centred).
           const vw = screen.viewport.width;
           const vh = screen.viewport.height;

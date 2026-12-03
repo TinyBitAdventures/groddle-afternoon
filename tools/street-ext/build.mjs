@@ -47,7 +47,7 @@ const OUT = join(ROOT, 'public', STREET_EXT_DIR);
 const HAND = join(ROOT, 'tools/street-ext/hand');
 
 /** The builder's own version: bump it when the placement rules change (every file rebuilds). */
-export const BUILDER_VERSION = 3;
+export const BUILDER_VERSION = 4;
 
 /** How far in from a layer's end its pieces are read for repeats and landmarks (its own px). */
 export const READ_WINDOW = 1400;
@@ -204,7 +204,101 @@ export const SILHOUETTE_CAP = 400;
  * MIN_SHIFT to MAX_SHIFT (within the street), the one with the least lift and disagreement, the
  * least of the street's objects in the window (they leave holes where they stood), and the shortest.
  */
-export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach = STREET_EXT_W, silhouette = [] }) {
+/** JOIN: the columns either side of the join compared (px in from the end, out from the window's start). */
+export const JOIN_COLUMNS = [8, 30, 60, 100];
+/** JOIN: how far (px) an edge counts as unmatched. */
+export const JOIN_CAP = 30;
+
+/** PURE (JOIN): the horizontal edges (tops and feet) of the pieces standing at x, within `band` px of `gy`. */
+export function edgesAt(pieces, x, gy, band = 400) {
+  const out = [];
+  for (const p of pieces) {
+    if (p.box.x0 > x || p.box.x1 < x) continue;
+    for (const y of [p.box.y0, p.box.y1]) if (Math.abs(y - gy) <= band) out.push(y);
+  }
+  return out;
+}
+
+/**
+ * PURE (JOIN, main's review of the 1920 close-up: Hechey Track's topsoil lip and soil band dropped
+ * 20-25 px at the join): the lift that lines the window's horizontal edges (the lip, the soil
+ * band, the strata) up with the end's, column against column either side of the join, and how far
+ * off they stay (mean px, JOIN_CAP at most per edge). `pieces`: the walking layers' carried pieces
+ * in street px.
+ */
+export function joinLift(pieces, W, P, gy, around = 0) {
+  const pairs = JOIN_COLUMNS.map((d) => [edgesAt(pieces, W - d, gy), edgesAt(pieces, W - P + d, gy)]).filter(([e, w]) => e.length && w.length);
+  if (!pairs.length) return null;
+  const nearest = (y, list, dy) => {
+    let m = JOIN_CAP;
+    for (const v of list) {
+      const d = Math.abs(y - (v + dy));
+      if (d < m) m = d;
+    }
+    return m;
+  };
+  const off = (dy) => {
+    let sum = 0;
+    let n = 0;
+    for (const [e, w] of pairs) {
+      for (const y of e) {
+        sum += nearest(y, w, dy);
+        n += 1;
+      }
+      for (const v of w) {
+        sum += nearest(v + 2 * dy, e, dy);
+        n += 1;
+      }
+    }
+    return sum / n;
+  };
+  // Coarse (8 px), then the best coarse step's neighbourhood (2 px).
+  const pick = (from, to, step, best) => {
+    for (let dy = from; dy <= to; dy += step) {
+      const o = off(dy) + Math.abs(dy - around) * 0.01;
+      if (!best || o < best.o - 1e-9) best = { dy, o };
+    }
+    return best;
+  };
+  let best = pick(-200, 200, 8, null);
+  best = pick(Math.max(-200, best.dy - 8), Math.min(200, best.dy + 8), 2, best);
+  return { dy: best.dy, off: off(best.dy) };
+}
+
+/**
+ * PURE (LAYER JOIN): the lift that meets a layer's own top edge (the highest top of its pieces at a
+ * column, within GROUND_BAND of its walk line `gy`) across the join: the median, over JOIN_COLUMNS, of
+ * the end's top less the window's; `fallback` where the layer has no top at those columns.
+ */
+export function layerJoinLift(pieces, lw, P, gy, fallback = 0, reach = STREET_EXT_W) {
+  const near = pieces.filter((p) => p.box.y0 >= gy - GROUND_BAND && p.box.y0 <= gy + GROUND_BAND);
+  const topAt = (x) => {
+    let t = Infinity;
+    for (const p of near) if (p.box.x0 <= x && p.box.x1 >= x) t = Math.min(t, p.box.y0);
+    return Number.isFinite(t) ? t : null;
+  };
+  // The join shows where the layer's own art stops: at its end, or past it where Tiny Speck's art
+  // runs on (Hechey Track's soil strip, 133 px), since its copies stand behind it.
+  // The piece that makes the layer's top at its end runs on to here.
+  let topPiece = null;
+  for (const p of near) if (p.box.x0 <= lw - 8 && p.box.x1 >= lw - 8 && (!topPiece || p.box.y0 < topPiece.box.y0)) topPiece = p;
+  const runsOn = topPiece ? Math.min(lw + reach, Math.max(lw, Math.floor(topPiece.box.x1))) : lw;
+  const d = [];
+  for (const c of JOIN_COLUMNS) {
+    const e = topAt(runsOn - c);
+    const w = topAt(runsOn - P + c);
+    if (e !== null && w !== null) d.push(e - w);
+  }
+  if (!d.length) return fallback;
+  d.sort((a, b) => a - b);
+  const lift = d[Math.floor((d.length - 1) / 2)];
+  // Far off the street's own lift, the two tops are different things (a cliff, a mound): the street's.
+  return Math.abs(lift - fallback) > LAYER_JOIN_OFF ? fallback : Math.round(Math.max(-200, Math.min(200, lift)));
+}
+/** LAYER JOIN: the most a layer's own lift may differ from the street's. */
+export const LAYER_JOIN_OFF = 80;
+
+export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach = STREET_EXT_W, silhouette = [], join = [] }) {
   const walkAt = (x) => walkYAt(plats, x, gy);
   const endWalk = walkAt(W - 2) ?? gy;
   const endTop = groundTopAt(ground, W - 160, W, walkAt);
@@ -230,8 +324,11 @@ export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach 
     const b = a + reach;
     let hole = 0;
     for (const h of holes) hole += Math.max(0, Math.min(b, h.x1) - Math.max(a, h.x0));
-    // The art is what shows past the end (nobody walks there): its own rise, the walk line's where it has none.
-    const dy = top === null ? walkDy : artDy;
+    // The art is what shows past the end (nobody walks there): its own rise, the walk line's where it
+    // has none, then set where the edges either side of the join line up (JOIN).
+    const rise = top === null ? walkDy : artDy;
+    const j = join.length ? joinLift(join, W, P, gy, rise) : null;
+    const dy = j ? j.dy : rise;
     const shape = profile(W - P - SILHOUETTE_W);
     let diff = 0;
     let n = 0;
@@ -241,8 +338,8 @@ export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach 
       n += 1;
     });
     const look = n ? diff / n : 60;
-    const cost = (w === null ? 120 : 0) + Math.abs(walkDy - artDy) * 0.5 + Math.abs(dy) * 0.8 + look * 2 + hole * 0.12 + (P - MIN_SHIFT) * 0.05;
-    if (!best || cost < best.cost - 1e-9) best = { shift: P, dy: Math.round(Math.max(-200, Math.min(200, dy))), walkDy: Math.round(walkDy), artDy: Math.round(artDy), cost };
+    const cost = (w === null ? 120 : 0) + (j ? j.off * 6 : 40) + Math.abs(dy - rise) * 0.3 + Math.abs(dy) * 0.4 + look * 2 + hole * 0.12 + (P - MIN_SHIFT) * 0.05;
+    if (!best || cost < best.cost - 1e-9) best = { shift: P, dy: Math.round(Math.max(-200, Math.min(200, dy))), walkDy: Math.round(walkDy), artDy: Math.round(artDy), join: j ? Math.round(j.off * 10) / 10 : null, cost };
   }
   return best || { shift: Math.min(MIN_SHIFT, W), dy: 0, cost: 0 };
 }
@@ -357,10 +454,19 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   const holes = (mgPlan?.all || []).filter((p) => p.kind === 'object' && p.box.y1 > gy - 300 && p.box.y0 < gy + 40).map((p) => p.box);
   const ground = (mgPlan?.all || []).filter((p) => p.kind === 'carry' && isGroundShape(p.deco));
   const silhouette = (mgPlan?.all || []).filter((p) => p.kind === 'carry');
-  const { shift, dy } = chooseShift({ W, gy, plats, ground, holes, reach: extW, silhouette });
+  // JOIN: the walking layers the street's size (their px are the street's, less the layer's offset).
+  const join = plans.filter((p) => Math.abs(p.lw - W) <= 1 && !p.far).flatMap((p) => p.all.filter((q) => q.kind === 'carry').map((q) => ({ box: { x0: q.box.x0, x1: q.box.x1, y0: q.box.y0 + (p.mg ? 0 : H - p.lh), y1: q.box.y1 + (p.mg ? 0 : H - p.lh) } })));
+  const { shift, dy } = chooseShift({ W, gy, plats, ground, holes, reach: extW, silhouette, join });
+  const layerLifts = {};
   for (const { layer, mg, lw, lh, reach, all } of plans) {
     // A layer wider than the street slides faster: its window is as much wider.
     const P = Math.min(lw, Math.max(Math.round((shift * reach) / extW), reach + 120));
+    // LAYER JOIN (main's review of Hechey Track at 1920: its soil band, a layer of its own in front
+    // of the grass, dropped at the join): each walking layer is lifted so its own top edge meets the
+    // end's across the join; the street's lift where it has no edge there.
+    const lgy = gy - (H - lh);
+    const dyL = Math.abs(lw - W) <= 1 ? layerJoinLift(all.filter((q) => q.kind === 'carry'), lw, P, lgy, dy, reach) : dy;
+    layerLifts[layer.id] = dyL;
     const toLayer = (x, y) => (mg ? { x: Math.round(x + street.bounds.l), y: Math.round(y + street.bounds.t) } : { x: Math.round(x), y: Math.round(y) });
     if (mg) {
       const tops = all.filter((p) => p.kind === 'carry' && isGroundShape(p.deco) && p.box.x1 > lw - 300 && p.box.x0 < lw && p.box.y1 > gy - 40).map((p) => p.box.y0);
@@ -384,11 +490,11 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
       // RIM: a piece resting on the layer's bottom where the end has the same piece at the same depth
       // stays there (The Other Drop's bottom rim, lifted with its snow, stood in it as a pit); the
       // rest lifts with the ground (Hechey Track's strata under its grass).
-      const rim = dy !== 0 && p.box.y1 >= lh - 2 && endRims.some((e) => e.deco.sprite === p.deco.sprite && Math.abs(e.box.y1 - p.box.y1) <= RIM_NEAR);
-      decos.push({ p, x, y: rim ? p.at.y : p.at.y + dy, z: Number(p.deco.z) || 0 });
+      const rim = dyL !== 0 && p.box.y1 >= lh - 2 && endRims.some((e) => e.deco.sprite === p.deco.sprite && Math.abs(e.box.y1 - p.box.y1) <= RIM_NEAR);
+      decos.push({ p, x, y: rim ? p.at.y : p.at.y + dyL, z: Number(p.deco.z) || 0 });
       // EARTH FILL: lifted, the window's earth (pieces under its walk line) leaves a gap above what
       // stayed: it is copied again at its own height, under everything.
-      if (!rim && dy < 0 && onWalkLayer) {
+      if (!rim && dyL < 0 && onWalkLayer) {
         const walk = walkYAt(plats, p.at.x, gy);
         if (walk !== null && p.box.y0 + (mg ? 0 : H - lh) >= walk - 30) fill.push({ p, x, y: p.at.y, z: Number(p.deco.z) || 0, under: true });
       }
@@ -457,7 +563,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     tsid: street.tsid,
     made: 'generated',
     builder: BUILDER_VERSION,
-    right: { w: extW, fade, groundTop, shift, dy, backstop, flags, layers: out },
+    right: { w: extW, fade, groundTop, shift, dy, lifts: layerLifts, backstop, flags, layers: out },
   };
 }
 

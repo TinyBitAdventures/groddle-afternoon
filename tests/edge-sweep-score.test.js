@@ -52,3 +52,38 @@ describe('edge sweep: known defects per screen', () => {
     assert.deepEqual(knownFor({ streets: {} }), {});
   });
 });
+
+describe('edge sweep: a step at the join is a seam', () => {
+  const W = 400;
+  const H = 300;
+  const geo = { endX: 200, stripX1: 399, y0: 0, y1: H };
+  /** Ground bands: a lip at `lip`, soil below it, with a little texture. */
+  const ground = (lip) => (x, y) => (y < lip ? [120, 170, 210] : y < lip + 12 ? [70, 120, 40] : [120 + ((x * 3 + y * 7) % 20), 70, 40]);
+
+  it('scores Hechey Track\'s kind of join: the lip and soil 22 px lower past the end', () => {
+    const img = picture(W, H, (x, y) => (x < 200 ? ground(140)(x, y) : ground(162)(x, y)));
+    const s = scoreEdge(img, { ...geo, stepY0: 60, stepY1: 260 });
+    assert.equal(scoreEdge(img, { ...geo, stepY0: 0, stepY1: 100 }).steps, 0, 'only round the ground is a step looked for');
+    assert.ok(s.steps >= 1 && Math.abs(s.step - 22) <= 2, JSON.stringify({ step: s.step, steps: s.steps }));
+    assert.ok(edgeDefects(s).includes('seam'));
+  });
+
+  it('does not score ground that carries on level', () => {
+    const s = scoreEdge(picture(W, H, ground(140)), geo);
+    assert.equal(s.steps, 0);
+    assert.ok(!edgeDefects(s).includes('seam'));
+  });
+});
+
+describe('edge sweep: a slope is not a step', () => {
+  it('lets a slanted edge past the end be (a grass patch, a sloping lip)', () => {
+    const W = 400;
+    const H = 300;
+    const img = picture(W, H, (x, y) => {
+      const lip = x < 200 ? 140 : 140 + (x - 200) * 1.5;
+      return y < lip ? [120, 170, 210] : y < lip + 12 ? [70, 120, 40] : [120 + ((x * 3 + y * 7) % 20), 70, 40];
+    });
+    const s = scoreEdge(img, { endX: 200, stripX1: 399, y0: 0, y1: H, stepY0: 60, stepY1: 260 });
+    assert.equal(s.steps, 0, JSON.stringify({ step: s.step, steps: s.steps }));
+  });
+});

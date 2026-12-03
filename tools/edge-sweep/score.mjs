@@ -9,7 +9,9 @@
  *     off the colour most of the row inside has (`anyColour` counts any)
  *     (a bare band: Gregarious Grange's light-blue sky);
  *   - seam: the longest run of rows with a hard vertical edge just at the end, sharper than the art
- *     a little inside (Oktyabrya's lip ending in a straight line);
+ *     a little inside (Oktyabrya's lip ending in a straight line); and `step`, the art either side of
+ *     the end matching only when moved up or down (a lip or soil band dropping at the join, Hechey
+ *     Track's 20-25 px at 1920, main's review 2026-12-03): the largest such shift in device px;
  *   - doubles: picture blocks past the end, above the ground band, matching the art just inside
  *     mirrored about the end or shifted by the strip's width (a tree standing twice);
  *   - bare (street extensions, phase 2): rows past the end that are the street's plain sky (the
@@ -23,7 +25,7 @@ export function scoreEdge(img, geo) {
   const endX = Math.round(geo.endX);
   const x1 = Math.min(width - 1, Math.round(geo.stripX1));
   const span = x1 - endX - 8;
-  const out = { rows: 0, streaks: 0, flat: 0, seam: 0, doubles: 0, bare: 0, blocks: 0, span };
+  const out = { rows: 0, streaks: 0, flat: 0, seam: 0, step: 0, steps: 0, doubles: 0, bare: 0, blocks: 0, span };
   if (!(span > 40)) return out;
   const inX0 = Math.max(0, endX - span - 8);
   const lum = (x, y) => {
@@ -113,6 +115,73 @@ export function scoreEdge(img, geo) {
       run = 0;
     }
   }
+  // Step: per window of STEP_WIN rows round the ground (geo.stepY0..stepY1), the shift that lines a
+  // column up with the one STEP_GAP px to its left, for pairs from the end across the strip (the join
+  // shows where the street's own art stops, often past the end); a clear shift, much better than
+  // none, is a step at the join.
+  const STEP_WIN = 48;
+  const STEP_MAX = 48;
+  const STEP_GAP = 14;
+  const sy0 = Math.max(y0 + STEP_MAX, Math.round(Number.isFinite(geo.stepY0) ? geo.stepY0 : y0));
+  const sy1 = Math.min(y1 - STEP_MAX, Math.round(Number.isFinite(geo.stepY1) ? geo.stepY1 : y1));
+  const column = (x) => {
+    const c = new Float32Array(height);
+    if (x < 0 || x + 2 >= width) return null;
+    for (let y = 0; y < height; y++) c[y] = (lum(x, y) + lum(x + 1, y) + lum(x + 2, y)) / 3;
+    return c;
+  };
+  out.step = 0;
+  out.steps = 0;
+  const stepXs = [];
+  for (let x = endX - 8; x < Math.min(x1 - STEP_GAP - 3, endX + Math.round(span * 0.8)); x += 12) stepXs.push(x);
+  const cols = new Map();
+  const stepCol = (x) => {
+    if (!cols.has(x)) cols.set(x, column(x));
+    return cols.get(x);
+  };
+  // The shift that best lines `b` up with `a` over the window at wy, and the misfit with none.
+  const bestShift = (a, b, wy) => {
+    const diff = (k) => {
+      let d = 0;
+      for (let y = wy; y < wy + STEP_WIN; y++) d += Math.abs(a[y] - b[y + k]);
+      return d / STEP_WIN;
+    };
+    const d0 = diff(0);
+    let best = 0;
+    let bd = d0;
+    for (let k = -STEP_MAX; k <= STEP_MAX; k++) {
+      const d = diff(k);
+      if (d < bd) {
+        bd = d;
+        best = k;
+      }
+    }
+    return { best, bd, d0 };
+  };
+  for (const x of stepXs) {
+    const a = stepCol(x);
+    const b = stepCol(x + STEP_GAP);
+    const c = stepCol(x + 2 * STEP_GAP);
+    if (!a || !b || !c) continue;
+    let found = 0;
+    for (let wy = sy0; wy + STEP_WIN <= sy1; wy += STEP_WIN / 2) {
+      let mean = 0;
+      for (let y = wy; y < wy + STEP_WIN; y++) mean += a[y];
+      mean /= STEP_WIN;
+      let sd = 0;
+      for (let y = wy; y < wy + STEP_WIN; y++) sd += (a[y] - mean) ** 2;
+      if (Math.sqrt(sd / STEP_WIN) < 12) continue;
+      const one = bestShift(a, b, wy);
+      if (Math.abs(one.best) < 8 || !(one.d0 > 2 * one.bd + 6)) continue;
+      // A step holds the same shift a gap further on; a slope (a patch's slanted edge) doubles it.
+      const two = bestShift(a, c, wy);
+      if (Math.abs(two.best - one.best) > 4) continue;
+      found++;
+      if (Math.abs(one.best) > out.step) out.stepAt = { dx: x - endX, y: wy, shift: one.best };
+      out.step = Math.max(out.step, Math.abs(one.best));
+    }
+    out.steps = Math.max(out.steps, found);
+  }
   // Doubles: 24 px blocks past the end above `doublesY1`, against the end mirrored and shifted.
   const B = 24;
   const dY1 = Math.min(y1, Math.round(Number.isFinite(geo.doublesY1) ? geo.doublesY1 : y1));
@@ -166,7 +235,8 @@ export function edgeDefects(s) {
   const found = [];
   if (s.streaks >= 12) found.push('streaks');
   if (s.flat >= 24) found.push('flat');
-  if (s.seam >= 60) found.push('seam');
+  // A step at the join (s.step device px in s.steps windows) is a seam too.
+  if (s.seam >= 60 || (s.steps >= 1 && s.step >= 8)) found.push('seam');
   if (s.doubles >= 3) found.push('doubles');
   if (s.bare >= 24) found.push('bare');
   return found;
