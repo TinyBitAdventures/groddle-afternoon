@@ -244,6 +244,10 @@ export function normalizeGift(raw, side = null) {
       note.author = a && typeof a === 'object' && Number.isInteger(a.id) && a.id > 0 ? { id: a.id, name: String(a.name || '').slice(0, 64) || 'Someone' } : null;
       if (raw.note.remake === true) note.remake = true;
     }
+  } else if (s === 'gave' && item?.c === GIFT_NOTE && raw?.note === true) {
+    // The server's gift_given says only that a written note went (gifts.go "note": bool), not which:
+    // the giving game knows that from its own give (gifts-feature takes the note it sent, by its id).
+    note = { title: '', body: '', unnamed: true };
   }
   const ref = REF_RE.test(String(raw?.ref || '')) ? String(raw.ref) : '';
   return { op, side: s, with: withP, item, box, note, ref };

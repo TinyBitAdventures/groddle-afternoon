@@ -43,7 +43,7 @@ import { createMinnAccount } from '../minn-account.js?v=7964eb53';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=65d058c7';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=65d058c7';
 import { noteDropWire } from '../ground-notes.js?v=4e8d39b7';
 import {
   BOX_KEEP,
@@ -379,7 +379,7 @@ function createSession(engine, client) {
       // The stack whose menu opened this (features/bags-feature.js packFocused): the give comes off it.
       const at = from?.cls === classTsid ? from : engine.query?.('packFocused', classTsid, engine);
       if (at?.count > 0) give.from = at;
-      const t = givables().find((x) => x.c === classTsid);
+      const t = (classTsid === GIFT_NOTE && noteAt(give.from)) || givables().find((x) => x.c === classTsid);
       if (t && !t.reason) give.pick = { ...t, n: t.kind === 'stack' ? countStart('give', t.max) : 1 };
     }
     say('');
@@ -387,6 +387,14 @@ function createSession(engine, client) {
     render();
     focusPicker();
     return true;
+  }
+
+  /** The written note in the pack slot a give was opened from (its menu or a drag), or null. */
+  function noteAt(from) {
+    const layout = from ? engine.query?.('packLayout', engine) : null;
+    const rank = layout ? unitRankAt(layout, GIFT_NOTE, from.container, from.index) : -1;
+    const id = rank >= 0 ? carriedNoteList(engine)[rank]?.id : null;
+    return (id && givables().find((x) => x.kind === 'note' && x.noteId === id)) || null;
   }
 
   /** The keyboard starts in the window: at How many for a stack already picked, else the search (not on a phone: no keyboard pops up). */
@@ -451,7 +459,7 @@ function createSession(engine, client) {
     // The give leaves the pack when the server settles it: from the stack it was opened on.
     if (p.kind === 'stack' && give.from?.cls === p.c) engine.query?.('packTakeFrom', p.c, frame.item.n, engine, { place: give.from, wait: 60000 });
     else if (p.kind === 'stack' && giveCopy?.pick) markLeaving(engine, p.c, giveCopy.pick, frame.item.n, 60000);
-    sending.set(ref, { kind: p.kind, noteId: p.noteId || null, boxId: p.boxId || null, to, at: Date.now(), ...(giveCopy ? { tool: giveCopy } : {}) });
+    sending.set(ref, { kind: p.kind, noteId: p.noteId || null, boxId: p.boxId || null, to, at: Date.now(), ...(giveCopy ? { tool: giveCopy } : {}), ...(frame.note ? { words: { title: frame.note.title, body: frame.note.body } } : {}) });
     give.waiting = true;
     say('Giving…');
     render();
@@ -467,8 +475,12 @@ function createSession(engine, client) {
     return true;
   }
 
-  /** One settled give, from the server's message or the site's list: true when it was applied now. */
-  function apply(raw, side, level = null, tool = null) {
+  /**
+   * One settled give, from the server's message or the site's list: true when it was applied now.
+   * `sent`: this game's own give it answers (the sending entry), which knows the very note that went.
+   */
+  function apply(raw, side, level = null, sent = null) {
+    const tool = sent?.tool || null;
     const gift = normalizeGift(raw, side);
     if (!gift) return false;
     if (engine.query?.('ledgerReceipt', gift.op, engine) !== true) return false;
@@ -492,7 +504,14 @@ function createSession(engine, client) {
       engine.query?.('plopSeedsIn', fx.tool.t, engine);
     }
     if (fx.removeNote) {
-      const n = writtenCarriedNotes(engine).find((x) => x.title === fx.removeNote.title && x.body === fx.removeNote.body);
+      // The note given leaves: the one this give sent (by its id, else its words as sent), else the one
+      // with the words the site names. Never the pack's last note in its place (that lost another note
+      // and left the giver holding the one given: review of v0.91.0).
+      const written = writtenCarriedNotes(engine);
+      const same = (w) => (x) => w && x.title === w.title && x.body === w.body;
+      const n = (sent?.noteId && written.find((x) => x.id === sent.noteId))
+        || written.find(same(sent?.words))
+        || (!fx.removeNote.unnamed && written.find(same(fx.removeNote)));
       if (n) takeCarriedNote(engine, n.id);
       else if (countItem(inv, GIFT_NOTE) > 0) removeItem(inv, GIFT_NOTE, 1);
     }
@@ -515,7 +534,7 @@ function createSession(engine, client) {
 
   client.on('msg:gift_given', (msg) => {
     const ref = String(msg.ref || '');
-    const tool = sending.get(ref)?.tool || null;
+    const sent = sending.get(ref) || null;
     sending.delete(ref);
     if (give) give.waiting = false;
     if (msg.status !== 'settled') {
@@ -527,7 +546,7 @@ function createSession(engine, client) {
       render();
       return;
     }
-    apply(msg, 'gave', Number(msg.level) || null, tool);
+    apply(msg, 'gave', Number(msg.level) || null, sent);
     if (give) {
       give.pick = null;
       say(lastLine);
@@ -563,7 +582,7 @@ function createSession(engine, client) {
       for (const row of Array.isArray(data?.gifts) ? data.gifts : []) {
         const waiting = sending.get(String(row.ref || ''));
         if (waiting && Date.now() - waiting.at < 20000) continue;
-        apply(row, row.side === 'gave' ? 'gave' : 'got');
+        apply(row, row.side === 'gave' ? 'gave' : 'got', null, waiting || null);
       }
     } catch (err) {
       console.warn('[gifts]', err?.message || err);
