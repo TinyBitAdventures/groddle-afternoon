@@ -82,8 +82,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const available = availableDecos();
   const streets = {};
   for (const tsid of tsids.sort()) {
-    const per = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: runs[sc].before[tsid], after: runs[sc].after[tsid] }]));
-    streets[tsid] = { file: fileHash(extensionFile(tsid, available)), ...verdict(per, known, tsid) };
+    const text = extensionFile(tsid, available);
+    const usable = Object.values(JSON.parse(text).right.layers).some((l) => l.length > 0);
+    // An after score whose page drew no extension (a build without it) was not a sweep of this file.
+    const drew = (r) => !usable || !r?.score || Boolean(r.ext) || !r.past;
+    const per = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: runs[sc].before[tsid], after: drew(runs[sc].after[tsid]) ? runs[sc].after[tsid] : undefined }]));
+    streets[tsid] = { file: fileHash(text), ...verdict(per, known, tsid) };
   }
   const gate = {
     about: 'Street extensions that passed the edge sweep (tools/street-ext/gate.mjs): only these ship (tools/street-ext/build.mjs). Per street: the swept file, per screen the defect classes past the right end before (v0.91.0) and after, pass.',
