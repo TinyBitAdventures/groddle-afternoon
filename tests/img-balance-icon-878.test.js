@@ -64,20 +64,24 @@ describe('#878 on Safari\'s engine (WebKit, iPhone 15 Pro, 402 x 812)', { skip: 
     await tab.waitForFunction(() => { const p = document.getElementById('imagination-panel'); return p && !p.hidden; }, null, { timeout: 10_000 });
     await tab.waitForTimeout(400);
     const upgrade = await balance(tab, '#imagination-panel .img-balance');
+    // The balance can move between reads (a quoin or award while the windows open: 5,000 then 5,060 on
+    // 12-03), so each window's number is compared with the top bar read at the same moment.
+    const barAtUpgrade = await balance(tab, '.top-bar .hud-img');
     await tab.keyboard.press('Escape');
     await tab.waitForTimeout(400);
     await tab.evaluate(() => document.getElementById('imagination-btn')?.click());
     await tab.waitForFunction(() => { const h = document.getElementById('imagination-hub'); return h && !h.hidden; }, null, { timeout: 10_000 });
     await tab.waitForTimeout(500);
     const pill = await balance(tab, '#imagination-hub [data-hub-pill]');
+    const barAtPill = await balance(tab, '.top-bar .hud-img');
     await ctx.close();
     assert.deepEqual(errors, []);
-    const got = JSON.stringify({ bar, upgrade, pill });
+    const got = JSON.stringify({ bar, upgrade, barAtUpgrade, pill, barAtPill });
     assert.deepEqual(bar.icons, ['stat-icon:imagination'], got);
     assert.deepEqual(upgrade.icons, bar.icons, `the Upgrade window's balance wears another icon: ${got}`);
     assert.deepEqual(pill.icons, bar.icons, `the Imagination menu's pill wears another icon: ${got}`);
     assert.match(bar.num, /^\d{1,3}(,\d{3})+$/, got);
-    assert.equal(upgrade.num, bar.num, `the numbers read differently: ${got}`);
-    assert.equal(pill.num, bar.num, `the numbers read differently: ${got}`);
+    assert.equal(upgrade.num, barAtUpgrade.num, `the numbers read differently: ${got}`);
+    assert.equal(pill.num, barAtPill.num, `the numbers read differently: ${got}`);
   });
 });
