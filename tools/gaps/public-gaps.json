@@ -8243,6 +8243,362 @@
       ]
     },
     {
+      "id": "F351",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "A Chicken sitting on an egg kept walking about instead of sitting still until the egg hatched.",
+      "report": 924,
+      "commits": [
+        "game:264b4255bbc"
+      ]
+    },
+    {
+      "id": "F352",
+      "area": "Tutorial",
+      "show": "fixing",
+      "text": "A new character saw Hechey Track for a moment before the clouds, the stone GLITCH letters sat half hidden in the clouds, the sloth tree's branches floated over their platforms, and keys could open windows the tutorial had not shown yet.",
+      "report": 925,
+      "commits": [
+        "game:08457d9d80f",
+        "game:ca4f1219098",
+        "game:1288180cb8f",
+        "game:f3eecf476e1",
+        "game:fc7a7a378df"
+      ]
+    },
+    {
+      "id": "F353",
+      "area": "Tutorial",
+      "show": "fixing",
+      "text": "The tutorial's home street and practice street showed the whole top bar, where Glitch showed only the pack, energy and mood.",
+      "report": 925,
+      "commits": [
+        "game:3419fe56e36",
+        "game:c83817f007a"
+      ]
+    },
+    {
+      "id": "F354",
+      "area": "Rook",
+      "show": "fixing",
+      "text": "A primed shrine's Click to donate arrow was only a picture, so donating took several clicks while the clock ran.",
+      "report": 926,
+      "commits": [
+        "game:74ca45d0e14"
+      ]
+    },
+    {
+      "id": "F355",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Decorations a street keeps hidden in Glitch showed on most streets until something hid them.",
+      "report": 927,
+      "commits": [
+        "game:d4ebc0708a3",
+        "game:014f9215748"
+      ]
+    },
+    {
+      "id": "F356",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Unnu Slight's dragon did nothing with the 80 Broccoli it asks for; it now gives a Ruby, as in Glitch.",
+      "report": 927,
+      "commits": [
+        "game:d4671278228",
+        "site:b1d434f"
+      ]
+    },
+    {
+      "id": "F357",
+      "area": "Items",
+      "show": "fixing",
+      "text": "The Firefly Jar could not be opened from the pack to whistle Fireflies in, as in Glitch.",
+      "report": 930,
+      "commits": [
+        "game:25db8c6b12e"
+      ]
+    },
+    {
+      "id": "F358",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "With many quests waiting, the Offered tab showed only one, and the others could not be picked.",
+      "report": 932,
+      "commits": [
+        "game:aa592249082"
+      ]
+    },
+    {
+      "id": "F359",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The furniture in a house you were let into could vanish partway through the visit.",
+      "report": 934,
+      "commits": [
+        "game:09b4550031e"
+      ]
+    },
+    {
+      "id": "F360",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Changing your Looks showed you leaving the street and coming back to everyone there.",
+      "report": 935,
+      "commits": [
+        "game:3f20f507d35",
+        "server:43771db"
+      ]
+    },
+    {
+      "id": "F361",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "The Mini Me, Mini You page showed a stray Chick Cubimal count and never said who takes which cubimal.",
+      "report": 937,
+      "commits": [
+        "game:5bb46a21aff"
+      ]
+    },
+    {
+      "id": "F362",
+      "area": "Map",
+      "show": "fixing",
+      "text": "At home the Map was drawn much smaller than out in the world.",
+      "report": 939,
+      "commits": [
+        "game:50998beb681",
+        "game:3212e4bd83f"
+      ]
+    },
+    {
+      "id": "F363",
+      "area": "Items",
+      "show": "fixing",
+      "text": "Releasing Salmon online filled the water with fish only you could see, until Release disappeared without saying why.",
+      "report": 941,
+      "commits": [
+        "game:0d6598701d0"
+      ]
+    },
+    {
+      "id": "F364",
+      "area": "Groups",
+      "show": "fixing",
+      "text": "On a phone a group's description was cut to one line, with no way to read the rest.",
+      "report": 942,
+      "commits": [
+        "game:45397bc1220"
+      ]
+    },
+    {
+      "id": "F365",
+      "area": "Trees",
+      "show": "fixing",
+      "text": "Lotha Harte's Wood Tree stood in the ice heart, where the pictures of the street show none.",
+      "report": 943,
+      "commits": [
+        "game:e1788207e85",
+        "server:4f01abe"
+      ]
+    },
+    {
+      "id": "F366",
+      "area": "Street projects",
+      "show": "fixing",
+      "text": "A restoration project's asks said only things like Add crystals, without naming the item.",
+      "report": 944,
+      "commits": [
+        "game:eab1c60fb96"
+      ]
+    },
+    {
+      "id": "F367",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On an upright phone the whole street moved with every jump.",
+      "report": 946,
+      "commits": [
+        "game:ba79ee676f2"
+      ]
+    },
+    {
+      "id": "F368",
+      "area": "Meditation",
+      "show": "fixing",
+      "text": "Taking the Meditation Station quest again right after finishing it could count the last run's practice.",
+      "report": 947,
+      "commits": [
+        "game:0c8623a65a0"
+      ]
+    },
+    {
+      "id": "F369",
+      "area": "Food, buffs and making",
+      "show": "fixing",
+      "text": "The Buffs window listed only a few buff items from your pack, not the foods and drinks that start a buff.",
+      "report": 948,
+      "commits": [
+        "game:f7a5eb9830d",
+        "game:80e158794dd"
+      ]
+    },
+    {
+      "id": "F370",
+      "area": "Making",
+      "show": "fixing",
+      "text": "A made piece that got a bonus style paid no new-item iMG and never counted as collected.",
+      "report": 950,
+      "commits": [
+        "game:d73343333f2"
+      ]
+    },
+    {
+      "id": "F371",
+      "area": "Making",
+      "show": "fixing",
+      "text": "After a Flaming Humbaba or Face Smelter, the grinder still capped the first crush at full price and charged odd fractions of energy.",
+      "report": 951,
+      "commits": [
+        "game:6cb4a3c57aa"
+      ]
+    },
+    {
+      "id": "F372",
+      "area": "Making",
+      "show": "fixing",
+      "text": "The Make window's progress bars crawled and then raced, because they counted finished units instead of time.",
+      "report": 952,
+      "commits": [
+        "game:2fdcc6b7874",
+        "game:1ba26d8042d"
+      ]
+    },
+    {
+      "id": "F373",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "Your House and about twenty other things showed an empty tile in the Act chooser.",
+      "report": 953,
+      "commits": [
+        "game:a69c523046e"
+      ]
+    },
+    {
+      "id": "F374",
+      "area": "Machines",
+      "show": "fixing",
+      "text": "The Crafty Bot made Plain Crystals without the full Firefly Jar the recipe needs.",
+      "report": 954,
+      "commits": [
+        "game:78b60172e3c"
+      ]
+    },
+    {
+      "id": "F375",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On an upright phone the route card covered part of the street.",
+      "report": 955,
+      "commits": [
+        "game:f22e28eaa03",
+        "game:b90f3f5201e"
+      ]
+    },
+    {
+      "id": "F376",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone a notice could land over a pack item's menu and take the tap meant for it.",
+      "report": 956,
+      "commits": [
+        "game:baa2de79efe"
+      ]
+    },
+    {
+      "id": "F377",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "An item's page read as if a vendor sold it when that vendor only buys it.",
+      "report": 957,
+      "commits": [
+        "game:b91cd4b4b0c"
+      ]
+    },
+    {
+      "id": "F378",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "The Unbearable Lightness of Bean never said which regions were already planted.",
+      "report": 958,
+      "commits": [
+        "game:c8c531ead7a"
+      ]
+    },
+    {
+      "id": "F379",
+      "area": "Sounds",
+      "show": "fixing",
+      "text": "Butterfly massage and milking and the Imagination clouds played our own sounds, though Glitch's own had survived.",
+      "commits": [
+        "game:dbe4b91aff9",
+        "game:35482178f1b"
+      ]
+    },
+    {
+      "id": "F380",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Gaare Grims' five lights did nothing; they now play Glitch's notes, and the right order shows a hidden spirit.",
+      "commits": [
+        "game:b4f6f870d17",
+        "game:b8ddbcbb043",
+        "game:a0015d2d619",
+        "server:8e7f967"
+      ]
+    },
+    {
+      "id": "F381",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Rooms narrower than a wide window showed bare strips past their ends instead of zooming in to fill it, as Glitch did.",
+      "commits": [
+        "game:04ec4a6c099"
+      ]
+    },
+    {
+      "id": "F382",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Past a busy street's right end, a wide screen showed only a short strip copied from its edge; 160 of the busiest streets now carry on in their own art.",
+      "commits": [
+        "game:0514976d920",
+        "game:ce4ae3e19ea",
+        "game:265257bd0bd",
+        "game:c6754471415"
+      ]
+    },
+    {
+      "id": "F383",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "On a first visit the loading card could show a broken picture before the street's picture arrived.",
+      "commits": [
+        "game:3f9d27859c3"
+      ]
+    },
+    {
+      "id": "F384",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Homes page drew the same plain house on every claimed lot instead of each owner's own house.",
+      "commits": [
+        "game:eee4085525d",
+        "site:40f313a",
+        "site:bd09dc5"
+      ]
+    },
+    {
       "id": "G1350",
       "area": "Classic",
       "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives."
@@ -8274,7 +8630,7 @@
     {
       "id": "G1360",
       "area": "Streets",
-      "text": "On wide screens with the Social drawer open, the view shows a strip past the end of a street. A proper continuation for every street is planned."
+      "text": "Most streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past a street's right end shows only a short strip. 160 of the busiest streets carry on in their own art; the rest wait for a hand pass."
     },
     {
       "id": "G1361",
@@ -8359,7 +8715,24 @@
     {
       "id": "G1370",
       "area": "Art",
-      "text": "Some sharp 3x pictures have jagged edges or thin seams where Flash drew them smooth. A re-render with smoothing is planned."
+      "text": "Sharp 3x pictures had jagged edges or thin seams where Flash drew them smooth.",
+      "commits": [
+        "game:ec22ef1806d",
+        "game:755408d3385",
+        "game:2dbb825c7d0",
+        "game:3a2fc4aefc2",
+        "game:62da0f235a0"
+      ]
+    },
+    {
+      "id": "G1371",
+      "area": "Art",
+      "text": "Street decorations and wallpaper have not all been re-rendered smooth yet, so some still show jagged edges or thin seams."
+    },
+    {
+      "id": "G1372",
+      "area": "Doors",
+      "text": "The locked doors in the Tower basements lead back to the lobby; in Glitch they led to the Underground Puzzles."
     }
   ]
 }

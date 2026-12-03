@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.91.0",
+  "release": "v0.92.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 3,
-    "known": 31,
+    "known": 32,
     "unreleased": 0,
-    "fixed": 831,
+    "fixed": 866,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -466,6 +466,20 @@
           "report": 911,
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F358",
+          "text": "With many quests waiting, the Offered tab showed only one, and the others could not be picked.",
+          "report": 932,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F378",
+          "text": "The Unbearable Lightness of Bean never said which regions were already planted.",
+          "report": 958,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -504,7 +518,7 @@
         },
         {
           "id": "G1360",
-          "text": "On wide screens with the Social drawer open, the view shows a strip past the end of a street. A proper continuation for every street is planned.",
+          "text": "Most streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past a street's right end shows only a short strip. 160 of the busiest streets carry on in their own art; the rest wait for a hand pass.",
           "state": "known"
         },
         {
@@ -963,6 +977,38 @@
           "report": 914,
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F355",
+          "text": "Decorations a street keeps hidden in Glitch showed on most streets until something hid them.",
+          "report": 927,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F356",
+          "text": "Unnu Slight's dragon did nothing with the 80 Broccoli it asks for; it now gives a Ruby, as in Glitch.",
+          "report": 927,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F380",
+          "text": "Gaare Grims' five lights did nothing; they now play Glitch's notes, and the right order shows a hidden spirit.",
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F381",
+          "text": "Rooms narrower than a wide window showed bare strips past their ends instead of zooming in to fill it, as Glitch did.",
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F382",
+          "text": "Past a busy street's right end, a wide screen showed only a short strip copied from its edge; 160 of the busiest streets now carry on in their own art.",
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -1223,6 +1269,13 @@
           "version": "v0.91.0"
         },
         {
+          "id": "F362",
+          "text": "At home the Map was drawn much smaller than out in the world.",
+          "report": 939,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
           "id": "G1363",
           "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture.",
           "state": "fixed",
@@ -1289,6 +1342,12 @@
           "text": "Some short looping street music, like the subway stations', could play twice at once in Safari.",
           "state": "fixed",
           "version": "v0.49.1"
+        },
+        {
+          "id": "F379",
+          "text": "Butterfly massage and milking and the Imagination clouds played our own sounds, though Glitch's own had survived.",
+          "state": "fixed",
+          "version": "v0.92.0"
         },
         {
           "id": "G11",
@@ -1450,6 +1509,20 @@
           "report": 916,
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F357",
+          "text": "The Firefly Jar could not be opened from the pack to whistle Fireflies in, as in Glitch.",
+          "report": 930,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F363",
+          "text": "Releasing Salmon online filled the water with fish only you could see, until Release disappeared without saying why.",
+          "report": 941,
+          "state": "fixed",
+          "version": "v0.92.0"
         },
         {
           "id": "G1361",
@@ -2167,6 +2240,19 @@
           "version": "v0.91.0"
         },
         {
+          "id": "F359",
+          "text": "The furniture in a house you were let into could vanish partway through the visit.",
+          "report": 934,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F384",
+          "text": "The Homes page drew the same plain house on every claimed lot instead of each owner's own house.",
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
           "id": "G1353",
           "text": "A Storage Display Box set out before the fix can still show an item that can't be traded as for sale, though buying it is refused.",
           "state": "fixed",
@@ -2382,6 +2468,13 @@
           "report": 904,
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F366",
+          "text": "A restoration project's asks said only things like Add crystals, without naming the item.",
+          "report": 944,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -2673,6 +2766,13 @@
           "version": "v0.91.0"
         },
         {
+          "id": "F351",
+          "text": "A Chicken sitting on an egg kept walking about instead of sitting still until the egg hatched.",
+          "report": 924,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
           "id": "G1369",
           "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant.",
           "state": "fixed",
@@ -2740,6 +2840,13 @@
           "text": "Apple a Day's +5 energy at the end never came, and other buffs' end effects were lost too.",
           "state": "fixed",
           "version": "v0.75.0"
+        },
+        {
+          "id": "F369",
+          "text": "The Buffs window listed only a few buff items from your pack, not the foods and drinks that start a buff.",
+          "report": 948,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -3042,6 +3149,13 @@
           "text": "Online, a dead tree's Patch, and what grew in it, stayed where the tree used to stand after the tree moved.",
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F360",
+          "text": "Changing your Looks showed you leaving the street and coming back to everyone there.",
+          "report": 935,
+          "state": "fixed",
+          "version": "v0.92.0"
         },
         {
           "id": "G1362",
@@ -3686,6 +3800,27 @@
           "text": "On a phone, the Act button read Choose on an action that could not be done, instead of showing it locked.",
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F367",
+          "text": "On an upright phone the whole street moved with every jump.",
+          "report": 946,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F375",
+          "text": "On an upright phone the route card covered part of the street.",
+          "report": 955,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F376",
+          "text": "On a phone a notice could land over a pack item's menu and take the tap meant for it.",
+          "report": 956,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -4496,6 +4631,20 @@
           "text": "The Greeter Twig did nothing, though the tutorial says it calls a greeter.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F352",
+          "text": "A new character saw Hechey Track for a moment before the clouds, the stone GLITCH letters sat half hidden in the clouds, the sloth tree's branches floated over their platforms, and keys could open windows the tutorial had not shown yet.",
+          "report": 925,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F353",
+          "text": "The tutorial's home street and practice street showed the whole top bar, where Glitch showed only the pack, energy and mood.",
+          "report": 925,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -4876,6 +5025,27 @@
           "report": 884,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F370",
+          "text": "A made piece that got a bonus style paid no new-item iMG and never counted as collected.",
+          "report": 950,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F371",
+          "text": "After a Flaming Humbaba or Face Smelter, the grinder still capped the first crush at full price and charged odd fractions of energy.",
+          "report": 951,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F372",
+          "text": "The Make window's progress bars crawled and then raced, because they counted finished units instead of time.",
+          "report": 952,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -4970,6 +5140,20 @@
           "report": 908,
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F361",
+          "text": "The Mini Me, Mini You page showed a stray Chick Cubimal count and never said who takes which cubimal.",
+          "report": 937,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F377",
+          "text": "An item's page read as if a vendor sold it when that vendor only buys it.",
+          "report": 957,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -5069,6 +5253,11 @@
     {
       "name": "Doors",
       "items": [
+        {
+          "id": "G1372",
+          "text": "The locked doors in the Tower basements lead back to the lobby; in Glitch they led to the Underground Puzzles.",
+          "state": "known"
+        },
         {
           "id": "G1035",
           "text": "A door or a subway station's steps opened a menu instead of taking you through on a click.",
@@ -5190,6 +5379,13 @@
           "report": 892,
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F365",
+          "text": "Lotha Harte's Wood Tree stood in the ice heart, where the pictures of the street show none.",
+          "report": 943,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -5231,6 +5427,13 @@
           "report": 921,
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F374",
+          "text": "The Crafty Bot made Plain Crystals without the full Firefly Jar the recipe needs.",
+          "report": 954,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -5297,6 +5500,19 @@
           "text": "Item pictures on the Get Info and new item cards looked blurry on sharp screens.",
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F373",
+          "text": "Your House and about twenty other things showed an empty tile in the Act chooser.",
+          "report": 953,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
+          "id": "F383",
+          "text": "On a first visit the loading card could show a broken picture before the street's picture arrived.",
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -5481,8 +5697,8 @@
       "name": "Art",
       "items": [
         {
-          "id": "G1370",
-          "text": "Some sharp 3x pictures have jagged edges or thin seams where Flash drew them smooth. A re-render with smoothing is planned.",
+          "id": "G1371",
+          "text": "Street decorations and wallpaper have not all been re-rendered smooth yet, so some still show jagged edges or thin seams.",
           "state": "known"
         },
         {
@@ -5508,6 +5724,12 @@
           "text": "Some large background pictures, such as the hills in Jethimadh, looked soft and blocky.",
           "state": "fixed",
           "version": "v0.58.2"
+        },
+        {
+          "id": "G1370",
+          "text": "Sharp 3x pictures had jagged edges or thin seams where Flash drew them smooth.",
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -5765,6 +5987,13 @@
           "text": "A finished Group Hall showed nothing to say whose it was.",
           "state": "fixed",
           "version": "v0.73.0"
+        },
+        {
+          "id": "F364",
+          "text": "On a phone a group's description was cut to one line, with no way to read the rest.",
+          "report": 942,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },
@@ -5891,6 +6120,13 @@
           "version": "v0.85.0"
         },
         {
+          "id": "F368",
+          "text": "Taking the Meditation Station quest again right after finishing it could count the last run's practice.",
+          "report": 947,
+          "state": "fixed",
+          "version": "v0.92.0"
+        },
+        {
           "id": "G1367",
           "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so.",
           "state": "fixed",
@@ -5912,6 +6148,13 @@
           "text": "A Rook fight could stall when the Rook arrived, at a stun or at a wing beat, and busy fights could stutter.",
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F354",
+          "text": "A primed shrine's Click to donate arrow was only a picture, so donating took several clicks while the clock ran.",
+          "report": 926,
+          "state": "fixed",
+          "version": "v0.92.0"
         }
       ]
     },

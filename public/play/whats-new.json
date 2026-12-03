@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.92.0",
+      "date": "2026-12-03",
+      "lines": [
+        "Pictures drawn from Glitch's art have smooth edges now, as Flash drew them.",
+        "160 busy streets carry on past their right end in their own art, and narrow rooms zoom in to fill the window.",
+        "Gaare Grims' five lights play Glitch's notes; light them in the right order to find a hidden spirit.",
+        "Butterfly massage and milking and the Imagination clouds play Glitch's own sounds.",
+        "The Make window shows one timed bar for each batch, and the Buffs window lists every buff food and drink."
+      ]
+    },
+    {
       "version": "v0.91.0",
       "date": "2026-12-02",
       "lines": [
@@ -201,17 +212,6 @@
         "The energy and mood rings change colour as they empty, as Glitch's gauges did.",
         "Apple a Day gives its +5 energy when it ends, and every buff's end effect lands.",
         "Croaking Piggies keep their own minute instead of all croaking as you arrive."
-      ]
-    },
-    {
-      "version": "v0.74.0",
-      "date": "2026-11-25",
-      "lines": [
-        "The teleporters on Ain't That Dry, Chiti Tiga and Harrisa Hara work again.",
-        "The secret passage behind the trunk in Koulato Cluster takes you to Ruta Asuncion again.",
-        "Open water and deep shafts no longer stop you on an invisible floor: you sink to the bottom.",
-        "Notes played on Piano Party's keys and stars are heard by everyone on the street.",
-        "Players' names are coloured in chat and in speech bubbles, one colour each."
       ]
     }
   ]

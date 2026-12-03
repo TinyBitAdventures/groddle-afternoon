@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.92.0",
+      "date": "2026-12-03",
+      "lines": [
+        "Pictures drawn from Glitch's art have smooth edges now, as Flash drew them.",
+        "160 busy streets carry on past their right end in their own art, and narrow rooms zoom in to fill the window.",
+        "Gaare Grims' five lights play Glitch's notes; light them in the right order to find a hidden spirit.",
+        "Butterfly massage and milking and the Imagination clouds play Glitch's own sounds.",
+        "The Make window shows one timed bar for each batch, and the Buffs window lists every buff food and drink."
+      ]
+    },
+    {
       "version": "v0.91.0",
       "date": "2026-12-02",
       "lines": [
