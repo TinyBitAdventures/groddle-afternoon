@@ -48,7 +48,7 @@ import {
 } from '../public/js/street-ecology.js?v=c655652b';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=c45dc2c2';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=22a0afc9';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=4c450f41';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
 

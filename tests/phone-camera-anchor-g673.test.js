@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MIN_PACK_HEIGHT, phoneCameraAnchor, stageFor } from '../public/js/location-view.js?v=2b31ff03';
+import { MIN_PACK_HEIGHT, phoneCameraAnchor, stageFor } from '../public/js/location-view.js?v=9dc098ec';
 import { MIN_GROUND_CLEARANCE, cameraTargetY } from '../public/js/movement.js?v=d801e24c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

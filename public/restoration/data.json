@@ -2801,9 +2801,64 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5086,
+  "commits": 5103,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "No outdoor sky past the end of a room, and no colours a street never had"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "The 174 busiest streets that passed the edge check carry on past their right end"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "Only street extensions that passed the edge check ship"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Past a street's end no crystal or big mushroom stands twice"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Past a street's end the ground's backing fades in under its top"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Narrow rooms zoom in to fill the window, as in Glitch"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The ground meets its copy at a street's end without a step"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Past a street's end the ground follows its own art, not its walk line"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "Every street carries on past its right end in its own art"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Streets carry on past their right end without steps, slits or stubs"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "Streets carry on past their right end in their own art, and narrow streets sit framed"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2868,64 +2923,9 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "Apartment rooms have smooth walls, floors and ceilings"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The lost artifacts' stand-in rock, the minimap door and Encyclopedia stills follow the new renders"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Tool animations, the Rook's flight, Esquibeth's props and Encyclopedia creature stills have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Vendors, Juju Bandits, smugglers, the Rube and the quest characters have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Street Spirits have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Cultivation leftovers, Note Poles and garden plots have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The Tower has smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Houses have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Craftybot, the Spinning Wheel, the Pet Rock, the Workbench and the Focusing Orb have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Regional shrines, street furniture, machines, Hi signs and season art have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The Sloth, the Mail Dispatcher, the frogs, the Garden Gnome and potions have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Item and creature pictures on the website pages have smooth edges"
    }
   ]
  },
- "tests": 1869,
+ "tests": 1872,
  "generatedAt": "2026-12-03"
 }
