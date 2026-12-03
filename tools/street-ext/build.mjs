@@ -25,16 +25,20 @@
  *   street's sky and ground colours (both drawn by street-render).
  * Deterministic: the same street file gives the same bytes (--check).
  *
- *   node tools/street-ext/build.mjs --streets=<tsid,...>   build those (adds them to the index)
- *   node tools/street-ext/build.mjs                        rebuild every street in the index
+ *   node tools/street-ext/build.mjs                        write the streets that passed the gate (tools/street-ext/gate.json)
  *   node tools/street-ext/build.mjs --check                exit 1 when a file or the index is stale
+ *   node tools/street-ext/build.mjs --all                  every street, listed: a sweep's build (never committed)
+ *
+ * GATE (Austin 2026-12-03, v0.92.0): only a street whose extension passed the edge sweep at every
+ * gate screen (no defect class past its end that v0.91.0 did not have there, tools/street-ext/gate.mjs)
+ * ships, its file and index line; every other street draws its v0.91.0 edge and costs nothing.
  *   node tools/street-ext/build.mjs --street=<tsid> --print  print one street's extension and flags
  *
  * A hand override, tools/street-ext/hand/<tsid>.json (same shape, made: 'hand'; the hand pass), wins
  * over the generated one and is copied as it is.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STREET_EXT_FORMAT, STREET_EXT_W, STREET_EXT_FADE, STREET_EXT_DIR, extLayerWidth } from '../../public/js/street-ext.js?v=9735032b';
@@ -582,8 +586,25 @@ export function extensionFile(tsid, available = availableDecos()) {
 }
 
 const indexPath = join(OUT, 'index.json');
-const readIndex = () => (existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : { v: STREET_EXT_FORMAT, streets: {} });
 const indexText = (tsids) => `${JSON.stringify({ v: STREET_EXT_FORMAT, streets: Object.fromEntries([...tsids].sort().map((t) => [t, 1])) }, null, 1)}\n`;
+
+/** GATE (Austin 2026-12-03, v0.92.0): the edge sweep's verdict per street (tools/street-ext/gate.mjs). */
+export const GATE_PATH = join(ROOT, 'tools/street-ext/gate.json');
+export const readGate = () => (existsSync(GATE_PATH) ? JSON.parse(readFileSync(GATE_PATH, 'utf8')) : { streets: {} });
+/** The 8 hex a gate record holds for the extension file it passed (any other bytes need the sweep again). */
+export const fileHash = (text) => hex8(text);
+
+/**
+ * PURE (GATE): whether a street's extension ships: its file is the one the sweep passed (same bytes)
+ * and the sweep found no new defect past its end at any of the gate's screens; a file with nothing to
+ * draw (fade-only) never ships.
+ */
+export function shipsExtension(gate, tsid, text) {
+  const g = gate?.streets?.[tsid];
+  if (!g || g.pass !== true || g.file !== fileHash(text)) return false;
+  const ext = JSON.parse(text);
+  return Object.values(ext.right?.layers || {}).some((l) => Array.isArray(l) && l.length > 0);
+}
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -597,29 +618,32 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(JSON.stringify({ tsid: ext.tsid, made: ext.made, flags: ext.right.flags, decos: counts }));
     process.exit(0);
   }
-  const index = readIndex();
-  const listed = new Set(Object.keys(index.streets || {}));
+  // --all: every imported street, listed (a sweep's build, never committed: the gate decides what ships).
+  const streetIndex = JSON.parse(readFileSync(join(STREETS, 'index.json'), 'utf8')).streets || {};
+  const all = Object.keys(streetIndex).filter((t) => existsSync(join(STREETS, `${t}.json`)));
+  const gate = readGate();
   const hand = existsSync(HAND) ? readdirSync(HAND).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
-  for (const t of hand) listed.add(t);
-  if (args.streets) for (const t of String(args.streets).split(',').filter(Boolean)) listed.add(t);
+  const candidates = args.all ? all : [...new Set([...Object.keys(gate.streets || {}), ...hand])].filter((t) => existsSync(join(STREETS, `${t}.json`)));
+  const listed = new Set();
   const stale = [];
   if (!args.check) mkdirSync(OUT, { recursive: true });
-  for (const tsid of [...listed].sort()) {
+  for (const tsid of candidates.sort()) {
     const want = extensionFile(tsid, available);
+    if (!args.all && !shipsExtension(gate, tsid, want)) continue;
+    listed.add(tsid);
     const path = join(OUT, `${tsid}.json`);
     const have = existsSync(path) ? readFileSync(path, 'utf8') : null;
     if (have === want) continue;
     if (args.check) stale.push(tsid);
-    else {
-      writeFileSync(path, want);
-      const ext = JSON.parse(want);
-      const n = Object.values(ext.right.layers).reduce((s, v) => s + v.length, 0);
-      console.log(`${tsid} ${n} decos${ext.right.flags.length ? ` (${ext.right.flags.join(', ')})` : ''}`);
-    }
+    else writeFileSync(path, want);
   }
   // Files for streets no longer listed are stale too.
   const files = existsSync(OUT) ? readdirSync(OUT).filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => f.slice(0, -5)) : [];
-  for (const t of files) if (!listed.has(t)) stale.push(`${t} (not listed)`);
+  for (const t of files) {
+    if (listed.has(t)) continue;
+    if (args.check) stale.push(`${t} (not shipped)`);
+    else unlinkSync(join(OUT, `${t}.json`));
+  }
   const idx = indexText(listed);
   if ((existsSync(indexPath) ? readFileSync(indexPath, 'utf8') : '') !== idx) {
     if (args.check) stale.push('index.json');
@@ -631,5 +655,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1);
     }
     console.log(`street-ext: ${listed.size} current`);
+  } else {
+    console.log(`street-ext: ${listed.size} streets ${args.all ? 'built (all, for a sweep)' : 'shipped (passed the gate)'}`);
   }
 }

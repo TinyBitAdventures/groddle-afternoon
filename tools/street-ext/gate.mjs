@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/**
+ * STREET EXTENSIONS GATE (Austin 2026-12-03, v0.92.0 call "edges": ship the busiest streets whose
+ * extensions pass the edge check; every street that fails or is not checked keeps its v0.91.0 edge).
+ * Reads an edge sweep's runs (tools/edge-sweep/sweep.mjs --out=<root>/<after|before>-<screen>) and
+ * writes tools/street-ext/gate.json: per street, per gate screen, the defect classes past its right
+ * end before (main, v0.91.0) and after (this branch), the hash of the extension file the sweep drew,
+ * and `pass`: swept at every screen, before and after, with no class after that was not there before
+ * (tools/edge-sweep/known.json's reviewed ends allowed). tools/street-ext/build.mjs ships only passing
+ * streets, and only while their file is the one swept (fileHash).
+ *
+ *   node tools/street-ext/gate.mjs --sweep=<root> [--streets-file=<file>]   write gate.json
+ *   node tools/street-ext/gate.mjs --report                                 counts of the current gate
+ *
+ * The sweep's `after` must be a build of every street (build.mjs --all) at this builder version.
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { edgeDefects, knownFor } from '../edge-sweep/score.mjs';
+import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, readGate } from './build.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+/** The screens the gate needs (tools/edge-sweep/sweep.mjs SCREENS). */
+export const GATE_SCREENS = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone']);
+/** The classes the gate weighs (a step at the join is part of seam). */
+export const GATE_CLASSES = Object.freeze(['streaks', 'flat', 'seam', 'doubles', 'bare']);
+
+/**
+ * PURE: one street's verdict from its scores per screen ({ before, after } sweep records): the
+ * classes each side and `pass` (every screen swept both ways, no error, nothing new after).
+ */
+export function verdict(perScreen, known = {}, tsid = '') {
+  const screens = {};
+  let pass = true;
+  const fresh = [];
+  for (const sc of GATE_SCREENS) {
+    const s = perScreen[sc] || {};
+    if (!s.before?.score || !s.after?.score) {
+      pass = false;
+      screens[sc] = { missing: true };
+      continue;
+    }
+    const before = edgeDefects(s.before.score).filter((c) => GATE_CLASSES.includes(c));
+    const after = edgeDefects(s.after.score).filter((c) => GATE_CLASSES.includes(c));
+    const allowed = new Set([...before, ...(knownFor(known, sc)[tsid] || [])]);
+    const added = after.filter((c) => !allowed.has(c));
+    if (added.length) {
+      pass = false;
+      fresh.push(...added.map((c) => `${sc}:${c}`));
+    }
+    screens[sc] = { before, after };
+  }
+  return { pass, screens, ...(fresh.length ? { fails: fresh } : {}) };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = Object.fromEntries(process.argv.slice(2).map((a) => {
+    const m = a.match(/^--([^=]+)(?:=(.*))?$/);
+    return m ? [m[1], m[2] ?? true] : [a, true];
+  }));
+  if (args.report) {
+    const g = readGate();
+    const all = Object.values(g.streets || {});
+    const fails = {};
+    for (const r of all) for (const f of r.fails || []) fails[f.split(':')[1]] = (fails[f.split(':')[1]] || 0) + 1;
+    console.log(JSON.stringify({ builder: g.builder, streets: all.length, pass: all.filter((r) => r.pass).length, missing: all.filter((r) => Object.values(r.screens || {}).some((s) => s.missing)).length, fails }));
+    process.exit(0);
+  }
+  const root = String(args.sweep || '');
+  const load = (which, sc) => {
+    const p = join(root, `${which}-${sc}`, 'scores.json');
+    return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : {};
+  };
+  const runs = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: load('before', sc), after: load('after', sc) }]));
+  const known = JSON.parse(readFileSync(join(ROOT, 'tools/edge-sweep/known.json'), 'utf8'));
+  let tsids = [...new Set(GATE_SCREENS.flatMap((sc) => Object.keys(runs[sc].after)))];
+  if (args['streets-file']) {
+    const want = new Set(readFileSync(String(args['streets-file']), 'utf8').split(/[\s,]+/).filter(Boolean));
+    tsids = tsids.filter((t) => want.has(t));
+  }
+  const available = availableDecos();
+  const streets = {};
+  for (const tsid of tsids.sort()) {
+    const per = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: runs[sc].before[tsid], after: runs[sc].after[tsid] }]));
+    streets[tsid] = { file: fileHash(extensionFile(tsid, available)), ...verdict(per, known, tsid) };
+  }
+  const gate = {
+    about: 'Street extensions that passed the edge sweep (tools/street-ext/gate.mjs): only these ship (tools/street-ext/build.mjs). Per street: the swept file, per screen the defect classes past the right end before (v0.91.0) and after, pass.',
+    builder: BUILDER_VERSION,
+    screens: GATE_SCREENS,
+    streets,
+  };
+  writeFileSync(GATE_PATH, `${JSON.stringify(gate)}\n`);
+  const n = Object.values(streets);
+  console.log(`gate: ${n.length} streets, ${n.filter((r) => r.pass).length} pass`);
+}
