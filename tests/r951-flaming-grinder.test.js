@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flamingGrinderFreeCrushes } from '../public/js/buff-triggers.js?v=9fd877c4';
 import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=c7b6b8a4';
-import { applyBuff, createBuffState, hasBuff, removeBuff, tickBuffs } from '../public/js/buffs.js?v=38737848';
+import { applyBuff, createBuffState, hasBuff, removeBuff, tickBuffs } from '../public/js/buffs.js?v=2ed49bc7';
 import {
   RECIPE_CATALOG,
   batchEnergyTotal,

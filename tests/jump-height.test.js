@@ -17,7 +17,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AIR_FRICTION, GRAVITY, JUMP_SPEED, MAX_TICK_FRAMES, NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY, flatJump, frameSteps, jumpApex, stepAvatar, avatarGround } from '../public/js/avatar-step.js?v=af87f39f';
 import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=188a71d9';
-import { buffPhysics } from '../public/js/buffs.js?v=38737848';
+import { buffPhysics } from '../public/js/buffs.js?v=2ed49bc7';
 import { physicsMultipliers } from '../public/js/location-events.js?v=539d444b';
 import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=25502ddd';
 import { NO_UPGRADE_PHYSICS_STREETS, ignoresUpgradePhysics, remakeMovementMultipliers } from '../public/js/imagination.js?v=1bdfd77c';

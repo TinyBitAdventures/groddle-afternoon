@@ -26,7 +26,7 @@ import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=6
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=a1151641';
 import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=f33c6497';
 import { trapEntry } from '../tools/ecology/build-street-traps.mjs';
-import { DRINK_TICKS } from '../public/js/buffs.js?v=38737848';
+import { DRINK_TICKS } from '../public/js/buffs.js?v=2ed49bc7';
 import { coldPlaceMessage, isKukubeeWinter } from '../public/js/buff-triggers.js?v=9fd877c4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

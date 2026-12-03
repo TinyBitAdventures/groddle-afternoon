@@ -10,7 +10,7 @@
 import { getBuffCatalog } from './content-catalogs.js?v=a1501c2e';
 import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { BUFF_ICONS } from './buff-triggers.js?v=9fd877c4';
+import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH } from './buff-triggers.js?v=9fd877c4';
 
 const SECOND = 1000;
 
@@ -212,10 +212,34 @@ export function getBuffItemInfo(classTsid) {
   };
 }
 
+/**
+ * #948: every pack item that starts a buff, in ONE list made from the tables that apply them, so the
+ * Buffs window's "From your pack" can't drift from what the game does: BUFF_ITEM_CATALOG (Spinach,
+ * the herbs, the Essences: activate, munch, imbibe), buff-triggers.js CONSUME_BUFFS (the drinks and
+ * foods: eat, drink) and the Gandlevery munch (buff-triggers.js GANDLEVERY_MUNCH). A row added to any
+ * of them is listed. tests/r948-buffs-pack-list.test.js checks it against GameServerJS's items.
+ * `use`: how the window's button uses one ('pack' = the pack's own use, 'verb' = the pack verb `verbId`).
+ * @type {ReadonlyArray<{ classTsid: string, buffId: string, verb: string, use: 'pack'|'verb', verbId?: string, refusedWhileActive: boolean, effectHint?: string }>}
+ */
+export const PACK_BUFF_ITEMS = Object.freeze([
+  ...Object.entries(BUFF_ITEM_CATALOG).map(([classTsid, item]) => Object.freeze({ classTsid, buffId: item.buffId, verb: item.verb, use: 'pack', refusedWhileActive: true, effectHint: item.effectHint })),
+  // gandlevery.js verbs.munch (herb_base): refused while the buff runs.
+  Object.freeze({ classTsid: GANDLEVERY_MUNCH.classTsid, buffId: GANDLEVERY_MUNCH.buff, verb: GANDLEVERY_MUNCH.label, use: 'verb', verbId: GANDLEVERY_MUNCH.verb, refusedWhileActive: true, effectHint: GANDLEVERY_MUNCH.tooltip }),
+  // A drink or food restarts its buff (players/inc_buffs.js 136), so it is never refused for it.
+  ...CONSUME_BUFFS.map((row) => {
+    const [classTsid, verb] = row.event.split(':');
+    return Object.freeze({ classTsid, buffId: row.buff, verb: verb.charAt(0).toUpperCase() + verb.slice(1), use: 'pack', refusedWhileActive: false });
+  }),
+].filter((row, i, all) => all.findIndex((r) => r.classTsid === row.classTsid) === i));
+
 export function listBuffItemsInPack(inv = {}) {
-  return Object.keys(BUFF_ITEM_CATALOG)
-    .map((classTsid) => ({ ...getBuffItemInfo(classTsid), count: Math.max(0, Math.floor(inv[classTsid] || 0)) }))
-    .filter((row) => row.count > 0 && row.def);
+  const catalog = getBuffCatalog();
+  return PACK_BUFF_ITEMS.map((row) => {
+    const def = catalog[row.buffId] || null;
+    const info = BUFF_ITEM_CATALOG[row.classTsid] ? getBuffItemInfo(row.classTsid) : { ...row, def };
+    // The drinks and foods say their buff's own words (catalog_buffs.js desc).
+    return { ...info, ...row, def, effectHint: row.effectHint || def?.desc || '', count: Math.max(0, Math.floor(inv[row.classTsid] || 0)) };
+  }).filter((row) => row.count > 0 && row.def);
 }
 
 /**

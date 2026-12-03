@@ -533,7 +533,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=38737848';
+} from './js/buffs.js?v=2ed49bc7';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -561,7 +561,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=3be7988a';
 import { createStuckAsker } from './js/stuck-prompt.js?v=2e8388c5';
-import { stockUseVerb } from './js/stock-use.js?v=67d80d5f';
+import { stockUseVerb } from './js/stock-use.js?v=74cd9c6c';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=b679063b';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=eece6ee3';
@@ -33160,7 +33160,7 @@ function renderBuffsPanel() {
   const drawKey = [
     ...effects.map((b) => `${b.classTsid}:${waitingOf(b) ? 1 : 0}:${buffEndableByHand(b) ? 1 : 0}:${buffIconUrl(b)}`),
     '|',
-    ...packItems.map((item) => `${item.classTsid}:${item.count}:${hasBuff(buffState, item.buffId, now) ? 1 : 0}:${item.verb}`),
+    ...packItems.map((item) => `${item.classTsid}:${item.count}:${item.refusedWhileActive && hasBuff(buffState, item.buffId, now) ? 1 : 0}:${item.verb}`),
   ].join('\n');
   if (!buffsRedraw.changed(box, drawKey)) {
     const clocks = box.querySelectorAll('[data-buff-time]');
@@ -33229,10 +33229,13 @@ function renderBuffsPanel() {
     btn.type = 'button';
     btn.className = 'content-action-btn';
     btn.dataset.buffItem = item.classTsid;
-    btn.textContent = hasBuff(buffState, item.buffId, now) ? 'Already active' : `${item.verb} one`;
-    btn.disabled = hasBuff(buffState, item.buffId, now);
+    // #948: a drink or food restarts its buff, so only the items refused while it runs say Already active.
+    const refused = item.refusedWhileActive && hasBuff(buffState, item.buffId, now);
+    btn.textContent = refused ? 'Already active' : `${item.verb} one`;
+    btn.disabled = refused;
     btn.addEventListener('click', () => {
-      usePackItem(item.classTsid);
+      if (item.use === 'verb') runPackCardVerb(item.classTsid, item.verbId, '');
+      else usePackItem(item.classTsid);
       renderBuffsPanel();
     });
     card.appendChild(btn);

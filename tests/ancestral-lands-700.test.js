@@ -23,7 +23,7 @@ import { FEATURES } from '../public/js/features/index.js?v=7d2a7b51';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=2eaf188d';
 import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=52ad4e4c';
 import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=0b42a934';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=38737848';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=2ed49bc7';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
 import { ruleTables } from '../tools/build-realtime-objects.mjs';
