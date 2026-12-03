@@ -7032,8 +7032,8 @@ body.buff-purple-pulse::after {
 .map-places-row[data-map-place-visited="1"] .map-places-mark { color: var(--c-lime-51); }
 .map-places-row[data-map-place-visited="0"] { border-style: dashed; background: color-mix(in srgb, var(--surface-card) 55%, transparent); }
 .map-places-row[data-map-place-visited="0"] .map-places-hint { font-style: italic; opacity: 0.85; text-align: start; }
-.map-places-row:disabled { cursor: default; }
-.map-places-row:disabled:hover { border-color: color-mix(in srgb, var(--c-gold-59) 55%, transparent); }
+.map-places-row:disabled, .map-places-row[aria-disabled="true"] { cursor: default; }
+.map-places-row:disabled:hover, .map-places-row[aria-disabled="true"]:hover { border-color: color-mix(in srgb, var(--c-gold-59) 55%, transparent); }
 .map-hub-picker {
   margin-left: auto;
   margin-right: var(--sp-3);

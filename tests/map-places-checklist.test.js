@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as places from '../public/js/map-places.js?v=f461892e';
+import * as places from '../public/js/map-places.js?v=aceb338a';
 import { applyStreetVisit, streetVisitCounters, MACHINE_ROOMS } from '../public/js/exploration.js?v=77831ddc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,13 +102,16 @@ describe('hunt1203: the Places checklist (js/map-places.js)', () => {
     let picked = null;
     const el = places.buildMapPlaces(fakeDoc(), meadow, { visited: new Set(), onPick: (r) => { picked = r; } });
     const b = rowsOf(el).find((x) => x.dataset.mapPlace === hall.tsid);
-    assert.equal(b.disabled, true);
+    assert.equal(b.getAttribute('aria-disabled'), 'true', 'off (R60 markOff), its reason said on a tap');
+    assert.equal(b.getAttribute('data-why-off'), 'Not found yet. Visit it to see where it is.');
+    b.listeners.click[0]({ stopPropagation() {} });
+    assert.equal(picked, null, 'a press on it picks nothing');
     const door = rowsOf(el).find((x) => x.dataset.mapPlace === towers.tsid);
-    assert.equal(door.disabled, false, 'a door row still sets the destination to the door named in its hint');
+    assert.equal(door.getAttribute('aria-disabled'), null, 'a door row still sets the destination to the door named in its hint');
     door.listeners.click[0]({ stopPropagation() {} });
     assert.equal(picked, towers);
     const seenEl = places.buildMapPlaces(fakeDoc(), meadow, { visited: new Set([hall.tsid]) });
-    assert.equal(rowsOf(seenEl).find((x) => x.dataset.mapPlace === hall.tsid).disabled, false, 'once found it finds its street');
+    assert.equal(rowsOf(seenEl).find((x) => x.dataset.mapPlace === hall.tsid).getAttribute('aria-disabled'), null, 'once found it finds its street');
   });
 
   it('with no visited set given, every row shows as before (names, no ticks)', () => {

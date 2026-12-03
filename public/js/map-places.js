@@ -18,6 +18,8 @@
  * row whose hint names no street can't be pressed (it would find the street on the map).
  */
 
+import { isOn, markOff } from './ui/why-off.js?v=98613a13';
+
 export const MAP_PLACES_URL = 'assets/content/map-places.json';
 export const MAP_PLACES_TITLE = 'Places';
 
@@ -144,8 +146,8 @@ export function buildMapPlaces(doc, rows, { open = false, visited = null, onPick
       if (mapPlaceHintNamesStreet(row)) {
         b.title = row.door ? `Set your destination to ${row.door.replace(/^door on /, '').split(',')[0]}` : `Show ${row.street} on the map`;
       } else {
-        b.disabled = true;
-        b.title = 'Not found yet. Visit it to see where it is.';
+        // R60: off with its reason said on a tap too, not only in a hover title (js/ui/why-off.js).
+        markOff(b, 'Not found yet. Visit it to see where it is.');
       }
     }
     if (visited) {
@@ -156,7 +158,7 @@ export function buildMapPlaces(doc, rows, { open = false, visited = null, onPick
     }
     b.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (b.disabled) return;
+      if (!isOn(b)) return;
       onPick(row);
     });
     li.append(b);
