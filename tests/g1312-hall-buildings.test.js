@@ -13,14 +13,14 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_BUILDINGS, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=b5eb451e';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=b2ab1db5';
-import { hallRoomTsid } from '../public/js/group-hall-room.js?v=d75b2e57';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=47c9bd85';
+import { HALL_BUILDINGS, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=62f2318d';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=56149591';
+import { hallRoomTsid } from '../public/js/group-hall-room.js?v=f301381e';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
 import { doorDestination } from '../public/js/doors.js?v=c5d2fa14';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
 setHallFeatures(true);

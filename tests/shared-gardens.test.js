@@ -11,9 +11,9 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=ef0175a8';
-import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=ac675db8';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=64152305';
-import { FEATURES } from '../public/js/features/index.js?v=5c47c49f';
+import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=74c7070a';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=062cffd5';
+import { FEATURES } from '../public/js/features/index.js?v=8656d33b';
 import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=4a82cd76';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
@@ -526,7 +526,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
     assert.deepEqual(parsePlotId('herb3:1-1'), { bed: 'herb3', key: '1-1' });
     assert.equal(parsePlotId('herb10:1-1'), null);
     assert.equal(parsePlotId('herb1:1-1'), null);
-    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=ac675db8');
+    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=74c7070a');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb', bed: 'herb2' })), 'herb2');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb' })), 'herb');
     assert.equal(gardenBedKey(createGarden({})), 'default');

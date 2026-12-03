@@ -15,8 +15,8 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { COMMAND_HELP } from '../public/js/slash-commands.js?v=562035ce';
-import { MAP_HOME_SHORTCUTS, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=54c3ee05';
+import { COMMAND_HELP } from '../public/js/slash-commands.js?v=86fa23ab';
+import { MAP_HOME_SHORTCUTS, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=0da3bf7c';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=3532325e';
 
 const root = join(import.meta.dirname, '..');

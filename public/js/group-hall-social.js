@@ -24,8 +24,8 @@
  * Global at most every three hours).
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=b2ab1db5';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=1edeff77';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=56149591';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=6105c82c';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';

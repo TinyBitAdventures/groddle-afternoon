@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAKING_BUSY } from '../public/js/make-tools.js?v=86877c3e';
-import { machineTank, roomMachineVerbs } from '../public/js/machine-rooms.js?v=f86ebaaf';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=be0b6483';
+import { machineTank, roomMachineVerbs } from '../public/js/machine-rooms.js?v=65017532';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=de2b8254';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

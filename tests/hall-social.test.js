@@ -38,13 +38,13 @@ import {
   roleControls,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=f5d318a1';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=b2ab1db5';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=6b7b9213';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=47c9bd85';
-import { normalizeGroup } from '../public/js/groups.js?v=9c1e663a';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=562035ce';
+} from '../public/js/group-hall-social.js?v=83ab42ed';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=56149591';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c13b839f';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
+import { normalizeGroup } from '../public/js/groups.js?v=86392bb4';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
