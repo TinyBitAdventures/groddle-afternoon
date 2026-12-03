@@ -37,6 +37,7 @@ import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
 import { pageArt } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=d56699e9';
+import { counterNamesThing } from './quest-counters.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
 export const PUB = join(root, 'public');
@@ -376,6 +377,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
     if (folds.has(id)) return `item:${folds.get(id)}`;
     return null;
   };
+  /** A class id's names, for counterNamesThing (#937): an item's name and plural, else its page's name. */
+  const thingNames = (id) => (items.has(id) ? [items.get(id).name, items.get(id).plural] : [entries.get(keyOf(id) || '')?.name]);
   const ref = (from, to, rel, extra = {}) => { if (to && (to.startsWith('item:') || has(to))) from.refs.push({ to, rel, ...extra }); };
   const textLinks = (text) => [...String(text || '').matchAll(/(?:event:|glitch=")item\|([a-z0-9_]+)/g)].map((m) => m[1]);
 
@@ -385,6 +388,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
       for (const r of q.requirements) {
         if (r.type === 'item') ref(e, keyOf(r.classId), 'needs', { n: r.num });
         else if (r.type === 'make') { ref(e, keyOf(r.outputClass), 'needs', { n: r.num, make: true }); ref(e, keyOf(r.tool), 'tool'); }
+        // #937: a counter's class_id is only its quest log picture; it is involved when the step's words name it.
+        else if (r.type === 'counter' && r.classId && !counterNamesThing(r.desc, thingNames(r.classId))) continue;
         else if (r.classId) ref(e, keyOf(r.classId), r.type === 'work' ? 'tool' : 'involves');
       }
       for (const it of Object.values(q.rewards.items || {})) ref(e, keyOf(it.class_tsid), 'rewards', { n: it.count || 1 });

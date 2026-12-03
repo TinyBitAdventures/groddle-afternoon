@@ -47,6 +47,8 @@ import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
 import { tinySpeckText } from '../achievement-overrides.mjs';
 import { whereToMeet } from './where-to-meet.mjs';
 import { NEW_STATUS, loadNewItems } from './new-items.mjs';
+import { counterNamesThing } from './quest-counters.mjs';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=dae1f2ec';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -463,8 +465,34 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
     const lines = chain.map((m) => `<li>${itemLink(m.id)}: ${convWords(m.conv, madeWords)}</li>`).filter((li) => !shownMade.has(li) && shownMade.add(li));
     return lines.length ? `<ul class="cat-list ency-made">${lines.join('')}</ul>` : '';
   };
+  /**
+   * #937: Mini Me, Mini You!'s step, who takes which cubimal (street_spirit.js hasCubimal 880-919, the remake's
+   * CUBIMAL_LIKENESS in features/quest-verbs-feature.js). A Butler takes none, as in Glitch.
+   */
+  const cubimalTakers = (num) => {
+    const byCubimal = new Map();
+    for (const [who, cubimal] of Object.entries(CUBIMAL_LIKENESS)) byCubimal.set(cubimal, [...(byCubimal.get(cubimal) || []), who]);
+    // A character with no page of its own (three of the four Juju Bandits) goes by its GSJS label.
+    const gsjsLabel = (id) => {
+      const f = join(root, '..', 'glitch-GameServerJS', 'items', `${id}.js`);
+      return (existsSync(f) && /^var label = "([^"]+)"/m.exec(readFileSync(f, 'utf8'))?.[1]) || id.replace(/^npc_/, '').replace(/_/g, ' ');
+    };
+    const pageName = (id) => { const k = keyOrStub(id); return k && (info(k) || d.nameOf(k)) ? name(k) : esc(gsjsLabel(id)); };
+    // The three Street Spirit classes share one page; the cubimal is of one region's look.
+    const SPIRIT_LOOKS = { street_spirit_firebog: 'Firebog', street_spirit_groddle: 'Groddle', street_spirit_zutto: 'Uralia' };
+    const whoName = (id) => (SPIRIT_LOOKS[id] ? `a ${SPIRIT_LOOKS[id]} ${pageName(id)}` : pageName(id));
+    const rows = [...byCubimal].map(([cubimal, who]) => ({ cubimal, who, label: d.nameOf(keyOrStub(cubimal) || '') || gsjsLabel(cubimal) }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .map((row) => {
+        const who = uniqBy(row.who.map(whoName), (x) => x);
+        return `<li>${pageName(row.cubimal)}: give it to ${who.length < 2 ? who[0] : `${who.slice(0, -1).join(', ')} or ${who.at(-1)}`}</li>`;
+      });
+    return `<p>Any ${fmt(num)} different cubimals count, each given to the character it looks like. A Butler takes none.</p><ul class="cat-list ency-cubimal-takers">${rows.join('')}</ul>`;
+  };
   const steps = q.requirements.map((r) => {
     const parts = [];
+    // #937: a counter's class_id is only the quest log's picture: shown, with its count and how it is made, when the step names it.
+    const named = r.type !== 'counter' || counterNamesThing(r.desc, d.items.has(r.classId) ? [d.items.get(r.classId).name, d.items.get(r.classId).plural] : [d.nameOf(keyOrStub(r.classId) || '')]);
     let title = esc(r.desc || '');
     if (r.type === 'item') parts.push(P.tiles([P.tile(d.keyOf(r.classId) || `item:${r.classId}`, { n: r.num, sub: r.remove ? 'handed in' : 'have it' })]));
     else if (r.type === 'make') {
@@ -473,10 +501,11 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
     } else if (r.type === 'counter' || r.type === 'flag') {
       if (/^toggle flag/.test(r.desc || '')) title = r.name === 'leave' ? 'Leave when you are done.' : 'Finish what this place asks of you.';
       const k = keyOrStub(r.classId);
-      if (k) parts.push(P.tiles([P.tile(k, { n: r.type === 'counter' ? r.num : null })]));
+      if (k && named) parts.push(P.tiles([P.tile(k, { n: r.type === 'counter' ? r.num : null })]));
+      if (q.classTsid === CUBIMAL_QUEST && r.name === 'npcs_given_cubimals') parts.push(cubimalTakers(r.num));
     } else if (r.type === 'currants') parts.push(P.chips([P.currants(r.num, 'ency-chip')]));
     else if (r.classId) { const k = keyOrStub(r.classId); if (k) parts.push(P.tiles([P.tile(k, { n: r.num })])); }
-    if (r.type !== 'make' && r.type !== 'currants') parts.push(howMade(r.classId));
+    if (r.type !== 'make' && r.type !== 'currants' && named) parts.push(howMade(r.classId));
     return `<li><p class="ency-step-title">${title || 'Do what the quest asks.'}</p>${parts.join('')}</li>`;
   });
   if (!steps.length && u) steps.push('<li><p class="ency-step-title">Tiny Speck never wrote its steps.</p></li>');
