@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { decoWhollyAboveTop } from '../public/js/street-render.js?v=4c450f41';
+import { decoWhollyAboveTop } from '../public/js/street-render.js?v=b18103c9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, `assets/streets/${tsid}.json`), 'utf8'));
@@ -35,6 +35,7 @@ describe('decos parked over the street top (#602)', () => {
 
   it('the renderer skips them for the middleground only', () => {
     const src = readFileSync(join(ROOT, 'js/street-render.js'), 'utf8');
-    assert.match(src, /if \(!localLayer && street\.bounds && decoWhollyAboveTop\(deco, street\.bounds\.t\)\) continue;/);
+    // (placeDeco, 2026-12-03, draws a street's decos and its extension's: it returns where the loop continued.)
+    assert.match(src, /if \(!localLayer && street\.bounds && decoWhollyAboveTop\(deco, street\.bounds\.t\)\) (?:continue|return);/);
   });
 });

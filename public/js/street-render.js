@@ -26,7 +26,7 @@ import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 import { buildDoorSprite } from './door-view.js?v=55f3b018';
 import { visibleDoors } from './doors.js?v=c5d2fa14';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
-import { extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=9735032b';
+import { extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=2bc8e39a';
 
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */

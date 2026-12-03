@@ -96,11 +96,23 @@ export function resetStreetExtIndex() {
   indexLoad = null;
 }
 
+/** #818: how long a street load waits on its extension's files before it goes on without them. */
+export const STREET_EXT_WAIT_MS = 2000;
+
+/** The promise's value, or null once it fails or `ms` pass (it keeps running; a later wait gets it). */
+function settledOrNull(promise, ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    promise.then((v) => { clearTimeout(timer); resolve(v); }, () => { clearTimeout(timer); resolve(null); });
+  });
+}
+
 /**
- * The street's extension, or null (none listed, a failed fetch, another version): the street then
- * keeps its v0.90.0 edge. The index is fetched once; data-urls keys both URLs.
+ * The street's extension, or null (none listed, a failed or stalled fetch, another version): the
+ * street then keeps its v0.91.0 edge. The index is fetched once; data-urls keys both URLs. Never
+ * throws, and never holds a street load more than `waitMs` per file (#818).
  */
-export async function loadStreetExt(street, fetchImpl = globalThis.fetch) {
+export async function loadStreetExt(street, fetchImpl = globalThis.fetch, { waitMs = STREET_EXT_WAIT_MS } = {}) {
   const tsid = street?.tsid;
   if (!tsid || typeof fetchImpl !== 'function') return null;
   indexLoad ||= (async () => {
@@ -111,14 +123,11 @@ export async function loadStreetExt(street, fetchImpl = globalThis.fetch) {
       return null;
     }
   })();
-  const index = await indexLoad;
+  const index = await settledOrNull(indexLoad, waitMs);
   if (!index?.streets?.[tsid]) return null;
-  try {
+  const ext = await settledOrNull((async () => {
     const res = await fetchImpl(`${STREET_EXT_DIR}/${tsid}.json`);
-    if (!res.ok) return null;
-    const ext = await res.json();
-    return usableStreetExt(ext, street) ? ext : null;
-  } catch {
-    return null;
-  }
+    return res.ok ? res.json() : null;
+  })(), waitMs);
+  return ext && usableStreetExt(ext, street) ? ext : null;
 }

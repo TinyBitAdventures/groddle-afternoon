@@ -18,6 +18,7 @@ import { join } from 'node:path';
 
 import { loadStreetArrivals } from '../public/js/street-arrival.js?v=d241993f';
 import { LoadTimeout } from '../public/js/load-retry.js?v=477aa7a7';
+import { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS } from '../public/js/street-ext.js?v=2bc8e39a';
 import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=3c385ba1';
 
 const root = join(import.meta.dirname, '..');
@@ -95,7 +96,20 @@ describe('#818: no street-load art can end a trip', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     const enter = game.slice(game.indexOf('async function enterStreet('), game.indexOf('async function travelTo('));
     const waits = [...enter.matchAll(/await\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
-    const allowed = new Set(['loadStreetData', 'arrivalsTable', 'loadDecoManifest', 'loadSignpostTextures', 'settledWithin']);
+    const allowed = new Set(['loadStreetData', 'arrivalsTable', 'loadDecoManifest', 'loadSignpostTextures', 'settledWithin', 'loadStreetExt']);
+    // The street's extension (js/street-ext.js): null for a failed or stalled fetch, within its wait.
+    const ext = { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS };
+    ext.resetStreetExtIndex();
+    const t0 = Date.now();
+    assert.equal(await ext.loadStreetExt({ tsid: 'GX' }, () => new Promise(() => {}), { waitMs: 50 }), null, 'a stalled index');
+    assert.ok(Date.now() - t0 < 1000);
+    ext.resetStreetExtIndex();
+    assert.equal(await ext.loadStreetExt({ tsid: 'GX' }, () => Promise.reject(new LoadTimeout(20_000)), { waitMs: 50 }), null, 'a failed index');
+    ext.resetStreetExtIndex();
+    const listed = (url) => (url.endsWith('index.json') ? Promise.resolve({ ok: true, json: async () => ({ streets: { GX: 1 } }) }) : new Promise(() => {}));
+    assert.equal(await ext.loadStreetExt({ tsid: 'GX' }, listed, { waitMs: 50 }), null, 'a stalled street file');
+    ext.resetStreetExtIndex();
+    assert.ok(ext.STREET_EXT_WAIT_MS <= 2000, 'no longer than a signpost picture');
     assert.deepEqual(waits.filter((w) => !allowed.has(w)), [], `enterStreet waits only on what cannot throw for art (${waits.join(', ')})`);
   });
 
