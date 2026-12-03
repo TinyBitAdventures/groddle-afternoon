@@ -18,17 +18,16 @@ import {
   HOUSE_ART_DIR,
   HOUSE_STYLES,
   HOUSE_STYLE_IDS,
-  composeHouse,
   defaultHouseConfig,
   flipHouse,
-  houseBounds,
   houseConfigRows,
   houseLabel,
+  housePicture,
   normalizeHouse,
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../home-house.js?v=8d831cfc';
+} from '../home-house.js?v=dfa90790';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 
 export const HOUSE_PICKER_TEXT = Object.freeze({
@@ -112,30 +111,25 @@ function el(tag, attrs = {}, text = '') {
 }
 
 /**
- * A small picture of a house: its pieces as images (composeHouse), scaled to fit `h` px tall
+ * A small picture of a house: its pieces as images (housePicture), scaled to fit `h` px tall
  * and `w` wide, standing on the box's bottom middle. PURE apart from the DOM it returns.
  */
 export function houseThumb(house, { w = 64, h = 52 } = {}) {
-  const ops = composeHouse(house.chassis, house.config, house.facingRight);
-  const b = houseBounds(ops);
-  const k = Math.min(h / Math.max(1, b.h), w / Math.max(1, b.w));
+  // The pieces as housePicture lays them out (the site's Homes page draws the same; lane homethumbs1203).
+  const pic = housePicture(house);
+  const k = Math.min(h / Math.max(1, pic.h), w / Math.max(1, pic.w));
   const box = el('span', { class: 'hp-thumb', 'aria-hidden': 'true' });
   const stage = el('i');
-  stage.style.width = `${Math.round(b.w * k)}px`;
-  stage.style.height = `${Math.round(b.h * k)}px`;
-  stage.style.marginLeft = `${-Math.round((b.w * k) / 2)}px`;
-  for (const op of ops) {
-    const img = el('img', { src: `${HOUSE_ART_DIR}${op.file}`, alt: '', loading: 'lazy' });
-    const sx = Math.abs(op.scaleX) * k;
-    const sy = Math.abs(op.scaleY) * k;
-    // The piece's left / top in the box: its registration point at (x, y), drawn mirrored when scaleX < 0.
-    const left = op.scaleX < 0 ? op.x - (1 - op.anchorX) * op.w * Math.abs(op.scaleX) : op.x - op.anchorX * op.w * op.scaleX;
-    const top = op.y - op.anchorY * op.h * op.scaleY;
-    img.style.left = `${((left - b.l) * k).toFixed(1)}px`;
-    img.style.top = `${((top - b.t) * k).toFixed(1)}px`;
-    img.style.width = `${(op.w * sx).toFixed(1)}px`;
-    img.style.height = `${(op.h * sy).toFixed(1)}px`;
-    if (op.scaleX < 0) img.style.transform = 'scaleX(-1)';
+  stage.style.width = `${Math.round(pic.w * k)}px`;
+  stage.style.height = `${Math.round(pic.h * k)}px`;
+  stage.style.marginLeft = `${-Math.round((pic.w * k) / 2)}px`;
+  for (const p of pic.pieces) {
+    const img = el('img', { src: `${HOUSE_ART_DIR}${p.file}`, alt: '', loading: 'lazy' });
+    img.style.left = `${(p.left * k).toFixed(1)}px`;
+    img.style.top = `${(p.top * k).toFixed(1)}px`;
+    img.style.width = `${(p.width * k).toFixed(1)}px`;
+    img.style.height = `${(p.height * k).toFixed(1)}px`;
+    if (p.flip) img.style.transform = 'scaleX(-1)';
     stage.append(img);
   }
   box.append(stage);

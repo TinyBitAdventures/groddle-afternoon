@@ -15,7 +15,7 @@
  * opened later lands at its own door: the avatar starts `drop` px above it and falls onto the street's
  * floor (tests/apartment-balcony-jump.test.js checks no other floor lies in between).
  */
-import { APARTMENT } from './apartment.js?v=019d77af';
+import { APARTMENT } from './apartment.js?v=f8bded85';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
 
 export const BALCONY_JUMP_FEATURE_ID = 'balcony-jump';

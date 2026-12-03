@@ -14,13 +14,19 @@
  *   from the apartment's own show_name (its door plaque, #854; Austin 2026-12-01: "show player names
  *   on the apartments and make them clickable for ones that allow it. If a player hides their name,
  *   it should be unlisted on the website"); never an email, a login, an IP or a user id
+ * - a claimed lot's house (Austin 2026-12-03: "fix the house thumbnails on the website to match their
+ *   real thumbnails, like shown in my places popup. The generic house icon should only be used for
+ *   folks that want to hide their name"): the owner's own house as the game draws it (src/HouseArt.php
+ *   from data/home-house.json, written by tools/house-art/site-data.mjs from js/home-house.js, laid
+ *   out as housePicture, which the places window's houseThumb uses) where the lot shows their name;
+ *   the lot's own house for a hidden or unshown name or the plain look (#807)
  *
  * Run: GRODDLE_SITE_DIR=<site checkout> node --test tests/homes-map-page.test.js
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -31,14 +37,14 @@ const PUB = join(GAME_DIR, 'public');
 const skip = skipWithoutSite || phpSkip();
 
 /** Runs PHP with the site's classes loaded; the body echoes JSON. */
-const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HomesMap", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages;
+const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HouseArt", "HomesMap", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages; use Groddle\\Minn\\HouseArt;
   $pub = ${JSON.stringify(PUB)};
   $places = HomesMap::placesFrom(json_decode(file_get_contents("$pub/assets/streets/index.json"), true)["streets"], fn ($f) => json_decode((string) @file_get_contents("$pub/$f"), true));
   ${body}`], { maxBuffer: 1 << 26 }).toString());
 
 const NOW = Date.UTC(2026, 10, 29, 12) / 1000;
 const day = (ago) => new Date((NOW - ago * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ');
-const row = (street, lot, o = {}) => ({ street, lot, claimed_at: day(o.ago ?? 0), look: o.look ?? '', show_name: o.show ?? 1, lot_name: o.lotName ?? '', name: o.name ?? 'Ada', listed: o.listed ?? 1, barred: o.barred ?? 0, slug: o.slug ?? 'ada' });
+const row = (street, lot, o = {}) => ({ street, lot, claimed_at: day(o.ago ?? 0), look: o.look ?? '', show_name: o.show ?? 1, lot_name: o.lotName ?? '', name: o.name ?? 'Ada', listed: o.listed ?? 1, barred: o.barred ?? 0, slug: o.slug ?? 'ada', house: o.house ?? null, style: o.style ?? 'meadow' });
 const build = (rows) => php(`echo json_encode(HomesMap::build($places, json_decode(${JSON.stringify(JSON.stringify(rows))}, true), ${NOW}));`);
 const lotOf = (snap, street, lot) => snap.areas.flatMap((a) => a.parts).find((p) => p.street === street).lots.find((l) => l.lot === lot);
 
@@ -92,10 +98,10 @@ describe('the Homes page: counts and privacy (HomesMap::build)', { skip }, () =>
       row('GQRMM1100BLOCK1', 1125, { name: 'Clem', listed: 0 }),
       row('GQRMM1100BLOCK1', 1135, { name: 'Dot', barred: 1, lotName: 'Rude' }),
     ]);
-    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1105).claim, { look: 'plain', name: 'Ada', slug: 'ada', lotName: 'The Burrow' });
-    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1115).claim, { look: 'own', name: '', slug: '', lotName: 'Nook' }, 'name hidden by its owner, the lot name they chose still shows');
-    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1125).claim, { look: 'own', name: '', slug: '', lotName: '' }, 'no public page (under level 5): Claimed');
-    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1135).claim, { look: 'own', name: '', slug: '', lotName: '' }, 'suspended: nothing of theirs');
+    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1105).claim, { look: 'plain', house: null, name: 'Ada', slug: 'ada', lotName: 'The Burrow' });
+    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1115).claim, { look: 'own', house: null, name: '', slug: '', lotName: 'Nook' }, 'name hidden by its owner, the lot name they chose still shows');
+    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1125).claim, { look: 'own', house: null, name: '', slug: '', lotName: '' }, 'no public page (under level 5): Claimed');
+    assert.deepEqual(lotOf(snap, 'GQRMM1100BLOCK1', 1135).claim, { look: 'own', house: null, name: '', slug: '', lotName: '' }, 'suspended: nothing of theirs');
   });
 
   it('2026-12-01: an apartment names its owner by the lot\'s rule, from its own door plaque setting; never a look or lot name', () => {
@@ -105,10 +111,10 @@ describe('the Homes page: counts and privacy (HomesMap::build)', { skip }, () =>
       row('GNV6EBBIS2V2JB8', 130, { name: 'Clem', listed: 0 }),
       row('GNV6EBBIS2V2JB8', 140, { name: 'Dot', barred: 1 }),
     ]);
-    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 110).claim, { look: '', name: 'Ada', slug: 'ada', lotName: '' }, 'plaque on, public page: named and linked');
-    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 120).claim, { look: '', name: '', slug: '', lotName: '' }, 'plaque hidden: unlisted');
-    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 130).claim, { look: '', name: '', slug: '', lotName: '' }, 'no public page (under level 5): unlisted');
-    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 140).claim, { look: '', name: '', slug: '', lotName: '' }, 'suspended: unlisted');
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 110).claim, { look: '', name: 'Ada', slug: 'ada', lotName: '', house: null }, 'plaque on, public page: named and linked');
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 120).claim, { look: '', name: '', slug: '', lotName: '', house: null }, 'plaque hidden: unlisted');
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 130).claim, { look: '', name: '', slug: '', lotName: '', house: null }, 'no public page (under level 5): unlisted');
+    assert.deepEqual(lotOf(snap, 'GNV6EBBIS2V2JB8', 140).claim, { look: '', name: '', slug: '', lotName: '', house: null }, 'suspended: unlisted');
     assert.equal(snap.apartments.claimed, 4, 'every one still counts as taken');
   });
 
@@ -156,7 +162,8 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
     assert.match(html, /<p class="homes-figure-n">2 <span>of 30<\/span><\/p><p class="homes-figure-label">Quarter lots claimed/);
     assert.match(html, /<p class="homes-figure-n">9 <span>of 56<\/span><\/p><p class="homes-figure-label">Apartments taken/);
     assert.match(html, /<li class="homes-lot" data-state="claimed"><span class="homes-lot-no">1105<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_medium_03\.webp"/, 'a plain look draws the lot\'s own house');
-    assert.match(html, /<span class="homes-lot-no">1115<\/span><img class="homes-house homes-house-own" src="\/assets\/sprites\/icons\/furniture_chassis\.webp"[^>]*\/><span class="homes-lot-who">Claimed<\/span>/, 'own look, name hidden');
+    assert.match(html, /<span class="homes-lot-no">1115<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_[a-z0-9_]+\.webp"[^>]*\/><span class="homes-lot-who">Claimed<\/span>(?:(?!<\/li>).)*, the lot's house</, 'own look, name hidden: the lot\'s own house, never theirs');
+    assert.doesNotMatch(html, /furniture_chassis/, 'no stand-in house mark');
     assert.match(html, /<a href="\/players\/ada\/">Ada<\/a>/);
     assert.match(html, /&lt;b&gt;Burrow&lt;\/b&gt;/, 'a lot name is escaped');
     assert.doesNotMatch(html, /<b>Burrow/);
@@ -214,6 +221,121 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
   });
 });
 
+describe('the Homes page: each lot shows its owner\'s own house, as the places window does (lane homethumbs1203)', { skip }, () => {
+  const HOMINID = { chassis: 'hominid', config: { base: 2, door: 4, roof: 5 }, facingRight: false };
+
+  it('data/home-house.json is current (tools/house-art/site-data.mjs --check)', { skip: false }, () => {
+    const r = spawnSync('node', ['tools/house-art/site-data.mjs', '--check'], { cwd: GAME_DIR, env: { ...process.env, GRODDLE_SITE_DIR: SITE_DIR } });
+    assert.equal(r.status, 0, String(r.stderr));
+  });
+
+  it('HouseArt::picture lays out every style, every choice of every part and both facings exactly as housePicture (the places window\'s houseThumb)', async () => {
+    const { HOUSE_ART, HOUSE_STYLE_IDS, housePicture } = await import('../public/js/home-house.js?v=dfa90790');
+    const houses = [];
+    for (const id of HOUSE_STYLE_IDS) {
+      for (const facingRight of [false, true]) {
+        houses.push({ chassis: id, config: {}, facingRight });
+        for (const part of HOUSE_ART[id].parts) for (let c = 1; c <= part.choices.length; c++) houses.push({ chassis: id, config: { [part.key]: c }, facingRight });
+      }
+    }
+    // An unknown chassis and old saves with no house: the house their home style moved to.
+    const seeds = [...houses.map((h) => [h, 'meadow']), [{ chassis: 'castle', config: {} }, 'uralia'], [null, 'firebog'], [null, 'meadow'], [{ chassis: 'frog', config: { door: 99, lip: 0 } }, 'meadow']];
+    const theirs = php(`$out = []; foreach (json_decode(${JSON.stringify(JSON.stringify(seeds))}, true) as [$h, $st]) { $n = HouseArt::normalize($h, $st); $out[] = ['house' => $n, 'pic' => HouseArt::picture($n)]; } echo json_encode($out);`);
+    assert.equal(theirs.length, seeds.length);
+    seeds.forEach(([seed, style], i) => {
+      const ours = housePicture(seed, style);
+      const got = theirs[i];
+      const where = `${JSON.stringify(seed)} ${style}`;
+      assert.equal(got.house.chassis, ours.house.chassis, where);
+      assert.deepEqual(got.house.config, ours.house.config, where);
+      assert.equal(got.house.facingRight, ours.house.facingRight, where);
+      assert.equal(got.pic.name, ours.name, where);
+      assert.ok(Math.abs(got.pic.w - ours.w) < 1e-9 && Math.abs(got.pic.h - ours.h) < 1e-9, where);
+      assert.deepEqual(got.pic.pieces.map((p) => p.file), ours.pieces.map((p) => p.file), where);
+      got.pic.pieces.forEach((p, j) => {
+        const q = ours.pieces[j];
+        for (const k of ['left', 'top', 'width', 'height']) assert.ok(Math.abs(p[k] - q[k]) < 1e-9, `${where} ${p.file} ${k}`);
+        assert.equal(p.flip, q.flip, `${where} ${p.file} flip`);
+      });
+    });
+    assert.ok(seeds.length > 400, `${seeds.length} houses compared`);
+  });
+
+  it('every piece is a file of the built game (Tiny Speck\'s CC0 house chassis), with its 3x twin where the data says so', () => {
+    const data = JSON.parse(site('data/home-house.json'));
+    let n = 0;
+    for (const st of Object.values(data.styles)) {
+      for (const l of st.layers) {
+        for (const p of l.band ? [l.art] : l.art) {
+          if (!p) continue;
+          n++;
+          assert.ok(existsSync(join(PUB, data.dir, p[0])), p[0]);
+          if (p[5] === 1) assert.ok(existsSync(join(PUB, data.dir, p[0].replace(/\.webp$/, '@3x.webp'))), `${p[0]} 3x`);
+        }
+      }
+    }
+    assert.ok(n > 400);
+    assert.equal(data.dir, 'assets/sprites/home-house/');
+  });
+
+  it('the house only where the lot shows its owner\'s name: hidden, unshown, suspended, the plain look and apartments keep none', async () => {
+    const snap = build([
+      row('GQRMM1100BLOCK1', 1105, { name: 'Ada', slug: 'ada', house: HOMINID, style: 'firebog' }),
+      row('GQRMM1100BLOCK1', 1115, { name: 'Bo', show: 0, house: HOMINID }),
+      row('GQRMM1100BLOCK1', 1125, { name: 'Clem', listed: 0, house: HOMINID }),
+      row('GQRMM1100BLOCK1', 1135, { name: 'Dot', barred: 1, house: HOMINID }),
+      row('GQRMM1100BLOCK1', 1145, { name: 'Eve', slug: 'eve', look: 'plain', house: HOMINID }),
+      row('GQRMM1100BLOCK1', 1155, { name: 'Fay', slug: 'fay', style: 'uralia' }),
+      row('GNV6EBBIS2V2JB8', 110, { name: 'Gus', slug: 'gus', house: HOMINID }),
+    ]);
+    const house = (lot, street = 'GQRMM1100BLOCK1') => lotOf(snap, street, lot).claim.house;
+    const { normalizeHouse } = await import('../public/js/home-house.js?v=dfa90790');
+    assert.deepEqual(house(1105), normalizeHouse(HOMINID, 'firebog'), 'their house, its start config filling in the parts left out (as js/homes.js keeps it)');
+    assert.deepEqual([house(1105).config.base, house(1105).config.door, house(1105).config.roof], [2, 4, 5]);
+    for (const lot of [1115, 1125, 1135, 1145]) assert.equal(house(lot), null, `lot ${lot}`);
+    assert.equal(house(1155).chassis, 'hominid', 'a save with no house: the house its home style moved to (uralia: the Tiny Hominid House)');
+    assert.equal(house(110, 'GNV6EBBIS2V2JB8'), null, 'apartments are unchanged');
+  });
+
+  it('drawn as the house\'s pieces, lazy, with no words of their own; the lot\'s house for a hidden name or the plain look; no stand-in mark', async () => {
+    const { housePicture } = await import('../public/js/home-house.js?v=dfa90790');
+    const rows = [
+      row('GQRMM1100BLOCK1', 1105, { name: 'Ada', slug: 'ada', house: HOMINID }),
+      row('GQRMM1100BLOCK1', 1115, { name: 'Bo', show: 0, house: HOMINID }),
+      row('GQRMM1100BLOCK1', 1125, { name: 'Eve', slug: 'eve', look: 'plain', house: HOMINID }),
+    ];
+    const html = php(`echo json_encode(HomesPages::body(HomesMap::build($places, json_decode(${JSON.stringify(JSON.stringify(rows))}, true), ${NOW}), false));`);
+    const lot = (n) => html.match(new RegExp(`<li class="homes-lot" data-state="claimed"><span class="homes-lot-no">${n}</span>.*?</li>`))[0];
+    const ada = lot(1105);
+    const pic = housePicture(HOMINID);
+    assert.match(ada, new RegExp(`^<li class="homes-lot" data-state="claimed"><span class="homes-lot-no">1105</span><span class="homes-house homes-house-own" aria-hidden="true"><i style="--ar: ${(pic.w / pic.h).toFixed(4).replace(/0+$/, '')}">`));
+    const imgs = [...ada.matchAll(/<img src="\/assets\/sprites\/home-house\/([a-z0-9_]+\.webp)" srcset="\/assets\/sprites\/home-house\/([a-z0-9_]+@3x\.webp) 3x" alt="" loading="lazy" style="left: ([-\d.]+)%; top: ([-\d.]+)%; width: ([\d.]+)%; height: ([\d.]+)%(; transform: scaleX\(-1\))?" \/>/g)];
+    assert.deepEqual(imgs.map((m) => m[1]), pic.pieces.map((p) => p.file), 'the pieces the places window draws, back to front');
+    imgs.forEach((m, i) => {
+      const p = pic.pieces[i];
+      assert.equal(m[2], p.file.replace('.webp', '@3x.webp'));
+      assert.ok(Math.abs(Number(m[3]) - 100 * p.left / pic.w) < 0.001 && Math.abs(Number(m[4]) - 100 * p.top / pic.h) < 0.001, p.file);
+      assert.ok(Math.abs(Number(m[5]) - 100 * p.width / pic.w) < 0.001 && Math.abs(Number(m[6]) - 100 * p.height / pic.h) < 0.001, p.file);
+      assert.equal(Boolean(m[7]), p.flip, `${p.file} mirrored as it faces`);
+    });
+    assert.match(ada, /<a href="\/players\/ada\/">Ada<\/a><\/span><span class="visually-hidden">, their Tiny Hominid House<\/span><\/li>$/);
+    for (const n of [1115, 1125]) {
+      assert.match(lot(n), /<img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_[a-z0-9_]+\.webp" alt="" loading="lazy" \/>/, `lot ${n}: the lot's house`);
+      assert.doesNotMatch(lot(n), /home-house|homes-house-own|Hominid/, `lot ${n}: never theirs`);
+      assert.match(lot(n), /, the lot's house<\/span><\/li>$/);
+    }
+    assert.doesNotMatch(html, /furniture_chassis|Bo\b/);
+  });
+
+  it('homes.css: the house fills the lot\'s picture box from its bottom middle, as houseThumb stands it', () => {
+    const css = site('homes/homes.css');
+    assert.match(css, /\.homes-house \{ --hh: 42px;[^}]*height: var\(--hh\);/);
+    assert.match(css, /\.homes-house-own i \{ position: absolute; bottom: 0; left: 50%; width: min\(100%, calc\(var\(--hh\) \* var\(--ar\)\)\); aspect-ratio: var\(--ar\); transform: translateX\(-50%\); \}/);
+    assert.match(css, /\.homes-house-own img \{ position: absolute; display: block; max-width: none; \}/);
+    assert.match(css, /@media \(min-width: 900px\) \{[^}]*\}[^@]*\.homes-house \{ --hh: 52px; \}/s);
+  });
+});
+
 describe('the Homes page: routes, query and stylesheet (site repo)', { skip: skipWithoutSite }, () => {
   it('registered after the Players pages; /homes/ public, /homes/admin/ for manage_options only, never stored', () => {
     assert.match(site('src/Extension.php'), /\$minn->routes\(new PlayerPages\(\$minn, \$root\)\);\n.*\n\s+\$minn->routes\(new HomesPages\(\$minn, \$root\)\);/);
@@ -241,7 +363,7 @@ describe('the Homes page: routes, query and stylesheet (site repo)', { skip: ski
     const css = site('homes/homes.css');
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, 'no raw colours');
     for (const t of css.match(/var\(--[a-z-]+/g)) {
-      assert.ok(['--bg', '--surface', '--fg', '--muted', '--border', '--accent', '--lead', '--track', '--moss', '--sun', '--sand', '--radius', '--radius-lg', '--font-title', '--font-body', '--font-mono', '--lots', '--h'].includes(t.slice(4)), t);
+      assert.ok(['--bg', '--surface', '--fg', '--muted', '--border', '--accent', '--lead', '--track', '--moss', '--sun', '--sand', '--radius', '--radius-lg', '--font-title', '--font-body', '--font-mono', '--lots', '--h', '--hh', '--ar'].includes(t.slice(4)), t);
     }
     assert.match(css, /@media \(min-width: 641px\)/);
     assert.doesNotMatch(css, /max-width: \d+px\)/, 'no desktop-first queries');

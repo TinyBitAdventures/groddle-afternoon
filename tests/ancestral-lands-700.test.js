@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FEATURES } from '../public/js/features/index.js?v=d7fef3e9';
+import { FEATURES } from '../public/js/features/index.js?v=10dab75d';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=2eaf188d';
 import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=52ad4e4c';
 import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=0b42a934';

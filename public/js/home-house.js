@@ -228,6 +228,29 @@ export function houseBounds(ops) {
   return Number.isFinite(l) ? { l, r, t, b, w: r - l, h: b - t } : { l: 0, r: 0, t: 0, b: 0, w: 0, h: 0 };
 }
 
+/**
+ * PURE (lane homethumbs1203): a house as one picture, the pieces houseThumb (js/ui/house-picker.js)
+ * lays out in the places window and the site's Homes page draws for a lot (groddle-afternoon-site
+ * src/HouseArt.php, from data/home-house.json that tools/house-art/site-data.mjs writes from this
+ * module): the house normalized from a save's house and home style (normalizeHouse, as js/homes.js
+ * keeps it), `name` its style's, `w`/`h` its bounds (houseBounds) and each piece, back to front, as
+ * { file, left, top, width, height, flip } in bound units from the bounds' top left (flip: drawn
+ * mirrored). Scale it by one factor to draw it at any size.
+ */
+export function housePicture(house, homeStyle = 'meadow') {
+  const h = normalizeHouse(house, homeStyle);
+  const ops = composeHouse(h.chassis, h.config, h.facingRight);
+  const b = houseBounds(ops);
+  const pieces = ops.map((op) => {
+    const sx = Math.abs(op.scaleX);
+    // The piece's left / top: its registration point at (x, y), drawn mirrored when scaleX < 0.
+    const left = op.scaleX < 0 ? op.x - (1 - op.anchorX) * op.w * sx : op.x - op.anchorX * op.w * op.scaleX;
+    const top = op.y - op.anchorY * op.h * op.scaleY;
+    return { file: op.file, left: left - b.l, top: top - b.t, width: op.w * sx, height: op.h * Math.abs(op.scaleY), flip: op.scaleX < 0 };
+  });
+  return { house: h, name: houseLabel(h), w: b.w, h: b.h, pieces };
+}
+
 /** The doorway is at least this wide (the door and room to step up to it). */
 export const HOUSE_DOORWAY_MIN = 100;
 
