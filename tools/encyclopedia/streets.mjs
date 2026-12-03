@@ -71,6 +71,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
     mod('hidden-floors.js'), mod('wintry-portal.js'), mod('subway-line.js'), mod('hub-map-backgrounds.js'), mod('quest-reach.js'), mod('exploration.js'), mod('resource-nodes.js'),
     mod('patches.js'),
   ]);
+  // #749 on the card: a strip leaves its sky out; the page draws it over its own day sky.
+  const { stripDaySkyStops } = await mod('loading-sky.js');
   const locInv = inventory.location || new Map();
   const places = [...d.entries.values()].filter((e) => e.section === 'places');
   const hubPlace = new Map(places.map((p) => [String(p.hubId), p]));
@@ -187,6 +189,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
     const upgrade = jobs.upgrades?.[g] || null;
     const hubId = String(map?.hubId || place.hubId);
     const strip = strips[g]?.local ? picture(strips[g].local) : null;
+    if (strip && strips[g].day) strip.sky = stripDaySkyStops(strips[g].day);
     const bg = maps.HUB_MAP_BACKGROUNDS[hubId];
     const w = way.get(g);
     // G1277 (#686): a street with trees or Patches gets the realtime server's last count of them.
@@ -298,10 +301,20 @@ export const MAP_ART_NOTE = Object.freeze({
 });
 
 /** The region map with this street drawn on it (an SVG line over Tiny Speck's map), and its loading picture. */
+/**
+ * #749 on the card: a strip leaves its sky out, so the page draws it over the street's own day sky
+ * (loading-sky.js stripDaySkyStops) in one small SVG: the picture the card shows by day.
+ */
+function stripPicture(strip, p) {
+  if (!strip.sky) return `<img src="${p}${esc(strip.src)}" alt="" width="${strip.w}" height="${strip.h}" loading="lazy" decoding="async" />`;
+  const stops = strip.sky.map(([at, c]) => `<stop${at ? ` offset="${at}"` : ''} stop-color="${esc(c)}"/>`).join('');
+  return `<svg class="st-strip-pic" viewBox="0 0 ${strip.w} ${strip.h}" aria-hidden="true"><linearGradient id="sky" x2="0" y2="1">${stops}</linearGradient><rect width="100%" height="100%" fill="url(#sky)"/><image href="${p}${esc(strip.src)}" width="100%" height="100%"/></svg>`;
+}
+
 function pictures(e, p) {
   const st = e.street;
   const out = [];
-  if (st.strip) out.push(`<figure class="st-fig st-strip"><img src="${p}${esc(st.strip.src)}" alt="" width="${st.strip.w}" height="${st.strip.h}" loading="lazy" decoding="async" /><figcaption>Its loading picture in Tiny Speck’s game.</figcaption></figure>`);
+  if (st.strip) out.push(`<figure class="st-fig st-strip">${stripPicture(st.strip, p)}<figcaption>Its loading picture in Tiny Speck’s game.</figcaption></figure>`);
   if (st.map) {
     const m = st.map;
     const line = ([x1, y1, x2, y2], cls) => `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;

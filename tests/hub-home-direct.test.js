@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hubHomeAction, hubHomeWindowKey } from '../public/js/ui/imagination-hub.js?v=85d41288';
+import { hubHomeAction, hubHomeWindowKey } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=3d7398ab';
 import { classicHomePick } from '../public/js/classic/classic-hub.js?v=0ca3439c';
 

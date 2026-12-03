@@ -49,6 +49,7 @@
     "no-source: // G258: jumping costs no energy (no source; players/player.js onPeriodicEnergyLoss is the": "jump-no-energy",
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
+    "ours: * #749 on the card (js/loading-sky.js, ours): the destination's strip painted with the sky": "day-night-skies",
     "ours: * #833 follow-up (ours, inventions project-ask-make): Make opened on a": "project-ask-make",
     "ours: * #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: * #833 follow-up (ours, inventions project-ask-make): where a recipe": "project-ask-make",
@@ -1159,6 +1160,9 @@
   },
   "public/js/legalize-it.js": {
     "glitch-had-none: target LIF101O8CDQ1AMU, a real location). Glitch had no private copy: the": "ours-legalize-it"
+  },
+  "public/js/loading-sky.js": {
+    "ours: SKY BY THE CLOCK (#749 on the loading card, ours; Austin 2026-12-02: \"match the": "day-night-skies"
   },
   "public/js/local-companions.js": {
     "stand-in: * the named solo stand-ins shared by Collaborative Feats and Emotional": "solo-stand-ins"

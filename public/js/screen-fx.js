@@ -868,6 +868,8 @@ function setPolDetails(el, pol, features) {
  *   toLabel: string,
  *   toHub?: string,
  *   loadingImg?: string|null,
+ *   paintSnap?: (() => Promise<{ url: string, sky?: string }|null>)|null,
+ *   snapSky?: string,
  *   topColor?: string|number|null,
  *   bottomColor?: string|number|null,
  *   fromTopColor?: string|number|null,
@@ -961,6 +963,9 @@ async function streetTransition(el, opts) {
   el.dataset.stHomeTo = '';
   // G249: a home (location.js getLoadingInfo pol_type) gets the owner's card instead.
   const polLayout = showPolCard(el, opts.pol);
+  /** #749: this card's sky painting (a newer card drops an older one's) and its picture's blob URL. */
+  let snapPaint = null;
+  let snapBlobUrl = null;
   if (snapWrap && snap) {
     // refresh() always drew the rounded 0x666666 picture box with the street's
     // picture over it, and set "Entering" 42 px above the box's foot. Most
@@ -982,7 +987,37 @@ async function streetTransition(el, opts) {
       card?.classList.remove('no-snap');
       el.dataset.stSnap = 'picture';
       snap.onerror = noPicture;
-      snap.src = opts.loadingImg;
+      el.dataset.stSky = '';
+      snap.style.background = '';
+      // #749 on the card: the picture (its sky left out) painted with the destination's sky at the
+      // hour, or its own day sky (js/loading-sky.js); a strip from before has its sky painted in.
+      const plain = () => {
+        el.dataset.stSky = 'own';
+        if (opts.snapSky) snap.style.background = opts.snapSky;
+        snap.src = opts.loadingImg;
+      };
+      if (typeof opts.paintSnap === 'function') {
+        snap.removeAttribute('src');
+        const token = {};
+        snapPaint = token;
+        Promise.resolve()
+          .then(opts.paintSnap)
+          .then((painted) => {
+            if (snapPaint !== token) {
+              if (painted?.url) URL.revokeObjectURL(painted.url);
+              return;
+            }
+            if (!painted?.url) return plain();
+            snapBlobUrl = painted.url;
+            el.dataset.stSky = painted.sky || 'own';
+            snap.src = painted.url;
+          })
+          .catch(() => {
+            if (snapPaint === token) plain();
+          });
+      } else {
+        plain();
+      }
     } else {
       noPicture();
     }
@@ -1091,6 +1126,9 @@ async function streetTransition(el, opts) {
     await crossfadeElement(el, { show: false, durationSec: LOAD_FADE_OUT });
     if (bar) bar.style.width = '0%';
     if (snap) snap.removeAttribute('src');
+    snapPaint = null;
+    if (snapBlobUrl) URL.revokeObjectURL(snapBlobUrl);
+    snapBlobUrl = null;
     el.setAttribute('aria-busy', 'false');
   }
 }

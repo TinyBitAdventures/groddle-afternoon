@@ -56,17 +56,20 @@ export const HUB_TILES = Object.freeze([
  */
 export function hubTileState(tile, answer) {
   const a = answer && typeof answer === 'object' ? answer : {};
+  const photo = typeof a.art === 'string' && Boolean(a.art);
   return {
     disabled: a.disabled === true,
     tip: typeof a.tip === 'string' ? a.tip : '',
-    art: typeof a.art === 'string' && a.art ? a.art : tile.art,
-    photo: typeof a.art === 'string' && Boolean(a.art),
+    art: photo ? a.art : tile.art,
+    photo,
+    // #749 on the card: a street strip leaves its sky out; `sky` is its own day sky (CSS gradient).
+    ...(photo && typeof a.sky === 'string' && a.sky ? { sky: a.sky } : {}),
   };
 }
 
-/** PURE: a tile picture's CSS background-image (its art over its `under`, or a street picture alone). */
+/** PURE: a tile picture's CSS background-image (its art over its `under`, or a street picture over its day sky). */
 export function hubTileBackground(tile, st = null) {
-  if (st?.photo) return `url('${st.art}')`;
+  if (st?.photo) return st.sky ? `url('${st.art}'), ${st.sky}` : `url('${st.art}')`;
   return tile.under ? `url('${tile.art}'), url('${tile.under}')` : `url('${tile.art}')`;
 }
 

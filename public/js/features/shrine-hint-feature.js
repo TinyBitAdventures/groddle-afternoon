@@ -33,7 +33,7 @@ import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, giantCutArt, gi
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { GIANTS, inEmblemHitbox } from '../shrines.js?v=342ed6fd';
 import { vogPages } from '../newxp.js?v=88d2c5ad';
-import { screenInput } from '../screen-fx.js?v=2b8e3cf7';
+import { screenInput } from '../screen-fx.js?v=1ac40ec2';
 
 export const SHRINE_HINT_FEATURE_ID = 'shrine-hint';
 export const SHRINES_TO_PASS = 3;

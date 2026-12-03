@@ -56,7 +56,7 @@ const { createQuestState } = await import('../public/js/quests.js?v=4ad34914');
 const { hellFeature } = await import('../public/js/features/hell-feature.js?v=3e9adf08');
 const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=9fd7fe6f');
 const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=3f499571');
-const { FEATURES } = await import('../public/js/features/index.js?v=c0904209');
+const { FEATURES } = await import('../public/js/features/index.js?v=5c47c49f');
 
 const STREET = 'GLI2V0UN7RD1T2J';
 const HELL_ONE = 'GA5PPFP86NF2FOS';

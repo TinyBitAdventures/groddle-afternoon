@@ -7,13 +7,13 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4cf785f6';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c0904209';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5c47c49f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=49acd322';
+import { createPromptStack } from './js/prompt-stack.js?v=5120abef';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -919,7 +919,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=2b8e3cf7';
+} from './js/screen-fx.js?v=1ac40ec2';
 import { momentMoreText } from './js/ui/moment-card.js?v=31e1f21d';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -929,13 +929,14 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
+import { composeLoadingStrip, loadingCardSky, stripDaySkyCss } from './js/loading-sky.js?v=930945ea';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ab98d3d6';
 import './js/classic/classic-zoom.js?v=b398e252';
-import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=85d41288';
+import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=ca050a45';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=3f5e0331';
 import {
   planTravel,
   listMapDestinations,
@@ -4497,30 +4498,38 @@ function tsidAliases(tsid) {
   return [...out];
 }
 
-function resolveLoadingImg(tsid) {
-  for (const a of tsidAliases(tsid)) {
-    const info = loadingImageMap[a];
-    if (info?.local) return info.local;
-  }
-  // Fallback: local file by primary tsid name
-  for (const a of tsidAliases(tsid)) {
-    // prefer G-prefix key used by fetch script
-    const key = loadingImageMap[a]?.tsid || a;
-    if (loadingImageMap[a]?.local) return loadingImageMap[a].local;
-    // try predictable path even if map incomplete
-  }
-  for (const a of tsidAliases(tsid)) {
-    const cand = loadingImageMap[a];
-    if (cand?.local) return cand.local;
-  }
-  // last resort: assume fetch used primary street tsid from index
-  const meta = STREET_INDEX.streets?.[tsid];
-  const primary = meta ? tsid : tsid;
-  for (const ext of ['.jpg', '.png']) {
-    // we can't head-check sync; return map-local only
-  }
-  void primary;
+/**
+ * A street's loading strip as a picture (the Imagination hub's Back to world tile): { art, sky },
+ * the strip and its own day sky behind it (#749 on the card: the strip leaves its sky out).
+ */
+function loadingStripArt(tsid) {
+  const row = tsid ? resolveLoadingStrip(tsid) : null;
+  return { art: row?.local || null, sky: row?.day ? stripDaySkyCss(row.day) : '' };
+}
+
+/** The destination's loading strip row ({ local, tsid, far, day }: js/loading-sky.js), or null. */
+function resolveLoadingStrip(tsid) {
+  for (const a of tsidAliases(tsid)) if (loadingImageMap[a]?.local) return loadingImageMap[a];
   return null;
+}
+
+/**
+ * #749 on the card (js/loading-sky.js, ours): the destination's strip painted with the sky the
+ * street draws on arrival at this game minute (applySkyClock's look, the world tint with it), or
+ * with its own day sky where it keeps that (day, indoors, a cave, NIGHT TINT off).
+ * { url: a blob URL, sky: the look's key or 'own' }, or null.
+ */
+async function paintLoadingStrip(tsid, row) {
+  let sky = null;
+  try {
+    const data = await loadStreetData(tsid);
+    const light = daylightState(dametimeDisplayNow());
+    sky = loadingCardSky(data, { hour: light.hour, light, interior: streetEcologyEntry(data)?.interior === true, on: nightTintOn() });
+  } catch {
+    sky = null;
+  }
+  const url = await composeLoadingStrip(row, sky);
+  return url ? { url, sky: sky ? sky.look.key : 'own' } : null;
 }
 
 async function resolveHubColors(hubId) {
@@ -4925,7 +4934,8 @@ async function streetTripTo(tsid, opts = {}) {
     (tsid === AXIS_DENYDE_STREET_ID ? 'Pollokoo' : meta.hubName || '');
   const hubId = featureLabel?.hubId || meta.hubId || currentStreet?.hubId;
   const colors = await resolveHubColors(hubId);
-  const loadingImg = resolveLoadingImg(tsid);
+  const strip = resolveLoadingStrip(tsid);
+  const loadingImg = strip?.local || null;
 
   // R46: the load (and its one retry) under the trip's failure contract.
   const load = (extra = {}) => enterStreetOrStay(tsid, { ...opts, ...extra }, { label: toLabel });
@@ -4948,6 +4958,8 @@ async function streetTripTo(tsid, opts = {}) {
     toLabel,
     toHub,
     loadingImg,
+    paintSnap: strip?.far ? () => paintLoadingStrip(tsid, strip) : null,
+    snapSky: strip?.day ? stripDaySkyCss(strip.day) : '',
     topColor: colors.top,
     bottomColor: colors.bottom,
     fromTopColor: fromColors.top,
@@ -29010,7 +29022,7 @@ function homeWayOut() {
   const base = visit || (homeIsInstanced() ? { ...homeReturnDestination(), go: () => returnFromHome() } : null);
   if (!base) return null;
   const tip = base.hubName && base.hubName !== base.label ? `${base.label}, ${base.hubName}` : base.label;
-  return { ...base, tip, art: base.tsid ? resolveLoadingImg(base.tsid) : null };
+  return { ...base, tip, ...loadingStripArt(base.tsid) };
 }
 
 async function returnFromHome() {
@@ -40086,7 +40098,7 @@ async function main() {
       if (id !== 'back') return null;
       const way = homeWayOut();
       // Out in the world the cloud shows where you are, dimmed (ImgMenuBackToWorld.as: "where we are now").
-      return way ? { disabled: false, tip: way.tip, art: way.art || null } : { disabled: true, tip: 'You are out in the world', art: resolveLoadingImg(currentStreetTsid) || null };
+      return way ? { disabled: false, tip: way.tip, art: way.art || null, sky: way.sky || '' } : { disabled: true, tip: 'You are out in the world', ...loadingStripArt(currentStreetTsid) };
     },
     // HUBX: anywhere you can stand (homes, visits, Tower floors, scenes, instances); not over Decorate or
     // Cultivate, a screen, a verb menu, a conversation or a window, and each no says why in a notice.

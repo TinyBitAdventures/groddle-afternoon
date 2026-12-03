@@ -263,8 +263,8 @@ describe('loading-card strips are our own renders (G316)', () => {
 
   it('a street with no strip, or a strip that fails to load, gets the card without a picture', () => {
     const game = readFileSync(join(pub, 'game.js'), 'utf8');
-    // resolveLoadingImg answers only from the map, else null; the card then drops the box.
-    assert.match(game, /function resolveLoadingImg\(tsid\) \{[\s\S]*?return null;\n\}/);
+    // resolveLoadingStrip answers only from the map, else null; the card then drops the box.
+    assert.match(game, /function resolveLoadingStrip\(tsid\) \{[\s\S]*?return null;\n\}/);
     const fx = readFileSync(join(pub, 'js/screen-fx.js'), 'utf8');
     assert.match(fx, /if \(opts\.loadingImg\) \{[\s\S]*?snap\.onerror = noPicture;[\s\S]*?\} else \{\n\s+noPicture\(\);/);
     assert.match(fx, /el\.dataset\.stSnap = 'none';/);

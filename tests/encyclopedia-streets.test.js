@@ -139,7 +139,8 @@ describe('encyclopedia streets', () => {
 
   it('shows Tiny Speck’s loading picture when the build has it, and the region map with the street drawn on it', { skip }, () => {
     const hechey = pageOf('streets:hechey-track');
-    assert.match(hechey, /src="\.\.\/\.\.\/\.\.\/assets\/loading-strips\/GLI2V0UN7RD1T2J\.jpg/);
+    // #749 on the card: the strip leaves its sky out; the page draws it over the street's own day sky.
+    assert.match(hechey, /<svg class="st-strip-pic" viewBox="0 0 1680 320" aria-hidden="true"><linearGradient id="sky" x2="0" y2="1">(<stop( offset="[0-9.]+")? stop-color="#[0-9a-f]{6}"\/>){2,3}<\/linearGradient><rect width="100%" height="100%" fill="url\(#sky\)"\/><image href="\.\.\/\.\.\/\.\.\/assets\/loading-strips\/GLI2V0UN7RD1T2J\.webp(\?v=[0-9a-f]+)?"/);
     assert.match(hechey, /<svg viewBox="0 0 760 460" aria-hidden="true">.*<line class="st-here" /);
     assert.ok(streets().filter((e) => e.street.strip).length >= 80);
   });
@@ -153,7 +154,8 @@ describe('encyclopedia streets', () => {
       assert.ok(html.includes('<link rel="stylesheet" href="../../../encyclopedia/streets.css" />'), e.name);
     }
     const avg = total / streets().length;
-    assert.ok(avg < 11000, `average street page ${Math.round(avg)} bytes`);
+    // #749 on the card: the loading strip is drawn over its day sky (a small SVG, about 200 bytes more).
+    assert.ok(avg < 11500, `average street page ${Math.round(avg)} bytes`);
     assert.ok(total < 16e6, `street pages ${total} bytes`);
     assert.ok(statSync(join(pub, 'encyclopedia/streets/index.html')).size < 200e3);
   });

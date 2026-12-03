@@ -21,7 +21,7 @@ const css = readFileSync(join(root, 'public/style.css'), 'utf8');
 
 describe('the loading card scale (pure)', () => {
   it('wideCardScale: 1 up to 1280 x 720, then the lesser of width / 1280 and height / 720, at most 1.5', async () => {
-    const { wideCardScale } = await import('../public/js/screen-fx.js?v=2b8e3cf7');
+    const { wideCardScale } = await import('../public/js/screen-fx.js?v=1ac40ec2');
     assert.equal(typeof wideCardScale, 'function', 'screen-fx.js exports wideCardScale (fails before 2026-11-29)');
     assert.equal(wideCardScale(1280, 800), 1);
     assert.equal(wideCardScale(390, 844), 1);
@@ -33,7 +33,7 @@ describe('the loading card scale (pure)', () => {
   });
 
   it('the house card: fits a narrow screen as before, grows with the street card on a wide one', async () => {
-    const { polCardLayout, polCardScale } = await import('../public/js/screen-fx.js?v=2b8e3cf7');
+    const { polCardLayout, polCardScale } = await import('../public/js/screen-fx.js?v=1ac40ec2');
     const house = polCardLayout('interior');
     assert.equal(polCardScale(house, 1280, 800), 1);
     assert.equal(polCardScale(house, 390, 844), (390 - 32) / 616);
