@@ -31,7 +31,7 @@ import {
   PRACTICE_START,
   practiceScreen,
 } from '../practice-streets.js?v=557238c1';
-import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=761a0da3';
+import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=f9e576bb';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 
 export const QUEST = 'ezcooking_1';

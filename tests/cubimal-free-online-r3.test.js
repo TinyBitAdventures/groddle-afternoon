@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=566a4559';
 import { CUBIMAL_FREE, ensureCubimalItems } from '../public/js/cubimals.js?v=e2411bbd';
-import { applyCubimalName, cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=aafc11b3';
+import { applyCubimalName, cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=a29e0b4b';
 
 const { cubimalRaceFeature: boFeature } = await import('../public/js/features/cubimal-race-feature.js?fresh=cubimal-free-bo');
 

@@ -49,7 +49,7 @@ test('no sprite is anchored on a hand-written bottom centre: standOnFeet, or anc
 });
 
 test('every anchorBottomCentre names one of the reasons', async () => {
-  const { BOTTOM_CENTRE } = await import('../public/js/sprite-feet.js?v=f37567de');
+  const { BOTTOM_CENTRE } = await import('../public/js/sprite-feet.js?v=46171094');
   const calls = codeLines().filter(({ rel, line }) => rel !== 'js/sprite-feet.js' && /\banchorBottomCentre\(/.test(line));
   assert.ok(calls.length > 50, `found ${calls.length}`);
   const bad = calls
@@ -97,8 +97,8 @@ test('nothing on its measured feet is pushed into its line by hand (R12: the wal
 });
 
 test('footOf reads the measured foot for the cut, and the bottom centre for anything else', async () => {
-  const { footOf, feetKey } = await import('../public/js/sprite-feet.js?v=f37567de');
-  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=20023ce9');
+  const { footOf, feetKey } = await import('../public/js/sprite-feet.js?v=46171094');
+  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=cd0cc4b0');
   assert.deepEqual(footOf('assets/sprites/nothing-here.webp'), { x: 0.5, y: 1 });
   assert.equal(feetKey('https://x.test/assets/sprites/a.webp?v=3'), 'assets/sprites/a.webp');
   // A file cut at another size than the builder measured is not that measurement.
@@ -115,7 +115,7 @@ test('one SWF stage, one stand: a puff or a fade does not lift the body when its
   // tools/sprite-feet/build.mjs SHARED_STAGE: each state stands on its resting state's foot. The
   // Spinning Wheel's disappear measured its smoke (442, not 438), Gwendolyn's squid its poofs
   // (197 and 216, not 184), the smugglers their smoke, the Party Space teleporter its fade.
-  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=20023ce9');
+  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=cd0cc4b0');
   const y = (rel) => SPRITE_FEET[`assets/sprites/${rel}.webp`]?.[3];
   const same = [
     ['spinning-wheel/appear', ['spinning-wheel/white-spin', 'spinning-wheel/green-end', 'spinning-wheel/disappear']],
@@ -137,7 +137,7 @@ test('standOnFeet anchors on the art and follows a clip or picture swap', async 
   class Texture { constructor({ source, frame }) { this.source = source; this.orig = frame || { width: 1, height: 1 }; } }
   globalThis.PIXI = { ImageSource, Texture };
   const { sourceFromUrl, frameTexture, textureFromUrl } = await import('../public/js/textures.js?v=8d7a8f4e');
-  const { standOnFeet, anchorBottomCentre } = await import('../public/js/sprite-feet.js?v=f37567de');
+  const { standOnFeet, anchorBottomCentre } = await import('../public/js/sprite-feet.js?v=46171094');
   const anchor = () => ({ x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } });
   class Sprite {
     constructor(t) { this.anchor = anchor(); this._t = t; }

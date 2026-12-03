@@ -95,7 +95,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { partySpaceForStreet } from '../party-spaces.js?v=91ce15c5';
-import { anchorBottomCentre } from '../sprite-feet.js?v=f37567de';
+import { anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';

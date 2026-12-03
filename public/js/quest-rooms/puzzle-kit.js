@@ -12,7 +12,7 @@
 
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { touchesQuoin } from './kit.js?v=5f2ab4aa';
-import { anchorBottomCentre } from '../sprite-feet.js?v=f37567de';
+import { anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 
 export const JUMP_RISE = 100;
 export const JUMP_GAP = 150;

@@ -107,7 +107,7 @@ describe('the bars in the clock\'s window', () => {
     game.append(clock);
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=c5b86774');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=e375bc22');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = soloEngine({ mode: 'multiplayer', query: (name) => (name === 'realtimeClient' ? client : name === 'meditationToday' ? { value: 0, max: 100, limited: false } : null) });
@@ -123,7 +123,7 @@ describe('the bars in the clock\'s window', () => {
   });
 
   it('the meditation feature answers for its day', async () => {
-    const { meditationFeature } = await import('../public/js/features/meditation-feature.js?v=b4c492d6');
+    const { meditationFeature } = await import('../public/js/features/meditation-feature.js?v=6d34becb');
     const day = meditationFeature.meditationToday({ pc: { energyMax: 140, imaginationUpgrades: [] } });
     assert.deepEqual(Object.keys(day).sort(), ['limited', 'max', 'value']);
     assert.equal(day.max, 140, 'get_meditation_bonus() x the tank');

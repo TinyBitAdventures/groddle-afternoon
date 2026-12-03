@@ -66,7 +66,7 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=8d7a8f4e';
-import { standOnFeet } from '../sprite-feet.js?v=f37567de';
+import { standOnFeet } from '../sprite-feet.js?v=46171094';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=c93b545a';
 
 const GRAPE_SCALE = 0.8;

@@ -17,7 +17,7 @@
  *   with the reason (BOTTOM_CENTRE). tests/sprite-feet.test.js fails on a hand-written
  *   `anchor.set(0.5, 1)` (or a hand-guessed 0.9x foot) anywhere in the game.
  */
-import { SPRITE_FEET } from './sprite-feet-data.js?v=20023ce9';
+import { SPRITE_FEET } from './sprite-feet-data.js?v=cd0cc4b0';
 import { askedUrl } from './textures.js?v=8d7a8f4e';
 
 /** Why a thing keeps its plain bottom centre (anchorBottomCentre's `why`). */

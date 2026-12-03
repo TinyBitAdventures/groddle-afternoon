@@ -11,7 +11,7 @@ import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=13f
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { sharpRoomDeco } from '../deco-hires.js?v=33010c9f';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=994ebcfc';
-import { anchorBottomCentre } from '../sprite-feet.js?v=f37567de';
+import { anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 
 const DECO = 'assets/decos/groddle/';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */

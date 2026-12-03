@@ -25,9 +25,9 @@ import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=4ad
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=74f84869';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=f86ebaaf';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=8b70941b';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a20c8637';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=464187f2';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=52a93934';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=84840e51';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=8434db2f';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=566a4559';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
