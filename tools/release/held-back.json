@@ -24,7 +24,9 @@
         "👌 IMPROVE: A group hall takes furniture and trophies the ledger does not carry",
         "📦 NEW: A Group Hall's Bookcase and charter wall keep members' Books, the log of who took what, and members' titles",
         "📦 NEW: A hall's charter wall lists its finished upgrades, with their dates",
-        "👌 IMPROVE: The new group hall routes stay shut until the hall work is released"
+        "👌 IMPROVE: The new group hall routes stay shut until the hall work is released",
+        "🐛 FIX: Archimedes Acres's hall street shows no door on its hut while the hall work is off",
+        "🐛 FIX: The old group hall street page sends you on to Archimedes Acres's hall street"
       ]
     }
   ]

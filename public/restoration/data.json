@@ -2801,9 +2801,24 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4962,
+  "commits": 4971,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Giving one of two written notes gives that note and keeps the other"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A note given on through the Give window keeps its real writer"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "The loading card's street picture shows the sky at the hour you arrive"
+   },
    {
     "date": "2026-12-02",
     "kind": "improve",
@@ -2898,26 +2913,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "The magic rock says \"Your magic rock gave back 1 Grain.\""
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Encyclopedia pages for the items made for Groddle, tagged New in the remake"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Collect-them-all badges list each part, done or not yet"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Feeding stops at what still does something, and Act no longer confirms a How many"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Tools go in a Storage Display Box, each with its own wear, and sell to other players"
    }
   ]
  },
