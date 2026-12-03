@@ -1159,6 +1159,9 @@ function starVoid(PIXI, root, width, height, floorY) {
   });
 }
 
+/** #925: how far under the tube's line Teleporter_Base's bottom edge is drawn (its foot then meets the island's front lip). */
+export const TELEPORTER_DROP = 32;
+
 /** A dark wall (newxpblack_wallcover_middle_01a) standing for a barrier until it opens. */
 function wallArt(PIXI, b) {
   return stageDeco(PIXI, 'newxpblack_wallcover_middle_01a', b.x, b.y + b.h, { ay: 1, sx: 1, sy: b.h / 1000 });
@@ -1626,7 +1629,8 @@ function buildTraining1(engine) {
   root.addChild(tree);
   const branches = new PIXI.Container();
   for (const p of L.platforms.filter((q) => q.tree)) {
-    branches.addChild(stageDeco(PIXI, 'tree_plane_branch_01a_g1', (p.x1 + p.x2) / 2, p.y1 - 6, { ay: 0, sx: ((p.x2 - p.x1) * 1.1) / 86, sy: 1.2 }));
+    // #925: the limb's top (art row 56-58 of 94, drawn at 0.6) on the line the feet stand on, not 28 px under it.
+    branches.addChild(stageDeco(PIXI, 'tree_plane_branch_01a_g1', (p.x1 + p.x2) / 2, p.y1 - 34, { ay: 0, sx: ((p.x2 - p.x1) * 1.1) / 86, sy: 1.2 }));
   }
   branches.alpha = 0;
   root.addChild(branches);
@@ -1639,8 +1643,10 @@ function buildTraining1(engine) {
   const wall = wallArt(PIXI, L.barriers.find((b) => b.id === 'wall1'));
   root.addChild(wall);
   // The tube (the teleport to training2) on the top island: Teleporter_Base and its beam (newxp_misc.swf).
-  root.addChild(stageDeco(PIXI, 'Teleporter_Base', L.tube.x, L.tube.y + 14, { ay: 1 }));
-  const beam = stageDeco(PIXI, 'Teleporter_Beam', L.tube.x, L.tube.y + 14, { ay: 1, alpha: 0 });
+  // #925: the base's foot (art row 1024 of 1058) on the green top's front lip (TELEPORTER_DROP), as the tube
+  // stands in the recording (2:55-3:08), not floating at its back edge.
+  root.addChild(stageDeco(PIXI, 'Teleporter_Base', L.tube.x, L.tube.y + TELEPORTER_DROP, { ay: 1 }));
+  const beam = stageDeco(PIXI, 'Teleporter_Beam', L.tube.x, L.tube.y + TELEPORTER_DROP, { ay: 1, alpha: 0 });
   root.addChild(beam);
   enterNewxpScene(engine, 'training1', L, root, 'Training Level One');
   run.views = { shrooms, tree, branches, wall, beam };
