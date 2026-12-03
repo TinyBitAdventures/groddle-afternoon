@@ -306,6 +306,8 @@ try {
           first = true;
         }
         done++;
+        // Saved after every street: a run stopped mid-batch (a heat pause, a killed worker) keeps its work.
+        writeFileSync(scoresPath, JSON.stringify(scores));
       }
       await ctx.close();
     } finally {
