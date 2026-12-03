@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f5875c17';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=bf3b6398';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d7fef3e9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -151,7 +151,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=9862807a';
+} from './js/legalize-it.js?v=7989138c';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=daf579ec';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=dcad17c2';
@@ -469,7 +469,7 @@ import {
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=e49b320e';
+} from './js/achievements.js?v=5154850b';
 import {
   applyStreetVisit,
   isMachineRoom,

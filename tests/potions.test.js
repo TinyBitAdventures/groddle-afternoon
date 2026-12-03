@@ -51,7 +51,7 @@ import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=9fd877c4';
 import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=d860f01a';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=e49b320e';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=5154850b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

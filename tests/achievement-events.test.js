@@ -22,7 +22,7 @@ import {
   consumeAchievementCounters,
   resetAchievementCounter,
   purchaseAchievementUpdates,
-} from '../public/js/achievements.js?v=e49b320e';
+} from '../public/js/achievements.js?v=5154850b';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=0b42a934';
 import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=d860f01a';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=4ca9de1e';

@@ -34,7 +34,7 @@ import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../publ
 import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=759c312b';
 import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=04c1f27e';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=e49b320e';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=5154850b';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

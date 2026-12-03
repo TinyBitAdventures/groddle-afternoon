@@ -36,7 +36,7 @@ import { addWhereToFind, GSJS_GIVER_HOW } from './where-to-find.mjs';
 import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
 import { pageArt } from '../page-art/index.mjs';
-import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=d56699e9';
+import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
 import { counterNamesThing } from './quest-counters.mjs';
 
 const root = join(import.meta.dirname, '..', '..');

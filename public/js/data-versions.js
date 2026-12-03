@@ -84,7 +84,7 @@
       "assets/content/item-info.json": "e9ebc2aa",
       "assets/content/loading-images.json": "2f7496ce",
       "assets/content/making-items.json": "f307a0e0",
-      "assets/content/map-places.json": "1818db1b",
+      "assets/content/map-places.json": "72cae597",
       "assets/content/map-route-ends.json": "32647093",
       "assets/content/node-spots.json": "d0c87cff",
       "assets/content/puzzle-triggers.json": "2c9b9cd2",
