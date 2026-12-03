@@ -29,14 +29,14 @@
  */
 
 import { getAmbientMusicConfig } from '../ambient-music.js?v=51b27b38';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=1957537e';
-import { musicblocksInPack } from '../crabs.js?v=f249024d';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=32c612ff';
+import { musicblocksInPack } from '../crabs.js?v=4c7413fc';
 import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=3c5eed82';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=b3fc3ffa';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d0f66f4c';
 import {
   PREVIEW_MS,
   RADIO_ART,

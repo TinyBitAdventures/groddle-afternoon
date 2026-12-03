@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=8bbe5a04';
+import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=58f6caf6';
 import {
   SYNTH_KEY_RECIPES,
   SYNTH_RECIPE_NAMES,
@@ -12,7 +12,7 @@ import {
   playSynthRecipe,
   recipeForKey,
 } from '../public/js/synth-sfx.js?v=6d44f39f';
-import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=5d37ad2c';
+import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=7abe46c0';
 import {
   LEGACY_SFX_KEYS,
   actionLoopFor,
@@ -24,7 +24,7 @@ import {
   soundForPanel,
   soundForQuoin,
   soundForVerb,
-} from '../public/js/sound-moments.js?v=3e66996f';
+} from '../public/js/sound-moments.js?v=3c397ba9';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pub = path.join(root, 'public');
@@ -105,7 +105,8 @@ describe('sound-key catalog', () => {
     assert.equal(c2.length, 38);
     assert.ok(!Object.values(catalog.keys).some((r) => r.notCc0 || r.origin === 'archiveorg-derived'));
     const unused = Object.entries(catalog.keys).filter(([, r]) => r.archiveItem === 'glitch-mmo-tiny-speck-unused-sfx').map(([k]) => k).sort();
-    assert.deepEqual(unused, ['BEEN_TREE', 'BUBBLE_TREE', 'BUTLER_DOLL_FALL', 'BUTLER_DOLL_IDLE_2', 'BUTTERFLY_LOTION', 'EGG_TREE',
+    // BUTTERFLY_LOTION left on report #966: it plays the server's Massage_Butterfly_4.3 (tests/sounds-player-archive-966.test.js).
+    assert.deepEqual(unused, ['BEEN_TREE', 'BUBBLE_TREE', 'BUTLER_DOLL_FALL', 'BUTLER_DOLL_IDLE_2', 'EGG_TREE',
       'FRUIT_TREE', 'GAS_TREE', 'JUMP', 'MAKING_WAITING_COOKING', 'PAPER_TREE', 'TELEPORT_AWAY']);
     assert.equal(SOUND_FILES.IMAGINATION_PURCHASE, 'assets/audio/imagination_upgrade.mp3');
     assert.equal(catalog.keys.SAVE_AND_CHECKOUT.origin, 'slack-mirror');
@@ -197,7 +198,8 @@ describe('sound moments', () => {
     assert.equal(soundForVerb('npc_piggy', 'nibble'), 'NIBBLE_PIGGY');
     assert.equal(soundForVerb('npc_piggy', 'feed:apple'), 'FEED_PIGGY');
     assert.equal(soundForVerb('npc_chicken', 'squeeze'), 'CHICKEN_SQUEEZED');
-    assert.equal(soundForVerb('npc_butterfly', 'milk'), 'BUTTERFLY_SING');
+    // Report #966: milking plays the server's own milk take (BUTTERFLY_MILK), no longer the Sing to sound.
+    assert.equal(soundForVerb('npc_butterfly', 'milk'), 'BUTTERFLY_MILK');
     // include/trants.js 325-346: each tree's own harvest sound, super harvest included.
     assert.equal(soundForVerb('trant_bean', 'harvest'), 'BEEN_TREE');
     assert.equal(soundForVerb('trant_fruit', 'harvest'), 'FRUIT_TREE');

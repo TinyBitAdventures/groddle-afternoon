@@ -9931,6 +9931,25 @@
    "ruling": "Austin 2026-12-02 (street-ends decision page): keep the floating drawer, build a stored extension for every street from its own Tiny Speck decos ending in a soft fade, recorded as our invention; hand pass on about 60; 480 world px (lane ext1203, phase 1: 15 streets; lane ext2, phase 2: every street, builder 2 after Austin's review of phase 1)",
    "noCompare": "Tiny Speck's own street decos, placed past the end; Glitch drew nothing past a location's end, so there is no original to set beside it.",
    "rows": []
+  },
+  {
+   "id": "butterfly-milk-sound",
+   "title": "Milking a Butterfly plays Tiny Speck's own milk recording (Milk_a_Butterfly_1.1) under a key of ours, BUTTERFLY_MILK",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/sound-moments.js",
+     "symbol": "soundForVerb"
+    },
+    {
+     "file": "build-sound-keys.mjs",
+     "symbol": "OURS_ANIMAL_KEYS"
+    }
+   ],
+   "why": "Report #966 (a player's archive of Glitch's sound CDN; Austin: wire in any that are missing or using a fill). GSJS announces no sound for milking (npc_butterfly.js:736 runs ak_butterfly_milk with no tool, and the butterfly_milk overlay FLA holds no sound), but the server held Milk_a_Butterfly_1.1, uploaded on 2012-03-29 with its other animal takes (Massage_Butterfly_2.1, Nibble_Piggy_1.1, Pet_Piggy_1.2, Harvest_2.1); the sounds XML that tied files to keys is lost. Ours: the key name, and playing it when a milk finishes. Before, milking played BUTTERFLY_SING, the Sing to sound (also ours).",
+   "noCompare": "a sound behaviour: nothing to draw beside an original",
+   "rows": []
   }
  ]
 }

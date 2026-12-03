@@ -11,7 +11,8 @@
   "linkedFrom": "https://www.youtube.com/@GlitchGameMusic (an unofficial fan channel; its description links the zip as all the audio that could be salvaged)",
   "naming": "751 of its files keep the server name <unix-ts>-<name>.mp3 of c2.glitch.bz/sounds/<YYYY-MM>/",
   "byteMatches": "68 of its files are byte-identical to files the game already shipped: 37 of the 38 Wayback c2 captures (TOXIC_MOON = 1322689572-Also_Sprach_Zarathustra_Loop_3.2_fades.mp3 md5 24feb2c9..., HERE_YOU_GO_LIGHTER = here_you_go_lighter.mp3 md5 3c1f0563..., HARVEST, STEWARTDOLL1-14, ...; PETRIFIED_ROCK is there only as a later take), SAVE_AND_CHECKOUT from Slack's mirror (as 1308081497-Go_To_Checkout_1.2.mp3), the 3 Esquibeth overlay recordings, and 27 downloads-page files (Tubamaphone_1292397289.mp3 md5 3e406f7d..., winter_holiday_1344997255.mp3 md5 4987c49b..., and the HELL file 1274906921-Bongbong.mp3, which is Dirge-of-the-Damned_1291886020.mp3 byte for byte)",
-  "local": "research/audio-hunt/raw/sounds-zip-drive/x/Sounds (outside git)"
+  "local": "research/audio-hunt/raw/sounds-zip-drive/x/Sounds (outside git)",
+  "playerArchive": "Report #966 (2026-12-03): a player's own archive of Glitch's sound CDN (a cloud folder of 789 audio files, 787 mp3 and 2 wav, 504 MB, plus one macOS ._ metadata file) is this same set: 782 files byte for byte the zip's, and the 7 Firebogs_*_remix.mp3 differ only in their ID3 title tag (the audio frames are identical, ffmpeg stream md5). Rows marked report #966 were wired from it; local copy under research/sounds/ (outside git)."
  },
  "files": [
   {
@@ -1481,6 +1482,100 @@
    "match": "footage",
    "why": "video QsV4XRlJ-mI (report #824, a 2012 visit to Symphonious Maximus, no music; matched against the file by normalised cross-correlation 0.97): an avatar flying through the pale oval of light over the blue mushroom tree (t0139.5, t0267, t0313, t0325); the oval (Tiny Speck's portal_wintry deco) plays it on a pass (js/symphonious-maximus.js SHIMMER).",
    "doubt": "The key is ours (the file name): the street's location file and the sounds XML are lost."
+  },
+  {
+   "key": "BUTTERFLY_LOTION",
+   "zip": "1333467531-Massage_Butterfly_4.3.mp3",
+   "md5": "e424469bd89f2c0491887418349172a3",
+   "match": "filename",
+   "why": "npc_butterfly.js:813 runs the massage with the Lotion as its tool, so inc_skill_packages.js:388 plays BUTTERFLY_LOTION for the massage. Massage_Butterfly_4.3 (2012-04-03) is the last of the server's massage takes (2.1 of 2012-03-29 is the archive.org unused set's take 2). Report #966 named it the butterfly massage sound. It replaces the archive.org unused set's 'massage butterfly 1', a take the server never held (none of the four unused takes matches 4.3: cross-correlation 0.02-0.28).",
+   "doubt": "Name match only: the sounds XML is lost."
+  },
+  {
+   "key": "BUTTERFLY_MILK",
+   "zip": "1333032485-Milk_a_Butterfly_1.1.mp3",
+   "md5": "4b67e5af8e67a9922c3893fadee378ab",
+   "match": "filename",
+   "why": "Milking a Butterfly (report #966). Uploaded 2012-03-29 with the server's other animal takes (Massage_Butterfly_2.1, Nibble_Piggy_1.1, Pet_Piggy_1.2, Harvest_2.1); the same recording as the archive.org unused set's butterfly-milk.mp3 (cross-correlation 0.93). Before, milking played BUTTERFLY_SING, the Sing to sound.",
+   "doubt": "The key is ours: GSJS announces no sound for milking (npc_butterfly.js:736 runs ak_butterfly_milk with no tool), and the sounds XML is lost."
+  },
+  {
+   "key": "CLOUD2",
+   "zip": "1338400409-cloud_2.1.mp3",
+   "md5": "ea52d647be8853adfccd863cdb9c4a17",
+   "match": "filename",
+   "why": "ImgMenuQuests.as:37 plays CLOUD2 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+  },
+  {
+   "key": "CLOUD3",
+   "zip": "1338400400-cloud_3.1.mp3",
+   "md5": "1d61675124cabf087ca188d5c4e5be5e",
+   "match": "filename",
+   "why": "ImgMenuUpgrade.as:26 plays CLOUD3 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+  },
+  {
+   "key": "CLOUD4",
+   "zip": "1338400379-cloud_4.1.mp3",
+   "md5": "1ef600871de053f609364f9dd3e59834",
+   "match": "filename",
+   "why": "ImgMenuKeys.as:27 plays CLOUD4 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+  },
+  {
+   "key": "CLOUD5",
+   "zip": "1338400369-cloud_5.1.mp3",
+   "md5": "aaac4fb58fbb370a080174e7b2e1c929",
+   "match": "filename",
+   "why": "ImgMenuTeleport.as:31 plays CLOUD5 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+  },
+  {
+   "key": "CLOUD6",
+   "zip": "1338400359-cloud_6.1.mp3",
+   "md5": "0f0af273fa3fdaa2d69e55c49dc3545b",
+   "match": "filename",
+   "why": "ImgMenuHome.as:30 plays CLOUD6 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+  },
+  {
+   "key": "CLOUD7",
+   "zip": "1338400347-cloud_7.1.mp3",
+   "md5": "988011a3b69b442259c0aa9918dbb185",
+   "match": "filename",
+   "why": "ImgMenuBackToWorld.as:28 plays CLOUD7 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take."
+  },
+  {
+   "key": "QUOIN_SHARD_6",
+   "zip": "1347062249-QS_six_1.4.mp3",
+   "md5": "84349c11015b61424643dd82f0aa64cd",
+   "match": "filename",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_six (2012-09-03, one batch QS_five to QS_nine) is the six-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5.",
+   "doubt": "QUOIN_SHARD_5's archive.org file 'quoin shard-5' is this same recording (cross-correlation 0.91), not QS_five (0.62), so 5 and 6 sound alike until QUOIN_SHARD_5 takes QS_five (a call for Austin, report #966)."
+  },
+  {
+   "key": "QUOIN_SHARD_7",
+   "zip": "1347062249-QS_seven_1.3.mp3",
+   "md5": "2bd7796bacc3aa076196cb5829816aca",
+   "match": "filename",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_seven (2012-09-03, one batch QS_five to QS_nine) is the seven-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5."
+  },
+  {
+   "key": "QUOIN_SHARD_8",
+   "zip": "1347062249-QS_eight_1.2.mp3",
+   "md5": "6353e740cbf4fc33998e30f2250b4ede",
+   "match": "filename",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_eight (2012-09-03, one batch QS_five to QS_nine) is the eight-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5."
+  },
+  {
+   "key": "QUOIN_SHARD_9",
+   "zip": "1347062250-QS_nine_1.2.mp3",
+   "md5": "83de5a7b02e3903f41e5fe79e5bd2799",
+   "match": "filename",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_nine (2012-09-03, one batch QS_five to QS_nine) is the nine-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5."
+  },
+  {
+   "key": "QUEST_DIALOGUE_BOX_CLOSE",
+   "zip": "1338483059-Quest_Dialog_Box_Close_1.1.mp3",
+   "md5": "f11e34e0bfcbb9dcfc2f260d25c356cc",
+   "match": "filename",
+   "why": "QuestsDialog.as:184 plays QUEST_DIALOGUE_BOX or QUEST_DIALOGUE_BOX_CLOSE as the quest log opens or closes. Quest_Dialog_Box_Close_1.1 (0.26 s) is a cut of the open sound (cross-correlation 1.00 with Quest_Dialog_Box_1.1). Until report #966 the close borrowed the open."
   }
  ],
  "aliases": {
@@ -1573,6 +1668,44 @@
    "zip": "1342025874-wm_g1.mp3",
    "md5": "9de8efb962de50d1b2b6b5d6132eaacf",
    "why": "Pitch matches the name; Ding a Lingers / Lotha Harte note events, which nothing triggers in the remake (no item or box fires them)."
+  }
+ ],
+ "calls": [
+  {
+   "key": "CLOUD1",
+   "zip": "1338400417-cloud_1.1.mp3",
+   "md5": "8e6668b21f75efd7e4eea22faa11bd16",
+   "why": "Report #966: the server's cloud_1.1 belongs with cloud_2.1-7.1 (now CLOUD2-7). CLOUD1 still plays archive.org's 'imagination cloud.mp3' (0.71 s), a different recording (cross-correlation 0.39), so the first cloud does not match the other six."
+  },
+  {
+   "key": "QUOIN_SHARD_5",
+   "zip": "1347062249-QS_five_1.3.mp3",
+   "md5": "94b4248906f560b16e3572fc1ce198dd",
+   "why": "Report #966: QUOIN_SHARD_5 plays archive.org's 'quoin shard-5', which is the server's QS_six (0.91), now QUOIN_SHARD_6; QS_five (0.62) is the five-player take by name."
+  },
+  {
+   "key": "PET_PIGGY",
+   "zip": "1333399813-Pet_Piggy_2.1.mp3",
+   "md5": "137f8cd25931d8422e0264c0ff747f8f",
+   "why": "Report #966: PET_PIGGY plays archive.org's 'piggy-pet result' (= the server's Pet_Piggy_Result_2.1). Pet_Piggy_2.1 (2.4 s, uploaded 11 s before it on 2012-04-02) is new to us; npc_piggy.js:956 plays PET_PIGGY as the 2 s pet starts, which suits it, but no key for the result take survives."
+  },
+  {
+   "key": "ICE_CUBE",
+   "zip": "1351715553-Ice_Cube_1.3.mp3",
+   "md5": "d80e35a2f88b02faa6c6f7ccdf5ef3e6",
+   "why": "Report #966: ICE_CUBE plays archive.org's 'ice cube', a third take (cross-correlation 0.45 with both); the server held Ice_Cube_1.1 (2012-10-25) and the later Ice_Cube_1.3 (2012-10-31)."
+  },
+  {
+   "key": "CUBIMAL_RACE",
+   "zip": "1315417773-Cubimal_Race_2.mp3",
+   "md5": "f4be4033f1688b5ad5b6b04cc058d2da",
+   "why": "Report #966: CUBIMAL_RACE plays archive.org's 'cubimal-race' (3.5 s); the server's Cubimal_Race_2 (11.4 s, uploaded with Cubimal_Wind_Down_1, which CUBIMAL_WIND_DOWN plays) is a different recording (0.37)."
+  },
+  {
+   "key": "BUTTERFLY_MILK",
+   "zip": "1333032505-Milk_Butterfly_No_Lotion_1.1.mp3",
+   "md5": "c7f20513895a2f3bfd7a4badcbf50834",
+   "why": "Report #966: a second milk take, by its name for milking without the massage first (npc_butterfly.js:746, the 'No warmup?' refusal, which plays CLICK_FAILURE here and nothing named in GSJS). Not wired."
   }
  ]
 }

@@ -67,8 +67,11 @@ export function soundForVerb(classId, verbId, result = {}) {
     return 'HAPPY_CHICKEN';
   }
   if (cls === 'npc_butterfly') {
+    // npc_butterfly.js:813 massages with the Lotion as the tool, so the skill package played BUTTERFLY_LOTION
+    // (inc_skill_packages.js:388): the server's Massage_Butterfly_4.3. Milking plays the server's
+    // Milk_a_Butterfly_1.1 (report #966; GSJS names no milk sound, so BUTTERFLY_MILK is our key for it).
     if (verb === 'massage') return 'BUTTERFLY_LOTION';
-    if (verb === 'milk' || verb === 'sing_to') return 'BUTTERFLY_SING';
+    if (verb === 'milk') return 'BUTTERFLY_MILK';
     return 'BUTTERFLY_SING';
   }
   if (cls.startsWith('trant_') || cls === 'wood_tree' || cls === 'paper_tree') {

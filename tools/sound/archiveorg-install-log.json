@@ -2065,17 +2065,6 @@
    "bytesIn": 22361,
    "bytesOut": 12082
   },
-  "BUTTERFLY_LOTION": {
-   "source": "glitch-mmo-tiny-speck-unused-sfx/massage butterfly 1.mp3",
-   "sourceMd5": "8a0485eb80db9b7320a53380a0ec67a9",
-   "seconds": 1,
-   "loudness": -15.3,
-   "peak": -0.3,
-   "gainDb": 0,
-   "mode": "copy",
-   "bytesIn": 34193,
-   "bytesOut": 23901
-  },
   "MAKING_WAITING_COOKING": {
    "source": "glitch-mmo-tiny-speck-unused-sfx/process.mp3",
    "sourceMd5": "ce3889e813717731d8ecec0fd66adb02",

@@ -84,7 +84,8 @@ describe('non-CC0 files stay out (G316/G317)', () => {
 
   it('the restored Tiny Speck originals sit only at their own paths, byte for byte (2026-10-28)', () => {
     const restored = Object.entries(REMOVED.restored);
-    assert.equal(restored.length, 41);
+    // 40 since report #966: BUTTERFLY_LOTION's unused take gave way to the server's Massage_Butterfly_4.3.
+    assert.equal(restored.length, 40);
     const byBlob = new Map(restored);
     for (const [blob, row] of restored) {
       assert.ok(!REMOVED.blobs[blob], `${row.path} is both removed and restored`);

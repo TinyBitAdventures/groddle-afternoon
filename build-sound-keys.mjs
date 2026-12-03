@@ -566,6 +566,14 @@ for (const [key, moment] of Object.entries(OURS_KEYS)) {
   note(key, { category: 'music', where: 'remake', context: moment, via: 'remake' });
   keys.get(key).moment = moment;
 }
+// Report #966: the server's own milk recording; GSJS announces no sound for milking, so the key name is ours.
+const OURS_ANIMAL_KEYS = {
+  BUTTERFLY_MILK: 'Milk a Butterfly (Milk_a_Butterfly_1.1; sound-moments.js soundForVerb)',
+};
+for (const [key, moment] of Object.entries(OURS_ANIMAL_KEYS)) {
+  note(key, { category: 'animal', where: 'remake', context: moment, via: 'remake' });
+  keys.get(key).moment = moment;
+}
 // The July 2012 percussion set the street's glow orbs play (js/symphonious-maximus.js ORB_DRUMS); keys from the file names.
 const ORB_DRUM_KEYS = {
   LOW_DRUM_1_2: 'low_drum_1.2',

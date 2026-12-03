@@ -11,6 +11,7 @@
   },
   "build-sound-keys.mjs": {
     "ours: The key names are ours; the files are the server's own": "symphonious-star-notes",
+    "ours: no sound for milking, so the key name is ours.": "butterfly-milk-sound",
     "ours: —— Tiny Speck files only ours plays (no key or call survives; the key names": "weather-796",
     "remake-only: from overlay sources, ${counts.remake} remake-only),": "remake-sound-keys",
     "remake-only: —— Remake-only keys (moments the remake has that never had": "remake-sound-keys",

@@ -2,21 +2,21 @@
  "generatedBy": "build-sound-keys.mjs",
  "soundsXml": "http://c2.glitch.bz/sounds/2012-12/sounds_1354665929.xml (not archived)",
  "counts": {
-  "keys": 664,
-  "original": 628,
+  "keys": 665,
+  "original": 629,
   "music": 209,
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
   "downloadsBestFit": 27,
-  "archiveorgSfx": 214,
-  "soundsZip": 223,
+  "archiveorgSfx": 213,
+  "soundsZip": 236,
   "overlayFla": 3,
-  "withFile": 506,
-  "aliases": 88,
-  "playable": 594,
+  "withFile": 518,
+  "aliases": 77,
+  "playable": 595,
   "dead": 3,
-  "live": 661
+  "live": 662
  },
  "keys": {
   "11_SECRET_LOCATIONS_BEACON_LOOP": {
@@ -2276,12 +2276,30 @@
     "gsjs:items/butterfly_lotion.js (tool class sound while working)"
    ],
    "file": "assets/audio/sfx/BUTTERFLY_LOTION.mp3",
-   "origin": "archiveorg-sfx",
-   "source": "https://archive.org/download/glitch-mmo-tiny-speck-unused-sfx/massage%20butterfly%201.mp3",
-   "archiveItem": "glitch-mmo-tiny-speck-unused-sfx",
-   "archiveFile": "massage butterfly 1.mp3",
-   "why": "Massaging a butterfly uses Butterfly Lotion; the remake loops BUTTERFLY_LOTION for the massage verb (sound-moments.js). Unused take; takes 2-4 are variants.",
-   "doubt": "rejected take"
+   "origin": "sounds-zip",
+   "why": "npc_butterfly.js:813 runs the massage with the Lotion as its tool, so inc_skill_packages.js:388 plays BUTTERFLY_LOTION for the massage. Massage_Butterfly_4.3 (2012-04-03) is the last of the server's massage takes (2.1 of 2012-03-29 is the archive.org unused set's take 2). Report #966 named it the butterfly massage sound. It replaces the archive.org unused set's 'massage butterfly 1', a take the server never held (none of the four unused takes matches 4.3: cross-correlation 0.02-0.28).",
+   "doubt": "Name match only: the sounds XML is lost.",
+   "zipFile": "1333467531-Massage_Butterfly_4.3.mp3",
+   "zipMd5": "e424469bd89f2c0491887418349172a3",
+   "zipMatch": "filename"
+  },
+  "BUTTERFLY_MILK": {
+   "category": "animal",
+   "moment": "Milk a Butterfly (Milk_a_Butterfly_1.1; sound-moments.js soundForVerb)",
+   "uses": 1,
+   "via": [
+    "remake"
+   ],
+   "sources": [
+    "remake (Milk a Butterfly (Milk_a_Butterfly_1.1; sound-moments.js soundForVerb))"
+   ],
+   "file": "assets/audio/sfx/BUTTERFLY_MILK.mp3",
+   "origin": "sounds-zip",
+   "why": "Milking a Butterfly (report #966). Uploaded 2012-03-29 with the server's other animal takes (Massage_Butterfly_2.1, Nibble_Piggy_1.1, Pet_Piggy_1.2, Harvest_2.1); the same recording as the archive.org unused set's butterfly-milk.mp3 (cross-correlation 0.93). Before, milking played BUTTERFLY_SING, the Sing to sound.",
+   "doubt": "The key is ours: GSJS announces no sound for milking (npc_butterfly.js:736 runs ak_butterfly_milk with no tool), and the sounds XML is lost.",
+   "zipFile": "1333032485-Milk_a_Butterfly_1.1.mp3",
+   "zipMd5": "4b67e5af8e67a9922c3893fadee378ab",
+   "zipMatch": "filename"
   },
   "BUTTERFLY_NET": {
    "category": "tool",
@@ -2868,7 +2886,7 @@
    "source": "https://archive.org/download/glitch-mmo-sfx-tiny-speck/imagination%20cloud.mp3",
    "archiveItem": "glitch-mmo-sfx-tiny-speck",
    "archiveFile": "imagination cloud.mp3",
-   "why": "CLOUD1-7 are the iMG menu's cloud buttons (ImgMenuSkills.as:40 ...)."
+   "why": "CLOUD1-7 are the iMG menu's cloud buttons (ImgMenuSkills.as:40 ...). CLOUD2-7 play the server's own cloud_2.1-7.1 since report #966 (sounds-zip-map.json)."
   },
   "CLOUD2": {
    "category": "ui",
@@ -2880,7 +2898,12 @@
    "sources": [
     "client:com/tinyspeck/engine/view/ui/imagination/ImgMenuQuests.as:37 (buildBase)"
    ],
-   "alias": "CLOUD1"
+   "file": "assets/audio/sfx/CLOUD2.mp3",
+   "origin": "sounds-zip",
+   "why": "ImgMenuQuests.as:37 plays CLOUD2 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "zipFile": "1338400409-cloud_2.1.mp3",
+   "zipMd5": "ea52d647be8853adfccd863cdb9c4a17",
+   "zipMatch": "filename"
   },
   "CLOUD3": {
    "category": "ui",
@@ -2892,7 +2915,12 @@
    "sources": [
     "client:com/tinyspeck/engine/view/ui/imagination/ImgMenuUpgrade.as:26 (buildBase)"
    ],
-   "alias": "CLOUD1"
+   "file": "assets/audio/sfx/CLOUD3.mp3",
+   "origin": "sounds-zip",
+   "why": "ImgMenuUpgrade.as:26 plays CLOUD3 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "zipFile": "1338400400-cloud_3.1.mp3",
+   "zipMd5": "1d61675124cabf087ca188d5c4e5be5e",
+   "zipMatch": "filename"
   },
   "CLOUD4": {
    "category": "ui",
@@ -2905,7 +2933,12 @@
     "client:com/tinyspeck/engine/view/ui/imagination/ImgMenuKeys.as:27 (buildBase)",
     "client:com/tinyspeck/engine/view/ui/imagination/ImgMenuYourLooks.as:30 (buildBase)"
    ],
-   "alias": "CLOUD1"
+   "file": "assets/audio/sfx/CLOUD4.mp3",
+   "origin": "sounds-zip",
+   "why": "ImgMenuKeys.as:27 plays CLOUD4 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "zipFile": "1338400379-cloud_4.1.mp3",
+   "zipMd5": "1ef600871de053f609364f9dd3e59834",
+   "zipMatch": "filename"
   },
   "CLOUD5": {
    "category": "ui",
@@ -2917,7 +2950,12 @@
    "sources": [
     "client:com/tinyspeck/engine/view/ui/imagination/ImgMenuTeleport.as:31 (buildBase)"
    ],
-   "alias": "CLOUD1"
+   "file": "assets/audio/sfx/CLOUD5.mp3",
+   "origin": "sounds-zip",
+   "why": "ImgMenuTeleport.as:31 plays CLOUD5 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "zipFile": "1338400369-cloud_5.1.mp3",
+   "zipMd5": "aaac4fb58fbb370a080174e7b2e1c929",
+   "zipMatch": "filename"
   },
   "CLOUD6": {
    "category": "ui",
@@ -2929,7 +2967,12 @@
    "sources": [
     "client:com/tinyspeck/engine/view/ui/imagination/ImgMenuHome.as:30 (buildBase)"
    ],
-   "alias": "CLOUD1"
+   "file": "assets/audio/sfx/CLOUD6.mp3",
+   "origin": "sounds-zip",
+   "why": "ImgMenuHome.as:30 plays CLOUD6 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "zipFile": "1338400359-cloud_6.1.mp3",
+   "zipMd5": "0f0af273fa3fdaa2d69e55c49dc3545b",
+   "zipMatch": "filename"
   },
   "CLOUD7": {
    "category": "ui",
@@ -2941,7 +2984,12 @@
    "sources": [
     "client:com/tinyspeck/engine/view/ui/imagination/ImgMenuBackToWorld.as:28 (buildBase)"
    ],
-   "alias": "CLOUD1"
+   "file": "assets/audio/sfx/CLOUD7.mp3",
+   "origin": "sounds-zip",
+   "why": "ImgMenuBackToWorld.as:28 plays CLOUD7 for its own cloud in the Imagination menu. cloud_1.1 to cloud_7.1 were uploaded together on 2012-05-30 with the menu's card_deal and flip sounds; until report #966 CLOUD2-7 borrowed CLOUD1's take.",
+   "zipFile": "1338400347-cloud_7.1.mp3",
+   "zipMd5": "988011a3b69b442259c0aa9918dbb185",
+   "zipMatch": "filename"
   },
   "CLOUDHOPOLIS": {
    "category": "music",
@@ -7952,7 +8000,7 @@
    "source": "https://archive.org/download/glitch-mmo-sfx-tiny-speck/quest%20dialogue%20box.mp3",
    "archiveItem": "glitch-mmo-sfx-tiny-speck",
    "archiveFile": "quest dialogue box.mp3",
-   "why": "QuestsDialog.as:184 tweenOpenClose plays the open or close key; one take survives."
+   "why": "QuestsDialog.as:184 tweenOpenClose plays the open or close key; the close plays the server's Quest_Dialog_Box_Close_1.1 since report #966 (sounds-zip-map.json)."
   },
   "QUEST_DIALOGUE_BOX_CLOSE": {
    "category": "ui",
@@ -7964,7 +8012,12 @@
    "sources": [
     "client:com/tinyspeck/engine/port/QuestsDialog.as:184 (tweenOpenClose)"
    ],
-   "alias": "QUEST_DIALOGUE_BOX"
+   "file": "assets/audio/sfx/QUEST_DIALOGUE_BOX_CLOSE.mp3",
+   "origin": "sounds-zip",
+   "why": "QuestsDialog.as:184 plays QUEST_DIALOGUE_BOX or QUEST_DIALOGUE_BOX_CLOSE as the quest log opens or closes. Quest_Dialog_Box_Close_1.1 (0.26 s) is a cut of the open sound (cross-correlation 1.00 with Quest_Dialog_Box_1.1). Until report #966 the close borrowed the open.",
+   "zipFile": "1338483059-Quest_Dialog_Box_Close_1.1.mp3",
+   "zipMd5": "f11e34e0bfcbb9dcfc2f260d25c356cc",
+   "zipMatch": "filename"
   },
   "QUEST_OFFER": {
    "category": "remake",
@@ -8133,8 +8186,8 @@
    "source": "https://archive.org/download/glitch-mmo-sfx-tiny-speck/quoin%20shard-5.mp3",
    "archiveItem": "glitch-mmo-sfx-tiny-speck",
    "archiveFile": "quoin shard-5.mp3",
-   "why": "Takes 6-9 are lost; bigger crowds reuse the top surviving tier.",
-   "doubt": "aliases only"
+   "why": "quoin.js:94 picks QUOIN_SHARD_<players 2-9>. QUOIN_SHARD_6-9 play the server's QS_six to QS_nine since report #966 (sounds-zip-map.json).",
+   "doubt": "the same recording as the server's QS_six (QUOIN_SHARD_6), not QS_five"
   },
   "QUOIN_SHARD_6": {
    "category": "quoin",
@@ -8146,7 +8199,13 @@
    "sources": [
     "gsjs:items/quoin.js:94 (onPlayerCollision (shared quoin))"
    ],
-   "alias": "QUOIN_SHARD_5"
+   "file": "assets/audio/sfx/QUOIN_SHARD_6.mp3",
+   "origin": "sounds-zip",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_six (2012-09-03, one batch QS_five to QS_nine) is the six-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5.",
+   "doubt": "QUOIN_SHARD_5's archive.org file 'quoin shard-5' is this same recording (cross-correlation 0.91), not QS_five (0.62), so 5 and 6 sound alike until QUOIN_SHARD_5 takes QS_five (a call for Austin, report #966).",
+   "zipFile": "1347062249-QS_six_1.4.mp3",
+   "zipMd5": "84349c11015b61424643dd82f0aa64cd",
+   "zipMatch": "filename"
   },
   "QUOIN_SHARD_7": {
    "category": "quoin",
@@ -8158,7 +8217,12 @@
    "sources": [
     "gsjs:items/quoin.js:94 (onPlayerCollision (shared quoin))"
    ],
-   "alias": "QUOIN_SHARD_5"
+   "file": "assets/audio/sfx/QUOIN_SHARD_7.mp3",
+   "origin": "sounds-zip",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_seven (2012-09-03, one batch QS_five to QS_nine) is the seven-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5.",
+   "zipFile": "1347062249-QS_seven_1.3.mp3",
+   "zipMd5": "2bd7796bacc3aa076196cb5829816aca",
+   "zipMatch": "filename"
   },
   "QUOIN_SHARD_8": {
    "category": "quoin",
@@ -8170,7 +8234,12 @@
    "sources": [
     "gsjs:items/quoin.js:94 (onPlayerCollision (shared quoin))"
    ],
-   "alias": "QUOIN_SHARD_5"
+   "file": "assets/audio/sfx/QUOIN_SHARD_8.mp3",
+   "origin": "sounds-zip",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_eight (2012-09-03, one batch QS_five to QS_nine) is the eight-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5.",
+   "zipFile": "1347062249-QS_eight_1.2.mp3",
+   "zipMd5": "6353e740cbf4fc33998e30f2250b4ede",
+   "zipMatch": "filename"
   },
   "QUOIN_SHARD_9": {
    "category": "quoin",
@@ -8182,7 +8251,12 @@
    "sources": [
     "gsjs:items/quoin.js:94 (onPlayerCollision (shared quoin))"
    ],
-   "alias": "QUOIN_SHARD_5"
+   "file": "assets/audio/sfx/QUOIN_SHARD_9.mp3",
+   "origin": "sounds-zip",
+   "why": "quoin.js:94 and moving_quoin.js:133 play QUOIN_SHARD_<players, 2-9>; QS_nine (2012-09-03, one batch QS_five to QS_nine) is the nine-player take. Until report #966 QUOIN_SHARD_6-9 borrowed QUOIN_SHARD_5.",
+   "zipFile": "1347062250-QS_nine_1.2.mp3",
+   "zipMd5": "83de5a7b02e3903f41e5fe79e5bd2799",
+   "zipMatch": "filename"
   },
   "QUOIN_TIME": {
    "category": "remake",

@@ -226,10 +226,6 @@
    "path": "public/assets/audio/sfx/BUTLER_DOLL_IDLE_2.mp3",
    "source": "archive.org glitch-mmo-tiny-speck-unused-sfx (tools/sound/install-archiveorg-sfx.mjs)"
   },
-  "28cbce6def65cf101b5bbbafa38061fa11cb6733": {
-   "path": "public/assets/audio/sfx/BUTTERFLY_LOTION.mp3",
-   "source": "archive.org glitch-mmo-tiny-speck-unused-sfx (tools/sound/install-archiveorg-sfx.mjs)"
-  },
   "c55eb12d107674c401a972b2ee033051f8622f83": {
    "path": "public/assets/audio/sfx/BW_A1.mp3",
    "source": "c2.glitch.bz via the Wayback CDX (tools/sound/install-c2-sfx.mjs)"
