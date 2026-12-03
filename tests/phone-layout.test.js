@@ -315,7 +315,7 @@ describe('phone layout: wiring', () => {
     assert.match(game, /const next = stageDockOf\(stageDocks\);/);
     assert.match(game, /closeup: dock && !dock\.zoom \? 0 : phoneCloseup\(\),/);
     assert.match(game, /region: \(\) => phoneLayout\?\.noticeRegion\(\) \|\| null,/);
-    assert.match(read('public/js/notify-view.js'), /if \(zones\.region && !place\.wait && zones\.top \+ place\.dy \+/);
+    assert.match(read('public/js/notify-view.js'), /if \(\(zones\.region \|\| zones\.packMenus\) && !place\.wait && zones\.top \+ place\.dy \+/);
   });
 
   it('Classic keeps its own look: the layout is Modern and phones only, and classic.css never names it', () => {
