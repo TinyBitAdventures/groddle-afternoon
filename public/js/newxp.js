@@ -972,13 +972,17 @@ export const cloudWordDeco = (word) => `newxptext_${word}`;
 /**
  * The stone GLITCH letters on the first cloud (newxp_cloud.swf
  * newxp_glitchlogo_stone_*, CC0): [letter, dx from the l, base below the
- * walking line, ms after landing that it lightens]. Measured off
- * K2q5GXruLvE 0:31-0:41: the letters are unlit (the _dark decos) when you
- * land and lighten one by one from the middle out; the timing is
- * reconstructed from the recording.
+ * walking line (negative: above it), ms after landing that it lightens].
+ * Measured off K2q5GXruLvE 0:31-0:41: the letters are unlit (the _dark decos)
+ * when you land and lighten one by one from the middle out; the timing is
+ * reconstructed from the recording. #925 (0:33-0:43): the clouds hide only
+ * about a tenth of each letter, so each base sits a tenth of its letter's
+ * height below the top of the cloud banks in front of it (cloudFloor's row
+ * on the first cloud; measured in tests/newxp-boot-925.test.js); they stood
+ * 36-76% hidden before.
  */
 export const CLOUD_LETTERS = Object.freeze([
-  ['g', -240, 106, 2200], ['l', 0, 112, 0], ['i', 114, 90, 300], ['t', 227, 119, 600], ['c', 368, 88, 1600], ['h', 542, 194, 3000],
+  ['g', -240, -39, 2200], ['l', 0, -15, 0], ['i', 114, -20, 300], ['t', 227, -34, 600], ['c', 368, -58, 1600], ['h', 542, -26, 3000],
 ]);
 export const cloudLetterDeco = (c, dark = false) => (dark
   ? (c === 'g' ? 'newxp_glitchlogo_stone_g_dark01a' : `newxp_glitchlogo_stone_${c}_dark_01a`)
