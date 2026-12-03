@@ -39,7 +39,7 @@ import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATAL
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=ef0175a8';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=ef0175a8';
-import { setSeasonalRecipeCheck } from '../making.js?v=68533948';
+import { setSeasonalRecipeCheck } from '../making.js?v=7f1c5132';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=566a4559';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 

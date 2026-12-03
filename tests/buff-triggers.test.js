@@ -24,12 +24,12 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=9fd877c4';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=52e501f8';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=c7b6b8a4';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=d40a1b40';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=90831c70';
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=5b13b80b';
 import { rubeFeature } from '../public/js/features/rube-feature.js?v=c5b78ecf';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=20abe0cd';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=da2da5fe';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=e63d9992';
 import {
   BUFF_ITEM_CATALOG,
@@ -45,7 +45,7 @@ import {
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=1ab954a2';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=92475b92';
-import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=68533948';
+import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=7f1c5132';
 import { sessionPackage } from '../public/js/meditation.js?v=96f23682';
 import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=60058191';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
@@ -361,9 +361,10 @@ describe('package overrides', () => {
       return 400 - pc.energy;
     };
     assert.equal(run({}), full * 10, 'without the batch price, full cost (what a batch outlasting the buff paid)');
-    assert.ok(Math.abs(run({ batchEnergyCost: priced }) - priced * 10) < 1e-9);
+    // #951: whole energy, the batch total rounded once (making.js batchUnitEnergy).
+    assert.equal(run({ batchEnergyCost: priced }), Math.round(priced * 10));
     const summary = buildCraftBatchResult({ beryl: 10 }, { energy: 100 }, 'crush_beryl', 30, 30, { learned: ['refining_1'], batchEnergyCost: priced });
-    assert.ok(Math.abs(summary.energy + priced * 30) < 1e-9, 'the result says what was charged');
+    assert.equal(summary.energy, -Math.round(priced * 30), 'the result says what was charged');
   });
 
   it('game.js holds the price for the Grinder and the Smelter only', () => {

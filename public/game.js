@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f5875c17';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1ea710a0';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7d2a7b51';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -696,6 +696,9 @@ import {
   cancelCraftSession,
   buildCraftBatchResult,
   isGrinderRecipe,
+  freeUnitBuffFor,
+  makeEnergyCap,
+  batchEnergyTotal,
   GRINDER_DROP_RISE,
   canCraft,
   makeEmptyLine,
@@ -717,14 +720,14 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=68533948';
+} from './js/making.js?v=7f1c5132';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=72c86086';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeCountCap, makeCountFits, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a9123960';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=42329e62';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=0142b710';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=de541ea2';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=c2dc17b6';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=3d960214';
 import {
@@ -1232,7 +1235,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=bec67033';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=f37182aa';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=616f5342';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -33617,6 +33620,8 @@ function updateMakeProgressUi(record) {
 
 function finishMakeCraft(record, { close = false, cancelled = false, quiet = false } = {}) {
   if (activeCraftSession === record) activeCraftSession = null;
+  // #951: the batch's buff price ends with it (ore_grinder.js 634-636); the result keeps its own (record.opts).
+  features.event(`making_batch_done:${record.recipe?.tool}`, record.made, engine);
   stopCraftSoundLoop();
   // G923: a make that stops early takes the tool bubble down for the others (main.js 4971-4972).
   features.query('itemBubbleStopped', engine);
@@ -33782,17 +33787,26 @@ function runMakeCraft(key, qty) {
   const n = Math.max(1, Math.floor(qty || 1));
   // The grinder's and smelter's verbs price free units from a running buff first (buff-triggers).
   features.event(`making_batch:${recipe.tool}`, n, engine);
+  // #951: a refused batch drops that price again (the next press prices it afresh).
+  const refuse = () => {
+    features.event(`making_batch_done:${recipe.tool}`, 0, engine);
+    renderMakePanel();
+  };
   // inc_making.js refuses the whole batch when its energy >= the player's.
   const unitEnergy = makingSkillAdjustments(recipe, opts.learned, opts.upgrades).energyCost;
-  const batchEnergy = unitEnergy * n;
+  const freeBuff = freeUnitBuffFor(recipe);
+  const freeRunning = Boolean(freeBuff && engine.hasBuff?.(freeBuff));
+  // #951: a buff-priced batch costs its rounded total (making.js batchEnergyTotal).
+  const batchEnergy = freeRunning ? batchEnergyTotal(unitEnergy, n) : unitEnergy * n;
   if (check.ok && batchEnergy && pc.energy <= batchEnergy) {
-    toast("You don't have enough energy.");
-    renderMakePanel();
+    // ore_grinder.js 478-479: the buff's own line when the free crushes run out before the energy does.
+    toast(freeBuff === 'flaming_grinder' && freeRunning ? 'After Flaming Grinder wears off, you will not have enough energy!' : "You don't have enough energy.");
+    refuse();
     return;
   }
   if (!check.ok) {
     toast(makeBlockedLine(recipe, check));
-    renderMakePanel();
+    refuse();
     return;
   }
   // #507: a spin, smelt or crush takes its whole wear in one run (spindle.js 397).
@@ -33800,7 +33814,7 @@ function runMakeCraft(key, qty) {
   if (worn) {
     toast(worn);
     pushActivity(worn);
-    renderMakePanel();
+    refuse();
     return;
   }
   // A room machine takes the ingredients now and runs on its own; the panel
@@ -33953,9 +33967,26 @@ function showMakeResult(result, key) {
   });
 }
 
+/** #951: a recipe's per-unit energy as the Make window says it, a whole number. */
+function shownEnergyEach(recipe) {
+  return Math.round(recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades));
+}
+
+/** #951: a running Flaming Grinder or Smelt It, Dealt It for this recipe (making.js freeUnitBuffFor). */
+function freeUnitsRunning(recipe) {
+  const buff = freeUnitBuffFor(recipe);
+  return Boolean(buff && engine.hasBuff?.(buff));
+}
+
+/** #951: the line under the price while a free-unit buff runs (its free units are counted when you press make). */
+const FREE_UNIT_NOTES = Object.freeze({
+  flaming_grinder: 'Flaming Grinder: some crushes are free. They are counted when you crush.',
+  smelt_it_dealt_it: 'Smelt It, Dealt It: some smelts are free. They are counted when you smelt.',
+});
+
 /** The Make window's footer on a recipe and its finished pane: "Uses 3 energy · energy now 2". */
 function makeEnergyLine(key) {
-  return `Uses ${recipeEnergyCost(RECIPE_CATALOG[key], skillState.learned, pc.imaginationUpgrades)} energy · energy now ${Math.floor(pc.energy)}`;
+  return `Uses ${shownEnergyEach(RECIPE_CATALOG[key])} energy · energy now ${Math.floor(pc.energy)}`;
 }
 
 /**
@@ -33976,7 +34007,7 @@ function refreshMakeResult(stamp) {
 function makeBlockedLine(recipe, check) {
   return recipeBlockedLine(recipe, check, {
     inv,
-    energyOk: pc.energy > recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades),
+    energyOk: freeUnitsRunning(recipe) || pc.energy > recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades),
     skillName: makeSkillName,
     achievementName: makeAchievementName,
   });
@@ -34427,7 +34458,7 @@ function renderMakePanel() {
   // At a machine, another tool's recipes are checked as the pack's tool makes them (craftOpts(recipe)).
   let handOpts = null;
   const recipeOpts = (r) => (makeStation && !stationForRecipe(makeStation, r) ? (handOpts ||= craftOpts(r)) : opts);
-  const canMakeNow = (r) => canCraft(inv, r, recipeOpts(r)).ok && pc.energy > recipeEnergyCost(r, opts.learned, pc.imaginationUpgrades);
+  const canMakeNow = (r) => canCraft(inv, r, recipeOpts(r)).ok && (freeUnitsRunning(r) || pc.energy > recipeEnergyCost(r, opts.learned, pc.imaginationUpgrades));
   // VERBS: "Can make now" (on by default) leaves out what you can't make yet.
   const canMakeEl = document.getElementById('make-canmake');
   if (canMakeEl && canMakeEl.checked !== makeCanMakeOnly) canMakeEl.checked = makeCanMakeOnly;
@@ -34509,8 +34540,8 @@ function renderMakePanel() {
           m = Math.min(m, Math.floor(recipeInputHave(inv, inp, recipeOpts(recipe).toolState) / inp.qty));
         }
         const energyEach = recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades);
-        // The batch needs energy strictly above its cost (inc_making.js).
-        if (energyEach > 0) m = Math.min(m, Math.ceil(pc.energy / energyEach) - 1);
+        // The batch needs energy strictly above its cost (inc_making.js); #951: not while a free-unit buff runs.
+        m = Math.min(m, makeEnergyCap(pc.energy, energyEach, { freeBuff: freeUnitsRunning(recipe) }));
         // #675: no more than the tank pays for.
         if (fuelOne) m = fuelOne.max(m);
         // #884: no more than the tool has uses left for (the count the worn-tool refusal reads).
@@ -34547,7 +34578,8 @@ function renderMakePanel() {
           ${haveHtml}
           ${makesLine ? `<p class="make-outs-line" data-make-outs>${escapeHtml(makesLine)}</p>` : ''}
           ${blockedLine ? `<p class="make-why" data-make-why>${recipeBlockedHtml(blockedLine, check, { achievementName: makeAchievementName, skillName: makeSkillName, escape: escapeHtml })}</p>` : ''}
-          <p>${blockedLine ? '' : `You can make up to ${maxMake}. `}Uses ${recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades)} energy each.</p>
+          <p>${blockedLine ? '' : `You can make up to ${maxMake}. `}Uses ${shownEnergyEach(recipe)} energy each.</p>
+          ${freeUnitsRunning(recipe) ? `<p class="make-skill-note" data-make-free>${escapeHtml(FREE_UNIT_NOTES[freeUnitBuffFor(recipe)])}</p>` : ''}
           ${fuelOne ? `<p class="make-fuel${fuelAt(makeQty).short ? ' is-short' : ''}" data-make-fuel>${escapeHtml(fuelAt(makeQty).text)}</p>` : ''}
           ${makingSkillAdjustments(recipe, skillState.learned).note ? `<p class="make-skill-note">${makingSkillAdjustments(recipe, skillState.learned).note}</p>` : ''}
           <div class="make-ingredients" data-make-ingredients>${inputsHtml}</div>
@@ -34653,7 +34685,7 @@ function renderMakePanel() {
       recipe.key ||
       Object.keys(RECIPE_CATALOG).find((k) => RECIPE_CATALOG[k].id === recipe.id);
     const check = canCraft(inv, recipe, recipeOpts(recipe));
-    const energyOk = pc.energy > recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades);
+    const energyOk = freeUnitsRunning(recipe) || pc.energy > recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades);
     const canMake = check.ok && energyOk;
     const blockedLine = canMake ? '' : makeBlockedLine(recipe, check);
     // #305: a recipe you know but can't make says on its tile what it is missing. #541: a tool you
@@ -34693,7 +34725,7 @@ function renderMakePanel() {
     if (tileTip) tile.title = tileTip;
     tile.setAttribute(
       'aria-label',
-      `${recipe.name}. ${withTool ? `${withTool}. ` : ''}${makes ? `${makes} ` : ''}${inputs}. ${recipeEnergyCost(recipe, skillState.learned, pc.imaginationUpgrades)} energy.${missingLine ? ` ${missingLine}.` : blockedLine ? ` ${blockedLine}` : ''}`
+      `${recipe.name}. ${withTool ? `${withTool}. ` : ''}${makes ? `${makes} ` : ''}${inputs}. ${shownEnergyEach(recipe)} energy.${missingLine ? ` ${missingLine}.` : blockedLine ? ` ${blockedLine}` : ''}`
     );
     tile.addEventListener('click', (event) => {
       // G554: the recipe opens at its top, with Back in view, and Back returns to this place in the list.

@@ -63,7 +63,7 @@ import { meditationFeature } from './meditation-feature.js?v=d40a1b40';
 import { teleportationFeature } from './teleportation-feature.js?v=90831c70';
 import { rookAttackFeature } from './rook-attack-feature.js?v=5b13b80b';
 import { rubeFeature } from './rube-feature.js?v=c5b78ecf';
-import { smugglingFeature } from './smuggling-feature.js?v=20abe0cd';
+import { smugglingFeature } from './smuggling-feature.js?v=da2da5fe';
 import { hellFeature } from './hell-feature.js?v=3e9adf08';
 import { isPooped } from '../hell.js?v=e2ae83c7';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
@@ -273,6 +273,20 @@ function onBatch(tool, units, engine) {
   publish(engine);
 }
 
+/**
+ * #951: game.js announces `making_batch_done:<tool>` when a batch ends (made, cancelled or refused).
+ * The cheaper price goes with it: onCrushComplete removes the `refining` override at the end of
+ * every crush ("If we still have the buff, the override will get re-computed on the next crush",
+ * ore_grinder.js 634-636), so the Make window shows the plain price again, never the last batch's
+ * fraction. The smelter is the same path (Face Smelter, smelter.js).
+ */
+function onBatchDone(tool, engine) {
+  const buff = tool === 'smelter' ? 'smelt_it_dealt_it' : tool === 'ore_grinder' || tool === 'grand_ol_grinder' ? 'flaming_grinder' : null;
+  if (!buff || !owned[buff]) return;
+  clearOverrides(buff);
+  publish(engine);
+}
+
 /* ------------------------------------------------------------------ */
 /* Mirrors                                                              */
 /* ------------------------------------------------------------------ */
@@ -424,6 +438,10 @@ export const buffTriggersFeature = {
     }
     if (c.startsWith('making_batch:')) {
       onBatch(c.slice('making_batch:'.length), amount, engine);
+      return;
+    }
+    if (c.startsWith('making_batch_done:')) {
+      onBatchDone(c.slice('making_batch_done:'.length), engine);
       return;
     }
     const tick = /^buff_tick:(.+)$/.exec(c);

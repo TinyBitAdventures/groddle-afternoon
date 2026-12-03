@@ -28,7 +28,7 @@ import {
   loadRecipeCatalogFromFile,
   recipeToolFor,
   recipeToolInUse,
-} from '../public/js/making.js?v=68533948';
+} from '../public/js/making.js?v=7f1c5132';
 import { ITEM_CATALOG, countItem, createInventory, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import {
   GRINDER_TOOLS,

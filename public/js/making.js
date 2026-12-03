@@ -476,6 +476,45 @@ export function isGrinderRecipe(recipe) {
 }
 
 /**
+ * #951: the buff whose free units a recipe prices when you press make, or null. Flaming Grinder
+ * (Flaming Humbaba) on a crush that runs the `refining` package (not barnacles: barnacle_refining,
+ * ore_grinder.js 441-475); Smelt It, Dealt It (Face Smelter) on a smelt (smelter.js 446-478).
+ */
+export function freeUnitBuffFor(recipe) {
+  if (recipe?.tool === 'smelter') return 'smelt_it_dealt_it';
+  if (isGrinderRecipe(recipe) && !(recipe.inputs || []).some((inp) => inp.classTsid === 'barnacle')) return 'flaming_grinder';
+  return null;
+}
+
+/**
+ * #951: how many units the energy pays for in the Make window: strictly above the batch cost
+ * (inc_making.js). While a free-unit buff runs the count is not capped by energy: Glitch's
+ * crush and smelt count went to the stack, and the verb priced the free units when you pressed it
+ * (ore_grinder.js 454-482, smelter.js 446-490), refusing then if the rest cost too much.
+ */
+export function makeEnergyCap(energy, energyEach, { freeBuff = false } = {}) {
+  if (freeBuff || !(energyEach > 0)) return Infinity;
+  return Math.ceil((Number(energy) || 0) / energyEach) - 1;
+}
+
+/**
+ * #951: a batch priced per unit with a buff's free units (energy_cost = energy / units) costs a
+ * whole number of energy: the batch total rounds once, and unit i pays its share of it, so the
+ * units add up to that total and none pays a fraction (report: 1.634896551724138 each, -140.664).
+ * A whole per-unit cost is unchanged.
+ */
+export function batchUnitEnergy(perUnit, unitIndex) {
+  const c = Math.max(0, Number(perUnit) || 0);
+  const i = Math.max(1, Math.floor(Number(unitIndex) || 1));
+  return Math.round(c * i) - Math.round(c * (i - 1));
+}
+
+/** #951: what `count` units of a batch priced at `perUnit` cost in all (batchUnitEnergy summed). */
+export function batchEnergyTotal(perUnit, count) {
+  return Math.round(Math.max(0, Number(perUnit) || 0) * Math.max(0, Math.floor(Number(count) || 0)));
+}
+
+/**
  * grand_ol_grinder.js 613-619 (ore_grinder.js the same): each output is
  * createItemFromGround(class, n, destroy_remainder) with destroy_remainder
  * true except for barnacle talc ("don't destroy the remainder if it's
@@ -1377,7 +1416,8 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
   // A Grinder or Smelter batch keeps the price it started at (opts.batchEnergyCost, game.js runMakeCraft):
   // runSkillPackage holds `details` for the run and onCrushComplete charges from them (ore_grinder.js
   // 450-473, 592; smelter.js 576), so a Flaming Humbaba running out mid-batch changes nothing.
-  const cost = opts.batchEnergyCost ?? adjust.energyCost;
+  // #951: a buff-priced unit pays its whole-energy share of the rounded batch total.
+  const cost = opts.batchEnergyCost != null ? batchUnitEnergy(opts.batchEnergyCost, opts.unitIndex) : adjust.energyCost;
   // getHitPointModifier: the *_tool_wear cards halve that cooking tool's wear.
   // The Grand Ol' Grinder makes the Grinder's recipes and takes their wear.
   // #515: the tool the player asked for (opts.useTool), when it makes this recipe.
@@ -1739,7 +1779,7 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
   const count = Math.max(0, Math.floor(Number(made) || 0));
   if (!recipe || count < 1) return null;
 
-  const energy = -(opts.batchEnergyCost ?? recipeEnergyCost(recipe, opts.learned)) * count;
+  const energy = opts.batchEnergyCost != null ? -batchEnergyTotal(opts.batchEnergyCost, count) : -recipeEnergyCost(recipe, opts.learned) * count;
   const extras = batchExtras?.recipeKey === recipeKey ? batchExtras : null;
   // What landed after the mood bonus (craftRecipe sums it per unit).
   const xp = Number.isFinite(extras?.xp) ? extras.xp : (recipe.xpReward || 0) * count;
