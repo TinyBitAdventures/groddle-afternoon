@@ -15,10 +15,10 @@ import { join } from 'node:path';
 
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
-import { ANIMS, SHEET_FRAMES } from '../public/js/avatar-anims.js';
-import { ROUTE_TEXT } from '../public/js/map-routes.js';
-import { NO_MAP_TEXT } from '../public/js/ui/street-minimap.js';
-import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js';
+import { ANIMS, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=fb921bf4';
+import { ROUTE_TEXT } from '../public/js/map-routes.js?v=ddb0a365';
+import { NO_MAP_TEXT } from '../public/js/ui/street-minimap.js?v=ab98d3d6';
+import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=0bcfb08a';
 
 const root = join(import.meta.dirname, '..');
 let php = true;
