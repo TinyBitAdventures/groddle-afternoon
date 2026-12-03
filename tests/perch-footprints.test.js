@@ -28,10 +28,11 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   measuredTreeSpots,
-} from '../public/js/street-ecology.js?v=fcb2cbd3';
+  measuredWoodTreeSpots,
+} from '../public/js/street-ecology.js?v=c655652b';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=6ad38d92';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=416c91d8';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=010996a0';
 import { createPlot } from '../public/js/patches.js?v=d860f01a';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -245,7 +246,8 @@ describe('the archived streets', () => {
       const s = street(tsid);
       const byXY = new Map(buildPlatformCandidates(platformsScreen(s), { worldW: streetWidth(s), seed: tsid })
         .map((c) => [`${Math.round(c.x * 10) / 10},${Math.round((c.y + 2) * 10) / 10}`, c]));
-      const measured = new Set((measuredTreeSpots(tsid) || []).map((m) => `${Math.round(m.x * 10) / 10},${Math.round((m.y + 2) * 10) / 10}`));
+      // Trees pinned from pictures: the snaps' trants, and the Wood Trees the pictures place (#943).
+      const measured = new Set([...(measuredTreeSpots(tsid) || []), ...(measuredWoodTreeSpots(tsid) || [])].map((m) => `${Math.round(m.x * 10) / 10},${Math.round((m.y + 2) * 10) / 10}`));
       for (const [, , x, y] of row.trees) {
         if (measured.has(`${x},${y}`)) {
           shown += 1;

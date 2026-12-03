@@ -41,7 +41,7 @@ import {
   quoteWoodTreeHarvest,
   woodTreeStatusLabel,
 } from '../public/js/woodcutting.js?v=4ca9de1e';
-import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=76976206';
+import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=3901e967';
 import { enchantedForestFeature, hollowTrees, treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=1f5ecfe6';
 import { FEATURES } from '../public/js/features/index.js?v=a6d4b124';
 

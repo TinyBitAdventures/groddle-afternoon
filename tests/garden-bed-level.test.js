@@ -16,7 +16,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=fcb2cbd3';
+} from '../public/js/street-ecology.js?v=c655652b';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
 import { streetGardenBeds } from '../public/js/garden.js?v=ef0175a8';
 import { gardenBedWidth } from '../public/js/garden-beds.js?v=8b7b6b5b';

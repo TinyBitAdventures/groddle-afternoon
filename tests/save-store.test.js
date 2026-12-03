@@ -36,7 +36,7 @@ import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
 import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=062cffd5';
-import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=d679349c';
+import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=f82f7986';
 import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=08cf08eb';
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=9396d4db';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=8db9293b';

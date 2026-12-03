@@ -29,7 +29,7 @@ import { streetGardenBeds } from '../public/js/garden.js?v=ef0175a8';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { partySpaceForStreet } from '../public/js/party-spaces.js?v=91ce15c5';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
-import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=eda6db9b';
+import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=d241993f';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

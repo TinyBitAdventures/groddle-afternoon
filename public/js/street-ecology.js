@@ -24,6 +24,7 @@ import {
 } from './node-spots-data.js?v=97d4281c';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from './node-picture-spots-data.js?v=36608622';
 import { SHRINE_SPOTS } from './shrine-spots-data.js?v=c45dc2c2';
+import { WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=e36ccbaa';
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=8b7b6b5b';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
@@ -285,10 +286,14 @@ function expandResourceClasses(counts, spots = null) {
 
 /**
  * The population's measured spots: its nodes' for its spawn list (resource-nodes-feature
- * resourceSpawnPlan) and its trees' (treePlacementRequest), if any.
+ * resourceSpawnPlan), its trants' and its Wood Trees' (treePlacementRequest), if any.
  */
-function spotFields(spots, trees = null) {
-  return { ...(spots ? { resourceSpots: spots } : {}), ...(trees ? { treeSpots: trees } : {}) };
+function spotFields(spots, trees = null, wood = null) {
+  return {
+    ...(spots ? { resourceSpots: spots } : {}),
+    ...(trees ? { treeSpots: trees } : {}),
+    ...(wood ? { woodTreeSpots: wood } : {}),
+  };
 }
 
 /**
@@ -443,7 +448,8 @@ export function rockSpawnPlan(population, points = [], tsid = '') {
  * street had none, low on the floors (their height rank against the street's floor spots: median
  * 0.30, Glitch's 0.56). tools/snap-placements/nodes.py measures every trant players' 2012 snaps show
  * (TREE_SPOTS, node-spots.json: the trunk's foot, the trant and its growth stage the snap shows).
- * Wood Trees are not measured (our art does not match the snaps), so they stay planned.
+ * Wood Trees are not measured (our art does not match the snaps), so they stay planned, except the
+ * ones the pictures show the planner set wrong (measuredWoodTreeSpots).
  *
  * PURE: a street's measured tree spots, [{ x, y, classTsid, stage }], or null.
  */
@@ -461,12 +467,31 @@ export function measuredTreeSpots(tsid) {
 }
 
 /**
+ * Wood Trees (lane trees1203, #943): the ones the planner set where the street's pictures show it was
+ * wrong (in Lotha Harte's heart, on a path, in the air, under a ledge) stand where the pictures show
+ * them, or on bare ground the pictures match (wood-tree-spots.js).
+ *
+ * PURE: a street's pinned Wood Trees, [{ index, x, y }] (index in treeClasses), or null.
+ */
+export function measuredWoodTreeSpots(tsid) {
+  for (const alias of streetEcologyAliases(tsid)) {
+    const rows = WOOD_TREE_SPOTS[alias];
+    if (rows?.length) {
+      return rows
+        .filter((row) => Number.isInteger(row?.[0]) && Number.isFinite(row?.[1]) && Number.isFinite(row?.[2]))
+        .map(([index, x, y]) => ({ index, x, y }));
+    }
+  }
+  return null;
+}
+
+/**
  * PURE: each tree's measured spot by its index in treeClasses ({ x, y, stage, shown }), or null where
  * it is planned. A trant the file names takes a spot where the snap shows a trant of its own class
  * first (left to right), then any trant spot left (a trant spot was a spot: a dead tree left a patch
  * and the patch grew whatever was planted, so the snap may show a Bean Tree where the file names a
  * Fruit Tree). The tree keeps its class, index and saved state; `shown` is the class the snap shows.
- * A Wood Tree never takes one.
+ * A Wood Tree never takes one (the pictures pin a few: pinnedWoodTrees).
  */
 export function measuredTreeSlots(population) {
   const classes = population?.treeClasses || [];
@@ -536,10 +561,35 @@ export function shrinePlacementRequest(population) {
  * realtime builders and the level builder all ask with this.
  */
 export function treePlacementRequest(population) {
-  const fixed = measuredTreeSlots(population).map((slot, index) => (
+  const slots = measuredTreeSlots(population);
+  const fixed = slots.map((slot, index) => (
     slot ? { x: slot.x, y: slot.y, w: TREE_FOOTPRINT, h: PLACEMENT_HEIGHTS.trees, index } : null
   )).filter(Boolean);
-  return { key: 'trees', count: population?.treeClasses?.length || 0, clearance: 135, ...(fixed.length ? { fixed } : {}) };
+  const pinned = pinnedWoodTrees(population).filter((p) => !slots[p.index]);
+  return {
+    key: 'trees',
+    count: population?.treeClasses?.length || 0,
+    clearance: 135,
+    ...(fixed.length ? { fixed } : {}),
+    ...(pinned.length ? { pinned } : {}),
+  };
+}
+
+/**
+ * PURE: the street's Wood Trees its pictures pin (population.woodTreeSpots, measuredWoodTreeSpots),
+ * [{ index, x, y }], each a Wood Tree of the street by its index in treeClasses. The planner plans
+ * every tree as before and then stands each of these at its pinned spot (planStreetPlacements
+ * `pinned`), its planned spot kept as a ghost, so the street's other things keep their places but
+ * where they would crowd it, as a tree moved off a ledge (#892).
+ */
+export function pinnedWoodTrees(population) {
+  const classes = population?.treeClasses || [];
+  const seen = new Set();
+  return (population?.woodTreeSpots || []).filter(({ index, x, y }) => {
+    if (classes[index] !== 'wood_tree' || seen.has(index) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+    seen.add(index);
+    return true;
+  }).map(({ index, x, y }) => ({ index, x, y }));
 }
 
 /**
@@ -839,7 +889,7 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
       resourceCounts: resourceCountsFrom(counts),
       featureCounts: featureCountsFrom(counts),
       resourceNodeClasses: expandResourceClasses(counts, spots),
-      ...spotFields(spots, measuredTreeSpots(tsid)),
+      ...spotFields(spots, measuredTreeSpots(tsid), measuredWoodTreeSpots(tsid)),
       ...shrineSpotField(entry.giantId ? tsid : null),
     };
   }
@@ -926,7 +976,7 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     featureCounts: featureCountsFrom(counts),
     resourceNodeClasses: expandResourceClasses(counts, spots),
     // The starter's onboarding trees are the remake's own: they are planned.
-    ...spotFields(spots, starter && !entry ? null : measuredTreeSpots(tsid)),
+    ...spotFields(spots, starter && !entry ? null : measuredTreeSpots(tsid), starter && !entry ? null : measuredWoodTreeSpots(tsid)),
     ...shrineSpotField(shrine && entry ? tsid : null),
     ...(starterRockSpots ? { starterRockSpots } : {}),
   };
@@ -2388,6 +2438,7 @@ export function planStreetPlacements(
   // #892: planned trees moved off a ledge in their crown ({ key, index, from, ledge }), and any left there (no clear spot).
   const crownMoved = [];
   const crownLeft = [];
+  const pinMoved = [];
   // A moved quoin hangs over its floor: later groups may stand under it, so only the others are kept clear.
   const crowdsReachMoved = (candidate, clearance) => reachMoved.some((m) => !isQuoinGroup(m.key) && scaledDistance(candidate, m) < Math.max(1, clearance + m.clearance));
   // The spots the groups after a request (by its index) up to REACH_LOOKAHEAD_END take when nothing moves into reach.
@@ -2693,6 +2744,14 @@ export function planStreetPlacements(
     // still keeps the nodes out), so the groups after it are planned as before but where they would
     // crowd the moved tree (REACH_MOVED_TIER). A tree pinned from a picture (`fixed`) never moves.
     // `crownLedges: false` (laterSpots' lookahead, as it plans without the reach moves; tests) plans without it.
+    // #943: a Wood Tree the street's pictures pin (treePlacementRequest `pinned`) stands at its pinned
+    // spot, not where the loop planned it. Its planned spot stays taken (a ghost, its canopy kept), as
+    // a tree moved off a ledge's, so the groups after it are planned as before but where they would
+    // crowd it (REACH_MOVED_TIER): on Lotha Harte nothing moves into the bare heart it leaves. It is
+    // `fixed` from here on: no later pass reseats or moves it.
+    const pinnedAt = new Map(request.key === 'trees' && Array.isArray(request.pinned)
+      ? request.pinned.filter((p) => Number.isInteger(p?.index) && Number.isFinite(p?.x) && Number.isFinite(p?.y)).map((p) => [p.index, p])
+      : []);
     if (crownLedges && request.key === 'trees') {
       let later = null;
       const clear = new Map();
@@ -2701,7 +2760,7 @@ export function planStreetPlacements(
         return clear.get(c.id);
       };
       for (const [index, point] of groups.trees.entries()) {
-        if (!point || point.fixed) continue;
+        if (!point || point.fixed || pinnedAt.has(index)) continue;
         const ledge = crownLedge(platforms, point);
         if (!ledge) continue;
         if (!later) later = laterSpots(requestIndex);
@@ -2746,6 +2805,19 @@ export function planStreetPlacements(
         canopies.push(canopyOf(point));
       }
     }
+    for (const [index, pin] of pinnedAt) {
+      const point = groups.trees[index];
+      if (!point || point.fixed) continue;
+      const ghost = { ...point, ghost: true };
+      const at = occupied.indexOf(point);
+      if (at >= 0) occupied[at] = ghost;
+      ghosts.set(point, ghost);
+      reachMoved.push(point);
+      pinMoved.push({ key: 'trees', index, from: { x: point.x, y: point.y } });
+      Object.assign(point, { x: pin.x, y: pin.y, id: `pinned:trees:${index}`, room: 0, fixed: true, pinned: true });
+      delete point.afloat;
+      canopies.push(canopyOf(point));
+    }
     let plannedIndex = 0;
     for (const point of groups[request.key]) {
       if (!point || point.fixed) continue;
@@ -2769,7 +2841,7 @@ export function planStreetPlacements(
   }
 
   const seated = seatOnFloor(groups, requests, platforms);
-  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, seated };
+  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, seated };
 }
 
 /**
