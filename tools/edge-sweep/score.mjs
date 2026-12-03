@@ -170,9 +170,11 @@ export function scoreEdge(img, geo) {
       mean /= STEP_WIN;
       let sd = 0;
       for (let y = wy; y < wy + STEP_WIN; y++) sd += (a[y] - mean) ** 2;
-      if (Math.sqrt(sd / STEP_WIN) < 12) continue;
+      const spread = Math.sqrt(sd / STEP_WIN);
+      if (spread < 12) continue;
       const one = bestShift(a, b, wy);
-      if (Math.abs(one.best) < 8 || !(one.d0 > 2 * one.bd + 6)) continue;
+      // The same art moved: once shifted the columns match closely (an object's edge only ever half matches).
+      if (Math.abs(one.best) < 8 || !(one.d0 > 2 * one.bd + 6) || one.bd > Math.max(6, 0.3 * spread)) continue;
       // A step holds the same shift a gap further on; a slope (a patch's slanted edge) doubles it.
       const two = bestShift(a, c, wy);
       if (Math.abs(two.best - one.best) > 4) continue;
