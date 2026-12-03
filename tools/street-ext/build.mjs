@@ -5,18 +5,22 @@
  * Tiny Speck decos, written once as data (public/assets/street-ext/<tsid>.json; format in
  * public/js/street-ext.js). Ours (inventions.json street-extensions): Glitch never drew past an end.
  *
- * What it places, per layer that ends at the street's end (the middleground, the layers the street's
- * size, the front layers; far layers narrower than the street slide over the reachable width instead,
- * street-render parallaxSlideWidth, and get nothing):
- * - The ground: the layer's wide, low pieces near the end (grass tops, earth, strata, cross-sections,
- *   cave walls) grouped into rows by their foot and height, each row carried on at its own spacing
- *   (a close-set row stays close-set, a scatter of patches stays a scatter) and at its own height, the
- *   pieces cycled through the row's own sprites with their flips varied. Nothing is mirrored.
- * - Never copied: trees, buildings, signs, ladders, lights, anything taller than wide (an object):
- *   nothing stands twice.
- * - A few small accents (tufts, flowers, rocks, bushes) chosen from the layer's own small decos on the
- *   end's ground level, never one of those within ACCENT_NEAR of the end, set down on the walk line.
- * - The far STREET_EXT_FADE px fade into the street's sky and ground colours (drawn by street-render).
+ * What it places (builder 2, lane ext2 after Austin's phase-1 review), per layer that ends at the
+ * street's end (the middleground, the layers the street's size, the front layers; far layers
+ * narrower than the street slide over the reachable width instead, street-render
+ * parallaxSlideWidth, and get nothing):
+ * - The END WINDOW: the layer's own decos standing `shift` (600 to 1100) px in from its end, copied
+ *   `shift` px on, in the arrangement, z order, turns and flips Tiny Speck gave them, so the ground,
+ *   its strata, the grass lip, a far wood or a kelp bed carry on as drawn (phase 1 carried rows one
+ *   piece at a time, which left level steps, seams and gaps). One shift for the street, chosen
+ *   where the window's walk line and ground art agree with the end's and the fewest objects stood.
+ * - Lifted by the walk line's rise (`dy`) on a sloping end; the layer's bottom band by its own rise,
+ *   with the window's earth copied again between them (EARTH FILL).
+ * - Never copied: things (OBJECT_NAME), trees on a walking layer (a far wood repeats), a landmark
+ *   standing once, end shades, a ledge on a platform of its own (LEDGE), or a piece at heights the
+ *   end does not fill (OCCUPY: a tall street's upper ledges).
+ * - A BACKSTOP line under the ground past the end, and the far STREET_EXT_FADE px fade into the
+ *   street's sky and ground colours (both drawn by street-render).
  * Deterministic: the same street file gives the same bytes (--check).
  *
  *   node tools/street-ext/build.mjs --streets=<tsid,...>   build those (adds them to the index)
@@ -31,9 +35,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_EXT_FORMAT, STREET_EXT_W, STREET_EXT_FADE, STREET_EXT_DIR, extLayerWidth } from '../../public/js/street-ext.js?v=86afb67d';
+import { STREET_EXT_FORMAT, STREET_EXT_W, STREET_EXT_FADE, STREET_EXT_DIR, extLayerWidth } from '../../public/js/street-ext.js?v=a49808a6';
 import { platformsScreen } from '../../public/js/street-model.js?v=a9a05f9d';
-import { edgeMirrorGroundY, parallaxLayerReaches, layerIsDrawn, decoWhollyAboveTop } from '../../public/js/street-render.js?v=7eb6b14b';
+import { edgeMirrorGroundY, parallaxLayerReaches, layerIsDrawn, decoWhollyAboveTop } from '../../public/js/street-render.js?v=9b0f751c';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const STREETS = join(ROOT, 'public/assets/streets');
@@ -41,19 +45,29 @@ const OUT = join(ROOT, 'public', STREET_EXT_DIR);
 const HAND = join(ROOT, 'tools/street-ext/hand');
 
 /** The builder's own version: bump it when the placement rules change (every file rebuilds). */
-export const BUILDER_VERSION = 1;
+export const BUILDER_VERSION = 2;
 
-/** How far in from a layer's end its pieces are read (its own px). */
-export const READ_WINDOW = 900;
-/** Accents within this of the end are never chosen (the one beside the end would read as a double). */
-export const ACCENT_NEAR = 600;
-/** A layer's extension holds at most this many decos (the street's own art, in a strip 480 px wide). */
-export const MAX_LAYER_DECOS = 90;
+/** How far in from a layer's end its pieces are read for repeats and landmarks (its own px). */
+export const READ_WINDOW = 1400;
+/** The end window is copied at least this far on (px): a piece and its copy never stand side by side. */
+export const MIN_SHIFT = 600;
+/** ...and at most this far (a longer shift reads further back into the street than the end's look). */
+export const MAX_SHIFT = 1100;
+/** The shifts tried between them. */
+export const SHIFT_STEP = 25;
+/** A layer's extension holds at most this many decos (the nearest first: the far end fades anyway). */
+export const MAX_LAYER_DECOS = 160;
+/** A piece larger than this (px, its longer side) standing once near the end is a landmark: never copied. */
+export const LANDMARK_PX = 420;
 
-/** Names that are objects, never ground: what would stand twice if copied. */
-export const OBJECT_NAME = /tree|trunk|house|door|sign|ladder|lantern|lamp|light|shaft|_ray|cloud|sky|star|moon|_sun|apartment|statue|shrine|hall_|rug_|bureau|pinecluster|branch|crystal|icicle|mushroom|shroom|fungus|organ|legs_|window|fence|_post|pole|bench|table|chair|machine|vendor|cart|barrel|crate|pipe|bridge|hanging|vine|rope|bubble|shadow|blur|gradient|blackcover|mask|test|portal|teleport|subway|train|tower|pillar|column|arch|gate|well|tent|hut|cabin|castle|boat|ship|wheel|flag|banner|bottletree|climbingtree|waterfall|fish|bird|owl|slug|snail|penaltybox|wallpaper|jethimadh|newxp|bag_|nailed|board/;
-/** Names of small ground accents (set down fresh, under 340 x 220 px); OBJECT_NAME wins over these. */
-export const ACCENT_NAME = /flower|plant|fern|clover|pampas|tuft|weed|grass_solid|groddle_grass|bush|rock_|pebble|gravel|moss|wildflower/;
+/** Names that are things, never carried on anywhere: what would stand twice if copied. */
+export const OBJECT_NAME = /house|door|sign|ladder|lantern|lamp|statue|shrine|hall_|rug_|bureau|apartment|window|fence|_post|pole|bench|table|chair|machine|vendor|cart|barrel|crate|pipe|bridge|portal|teleport|subway|train|tower|pillar|column|archway|gate|well_|tent|hut_|cabin|castle|boat|ship|wheel|flag|banner|waterfall|fish|bird|owl|slug|snail|penaltybox|jethimadh|newxp|bag_|nailed|_board|board_|test|fountain|stair|mailbox|bath|grave(?!l)|tomb|skull|totem|gnome|idol|throne|piano|sculpt|clock|bell|chest|basket|anvil|cauldron|stove|oven|wagon|carriage|scarecrow|windmill|chimney|balloon|kite|wreck|hole_|_hole/;
+/** Names of trees and their parts: never carried on a walking layer; on a far layer only a repeated one (a far wood). */
+export const TREE_NAME = /tree(?!_background|_floor|_int_wall|_bark|_wall)|trunk|stump|_log|log_|branch|pinecluster/;
+/** Ends and shades (a vignette at the street's end): never carried. */
+export const END_NAME = /shadow_right|shadow_left|blackcover|end_shade|edge_fade|vignette/;
+/** Tree names that are bands of a far wood or a horizon (wide and low): carried like ground. */
+export const TREE_BAND = /trees|horizon|wallpaper|mountain|background|forest|hills|silhouette|treeline|tree_line/;
 
 const hex8 = (text) => createHash('sha256').update(text).digest('hex').slice(0, 8);
 
@@ -89,20 +103,28 @@ export function decoBox(d, at) {
   return { x0, x1, y0, y1, w, h };
 }
 
+/** PURE: a wide, low piece (or a wide wall of one): ground, strata, a cave wall. */
+export function isGroundShape(d) {
+  const w = Math.abs(Number(d.w) || 0);
+  const h = Math.abs(Number(d.h) || 0);
+  return w >= 160 && (h <= 0.62 * w || (w >= 600 && h <= 1.3 * w));
+}
+
 /**
- * PURE: what a deco is to the builder: 'ground' (a wide, low piece or a wide wall of it: carried on in
- * rows), 'accent' (small: may be set down fresh), 'object' (never copied).
+ * PURE: what a deco is to the builder: 'object' (never copied: a thing that would stand twice,
+ * a tree on a walking layer, a landmark standing once, an end shade), else 'carry'. `repeats`: how
+ * often the deco's sprite stands in the layer near the end (a far wood of one fir is a pattern).
  */
-export function decoKind(d) {
+export function decoKind(d, { far = false, repeats = 1 } = {}) {
   const name = String(d.sprite || '');
   const w = Math.abs(Number(d.w) || 0);
   const h = Math.abs(Number(d.h) || 0);
   if (d.src || d.hidden || !(w > 0) || !(h > 0)) return 'object';
-  if (OBJECT_NAME.test(name)) return 'object';
-  if (ACCENT_NAME.test(name) && w < 340 && h < 220) return 'accent';
-  if (w >= 160 && (h <= 0.62 * w || (w >= 600 && h <= 1.3 * w))) return 'ground';
-  if (w < 240 && h < 200) return 'accent';
-  return 'object';
+  if (OBJECT_NAME.test(name) || END_NAME.test(name)) return 'object';
+  if (TREE_NAME.test(name) && !(far && repeats >= 3) && !(TREE_BAND.test(name) && isGroundShape(d))) return 'object';
+  // A far layer's big piece standing once is its backdrop (a cave wall, a hill): carried.
+  if (!far && !isGroundShape(d) && Math.max(w, h) >= LANDMARK_PX && repeats < 3) return 'object';
+  return 'carry';
 }
 
 /** PURE: the walk line's y under x nearest `nearY` (a platform segment spanning x), or null. */
@@ -119,86 +141,151 @@ export function walkYAt(plats, x, nearY) {
   return best;
 }
 
-const median = (xs) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN;
-};
-
-/** PURE: group ground pieces into rows: the same foot (within 24 px or a fifth of their height) and a like height. */
-export function groundRows(pieces) {
-  const rows = [];
-  for (const p of [...pieces].sort((a, b) => a.box.y1 - b.box.y1 || a.box.x0 - b.box.x0)) {
-    const row = rows.find((r) => Math.abs(r.y1 - p.box.y1) <= Math.max(24, 0.2 * p.box.h) && p.box.h >= r.h * 0.55 && p.box.h <= r.h * 1.8);
-    if (row) row.pieces.push(p);
-    else rows.push({ y1: p.box.y1, h: p.box.h, pieces: [p] });
-  }
-  for (const r of rows) r.pieces.sort((a, b) => a.at.x - b.at.x || a.index - b.index);
-  return rows;
-}
-
-/** PURE: how much of a row's span its pieces cover (1: close-set, under ~0.85: a scatter). */
-export function rowCover(pieces) {
-  const spans = pieces.map((p) => [p.box.x0, p.box.x1]).sort((a, b) => a[0] - b[0]);
-  let covered = 0;
-  let end = -Infinity;
-  for (const [a, b] of spans) {
-    if (b <= end) continue;
-    covered += b - Math.max(a, end);
-    end = b;
-  }
-  const span = spans.length ? Math.max(...spans.map((s) => s[1])) - spans[0][0] : 0;
-  return span > 0 ? covered / span : 0;
-}
+/** How far in from a layer's end its art is read for the heights it fills there (OCCUPY). */
+export const OCCUPY_W = 240;
 
 /**
- * PURE: one row carried on past `end` (the layer's end, its own px) to `to`: from the row's rightmost
- * piece, at the row's own step, each piece one of the row's own sprites (never the same sprite and
- * flip twice running where the row has another), its flip by a stable hash. Returns new decos.
+ * PURE (OCCUPY): the heights a layer's art fills at its end: the merged y spans of every piece
+ * crossing its last OCCUPY_W px (objects too). A copy past the end stands only at heights the end
+ * fills, so a tall street's upper ledges (The Other Drop) never float past an end that is open
+ * air there.
  */
-export function carryRow(row, end, to, key) {
-  const pieces = row.pieces;
-  const last = pieces.reduce((a, b) => (b.box.x1 > a.box.x1 ? b : a));
-  if (last.box.x1 >= to + 24) return [];
-  const xs = pieces.map((p) => p.at.x);
-  const gaps = [];
-  for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > 8) gaps.push(xs[i] - xs[i - 1]);
-  const wAvg = pieces.reduce((s, p) => s + p.box.w, 0) / pieces.length;
-  const close = pieces.length < 2 || rowCover(pieces) >= 0.85;
-  let step = gaps.length ? median(gaps) : 0.8 * wAvg;
-  step = close ? Math.min(Math.max(step, 0.45 * wAvg), 0.9 * wAvg) : Math.max(step, 0.6 * wAvg);
-  // Only a row that runs to the end carries on: a ledge that stops short of it stops where it did.
-  if (last.box.x1 < end - (close ? 60 : Math.max(60, step))) return [];
-  // Pieces turned more than a few degrees make a sawtooth when repeated: the level ones lead.
-  const level = pieces.filter((p) => Math.abs(Number(p.deco.r) || 0) <= 4);
-  const sources = level.length ? level : pieces;
+export function endOccupancy(pieces, lw) {
+  const spans = pieces.filter((p) => p.box.x1 > lw - OCCUPY_W && p.box.x0 < lw).map((p) => [p.box.y0, p.box.y1]).sort((a, b) => a[0] - b[0]);
   const out = [];
-  let x = last.at.x;
-  let prev = `${last.deco.sprite}|${Boolean(last.deco.flip)}`;
-  for (let i = 0; i < 40; i++) {
-    const h = stableHash(`${key}:${i}`);
-    const jitter = close ? 0 : ((h % 1000) / 1000 - 0.5) * 0.3 * step;
-    x += step + jitter;
-    let src = sources[h % sources.length];
-    let flip = ((h >>> 11) & 1) === 1;
-    if (sources.length > 1 && `${src.deco.sprite}|${flip}` === prev) src = sources[(h + 1) % sources.length];
-    if (`${src.deco.sprite}|${flip}` === prev && new Set(sources.map((s) => s.deco.sprite)).size < 2) flip = !flip;
-    const half = src.box.w / 2;
-    if (x - half > to) break;
-    const d = src.deco;
-    // A piece mostly inside the street would draw over the street's own art: the chain moves on past it.
-    if (x + half * 0.5 < end) continue;
-    // The row stays at its own height: a close-set row at the end piece's foot, a scatter at each piece's own.
-    const dy = close ? last.at.y - src.at.y : 0;
-    out.push({ deco: d, x, y: src.at.y + dy, flip, r: Math.abs(Number(d.r) || 0) <= 4 ? Number(d.r) || 0 : 0 });
-    prev = `${d.sprite}|${flip}`;
+  for (const [a, b] of spans) {
+    const last = out[out.length - 1];
+    if (last && a <= last[1] + 8) last[1] = Math.max(last[1], b);
+    else out.push([a, b]);
   }
   return out;
 }
 
+/** PURE (OCCUPY): how much of [y0, y1] the spans cover. */
+export function occupiedShare(spans, y0, y1) {
+  let n = 0;
+  for (const [a, b] of spans) n += Math.max(0, Math.min(b, y1) - Math.max(a, y0));
+  return y1 > y0 ? n / (y1 - y0) : 0;
+}
+
 /**
- * PURE: a street's extension (the file's object, without its hash): every layer that ends at the
- * street's end gets its rows carried on, the middleground its accents too. `available`: the deco
- * names the game can draw (assets/decos/manifest.json); a piece whose art is missing is never used.
+ * PURE: the top of the walking ground's art over [x0, x1] (its own px): per 10 px the highest top of
+ * the ground pieces standing on the walk line there (foot at or under it, top no more than
+ * GROUND_BAND over it: the walked surface, not a wall of earth or a cliff behind), the median of
+ * those; null where none stands. `walkAt(x)`: the walk line's y at x.
+ */
+export const GROUND_BAND = 200;
+export function groundTopAt(pieces, x0, x1, walkAt, band = GROUND_BAND) {
+  const tops = [];
+  for (let x = x0; x <= x1; x += 10) {
+    const wy = walkAt(x);
+    if (wy === null) continue;
+    let top = Infinity;
+    for (const p of pieces) if (p.box.x0 <= x && p.box.x1 >= x && p.box.y1 >= wy - 4 && p.box.y0 >= wy - band) top = Math.min(top, p.box.y0);
+    if (Number.isFinite(top)) tops.push(top);
+  }
+  if (tops.length < Math.max(1, ((x1 - x0) / 10) * 0.4)) return null;
+  tops.sort((a, b) => a - b);
+  return tops[Math.floor((tops.length - 1) / 2)];
+}
+
+/**
+ * PURE: how far on the end window is copied, and how much it is lifted. The copy is moved by the
+ * walk line's rise from the window's start (W - shift) to the end, so the ground carries on at the
+ * end's own height and slope (no level step where a sloping end meets its copy). The ground art's
+ * own top (groundTopAt) says the same where the art follows the walk line; a shift where the two
+ * disagree (Hechey Track's layered dirt, a cliff wall behind) is avoided. Of the shifts from
+ * MIN_SHIFT to MAX_SHIFT (within the street), the one with the least lift and disagreement, the
+ * least of the street's objects in the window (they leave holes where they stood), and the shortest.
+ */
+export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach = STREET_EXT_W }) {
+  const walkAt = (x) => walkYAt(plats, x, gy);
+  const endWalk = walkAt(W - 2) ?? gy;
+  const endTop = groundTopAt(ground, W - 160, W, walkAt);
+  let best = null;
+  for (let P = MIN_SHIFT; P <= MAX_SHIFT && P <= W; P += SHIFT_STEP) {
+    const w = walkAt(W - P);
+    const walkDy = w === null ? 0 : endWalk - w;
+    const top = endTop === null ? null : groundTopAt(ground, W - P - 160, W - P, walkAt);
+    const artDy = top === null ? walkDy : endTop - top;
+    const a = W - P;
+    const b = a + reach;
+    let hole = 0;
+    for (const h of holes) hole += Math.max(0, Math.min(b, h.x1) - Math.max(a, h.x0));
+    const dy = (walkDy + artDy) / 2;
+    const cost = (w === null ? 120 : 0) + Math.abs(walkDy - artDy) * 2 + Math.abs(dy) * 0.6 + hole * 0.12 + (P - MIN_SHIFT) * 0.05;
+    if (!best || cost < best.cost - 1e-9) best = { shift: P, dy: Math.round(Math.max(-200, Math.min(200, dy))), walkDy: Math.round(walkDy), artDy: Math.round(artDy), cost };
+  }
+  return best || { shift: Math.min(MIN_SHIFT, W), dy: 0, cost: 0 };
+}
+
+/** LEDGE: a piece whose top is within this of a platform stands on it. */
+export const LEDGE_NEAR = 50;
+/** LEDGE: a platform this far off the walk line is a ledge of its own. */
+export const LEDGE_OFF = 90;
+
+/**
+ * PURE (LEDGE): whether a ground piece (its box, in its layer's px; `yOff` from the layer to the
+ * street) is a ledge: a walkable platform runs along its top, over most of its width, that lies
+ * more than LEDGE_OFF off the walk line nearest the end's (`gy`) there.
+ */
+export function isLedge(plats, box, gy, yOff = 0) {
+  const top = box.y0 + yOff;
+  let along = 0;
+  let samples = 0;
+  for (let x = box.x0 + 8; x <= box.x1 - 8; x += 16) {
+    samples += 1;
+    const walk = walkYAt(plats, x, gy);
+    for (const pl of plats || []) {
+      if (!pl || pl.pcPerm === 1 || pl.pcPerm === 0) continue;
+      const a = Math.min(pl.x1, pl.x2);
+      const b = Math.max(pl.x1, pl.x2);
+      if (!(x >= a && x <= b) || b - a < 1) continue;
+      const y = pl.y1 + ((x - pl.x1) / (pl.x2 - pl.x1 || 1)) * (pl.y2 - pl.y1);
+      if (Math.abs(y - top) <= LEDGE_NEAR && (walk === null || Math.abs(y - walk) > LEDGE_OFF)) {
+        along += 1;
+        break;
+      }
+    }
+  }
+  return samples > 0 && along / samples >= 0.5;
+}
+
+/** BACKSTOP: the line's sample spacing (px). */
+export const BACKSTOP_STEP = 40;
+/** BACKSTOP: how far under the ground's top edge the fill starts (it hides behind the art's own lip). */
+export const BACKSTOP_INSET = 24;
+/** BACKSTOP: samples either side a dip is filled over (3 x 40 px). */
+export const BACKSTOP_SPAN = 3;
+
+/**
+ * PURE (BACKSTOP): the ground's top past the end, every BACKSTOP_STEP px from W to W + extW (street
+ * y, plus BACKSTOP_INSET): at each x the highest top of the ground pieces standing there whose foot
+ * reaches the walk line (`gy`), so a ledge or a floating piece never raises it; a sample with none
+ * takes its neighbour's, `fallback` where none has any.
+ */
+export function backstopLine(boxes, W, extW, gy, fallback) {
+  const ys = [];
+  for (let x = W; x <= W + extW + 0.5; x += BACKSTOP_STEP) {
+    let top = Infinity;
+    for (const b of boxes) if (b.x0 <= x && b.x1 >= x && b.y1 >= gy - 40) top = Math.min(top, b.y0);
+    ys.push(Number.isFinite(top) ? Math.round(top + BACKSTOP_INSET) : null);
+  }
+  for (let i = 1; i < ys.length; i++) if (ys[i] === null) ys[i] = ys[i - 1];
+  for (let i = ys.length - 2; i >= 0; i--) if (ys[i] === null) ys[i] = ys[i + 1];
+  const filled = ys.map((y) => (y === null ? Math.round(fallback + BACKSTOP_INSET) : y));
+  // A dip narrower than BACKSTOP_SPAN either side is a gap between pieces, not the ground going down.
+  return filled.map((_, i) => Math.min(...filled.slice(Math.max(0, i - BACKSTOP_SPAN), i + BACKSTOP_SPAN + 1)));
+}
+
+/**
+ * PURE: a street's extension (the file's object, without its hash). Every layer that ends at the
+ * street's end (the middleground, the layers the street's size, the front layers; far layers
+ * narrower than the street slide over the reachable width instead) carries on with its own end
+ * window: the decos standing `shift` px in from its end, copied `shift` px on (and lifted `dy` to
+ * the end's walk line), so the ground, its strata, the grass lip, a far wood or a kelp bed carry
+ * on in the same arrangement, z order and flips Tiny Speck gave them. Never copied: objects
+ * (decoKind). `available`: the deco names the game can draw (assets/decos/manifest.json).
  */
 export function buildExtension(street, { available = null, extW = STREET_EXT_W, fade = STREET_EXT_FADE } = {}) {
   const W = street.bounds.r - street.bounds.l;
@@ -211,6 +298,8 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   const flags = [];
   const out = {};
   let groundTop = Math.round(gy);
+  // Each layer's pieces near its end, sorted into carried and objects.
+  const plans = [];
   layers.forEach((layer, li) => {
     if (!layerIsDrawn(layer)) return;
     const mg = layer.id === 'middleground';
@@ -222,62 +311,110 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     if (parallaxLayerReaches({ w: lw, far }, W, 0)) return;
     const reach = extLayerWidth(lw, W, extW);
     if (!(reach > 0)) return;
-    // The end's walk line in this layer's px (a parallax layer's bottom meets the street's bottom).
-    const lg = gy - (H - lh);
     const toLocal = (d) => (mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
-    const toLayer = (x, y) => (mg ? { x: Math.round(x + street.bounds.l), y: Math.round(y + street.bounds.t) } : { x: Math.round(x), y: Math.round(y) });
     const all = (layer.decos || []).map((deco, index) => ({ deco, index, at: toLocal(deco) }))
       .filter((p) => !(mg && street.bounds && decoWhollyAboveTop(p.deco, street.bounds.t)))
       .filter((p) => !available || available.has(p.deco.sprite));
-    for (const p of all) {
-      p.box = decoBox(p.deco, p.at);
-      p.kind = decoKind(p.deco);
-    }
-    const near = all.filter((p) => p.box.x1 > lw - READ_WINDOW && p.box.x0 < lw + reach);
-    const rows = groundRows(near.filter((p) => p.kind === 'ground'));
-    // The fade's colours change from sky to ground at the top of the ground at the end (street y).
+    for (const p of all) p.box = decoBox(p.deco, p.at);
+    const near = all.filter((p) => p.box.x1 > lw - READ_WINDOW);
+    const repeats = new Map();
+    for (const p of near) repeats.set(p.deco.sprite, (repeats.get(p.deco.sprite) || 0) + 1);
+    for (const p of all) p.kind = decoKind(p.deco, { far, repeats: repeats.get(p.deco.sprite) || 1 });
+    plans.push({ layer, mg, lw, lh, far, reach, all, toLocal });
+  });
+  // One shift for the street (the walking layers' composition stays together), chosen on the middleground.
+  const mgPlan = plans.find((p) => p.mg);
+  const holes = (mgPlan?.all || []).filter((p) => p.kind === 'object' && p.box.y1 > gy - 300 && p.box.y0 < gy + 40).map((p) => p.box);
+  const ground = (mgPlan?.all || []).filter((p) => p.kind === 'carry' && isGroundShape(p.deco));
+  const { shift, dy } = chooseShift({ W, gy, plats, ground, holes, reach: extW });
+  for (const { layer, mg, lw, lh, reach, all } of plans) {
+    // A layer wider than the street slides faster: its window is as much wider.
+    const P = Math.min(lw, Math.max(Math.round((shift * reach) / extW), reach + 120));
+    const toLayer = (x, y) => (mg ? { x: Math.round(x + street.bounds.l), y: Math.round(y + street.bounds.t) } : { x: Math.round(x), y: Math.round(y) });
     if (mg) {
-      const tops = near.filter((p) => p.kind === 'ground' && p.box.x1 > lw - 300 && p.box.x0 < lw).map((p) => p.box.y0);
+      const tops = all.filter((p) => p.kind === 'carry' && isGroundShape(p.deco) && p.box.x1 > lw - 300 && p.box.x0 < lw && p.box.y1 > gy - 40).map((p) => p.box.y0);
       groundTop = Math.round(tops.length ? Math.min(...tops) : gy);
     }
     let decos = [];
-    rows.forEach((row, ri) => {
-      for (const c of carryRow(row, lw, lw + reach, `${street.tsid}:${layer.id}:${ri}`)) {
-        decos.push({ c, row: ri });
-      }
-    });
-    // Accents on the middleground's walk line: the layer's own small decos on that level, never the nearest.
-    if (mg && rows.length) {
-      const pool = all.filter((p) => p.kind === 'accent' && p.box.x1 < lw - ACCENT_NEAR && p.box.x0 > 0)
-        .map((p) => ({ p, wy: walkYAt(plats, p.at.x, p.at.y) }))
-        .filter((a) => a.wy !== null && Math.abs(a.p.at.y - a.wy) <= 24 && Math.abs(a.wy - lg) <= 160);
-      const want = Math.min(pool.length, Math.max(0, Math.round(reach / 200)));
-      const used = [];
-      for (let i = 0; i < want * 4 && used.length < want; i++) {
-        const h = stableHash(`${street.tsid}:accent:${i}`);
-        const a = pool[h % pool.length];
-        const x = lw + 50 + ((h >>> 8) % 1000) / 1000 * (reach * 0.72 - 50);
-        if (used.some((u) => Math.abs(u.x - x) < 140 || u.a.p.deco.sprite === a.p.deco.sprite)) continue;
-        used.push({ a, x });
-        decos.push({ c: { deco: a.p.deco, x, y: lg + (a.p.at.y - a.wy), flip: ((h >>> 20) & 1) === 1, r: 0 }, accent: true });
+    const fill = [];
+    // The walk line's platforms are in street px: a layer the street's size shares them.
+    const onWalkLayer = Math.abs(lw - W) <= 1;
+    // BOTTOM BAND: the top of the pieces resting on the layer's bottom at the end and in the window.
+    const bottom = all.filter((p) => p.kind === 'carry' && p.box.y1 >= lh - 2);
+    const bandTop = (x0, x1) => groundTopAt(bottom, x0, x1, () => lh + 4, lh + 8);
+    const endBand = bandTop(lw - 200, lw);
+    const winBand = bandTop(lw - P, lw - P + 200);
+    let dyBand = endBand === null || winBand === null ? dy : endBand - winBand;
+    dyBand = Math.round(dy < 0 ? Math.max(dy, Math.min(0, dyBand)) : Math.min(dy, Math.max(0, dyBand)));
+    for (const p of all) {
+      if (p.kind !== 'carry') continue;
+      const x = p.at.x + P;
+      const b = { x0: p.box.x0 + P, x1: p.box.x1 + P };
+      // Only what lands past the end (a piece mostly inside the street would draw over its own art).
+      if (b.x1 <= lw + 4 || b.x0 >= lw + reach || x + p.box.w / 4 < lw) continue;
+      // LEDGE: a ground piece on a platform of its own, off the walk line (a ledge, a step), never
+      // carried: past the end it would stand as a ledge nobody can walk on (Torpan Cleft's moss).
+      if (onWalkLayer && isGroundShape(p.deco) && isLedge(plats, p.box, gy, mg ? 0 : H - lh)) continue;
+      // BOTTOM BAND: a piece resting on the layer's bottom (a cave's bottom rim, the deepest strata)
+      // moves by the band's own rise from the window to the end, not the ground's: lifted with the
+      // ground, The Other Drop's bottom rim stood in its snow as a pit.
+      const onBottom = p.box.y1 >= lh - 2;
+      decos.push({ p, x, y: p.at.y + (onBottom ? dyBand : dy), z: Number(p.deco.z) || 0 });
+      // EARTH FILL: where the ground lifts more than the band, the window's own earth (pieces under
+      // its walk line) is copied again at the band's lift, under everything, so no gap opens between.
+      if (!onBottom && dy !== dyBand && onWalkLayer) {
+        const walk = walkYAt(plats, p.at.x, gy);
+        if (walk !== null && p.box.y0 + (mg ? 0 : H - lh) >= walk - 30) fill.push({ p, x, y: p.at.y + dyBand, z: Number(p.deco.z) || 0, under: true });
       }
     }
-    if (!decos.length) return;
+    // Under every carried piece, in the street's own order among themselves.
+    if (fill.length) {
+      const zMin = Math.min(...decos.map((d) => d.z), ...fill.map((d) => d.z));
+      const zMax = Math.max(...fill.map((d) => d.z));
+      for (const f of fill) f.z = zMin - 1 - (zMax - f.z + 1) / (zMax - zMin + 2);
+      decos.push(...fill);
+    }
+    // OCCUPY: only at heights the end itself fills.
+    const spans = endOccupancy(all, lw);
+    decos = decos.filter(({ p, y }) => {
+      const y0 = p.box.y0 + (y - p.at.y);
+      const y1 = p.box.y1 + (y - p.at.y);
+      return occupiedShare(spans, y0, y1) >= 0.5;
+    });
+    if (!decos.length) continue;
     // Keep the strip within its budget: the nearest pieces first (the far end fades anyway).
-    decos.sort((a, b) => a.c.x - b.c.x);
     if (decos.length > MAX_LAYER_DECOS) {
       flags.push(`trimmed:${layer.id}`);
-      decos = decos.slice(0, MAX_LAYER_DECOS);
+      decos = [...decos].sort((a, b) => a.x - b.x).slice(0, MAX_LAYER_DECOS);
     }
-    out[layer.id] = decos.map(({ c }) => {
-      const d = c.deco;
-      const at = toLayer(c.x, c.y);
-      const e = { sprite: d.sprite, x: at.x, y: at.y, w: d.w, h: d.h, z: d.z || 0 };
-      if (c.r) e.r = c.r;
-      if (c.flip) e.flip = true;
+    // In the street's own order (z, then the layer's order), so pieces overlap as they did.
+    decos.sort((a, b) => a.z - b.z || a.p.index - b.p.index || Number(Boolean(b.under)) - Number(Boolean(a.under)));
+    out[layer.id] = decos.map(({ p, x, y, z }) => {
+      const d = p.deco;
+      const at = toLayer(x, y);
+      const e = { sprite: d.sprite, x: at.x, y: at.y, w: d.w, h: d.h, z };
+      if (d.r) e.r = d.r;
+      if (d.flip) e.flip = true;
       return e;
     });
-  });
+  }
+  // BACKSTOP: the top of the ground past the end (street y every BACKSTOP_STEP px from the end to
+  // the extension's far end), from the ground pieces there that reach down to the walk line, on
+  // the middleground and the layers the street's size (the copies and the street's own overhangs).
+  // street-render fills under it, behind every layer, in the ground's colour: a gap the art leaves
+  // there (Hell One's lava-red sky between its grey hills, Coldthorp Lam's cave wall) shows earth.
+  const lineSources = [];
+  for (const { layer, mg, lw, lh, all } of plans) {
+    if (Math.abs(lw - W) > 1) continue;
+    const yOff = mg ? 0 : H - lh;
+    for (const p of all) if (isGroundShape(p.deco) && p.box.x1 > W) lineSources.push({ x0: p.box.x0, x1: p.box.x1, y0: p.box.y0 + yOff, y1: p.box.y1 + yOff });
+    for (const d of out[layer.id] || []) {
+      if (!isGroundShape(d)) continue;
+      const b = decoBox(d, mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
+      lineSources.push({ x0: b.x0, x1: b.x1, y0: b.y0 + yOff, y1: b.y1 + yOff });
+    }
+  }
+  const backstop = backstopLine(lineSources, W, extW, gy, groundTop);
   // For the hand pass: an end with no ground carried on at its walk line on any layer (a building,
   // a cliff, a cave mouth), and one with nothing at all (it keeps its v0.90.0 edge: usableStreetExt).
   const atWalk = layers.some((layer) => (out[layer.id] || []).some((d) => {
@@ -294,7 +431,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     tsid: street.tsid,
     made: 'generated',
     builder: BUILDER_VERSION,
-    right: { w: extW, fade, groundTop, flags, layers: out },
+    right: { w: extW, fade, groundTop, shift, dy, backstop, flags, layers: out },
   };
 }
 

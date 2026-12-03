@@ -26,9 +26,11 @@ import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 import { buildDoorSprite } from './door-view.js?v=55f3b018';
 import { visibleDoors } from './doors.js?v=c5d2fa14';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
-import { extDecosFor, extFadeSpan } from './street-ext.js?v=86afb67d';
+import { extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=a49808a6';
 
 const DECO_BASE = 'assets/decos/groddle/';
+/** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */
+const EXT_CLIP_FAR = 20000;
 /**
  * Street names for a deco whose art ships under its SWF's own name. The old
  * grass_texture3 and house_back_medium_05 PNGs (Children of Ur exports, no SWF
@@ -2617,7 +2619,7 @@ const SKIRT_BYTES = 24 * 1024 * 1024;
  * last `rightPad` px flipped about the edge), for the strip the camera shows past the end while it
  * keeps the end left of the Social drawer's rail (game.js syncCameraSafeArea).
  */
-function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gradientBottom, fallback, fronts = [], floorBelow = 0, rightPad = 0) {
+function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gradientBottom, fallback, fronts = [], floorBelow = 0, rightPad = 0, extGrounds = []) {
   const depth = Math.ceil(depthPx);
   const main = grounds.find((lc) => lc.label === 'middleground') || grounds[0];
   if (!main || depth <= 0 || W <= 0) return;
@@ -2662,7 +2664,7 @@ function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gr
     }
     // A blurred layer draws baked tiles, made as the camera nears them (or 250 ms after load):
     // bake the ones the band crosses now.
-    for (const lc of grounds) {
+    for (const lc of [...grounds, ...extGrounds]) {
       const blurred = lc.blurLayer;
       if (!blurred || !root.blurStats) continue;
       // The band in the layer's own coordinates.
@@ -2673,7 +2675,7 @@ function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gr
     }
     // Decos culled for the camera still belong in the band (and in the front layers' fades).
     const culled = [];
-    for (const lc of new Set([...grounds, ...fronts])) for (const child of lc.children) if (child.culled) culled.push(child);
+    for (const lc of new Set([...grounds, ...fronts, ...extGrounds])) for (const child of lc.children) if (child.culled) culled.push(child);
     for (const child of culled) child.culled = false;
     let r = 0;
     let g = 0;
@@ -2756,13 +2758,28 @@ function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gr
       // would stop short of the end, flipped, and leave a gap there.
       const padW = wholeTexels(pad, res) / res;
       const rt = ensureDepthStencil(renderer, PIXI.RenderTexture.create({ width: padW, height: band, resolution: res }));
-      renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -(W - padW), -top), clear: true });
+      // STREET EXTENSIONS: a street with stored art past its end skirts that art as it stands there
+      // (its own bottom band, not the street's end flipped).
+      const extHomes = extGrounds.filter((lc) => !lc.destroyed).map((lc) => ({ lc, parent: lc.parent, index: lc.parent ? lc.parent.getChildIndex(lc) : -1, x: lc.x, y: lc.y }));
+      for (const h of extHomes) {
+        shell.addChild(h.lc);
+        const at = h.lc.skirtAt || { x: 0, y: 0 };
+        h.lc.x = at.x;
+        h.lc.y = at.y;
+      }
+      const onExt = extHomes.length > 0;
+      renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, onExt ? -W : -(W - padW), -top), clear: true });
+      for (const h of extHomes) {
+        h.lc.x = h.x;
+        h.lc.y = h.y;
+        if (h.parent) h.parent.addChildAt(h.lc, Math.min(h.index, h.parent.children.length));
+      }
       textures.push(rt);
       const pieces = quadPieceViews(PIXI, rt, views);
       for (const tile of skirtTiles(depth, band)) for (const piece of pieces) {
         const spr = new PIXI.Sprite(piece.texture);
-        spr.scale.x = -1;
-        spr.x = W + padW - piece.dx;
+        spr.scale.x = onExt ? 1 : -1;
+        spr.x = onExt ? W + piece.dx : W + padW - piece.dx;
         if (tile.flip) {
           spr.scale.y = -1;
           spr.y = sourceH + tile.y + band;
@@ -2905,6 +2922,8 @@ function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gr
     for (const child of culled) child.culled = true;
     root.addChild(strip);
     made = { strip, covers, views, textures };
+    // STREET EXTENSIONS (BACKSTOP): the ground's colour, now it is known.
+    root.onGroundColour?.(average ?? colour);
     root.groundSkirt = {
       depth,
       band,
@@ -3598,9 +3617,11 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       const parallax = Boolean(lc.parallaxLayer);
       const lw = parallax ? lc.parallaxLayer.w : W;
       const widths = edgeMirrorWidths({ layerW: lw, parallax, far: Boolean(lc.parallaxLayer?.far), streetW: W, vpW, maxInset: vpW * state.share });
-      // STREET EXTENSIONS: a layer with stored decos draws its own art past its right end; the
-      // street's other layers (a full-height backdrop the builder does not carry) keep their strip.
-      if (extLayers?.has(lc.label)) widths.right = 0;
+      // STREET EXTENSIONS: a street with a stored extension draws its own art past its right end on
+      // every layer that ends there (a layer with nothing to carry shows the far layers behind it,
+      // and the extension's backstop and fade): no column strip, which drew streaks (Torpan Cleft,
+      // Indri Slope). `extLayers` true: every layer; a Set: those layers only.
+      if (extLayers === true || extLayers?.has?.(lc.label)) widths.right = 0;
       // Art below the layer's bottom too (a front layer's dirt there fades into the skirt under
       // its edge-fade cover, mirrored with it in buildGroundSkirt), down to EDGE_MIRROR_BELOW.
       return { lc, lw, parallax, bottom: (parallax ? lc.parallaxLayer.h : sourceH) + EDGE_MIRROR_BELOW, ...widths };
@@ -3970,6 +3991,38 @@ function attachExtFade(PIXI, front, street, ext, W, sourceH, groundColour) {
   return { x0: span.x0, x1: span.x1, groundTop, ground };
 }
 
+/**
+ * STREET EXTENSIONS (BACKSTOP, tools/street-ext/build.mjs backstopLine): past the street's end,
+ * under the extension's ground line, the ground's colour behind every layer (over the sky only),
+ * so a gap the carried art leaves below the ground (Hell One's red sky between its hills,
+ * Coldthorp Lam's cave) shows earth, never sky. The colour is the ground skirt's (the street's
+ * own bottom band, root.groundSkirt), else the sky's bottom darkened, set when the skirt is made.
+ */
+function attachExtBackstop(PIXI, root, street, ext, W, sourceH) {
+  const line = Array.isArray(ext.right?.backstop) ? ext.right.backstop.map(Number).filter(Number.isFinite) : [];
+  if (line.length < 2) return null;
+  const step = (Number(ext.right.w) || STREET_EXT_W) / (line.length - 1);
+  const far = 4096;
+  const bottom = sourceH + 4000;
+  const g = new PIXI.Graphics();
+  const pts = [W - 2, bottom, W - 2, line[0]];
+  line.forEach((y, i) => pts.push(W + i * step, y));
+  pts.push(W + (line.length - 1) * step + far, line[line.length - 1], W + (line.length - 1) * step + far, bottom);
+  g.poly(pts).fill(0xffffff);
+  g.label = 'street-ext-backstop';
+  g.zIndex = -1050;
+  g.eventMode = 'none';
+  const bottomHex = parseInt(String(street.gradient?.bottom || '').replace(/^(#|0x)/i, ''), 16);
+  const paint = (c) => {
+    if (!g.destroyed && Number.isFinite(c)) g.tint = c;
+  };
+  paint(skirtFadeColour(Number.NaN, Number.isFinite(bottomHex) ? bottomHex : null, 0x6b5a3c));
+  paint(root.groundSkirt?.average ?? root.groundSkirt?.colour);
+  root.onGroundColour = paint;
+  root.addChild(g);
+  return { line: line.length, step: Math.round(step) };
+}
+
 export function buildStreetView(street, PIXI, opts = {}) {
   const decoBase = opts.decoBase || DECO_BASE;
   const available = opts.available || decoManifest || new Set();
@@ -4197,11 +4250,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
     // A blur under 2 is no blur in the client (flashBlurSize): those layers only recolour.
     const blur = flashBlurSize(layer.filters?.blur);
     // STREET EXTENSIONS (js/street-ext.js): the layer's stored decos past the street's right end,
-    // in its own coordinates, drawn in the same pass as its own (art only).
+    // in its own coordinates, drawn in a container of their own just behind the layer (art only).
     const extList = streetExt ? extDecosFor(streetExt, layer.id) : [];
-    const extSet = extList.length ? new Set(extList) : null;
 
-    for (const deco of extList.length ? [...(layer.decos || []), ...extList] : layer.decos || []) {
+    const placeDeco = (deco, into) => {
       // Archived `middleground` decos use location/world coordinates, while
       // authored depth layers (`T_<timestamp>`) store registration points in
       // the layer's already-normalized 0..width / 0..height canvas space.
@@ -4209,7 +4261,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       // one street-width down/right, leaving only collision debug lines.
       const localLayer = parallax || /^T_/.test(String(layer.id || ''));
       // #602: spare art parked wholly over the street's top, which Glitch never showed.
-      if (!localLayer && street.bounds && decoWhollyAboveTop(deco, street.bounds.t)) continue;
+      if (!localLayer && street.bounds && decoWhollyAboveTop(deco, street.bounds.t)) return;
       const pos = localLayer
         ? { x: deco.x, y: deco.y }
         : worldToScreen(street, deco.x, deco.y);
@@ -4224,7 +4276,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
         // The 35 such names (assets/streets/missing-decos.json) once drew see-through green
         // boxes here when they read like ground ("patch", "platform"): 42 on The Greedy Street Spirit.
         missingSprites.add(deco.sprite);
-        continue;
+        return;
       }
       const url = own ? deco.src : `${decoBase}${sprite}.png`;
       const farUrl = far && !own ? decoUrl(url) : null;
@@ -4261,13 +4313,13 @@ export function buildStreetView(street, PIXI, opts = {}) {
       spr.glitchDecoName = deco.name || '';
       spr.glitchDecoSprite = deco.sprite || '';
       if (spr.glitchDecoId) decoViews.set(spr.glitchDecoId, spr);
-      if (extSet?.has(deco)) {
+      if (into !== lc) {
         spr.streetExt = true;
         extDrawn += 1;
       }
       // #570: a sign deco's words (js/deco-sign.js signWords), printed in it as the client did.
       if (opts.signWords !== false && addSignWords(PIXI, spr, deco)) signed += 1;
-      lc.addChild(spr);
+      into.addChild(spr);
       if (sharp && !blur) sharpViews.push({ spr, url, far, pick, deco, size: sizeDeco });
       // BLUR DENSITY: a blurred deco on its routed file may take its 3x file for the bake (blurArtUpgrades).
       if (blur && !own && !animated && !lostBlur && !pick) spr.blurArtUrl = url;
@@ -4278,12 +4330,13 @@ export function buildStreetView(street, PIXI, opts = {}) {
           far,
           blur,
           size: sizeDeco,
-          onReady: (s) => (s.parent === lc && lc.recoloured ? recolourAnim(PIXI, renderer, recolourCache, s, lc) : false),
+          onReady: (s) => (s.parent === into && into.recoloured ? recolourAnim(PIXI, renderer, recolourCache, s, into) : false),
         });
         animViews.push(spr);
       }
       drawn += 1;
-    }
+    };
+    for (const deco of layer.decos || []) placeDeco(deco, lc);
     // Ladder tiling art (its own count, not a placed deco).
     if (layer.id === 'middleground') root.ladderTiles = addLadderTiles(PIXI, lc, street, available, decoBase);
     if (blur > 0 && opts.renderer) bakeBlurredLayer(lc, blur, colour, blurState);
@@ -4291,19 +4344,55 @@ export function buildStreetView(street, PIXI, opts = {}) {
     lc.inFront = layerDrawsInFront(layer, li, middleLayerZ);
     (lc.inFront ? front : root).addChild(lc);
     layerContainers.push(lc);
+    // STREET EXTENSIONS: the copies of the layer's end (tools/street-ext/build.mjs) as a layer of
+    // their own just behind it (the layer's own art past its end, a tree's crown or a dirt lip,
+    // stands in front of them), with its parallax, colour and blur, and clipped at the layer's end
+    // (EXT_CLIP: a copy reaching back over the street never draws there, so a lifted ground row
+    // never stands over the street's own and the joint needs no exact meeting).
+    if (extList.length) {
+      const ext = new PIXI.Container();
+      ext.sortableChildren = true;
+      ext.zIndex = lc.zIndex - 0.5;
+      ext.label = `${layer.id}:ext`;
+      ext.extOf = lc;
+      ext.skirtLayer = layer;
+      ext.parallaxLayer = lc.parallaxLayer;
+      if (parallax) ext.isRenderGroup = true;
+      const extColour = colourFilter(PIXI, layer.filters);
+      if (extColour) ext.filters = [extColour];
+      for (const deco of extList) placeDeco(deco, ext);
+      if (blur > 0 && opts.renderer) bakeBlurredLayer(ext, blur, extColour, blurState);
+      else if (extColour && opts.renderer) bakeLayerColour(PIXI, opts.renderer, ext, extColour, recolourCache);
+      ext.inFront = lc.inFront;
+      const lw = parallax ? layer.w : W;
+      const holder = new PIXI.Container();
+      holder.label = `street-ext-${layer.id}`;
+      holder.zIndex = ext.zIndex;
+      holder.eventMode = 'none';
+      const clip = new PIXI.Graphics();
+      clip.rect(lw, -EXT_CLIP_FAR, EXT_CLIP_FAR, EXT_CLIP_FAR * 2).fill(0xffffff);
+      clip.label = 'street-ext-clip';
+      holder.addChild(ext, clip);
+      holder.mask = clip;
+      ext.extClip = clip;
+      (lc.inFront ? front : root).addChild(holder);
+      layerContainers.push(ext);
+    }
   }
   const skirtDepth = H - sourceH + Math.max(0, Number(opts.skirtBelow) || 0);
   if (skirtDepth > 0 && opts.renderer) {
     // The layers in the band and their places there (skirtBandOffset: ticket 21 adds the back layers).
     for (const lc of layerContainers) lc.skirtAt = skirtBandOffset(lc.skirtLayer, W, sourceH, lc.inFront);
-    const grounds = layerContainers.filter((lc) => lc.skirtAt);
+    // STREET EXTENSIONS: an extension's layers skirt only past the end (they are clipped at it).
+    const grounds = layerContainers.filter((lc) => lc.skirtAt && !lc.extOf);
+    const extGrounds = layerContainers.filter((lc) => lc.skirtAt && lc.extOf);
     // Ticket 39: black (000000) is a colour, not a missing one (Panka Surazu's skirt drew meadow green).
     const parsed = parseInt(String(street.gradient?.bottom || '').replace(/^#/, ''), 16);
     const fallback = Number.isFinite(parsed) ? parsed : 0x6b8f3c;
     // The front layers' art below the edge fades into the skirt, from under the deepest walkable
     // ground (four streets walk up to 50 px below their edge: Camsteeple Strat).
-    const fronts = layerContainers.filter((lc) => lc.inFront);
-    buildGroundSkirt(PIXI, opts.renderer, root, grounds, W, sourceH, skirtDepth, Number.isFinite(parsed) ? parsed : null, fallback, fronts, deepestPlatformY - sourceH, Math.max(0, Number(opts.skirtRight) || 0));
+    const fronts = layerContainers.filter((lc) => lc.inFront && !lc.extOf);
+    buildGroundSkirt(PIXI, opts.renderer, root, grounds, W, sourceH, skirtDepth, Number.isFinite(parsed) ? parsed : null, fallback, fronts, deepestPlatformY - sourceH, Math.max(0, Number(opts.skirtRight) || 0), extGrounds);
   }
   // END SHADE (#914, interim): a street that asks for it gets a dark shade past its ends, not mirrors.
   if (street.endShade && opts.edgeMirror && opts.renderer) {
@@ -4312,13 +4401,13 @@ export function buildStreetView(street, PIXI, opts = {}) {
     // EDGE MIRROR (G582): each layer's art mirrored past its ends, where the camera can show past them.
     // GROUND BAND: the walk line at each end, where the walking layers' reflections keep their ground band.
     const ground = { left: edgeMirrorGroundY(plats, 'left', sourceH), right: edgeMirrorGroundY(plats, 'right', sourceH) };
-    attachEdgeMirrors(PIXI, opts.renderer, root, layerContainers, W, sourceH, opts.edgeMirror.insetShare || 0, ground, { extLayers: streetExt ? new Set(Object.keys(streetExt.right.layers).filter((id) => extDecosFor(streetExt, id).length)) : null });
+    attachEdgeMirrors(PIXI, opts.renderer, root, layerContainers, W, sourceH, opts.edgeMirror.insetShare || 0, ground, { extLayers: streetExt ? true : null });
   }
   // STREET EXTENSIONS: the extension's far end fades into the street's sky and ground colours.
   /** NARROW FRAME (game.js syncNarrowFrame): a street view the page colour may frame. */
   root.narrowFrameOk = Boolean(opts.narrowFrame);
   root.streetExt = streetExt
-    ? { tsid: streetExt.tsid || street.tsid, made: streetExt.made || '', drawn: extDrawn, flags: streetExt.right.flags || [], fade: attachExtFade(PIXI, front, street, streetExt, W, sourceH, root.groundSkirt?.colour) }
+    ? { tsid: streetExt.tsid || street.tsid, made: streetExt.made || '', drawn: extDrawn, flags: streetExt.right.flags || [], fade: attachExtFade(PIXI, front, street, streetExt, W, sourceH, root.groundSkirt?.colour), backstop: attachExtBackstop(PIXI, root, street, streetExt, W, sourceH) }
     : null;
   root.decoDrawn = drawn;
   root.signWordsDrawn = signed;
@@ -4660,6 +4749,11 @@ export function buildStreetView(street, PIXI, opts = {}) {
       if (lc.x !== x || lc.y !== y) lastCull = null;
       lc.x = x;
       lc.y = y;
+      // STREET EXTENSIONS: the clip at the layer's end goes with its extension.
+      if (lc.extClip) {
+        lc.extClip.x = x;
+        lc.extClip.y = y;
+      }
       // Its art fade (buildGroundSkirt) goes with it.
       if (lc.edgeFade) {
         lc.edgeFade.x = x;

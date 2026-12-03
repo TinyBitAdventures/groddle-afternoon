@@ -20,8 +20,8 @@ import {
   extLayerWidth,
   narrowFrameRect,
   usableStreetExt,
-} from '../public/js/street-ext.js?v=86afb67d';
-import { buildExtension, carryRow, decoKind, groundRows } from '../tools/street-ext/build.mjs';
+} from '../public/js/street-ext.js?v=a49808a6';
+import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, isLedge } from '../tools/street-ext/build.mjs';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -30,6 +30,11 @@ const manifest = new Set(json('public/assets/decos/manifest.json'));
 const listed = existsSync(join(EXT_DIR, 'index.json')) ? Object.keys(json('public/assets/street-ext/index.json').streets) : [];
 const GRANGE = 'GLI32G3NUTD100I';
 const COLDTHORP = 'GCR17BAC6OL11L8';
+const HECHEY = 'GLI2V0UN7RD1T2J';
+const INDRI = 'GUV2SSTOU8A30RS';
+const OTHER_DROP = 'GLI1D5DO1671QPA';
+const HELL_ONE = 'GA5PPFP86NF2FOS';
+const TORPAN = 'GCR241CP4Q129I1';
 
 /** The most any measured screen shows past a right end (world px): a sideways Android with the drawer open (plan section 1). */
 const MOST_REACH = 455;
@@ -53,7 +58,7 @@ describe('street extension data (public/assets/street-ext)', () => {
   it('holds only decos of the street\'s own art, never a platform, wall, ladder, box or signpost', () => {
     for (const tsid of listed) {
       const ext = json(`public/assets/street-ext/${tsid}.json`);
-      assert.deepEqual(Object.keys(ext.right).sort(), ['fade', 'flags', 'groundTop', 'layers', 'w'], `${tsid}: an extension is decos and its fade only`);
+      assert.deepEqual(Object.keys(ext.right).sort(), ['backstop', 'dy', 'fade', 'flags', 'groundTop', 'layers', 'shift', 'w'], `${tsid}: an extension is decos, its lift, its backstop line and its fade only`);
       const street = json(`public/assets/streets/${tsid}.json`);
       for (const [layerId, decos] of Object.entries(ext.right.layers)) {
         const layer = street.layers.find((l) => l.id === layerId);
@@ -68,16 +73,23 @@ describe('street extension data (public/assets/street-ext)', () => {
     }
   });
 
-  it('never copies a tree, building, sign or other object: nothing stands twice', () => {
+  it('never copies a building, sign or other thing, nor a tree on a walking layer: nothing stands twice', () => {
     for (const tsid of listed) {
       const ext = json(`public/assets/street-ext/${tsid}.json`);
-      for (const decos of Object.values(ext.right.layers)) {
-        for (const d of decos) assert.notEqual(decoKind(d), 'object', `${tsid}: ${d.sprite} is an object`);
+      const street = json(`public/assets/streets/${tsid}.json`);
+      const mz = street.layers.findIndex((l) => l.id === 'middleground');
+      for (const [layerId, decos] of Object.entries(ext.right.layers)) {
+        const li = street.layers.findIndex((l) => l.id === layerId);
+        const far = (street.layers[li].z ?? li) < (street.layers[mz].z ?? mz);
+        for (const d of decos) {
+          assert.ok(!OBJECT_NAME.test(d.sprite), `${tsid}: ${d.sprite} is a thing`);
+          if (!far) assert.ok(!TREE_NAME.test(d.sprite), `${tsid} ${layerId}: ${d.sprite} is a tree on a walking layer`);
+        }
       }
     }
   });
 
-  it('places everything past the end (no piece mostly over the street\'s own art) and within the extension', () => {
+  it('places every copy so it reaches past the end, and none past the extension (EXT_CLIP hides what reaches back)', () => {
     for (const tsid of listed) {
       const ext = json(`public/assets/street-ext/${tsid}.json`);
       const street = json(`public/assets/streets/${tsid}.json`);
@@ -87,10 +99,9 @@ describe('street extension data (public/assets/street-ext)', () => {
         const lw = mg ? W : street.layers.find((l) => l.id === layerId).w;
         const reach = extLayerWidth(lw, W, ext.right.w);
         for (const d of decos) {
-          const x = mg ? d.x - street.bounds.l : d.x;
-          const half = Math.abs(d.w) / 2;
-          assert.ok(x + half * 0.5 >= lw - 1, `${tsid} ${layerId} ${d.sprite} at ${x} starts past ${lw}`);
-          assert.ok(x - half <= lw + reach + 1, `${tsid} ${layerId} ${d.sprite} at ${x} within ${lw + reach}`);
+          const b = decoBox(d, { x: mg ? d.x - street.bounds.l : d.x, y: d.y });
+          assert.ok(b.x1 > lw, `${tsid} ${layerId} ${d.sprite} reaches past ${lw}`);
+          assert.ok(b.x0 < lw + reach, `${tsid} ${layerId} ${d.sprite} starts within ${lw + reach}`);
         }
       }
     }
@@ -108,31 +119,84 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
     assert.deepEqual(buildExtension(street, { available: manifest }), buildExtension(street, { available: manifest }));
   });
 
-  it('carries Gregarious Grange\'s ground on past its end, under the walk line, with no trees', () => {
+  it('carries Gregarious Grange\'s ground on past its end, with no trees', () => {
     const street = json(`public/assets/streets/${GRANGE}.json`);
     const ext = buildExtension(street, { available: manifest });
     const mg = ext.right.layers.middleground || [];
-    assert.ok(mg.filter((d) => /evenground_platform/.test(d.sprite)).length >= 4, 'the meadow\'s ground pieces carry on');
-    assert.ok(!mg.some((d) => /tree/.test(d.sprite)), 'no tree is copied');
+    assert.ok(mg.filter((d) => /evenground/.test(d.sprite)).length >= 3, 'the meadow\'s ground pieces carry on');
+    assert.ok(!mg.some((d) => TREE_NAME.test(d.sprite)), 'no tree is copied');
     assert.deepEqual(ext.right.flags, []);
   });
 
-  it('stops with the fade where a street ends in a unique structure (Guillermo Gamera Way\'s bird bath)', () => {
-    const ext = buildExtension(json('public/assets/streets/GM4109NI2R640.json'), { available: manifest });
-    assert.deepEqual(ext.right.layers, {});
-    assert.deepEqual(ext.right.flags, ['fade-only']);
-    assert.equal(usableStreetExt(ext, { tsid: 'GM4109NI2R640' }), false, 'it keeps its v0.90.0 edge until the hand pass');
+  it('copies the end window at least MIN_SHIFT on, keeping its own arrangement (no level step at the joint: Hechey Track, ext2 defect 1)', () => {
+    const street = json(`public/assets/streets/${HECHEY}.json`);
+    const ext = buildExtension(street, { available: manifest });
+    assert.ok(ext.right.shift >= 600, `${ext.right.shift}`);
+    // Every copy is one of the layer's own pieces moved by the shift and the lift: the rows keep
+    // their own spacing, turn and stacking, so no copied row meets the end at another height.
+    const own = street.layers.find((l) => l.id === 'middleground').decos;
+    for (const d of ext.right.layers.middleground) {
+      assert.ok(own.some((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x && (o.y + ext.right.dy === d.y || o.y === d.y) && (o.r || 0) === (d.r || 0)), `${d.sprite} at ${d.x},${d.y} is a moved piece`);
+    }
   });
 
-  it('carries a close-set row at its own step and height, and stops a row that ends short of the end', () => {
-    const piece = (x, y = 100, w = 200, sprite = 'evenground_platform_short') => ({ deco: { sprite, x, y, w, h: 50 }, at: { x, y }, box: { x0: x - w / 2, x1: x + w / 2, y0: y - 50, y1: y, w, h: 50 } });
-    const [row] = groundRows([piece(800), piece(950), piece(1100, 102)]);
-    const out = carryRow(row, 1150, 1630, 'test');
-    assert.ok(out.length >= 3, 'fills the 480 px');
-    for (let i = 1; i < out.length; i++) assert.ok(out[i].x - out[i - 1].x <= 180 + 1, 'at most 0.9 of a piece apart: no gaps');
-    assert.ok(out.every((c) => c.y === 102), 'at the end piece\'s height');
-    const [short] = groundRows([piece(400), piece(550)]);
-    assert.deepEqual(carryRow(short, 1150, 1630, 'test'), [], 'a ledge that stops short of the end stays stopped');
+  it('lifts the copy with the walk line on a sloping end (ext2 defect 6: rows follow the slope)', () => {
+    const plats = [{ x1: 0, y1: 1100, x2: 2000, y2: 900 }];
+    const ground = [];
+    for (let x = 0; x < 2000; x += 100) {
+      const y = 1100 - x / 10;
+      ground.push({ box: { x0: x - 100, x1: x + 100, y0: y - 40, y1: y + 20 } });
+    }
+    const { shift, dy } = chooseShift({ W: 2000, gy: 900, plats, ground });
+    assert.ok(Math.abs(dy + shift / 10) <= 6, `lifted ${dy} over a shift of ${shift}: the slope's own rise`);
+  });
+
+  it('carries a far layer that ends with the street (Indri Slope\'s kelp bed, ext2 defect 2)', () => {
+    const ext = json(`public/assets/street-ext/${INDRI}.json`);
+    assert.ok((ext.right.layers.T_1348180725903 || []).some((d) => d.sprite === 'grass_transparent'), 'the kelp carries on');
+    assert.equal(decoKind({ sprite: 'grass_transparent', w: 161, h: 227 }, { far: true, repeats: 5 }), 'carry');
+    assert.equal(decoKind({ sprite: 'tree_coniferous_fg_1', w: 495, h: 1091 }, { far: true, repeats: 3 }), 'carry', 'a far wood of one fir is a pattern');
+    assert.equal(decoKind({ sprite: 'tree_coniferous_fg_1', w: 495, h: 1091 }, { far: false, repeats: 9 }), 'object', 'never a tree on a walking layer');
+    assert.equal(decoKind({ sprite: 'cliff_big', w: 900, h: 1200 }, { far: false, repeats: 1 }), 'object', 'a landmark standing once');
+  });
+
+  it('moves a piece resting on the layer\'s bottom by the band\'s own rise, not the ground\'s (The Other Drop\'s bottom rim, ext2 defect 3)', () => {
+    const street = json(`public/assets/streets/${OTHER_DROP}.json`);
+    const ext = json(`public/assets/street-ext/${OTHER_DROP}.json`);
+    assert.ok(ext.right.dy < 0, 'the end rises: the copy is lifted');
+    const H = street.bounds.b - street.bounds.t;
+    for (const d of ext.right.layers.middleground) {
+      const b = decoBox(d, { x: d.x - street.bounds.l, y: d.y - street.bounds.t });
+      const src = street.layers.find((l) => l.id === 'middleground').decos.find((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x);
+      const sb = decoBox(src, { x: src.x - street.bounds.l, y: src.y - street.bounds.t });
+      if (sb.y1 >= H - 2) assert.ok(Math.abs(b.y1 - sb.y1) < Math.abs(ext.right.dy), `${d.sprite} moves by the bottom band's own rise, less than the ground's ${ext.right.dy}`);
+    }
+  });
+
+  it('copies only at heights the end itself fills, and never a ledge (no floating pieces: The Other Drop, Torpan Cleft)', () => {
+    const street = json(`public/assets/streets/${OTHER_DROP}.json`);
+    const ext = json(`public/assets/street-ext/${OTHER_DROP}.json`);
+    // Its walkable ledges far over the end's snow (cave_gr_platform_1 at the street's 1419) stay in the street.
+    const H = street.bounds.b - street.bounds.t;
+    assert.ok(!ext.right.layers.middleground.some((d) => d.sprite === 'cave_gr_platform_1'), 'the upper ledges stay in the street');
+    assert.ok(H > 3000);
+    const plats = [{ x1: 0, y1: 500, x2: 1000, y2: 500 }, { x1: 300, y1: 300, x2: 700, y2: 300 }];
+    assert.equal(isLedge(plats, { x0: 350, x1: 650, y0: 305, y1: 360 }, 500), true, 'a piece on the upper platform');
+    assert.equal(isLedge(plats, { x0: 100, x1: 300, y0: 495, y1: 560 }, 500), false, 'the walk line\'s own ground');
+    assert.ok(street && Array.isArray(json(`public/assets/street-ext/${TORPAN}.json`).right.backstop));
+  });
+
+  it('stores a backstop line under the ground past the end (Hell One\'s red sky, Coldthorp Lam\'s cave, ext2 defect 4)', () => {
+    for (const tsid of [HELL_ONE, COLDTHORP]) {
+      const { right } = json(`public/assets/street-ext/${tsid}.json`);
+      assert.equal(right.backstop.length, right.w / 40 + 1);
+      const street = json(`public/assets/streets/${tsid}.json`);
+      const H = street.bounds.b - street.bounds.t;
+      assert.ok(right.backstop.every((y) => y > 0 && y < H), `${tsid}: under the street's top, over its bottom`);
+    }
+    const boxes = [{ x0: 900, x1: 1100, y0: 500, y1: 800 }, { x0: 1180, x1: 1600, y0: 520, y1: 800 }];
+    const line = backstopLine(boxes, 1000, 480, 790, 600);
+    assert.ok(line.every((y) => y <= 544 + 1), `a gap between pieces is filled over: ${line}`);
   });
 
   it('sizes a layer wider than its street for how much faster it slides', () => {
@@ -144,14 +208,21 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
 });
 
 describe('drawing it (street-render buildStreetView)', () => {
-  it('draws every stored deco on its own layer, where the right end\'s mirrored strip stood', async () => {
+  it('draws every stored deco in its layer\'s extension, clipped at the layer\'s end, with no column strip (ext2 defect 5)', async () => {
     const src = readFileSync(join(root, 'public/js/street-render.js'), 'utf8');
     assert.match(src, /extDecosFor\(streetExt, layer\.id\)/, 'each layer adds its stored decos');
-    assert.match(src, /if \(extLayers\?\.has\(lc\.label\)\) widths\.right = 0;/, 'a layer with stored decos drops its mirrored strip');
+    assert.match(src, /if \(extLayers === true \|\| extLayers\?\.has\?\.\(lc\.label\)\) widths\.right = 0;/, 'no right strip with an extension');
+    assert.match(src, /\{ extLayers: streetExt \? true : null \}/, 'on every layer');
     const ext = json(`public/assets/street-ext/${GRANGE}.json`);
     const n = Object.values(ext.right.layers).reduce((s, l) => s + l.length, 0);
     const { view } = await buildFake(GRANGE, ext);
     assert.equal(view.streetExt.drawn, n, 'every extension deco is drawn');
+    const holder = view.children.find((c) => c.label === 'street-ext-middleground');
+    assert.ok(holder && holder.mask && holder.mask.label === 'street-ext-clip', 'the middleground\'s copies sit behind a clip');
+    assert.ok(holder.zIndex < view.children.find((c) => c.label === 'middleground').zIndex, 'behind the layer\'s own art');
+    assert.ok(view.streetExt.backstop, 'the backstop is drawn');
+    const backstop = view.children.find((c) => c.label === 'street-ext-backstop');
+    assert.ok(backstop.zIndex < Math.min(...view.children.filter((c) => c.skirtLayer).map((c) => c.zIndex)), 'behind every layer');
     const plain = await buildFake(GRANGE, null);
     assert.equal(plain.view.streetExt, null, 'a street without one is drawn as before');
     assert.equal(view.decoDrawn - plain.view.decoDrawn, n);
@@ -191,7 +262,7 @@ describe('the narrow frame (game.js syncNarrowFrame)', () => {
 /** buildStreetView over the fake Pixi tests/missing-decos-gap.test.js uses (no GPU: no filters, fade or mirrors). */
 async function buildFake(tsid, streetExt) {
   globalThis.PIXI = fakePixi();
-  const { buildStreetView } = await import('../public/js/street-render.js?v=7eb6b14b');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=9b0f751c');
   const raw = json(`public/assets/streets/${tsid}.json`);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };
   return { view: buildStreetView(s, globalThis.PIXI, { available: manifest, streetExt }) };

@@ -175,7 +175,7 @@ describe('edge column in the game (Grimssea Hollow, 1000 x 650 at DPR 2, drawer 
         const ctx = await chrome.browser.newContext({ viewport: { width: 1000, height: 650 }, deviceScaleFactor: 2 });
         await ctx.addInitScript(() => { try { localStorage.setItem('groddle-social-drawer', 'open'); } catch { /* private */ } });
         const tab = await ctx.newPage();
-        await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetdemo=${GRIMSSEA}&streetx=99999&streety=99999`);
+        await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetext=off&streetdemo=${GRIMSSEA}&streetx=99999&streety=99999`);
         await tab.waitForFunction(() => {
           const s = window.groddleQA?.edgeMirrors?.();
           const f = window.groddleQA?.cameraFrame?.();

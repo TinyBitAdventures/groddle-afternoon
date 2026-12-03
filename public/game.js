@@ -792,8 +792,8 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { loadStreetExt, narrowFrameRect, NARROW_FRAME_COLOUR } from './js/street-ext.js?v=86afb67d';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=afd456fb';
+import { loadStreetExt, narrowFrameRect, NARROW_FRAME_COLOUR } from './js/street-ext.js?v=a49808a6';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=353ce656';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=9b380087';
@@ -2506,6 +2506,8 @@ const STREET_BAKE_CAP = RENDER_CAP;
 
 /** `?density=` (QA): a fixed density cap, so the phone zoom's budget (stageResolution) stays out of it. */
 const DENSITY_ASKED = Boolean(new URLSearchParams(location.search).get('density'));
+/** STREET EXTENSIONS QA: `&streetext=off` draws every street with its old edge (no stored extension). */
+const STREET_EXT_OFF = new URLSearchParams(location.search).get('streetext') === 'off';
 
 /**
  * The renderer's resolution for a canvas cssWidth CSS px wide at the current view: the device's
@@ -29471,7 +29473,8 @@ async function enterStreet(tsid, opts = {}) {
   const available = await loadDecoManifest();
   await loadSignpostTextures(PIXI);
   // STREET EXTENSIONS (js/street-ext.js): the street's stored art past its right end, if it has one.
-  const streetExt = await loadStreetExt(data);
+  // QA `&streetext=off`: the street's old edge (the mirrored strips), for the tests of that path.
+  const streetExt = STREET_EXT_OFF ? null : await loadStreetExt(data);
   if (load.stale()) return null;
   // G1208: the scene shown goes only now, right before this street's is built, so a load that
   // overlapped can never leave two scenes in the world (the older one drawn over the newer).
@@ -39709,6 +39712,24 @@ async function main() {
     endShade: () => bgLayer?.endShade || null,
     /** STREET EXTENSIONS QA: the street's stored extension as drawn (street-render streetExt), or null. */
     streetExt: () => (bgLayer?.streetExt ? { ...bgLayer.streetExt } : null),
+    /**
+     * EDGE SWEEP QA (tools/edge-sweep `bare`): `true` shows only the street's sky gradient (every
+     * layer, entity and effect hidden), `false` puts them back; the sweep compares the two shots.
+     */
+    skyOnly: (on) => {
+      const parts = [...(bgLayer?.children || []), ...(streetFrontLayer?.children || []), entityLayer, atmosphere, narrowFrame, fxLayer].filter(Boolean);
+      for (const c of parts) {
+        if (c.label === 'street-sky') continue;
+        if (on) {
+          if (c.skyOnlyWas === undefined) c.skyOnlyWas = c.visible;
+          c.visible = false;
+        } else if (c.skyOnlyWas !== undefined) {
+          c.visible = c.skyOnlyWas;
+          c.skyOnlyWas = undefined;
+        }
+      }
+      return parts.length;
+    },
     /** NARROW FRAME QA: whether the page colour frames a narrow street now (syncNarrowFrame). */
     narrowFrame: () => ({ shown: Boolean(narrowFrame?.visible), key: narrowFrameKey }),
     /** RECOLOUR QA (#284): the street's recoloured deco copies (street-render recolourStats): entries, baked, GPU MB. */

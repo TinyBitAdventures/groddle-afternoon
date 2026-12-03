@@ -12,11 +12,16 @@
  * streets that have one, so a street without one costs no fetch and keeps the v0.90.0 edge. Shape:
  *
  *   { v: STREET_EXT_FORMAT, tsid, made: 'generated' | 'hand', builder, street: <8 hex of the street
- *     file>, right: { w, fade, flags: [], layers: { <layer id>: [deco, ...] } } }
+ *     file>, right: { w, fade, groundTop, shift, dy, backstop: [y, ...], flags: [],
+ *     layers: { <layer id>: [deco, ...] } } }
  *
  * Each deco is a street deco ({ sprite, x, y, w, h, z, r?, flip? }) in its layer's own coordinates
- * (the middleground's world x/y, a parallax layer's local x/y), so street-render draws them in the
- * same pass as the layer's own. Decos only: no platforms, walls, ladders, boxes or signposts.
+ * (the middleground's world x/y, a parallax layer's local x/y). street-render draws a layer's list
+ * as a layer of its own just behind it, clipped at the layer's end (EXT_CLIP), so a copy reaching
+ * back over the street never shows there. Decos only: no platforms, walls, ladders, boxes or
+ * signposts. `shift`/`dy`: how far on the builder copied the end window and how much it lifted it
+ * (QA). `backstop`: the ground's top past the end every w / (n - 1) px from the end (street y);
+ * street-render fills under it, behind every layer, in the ground's colour.
  *
  * The 21 streets narrower than some views are FRAMED where they sit centred (Austin: like Glitch's
  * grey page margins, not extended): narrowFrameRect below, drawn by game.js.

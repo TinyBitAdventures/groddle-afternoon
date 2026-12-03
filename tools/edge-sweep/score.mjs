@@ -11,7 +11,10 @@
  *   - seam: the longest run of rows with a hard vertical edge just at the end, sharper than the art
  *     a little inside (Oktyabrya's lip ending in a straight line);
  *   - doubles: picture blocks past the end, above the ground band, matching the art just inside
- *     mirrored about the end or shifted by the strip's width (a tree standing twice).
+ *     mirrored about the end or shifted by the strip's width (a tree standing twice);
+ *   - bare (street extensions, phase 2): rows past the end that are the street's plain sky (the
+ *     same pixels as a shot of the sky gradient alone, `geo.sky`) where the street just inside has
+ *     art in most of the row: the far layers and the extension left the gradient showing.
  * PURE and self-contained (no imports, no outer names): sweep.mjs runs it inside the page on the
  * screenshot, tests run it on drawn test pictures.
  */
@@ -20,7 +23,7 @@ export function scoreEdge(img, geo) {
   const endX = Math.round(geo.endX);
   const x1 = Math.min(width - 1, Math.round(geo.stripX1));
   const span = x1 - endX - 8;
-  const out = { rows: 0, streaks: 0, flat: 0, seam: 0, doubles: 0, blocks: 0, span };
+  const out = { rows: 0, streaks: 0, flat: 0, seam: 0, doubles: 0, bare: 0, blocks: 0, span };
   if (!(span > 40)) return out;
   const inX0 = Math.max(0, endX - span - 8);
   const lum = (x, y) => {
@@ -75,6 +78,26 @@ export function scoreEdge(img, geo) {
     else runs.push({ y, h: step });
   }
   out.runs = runs.sort((a, b) => b.h - a.h).slice(0, 4);
+  // Bare: past the end the sky alone, inside art.
+  const sky = geo.sky;
+  if (sky && sky.length === data.length) {
+    const near = (i) => Math.abs(data[i] - sky[i]) <= 6 && Math.abs(data[i + 1] - sky[i + 1]) <= 6 && Math.abs(data[i + 2] - sky[i + 2]) <= 6;
+    for (let y = y0; y < y1; y += step) {
+      let n = 0;
+      let same = 0;
+      for (let x = endX + 8; x < x1; x += 3) {
+        n++;
+        if (near((y * width + x) * 4)) same++;
+      }
+      let m = 0;
+      let art = 0;
+      for (let x = inX0; x < endX - 8; x += 3) {
+        m++;
+        if (!near((y * width + x) * 4)) art++;
+      }
+      if (n && m && same / n >= 0.85 && art / m >= 0.5) out.bare++;
+    }
+  }
   // Seam: per row the jump across the end against the jump a little inside.
   const col = (x, y) => (lum(x, y) + lum(x + 1, y)) / 2;
   let run = 0;
@@ -145,5 +168,18 @@ export function edgeDefects(s) {
   if (s.flat >= 24) found.push('flat');
   if (s.seam >= 60) found.push('seam');
   if (s.doubles >= 3) found.push('doubles');
+  if (s.bare >= 24) found.push('bare');
   return found;
+}
+
+/**
+ * The known defects for a screen preset (tools/edge-sweep/known.json): `screens[preset]` beside the
+ * screen-blind `streets`, each a street's list of classes (or { classes, why }).
+ */
+export function knownFor(known, screen) {
+  const list = (k) => (Array.isArray(k) ? k : k?.classes || []);
+  const all = {};
+  for (const [tsid, k] of Object.entries(known?.streets || {})) all[tsid] = list(k);
+  for (const [tsid, k] of Object.entries((screen && known?.screens?.[screen]) || {})) all[tsid] = [...new Set([...(all[tsid] || []), ...list(k)])];
+  return all;
 }

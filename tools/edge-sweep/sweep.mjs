@@ -27,7 +27,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edgeDefects, scoreEdge } from './score.mjs';
+import { edgeDefects, knownFor, scoreEdge } from './score.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GAME = resolve(String(process.argv.find((a) => a.startsWith('--game='))?.slice(7) || ROOT));
@@ -46,7 +46,7 @@ function allStreets() {
 
 /** The defect classes per street, and their counts. */
 export function summarise(scores, known = {}) {
-  const counts = { streaks: 0, flat: 0, seam: 0, doubles: 0, error: 0 };
+  const counts = { streaks: 0, flat: 0, seam: 0, doubles: 0, bare: 0, error: 0 };
   const unknown = [];
   for (const [tsid, s] of Object.entries(scores)) {
     if (s.error) {
@@ -67,13 +67,14 @@ export function summarise(scores, known = {}) {
 export function badness(s) {
   if (!s?.score) return -1;
   const sc = s.score;
-  return (sc.streaks / Math.max(1, sc.rows)) * 3 + (sc.flat / Math.max(1, sc.rows)) * 2 + Math.min(1, sc.seam / 200) * 2 + Math.min(1, sc.doubles / 8) * 3;
+  return (sc.streaks / Math.max(1, sc.rows)) * 3 + (sc.flat / Math.max(1, sc.rows)) * 2 + Math.min(1, sc.seam / 200) * 2 + Math.min(1, sc.doubles / 8) * 3 + ((sc.bare || 0) / Math.max(1, sc.rows)) * 3;
 }
 
 if (args.check) {
   const scores = JSON.parse(readFileSync(args.check, 'utf8'));
   const known = existsSync(args.known || join(ROOT, 'tools/edge-sweep/known.json')) ? JSON.parse(readFileSync(args.known || join(ROOT, 'tools/edge-sweep/known.json'), 'utf8')) : {};
-  const sum = summarise(scores, known.streets || known);
+  // Per screen (--screen=<preset>): known.screens[preset], else the screen-blind list.
+  const sum = summarise(scores, knownFor(known, args.screen));
   console.log(JSON.stringify({ streets: sum.streets, counts: sum.counts, unknown: sum.unknown.length }, null, 0));
   for (const u of sum.unknown.slice(0, 40)) console.log(`${u.tsid} ${u.label}: ${u.classes.join(', ')}`);
   process.exit(sum.unknown.length ? 1 : 0);
@@ -88,10 +89,10 @@ if (args.sheet) {
     const pic = join(dir, 'ends', `${tsid}.jpg`);
     if (!existsSync(pic)) continue;
     const found = edgeDefects(s.score);
-    tiles.push('-label', `${s.label} ${tsid}\n${found.join(' ') || 'ok'} st${s.score.streaks} fl${s.score.flat} se${s.score.seam} db${s.score.doubles}`, pic);
+    tiles.push('-label', `${s.label} ${tsid}\n${found.join(' ') || 'ok'} st${s.score.streaks} fl${s.score.flat} se${s.score.seam} db${s.score.doubles} ba${s.score.bare ?? '-'}`, pic);
   }
-  const png = args.png || join(dir, 'worst.png');
-  execFileSync('montage', [...tiles, '-tile', '6x', '-geometry', '300x+4+4', '-pointsize', '11', '-background', 'white', png]);
+  const png = args.png || join(dir, 'worst.jpg');
+  execFileSync('montage', [...tiles, '-tile', '6x', '-geometry', '300x+4+4', '-pointsize', '11', '-background', 'white', '-quality', '82', png]);
   console.log(png);
   process.exit(0);
 }
@@ -186,7 +187,16 @@ try {
           });
           await tab.waitForTimeout(150);
           const png = (await tab.screenshot()).toString('base64');
-          const res = await tab.evaluate(async ({ png, W, src }) => {
+          // BARE: the same view with the sky gradient alone (groddleQA.skyOnly), for scoreEdge.
+          let skyPng = null;
+          if (await tab.evaluate(() => typeof window.groddleQA?.skyOnly === 'function')) {
+            await tab.evaluate(() => window.groddleQA.skyOnly(true));
+            await tab.waitForTimeout(120);
+            skyPng = (await tab.screenshot()).toString('base64');
+            await tab.evaluate(() => window.groddleQA.skyOnly(false));
+            await tab.waitForTimeout(80);
+          }
+          const res = await tab.evaluate(async ({ png, skyPng, W, src }) => {
             const scoreEdge = (0, eval)(src);
             const f = window.groddleQA.cameraFrame();
             const mirrors = window.groddleQA.edgeMirrors();
@@ -202,6 +212,14 @@ try {
             const g = cv.getContext('2d');
             g.drawImage(img, 0, 0);
             const data = g.getImageData(0, 0, img.width, img.height);
+            let sky = null;
+            if (skyPng) {
+              const im2 = new Image();
+              im2.src = `data:image/png;base64,${skyPng}`;
+              await im2.decode();
+              g.drawImage(im2, 0, 0);
+              sky = g.getImageData(0, 0, img.width, img.height).data;
+            }
             const right = (mirrors?.strips || []).filter((s) => s.side === 'right');
             const tops = right.filter((s) => s.mode === 'band').map((s) => s.top);
             const slice = right.find((s) => s.slice);
@@ -212,12 +230,13 @@ try {
               y1: rect.bottom * dpr,
               doublesY1: tops.length ? toY(Math.min(...tops)) : rect.bottom * dpr,
               shift: slice ? slice.w * scale * dpr : 0,
+              sky,
             };
             const score = scoreEdge(data, geo);
             const ext = window.groddleQA.streetExt?.() || null;
             const frame = window.groddleQA.narrowFrame?.() || null;
             return { score, camX: f.camX, viewW: f.viewW, endCss: geo.endX / dpr, strips: right.map((s) => `${s.layer}:${s.mode}${s.slice ? ':slice' : ''}`), past: geo.endX < geo.stripX1 - 40, ext: ext ? { drawn: ext.drawn, made: ext.made, flags: ext.flags } : null, framed: Boolean(frame?.shown) };
-          }, { png, W: at.W, src: scoreSrc });
+          }, { png, skyPng, W: at.W, src: scoreSrc });
           // The right half of the view (all of it where a narrow street sits framed or centred).
           const vw = screen.viewport.width;
           const vh = screen.viewport.height;
