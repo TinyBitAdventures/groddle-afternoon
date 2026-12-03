@@ -6,13 +6,18 @@
     { "id": "domain", "name": "Domain (groddleafternoon.com)", "amount": 10, "every": "year" },
     { "id": "server", "name": "Realtime server (DigitalOcean droplet)", "amount": 6, "every": "month" },
     { "id": "hosting", "name": "Web hosting for the site", "amount": 20, "every": "month" },
-    { "id": "ai", "name": "AI tokens", "amount": 50, "every": "month" }
+    { "id": "ai", "name": "AI tokens", "every": "month", "amounts": [
+      { "from": "2026-11-01", "amount": 50 },
+      { "from": "2026-12-01", "amount": 100 }
+    ] }
   ],
   "in": [
     { "date": "2026-11-14", "source": "GitHub Sponsors", "amount": 5 },
     { "date": "2026-11-15", "source": "GitHub Sponsors", "amount": 5 },
     { "date": "2026-11-18", "source": "GitHub Sponsors", "amount": 5 },
     { "date": "2026-11-19", "source": "GitHub Sponsors (one time)", "amount": 10 },
-    { "date": "2026-11-23", "source": "GitHub Sponsors (upgrade)", "amount": 15 }
+    { "date": "2026-11-23", "source": "GitHub Sponsors (upgrade)", "amount": 15 },
+    { "date": "2026-12-01", "source": "GitHub Sponsors (one time)", "amount": 27 },
+    { "date": "2026-12-03", "source": "GitHub Sponsors (one time)", "amount": 20 }
   ]
 }

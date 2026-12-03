@@ -5,7 +5,9 @@
  * (tools/contribute/build-data.mjs, from the hand-kept ledger.json): the street
  * with Pot's shrine, whose Donate opens GitHub Sponsors, and the open ledger,
  * worked out on the day the page is read. The PHP's arithmetic is held to the
- * builder's ledgerTotals here, on fixed dates.
+ * builder's ledgerTotals here, on fixed dates, price changes included (a cost's
+ * `amounts`, Austin 2026-12-03: AI tokens went from $50 to $100 a month in
+ * December, and each cost's row opens on its charges).
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -14,7 +16,7 @@ import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { charges, contributeData, ledgerTotals, parseDate, toCents } from '../tools/contribute/build-data.mjs';
+import { chargeDay, charges, contributeData, ledgerTotals, parseDate, toCents } from '../tools/contribute/build-data.mjs';
 import { BANDS, EMAIL, SPONSORS, contributeContent } from '../tools/contribute/to-minn.mjs';
 import { servedByMinn } from './minn-served.js';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
@@ -56,13 +58,13 @@ ${body}
   }
 }
 
-/** Data with gifts and a month-end start, for the arithmetic's edges. */
+/** Data with gifts, a month-end start and price changes (one between charge days, one on an anniversary), for the arithmetic's edges. */
 const EDGES = {
   ...data,
   start: '2026-01-31',
   costs: [
-    { id: 'monthly', name: 'Monthly', every: 'month', cents: 1250 },
-    { id: 'yearly', name: 'Yearly', every: 'year', cents: 999 },
+    { id: 'monthly', name: 'Monthly', every: 'month', amounts: [{ from: '2026-01-31', cents: 1250 }, { from: '2026-03-15', cents: 1400 }, { from: '2027-01-31', cents: 0 }] },
+    { id: 'yearly', name: 'Yearly', every: 'year', amounts: [{ from: '2025-06-01', cents: 999 }, { from: '2027-01-31', cents: 1500 }] },
   ],
   in: [
     { date: '2026-02-01', source: 'GitHub Sponsors', cents: 500 },
@@ -70,6 +72,8 @@ const EDGES = {
   ],
 };
 const DAYS = ['2026-10-31', '2026-11-01', '2026-11-03', '2026-11-30', '2026-12-01', '2027-03-15', '2027-10-31', '2027-11-01', '2028-02-29'];
+/** data.json as written before price histories (one cents a cost): the site still draws it. */
+const LEGACY = { ...data, costs: data.costs.map(({ amounts, ...c }) => ({ ...c, cents: amounts.at(-1).cents })) };
 const EDGE_DAYS = ['2026-01-30', '2026-01-31', '2026-02-27', '2026-02-28', '2026-03-09', '2026-03-10', '2026-03-31', '2027-01-30', '2027-01-31', '2028-02-29'];
 
 describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
@@ -80,7 +84,10 @@ describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
   it('holds the ledger Austin set out: from 1 November 2026, the domain yearly and three monthly costs, money in by hand', () => {
     assert.equal(ledger.start, '2026-11-01');
     assert.equal(ledger.sponsors, SPONSORS);
-    assert.deepEqual(data.costs.map((c) => [c.id, c.every, c.cents]), [['domain', 'year', 1000], ['server', 'month', 600], ['hosting', 'month', 2000], ['ai', 'month', 5000]]);
+    const from = (cents) => [{ from: '2026-11-01', cents }];
+    assert.deepEqual(data.costs.map((c) => [c.id, c.every, c.amounts]), [['domain', 'year', from(1000)], ['server', 'month', from(600)], ['hosting', 'month', from(2000)], ['ai', 'month', [{ from: '2026-11-01', cents: 5000 }, { from: '2026-12-01', cents: 10000 }]]]);
+    assert.deepEqual(ledger.in.slice(-2), [{ date: '2026-12-01', source: 'GitHub Sponsors (one time)', amount: 27 }, { date: '2026-12-03', source: 'GitHub Sponsors (one time)', amount: 20 }]);
+    assert.ok(ledger.in.every((e) => /^GitHub Sponsors( \((one time|upgrade)\))?$/.test(e.source)), 'money in names where it came from, never who');
     assert.ok(Array.isArray(ledger.in), 'money in is a list kept by hand');
     assert.equal(data.shrine.name, 'Pot');
     for (const key of ['sheet', 'sheet3x']) assert.ok(existsSync(join(root, 'public', data.shrine[key])), key);
@@ -91,15 +98,18 @@ describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
     assert.equal(t('2026-10-31').out, 0);
     assert.equal(t('2026-11-01').out, 8600, 'the first day: $76 of monthly costs and the $10 domain');
     assert.deepEqual([t('2026-11-03').out, t('2026-11-03').months], [8600, 1]);
-    assert.deepEqual([t('2026-12-01').out, t('2026-12-01').months], [16200, 2]);
+    assert.deepEqual([t('2026-11-30').out, t('2026-12-01').out, t('2026-12-01').months], [8600, 21200, 2], 'December: AI tokens at $100');
+    const dec3 = t('2026-12-03');
+    assert.deepEqual([dec3.out, dec3.in, dec3.gifts, dec3.difference], [21200, 8700, 7, -12500], 'on 3 December 2026: $212 out, $87 in');
     const march = t('2027-03-15');
-    assert.deepEqual([march.out, march.months, march.in, march.difference], [39000, 5, 4000, -35000], 'three $5 gifts by GitHub Sponsors (14, 15 and 18 November 2026), a one-time $10 on 19 November and a $15 upgrade on 23 November');
+    assert.deepEqual([march.out, march.months, march.in, march.difference], [59000, 5, 8700, -50300], 'three $5 gifts by GitHub Sponsors (14, 15 and 18 November 2026), a one-time $10 on 19 November, a $15 upgrade on 23 November, one-time $27 and $20 on 1 and 3 December');
     assert.deepEqual([t('2026-11-13').in, t('2026-11-14').in, t('2026-11-14').gifts], [0, 500, 1]);
     assert.deepEqual([t('2026-11-17').in, t('2026-11-17').gifts, t('2026-11-18').in, t('2026-11-18').gifts], [1000, 2, 1500, 3]);
     assert.deepEqual([t('2026-11-19').in, t('2026-11-19').gifts], [2500, 4]);
     assert.deepEqual([t('2026-11-22').in, t('2026-11-23').in, t('2026-11-23').gifts], [2500, 4000, 5]);
     assert.deepEqual(march.costs.map((c) => c.times), [1, 5, 5, 5]);
-    assert.deepEqual([t('2027-10-31').out, t('2027-11-01').out], [92200, 100800], 'the domain renews on the anniversary');
+    assert.deepEqual([t('2026-11-30').in, t('2026-12-01').in, t('2026-12-02').in, t('2026-12-03').in], [4000, 6700, 6700, 8700]);
+    assert.deepEqual([t('2027-10-31').out, t('2027-11-01').out], [147200, 160800], 'the domain renews on the anniversary');
     // A start on the 31st: a short month is charged on its last day, a leap day's anniversary on 28 February.
     const s = parseDate('2026-01-31');
     assert.deepEqual(['2026-01-30', '2026-01-31', '2026-02-27', '2026-02-28', '2026-03-30', '2026-03-31'].map((iso) => charges(s, 'month', parseDate(iso))), [0, 1, 1, 2, 2, 3]);
@@ -109,6 +119,29 @@ describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
     assert.deepEqual([ledgerTotals(EDGES, '2026-03-09').in, ledgerTotals(EDGES, '2026-03-10').in, ledgerTotals(EDGES, '2026-03-10').gifts], [500, 3050, 2]);
   });
 
+  it('charges each time the price in effect that day: AI tokens $50 in November, $100 from December, the domain yearly', () => {
+    const ai = (iso) => ledgerTotals(data, iso).costs.find((c) => c.id === 'ai');
+    assert.deepEqual(ai('2026-11-30'), { id: 'ai', times: 1, cents: 5000, now: 5000, charges: [{ date: '2026-11-01', cents: 5000 }] });
+    assert.deepEqual(ai('2026-12-01'), { id: 'ai', times: 2, cents: 15000, now: 10000, charges: [{ date: '2026-11-01', cents: 5000 }, { date: '2026-12-01', cents: 10000 }] });
+    assert.deepEqual(ai('2027-01-01').charges.map((x) => x.date), ['2026-11-01', '2026-12-01', '2027-01-01']);
+    const domain = ledgerTotals(data, '2027-11-01').costs[0];
+    assert.deepEqual([domain.times, domain.cents, domain.charges], [2, 2000, [{ date: '2026-11-01', cents: 1000 }, { date: '2027-11-01', cents: 1000 }]]);
+    assert.equal(ledgerTotals(data, '2026-10-31').costs[3].now, 5000, 'before the start, the first price');
+    // A price change between charge days takes the next charge; one on an anniversary takes that day's charge.
+    const e = (iso) => ledgerTotals(EDGES, iso).costs;
+    assert.deepEqual(e('2026-03-31')[0].charges.map((x) => x.cents), [1250, 1250, 1400]);
+    assert.deepEqual([e('2026-03-14')[0].now, e('2026-03-15')[0].now], [1250, 1400]);
+    assert.deepEqual([e('2027-01-30')[1].charges, e('2027-01-31')[1].charges.at(-1)], [[{ date: '2026-01-31', cents: 999 }], { date: '2027-01-31', cents: 1500 }]);
+    assert.deepEqual([e('2027-01-31')[0].charges.at(-1), e('2027-01-31')[0].now], [{ date: '2027-01-31', cents: 0 }, 0], 'a price of nothing is charged as nothing');
+    assert.deepEqual([chargeDay(parseDate('2026-01-31'), 'month', 1), chargeDay(parseDate('2026-01-31'), 'month', 11), chargeDay(parseDate('2028-02-29'), 'year', 1)], [{ y: 2026, m: 2, d: 28 }, { y: 2026, m: 12, d: 31 }, { y: 2029, m: 2, d: 28 }]);
+    // Every charge listed adds up to the cost's total, and the totals to money out.
+    for (const iso of [...DAYS, '2026-12-03']) {
+      const t = ledgerTotals(data, iso);
+      for (const c of t.costs) assert.equal(c.charges.reduce((n, x) => n + x.cents, 0), c.cents);
+      assert.equal(t.costs.reduce((n, c) => n + c.cents, 0), t.out);
+    }
+  });
+
   it('refuses a ledger it cannot draw honestly', () => {
     const bad = (change) => () => contributeData({ ...ledger, ...change });
     assert.throws(bad({ start: '2026-02-30' }), /start/);
@@ -116,6 +149,16 @@ describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
     assert.throws(bad({ costs: [{ id: 'x', name: 'X', amount: 0, every: 'month' }] }), /amount/);
     assert.throws(bad({ in: [{ date: '2026-10-01', amount: 5, source: 'GitHub Sponsors' }] }), /on or after/);
     assert.throws(bad({ in: [{ date: '2026-11-10', amount: 5, source: '' }] }), /source/);
+    const ai = (amounts, more = {}) => bad({ costs: [{ id: 'ai', name: 'AI tokens', every: 'month', amounts, ...more }] });
+    assert.throws(ai([{ from: '2026-11-02', amount: 50 }]), /first price must start on or before 2026-11-01/);
+    assert.throws(ai([{ from: '2026-11-01', amount: 50 }, { from: '2026-11-01', amount: 100 }]), /date order/);
+    assert.throws(ai([{ from: '2026-11-01', amount: 50 }, { from: '2026-12-01', amount: 100 }, { from: '2026-11-15', amount: 60 }]), /date order/);
+    assert.throws(ai([{ from: '2026-11-01', amount: 50 }, { from: '2026-12-32', amount: 100 }]), /from is a YYYY-MM-DD date/);
+    assert.throws(ai([{ from: '2026-11-01', amount: -1 }]), /zero or more/);
+    assert.throws(ai([]), /amounts/);
+    assert.throws(ai([{ from: '2026-11-01', amount: 50 }], { amount: 50 }), /not both/);
+    assert.throws(bad({ costs: [{ id: 'ai', name: 'AI tokens', every: 'month' }] }), /an amount, or amounts/);
+    assert.deepEqual(contributeData({ ...ledger, costs: [{ id: 'ai', name: 'AI tokens', every: 'month', amounts: [{ from: '2026-10-01', amount: 50 }, { from: '2027-01-01', amount: 0 }] }] }).costs[0].amounts, [{ from: '2026-10-01', cents: 5000 }, { from: '2027-01-01', cents: 0 }]);
     assert.throws(() => toCents(1.005, 'x'), /two decimals/);
     assert.throws(() => toCents('5', 'x'), /amount/);
     assert.equal(toCents(5.5, 'x'), 550);
@@ -125,7 +168,7 @@ describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
 
 describe('the site draws the ledger and the shrine (groddle-afternoon-site src/Contribute.php)', () => {
   it('works out the same totals as the builder on every day tried', { skip: skipPhp }, () => {
-    for (const [d, days] of [[data, DAYS], [EDGES, EDGE_DAYS]]) {
+    for (const [d, days] of [[data, [...DAYS, '2026-12-03']], [EDGES, EDGE_DAYS], [LEGACY, DAYS]]) {
       const out = runPhp(d, `foreach (${JSON.stringify(days)} as $day) echo json_encode(Contribute::totals($d, $day)), "\\n";`).trim().split('\n').map((l) => JSON.parse(l));
       assert.deepEqual(out, days.map((day) => ledgerTotals(d, day)));
     }
@@ -136,12 +179,24 @@ describe('the site draws the ledger and the shrine (groddle-afternoon-site src/C
     const html = runPhp({ ...data, in: [] }, `echo Contribute::ledger($d, '2027-03-15', 'Updated automatically each month. Money in is added by hand when it arrives.');`);
     const num = (label) => html.match(new RegExp(`<p class="tile-label">${label}</p><div class="tile-num">([^<]+)</div>`))?.[1];
     assert.equal(num('Money in, all time'), '$0');
-    assert.equal(num('Money out, all time'), '$390');
-    assert.equal(num('Difference'), '\u2212$390');
+    assert.equal(num('Money out, all time'), '$590');
+    assert.equal(num('Difference'), '\u2212$590');
     assert.equal(num('Months counted'), '5');
-    assert.match(html, /<th scope="row">Domain \(groddleafternoon\.com\)<span class="ct-every">Every year, on 1 November<\/span><\/th><td class="ct-when">Every year, on 1 November<\/td><td class="ct-num">\$10<\/td><td class="ct-num ct-times">1<\/td><td class="ct-num">\$10<\/td>/);
-    assert.match(html, /<th scope="row">AI tokens<span class="ct-every">Every month, on the 1st<\/span><\/th><td class="ct-when">Every month, on the 1st<\/td><td class="ct-num">\$50<\/td><td class="ct-num ct-times">5<\/td><td class="ct-num">\$250<\/td>/);
-    assert.match(html, /<th scope="row">Money out<span class="ct-every">\$76 a month and \$10 a year<\/span><\/th><td class="ct-when">\$76 a month and \$10 a year<\/td><td><\/td><td class="ct-times"><\/td><td class="ct-num">\$390<\/td>/);
+    // Each cost's name opens on its charges, without a script: one line a charge, then their total.
+    assert.match(html, /<th scope="row"><details class="ct-hist"><summary><span class="ct-name">Domain \(groddleafternoon\.com\)<\/span><span class="ct-every">Every year, on 1 November<\/span><\/summary><div class="ct-hist-body"><ul class="ct-charges" aria-label="Charges for Domain \(groddleafternoon\.com\)"><li><time datetime="2026-11-01">Nov 2026<\/time> <span class="ct-num">\$10<\/span><\/li><\/ul><p class="ct-hist-total">Total so far <span class="ct-num">\$10<\/span><\/p><\/div><\/details><\/th><td class="ct-when">Every year, on 1 November<\/td><td class="ct-num ct-each">\$10<\/td><td class="ct-num ct-times">1<\/td><td class="ct-num">\$10<\/td>/);
+    const aiLines = ['Nov 2026', '$50', 'Dec 2026', '$100', 'Jan 2027', '$100', 'Feb 2027', '$100', 'Mar 2027', '$100'];
+    const aiList = aiLines.reduce((acc, v, i) => (i % 2 ? acc + `</time> <span class="ct-num">\\${v}</span></li>` : acc + `<li><time datetime="[0-9-]+">${v}`), '');
+    assert.match(html, new RegExp(`<summary><span class="ct-name">AI tokens</span><span class="ct-every">Every month, on the 1st</span></summary><div class="ct-hist-body"><ul class="ct-charges" aria-label="Charges for AI tokens">${aiList}</ul><p class="ct-hist-total">Total so far <span class="ct-num">\\$450</span></p></div></details></th>`));
+    // The price now, and what it was until it changed.
+    assert.match(html, /<td class="ct-when">Every month, on the 1st<\/td><td class="ct-num ct-each">\$100<span class="ct-was">was \$50 until Nov 2026<\/span><\/td><td class="ct-num ct-times">5<\/td><td class="ct-num">\$450<\/td><\/tr>/);
+    assert.equal(html.match(/class="ct-was"/g).length, 1, 'only the cost whose price changed says so');
+    assert.match(html, /<th scope="row">Money out<span class="ct-every">\$126 a month and \$10 a year<\/span><\/th><td class="ct-when">\$126 a month and \$10 a year<\/td><td><\/td><td class="ct-times"><\/td><td class="ct-num">\$590<\/td>/);
+    const november = runPhp(data, `echo Contribute::ledger($d, '2026-11-30', '');`);
+    assert.doesNotMatch(november, /ct-was/, 'in November AI tokens has had one price');
+    assert.match(november, /<td class="ct-num ct-each">\$50<\/td>/);
+    const before = runPhp(data, `echo Contribute::ledger($d, '2026-10-31', '');`);
+    assert.equal(before.match(/<p class="ct-hist-none">Not charged yet\.<\/p>/g).length, 4);
+    assert.ok(runPhp(LEGACY, `echo Contribute::ledger($d, '2026-12-03', '');`).includes('<li><time datetime="2026-12-01">Dec 2026</time> <span class="ct-num">$100</span></li>'), 'data.json from before price histories still draws');
     assert.match(html, /Nothing has come in yet\./);
     assert.match(html, /As of 15 March 2027\. Updated automatically each month\. Money in is added by hand when it arrives\./);
     const real = runPhp(data, `echo Contribute::ledger($d, '2026-11-14', '');`);

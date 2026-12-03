@@ -17922,7 +17922,7 @@
       "assets/ui/tend/action_massage.webp": "13c1d217",
       "assets/ui/tend/action_pet.webp": "13c1d217",
       "assets/ui/tend/action_water.webp": "7c460983",
-      "contribute/data.json": "70ed4b4a",
+      "contribute/data.json": "214a0ed4",
       "encyclopedia/facts/achievements.json": "5f781dc9",
       "encyclopedia/facts/animals.json": "887b726c",
       "encyclopedia/facts/buffs.json": "455b9612",
