@@ -354,6 +354,9 @@ body:has(.nx-card:not([hidden])) .nx-instr{visibility:hidden}
 body.nx-hide-meta .metabolics-cluster>:not(.meta-pill),body.nx-hide-energy .meta-pill.energy,body.nx-hide-mood .meta-pill.mood{visibility:hidden}
 body.nx-hide-pack #pack-bar{visibility:hidden}
 body.nx-hide-map #map-btn,body.nx-hide-map #street-nameplate,body.nx-hide-location #street-nameplate,body.nx-hide-currants .meta-stat.currants{visibility:hidden}
+/* hideUIOnLoad cultivate_button, decorate_button and inventory_search (the pack's search, whose key #925's gate
+   already shuts while the bar is hidden). */
+body.nx-hide-home #homes-modes,body.nx-hide-actions #pack-search-btn{visibility:hidden}
 body.nx-island-map #map-panel .map-feature-card:not(.nx-map-card),body.nx-island-map #map-panel .map-home-card,body.nx-island-map #map-panel .map-quest-teleport,body.nx-island-map #map-panel .map-hub-picker{display:none!important}
 @keyframes nx-callout{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--c-gold-89) 0%, transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb, var(--c-gold-89) 85%, transparent)}}
 .nx-callout{animation:nx-callout .9s ease-in-out 4;border-radius:var(--radius-md)}
@@ -787,11 +790,12 @@ let hudHidden = {};
 
 /**
  * Austin 2026-12-03 (Glitch's way): on the new home street and the practice street the bar shows only the
- * pack, energy and mood; the rest of the bar, the street's name and every window it opens wait for Gentle
+ * pack, energy and mood; the rest of the bar, the street's name, the home's Cultivate and Change Style, the
+ * pack's search and every window they open wait for Gentle
  * Island (newxp_house_exterior.js hideUIOnLoad 36-41, skill_quest.js and skillquest_*_v2.js 47-57: all but
  * pack, energy, mood and the furniture bag; imagination and skill learning only after the intro).
  */
-export const HOME_PRACTICE_HUD = Object.freeze({ meta: true, actions: true, location: true });
+export const HOME_PRACTICE_HUD = Object.freeze({ meta: true, actions: true, location: true, home: true });
 
 function hud(parts = {}) {
   hudHidden = { ...parts, map: hudHidden.map, search: hudHidden.search };
@@ -804,6 +808,7 @@ function hud(parts = {}) {
   b.toggle('nx-hide-pack', Boolean(parts.pack));
   b.toggle('nx-hide-actions', Boolean(parts.actions));
   b.toggle('nx-hide-location', Boolean(parts.location));
+  b.toggle('nx-hide-home', Boolean(parts.home));
   // Nobody else is in the clouds or the training rooms, so Local chat waits for the home street.
   b.toggle('nx-hide-chat', Boolean(parts.chat));
 }

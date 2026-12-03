@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tutorialWindowLocked } from '../public/js/newxp.js?v=25502ddd';
 import { ALWAYS_OPEN_WINDOWS } from '../public/js/window-gate.js?v=8a3ab784';
-import { HOME_PRACTICE_HUD, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=135bb6f3';
+import { HOME_PRACTICE_HUD, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=1e8df3c3';
 
 const root = join(import.meta.dirname, '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');
@@ -19,12 +19,13 @@ const gsjs = (f) => readFileSync(join(root, '..', 'glitch-GameServerJS', 'locati
 
 describe('the tutorial home street and practice street show only pack, energy and mood', () => {
   it('the house and practice stages hide the bar, not show it all', () => {
-    assert.deepEqual({ ...HOME_PRACTICE_HUD }, { meta: true, actions: true, location: true });
+    assert.deepEqual({ ...HOME_PRACTICE_HUD }, { meta: true, actions: true, location: true, home: true });
     for (const stage of ['runHouse', 'runSkill']) {
       const body = feature.slice(feature.indexOf(`async function ${stage}(t) {`), feature.indexOf(`async function ${stage}(t) {`) + 200);
       assert.match(body, /hud\(HOME_PRACTICE_HUD\);/, stage);
     }
     assert.match(feature, /body\.nx-hide-location #street-nameplate/);
+    assert.match(feature, /body\.nx-hide-home #homes-modes,body\.nx-hide-actions #pack-search-btn\{visibility:hidden\}/);
   });
 
   it('every window but the always-open ones is locked there; F still eats from the shown pack', () => {
