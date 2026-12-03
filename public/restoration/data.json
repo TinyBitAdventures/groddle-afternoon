@@ -2797,11 +2797,11 @@
   ]
  },
  "release": {
-  "game": "0.90.0",
-  "deployed": "2026-12-02"
+  "game": "0.91.0",
+  "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 4971,
+  "commits": 4973,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2903,19 +2903,9 @@
     "date": "2026-12-02",
     "kind": "improve",
     "text": "Feeding a Sloth logs the Snails it gives"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "Collecting from a machine says what came out"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The magic rock says \"Your magic rock gave back 1 Grain.\""
    }
   ]
  },
  "tests": 1832,
- "generatedAt": "2026-12-02"
+ "generatedAt": "2026-12-03"
 }
