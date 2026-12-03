@@ -23,7 +23,7 @@ const NIGHT_LIGHT = { opacity: 0.3, color: [18, 28, 68] };
 const DUSK_LIGHT = { opacity: 0.17, color: [139, 66, 112] };
 
 // The module is new with this change: before it, every assertion below fails on the import.
-const mod = await import('../public/js/loading-sky.js?v=930945ea').catch(() => ({}));
+const mod = await import('../public/js/loading-sky.js?v=b0afdb9f').catch(() => ({}));
 const { composeStripPixels, loadingCardSky, stripDaySkyCss, stripDaySkyStops, upscaleFar } = mod;
 
 describe('#749 on the loading card: the look is the street\'s own on arrival', () => {
@@ -119,7 +119,7 @@ describe('#749 on the loading card: the picture painted', () => {
 describe('#749 on the loading card: the trip and the card use it', () => {
   it('a street trip paints the destination\'s strip and the card shows it', async () => {
     const game = read('public/game.js');
-    assert.match(game, /paintSnap: strip\?\.far \? \(\) => paintLoadingStrip\(tsid, strip\) : null/);
+    assert.match(game, /paintSnap: strip\?\.far \? \(hooks\) => paintLoadingStrip\(tsid, strip, hooks\) : null/);
     assert.match(game, /loadingCardSky\(data, \{ hour: light\.hour, light, interior: streetEcologyEntry\(data\)\?\.interior === true, on: nightTintOn\(\) \}\)/);
     // The Imagination hub's Back to world tile draws the strip over its day sky.
     assert.match(game, /function loadingStripArt\(tsid\) \{[\s\S]*?sky: row\?\.day \? stripDaySkyCss\(row\.day\) : ''/);
@@ -127,7 +127,7 @@ describe('#749 on the loading card: the trip and the card use it', () => {
     const back = HUB_TILES.find((t) => t.id === 'back');
     const st = hubTileState(back, { art: 'assets/loading-strips/GLI32G3NUTD100I.webp', sky: 'linear-gradient(180deg, #b5fdff 0%, #b5faff 100%)' });
     assert.equal(hubTileBackground(back, st), "url('assets/loading-strips/GLI32G3NUTD100I.webp'), linear-gradient(180deg, #b5fdff 0%, #b5faff 100%)");
-    const { runStreetTransition } = await import('../public/js/screen-fx.js?v=af396b91');
+    const { runStreetTransition } = await import('../public/js/screen-fx.js?v=77cbb295');
     const saved = { document: globalThis.document, raf: globalThis.requestAnimationFrame, window: globalThis.window, revoke: URL.revokeObjectURL };
     globalThis.document = { documentElement: Object.assign(new EventTarget(), { dataset: {} }) };
     globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 0);
@@ -136,8 +136,8 @@ describe('#749 on the loading card: the trip and the card use it', () => {
     URL.revokeObjectURL = (u) => revoked.push(u);
     try {
       const run = async (paintSnap) => {
-        const snap = { hidden: true, alt: '', src: '', style: {}, removeAttribute(a) { if (a === 'src') this.src = ''; } };
-        const wrap = { hidden: true, closest: () => ({ classList: { add() {}, remove() {} } }) };
+        const snap = { hidden: true, alt: '', src: '', style: {}, dataset: {}, removeAttribute(a) { if (a === 'src') this.src = ''; } };
+        const wrap = { hidden: true, style: {}, dataset: {}, closest: () => ({ classList: { add() {}, remove() {} } }) };
         const el = Object.assign(new EventTarget(), {
           dataset: {},
           style: {},

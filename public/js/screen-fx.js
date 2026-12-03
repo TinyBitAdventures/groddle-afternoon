@@ -868,7 +868,7 @@ function setPolDetails(el, pol, features) {
  *   toLabel: string,
  *   toHub?: string,
  *   loadingImg?: string|null,
- *   paintSnap?: (() => Promise<{ url: string, sky?: string }|null>)|null,
+ *   paintSnap?: ((hooks: { onSky: (css: string) => void }) => Promise<{ url: string, sky?: string }|null>)|null,
  *   snapSky?: string,
  *   topColor?: string|number|null,
  *   bottomColor?: string|number|null,
@@ -895,6 +895,64 @@ export async function runStreetTransition(el, opts) {
   } finally {
     holdStreetCard(-1);
   }
+}
+
+/**
+ * cardimg1203 (Austin 2026-12-03: the first visit to a street showed an empty grey box with the
+ * street's name in its corner): the card's picture box never shows its <img> without a picture. While
+ * one is on its way the box is `data-snap-state="pending"` (style.css keeps the <img> invisible, so
+ * no alt text and no broken-picture icon) with the destination's sky as its background; once the
+ * picture has loaded it is "shown" and fades in (none under reduced motion). The <img> and its box
+ * hold the state, so a newer card's call takes over an older one's.
+ *   pending(sky): no picture yet, `sky` (CSS) in the box.
+ *   sky(css): a better sky while still pending (the painted one, once known).
+ *   show(src, onFail): sets src; shown once loaded; onFail when it can't load.
+ *   clear(): no src, pending, no sky.
+ */
+export function snapBox(snap, wrap) {
+  const state = (s) => {
+    if (wrap.dataset) wrap.dataset.snapState = s;
+  };
+  const background = (css) => {
+    if (wrap.style) wrap.style.background = css || '';
+  };
+  const forget = () => {
+    snap.onload = null;
+    snap.onerror = null;
+    snap.dataset && delete snap.dataset.snapWant;
+  };
+  return {
+    pending(sky = '') {
+      forget();
+      state('pending');
+      background(sky);
+    },
+    sky(css) {
+      if (css && wrap.dataset?.snapState === 'pending') background(css);
+    },
+    show(src, onFail) {
+      forget();
+      state('pending');
+      if (snap.dataset) snap.dataset.snapWant = src;
+      const mine = () => !snap.dataset || snap.dataset.snapWant === src;
+      snap.onload = () => {
+        if (mine() && snap.naturalWidth !== 0) state('shown');
+      };
+      snap.onerror = () => {
+        if (!mine()) return;
+        forget();
+        onFail?.();
+      };
+      snap.src = src;
+      if (snap.complete && snap.naturalWidth > 0) state('shown');
+    },
+    clear() {
+      forget();
+      snap.removeAttribute('src');
+      state('pending');
+      background('');
+    },
+  };
 }
 
 async function streetTransition(el, opts) {
@@ -973,8 +1031,11 @@ async function streetTransition(el, opts) {
     // title read as broken, so without one the box goes and the title stands
     // on its own (data-st-snap="none").
     const card = snapWrap.closest('.st-card');
+    // cardimg1203: the box never shows the <img> without its picture (no alt text, no broken
+    // icon): the destination's sky stands in the box until the picture has loaded, then it fades in.
+    const box = snapBox(snap, snapWrap);
     const noPicture = () => {
-      snap.removeAttribute('src');
+      box.clear();
       snap.hidden = true;
       snapWrap.hidden = true;
       card?.classList.add('no-snap');
@@ -982,11 +1043,11 @@ async function streetTransition(el, opts) {
     };
     if (opts.loadingImg) {
       snap.alt = opts.toLabel || 'Street preview';
+      box.pending(opts.snapSky || '');
       snap.hidden = false;
       snapWrap.hidden = false;
       card?.classList.remove('no-snap');
       el.dataset.stSnap = 'picture';
-      snap.onerror = noPicture;
       el.dataset.stSky = '';
       snap.style.background = '';
       // #749 on the card: the picture (its sky left out) painted with the destination's sky at the
@@ -994,14 +1055,17 @@ async function streetTransition(el, opts) {
       const plain = () => {
         el.dataset.stSky = 'own';
         if (opts.snapSky) snap.style.background = opts.snapSky;
-        snap.src = opts.loadingImg;
+        box.show(opts.loadingImg, noPicture);
       };
       if (typeof opts.paintSnap === 'function') {
-        snap.removeAttribute('src');
         const token = {};
         snapPaint = token;
+        // The painted sky, as soon as it is known, stands in the box while the picture is made.
+        const onSky = (css) => {
+          if (snapPaint === token) box.sky(css);
+        };
         Promise.resolve()
-          .then(opts.paintSnap)
+          .then(() => opts.paintSnap({ onSky }))
           .then((painted) => {
             if (snapPaint !== token) {
               if (painted?.url) URL.revokeObjectURL(painted.url);
@@ -1010,7 +1074,7 @@ async function streetTransition(el, opts) {
             if (!painted?.url) return plain();
             snapBlobUrl = painted.url;
             el.dataset.stSky = painted.sky || 'own';
-            snap.src = painted.url;
+            box.show(painted.url, plain);
           })
           .catch(() => {
             if (snapPaint === token) plain();
@@ -1125,7 +1189,8 @@ async function streetTransition(el, opts) {
     skip.stop();
     await crossfadeElement(el, { show: false, durationSec: LOAD_FADE_OUT });
     if (bar) bar.style.width = '0%';
-    if (snap) snap.removeAttribute('src');
+    if (snap && snapWrap) snapBox(snap, snapWrap).clear();
+    else if (snap) snap.removeAttribute('src');
     snapPaint = null;
     if (snapBlobUrl) URL.revokeObjectURL(snapBlobUrl);
     snapBlobUrl = null;

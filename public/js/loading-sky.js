@@ -192,15 +192,7 @@ export function composeStripPixels({ picture, w, h, far = null, fw = 0, fh = 0, 
  */
 export async function composeLoadingStrip(row, sky, doc = globalThis.document) {
   if (!row?.local || !doc) return null;
-  const Img = doc.defaultView?.Image || globalThis.Image;
-  const load = async (src) => {
-    const img = new Img();
-    img.decoding = 'async';
-    img.src = src;
-    await img.decode();
-    return img;
-  };
-  const [img, farImg] = await Promise.all([load(row.local), sky && row.far ? load(row.far).catch(() => null) : null]);
+  const [img, farImg] = await Promise.all([loadStripImage(row.local, { doc }), sky && row.far ? loadStripImage(row.far, { doc }).catch(() => null) : null]);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   if (!(w > 0 && h > 0)) return null;
@@ -224,4 +216,66 @@ export async function composeLoadingStrip(row, sky, doc = globalThis.document) {
   g.putImageData(new (doc.defaultView?.ImageData || globalThis.ImageData)(px, w, h), 0, 0);
   const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.92));
   return blob ? URL.createObjectURL(blob) : null;
+}
+
+/**
+ * cardimg1203: the strips' pictures, loaded and decoded once (a few at a time): the card's paint and
+ * the prefetch of the streets you can reach next (game.js prefetchNextStrips) share them, so a
+ * first visit next door paints at once. A load that fails is forgotten (asked again next time).
+ */
+export const STRIP_IMAGE_KEEP = 10;
+const stripImages = new Map();
+
+/** The decoded picture at `src` (a promise of the image element). `low`: fetched at low priority. */
+export function loadStripImage(src, { doc = globalThis.document, low = false } = {}) {
+  if (stripImages.has(src)) {
+    const hit = stripImages.get(src);
+    stripImages.delete(src);
+    stripImages.set(src, hit);
+    return hit;
+  }
+  const Img = doc?.defaultView?.Image || globalThis.Image;
+  const img = new Img();
+  img.decoding = 'async';
+  if (low) img.fetchPriority = 'low';
+  img.src = src;
+  const done = Promise.resolve(img.decode()).then(() => img);
+  done.catch(() => {
+    if (stripImages.get(src) === done) stripImages.delete(src);
+  });
+  stripImages.set(src, done);
+  while (stripImages.size > STRIP_IMAGE_KEEP) stripImages.delete(stripImages.keys().next().value);
+  return done;
+}
+
+/** cardimg1203: starts loading a strip row's picture and far map (the card paints from them). */
+export function preloadStrip(row, opts = {}) {
+  if (!row?.local) return [];
+  const out = [loadStripImage(row.local, opts)];
+  if (row.far) out.push(loadStripImage(row.far, opts));
+  for (const p of out) p.catch(() => {});
+  return out;
+}
+
+/** For tests: forget the loaded pictures. */
+export function forgetStripImages() {
+  stripImages.clear();
+}
+
+/**
+ * PURE (cardimg1203): the sky the painted strip is drawn on, as a CSS gradient for the picture box
+ * while the picture is made (`day` the map row's { top, bottom, t0 }, `sky` loadingCardSky; null:
+ * the street's own day sky, stripDaySkyCss). The look's colours at the strip's rows, top to bottom.
+ */
+export function stripSkyCss(day, sky = null) {
+  const look = sky?.look || null;
+  if (!look) return stripDaySkyCss(day);
+  const t0 = Math.min(1, Math.max(0, Number(day?.t0) || 0));
+  const n = 5;
+  const stops = [];
+  for (let i = 0; i < n; i += 1) {
+    const at = i / (n - 1);
+    stops.push(`${cssHex(gradientColourAt(look.stops, look.at, t0 + (1 - t0) * at))} ${Math.round(at * 100)}%`);
+  }
+  return `linear-gradient(180deg, ${stops.join(', ')})`;
 }

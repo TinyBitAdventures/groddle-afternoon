@@ -9794,6 +9794,29 @@
     "G699",
     "G712"
    ]
+  },
+  {
+   "id": "loading-picture-prefetch",
+   "title": "The loading card's street picture: the box shows the destination's sky until the picture has loaded, and the next streets' pictures are fetched ahead",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/strip-prefetch.js",
+     "symbol": "nextStripTsids"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "prefetchNextStrips"
+    },
+    {
+     "file": "public/js/screen-fx.js",
+     "symbol": "snapBox"
+    }
+   ],
+   "why": "Glitch's card showed the street's picture as one loaded file. The remake paints the picture with the hour's sky (#749), which waited on the network on a first visit and showed an empty box with the street's name. Ours: the box holds the sky until the picture has loaded, then fades it in, and after each arrival the pictures of up to four unvisited streets reachable by signpost or door are fetched at idle, low priority (about 40 KB each), never with Save-Data on or on a 2G or 3G connection.",
+   "ruling": "Austin 2026-12-03 (lane cardimg1203): never show the picture element without its picture; prefetch the neighbours' pictures if cheap and safe on phones",
+   "rows": []
   }
  ]
 }

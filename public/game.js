@@ -7,13 +7,13 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f5875c17';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=10dab75d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1ea710a0';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=42da932f';
+import { createPromptStack } from './js/prompt-stack.js?v=1bd7a7ea';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -924,7 +924,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=af396b91';
+} from './js/screen-fx.js?v=77cbb295';
 import { momentMoreText } from './js/ui/moment-card.js?v=31e1f21d';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -934,14 +934,15 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
-import { composeLoadingStrip, loadingCardSky, stripDaySkyCss } from './js/loading-sky.js?v=930945ea';
+import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
+import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ab98d3d6';
 import './js/classic/classic-zoom.js?v=b398e252';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=b59148d8';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=5c6859d1';
 import {
   planTravel,
   listMapDestinations,
@@ -4528,7 +4529,10 @@ function resolveLoadingStrip(tsid) {
  * with its own day sky where it keeps that (day, indoors, a cave, NIGHT TINT off).
  * { url: a blob URL, sky: the look's key or 'own' }, or null.
  */
-async function paintLoadingStrip(tsid, row) {
+async function paintLoadingStrip(tsid, row, hooks = {}) {
+  // cardimg1203: the picture and its far map load while the street's data does (and come at once
+  // when prefetchNextStrips already has them); the box shows the painted sky as soon as it is known.
+  preloadStrip(row);
   let sky = null;
   try {
     const data = await loadStreetData(tsid);
@@ -4537,8 +4541,36 @@ async function paintLoadingStrip(tsid, row) {
   } catch {
     sky = null;
   }
+  hooks.onSky?.(stripSkyCss(row.day, sky));
   const url = await composeLoadingStrip(row, sky);
   return url ? { url, sky: sky ? sky.look.key : 'own' } : null;
+}
+
+/**
+ * cardimg1203 (ours): the loading pictures of the streets you can reach next (this street's signposts
+ * and doors, the ones not visited first, a few) fetched at idle and low priority, so the card for a
+ * first visit next door paints at once instead of waiting on the network. Skipped when the browser
+ * asks to save data or the connection is slow (js/strip-prefetch.js).
+ */
+let stripPrefetchTimer = 0;
+function prefetchNextStrips(street) {
+  if (stripPrefetchTimer) {
+    (globalThis.cancelIdleCallback || clearTimeout)(stripPrefetchTimer);
+    stripPrefetchTimer = 0;
+  }
+  if (!street || !stripPrefetchAllowed(globalThis.navigator)) return;
+  const run = () => {
+    stripPrefetchTimer = 0;
+    if (currentStreet !== street) return;
+    const visited = (tsid) => tsidAliases(tsid).some((a) => persistentWorldState.streets?.[a]);
+    const rows = nextStripTsids(street, { resolve: resolveLoadingStrip, visited, max: STRIP_PREFETCH_MAX });
+    for (const row of rows) preloadStrip(row, { low: true });
+    if (app?.canvas) app.canvas.dataset.stripPrefetch = rows.map((r) => r.tsid).join(',');
+  };
+  // After the street has settled: idle time (with a deadline), else a few seconds on.
+  stripPrefetchTimer = typeof globalThis.requestIdleCallback === 'function'
+    ? globalThis.requestIdleCallback(run, { timeout: 8000 })
+    : setTimeout(run, 3000);
 }
 
 async function resolveHubColors(hubId) {
@@ -4967,7 +4999,7 @@ async function streetTripTo(tsid, opts = {}) {
     toLabel,
     toHub,
     loadingImg,
-    paintSnap: strip?.far ? () => paintLoadingStrip(tsid, strip) : null,
+    paintSnap: strip?.far ? (hooks) => paintLoadingStrip(tsid, strip, hooks) : null,
     snapSky: strip?.day ? stripDaySkyCss(strip.day) : '',
     topColor: colors.top,
     bottomColor: colors.bottom,
@@ -29633,6 +29665,7 @@ async function enterStreet(tsid, opts = {}) {
   spawnPhantomQuestEncounter();
   spawnIlmenskieJones();
   features.streetEnter(data, engine, opts);
+  prefetchNextStrips(currentStreet);
   mapTrail = noteMapTrail(mapTrail, { tsid: data.tsid, hubId: data.hubId });
   if (firstVisit) emitGameEvent(`street_first_visit:${data.tsid}`);
   if (!engine.inScene()) {

@@ -7859,7 +7859,12 @@ header.top-bar + .sub { display: none; }
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transition: opacity var(--motion-med) var(--ease-out);
 }
+/* cardimg1203: until its picture has loaded the box shows the destination's sky (screen-fx.js snapBox)
+   and the <img> stays invisible: an <img> with no picture yet draws its alt text and a broken icon. */
+.st-snap-wrap[data-snap-state="pending"] .st-snap { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .st-snap { transition: none; } }
 .st-title {
   position: relative;
   margin-top: calc(-42px * var(--st-k));
