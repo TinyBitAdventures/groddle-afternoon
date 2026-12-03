@@ -13,8 +13,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=58f6caf6';
-import { resolveSound } from '../public/js/sound-board.js?v=7abe46c0';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=b53b4c22';
+import { resolveSound } from '../public/js/sound-board.js?v=722a6c17';
 import { soundForVerb } from '../public/js/sound-moments.js?v=3c397ba9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -111,6 +111,23 @@ describe('report #966: the server\'s own recordings from a player\'s archive', (
     const game = readFileSync(join(pub, 'game.js'), 'utf8');
     const start = game.slice(game.indexOf('function startActionSoundLoop('), game.indexOf('function stopActionSoundLoop('));
     assert.match(start, /audio\.board\?\.preload\(\[soundForVerb\(classId, verbId\)\]\)/);
+  });
+
+  it('Gaare Grims\' five lights play the server\'s star notes B4 C5 E5 G5 B5, not synth bells', () => {
+    // LA512IH5226256P.xml s1..s5 play MB_B1, MB_C2, MB_E2, MB_G2, MB_B2: the June 2012 star-note files B1, C2, E2,
+    // G2, B2 (LITTLE_STAR_6, 7, 9, 10, 12), whose missing F notes the server added as mb_f1-3.
+    const notes = { MB_B1: 'B1', MB_C2: 'C2', MB_E2: 'E2', MB_G2: 'G2', MB_B2: 'B2' };
+    const street = JSON.parse(readFileSync(join(pub, 'assets/streets/GA512IH5226256P.json'), 'utf8'));
+    Object.keys(notes).forEach((key, i) => {
+      assert.ok(street.events[`s${i + 1}`].some((a) => a.type === 'play_sound' && a.name === key), key);
+      const r = resolveSound(key);
+      assert.ok(r.file, `${key} plays a synth bell`);
+      assert.equal(catalog[SOUND_ALIASES[key]].zipFile.replace(/^\d+-/, ''), `${notes[key]}.mp3`, key);
+      assert.match(catalog[key].doubt, /mb_f1-3/, key);
+    });
+    // The street's toys warm those files when the street loads, so a first click plays the recording.
+    const toys = readFileSync(join(pub, 'js/features/street-toys-feature.js'), 'utf8');
+    assert.match(toys, /engine\.preloadSounds\?\.\(\[\.\.\.new Set\(sounds\)\]\)/);
   });
 
   it('the source is named without the player: the zip\'s own files, and the archive that matched them', () => {

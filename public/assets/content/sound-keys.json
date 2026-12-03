@@ -13,8 +13,8 @@
   "soundsZip": 236,
   "overlayFla": 3,
   "withFile": 518,
-  "aliases": 77,
-  "playable": 595,
+  "aliases": 82,
+  "playable": 600,
   "dead": 3,
   "live": 662
  },
@@ -6268,7 +6268,9 @@
    ],
    "sources": [
     "street:GA512IH5226256P (Gaare Grims s1)"
-   ]
+   ],
+   "doubt": "Gaare Grims s1 plays MB_B1 (LA512IH5226256P.xml); no file named mb_b1 survives. The server's MB_ set is the June 2012 star-note set (B1.mp3, which LITTLE_STAR_6 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+   "alias": "LITTLE_STAR_6"
   },
   "MB_B2": {
    "category": "event",
@@ -6279,7 +6281,9 @@
    ],
    "sources": [
     "street:GA512IH5226256P (Gaare Grims s5)"
-   ]
+   ],
+   "doubt": "Gaare Grims s5 plays MB_B2 (LA512IH5226256P.xml); no file named mb_b2 survives. The server's MB_ set is the June 2012 star-note set (B2.mp3, which LITTLE_STAR_12 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+   "alias": "LITTLE_STAR_12"
   },
   "MB_C2": {
    "category": "event",
@@ -6290,7 +6294,9 @@
    ],
    "sources": [
     "street:GA512IH5226256P (Gaare Grims s2)"
-   ]
+   ],
+   "doubt": "Gaare Grims s2 plays MB_C2 (LA512IH5226256P.xml); no file named mb_c2 survives. The server's MB_ set is the June 2012 star-note set (C2.mp3, which LITTLE_STAR_7 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+   "alias": "LITTLE_STAR_7"
   },
   "MB_E2": {
    "category": "event",
@@ -6301,7 +6307,9 @@
    ],
    "sources": [
     "street:GA512IH5226256P (Gaare Grims s3)"
-   ]
+   ],
+   "doubt": "Gaare Grims s3 plays MB_E2 (LA512IH5226256P.xml); no file named mb_e2 survives. The server's MB_ set is the June 2012 star-note set (E2.mp3, which LITTLE_STAR_9 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+   "alias": "LITTLE_STAR_9"
   },
   "MB_F2": {
    "category": "event",
@@ -6323,7 +6331,9 @@
    ],
    "sources": [
     "street:GA512IH5226256P (Gaare Grims s4)"
-   ]
+   ],
+   "doubt": "Gaare Grims s4 plays MB_G2 (LA512IH5226256P.xml); no file named mb_g2 survives. The server's MB_ set is the June 2012 star-note set (G2.mp3, which LITTLE_STAR_10 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+   "alias": "LITTLE_STAR_10"
   },
   "MEDITATION_SUCCESS": {
    "category": "event",

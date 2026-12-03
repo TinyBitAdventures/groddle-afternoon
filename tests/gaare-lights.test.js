@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createGaareState, gaareLight, prepareToyStreet, streetToysFor, toyDecoId } from '../public/js/street-toys.js?v=16441fad';
-import { SYNTH_KEY_RECIPES, SYNTH_RECIPES } from '../public/js/synth-sfx.js?v=6d44f39f';
+import { SYNTH_KEY_RECIPES, SYNTH_RECIPES } from '../public/js/synth-sfx.js?v=912481b8';
 
 const root = join(import.meta.dirname, '..');
 const street = () => JSON.parse(readFileSync(join(root, 'public/assets/streets/GA512IH5226256P.json'), 'utf8'));
@@ -49,7 +49,7 @@ describe('Gaare Grims: five lights, five notes', () => {
     assert.ok(s.hiddenDecos.includes('streetspirit_test_1345852963516'), 'the spirit picture starts hidden');
   });
 
-  it('each note sounds its own pitch (no files were recovered)', () => {
+  it('each note keeps a pitch of its own as the fallback while its recording loads (report #966: tests/sounds-player-archive-966.test.js)', () => {
     const keys = ['MB_B1', 'MB_C2', 'MB_E2', 'MB_G2', 'MB_B2'];
     const names = keys.map((k) => SYNTH_KEY_RECIPES[k]);
     assert.equal(new Set(names).size, 5);

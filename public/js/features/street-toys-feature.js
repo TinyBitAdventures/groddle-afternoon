@@ -248,6 +248,10 @@ export const streetToysFeature = {
       // #927: the street's saved flags that go with its hidden decos (Icicle Dangles' lights out).
       for (const flag of def.flags || []) locationEventsApi.setFlag(flag, true);
       spawn(engine, street);
+      // #966: warm the recordings the toys' events play (Gaare Grims' MB_ notes), so a first click plays the
+      // file and not the synth recipe a cold file falls back to after 350 ms.
+      const sounds = def.toys.flatMap((t) => t.events.flatMap((e) => (street?.events?.[e] || []).filter((a) => a.type === 'play_sound').map((a) => a.name)));
+      if (sounds.length) engine.preloadSounds?.([...new Set(sounds)])?.catch?.(() => {});
       if (engine.param?.('streettoys') === 'play') demo = { at: Date.now() + 2500, queue: def.toys.map((t) => t.id) };
     }
     publish(engine, true);

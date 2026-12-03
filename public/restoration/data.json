@@ -2342,16 +2342,16 @@
   "hubs": 60
  },
  "sounds": {
-  "keys": 661,
+  "keys": 662,
   "deadKeys": 3,
-  "withFile": 506,
-  "playable": 594,
-  "soundsZip": 223,
-  "archiveorgSfx": 214,
+  "withFile": 518,
+  "playable": 600,
+  "soundsZip": 236,
+  "archiveorgSfx": 213,
   "recoveredWayback": 38,
   "downloadsBestFit": 27,
   "otherFiles": 4,
-  "aliases": 88,
+  "aliases": 82,
   "ambientTracks": 34,
   "musicTracks": 201
  },
@@ -2801,9 +2801,24 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5104,
+  "commits": 5107,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Butterfly massage and milking, the Imagination clouds and big quoin shares play Glitch's own sounds"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "A street load never waits more than 2 s on its extension"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "A street's hidden decos never carry on past its end"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2908,24 +2923,9 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "The bean regions quest names the regions done and where beans grow"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Encyclopedia says what vendors pay for an item, not where it sells"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "new",
-    "text": "Contribute ledger costs keep a price history; AI tokens $100 a month from December"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Apartment rooms have smooth walls, floors and ceilings"
    }
   ]
  },
- "tests": 1872,
+ "tests": 1873,
  "generatedAt": "2026-12-03"
 }

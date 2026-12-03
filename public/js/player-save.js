@@ -1,5 +1,5 @@
 /** Persistent player systems + per-street world snapshot. */
-import { normalizeShrineState } from './shrines.js?v=8264cdb6';
+import { normalizeShrineState } from './shrines.js?v=022f1f58';
 import { normalizeQuoinState } from './quoins.js?v=93f196b0';
 import { normalizeToolConditionState, syncToolCopies } from './tools.js?v=566a4559';
 import { normalizeSkillState } from './skills.js?v=60058191';

@@ -1584,11 +1584,21 @@
   "HOME_STREET_GRODDLE_WHISTLE": "SNAPPY_LOOP",
   "MUSICAL_PARTY_SPACE_URALIA": "HOME_STREET_URALIA",
   "WHISTLE_SONG": "SNAPPY_LOOP",
-  "WINTER_WALK_QUEST": "GLITCHMAS_PARTY_LOCATION"
+  "WINTER_WALK_QUEST": "GLITCHMAS_PARTY_LOCATION",
+  "MB_B1": "LITTLE_STAR_6",
+  "MB_C2": "LITTLE_STAR_7",
+  "MB_E2": "LITTLE_STAR_9",
+  "MB_G2": "LITTLE_STAR_10",
+  "MB_B2": "LITTLE_STAR_12"
  },
  "aliasDoubts": {
   "HOME_STREET_GRODDLE_WHISTLE": "music_map names the 2012-08 re-upload 1344474851-Snappy_w_and_wo_whistle_Loop.mp3; the zip has only the 2011-09 upload (SNAPPY_LOOP), which may differ",
-  "FUELMAKER_ENGINE1": "fuelmaker.js:830, metalmaker.js:905, woodworker.js:830 play this key when the Machine Engine comes off; no file of that name is in the zip. The engine is the same part on all four machines and the Blockmaker plays ENGINE1 for it (blockmaker.js:824), so this key borrows ENGINE1"
+  "FUELMAKER_ENGINE1": "fuelmaker.js:830, metalmaker.js:905, woodworker.js:830 play this key when the Machine Engine comes off; no file of that name is in the zip. The engine is the same part on all four machines and the Blockmaker plays ENGINE1 for it (blockmaker.js:824), so this key borrows ENGINE1",
+  "MB_B1": "Gaare Grims s1 plays MB_B1 (LA512IH5226256P.xml); no file named mb_b1 survives. The server's MB_ set is the June 2012 star-note set (B1.mp3, which LITTLE_STAR_6 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+  "MB_C2": "Gaare Grims s2 plays MB_C2 (LA512IH5226256P.xml); no file named mb_c2 survives. The server's MB_ set is the June 2012 star-note set (C2.mp3, which LITTLE_STAR_7 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+  "MB_E2": "Gaare Grims s3 plays MB_E2 (LA512IH5226256P.xml); no file named mb_e2 survives. The server's MB_ set is the June 2012 star-note set (E2.mp3, which LITTLE_STAR_9 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+  "MB_G2": "Gaare Grims s4 plays MB_G2 (LA512IH5226256P.xml); no file named mb_g2 survives. The server's MB_ set is the June 2012 star-note set (G2.mp3, which LITTLE_STAR_10 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966.",
+  "MB_B2": "Gaare Grims s5 plays MB_B2 (LA512IH5226256P.xml); no file named mb_b2 survives. The server's MB_ set is the June 2012 star-note set (B2.mp3, which LITTLE_STAR_12 plays): its F notes were uploaded later as mb_f1-3 (that set has C D E G A B, no F), and mb_f2 matches it in pitch numbering (F5, as E2 is E5) and in timbre (harmonics within 2-3 dB of E2.mp3), while the July note sets (a0-c4, wm_) differ. Report #966."
  },
  "held": [
   {

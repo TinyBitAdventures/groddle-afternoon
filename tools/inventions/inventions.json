@@ -6767,7 +6767,7 @@
      "symbol": "PIANO_KEY_RECIPES"
     }
    ],
-   "why": "The street's five Clickable Broadcasters fired s1..s5 (LA512IH5226256P.xml events), but their x, y and events were never archived. Ours: one on each of the five lights each event shows (light_spot decos over the stalagmite tips). In Glitch's last state the location's po flag was set, which stopped each light showing; it is left clear so the puzzle plays. The notes, their order, the *yawn*, the glow and the spirit picture are the street's. The five notes (MB_B1..MB_B2) were never recovered, so each plays its pitch as a soft synth bell. Solo rules on each page, online too (the server keeps no order for it).",
+   "why": "The street's five Clickable Broadcasters fired s1..s5 (LA512IH5226256P.xml events), but their x, y and events were never archived. Ours: one on each of the five lights each event shows (light_spot decos over the stalagmite tips). In Glitch's last state the location's po flag was set, which stopped each light showing; it is left clear so the puzzle plays. The notes, their order, the *yawn*, the glow and the spirit picture are the street's. The five notes (MB_B1..MB_B2) play the server's star-note files B1, C2, E2, G2, B2 since report #966 (the MB_ set's F notes survive as mb_f1-3; tools/sound/sounds-zip-map.json aliasDoubts); a soft synth bell at each pitch is only the fallback while a file loads. Solo rules on each page, online too (the server keeps no order for it).",
    "ruling": "Austin 2026-12-03 (decision page v092c, gaare): build it as a small extra, the trigger spots listed here as ours",
    "rows": []
   },

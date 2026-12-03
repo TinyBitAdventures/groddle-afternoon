@@ -4,15 +4,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=58f6caf6';
+import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=b53b4c22';
 import {
   SYNTH_KEY_RECIPES,
   SYNTH_RECIPE_NAMES,
   SYNTH_RECIPES,
   playSynthRecipe,
   recipeForKey,
-} from '../public/js/synth-sfx.js?v=6d44f39f';
-import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=7abe46c0';
+} from '../public/js/synth-sfx.js?v=912481b8';
+import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=722a6c17';
 import {
   LEGACY_SFX_KEYS,
   actionLoopFor,
@@ -159,8 +159,9 @@ describe('sound-key catalog', () => {
       if (!r.file) synthesized += 1;
     }
     // Recipes still cover the keys no recovered file answers (music-box notes,
-    // remake moments ...); the Piano Party stars and card deals ship since hunt 6-7.
-    assert.ok(synthesized >= 50 && synthesized <= 120, `${synthesized} synthesized`);
+    // remake moments ...); the Piano Party stars and card deals ship since hunt 6-7, and report #966
+    // gave Gaare Grims' five MB_ notes their recordings (45 synthesized then).
+    assert.ok(synthesized >= 40 && synthesized <= 120, `${synthesized} synthesized`);
     const real = Object.keys(catalog.keys).filter((k) => resolveSound(k).file).length;
     assert.ok(real >= 350, `only ${real} keys play a real file`);
   });

@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tripSound } from '../public/js/street-trip.js?v=4167dd6b';
 import { SILENT_THEME, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=58f6caf6';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=b53b4c22';
 import { CAR_TSID, FARE, STATIONS, carStreet, stationStreet } from '../public/js/subway.js?v=daf579ec';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=66018071';
 import { FakeEl, page } from './social-fake-dom.js';

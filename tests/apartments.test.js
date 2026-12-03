@@ -36,8 +36,8 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=df91
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
 import { polCardTitle } from '../public/js/screen-fx.js?v=77cbb295';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3da99c87';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=204e2ddc';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8404c5dc';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=3f1e73dc';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

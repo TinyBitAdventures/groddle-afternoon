@@ -33,8 +33,8 @@ import {
 } from '../mood-decay.js?v=49175993';
 import { forceMetabolic, loseMood, moodMax } from '../metabolics.js?v=48f784bf';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=25502ddd';
-import { homesFeature } from './homes-feature.js?v=d0f66f4c';
-import { newxpFeature } from './newxp-feature.js?v=db6b1594';
+import { homesFeature } from './homes-feature.js?v=b600d13b';
+import { newxpFeature } from './newxp-feature.js?v=5ab032b6';
 import { meditationFeature } from './meditation-feature.js?v=0b8d0ed8';
 
 export const MOOD_DECAY_FEATURE_ID = 'mood-decay';

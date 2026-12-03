@@ -159,8 +159,9 @@ TRIADS.forEach((chord, i) => {
   PIANO_KEY_RECIPES[`BIG_STAR_${i + 1}`] = `bigStar${i + 1}`;
 });
 /**
- * Gaare Grims' five lights (street events s1..s5: MB_B1, MB_C2, MB_E2, MB_G2, MB_B2). The files were
- * never recovered (only MB_F2 is in Sounds.zip), so each plays its note as a soft bell: B4, C5, E5, G5, B5.
+ * Gaare Grims' five lights (street events s1..s5: MB_B1, MB_C2, MB_E2, MB_G2, MB_B2). Since report #966 they
+ * play the server's star-note files (aliases in tools/sound/sounds-zip-map.json); these soft bells at B4, C5,
+ * E5, G5, B5 are only the board's fallback while a file is still loading.
  */
 for (const [key, semitones] of [['MB_B1', 11], ['MB_C2', 12], ['MB_E2', 16], ['MB_G2', 19], ['MB_B2', 23]]) {
   const name = `musicBox${key.slice(3)}`;
