@@ -261,3 +261,90 @@ export function knownFor(known, screen) {
   for (const [tsid, k] of Object.entries((screen && known?.screens?.[screen]) || {})) all[tsid] = [...new Set([...(all[tsid] || []), ...list(k)])];
   return all;
 }
+
+/**
+ * FOREIGN (2026-12-03, Gregarious Towers: outdoor sky and grass past the end of a room; Footlands
+ * Heath: a bright green slab past the end of a brown cave). PURE: the share of the area past the end
+ * in the `after` picture (the sweep's ends/<tsid>.jpg, RGB) whose colour appears nowhere in the
+ * `before` picture of the same screen (the street's own art and its v0.91.0 mirrors) nor before the
+ * end in `after`. Colours are binned by hue (24), saturation (4) and value (4), grey and dark pixels
+ * by value alone; a bin counts as present when it or a neighbour holds at least 0.2% of the
+ * reference. `top` skips the HUD's toast. Gate class `foreign` at FOREIGN_MIN.
+ */
+export const FOREIGN_MIN = 0.035;
+
+/** The x (CSS px) where tools/edge-sweep/sweep.mjs starts an end's picture, for a view `vw` wide. */
+export function endClipX(rec, vw) {
+  if (rec.framed || rec.endCss >= vw - 4) return 0;
+  return Math.max(0, Math.min(vw - 200, Math.round(Math.min(rec.endCss - 160, vw * 0.45))));
+}
+const FH = 24;
+const FS = 4;
+const FV = 4;
+
+function colourBin(r, g, b) {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const v = max;
+  const s = max === 0 ? 0 : Math.round(((max - min) * 255) / max);
+  const vb = Math.min(FV - 1, (v * FV) >> 8);
+  if (s < 40 || v < 40) return (FH * FS) * FV + vb;
+  let h;
+  const d = max - min;
+  if (max === r) h = ((g - b) / d + 6) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  const hb = Math.min(FH - 1, Math.floor((h / 6) * FH));
+  const sb = Math.min(FS - 1, (s * FS) >> 8);
+  return (hb * FS + sb) * FV + vb;
+}
+
+function presentBins(pic, x0, x1, top, into) {
+  const { width, data } = pic;
+  for (let y = top; y < pic.height; y += 1) {
+    for (let x = x0; x < x1; x += 1) {
+      const i = (y * width + x) * 3;
+      into.push(colourBin(data[i], data[i + 1], data[i + 2]));
+    }
+  }
+}
+
+export function foreignShare(before, after, endX, { top = 140, gap = 8 } = {}) {
+  const NB = (FH * FS + 1) * FV;
+  const ref = [];
+  presentBins(before, 0, before.width, Math.min(top, before.height), ref);
+  presentBins(after, 0, Math.max(1, Math.min(after.width, Math.round(endX))), Math.min(top, after.height), ref);
+  if (!ref.length) return 0;
+  const count = new Uint32Array(NB);
+  for (const b of ref) count[b] += 1;
+  const minCount = Math.max(4, 0.002 * ref.length);
+  const has = (b) => b >= 0 && b < NB && count[b] >= minCount;
+  const present = new Uint8Array(NB);
+  for (let b = 0; b < NB; b += 1) {
+    const vb = b % FV;
+    const rest = (b - vb) / FV;
+    if (rest === FH * FS) {
+      present[b] = has(b) || (vb > 0 && has(b - 1)) || (vb < FV - 1 && has(b + 1)) ? 1 : 0;
+      continue;
+    }
+    const sb = rest % FS;
+    const hb = (rest - sb) / FS;
+    let p = false;
+    for (const dh of [-1, 0, 1]) {
+      const h2 = (hb + dh + FH) % FH;
+      if (has((h2 * FS + sb) * FV + vb)) p = true;
+    }
+    for (const [ds, dv] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      const s2 = sb + ds;
+      const v2 = vb + dv;
+      if (s2 >= 0 && s2 < FS && v2 >= 0 && v2 < FV && has((hb * FS + s2) * FV + v2)) p = true;
+    }
+    present[b] = p ? 1 : 0;
+  }
+  const past = [];
+  presentBins(after, Math.min(after.width, Math.round(endX) + gap), after.width, Math.min(top, after.height), past);
+  if (!past.length) return 0;
+  let miss = 0;
+  for (const b of past) if (!present[b]) miss += 1;
+  return miss / past.length;
+}

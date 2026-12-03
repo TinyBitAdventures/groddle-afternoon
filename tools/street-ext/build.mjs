@@ -423,6 +423,12 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   const H = street.bounds.b - street.bounds.t;
   const plats = platformsScreen(street);
   const gy = edgeMirrorGroundY(plats, 'right', H);
+  // INTERIOR RULE: a street with no sky of its own (Gregarious Towers) is a room drawn over the
+  // game's default sky; past its end, with its mirrors gone, that outdoor sky and ground showed
+  // through. Nothing is carried: it keeps its v0.91.0 edge.
+  if (!street.gradient) {
+    return { v: STREET_EXT_FORMAT, tsid: street.tsid, made: 'generated', builder: BUILDER_VERSION, right: { w: extW, fade, groundTop: Math.round(gy), shift: 0, dy: 0, lifts: {}, backstop: [], flags: ['no-sky', 'fade-only'], layers: {} } };
+  }
   const layers = street.layers || [];
   const mz = layers.findIndex((l) => l.id === 'middleground');
   const mlz = mz < 0 ? null : (layers[mz].z ?? mz);

@@ -6,7 +6,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { edgeDefects, knownFor, scoreEdge } from '../tools/edge-sweep/score.mjs';
+import { FOREIGN_MIN, edgeDefects, endClipX, foreignShare, knownFor, scoreEdge } from '../tools/edge-sweep/score.mjs';
 
 /** A test picture: `paint(x, y)` gives [r, g, b] per pixel. */
 function picture(width, height, paint) {
@@ -85,5 +85,41 @@ describe('edge sweep: a slope is not a step', () => {
     });
     const s = scoreEdge(img, { endX: 200, stripX1: 399, y0: 0, y1: H, stepY0: 60, stepY1: 260 });
     assert.equal(s.steps, 0, JSON.stringify({ step: s.step, steps: s.steps }));
+  });
+});
+
+describe('foreign: colours past the end the street never had (Gregarious Towers, 2026-12-03)', () => {
+  // A picture `w` x `h` (RGB) painted by fill(x, y) -> [r, g, b].
+  const pic = (w, h, fill) => {
+    const data = new Uint8Array(w * h * 3);
+    for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) data.set(fill(x, y), (y * w + x) * 3);
+    return { width: w, height: h, data };
+  };
+  const brick = [120, 60, 50];
+  const wall = [90, 90, 90];
+  const sky = [120, 190, 235];
+  const room = (x, y) => ((x + y) % 7 ? brick : wall);
+
+  it('scores outdoor sky past the end of a room', () => {
+    const before = pic(200, 200, room);
+    const after = pic(200, 200, (x, y) => (x >= 100 && y < 120 ? sky : room(x, y)));
+    const share = foreignShare(before, after, 100, { top: 0 });
+    assert.ok(share >= 0.5, String(share));
+    assert.ok(share >= FOREIGN_MIN);
+  });
+
+  it('does not score the street\'s own colours carried on, or the HUD band', () => {
+    const before = pic(200, 200, room);
+    assert.equal(foreignShare(before, pic(200, 200, room), 100, { top: 0 }), 0);
+    const toast = pic(200, 200, (x, y) => (y < 40 ? sky : room(x, y)));
+    assert.equal(foreignShare(before, toast, 100, { top: 40 }), 0);
+    const lighter = pic(200, 200, (x, y) => (x >= 100 ? [130, 66, 55] : room(x, y)));
+    assert.equal(foreignShare(before, lighter, 100, { top: 0 }), 0, 'a near shade is the same colour');
+  });
+
+  it('reads the end picture where the sweep clipped it', () => {
+    assert.equal(endClipX({ endCss: 678 }, 1000), 450);
+    assert.equal(endClipX({ endCss: 1000 }, 1000), 0, 'an end at the view\'s edge: the whole view');
+    assert.equal(endClipX({ endCss: 1500 }, 1920), Math.round(1920 * 0.45));
   });
 });

@@ -21,7 +21,7 @@ import {
 } from '../public/js/street-ext.js?v=9735032b';
 import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, extensionFile, fileHash, isLedge, joinLift, layerJoinLift, readGate, shipsExtension } from '../tools/street-ext/build.mjs';
 import { GATE_SCREENS, verdict } from '../tools/street-ext/gate.mjs';
-import { knownFor } from '../tools/edge-sweep/score.mjs';
+import { FOREIGN_MIN, knownFor } from '../tools/edge-sweep/score.mjs';
 import { edgeMirrorGroundY } from '../public/js/street-render.js?v=43ea91e4';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
@@ -122,6 +122,14 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
   it('is deterministic', () => {
     const street = json(`public/assets/streets/${GRANGE}.json`);
     assert.deepEqual(buildExtension(street, { available: manifest }), buildExtension(street, { available: manifest }));
+  });
+
+  it('carries nothing past the end of a room with no sky of its own (Gregarious Towers)', () => {
+    const street = json('public/assets/streets/GA5134UPLRU29OH.json');
+    assert.equal(street.gradient, undefined, 'drawn over the game\'s default sky');
+    const ext = buildExtension(street, { available: manifest });
+    assert.deepEqual(ext.right.layers, {});
+    assert.deepEqual(ext.right.flags, ['no-sky', 'fade-only']);
   });
 
   it('carries Gregarious Grange\'s ground on past its end, with no trees', () => {
@@ -418,6 +426,12 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     const missing = all([], []);
     delete missing.phone;
     assert.equal(verdict(missing).pass, false, 'every screen or none');
+    // Colours past the end the street never had (Gregarious Towers' outdoor sky, Footlands Heath's slab).
+    const tinted = all([], []);
+    tinted.austin.after = { ...tinted.austin.after, foreign: FOREIGN_MIN };
+    assert.deepEqual(verdict(tinted).fails, ['austin:foreign']);
+    tinted.austin.after.foreign = FOREIGN_MIN / 2;
+    assert.equal(verdict(tinted).pass, true, 'a few new pixels are no class');
   });
 });
 

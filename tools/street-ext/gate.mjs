@@ -6,7 +6,8 @@
  * writes tools/street-ext/gate.json: per street, per gate screen, the defect classes past its right
  * end before (main, v0.91.0) and after (this branch), the hash of the extension file the sweep drew,
  * and `pass`: swept at every screen, before and after, with no class after that was not there before
- * (tools/edge-sweep/known.json's reviewed ends allowed). tools/street-ext/build.mjs ships only passing
+ * (tools/edge-sweep/known.json's reviewed ends allowed; `foreign`, colours past the end the street
+ * never had, read from the sweep's end pictures with ImageMagick). tools/street-ext/build.mjs ships only passing
  * streets, and only while their file is the one swept (fileHash).
  *
  *   node tools/street-ext/gate.mjs --sweep=<root> [--streets-file=<file>]   write gate.json
@@ -14,17 +15,20 @@
  *
  * The sweep's `after` must be a build of every street (build.mjs --all) at this builder version.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edgeDefects, knownFor } from '../edge-sweep/score.mjs';
+import { FOREIGN_MIN, edgeDefects, endClipX, foreignShare, knownFor } from '../edge-sweep/score.mjs';
 import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, readGate } from './build.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The screens the gate needs (tools/edge-sweep/sweep.mjs SCREENS). */
 export const GATE_SCREENS = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone']);
 /** The classes the gate weighs (a step at the join is part of seam). */
-export const GATE_CLASSES = Object.freeze(['streaks', 'flat', 'seam', 'doubles', 'bare']);
+export const GATE_CLASSES = Object.freeze(['streaks', 'flat', 'seam', 'doubles', 'bare', 'foreign']);
+/** Each gate screen's view width in CSS px (tools/edge-sweep/sweep.mjs SCREENS). */
+export const GATE_SCREEN_W = Object.freeze({ austin: 1000, 'fhd-wide': 1920, 'qhd-original': 2560, phone: 874 });
 
 /**
  * PURE: one street's verdict from its scores per screen ({ before, after } sweep records): the
@@ -43,6 +47,8 @@ export function verdict(perScreen, known = {}, tsid = '') {
     }
     const before = edgeDefects(s.before.score).filter((c) => GATE_CLASSES.includes(c));
     const after = edgeDefects(s.after.score).filter((c) => GATE_CLASSES.includes(c));
+    // Colours past the end that the street never had (score.mjs foreignShare): new by definition.
+    if (s.after.foreign >= FOREIGN_MIN) after.push('foreign');
     const allowed = new Set([...before, ...(knownFor(known, sc)[tsid] || [])]);
     const added = after.filter((c) => !allowed.has(c));
     if (added.length) {
@@ -80,14 +86,32 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     tsids = tsids.filter((t) => want.has(t));
   }
   const available = availableDecos();
+  // The end pictures as RGB (ImageMagick), for the foreign class.
+  const rgb = (path) => {
+    const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', path], { encoding: 'utf8' }).trim().split(' ').map(Number);
+    return { width: w, height: h, data: execFileSync('magick', [path, '-depth', '8', 'rgb:-'], { maxBuffer: 64 << 20 }) };
+  };
+  const foreignOf = (sc, tsid, rec) => {
+    const a = join(root, `after-${sc}`, 'ends', `${tsid}.jpg`);
+    const b = join(root, `before-${sc}`, 'ends', `${tsid}.jpg`);
+    if (!existsSync(a) || !existsSync(b)) return 0;
+    const share = foreignShare(rgb(b), rgb(a), rec.endCss - endClipX(rec, GATE_SCREEN_W[sc]));
+    return Math.round(share * 1e4) / 1e4;
+  };
   const streets = {};
   for (const tsid of tsids.sort()) {
     const text = extensionFile(tsid, available);
     const usable = Object.values(JSON.parse(text).right.layers).some((l) => l.length > 0);
     // An after score whose page drew no extension (a build without it) was not a sweep of this file.
     const drew = (r) => !usable || !r?.score || Boolean(r.ext) || !r.past;
-    const per = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: runs[sc].before[tsid], after: drew(runs[sc].after[tsid]) ? runs[sc].after[tsid] : undefined }]));
-    streets[tsid] = { file: fileHash(text), ...verdict(per, known, tsid) };
+    const per = Object.fromEntries(GATE_SCREENS.map((sc) => {
+      const before = runs[sc].before[tsid];
+      let after = drew(runs[sc].after[tsid]) ? runs[sc].after[tsid] : undefined;
+      if (after?.score && before?.score && after.past) after = { ...after, foreign: foreignOf(sc, tsid, after) };
+      return [sc, { before, after }];
+    }));
+    const foreign = Object.fromEntries(GATE_SCREENS.filter((sc) => per[sc].after?.foreign > 0).map((sc) => [sc, per[sc].after.foreign]));
+    streets[tsid] = { file: fileHash(text), ...verdict(per, known, tsid), ...(Object.keys(foreign).length ? { foreign } : {}) };
   }
   const gate = {
     about: 'Street extensions that passed the edge sweep (tools/street-ext/gate.mjs): only these ship (tools/street-ext/build.mjs). Per street: the swept file, per screen the defect classes past the right end before (v0.91.0) and after, pass.',

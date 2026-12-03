@@ -27,7 +27,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edgeDefects, knownFor, scoreEdge } from './score.mjs';
+import { edgeDefects, endClipX, knownFor, scoreEdge } from './score.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GAME = resolve(String(process.argv.find((a) => a.startsWith('--game='))?.slice(7) || ROOT));
@@ -297,7 +297,7 @@ try {
           // The right half of the view (all of it where a narrow street sits framed or centred).
           const vw = screen.viewport.width;
           const vh = screen.viewport.height;
-          const clipX = res.framed || res.endCss >= vw - 4 ? 0 : Math.max(0, Math.min(vw - 200, Math.round(Math.min(res.endCss - 160, vw * 0.45))));
+          const clipX = endClipX(res, vw);
           await tab.screenshot({ path: join(out, 'ends', `${st.tsid}.jpg`), type: 'jpeg', quality: 70, scale: 'css', clip: { x: clipX, y: 0, width: vw - clipX, height: vh } });
           scores[st.tsid] = { label: st.label, hub: st.hub, ...res };
         } catch (e) {
