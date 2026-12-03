@@ -31013,8 +31013,8 @@ function showMapView(which, { panel, canvas, title, sub, spot, mapIndex }) {
 
 /**
  * #842 (Austin 2026-11-30, ours): a region map's short list of special places (js/map-places.js; the
- * rows from tools/map-places/build.mjs). Above the map, folded like the Shortcuts: open on a computer,
- * shut on a phone until opened (kept while the game runs). A row finds and focuses its street, as a
+ * rows from tools/map-places/build.mjs). Above the map, folded like the Shortcuts: shut until opened
+ * (Austin 2026-12-03; kept while the game runs). A row finds and focuses its street, as a
  * search pick does (showFoundStreet). QA: canvas data mapPlaces "<hub>:<rows>".
  */
 let mapPlacesData = null;
@@ -31029,7 +31029,6 @@ function loadMapPlaces() {
     .finally(() => { mapPlacesLoading = null; });
   return mapPlacesLoading;
 }
-const phoneMapLayout = () => TOUCH_PHONE || document.documentElement.classList.contains('phone-layout');
 function showMapPlaces(panel, canvas, hubId) {
   const card = panel?.querySelector('.map-card');
   card?.querySelectorAll(':scope > .map-places').forEach((el) => el.remove());
@@ -31039,7 +31038,8 @@ function showMapPlaces(panel, canvas, hubId) {
   // hunt1203: a checklist, each place ticked once you have been there (js/map-places.js).
   setCanvasData('mapPlacesFound', `${mapPlacesTally(rows, mapPlaceSeen).found}/${rows.length}`);
   const el = buildMapPlaces(document, rows, {
-    open: mapPlacesOpen ?? !phoneMapLayout(),
+    // Austin 2026-12-03: shut until opened, on a computer too (it opens over the map since #939).
+    open: mapPlacesOpen ?? false,
     visited: mapPlaceSeen,
     // #939: opening or shutting the list fits the map again (it never did) and sizes the list's box.
     onToggle: (open) => {

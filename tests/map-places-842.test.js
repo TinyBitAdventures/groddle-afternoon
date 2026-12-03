@@ -95,12 +95,13 @@ describe('#842: the list on the Map (js/map-places.js, game.js)', () => {
     assert.equal(mapPlacesSummary(mapPlacesFor(data, '9')), 'Peat Bog · Dino travel door');
   });
 
-  it('game.js draws it on a region\'s map only, a row finds its street, shut by default on a phone', () => {
+  it('game.js draws it on a region\'s map only, a row finds its street, shut by default', () => {
     const game = readFileSync(join(PUB, 'game.js'), 'utf8');
     assert.ok(/import \{[^}]*buildMapPlaces[^}]*\} from '\.\/js\/map-places\.js\?v=[0-9a-f]{8}';/.test(game), 'imported');
     const fn = game.slice(game.indexOf('function showMapPlaces('), game.indexOf('\n}\n', game.indexOf('function showMapPlaces(')));
     assert.ok(fn.includes("openMap(hubId, { find: row.tsid })"), 'a row finds and focuses its street');
-    assert.ok(/mapPlacesOpen \?\? !phoneMapLayout\(\)/.test(fn), 'shut by default on a phone');
+    // Austin 2026-12-03: shut by default everywhere (it opens over the map; a press elsewhere shuts it).
+    assert.ok(/open: mapPlacesOpen \?\? false,/.test(fn), 'shut by default');
     const open = game.slice(game.indexOf('async function openMap('), game.indexOf('function mapZoomFor('));
     assert.ok(open.includes('showMapPlaces(panel, canvas, targetHub)'), 'on a region');
     assert.ok(open.includes('showMapPlaces(panel, canvas, null)'), 'gone in the World and Subway views');

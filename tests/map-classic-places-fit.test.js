@@ -76,8 +76,11 @@ describe('#895 follow-ups: the Map with Places open, both skins, at 1440 x 727',
         await page.keyboard.press('m');
         await page.waitForFunction(() => document.querySelector('canvas')?.dataset.mapFit && document.querySelector('#map-panel .map-places'), null, { timeout: 20_000 });
         await page.waitForTimeout(900);
+        assert.equal(await page.evaluate(() => document.querySelector('#map-panel .map-places').open), false, 'Places starts shut (Austin 2026-12-03)');
+        await page.evaluate(() => { document.querySelector('#map-panel .map-places').open = true; });
+        await page.waitForTimeout(900);
         const open = await measure(page);
-        assert.equal(open.open, true, 'Places opens as before');
+        assert.equal(open.open, true, 'Places opens');
         // #939: over the map the list has the map's room; a region with more rows than that scrolls.
         assert.ok(open.rows === open.shown || open.scrolls, `every place is shown or the list scrolls (${open.shown} of ${open.rows} shown)`);
         assert.equal(open.cut, 0, `${open.cut} Places row cut by the edge of its scroll box`);

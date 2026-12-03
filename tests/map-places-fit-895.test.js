@@ -65,8 +65,11 @@ describe('#895 the Map with Places open at 1440 x 727', { skip: !chromium && 'no
     await page.keyboard.press('m');
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.mapFit && document.querySelector('#map-panel .map-places'), null, { timeout: 20_000 });
     await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => document.querySelector('#map-panel .map-places').open), false, 'Places starts shut (Austin 2026-12-03)');
+    await page.evaluate(() => { document.querySelector('#map-panel .map-places').open = true; });
+    await page.waitForTimeout(800);
     const open = await measure();
-    assert.equal(open.open, true, 'Places opens as before');
+    assert.equal(open.open, true, 'Places opens');
     assert.ok(open.rows >= 5, `${open.rows} places rows (the repro region has seven)`);
     await page.evaluate(() => { document.querySelector('#map-panel .map-places').open = false; });
     await page.waitForTimeout(800);
