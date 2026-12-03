@@ -13,6 +13,8 @@ declare(strict_types=1);
 [, $engine, $extension, $host, $user, $pass] = $argv;
 define('ABSPATH', sys_get_temp_dir() . '/');
 define('MINN_ENGINE_DIR', $engine);
+// The group hall work is held back (the site's HallFeatures, off unless this is defined); these tests turn it on.
+define('GRODDLE_HALL_FEATURES', true);
 require $engine . '/src/Minn/Autoloader.php';
 Minn\Autoloader::register();
 spl_autoload_register(static function (string $class) use ($extension): void {

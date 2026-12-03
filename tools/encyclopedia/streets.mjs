@@ -32,6 +32,7 @@ import { join } from 'node:path';
 import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
+import { hallHeldStreet } from '../../public/js/group-hall-lot.js?v=1edeff77';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');
@@ -94,6 +95,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
     const map = drawn.get(g);
     const place = map?.place || hubPlace.get(String(row.hubId));
     const inv = locInv.get(`L${g.slice(1)}`) || locInv.get(g);
+    // The group hall work held back (public/js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02): no page for Doon Way's hall street or the halls' rooms until it is released.
+    if (hallHeldStreet(g)) continue;
     if (inv?.status === 'excluded') { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'excluded' }); continue; }
     if (!place) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: row.hubName ? 'no-region' : 'no-hub' }); continue; }
     kept.push({ g, row, map, place, status: inv?.status || 'source' });

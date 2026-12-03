@@ -16,6 +16,13 @@ define('ABSPATH', sys_get_temp_dir() . '/');
 define('MINN_ENGINE_DIR', $engine);
 require $engine . '/src/Minn/Autoloader.php';
 Minn\Autoloader::register();
+// The group hall work's switch (the site's HallFeatures, off unless defined): the test asks both ways.
+if (getenv('GRODDLE_HALL_FEATURES') === '1') {
+    define('GRODDLE_HALL_FEATURES', true);
+}
+if (is_file($extension . '/src/HallFeatures.php')) {
+    require_once $extension . '/src/HallFeatures.php';
+}
 require_once $extension . '/src/MovedPages.php';
 
 use Groddle\Minn\MovedPages;

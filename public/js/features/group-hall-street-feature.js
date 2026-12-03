@@ -24,6 +24,9 @@
  *   features/machine-rooms-feature.js's and the shared boards' (features/boards-mp-feature.js).
  * - Only a hall in OPEN_HALL_STREETS (js/group-hall-lot.js) lets anyone in, its room too (Austin
  *   2026-12-02: a hall not ready stays shut).
+ * - While the hall work is held back (js/group-hall-lot.js HALL_FEATURES off, Austin 2026-12-02) the
+ *   street is as live v0.90.0 drew it: the hut with its door shut (no door into the room), never built
+ *   up, and the room refuses everyone.
  *
  * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745
  * (&hallleveldemo=1 the Community Garden built, =2 the Mining Area too);
@@ -33,10 +36,10 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=02d7f43e';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=2a27405b';
-import { hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=fb909956';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=b2ab1db5';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=d75b2e57';
+import { hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=1edeff77';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=b5eb451e';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -63,6 +66,7 @@ function client(engine) {
  * &hallleveldemo=0|1|2 shows a level (a solo preview of the street).
  */
 export function hallLevelOf(engine, job) {
+  if (!hallFeatures()) return 0;
   const demo = engine?.param?.('hallleveldemo');
   if (demo != null && demo !== '') return Math.max(0, Math.min(2, Math.floor(Number(demo)) || 0));
   return Number(engine?.query?.('groupHallLevel', job)) || 0;
@@ -199,6 +203,11 @@ export const groupHallStreetFeature = {
     const job = hallStreetJob(street?.tsid);
     if (!job) return;
     street.label = hallLabel(engine.query?.('groupHallOwner', job)?.group?.name);
+    // The hall work held back (HALL_FEATURES off): the hut's door stays shut, as on live v0.90.0.
+    if (!hallFeatures()) {
+      street.doors = (street.doors || []).filter((d) => d.id !== 'door_group_hall_room');
+      return;
+    }
     // The hall building grows with the group (js/group-hall-upgrades.js HALL_BUILDINGS, ours).
     hallStreetAt(street, hallLevelOf(engine, job));
   },
@@ -207,6 +216,8 @@ export const groupHallStreetFeature = {
   travelGate(tsid, engine) {
     const job = hallPlaceJob(tsid);
     if (!job) return null;
+    // The hall work held back (HALL_FEATURES off): no way into a hall's room.
+    if (!hallFeatures() && hallRoomJob(tsid)) return { ok: false, msg: HALL_STREET_TEXT.notBuilt };
     const entry = hallEntryFor(engine, job);
     return entry.ok ? null : { ok: false, msg: entry.text };
   },

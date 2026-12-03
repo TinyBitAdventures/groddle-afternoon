@@ -27,15 +27,18 @@ import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/
 import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=566a4559';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=8903c028';
-import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=02d7f43e';
-import { OPEN_HALL_STREETS, floorYAt } from '../public/js/group-hall-lot.js?v=92476b34';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=76d57cd3';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=28f7cc46';
-import { FEATURES } from '../public/js/features/index.js?v=45b8f664';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=6867b835';
+import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=b2ab1db5';
+import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=5ae6a45b';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=aae4041f';
+import { FEATURES } from '../public/js/features/index.js?v=8452b2f2';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
+
+// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+setHallFeatures(true);
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -247,7 +250,7 @@ describe('a Book keeps its words wherever you keep it (js/copy-tags.js, js/tools
 
 describe('Bind and Read from the pack (features/hall-books-feature.js)', () => {
   it('is registered with the other features', () => {
-    assert.ok(FEATURES.includes(feature));
+    assert.ok(FEATURES.some((f) => f.id === feature.id));
   });
 
   it('a Note offers Bind into a book; binding takes the picked notes and makes one Book with their words', () => {

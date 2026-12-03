@@ -7032,7 +7032,8 @@
    ],
    "compare": "made",
    "rulingHints": [
-    "Austin 2026-12-02: build something that feels complete for the opened halls, from Glitch's stated intent (the private machine room)"
+    "Austin 2026-12-02: build something that feels complete for the opened halls, from Glitch's stated intent (the private machine room)",
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
    ]
   },
   {
@@ -7069,7 +7070,8 @@
    ],
    "compare": "made",
    "rulingHints": [
-    "Austin 2026-12-02: \"Let's build it\" (hall upgrades as group projects, a Community Garden first, then a mining area)"
+    "Austin 2026-12-02: \"Let's build it\" (hall upgrades as group projects, a Community Garden first, then a mining area)",
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
    ]
   },
   {
@@ -7098,7 +7100,8 @@
    ],
    "compare": "made",
    "rulingHints": [
-    "Austin 2026-12-02: the shack, clubhouse and mansion decos replace the hut as the hall is upgraded; no member caps"
+    "Austin 2026-12-02: the shack, clubhouse and mansion decos replace the hut as the hall is upgraded; no member caps",
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
    ]
   },
   {
@@ -9556,7 +9559,7 @@
    "id": "group-hall-social",
    "title": "Group halls together: roles (an Officer between Glitch's Administrator and Member) choosing who decorates; the hall's room (HALLCLUB_<job>) decorated with the homes' furniture and swatches through a door in the hall street's tree; a shared group cabinet with Activity lines in the group chat; a members' shop of four display boxes at the lot; Go to my hall (Home window places, /hall); an hour's open house announced in Global",
    "kind": "feature",
-   "status": "kept",
+   "status": "under-review",
    "ruling": "Austin 2026-12-02 (group halls decision page): decorate together, a shared cabinet, a members' shop, Go to my hall and the open house approved",
    "where": [
     {
@@ -9594,7 +9597,8 @@
     "G1312"
    ],
    "rulingHints": [
-    "Austin 2026-12-02: the five hall ideas approved for lane hallsocial1203"
+    "Austin 2026-12-02: the five hall ideas approved for lane hallsocial1203",
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
    ]
   },
   {
@@ -9642,7 +9646,8 @@
    "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours.",
    "rows": [],
    "rulingHints": [
-    "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS"
+    "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS",
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
    ],
    "noCompare": "made of Tiny Speck art as it is: the k04_book_01_blue deco scaled to an icon, the furniture_bookcase furniture; nothing drawn"
   },
@@ -9672,7 +9677,8 @@
    "why": "Glitch had no charter wall; a group's levels had names its administrators chose (groups/group.js 46-58 label_single), which a member's title echoes: one short line (24 characters, word-filtered), given by an administrator (site src/HallLibrary.php setTitle). The publications list is every Book of the group's halls whose pages a member wrote. The sign is Tiny Speck's sign_blank_wide_g1 deco with the group's name on it; its place by the hut is ours.",
    "rows": [],
    "rulingHints": [
-    "lane hallbooks1203 (2026-12-03): the clubs asked to grant degrees and keep a list of their members' publications"
+    "lane hallbooks1203 (2026-12-03): the clubs asked to grant degrees and keep a list of their members' publications",
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
    ],
    "noCompare": "Tiny Speck's sign_blank_wide_g1 deco as it is, with the group's name lettered on it"
   }

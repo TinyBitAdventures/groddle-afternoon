@@ -13,7 +13,8 @@
 
 import { phaseBaseCost } from './street-jobs.js?v=caf09b26';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { hallUpgradeJobs } from './group-hall-upgrades.js?v=fb909956';
+import { hallFeatures } from './group-hall-lot.js?v=1edeff77';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=b5eb451e';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;
@@ -190,7 +191,8 @@ export function mergeHalls(catalog) {
   const halls = catalog?.halls;
   if (!halls?.jobs || catalog._hallsMerged) return false;
   for (const [id, def] of Object.entries(halls.classes || {})) if (!catalog.classes[id]) catalog.classes[id] = def;
-  const upgrades = Object.entries(hallUpgradeJobs()).filter(([, job]) => job.phases.every((p) => catalog.classes[p.classTsid]));
+  // Not while the hall work is held back (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02).
+  const upgrades = !hallFeatures() ? [] : Object.entries(hallUpgradeJobs()).filter(([, job]) => job.phases.every((p) => catalog.classes[p.classTsid]));
   for (const [id, job] of [...Object.entries(halls.jobs), ...upgrades]) {
     if (job.blockers?.length) continue;
     catalog.jobs[id] = job;

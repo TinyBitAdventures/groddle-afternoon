@@ -14,6 +14,8 @@ declare(strict_types=1);
 [, $engine, $extension, $host, $user, $pass] = $argv;
 define('ABSPATH', sys_get_temp_dir() . '/');
 define('MINN_ENGINE_DIR', $engine);
+// The group hall work is held back (the site's HallFeatures, off unless this is defined); these tests turn it on.
+define('GRODDLE_HALL_FEATURES', true);
 // A made-up secret, so the site signs its realtime calls; a fake answers them (nothing leaves the process).
 define('GRODDLE_REALTIME_SECRET', 'hall-social-test-secret-hall-social-test-secret');
 require $engine . '/src/Minn/Autoloader.php';

@@ -17,16 +17,19 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=fb909956';
-import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=02d7f43e';
-import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=92476b34';
-import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=38cc2154';
+import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=b5eb451e';
+import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=b2ab1db5';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=3201a230';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=caf09b26';
-import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=5fb4dc46';
+import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=ac675db8';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=14a40afe';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f30147dd';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=16b89048';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=dc5258b3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
+
+// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+setHallFeatures(true);
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

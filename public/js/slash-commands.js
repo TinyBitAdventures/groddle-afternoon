@@ -47,6 +47,8 @@
  * on that street, so it skips nothing the street gates.
  */
 
+import { hallFeatures } from './group-hall-lot.js?v=1edeff77';
+
 /** main.js doChatCommand, inc_houses.js and location.js lines, verbatim (ownWayOut is ours, #827). */
 export const SLASH_TEXT = Object.freeze({
   /** main.js:1855. */
@@ -172,6 +174,11 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/hall', "Go to your group's hall, if it has one"]),
 ]);
 
+/** The commands players are shown: COMMAND_HELP without /hall while the hall work is held back (HALL_FEATURES). */
+export function commandHelp() {
+  return hallFeatures() ? COMMAND_HELP : COMMAND_HELP.filter(([cmd]) => cmd !== '/hall');
+}
+
 /** Player commands the list leaves out, with why (they still work when typed). */
 export const COMMAND_HELP_LEFT_OUT = Object.freeze({
   '/makegod': "a joke: it only answers main.js:1855's line and does nothing",
@@ -190,7 +197,7 @@ export function isCommandHelp(text) {
 
 /** The list as chat lines: the intro, then "/home  Go to your home street" and so on. */
 export function commandHelpLines() {
-  return [COMMAND_HELP_INTRO, ...COMMAND_HELP.map(([cmd, what]) => `${cmd}  ${what}`)];
+  return [COMMAND_HELP_INTRO, ...commandHelp().map(([cmd, what]) => `${cmd}  ${what}`)];
 }
 
 /** The hint under a message that ends with a known command ("aaaa/leave" went out as chat). */
@@ -205,7 +212,7 @@ export function misplacedCommand(text) {
   const t = String(text || '').trim();
   if (!t || t.startsWith('/') || t.includes('://')) return '';
   const m = /(\/[a-z]+)[.!?]*$/.exec(t);
-  return m && COMMAND_HELP.some(([cmd]) => cmd === m[1]) ? m[1] : '';
+  return m && commandHelp().some(([cmd]) => cmd === m[1]) ? m[1] : '';
 }
 
 /**
@@ -218,7 +225,7 @@ export function strayLetterCommand(text) {
   const m = /^[a-z](\/[a-z]+)(\s.*)?$/i.exec(String(text || '').trim());
   if (!m) return '';
   const cmd = m[1].toLowerCase();
-  return COMMAND_HELP.some(([c]) => c === cmd) ? `${cmd}${m[2] || ''}` : '';
+  return commandHelp().some(([c]) => c === cmd) ? `${cmd}${m[2] || ''}` : '';
 }
 
 /**
@@ -230,7 +237,7 @@ export function strayLetterCommand(text) {
  */
 export function bareCommand(text) {
   const t = `/${String(text || '').trim().toLowerCase()}`;
-  return t === '/help' || COMMAND_HELP.some(([cmd]) => cmd === t) ? t : '';
+  return t === '/help' || commandHelp().some(([cmd]) => cmd === t) ? t : '';
 }
 
 /** main.js:1844: words = txt.split(" "). */
@@ -336,6 +343,8 @@ export function slashPlan(text, ctx = {}) {
       return { command, apartment: true };
     }
     case '/hall': {
+      // Held back with the hall work (js/group-hall-lot.js HALL_FEATURES): unknown, as on live v0.90.0.
+      if (!hallFeatures()) return null;
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
       return { command, hall: true };

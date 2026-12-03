@@ -19,18 +19,21 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v=02d7f43e';
-import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=2a27405b';
-import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=92476b34';
-import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=c28c28b6';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=542ba81a';
-import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f30147dd';
+import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v=b2ab1db5';
+import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=d75b2e57';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=f86ebaaf';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=23e1a3ef';
+import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=dc5258b3';
 import { doorDestination } from '../public/js/doors.js?v=c5d2fa14';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=68533948';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
+
+// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+setHallFeatures(true);
 
 const root = join(import.meta.dirname, '..');
 const json = (rel) => JSON.parse(readFileSync(join(root, 'public', rel), 'utf8'));

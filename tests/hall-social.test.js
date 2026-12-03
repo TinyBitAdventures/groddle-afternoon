@@ -38,14 +38,17 @@ import {
   roleControls,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=dffb8048';
-import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=92476b34';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=02d7f43e';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=917cbbf7';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=f30147dd';
-import { normalizeGroup } from '../public/js/groups.js?v=1d5deb29';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=2e1c0a49';
+} from '../public/js/group-hall-social.js?v=f5d318a1';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=b2ab1db5';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=338fb48e';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=dc5258b3';
+import { normalizeGroup } from '../public/js/groups.js?v=359d48f4';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=562035ce';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
+
+// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+setHallFeatures(true);
 
 /** A fake realtime client: handlers by event, frames sent. */
 function fakeClient() {
@@ -281,7 +284,8 @@ describe('the three repos agree', () => {
     const go = serverPath('group_hall_social.go');
     assert.ok(existsSync(go), 'the server has group_hall_social.go');
     const src = readFileSync(go, 'utf8');
-    assert.equal(src.match(/hallRoomPrefix\s*=\s*"([^"]+)"/)[1], 'HALLCLUB_');
+    // hallClubPrefix since landing with hall1203 (its hallRoomPrefix names the machine room).
+    assert.equal(src.match(/hallClubPrefix\s*=\s*"([^"]+)"/)[1], 'HALLCLUB_');
     assert.equal(Number(src.match(/hallBoxesMax\s*=\s*(\d+)/)[1]), SHOP_BOXES);
   });
 });

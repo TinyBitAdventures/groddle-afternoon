@@ -19,7 +19,10 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=92476b34';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+
+// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+setHallFeatures(true);
 
 function mysql() {
   const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();

@@ -129,10 +129,81 @@ export const HALL_STREETS = Object.freeze({
 export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name || '';
 
 /**
- * G1312: the halls whose own street is built (js/group-hall-street.js HALL_STREET_JOBS, the same
- * ids; tests/g1312-group-hall-street.test.js keeps them equal). The others' lots still say later.
+ * HALL_FEATURES (Austin 2026-12-02): the group hall work landed for v0.91.0 (lanes doon1202,
+ * hall1203, hallsocial1203, hallbooks1203) stays in the code but off for players until he has more
+ * feedback from the Ideas board. Off, the game is as live v0.90.0: Archimedes Acres's hall street
+ * (692) is the only one open and its hut's door stays shut, and none of Doon Way's street, the
+ * members' machine room, the upgrades and the growing building, the hall room and its decorating,
+ * cabinet and members' shop, Go to my hall and /hall, the open house, the Officer role, Bind into a
+ * Book, the Bookcase or the charter wall appear. The realtime server (hall_features.go) and the site
+ * (src/HallFeatures.php) keep their own switch, off too. Solo QA only turns it on: &halls=1, a hall
+ * demo route (HALL_QA_PARAMS) or a streetdemo to a hall's street or room (&halls=0 keeps it off);
+ * never on the online page. Tests turn it on with setHallFeatures(true).
  */
-export const OPEN_HALL_STREETS = Object.freeze(['692', '697']);
+export const HALL_QA_PARAMS = Object.freeze(['hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo']);
+
+/** A hall's street or one of its rooms, for a streetdemo (the hall work's places). */
+const HALL_QA_STREET = /^(GA51318ODPB2UF7|GA947SLPDPB22IF|G?HALLROOM\d+|HALLCLUB_\d+)$/i;
+
+/** Whether this page starts with the hall work on: solo QA only. */
+export function hallFeaturesFromPage(scope = globalThis) {
+  try {
+    if (scope?.GRODDLE_MODE === 'multiplayer') return false;
+    const q = new URLSearchParams(scope?.location?.search || '');
+    if (q.get('halls') === '0') return false;
+    if (q.get('halls') === '1') return true;
+    if (HALL_QA_PARAMS.some((k) => q.has(k))) return true;
+    return HALL_QA_STREET.test(String(q.get('streetdemo') || ''));
+  } catch {
+    return false;
+  }
+}
+
+let hallFeaturesOn = hallFeaturesFromPage();
+
+/** Is the held-back group hall work on (HALL_FEATURES above)? Off for players. */
+export const hallFeatures = () => hallFeaturesOn;
+
+/** The halls whose street opened before the hall work (live v0.90.0), and with it. */
+const OPEN_BEFORE = Object.freeze(['692']);
+const OPEN_WITH_HALL_FEATURES = Object.freeze(['692', '697']);
+
+/**
+ * G1312: the halls whose own street is built (js/group-hall-street.js HALL_STREET_JOBS, the same
+ * ids with the hall work on; tests/g1312-group-hall-street.test.js keeps them equal). The others'
+ * lots still say later. Doon Way's (697) opens only with HALL_FEATURES.
+ */
+export let OPEN_HALL_STREETS = hallFeaturesOn ? OPEN_WITH_HALL_FEATURES : OPEN_BEFORE;
+
+/** Tests and QA: turn the hall work on or off (returns whether it is on). */
+export function setHallFeatures(on) {
+  hallFeaturesOn = on === true;
+  OPEN_HALL_STREETS = hallFeaturesOn ? OPEN_WITH_HALL_FEATURES : OPEN_BEFORE;
+  return hallFeaturesOn;
+}
+
+/**
+ * A feature of the hall work as the feature host sees it: its hooks are there only while
+ * HALL_FEATURES is on (off, it is a feature with no hooks; its id stays).
+ */
+export function hallGatedFeature(feature) {
+  return new Proxy(feature, {
+    get(target, key, receiver) {
+      const value = Reflect.get(target, key, receiver);
+      return typeof value === 'function' && !hallFeaturesOn ? undefined : value;
+    },
+    has(target, key) {
+      return Reflect.has(target, key) && (hallFeaturesOn || typeof target[key] !== 'function');
+    },
+  });
+}
+
+/** A street the hall work added that stays out of sight while it is off (Doon Way's hall street, the halls' rooms). */
+export function hallHeldStreet(tsid) {
+  if (hallFeaturesOn) return false;
+  const t = String(tsid || '').toUpperCase();
+  return /^[GL]A947SLPDPB22IF$/.test(t) || /^[GL]HALLROOM\d+$/.test(t) || /^HALLCLUB_\d+$/.test(t);
+}
 
 /** Has hall job `jobId` its own street yet? */
 export const hallStreetOpen = (jobId) => OPEN_HALL_STREETS.includes(String(jobId || ''));

@@ -91,20 +91,28 @@ describe('the old /items/ addresses (site src/MovedPages.php)', { skip: skipPhp 
     assert.equal(out['/items//elsewhere.example'], 'miss');
   });
 
-  it('the old group hall street page answers a 301 to Archimedes Acres\'s hall street (doon1202)', () => {
+  it('the old group hall street page answers a 301 to Archimedes Acres\'s hall street (doon1202), once the hall work is released', () => {
     const paths = ['/encyclopedia/streets/a-group-hall', '/encyclopedia/streets/a-group-hall/', '/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/', '/encyclopedia/streets/a-group-hall-ga947slpdpb22if/'];
-    let out;
-    try {
-      out = JSON.parse(execFileSync(PHP, [join(root, 'tests/fixtures/moved-pages/moved-pages.php'), engine, sitePath(''), ...paths], { encoding: 'utf8' }));
-    } catch (err) {
-      if (err.code === 'ENOENT') return; // no php here
-      throw err;
-    }
+    const ask = (on) => {
+      try {
+        return JSON.parse(execFileSync(PHP, [join(root, 'tests/fixtures/moved-pages/moved-pages.php'), engine, sitePath(''), ...paths], { encoding: 'utf8', env: { ...process.env, GRODDLE_HALL_FEATURES: on ? '1' : '' } }));
+      } catch (err) {
+        if (err.code === 'ENOENT') return null; // no php here
+        throw err;
+      }
+    };
+    const out = ask(true);
+    if (!out) return;
     assert.equal(out['/encyclopedia/streets/a-group-hall'].location, '/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/');
     assert.equal(out['/encyclopedia/streets/a-group-hall/'].location, '/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/');
     assert.equal(out['/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/'], null, 'the new page itself is served');
     assert.equal(out['/encyclopedia/streets/a-group-hall-ga947slpdpb22if/'], null);
-    assert.ok(existsSync(join(root, 'public/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/index.html')), 'the target page is built');
+    // Held back (Austin 2026-12-02, HALL_FEATURES off): Doon Way's street has no page, so Archimedes
+    // Acres's stays at the old address and the site leaves it to the built page.
+    const off = ask(false);
+    assert.equal(off['/encyclopedia/streets/a-group-hall'], 'miss');
+    assert.equal(off['/encyclopedia/streets/a-group-hall/'], 'miss');
+    assert.ok(existsSync(join(root, 'public/encyclopedia/streets/a-group-hall/index.html')), 'the page is built at the old address');
   });
 
     it('are registered before the built folders, so they answer first', () => {

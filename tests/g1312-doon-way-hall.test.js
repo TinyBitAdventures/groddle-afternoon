@@ -19,14 +19,17 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=02d7f43e';
-import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen } from '../public/js/group-hall-lot.js?v=92476b34';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=38cc2154';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=14a40afe';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f30147dd';
+import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=b2ab1db5';
+import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=3201a230';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=16b89048';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=dc5258b3';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=a9a05f9d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
+
+// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+setHallFeatures(true);
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

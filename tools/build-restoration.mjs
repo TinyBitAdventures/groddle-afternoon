@@ -34,6 +34,7 @@ import { parseQuestConversation } from '../public/js/quests.js?v=4ad34914';
 import { seasonsData } from './restoration/seasons.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from './repos.mjs';
 import { loadPlayerNames, scrubChange } from './restoration/player-names.mjs';
+import { heldBack } from './release/notes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -273,6 +274,8 @@ export function historyLog({ refs = {}, playerNames = undefined } = {}) {
       const [hash, date, at, subject, body = ''] = rec.replace(/^\n+/, '').split('\x1f');
       const m = /^(📦 NEW|👌 IMPROVE|🐛 FIX):\s*(.*)$/u.exec(subject || '');
       if (!m) continue;
+      // Work held back from players behind a switch waits for its release (tools/release/held-back.json).
+      if (heldBack(subject)) continue;
       const key = `${at}\x1f${subject}`;
       if (seen.has(key)) continue;
       seen.add(key);

@@ -27,12 +27,15 @@ import {
   hallLabel,
   hallStreetEcology,
   hallStreetJob,
-} from '../public/js/group-hall-street.js?v=02d7f43e';
-import { OPEN_HALL_STREETS, hallStreetOpen } from '../public/js/group-hall-lot.js?v=92476b34';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=38cc2154';
-import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f30147dd';
+} from '../public/js/group-hall-street.js?v=b2ab1db5';
+import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=1edeff77';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=3201a230';
+import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=dc5258b3';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=a9a05f9d';
+
+// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+setHallFeatures(true);
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => JSON.parse(readFileSync(join(root, 'public', rel), 'utf8'));

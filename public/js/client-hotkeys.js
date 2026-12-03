@@ -16,7 +16,7 @@
  * answers, so it never names a key that does nothing here.
  */
 
-import { COMMAND_HELP } from './slash-commands.js?v=2e1c0a49';
+import { commandHelp } from './slash-commands.js?v=562035ce';
 import { sitePageTip } from './site-pages.js?v=9b3049cf';
 
 /**
@@ -185,7 +185,7 @@ export function chatCommandsSection() {
   return {
     title: 'Chat commands',
     note: 'Type these at the start of a chat message. / on its own shows this list in chat.',
-    commands: COMMAND_HELP.map(([cmd, what]) => [cmd, what]),
+    commands: commandHelp().map(([cmd, what]) => [cmd, what]),
   };
 }
 

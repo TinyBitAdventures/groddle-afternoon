@@ -1,0 +1,31 @@
+{
+  "about": "Work landed on main but held back from players behind a switch, with the commits that release notes, What's new and the restoration history leave out until it is released (tools/release/notes.mjs heldBack). Remove a feature's row in the release that turns its switch on.",
+  "features": [
+    {
+      "id": "group-halls-1203",
+      "switch": "game public/js/group-hall-lot.js HALL_FEATURES, server hall_features.go hallFeatures, site src/HallFeatures.php",
+      "ruling": "Austin 2026-12-02: the new group hall work does not go live in v0.91.0; more feedback on the Ideas board first",
+      "subjects": [
+        "📦 NEW: Doon Way's Group Hall has its own street, and its group's members go in from the hall's lot",
+        "📦 NEW: A Group Hall's hut door opens on the group's own Community Machine Room",
+        "📦 NEW: A Group Hall's members build it up: a Community Garden, then a Mining Area",
+        "📦 NEW: A Group Hall grows with its group: a clubhouse after the garden, a mansion after the mining area",
+        "📦 NEW: Group halls together: roles, a hall room to decorate, a group cabinet, a members' shop, Go to my hall and the open house",
+        "📦 NEW: Bind notes into a Book, and a Group Hall's Bookcase and charter wall",
+        "📦 NEW: The charter wall shows the hall's finished upgrades with their dates",
+        "👌 IMPROVE: The new group hall work stays off for players until it is released",
+        "📦 NEW: A Group Hall's Community Machine Room keeps the hall's members-only gate",
+        "📦 NEW: Group Hall upgrades: a Community Garden, then a Mining Area, built by the hall's members",
+        "📦 NEW: Group Halls open house, shared cabinet and members' shop on the realtime server",
+        "🐛 FIX: The hall room and the hall's machine room keep separate street prefixes",
+        "📦 NEW: The site can ask which of a hall's upgrades are finished, and when",
+        "👌 IMPROVE: The new group hall work stays shut on the server until it is released",
+        "📦 NEW: Group roles, and a group hall's room, cabinet, shop and open house on the site",
+        "👌 IMPROVE: A group hall takes furniture and trophies the ledger does not carry",
+        "📦 NEW: A Group Hall's Bookcase and charter wall keep members' Books, the log of who took what, and members' titles",
+        "📦 NEW: A hall's charter wall lists its finished upgrades, with their dates",
+        "👌 IMPROVE: The new group hall routes stay shut until the hall work is released"
+      ]
+    }
+  ]
+}
