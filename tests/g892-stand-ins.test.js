@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { TRAINING2_TABLE_ART, TRAINING2_TABLE_SCALE, training2Layout, training2TableTop } from '../public/js/newxp.js?v=88d2c5ad';
+import { TRAINING2_TABLE_ART, TRAINING2_TABLE_SCALE, training2Layout, training2TableTop } from '../public/js/newxp.js?v=bb1f6a46';
 import { PARADISE_COURSES, PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_CLOUD_SPRITE, PARADISE_STAR_SIDE, paradisePickupTouches, paradiseSourcePoints, paradiseStarArt } from '../public/js/paradise-flight.js?v=e55192d2';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
 import { ROOK_WOODS_BIRDS } from '../public/js/rook-woods.js?v=d4778ab8';

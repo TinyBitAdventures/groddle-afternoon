@@ -112,9 +112,9 @@ import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=ef
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=ecb4b58a';
-import { GIANTS } from '../public/js/shrines.js?v=342ed6fd';
+import { GIANTS } from '../public/js/shrines.js?v=a2ed4ff8';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=b74ecb62';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=52e32643';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=faad1d46';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=7dfff9cf';
@@ -125,7 +125,7 @@ import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=433ca65b';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=74f84869';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=25545ee8';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=8d01b79a';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.

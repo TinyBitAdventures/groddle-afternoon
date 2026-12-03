@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import {
   loadContentCatalogsFromDir,
   resetContentCatalogs,
-} from '../public/js/content-catalogs.js?v=b4cdcc48';
+} from '../public/js/content-catalogs.js?v=f61048ee';
 import {
   createSkillState,
   getStudyStatus,
@@ -20,7 +20,7 @@ import {
   maxStudyAcceleration,
   startSkillStudy,
   accelerateActiveStudy,
-} from '../public/js/skills.js?v=c74888e2';
+} from '../public/js/skills.js?v=5e983abe';
 import {
   EMBLEM_SPEND_FAVOR,
   FAVOR_SPENT_EVENTS,
@@ -37,13 +37,13 @@ import {
   skillSpeedInfo,
   spendEmblemOnStudy,
   spendFavorOnStudy,
-} from '../public/js/shrines.js?v=342ed6fd';
-import { emblemUnlockSkillFor } from '../public/js/skill-tree.js?v=91da17f4';
-import { studyGiantsLine } from '../public/js/skills-panel.js?v=8625fd03';
-import { EMITTED_EVENTS, routeQuestEvent, acceptOffer, requirementRoute } from '../public/js/quest-offers.js?v=74f84869';
-import { createQuestState } from '../public/js/quests.js?v=4ad34914';
-import { getQuestCatalog } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { normalizeShrineState } from '../public/js/shrines.js?v=342ed6fd';
+} from '../public/js/shrines.js?v=a2ed4ff8';
+import { emblemUnlockSkillFor } from '../public/js/skill-tree.js?v=afea7262';
+import { studyGiantsLine } from '../public/js/skills-panel.js?v=8a9cb84f';
+import { EMITTED_EVENTS, routeQuestEvent, acceptOffer, requirementRoute } from '../public/js/quest-offers.js?v=25545ee8';
+import { createQuestState } from '../public/js/quests.js?v=9875fbf8';
+import { getQuestCatalog } from '../public/js/content-catalogs.js?v=f61048ee';
+import { normalizeShrineState } from '../public/js/shrines.js?v=a2ed4ff8';
 
 const root = join(import.meta.dirname, '..', 'public');
 

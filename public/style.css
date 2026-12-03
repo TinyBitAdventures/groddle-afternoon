@@ -2574,6 +2574,10 @@ body.nx-hide-mood.nx-hide-energy .meta-vitals { visibility: hidden; }
 .top-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .top-actions { align-items: center; }
 .more-menu { position: relative; display: flex; }
+/* #925 (R39): a window the tutorial has not shown yet: its button and Menu row go with its key (game.js
+   windowLocked), and a Menu group left with no row goes too. */
+[data-window-locked] { display: none !important; }
+#more-list .menu-group:has(> [data-window-locked]):not(:has(> :is(button, a[href]):not([data-window-locked], [hidden]))):not(:has(> [data-menu-control])) { display: none !important; }
 .more-chevron {
   display: inline-block;
   width: 6px;

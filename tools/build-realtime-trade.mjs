@@ -70,9 +70,9 @@ import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=93c2fa98';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
-import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=0986a9b4';
+import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=fcf7d471';
 import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=ec37615e';
-import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=88d2c5ad';
+import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=bb1f6a46';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

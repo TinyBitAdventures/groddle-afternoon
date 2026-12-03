@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import * as ach from '../public/js/achievements.js?v=147d0017';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=f61048ee';
+import * as ach from '../public/js/achievements.js?v=9b1fcab1';
 
 const note = (row) => {
   assert.equal(typeof ach.achievementStatusNote, 'function', 'achievements.js gives a card its status words');

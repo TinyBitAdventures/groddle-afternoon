@@ -119,6 +119,7 @@ import {
   pickNewxpExit,
   shouldResume,
   tutorialPillSpot,
+  tutorialWindowLocked,
   instructionFor,
   instructionClearTop,
   markStage,
@@ -141,16 +142,17 @@ import {
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=88d2c5ad';
+} from '../newxp.js?v=bb1f6a46';
 import { countWords } from '../words.js?v=274023af';
+import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=93f196b0';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=d9b504f9';
 import { soundForQuoin } from '../sound-moments.js?v=3e66996f';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=4ad34914';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=74f84869';
+import { assignQuest, completeQuest } from '../quests.js?v=9875fbf8';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=25545ee8';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -161,15 +163,15 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=fd8a1c7c';
-import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
+} from '../newxp-replay.js?v=ea843653';
+import { getQuestCatalog } from '../content-catalogs.js?v=f61048ee';
 import { locationEventsApi } from './location-events-feature.js?v=06a4c153';
 import * as kit from '../quest-rooms/kit.js?v=5f2ab4aa';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
 import { upgradeSource } from '../sprite-hires.js?v=f1632931';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=f0eb8648';
-import { HOME_MACHINE } from '../home-ticket.js?v=7cf8ee26';
+import { HOME_MACHINE } from '../home-ticket.js?v=1b471d97';
 import { createAnimalState } from '../animals.js?v=b0eb02ba';
 import {
   AK_ANIMALS,
@@ -358,14 +360,16 @@ body.nx-island-map #map-panel .map-feature-card:not(.nx-map-card),body.nx-island
 @keyframes nx-map-pulse{0%,100%{stroke:var(--c-gold-88b);stroke-width:9}50%{stroke:var(--c-yellow-98b);stroke-width:13}}
 #map-panel.nx-map-progress .map-street[data-tsid="GA94UK1BH3D3FJL"] .map-seg{animation:nx-map-pulse 1s ease-in-out infinite}
 .nx-map-card{margin:0 0 var(--sp-4);padding:var(--sp-4) var(--sp-6);border-radius:var(--radius-lg);background:var(--c-cream-97);color:var(--c-umber-40);font:800 var(--fs-md) var(--font-round);text-align:center}
-body.nx-hide-actions .top-actions>:not(#mute-btn):not(#sound-btn),body.nx-hide-actions .quest-tracker{visibility:hidden}
+/* #925: the Menu (Settings is in it) and the bug report stay on the bar; the Menu's other rows are shut by
+   game.js windowLocked ([data-window-locked], style.css). */
+body.nx-hide-actions .top-actions>:not(#mute-btn):not(#sound-btn):not(#bug-btn):not(.more-menu),body.nx-hide-actions .quest-tracker{visibility:hidden}
 body.nx-hide-chat #local-chat-dock{visibility:hidden}
 /* Austin 2026-11-08: in Modern a part the tutorial has not shown yet takes no room, so its pill shrinks to what is
    shown (the sound button alone on the right) and a pill with nothing in it goes away. Classic keeps its frame. */
 :root[data-ui="modern"] body.nx-hide-meta .metabolics-cluster,:root[data-ui="modern"] body.nx-hide-energy .meta-pill.energy,:root[data-ui="modern"] body.nx-hide-mood .meta-pill.mood{display:none}
 :root[data-ui="modern"] body.nx-hide-meta.nx-hide-energy.nx-hide-mood #hud-stats{display:none}
 :root[data-ui="modern"] body.nx-hide-meta.nx-hide-energy.nx-hide-mood .top-bar .top-actions{margin-left:auto}
-:root[data-ui="modern"] body.nx-hide-actions .top-actions>:not(#mute-btn):not(#sound-btn),:root[data-ui="modern"] body.nx-hide-actions .quest-tracker{display:none}
+:root[data-ui="modern"] body.nx-hide-actions .top-actions>:not(#mute-btn):not(#sound-btn):not(#bug-btn):not(.more-menu),:root[data-ui="modern"] body.nx-hide-actions .quest-tracker{display:none}
 :root[data-ui="modern"] body.nx-hide-currants .meta-stat.currants{display:none}
 `;
 
@@ -414,13 +418,8 @@ function ensureUi() {
   });
   // Enter advances conversations (the source's button_instructions overlay);
   // capture it before the game opens a verb menu.
+  // (hideUIOnLoad 'map', no map on Gentle Island until Mappery: game.js windowLocked shuts M and G.)
   window.addEventListener('keydown', (e) => {
-    // hideUIOnLoad 'map': no map on Gentle Island until Mappery.
-    if ((e.key === 'g' || e.key === 'G') && document.body.classList.contains('nx-hide-map') && !e.target?.matches?.('input, textarea, select')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      return;
-    }
     if (!bubbleTakesEnter(e)) return;
     const open = [ui.bubble, ui.vog, ui.card].find((n) => !n.hidden);
     if (!open) return;
@@ -783,7 +782,12 @@ function fadeIn() {
 /* HUD visibility (hideUIOnLoad)                                         */
 /* ------------------------------------------------------------------ */
 
+/** What the stage hides (hud, islandHud): the one answer the keys, buttons and Menu rows ask (#925). */
+let hudHidden = {};
+
 function hud(parts = {}) {
+  hudHidden = { ...parts, map: hudHidden.map, search: hudHidden.search };
+  engineRef?.refreshWindowLocks?.();
   if (typeof document === 'undefined') return;
   const b = document.body.classList;
   b.toggle('nx-hide-meta', Boolean(parts.meta));
@@ -3340,10 +3344,14 @@ let scriptBusy = false;
 
 /** newbie_island.js hideUIOnLoad: no map or location until Mappery; Surveyor's Stroll hides currants until the rock's gift. */
 function islandHud(engine) {
-  if (typeof document === 'undefined') return;
   const live = islandLive(engine);
+  const mapWas = hudHidden.map;
+  hudHidden.map = live && !save.upgrades.includes('mappery');
+  hudHidden.search = live;
+  if (mapWas !== hudHidden.map) engine.refreshWindowLocks?.();
+  if (typeof document === 'undefined') return;
   const b = document.body.classList;
-  b.toggle('nx-hide-map', live && !save.upgrades.includes('mappery'));
+  b.toggle('nx-hide-map', hudHidden.map);
   // hideUIOnLoad 'world_map' / 'home_street_visiting': the island map shows only the island.
   b.toggle('nx-island-map', live);
   b.toggle('nx-hide-currants', live && engine.streetTsid === GENTLE_ISLAND.surveyors_stroll && save.island === 'arrive' && !hasFlag('currants_revealed'));
@@ -3872,6 +3880,7 @@ function teardown(engine) {
   clearRun(engine);
   rooted = false;
   scriptBusy = false;
+  hudHidden = {};
   hud({});
   if (typeof document !== 'undefined') document.body.classList.remove('nx-hide-map', 'nx-hide-currants', 'nx-island-map');
   if (ui) {
@@ -4472,6 +4481,15 @@ export const newxpFeature = {
   },
 
   /**
+   * #925 (R39): a window the tutorial has not shown yet: its key, its button and its Menu row are all
+   * shut (game.js windowLocked). Settings and the bug report never are (ALWAYS_OPEN_WINDOWS).
+   */
+  windowLocked(id) {
+    if (!active()) return null;
+    return tutorialWindowLocked(id, hudHidden, ALWAYS_OPEN_WINDOWS) ? true : null;
+  },
+
+  /**
    * G339: the street under the tutorial's scenes says nothing on arrival (no
    * "loaded" toast or new-afternoon line, no Qurazy roll) while the tutorial is
    * about to start or running, or a new save's start card is still up.
@@ -4724,4 +4742,7 @@ export const __newxpTest = {
   pauseAway,
   resetPause() { pauseChecked = false; },
   bubbleTakesEnter,
+  // #925: what a stage hides, the one answer windowLocked gives the keys and buttons.
+  hud,
+  islandHud,
 };

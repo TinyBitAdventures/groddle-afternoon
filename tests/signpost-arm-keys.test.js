@@ -94,7 +94,7 @@ describe('signpost arm keys: the keys', () => {
     const at = game.indexOf('if (!e.repeat && !e.shiftKey && signpostArmKey(e.key)) {');
     assert.ok(at > 0);
     // The key that opens the Map (since #206 another such line closes an open Map, earlier in the handler).
-    assert.ok(at < game.indexOf("if (!document.body.classList.contains('nx-hide-map')) openMap();"), 'before the map key');
+    assert.ok(at < game.indexOf("if (!windowLocked('map')) openMap();"), 'before the map key');
     assert.ok(at > game.indexOf('if (verbMenuKey(document.getElementById(\'verb-menu\'), e)) {'), 'a verb menu keeps 1 to 9');
     // The world's keydown returns at once for a field (typing never travels).
     assert.match(game, /window\.addEventListener\('keydown', \(e\) => \{\n\s*if \(e\.target\?\.matches\?\.\('input, textarea, select, \[contenteditable="true"\]'\)\) \{/);

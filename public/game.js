@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f5875c17';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=670a7d4f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=72197470';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -40,12 +40,12 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=4ad34914';
+} from './js/quests.js?v=9875fbf8';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=d1f73c33';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=74f84869';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=95b16823';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=25545ee8';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -151,7 +151,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=b74ecb62';
+} from './js/legalize-it.js?v=52e32643';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=daf579ec';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=dcad17c2';
@@ -469,7 +469,7 @@ import {
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=147d0017';
+} from './js/achievements.js?v=9b1fcab1';
 import {
   applyStreetVisit,
   topUpCompletists,
@@ -507,10 +507,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=c74888e2';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=91da17f4';
+} from './js/skills.js?v=5e983abe';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=afea7262';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=4a85e7fe';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=8625fd03';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=8a9cb84f';
 import {
   createBuffState,
   applyBuff,
@@ -531,7 +531,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=9c496b41';
+} from './js/buffs.js?v=0dc797f4';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -540,7 +540,7 @@ import {
   getAchievementCatalog,
   getSkillCatalog,
   getBuffCatalog,
-} from './js/content-catalogs.js?v=b4cdcc48';
+} from './js/content-catalogs.js?v=f61048ee';
 import {
   createInventory,
   useItem,
@@ -559,7 +559,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=3be7988a';
 import { createStuckAsker } from './js/stuck-prompt.js?v=2e8388c5';
-import { stockUseVerb } from './js/stock-use.js?v=b7d52272';
+import { stockUseVerb } from './js/stock-use.js?v=c70013b9';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=b679063b';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=eece6ee3';
@@ -593,7 +593,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=e2559575';
+} from './js/player-save.js?v=6f1d2e4c';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -616,7 +616,7 @@ import {
   isHomePlaceTsid,
   setHomeHouse,
 } from './js/homes.js?v=c0d7f9fd';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=7cf8ee26';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=1b471d97';
 import { houseLabel } from './js/home-house.js?v=8d831cfc';
 import { houseThumb } from './js/ui/house-picker.js?v=c4bd4980';
 import { towerThumb } from './js/apartment-tower-look.js?v=8b842cee';
@@ -1053,7 +1053,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=342ed6fd';
+} from './js/shrines.js?v=a2ed4ff8';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6ad38d92';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=15cf0d77';
@@ -1223,12 +1223,13 @@ import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuA
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=29bd7c90';
+import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=bec67033';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=245da08c';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=f8c08e7f';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1270,7 +1271,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=a7d7a071'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor } from './js/map-places.js?v=a502c28a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=09a7555f';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=df17d193';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=46171094';
@@ -15032,6 +15033,45 @@ function unregisterTarget(target) {
 const features = createFeatureHost(FEATURES);
 
 /**
+ * #925 (root R39, a hidden button with a live key): one gate for a window. A place that keeps a window
+ * from the player (the tutorial until it shows it: newxp-feature windowLocked) answers here, and the
+ * key, the button and the Menu row all ask (js/window-gate.js). Glitch's keys did nothing while their
+ * piece of the screen was hidden (TSMainView.as mKeyHandler 733-741).
+ */
+function windowLocked(id) {
+  return Boolean(id) && features.query('windowLocked', id, engine) === true;
+}
+
+/** The buttons and Menu rows of a locked window are marked (style.css [data-window-locked] hides them). */
+function refreshWindowLocks() {
+  if (typeof document === 'undefined') return;
+  for (const [btnId, win] of Object.entries(WINDOW_BUTTONS)) {
+    const node = document.getElementById(btnId);
+    if (!node) continue;
+    const locked = windowLocked(win);
+    if (node.hasAttribute('data-window-locked') !== locked) node.toggleAttribute('data-window-locked', locked);
+  }
+}
+
+// Taken first (capture, before every feature's own keys and the game's): a locked window's key does nothing.
+window.addEventListener('keydown', (e) => {
+  if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  const win = windowForKey(e);
+  if (!win || !windowLocked(win)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+// A locked window's button (a row the Menu still holds, a key cap, a script's click) does nothing either;
+// the Menu marks its rows afresh as it opens.
+document.addEventListener('click', (e) => {
+  const win = windowForButton(e.target);
+  if (win === 'menu') refreshWindowLocks();
+  if (!win || !windowLocked(win)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+
+/**
  * G904 / G911: the world on screen set aside whole for a party trip: its background, the owner's
  * sprites and targets (the avatar's companions and labels are the street's), its floor, walls and
  * size. The next enter replaces it without destroying it; resumeWorld puts it back. engine.parkScene
@@ -15558,6 +15598,8 @@ const engine = {
   get started() {
     return state.started === true;
   },
+  /** #925: the tutorial's shown parts changed: re-mark the locked windows' buttons (windowLocked). */
+  refreshWindowLocks: () => refreshWindowLocks(),
   /** G1284: the player's own stacks kept for `tsid` drawn into `layer` (drawOwnStacksInto). */
   drawOwnStacks: (tsid, layer) => drawOwnStacksInto(tsid, layer),
   /**
@@ -30519,6 +30561,8 @@ function homeShortcutsChangedNow() {
  * @param {string} [hubId]  Open a specific hub map; default = player's hub
  */
 async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } = {}) {
+  // #925: not while the tutorial keeps the Map back (no Hechey Track "you are here" from the clouds).
+  if (windowLocked('map')) return;
   // On the subway train: the line you are riding (features/subway-feature.js openMapOverride).
   if (!hubId && !find && features.query('openMapOverride', engine) === true) return;
   // #584: the Map opens at home too, on the region your way out leads to (playerMapSpot). Glitch
@@ -32358,7 +32402,7 @@ function gatherFeatChain() {
 function panelSwapOpener(e) {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return null;
   if ((e.key === 'g' || e.key === 'G' || isPlainKey(e, 'm')) && !isMapOpen()) {
-    return document.body.classList.contains('nx-hide-map') ? null : () => openMap();
+    return windowLocked('map') ? null : () => openMap();
   }
   if ((e.key === 'q' || e.key === 'Q') && !isQuestOpen()) return () => openQuestPanel();
   if ((e.key === 'b' || e.key === 'B') && !isAchieveOpen()) return () => openAchievePanel();
@@ -38729,9 +38773,9 @@ async function main() {
     }
     if (e.key === 'g' || e.key === 'G' || isPlainKey(e, 'm')) {
       // G254: M is the client's map key (TSMainView.as 641, mKeyHandler 733-741); G stays.
-      // No map while Gentle Island hides it (newxp-feature's nx-hide-map; the client's
-      // mKeyHandler returns while MiniMapView is hidden).
-      if (!document.body.classList.contains('nx-hide-map')) openMap();
+      // No map while the tutorial keeps it back (#925 windowLocked; the client's mKeyHandler returns
+      // while MiniMapView is hidden).
+      if (!windowLocked('map')) openMap();
     }
     if (e.key === 'q' || e.key === 'Q') openQuestPanel();
     if (e.key === 'b' || e.key === 'B') openAchievePanel();
@@ -39247,6 +39291,9 @@ async function main() {
 
   async function beginGame() {
     if (state.started) return;
+    // #925 (R6): a start into the tutorial's scenes builds the scene before the card goes, so the
+    // street loaded under the card is never shown (newxp-feature startScene).
+    features.query('startScene', engine);
     document.getElementById('overlay').classList.add('hidden');
     stopStartStreet();
     state.started = true;
@@ -39291,9 +39338,6 @@ async function main() {
         String(groundDemo).split(',').filter(Boolean).slice(0, 16).forEach((part, i) => {
           const [cls, n] = part.split(':');
           const count = Math.max(1, Math.floor(Number(n)) || 1);
-    // #925 (R6): a start into the tutorial's scenes builds the scene before the card goes, so the
-    // street loaded under the card is never shown (newxp-feature startScene).
-    features.query('startScene', engine);
           if (!ITEM_CATALOG[cls]) return;
           const res = engine.dropWorldStack(cls, count, player.x + 90 + i * 70, player.y - 20);
           const art = res?.ok ? worldArtFor(cls, count, ITEM_CATALOG[cls]?.icon) : null;

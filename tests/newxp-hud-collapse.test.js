@@ -18,5 +18,6 @@ test('Modern collapses the hidden parts and drops an empty stats pill', () => {
 
 test('the lone right pill stays on the right, and Classic keeps its visibility rules', () => {
   assert.match(src, /#hud-stats\{display:none\}\n:root\[data-ui="modern"\] body\.nx-hide-meta\.nx-hide-energy\.nx-hide-mood \.top-bar \.top-actions\{margin-left:auto\}/);
-  assert.match(src, /body\.nx-hide-actions \.top-actions>:not\(#mute-btn\):not\(#sound-btn\),body\.nx-hide-actions \.quest-tracker\{visibility:hidden\}/);
+  // #925: the Menu (Settings) and the bug report stay on the bar in Classic too.
+  assert.match(src, /body\.nx-hide-actions \.top-actions>:not\(#mute-btn\):not\(#sound-btn\):not\(#bug-btn\):not\(\.more-menu\),body\.nx-hide-actions \.quest-tracker\{visibility:hidden\}/);
 });

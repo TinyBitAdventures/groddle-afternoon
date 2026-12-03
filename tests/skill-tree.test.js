@@ -8,8 +8,8 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=b4cdcc48';
-import { createSkillState, grantSkill } from '../public/js/skills.js?v=c74888e2';
+import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=f61048ee';
+import { createSkillState, grantSkill } from '../public/js/skills.js?v=5e983abe';
 import {
   SKILL_REMAKE_NOTES,
   SKILL_CATEGORIES,
@@ -22,7 +22,7 @@ import {
   emblemUnlockFor,
   spendEmblemForSkill,
   skillTitle,
-} from '../public/js/skill-tree.js?v=91da17f4';
+} from '../public/js/skill-tree.js?v=afea7262';
 
 const root = join(import.meta.dirname, '..', 'public');
 

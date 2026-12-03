@@ -889,6 +889,22 @@ export function nextStage(stage) {
   return i < 0 || i >= STAGES.length - 1 ? 'done' : STAGES[i + 1];
 }
 
+/**
+ * #925 (R39): whether the tutorial still keeps a window from the player. `hidden` is what the stage
+ * hides (newxp-feature hud(): the scenes hide the bar, `actions`; Gentle Island the map until
+ * Mappery, `map`, and Inventory Search, newbie_island.js hideUIOnLoad 247-257). The key, the button
+ * and the Menu row all ask this (js/window-gate.js), so a hidden button never leaves a live key.
+ * Always open: js/window-gate.js ALWAYS_OPEN_WINDOWS (Settings and the bug report among them).
+ */
+export function tutorialWindowLocked(id, hidden = {}, alwaysOpen = []) {
+  if (!id || alwaysOpen.includes(id)) return false;
+  if (id === 'map' || id === 'street-map') return Boolean(hidden.actions || hidden.map);
+  if (id === 'pack-search') return Boolean(hidden.actions || hidden.pack || hidden.search);
+  if (id === 'eat') return Boolean(hidden.pack);
+  if (id === 'player') return Boolean(hidden.actions || hidden.mood);
+  return Boolean(hidden.actions);
+}
+
 /** Whether a reload should resume the tutorial (QA routes never do). */
 export function shouldResume(save, params = {}) {
   if (params.fresh || params.resetgame) return false;

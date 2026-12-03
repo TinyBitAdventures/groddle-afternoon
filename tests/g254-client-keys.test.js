@@ -225,9 +225,9 @@ describe('G254: game.js wiring', () => {
     assert.ok(shiftT > 0 && client > shiftT && apple > client);
   });
 
-  it('M opens and closes the map beside G, not while Gentle Island hides it', () => {
+  it('M opens and closes the map beside G, not while the tutorial keeps it back (#925 windowLocked)', () => {
     assert.match(keys, /if \(e\.key === 'g' \|\| e\.key === 'G' \|\| isPlainKey\(e, 'm'\)\) \{\n\s+closeMap\(\);\n\s+return;/); // #206: and stops there
-    assert.match(keys, /if \(e\.key === 'g' \|\| e\.key === 'G' \|\| isPlainKey\(e, 'm'\)\) \{[\s\S]{0,400}if \(!document\.body\.classList\.contains\('nx-hide-map'\)\) openMap\(\);/);
+    assert.match(keys, /if \(e\.key === 'g' \|\| e\.key === 'G' \|\| isPlainKey\(e, 'm'\)\) \{[\s\S]{0,400}if \(!windowLocked\('map'\)\) openMap\(\);/);
   });
 
   it('Shift+K and Shift+L never close a panel the plain keys close', () => {
