@@ -242,7 +242,7 @@ function gitStats() {
     const recent = git('log', '-60', '--format=%cs\t%s')
       .split('\n')
       .map((line) => line.split('\t'))
-      .filter(([, s]) => /^(📦 NEW|👌 IMPROVE|🐛 FIX):/u.test(s || ''))
+      .filter(([, s]) => /^(📦 NEW|👌 IMPROVE|🐛 FIX):/u.test(s || '') && !heldBack(s))
       .slice(0, 24)
       .map(([date, subject]) => {
         const [, kind, text] = /^(📦 NEW|👌 IMPROVE|🐛 FIX):\s*(.*)$/u.exec(subject);

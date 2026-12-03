@@ -121,6 +121,8 @@ describe('the group hall work is off by default (HALL_FEATURES)', () => {
     const history = JSON.parse(readFileSync(join(root, 'public/restoration/history.json'), 'utf8'));
     const texts = new Set(history.changes.map((c) => c.text));
     for (const subject of held.subjects) assert.equal(texts.has(subject.replace(/^\S+ (NEW|IMPROVE|FIX): /u, '')), false, `history.json lists: ${subject}`);
+    const recent = new Set(JSON.parse(readFileSync(join(root, 'public/restoration/data.json'), 'utf8')).git.recent.map((c) => c.text));
+    for (const subject of held.subjects) assert.equal(recent.has(subject.replace(/^\S+ (NEW|IMPROVE|FIX): /u, '')), false, `the restoration page's recent changes list: ${subject}`);
   });
 });
 

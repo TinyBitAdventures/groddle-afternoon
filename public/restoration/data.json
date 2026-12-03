@@ -2807,41 +2807,6 @@
    {
     "date": "2026-12-02",
     "kind": "improve",
-    "text": "The new group hall work stays off for players until it is released"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "The charter wall shows the hall's finished upgrades with their dates"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Bind notes into a Book, and a Group Hall's Bookcase and charter wall"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Group halls together: roles, a hall room to decorate, a group cabinet, a members' shop, Go to my hall and the open house"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "A Group Hall grows with its group: a clubhouse after the garden, a mansion after the mining area"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "A Group Hall's members build it up: a Community Garden, then a Mining Area"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "A Group Hall's hut door opens on the group's own Community Machine Room"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
     "text": "The Menu button's invitation count is styled outside the modern-only top bar block"
    },
    {
@@ -2863,11 +2828,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "A note given on keeps its real writer, not the one handing it over"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Doon Way's Group Hall has its own street, and its group's members go in from the hall's lot"
    },
    {
     "date": "2026-12-02",
@@ -2923,6 +2883,46 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "Feeding stops at what still does something, and Act no longer confirms a How many"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Tools go in a Storage Display Box, each with its own wear, and sell to other players"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Open chats follow your character across devices, group chats open by themselves, Mute, and group invitations arrive at once"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Meditation Station counts 60 seconds of meditation anywhere, as in Glitch"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Others on the street see your Cubimal set free poof in and fly off, and hear its new name"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A written note given in a trade, a letter or an auction keeps its words and who wrote it"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "A visitor sees a home's rocks, piles and Patches where the owner does"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "Things unpacked from a Moving Box land on the floor you can see"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "No unread mail line in your apartment's Home window"
    }
   ]
  },
