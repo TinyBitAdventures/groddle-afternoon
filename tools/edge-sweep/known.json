@@ -1,4 +1,9 @@
 {
-  "about": "Street ends the edge sweep (tools/edge-sweep/sweep.mjs) may flag, reviewed: tsid -> classes, each with why.",
-  "streets": {}
+ "about": "Street ends the edge sweep (tools/edge-sweep/sweep.mjs) may flag, reviewed: tsid -> classes, each with why. `streets` holds for every screen, `screens.<preset>` for that screen only (score.mjs knownFor).",
+ "streets": {
+  "GCR117DK18O11FF": { "classes": ["seam"], "why": "Bonebottle Sands: Tiny Speck's own fir trunk stands at the end; its edge is the seam (lane ext2 review 2026-12-03)" },
+  "GCR10157DMK1L0G": { "classes": ["seam"], "why": "Addingfoot Trip: the end's own fir trunk is the vertical edge (lane ext2 review 2026-12-03)" },
+  "GDONEDVHC4030KF": { "classes": ["bare", "flat"], "why": "Gregarious Towers Basement: a dark room whose end is its black wall; the sky past it is black too (lane ext2 review 2026-12-03)" }
+ },
+ "screens": {}
 }
