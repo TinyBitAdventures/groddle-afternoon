@@ -46,7 +46,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA, swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { encodeLosslessWebp, replacePngWithWebp } from '../webp-lossless.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -78,7 +79,7 @@ export const FROG_LABELS = ['idle', 'moveStart', 'move', 'moveEnd', 'talk',
 const FIT_MIN = 0.8;
 
 function ffdec(argv) {
-  execFileSync(JAVA, ['-jar', FFDEC, ...argv], { stdio: 'ignore', timeout: 900000 });
+  runFfdec([...argv], { stdio: 'ignore', timeout: 900000 });
 }
 
 function size(png) {

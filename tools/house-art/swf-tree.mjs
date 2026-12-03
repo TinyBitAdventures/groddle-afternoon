@@ -5,16 +5,15 @@
  * XML's twips / 20). Line-based: FFDec indents a top-level tag 4 spaces and a
  * sprite's own tags 8, and writes a placement's MATRIX on the line after it.
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FFDEC, JAVA } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 /** swf2xml into `dir` once (cached by name); the XML text. */
 export function swfXml(swf, dir) {
   mkdirSync(dir, { recursive: true });
   const out = join(dir, `${swf.split('/').pop().replace(/\.swf$/, '')}.xml`);
-  if (!existsSync(out)) execFileSync(JAVA, ['-jar', FFDEC, '-swf2xml', swf, out], { stdio: 'ignore' });
+  if (!existsSync(out)) runFfdec(['-swf2xml', swf, out], { stdio: 'ignore' });
   return readFileSync(out, 'utf8');
 }
 

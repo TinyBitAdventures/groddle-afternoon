@@ -26,12 +26,11 @@
  *
  * Usage: node tools/note-pole-art/build.mjs [--work <dir>] [--check]
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { ZOOM, checkPairs, cutPair, registerPairs, svgFrame, writePair } from '../vector-sprites/aligned-art.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -60,7 +59,7 @@ const NAMES = [
 ];
 
 function ffdec(argv) {
-  execFileSync(JAVA, ['-jar', FFDEC, ...argv], { stdio: 'ignore', timeout: 600000 });
+  runFfdec([...argv], { stdio: 'ignore', timeout: 600000 });
 }
 
 function symbolIds() {

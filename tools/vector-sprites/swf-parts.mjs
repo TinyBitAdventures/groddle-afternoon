@@ -10,19 +10,18 @@
  * Usage (from build.mjs, job "parts": { "<class or id>": "<class or id>" | null }):
  *   swapParts(inFile, outFile, { hair04: 'hair01', glasses01: null })
  */
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import os from 'node:os';
 import zlib from 'node:zlib';
-import { FFDEC, JAVA } from './swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 /** Exported class name -> character id (FFDec symbolClass export). */
 export function symbolClasses(swf) {
   const dir = join(os.tmpdir(), `swf-symbols-${process.pid}-${Date.now()}`);
   mkdirSync(dir, { recursive: true });
   try {
-    execFileSync(JAVA, ['-jar', FFDEC, '-export', 'symbolClass', dir, swf], { stdio: 'ignore' });
+    runFfdec(['-export', 'symbolClass', dir, swf], { stdio: 'ignore' });
     const out = new Map();
     for (const line of readFileSync(join(dir, 'symbols.csv'), 'utf8').split('\n')) {
       const m = /^(\d+);"(.*)"$/.exec(line.trim());

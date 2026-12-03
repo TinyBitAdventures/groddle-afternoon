@@ -24,12 +24,11 @@
  *
  * Usage: node tools/proto-art/build.mjs [--work <dir>] [--check]
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { rasteriseSvgs } from '../vector-sprites/svg-raster.mjs';
 import { ZOOM, checkPairs, cutPair, padSvg, registerPairs, writePair } from '../vector-sprites/aligned-art.mjs';
 
@@ -58,7 +57,7 @@ const PROTOS = [
 ];
 
 function depletedFrame(swf) {
-  const dump = execFileSync(JAVA, ['-jar', FFDEC, '-dumpSWF', swf], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const dump = runFfdec(['-dumpSWF', swf], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const row = /DefineSceneAndFrameLabelData.*len=\s*\d+\s+(.*)$/m.exec(dump);
   if (!row) throw new Error(`${swf}: no frame labels`);
   const bytes = Buffer.from(row[1].trim().split(/\s+/).map((h) => parseInt(h, 16)));
@@ -84,7 +83,7 @@ for (const proto of PROTOS) {
   const frame = depletedFrame(swf);
   const dir = join(WORK, proto);
   if (!existsSync(join(dir, `${frame}.svg`))) {
-    execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(ZOOM), '-select', String(frame), '-format', 'frame:svg', '-export', 'frame', dir, swf], { stdio: 'ignore' });
+    runFfdec(['-zoom', String(ZOOM), '-select', String(frame), '-format', 'frame:svg', '-export', 'frame', dir, swf], { stdio: 'ignore' });
   }
   const file = readdirSync(dir).find((f) => f === `${frame}.svg`);
   if (!file) throw new Error(`${proto}: frame ${frame} not exported`);

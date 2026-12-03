@@ -1,0 +1,4 @@
+{
+  "about": "The one FFDec render setting for every art tool (tools/ffdec.mjs for Node, tools/ffdec.py for Python, both read this file). msaaGrid: FFDec's MSAA export renderer (useMsaaForExport, msaaGridForExport) is on with this grid; 0 is FFDec's plain renderer, whose seams between shapes leave rims of partial alpha (issue #3). GRODDLE_FFDEC_MSAA overrides it for one run.",
+  "msaaGrid": 4
+}

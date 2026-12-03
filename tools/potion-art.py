@@ -36,8 +36,8 @@ OUT_JS = os.path.join(PUBLIC, 'js', 'potion-art.js')
 AUDIT = os.environ.get('GLITCH_AUDIT') or os.path.dirname(SPIKE)
 ITEMS = os.path.join(AUDIT, 'glitch-items')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from java_path import JAVA  # noqa: E402  (tools/java_path.py: $GRODDLE_JAVA, else the first Homebrew JDK)
-FFDEC = os.path.join(AUDIT, 'tools', 'ffdec', 'ffdec.jar')
+import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+FFDEC = ffdec.FFDEC
 
 # item -> swf, sprite id, zoom, reference frame (its alpha box bottom centre is the anchor), sheets.
 # A sheet: name, labels [(label, first, last)] (1-based SWF frames), step, resize, WebP quality.
@@ -85,7 +85,7 @@ def render(work, name, swf, sprite, zoom):
     folder = os.path.join(out, f'DefineSprite_{sprite}')
     if not glob.glob(os.path.join(folder, '*.png')):
         os.makedirs(out, exist_ok=True)
-        subprocess.run([JAVA, '-jar', FFDEC, '-format', 'sprite:png', '-zoom', str(zoom), '-selectid', str(sprite),
+        ffdec.run(['-format', 'sprite:png', '-zoom', str(zoom), '-selectid', str(sprite),
                         '-export', 'sprite', out, os.path.join(ITEMS, swf)], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return folder

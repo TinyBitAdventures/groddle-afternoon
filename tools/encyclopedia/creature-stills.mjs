@@ -11,7 +11,7 @@
  *   node tools/encyclopedia/creature-stills.mjs [id...]  write them (all, or those ids)
  *   node tools/encyclopedia/creature-stills.mjs --check  exit 1 if one is missing
  *
- * The SWF rows need ../glitch-items and tools/ffdec beside the repo (or FFDEC=<jar>); a sheet row needs only the repo.
+ * The SWF rows need ../glitch-items and tools/ffdec beside the repo (or GRODDLE_FFDEC=<jar>, tools/ffdec.mjs); a sheet row needs only the repo.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -19,12 +19,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { replacePngWithWebp } from '../webp-lossless.mjs';
-import { JAVA } from '../java.mjs'; // $GRODDLE_JAVA, else the first Homebrew JDK (tools/java.json)
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SPRITES = join(ROOT, 'public/assets/sprites');
 export const STILLS_DIR = 'assets/sprites/encyclopedia';
-const FFDEC = process.env.FFDEC || join(ROOT, '..', 'tools/ffdec/ffdec.jar');
 const ITEMS = join(ROOT, '..', 'glitch-items');
 
 /** One still: `sheet` (under assets/sprites) with its grid (cols x rows) and frame, or `swf` (under glitch-items). */
@@ -87,12 +86,12 @@ function writeSwf(swf, zoom, out, sprite = null, frame = 1) {
   try {
     if (sprite) {
       // The main timeline shows nothing at rest (Esquibeth, the Spinning Wheel): a frame of their own symbol, past its appear.
-      execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(zoom), '-ignorebackground', '-selectid', String(sprite), '-format', 'sprite:png', '-export', 'sprite', dir, join(ITEMS, swf)], { stdio: 'ignore' });
+      runFfdec(['-zoom', String(zoom), '-ignorebackground', '-selectid', String(sprite), '-format', 'sprite:png', '-export', 'sprite', dir, join(ITEMS, swf)], { stdio: 'ignore' });
       const sub = readdirSync(dir).find((f) => f.startsWith(`DefineSprite_${sprite}`));
       execFileSync('magick', [join(dir, sub, `${frame}.png`), '-trim', '+repage', '-strip', `PNG32:${out}`]);
       return;
     }
-    execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(zoom), '-ignorebackground', '-select', '1', '-format', 'frame:png', '-export', 'frame', dir, join(ITEMS, swf)], { stdio: 'ignore' });
+    runFfdec(['-zoom', String(zoom), '-ignorebackground', '-select', '1', '-format', 'frame:png', '-export', 'frame', dir, join(ITEMS, swf)], { stdio: 'ignore' });
     const png = readdirSync(dir).find((f) => f.endsWith('.png'));
     execFileSync('magick', [join(dir, png), '-trim', '+repage', '-strip', `PNG32:${out}`]);
   } finally {

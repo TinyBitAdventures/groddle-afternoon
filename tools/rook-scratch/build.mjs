@@ -38,7 +38,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync,
 import os from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { FFDEC, JAVA, swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const here = dirname(fileURLToPath(import.meta.url));
 const spike = join(here, '../..');
@@ -100,7 +101,7 @@ export function decodeMatrix(bytes) {
 
 /** Where the main timeline places `sprite` (its origin on the 600 px stage), from FFDec's tag dump. */
 function placement(swf, sprite) {
-  const dump = execFileSync(JAVA, ['-jar', FFDEC, '-dumpSWF', swf], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  const dump = runFfdec(['-dumpSWF', swf], { encoding: 'utf8', maxBuffer: 1 << 28 });
   const line = dump.split('\n').find((l) => new RegExp(`PlaceObject2 \\(chid: ${sprite},`).test(l));
   if (!line) throw new Error(`${swf}: sprite ${sprite} is not placed`);
   const hex = line.trim().split(/len=\s*\d+\s+/)[1].split(/\s+/).map((h) => parseInt(h, 16));
@@ -116,8 +117,8 @@ function exportFrames(work, key, swf, sprite, zoom, range) {
   if (!existsSync(done)) {
     mkdirSync(dir, { recursive: true });
     console.log(`  ffdec: ${key} sprite ${sprite} frames ${range[0]}-${range[1]} @${zoom}`);
-    execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(zoom), '-select', `${sprite}:${range[0]}-${range[1]}`, '-selectid', String(sprite), '-format', 'sprite:png', '-export', 'sprite', join(dir, 'png'), swf], { stdio: 'ignore' });
-    execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(zoom), '-select', `${sprite}:${range[0]}-${range[0]}`, '-selectid', String(sprite), '-format', 'sprite:svg', '-export', 'sprite', join(dir, 'svg'), swf], { stdio: 'ignore' });
+    runFfdec(['-zoom', String(zoom), '-select', `${sprite}:${range[0]}-${range[1]}`, '-selectid', String(sprite), '-format', 'sprite:png', '-export', 'sprite', join(dir, 'png'), swf], { stdio: 'ignore' });
+    runFfdec(['-zoom', String(zoom), '-select', `${sprite}:${range[0]}-${range[0]}`, '-selectid', String(sprite), '-format', 'sprite:svg', '-export', 'sprite', join(dir, 'svg'), swf], { stdio: 'ignore' });
     writeFileSync(done, '');
   }
   const pngDir = join(dir, 'png', `DefineSprite_${sprite}`);

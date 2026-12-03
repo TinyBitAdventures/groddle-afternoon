@@ -35,9 +35,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SPIKE = os.path.dirname(HERE)
 AUDIT = os.path.dirname(SPIKE)
 SWF = os.path.join(AUDIT, 'glitch-items', 'misc', 'toy_star_1', 'toy_star_1.swf')
-FFDEC = os.path.join(AUDIT, 'tools', 'ffdec', 'ffdec.jar')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from java_path import JAVA  # noqa: E402  (tools/java_path.py: $GRODDLE_JAVA, else the first Homebrew JDK)
+import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+FFDEC = ffdec.FFDEC
 OUT = os.path.join(SPIKE, 'public', 'assets', 'sprites', 'symphonious')
 DECOS = os.path.join(SPIKE, 'public', 'assets', 'decos', 'groddle')
 ZOOM = 3
@@ -66,7 +66,7 @@ def render(work):
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(src)
     os.symlink(SWF, os.path.join(src, 'toy_star_1.swf'))
-    subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', FFDEC, '-zoom', str(ZOOM), '-format', 'sprite:png',
+    ffdec.run(['-zoom', str(ZOOM), '-format', 'sprite:png',
                     '-export', 'sprite', out, os.path.join(src, 'toy_star_1.swf')], check=True, stdout=subprocess.DEVNULL)
     frames = [d for d in os.listdir(out) if d.startswith('DefineSprite_3')]
     if len(frames) != 1:
@@ -96,7 +96,7 @@ def soil(work):
     swf = audit.bundled_swf(work, 'zutto1.swf', SOIL_PIECE, audit.bundle_index())
     os.symlink(swf, os.path.join(work, 'in', SOIL_PIECE + '.swf'))
     out = os.path.join(work, 'out')
-    subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', FFDEC, '-zoom', '2', '-ignorebackground', '-select', '1',
+    ffdec.run(['-zoom', '2', '-ignorebackground', '-select', '1',
                     '-format', 'frame:png', '-export', 'frame', out, os.path.join(work, 'in')], check=True, stdout=subprocess.DEVNULL)
     im = Image.open(os.path.join(out, SOIL_PIECE + '.swf', '1.png')).convert('RGBA')
     im = im.crop((0, 0, im.width, SOIL_TOP * 2))

@@ -34,7 +34,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, unlinkSync, w
 import { join, resolve } from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA } from './swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { freezeStates } from './swf-state.mjs';
 import { rasteriseSvgs } from './svg-raster.mjs';
 import { svgFrame } from './aligned-art.mjs';
@@ -157,7 +157,7 @@ function pack(boxes) {
 /** FFDec's export of frame `frame` of sprites `ids` (png, or svg): file per id. */
 function exportSprites(swf, ids, frame, fmt, dir) {
   rmSync(dir, { recursive: true, force: true });
-  execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(S), '-select', ids.map((id) => `${id}:${frame}-${frame}`).join(','), '-selectid', ids.join(','), '-format', `sprite:${fmt}`, '-export', 'sprite', dir, swf], { stdio: 'ignore' });
+  runFfdec(['-zoom', String(S), '-select', ids.map((id) => `${id}:${frame}-${frame}`).join(','), '-selectid', ids.join(','), '-format', `sprite:${fmt}`, '-export', 'sprite', dir, swf], { stdio: 'ignore' });
   const subs = readdirSync(dir);
   return ids.map((id) => {
     const sub = subs.find((n) => n === `DefineSprite_${id}` || n.startsWith(`DefineSprite_${id}_`));

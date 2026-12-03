@@ -62,8 +62,8 @@ PLAN = os.path.join(HERE, 'plan.json')
 ART = os.path.join(HERE, 'art.json')
 OUT = os.path.join(SPIKE, 'public/assets/sprites/furniture/upgrades')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from java_path import JAVA  # noqa: E402  (tools/java_path.py: $GRODDLE_JAVA, else the first Homebrew JDK)
-FFDEC = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
+import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+FFDEC = ffdec.FFDEC
 ZOOM = 3
 BATCH = 80
 
@@ -170,7 +170,7 @@ def feet(art, work):
             names[key] = key.replace('/', '__') + '.swf'
             infos[key] = swfinfo.read(src)
             swfinfo.rewrite(src, os.path.join(src_dir, names[key]), pad=1.0, swaps=swaps_for(src, plan[key].get('parts')))
-        subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', FFDEC, '-zoom', str(ZOOM), '-ignorebackground',
+        ffdec.run(['-zoom', str(ZOOM), '-ignorebackground',
                         '-select', '1', '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                        capture_output=True, text=True)
         for key, (w, h, x, y) in crops(keys, plan, out_dir, names).items():
@@ -218,7 +218,7 @@ def base_feet(classes, work):
             continue
         infos[cls] = (src, swfinfo.read(src))
         swfinfo.rewrite(src, os.path.join(src_dir, cls + '.swf'), pad=1.0)
-    subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', FFDEC, '-zoom', '1', '-ignorebackground',
+    ffdec.run(['-zoom', '1', '-ignorebackground',
                     '-select', '1', '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                    capture_output=True, text=True)
     for cls, (src, info) in infos.items():
@@ -300,7 +300,7 @@ def main(args):
             name = key.replace('/', '__') + '.swf'
             names[key] = name
             swfinfo.rewrite(src, os.path.join(src_dir, name), pad=1.0, swaps=swaps_for(src, plan[key].get('parts')))
-        subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', FFDEC, '-zoom', str(ZOOM), '-ignorebackground',
+        ffdec.run(['-zoom', str(ZOOM), '-ignorebackground',
                         '-select', '1', '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                        capture_output=True, text=True)
         boxes = crops([key for key, *_ in batch], plan, out_dir, names)

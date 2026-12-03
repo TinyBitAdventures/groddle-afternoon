@@ -16,13 +16,11 @@
  * Needs Java and FFDec (tools/java.mjs, tools/vector-sprites/swf-labels.mjs FFDEC).
  * Run: node tools/giant-symbols/build.mjs [--work=<dir>]
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { JAVA } from '../java.mjs';
-import { FFDEC } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -60,7 +58,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const work = resolve(workArg ? workArg.slice(7) : join(os.tmpdir(), 'giant-symbols'));
   if (!existsSync(join(work, `${SHAPE_IDS.lem}.svg`))) {
     mkdirSync(work, { recursive: true });
-    execFileSync(JAVA, ['-jar', FFDEC, '-format', 'shape:svg', '-export', 'shape', work, SWF], { stdio: 'ignore' });
+    runFfdec(['-format', 'shape:svg', '-export', 'shape', work, SWF], { stdio: 'ignore' });
   }
   mkdirSync(OUT, { recursive: true });
   for (const [giant, id] of Object.entries(SHAPE_IDS)) {

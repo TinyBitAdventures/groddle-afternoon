@@ -45,16 +45,16 @@ DECOS = os.path.join(SPIKE, 'assets-src', 'decos', 'groddle')
 STREETS = os.path.join(PUBLIC, 'assets', 'streets')
 LOCATIONS = os.path.expanduser('~/Documents/glitch-audit/research/audio-hunt/raw/glitch-locations/source')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from java_path import JAVA  # noqa: E402  (tools/java_path.py: $GRODDLE_JAVA, else the first Homebrew JDK)
-FFDEC = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
+import ffdec as ffdec_tool  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+JAVA = ffdec_tool.JAVA
+FFDEC = ffdec_tool.FFDEC
 BUNDLES = os.path.join(os.path.dirname(LOCATIONS), 'glitch-location-swfs')
 REPORT = os.path.join(HERE, 'report.json')
 FIT = 256
 
 
 def ffdec(*args):
-    r = subprocess.run([JAVA, '-Djava.awt.headless=true', '-Xmx2g', '-jar', FFDEC, *map(str, args)],
-                       capture_output=True, text=True)
+    r = ffdec_tool.run(args, heap='2g', capture_output=True, text=True)
     return r.returncode
 
 

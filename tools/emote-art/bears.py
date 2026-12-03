@@ -36,7 +36,6 @@ SPIKE = os.path.dirname(os.path.dirname(HERE))
 TOOLS = os.path.dirname(HERE)
 META = os.path.join(HERE, 'bears.json')
 SWF_REL = 'misc/emotional_bear/emotional_bear.swf'
-FFDEC = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
 FIT = (220, 226)
 QUALITY = 85
 # Alpha above this counts as drawn when boxes are measured (lossy colour; the alpha is lossless).
@@ -62,14 +61,19 @@ def items_dir():
     return None
 
 
-def java():
+def ffdec():
     sys.path.insert(0, TOOLS)
-    from java_path import JAVA  # noqa: E402  (tools/java_path.py)
-    return shutil.which(JAVA) or (JAVA if os.path.isfile(JAVA) else None)
+    import ffdec as tool  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+    return tool
+
+
+def java():
+    java = ffdec().JAVA
+    return shutil.which(java) or (java if os.path.isfile(java) else None)
 
 
 def can_render():
-    return bool(items_dir() and os.path.isfile(FFDEC) and java())
+    return bool(items_dir() and os.path.isfile(ffdec().FFDEC) and java())
 
 
 def out_path(stem):
@@ -118,7 +122,7 @@ def render(swf, first, last, zoom, work):
     if not os.path.isdir(out):
         tmp = out + '.tmp'
         shutil.rmtree(tmp, ignore_errors=True)
-        subprocess.run([java(), '-Djava.awt.headless=true', '-jar', FFDEC, '-zoom', f'{zoom:.6f}', '-select', f'{first}-{last}',
+        ffdec().run(['-zoom', f'{zoom:.6f}', '-select', f'{first}-{last}',
                         '-ignorebackground', '-format', 'frame:png', '-export', 'frame', os.path.join(tmp, 'root'), swf],
                        check=True, capture_output=True)
         os.replace(tmp, out)

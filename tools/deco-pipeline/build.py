@@ -243,7 +243,7 @@ def png_size(path):
 def tool_versions():
     cw = subprocess.run(['cwebp', '-version'], capture_output=True, text=True).stdout.split()[0]
     jar = os.path.realpath(FFDEC)
-    return {'cwebp': cw, 'ffdec_jar_sha': sha(jar)[:16]}
+    return {'cwebp': cw, 'ffdec_jar_sha': sha(jar)[:16], 'ffdec_render': audit.ffdec_tool.TAG}
 
 
 def placement_stats():
@@ -519,8 +519,7 @@ def encode(img, dst, tmp):
 # ---------- FFDec ----------
 
 def ffdec(*args, heap='4g'):
-    r = subprocess.run([JAVA, '-Djava.awt.headless=true', f'-Xmx{heap}', '-jar', FFDEC, *map(str, args)],
-                       capture_output=True, text=True)
+    r = audit.ffdec_tool.run(args, heap=heap, capture_output=True, text=True)
     return r.returncode
 
 

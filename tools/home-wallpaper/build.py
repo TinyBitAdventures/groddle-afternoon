@@ -47,8 +47,8 @@ PLAN = os.path.join(HERE, 'plan.json')
 LOCATIONS = os.environ.get('GLITCH_LOCATIONS') or os.path.expanduser(
     '~/Documents/glitch-audit/research/audio-hunt/raw/glitch-locations/glitch-location-swfs')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from java_path import JAVA  # noqa: E402  (tools/java_path.py: $GRODDLE_JAVA, else the first Homebrew JDK)
-FFDEC = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
+import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+FFDEC = ffdec.FFDEC
 BUNDLES = ('home_wallpaper', 'home_groddle', 'home_tower')
 
 SETTINGS = {
@@ -227,8 +227,7 @@ def sha(data):
 
 
 def run_ffdec(*args):
-    r = subprocess.run([JAVA, '-Djava.awt.headless=true', '-Xmx4g', '-jar', FFDEC, *map(str, args)],
-                       capture_output=True, text=True)
+    r = ffdec.run(args, heap='4g', capture_output=True, text=True)
     return r.returncode
 
 

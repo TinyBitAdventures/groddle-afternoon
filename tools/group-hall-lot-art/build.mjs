@@ -29,7 +29,7 @@ import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { encodeLosslessWebp } from '../webp-lossless.mjs';
 import { imageSize } from '../image-size.mjs';
 import { LOT_ART } from '../../public/js/group-hall-lot.js?v=6105c82c';
@@ -59,7 +59,7 @@ function check() {
 }
 
 function ffdec(argv) {
-  execFileSync(JAVA, ['-jar', FFDEC, ...argv], { stdio: 'ignore', timeout: 300000 });
+  runFfdec([...argv], { stdio: 'ignore', timeout: 300000 });
 }
 const firstPng = (dir) => join(dir, readdirSync(dir).find((f) => f.endsWith('.png')));
 

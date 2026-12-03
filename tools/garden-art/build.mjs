@@ -46,7 +46,7 @@ import os from 'node:os';
 import { symbolBounds } from './swf-bounds.mjs';
 import { encodeLosslessWebp, replacePngWithWebp } from '../webp-lossless.mjs';
 import { downscale, readImage, score, writeImage } from '../quoin-art/pixels.mjs';
-import { JAVA } from '../java.mjs'; // $GRODDLE_JAVA, else the first Homebrew JDK (tools/java.json)
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -57,7 +57,6 @@ const MODULE = join(PUBLIC, 'js/garden-art.js');
 const RESULTS = join(ROOT, 'tools/vector-sprites/results.json');
 const ITEMS = join(os.homedir(), 'Documents/glitch-audit/glitch-items');
 export const SWF_PATH = 'harvestable_resources/garden/garden_new.swf';
-const FFDEC = join(os.homedir(), 'Documents/glitch-audit/tools/ffdec/ffdec.jar');
 
 /** Same bars as tools/vector-sprites (tests/vector-sprites.test.js checks them). */
 export const SHEET_MIN = 0.9;
@@ -126,7 +125,7 @@ function ffdecExport(swf, zoom, out) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   console.log(`ffdec: ${relative(ITEMS, swf)} @${zoom}x`);
-  execFileSync(JAVA, ['-Djava.awt.headless=true', '-Xmx2g', '-jar', FFDEC, '-zoom', String(zoom), '-format', 'sprite:png', '-export', 'sprite', out, swf], { stdio: 'ignore' });
+  runFfdec(['-zoom', String(zoom), '-format', 'sprite:png', '-export', 'sprite', out, swf], { heap: '2g', stdio: 'ignore' });
   writeFileSync(join(out, '.done'), '');
 }
 

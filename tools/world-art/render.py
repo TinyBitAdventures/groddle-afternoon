@@ -45,8 +45,8 @@ LIST_JS = os.path.join(SPIKE, 'public/js/world-art-list.js')
 ITEMS = os.path.expanduser('~/Documents/glitch-audit/glitch-items')
 GSJS = os.path.expanduser('~/Documents/glitch-audit/eleven-gsjs/items')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from java_path import JAVA  # noqa: E402  (tools/java_path.py: $GRODDLE_JAVA, else the first Homebrew JDK)
-FFDEC = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
+import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+FFDEC = ffdec.FFDEC
 ZOOM = 3
 BATCH = 60
 # The client's count states run 1, 2, 3 ... (apple 1-4, plank 1-5); more than this is never drawn apart.
@@ -216,7 +216,7 @@ def main(args):
             os.makedirs(src_dir, exist_ok=True)
             for key, src, *_ in batch:
                 swfinfo.rewrite(src, os.path.join(src_dir, f'{key}.swf'), pad=1.0)
-            subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', FFDEC, '-zoom', str(zoom), '-ignorebackground',
+            ffdec.run(['-zoom', str(zoom), '-ignorebackground',
                             '-select', frames, '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                            capture_output=True, text=True)
             for key, src, digest, info, states, _ in batch:

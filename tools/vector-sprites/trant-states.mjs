@@ -34,12 +34,11 @@
  *
  * Usage: node tools/vector-sprites/trant-states.mjs [--write]
  */
-import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
-import { FFDEC, JAVA } from './swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { symbolClasses } from './swf-parts.mjs';
 import { rootChildren, spriteChildren } from './swf-state.mjs';
 
@@ -202,7 +201,7 @@ function frameScriptSets(asFile, frame) {
 
 function exportScripts(swf) {
   const dir = mkdtempSync(join(os.tmpdir(), 'trant-as-'));
-  execFileSync(JAVA, ['-jar', FFDEC, '-export', 'script', dir, swf], { stdio: 'ignore' });
+  runFfdec(['-export', 'script', dir, swf], { stdio: 'ignore' });
   return dir;
 }
 

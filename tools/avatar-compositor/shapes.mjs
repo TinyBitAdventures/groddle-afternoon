@@ -15,10 +15,9 @@
  *       | { t: 'b', id: bitmapId, m: [a,b,c,d,e,f], w, h }
  * stroke = { c: [r, g, b, a], w, cap, join }
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { FFDEC, JAVA } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const num = (s) => Number(s);
 const round = (v, k = 1000) => Math.round(v * k) / k;
@@ -161,7 +160,7 @@ export function exportShapes(swfFile, workDir, bounds) {
   if (!existsSync(done)) {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    execFileSync(JAVA, ['-jar', FFDEC, '-format', 'shape:svg', '-export', 'shape', dir, swfFile], { stdio: 'ignore' });
+    runFfdec(['-format', 'shape:svg', '-export', 'shape', dir, swfFile], { stdio: 'ignore' });
     writeFileSync(done, '');
   }
   const shapes = new Map();
@@ -316,7 +315,7 @@ export function exportMorphShapes(swfFile, workDir) {
   if (!existsSync(done)) {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    execFileSync(JAVA, ['-jar', FFDEC, '-format', 'morphshape:svg', '-export', 'morphshape', dir, swfFile], { stdio: 'ignore' });
+    runFfdec(['-format', 'morphshape:svg', '-export', 'morphshape', dir, swfFile], { stdio: 'ignore' });
     writeFileSync(done, '');
   }
   const morphs = new Map();

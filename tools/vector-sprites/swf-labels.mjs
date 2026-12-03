@@ -4,17 +4,14 @@
  * (label -> 1-based frame range), from FFDec's -dumpSWF tag dump.
  * Usage: node tools/vector-sprites/swf-labels.mjs <file.swf> [--json]
  */
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import os from 'node:os';
-import { JAVA } from '../java.mjs';
+import { FFDEC, JAVA, ffdec as runFfdec } from '../ffdec.mjs';
 
-/** The Java FFDec runs under: one helper for every tool (tools/java.mjs, tools/java.json). */
-export { JAVA };
-export const FFDEC = `${os.homedir()}/Documents/glitch-audit/tools/ffdec/ffdec.jar`;
+/** The Java and the FFDec jar the tools run (tools/ffdec.mjs, tools/java.mjs). */
+export { FFDEC, JAVA };
 
 export function swfSprites(swf) {
-  const out = execFileSync(JAVA, ['-jar', FFDEC, '-dumpSWF', swf], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  const out = runFfdec(['-dumpSWF', swf], { encoding: 'utf8', maxBuffer: 1 << 28 });
   const sprites = [];
   let cur = null;
   let depth = 0;

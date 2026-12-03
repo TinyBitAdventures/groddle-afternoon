@@ -1,8 +1,7 @@
 import json, os, re, subprocess, sys, glob
 T = sys.argv[1]
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from java_path import JAVA as J  # noqa: E402  (tools/java_path.py)
-F = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
+import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec and Java)
 r = json.load(open(f'{T}/result.json')); m = json.load(open(f'{T}/map.json'))
 icons = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'assets', 'sprites', 'icons'), '*.webp')) if '@' not in p]
 want = {}  # icon id -> (swf path, label)
@@ -20,7 +19,7 @@ def strz(b, p):
     e = b.index(0, p); return b[p:e].decode('latin1'), e + 1
 plan = {}
 for i, (swf, label) in sorted(want.items()):
-    out = subprocess.run([J, '-jar', F, '-dumpSWF', swf], capture_output=True, text=True).stdout
+    out = ffdec.run(['-dumpSWF', swf], capture_output=True, text=True).stdout
     g = re.search(r'DefineSceneAndFrameLabelData tagId= 86 len=\s*\d+\s+([0-9a-f ]+)', out)
     if not g: continue
     b = bytes(int(x, 16) for x in g.group(1).split())

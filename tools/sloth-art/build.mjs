@@ -40,7 +40,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA, swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { swapParts } from '../vector-sprites/swf-parts.mjs';
 import { encodeLosslessWebp, replacePngWithWebp } from '../webp-lossless.mjs';
 
@@ -88,7 +89,7 @@ export const LAYERS = Object.freeze({
 });
 
 function ffdec(argv) {
-  return execFileSync(JAVA, ['-jar', FFDEC, ...argv], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 900000 });
+  return runFfdec([...argv], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 900000 });
 }
 
 function rgba(png) {

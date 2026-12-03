@@ -63,8 +63,8 @@ SPIKE = os.path.normpath(os.path.join(HERE, '../..'))
 ICONS = os.path.join(SPIKE, 'public/assets/sprites/icons')
 HIRES_JS = os.path.join(SPIKE, 'public/js/icon-hires.js')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from java_path import JAVA  # noqa: E402  (tools/java_path.py: $GRODDLE_JAVA, else the first Homebrew JDK)
-FFDEC = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
+import ffdec as ffdec_tool  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+FFDEC = ffdec_tool.FFDEC
 MAX_DIFF = 0.16
 SEED_MAX = 160  # the largest OGA pack icons (still, metalmaker, rock_*_1) are about 160 px
 MOMENT = os.path.join(SPIKE, 'public/assets/sprites/moment')
@@ -126,7 +126,7 @@ def one_x(i, p):
 
 
 def ffdec(*args):
-    subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', FFDEC, *map(str, args)], capture_output=True, text=True)
+    ffdec_tool.run(args, capture_output=True, text=True)
 
 
 def export(jobs, work, tag):

@@ -35,7 +35,6 @@
  * The SWFs are data: FFDec reads them, nothing runs them.
  */
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
@@ -44,7 +43,7 @@ import { imageSize } from '../image-size.mjs';
 import { encodeLosslessWebp, pngBufferToWebp } from '../webp-lossless.mjs';
 import { decodePng } from '../builder/art-image.mjs';
 import { HD_ART, hdSvg, signpostSampleProblems } from './hd-art.mjs';
-import { JAVA } from '../java.mjs'; // $GRODDLE_JAVA, else the first Homebrew JDK (tools/java.json)
+import { FFDEC, JAVA, ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const SPIKE = join(here, '../..');
@@ -54,8 +53,6 @@ export const OUT_DIR = join(SPIKE, 'public/assets/classic');
 export const OUT_JS = join(SPIKE, 'public/js/classic/classic-art.js');
 export const URL_DIR = 'assets/classic';
 export const MANIFEST = join(here, 'manifest.json');
-const FFDEC = join(SPIKE, '..', 'tools/ffdec/ffdec.jar');
-const FFDEC_FALLBACK = join(process.env.HOME || '', 'Documents/glitch-audit/tools/ffdec/ffdec.jar');
 
 /**
  * The logo's bytes, refused under any name (sha1 of logo_glitch.png, glitch_logo.swf, and
@@ -149,9 +146,9 @@ export function stripSvg(frames) {
 }
 
 function ffdec(args) {
-  const jar = existsSync(FFDEC) ? FFDEC : FFDEC_FALLBACK;
+  const jar = FFDEC;
   if (!existsSync(JAVA) || !existsSync(jar)) throw new Error(`rendering the SVGs needs Java (${JAVA}; set GRODDLE_JAVA) and FFDec (${jar})`);
-  execFileSync(JAVA, ['-jar', jar, ...args], { stdio: ['ignore', 'ignore', 'pipe'] });
+  runFfdec([...args], { stdio: ['ignore', 'ignore', 'pipe'] });
 }
 
 const numeric = (a, b) => Number(a.replace(/\D/g, '')) - Number(b.replace(/\D/g, ''));

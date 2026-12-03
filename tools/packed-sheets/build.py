@@ -119,7 +119,7 @@ def render_cells(row, work):
     sys.path.insert(0, os.path.join(SPIKE, 'tools'))
     sys.path.insert(0, os.path.join(SPIKE, 'tools', 'icon-hires'))
     import swfinfo  # noqa: E402
-    from java_path import JAVA  # noqa: E402
+    import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
     r = row['render']
     src = os.path.join(items_dir(), r['swf'])
     info = swfinfo.read(src)
@@ -131,8 +131,7 @@ def render_cells(row, work):
     os.makedirs(src_dir, exist_ok=True)
     swfinfo.rewrite(src, os.path.join(src_dir, f"{row['name']}.swf"), pad=1.0)
     first, n = r['start'], r['frames']
-    ffdec = os.path.expanduser('~/Documents/glitch-audit/tools/ffdec/ffdec.jar')
-    subprocess.run([JAVA, '-Djava.awt.headless=true', '-jar', ffdec, '-zoom', '3', '-ignorebackground',
+    ffdec.run(['-zoom', '3', '-ignorebackground',
                     '-select', f'{first}-{first + n - 1}', '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                    capture_output=True, text=True, check=True)
     frames = []

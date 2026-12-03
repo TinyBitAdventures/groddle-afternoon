@@ -38,11 +38,10 @@
  *   --check  exit 1 if the generated module or the 3x registration would change (no writes)
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { swapParts, symbolClasses } from '../vector-sprites/swf-parts.mjs';
 import { rasteriseSvgs } from '../vector-sprites/svg-raster.mjs';
 import { ZOOM, checkPairs, cutPair, padSvg, registerPairs, writePair } from '../vector-sprites/aligned-art.mjs';
@@ -119,7 +118,7 @@ function exportSvgs(swf, ids, dir) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   console.log(`  ffdec: ${swf.split('/').pop()} (${ids.length} sprites)`);
-  execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(ZOOM), '-selectid', ids.join(','), '-format', 'sprite:svg', '-export', 'sprite', dir, swf], { stdio: 'ignore' });
+  runFfdec(['-zoom', String(ZOOM), '-selectid', ids.join(','), '-format', 'sprite:svg', '-export', 'sprite', dir, swf], { stdio: 'ignore' });
   writeFileSync(done, '');
 }
 

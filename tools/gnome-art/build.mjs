@@ -28,7 +28,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FFDEC, JAVA, swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { swfSprites } from '../vector-sprites/swf-labels.mjs';
+import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SWF = join(os.homedir(), 'Documents/glitch-audit/glitch-items/misc/npc/npc_garden_gnome/npc_garden_gnome.swf');
@@ -56,7 +57,7 @@ function rgba(png) {
 const dir = join(WORK, `DefineSprite_${SPRITE}`);
 if (!existsSync(dir) || readdirSync(dir).length < 140) {
   mkdirSync(WORK, { recursive: true });
-  execFileSync(JAVA, ['-jar', FFDEC, '-zoom', '1', '-selectid', String(SPRITE), '-format', 'sprite:png', '-export', 'sprite', WORK, SWF], { stdio: 'ignore', timeout: 600000 });
+  runFfdec(['-zoom', '1', '-selectid', String(SPRITE), '-format', 'sprite:png', '-export', 'sprite', WORK, SWF], { stdio: 'ignore', timeout: 600000 });
 }
 const sprite = swfSprites(SWF).find((s) => s.id === SPRITE);
 if (!sprite || sprite.frames !== 140) throw new Error(`sprite ${SPRITE} is not the 140-frame gnome`);

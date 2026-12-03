@@ -109,7 +109,8 @@ import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { FFDEC, JAVA, swfSprites } from './swf-labels.mjs';
+import { swfSprites } from './swf-labels.mjs';
+import { FFDEC_TAG, ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { swapParts, symbolClasses } from './swf-parts.mjs';
 import { recordState } from './swf-record.mjs';
 import { freezeState } from './swf-state.mjs';
@@ -288,12 +289,13 @@ const scoreOf = ({ ea, ec, m }) => (m === 0 ? 1 : 1 - (ea / m + ec / (3 * m)) / 
 // ---------------------------------------------------------------------------
 
 async function exportSprite(swf, id, zoom = 3, renderer = 'png', range = null) {
-  const dir = join(WORK, `${basename(swf, '.swf')}_${id}${zoom === 3 ? '' : `_z${zoom}`}${renderer === 'svg' ? '_svg' : ''}${range ? `_f${range[0]}-${range[1]}` : ''}`);
+  // FFDEC_TAG: a render made under another FFDec setting (tools/ffdec.json) is not reused.
+  const dir = join(WORK, `${basename(swf, '.swf')}_${id}${zoom === 3 ? '' : `_z${zoom}`}${renderer === 'svg' ? '_svg' : ''}${range ? `_f${range[0]}-${range[1]}` : ''}_${FFDEC_TAG}`);
   const done = join(dir, '.done');
   // Sprite 0 is the root timeline (FFDec frame export, stage colour left out).
   const find = (d) => (id === 0 ? (existsSync(join(d, 'root')) ? 'root' : null) : readdirSync(d).find((n) => n === `DefineSprite_${id}` || n.startsWith(`DefineSprite_${id}_`)));
   // range: only those frames (FFDec -select <id>:a-b, or a-b of the root timeline; files keep their frame numbers).
-  const ffdec = (format, out) => execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(zoom), ...(range ? ['-select', id !== 0 ? `${id}:${range[0]}-${range[1]}` : `${range[0]}-${range[1]}`] : []),
+  const ffdec = (format, out) => runFfdec(['-zoom', String(zoom), ...(range ? ['-select', id !== 0 ? `${id}:${range[0]}-${range[1]}` : `${range[0]}-${range[1]}`] : []),
     ...(id === 0 ? ['-ignorebackground', '-format', `frame:${format}`, '-export', 'frame', join(out, 'root')] : ['-selectid', String(id), '-format', `sprite:${format}`, '-export', 'sprite', out]),
     swf], { stdio: 'ignore' });
   if (!existsSync(done)) {

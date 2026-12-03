@@ -13,7 +13,7 @@ import { findJava, JAVA_CONFIG } from '../tools/java.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = join(ROOT, 'tools');
-const HELPERS = new Set(['tools/java.json', 'tools/java.mjs', 'tools/java_path.py']);
+const HELPERS = new Set(['tools/java.json', 'tools/java.mjs', 'tools/java_path.py', 'tools/ffdec.mjs', 'tools/ffdec.py']);
 
 /** The cases both helpers must agree on: [env, existing paths, expected]. */
 const brew = (v, prefix = '/opt/homebrew/opt') => `${prefix}/${v}/bin/java`;
@@ -82,10 +82,13 @@ describe('the art tools\' Java', () => {
     }
     assert.deepEqual(own, []);
     for (const [rel, src] of users) {
-      const helper = /from '\.\.?\/(?:\.\.\/)?(?:java\.mjs|vector-sprites\/swf-labels\.mjs|swf-labels\.mjs)'|from java_path import JAVA|audit\.JAVA/.test(src);
+      // tools/ffdec.mjs and tools/ffdec.py re-export the same JAVA (issue #3: one FFDec setting too).
+      const helper = /from '\.\.?\/(?:\.\.\/)?(?:java\.mjs|ffdec\.mjs|vector-sprites\/swf-labels\.mjs|swf-labels\.mjs)'|from java_path import JAVA|audit\.JAVA|ffdec(?:_tool|\(\))?\.JAVA/.test(src);
       assert.ok(helper, `${rel} takes JAVA from the helper`);
     }
-    // The 13 tools that had openjdk@21 written in, plus the swf-labels re-export.
-    assert.ok(users.length >= 13, `${users.length} tools use the helper`);
+    // The 13 tools that had openjdk@21 written in, plus the swf-labels re-export; since issue #3 most
+    // run FFDec through tools/ffdec.mjs / tools/ffdec.py, which take JAVA from these helpers.
+    const viaFfdec = files(TOOLS).filter((f) => /from '\.\.?\/(?:\.\.\/)?ffdec\.mjs'|^\s*import ffdec\b|import ffdec as /m.test(readFileSync(f, 'utf8')));
+    assert.ok(users.length + viaFfdec.length >= 13, `${users.length} + ${viaFfdec.length} tools use the helper`);
   });
 });

@@ -28,14 +28,13 @@
  *   node tools/house-radio-art/build.mjs --check   every file is there with the recorded hash; with
  *                                                  FFDec reachable, the composed SVG is unchanged too
  */
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pngBufferToWebp } from '../webp-lossless.mjs';
-import { JAVA } from '../java.mjs';
+import { FFDEC, ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '../..');
@@ -45,7 +44,6 @@ const RECORD = join(here, 'built.json');
 export const RADIO_SVG = join(PUB, 'assets/decos/groddle/vine_radio.svg');
 export const STAND_SWF_REL = 'furniture/furniture_sidetable/furniture_sidetable_forest_vines_pedestal.swf';
 const ITEMS = [join(ROOT, '..', 'glitch-items'), join(homedir(), 'Documents/glitch-audit/glitch-items')];
-const FFDEC = [join(ROOT, '..', 'tools/ffdec/ffdec.jar'), join(homedir(), 'Documents/glitch-audit/tools/ffdec/ffdec.jar')];
 
 export const OUT = Object.freeze({
   piece: 'assets/sprites/furniture/furniture_house_radio',
@@ -149,13 +147,13 @@ export function fitBox(box) {
 /** FFDec's SVG of the stand's first frame. */
 function exportStand() {
   const items = firstExisting(ITEMS);
-  const jar = firstExisting(FFDEC);
+  const jar = existsSync(FFDEC) ? FFDEC : null;
   if (!items || !jar) return null;
   const swf = join(items, STAND_SWF_REL);
   if (!existsSync(swf)) return null;
   const dir = mkdtempSync(join(tmpdir(), 'house-radio-'));
   try {
-    execFileSync(JAVA, ['-jar', jar, '-ignorebackground', '-select', '1', '-format', 'frame:svg', '-export', 'frame', dir, swf], { stdio: 'pipe' });
+    runFfdec(['-ignorebackground', '-select', '1', '-format', 'frame:svg', '-export', 'frame', dir, swf], { stdio: 'pipe' });
     const file = readdirSync(dir, { recursive: true }).map(String).find((f) => f.endsWith('.svg'));
     return file ? readFileSync(join(dir, file), 'utf8') : null;
   } catch {
