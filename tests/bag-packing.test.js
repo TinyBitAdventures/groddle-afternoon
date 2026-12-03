@@ -280,6 +280,8 @@ describe('Bag packing in Chrome at 1669x953', { skip: !chromium && 'no playwrigh
         await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/^(Got it|OK|Close)$/.test(b.textContent.trim()) && b.offsetParent) b.click(); });
       };
       const choose = async (value) => {
+        // A new item's discovery card (#item-info, its OK! button) can come up late under load and take the click.
+        await page.evaluate(() => document.querySelector('#item-info:not([hidden]) [data-item-info-close]')?.click());
         if (ui === 'modern') {
           // MENU822: Modern's Bag packing is in the Settings window (the Menu's Settings row), Controls.
           await page.locator('#more-btn').click();
