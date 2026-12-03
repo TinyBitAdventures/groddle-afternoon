@@ -124,7 +124,7 @@ import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=433ca65b';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
 import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=74f84869';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
-import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=613c678d';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=8d01b79a';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=cf1484ad';
 
