@@ -231,6 +231,8 @@ const NOT_A_REQUEST = Object.freeze([
   // #896 (race1202): another player's finished Cubimal figure lingers for its owner's planks before it goes; no request.
   'public/js/features/cubimal-race-feature.js OTHER_END_WAIT_MS',
   'public/js/late-art.js STREET_ART_WAIT_MS',
+  // ext2: a street waits at most 2 s for its extension's static file (index or street data), a picture's wait, not a server's answer.
+  'public/js/street-ext.js STREET_EXT_WAIT_MS',
   'public/js/street-move.js MAX_QUEUE_WAIT_MS',
   'public/js/street-trip.js TRIP_RETRY_WAIT_MS',
   'public/js/test-tube.js EXPERIMENT_WAIT_MS',
