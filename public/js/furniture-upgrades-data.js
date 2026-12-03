@@ -42,7 +42,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 170,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_cabinet/305@3x.webp",
-     "w": 137,
+     "w": 136,
      "h": 207,
      "foot": -24,
      "top": 11
@@ -395,7 +395,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_sdb/442@3x.webp",
-     "w": 63,
+     "w": 62,
      "h": 74,
      "foot": -14
     }
@@ -406,7 +406,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_sdb/508@3x.webp",
-     "w": 78,
+     "w": 79,
      "h": 101,
      "foot": -30
     }
@@ -552,7 +552,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_sdb/555@3x.webp",
-     "w": 74,
+     "w": 75,
      "h": 75,
      "foot": -13
     }
@@ -564,7 +564,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_sdb/556@3x.webp",
      "w": 75,
-     "h": 73,
+     "h": 74,
      "foot": -12
     }
    },
@@ -665,7 +665,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_sdb/568@3x.webp",
-     "w": 80,
+     "w": 81,
      "h": 95,
      "foot": -16
     }
@@ -698,8 +698,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_sdb/571@3x.webp",
-     "w": 74,
-     "h": 72,
+     "w": 75,
+     "h": 73,
      "foot": -11
     }
    },
@@ -843,7 +843,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 61,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_smallcabinet/439@3x.webp",
-     "w": 160,
+     "w": 162,
      "h": 103,
      "foot": -26,
      "top": 1
@@ -890,7 +890,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/bag_furniture_wallcabinet/298@3x.webp",
-     "w": 93,
+     "w": 94,
      "h": 91,
      "foot": -1
     }
@@ -1001,7 +1001,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 136,
      "h": 136,
      "foot": -30,
-     "top": 11
+     "top": 12
     }
    },
    "6": {
@@ -1012,7 +1012,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_armchair/6@3x.webp",
      "w": 126,
-     "h": 115,
+     "h": 116,
      "foot": -24,
      "top": 1
     }
@@ -1059,7 +1059,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 22,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_armchair/10@3x.webp",
-     "w": 125,
+     "w": 124,
      "h": 115,
      "foot": -21,
      "top": 2
@@ -1108,9 +1108,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_armchair/46@3x.webp",
      "w": 158,
-     "h": 119,
+     "h": 120,
      "foot": -28,
-     "top": 29
+     "top": 30
     }
    },
    "47": {
@@ -1186,7 +1186,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_armchair/225@3x.webp",
      "w": 126,
      "h": 115,
-     "foot": -23,
+     "foot": -24,
      "top": 1
     }
    },
@@ -1386,7 +1386,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 163,
      "h": 116,
      "foot": -28,
-     "top": 6
+     "top": 5
     }
    },
    "586": {
@@ -1468,9 +1468,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_bed/19@3x.webp",
      "w": 292,
-     "h": 213,
+     "h": 214,
      "foot": -49,
-     "top": 9
+     "top": 10
     }
    },
    "87": {
@@ -1482,8 +1482,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_bed/87@3x.webp",
      "w": 291,
      "h": 111,
-     "foot": -65,
-     "top": 6
+     "foot": -66,
+     "top": 5
     }
    },
    "105": {
@@ -1574,10 +1574,10 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 14,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_bed/281@3x.webp",
-     "w": 228,
-     "h": 208,
+     "w": 227,
+     "h": 207,
      "foot": -44,
-     "top": 39
+     "top": 38
     }
    },
    "461": {
@@ -1665,7 +1665,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 9,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_bed/467@3x.webp",
-     "w": 274,
+     "w": 273,
      "h": 118,
      "foot": -47,
      "top": 6
@@ -1767,9 +1767,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_bed/671@3x.webp",
      "w": 264,
-     "h": 147,
+     "h": 148,
      "foot": -47,
-     "top": 16
+     "top": 17
     }
    },
    "691": {
@@ -1986,13 +1986,13 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 14,
     "itemLines": [
      [
-      22,
-      65,
+      21,
+      64,
       20
      ],
      [
-      -84,
-      22,
+      -85,
+      21,
       14
      ]
     ],
@@ -2028,7 +2028,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     ],
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_bench/580@3x.webp",
-     "w": 207,
+     "w": 208,
      "h": 103,
      "foot": -21,
      "top": 1
@@ -2180,7 +2180,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_ceilingdeco/456@3x.webp",
      "w": 97,
-     "h": 131,
+     "h": 130,
      "foot": -123
     }
    },
@@ -2508,7 +2508,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/491@3x.webp",
      "w": 75,
      "h": 55,
-     "foot": 5
+     "foot": 4
     }
    },
    "530": {
@@ -2660,7 +2660,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 32,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_chair/1@3x.webp",
-     "w": 78,
+     "w": 79,
      "h": 105,
      "foot": -20,
      "top": 1
@@ -2714,9 +2714,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_chair/13@3x.webp",
      "w": 74,
-     "h": 99,
+     "h": 100,
      "foot": -17,
-     "top": 0
+     "top": 1
     }
    },
    "14": {
@@ -2767,8 +2767,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_chair/39@3x.webp",
      "w": 97,
      "h": 103,
-     "foot": -16,
-     "top": 6
+     "foot": -17,
+     "top": 5
     }
    },
    "41": {
@@ -2779,9 +2779,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_chair/41@3x.webp",
      "w": 90,
-     "h": 111,
+     "h": 112,
      "foot": -20,
-     "top": 1
+     "top": 2
     }
    },
    "44": {
@@ -2818,9 +2818,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_chair/103@3x.webp",
      "w": 74,
-     "h": 106,
+     "h": 107,
      "foot": -20,
-     "top": 4
+     "top": 5
     }
    },
    "104": {
@@ -2843,9 +2843,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_chair/104@3x.webp",
      "w": 101,
-     "h": 86,
+     "h": 87,
      "foot": -21,
-     "top": 6
+     "top": 7
     }
    },
    "110": {
@@ -2914,7 +2914,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 29,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_coffeetable/54@3x.webp",
-     "w": 209,
+     "w": 208,
      "h": 53,
      "foot": -17,
      "top": 0
@@ -3075,7 +3075,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 21,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_coffeetable/521@3x.webp",
-     "w": 224,
+     "w": 225,
      "h": 62,
      "foot": -24,
      "top": 3
@@ -3122,8 +3122,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_counter/78@3x.webp",
      "w": 218,
-     "h": 73,
-     "foot": -22,
+     "h": 74,
+     "foot": -23,
      "top": 0
     }
    },
@@ -3135,9 +3135,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_counter/80@3x.webp",
      "w": 228,
-     "h": 76,
+     "h": 77,
      "foot": -23,
-     "top": 0
+     "top": 1
     }
    },
    "82": {
@@ -3148,9 +3148,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_counter/82@3x.webp",
      "w": 227,
-     "h": 72,
+     "h": 73,
      "foot": -22,
-     "top": 0
+     "top": 1
     }
    },
    "253": {
@@ -3230,7 +3230,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 285,
      "h": 92,
      "foot": -23,
-     "top": 5
+     "top": 4
     }
    },
    "255": {
@@ -3268,9 +3268,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_counter/255@3x.webp",
      "w": 286,
-     "h": 77,
+     "h": 76,
      "foot": -23,
-     "top": 5
+     "top": 4
     }
    },
    "256": {
@@ -3403,9 +3403,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 34,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_counter/285@3x.webp",
-     "w": 229,
+     "w": 230,
      "h": 74,
-     "foot": -25,
+     "foot": -26,
      "top": 0
     }
    },
@@ -3582,7 +3582,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 235,
      "h": 81,
      "foot": -31,
-     "top": 1
+     "top": 0
     }
    },
    "641": {
@@ -3593,7 +3593,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 40,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_counter/641@3x.webp",
-     "w": 263,
+     "w": 264,
      "h": 83,
      "foot": -24,
      "top": 4
@@ -3606,7 +3606,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 38,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_counter/650@3x.webp",
-     "w": 253,
+     "w": 252,
      "h": 97,
      "foot": -34,
      "top": 15
@@ -3723,9 +3723,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_desk/660@3x.webp",
      "w": 199,
-     "h": 104,
+     "h": 103,
      "foot": -24,
-     "top": 24
+     "top": 23
     }
    },
    "681": {
@@ -3802,7 +3802,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_door/275@3x.webp",
-     "w": 160,
+     "w": 161,
      "h": 198,
      "foot": -5
     },
@@ -3899,7 +3899,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_door/293@3x.webp",
-     "w": 120,
+     "w": 119,
      "h": 180,
      "foot": 0
     },
@@ -3916,7 +3916,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_door/337@3x.webp",
-     "w": 151,
+     "w": 150,
      "h": 178,
      "foot": -2
     },
@@ -4045,7 +4045,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_door/387@3x.webp",
      "w": 98,
-     "h": 164,
+     "h": 163,
      "foot": 0
     },
     "doorArt": {
@@ -4174,7 +4174,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_door/403@3x.webp",
      "w": 186,
      "h": 182,
-     "foot": 0
+     "foot": 1
     },
     "doorArt": {
      "up_job": "assets/sprites/furniture/upgrades/furniture_door/403@3x.webp",
@@ -4238,7 +4238,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_door/665@3x.webp",
-     "w": 130,
+     "w": 129,
      "h": 163,
      "foot": -6
     },
@@ -4307,7 +4307,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_fireplace/269@3x.webp",
      "w": 213,
      "h": 338,
-     "foot": -30,
+     "foot": -29,
      "top": 1
     }
    },
@@ -4345,7 +4345,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_fireplace/413@3x.webp",
      "w": 216,
-     "h": 137,
+     "h": 138,
      "foot": -25,
      "top": 2
     }
@@ -4850,7 +4850,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_loveseat/582@3x.webp",
      "w": 189,
-     "h": 105,
+     "h": 106,
      "foot": -24,
      "top": 1
     }
@@ -4885,9 +4885,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_loveseat/583@3x.webp",
      "w": 189,
-     "h": 108,
+     "h": 106,
      "foot": -24,
-     "top": 4
+     "top": 1
     }
    },
    "584": {
@@ -4959,10 +4959,10 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 27,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_loveseat/643@3x.webp",
-     "w": 211,
-     "h": 140,
+     "w": 212,
+     "h": 141,
      "foot": -23,
-     "top": 11
+     "top": 12
     }
    },
    "697": {
@@ -5015,7 +5015,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_roomdeco/171@3x.webp",
      "w": 59,
-     "h": 155,
+     "h": 154,
      "foot": -22
     }
    },
@@ -5039,8 +5039,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_roomdeco/174@3x.webp",
      "w": 143,
-     "h": 134,
-     "foot": -9
+     "h": 135,
+     "foot": -10
     }
    },
    "175": {
@@ -5367,7 +5367,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_roomdeco/640@3x.webp",
      "w": 97,
-     "h": 75,
+     "h": 76,
      "foot": -20
     }
    },
@@ -5447,7 +5447,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_roomdeco/683@3x.webp",
      "w": 67,
-     "h": 146,
+     "h": 145,
      "foot": -19
     }
    },
@@ -5483,7 +5483,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "isNew": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_roomdeco/686@3x.webp",
-     "w": 61,
+     "w": 60,
      "h": 74,
      "foot": -14
     }
@@ -5551,8 +5551,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_rug/127@3x.webp",
      "w": 211,
-     "h": 65,
-     "foot": -29
+     "h": 66,
+     "foot": -30
     }
    },
    "128": {
@@ -5596,8 +5596,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_rug/131@3x.webp",
      "w": 216,
-     "h": 68,
-     "foot": -26
+     "h": 69,
+     "foot": -27
     }
    },
    "132": {
@@ -5606,9 +5606,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_rug/132@3x.webp",
-     "w": 213,
+     "w": 214,
      "h": 64,
-     "foot": -25
+     "foot": -26
     }
    },
    "133": {
@@ -5617,9 +5617,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_rug/133@3x.webp",
-     "w": 213,
-     "h": 60,
-     "foot": -25
+     "w": 214,
+     "h": 61,
+     "foot": -26
     }
    },
    "134": {
@@ -5628,7 +5628,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_rug/134@3x.webp",
-     "w": 213,
+     "w": 214,
      "h": 61,
      "foot": -24
     }
@@ -5697,7 +5697,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_rug/353@3x.webp",
-     "w": 221,
+     "w": 220,
      "h": 84,
      "foot": -32
     }
@@ -5869,7 +5869,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 226,
      "h": 74,
      "foot": 23,
-     "top": 5
+     "top": 6
     }
    },
    "97": {
@@ -6187,7 +6187,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 55,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_shelf/642@3x.webp",
-     "w": 226,
+     "w": 227,
      "h": 57,
      "foot": 15,
      "top": 5
@@ -6265,7 +6265,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 196,
      "h": 44,
      "foot": 20,
-     "top": 3
+     "top": 2
     }
    },
    "677": {
@@ -6322,8 +6322,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_sidetable/89@3x.webp",
      "w": 62,
-     "h": 62,
-     "foot": -16,
+     "h": 63,
+     "foot": -17,
      "top": 0
     }
    },
@@ -6368,7 +6368,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 87,
      "h": 67,
      "foot": -24,
-     "top": 1
+     "top": 0
     }
    },
    "113": {
@@ -6433,8 +6433,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_sidetable/162@3x.webp",
      "w": 64,
      "h": 66,
-     "foot": -21,
-     "top": 1
+     "foot": -22,
+     "top": 0
     }
    },
    "199": {
@@ -6723,8 +6723,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_sidetable/538@3x.webp",
      "w": 69,
      "h": 85,
-     "foot": -21,
-     "top": 0
+     "foot": -20,
+     "top": 1
     }
    },
    "630": {
@@ -6793,7 +6793,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 66,
      "h": 68,
      "foot": -24,
-     "top": 1
+     "top": 0
     }
    },
    "695": {
@@ -6823,7 +6823,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 27,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_sofa/16@3x.webp",
-     "w": 249,
+     "w": 248,
      "h": 110,
      "foot": -20,
      "top": 5
@@ -6890,9 +6890,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_sofa/243@3x.webp",
      "w": 278,
-     "h": 117,
+     "h": 118,
      "foot": -23,
-     "top": 0
+     "top": 1
     }
    },
    "345": {
@@ -6916,7 +6916,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 26,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_sofa/359@3x.webp",
-     "w": 298,
+     "w": 297,
      "h": 112,
      "foot": -23,
      "top": 0
@@ -6929,7 +6929,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 26,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_sofa/366@3x.webp",
-     "w": 298,
+     "w": 297,
      "h": 112,
      "foot": -23,
      "top": 0
@@ -6992,10 +6992,10 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 35,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_sofa/526@3x.webp",
-     "w": 223,
-     "h": 129,
+     "w": 224,
+     "h": 131,
      "foot": -32,
-     "top": 6
+     "top": 8
     }
    },
    "577": {
@@ -7117,7 +7117,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 33,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_stool/24@3x.webp",
-     "w": 65,
+     "w": 66,
      "h": 52,
      "foot": -10,
      "top": 0
@@ -7143,7 +7143,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 12,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_stool/49@3x.webp",
-     "w": 100,
+     "w": 101,
      "h": 44,
      "foot": -23,
      "top": 0
@@ -7185,9 +7185,9 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_stool/169@3x.webp",
      "w": 57,
-     "h": 48,
+     "h": 49,
      "foot": -7,
-     "top": 0
+     "top": 1
     }
    },
    "198": {
@@ -7228,7 +7228,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "w": 82,
      "h": 61,
      "foot": -16,
-     "top": 1
+     "top": 0
     }
    },
    "420": {
@@ -7427,10 +7427,10 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "platY": 55,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_table/363@3x.webp",
-     "w": 224,
+     "w": 223,
      "h": 100,
      "foot": -33,
-     "top": 0
+     "top": 1
     }
    },
    "417": {
@@ -7601,7 +7601,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_tabledeco/120@3x.webp",
-     "w": 60,
+     "w": 61,
      "h": 64,
      "foot": 1
     }
@@ -7647,7 +7647,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_tabledeco/179@3x.webp",
      "w": 56,
-     "h": 33,
+     "h": 34,
      "foot": 0
     }
    },
@@ -7657,7 +7657,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_tabledeco/202@3x.webp",
-     "w": 39,
+     "w": 38,
      "h": 82,
      "foot": 0
     }
@@ -7701,7 +7701,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_tabledeco/283@3x.webp",
-     "w": 83,
+     "w": 84,
      "h": 50,
      "foot": 0
     }
@@ -7723,7 +7723,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_tabledeco/297@3x.webp",
-     "w": 113,
+     "w": 114,
      "h": 78,
      "foot": 0
     }
@@ -7737,7 +7737,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_tabledeco/342@3x.webp",
      "w": 47,
      "h": 58,
-     "foot": -7
+     "foot": -6
     }
    },
    "343": {
@@ -7761,7 +7761,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_tabledeco/346@3x.webp",
      "w": 46,
      "h": 54,
-     "foot": -2
+     "foot": -3
     }
    },
    "356": {
@@ -7951,8 +7951,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_tablelamp/126@3x.webp",
-     "w": 46,
-     "h": 60,
+     "w": 47,
+     "h": 61,
      "foot": 0
     }
    },
@@ -8063,7 +8063,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_tablelamp/528@3x.webp",
      "w": 50,
-     "h": 62,
+     "h": 63,
      "foot": -6
     }
    },
@@ -8136,8 +8136,8 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_walldeco/141@3x.webp",
      "w": 155,
-     "h": 49,
-     "foot": 8
+     "h": 50,
+     "foot": 7
     }
    },
    "163": {
@@ -8255,7 +8255,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_walldeco/191@3x.webp",
-     "w": 149,
+     "w": 150,
      "h": 86,
      "foot": 0
     }
@@ -8279,7 +8279,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_walldeco/207@3x.webp",
-     "w": 55,
+     "w": 56,
      "h": 76,
      "foot": 1
     }
@@ -8291,7 +8291,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "subscriberOnly": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_walldeco/208@3x.webp",
-     "w": 146,
+     "w": 147,
      "h": 60,
      "foot": 1
     }
@@ -8313,7 +8313,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
     "visible": true,
     "art": {
      "path": "assets/sprites/furniture/upgrades/furniture_walldeco/211@3x.webp",
-     "w": 67,
+     "w": 68,
      "h": 88,
      "foot": 1
     }
@@ -8610,7 +8610,7 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/125@3x.webp",
      "w": 78,
      "h": 62,
-     "foot": 3
+     "foot": 2
     }
    },
    "142": {
