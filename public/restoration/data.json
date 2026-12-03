@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 4981,
+  "commits": 4984,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "Unnu Slight's dragon eats 80 Broccoli for a Ruby"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Decos a street keeps hidden start hidden on every street"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2893,14 +2903,9 @@
     "date": "2026-12-02",
     "kind": "new",
     "text": "Read and Report a written note listed at the Auction House"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A note given on keeps its real writer, not the one handing it over"
    }
   ]
  },
- "tests": 1837,
+ "tests": 1839,
  "generatedAt": "2026-12-03"
 }
