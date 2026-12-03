@@ -19,8 +19,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
-import { dropLid } from '../public/js/groups.js?v=1d5deb29';
-import { deletedSummary } from '../public/js/features/chat-threads-feature.js?v=b5b3eefb';
+import { dropLid } from '../public/js/groups.js?v=359d48f4';
+import { deletedSummary } from '../public/js/features/chat-threads-feature.js?v=76867920';
 
 const src = (f) => readFileSync(sitePath(f), 'utf8');
 const game = (f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), 'utf8');

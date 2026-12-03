@@ -108,8 +108,8 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=1d5deb29';
-import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=92476b34';
+} from '../groups.js?v=359d48f4';
+import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=1edeff77';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=14ae5bda';

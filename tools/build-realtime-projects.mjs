@@ -61,7 +61,7 @@ import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=3c207c
 import { routeGraph } from '../public/js/street-graph.js?v=d9b504f9';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=fb909956';
+import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=b5eb451e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CATALOG = join(root, 'public/assets/content/street-jobs.json');

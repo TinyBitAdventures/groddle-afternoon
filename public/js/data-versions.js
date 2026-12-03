@@ -11322,7 +11322,7 @@
       "encyclopedia/facts/streets.json": "87eedf49",
       "encyclopedia/items/data.json": "6c395bf4",
       "encyclopedia/items/facts.json": "5a12c25d",
-      "encyclopedia/search.json": "6be1ae72",
+      "encyclopedia/search.json": "52a2371c",
       "landing/card-explore.webp": "7a2c1124",
       "landing/full/card-explore.webp": "cbce4e96",
       "map-maker/shots/ashomel-editor.webp": "03de9917",

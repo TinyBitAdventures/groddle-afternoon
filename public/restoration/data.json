@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4941,
+  "commits": 4944,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "The new group hall work stays off for players until it is released"
+   },
    {
     "date": "2026-12-02",
     "kind": "new",
@@ -2918,14 +2923,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "Feeding stops at what still does something, and Act no longer confirms a How many"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Tools go in a Storage Display Box, each with its own wear, and sell to other players"
    }
   ]
  },
- "tests": 1824,
+ "tests": 1825,
  "generatedAt": "2026-12-02"
 }

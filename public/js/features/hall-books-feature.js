@@ -27,13 +27,13 @@
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=566a4559';
 import { NOTE_CLASS, noteContent } from '../street-furniture.js?v=7ed58f75';
-import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=76d57cd3';
+import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=5ae6a45b';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload } from '../books.js?v=a21a6266';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=8903c028';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=ed1b2c69';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=6867b835';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=7d10af5a';
 import { createMinnAccount } from '../minn-account.js?v=cf6fd3b4';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { floorYAt } from '../group-hall-lot.js?v=92476b34';
+import { floorYAt } from '../group-hall-lot.js?v=1edeff77';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
