@@ -434,6 +434,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   const mlz = mz < 0 ? null : (layers[mz].z ?? mz);
   const flags = [];
   const out = {};
+  const hiddenIds = new Set(Array.isArray(street.hiddenDecos) ? street.hiddenDecos : []);
   let groundTop = Math.round(gy);
   // Each layer's pieces near its end, sorted into carried and objects.
   const plans = [];
@@ -451,7 +452,9 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     const toLocal = (d) => (mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
     const all = (layer.decos || []).map((deco, index) => ({ deco, index, at: toLocal(deco) }))
       .filter((p) => !(mg && street.bounds && decoWhollyAboveTop(p.deco, street.bounds.t)))
-      .filter((p) => !available || available.has(p.deco.sprite));
+      .filter((p) => !available || available.has(p.deco.sprite))
+      // A deco the street keeps hidden (location-events applyHiddenDecos, #927) is never carried.
+      .filter((p) => !(p.deco.id && hiddenIds.has(p.deco.id)));
     for (const p of all) p.box = decoBox(p.deco, p.at);
     const near = all.filter((p) => p.box.x1 > lw - READ_WINDOW);
     const repeats = new Map();

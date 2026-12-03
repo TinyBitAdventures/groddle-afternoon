@@ -370,7 +370,8 @@ describe('ground skirt (the strip under a street in the Modern UI)', () => {
     // cover keeps only the art's opacity (a mask), so an avatar behind a front layer is untouched;
     // it rides with its layer; the middleground's solid copy gets the same cover.
     const src = readFileSync(join(here, '../public/js/street-render.js'), 'utf8');
-    assert.match(src, /const fronts = layerContainers\.filter\(\(lc\) => lc\.inFront\);/);
+    // (A street extension's own containers are drawn by their holder, not offered twice.)
+    assert.match(src, /const fronts = layerContainers\.filter\(\(lc\) => lc\.inFront(?: && !lc\.extOf)?\);/);
     assert.match(src, /buildGroundSkirt\(PIXI, opts\.renderer, root, grounds, W, sourceH, skirtDepth, [^\n]*fronts, deepestPlatformY - sourceH(?:, [^\n]*skirtRight[^\n]*)?\);/);
     const helper = src.slice(src.indexOf('function edgeFadeTexture('), src.indexOf('let solidPrograms'));
     assert.match(helper, /tint\.mask = mask;/);
