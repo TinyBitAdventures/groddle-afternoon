@@ -302,7 +302,7 @@ import {
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=e4443bab';
-import { pickFront } from '../pick.js?v=7da09aa8';
+import { pickFront } from '../pick.js?v=b770916c';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=d801e24c';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=36d2f6f9';
 import { payDrop } from './drops-feature.js?v=e1843b66';
@@ -376,6 +376,8 @@ const HOUSE_FLOOR_DROP_PREFIX = 'RH_HOME_FLOOR_';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */
 const VIEW_W = LANDSCAPE_VIEW_W;
 const DECO = 'assets/decos/groddle/';
+/** #953: a house door's chooser picture: Tiny Speck's own way in (TSEngineAssets enter_home_door.png, CC0). */
+export const HOME_DOOR_PICTURE = 'assets/sprites/loading/enter_home_door.webp';
 /** The house interior and Tower floors: walk line of the room shell. */
 const GROUND_Y = 620;
 /**
@@ -3402,6 +3404,9 @@ function spawnStreetTargets(engine) {
     label: 'Your House',
     subtitle: 'The indoor half of home',
     sprite: door,
+    // #953: the door is a hit area the house paints, so the chooser shows Tiny Speck's own way in
+    // (TSEngineAssets enter_home_door.png, the loading card's picture).
+    chooserIcon: HOME_DOOR_PICTURE,
     state: { room: 'street' },
   });
   const ctx = engine.homeContext?.() || {};

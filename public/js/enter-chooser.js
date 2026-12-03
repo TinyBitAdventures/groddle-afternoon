@@ -459,6 +459,19 @@ function boxOf(canvas) {
   }
 }
 
+/**
+ * #953: the one picture a chooser tile shows when its target has none to draw: a hit area that the
+ * street's art paints (Your House's door, a visitor's Butler, a Rook to prime, about 20 such targets),
+ * or a picture that will not load. Tiny Speck's Get Info burst (TSEngineAssets item_info_burst.swf,
+ * CC0, the item window's js/item-info.js), so no tile is an empty box.
+ */
+export const CHOOSER_FALLBACK_PICTURE = 'assets/ui/item-info/item_info_burst.svg';
+
+/** #953: a tile's picture: its own, else the shared one. */
+export function chooserTilePicture(url) {
+  return typeof url === 'string' && url.trim() ? url : CHOOSER_FALLBACK_PICTURE;
+}
+
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'W', 'a', 'A', 's', 'S', 'd', 'D']);
 const CHOOSE_KEYS = new Set(['Enter', ' ', 'e', 'E']);
 
@@ -603,13 +616,18 @@ export function createEnterChooser(opts) {
         x.style.cssText = 'font-size:2rem;line-height:50px;height:50px;color:#8a7a62;font-weight:700';
         button.append(x);
       } else {
-        const url = opts.iconFor?.(choice);
-        if (url) {
-          const image = doc.createElement('img');
-          image.src = url;
-          image.alt = '';
-          button.append(image);
-        }
+        // #953: every tile has a picture; one with no art of its own (a door's hit area, Your House)
+        // or a picture that fails to load shows the shared one (chooserTilePicture).
+        const image = doc.createElement('img');
+        image.src = chooserTilePicture(opts.iconFor?.(choice));
+        image.alt = '';
+        image.addEventListener?.('error', () => {
+          if (!image.dataset.fallback) {
+            image.dataset.fallback = '1';
+            image.src = CHOOSER_FALLBACK_PICTURE;
+          }
+        });
+        button.append(image);
       }
       const label = doc.createElement('span');
       label.className = 'feed-picker-choice-label';

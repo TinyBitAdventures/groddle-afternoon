@@ -55,7 +55,7 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyP
 import { draggedStack, takeDragged } from '../drag-stack.js?v=3169736e';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=aadf5a8b';
-import { homesFeature } from './homes-feature.js?v=bd98409c';
+import { homesFeature } from './homes-feature.js?v=de48ca54';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -112,7 +112,7 @@ import {
   openStoreDialog,
   storageWindowKind,
 } from '../ui/storage-windows.js?v=84e73e21';
-import { sdbHoverLabel } from '../enter-chooser.js?v=9c67721b';
+import { sdbHoverLabel } from '../enter-chooser.js?v=c0b80648';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';

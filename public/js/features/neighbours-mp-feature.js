@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=bd58d
 import { getPlot, tickGarden } from '../garden.js?v=ef0175a8';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=9555565c';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=bd98409c';
+import { butlerApi } from './butler-feature.js?v=c61bfdc2';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=de48ca54';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=966c0c79';
@@ -581,7 +581,7 @@ function createSession(engine, client) {
   function registerTargets(room, spots) {
     const t = {};
     if (room === 'street') {
-      t.door = engine.register({ classId: CLASS_DOOR, featureId: NEIGHBOURS_MP_FEATURE_ID, label: houseName(visit.name), subtitle: `The indoor half of ${possessive(visit.name)} home`, sprite: spots.door, state: { owner: visit.owner } });
+      t.door = engine.register({ classId: CLASS_DOOR, featureId: NEIGHBOURS_MP_FEATURE_ID, label: houseName(visit.name), subtitle: `The indoor half of ${possessive(visit.name)} home`, sprite: spots.door, chooserIcon: HOME_DOOR_PICTURE, state: { owner: visit.owner } });
       // GATESIGN2: the signpost's top arm, Back to Ur; its tip the street the visitor came from.
       const way = wayOutOf(visit.returnTo);
       t.gate = engine.register({ classId: CLASS_GATE, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Back to Ur', subtitle: `${way.label}${way.hubName && way.hubName !== way.label ? `, ${way.hubName}` : ''}`, sprite: spots.gate, state: { owner: visit.owner } });
