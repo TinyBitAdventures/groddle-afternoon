@@ -161,6 +161,13 @@ let routeStopsOpen = false;
 let lastPublish = 0;
 let lastLook = 0;
 let lastHudKey = '';
+/**
+ * #955 (Austin 2026-12-03): on an upright phone the route card is a small arrow chip until tapped (it
+ * covered the street there); a tap opens the whole card, which stays open on this street. The chip is
+ * the stylesheet's (ensureStyle, upright phone layout only), so a computer never sees it.
+ */
+let gpsOpen = false;
+let gpsRouteKey = '';
 let auto = { at: 0, key: '' };
 let demoDone = false;
 let canvasBound = false;
@@ -779,6 +786,9 @@ function ensureStyle() {
 .route-gps.no-arrow{grid-template-columns:1fr auto}
 .route-gps.no-arrow .route-gps-arrow{display:none}
 @media (max-width:700px){.route-gps{top:46px;max-width:calc(100% - 20px)}}
+@media (orientation:portrait){:root.phone-layout .route-gps.is-chip{grid-template-columns:30px;gap:0;padding:3px;border-radius:var(--radius-round)}
+  :root.phone-layout .route-gps.is-chip :is(.route-gps-text,.route-gps-x){display:none}
+  :root.phone-layout .route-gps.is-chip.no-arrow .route-gps-arrow{display:grid}}
 .route-gps-arrow{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--radius-round);background:${ROUTE_COLOR_CSS};box-shadow:inset 0 0 0 2px var(--c-gold-58);cursor:pointer}
 .route-gps-arrow:hover,.route-gps-arrow:focus-visible{box-shadow:inset 0 0 0 2px var(--c-gold-58),0 0 0 3px color-mix(in srgb, var(--c-yellow-93) 55%, transparent);outline:none}
 .route-gps-arrow.walking{box-shadow:inset 0 0 0 2px var(--c-green-43),0 0 0 3px color-mix(in srgb, var(--c-green-43) 35%, transparent)}
@@ -854,9 +864,28 @@ function ensureGps(engine) {
     if (!state.route) return;
     engine.openMap?.(hubOf(state.route.destination) || undefined);
   });
-  el.querySelector('.route-gps-arrow').addEventListener('click', () => arrowClick(engine));
+  el.querySelector('.route-gps-arrow').addEventListener('click', () => {
+    // #955: the chip's tap opens the card; the card's arrow walks, as before.
+    if (gpsIsChip()) openGpsCard(engine);
+    else arrowClick(engine);
+  });
   gps = { el, arrow: el.querySelector('.route-gps-arrow'), to: el.querySelector('.route-gps-to'), next: el.querySelector('.route-gps-next'), angle: null };
   return gps;
+}
+
+/** #955: whether the card shows as its chip now (the stylesheet hides the words only on an upright phone). */
+function gpsIsChip() {
+  const words = gps?.el?.querySelector('.route-gps-text');
+  if (!words || gps.el.hidden || typeof getComputedStyle !== 'function') return false;
+  return gps.el.classList.contains('is-chip') && getComputedStyle(words).display === 'none';
+}
+
+/** #955: the chip's tap: the whole card, until the next street or route. */
+function openGpsCard(engine) {
+  gpsOpen = true;
+  lastHudKey = '';
+  renderGps(engine, currentStep(engine));
+  publish(engine);
 }
 
 function renderGps(engine, step) {
@@ -867,6 +896,16 @@ function renderGps(engine, step) {
     g.el.hidden = true;
     lastHudKey = '';
     return;
+  }
+  // A new route starts as the chip again.
+  const routeKey = String(state.route?.destination || '');
+  if (routeKey !== gpsRouteKey) {
+    gpsRouteKey = routeKey;
+    gpsOpen = false;
+  }
+  if (g.el.classList.contains('is-chip') === gpsOpen) {
+    g.el.classList.toggle('is-chip', !gpsOpen);
+    lastHudKey = '';
   }
   const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}`;
   g.el.hidden = false;
@@ -882,8 +921,13 @@ function renderGps(engine, step) {
   // the arrow's column too (no-arrow), so the words start at the left edge.
   g.el.classList.toggle('no-arrow', Boolean(text.offPath || text.noArrow));
   const tip = text.arrived ? 'Close the route' : 'Walk to the next signpost';
-  g.arrow.title = tip;
-  g.arrow.setAttribute('aria-label', tip);
+  // #955: the chip's arrow names the card it opens (the words are there for a computer's chip-less card).
+  const chipTip = text.arrived ? 'You have arrived. Show the route' : `Show the route ${String(text.to).replace(/^To:\s*/, 'to ')}`;
+  const chip = gpsIsChip();
+  g.arrow.title = chip ? chipTip : tip;
+  g.arrow.setAttribute('aria-label', chip ? chipTip : tip);
+  g.el.dataset.chip = chip ? 'on' : '';
+  engine?.setData?.('routeGpsChip', chip ? '1' : '0');
   g.angle = null;
 }
 
@@ -1069,6 +1113,8 @@ function publish(engine, step = currentStep(engine)) {
   engine.setData('routeActive', r ? '1' : '0');
   engine.setData('routeDest', r ? r.destination : '');
   engine.setData('routeTo', r ? label(r.destination) : '');
+  // #955: 1 while the card shows as its chip (an upright phone, not yet tapped open).
+  engine.setData('routeGpsChip', r && gpsIsChip() ? '1' : '0');
   engine.setData('routeNext', step.next ? step.say || label(step.next) : '');
   engine.setData('routeStatus', step.status);
   engine.setData('routePath', r?.path ? r.path.map(label).join('>') : '');
@@ -1447,6 +1493,8 @@ function autoplay(engine, now) {
     }
     if (auto.at && !walk && now - auto.at > Math.min(stepMs, 1200)) {
       auto.at = 0;
+      // #955: on an upright phone the first tap only opens the chip into the card.
+      if (gpsIsChip()) openGpsCard(engine);
       if (typeof document !== 'undefined') document.querySelector('#route-gps .route-gps-arrow')?.click();
       else arrowClick(engine);
     }
@@ -1507,6 +1555,9 @@ export const mapRoutesFeature = {
   onStreetEnter(street, engine) {
     streetHere = street || null;
     airborne = false;
+    // #955: each street starts with the chip on an upright phone.
+    gpsOpen = false;
+    lastHudKey = '';
     stopWalk(engine);
     // The glow layer outlives the street (G200): a glow left there goes now.
     clearHighlight();
