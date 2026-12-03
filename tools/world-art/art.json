@@ -23,7 +23,7 @@
    },
    "4": {
     "w": 47,
-    "h": 33,
+    "h": 34,
     "dx": 0,
     "lift": 0
    }
@@ -34,8 +34,8 @@
   "swf": "compounds/abbasidose/abbasidose.swf",
   "states": {
    "1": {
-    "w": 19,
-    "h": 20,
+    "w": 20,
+    "h": 21,
     "dx": 0,
     "lift": 0
    }
@@ -58,7 +58,7 @@
   "swf": "tools/tool_base/alchemical_tongs/alchemical_tongs.swf",
   "states": {
    "1": {
-    "w": 52,
+    "w": 51,
     "h": 14,
     "dx": 0,
     "lift": 0
@@ -77,19 +77,19 @@
    },
    "2": {
     "w": 46,
-    "h": 24,
+    "h": 25,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 57,
-    "h": 24,
+    "h": 25,
     "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 57,
-    "h": 26,
+    "h": 27,
     "dx": 0,
     "lift": 0
    }
@@ -113,7 +113,7 @@
   "states": {
    "1": {
     "w": 41,
-    "h": 36,
+    "h": 37,
     "dx": 0,
     "lift": -6
    }
@@ -244,7 +244,7 @@
   "swf": "artifacts/artifact_chicken_brick/artifact_chicken_brick.swf",
   "states": {
    "1": {
-    "w": 58,
+    "w": 57,
     "h": 74,
     "dx": 0,
     "lift": 0
@@ -341,7 +341,7 @@
   "states": {
    "1": {
     "w": 35,
-    "h": 23,
+    "h": 22,
     "dx": 0,
     "lift": 0
    }
@@ -472,7 +472,7 @@
   "swf": "artifacts/artifact_mirror_with_scribbles_piece5/artifact_mirror_with_scribbles_piece5.swf",
   "states": {
    "1": {
-    "w": 37,
+    "w": 36,
     "h": 15,
     "dx": 0,
     "lift": 0
@@ -581,7 +581,7 @@
   "states": {
    "1": {
     "w": 28,
-    "h": 18,
+    "h": 19,
     "dx": -1,
     "lift": -2
    }
@@ -607,7 +607,7 @@
     "w": 29,
     "h": 19,
     "dx": -1,
-    "lift": -2
+    "lift": -3
    }
   }
  },
@@ -631,7 +631,7 @@
     "w": 28,
     "h": 19,
     "dx": -1,
-    "lift": -2
+    "lift": -3
    }
   }
  },
@@ -772,7 +772,7 @@
   "swf": "artifacts/artifact_torn_manuscript_piece2/artifact_torn_manuscript_piece2.swf",
   "states": {
    "1": {
-    "w": 53,
+    "w": 52,
     "h": 23,
     "dx": 0,
     "lift": 0
@@ -887,7 +887,7 @@
    },
    "2": {
     "w": 36,
-    "h": 27,
+    "h": 26,
     "dx": 0,
     "lift": 0
    },
@@ -911,13 +911,13 @@
   "states": {
    "1": {
     "w": 65,
-    "h": 30,
+    "h": 29,
     "dx": 0,
     "lift": 1
    },
    "2": {
     "w": 65,
-    "h": 30,
+    "h": 29,
     "dx": 0,
     "lift": 1
    }
@@ -940,7 +940,7 @@
   "swf": "misc/bag_bigger/bag_bigger.swf",
   "states": {
    "1": {
-    "w": 55,
+    "w": 54,
     "h": 39,
     "dx": 0,
     "lift": 0
@@ -952,7 +952,7 @@
   "swf": "misc/bag_bigger/bag_bigger_blue/bag_bigger_blue.swf",
   "states": {
    "1": {
-    "w": 55,
+    "w": 54,
     "h": 39,
     "dx": 0,
     "lift": 0
@@ -976,7 +976,7 @@
   "swf": "misc/bag_bigger/bag_bigger_green/bag_bigger_green.swf",
   "states": {
    "1": {
-    "w": 54,
+    "w": 55,
     "h": 39,
     "dx": 0,
     "lift": 0
@@ -988,7 +988,7 @@
   "swf": "misc/bag_bigger/bag_bigger_pink/bag_bigger_pink.swf",
   "states": {
    "1": {
-    "w": 54,
+    "w": 55,
     "h": 39,
     "dx": 0,
     "lift": 0
@@ -1012,7 +1012,7 @@
   "swf": "misc/bag_generic/bag_elemental_pouch/bag_elemental_pouch.swf",
   "states": {
    "1": {
-    "w": 47,
+    "w": 46,
     "h": 34,
     "dx": 0,
     "lift": 0
@@ -1085,7 +1085,7 @@
   "states": {
    "1": {
     "w": 56,
-    "h": 49,
+    "h": 50,
     "dx": 0,
     "lift": 0
    }
@@ -1157,7 +1157,7 @@
   "states": {
    "1": {
     "w": 65,
-    "h": 33,
+    "h": 32,
     "dx": 0,
     "lift": 0
    }
@@ -1174,7 +1174,7 @@
     "lift": 0
    },
    "2": {
-    "w": 50,
+    "w": 49,
     "h": 29,
     "dx": 0,
     "lift": 0
@@ -1258,27 +1258,27 @@
   "swf": "misc/barnacle_talc/barnacle_talc.swf",
   "states": {
    "1": {
-    "w": 56,
+    "w": 57,
     "h": 25,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 71,
+    "w": 72,
     "h": 29,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 78,
+    "w": 79,
     "h": 29,
-    "dx": -1,
+    "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 78,
+    "w": 79,
     "h": 32,
-    "dx": -1,
+    "dx": 0,
     "lift": 0
    }
   }
@@ -1290,7 +1290,7 @@
    "1": {
     "w": 41,
     "h": 17,
-    "dx": 0,
+    "dx": -1,
     "lift": 0
    },
    "2": {
@@ -1450,7 +1450,7 @@
     "lift": 0
    },
    "2": {
-    "w": 46,
+    "w": 45,
     "h": 18,
     "dx": 0,
     "lift": 0
@@ -1462,7 +1462,7 @@
     "lift": 0
    },
    "4": {
-    "w": 58,
+    "w": 57,
     "h": 25,
     "dx": 0,
     "lift": 0
@@ -1558,13 +1558,13 @@
     "lift": 0
    },
    "3": {
-    "w": 58,
+    "w": 57,
     "h": 20,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 58,
+    "w": 57,
     "h": 25,
     "dx": 0,
     "lift": 0
@@ -1672,7 +1672,7 @@
     "lift": 0
    },
    "2": {
-    "w": 43,
+    "w": 42,
     "h": 30,
     "dx": 0,
     "lift": 0
@@ -1697,7 +1697,7 @@
   "states": {
    "1": {
     "w": 28,
-    "h": 17,
+    "h": 18,
     "dx": 0,
     "lift": 0
    },
@@ -1709,13 +1709,13 @@
    },
    "3": {
     "w": 28,
-    "h": 34,
+    "h": 35,
     "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 28,
-    "h": 42,
+    "h": 43,
     "dx": 0,
     "lift": 0
    }
@@ -1726,7 +1726,7 @@
   "swf": "food/big_salad/big_salad.swf",
   "states": {
    "1": {
-    "w": 49,
+    "w": 48,
     "h": 23,
     "dx": 0,
     "lift": 0
@@ -1738,13 +1738,13 @@
     "lift": 0
    },
    "3": {
-    "w": 54,
+    "w": 53,
     "h": 33,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 54,
+    "w": 53,
     "h": 40,
     "dx": 0,
     "lift": 0
@@ -2009,7 +2009,7 @@
   "states": {
    "1": {
     "w": 18,
-    "h": 44,
+    "h": 45,
     "dx": 0,
     "lift": 0
    },
@@ -2059,19 +2059,19 @@
     "w": 40,
     "h": 18,
     "dx": 0,
-    "lift": -1
+    "lift": -2
    },
    "3": {
     "w": 40,
-    "h": 22,
+    "h": 23,
     "dx": 0,
-    "lift": -1
+    "lift": -2
    },
    "4": {
     "w": 40,
     "h": 28,
     "dx": 0,
-    "lift": -1
+    "lift": -2
    }
   }
  },
@@ -2110,7 +2110,7 @@
   "swf": "food/bunch_of_grapes/bunch_of_grapes.swf",
   "states": {
    "1": {
-    "w": 40,
+    "w": 39,
     "h": 24,
     "dx": 0,
     "lift": 0
@@ -2158,7 +2158,7 @@
   "swf": "misc/butterfly_egg/butterfly_egg.swf",
   "states": {
    "1": {
-    "w": 21,
+    "w": 22,
     "h": 27,
     "dx": 0,
     "lift": 0
@@ -2171,7 +2171,7 @@
    },
    "3": {
     "w": 52,
-    "h": 30,
+    "h": 31,
     "dx": 0,
     "lift": 0
    },
@@ -2189,13 +2189,13 @@
   "states": {
    "1": {
     "w": 15,
-    "h": 34,
+    "h": 35,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 24,
-    "h": 34,
+    "h": 35,
     "dx": 0,
     "lift": 0
    }
@@ -2303,7 +2303,7 @@
   "states": {
    "1": {
     "w": 58,
-    "h": 16,
+    "h": 17,
     "dx": 2,
     "lift": 1
    }
@@ -2320,14 +2320,14 @@
     "lift": 0
    },
    "2": {
-    "w": 46,
+    "w": 47,
     "h": 15,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 52,
-    "h": 15,
+    "h": 16,
     "dx": 0,
     "lift": 0
    },
@@ -2374,7 +2374,7 @@
   "swf": "food/carrot/carrot.swf",
   "states": {
    "1": {
-    "w": 45,
+    "w": 46,
     "h": 18,
     "dx": 0,
     "lift": 0
@@ -2446,7 +2446,7 @@
   "swf": "tools/tool_base/cauldron/cauldron.swf",
   "states": {
    "1": {
-    "w": 62,
+    "w": 63,
     "h": 66,
     "dx": 0,
     "lift": -3
@@ -2566,7 +2566,7 @@
   "swf": "food/cheese_very_stinky/cheese_very_stinky.swf",
   "states": {
    "1": {
-    "w": 35,
+    "w": 34,
     "h": 28,
     "dx": 0,
     "lift": 0
@@ -2584,7 +2584,7 @@
   "swf": "food/cheese_very_very_stinky/cheese_very_very_stinky.swf",
   "states": {
    "1": {
-    "w": 35,
+    "w": 34,
     "h": 28,
     "dx": 0,
     "lift": 0
@@ -2616,7 +2616,7 @@
    "3": {
     "w": 51,
     "h": 29,
-    "dx": 0,
+    "dx": -1,
     "lift": 0
    },
    "4": {
@@ -2633,25 +2633,25 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 34,
-    "h": 35,
+    "h": 36,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 44,
-    "h": 37,
+    "h": 38,
     "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 44,
-    "h": 42,
+    "h": 43,
     "dx": 0,
     "lift": 0
    }
@@ -2662,7 +2662,7 @@
   "swf": "food/cherry/cherry.swf",
   "states": {
    "1": {
-    "w": 11,
+    "w": 12,
     "h": 23,
     "dx": 0,
     "lift": 0
@@ -2716,7 +2716,7 @@
     "lift": 0
    },
    "3": {
-    "w": 65,
+    "w": 66,
     "h": 41,
     "dx": 0,
     "lift": 0
@@ -2741,7 +2741,7 @@
    },
    "2": {
     "w": 37,
-    "h": 28,
+    "h": 27,
     "dx": 0,
     "lift": 0
    },
@@ -2764,8 +2764,8 @@
   "swf": "food/choice_crudites/choice_crudites.swf",
   "states": {
    "1": {
-    "w": 40,
-    "h": 18,
+    "w": 41,
+    "h": 19,
     "dx": 0,
     "lift": 0
    },
@@ -2776,14 +2776,14 @@
     "lift": 0
    },
    "3": {
-    "w": 46,
-    "h": 27,
-    "dx": 0,
+    "w": 47,
+    "h": 28,
+    "dx": -1,
     "lift": 0
    },
    "4": {
     "w": 45,
-    "h": 35,
+    "h": 36,
     "dx": 0,
     "lift": 0
    }
@@ -2800,14 +2800,14 @@
     "lift": 0
    },
    "2": {
-    "w": 46,
-    "h": 15,
+    "w": 47,
+    "h": 16,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 52,
-    "h": 15,
+    "h": 16,
     "dx": 0,
     "lift": 0
    },
@@ -2866,7 +2866,7 @@
   "swf": "food/cloudberry/cloudberry.swf",
   "states": {
    "1": {
-    "w": 13,
+    "w": 14,
     "h": 13,
     "dx": -1,
     "lift": 0
@@ -2878,15 +2878,15 @@
     "lift": 0
    },
    "3": {
-    "w": 25,
+    "w": 26,
     "h": 16,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 25,
+    "w": 26,
     "h": 18,
-    "dx": 0,
+    "dx": -1,
     "lift": 0
    }
   }
@@ -2903,7 +2903,7 @@
    },
    "2": {
     "w": 41,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    },
@@ -2915,7 +2915,7 @@
    },
    "4": {
     "w": 47,
-    "h": 44,
+    "h": 45,
     "dx": 0,
     "lift": 0
    }
@@ -2956,7 +2956,7 @@
   "swf": "tools/tool_base/cocktail_shaker/cocktail_shaker.swf",
   "states": {
    "1": {
-    "w": 21,
+    "w": 20,
     "h": 40,
     "dx": 0,
     "lift": 0
@@ -2980,13 +2980,13 @@
     "lift": 0
    },
    "3": {
-    "w": 48,
+    "w": 49,
     "h": 27,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 48,
+    "w": 49,
     "h": 33,
     "dx": 0,
     "lift": 0
@@ -3106,25 +3106,25 @@
   "swf": "misc/copper/copper.swf",
   "states": {
    "1": {
-    "w": 33,
+    "w": 34,
     "h": 17,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 47,
+    "w": 48,
     "h": 22,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 47,
+    "w": 48,
     "h": 23,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 47,
+    "w": 48,
     "h": 26,
     "dx": 0,
     "lift": 0
@@ -3227,7 +3227,7 @@
   "states": {
    "1": {
     "w": 95,
-    "h": 81,
+    "h": 82,
     "dx": 0,
     "lift": 0
    }
@@ -3259,7 +3259,7 @@
     "w": 42,
     "h": 25,
     "dx": 1,
-    "lift": 0
+    "lift": 1
    },
    "3": {
     "w": 42,
@@ -3270,7 +3270,7 @@
    "4": {
     "w": 42,
     "h": 33,
-    "dx": 0,
+    "dx": -1,
     "lift": 0
    }
   }
@@ -3365,13 +3365,13 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 34,
-    "h": 34,
+    "h": 35,
     "dx": 0,
     "lift": 0
    },
@@ -3407,7 +3407,7 @@
    },
    "3": {
     "w": 53,
-    "h": 45,
+    "h": 46,
     "dx": 0,
     "lift": 0
    },
@@ -3550,8 +3550,8 @@
   "swf": "misc/cup_of_water/cup_of_water.swf",
   "states": {
    "1": {
-    "w": 42,
-    "h": 29,
+    "w": 43,
+    "h": 30,
     "dx": 0,
     "lift": 0
    }
@@ -3562,25 +3562,25 @@
   "swf": "spice/curry/curry.swf",
   "states": {
    "1": {
-    "w": 41,
+    "w": 42,
     "h": 14,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 49,
-    "h": 17,
+    "h": 18,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 55,
+    "w": 56,
     "h": 18,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 55,
+    "w": 56,
     "h": 19,
     "dx": 0,
     "lift": 0
@@ -3647,7 +3647,7 @@
   "states": {
    "1": {
     "w": 16,
-    "h": 19,
+    "h": 20,
     "dx": 0,
     "lift": 0
    }
@@ -3724,7 +3724,7 @@
   "swf": "misc/doll/doll_wittgenstein/doll_wittgenstein.swf",
   "states": {
    "1": {
-    "w": 52,
+    "w": 51,
     "h": 53,
     "dx": 2,
     "lift": 0
@@ -3736,7 +3736,7 @@
   "swf": "keys/door_key_1/door_key_1.swf",
   "states": {
    "1": {
-    "w": 38,
+    "w": 39,
     "h": 17,
     "dx": 0,
     "lift": 0
@@ -3785,7 +3785,7 @@
   "states": {
    "1": {
     "w": 37,
-    "h": 17,
+    "h": 18,
     "dx": 0,
     "lift": 0
    }
@@ -3809,7 +3809,7 @@
   "states": {
    "1": {
     "w": 36,
-    "h": 17,
+    "h": 18,
     "dx": 0,
     "lift": 0
    }
@@ -3820,7 +3820,7 @@
   "swf": "keys/door_key_5/door_key_5.swf",
   "states": {
    "1": {
-    "w": 38,
+    "w": 39,
     "h": 17,
     "dx": 0,
     "lift": 0
@@ -3833,7 +3833,7 @@
   "states": {
    "1": {
     "w": 37,
-    "h": 17,
+    "h": 18,
     "dx": 0,
     "lift": 0
    }
@@ -3857,7 +3857,7 @@
   "states": {
    "1": {
     "w": 36,
-    "h": 17,
+    "h": 18,
     "dx": 0,
     "lift": 0
    }
@@ -3868,7 +3868,7 @@
   "swf": "keys/door_key_9/door_key_9.swf",
   "states": {
    "1": {
-    "w": 38,
+    "w": 39,
     "h": 17,
     "dx": 0,
     "lift": 0
@@ -3905,7 +3905,7 @@
    },
    "3": {
     "w": 48,
-    "h": 29,
+    "h": 28,
     "dx": 0,
     "lift": 0
    },
@@ -3941,7 +3941,7 @@
    },
    "4": {
     "w": 96,
-    "h": 52,
+    "h": 51,
     "dx": 0,
     "lift": 0
    }
@@ -4024,7 +4024,7 @@
   "swf": "food/egghunt_egg_1/egghunt_egg_1.swf",
   "states": {
    "1": {
-    "w": 21,
+    "w": 22,
     "h": 16,
     "dx": 0,
     "lift": 0
@@ -4072,7 +4072,7 @@
   "swf": "food/egghunt_egg_5/egghunt_egg_5.swf",
   "states": {
    "1": {
-    "w": 31,
+    "w": 32,
     "h": 28,
     "dx": 0,
     "lift": 0
@@ -4091,20 +4091,20 @@
    },
    "2": {
     "w": 35,
-    "h": 23,
+    "h": 22,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 36,
     "h": 27,
-    "dx": 0,
+    "dx": 1,
     "lift": 0
    },
    "4": {
     "w": 36,
     "h": 33,
-    "dx": 0,
+    "dx": 1,
     "lift": 0
    }
   }
@@ -4114,7 +4114,7 @@
   "swf": "compounds/element_blue/element_blue.swf",
   "states": {
    "1": {
-    "w": 38,
+    "w": 39,
     "h": 43,
     "dx": 0,
     "lift": 2
@@ -4126,10 +4126,10 @@
   "swf": "compounds/element_green/element_green.swf",
   "states": {
    "1": {
-    "w": 38,
-    "h": 42,
+    "w": 39,
+    "h": 43,
     "dx": 0,
-    "lift": 2
+    "lift": 1
    }
   }
  },
@@ -4150,7 +4150,7 @@
   "swf": "compounds/element_shiny/element_shiny.swf",
   "states": {
    "1": {
-    "w": 38,
+    "w": 39,
     "h": 43,
     "dx": 0,
     "lift": 2
@@ -4162,7 +4162,7 @@
   "swf": "giants/emblem_alph/emblem_alph.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4174,7 +4174,7 @@
   "swf": "giants/emblem_cosma/emblem_cosma.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4186,7 +4186,7 @@
   "swf": "giants/emblem_friendly/emblem_friendly.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4198,7 +4198,7 @@
   "swf": "giants/emblem_grendaline/emblem_grendaline.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4210,7 +4210,7 @@
   "swf": "giants/emblem_humbaba/emblem_humbaba.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4222,7 +4222,7 @@
   "swf": "giants/emblem_lem/emblem_lem.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4234,7 +4234,7 @@
   "swf": "giants/emblem_mab/emblem_mab.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4246,7 +4246,7 @@
   "swf": "giants/emblem_pot/emblem_pot.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4258,7 +4258,7 @@
   "swf": "giants/emblem_spriggan/emblem_spriggan.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4270,7 +4270,7 @@
   "swf": "giants/emblem_ti/emblem_ti.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4282,7 +4282,7 @@
   "swf": "giants/emblem_zille/emblem_zille.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 47,
     "h": 47,
     "dx": 0,
     "lift": 0
@@ -4294,7 +4294,7 @@
   "swf": "misc/emotional_bear/emotional_bear.swf",
   "states": {
    "1": {
-    "w": 39,
+    "w": 40,
     "h": 48,
     "dx": -130,
     "lift": 252
@@ -4333,7 +4333,7 @@
     "w": 17,
     "h": 39,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -4342,7 +4342,7 @@
   "swf": "alchemy/essence_of_rookswort/essence_of_rookswort.swf",
   "states": {
    "1": {
-    "w": 17,
+    "w": 18,
     "h": 39,
     "dx": 0,
     "lift": 0
@@ -4426,19 +4426,19 @@
     "lift": 0
    },
    "2": {
-    "w": 26,
+    "w": 25,
     "h": 39,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 33,
+    "w": 32,
     "h": 41,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 33,
+    "w": 32,
     "h": 44,
     "dx": 0,
     "lift": 0
@@ -4480,34 +4480,34 @@
   "swf": "alchemy/extremely_hallowed_shrine_powder/extremely_hallowed_shrine_powder.swf",
   "states": {
    "1": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 2,
     "lift": 0
    },
    "2": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 2,
-    "lift": 1
+    "lift": 0
    },
    "3": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 2,
-    "lift": 1
+    "lift": 0
    },
    "4": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 2,
     "lift": 0
    },
    "5": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 2,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -4549,31 +4549,31 @@
     "w": 22,
     "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "2": {
     "w": 22,
     "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "3": {
     "w": 22,
     "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "4": {
     "w": 22,
     "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "5": {
     "w": 22,
     "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -4594,31 +4594,31 @@
   "swf": "alchemy/fertilidust/fertilidust.swf",
   "states": {
    "1": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 0,
     "lift": 0
    },
    "5": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 0,
     "lift": 0
@@ -4666,7 +4666,7 @@
   "swf": "misc/fiber/strips_of_fabric.swf",
   "states": {
    "1": {
-    "w": 40,
+    "w": 41,
     "h": 17,
     "dx": 0,
     "lift": 0
@@ -4703,7 +4703,7 @@
    },
    "3": {
     "w": 54,
-    "h": 50,
+    "h": 51,
     "dx": 0,
     "lift": 0
    },
@@ -4720,7 +4720,7 @@
   "swf": "food/flour/flour.swf",
   "states": {
    "1": {
-    "w": 31,
+    "w": 30,
     "h": 28,
     "dx": 0,
     "lift": 0
@@ -4800,7 +4800,7 @@
    "2": {
     "w": 37,
     "h": 26,
-    "dx": 0,
+    "dx": -1,
     "lift": 0
    },
    "3": {
@@ -4822,7 +4822,7 @@
   "swf": "misc/fortune/fortune.swf",
   "states": {
    "1": {
-    "w": 23,
+    "w": 22,
     "h": 13,
     "dx": 1,
     "lift": 0
@@ -4894,7 +4894,7 @@
     "lift": 0
    },
    "3": {
-    "w": 80,
+    "w": 81,
     "h": 24,
     "dx": 0,
     "lift": 0
@@ -4912,7 +4912,7 @@
     "lift": 0
    },
    "2": {
-    "w": 39,
+    "w": 38,
     "h": 25,
     "dx": 0,
     "lift": 0
@@ -5057,7 +5057,7 @@
    },
    "2": {
     "w": 27,
-    "h": 35,
+    "h": 34,
     "dx": 0,
     "lift": 0
    },
@@ -5069,7 +5069,7 @@
    },
    "4": {
     "w": 41,
-    "h": 39,
+    "h": 38,
     "dx": 0,
     "lift": 0
    }
@@ -5080,7 +5080,7 @@
   "swf": "tools/tool_base/frying_pan/frying_pan.swf",
   "states": {
    "1": {
-    "w": 90,
+    "w": 91,
     "h": 25,
     "dx": 0,
     "lift": 0
@@ -5098,20 +5098,20 @@
     "lift": 0
    },
    "2": {
-    "w": 44,
+    "w": 45,
     "h": 19,
     "dx": 2,
     "lift": 0
    },
    "3": {
-    "w": 47,
+    "w": 48,
     "h": 22,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 47,
-    "h": 29,
+    "w": 48,
+    "h": 30,
     "dx": 0,
     "lift": 0
    }
@@ -5147,7 +5147,7 @@
   "states": {
    "1": {
     "w": 37,
-    "h": 50,
+    "h": 51,
     "dx": 0,
     "lift": 0
    }
@@ -5230,25 +5230,25 @@
   "swf": "food/gammas_pancakes/gammas_pancakes.swf",
   "states": {
    "1": {
-    "w": 35,
+    "w": 36,
     "h": 14,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 50,
+    "w": 51,
     "h": 21,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 50,
+    "w": 51,
     "h": 28,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 50,
+    "w": 51,
     "h": 30,
     "dx": 0,
     "lift": 0
@@ -5476,13 +5476,13 @@
     "lift": 0
    },
    "3": {
-    "w": 50,
+    "w": 51,
     "h": 19,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 50,
+    "w": 51,
     "h": 26,
     "dx": 0,
     "lift": 0
@@ -5530,7 +5530,7 @@
   "swf": "misc/glitchmas_cracker/glitchmas_cracker.swf",
   "states": {
    "1": {
-    "w": 52,
+    "w": 53,
     "h": 24,
     "dx": 0,
     "lift": 0
@@ -5597,7 +5597,7 @@
    },
    "4": {
     "w": 111,
-    "h": 66,
+    "h": 65,
     "dx": 0,
     "lift": 0
    }
@@ -5608,8 +5608,8 @@
   "swf": "food/grain/grain.swf",
   "states": {
    "1": {
-    "w": 46,
-    "h": 16,
+    "w": 45,
+    "h": 15,
     "dx": 0,
     "lift": 0
    },
@@ -5735,7 +5735,7 @@
    },
    "3": {
     "w": 74,
-    "h": 22,
+    "h": 23,
     "dx": 0,
     "lift": 0
    },
@@ -5818,7 +5818,7 @@
   "swf": "misc/guano/guano.swf",
   "states": {
    "1": {
-    "w": 28,
+    "w": 27,
     "h": 17,
     "dx": 0,
     "lift": 0
@@ -5896,13 +5896,13 @@
     "lift": 0
    },
    "2": {
-    "w": 23,
+    "w": 24,
     "h": 17,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 28,
+    "w": 29,
     "h": 21,
     "dx": 0,
     "lift": 0
@@ -5920,7 +5920,7 @@
   "swf": "food/hash/hash.swf",
   "states": {
    "1": {
-    "w": 41,
+    "w": 42,
     "h": 18,
     "dx": 0,
     "lift": 0
@@ -5933,14 +5933,14 @@
    },
    "3": {
     "w": 45,
-    "h": 27,
-    "dx": -1,
+    "h": 28,
+    "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 45,
     "h": 34,
-    "dx": -1,
+    "dx": 0,
     "lift": 0
    }
   }
@@ -6006,7 +6006,7 @@
    "3": {
     "w": 48,
     "h": 35,
-    "dx": -1,
+    "dx": 0,
     "lift": 0
    },
    "4": {
@@ -6084,7 +6084,7 @@
    "1": {
     "w": 17,
     "h": 8,
-    "dx": 0,
+    "dx": 1,
     "lift": 0
    },
    "2": {
@@ -6245,7 +6245,7 @@
    },
    "3": {
     "w": 34,
-    "h": 16,
+    "h": 17,
     "dx": 1,
     "lift": 0
    },
@@ -6269,7 +6269,7 @@
    },
    "2": {
     "w": 28,
-    "h": 12,
+    "h": 13,
     "dx": 0,
     "lift": 0
    },
@@ -6305,7 +6305,7 @@
   "states": {
    "1": {
     "w": 70,
-    "h": 22,
+    "h": 21,
     "dx": 0,
     "lift": 0
    }
@@ -6364,13 +6364,13 @@
     "lift": 0
    },
    "3": {
-    "w": 38,
+    "w": 39,
     "h": 29,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 38,
+    "w": 39,
     "h": 32,
     "dx": 0,
     "lift": 0
@@ -6383,7 +6383,7 @@
   "states": {
    "1": {
     "w": 23,
-    "h": 40,
+    "h": 41,
     "dx": 0,
     "lift": -2
    },
@@ -6442,15 +6442,15 @@
   "swf": "spice/hot_pepper/hot_pepper.swf",
   "states": {
    "1": {
-    "w": 36,
+    "w": 37,
     "h": 13,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 43,
+    "w": 44,
     "h": 16,
-    "dx": 1,
+    "dx": 0,
     "lift": 0
    },
    "3": {
@@ -6598,7 +6598,7 @@
   "swf": "giants/icon_humbaba/icon_humbaba.swf",
   "states": {
    "1": {
-    "w": 79,
+    "w": 80,
     "h": 94,
     "dx": 1,
     "lift": 11
@@ -6635,7 +6635,7 @@
   "states": {
    "1": {
     "w": 106,
-    "h": 89,
+    "h": 90,
     "dx": 0,
     "lift": 11
    }
@@ -6658,9 +6658,9 @@
   "swf": "giants/icon_tii/icon_tii.swf",
   "states": {
    "1": {
-    "w": 86,
+    "w": 87,
     "h": 76,
-    "dx": -1,
+    "dx": -2,
     "lift": 10
    }
   }
@@ -6682,7 +6682,7 @@
   "swf": "tools/watering_can/irrigator_9000/irrigator_9000.swf",
   "states": {
    "1": {
-    "w": 54,
+    "w": 55,
     "h": 43,
     "dx": 0,
     "lift": 0
@@ -6749,13 +6749,13 @@
    },
    "3": {
     "w": 75,
-    "h": 27,
+    "h": 28,
     "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 75,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    }
@@ -6778,14 +6778,14 @@
     "lift": 0
    },
    "3": {
-    "w": 46,
+    "w": 47,
     "h": 29,
     "dx": -2,
     "lift": 0
    },
    "4": {
-    "w": 46,
-    "h": 34,
+    "w": 47,
+    "h": 35,
     "dx": -2,
     "lift": 0
    }
@@ -6809,7 +6809,7 @@
   "states": {
    "1": {
     "w": 65,
-    "h": 21,
+    "h": 20,
     "dx": 0,
     "lift": 0
    }
@@ -6844,7 +6844,7 @@
   "swf": "tools/tool_base/knife_and_board/knife_and_board.swf",
   "states": {
    "1": {
-    "w": 69,
+    "w": 68,
     "h": 19,
     "dx": 1,
     "lift": 0
@@ -6856,7 +6856,7 @@
   "swf": "alchemy/krazy_salts/krazy_salts.swf",
   "states": {
    "1": {
-    "w": 43,
+    "w": 44,
     "h": 23,
     "dx": 1,
     "lift": 0
@@ -7049,7 +7049,7 @@
    },
    "2": {
     "w": 28,
-    "h": 34,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
@@ -7145,7 +7145,7 @@
    },
    "4": {
     "w": 112,
-    "h": 46,
+    "h": 45,
     "dx": 0,
     "lift": 0
    }
@@ -7174,19 +7174,19 @@
     "lift": 0
    },
    "2": {
-    "w": 77,
+    "w": 76,
     "h": 37,
     "dx": 4,
     "lift": 0
    },
    "3": {
-    "w": 77,
+    "w": 76,
     "h": 43,
     "dx": 4,
     "lift": 0
    },
    "4": {
-    "w": 77,
+    "w": 76,
     "h": 48,
     "dx": 4,
     "lift": 0
@@ -7240,8 +7240,8 @@
   "swf": "compounds/mabon/mabon.swf",
   "states": {
    "1": {
-    "w": 22,
-    "h": 22,
+    "w": 23,
+    "h": 23,
     "dx": 0,
     "lift": 0
    }
@@ -7265,7 +7265,7 @@
   "states": {
    "1": {
     "w": 140,
-    "h": 75,
+    "h": 76,
     "dx": -1,
     "lift": 0
    }
@@ -7318,7 +7318,7 @@
     "lift": 0
    },
    "2": {
-    "w": 32,
+    "w": 33,
     "h": 26,
     "dx": 0,
     "lift": 0
@@ -7456,13 +7456,13 @@
     "lift": 0
    },
    "3": {
-    "w": 33,
+    "w": 32,
     "h": 39,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 33,
+    "w": 32,
     "h": 43,
     "dx": 0,
     "lift": 0
@@ -7474,7 +7474,7 @@
   "swf": "misc/mental_item_base/mental_abstraction/mental_abstraction.swf",
   "states": {
    "1": {
-    "w": 44,
+    "w": 45,
     "h": 44,
     "dx": 0,
     "lift": 0
@@ -7487,7 +7487,7 @@
   "states": {
    "1": {
     "w": 46,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    }
@@ -7523,7 +7523,7 @@
   "states": {
    "1": {
     "w": 48,
-    "h": 47,
+    "h": 48,
     "dx": 0,
     "lift": 0
    }
@@ -7559,7 +7559,7 @@
   "states": {
    "1": {
     "w": 44,
-    "h": 43,
+    "h": 44,
     "dx": 0,
     "lift": 0
    }
@@ -7570,7 +7570,7 @@
   "swf": "misc/mental_item_base/mental_ennui/mental_ennui.swf",
   "states": {
    "1": {
-    "w": 44,
+    "w": 45,
     "h": 40,
     "dx": 0,
     "lift": 0
@@ -7583,7 +7583,7 @@
   "states": {
    "1": {
     "w": 42,
-    "h": 45,
+    "h": 46,
     "dx": 0,
     "lift": 0
    }
@@ -7654,7 +7654,7 @@
   "swf": "misc/mental_item_base/mental_meditation/mental_meditation.swf",
   "states": {
    "1": {
-    "w": 41,
+    "w": 40,
     "h": 42,
     "dx": 0,
     "lift": 0
@@ -7678,7 +7678,7 @@
   "swf": "misc/mental_item_base/mental_mirage/mental_mirage.swf",
   "states": {
    "1": {
-    "w": 39,
+    "w": 38,
     "h": 38,
     "dx": 0,
     "lift": 0
@@ -7715,7 +7715,7 @@
   "states": {
    "1": {
     "w": 47,
-    "h": 43,
+    "h": 44,
     "dx": 0,
     "lift": 0
    }
@@ -7739,7 +7739,7 @@
   "states": {
    "1": {
     "w": 40,
-    "h": 45,
+    "h": 46,
     "dx": 0,
     "lift": 0
    }
@@ -7775,7 +7775,7 @@
   "states": {
    "1": {
     "w": 40,
-    "h": 43,
+    "h": 42,
     "dx": 0,
     "lift": 0
    }
@@ -7793,18 +7793,18 @@
    },
    "2": {
     "w": 38,
-    "h": 23,
+    "h": 24,
     "dx": -1,
     "lift": 0
    },
    "3": {
-    "w": 39,
+    "w": 40,
     "h": 28,
     "dx": -1,
     "lift": 0
    },
    "4": {
-    "w": 39,
+    "w": 40,
     "h": 34,
     "dx": -1,
     "lift": 0
@@ -7852,7 +7852,7 @@
     "lift": 0
    },
    "2": {
-    "w": 52,
+    "w": 51,
     "h": 30,
     "dx": 0,
     "lift": 0
@@ -7882,13 +7882,13 @@
     "lift": 0
    },
    "2": {
-    "w": 46,
+    "w": 47,
     "h": 10,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 46,
+    "w": 47,
     "h": 16,
     "dx": 0,
     "lift": 0
@@ -8027,6 +8027,18 @@
    }
   }
  },
+ "million_currant_trophy": {
+  "sha": "2463ef291fc35118",
+  "swf": "rare_items/million_currant_trophy/million_currant_trophy.swf",
+  "states": {
+   "1": {
+    "w": 35,
+    "h": 47,
+    "dx": 0,
+    "lift": 0
+   }
+  }
+ },
  "molybdenum": {
   "sha": "88aea6f48c17a825",
   "swf": "misc/molybdenum/molybdenum.swf",
@@ -8063,7 +8075,7 @@
   "states": {
    "1": {
     "w": 33,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    }
@@ -8092,7 +8104,7 @@
     "lift": 0
    },
    "2": {
-    "w": 29,
+    "w": 30,
     "h": 18,
     "dx": 0,
     "lift": 0
@@ -8116,7 +8128,7 @@
   "swf": "musicblocks/musicblock_b_brown_01/musicblock_b_brown_01.swf",
   "states": {
    "1": {
-    "w": 37,
+    "w": 38,
     "h": 38,
     "dx": 0,
     "lift": 0
@@ -8458,14 +8470,14 @@
     "lift": 0
    },
    "2": {
-    "w": 46,
-    "h": 15,
+    "w": 47,
+    "h": 16,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 52,
-    "h": 15,
+    "h": 16,
     "dx": 0,
     "lift": 0
    },
@@ -8524,7 +8536,7 @@
   "swf": "misc/note/note.swf",
   "states": {
    "1": {
-    "w": 45,
+    "w": 46,
     "h": 14,
     "dx": 0,
     "lift": 0
@@ -8548,7 +8560,7 @@
   "swf": "misc/note/note_manor_mystery/note_manor_mystery.swf",
   "states": {
    "1": {
-    "w": 45,
+    "w": 46,
     "h": 14,
     "dx": 0,
     "lift": 0
@@ -8584,8 +8596,8 @@
   "swf": "cubimals/npc_cubimal_batterfly/npc_cubimal_batterfly.swf",
   "states": {
    "1": {
-    "w": 32,
-    "h": 39,
+    "w": 33,
+    "h": 40,
     "dx": 0,
     "lift": 0
    }
@@ -8644,7 +8656,7 @@
   "swf": "cubimals/npc_cubimal_chick/npc_cubimal_chick.swf",
   "states": {
    "1": {
-    "w": 32,
+    "w": 33,
     "h": 32,
     "dx": 0,
     "lift": 0
@@ -8680,7 +8692,7 @@
   "swf": "cubimals/npc_cubimal_deimaginator/npc_cubimal_deimaginator.swf",
   "states": {
    "1": {
-    "w": 32,
+    "w": 33,
     "h": 29,
     "dx": 0,
     "lift": 0
@@ -8741,7 +8753,7 @@
   "states": {
    "1": {
     "w": 33,
-    "h": 27,
+    "h": 28,
     "dx": 0,
     "lift": 0
    }
@@ -8764,7 +8776,7 @@
   "swf": "cubimals/npc_cubimal_frog/npc_cubimal_frog.swf",
   "states": {
    "1": {
-    "w": 34,
+    "w": 35,
     "h": 30,
     "dx": 0,
     "lift": 0
@@ -8788,7 +8800,7 @@
   "swf": "cubimals/npc_cubimal_gnome/npc_cubimal_gnome.swf",
   "states": {
    "1": {
-    "w": 35,
+    "w": 34,
     "h": 31,
     "dx": 0,
     "lift": 0
@@ -8896,7 +8908,7 @@
   "swf": "cubimals/npc_cubimal_maintenancebot/npc_cubimal_maintenancebot.swf",
   "states": {
    "1": {
-    "w": 32,
+    "w": 33,
     "h": 28,
     "dx": 0,
     "lift": 0
@@ -8920,7 +8932,7 @@
   "swf": "cubimals/npc_cubimal_phantom/npc_cubimal_phantom.swf",
   "states": {
    "1": {
-    "w": 32,
+    "w": 33,
     "h": 33,
     "dx": 0,
     "lift": 0
@@ -8957,7 +8969,7 @@
   "states": {
    "1": {
     "w": 34,
-    "h": 25,
+    "h": 26,
     "dx": 0,
     "lift": 0
    }
@@ -8981,7 +8993,7 @@
   "states": {
    "1": {
     "w": 39,
-    "h": 31,
+    "h": 32,
     "dx": 0,
     "lift": 0
    }
@@ -9005,7 +9017,7 @@
   "states": {
    "1": {
     "w": 34,
-    "h": 26,
+    "h": 27,
     "dx": 0,
     "lift": 0
    }
@@ -9017,7 +9029,7 @@
   "states": {
    "1": {
     "w": 32,
-    "h": 27,
+    "h": 28,
     "dx": 0,
     "lift": 0
    }
@@ -9029,7 +9041,7 @@
   "states": {
    "1": {
     "w": 34,
-    "h": 27,
+    "h": 28,
     "dx": 0,
     "lift": 0
    }
@@ -9052,7 +9064,7 @@
   "swf": "cubimals/npc_cubimal_trisor/npc_cubimal_trisor.swf",
   "states": {
    "1": {
-    "w": 32,
+    "w": 33,
     "h": 24,
     "dx": 0,
     "lift": 0
@@ -9065,7 +9077,7 @@
   "states": {
    "1": {
     "w": 34,
-    "h": 29,
+    "h": 30,
     "dx": 0,
     "lift": 0
    }
@@ -9076,7 +9088,7 @@
   "swf": "cubimals/npc_cubimal_uraliastreetspirit/npc_cubimal_uraliastreetspirit.swf",
   "states": {
    "1": {
-    "w": 34,
+    "w": 35,
     "h": 30,
     "dx": 0,
     "lift": 0
@@ -9113,19 +9125,19 @@
   "states": {
    "1": {
     "w": 15,
-    "h": 11,
+    "h": 12,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 30,
-    "h": 14,
+    "h": 15,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 32,
-    "h": 16,
+    "h": 17,
     "dx": 0,
     "lift": 0
    },
@@ -9142,7 +9154,7 @@
   "swf": "food/oats/oats.swf",
   "states": {
    "1": {
-    "w": 34,
+    "w": 33,
     "h": 14,
     "dx": 0,
     "lift": 0
@@ -9202,7 +9214,7 @@
   "swf": "food/obvious_panini/obvious_panini.swf",
   "states": {
    "1": {
-    "w": 33,
+    "w": 32,
     "h": 27,
     "dx": 0,
     "lift": 0
@@ -9233,13 +9245,13 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 45,
+    "h": 44,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 29,
-    "h": 47,
+    "h": 46,
     "dx": 0,
     "lift": 0
    },
@@ -9323,13 +9335,13 @@
   "states": {
    "1": {
     "w": 27,
-    "h": 30,
+    "h": 31,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 49,
-    "h": 30,
+    "h": 31,
     "dx": 0,
     "lift": 0
    },
@@ -9365,7 +9377,7 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
@@ -9383,7 +9395,7 @@
    },
    "4": {
     "w": 43,
-    "h": 41,
+    "h": 42,
     "dx": 0,
     "lift": 0
    }
@@ -9478,25 +9490,25 @@
   "swf": "misc/paper/paper.swf",
   "states": {
    "1": {
-    "w": 54,
-    "h": 27,
+    "w": 55,
+    "h": 28,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 57,
-    "h": 27,
+    "w": 58,
+    "h": 28,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 57,
+    "w": 58,
     "h": 28,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 57,
+    "w": 58,
     "h": 28,
     "dx": 0,
     "lift": 0
@@ -9527,7 +9539,7 @@
    },
    "4": {
     "w": 54,
-    "h": 40,
+    "h": 39,
     "dx": -2,
     "lift": 0
    }
@@ -9557,7 +9569,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9587,7 +9599,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9617,7 +9629,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9647,7 +9659,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9677,7 +9689,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9707,7 +9719,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9737,7 +9749,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9767,7 +9779,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9797,7 +9809,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9827,7 +9839,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9857,7 +9869,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9887,7 +9899,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9917,7 +9929,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9947,7 +9959,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -9970,7 +9982,7 @@
   "swf": "food/parsnip/parsnip.swf",
   "states": {
    "1": {
-    "w": 49,
+    "w": 48,
     "h": 24,
     "dx": 0,
     "lift": 0
@@ -10036,7 +10048,7 @@
   "swf": "party_packs/party_pack/party_pack_monster_bash/party_pack_monster_bash.swf",
   "states": {
    "1": {
-    "w": 59,
+    "w": 60,
     "h": 36,
     "dx": 0,
     "lift": 0
@@ -10156,7 +10168,7 @@
   "swf": "party_packs/party_pack/party_pack_taster_winter_wingding/party_pack_taster_winter_wingding.swf",
   "states": {
    "1": {
-    "w": 59,
+    "w": 60,
     "h": 36,
     "dx": 0,
     "lift": 0
@@ -10192,7 +10204,7 @@
   "swf": "party_packs/party_pack/party_pack_winter_wingding/party_pack_winter_wingding.swf",
   "states": {
    "1": {
-    "w": 59,
+    "w": 60,
     "h": 36,
     "dx": 0,
     "lift": 0
@@ -10204,7 +10216,7 @@
   "swf": "misc/peat/peat.swf",
   "states": {
    "1": {
-    "w": 34,
+    "w": 35,
     "h": 25,
     "dx": 0,
     "lift": 0
@@ -10276,7 +10288,7 @@
   "swf": "misc/petrified_rock_base/petrified_rock_medium/petrified_rock_medium.swf",
   "states": {
    "1": {
-    "w": 24,
+    "w": 23,
     "h": 27,
     "dx": 0,
     "lift": -1
@@ -10337,7 +10349,7 @@
    },
    "3": {
     "w": 47,
-    "h": 17,
+    "h": 18,
     "dx": 0,
     "lift": 0
    },
@@ -10438,13 +10450,13 @@
   "swf": "spice/pinch_of_salt/pinch_of_salt.swf",
   "states": {
    "1": {
-    "w": 29,
+    "w": 32,
     "h": 11,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 47,
+    "w": 46,
     "h": 16,
     "dx": 0,
     "lift": 0
@@ -10456,7 +10468,7 @@
     "lift": 0
    },
    "4": {
-    "w": 75,
+    "w": 76,
     "h": 20,
     "dx": 0,
     "lift": 0
@@ -10469,27 +10481,27 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 43,
+    "h": 44,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 49,
+    "w": 50,
     "h": 44,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "3": {
-    "w": 58,
-    "h": 44,
+    "w": 59,
+    "h": 45,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "4": {
-    "w": 58,
-    "h": 44,
+    "w": 59,
+    "h": 45,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -10564,19 +10576,19 @@
     "lift": 0
    },
    "2": {
-    "w": 47,
+    "w": 48,
     "h": 22,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 47,
+    "w": 48,
     "h": 23,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 47,
+    "w": 48,
     "h": 26,
     "dx": 0,
     "lift": 0
@@ -10690,9 +10702,9 @@
     "lift": 0
    },
    "2": {
-    "w": 33,
+    "w": 34,
     "h": 39,
-    "dx": 2,
+    "dx": 1,
     "lift": 0
    },
    "3": {
@@ -10702,7 +10714,7 @@
     "lift": 0
    },
    "4": {
-    "w": 52,
+    "w": 53,
     "h": 39,
     "dx": 1,
     "lift": 0
@@ -10720,7 +10732,7 @@
     "lift": 0
    },
    "2": {
-    "w": 44,
+    "w": 45,
     "h": 25,
     "dx": 0,
     "lift": 0
@@ -10786,7 +10798,7 @@
   "swf": "food/potians_feast/potians_feast.swf",
   "states": {
    "1": {
-    "w": 42,
+    "w": 43,
     "h": 21,
     "dx": 0,
     "lift": 0
@@ -10993,7 +11005,7 @@
     "w": 23,
     "h": 37,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -11063,7 +11075,7 @@
   "states": {
    "1": {
     "w": 95,
-    "h": 81,
+    "h": 82,
     "dx": 0,
     "lift": 0
    }
@@ -11089,33 +11101,33 @@
   "states": {
    "1": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "2": {
     "w": 22,
     "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "3": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "4": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    },
    "5": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -11124,34 +11136,34 @@
   "swf": "alchemy/powder_of_startling_fecundity/powder_of_startling_fecundity.swf",
   "states": {
    "1": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 1,
     "lift": 0
    },
    "2": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 1,
-    "lift": 1
+    "lift": 0
    },
    "3": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 1,
-    "lift": 1
+    "lift": 0
    },
    "4": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 1,
     "lift": 0
    },
    "5": {
-    "w": 25,
+    "w": 26,
     "h": 45,
     "dx": 1,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -11163,7 +11175,7 @@
     "w": 36,
     "h": 21,
     "dx": 0,
-    "lift": 0
+    "lift": 1
    }
   }
  },
@@ -11172,13 +11184,13 @@
   "swf": "food/proper_rice/proper_rice.swf",
   "states": {
    "1": {
-    "w": 46,
+    "w": 45,
     "h": 28,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 46,
+    "w": 45,
     "h": 38,
     "dx": 0,
     "lift": 0
@@ -11214,13 +11226,13 @@
     "lift": 0
    },
    "3": {
-    "w": 65,
+    "w": 66,
     "h": 41,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 65,
+    "w": 66,
     "h": 52,
     "dx": 0,
     "lift": 0
@@ -11232,14 +11244,14 @@
   "swf": "drink/pumpkin_ale/pumpkin_ale.swf",
   "states": {
    "1": {
-    "w": 23,
+    "w": 22,
     "h": 38,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 34,
-    "h": 44,
+    "h": 45,
     "dx": 0,
     "lift": 0
    },
@@ -11262,7 +11274,7 @@
   "swf": "carved_pumpkins/pumpkin_carved_1/pumpkin_carved_1.swf",
   "states": {
    "1": {
-    "w": 48,
+    "w": 49,
     "h": 47,
     "dx": -1,
     "lift": 0
@@ -11336,7 +11348,7 @@
    "1": {
     "w": 49,
     "h": 47,
-    "dx": -1,
+    "dx": 0,
     "lift": 0
    }
   }
@@ -11370,7 +11382,7 @@
   "swf": "carved_pumpkins/pumpkin_lit_5/pumpkin_lit_5.swf",
   "states": {
    "1": {
-    "w": 50,
+    "w": 51,
     "h": 55,
     "dx": 0,
     "lift": 0
@@ -11430,7 +11442,7 @@
     "lift": -4
    },
    "2": {
-    "w": 56,
+    "w": 55,
     "h": 34,
     "dx": 0,
     "lift": -3
@@ -11862,14 +11874,14 @@
     "lift": 0
    },
    "3": {
-    "w": 52,
+    "w": 53,
     "h": 25,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 52,
-    "h": 29,
+    "w": 53,
+    "h": 30,
     "dx": 0,
     "lift": 0
    }
@@ -12007,24 +12019,24 @@
   "states": {
    "1": {
     "w": 33,
-    "h": 10,
-    "dx": 1,
+    "h": 11,
+    "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 46,
-    "h": 16,
+    "w": 47,
+    "h": 17,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 62,
-    "h": 16,
+    "w": 63,
+    "h": 17,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 62,
+    "w": 63,
     "h": 20,
     "dx": 0,
     "lift": 0
@@ -12085,7 +12097,7 @@
    },
    "2": {
     "w": 47,
-    "h": 29,
+    "h": 30,
     "dx": 0,
     "lift": 0
    },
@@ -12108,7 +12120,7 @@
   "swf": "tools/tool_base/saucepan/saucepan.swf",
   "states": {
    "1": {
-    "w": 61,
+    "w": 62,
     "h": 31,
     "dx": 1,
     "lift": 0
@@ -12193,13 +12205,13 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 35,
-    "h": 35,
+    "h": 36,
     "dx": 0,
     "lift": 0
    },
@@ -12222,7 +12234,7 @@
   "swf": "seeds/seed_broccoli/seed_broccoli.swf",
   "states": {
    "1": {
-    "w": 22,
+    "w": 23,
     "h": 27,
     "dx": 0,
     "lift": 0
@@ -12265,7 +12277,7 @@
    },
    "3": {
     "w": 51,
-    "h": 36,
+    "h": 37,
     "dx": 0,
     "lift": 0
    },
@@ -12282,7 +12294,7 @@
   "swf": "seeds/seed_carrot/seed_carrot.swf",
   "states": {
    "1": {
-    "w": 22,
+    "w": 23,
     "h": 27,
     "dx": 0,
     "lift": 0
@@ -12372,7 +12384,7 @@
   "swf": "seeds/seed_onion/seed_onion.swf",
   "states": {
    "1": {
-    "w": 22,
+    "w": 23,
     "h": 27,
     "dx": 0,
     "lift": 0
@@ -12391,7 +12403,7 @@
    },
    "4": {
     "w": 50,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    }
@@ -12463,7 +12475,7 @@
   "states": {
    "1": {
     "w": 23,
-    "h": 27,
+    "h": 28,
     "dx": 1,
     "lift": 0
    },
@@ -12493,24 +12505,24 @@
   "states": {
    "1": {
     "w": 22,
-    "h": 26,
+    "h": 27,
     "dx": 1,
     "lift": 0
    },
    "2": {
     "w": 42,
-    "h": 31,
+    "h": 32,
     "dx": 1,
     "lift": 0
    },
    "3": {
-    "w": 49,
+    "w": 50,
     "h": 35,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 49,
+    "w": 50,
     "h": 39,
     "dx": 0,
     "lift": 0
@@ -12589,7 +12601,7 @@
    },
    "2": {
     "w": 44,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
@@ -12618,7 +12630,7 @@
     "lift": 0
    },
    "2": {
-    "w": 42,
+    "w": 43,
     "h": 32,
     "dx": 0,
     "lift": 0
@@ -12648,19 +12660,19 @@
     "lift": 0
    },
    "2": {
-    "w": 23,
-    "h": 49,
+    "w": 24,
+    "h": 50,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 31,
+    "w": 32,
     "h": 51,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 31,
+    "w": 32,
     "h": 54,
     "dx": 0,
     "lift": 0
@@ -12745,7 +12757,7 @@
    },
    "4": {
     "w": 41,
-    "h": 29,
+    "h": 30,
     "dx": 0,
     "lift": 0
    }
@@ -12816,13 +12828,13 @@
   "swf": "misc/small_worthless/small_worthless.swf",
   "states": {
    "1": {
-    "w": 24,
+    "w": 25,
     "h": 19,
     "dx": -1,
     "lift": 0
    },
    "2": {
-    "w": 24,
+    "w": 25,
     "h": 19,
     "dx": -1,
     "lift": 0
@@ -12876,7 +12888,7 @@
   "swf": "misc/snail/snail.swf",
   "states": {
    "1": {
-    "w": 24,
+    "w": 23,
     "h": 11,
     "dx": 2,
     "lift": 1
@@ -12907,31 +12919,31 @@
   "states": {
    "1": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    },
    "5": {
     "w": 22,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    }
@@ -12949,7 +12961,7 @@
    },
    "2": {
     "w": 72,
-    "h": 42,
+    "h": 43,
     "dx": 1,
     "lift": 0
    },
@@ -12961,7 +12973,7 @@
    },
    "4": {
     "w": 89,
-    "h": 51,
+    "h": 52,
     "dx": 0,
     "lift": 0
    }
@@ -12979,7 +12991,7 @@
    },
    "2": {
     "w": 72,
-    "h": 42,
+    "h": 43,
     "dx": 1,
     "lift": 0
    },
@@ -12991,7 +13003,7 @@
    },
    "4": {
     "w": 89,
-    "h": 51,
+    "h": 52,
     "dx": 0,
     "lift": 0
    }
@@ -13009,7 +13021,7 @@
    },
    "2": {
     "w": 72,
-    "h": 42,
+    "h": 43,
     "dx": 1,
     "lift": 0
    },
@@ -13021,7 +13033,7 @@
    },
    "4": {
     "w": 89,
-    "h": 51,
+    "h": 52,
     "dx": 0,
     "lift": 0
    }
@@ -13039,7 +13051,7 @@
    },
    "2": {
     "w": 72,
-    "h": 42,
+    "h": 43,
     "dx": 1,
     "lift": 0
    },
@@ -13051,7 +13063,7 @@
    },
    "4": {
     "w": 89,
-    "h": 51,
+    "h": 52,
     "dx": 0,
     "lift": 0
    }
@@ -13069,7 +13081,7 @@
    },
    "2": {
     "w": 72,
-    "h": 42,
+    "h": 43,
     "dx": 1,
     "lift": 0
    },
@@ -13081,7 +13093,7 @@
    },
    "4": {
     "w": 89,
-    "h": 51,
+    "h": 52,
     "dx": 0,
     "lift": 0
    }
@@ -13099,7 +13111,7 @@
    },
    "2": {
     "w": 72,
-    "h": 42,
+    "h": 43,
     "dx": 1,
     "lift": 0
    },
@@ -13111,7 +13123,7 @@
    },
    "4": {
     "w": 89,
-    "h": 51,
+    "h": 52,
     "dx": 0,
     "lift": 0
    }
@@ -13158,7 +13170,7 @@
   "swf": "misc/sparkly/sparkly.swf",
   "states": {
    "1": {
-    "w": 25,
+    "w": 26,
     "h": 30,
     "dx": 0,
     "lift": 0
@@ -13273,25 +13285,25 @@
   "states": {
    "1": {
     "w": 31,
-    "h": 20,
+    "h": 21,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 51,
-    "h": 21,
+    "h": 22,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 51,
-    "h": 25,
+    "h": 26,
     "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 51,
-    "h": 33,
+    "h": 34,
     "dx": 0,
     "lift": 0
    }
@@ -13344,9 +13356,9 @@
   "swf": "tools/spindle/splendid_spindle/splendid_spindle.swf",
   "states": {
    "1": {
-    "w": 49,
-    "h": 16,
-    "dx": 0,
+    "w": 50,
+    "h": 17,
+    "dx": -1,
     "lift": 0
    }
   }
@@ -13357,7 +13369,7 @@
   "states": {
    "1": {
     "w": 21,
-    "h": 20,
+    "h": 19,
     "dx": 0,
     "lift": 0
    }
@@ -13405,25 +13417,25 @@
   "states": {
    "1": {
     "w": 15,
-    "h": 16,
+    "h": 17,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 25,
+    "w": 26,
     "h": 19,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 32,
+    "w": 33,
     "h": 19,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 32,
-    "h": 22,
+    "w": 33,
+    "h": 23,
     "dx": 0,
     "lift": 0
    }
@@ -13477,7 +13489,7 @@
   "states": {
    "1": {
     "w": 42,
-    "h": 21,
+    "h": 22,
     "dx": -2,
     "lift": 0
    },
@@ -13524,7 +13536,7 @@
     "lift": 0
    },
    "2": {
-    "w": 34,
+    "w": 35,
     "h": 35,
     "dx": 0,
     "lift": 0
@@ -13587,7 +13599,7 @@
     "w": 36,
     "h": 19,
     "dx": 0,
-    "lift": 0
+    "lift": 1
    }
   }
  },
@@ -13627,19 +13639,19 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
    "2": {
     "w": 34,
-    "h": 35,
+    "h": 36,
     "dx": 0,
     "lift": 0
    },
    "3": {
     "w": 45,
-    "h": 37,
+    "h": 38,
     "dx": 0,
     "lift": 0
    },
@@ -13686,7 +13698,7 @@
   "swf": "misc/note/teleportation_script/teleportation_script.swf",
   "states": {
    "1": {
-    "w": 55,
+    "w": 56,
     "h": 18,
     "dx": 0,
     "lift": -1
@@ -13855,7 +13867,7 @@
    },
    "2": {
     "w": 36,
-    "h": 26,
+    "h": 27,
     "dx": 0,
     "lift": 0
    },
@@ -13909,7 +13921,7 @@
   "states": {
    "1": {
     "w": 36,
-    "h": 15,
+    "h": 14,
     "dx": 0,
     "lift": 0
    },
@@ -13938,7 +13950,7 @@
   "swf": "misc/treasure_map_1/treasure_map_1.swf",
   "states": {
    "1": {
-    "w": 45,
+    "w": 46,
     "h": 14,
     "dx": 0,
     "lift": 0
@@ -13975,7 +13987,7 @@
   "states": {
    "1": {
     "w": 34,
-    "h": 39,
+    "h": 40,
     "dx": 0,
     "lift": 0
    }
@@ -13999,7 +14011,7 @@
   "states": {
    "1": {
     "w": 39,
-    "h": 60,
+    "h": 61,
     "dx": 0,
     "lift": 0
    }
@@ -14049,7 +14061,7 @@
     "w": 48,
     "h": 49,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -14059,9 +14071,9 @@
   "states": {
    "1": {
     "w": 48,
-    "h": 49,
+    "h": 50,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -14073,7 +14085,7 @@
     "w": 48,
     "h": 49,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -14085,7 +14097,7 @@
     "w": 48,
     "h": 49,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -14095,9 +14107,9 @@
   "states": {
    "1": {
     "w": 48,
-    "h": 49,
+    "h": 50,
     "dx": 0,
-    "lift": 1
+    "lift": 0
    }
   }
  },
@@ -14106,8 +14118,8 @@
   "swf": "trophies/trophy_spice/trophy_spice.swf",
   "states": {
    "1": {
-    "w": 49,
-    "h": 50,
+    "w": 50,
+    "h": 51,
     "dx": 0,
     "lift": 0
    }
@@ -14118,7 +14130,7 @@
   "swf": "trophies/trophy_street_creator_dirt/trophy_street_creator_dirt.swf",
   "states": {
    "1": {
-    "w": 69,
+    "w": 70,
     "h": 68,
     "dx": 0,
     "lift": 0
@@ -14179,7 +14191,7 @@
   "states": {
    "1": {
     "w": 23,
-    "h": 36,
+    "h": 37,
     "dx": 0,
     "lift": 0
    }
@@ -14190,7 +14202,7 @@
   "swf": "trophies/trophy_street_creator_earth/trophy_street_creator_earth.swf",
   "states": {
    "1": {
-    "w": 69,
+    "w": 70,
     "h": 67,
     "dx": 0,
     "lift": 0
@@ -14226,8 +14238,8 @@
   "swf": "trophies/trophy_street_creator_earth_piece3/trophy_street_creator_earth_piece3.swf",
   "states": {
    "1": {
-    "w": 16,
-    "h": 40,
+    "w": 17,
+    "h": 41,
     "dx": 0,
     "lift": 0
    }
@@ -14238,8 +14250,8 @@
   "swf": "trophies/trophy_street_creator_earth_piece4/trophy_street_creator_earth_piece4.swf",
   "states": {
    "1": {
-    "w": 24,
-    "h": 33,
+    "w": 23,
+    "h": 34,
     "dx": 0,
     "lift": 0
    }
@@ -14262,7 +14274,7 @@
   "swf": "trophies/trophy_street_creator_rock/trophy_street_creator_rock.swf",
   "states": {
    "1": {
-    "w": 69,
+    "w": 70,
     "h": 65,
     "dx": 0,
     "lift": 0
@@ -14286,7 +14298,7 @@
   "swf": "trophies/trophy_street_creator_rock_piece2/trophy_street_creator_rock_piece2.swf",
   "states": {
    "1": {
-    "w": 30,
+    "w": 31,
     "h": 29,
     "dx": 0,
     "lift": 0
@@ -14310,7 +14322,7 @@
   "swf": "trophies/trophy_street_creator_rock_piece4/trophy_street_creator_rock_piece4.swf",
   "states": {
    "1": {
-    "w": 25,
+    "w": 26,
     "h": 48,
     "dx": 0,
     "lift": 0
@@ -14334,8 +14346,8 @@
   "swf": "trophies/trophy_street_creator_wood/trophy_street_creator_wood.swf",
   "states": {
    "1": {
-    "w": 69,
-    "h": 68,
+    "w": 70,
+    "h": 69,
     "dx": 0,
     "lift": 0
    }
@@ -14346,7 +14358,7 @@
   "swf": "trophies/trophy_street_creator_wood_piece1/trophy_street_creator_wood_piece1.swf",
   "states": {
    "1": {
-    "w": 40,
+    "w": 41,
     "h": 27,
     "dx": 0,
     "lift": 0
@@ -14370,8 +14382,8 @@
   "swf": "trophies/trophy_street_creator_wood_piece3/trophy_street_creator_wood_piece3.swf",
   "states": {
    "1": {
-    "w": 27,
-    "h": 29,
+    "w": 28,
+    "h": 30,
     "dx": 0,
     "lift": 0
    }
@@ -14382,8 +14394,8 @@
   "swf": "trophies/trophy_street_creator_wood_piece4/trophy_street_creator_wood_piece4.swf",
   "states": {
    "1": {
-    "w": 29,
-    "h": 29,
+    "w": 30,
+    "h": 30,
     "dx": 0,
     "lift": 0
    }
@@ -14394,8 +14406,8 @@
   "swf": "trophies/trophy_street_creator_wood_piece5/trophy_street_creator_wood_piece5.swf",
   "states": {
    "1": {
-    "w": 29,
-    "h": 41,
+    "w": 30,
+    "h": 42,
     "dx": 0,
     "lift": 0
    }
@@ -14418,27 +14430,27 @@
   "swf": "spice/turmeric/turmeric.swf",
   "states": {
    "1": {
-    "w": 36,
-    "h": 12,
-    "dx": -1,
+    "w": 37,
+    "h": 13,
+    "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 43,
+    "w": 44,
     "h": 16,
-    "dx": -1,
+    "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 49,
-    "h": 16,
-    "dx": -1,
+    "w": 51,
+    "h": 17,
+    "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 49,
+    "w": 51,
     "h": 17,
-    "dx": -1,
+    "dx": 0,
     "lift": 0
    }
   }
@@ -14467,7 +14479,7 @@
    },
    "4": {
     "w": 37,
-    "h": 15,
+    "h": 16,
     "dx": -1,
     "lift": 0
    }
@@ -14491,13 +14503,13 @@
    },
    "3": {
     "w": 43,
-    "h": 13,
+    "h": 14,
     "dx": 0,
     "lift": 0
    },
    "4": {
     "w": 38,
-    "h": 15,
+    "h": 16,
     "dx": 0,
     "lift": 0
    }
@@ -14617,24 +14629,24 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
    "2": {
-    "w": 34,
+    "w": 35,
     "h": 35,
     "dx": 0,
     "lift": 0
    },
    "3": {
-    "w": 43,
+    "w": 44,
     "h": 38,
     "dx": 0,
     "lift": 0
    },
    "4": {
-    "w": 43,
+    "w": 44,
     "h": 42,
     "dx": 0,
     "lift": 0
@@ -14688,7 +14700,7 @@
     "lift": 0
    },
    "3": {
-    "w": 29,
+    "w": 30,
     "h": 18,
     "dx": 0,
     "lift": 0
@@ -14712,7 +14724,7 @@
     "lift": 0
    },
    "2": {
-    "w": 31,
+    "w": 32,
     "h": 36,
     "dx": 0,
     "lift": 0
@@ -14725,7 +14737,7 @@
    },
    "4": {
     "w": 38,
-    "h": 42,
+    "h": 43,
     "dx": 0,
     "lift": 0
    }
@@ -14737,7 +14749,7 @@
   "states": {
    "1": {
     "w": 20,
-    "h": 32,
+    "h": 33,
     "dx": 0,
     "lift": 0
    },
@@ -14755,7 +14767,7 @@
    },
    "4": {
     "w": 44,
-    "h": 41,
+    "h": 42,
     "dx": 0,
     "lift": 0
    }
@@ -14832,8 +14844,8 @@
   "swf": "herbs/yellow_crumb_flower/yellow_crumb_flower.swf",
   "states": {
    "1": {
-    "w": 49,
-    "h": 25,
+    "w": 48,
+    "h": 24,
     "dx": 0,
     "lift": -5
    },

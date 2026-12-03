@@ -21,25 +21,25 @@ import { addItem } from './inventory.js?v=3be7988a';
 const SIZES = Object.freeze({
   trophy_bubble: [47, 50],
   trophy_cubimal: [34, 39],
-  trophy_cubimal_2: [34, 39],
+  trophy_cubimal_2: [34, 40],
   trophy_egghunt: [36, 62],
-  trophy_emblems: [39, 60],
+  trophy_emblems: [39, 61],
   trophy_fruit: [50, 50],
   trophy_gas: [36, 50],
   trophy_gem: [36, 50],
   trophy_music_b_brown: [48, 49],
-  trophy_music_d_blue: [48, 49],
+  trophy_music_d_blue: [48, 50],
   trophy_music_d_green: [48, 49],
   trophy_music_d_red: [48, 49],
-  trophy_music_x_shiny: [48, 49],
-  trophy_spice: [49, 50],
-  trophy_street_creator_dirt: [69, 68],
-  trophy_street_creator_earth: [69, 67],
-  trophy_street_creator_rock: [69, 65],
-  trophy_street_creator_wood: [69, 68],
+  trophy_music_x_shiny: [48, 50],
+  trophy_spice: [50, 51],
+  trophy_street_creator_dirt: [70, 68],
+  trophy_street_creator_earth: [70, 67],
+  trophy_street_creator_rock: [70, 65],
+  trophy_street_creator_wood: [70, 69],
   // G982 (ours): Pot's Cornucopia, Tiny Speck's cornucopia_crops at its own size (#652: it was drawn
   // 1.7x, as big as a cabinet; cornucopia_crops.js position w 95, h 82, adjusted_scale 1).
-  pots_cornucopia: [95, 81],
+  pots_cornucopia: [95, 82],
 });
 
 /** Badge -> the trophy it gives, for the five COLLECTION_TROPHIES does not settle (js/seasons.js, js/street-jobs.js). */

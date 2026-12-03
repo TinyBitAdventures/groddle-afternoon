@@ -12,9 +12,9 @@ import { describe, it } from 'node:test';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { WORLD_ART } from '../public/js/world-art-list.js?v=932c8bcf';
-import { FALLBACK_MAX, artIdOf, worldArtFor, worldStateFor } from '../public/js/world-art.js?v=a67514c8';
-import { surfaceHeight, stackSurfaceAt, createHomeDecorState } from '../public/js/home-decor.js?v=3d146f55';
+import { WORLD_ART } from '../public/js/world-art-list.js?v=e3cada8f';
+import { FALLBACK_MAX, artIdOf, worldArtFor, worldStateFor } from '../public/js/world-art.js?v=0acb9489';
+import { surfaceHeight, stackSurfaceAt, createHomeDecorState } from '../public/js/home-decor.js?v=8cfd026c';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=c9dd8e06';
 
 const root = join(import.meta.dirname, '..');
@@ -101,8 +101,8 @@ describe('world art (tools/world-art/render.py)', () => {
     for (const id of ['artifact_magical_pendant', 'artifact_mirror_with_scribbles', 'artifact_platinumium_spork', 'artifact_torn_manuscript']) {
       assert.equal(art[id].swf, `artifacts/${id}/${id}.swf`, id);
     }
-    // The card lies flat at its own 58 x 16, not the 172 x 172 badge.
-    assert.deepEqual(WORLD_ART.card_carrying_qualification, { 1: [58, 16] });
+    // The card lies flat at its own 58 x 17 (58 x 16 before the MSAA render kept its soft bottom edge, issue #3), not the 172 x 172 badge.
+    assert.deepEqual(WORLD_ART.card_carrying_qualification, { 1: [58, 17] });
   });
 
   // Lane refsart (register G646): twelve things lay on the ground as their pack icons because their
@@ -116,9 +116,9 @@ describe('world art (tools/world-art/render.py)', () => {
       assert.equal(art[id]?.swf, swf, id);
       for (const state of Object.keys(WORLD_ART[id])) assert.ok(existsSync(join(root, 'public/assets/sprites/world', id, `${state}@3x.webp`)), `${id} ${state}`);
     }
-    // Measured: Fiber's one state is 40 x 17 (the OGA frame is 41 x 17); a herb seed has four, the
+    // Measured: Fiber's one state is 41 x 17, as the OGA frame (40 x 17 before the MSAA render, issue #3); a herb seed has four, the
     // fourth 34 or 35 wide and 19 or 20 high (the OGA strip of four is 136 x 19); a piece has one.
-    assert.deepEqual(WORLD_ART.fiber, { 1: [40, 17] });
+    assert.deepEqual(WORLD_ART.fiber, { 1: [41, 17] });
     for (const id of Object.keys(OTHER_NAMES).filter((k) => k.startsWith('herb_seed_'))) {
       assert.deepEqual(Object.keys(WORLD_ART[id]), ['1', '2', '3', '4'], id);
       const [w, h] = WORLD_ART[id][4];
