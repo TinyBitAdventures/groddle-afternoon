@@ -848,6 +848,10 @@
     "remake-own: * entrance (#463, kind 'station': the remake's own) is a row like a signpost's, its station's": "minimap-subway-stations",
     "remake-own: so is a door out (G1232, #645, kind 'door': the remake's own), where it": "minimap-exit-doors"
   },
+  "public/js/features/street-rewards-feature.js": {
+    "invented: * The box is ours (inventions street-reward-unnu-dragon-mouth); the rule, the": "street-reward-unnu-dragon-mouth",
+    "ours: * The box is ours (inventions street-reward-unnu-dragon-mouth);": "street-reward-unnu-dragon-mouth"
+  },
   "public/js/features/street-spirits-feature.js": {
     "stand-in: // Keep the stand-in if the art did not": "not-an-invention",
     "stand-in: Hide the stand-in body and put the region's spirit in its place,": "not-an-invention"
@@ -1849,6 +1853,10 @@
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: at the very end is in it, as in a basement). Ours": "tower-floor-end-shade",
     "ours: frame instead, empty, its plaque blank (CUTS, ours).": "stoot-shrine-empty-frame"
+  },
+  "public/js/street-rewards.js": {
+    "invented: /** Ours (inventions street-reward-unnu-dragon-mouth): the box,": "street-reward-unnu-dragon-mouth",
+    "ours: /** Ours (inventions street-reward-unnu-dragon-mouth):": "street-reward-unnu-dragon-mouth"
   },
   "public/js/subway-mp.js": {
     "ours: * Ours: a lone rider (nobody else on the platform)": "ours-subway"

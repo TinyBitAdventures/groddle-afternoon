@@ -50,7 +50,10 @@
  *    CUBIMAL_SERIES; r: a roll, so a figure worth more than the box charges
  *    the difference to the budget), and the artifacts and necklaces
  *    assembled from their pieces and beads (players/inc_artifacts.js
- *    artifact_map, artifact_necklaces; js/artifacts.js).
+ *    artifact_map, artifact_necklaces; js/artifacts.js), and a street script's
+ *    trade with the player (js/street-rewards.js: Unnu Slight's dragon takes
+ *    80 Broccoli for a Ruby, LIFUNGIBHQ1243A.xml check_apples; w, the Ruby
+ *    comes 2 s later).
  *  - w 1 (G905): a timed transform, whose output comes in a later save write
  *    than the one that spent its inputs: a machine's recipe (the four machines
  *    of js/machines.js MACHINE_IDS: a Community Machine Room's machine takes
@@ -126,6 +129,8 @@ import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=74f84869';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=8d01b79a';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
+// #927: the trades street scripts make with the player (Unnu Slight's dragon).
+import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=cf1484ad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -273,6 +278,7 @@ export function economyTransforms(tradeable) {
     add(`artifact:${id}`, Object.fromEntries(a.pieces.map((p) => [p, 1])), { [a.artifact]: 1 });
   }
   for (const [bead, n] of Object.entries(ARTIFACT_NECKLACES)) add(`necklace:${n.produces}`, { [bead]: n.required }, { [n.produces]: 1 });
+  for (const t of streetRewardTransforms()) add(t.s, t.i, t.o, false, t.w);
   for (const id of Object.keys(SEED_CATALOG).sort()) {
     const seed = SEED_CATALOG[id];
     const n = Math.max(1, Math.floor(Number(seed.produces) || 1));

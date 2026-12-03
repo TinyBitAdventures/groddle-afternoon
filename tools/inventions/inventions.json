@@ -6714,6 +6714,21 @@
    ]
   },
   {
+   "id": "street-reward-unnu-dragon-mouth",
+   "title": "Unnu Slight's dragon: the box in its mouth that runs check_apples (80 Broccoli for a Ruby)",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-rewards.js",
+     "symbol": "STREET_REWARDS"
+    }
+   ],
+   "why": "The street's one Collision-triggered Event Box fired check_apples (LIFUNGIBHQ1243A.xml 80-102), but its x, y and size were never archived. Ours: a 220 x 175 box in the dragon's throat (screen 380-600, 1040-1215), read from the art (the red inside of the mouth in the street's template render) over the jaw's floor and round the point the script feeds the Broccoli to (-1000, -525). The rule, the counts, the 2 s delay, the words and the glow are the script's.",
+   "ruling": "Austin 2026-12-03 (decision page 12-03, #927): restore the Unnu Slight dragon, the box placed by reading the art and listed here as ours",
+   "rows": []
+  },
+  {
    "id": "bureaucratic-hall-decos-from-footage",
    "title": "The Bureaucratic Hall's signs, TV, lights and last two chairs, placed from the 2012 footage",
    "kind": "placement",
