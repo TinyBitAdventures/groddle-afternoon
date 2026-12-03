@@ -15,12 +15,12 @@
     ],
     "3": [
      62.6,
-     52.9
+     52.8
     ]
    },
    "glow": [
     -6.3,
-    -5.7
+    -5.3
    ]
   },
   "cosma": {
@@ -30,7 +30,7 @@
      31.2
     ],
     "2": [
-     48.5,
+     48.6,
      7.0
     ],
     "3": [
@@ -54,19 +54,19 @@
      31.1
     ],
     "2": [
-     42.0,
-     7.1
+     42.1,
+     7.2
     ],
     "3": [
-     65.2,
+     65.3,
      46.9
     ],
     "4": [
-     22.1,
+     22.2,
      66.5
     ],
     "5": [
-     55.7,
+     55.9,
      92.2
     ]
    },
@@ -83,7 +83,7 @@
     25.9
    ],
    [
-    17.0,
+    17.1,
     19.4
    ],
    [
@@ -97,11 +97,11 @@
   ],
   "01b": [
    [
-    7.8,
-    28.6
+    7.7,
+    28.7
    ],
    [
-    17.0,
+    16.9,
     22.1
    ],
    [
@@ -114,7 +114,7 @@
    ],
    [
     45.5,
-    17.9
+    17.8
    ],
    [
     55.5,
@@ -143,12 +143,12 @@
     17.6
    ],
    [
-    45.4,
+    45.5,
     15.4
    ],
    [
     55.4,
-    10.1
+    10.0
    ],
    [
     63.1,
@@ -164,7 +164,7 @@
    ],
    [
     91.8,
-    28.8
+    28.9
    ],
    [
     101.1,
@@ -188,10 +188,10 @@
    ],
    "w": 82,
    "h": 105,
-   "bytes": 11470,
+   "bytes": 8526,
    "lossless": false,
-   "error": 3.94,
-   "webp": "ff5f44ef119773f8"
+   "error": 3.75,
+   "webp": "3197eea45bdc4a47"
   },
   {
    "name": "esquibeth_glyph_cosma_01a",
@@ -208,10 +208,10 @@
    ],
    "w": 100,
    "h": 103,
-   "bytes": 10514,
+   "bytes": 8074,
    "lossless": false,
-   "error": 3.69,
-   "webp": "bda34eb8c6808241"
+   "error": 3.61,
+   "webp": "5d6335eadcf0455e"
   },
   {
    "name": "esquibeth_glyph_pot_01a",
@@ -228,10 +228,10 @@
    ],
    "w": 83,
    "h": 108,
-   "bytes": 9468,
+   "bytes": 7248,
    "lossless": false,
-   "error": 3.61,
-   "webp": "529419e21acb65f4"
+   "error": 3.29,
+   "webp": "189dc40b3803f1b9"
   },
   {
    "name": "esquibeth_glyph_spriggan_glow_01a",
@@ -248,10 +248,10 @@
    ],
    "w": 91,
    "h": 110,
-   "bytes": 29260,
+   "bytes": 29122,
    "lossless": false,
-   "error": 2.12,
-   "webp": "56a8aed72af5fc3d"
+   "error": 2.14,
+   "webp": "60cbbbac5f546bf9"
   },
   {
    "name": "esquibeth_glyph_cosma_glow_01a",
@@ -268,10 +268,10 @@
    ],
    "w": 107,
    "h": 94,
-   "bytes": 22344,
+   "bytes": 21970,
    "lossless": false,
-   "error": 2.42,
-   "webp": "37c93ff44e045940"
+   "error": 2.47,
+   "webp": "7eccd943f8234ec4"
   },
   {
    "name": "esquibeth_glyph_pot_glow_01a",
@@ -288,10 +288,10 @@
    ],
    "w": 92,
    "h": 104,
-   "bytes": 19488,
+   "bytes": 19106,
    "lossless": false,
-   "error": 2.34,
-   "webp": "1c85f13839c017df"
+   "error": 2.42,
+   "webp": "84600eb4e2dbece2"
   },
   {
    "name": "esquibeth_glyph_sheetmusiclines_01a",
@@ -308,10 +308,10 @@
    ],
    "w": 113,
    "h": 54,
-   "bytes": 25242,
-   "lossless": true,
-   "error": 4.67,
-   "webp": "45485e28384d2d8c"
+   "bytes": 12484,
+   "lossless": false,
+   "error": 4.39,
+   "webp": "ff8ca3bec895fb03"
   },
   {
    "name": "esquibeth_glyph_sheetmusiclines_01b",
@@ -328,10 +328,10 @@
    ],
    "w": 113,
    "h": 57,
-   "bytes": 30622,
+   "bytes": 23724,
    "lossless": true,
-   "error": 5.47,
-   "webp": "528bbd487e3018ca"
+   "error": 5.23,
+   "webp": "eee0ac2cc5fae6ec"
   },
   {
    "name": "esquibeth_glyph_sheetmusiclines_01c",
@@ -348,10 +348,10 @@
    ],
    "w": 113,
    "h": 54,
-   "bytes": 33830,
+   "bytes": 27548,
    "lossless": true,
-   "error": 6.16,
-   "webp": "f31c92af951b92aa"
+   "error": 5.93,
+   "webp": "b33359cbab1883ad"
   },
   {
    "name": "esquibeth_glyph_dot_01a",
@@ -368,10 +368,10 @@
    ],
    "w": 5,
    "h": 5,
-   "bytes": 216,
+   "bytes": 184,
    "lossless": false,
-   "error": 0.13,
-   "webp": "641e9fec4b81b132"
+   "error": 0.09,
+   "webp": "26472eea350ce63c"
   },
   {
    "name": "esquibeth_glyph_dot_01b",
@@ -388,10 +388,10 @@
    ],
    "w": 6,
    "h": 5,
-   "bytes": 252,
+   "bytes": 196,
    "lossless": false,
-   "error": 1.05,
-   "webp": "57837c7faadcc68c"
+   "error": 0.74,
+   "webp": "8839a9431020456e"
   },
   {
    "name": "esquibeth_glyph_dot_01c",
@@ -408,10 +408,10 @@
    ],
    "w": 6,
    "h": 6,
-   "bytes": 312,
+   "bytes": 222,
    "lossless": false,
-   "error": 0.94,
-   "webp": "c5d777c6e449f4fc"
+   "error": 0.23,
+   "webp": "586eab0e39707944"
   },
   {
    "name": "esquibeth_glyph_dot_01d",
@@ -428,10 +428,10 @@
    ],
    "w": 7,
    "h": 5,
-   "bytes": 286,
+   "bytes": 206,
    "lossless": false,
-   "error": 1.53,
-   "webp": "bfb4c33ebacd8911"
+   "error": 0.39,
+   "webp": "4245321c5ce5adc3"
   },
   {
    "name": "esquibeth_glyph_dot_01e",
@@ -448,10 +448,10 @@
    ],
    "w": 6,
    "h": 6,
-   "bytes": 308,
+   "bytes": 212,
    "lossless": false,
-   "error": 0.71,
-   "webp": "f3015a26c3bab946"
+   "error": 0.15,
+   "webp": "ef6acb47deb01183"
   }
  ]
 }

@@ -16,10 +16,10 @@
    ],
    "w": 130,
    "h": 128,
-   "bytes": 23600,
+   "bytes": 9460,
    "lossless": false,
-   "error": 1.44,
-   "webp": "3a6386ff537b2d93"
+   "error": 1.49,
+   "webp": "2919aca837e45ab9"
   },
   {
    "name": "rook_hall_painting_01_deco",
@@ -43,10 +43,10 @@
    ],
    "w": 429,
    "h": 308,
-   "bytes": 73662,
+   "bytes": 74512,
    "lossless": false,
-   "error": 0.99,
-   "webp": "343a9f3acab397b0"
+   "error": 0.97,
+   "webp": "37084db462c77f8b"
   },
   {
    "name": "rook_hall_painting_02_deco",
@@ -70,10 +70,10 @@
    ],
    "w": 429,
    "h": 308,
-   "bytes": 77498,
+   "bytes": 78208,
    "lossless": false,
-   "error": 1.08,
-   "webp": "31ed336275d9ddc0"
+   "error": 1.1,
+   "webp": "2c77e5d70c46ebd7"
   },
   {
    "name": "rook_hall_painting_03_deco",
@@ -97,10 +97,10 @@
    ],
    "w": 429,
    "h": 308,
-   "bytes": 73108,
+   "bytes": 73924,
    "lossless": false,
-   "error": 0.98,
-   "webp": "984a666a6b9b0f95"
+   "error": 1.0,
+   "webp": "866b7eed070daeb1"
   },
   {
    "name": "rook_hall_painting_04_deco",
@@ -124,10 +124,10 @@
    ],
    "w": 429,
    "h": 308,
-   "bytes": 71010,
+   "bytes": 71770,
    "lossless": false,
    "error": 0.92,
-   "webp": "a9523fb5228e5317"
+   "webp": "32fba2218c150b05"
   },
   {
    "name": "rook_hall_placeholder_squawk_stand",
@@ -144,10 +144,10 @@
    ],
    "w": 57,
    "h": 167,
-   "bytes": 2994,
+   "bytes": 3034,
    "lossless": false,
-   "error": 1.96,
-   "webp": "5c7c019d25f6df77"
+   "error": 1.9,
+   "webp": "8ef2ac004cee803d"
   }
  ]
 }

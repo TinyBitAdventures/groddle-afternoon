@@ -12,11 +12,16 @@
   "min_gain": 6.0,
   "dense": 2.9,
   "max_3x": 8192,
-  "big_3x": 4096
+  "big_3x": 4096,
+  "seam_radius": 3,
+  "seam_radius_free": 2,
+  "seam_min": 4,
+  "seam_max": 0.2
  },
  "tools": {
   "cwebp": "1.6.0",
-  "ffdec_jar_sha": "090ab695053ad94c"
+  "ffdec_jar_sha": "090ab695053ad94c",
+  "ffdec_render": "msaa4"
  },
  "pieces": {
   "arrow_ground": {
@@ -34,7 +39,7 @@
    "file": "arrow_ground@2x.webp",
    "swf": "bundle:starter.swf#arrow_ground",
    "swf_sha": "9f4417753a941d92",
-   "key": "9f4417753a941d92:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "9f4417753a941d92:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     227,
     46
@@ -43,10 +48,10 @@
     114,
     23
    ],
-   "bytes": 3712,
+   "bytes": 3734,
    "lossless": false,
-   "err": 2.48,
-   "sha": "f9968f4b592d3e6d"
+   "err": 2.57,
+   "sha": "0e599e636317f7ef"
   },
   "arrow_ground2": {
    "scale": 1,
@@ -63,7 +68,7 @@
    "file": "arrow_ground2@2x.webp",
    "swf": "bundle:starter.swf#arrow_ground2",
    "swf_sha": "bc1421b7b75e297e",
-   "key": "bc1421b7b75e297e:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "bc1421b7b75e297e:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     242,
     58
@@ -72,10 +77,10 @@
     121,
     29
    ],
-   "bytes": 3962,
-   "lossless": true,
-   "err": 6.16,
-   "sha": "e96466b60f27c3cc"
+   "bytes": 3486,
+   "lossless": false,
+   "err": 4.24,
+   "sha": "553520824de859e3"
   },
   "cloud_close": {
    "scale": 1,
@@ -92,7 +97,7 @@
    "file": "cloud_close@1.5x.webp",
    "swf": "bundle:starter.swf#cloud_close",
    "swf_sha": "7b37db4320821aad",
-   "key": "7b37db4320821aad:1:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "7b37db4320821aad:1:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     494,
     248
@@ -101,10 +106,10 @@
     329,
     165
    ],
-   "bytes": 8408,
+   "bytes": 8790,
    "lossless": false,
-   "err": 1.33,
-   "sha": "e0d84d58ddefad4a"
+   "err": 1.28,
+   "sha": "0f4e8ca17d53b812"
   },
   "cloud_distant": {
    "scale": 1,
@@ -121,7 +126,7 @@
    "file": "cloud_distant@1.5x.webp",
    "swf": "bundle:starter.swf#cloud_distant",
    "swf_sha": "0425838676ceffd0",
-   "key": "0425838676ceffd0:1:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "0425838676ceffd0:1:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     406,
     264
@@ -130,10 +135,10 @@
     271,
     176
    ],
-   "bytes": 7556,
+   "bytes": 7880,
    "lossless": false,
-   "err": 1.78,
-   "sha": "1c2d786d1732916f"
+   "err": 1.72,
+   "sha": "76d5260938f476d0"
   },
   "cloud_small1": {
    "scale": 1,
@@ -150,7 +155,7 @@
    "file": "cloud_small1@2x.webp",
    "swf": "bundle:starter.swf#cloud_small1",
    "swf_sha": "ca927958ff7353f3",
-   "key": "ca927958ff7353f3:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "ca927958ff7353f3:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     93,
     50
@@ -159,10 +164,10 @@
     47,
     25
    ],
-   "bytes": 1168,
+   "bytes": 1366,
    "lossless": false,
-   "err": 2.37,
-   "sha": "c31f4dad35e47948"
+   "err": 2.28,
+   "sha": "01400642e2a0a67b"
   },
   "cloud_small2": {
    "scale": 1,
@@ -179,7 +184,7 @@
    "file": "cloud_small2@2x.webp",
    "swf": "bundle:starter.swf#cloud_small2",
    "swf_sha": "ed80ddc16cfc23ac",
-   "key": "ed80ddc16cfc23ac:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "ed80ddc16cfc23ac:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     78,
     52
@@ -188,10 +193,10 @@
     39,
     26
    ],
-   "bytes": 1134,
+   "bytes": 1344,
    "lossless": false,
-   "err": 2.49,
-   "sha": "4de80a01a026c0a9"
+   "err": 2.41,
+   "sha": "fae5540eb67068c8"
   },
   "crack": {
    "scale": 1,
@@ -208,7 +213,7 @@
    "file": "crack@2x.webp",
    "swf": "bundle:starter.swf#crack",
    "swf_sha": "d5933c002af13d78",
-   "key": "d5933c002af13d78:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "d5933c002af13d78:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     78,
     309
@@ -217,10 +222,10 @@
     39,
     155
    ],
-   "bytes": 4758,
+   "bytes": 5242,
    "lossless": false,
-   "err": 3.4,
-   "sha": "d821ba44b13819e2"
+   "err": 3.08,
+   "sha": "0982d88a2ec07561"
   },
   "doorway1": {
    "scale": 1,
@@ -237,7 +242,7 @@
    "file": "doorway1@2x.webp",
    "swf": "bundle:starter.swf#doorway1",
    "swf_sha": "7beb6898f9664f2b",
-   "key": "7beb6898f9664f2b:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "7beb6898f9664f2b:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     477,
     602
@@ -246,10 +251,10 @@
     239,
     301
    ],
-   "bytes": 12620,
+   "bytes": 12538,
    "lossless": false,
-   "err": 1.27,
-   "sha": "989aa8c7c8b771d8"
+   "err": 1.26,
+   "sha": "ba2fff9a5395dde3"
   },
   "flyer": {
    "scale": 1,
@@ -266,7 +271,7 @@
    "file": "flyer@2x.webp",
    "swf": "bundle:starter.swf#flyer",
    "swf_sha": "a273fca1edbce212",
-   "key": "a273fca1edbce212:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "a273fca1edbce212:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     108,
     139
@@ -275,10 +280,10 @@
     54,
     70
    ],
-   "bytes": 3002,
+   "bytes": 3022,
    "lossless": false,
-   "err": 3.89,
-   "sha": "851d65a50be257a3"
+   "err": 3.85,
+   "sha": "088d689232e05aa6"
   },
   "frame_cutout": {
    "scale": 1,
@@ -295,7 +300,7 @@
    "file": "frame_cutout@2x.webp",
    "swf": "bundle:starter.swf#frame_cutout",
    "swf_sha": "5f1b97752f840f95",
-   "key": "5f1b97752f840f95:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "5f1b97752f840f95:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     878,
     591
@@ -304,10 +309,10 @@
     439,
     296
    ],
-   "bytes": 13796,
+   "bytes": 13466,
    "lossless": false,
-   "err": 2.03,
-   "sha": "96d0aa78f8948ab7"
+   "err": 2.12,
+   "sha": "de5d7d3a80ececd3"
   },
   "graffiti_hell": {
    "scale": 1,
@@ -324,7 +329,7 @@
    "file": "graffiti_hell@2x.webp",
    "swf": "bundle:starter.swf#graffiti_hell",
    "swf_sha": "40518896575cb8e3",
-   "key": "40518896575cb8e3:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "40518896575cb8e3:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     68,
     80
@@ -333,10 +338,10 @@
     34,
     40
    ],
-   "bytes": 4718,
+   "bytes": 4348,
    "lossless": true,
-   "err": 5.26,
-   "sha": "e7626728d51a443b"
+   "err": 4.82,
+   "sha": "4e12adba9990af62"
   },
   "graffiti_tii_saves": {
    "scale": 1,
@@ -353,7 +358,7 @@
    "file": "graffiti_tii_saves@2x.webp",
    "swf": "bundle:starter.swf#graffiti_tii_saves",
    "swf_sha": "0d394b7f74035ece",
-   "key": "0d394b7f74035ece:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "0d394b7f74035ece:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     290,
     213
@@ -362,10 +367,10 @@
     145,
     107
    ],
-   "bytes": 13320,
+   "bytes": 17178,
    "lossless": false,
-   "err": 2.08,
-   "sha": "bda9c3a5e16ee3a2"
+   "err": 2.02,
+   "sha": "f6028ecbccb89b45"
   },
   "ground_slice": {
    "scale": 1,
@@ -382,7 +387,7 @@
    "file": "ground_slice@2x.webp",
    "swf": "bundle:starter.swf#ground_slice",
    "swf_sha": "385d8d8ed42d6b9f",
-   "key": "385d8d8ed42d6b9f:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "385d8d8ed42d6b9f:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     1590,
     271
@@ -391,10 +396,10 @@
     795,
     136
    ],
-   "bytes": 12254,
+   "bytes": 12276,
    "lossless": false,
-   "err": 2.34,
-   "sha": "d6e2595411857422"
+   "err": 2.38,
+   "sha": "9389e3b2a5b7c7f0"
   },
   "pillar": {
    "scale": 1,
@@ -411,7 +416,7 @@
    "file": "pillar@2x.webp",
    "swf": "bundle:starter.swf#pillar",
    "swf_sha": "91d9eeace876a8ec",
-   "key": "91d9eeace876a8ec:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "91d9eeace876a8ec:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     351,
     1007
@@ -420,10 +425,10 @@
     176,
     504
    ],
-   "bytes": 6788,
+   "bytes": 7330,
    "lossless": false,
-   "err": 1.38,
-   "sha": "d27ed6fdc021b60e"
+   "err": 1.43,
+   "sha": "bab7277561a53fe2"
   },
   "platform": {
    "scale": 1,
@@ -440,7 +445,7 @@
    "file": "platform@2x.webp",
    "swf": "bundle:starter.swf#platform",
    "swf_sha": "4c642e9385d156fe",
-   "key": "4c642e9385d156fe:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "4c642e9385d156fe:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     1551,
     168
@@ -449,10 +454,10 @@
     776,
     84
    ],
-   "bytes": 15136,
+   "bytes": 15270,
    "lossless": false,
-   "err": 2.27,
-   "sha": "dfae5f0eca48fc94"
+   "err": 2.3,
+   "sha": "93689c7b61ed3c09"
   },
   "poster_alph": {
    "scale": 1,
@@ -469,7 +474,7 @@
    "file": "poster_alph@2x.webp",
    "swf": "bundle:starter.swf#poster_alph",
    "swf_sha": "5a4975394fc349df",
-   "key": "5a4975394fc349df:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "5a4975394fc349df:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     846,
     497
@@ -478,10 +483,10 @@
     423,
     249
    ],
-   "bytes": 74002,
+   "bytes": 69046,
    "lossless": false,
-   "err": 3.77,
-   "sha": "b57d0028018c20df"
+   "err": 3.68,
+   "sha": "90fd576dd87a3372"
   },
   "silhouette1": {
    "scale": 1,
@@ -498,7 +503,7 @@
    "file": "silhouette1@2x.webp",
    "swf": "bundle:starter.swf#silhouette1",
    "swf_sha": "fd400028162a5fe6",
-   "key": "fd400028162a5fe6:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "fd400028162a5fe6:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     410,
     256
@@ -507,10 +512,10 @@
     205,
     128
    ],
-   "bytes": 2830,
+   "bytes": 5304,
    "lossless": false,
-   "err": 1.35,
-   "sha": "72eff11da92cf0d4"
+   "err": 1.33,
+   "sha": "c75fd68c191fcfdb"
   },
   "silhouette2": {
    "scale": 1,
@@ -527,7 +532,7 @@
    "file": "silhouette2@2x.webp",
    "swf": "bundle:starter.swf#silhouette2",
    "swf_sha": "d858beeee540a7ed",
-   "key": "d858beeee540a7ed:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "d858beeee540a7ed:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     225,
     311
@@ -536,10 +541,10 @@
     113,
     156
    ],
-   "bytes": 7594,
+   "bytes": 8910,
    "lossless": false,
-   "err": 2.02,
-   "sha": "cfe3f3e078f2a568"
+   "err": 1.87,
+   "sha": "3586bfee1d4fbcbf"
   },
   "silhouette3": {
    "scale": 1,
@@ -556,7 +561,7 @@
    "file": "silhouette3@2x.webp",
    "swf": "bundle:starter.swf#silhouette3",
    "swf_sha": "020cbbd9d70b3829",
-   "key": "020cbbd9d70b3829:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "020cbbd9d70b3829:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     118,
     130
@@ -565,10 +570,10 @@
     59,
     65
    ],
-   "bytes": 1994,
+   "bytes": 2834,
    "lossless": false,
-   "err": 2.12,
-   "sha": "f7a98db00d344855"
+   "err": 1.93,
+   "sha": "1ee4e8e703818299"
   },
   "torn_poster_1": {
    "scale": 1,
@@ -585,7 +590,7 @@
    "file": "torn_poster_1@2x.webp",
    "swf": "bundle:starter.swf#torn_poster_1",
    "swf_sha": "d6c3054893c19cb4",
-   "key": "d6c3054893c19cb4:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "d6c3054893c19cb4:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     246,
     344
@@ -594,10 +599,10 @@
     123,
     172
    ],
-   "bytes": 41112,
+   "bytes": 30856,
    "lossless": true,
-   "err": 4.71,
-   "sha": "d2aeceabd1e68530"
+   "err": 4.9,
+   "sha": "dcdd00d6e2e2a502"
   },
   "wall": {
    "scale": 1,
@@ -614,7 +619,7 @@
    "file": "wall@2x.webp",
    "swf": "bundle:starter.swf#wall",
    "swf_sha": "865dd1281770fb30",
-   "key": "865dd1281770fb30:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "865dd1281770fb30:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     1374,
     692
@@ -623,10 +628,10 @@
     687,
     346
    ],
-   "bytes": 5146,
+   "bytes": 5086,
    "lossless": false,
-   "err": 1.06,
-   "sha": "a8940aae460bb086"
+   "err": 1.08,
+   "sha": "ea3ef4186b3cc5e2"
   },
   "wall_seam_separated_01a_starter": {
    "scale": 1,
@@ -643,7 +648,7 @@
    "file": "wall_seam_separated_01a_starter@2x.webp",
    "swf": "bundle:starter.swf#wall_seam_separated_01a_starter",
    "swf_sha": "af6ee4a7359dcb21",
-   "key": "af6ee4a7359dcb21:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "af6ee4a7359dcb21:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     360,
     746
@@ -652,10 +657,10 @@
     180,
     373
    ],
-   "bytes": 4696,
+   "bytes": 4960,
    "lossless": false,
-   "err": 1.63,
-   "sha": "a8e67f50d385098d"
+   "err": 1.41,
+   "sha": "6877d81893f4b103"
   },
   "wall_small": {
    "scale": 1,
@@ -672,7 +677,7 @@
    "file": "wall_small@2x.webp",
    "swf": "bundle:starter.swf#wall_small",
    "swf_sha": "8f6c5b3e6e284dcf",
-   "key": "8f6c5b3e6e284dcf:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "8f6c5b3e6e284dcf:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     220,
     692
@@ -681,10 +686,10 @@
     110,
     346
    ],
-   "bytes": 850,
+   "bytes": 734,
    "lossless": false,
-   "err": 0.97,
-   "sha": "5cf338358114742a"
+   "err": 1.0,
+   "sha": "a4ebdb3b32656115"
   },
   "window_cutout": {
    "scale": 1,
@@ -701,7 +706,7 @@
    "file": "window_cutout@2x.webp",
    "swf": "bundle:starter.swf#window_cutout",
    "swf_sha": "939c1dd9547baa43",
-   "key": "939c1dd9547baa43:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "939c1dd9547baa43:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
    "out_px": [
     314,
     692
@@ -710,10 +715,10 @@
     157,
     346
    ],
-   "bytes": 7072,
+   "bytes": 6866,
    "lossless": false,
-   "err": 0.91,
-   "sha": "cbdfc671107a032a"
+   "err": 0.88,
+   "sha": "a49cbfd1a3bf22a9"
   }
  }
 }

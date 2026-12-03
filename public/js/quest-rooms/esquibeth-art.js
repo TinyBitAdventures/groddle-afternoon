@@ -20,12 +20,12 @@ export const ESQUIBETH_ART = Object.freeze({
   glyph_dot_01e: Object.freeze({ file: 'assets/sprites/quest-rooms/esquibeth/glyph_dot_01e@3x.webp', w: 6, h: 6, stage: [6, 6], trim: [0, 0] }),
 });
 export const ESQUIBETH_GLYPHS = Object.freeze({
-  spriggan: Object.freeze({ sockets: Object.freeze({ 1: [14.2, 37.1], 2: [39.5, 12.6], 3: [62.6, 52.9] }), glow: [-6.3, -5.7] }),
-  cosma: Object.freeze({ sockets: Object.freeze({ 1: [23.3, 31.2], 2: [48.5, 7], 3: [71.5, 46.6], 4: [28.6, 66.5] }), glow: [-6, 3.3] }),
-  pot: Object.freeze({ sockets: Object.freeze({ 1: [17.3, 31.1], 2: [42, 7.1], 3: [65.2, 46.9], 4: [22.1, 66.5], 5: [55.7, 92.2] }), glow: [-6, 0.3] }),
+  spriggan: Object.freeze({ sockets: Object.freeze({ 1: [14.2, 37.1], 2: [39.5, 12.6], 3: [62.6, 52.8] }), glow: [-6.3, -5.3] }),
+  cosma: Object.freeze({ sockets: Object.freeze({ 1: [23.3, 31.2], 2: [48.6, 7], 3: [71.5, 46.6], 4: [28.6, 66.5] }), glow: [-6, 3.3] }),
+  pot: Object.freeze({ sockets: Object.freeze({ 1: [17.3, 31.1], 2: [42.1, 7.2], 3: [65.3, 46.9], 4: [22.2, 66.5], 5: [55.9, 92.2] }), glow: [-6, 0.3] }),
 });
 export const ESQUIBETH_STAFFS = Object.freeze({
-  '01a': Object.freeze([[7.8, 25.9], [17, 19.4], [25.9, 10.2], [36.1, 17.8]]),
-  '01b': Object.freeze([[7.8, 28.6], [17, 22.1], [25.8, 12.9], [36, 20.4], [45.5, 17.9], [55.5, 12.6], [63.2, 22.3]]),
-  '01c': Object.freeze([[7.8, 25.9], [17, 19.3], [25.9, 10.1], [36.1, 17.6], [45.4, 15.4], [55.4, 10.1], [63.1, 19.8], [72.4, 21], [80.5, 28.4], [91.8, 28.8], [101.1, 28.1]]),
+  '01a': Object.freeze([[7.8, 25.9], [17.1, 19.4], [25.9, 10.2], [36.1, 17.8]]),
+  '01b': Object.freeze([[7.7, 28.7], [16.9, 22.1], [25.8, 12.9], [36, 20.4], [45.5, 17.8], [55.5, 12.6], [63.2, 22.3]]),
+  '01c': Object.freeze([[7.8, 25.9], [17, 19.3], [25.9, 10.1], [36.1, 17.6], [45.5, 15.4], [55.4, 10], [63.1, 19.8], [72.4, 21], [80.5, 28.4], [91.8, 28.9], [101.1, 28.1]]),
 });
