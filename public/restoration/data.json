@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5074,
+  "commits": 5081,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2848,6 +2848,11 @@
     "date": "2026-12-03",
     "kind": "fix",
     "text": "Encyclopedia says what vendors pay for an item, not where it sells"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "Contribute ledger costs keep a price history; AI tokens $100 a month from December"
    },
    {
     "date": "2026-12-03",
@@ -2918,14 +2923,9 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "Item icons have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Furniture styles have smooth edges"
    }
   ]
  },
- "tests": 1867,
+ "tests": 1868,
  "generatedAt": "2026-12-03"
 }
