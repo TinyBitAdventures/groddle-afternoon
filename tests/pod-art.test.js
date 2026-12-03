@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=ecb4b58a';
-import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=7bfa217f';
-import { homeNodes } from '../public/js/yard-stock-mp.js?v=18d1de69';
-import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=cd0cc4b0';
+import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
+import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=ebedeed2';
+import { homeNodes } from '../public/js/yard-stock-mp.js?v=14b4ae17';
+import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=d19adaf7';
 import { stageFoot, swfStage } from '../tools/swf-stage.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

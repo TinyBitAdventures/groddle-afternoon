@@ -43,7 +43,7 @@ import { countItem } from '../inventory.js?v=3be7988a';
 import { isEditableTarget } from '../held-keys.js?v=a28eb293';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=0c4a6356';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0d540c7';
-import { doorsFeature } from './doors-feature.js?v=12685257';
+import { doorsFeature } from './doors-feature.js?v=e0eed56b';
 import { createMapZoom } from '../map-zoom.js?v=6c01a35b';
 import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=c4e5d9ab';
 import { frameTexture, textureFromUrl } from '../textures.js?v=8d7a8f4e';
@@ -99,7 +99,7 @@ import {
   ticketOffer,
 } from '../subway.js?v=daf579ec';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
-import { anchorBottomCentre } from '../sprite-feet.js?v=46171094';
+import { anchorBottomCentre } from '../sprite-feet.js?v=31ea7347';
 
 export const SUBWAY_FEATURE_ID = 'subway';
 const STYLE_ID = 'subway-feature-style';

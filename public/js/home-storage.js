@@ -52,7 +52,7 @@
 
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=93c2fa98';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=483c4ffe';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=c2b775b7';
 import { canBeTraded } from './tradeable.js?v=d0a29cb4';
 
 /**

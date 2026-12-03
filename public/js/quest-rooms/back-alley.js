@@ -51,7 +51,7 @@ import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
 import { STATION_FLOOR, stationArrival, stationByTsid, stationScreen, surfaceStation } from '../subway.js?v=daf579ec';
 import { ALLEY, ALLEY_ART, ALLEY_SET, SHADY, alleyPlatforms, drawAlley, inEnteredBox } from './back-alley-set.js?v=dcad17c2';
-import { standOnFeet } from '../sprite-feet.js?v=46171094';
+import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
 
 export { ALLEY, ALLEY_ART, ALLEY_SET, alleyPlatforms };
 

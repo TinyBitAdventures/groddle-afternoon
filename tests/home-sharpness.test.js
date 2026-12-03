@@ -29,7 +29,7 @@ async function homeArt() {
   const { PROTO_DEPLETED_ART } = await import('../public/js/home-proto-art.js?v=aece4221');
   const { NOTE_POLE_PARTS } = await import('../public/js/note-pole-art.js?v=2689e40e');
   const { moduleConsts } = await import('./sheet-sources.js');
-  const { FURNITURE_CATALOG } = await import('../public/js/homes-catalog.js?v=ecb4b58a');
+  const { FURNITURE_CATALOG } = await import('../public/js/homes-catalog.js?v=021ff424');
   const rows = [];
   // The Tower: every article of every style, at the largest container x style scale
   // composeTower gives any of them (a 9-floor Tower facing either way).

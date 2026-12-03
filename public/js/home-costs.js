@@ -33,7 +33,7 @@
  * refunded a fixed parts set instead (2600-2621).
  */
 
-import { HOME_LIMITS } from './homes-catalog.js?v=ecb4b58a';
+import { HOME_LIMITS } from './homes-catalog.js?v=021ff424';
 
 /** The classes a house's walls and floors are paid in. */
 export const HOUSE_COST_CLASSES = Object.freeze(['wall_segment', 'grade_aa_earth_block', 'girder']);
