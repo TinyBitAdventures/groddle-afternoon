@@ -120,7 +120,7 @@ export function scoreEdge(img, geo) {
   // shows where the street's own art stops, often past the end); a clear shift, much better than
   // none, is a step at the join.
   const STEP_WIN = 48;
-  const STEP_MAX = 48;
+  const STEP_MAX = 120;
   const STEP_GAP = 14;
   const sy0 = Math.max(y0 + STEP_MAX, Math.round(Number.isFinite(geo.stepY0) ? geo.stepY0 : y0));
   const sy1 = Math.min(y1 - STEP_MAX, Math.round(Number.isFinite(geo.stepY1) ? geo.stepY1 : y1));
@@ -158,11 +158,15 @@ export function scoreEdge(img, geo) {
     }
     return { best, bd, d0 };
   };
+  // The avatar standing at the end (geo.avoidX0..avoidX1, device px) is no step.
+  const avoid = (x) => Number.isFinite(geo.avoidX0) && x + 3 * STEP_GAP >= geo.avoidX0 && x - STEP_GAP <= geo.avoidX1;
   for (const x of stepXs) {
+    if (avoid(x)) continue;
+    const z = stepCol(x - STEP_GAP);
     const a = stepCol(x);
     const b = stepCol(x + STEP_GAP);
     const c = stepCol(x + 2 * STEP_GAP);
-    if (!a || !b || !c) continue;
+    if (!z || !a || !b || !c) continue;
     let found = 0;
     for (let wy = sy0; wy + STEP_WIN <= sy1; wy += STEP_WIN / 2) {
       let mean = 0;
@@ -178,6 +182,8 @@ export function scoreEdge(img, geo) {
       // A step holds the same shift a gap further on; a slope (a patch's slanted edge) doubles it.
       const two = bestShift(a, c, wy);
       if (Math.abs(two.best - one.best) > 4) continue;
+      // And it is level either side of the join: a bush's or a silhouette's curve is not.
+      if (Math.abs(bestShift(z, a, wy).best) > 2 || Math.abs(bestShift(b, c, wy).best) > 2) continue;
       found++;
       if (Math.abs(one.best) > out.step) out.stepAt = { dx: x - endX, y: wy, shift: one.best };
       out.step = Math.max(out.step, Math.abs(one.best));

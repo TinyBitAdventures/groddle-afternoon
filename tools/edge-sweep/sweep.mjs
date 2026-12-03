@@ -285,6 +285,9 @@ try {
               // STEP: the ground's band, 150 world px over the end's walk line to 250 under it.
               stepY0: toY(groundY - 150),
               stepY1: toY(groundY + 250),
+              // The avatar, standing 30 px in from the end, is no step.
+              avoidX0: toX(W - 90),
+              avoidX1: toX(W + 30),
             };
             const score = scoreEdge(data, geo);
             const ext = window.groddleQA.streetExt?.() || null;
