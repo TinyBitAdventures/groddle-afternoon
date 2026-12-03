@@ -277,7 +277,7 @@
   },
   {
    "id": "auction-note-report",
-   "title": "Read note and Report note on a written note listed at the Auction House",
+   "title": "Read note and Report note on a written note listed at the Auction House, and its takedown from the console",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -290,8 +290,8 @@
      "symbol": "reportNote"
     }
    ],
-   "why": "Glitch had no report on a note, and its auction pages listed a note by name only. Here anyone browsing sees a listed note's words and writer (R63), so a note somebody else wrote can go to the administrators as a ticket with its words, writer and listing, never an IM (site src/LedgerAuction.php report), the same flow as a note on the ground.",
-   "ruling": "Austin 2026-12-02 (notes2): Report on a note listed at the Auction House, the same flow as ground notes",
+   "why": "Glitch had no report on a note, and its auction pages listed a note by name only. Here anyone browsing sees a listed note's words and writer (R63), so a note somebody else wrote can go to the administrators as a ticket with its words, writer and listing, never an IM (site src/LedgerAuction.php report), the same flow as a note on the ground. From that report's thread an administrator can take the listing down (site src/AdminAuctions.php): it ends as a cancel does, the note goes back to its seller by mail with its words and writer, its reports close, and who did it and when are kept.",
+   "ruling": "Austin 2026-12-02 (notes2): Report on a note listed at the Auction House, the same flow as ground notes; calls1203 (Austin 2026-12-02, card takedown): Take down in the console",
    "rows": []
   },
   {
