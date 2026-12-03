@@ -1253,7 +1253,7 @@ ${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) 
         <dl class="cat-facts">
           <dt>Category</dt><dd>${esc(e.category)}</dd>
           <dt>Base price</dt><dd>${it.baseCost ? `${fmt(it.baseCost)} currants` : 'None'}</dd>
-          ${sells ? `<dt>Sells for</dt><dd>${fmt(sells.usual)} ${sells.usual === 1 ? 'currant' : 'currants'}${sells.at.length ? ` (${andList(sells.at.map((a) => `${fmt(a.price)} at the ${esc(a.label)}`))})` : ''}</dd>` : ''}
+          ${sells ? `<dt>Vendors pay</dt><dd>${fmt(sells.usual)} ${sells.usual === 1 ? 'currant' : 'currants'}${sells.at.length ? ` (${andList(sells.at.map((a) => `the ${esc(a.label)} pays ${fmt(a.price)}`))})` : ''}</dd>` : ''}
           ${it.stackmax ? `<dt>Stacks to</dt><dd>${fmt(it.stackmax)}</dd>` : ''}
           ${it.tags.length ? `<dt>Tags</dt><dd><ul class="note-tags">${it.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}
         </dl>

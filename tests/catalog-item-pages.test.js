@@ -159,7 +159,8 @@ describe('selling', () => {
   it('shows what a vendor pays beside the price, as js/vendor.js works it out', () => {
     assert.match(page('apple'), /<span>sells for <b>3<\/b>/);
     assert.equal(vendor.vendorSellValue('apple', 1, { buyMultiplier: 0.66 }).unit, 3);
-    assert.match(page('pick'), /<dt>Sells for<\/dt><dd>[\d,]+ currants \([\d,]+ at the Tool Vendor\)<\/dd>/);
+    // #957: the line says vendors pay it, so it never reads as the Tool Vendor selling it.
+    assert.match(page('pick'), /<dt>Vendors pay<\/dt><dd>[\d,]+ currants \(the Tool Vendor pays [\d,]+\)<\/dd>/);
     let cards = 0;
     for (const item of inRemake) {
       const html = page(item.id);

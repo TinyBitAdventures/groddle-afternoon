@@ -23,7 +23,7 @@ export const SKIP_LABELS = new Set([
   'How do I…',
 ]);
 /** Fact-list terms that are numbers and codes, not words a player looks for. */
-export const SKIP_TERMS = new Set(['Region', 'Base price', 'Sells for', 'Stacks to', 'Tags', 'Music', 'Plural', 'Kind', 'Cost', 'In the deck', 'Buy it', 'Learn time']);
+export const SKIP_TERMS = new Set(['Region', 'Base price', 'Sells for', 'Vendors pay', 'Stacks to', 'Tags', 'Music', 'Plural', 'Kind', 'Cost', 'In the deck', 'Buy it', 'Learn time']);
 /** Bands whose sentences need no label: Tiny Speck's own description of the thing. */
 export const QUIET_LABELS = new Set(['In Tiny Speck’s game', 'About this store', 'About this street', 'The quest']);
 /** Longest paragraph and longest list kept, in characters (cut at a word). */
