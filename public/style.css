@@ -16578,6 +16578,12 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"] body:not(.nx-hide-actions) .top-bar .top-actions :is(#fullscreen-btn:not([hidden]), #bug-btn, #social-btn, #more-btn) {
   display: inline-grid !important; place-items: center; flex: none !important; width: 32px !important; min-width: 0 !important; height: var(--slot); padding: 0; position: relative;
 }
+/* #925: the tutorial's pill holds Report a problem and the Menu (Settings; Sound is the Menu's tile on a phone),
+   at the pill's icon size, so it fits beside the tutorial's own pill at 360 px. */
+:root.phone-layout[data-ui="modern"] body.nx-hide-actions .top-bar .top-actions #sound-btn { display: none !important; }
+:root.phone-layout[data-ui="modern"] body.nx-hide-actions .top-bar .top-actions :is(#bug-btn, #more-btn) {
+  display: inline-grid !important; place-items: center; flex: none !important; width: 32px !important; min-width: 0 !important; height: var(--slot); padding: 0; position: relative;
+}
 .phone-pill-btn { display: none; }
 :root.phone-layout[data-ui="modern"] .top-bar .phone-pill-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :root.phone-layout[data-ui="modern"] .top-bar #social-btn .phone-pill-badge { top: 0; right: -4px; }

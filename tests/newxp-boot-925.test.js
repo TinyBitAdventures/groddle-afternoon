@@ -172,6 +172,8 @@ describe('#925 (1) and (3) a new character in the browser (Chrome)', { skip: !ch
     it(`${label}: straight into the clouds; M, K, Q, U, X and B shut; the Menu holds Settings; the bug report is there`, { timeout: 150_000 }, async () => {
       const ctx = await h.chrome.browser.newContext(view);
       try {
+        // A phone opens the game itself, not the phone page (as tests/act-locked-verb-1202.test.js).
+        await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
         await ctx.addInitScript(watchNames);
         const page = await ctx.newPage();
         page.setDefaultTimeout(30_000);
