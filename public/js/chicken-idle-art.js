@@ -4,11 +4,11 @@
  * the game draws: a street's (game.js spawnChickens walkPose), one of yours (the animal-husbandry
  * feature) and one in a yard you visit (yard-verbs-mp-feature).
  *
- * The six packed sheets load the first time their state is wanted, one at a time, so a street
+ * The packed sheets (and the whole sit sheet) load the first time their state is wanted, one at a time, so a street
  * with no Chicken costs nothing; until a sheet is in, the bird holds the still it always had.
  */
 
-import { CHICKEN_IDLE_FPS, CHICKEN_IDLE_FRAMES, chickenIdleFrame, chickenIdleSheet, chickenPoseState } from './chicken-idles.js?v=eef0279b';
+import { CHICKEN_IDLE_FPS, CHICKEN_IDLE_FRAMES, chickenIdleFrame, chickenIdleSheet, chickenPoseState } from './chicken-idles.js?v=cdf5ab9c';
 import { createPackedLoader } from './packed-sheets.js?v=648312a9';
 
 const WALK_SPEED = 0.12;
@@ -64,8 +64,8 @@ export function chickenIdleSheetsAsked() {
 }
 
 /**
- * Show `pose` on a Chicken's AnimatedSprite: 'walk', 'stand' or an idle state ('idle1', 'idle2',
- * 'idle3', 'pause', 'pecking_twice', 'pecking_once', 'verb'; 'peck' is pecking_once). `ms`: how
+ * Show `pose` on a Chicken's AnimatedSprite: 'walk', 'stand' or a still state ('idle1', 'idle2',
+ * 'idle3', 'pause', 'pecking_twice', 'pecking_once', 'verb', 'sit'; 'peck' is pecking_once). `ms`: how
  * long ago the state began (a shared path knows; null starts it now). Safe to call every frame:
  * a state already showing plays on and holds its last frame. A one-shot clip with an onComplete
  * (a squeeze, a scared hop) plays to its end first. `textures` is game.js's table (chickenWalk,

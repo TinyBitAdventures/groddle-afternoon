@@ -37,10 +37,10 @@ import {
   restAt,
   sharedCreatureLabel,
   walkerAt,
-} from '../public/js/street-creatures.js?v=b264f55c';
-import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=c514da55';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=13f7afaf';
-import { FEATURES } from '../public/js/features/index.js?v=5e83e05d';
+} from '../public/js/street-creatures.js?v=fcbb0eb1';
+import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=0c412029';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=cadf88ff';
+import { FEATURES } from '../public/js/features/index.js?v=f2d32e24';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=b8ea30df';
@@ -311,13 +311,14 @@ describe('street animals: a Chicken\'s walk, turns and pauses (lane CHICKWALK)',
     const feat = read('public/js/features/street-objects-feature.js');
     assert.match(feat, /chickenWalkAt\(home, pathTime\(t\.sharedPath, Date\.now\(\), copy\.offset\), seed\)/);
     // Held for a player at it, it looks (the source's 'verb'); else the path's pose at the path's frame.
-    assert.match(feat, /if \(held\) spr\.walkPose\?\.\(t\.state\?\.incubatingEgg \? 'stand' : 'verb'\);\n\s+else spr\.walkPose\?\.\(p\.pose, p\.poseMs\);/);
+    // On an egg it sits (#924): one rule for every mover (js/chicken-idles.js chickenStillPose).
+    assert.match(feat, /const still = chickenStillPose\(\{ waitedOn: held, incubating: Boolean\(t\.state\?\.incubatingEgg\) \}\);\n\s+if \(still != null\) \{\n\s+if \(still\) spr\.walkPose\?\.\(still\);\n\s+\} else spr\.walkPose\?\.\(p\.pose, p\.poseMs\);/);
     const game = read('public/game.js');
     assert.match(game, /Math\.abs\(c\.vx\) >= 0\.01 && soloChickenPause\(c, dt\)/);
     assert.match(game, /function soloChickenPause\(c, dt\) \{[\s\S]*?chickenPauseRoll\(\)/);
     assert.match(game, /spr\.walkPose = \(pose, ms = null\) =>/);
     // A player at it: it stops and looks (or is left alone: rooked, sad), not walking in place.
-    assert.match(game, /currentAction\?\.target\?\.sprite === c\) \{[\s\S]{0,500}?const pose = chickenWaitPose\(\{[\s\S]{0,300}?if \(pose\) c\.walkPose\?\.\(pose\);\n\s+continue;/);
+    assert.match(game, /currentAction\?\.target\?\.sprite === c;[\s\S]{0,500}?const pose = chickenStillPose\(\{[\s\S]{0,300}?if \(pose != null\) \{\n\s+if \(pose\) c\.walkPose\?\.\(pose\);\n\s+continue;/);
   });
 });
 

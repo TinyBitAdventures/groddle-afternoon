@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f5875c17';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5e83e05d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f2d32e24';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1159,9 +1159,9 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=c655652b';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=b264f55c';
-import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=1357cbb0';
-import { chickenWaitPose } from './js/chicken-idles.js?v=eef0279b';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=fcbb0eb1';
+import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=0a543499';
+import { chickenWaitPose, chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=61c4dc6d';
 import { isCrowdSad } from './js/animal-crowding.js?v=194c54a6';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=a8f74d49';
@@ -1228,7 +1228,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=bec67033';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=2468fa61';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=7c00d42f';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -17346,7 +17346,8 @@ function spawnChickens(xs) {
     entityLayer.addChild(spr);
     list.push(spr);
     const animalState = animalStateFor('npc_chicken', i);
-    register({
+    // Its target, so the walk below can ask whether it sits on an egg (chickenStillPose).
+    spr._chickenTarget = register({
       classId: 'npc_chicken',
       label: 'Chicken',
       subtitle: animalStatusLabel('npc_chicken', animalState),
@@ -19679,17 +19680,23 @@ function physics(dt) {
     if (c._scareFlight) continue;
     // A player at it: it stops and turns to look (the source's onWaitStart, npc_chicken.js
     // 1630-1638: apiStopMoving and state 'verb'), not walking in place; a squeeze's peck plays to its
-    // end first (walkPose). A rooked or sad one is left as it is, and one on an egg stands
-    // (js/chicken-idles.js chickenWaitPose).
-    if (menuTarget?.sprite === c || currentAction?.target?.sprite === c) {
-      const at = menuTarget?.sprite === c ? menuTarget : currentAction.target;
-      const pose = chickenWaitPose({
+    // end first (walkPose). A rooked or sad one is left as it is. On an egg it sits and stays put
+    // until the hatch, with or without anyone at it (#924: incubate 642-650, startMoving 1723-1728).
+    // One rule for every Chicken mover (R5, js/chicken-idles.js chickenStillPose).
+    const waitedOn = menuTarget?.sprite === c || currentAction?.target?.sprite === c;
+    const at = waitedOn ? (menuTarget?.sprite === c ? menuTarget : currentAction.target) : c._chickenTarget;
+    const incubating = Boolean(at?.state?.incubatingEgg);
+    if (waitedOn || incubating) {
+      const pose = chickenStillPose({
+        waitedOn,
+        incubating,
         rooked: Boolean(features.query('targetRooked', at, engine)),
         sad: isCrowdSad(at?.state, Date.now()),
-        incubating: Boolean(at?.state?.incubatingEgg),
       });
-      if (pose) c.walkPose?.(pose);
-      continue;
+      if (pose != null) {
+        if (pose) c.walkPose?.(pose);
+        continue;
+      }
     }
     // Multiplayer: a street Chicken the server shares walks its shared path (street-objects-feature),
     // unless something here holds it still (the Rook, a sulk: their own vx 0).

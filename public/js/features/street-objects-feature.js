@@ -154,7 +154,7 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=c514da55';
+} from '../street-objects.js?v=0c412029';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=1ab954a2';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
@@ -165,6 +165,7 @@ import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=c655652b';
 import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=e63d9992';
+import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
   batterflyPerks,
@@ -190,7 +191,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=b264f55c';
+} from '../street-creatures.js?v=fcbb0eb1';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;
@@ -435,10 +436,13 @@ function setPath(engine, obj) {
       spr.scale.y = Math.abs(bs);
       // Walking, or the pause its path is in, at the frame every page shows (game.js spawnChickens
       // walkPose, js/chicken-idles.js). Held for someone at it, it stops and looks, the source's
-      // 'verb' (npc_chicken.js onWaitStart 1630-1638); held on an egg it stands.
+      // 'verb' (npc_chicken.js onWaitStart 1630-1638); on an egg (the server holds it until the
+      // hatch) it sits (#924, incubate 642-650; R5: chickenStillPose, every mover's one rule).
       const held = Number(t.sharedPath?.holdEnd) > Date.now() + (Number(copy.offset) || 0);
-      if (held) spr.walkPose?.(t.state?.incubatingEgg ? 'stand' : 'verb');
-      else spr.walkPose?.(p.pose, p.poseMs);
+      const still = chickenStillPose({ waitedOn: held, incubating: Boolean(t.state?.incubatingEgg) });
+      if (still != null) {
+        if (still) spr.walkPose?.(still);
+      } else spr.walkPose?.(p.pose, p.poseMs);
       return true;
     };
   } else if (obj.kind === 'pig') {

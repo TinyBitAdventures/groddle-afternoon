@@ -89,9 +89,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=bd58d8d7';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=c66d993b';
 import { saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=b953f9e8';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=1dd5f47d';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=752a7312';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=34f744e1';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=f32dc902';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=e398c891';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -114,18 +114,18 @@ import {
   visitorRewardDelta,
   visitorRewardSnapshot,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=cd9e2acf';
+} from '../yard-verbs-mp.js?v=21182843';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=4e1a54bf';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=1357cbb0';
-import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
+import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=e81976ab';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0a543499';
+import { chickenWaitPose, chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=1ab954a2';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=366398aa';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { rockReady } from '../street-objects.js?v=c514da55';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=4ece6b42';
+import { rockReady } from '../street-objects.js?v=0c412029';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=362d58c6';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -1192,7 +1192,9 @@ function createSession(engine, client) {
       const chicken = a.classId === 'npc_chicken';
       const acting = Boolean(engine.actingOn?.(a.target));
       const oneShot = !spr.loop && !(chicken && showsChickenIdle(spr, engine.textures));
-      const held = acting || oneShot;
+      // The one Chicken rule (R5, js/chicken-idles.js chickenStillPose): looks at the visitor, sits on an egg.
+      const still = chicken ? chickenStillPose({ waitedOn: acting, incubating: Boolean(a.target?.state?.incubatingEgg) }) : null;
+      const held = acting || oneShot || still != null;
       a.walk.worldW = engine.worldW;
       const at = followYardPath(spr, a.drive, {
         animal: a.walk,
@@ -1203,7 +1205,7 @@ function createSession(engine, client) {
       });
       if (chicken) {
         // The owner's page draws the same walk, so both see the same idle state at the same frame.
-        if (!oneShot) yardChickenPose(engine.PIXI, engine.textures, spr, at, acting ? chickenWaitPose({}) : null);
+        if (!oneShot) yardChickenPose(engine.PIXI, engine.textures, spr, at, still);
       } else if (a.classId !== 'npc_butterfly' && spr.loop) {
         if (at.moving && !spr.playing) spr.play?.();
         else if (!at.moving && spr.playing) spr.gotoAndStop?.(0);

@@ -128,17 +128,17 @@ import {
   stepHogtie,
   stickPlaceState,
 } from '../animal-husbandry.js?v=e63d9992';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=b264f55c';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=fcbb0eb1';
 import { flightGroundFor } from '../street-ecology.js?v=c655652b';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=e2c79ec5';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=53d993a5';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=4e1a54bf';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=1357cbb0';
-import { chickenWaitPose } from '../chicken-idles.js?v=eef0279b';
+import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=e81976ab';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0a543499';
+import { chickenWaitPose, chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
 import { createPackedLoader } from '../packed-sheets.js?v=648312a9';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -828,7 +828,18 @@ function stepExtra(engine, entity, dtMs) {
   const chicken = entity.row.classId === 'npc_chicken';
   const acting = Boolean(engine.actingOn?.(entity.target));
   const oneShot = !spr.loop && !(chicken && showsChickenIdle(spr, engine.textures));
-  const held = acting || oneShot || Boolean(spr._butterflyCare);
+  // A Chicken on an egg sits and stays put until the hatch (#924, R5: js/chicken-idles.js
+  // chickenStillPose, the rule game.js's street Chickens follow too).
+  const incubating = chicken && Boolean(entity.target.state?.incubatingEgg);
+  const still = chicken && (acting || incubating)
+    ? chickenStillPose({
+      waitedOn: acting,
+      incubating,
+      rooked: Boolean(engine.query?.('targetRooked', entity.target, engine)),
+      sad: animalCrowdSad(entity.target),
+    })
+    : null;
+  const held = acting || oneShot || Boolean(spr._butterflyCare) || still != null;
   const at = followYardPath(spr, entity.drive, {
     animal: extraWalk(engine, entity),
     nowMs: now(),
@@ -837,16 +848,10 @@ function stepExtra(engine, entity, dtMs) {
     groundAt: (x, y) => surfaceAt(engine, x, entity.row.classId === 'npc_butterfly' ? undefined : y),
   });
   if (chicken) {
-    // Standing, it plays the original's idle states, and looks at a player at it (npc_chicken.js
-    // pause_state_choices 1856-1865, onWaitStart 1630-1638; js/chicken-idles.js).
-    const wait = acting
-      ? chickenWaitPose({
-        rooked: Boolean(engine.query?.('targetRooked', entity.target, engine)),
-        sad: animalCrowdSad(entity.target),
-        incubating: Boolean(entity.target.state?.incubatingEgg),
-      })
-      : null;
-    if (!oneShot) yardChickenPose(engine.PIXI, engine.textures, spr, at, wait);
+    // Standing, it plays the original's idle states, looks at a player at it and sits on an egg
+    // (npc_chicken.js pause_state_choices 1856-1865, onWaitStart 1630-1638, incubate 642-650;
+    // js/chicken-idles.js).
+    if (!oneShot) yardChickenPose(engine.PIXI, engine.textures, spr, at, still);
   } else {
     setWalkPose(spr, at.moving, entity.row.classId);
   }
