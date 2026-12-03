@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { deliveryMail } from '../public/js/auctions.js?v=8c7fda73';
+import { deliveryMail } from '../public/js/auctions.js?v=e9fe8efa';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

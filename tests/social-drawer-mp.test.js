@@ -13,7 +13,7 @@ import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5213abe7';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { partyFeature } from '../public/js/features/party-feature.js?v=2bb7a77c';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=b98b3b23';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=b943cbba';
 
 const ANSWER = {
   max: 20,

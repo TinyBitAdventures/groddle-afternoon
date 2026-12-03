@@ -2801,9 +2801,39 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4950,
+  "commits": 4962,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "A seller's auction taken down after a report comes back with a letter that says so"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "Group chats a first load keeps closed still count their new lines"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "An owner's display box of untradeable items shows as not for sale"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "improve",
+    "text": "A character's first load starts with group chats closed"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "fix",
+    "text": "The Meditation Station card asks for 60 seconds of meditating, anywhere"
+   },
+   {
+    "date": "2026-12-02",
+    "kind": "new",
+    "text": "Epic badges nobody can earn yet are shown, marked \"Can't be earned yet\""
+   },
    {
     "date": "2026-12-02",
     "kind": "improve",
@@ -2888,34 +2918,9 @@
     "date": "2026-12-02",
     "kind": "new",
     "text": "Tools go in a Storage Display Box, each with its own wear, and sell to other players"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "Open chats follow your character across devices, group chats open by themselves, Mute, and group invitations arrive at once"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Meditation Station counts 60 seconds of meditation anywhere, as in Glitch"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Others on the street see your Cubimal set free poof in and fly off, and hear its new name"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A written note given in a trade, a letter or an auction keeps its words and who wrote it"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A visitor sees a home's rocks, piles and Patches where the owner does"
    }
   ]
  },
- "tests": 1825,
+ "tests": 1830,
  "generatedAt": "2026-12-02"
 }

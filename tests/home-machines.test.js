@@ -42,7 +42,7 @@ import {
   settleSolo,
   soloRow,
 } from '../public/js/home-machines.js?v=be0b6483';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=811a7d23';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=050dc580';
 import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=68533948';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

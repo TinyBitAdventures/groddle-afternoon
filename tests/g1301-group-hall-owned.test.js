@@ -23,10 +23,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=db3e5e33';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=20498ed7';
 import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb } from '../public/js/group-hall-lot.js?v=1edeff77';
 import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=3201a230';
-import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=359d48f4';
+import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=9c1e663a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

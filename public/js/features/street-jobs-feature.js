@@ -153,8 +153,8 @@ import {
   leaderboard,
 } from '../street-jobs-mp.js?v=3201a230';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { createMinnAccount } from '../minn-account.js?v=cf6fd3b4';
-import { normalizeGroups } from '../groups.js?v=359d48f4';
+import { createMinnAccount } from '../minn-account.js?v=7964eb53';
+import { normalizeGroups } from '../groups.js?v=9c1e663a';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=f236b907';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=1edeff77';
