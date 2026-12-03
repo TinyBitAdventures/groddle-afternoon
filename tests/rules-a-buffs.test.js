@@ -7,9 +7,9 @@
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { loadContentCatalogsFromDir, getBuffCatalog } from '../public/js/content-catalogs.js?v=f61048ee';
-import { applyBuff, createBuffState, resumeBuffsAfterAway, tickBuffs } from '../public/js/buffs.js?v=0dc797f4';
-import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=6f1d2e4c';
+import { loadContentCatalogsFromDir, getBuffCatalog } from '../public/js/content-catalogs.js?v=a1501c2e';
+import { applyBuff, createBuffState, resumeBuffsAfterAway, tickBuffs } from '../public/js/buffs.js?v=38737848';
+import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=22ee18cf';
 
 const MIN = 60_000;
 

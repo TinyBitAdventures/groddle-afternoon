@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f61048ee';
+import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a1501c2e';
 import {
   BETTER_LEARNING_BASE_SECONDS,
   BETTER_LEARNING_DISCOUNTS,
@@ -16,12 +16,12 @@ import {
   betterLearningDiscount,
   betterLearningRank,
 } from '../public/js/better-learning.js?v=044ff9ff';
-import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkillStudy } from '../public/js/skills.js?v=5e983abe';
+import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkillStudy } from '../public/js/skills.js?v=60058191';
 import { skillTimeFactor } from '../public/js/imagination-effects.js?v=70169933';
 import { learnTimeReductions } from '../public/js/imagination.js?v=1bdfd77c';
-import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=afea7262';
-import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=25545ee8';
-import { createQuestState } from '../public/js/quests.js?v=9875fbf8';
+import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=63eb4786';
+import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=a0a27c81';
+import { createQuestState } from '../public/js/quests.js?v=e1f57301';
 import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=caf09b26';
 import { skillArtFor } from '../public/js/familiar.js?v=5ef4240b';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=4a85e7fe';

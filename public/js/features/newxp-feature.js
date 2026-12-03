@@ -142,7 +142,7 @@ import {
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=bb1f6a46';
+} from '../newxp.js?v=25502ddd';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -151,8 +151,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=d9b504f9';
 import { soundForQuoin } from '../sound-moments.js?v=3e66996f';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=9875fbf8';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=25545ee8';
+import { assignQuest, completeQuest } from '../quests.js?v=e1f57301';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=a0a27c81';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -163,15 +163,15 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=ea843653';
-import { getQuestCatalog } from '../content-catalogs.js?v=f61048ee';
+} from '../newxp-replay.js?v=78c34daa';
+import { getQuestCatalog } from '../content-catalogs.js?v=a1501c2e';
 import { locationEventsApi } from './location-events-feature.js?v=06a4c153';
 import * as kit from '../quest-rooms/kit.js?v=5f2ab4aa';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
 import { upgradeSource } from '../sprite-hires.js?v=f1632931';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=f0eb8648';
-import { HOME_MACHINE } from '../home-ticket.js?v=1b471d97';
+import { HOME_MACHINE } from '../home-ticket.js?v=2aa65555';
 import { createAnimalState } from '../animals.js?v=b0eb02ba';
 import {
   AK_ANIMALS,

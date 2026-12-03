@@ -70,7 +70,7 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=3be7988a';
 import { setToolRemaining, toolCopies } from '../tools.js?v=566a4559';
 import { isItemFloor, platformYAt } from '../street-model.js?v=a9a05f9d';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=f1632931';
-import { rollResourceNodeDrop } from './drops-feature.js?v=98a99c05';
+import { rollResourceNodeDrop } from './drops-feature.js?v=e1843b66';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -112,7 +112,7 @@ import {
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=0b42a934';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=25545ee8';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=a0a27c81';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0d540c7';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=f0eb8648';
 import { playItemOverlay } from '../item-overlay.js?v=61c4dc6d';

@@ -35,13 +35,13 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=019d77af');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=a0819652');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=2f34f8f3');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=58bbac3f');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=08b6b341');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=01489dbb');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=c66d993b');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=c0d7f9fd');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a7a4d84b');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a3726799');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=2b31ff03');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=a4aa4509');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=807f8d01');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');

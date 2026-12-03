@@ -17,9 +17,9 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=f61048ee';
-import { createQuestState } from '../public/js/quests.js?v=9875fbf8';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=25545ee8';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a1501c2e';
+import { createQuestState } from '../public/js/quests.js?v=e1f57301';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a0a27c81';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=566a4559';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';

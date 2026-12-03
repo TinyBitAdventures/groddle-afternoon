@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIRST_SKILLS } from '../public/js/newxp.js?v=bb1f6a46';
-import { skillPictureUrl } from '../public/js/features/newxp-feature.js?v=8a4e6d64';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=25502ddd';
+import { skillPictureUrl } from '../public/js/features/newxp-feature.js?v=c2f01f9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');
