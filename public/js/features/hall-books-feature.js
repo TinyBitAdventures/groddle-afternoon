@@ -19,11 +19,12 @@
  *
  * QA (solo, the street only, a made-up bookcase in this page):
  *   ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2100&streety=745&hallbooksdemo=1
- *   &hallbooksautoplay=bookcase|charter|read|bind opens that window. Canvas data: hallBooks (the hall
+ *   &hallbooksautoplay=bookcase|charter|read|bind opens that window (hallBooksAutoplay: its step log). Canvas data: hallBooks (the hall
  *   job here, else ''), hallBooksLast (the last thing done), hallBooksShelf (Books drawn on the shelves),
  *   hallBooksAt (bookcase x,y|charter x,y in the street's world px, where they stand on its floor), books (Books in the pack).
  */
 
+import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=566a4559';
 import { NOTE_CLASS, noteContent } from '../street-furniture.js?v=7ed58f75';
@@ -517,11 +518,17 @@ function demoStart(engine) {
   drawShelf(engine, 2);
   const auto = engine.param?.('hallbooksautoplay');
   if (!auto) return;
-  setTimeout(() => {
-    if (auto === 'bookcase') openBookcase(engine);
-    else if (auto === 'charter') openCharter(engine);
-    else if (auto === 'read') readShelved(engine, '0000000000000001');
-    else if (auto === 'bind') openBind(engine);
+  // Each mode opens one window; its step holds when the window says it opened (`last`).
+  const opened = { bookcase: /^bookcase:\d/, charter: /^charter:\d/, read: /^read:/, bind: /^bind$/ };
+  if (!opened[auto]) return;
+  const log = autoplayLog([auto]);
+  setTimeout(async () => {
+    if (auto === 'bookcase') await openBookcase(engine);
+    else if (auto === 'charter') await openCharter(engine);
+    else if (auto === 'read') await readShelved(engine, '0000000000000001');
+    else openBind(engine);
+    log.step(auto, opened[auto].test(last));
+    engine.setData?.('hallBooksAutoplay', log.finish(auto));
   }, 600);
 }
 
