@@ -13,7 +13,8 @@
  *     `ingredients`, npc_crafty_bot.js queueAdd), stripped to the fields
  *     craftytasking_build_sequence reads (class_tsid, count, energy_cost,
  *     fuel_cost, tool, machine, recipe_id, ingredients, and the top-level
- *     required_ingredients it scans for elements).
+ *     required_ingredients it scans for elements), plus `full` (#954): the full containers
+ *     the remake's recipe empties, from recipes.json.
  *
  * The catalog is evaluated in a node:vm sandbox; nothing from the Rhino host runs.
  *
@@ -90,6 +91,18 @@ export function buildCraftybotCatalog(all, recipes = {}) {
   }
   const byOutput = {};
   for (const r of Object.values(recipes)) for (const o of r.outputs || []) byOutput[o.classTsid] ||= r;
+  // #954: a craft whose remake recipe empties a full container (recipes.json plain_crystal: one Firefly
+  // Jar of 7, as crystallizer.js crystalmalize 287-294 and onCrystalizeComplete 393-401 asked) gets the
+  // same as `full`, so the bot fetches and empties one like the Make window. The source's specs never
+  // named the jar (craftytasking_specs plain_crystal lists only the talc), which let it make crystals free.
+  for (const s of Object.values(specs)) {
+    walk(s, (n) => {
+      const r = byOutput[n.class_tsid];
+      if (!n.tool || !r || r.tool !== n.tool.class_tsid) return;
+      const full = (r.inputs || []).filter((i) => i.full > 0).map((i) => ({ class_tsid: i.classTsid, count: num(i.qty) || 1, full: num(i.full) }));
+      if (full.length) n.full = full;
+    });
+  }
   const coverage = {
     sourceSpecs: keys.length,
     queueable: Object.keys(specs).length,

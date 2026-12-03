@@ -480,6 +480,21 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
     }
   }
 
+  // #954: a craft that empties a full jar (spec.full, from recipes.json: Plain Crystal's Firefly Jar of 7,
+  // crystallizer.js crystalmalize 287-294, onCrystalizeComplete 393-401) fetches one like a tool, kept,
+  // and empties it at the craft (doCraft), as the Make window does (making.js emptyFullInputs).
+  const jars = [];
+  for (const jar of spec.full || []) {
+    const have = world.count(jar.class_tsid, { full: jar.full });
+    maxCraftable = Math.min(maxCraftable, Math.floor(have / Math.max(1, jar.count)));
+    seq.push({
+      type: 'fetch_tool',
+      can_step: maxCraftable > 0,
+      data: { class_id: jar.class_tsid, full: jar.full, source_count: have, count: 1 },
+    });
+    jars.push({ class_tsid: jar.class_tsid, full: jar.full, count: Math.max(1, jar.count) });
+  }
+
   if (maxCraftable > 0) {
     for (const ing of spec.ingredients || []) {
       ingredientClass.push(ing.class_tsid);
@@ -517,6 +532,7 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
         tool_verb: spec.tool.verb || null,
         ingredient_class: ingredientClass,
         ingredient_count: ingredientCount,
+        ...(jars.length ? { jars } : {}),
       },
     });
   }
@@ -1003,8 +1019,8 @@ function craftStepIterate(bot) {
   setTimer(bot, 'craftStep', 300, (row?.activeSeq ?? 0) + 1);
 }
 
-function canFetch(world, cls, toolWear) {
-  return Boolean(world.find(cls, { toolWear }));
+function canFetch(world, cls, toolWear, full) {
+  return Boolean(world.find(cls, { toolWear, full }));
 }
 
 function canCraftStep(bot, step) {
@@ -1014,6 +1030,8 @@ function canCraftStep(bot, step) {
   if (step.data.tool) {
     if (!step.data.tool.split('|').some((t) => holding(bot, bot.active, t) > 0)) return false;
   }
+  // #954: the full jar it empties.
+  for (const jar of step.data.jars || []) if (holding(bot, bot.active, jar.class_tsid) < 1) return false;
   return true;
 }
 
@@ -1048,7 +1066,7 @@ export function craftStep(bot, world, index) {
     case 'fetch_tool':
     case 'fetch_ingredient':
       if (holding(bot, bot.active, step.data.class_id) < step.data.count) {
-        if (canFetch(world, step.data.class_id, step.data.tool_wear)) {
+        if (canFetch(world, step.data.class_id, step.data.tool_wear, step.data.full)) {
           bot.walkTarget = 'craft';
           setState(bot, world, 'fetch');
         } else craftStepIterate(bot);
@@ -1225,7 +1243,7 @@ function doFetch(bot, world, i) {
   if (!step) return;
   if (!previousIsCraft(row, i)) overlay(world, step);
   if (!world.inLocation) {
-    const item = world.find(step.data.class_id, { toolWear: step.data.tool_wear });
+    const item = world.find(step.data.class_id, { toolWear: step.data.tool_wear, full: step.data.full });
     if (!item) {
       setTimer(bot, 'craftStep', 1000, i + 1);
       return;
@@ -1245,7 +1263,7 @@ function doFetch(bot, world, i) {
     setTimer(bot, 'craftStep', 1000, i + 1);
     return;
   }
-  const item = world.find(step.data.class_id, { toolWear: step.data.tool_wear });
+  const item = world.find(step.data.class_id, { toolWear: step.data.tool_wear, full: step.data.full });
   if (!item) {
     setTimer(bot, 'craftStep', 1000, i + 1);
     return;
@@ -1311,6 +1329,12 @@ function doCraft(bot, world, i) {
   if (world.inLocation) setAnim(bot, 'craft');
   wearTool(bot, world, step.data.tool_wear, step.data.tool);
   unhold(bot, bot.active, step.data.tool, 1);
+  // #954: each crystal empties a full jar; the jar stays where it was (crystallizer.js 393-401).
+  for (const jar of step.data.jars || []) {
+    const h = bot.queue[bot.active]?.holder?.general?.[jar.class_tsid];
+    world.empty?.(jar.class_tsid, jar.full, jar.count * (Number(step.data.count?.[0]) || 0), h?.tsid ? Object.keys(h.tsid)[0] : null);
+    unhold(bot, bot.active, jar.class_tsid, 1);
+  }
   for (let k = 0; k < step.data.class_id.length; k += 1) hold(bot, bot.active, step.data.class_id[k], step.data.count[k]);
   setTimer(bot, 'craftStep', step.data.duration, i + 1);
 }

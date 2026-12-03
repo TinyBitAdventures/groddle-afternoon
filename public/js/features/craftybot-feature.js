@@ -56,7 +56,7 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { canUseTool, getToolCondition, setToolRemaining } from '../tools.js?v=566a4559';
+import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=566a4559';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=5356f31e';
 import { listDroppedStacks } from '../world-items.js?v=b1ca5dc2';
 import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=bd98409c';
@@ -97,7 +97,7 @@ import {
   setJobTotal,
   setLocked,
   setPaused,
-} from '../craftybot.js?v=f599007e';
+} from '../craftybot.js?v=8b3144af';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
@@ -280,7 +280,7 @@ const floorTag = (floor) => (floor > 0 ? `@${floor}` : '');
 function locationRows(engine, where) {
   if (where !== 'interior') {
     return [
-      ...listDroppedStacks(ownGroundState(engine), HOME_STREET_TSID).map((s) => ({ id: s.id, cls: s.classTsid, count: s.count, x: s.x, sdb: false })),
+      ...listDroppedStacks(ownGroundState(engine), HOME_STREET_TSID).map((s) => ({ id: s.id, cls: s.classTsid, count: s.count, x: s.x, sdb: false, ground: true, points: s.points || null })),
       ...sharedRows(engine, HOME_STREET_TSID, 0, 0),
     ];
   }
@@ -290,7 +290,7 @@ function locationRows(engine, where) {
     const tsid = floorTsid(floor);
     // G226: furniture sits in room x; the bot and the dropped stacks in world x.
     const x0 = floorX0(floor);
-    for (const st of listDroppedStacks(ownGroundState(engine), tsid)) rows.push({ id: st.id, cls: st.classTsid, count: st.count, x: st.x - x0 + here, sdb: false, tsid });
+    for (const st of listDroppedStacks(ownGroundState(engine), tsid)) rows.push({ id: st.id, cls: st.classTsid, count: st.count, x: st.x - x0 + here, sdb: false, tsid, ground: true, points: st.points || null });
     rows.push(...sharedRows(engine, tsid, x0, here));
     const tag = floorTag(floor);
     for (const p of floorDecorOf(floor)?.placed || []) {
@@ -359,6 +359,27 @@ function cabinetSlot(id) {
   return row && Array.isArray(row.contents) && row.contents[i] ? { row, i, slot: row.contents[i] } : null;
 }
 
+/**
+ * #954: the copies of a container class at least `full` full (a Firefly Jar of 7): the pack's from its
+ * tool state, a cabinet slot's or a floor stack's from their own points (a copy with none is new, so
+ * empty). A shared or display-box stack is not counted: its fill is not the bot's to change.
+ */
+function fullCopies(engine, row, cls, full) {
+  const def = getToolCondition(null, cls);
+  const fresh = def.contents ? 0 : def.capacity;
+  if (!row) {
+    const have = countItem(engine.inv, cls);
+    return Math.min(have, toolCopies(engine.toolState, cls).filter((c) => c.remaining >= full).length);
+  }
+  if (!(row.ground || String(row.id).startsWith('cab:'))) return 0;
+  let n = 0;
+  for (let i = 0; i < row.count; i += 1) {
+    const left = Array.isArray(row.points) && row.points[i] != null ? Number(row.points[i]) : fresh;
+    if (left >= full) n += 1;
+  }
+  return n;
+}
+
 function toolUsable(engine, cls, wear) {
   if (!getToolCondition(engine.toolState, cls).tracked) return true;
   return canUseTool(engine.toolState, cls, Math.max(0, Number(wear) || 0)).ok;
@@ -380,21 +401,25 @@ function makeWorld(engine) {
   const rowCount = (r, toolWear) => (r.id.startsWith('cab:') ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
   const world = {
     inLocation,
-    count(cls, { toolWear } = {}) {
+    count(cls, { toolWear, full } = {}) {
       let n = 0;
       for (const c of String(cls).split('|')) {
+        if (full > 0) {
+          n += inLocation ? rows().filter((r) => r.cls === c).reduce((sum, r) => sum + fullCopies(engine, r, c, full), 0) : fullCopies(engine, null, c, full);
+          continue;
+        }
         if (inLocation) n += rows().filter((r) => r.cls === c).reduce((s, r) => s + rowCount(r, toolWear), 0);
         else if (usable(c, toolWear)) n += countItem(engine.inv, c);
       }
       return n;
     },
-    find(cls, { toolWear } = {}) {
+    find(cls, { toolWear, full } = {}) {
       for (const c of String(cls).split('|')) {
         if (!inLocation) {
-          if (usable(c, toolWear) && countItem(engine.inv, c) > 0) return { id: c, cls: c, x: bot.x };
+          if (full > 0 ? fullCopies(engine, null, c, full) > 0 : usable(c, toolWear) && countItem(engine.inv, c) > 0) return { id: c, cls: c, x: bot.x };
           continue;
         }
-        const list = rows().filter((r) => r.cls === c && r.count > 0 && rowCount(r, toolWear) > 0);
+        const list = rows().filter((r) => r.cls === c && r.count > 0 && (full > 0 ? fullCopies(engine, r, c, full) > 0 : rowCount(r, toolWear) > 0));
         // findItem: Storage Display Boxes first, then anywhere else.
         const pick = list.filter((r) => r.sdb).sort((a, b) => Math.abs(a.x - bot.x) - Math.abs(b.x - bot.x))[0]
           || list.sort((a, b) => Math.abs(a.x - bot.x) - Math.abs(b.x - bot.x))[0];
@@ -476,6 +501,52 @@ function makeWorld(engine) {
       }
       setToolRemaining(engine.toolState, cls, 0, { copy: c.copy });
       return { broke: true };
+    },
+    /**
+     * #954: empty `n` copies of `cls` that are at least `full` full (the jar the bot holds first, `id`),
+     * as the Make window empties a Firefly Jar for a Plain Crystal (making.js emptyFullInputs).
+     */
+    empty(cls, full, n, id) {
+      let left = Math.max(0, Math.floor(Number(n) || 0));
+      const emptyPoints = (pts, count) => {
+        const def = getToolCondition(null, cls);
+        const fresh = def.contents ? 0 : def.capacity;
+        while (pts.length < count) pts.push(fresh);
+        for (let i = 0; i < count && left > 0; i += 1) {
+          if (Number(pts[i] ?? fresh) >= full) {
+            pts[i] = 0;
+            left -= 1;
+          }
+        }
+      };
+      if (!inLocation) {
+        while (left > 0) {
+          const copy = toolCopies(engine.toolState, cls).findIndex((c) => c.remaining >= full);
+          if (copy < 0) break;
+          setToolRemaining(engine.toolState, cls, 0, { copy });
+          left -= 1;
+        }
+        engine.refreshPack?.();
+        return;
+      }
+      const all = rows().filter((r) => r.cls === cls && fullCopies(engine, r, cls, full) > 0);
+      all.sort((a, b) => Number(b.id === id) - Number(a.id === id));
+      for (const r of all) {
+        if (left <= 0) break;
+        if (String(r.id).startsWith('cab:')) {
+          const at = cabinetSlot(r.id);
+          if (!at) continue;
+          at.slot.points = Array.isArray(at.slot.points) ? at.slot.points : [];
+          emptyPoints(at.slot.points, at.slot.count);
+          dirty = 'sdb';
+        } else if (r.ground) {
+          const st = ownGroundRows(engine, r.tsid || tsid).find((g) => g.id === r.id);
+          if (!st) continue;
+          st.points = Array.isArray(st.points) ? st.points : [];
+          emptyPoints(st.points, st.count);
+          dirty = dirty || 'ground';
+        }
+      }
     },
     drop(cls, n, x) {
       if (!inLocation) {

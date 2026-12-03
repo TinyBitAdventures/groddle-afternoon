@@ -77,7 +77,7 @@
       "assets/content/badge-icons-generated.json": "ba972f66",
       "assets/content/barnacle-picture-spots.json": "9639e117",
       "assets/content/barnacle-spots.json": "ea6c5ca0",
-      "assets/content/craftybot-specs.json": "6090bdaf",
+      "assets/content/craftybot-specs.json": "c941dde8",
       "assets/content/deco-catalog.json": "465a653c",
       "assets/content/garden-spots.json": "d1ec3e98",
       "assets/content/ice-nubbin-picture-spots.json": "eb595826",
