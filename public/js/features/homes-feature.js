@@ -5536,6 +5536,8 @@ function bonusFurnitureUpgrade(engine, recipeKey) {
   const rand = forced != null && forced !== '' && Number.isFinite(Number(forced)) ? () => Number(forced) : Math.random;
   const roll = rollBonusUpgrade({ recipe, owned: engine.pc?.imaginationUpgrades || [], rand, classTsid });
   if (!roll || !engine.homeOwned?.() || !(Number(engine.inv?.[classTsid]) > 0)) return null;
+  // #950: the piece was made into the pack; it is discovered (paid, collected) before it moves on.
+  engine.query?.('discoverItem', classTsid, engine);
   engine.inv[classTsid] -= 1;
   houseDecor.storage[classTsid] = (houseDecor.storage[classTsid] || 0) + 1;
   houseDecor.styles ||= {};

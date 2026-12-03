@@ -107,7 +107,25 @@ function context(engine) {
 /** Look at the pack: every class in it not seen before is discovered now. */
 export function scanForDiscoveries(engine) {
   if (!stamped || !engine?.inv) return [];
-  const fresh = newClassesIn(engine.inv, seen);
+  return discover(engine, newClassesIn(engine.inv, seen));
+}
+
+/**
+ * #950: an item that arrives and leaves the pack in the same frame is discovered all the same. A
+ * Construction Tool piece whose bonus style roll hits moves to furniture storage straight away
+ * (homes-feature bonusFurnitureUpgrade), before the pack scan sees it, and was never paid or
+ * collected. Glitch counted every item a make created (inc_items.js 602-629 items_added).
+ */
+function discoverMade(engine, cls) {
+  if (!stamped || !cls || seen.has(cls)) return [];
+  if (stampedNow) {
+    seen.add(cls);
+    return [];
+  }
+  return discover(engine, [cls]);
+}
+
+function discover(engine, fresh) {
   if (!fresh.length) return [];
   const ctx = context(engine);
   const cards = [];
@@ -188,6 +206,15 @@ export const itemDiscoveryFeature = {
   /** True once the class has been in the pack (engine.query('itemSeen', cls)). */
   itemSeen(cls) {
     return seen.has(String(cls || '')) ? true : null;
+  },
+
+  /**
+   * #950: engine.query('discoverItem', cls, engine): a class that came into the pack and leaves it in
+   * the same frame (a made piece the bonus style roll sends to storage) is discovered now.
+   */
+  discoverItem(cls, engine) {
+    discoverMade(engine, String(cls || ''));
+    return true;
   },
 
   onTick(dtMs, now, engine) {

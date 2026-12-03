@@ -239,18 +239,16 @@ export function createItemInfoWindow(deps = {}) {
 
   /**
    * Open an item's card; `push` keeps the card before it for Back (an item link). `discovery`
-   * ({ xp }, #861) is a new item's card: only the newest shows it, as the client's showItemInfo
-   * hid the new line for a card reached by Back. `onClose` runs once when the window closes.
+   * ({ xp }, #861) is a new item's card. #950 (Austin 12-03, ours): every new item's card keeps its
+   * new line when several arrive at once, the ones reached by Back too; the client's showItemInfo
+   * showed it only on the newest. `onClose` runs once when the window closes.
    */
   function openItem(cls, { push = false, discovery = null, onClose = null } = {}) {
     if (!cls) return;
     ensure();
     const entry = { kind: 'item', cls, title: deps.label?.(cls) || cls };
     if (!push || root.hidden) history = [];
-    if (discovery) {
-      for (const e of history) delete e.discovery;
-      entry.discovery = { xp: Math.round(Number(discovery.xp) || 0) };
-    }
+    if (discovery) entry.discovery = { xp: Math.round(Number(discovery.xp) || 0) };
     if (typeof onClose === 'function') sessionClose = onClose;
     history.push(entry);
     draw(entry);
