@@ -7,8 +7,10 @@
  *   node tools/apartment-style/build.mjs           cut every piece into public/assets/homes/apartment/
  *   node tools/apartment-style/build.mjs --check   exit 1 when a source or a piece differs from plan.json
  *
- * Sources: the 2x export assets-src/decos/groddle/apartment_room.png (3314 x 1454) and the shipped 3x
- * render public/assets/decos/groddle/apartment_room@1.5x.webp (4971 x 2181); the end walls take the
+ * Sources: the shipped 2x and 3x renders of the deco, public/assets/decos/groddle/apartment_room.webp
+ * (3314 x 1454) and apartment_room@1.5x.webp (4971 x 2181), both from the deco pipeline's FFDec MSAA
+ * render (issue #3: the old 2x export, assets-src/decos/groddle/apartment_room.png, had a hairline
+ * seam along every shape the room is drawn with); the end walls take the
  * shape of a house end wall (white_stucco_left, home_wallpaper.swf), stretched band by band as
  * apartment-style.js aptStrips draws a house piece. Each crop is aptPieceCrops()' rectangle in world
  * px, art px = (x, y - artTop) x scale. Needs ImageMagick (magick) and cwebp.
@@ -25,7 +27,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLAN = join(root, 'tools/apartment-style/plan.json');
 const OUT = join(root, 'public', APT_PIECE_DIR);
 const SOURCES = {
-  2: 'assets-src/decos/groddle/apartment_room.png',
+  2: 'public/assets/decos/groddle/apartment_room.webp',
   3: 'public/assets/decos/groddle/apartment_room@1.5x.webp',
 };
 const MASKS = {
