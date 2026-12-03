@@ -32,7 +32,7 @@ import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-h
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
 import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=d190c35d';
 import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=96a4678b';
-import { FEATURES } from '../public/js/features/index.js?v=d6bd2868';
+import { FEATURES } from '../public/js/features/index.js?v=1cbe5fa1';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
