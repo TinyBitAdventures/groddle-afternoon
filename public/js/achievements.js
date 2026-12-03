@@ -6,7 +6,7 @@ import { getAchievementCatalog } from './content-catalogs.js?v=a1501c2e';
 import { applyRewards } from './quests.js?v=e1f57301';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=70169933';
 import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=e7e0ed7d';
-import { BADGE_PART_GROUPS } from './badge-parts-data.js?v=d56699e9';
+import { BADGE_HUB_STREETS, BADGE_PART_GROUPS } from './badge-parts-data.js?v=d56699e9';
 
 export function createAchievementState() {
   return {
@@ -271,6 +271,8 @@ export function achievementConditionText(condition = {}, catalogLabel = '') {
  * any 27 of the 30 pieces), else 0.
  */
 export function achievementConditionParts(condition = {}, state = null) {
+  const hub = completistHubOf(condition);
+  if (hub && BADGE_HUB_STREETS[hub]) return completistStreetParts(condition, hub, state);
   const group = String(condition.group || '');
   const rows = condition.type === 'group_count' ? BADGE_PART_GROUPS[group] : null;
   if (!rows) return null;
@@ -281,6 +283,34 @@ export function achievementConditionParts(condition = {}, state = null) {
     group, parts, done: parts.filter((p) => p.done).length, any: num && num < parts.length ? num : 0,
     // calls1203: more than the game has (Epic Poet asks for 3 epics; only 2 survive in the Feats data).
     short: num > parts.length ? num : 0,
+  };
+}
+
+/**
+ * hunt1203: the region a Completist condition counts: `streets_visited_in_hub:number_<hub>` (a
+ * counter) or a group count over `streets_visited_in_hub_<hub>` (Haraiva's); null for any other.
+ */
+export function completistHubOf(condition = {}) {
+  if (condition.type === 'group_count') return /^streets_visited_in_hub_(\d+)$/.exec(String(condition.group || ''))?.[1] || null;
+  if (String(condition.group || '') !== 'streets_visited_in_hub') return null;
+  return /^number_(\d+)$/.exec(String(condition.name || ''))?.[1] || null;
+}
+
+/**
+ * hunt1203 (Austin 2026-12-03): a region Completist's streets (js/badge-parts-data.js
+ * BADGE_HUB_STREETS), each ticked once seen (state.groups.streets_visited_in_hub_<hub>, what
+ * js/exploration.js counts; Naraka's from locations_visited, as js/hell.js keeps its own count),
+ * and `lost`, the region map's streets the archive lost. Only playable streets are listed and seeing
+ * them all earns it (exploration.js tops the count up), so it is never "can't be earned yet".
+ */
+function completistStreetParts(condition, hub, state) {
+  const entry = BADGE_HUB_STREETS[hub];
+  const group = `streets_visited_in_hub_${hub}`;
+  const have = new Set([...(state?.groups?.[group] || []), ...(hub === '40' ? state?.groups?.locations_visited || [] : [])]);
+  const parts = entry.streets.map(([label, name]) => ({ label, name, done: have.has(label) }));
+  const num = Math.max(0, Number(condition.num) || 0);
+  return {
+    group, parts, done: parts.filter((p) => p.done).length, any: num && num < parts.length ? num : 0, short: 0, lost: entry.lost,
   };
 }
 
@@ -299,7 +329,10 @@ export function achievementOutOfReach(def) {
 /** The line under a parts list: how many earn it when fewer than all, or that none can yet. */
 export function achievementPartsNote(parts) {
   if (parts?.short) return `${CANT_EARN_YET_TEXT}: it needs ${parts.short} of these, and only ${parts.parts.length} are in the game.`;
-  return parts?.any ? `Any ${parts.any} of these ${parts.parts.length} earn it.` : '';
+  if (parts?.any) return `Any ${parts.any} of these ${parts.parts.length} earn it.`;
+  // hunt1203: a Completist says how many of its region map's streets the archive lost.
+  if (parts?.lost) return `The archive lost ${parts.lost} other street${parts.lost === 1 ? '' : 's'} on this region's map, so seeing these ${parts.parts.length} earns it.`;
+  return '';
 }
 
 /** Backward-compatible first counter for code that only expects one event. */
@@ -451,6 +484,10 @@ export function seedAchievementNearCompletion(state, classTsid, distance = 1) {
     // #920: a group count's parts list shows as many done as the count says (the first ones).
     const parts = condition.type === 'group_count' ? BADGE_PART_GROUPS[condition.group] : null;
     if (parts) for (const [label] of parts.slice(0, progress[condition.name])) noteGroupLabel(state, condition.group, label);
+    // hunt1203: a region Completist's streets too.
+    const hub = completistHubOf(condition);
+    const streets = hub && !parts ? BADGE_HUB_STREETS[hub]?.streets : null;
+    if (streets) for (const [label] of streets.slice(0, progress[condition.name])) noteGroupLabel(state, hub === '40' ? 'locations_visited' : `streets_visited_in_hub_${hub}`, label);
   }
   state.progress[classTsid] = { progress };
   return { ok: true, reason: 'seeded', def, progress: { ...progress } };

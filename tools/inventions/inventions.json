@@ -9548,6 +9548,26 @@
    "noCompare": "A list of words in the Badges window, not a picture."
   },
   {
+   "id": "completist-street-lists",
+   "title": "Every region's Completist badge lists its streets, a tick for each one seen, and says how many of the region map's streets the archive lost",
+   "kind": "UI",
+   "status": "kept",
+   "ruling": "Austin 2026-12-03 (decision page, secret hunters 2)",
+   "where": [
+    {
+     "file": "public/js/achievements.js",
+     "symbol": "completistStreetParts"
+    },
+    {
+     "file": "tools/badge-parts/build.mjs",
+     "symbol": "buildHubStreets"
+    }
+   ],
+   "why": "Glitch showed only the count (n / N). Only the streets the game can load are listed (js/exploration.js availableHubStreets; seeing all of them tops the badge up), Naraka's are js/hell.js's seven, and the line under the list names how many streets on the region's map the archive doesn't hold.",
+   "rows": [],
+   "noCompare": "A list of words in the Badges window, not a picture."
+  },
+  {
    "id": "sloth-snails-activity-line",
    "title": "A Sloth's Snails write \"You got 3 Snails.\" to the Activity log as each round reaches the pack",
    "kind": "UI",
