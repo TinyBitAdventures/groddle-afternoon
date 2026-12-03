@@ -158,6 +158,18 @@ TRIADS.forEach((chord, i) => {
   };
   PIANO_KEY_RECIPES[`BIG_STAR_${i + 1}`] = `bigStar${i + 1}`;
 });
+/**
+ * Gaare Grims' five lights (street events s1..s5: MB_B1, MB_C2, MB_E2, MB_G2, MB_B2). The files were
+ * never recovered (only MB_F2 is in Sounds.zip), so each plays its note as a soft bell: B4, C5, E5, G5, B5.
+ */
+for (const [key, semitones] of [['MB_B1', 11], ['MB_C2', 12], ['MB_E2', 16], ['MB_G2', 19], ['MB_B2', 23]]) {
+  const name = `musicBox${key.slice(3)}`;
+  PIANO_RECIPES[name] = (c, o, t, p) => {
+    tone(c, o, t, { type: 'sine', f: C4 * 2 ** (semitones / 12) * p.r, peak: 0.08, attack: 0.003, decay: 0.8 });
+    return bell(c, o, t, { f: C4 * 2 ** (semitones / 12) * p.r, peak: 0.05, decay: 1.0, bright: 0.5 });
+  };
+  PIANO_KEY_RECIPES[key] = name;
+}
 PIANO_RECIPES.moonAppears = (c, o, t, p) => arp(c, o, t, [0, 4, 7, 12, 16, 19, 24], { base: C4 * p.r, step: 0.11, peak: 0.08, decay: 1.4 });
 PIANO_KEY_RECIPES.MOON_APPEARS = 'moonAppears';
 

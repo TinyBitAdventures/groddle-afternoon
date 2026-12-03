@@ -72,6 +72,33 @@ export const STREET_TOYS = Object.freeze({
       why: `No footage: shroom_light_${n}_on and _off fade light_spot_2_groddle1 deco ${n} in and out (500 ms, 700 ms lockout) and are a toggle when one click broadcasts both, so the broadcaster stood on that light. The location kept light 1 lit and lights 2 and 3 out (#927), so a click puts a lit one out and lights one that is out.`,
     }))),
   }),
+  GA512IH5226256P: Object.freeze({
+    name: 'Gaare Grims',
+    script: 'gaare-lights',
+    // The lights and the spirit picture start hidden from the location's hidden_decos (#927,
+    // location-events-feature), so nothing is hidden here.
+    hide: Object.freeze([]),
+    // Austin 2026-12-03 (decision page v092c, gaare): built as a small extra, solo rules on this page
+    // only (the realtime server keeps no order for it, so it never goes to the server). In Glitch's last
+    // state the location's po flag was set (LA512IH5226256P.xml flags), which stops each light showing
+    // (flag_has_exit po); it is left clear here so each note lights its light.
+    local: true,
+    // s1..s5 play MB_B1, MB_C2, MB_E2, MB_G2, MB_B2 and light their light_spot; played in that order,
+    // the street's code calls solved ("*yawn*"), glow_all and show_ss (the hidden spirit picture).
+    toys: Object.freeze([
+      ['light_spot_1345852963508', 'MB_B1'],
+      ['light_spot_1345852963507', 'MB_C2'],
+      ['light_spot_1345852963506', 'MB_E2'],
+      ['light_spot_1345852963504', 'MB_G2'],
+      ['light_spot_1345852963505', 'MB_B2'],
+    ].map(([id, note], i) => Object.freeze({
+      id: `gaare_light_${i + 1}`,
+      deco: Object.freeze({ id }),
+      hit: 'whole',
+      events: Object.freeze([`s${i + 1}`]),
+      why: `Ours (the broadcasters' x, y and events were never archived): s${i + 1} plays ${note} and shows ${id} (LA512IH5226256P.xml), so its broadcaster is read as standing on that light, over the stalagmite tip the light glows on (the street's five lights, one per note).`,
+    }))),
+  }),
 });
 
 const sameTsid = (a, b) => String(a || '').slice(1) === String(b || '').slice(1);
@@ -172,4 +199,33 @@ export function lothaNote(state, event) {
     clear();
   }
   return false;
+}
+
+/** Gaare Grims' loc.st1..st5 (LA512IH5226256P.xml s1..s5 and puzzle_reset code). */
+export function createGaareState() {
+  return { st1: false, st2: false, st3: false, st4: false, st5: false };
+}
+
+/**
+ * One light's event, as the street's code ran it (before its po check): s1 sets st1; s2..s5 set
+ * their step if the one before is set, else clear all. s5 with st4 set is solved: answers true (call
+ * solved, glow_all and show_ss). s5 then runs puzzle_reset, so every s5 clears the steps.
+ */
+export function gaareLight(state, event) {
+  const clear = () => { for (const k of Object.keys(createGaareState())) state[k] = false; };
+  const m = /^s([1-5])$/.exec(String(event || ''));
+  if (!m) return false;
+  const n = Number(m[1]);
+  if (n === 1) {
+    state.st1 = true;
+    return false;
+  }
+  if (!state[`st${n - 1}`]) {
+    clear();
+    return false;
+  }
+  state[`st${n}`] = true;
+  if (n < 5) return false;
+  clear();
+  return true;
 }

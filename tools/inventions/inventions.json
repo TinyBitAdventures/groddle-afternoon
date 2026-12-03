@@ -6753,6 +6753,25 @@
    "rows": []
   },
   {
+   "id": "street-toys-gaare-lights",
+   "title": "Gaare Grims' light puzzle: the five lights' click spots, and the puzzle switched on (B, C, E, G, B shows the hidden spirit picture and a \"*yawn*\")",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-toys.js",
+     "symbol": "STREET_TOYS"
+    },
+    {
+     "file": "public/js/synth-sfx.js",
+     "symbol": "PIANO_KEY_RECIPES"
+    }
+   ],
+   "why": "The street's five Clickable Broadcasters fired s1..s5 (LA512IH5226256P.xml events), but their x, y and events were never archived. Ours: one on each of the five lights each event shows (light_spot decos over the stalagmite tips). In Glitch's last state the location's po flag was set, which stopped each light showing; it is left clear so the puzzle plays. The notes, their order, the *yawn*, the glow and the spirit picture are the street's. The five notes (MB_B1..MB_B2) were never recovered, so each plays its pitch as a soft synth bell. Solo rules on each page, online too (the server keeps no order for it).",
+   "ruling": "Austin 2026-12-03 (decision page v092c, gaare): build it as a small extra, the trigger spots listed here as ours",
+   "rows": []
+  },
+  {
    "id": "bureaucratic-hall-decos-from-footage",
    "title": "The Bureaucratic Hall's signs, TV, lights and last two chairs, placed from the 2012 footage",
    "kind": "placement",
@@ -8021,6 +8040,29 @@
    ],
    "why": "Glitch's quest log showed only the quest's own steps (phantom_glitch.js 229, \"Find what cannot be found.\"), no places. The remake's card listed the cold spots' street names (#145), which a player called a hard spoiler (#801); it now names only the regions and how many spots each holds.",
    "ruling": "Austin 2026-11-29 (#801): the quest card names the region the cold spots are in, not the street names",
+   "rows": []
+  },
+  {
+   "id": "bean-regions-card",
+   "title": "The Unbearable Lightness of Bean's quest card names the regions already planted (\"Done: Groddle Meadow · Bortola\") and where each Seasoned Bean grows",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/patches.js",
+     "symbol": "BEAN_REGIONS_HINT"
+    },
+    {
+     "file": "public/js/patches.js",
+     "symbol": "beanRegionsDoneLine"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "drawQuestLogCard"
+    }
+   ],
+   "why": "Glitch's quest log showed only the count (soilappreciation_plant_beans_in_hubs.js, 2/3), and the offer only said different beans grow in different regions. The card now names the regions counted (hub names, from the saved distinct list) and gives one line where each bean grows, worked from patch.js can_plant_mappings (813-833). Home streets still count for nothing, as in Glitch.",
+   "ruling": "Austin 2026-12-03 (#958, decision page 12-03): name the regions done beside a one-line hint where beans grow",
    "rows": []
   },
   {

@@ -1,7 +1,8 @@
 /**
  * Street toys (register G679; rules and sources in js/street-toys.js): the Clickable Broadcasters of
- * Lotha Harte (three icicles that play three notes; the right order lights the heart) and Icicle
- * Dangles (three lights that go out and on).
+ * Lotha Harte (three icicles that play three notes; the right order lights the heart), Icicle
+ * Dangles (three lights that go out and on) and Gaare Grims (five lights, five notes; played in order
+ * they show the hidden spirit picture and a "*yawn*"; this page's own, online too).
  *
  * Each toy is an invisible hit box hung on the deco it plays and moved with that deco's parallax every
  * frame. A left click runs click_broadcast at once (Glitch's one-click item, world-context-menu.js
@@ -16,12 +17,13 @@
  * (toy_state on arrival), so a player arriving mid-state sees it too. With no socket, solo's rules.
  *
  * QA: ?autostart=1&questoffer=off&streetdemo=GHV88RQU60B3Q0G&streetx=5480 (the icicles above the Ice
- *   Nubbin); &streettoys=play clicks note 1, 2, 3 a second apart. Canvas data: streetToys (toys on
+ *   Nubbin); &streettoys=play clicks note 1, 2, 3 a second apart. Gaare Grims:
+ *   streetdemo=GA512IH5226256P&streetx=5600&streety=330&streettoys=play (lights 1 to 5). Canvas data: streetToys (toys on
  *   the street), streetToyLast (last toy clicked), streetToyNotes (loc.note1-3 as 0/1), streetToyLit
  *   (1 while the heart's lock is set), streetToyAt (id:x,y,w,h of each hit box in world space, x, y its middle).
  */
 
-import { BROADCAST_DISTANCE, createNoteState, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=3afdb031';
+import { BROADCAST_DISTANCE, createGaareState, createNoteState, gaareLight, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=3afdb031';
 import { locationEventsApi } from './location-events-feature.js?v=06a4c153';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { TOY_CLICK, catchUpDangles, catchUpLotha, createToyTracker, toyEvents, toyMessageFor } from '../street-toys-mp.js?v=9eca3893';
@@ -33,6 +35,7 @@ const DATA_MS = 250;
 let def = null;
 let toys = []; // { toy, target, sprite, deco }
 let notes = createNoteState();
+let lights = createGaareState();
 let last = '';
 let lastData = 0;
 let demo = null;
@@ -126,7 +129,8 @@ function liveClient(engine) {
 
 /** Online and standing on this street with the server: the toys are the street's. */
 function shared(engine) {
-  const c = def ? liveClient(engine) : null;
+  // Gaare Grims' lights are this page's own (def.local): the server keeps no order for them.
+  const c = def && !def.local ? liveClient(engine) : null;
   return c && c.state === 'online' && toyMessageFor({ street: c.street }, tsid) ? c : null;
 }
 
@@ -186,7 +190,7 @@ export function broadcast(engine, toyId) {
   const c = shared(engine);
   if (c && c.send(TOY_CLICK, { toy: toyId })) return true;
   // G1306: the street's toys are not played on this page's own rules while the street is not live.
-  const lc = liveClient(engine);
+  const lc = def.local ? null : liveClient(engine);
   if (c || (sharedOffline(lc) && toyMessageFor({ street: lc.wanted }, tsid))) {
     engine.toast?.(offlineLine(lc), 2400);
     return true;
@@ -197,6 +201,10 @@ export function broadcast(engine, toyId) {
     // The note's flag_has_exit('lock') stops its code while the heart is lit.
     if (def.script === 'lotha-notes' && !locationEventsApi.flag('lock') && lothaNote(notes, name)) {
       locationEventsApi.fire(engine, 'correct_order');
+    }
+    // Gaare Grims: the light's code (it ran before the po check), in order B, C, E, G, B.
+    if (def.script === 'gaare-lights' && gaareLight(lights, name)) {
+      for (const done of ['solved', 'glow_all', 'show_ss']) locationEventsApi.fire(engine, done);
     }
   }
   publish(engine, true);
@@ -225,6 +233,7 @@ export const streetToysFeature = {
   onStreetEnter(street, engine) {
     clear(engine);
     notes = createNoteState();
+    lights = createGaareState();
     last = '';
     server = null;
     heartShown = false;
@@ -270,6 +279,6 @@ export const streetToysFeature = {
 
   /** QA / tests. */
   _state() {
-    return { street: def?.name || '', toys: toys.map((t) => t.toy.id), notes: { ...notes }, last, server, heartShown };
+    return { street: def?.name || '', toys: toys.map((t) => t.toy.id), notes: { ...notes }, lights: { ...lights }, last, server, heartShown };
   },
 };
