@@ -824,6 +824,10 @@ function createSession(engine, client) {
       keeps = true;
       if (list.kept === null || dirty) {
         // None on the site yet: this browser's chats go up (once). Or changes here not stored yet: they win.
+        // calls1203 (Austin 2026-12-02, card groupopen): a character with no saved list starts with its group
+        // chats closed, so a first load is quiet; a group chat this browser already had open stays open, and
+        // the list goes up with the rest closed. Global and the other channels are as this browser had them.
+        if (list.kept === null) for (const g of list.groups) if (!chats.has(groupChannel(g.id))) kept.closed.add(g.id);
         dirty = true;
         pushKept();
       } else takeKept(list.kept);
