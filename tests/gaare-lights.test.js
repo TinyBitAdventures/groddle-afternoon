@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createGaareState, gaareLight, prepareToyStreet, streetToysFor, toyDecoId } from '../public/js/street-toys.js';
-import { SYNTH_KEY_RECIPES, SYNTH_RECIPES } from '../public/js/synth-sfx.js';
+import { createGaareState, gaareLight, prepareToyStreet, streetToysFor, toyDecoId } from '../public/js/street-toys.js?v=32e0fbe4';
+import { SYNTH_KEY_RECIPES, SYNTH_RECIPES } from '../public/js/synth-sfx.js?v=6d44f39f';
 
 const root = join(import.meta.dirname, '..');
 const street = () => JSON.parse(readFileSync(join(root, 'public/assets/streets/GA512IH5226256P.json'), 'utf8'));

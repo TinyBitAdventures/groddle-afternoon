@@ -45,7 +45,7 @@ import {
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=5154850b';
 import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=8bbe5a04';
-import { SYNTH_RECIPES, recipeForKey } from '../public/js/synth-sfx.js?v=c30a1709';
+import { SYNTH_RECIPES, recipeForKey } from '../public/js/synth-sfx.js?v=6d44f39f';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

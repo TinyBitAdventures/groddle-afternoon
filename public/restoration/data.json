@@ -2801,9 +2801,44 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5062,
+  "commits": 5071,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Notices keep off the pack's item menu on a phone, and a plain notice lets taps through"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "On an upright phone the route card is a small arrow chip until tapped"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "Gaare Grims' five lights play five notes, and the right order shows a hidden spirit"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The tutorial's home street and practice street show only the pack, energy and mood"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The Map's Places list starts closed"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The bean regions quest names the regions done and where beans grow"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Encyclopedia says what vendors pay for an item, not where it sells"
+   },
    {
     "date": "2026-12-03",
     "kind": "improve",
@@ -2888,44 +2923,9 @@
     "date": "2026-12-03",
     "kind": "improve",
     "text": "Quest rooms, the Hell bar and the Tower rooms have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Apartment door numbers have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Things put down on the ground have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "A Places row not found yet says why on a tap"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "The street schema knows hiddenDecos"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "The twelve subway entrance doors keep main's street data"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Louise Pasture's villa door and the two QUARTER signposts' arrivals are back"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The Buffs window lists the other 15 buff foods and drinks too"
    }
   ]
  },
- "tests": 1861,
+ "tests": 1867,
  "generatedAt": "2026-12-03"
 }

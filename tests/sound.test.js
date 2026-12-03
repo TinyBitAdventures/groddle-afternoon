@@ -11,8 +11,8 @@ import {
   SYNTH_RECIPES,
   playSynthRecipe,
   recipeForKey,
-} from '../public/js/synth-sfx.js?v=c30a1709';
-import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=a8f74d49';
+} from '../public/js/synth-sfx.js?v=6d44f39f';
+import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=5d37ad2c';
 import {
   LEGACY_SFX_KEYS,
   actionLoopFor,

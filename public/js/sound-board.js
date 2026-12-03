@@ -16,7 +16,7 @@
  */
 
 import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=8bbe5a04';
-import { playSynthRecipe, recipeForKey } from './synth-sfx.js?v=c30a1709';
+import { playSynthRecipe, recipeForKey } from './synth-sfx.js?v=6d44f39f';
 import { legacySoundKey } from './sound-moments.js?v=3e66996f';
 
 export const DEFAULT_SFX_VOLUME = 0.7;

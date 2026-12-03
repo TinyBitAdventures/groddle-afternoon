@@ -24,7 +24,7 @@ import {
   startAssembly,
   startDisassembly,
 } from '../public/js/machines.js?v=a53e1cf7';
-import { resolveSound } from '../public/js/sound-board.js?v=a8f74d49';
+import { resolveSound } from '../public/js/sound-board.js?v=5d37ad2c';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=8bbe5a04';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=5a880434';
 
