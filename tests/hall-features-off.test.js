@@ -111,6 +111,7 @@ describe('the group hall work is off by default (HALL_FEATURES)', () => {
     assert.equal(hallHeldStreet(HALL_692), false);
     const pages = readdirSync(join(root, 'public/encyclopedia/streets'));
     assert.deepEqual(pages.filter((d) => /ghallroom|ga947slpdpb22if/i.test(d)), []);
+    assert.doesNotMatch(readFileSync(join(root, 'public/encyclopedia/streets/a-group-hall/index.html'), 'utf8'), /Community Machine Room/, 'Archimedes Acres\'s hall street lists no door into its room');
   });
 
   it('release notes, What\'s new and the restoration history leave the work out', () => {

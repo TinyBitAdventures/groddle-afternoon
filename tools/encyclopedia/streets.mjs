@@ -202,7 +202,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
         giant: pop.giantId || null, gardens: pop.gardens + (pop.gardenBoxes || 0), interiorWhy: ecoRow?.interiorWhy || '', empty: Boolean(pop.sourceEmpty),
         here: [...here].sort((a, b) => KIND_ORDER.indexOf(kindOf(a[0])) - KIND_ORDER.indexOf(kindOf(b[0])) || b[1] - a[1] || a[0].localeCompare(b[0])),
         signposts: (signs.streets?.[g] || []).filter((t) => t !== g),
-        doors: (signs.doors?.[g] || []).map((to) => ({ to, key: doorKey(to) })),
+        doors: (signs.doors?.[g] || []).filter((to) => !hallHeldStreet(to)).map((to) => ({ to, key: doorKey(to) })),
         sealed, sealedIn,
         oneWay: Object.entries(cut).map(([from, to]) => ({ from, to })),
         station, surface,
