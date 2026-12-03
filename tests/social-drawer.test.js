@@ -432,7 +432,8 @@ describe('the Social drawer: wiring', () => {
     assert.match(party, /social\?\.push\('party', \{ name, text, mine:/);
     const groups = read('public/js/features/groups-feature.js');
     assert.match(groups, /function handOver\(\) \{/);
-    assert.match(groups, /social\?\.push\(ch, drawerLine\(line\)\);/);
+    // calls1203: a chat the drawer already holds takes the line; a quiet group's first line hands it over with its count.
+    assert.match(groups, /if \(handedBefore\) social\.push\(ch, drawerLine\(line\)\);\n\s+else if \(social\.has\?\.\(ch\)\) social\.setUnread\?\.\(ch, chat\.unread\);/);
     const buddies = read('public/js/features/buddies-feature.js');
     assert.match(buddies, /drawerView\(\) \{/);
     assert.match(buddies, /engine\.social\?\.refresh\(\);/);
