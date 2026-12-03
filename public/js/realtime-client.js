@@ -70,7 +70,7 @@ export const MAX_LOOK_BYTES = 4096;
 
 /** Emotes a player can send: the Glitch emotion animations (avatar-anims.js EMOTIONS). */
 /** Kinds the client sends through its own methods; send() refuses them. */
-export const CORE_KINDS = Object.freeze(new Set(['auth', 'join', 'move', 'chat', 'typing', 'emote', 'leave', 'ping']));
+export const CORE_KINDS = Object.freeze(new Set(['auth', 'join', 'look', 'move', 'chat', 'typing', 'emote', 'leave', 'ping']));
 
 export const EMOTES = Object.freeze(['happy', 'surprise', 'angry']);
 
@@ -254,6 +254,8 @@ export function createRealtimeClient({
   let me = null;
   /** R26: hello's wait (ms) for a shared act's answer, the server's worst case; 0 when it did not say. */
   let answerWait = 0;
+  /** #935: the server takes a new outfit as a look frame (hello "look"). */
+  let looks = false;
   let attempt = 0;
   let ticketRetries = 0;
   let retryTimer = null;
@@ -473,6 +475,8 @@ export function createRealtimeClient({
         // R63: a note of yours that comes back (an auction ended, a letter returned) is yours again.
         setCopyTagSelf(me.id);
         answerWait = Number(msg.wait) > 0 ? Number(msg.wait) : 0;
+        // #935: the server takes a new outfit as a look frame (hub.go "look"); an older one needs a join again.
+        looks = msg.look === true;
         attempt = 0;
         ticketRetries = 0;
         wasOnline = true;
@@ -503,6 +507,15 @@ export function createRealtimeClient({
         if (!players.delete(id)) return;
         emit('left', { id });
         emit('roster', { street, players: [...players.values()] });
+        return;
+      }
+      case 'looked': {
+        // #935: someone here changed their outfit (hub.go "looked", Glitch's avatar_update): only the look.
+        if (awaitingStreet) return;
+        const p = players.get(Number(msg.id));
+        if (!p) return;
+        p.look = msg.look && typeof msg.look === 'object' ? msg.look : null;
+        emit('looked', p);
         return;
       }
       case 'moved': {
@@ -691,6 +704,19 @@ export function createRealtimeClient({
       moveTimer = null;
       pendingMove = null;
       if (state === 'online') sendJoin();
+      return true;
+    },
+
+    /**
+     * #935: a new outfit on the street joined, as Glitch's avatar_update (players/inc_avatar.js
+     * 704-714): the street hears the look and nobody sees you leave or arrive. A join after a
+     * reconnect carries it too. False when the server takes no look frame (hello said nothing of it):
+     * the caller joins again.
+     */
+    look(look) {
+      if (!want || !looks) return false;
+      want.look = fitLook(look);
+      if (state === 'online') send({ t: 'look', look: want.look ?? null });
       return true;
     },
 

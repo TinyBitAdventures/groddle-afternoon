@@ -60,7 +60,7 @@
 
 import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
 import { createMinnAccount } from '../minn-account.js?v=7964eb53';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=ab92f213';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=d906f154';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX } from '../avatar-anims.js?v=fb921bf4';
 import { redrawFrame } from '../avatar-pack.js?v=65324246';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -219,6 +219,18 @@ export function sharedStreet(engine) {
 }
 
 /** What others draw you with: the character builder's vector look. */
+/**
+ * #935: a new outfit on a street, as Glitch sent it (avatar_update, players/inc_avatar.js 704-714):
+ * the look alone, so nobody sees "left" then "is here" and no hall line place, challenge or game grace
+ * goes with it. A server without look frames (hello said nothing of them) gets the join again.
+ * Returns which went: 'look' or 'join'.
+ */
+export function sendNewLook(client, street, pose, look) {
+  if (client.look?.(look)) return 'look';
+  client.join({ street, ...pose, look });
+  return 'join';
+}
+
 export function lookOf(engine) {
   const vector = engine?.playerAppearance?.vector;
   return { v: 1, vector: vector && typeof vector === 'object' ? vector : {} };
@@ -660,6 +672,17 @@ function createSession(engine) {
     const r = remotes.get(id);
     if (r && !engine.query?.('realtimeHidden', id)) addLog({ note: true, text: `${r.name} left.` });
   });
+  // #935: someone here changed their outfit: their Glitch is drawn again in it, where it stands.
+  client.on('looked', (p) => {
+    const r = remotes.get(p.id);
+    if (!r) return;
+    r.look = p.look;
+    r.pack = engine.glitchPack(p.look);
+    r.packCheckAt = 0;
+    r.st = null;
+    holdPacks();
+    publish();
+  });
   client.on('moved', (p) => {
     const r = remotes.get(p.id);
     if (r) pushSample(r.track, { x: p.x, y: p.y, dir: p.dir, anim: p.anim }, performance.now());
@@ -789,10 +812,11 @@ function createSession(engine) {
         if (t >= lookCheckAt) {
           lookCheckAt = t + LOOK_CHECK_MS;
           const now = JSON.stringify(lookOf(engine));
-          // A new outfit: join again so everyone redraws you.
+          // #935: a new outfit goes to the street as a look (Glitch's avatar_update), never a leave and
+          // a join (everyone saw "left" then "is here", and a hall line place or a challenge went with it).
           if (now !== lookJson) {
             lookJson = now;
-            client.join({ street, ...poseOf(player), look: lookOf(engine) });
+            sendNewLook(client, street, poseOf(player), lookOf(engine));
           }
         }
         client.move(poseOf(player));

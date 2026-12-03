@@ -102,7 +102,7 @@ import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=fbd7be3c'; FEA
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
 import { randomHolesFeature } from './random-holes-feature.js?v=27d320e4'; FEATURES.push(randomHolesFeature);
 import { vicarsPeakFeature } from './vicars-peak-feature.js?v=cb444319'; FEATURES.push(vicarsPeakFeature);
-import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=94bc70ba'; FEATURES.push(thornfadLettersFeature);
+import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=63519905'; FEATURES.push(thornfadLettersFeature);
 import { streetToysFeature } from './street-toys-feature.js?v=75aaf757'; FEATURES.push(streetToysFeature);
 import { koulatoJarsFeature } from './koulato-jars-feature.js?v=4a1a1119'; FEATURES.push(koulatoJarsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=3d6715f2'; FEATURES.push(rebuiltRoomsFeature);
@@ -178,7 +178,7 @@ import { homeStreetMpFeature } from './home-street-mp-feature.js?v=06b6dd28'; FE
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=9bd25122'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=6d56e4f6'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=f05020bb'; FEATURES.push(homeMachinesFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=60dc0d52'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=1fee4986'; FEATURES.push(homeStorageFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=4cd80d90'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=545d25cc'; FEATURES.push(trophyInfoFeature);
@@ -256,5 +256,5 @@ import { newUrPartyFeature } from './new-ur-party-feature.js?v=a00dd78c'; FEATUR
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=72b6a591'; FEATURES.push(meteorShowerFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=4d5f47fb'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=0c5cf5ff'; FEATURES.push(realtimeFeature);
+import { realtimeFeature } from './realtime-feature.js?v=d1b7d1e3'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=0ff22812'; FEATURES.push(accountBackupFeature);
