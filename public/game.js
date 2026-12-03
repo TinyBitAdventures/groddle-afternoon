@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e81e5cbc';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=02998b80';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b75be2e3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c0b80648';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -918,7 +918,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=ec9ef9a4';
-import { growStreetTrant } from './js/patches.js?v=d860f01a';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=9ca32548';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -1236,7 +1236,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=c43ce517';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=642056f5';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=3e2e45a2';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -7766,6 +7766,19 @@ function questPinButton(classTsid) {
  * One quest's card in the Quests sheet (updateHud draws the log newest first). An active quest is drawn
  * as active even when an earlier finish of it is in `completed` (js/quests.js listQuestLog).
  */
+/** #958: a region's name from its hub id (assets/streets/index.json). */
+let hubNamesById = null;
+function hubNameForId(id) {
+  if (!hubNamesById) {
+    hubNamesById = new Map();
+    for (const st of Object.values(STREET_INDEX.streets || {})) {
+      const key = String(st?.hubId ?? '');
+      if (key && st.hubName && !hubNamesById.has(key)) hubNamesById.set(key, st.hubName);
+    }
+  }
+  return hubNamesById.get(String(id)) || '';
+}
+
 function drawQuestLogCard(p) {
   // Lane questlist: a quest you are on is active, whatever an earlier finish left in `completed`.
   const done = !p.active && p.completed;
@@ -7848,6 +7861,23 @@ function drawQuestLogCard(p) {
     hint.textContent = story.finalReady
       ? 'The Phantom is ready to appear wherever you next notice it.'
       : `Cold spots: ${phantomRegionsLine(remaining, (id) => STREET_INDEX.streets[id] || null)}`;
+    card.appendChild(hint);
+  }
+  // #958: The Unbearable Lightness of Bean names the regions already planted (hub names, as the
+  // Cold spots line above) and our hint where each bean grows; Glitch's log showed only the count.
+  if (p.active && p.def.classTsid === BEAN_REGIONS_QUEST) {
+    const done = beanRegionsDoneLine(questState.offers?.distinct?.[BEAN_REGIONS_QUEST]?.hub_plant_beans, hubNameForId);
+    if (done) {
+      const line = document.createElement('div');
+      line.className = 'q-req';
+      line.dataset.beanRegions = 'done';
+      line.textContent = done;
+      card.appendChild(line);
+    }
+    const hint = document.createElement('div');
+    hint.className = 'q-req q-hint';
+    hint.dataset.beanRegions = 'hint';
+    hint.textContent = BEAN_REGIONS_HINT;
     card.appendChild(hint);
   }
   // G334: in multiplayer the Hog Haul is raced between players by ticket (races.go), never against the bot.

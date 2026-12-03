@@ -25,7 +25,7 @@ import {
   sprinkleHallowed,
   usePowderCharge,
 } from '../public/js/powders.js?v=15cf0d77';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=232bb94e';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=3f763734';
 import {
   applyAchievementProgress,
   createAchievementState,

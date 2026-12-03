@@ -98,6 +98,31 @@ export const CAN_PLANT_MAPPINGS = Object.freeze({
   wood_tree: Object.freeze([56, 58, 64, 76, 93, 89, 85, 102, 75, 97, 92, 98, 101, 102, 105, 109, 88, 112, 113, 114, 119, 120, 121, 123, 137, 100, 116, 141]),
 });
 
+/** #958: The Unbearable Lightness of Bean (quests/soilappreciation_plant_beans_in_hubs.js). */
+export const BEAN_REGIONS_QUEST = 'soilappreciation_plant_beans_in_hubs';
+
+/**
+ * #958: our hint on that quest's card, where each Seasoned Bean grows (CAN_PLANT_MAPPINGS above,
+ * patch.js 813-833; Egg Plant Beans only in a Dark Patch, patch_dark.js). Underground is Uralia
+ * and Ilmenskie; Firebog is Shimla Mirch, Chakra Phool, Jethimadh and Kalavana.
+ */
+export const BEAN_REGIONS_HINT =
+  'Bean, Fruit and Wood beans grow in Groddle and the green regions. Spice in Firebog and Ix. Gas in Firebog, Ix and underground. Bubble in Groddle, Ix, underground and some green regions. Egg Plant only in a Dark Patch, underground.';
+
+/**
+ * #958: the regions already planted for that quest, from offers.distinct[quest].hub_plant_beans
+ * (hub ids; a home street sends no hub, as in Glitch), named by `hubName(id)`:
+ * "Done: Groddle Meadow · Bortola". Empty when none.
+ */
+export function beanRegionsDoneLine(hubIds, hubName) {
+  const names = [];
+  for (const id of Array.isArray(hubIds) ? hubIds : []) {
+    const name = String((typeof hubName === 'function' ? hubName(String(id)) : '') || '').trim();
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names.length ? `Done: ${names.join(' · ')}` : '';
+}
+
 /** Remake: archived legacy Groddle hubs plant as Groddle Forest (see header). */
 export const PLANT_HUB_ALIASES = Object.freeze({ 28: 56, 52: 56 });
 
