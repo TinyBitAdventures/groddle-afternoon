@@ -1,10 +1,12 @@
 /**
- * calls1203 (Austin 2026-12-02, card groupopen): with chats kept per character on the site (groups1202),
- * a character's first load opened every group's chat by itself, a wall of tabs for a player in many
- * groups, and that first device's list became the saved one. Now a character with no saved list starts
- * with its group chats closed (a group chat this browser already had open stays open); the list still
- * goes up from that first load, with them closed. Global and the other channels are as before, and a
- * character who already has a saved list sees no change. Harness as tests/group-chats-kept.test.js.
+ * calls1203 (Austin 2026-12-02, card groupopen: "Start closed with unread counts"): with chats kept per
+ * character on the site (groups1202), a character's first load opened every group's chat by itself, a
+ * wall of chats for a player in many groups, and that first device's list became the saved one. Now a
+ * character with no saved list starts with its group chats closed but still joined (quiet): none shows
+ * until a member says something, then it shows with its unread count, and opening it clears the count
+ * and keeps it open. A group chat this browser already had open stays open; the list still goes up from
+ * that first load, the rest quiet. Global and the other channels are as before, and a character who
+ * already has a saved list sees no change. Harness as tests/group-chats-kept.test.js.
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -114,7 +116,7 @@ describe('calls1203: group chats start closed for a character with no saved list
       } else if (method === 'PUT' && path === 'groups/chats') {
         // Groups::keepChats: stored as checked.
         const b = JSON.parse(init.body);
-        site.chats = { channels: b.channels || [], muted: b.muted || [], closed: b.closed || [] };
+        site.chats = { channels: b.channels || [], muted: b.muted || [], closed: b.closed || [], quiet: b.quiet || [] };
         site.puts.push(structuredClone(site.chats));
         out = { chats: site.chats };
       } else if (method === 'POST' && /^groups\/\d+\/members$/.test(path)) {
@@ -132,27 +134,52 @@ describe('calls1203: group chats start closed for a character with no saved list
     if (savedStorage) Object.defineProperty(globalThis, 'localStorage', savedStorage);
   });
 
-  it('the first load: group chats closed, the one this browser had open kept, the list stored with them closed', async () => {
+  const rows = (who) => who.drawer.chatList().flatMap((x) => x.rows);
+
+  it('the first load: group chats joined but not shown, the one this browser had open kept, the list stored with them quiet', async () => {
     await boot(A, memoryStore({ 'groddle-chats:1': JSON.stringify({ open: ['help', 'group:14'], tab: 'street', intro: { help: true } }) }));
     await wait();
-    assert.deepEqual([...A.g.chats.keys()].sort(), ['group:14', 'help'], 'Zebra Club did not pop open; Otters, open here before, stayed');
-    assert.deepEqual(site.puts, [{ channels: ['help'], muted: [], closed: [12] }], 'seeded once, Zebra Club closed');
+    assert.deepEqual(site.puts, [{ channels: ['help'], muted: [], closed: [], quiet: [12] }], 'seeded once, Zebra Club quiet');
+    assert.deepEqual([...A.g.chats.keys()].sort(), ['group:12', 'group:14', 'help'], 'Zebra Club is joined, so its lines come');
+    assert.deepEqual(rows(A).map((r) => r.id).sort(), ['group:14', 'help'], 'but its chat did not pop open');
     A.client.msg(status());
-    assert.deepEqual(A.client.take('channel_join').map((m) => m.channel).sort(), ['group:14', 'help']);
+    assert.deepEqual(A.client.take('channel_join').map((m) => m.channel).sort(), ['group:12', 'group:14', 'help']);
+    for (const ch of ['group:12', 'group:14', 'help']) A.client.msg({ t: 'channel_joined', channel: ch, history: [] });
+    assert.ok(!rows(A).some((r) => r.id === 'group:12'), 'still out of sight with nothing new');
   });
 
-  it('an open group chat still counts its unread lines', async () => {
+  it('a line from another member: the closed group shows with its unread count', async () => {
     use(A.store);
-    A.client.msg({ t: 'channel_joined', channel: 'group:14', history: [] });
     A.drawer.select('local');
-    A.client.msg({ t: 'channel_said', channel: 'group:14', id: 2, name: 'Bo', text: 'otters!', at: 10, lid: 3 });
-    assert.equal(A.g.chats.get('group:14').unread, 1);
+    A.client.msg({ t: 'channel_said', channel: 'group:12', id: 2, name: 'Bo', text: 'zebras!', at: 10, lid: 3 });
+    const row = rows(A).find((r) => r.id === 'group:12');
+    assert.ok(row, 'Zebra Club shows in the chats list');
+    assert.equal(row.unread, 1);
+    assert.equal(row.last, 'Bo: zebras!');
+    assert.equal(A.drawer.unread('chats'), 1, 'counted on the Chats button too');
+    A.client.msg({ t: 'channel_said', channel: 'group:12', id: 2, name: 'Bo', text: 'anyone?', at: 11, lid: 4 });
+    assert.equal(rows(A).find((r) => r.id === 'group:12').unread, 2);
+    assert.deepEqual(A.drawer.lines('group:12').map((l) => l.text), ['zebras!', 'anyone?'], 'each line once');
+  });
+
+  it('opening it clears the count and keeps it open', async () => {
+    use(A.store);
+    A.drawer.open();
+    A.drawer.select('group:12');
+    await wait();
+    assert.equal(A.g.chats.get('group:12').unread, 0);
+    assert.equal(rows(A).find((r) => r.id === 'group:12')?.unread, 0);
+    assert.deepEqual(site.chats.quiet, [], 'open from now on, for the character');
+    A.drawer.select('local');
+    A.drawer.close();
+    assert.ok(rows(A).some((r) => r.id === 'group:12'), 'stays listed with nothing new');
   });
 
   it('another browser takes the saved list: the same chats, nothing sent up', async () => {
+    const puts = site.puts.length;
     await boot(B, memoryStore());
-    assert.deepEqual([...B.g.chats.keys()].sort(), ['group:14', 'help']);
-    assert.equal(site.puts.length, 1);
+    assert.deepEqual([...B.g.chats.keys()].sort(), ['group:12', 'group:14', 'help']);
+    assert.equal(site.puts.length, puts);
   });
 
   it('a character who already has a saved list: unchanged, its group chats open by themselves', async () => {
@@ -161,6 +188,7 @@ describe('calls1203: group chats start closed for a character with no saved list
     const C = {};
     await boot(C, memoryStore());
     assert.deepEqual([...C.g.chats.keys()].sort(), ['global', 'group:12', 'group:14']);
+    assert.deepEqual(rows(C).map((r) => r.id).sort(), ['group:12', 'group:14'], 'both groups shown, as before');
     assert.equal(site.puts.length, 0, 'the saved list is left as it is');
   });
 });

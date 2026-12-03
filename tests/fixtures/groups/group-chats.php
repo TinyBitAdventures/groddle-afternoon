@@ -143,6 +143,9 @@ try {
         $many[] = $i;
     }
     $out['manyClosed'] = count($keep(BEA, ['closed' => $many])['body']['chats']['closed'] ?? []);
+    // calls1203: quiet group chats (a first list's groups: joined, out of sight until a line comes); none also closed.
+    $out['quiet'] = $keep(BEA, ['closed' => [12], 'quiet' => [14, '15', 12, 0, 'x', 14]])['body']['chats'] ?? null;
+    $out['badQuiet'] = $keep(BEA, ['quiet' => 14]);
     $out['cache'] = (function () use ($as): ?string {
         [$r, $g] = $as(BEA, Method::Put, '/groddle/v1/groups/chats', ['channels' => ['global']]);
         return $g->keepChats($r)->headers['Cache-Control'] ?? null;

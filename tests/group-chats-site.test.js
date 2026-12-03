@@ -68,14 +68,17 @@ describe('group invitations and kept chats on a throwaway database (Groups)', { 
   it('keeps the chats per character: PUT groddle/v1/groups/chats, signed in', () => {
     assert.deepEqual(r.route, { method: 'PUT', path: '/groddle/v1/groups/chats', access: 'SignedIn' });
     assert.equal(r.chatsBefore, null, 'none stored yet: the game sends what this browser kept, once');
-    const want = { channels: ['help', 'trade'], muted: ['group:12', 'help'], closed: [12, 13] };
+    const want = { channels: ['help', 'trade'], muted: ['group:12', 'help'], closed: [12, 13], quiet: [] };
     assert.deepEqual(r.keep, { status: 200, body: { chats: want } }, 'checked: known channels, chat names and group ids, each once');
     assert.deepEqual(r.chatsAfter, want, 'every groups answer carries them');
     assert.equal(r.adaChats, 'none', 'another character keeps their own');
-    assert.deepEqual(r.cleared.body.chats, { channels: [], muted: [], closed: [] });
+    assert.deepEqual(r.cleared.body.chats, { channels: [], muted: [], closed: [], quiet: [] });
     assert.deepEqual([r.bad.status, r.bad.code], [400, 'groddle_chats_invalid']);
-    assert.deepEqual(r.afterBad, { channels: [], muted: [], closed: [] }, 'a refused body changes nothing');
+    assert.deepEqual(r.afterBad, { channels: [], muted: [], closed: [], quiet: [] }, 'a refused body changes nothing');
     assert.equal(r.manyClosed, 64);
+    // calls1203: a first list's quiet groups, checked, never also closed.
+    assert.deepEqual(r.quiet, { channels: [], muted: [], closed: [12], quiet: [14, 15] });
+    assert.deepEqual([r.badQuiet.status, r.badQuiet.code], [400, 'groddle_chats_invalid']);
     assert.equal(r.cache, 'private, no-store');
   });
 });

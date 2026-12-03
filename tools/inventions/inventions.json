@@ -9393,7 +9393,7 @@
   },
   {
    "id": "chats-kept-per-character",
-   "title": "Open chats kept per character, group chats starting closed on a first list, and Mute",
+   "title": "Open chats kept per character, group chats starting closed with unread counts on a first list, and Mute",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -9404,8 +9404,8 @@
      "file": "public/js/ui/social-drawer.js"
     }
    ],
-   "why": "Glitch's client kept its open chat panes itself and had no mute. Ours: the channels open, the chats muted and the group chats closed are kept on the site per character (groddle/v1/groups/chats), so a phone and a computer show the same chats; a group's chat opens by itself for its members, except on a character's first list, which starts with its group chats closed (one this browser already had open stays open); a muted chat stays joined and keeps its lines and count without counting on the Chats button.",
-   "ruling": "Austin 2026-12-02 (#910, idea I334: remember open chats per character, group chats open by themselves, mute instead of close, close still exists); calls1203 (Austin 2026-12-02, card groupopen): a first list starts with group chats closed",
+   "why": "Glitch's client kept its open chat panes itself and had no mute. Ours: the channels open, the chats muted and the group chats closed are kept on the site per character (groddle/v1/groups/chats), so a phone and a computer show the same chats; a group's chat opens by itself for its members, except on a character's first list, which keeps its group chats closed but joined (quiet): one shows with its unread count once a member says something, and opening it keeps it open (one this browser already had open stays open); a muted chat stays joined and keeps its lines and count without counting on the Chats button.",
+   "ruling": "Austin 2026-12-02 (#910, idea I334: remember open chats per character, group chats open by themselves, mute instead of close, close still exists); calls1203 (Austin 2026-12-02, card groupopen): a first list starts with group chats closed, with unread counts",
    "rows": []
   },
   {

@@ -70,7 +70,7 @@
  */
 
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=cf6fd3b4';
+import { createMinnAccount } from '../minn-account.js?v=7964eb53';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import {
   CHANNELS,
@@ -108,7 +108,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=359d48f4';
+} from '../groups.js?v=9c1e663a';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=1edeff77';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
@@ -194,7 +194,7 @@ function createSession(engine, client) {
    * channels open, the chats muted, the groups whose chat was closed. Until the list comes, this
    * browser's copy.
    */
-  let kept = { channels: new Set(memory.open.filter(isChannel)), muted: new Set(memory.muted), closed: new Set(memory.closed) };
+  let kept = { channels: new Set(memory.open.filter(isChannel)), muted: new Set(memory.muted), closed: new Set(memory.closed), quiet: new Set(memory.quiet || []) };
   /** Whether the site keeps them: undefined before the first list (and from a site that does not), then true. */
   let keeps;
   /** Changes not yet stored on the site: a list that comes meanwhile does not undo them. */
@@ -335,7 +335,7 @@ function createSession(engine, client) {
    * (groups under Groups, Live Help and the Trade Channel under Channels). Local and Party are the drawer's.
    */
   function handOver() {
-    const order = tabOrder([...chats.keys()], list, { inParty }).filter((t) => t !== 'street' && t !== 'party' && knownChat(t));
+    const order = tabOrder(shownChats(), list, { inParty }).filter((t) => t !== 'street' && t !== 'party' && knownChat(t));
     order.forEach((ch, i) => {
       const label = chatLabel(ch, list);
       const state = stateOf(ch);
@@ -380,6 +380,7 @@ function createSession(engine, client) {
     tab = want;
     const chat = chats.get(tab);
     if (chat) chat.unread = 0;
+    unquiet(tab);
     remember();
     publish();
   });
@@ -454,7 +455,7 @@ function createSession(engine, client) {
     const seen = {};
     for (const ch of parked) if (memory.seen?.[ch]) seen[ch] = memory.seen[ch];
     for (const [ch, chat] of chats) if (chat.mark) seen[ch] = [chat.mark.lid, chat.mark.at];
-    memory = { ...memory, open: [...chats.keys(), ...parked], tab, seen, muted: [...kept.muted], closed: [...kept.closed] };
+    memory = { ...memory, open: [...chats.keys(), ...parked], tab, seen, muted: [...kept.muted], closed: [...kept.closed], quiet: [...kept.quiet] };
     writeMemory(storage(), userId(), memory);
   }
 
@@ -501,8 +502,21 @@ function createSession(engine, client) {
   }
 
   // —— Tabs ——
+  /** calls1203: the chats to show: every one open, except a quiet group with nothing new (and not in front). */
+  function shownChats() {
+    return [...chats.keys()].filter((ch) => !(kept.quiet.has(groupIdOf(ch)) && ch !== tab && !(chats.get(ch)?.unread > 0)));
+  }
+
+  /** calls1203: a quiet group chat opened (picked in the list, or Chat from its group) is open from now on. */
+  function unquiet(ch) {
+    const id = groupIdOf(ch);
+    if (!id || !kept.quiet.has(id)) return;
+    kept.quiet.delete(id);
+    keepChanged();
+  }
+
   function renderTabs() {
-    const order = tabOrder([...chats.keys()], list, { inParty });
+    const order = tabOrder(shownChats(), list, { inParty });
     if (!order.includes(tab)) tab = 'street';
     if (social) {
       handOver();
@@ -551,6 +565,7 @@ function createSession(engine, client) {
     tab = t;
     const chat = chats.get(t);
     if (chat) chat.unread = 0;
+    unquiet(t);
     if (social) social.select(t === 'street' ? 'local' : t);
     else if (t === 'party') {
       // The Party pane is party-feature's: open it.
@@ -744,7 +759,8 @@ function createSession(engine, client) {
       if (open) kept.channels.add(channel);
       else kept.channels.delete(channel);
     } else if (id) {
-      changed = open === kept.closed.has(id);
+      changed = open === kept.closed.has(id) || kept.quiet.has(id);
+      kept.quiet.delete(id);
       if (open) kept.closed.delete(id);
       else kept.closed.add(id);
     }
@@ -764,7 +780,7 @@ function createSession(engine, client) {
   }
 
   function keptBody() {
-    return { channels: [...kept.channels], muted: [...kept.muted], closed: [...kept.closed] };
+    return { channels: [...kept.channels], muted: [...kept.muted], closed: [...kept.closed], quiet: [...kept.quiet] };
   }
 
   function keepChanged() {
@@ -800,13 +816,16 @@ function createSession(engine, client) {
 
   /** The site's word on the chats this character keeps: open those, close the ones closed elsewhere. */
   function takeKept(k) {
-    kept = { channels: new Set(k.channels), muted: new Set(k.muted), closed: new Set(k.closed) };
+    kept = { channels: new Set(k.channels), muted: new Set(k.muted), closed: new Set(k.closed), quiet: new Set(k.quiet || []) };
     for (const ch of k.channels) if (!chats.has(ch) && !parked.has(ch)) chatOf(ch);
     for (const ch of [...chats.keys()]) if (isChannel(ch) && !kept.channels.has(ch)) dropChat(ch);
     for (const ch of [...parked]) if (!kept.channels.has(ch)) parked.delete(ch);
   }
 
-  /** A group's chat opens by itself for its members, unless they closed it (Austin 2026-12-02). */
+  /**
+   * A group's chat opens by itself for its members, unless they closed it (Austin 2026-12-02). A quiet one
+   * (calls1203) is joined too, so its lines come, but stays out of sight until one does (shownChats).
+   */
   function openGroups() {
     for (const g of list?.groups || []) {
       const ch = groupChannel(g.id);
@@ -825,9 +844,10 @@ function createSession(engine, client) {
       if (list.kept === null || dirty) {
         // None on the site yet: this browser's chats go up (once). Or changes here not stored yet: they win.
         // calls1203 (Austin 2026-12-02, card groupopen): a character with no saved list starts with its group
-        // chats closed, so a first load is quiet; a group chat this browser already had open stays open, and
-        // the list goes up with the rest closed. Global and the other channels are as this browser had them.
-        if (list.kept === null) for (const g of list.groups) if (!chats.has(groupChannel(g.id))) kept.closed.add(g.id);
+        // chats closed but joined (quiet): no chat shows until a member says something, then it shows with its
+        // count, and opening it clears the count and keeps it open. A group chat this browser already had open
+        // stays open; the list goes up with the rest quiet. Global and the other channels as this browser had them.
+        if (list.kept === null) for (const g of list.groups) if (!chats.has(groupChannel(g.id)) && !kept.closed.has(g.id)) kept.quiet.add(g.id);
         dirty = true;
         pushKept();
       } else takeKept(list.kept);
@@ -1390,8 +1410,12 @@ function createSession(engine, client) {
     lastSaid = `${ch}|${line.name}|${line.text}`;
     if (ch !== tab && line.id !== userId()) chat.unread += 1;
     if (ch === tab) renderBox();
+    // calls1203: a quiet group's first news hands the chat over now, lines and count together.
+    const handedBefore = Boolean(social?.has?.(ch));
     renderTabs();
-    social?.push(ch, drawerLine(line));
+    if (!social) return;
+    if (handedBefore) social.push(ch, drawerLine(line));
+    else if (social.has?.(ch)) social.setUnread?.(ch, chat.unread);
   });
   client.on('msg:chat_deleted', (msg) => {
     const ch = String(msg.channel || '');

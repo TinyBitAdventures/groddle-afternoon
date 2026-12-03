@@ -139,12 +139,12 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
-     * The chats this character keeps open (Austin 2026-12-02): { channels, muted, closed }, kept on
+     * The chats this character keeps open (Austin 2026-12-02): { channels, muted, closed, quiet }, kept on
      * the site so a phone and a computer match; answers { chats } as stored. Every groups answer carries
      * them as `chats` (null until the first is stored).
      */
-    async keepChats({ channels = [], muted = [], closed = [] } = {}) {
-      return buddyCall('Saving your chats', 'groups/chats', { method: 'PUT', body: { channels: [...channels], muted: [...muted], closed: [...closed] } });
+    async keepChats({ channels = [], muted = [], closed = [], quiet = [] } = {}) {
+      return buddyCall('Saving your chats', 'groups/chats', { method: 'PUT', body: { channels: [...channels], muted: [...muted], closed: [...closed], quiet: [...quiet] } });
     },
 
     /**

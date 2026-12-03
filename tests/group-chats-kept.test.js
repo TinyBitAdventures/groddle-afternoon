@@ -120,7 +120,7 @@ describe('chats kept per character, mute, and invitations at once', () => {
       } else if (method === 'PUT' && path === 'groups/chats') {
         // Groups::keepChats: stored as checked.
         const b = JSON.parse(init.body);
-        site.chats = { channels: b.channels || [], muted: b.muted || [], closed: b.closed || [] };
+        site.chats = { channels: b.channels || [], muted: b.muted || [], closed: b.closed || [], quiet: b.quiet || [] };
         site.puts.push(structuredClone(site.chats));
         out = { chats: site.chats };
       } else if (method === 'POST' && /^groups\/\d+\/members$/.test(path)) {
@@ -138,23 +138,24 @@ describe('chats kept per character, mute, and invitations at once', () => {
     if (savedStorage) Object.defineProperty(globalThis, 'localStorage', savedStorage);
   });
 
-  it('the first list takes this browser\'s chats up to the site, once, the group\'s chat closed (calls1203)', async () => {
+  it('the first list takes this browser\'s chats up to the site, once, the group\'s chat quiet (calls1203)', async () => {
     // The computer: Live Help and the Trade Channel open, as this browser remembered them; the group's chat never opened.
     await boot(A, memoryStore({ 'groddle-chats:1': JSON.stringify({ open: ['help', 'trade'], tab: 'street', intro: { help: true, trade: true } }) }));
     await wait();
-    // calls1203 (Austin 2026-12-02): no saved list yet, so the group chats start closed (a quiet first load).
-    assert.deepEqual(site.puts, [{ channels: ['help', 'trade'], muted: [], closed: [12] }], 'stored for the character, once');
-    assert.deepEqual([...A.g.chats.keys()].sort(), ['help', 'trade'], 'Zebra Club\'s chat did not pop open');
+    // calls1203 (Austin 2026-12-02): no saved list yet, so the group chats start closed but joined (quiet).
+    assert.deepEqual(site.puts, [{ channels: ['help', 'trade'], muted: [], closed: [], quiet: [12] }], 'stored for the character, once');
+    assert.deepEqual([...A.g.chats.keys()].sort(), ['group:12', 'help', 'trade'], 'Zebra Club\'s chat is joined');
+    assert.ok(!A.drawer.chatList().flatMap((x) => x.rows).some((r) => r.id === 'group:12'), 'and not shown');
     A.client.msg(status());
-    assert.deepEqual(A.client.take('channel_join').map((m) => m.channel).sort(), ['help', 'trade']);
+    assert.deepEqual(A.client.take('channel_join').map((m) => m.channel).sort(), ['group:12', 'help', 'trade']);
   });
 
   it('the phone (another browser, nothing remembered) shows the same chats and sends nothing up', async () => {
     await boot(B, memoryStore());
-    assert.deepEqual([...B.g.chats.keys()].sort(), ['help', 'trade']);
+    assert.deepEqual([...B.g.chats.keys()].sort(), ['group:12', 'help', 'trade']);
     assert.equal(site.puts.length, 1, 'the site\'s list wins: this browser\'s is not taken');
     B.client.msg(status());
-    assert.deepEqual(B.client.take('channel_join').map((m) => m.channel).sort(), ['help', 'trade']);
+    assert.deepEqual(B.client.take('channel_join').map((m) => m.channel).sort(), ['group:12', 'help', 'trade']);
   });
 
   it('what the phone closes and mutes, the computer shows when it plays there again', async () => {
@@ -163,8 +164,8 @@ describe('chats kept per character, mute, and invitations at once', () => {
     B.g.closeChat('group:12');
     assert.equal(B.g.mute('help', true), true);
     await wait();
-    assert.deepEqual(site.chats, { channels: ['help'], muted: ['help'], closed: [12] });
-    assert.deepEqual(B.client.take('channel_leave').map((m) => m.channel).sort(), ['trade']);
+    assert.deepEqual(site.chats, { channels: ['help'], muted: ['help'], closed: [12], quiet: [] });
+    assert.deepEqual(B.client.take('channel_leave').map((m) => m.channel).sort(), ['group:12', 'trade']);
     assert.equal(B.client.take('channel_leave').length, 0);
     // The computer was replaced by the phone; Play here: a new connection asks the site again.
     use(A.store);
@@ -176,7 +177,7 @@ describe('chats kept per character, mute, and invitations at once', () => {
     await wait();
     assert.equal(fetches, before + 1);
     assert.deepEqual([...A.g.chats.keys()], ['help']);
-    assert.deepEqual(A.client.take('channel_leave').map((m) => m.channel).sort(), ['trade']);
+    assert.deepEqual(A.client.take('channel_leave').map((m) => m.channel).sort(), ['group:12', 'trade']);
     assert.equal(A.engine.data.groupsMuted, 'help');
     assert.equal(site.puts.length, puts, 'the computer took the list, it did not send its own back');
   });

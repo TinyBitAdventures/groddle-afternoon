@@ -206,8 +206,11 @@ export function normalizeGroups(answer) {
 
 /**
  * PURE (Austin 2026-12-02): the chats a character keeps open, as the site keeps them (Groups::chatsShape):
- * { channels: open channels, muted: muted chat names, closed: group ids whose chat was closed }; null for
- * none. A group's chat opens by itself for its members unless its id is in closed.
+ * { channels: open channels, muted: muted chat names, closed: group ids whose chat was closed, quiet: group
+ * ids kept joined but out of sight until a line comes }; null for none. A group's chat opens by itself for
+ * its members unless its id is in closed or quiet. calls1203 (Austin 2026-12-02, card groupopen): a
+ * character's first list keeps its groups quiet, so a first load is not a wall of chats, and a group
+ * with news shows with its count; opening it takes it out of quiet. No id is both closed and quiet.
  */
 export function keptChats(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -215,7 +218,8 @@ export function keptChats(raw) {
   const channels = [...new Set(list(raw.channels).filter((c) => isChannel(c)))];
   const muted = [...new Set(list(raw.muted).filter((c) => knownChat(c)))].slice(0, 64);
   const closed = [...new Set(list(raw.closed).map(n0).filter(Boolean))].slice(0, 64);
-  return { channels, muted, closed };
+  const quiet = [...new Set(list(raw.quiet).map(n0).filter((id) => id && !closed.includes(id)))].slice(0, 64);
+  return { channels, muted, closed, quiet };
 }
 
 /** The chat name of a group on the realtime server (channels.go "group:<id>"). */
@@ -366,7 +370,11 @@ export function readMemory(storage, userId) {
     for (const k of ['help', 'trade']) if (raw.intro?.[k] === true) intro[k] = true;
     const muted = [...new Set((Array.isArray(raw.muted) ? raw.muted : []).filter(knownChat))].slice(0, 64);
     const closed = [...new Set((Array.isArray(raw.closed) ? raw.closed : []).map(n0).filter(Boolean))].slice(0, 64);
-    return { open: [...new Set(open)], tab, intro, seen: seenOf(raw.seen), muted, closed };
+    const out = { open: [...new Set(open)], tab, intro, seen: seenOf(raw.seen), muted, closed };
+    // calls1203: quiet group chats (keptChats), the copy for the next load.
+    const quiet = [...new Set((Array.isArray(raw.quiet) ? raw.quiet : []).map(n0).filter(Boolean))].slice(0, 64);
+    if (quiet.length) out.quiet = quiet;
+    return out;
   } catch {
     return blank;
   }
@@ -379,6 +387,7 @@ export function writeMemory(storage, userId, memory) {
     // The character's mutes and closed group chats (the site keeps them; this is the copy for the next load).
     if (memory.muted?.length) out.muted = [...new Set(memory.muted)].filter(knownChat);
     if (memory.closed?.length) out.closed = [...new Set(memory.closed.map(n0))].filter(Boolean);
+    if (memory.quiet?.length) out.quiet = [...new Set(memory.quiet.map(n0))].filter(Boolean);
     storage.setItem(`groddle-chats:${n0(userId)}`, JSON.stringify(out));
     return true;
   } catch {
