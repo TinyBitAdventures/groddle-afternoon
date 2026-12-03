@@ -28,6 +28,9 @@ Items with no 1x icon yet (register G174) name where it comes from:
   longest side is at most SEED_MAX, on a tight canvas like the OGA icons; the
   3x file is exactly three times it. `ref` (optional) is an OGA PNG of the same
   state to check the render against (both shrunk to the 1x size).
+plan-sharp.json is the plan for the earlier 3x icons (1944cb8), found by name: each item's own SWF in
+glitch-items, its `iconic` scene or frame 1 (`broken_iconic` of the plain item's SWF for a _broken
+icon); re-rendered with MSAA for issue #3 and kept where the render matched the shipped icon.
 Both write the 1x file only when the 3x render is accepted. Once a seed's 1x is shipped it is the
 icon the next render is checked against and kept byte for byte; --reseed cuts it again from the new
 render on the same canvas and trim box (issue #3: 1x icons cut from FFDec's plain renderer).

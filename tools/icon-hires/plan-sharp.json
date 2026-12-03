@@ -1,0 +1,2734 @@
+{
+ "abbasid_ribs": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/abbasid_ribs/abbasid_ribs.swf",
+  "frame": "iconic"
+ },
+ "abbasidose": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/abbasidose/abbasidose.swf",
+  "frame": 1
+ },
+ "ace_of_spades": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/shovel/ace_of_spades/ace_of_spades.swf",
+  "frame": "iconic"
+ },
+ "ace_of_spades_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/shovel/ace_of_spades/ace_of_spades.swf",
+  "frame": "broken_iconic"
+ },
+ "alchemical_tongs": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/alchemical_tongs/alchemical_tongs.swf",
+  "frame": "iconic"
+ },
+ "all_spice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/all_spice/all_spice.swf",
+  "frame": "iconic"
+ },
+ "alphose": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/alphose/alphose.swf",
+  "frame": 1
+ },
+ "apple": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/apple/apple.swf",
+  "frame": "iconic"
+ },
+ "applejack": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/applejack/applejack.swf",
+  "frame": "iconic"
+ },
+ "artifact_butterfly_hair_clip": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_butterfly_hair_clip/artifact_butterfly_hair_clip.swf",
+  "frame": 1
+ },
+ "artifact_chicken_brick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_chicken_brick/artifact_chicken_brick.swf",
+  "frame": 1
+ },
+ "artifact_chicken_brick_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_chicken_brick_piece1/artifact_chicken_brick_piece1.swf",
+  "frame": 1
+ },
+ "artifact_chicken_brick_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_chicken_brick_piece2/artifact_chicken_brick_piece2.swf",
+  "frame": 1
+ },
+ "artifact_chicken_brick_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_chicken_brick_piece3/artifact_chicken_brick_piece3.swf",
+  "frame": 1
+ },
+ "artifact_chicken_brick_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_chicken_brick_piece4/artifact_chicken_brick_piece4.swf",
+  "frame": 1
+ },
+ "artifact_chicken_brick_piece5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_chicken_brick_piece5/artifact_chicken_brick_piece5.swf",
+  "frame": 1
+ },
+ "artifact_glove_metal_finger": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_glove_metal_finger/artifact_glove_metal_finger.swf",
+  "frame": 1
+ },
+ "artifact_glove_metal_finger_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_glove_metal_finger_piece1/artifact_glove_metal_finger_piece1.swf",
+  "frame": 1
+ },
+ "artifact_glove_metal_finger_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_glove_metal_finger_piece2/artifact_glove_metal_finger_piece2.swf",
+  "frame": 1
+ },
+ "artifact_glove_metal_finger_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_glove_metal_finger_piece3/artifact_glove_metal_finger_piece3.swf",
+  "frame": 1
+ },
+ "artifact_magical_pendant": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_magical_pendant/artifact_magical_pendant.swf",
+  "frame": "iconic"
+ },
+ "artifact_magical_pendant_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_magical_pendant_piece1/artifact_magical_pendant_piece1.swf",
+  "frame": 1
+ },
+ "artifact_magical_pendant_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_magical_pendant_piece2/artifact_magical_pendant_piece2.swf",
+  "frame": 1
+ },
+ "artifact_magical_pendant_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_magical_pendant_piece3/artifact_magical_pendant_piece3.swf",
+  "frame": 1
+ },
+ "artifact_mirror_with_scribbles": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mirror_with_scribbles/artifact_mirror_with_scribbles.swf",
+  "frame": "iconic"
+ },
+ "artifact_mirror_with_scribbles_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mirror_with_scribbles_piece1/artifact_mirror_with_scribbles_piece1.swf",
+  "frame": 1
+ },
+ "artifact_mirror_with_scribbles_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mirror_with_scribbles_piece2/artifact_mirror_with_scribbles_piece2.swf",
+  "frame": 1
+ },
+ "artifact_mirror_with_scribbles_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mirror_with_scribbles_piece3/artifact_mirror_with_scribbles_piece3.swf",
+  "frame": 1
+ },
+ "artifact_mirror_with_scribbles_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mirror_with_scribbles_piece4/artifact_mirror_with_scribbles_piece4.swf",
+  "frame": 1
+ },
+ "artifact_mirror_with_scribbles_piece5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mirror_with_scribbles_piece5/artifact_mirror_with_scribbles_piece5.swf",
+  "frame": 1
+ },
+ "artifact_mysterious_cube": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mysterious_cube/artifact_mysterious_cube.swf",
+  "frame": 1
+ },
+ "artifact_mysterious_cube_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mysterious_cube_piece1/artifact_mysterious_cube_piece1.swf",
+  "frame": 1
+ },
+ "artifact_mysterious_cube_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mysterious_cube_piece2/artifact_mysterious_cube_piece2.swf",
+  "frame": 1
+ },
+ "artifact_mysterious_cube_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mysterious_cube_piece3/artifact_mysterious_cube_piece3.swf",
+  "frame": 1
+ },
+ "artifact_mysterious_cube_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mysterious_cube_piece4/artifact_mysterious_cube_piece4.swf",
+  "frame": 1
+ },
+ "artifact_mysterious_cube_piece5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_mysterious_cube_piece5/artifact_mysterious_cube_piece5.swf",
+  "frame": 1
+ },
+ "artifact_necklace_amazonite": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_amazonite/artifact_necklace_amazonite.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_amazonite_piece": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_amazonite_piece/artifact_necklace_amazonite_piece.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_imperial": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_imperial/artifact_necklace_imperial.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_onyx": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_onyx/artifact_necklace_onyx.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_onyx_piece": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_onyx_piece/artifact_necklace_onyx_piece.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_redtigereye": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_redtigereye/artifact_necklace_redtigereye.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_redtigereye_piece": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_redtigereye_piece/artifact_necklace_redtigereye_piece.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_rhyolite": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_rhyolite/artifact_necklace_rhyolite.swf",
+  "frame": "iconic"
+ },
+ "artifact_necklace_rhyolite_piece": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_necklace_rhyolite_piece/artifact_necklace_rhyolite_piece.swf",
+  "frame": "iconic"
+ },
+ "artifact_nose_of_china": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_nose_of_china/artifact_nose_of_china.swf",
+  "frame": 1
+ },
+ "artifact_nose_of_china_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_nose_of_china_piece1/artifact_nose_of_china_piece1.swf",
+  "frame": 1
+ },
+ "artifact_nose_of_china_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_nose_of_china_piece2/artifact_nose_of_china_piece2.swf",
+  "frame": 1
+ },
+ "artifact_platinumium_spork": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_platinumium_spork/artifact_platinumium_spork.swf",
+  "frame": "iconic"
+ },
+ "artifact_platinumium_spork_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_platinumium_spork_piece1/artifact_platinumium_spork_piece1.swf",
+  "frame": "iconic"
+ },
+ "artifact_platinumium_spork_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_platinumium_spork_piece2/artifact_platinumium_spork_piece2.swf",
+  "frame": 1
+ },
+ "artifact_torn_manuscript": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_torn_manuscript/artifact_torn_manuscript.swf",
+  "frame": "iconic"
+ },
+ "artifact_torn_manuscript_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_torn_manuscript_piece1/artifact_torn_manuscript_piece1.swf",
+  "frame": 1
+ },
+ "artifact_torn_manuscript_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_torn_manuscript_piece2/artifact_torn_manuscript_piece2.swf",
+  "frame": 1
+ },
+ "artifact_torn_manuscript_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_torn_manuscript_piece3/artifact_torn_manuscript_piece3.swf",
+  "frame": 1
+ },
+ "artifact_torn_manuscript_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_torn_manuscript_piece4/artifact_torn_manuscript_piece4.swf",
+  "frame": 1
+ },
+ "artifact_wooden_apple": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_wooden_apple/artifact_wooden_apple.swf",
+  "frame": 1
+ },
+ "artifact_wooden_apple_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_wooden_apple_piece1/artifact_wooden_apple_piece1.swf",
+  "frame": 1
+ },
+ "artifact_wooden_apple_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_wooden_apple_piece2/artifact_wooden_apple_piece2.swf",
+  "frame": 1
+ },
+ "artifact_wooden_apple_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_wooden_apple_piece3/artifact_wooden_apple_piece3.swf",
+  "frame": 1
+ },
+ "artifact_wooden_apple_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/artifacts/artifact_wooden_apple_piece4/artifact_wooden_apple_piece4.swf",
+  "frame": 1
+ },
+ "awesome_pot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/awesome_pot/awesome_pot.swf",
+  "frame": "iconic"
+ },
+ "awesome_pot_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/awesome_pot/awesome_pot.swf",
+  "frame": "broken_iconic"
+ },
+ "awesome_stew": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/awesome_stew/awesome_stew.swf",
+  "frame": "iconic"
+ },
+ "bacon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/bacon/bacon.swf",
+  "frame": "iconic"
+ },
+ "bag_elemental_pouch": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/bag_generic/bag_elemental_pouch/bag_elemental_pouch.swf",
+  "frame": 1
+ },
+ "bag_spicerack": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/bag_generic/bag_spicerack/bag_spicerack.swf",
+  "frame": 1
+ },
+ "banana": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/banana/banana.swf",
+  "frame": "iconic"
+ },
+ "banana_no_names": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/banana_no_names/banana_no_names.swf",
+  "frame": "iconic"
+ },
+ "barnacle": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/barnacle/barnacle.swf",
+  "frame": "iconic"
+ },
+ "barnacle_talc": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/barnacle_talc/barnacle_talc.swf",
+  "frame": "iconic"
+ },
+ "basic_omelet": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/basic_omelet/basic_omelet.swf",
+  "frame": "iconic"
+ },
+ "beam": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/beam/beam.swf",
+  "frame": "iconic"
+ },
+ "bean_bean": {
+  "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_bean/bean_bean.swf",
+  "frame": "iconic"
+ },
+ "bean_bubble": {
+  "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_bubble/bean_bubble.swf",
+  "frame": "iconic"
+ },
+ "bean_egg": {
+  "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_egg/bean_egg.swf",
+  "frame": "iconic"
+ },
+ "bean_fruit": {
+  "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_fruit/bean_fruit.swf",
+  "frame": "iconic"
+ },
+ "bean_gas": {
+  "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_gas/bean_gas.swf",
+  "frame": "iconic"
+ },
+ "bean_plain": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/bean_plain/bean_plain.swf",
+  "frame": "iconic"
+ },
+ "bean_seasoner": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/bean_seasoner/bean_seasoner.swf",
+  "frame": "iconic"
+ },
+ "bean_spice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_spice/bean_spice.swf",
+  "frame": "iconic"
+ },
+ "bean_wood": {
+  "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_wood/bean_wood.swf",
+  "frame": "iconic"
+ },
+ "beer": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/beer/beer.swf",
+  "frame": "iconic"
+ },
+ "berry_bowl": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/berry_bowl/berry_bowl.swf",
+  "frame": "iconic"
+ },
+ "beryl": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/beryl/beryl.swf",
+  "frame": "iconic"
+ },
+ "best_bean_dip": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/best_bean_dip/best_bean_dip.swf",
+  "frame": "iconic"
+ },
+ "big_salad": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/big_salad/big_salad.swf",
+  "frame": "iconic"
+ },
+ "birch_candy": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/zilloween_candy/birch_candy/birch_candy.swf",
+  "frame": "iconic"
+ },
+ "birch_syrup": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/birch_syrup/birch_syrup.swf",
+  "frame": "iconic"
+ },
+ "black_pepper": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/black_pepper/black_pepper.swf",
+  "frame": "iconic"
+ },
+ "blender": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/blender/blender.swf",
+  "frame": 1
+ },
+ "blender_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/blender/blender.swf",
+  "frame": "broken_iconic"
+ },
+ "blockmaker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/blockmaker/blockmaker.swf",
+  "frame": "iconic"
+ },
+ "blockmaker_chassis": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/blockmaker_chassis/blockmaker_chassis.swf",
+  "frame": "iconic"
+ },
+ "blockmaker_engine": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/blockmaker_engine/blockmaker_engine.swf",
+  "frame": "iconic"
+ },
+ "blockmaker_plates": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/blockmaker_plates/blockmaker_plates.swf",
+  "frame": "iconic"
+ },
+ "blue_bubble": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/blue_bubble/blue_bubble.swf",
+  "frame": "iconic"
+ },
+ "board": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/board/board.swf",
+  "frame": "iconic"
+ },
+ "boot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/boot/boot.swf",
+  "frame": 1
+ },
+ "broccoli": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/broccoli/broccoli.swf",
+  "frame": "iconic"
+ },
+ "bubble_and_squeak": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/bubble_and_squeak/bubble_and_squeak.swf",
+  "frame": "iconic"
+ },
+ "bubble_tea": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/bubble_tea/bubble_tea.swf",
+  "frame": "iconic"
+ },
+ "bubble_tuner": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/bubble_tuner/bubble_tuner.swf",
+  "frame": "iconic"
+ },
+ "bulb": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/bulb/bulb.swf",
+  "frame": "iconic"
+ },
+ "bun": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/bun/bun.swf",
+  "frame": "iconic"
+ },
+ "bunch_of_grapes": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/bunch_of_grapes/bunch_of_grapes.swf",
+  "frame": "iconic"
+ },
+ "bunch_of_grapes_hell": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/bunch_of_grapes_hell/bunch_of_grapes_hell.swf",
+  "frame": "iconic"
+ },
+ "butterfly_butter": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/butterfly_butter/butterfly_butter.swf",
+  "frame": "iconic"
+ },
+ "butterfly_egg": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/butterfly_egg/butterfly_egg.swf",
+  "frame": "iconic"
+ },
+ "butterfly_lotion": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/butterfly_lotion/butterfly_lotion.swf",
+  "frame": "iconic"
+ },
+ "butterfly_milker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/butterfly_milker/butterfly_milker.swf",
+  "frame": 1
+ },
+ "cabbage": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cabbage/cabbage.swf",
+  "frame": "iconic"
+ },
+ "camera": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/camera/camera.swf",
+  "frame": "iconic"
+ },
+ "camphor": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/camphor/camphor.swf",
+  "frame": "iconic"
+ },
+ "cardamom": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/cardamom/cardamom.swf",
+  "frame": "iconic"
+ },
+ "carobish_treats": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/zilloween_candy/carobish_treats/carobish_treats.swf",
+  "frame": "iconic"
+ },
+ "carrot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/carrot/carrot.swf",
+  "frame": "iconic"
+ },
+ "carrot_margarita": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/carrot_margarita/carrot_margarita.swf",
+  "frame": "iconic"
+ },
+ "caterpillar": {
+  "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/caterpillar/caterpillar.swf",
+  "frame": "iconic"
+ },
+ "cauldron": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/cauldron/cauldron.swf",
+  "frame": 1
+ },
+ "cauldron_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/cauldron/cauldron.swf",
+  "frame": "broken_iconic"
+ },
+ "cedar_plank_salmon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cedar_plank_salmon/cedar_plank_salmon.swf",
+  "frame": "iconic"
+ },
+ "cheese": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cheese/cheese.swf",
+  "frame": "iconic"
+ },
+ "cheese_plate": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cheese_plate/cheese_plate.swf",
+  "frame": "iconic"
+ },
+ "cheese_stinky": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cheese_stinky/cheese_stinky.swf",
+  "frame": "iconic"
+ },
+ "cheese_very_stinky": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cheese_very_stinky/cheese_very_stinky.swf",
+  "frame": "iconic"
+ },
+ "cheese_very_very_stinky": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cheese_very_very_stinky/cheese_very_very_stinky.swf",
+  "frame": "iconic"
+ },
+ "cheezy_sammich": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cheezy_sammich/cheezy_sammich.swf",
+  "frame": "iconic"
+ },
+ "cheezy_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cheezy_sauce/cheezy_sauce.swf",
+  "frame": "iconic"
+ },
+ "cherry": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cherry/cherry.swf",
+  "frame": "iconic"
+ },
+ "chick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/chick/chick.swf",
+  "frame": 1
+ },
+ "chicken_egg": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/chicken_egg/chicken_egg.swf",
+  "frame": "iconic"
+ },
+ "chillybusting_chili": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/chillybusting_chili/chillybusting_chili.swf",
+  "frame": "iconic"
+ },
+ "choice_crudites": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/choice_crudites/choice_crudites.swf",
+  "frame": "iconic"
+ },
+ "cinnamon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/cinnamon/cinnamon.swf",
+  "frame": "iconic"
+ },
+ "cloud_11_smoothie": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/cloud_11_smoothie/cloud_11_smoothie.swf",
+  "frame": "iconic"
+ },
+ "cloudberry": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cloudberry/cloudberry.swf",
+  "frame": "iconic"
+ },
+ "cloudberry_daiquiri": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/cloudberry_daiquiri/cloudberry_daiquiri.swf",
+  "frame": "iconic"
+ },
+ "cloudberry_jam": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cloudberry_jam/cloudberry_jam.swf",
+  "frame": "iconic"
+ },
+ "cocktail_shaker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/cocktail_shaker/cocktail_shaker.swf",
+  "frame": "iconic"
+ },
+ "cocktail_shaker_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/cocktail_shaker/cocktail_shaker.swf",
+  "frame": "broken_iconic"
+ },
+ "coffee": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/coffee/coffee.swf",
+  "frame": "iconic"
+ },
+ "cold_taco": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cold_taco/cold_taco.swf",
+  "frame": "iconic"
+ },
+ "collectors_edition_2010_glitchmas_yeti": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/doll/collectors_edition_2010_glitchmas_yeti/collectors_edition_2010_glitchmas_yeti.swf",
+  "frame": 1
+ },
+ "common_crudites": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/common_crudites/common_crudites.swf",
+  "frame": "iconic"
+ },
+ "construction_tool": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/construction_tool/construction_tool.swf",
+  "frame": "iconic"
+ },
+ "construction_tool_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/construction_tool/construction_tool.swf",
+  "frame": "broken_iconic"
+ },
+ "copper": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/copper/copper.swf",
+  "frame": "iconic"
+ },
+ "corn": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/corn/corn.swf",
+  "frame": "iconic"
+ },
+ "corn_off_the_cob": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/corn_off_the_cob/corn_off_the_cob.swf",
+  "frame": "iconic"
+ },
+ "corn_syrup_squares": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/zilloween_candy/corn_syrup_squares/corn_syrup_squares.swf",
+  "frame": "iconic"
+ },
+ "corny_fritter": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/corny_fritter/corny_fritter.swf",
+  "frame": "iconic"
+ },
+ "cosmapolitan": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/cosmapolitan/cosmapolitan.swf",
+  "frame": "iconic"
+ },
+ "cosmox": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/cosmox/cosmox.swf",
+  "frame": 1
+ },
+ "creamy_catsup": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/creamy_catsup/creamy_catsup.swf",
+  "frame": "iconic"
+ },
+ "creamy_martini": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/creamy_martini/creamy_martini.swf",
+  "frame": "iconic"
+ },
+ "crying_gas": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/crying_gas/crying_gas.swf",
+  "frame": "iconic"
+ },
+ "crystallizer_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/crystallizer/crystallizer.swf",
+  "frame": "broken_iconic"
+ },
+ "cubimal_package": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/cubimal_package/cubimal_package.swf",
+  "frame": 1
+ },
+ "cubimal_package_2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/cubimal_package_2/cubimal_package_2.swf",
+  "frame": 1
+ },
+ "cucumber": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/cucumber/cucumber.swf",
+  "frame": "iconic"
+ },
+ "cumin": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/cumin/cumin.swf",
+  "frame": "iconic"
+ },
+ "curry": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/curry/curry.swf",
+  "frame": "iconic"
+ },
+ "death_to_veg": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/death_to_veg/death_to_veg.swf",
+  "frame": "iconic"
+ },
+ "deluxe_sammich": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/deluxe_sammich/deluxe_sammich.swf",
+  "frame": "iconic"
+ },
+ "desssert_rub": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/desssert_rub/desssert_rub.swf",
+  "frame": "iconic"
+ },
+ "diabolic_acid": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/diabolic_acid/diabolic_acid.swf",
+  "frame": 1
+ },
+ "dice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/dice/dice.swf",
+  "frame": "iconic"
+ },
+ "dice_12sided": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/dice_12sided/dice_12sided.swf",
+  "frame": 1
+ },
+ "divine_crepes": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/divine_crepes/divine_crepes.swf",
+  "frame": "iconic"
+ },
+ "door_key_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_1/door_key_1.swf",
+  "frame": 1
+ },
+ "door_key_10": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_10/door_key_10.swf",
+  "frame": 1
+ },
+ "door_key_11": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_11/door_key_11.swf",
+  "frame": 1
+ },
+ "door_key_12": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_12/door_key_12.swf",
+  "frame": 1
+ },
+ "door_key_2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_2/door_key_2.swf",
+  "frame": 1
+ },
+ "door_key_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_3/door_key_3.swf",
+  "frame": 1
+ },
+ "door_key_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_4/door_key_4.swf",
+  "frame": 1
+ },
+ "door_key_5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_5/door_key_5.swf",
+  "frame": 1
+ },
+ "door_key_6": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_6/door_key_6.swf",
+  "frame": 1
+ },
+ "door_key_7": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_7/door_key_7.swf",
+  "frame": 1
+ },
+ "door_key_8": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_8/door_key_8.swf",
+  "frame": 1
+ },
+ "door_key_9": {
+  "swf": "~/Documents/glitch-audit/glitch-items/keys/door_key_9/door_key_9.swf",
+  "frame": 1
+ },
+ "drink_ticket": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/drink_ticket/drink_ticket.swf",
+  "frame": "iconic"
+ },
+ "dullite": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/dullite/dullite.swf",
+  "frame": "iconic"
+ },
+ "earth": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/earth/earth.swf",
+  "frame": "iconic"
+ },
+ "earthshaker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/earthshaker/earthshaker.swf",
+  "frame": "iconic"
+ },
+ "egg_plain": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/egg_plain/egg_plain.swf",
+  "frame": "iconic"
+ },
+ "egg_seasoner": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/egg_seasoner/egg_seasoner.swf",
+  "frame": "iconic"
+ },
+ "egghunt_egg_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/egghunt_egg_1/egghunt_egg_1.swf",
+  "frame": 1
+ },
+ "egghunt_egg_2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/egghunt_egg_2/egghunt_egg_2.swf",
+  "frame": 1
+ },
+ "egghunt_egg_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/egghunt_egg_3/egghunt_egg_3.swf",
+  "frame": 1
+ },
+ "egghunt_egg_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/egghunt_egg_4/egghunt_egg_4.swf",
+  "frame": "iconic"
+ },
+ "egghunt_egg_5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/egghunt_egg_5/egghunt_egg_5.swf",
+  "frame": 1
+ },
+ "eggy_scramble": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/eggy_scramble/eggy_scramble.swf",
+  "frame": "iconic"
+ },
+ "element_blue": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/element_blue/element_blue.swf",
+  "frame": 1
+ },
+ "element_green": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/element_green/element_green.swf",
+  "frame": 1
+ },
+ "element_red": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/element_red/element_red.swf",
+  "frame": 1
+ },
+ "element_shiny": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/element_shiny/element_shiny.swf",
+  "frame": 1
+ },
+ "emblem_alph": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_alph/emblem_alph.swf",
+  "frame": 1
+ },
+ "emblem_cosma": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_cosma/emblem_cosma.swf",
+  "frame": 1
+ },
+ "emblem_friendly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_friendly/emblem_friendly.swf",
+  "frame": 1
+ },
+ "emblem_grendaline": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_grendaline/emblem_grendaline.swf",
+  "frame": 1
+ },
+ "emblem_humbaba": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_humbaba/emblem_humbaba.swf",
+  "frame": 1
+ },
+ "emblem_lem": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_lem/emblem_lem.swf",
+  "frame": 1
+ },
+ "emblem_mab": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_mab/emblem_mab.swf",
+  "frame": 1
+ },
+ "emblem_pot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_pot/emblem_pot.swf",
+  "frame": 1
+ },
+ "emblem_spriggan": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_spriggan/emblem_spriggan.swf",
+  "frame": 1
+ },
+ "emblem_ti": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_ti/emblem_ti.swf",
+  "frame": 1
+ },
+ "emblem_zille": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/emblem_zille/emblem_zille.swf",
+  "frame": 1
+ },
+ "emotional_bear": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/emotional_bear/emotional_bear.swf",
+  "frame": "iconic"
+ },
+ "essence_of_gandlevery": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/essence_of_gandlevery/essence_of_gandlevery.swf",
+  "frame": "iconic"
+ },
+ "essence_of_hairball": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/essence_of_hairball/essence_of_hairball.swf",
+  "frame": "iconic"
+ },
+ "essence_of_purple": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/essence_of_purple/essence_of_purple.swf",
+  "frame": "iconic"
+ },
+ "essence_of_rookswort": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/essence_of_rookswort/essence_of_rookswort.swf",
+  "frame": "iconic"
+ },
+ "essence_of_rubeweed": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/essence_of_rubeweed/essence_of_rubeweed.swf",
+  "frame": "iconic"
+ },
+ "essence_of_silvertongue": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/essence_of_silvertongue/essence_of_silvertongue.swf",
+  "frame": "iconic"
+ },
+ "essence_of_yellow_crumb": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/essence_of_yellow_crumb/essence_of_yellow_crumb.swf",
+  "frame": "iconic"
+ },
+ "exotic_fruit_salad": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/exotic_fruit_salad/exotic_fruit_salad.swf",
+  "frame": "iconic"
+ },
+ "exotic_juice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/exotic_juice/exotic_juice.swf",
+  "frame": "iconic"
+ },
+ "expensive_grilled_cheese": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/expensive_grilled_cheese/expensive_grilled_cheese.swf",
+  "frame": "iconic"
+ },
+ "face_smelter": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/face_smelter/face_smelter.swf",
+  "frame": "iconic"
+ },
+ "faded_heart": {
+  "swf": "~/Documents/glitch-audit/glitch-items/quest_items/faded_heart/faded_heart.swf",
+  "frame": "iconic"
+ },
+ "fancy_pick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/pick/fancy_pick/fancy_pick.swf",
+  "frame": "iconic"
+ },
+ "fertilidust_lite": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/fertilidust_lite/fertilidust_lite.swf",
+  "frame": 1
+ },
+ "flaming_humbaba": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/flaming_humbaba/flaming_humbaba.swf",
+  "frame": "iconic"
+ },
+ "flour": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/flour/flour.swf",
+  "frame": "iconic"
+ },
+ "flummery": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/flummery/flummery.swf",
+  "frame": "iconic"
+ },
+ "focusing_orb": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/focusing_orb/focusing_orb.swf",
+  "frame": "iconic"
+ },
+ "fortifying_gruel": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/fortifying_gruel/fortifying_gruel.swf",
+  "frame": "iconic"
+ },
+ "fortune_cookie": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/fortune_cookie/fortune_cookie.swf",
+  "frame": "iconic"
+ },
+ "fox_brush": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/fox_brush/fox_brush.swf",
+  "frame": "iconic"
+ },
+ "fried_egg": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/fried_egg/fried_egg.swf",
+  "frame": "iconic"
+ },
+ "fried_noodles": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/fried_noodles/fried_noodles.swf",
+  "frame": "iconic"
+ },
+ "fried_rice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/fried_rice/fried_rice.swf",
+  "frame": "iconic"
+ },
+ "friendly_acid": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/friendly_acid/friendly_acid.swf",
+  "frame": 1
+ },
+ "frog_in_a_hole": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/frog_in_a_hole/frog_in_a_hole.swf",
+  "frame": "iconic"
+ },
+ "fruit_changing_machine": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/fruit_changing_machine/fruit_changing_machine.swf",
+  "frame": "iconic"
+ },
+ "fruit_salad": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/fruit_salad/fruit_salad.swf",
+  "frame": "iconic"
+ },
+ "fruity_juice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/fruity_juice/fruity_juice.swf",
+  "frame": "iconic"
+ },
+ "frying_pan": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/frying_pan/frying_pan.swf",
+  "frame": "iconic"
+ },
+ "fuel_cell": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/fuel_cell/fuel_cell.swf",
+  "frame": "iconic"
+ },
+ "fuelmaker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/fuelmaker/fuelmaker.swf",
+  "frame": "iconic"
+ },
+ "fuelmaker_case": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/fuelmaker_case/fuelmaker_case.swf",
+  "frame": 1
+ },
+ "fuelmaker_core": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/fuelmaker_core/fuelmaker_core.swf",
+  "frame": 1
+ },
+ "furniture_smalltabledeco": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_base/furniture_smalltabledeco/furniture_smalltabledeco.swf",
+  "frame": 1
+ },
+ "game_box": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/game_box/game_box.swf",
+  "frame": 1
+ },
+ "gameshow_ticket": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/gameshow_ticket/gameshow_ticket.swf",
+  "frame": "iconic"
+ },
+ "gammas_pancakes": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/gammas_pancakes/gammas_pancakes.swf",
+  "frame": "iconic"
+ },
+ "gandlevery": {
+  "swf": "~/Documents/glitch-audit/glitch-items/herbs/gandlevery/gandlevery.swf",
+  "frame": "iconic"
+ },
+ "garlic": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/garlic/garlic.swf",
+  "frame": "iconic"
+ },
+ "gassifier": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/gassifier/gassifier.swf",
+  "frame": 1
+ },
+ "gem_amber": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/gem_amber/gem_amber.swf",
+  "frame": "iconic"
+ },
+ "gem_diamond": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/gem_diamond/gem_diamond.swf",
+  "frame": "iconic"
+ },
+ "gem_moonstone": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/gem_moonstone/gem_moonstone.swf",
+  "frame": "iconic"
+ },
+ "gem_ruby": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/gem_ruby/gem_ruby.swf",
+  "frame": "iconic"
+ },
+ "gem_sapphire": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/gem_sapphire/gem_sapphire.swf",
+  "frame": "iconic"
+ },
+ "general_building_permit": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/general_building_permit/general_building_permit.swf",
+  "frame": "iconic"
+ },
+ "general_fabric": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/general_fabric/general_fabric.swf",
+  "frame": "iconic"
+ },
+ "general_vapour": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/general_vapour/general_vapour.swf",
+  "frame": "iconic"
+ },
+ "ginger": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/ginger/ginger.swf",
+  "frame": "iconic"
+ },
+ "girder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/girder/girder.swf",
+  "frame": "iconic"
+ },
+ "glitchepoix": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/glitchepoix/glitchepoix.swf",
+  "frame": "iconic"
+ },
+ "glitchmas_card": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/note/glitchmas_card/glitchmas_card.swf",
+  "frame": "iconic"
+ },
+ "glitchmas_cracker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/glitchmas_cracker/glitchmas_cracker.swf",
+  "frame": "iconic"
+ },
+ "glitchmas_cracker_factoid": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/glitchmas_cracker_joke/glitchmas_cracker_factoid/glitchmas_cracker_factoid.swf",
+  "frame": "iconic"
+ },
+ "glitchmas_cracker_joke": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/note/glitchmas_cracker_joke/glitchmas_cracker_joke.swf",
+  "frame": "iconic"
+ },
+ "glitchmas_present": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/glitchmas_present/glitchmas_present.swf",
+  "frame": 1
+ },
+ "grade_aa_earth_block": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/grade_aa_earth_block/grade_aa_earth_block.swf",
+  "frame": "iconic"
+ },
+ "grain": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/grain/grain.swf",
+  "frame": "iconic"
+ },
+ "greasy_frybread": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/greasy_frybread/greasy_frybread.swf",
+  "frame": "iconic"
+ },
+ "green": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/green/green.swf",
+  "frame": "iconic"
+ },
+ "green_eggs": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/green_eggs/green_eggs.swf",
+  "frame": "iconic"
+ },
+ "grendalinunin": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/grendalinunin/grendalinunin.swf",
+  "frame": 1
+ },
+ "grilled_cheese": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/grilled_cheese/grilled_cheese.swf",
+  "frame": "iconic"
+ },
+ "groddlene": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/groddlene/groddlene.swf",
+  "frame": 1
+ },
+ "guano": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/guano/guano.swf",
+  "frame": 1
+ },
+ "gurly_drink": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/gurly_drink/gurly_drink.swf",
+  "frame": "iconic"
+ },
+ "hairball_flower": {
+  "swf": "~/Documents/glitch-audit/glitch-items/herbs/hairball_flower/hairball_flower.swf",
+  "frame": "iconic"
+ },
+ "hard_bubble": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hard_bubble/hard_bubble.swf",
+  "frame": "iconic"
+ },
+ "hash": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hash/hash.swf",
+  "frame": "iconic"
+ },
+ "hatchet": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/hatchet/hatchet.swf",
+  "frame": "iconic"
+ },
+ "hatchet_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/hatchet/hatchet.swf",
+  "frame": "broken_iconic"
+ },
+ "hearty_groddle_sammich": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hearty_groddle_sammich/hearty_groddle_sammich.swf",
+  "frame": "iconic"
+ },
+ "hearty_omelet": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hearty_omelet/hearty_omelet.swf",
+  "frame": "iconic"
+ },
+ "heavy_gas": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/heavy_gas/heavy_gas.swf",
+  "frame": "iconic"
+ },
+ "helium": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/helium/helium.swf",
+  "frame": "iconic"
+ },
+ "heston_mash": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/heston_mash/heston_mash.swf",
+  "frame": "iconic"
+ },
+ "hoe": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/hoe/hoe.swf",
+  "frame": "iconic"
+ },
+ "hogtied_piggy": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/hogtied_piggy/hogtied_piggy.swf",
+  "frame": 1
+ },
+ "hogtied_piggy_explorer": {
+  "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/ilmenskie_jones/hogtied_piggy_explorer.swf",
+  "frame": 1
+ },
+ "honey": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/honey/honey.swf",
+  "frame": "iconic"
+ },
+ "hooch": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/hooch/hooch.swf",
+  "frame": "iconic"
+ },
+ "hot_n_fizzy_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hot_n_fizzy_sauce/hot_n_fizzy_sauce.swf",
+  "frame": "iconic"
+ },
+ "hot_pepper": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/hot_pepper/hot_pepper.swf",
+  "frame": "iconic"
+ },
+ "hot_potatoes": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hot_potatoes/hot_potatoes.swf",
+  "frame": "iconic"
+ },
+ "hototot_rub": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hototot_rub/hototot_rub.swf",
+  "frame": "iconic"
+ },
+ "humbabol": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/humbabol/humbabol.swf",
+  "frame": 1
+ },
+ "hungry_nachos": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/hungry_nachos/hungry_nachos.swf",
+  "frame": "iconic"
+ },
+ "ice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/ice/ice.swf",
+  "frame": "iconic"
+ },
+ "icon_alph": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_alph/icon_alph.swf",
+  "frame": "iconic"
+ },
+ "icon_cosma": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_cosma/icon_cosma.swf",
+  "frame": "iconic"
+ },
+ "icon_friendly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_friendly/icon_friendly.swf",
+  "frame": "iconic"
+ },
+ "icon_grendaline": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_grendaline/icon_grendaline.swf",
+  "frame": "iconic"
+ },
+ "icon_humbaba": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_humbaba/icon_humbaba.swf",
+  "frame": "iconic"
+ },
+ "icon_lem": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_lem/icon_lem.swf",
+  "frame": "iconic"
+ },
+ "icon_mab": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_mab/icon_mab.swf",
+  "frame": "iconic"
+ },
+ "icon_pot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_pot/icon_pot.swf",
+  "frame": "iconic"
+ },
+ "icon_spriggan": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_spriggan/icon_spriggan.swf",
+  "frame": "iconic"
+ },
+ "icon_tii": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_tii/icon_tii.swf",
+  "frame": "iconic"
+ },
+ "icon_zille": {
+  "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_zille/icon_zille.swf",
+  "frame": "iconic"
+ },
+ "irrigator_9000": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/watering_can/irrigator_9000/irrigator_9000.swf",
+  "frame": "iconic"
+ },
+ "irrigator_9000_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/watering_can/irrigator_9000/irrigator_9000.swf",
+  "frame": "broken_iconic"
+ },
+ "ixite": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/ixite/ixite.swf",
+  "frame": 1
+ },
+ "ixstyle_braised_meat": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/ixstyle_braised_meat/ixstyle_braised_meat.swf",
+  "frame": "iconic"
+ },
+ "jellisac_clump": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/jellisac_clump/jellisac_clump.swf",
+  "frame": "iconic"
+ },
+ "juicy_carpaccio": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/juicy_carpaccio/juicy_carpaccio.swf",
+  "frame": "iconic"
+ },
+ "kind_breakfurst_burrito": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/kind_breakfurst_burrito/kind_breakfurst_burrito.swf",
+  "frame": "iconic"
+ },
+ "kings_of_condiments": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/kings_of_condiments/kings_of_condiments.swf",
+  "frame": "iconic"
+ },
+ "knife_and_board": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/knife_and_board/knife_and_board.swf",
+  "frame": "iconic"
+ },
+ "knife_and_board_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/knife_and_board/knife_and_board.swf",
+  "frame": "broken_iconic"
+ },
+ "krazy_salts": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/krazy_salts/krazy_salts.swf",
+  "frame": "iconic"
+ },
+ "laughing_gas": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/laughing_gas/laughing_gas.swf",
+  "frame": "iconic"
+ },
+ "lazy_salad": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/lazy_salad/lazy_salad.swf",
+  "frame": "iconic"
+ },
+ "legumes_parisienne": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/legumes_parisienne/legumes_parisienne.swf",
+  "frame": "iconic"
+ },
+ "lemburger": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/lemburger/lemburger.swf",
+  "frame": "iconic"
+ },
+ "lemene": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/lemene/lemene.swf",
+  "frame": 1
+ },
+ "lemon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/lemon/lemon.swf",
+  "frame": "iconic"
+ },
+ "lemon_juice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/lemon_juice/lemon_juice.swf",
+  "frame": "iconic"
+ },
+ "licorice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/licorice/licorice.swf",
+  "frame": "iconic"
+ },
+ "limited_edition_imitation_grichmas_yeti": {
+  "swf": "~/Documents/glitch-audit/glitch-items/rare_items/limited_edition_imitation_grichmas_yeti/limited_edition_imitation_grichmas_yeti.swf",
+  "frame": 1
+ },
+ "lips": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/lips/lips.swf",
+  "frame": "iconic"
+ },
+ "loam": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/loam/loam.swf",
+  "frame": "iconic"
+ },
+ "loomer": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/loomer/loomer.swf",
+  "frame": "iconic"
+ },
+ "loomer_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/loomer/loomer.swf",
+  "frame": "broken_iconic"
+ },
+ "lotsa_lox": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/lotsa_lox/lotsa_lox.swf",
+  "frame": "iconic"
+ },
+ "luxury_tortellini": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/luxury_tortellini/luxury_tortellini.swf",
+  "frame": "iconic"
+ },
+ "mabbish_coffee": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/mabbish_coffee/mabbish_coffee.swf",
+  "frame": "iconic"
+ },
+ "mabon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/mabon/mabon.swf",
+  "frame": 1
+ },
+ "maburger_royale": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/maburger_royale/maburger_royale.swf",
+  "frame": "iconic"
+ },
+ "magic_butterfly_stick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/magic_animal_stick/magic_butterfly_stick/magic_butterfly_stick.swf",
+  "frame": "iconic"
+ },
+ "magic_chicken_stick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/magic_animal_stick/magic_chicken_stick/magic_chicken_stick.swf",
+  "frame": "iconic"
+ },
+ "magic_pig_stick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/magic_animal_stick/magic_pig_stick/magic_pig_stick.swf",
+  "frame": "iconic"
+ },
+ "mangosteen": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/mangosteen/mangosteen.swf",
+  "frame": "iconic"
+ },
+ "meat": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/meat/meat.swf",
+  "frame": "iconic"
+ },
+ "meat_collector": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/meat_collector/meat_collector.swf",
+  "frame": "iconic"
+ },
+ "meat_gumbo": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/meat_gumbo/meat_gumbo.swf",
+  "frame": "iconic"
+ },
+ "meat_tetrazzini": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/meat_tetrazzini/meat_tetrazzini.swf",
+  "frame": "iconic"
+ },
+ "mega_healthy_veggie_juice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/mega_healthy_veggie_juice/mega_healthy_veggie_juice.swf",
+  "frame": "iconic"
+ },
+ "messy_fry_up": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/messy_fry_up/messy_fry_up.swf",
+  "frame": "iconic"
+ },
+ "metal_post": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/metal_post/metal_post.swf",
+  "frame": "iconic"
+ },
+ "metal_rock": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/metal_rock/metal_rock.swf",
+  "frame": "iconic"
+ },
+ "metal_rod": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/metal_rod/metal_rod.swf",
+  "frame": "iconic"
+ },
+ "metalmaker_mechanism": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/metalmaker_mechanism/metalmaker_mechanism.swf",
+  "frame": 1
+ },
+ "metalmaker_tooler": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/metalmaker_tooler/metalmaker_tooler.swf",
+  "frame": 1
+ },
+ "mexicali_eggs": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/mexicali_eggs/mexicali_eggs.swf",
+  "frame": "iconic"
+ },
+ "mike_tyson_grill_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/mike_tyson_grill/mike_tyson_grill.swf",
+  "frame": "broken_iconic"
+ },
+ "mild_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/mild_sauce/mild_sauce.swf",
+  "frame": "iconic"
+ },
+ "milk_butterfly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/milk_butterfly/milk_butterfly.swf",
+  "frame": "iconic"
+ },
+ "molybdenum": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/molybdenum/molybdenum.swf",
+  "frame": "iconic"
+ },
+ "moon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/moon/moon.swf",
+  "frame": 1
+ },
+ "mushroom": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/mushroom/mushroom.swf",
+  "frame": "iconic"
+ },
+ "musicblock_b_brown_01": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_b_brown_01/musicblock_b_brown_01.swf",
+  "frame": 1
+ },
+ "musicblock_b_brown_02": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_b_brown_02/musicblock_b_brown_02.swf",
+  "frame": 1
+ },
+ "musicblock_b_brown_03": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_b_brown_03/musicblock_b_brown_03.swf",
+  "frame": 1
+ },
+ "musicblock_b_brown_04": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_b_brown_04/musicblock_b_brown_04.swf",
+  "frame": 1
+ },
+ "musicblock_b_brown_05": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_b_brown_05/musicblock_b_brown_05.swf",
+  "frame": 1
+ },
+ "musicblock_d_blue_01": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_blue_01/musicblock_d_blue_01.swf",
+  "frame": 1
+ },
+ "musicblock_d_blue_02": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_blue_02/musicblock_d_blue_02.swf",
+  "frame": 1
+ },
+ "musicblock_d_blue_03": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_blue_03/musicblock_d_blue_03.swf",
+  "frame": 1
+ },
+ "musicblock_d_blue_04": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_blue_04/musicblock_d_blue_04.swf",
+  "frame": 1
+ },
+ "musicblock_d_blue_05": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_blue_05/musicblock_d_blue_05.swf",
+  "frame": 1
+ },
+ "musicblock_d_green_01": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_green_01/musicblock_d_green_01.swf",
+  "frame": 1
+ },
+ "musicblock_d_green_02": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_green_02/musicblock_d_green_02.swf",
+  "frame": 1
+ },
+ "musicblock_d_green_03": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_green_03/musicblock_d_green_03.swf",
+  "frame": 1
+ },
+ "musicblock_d_green_04": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_green_04/musicblock_d_green_04.swf",
+  "frame": 1
+ },
+ "musicblock_d_green_05": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_green_05/musicblock_d_green_05.swf",
+  "frame": 1
+ },
+ "musicblock_d_red_01": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_red_01/musicblock_d_red_01.swf",
+  "frame": 1
+ },
+ "musicblock_d_red_02": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_red_02/musicblock_d_red_02.swf",
+  "frame": 1
+ },
+ "musicblock_d_red_03": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_red_03/musicblock_d_red_03.swf",
+  "frame": 1
+ },
+ "musicblock_d_red_04": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_red_04/musicblock_d_red_04.swf",
+  "frame": 1
+ },
+ "musicblock_d_red_05": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_d_red_05/musicblock_d_red_05.swf",
+  "frame": 1
+ },
+ "musicblock_sb_secret_01": {
+  "swf": "~/Documents/glitch-audit/glitch-items/musicblocks/musicblock_sb_secret_01/musicblock_sb_secret_01.swf",
+  "frame": 1
+ },
+ "mustard": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/mustard/mustard.swf",
+  "frame": "iconic"
+ },
+ "naraka_flame_rub": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/naraka_flame_rub/naraka_flame_rub.swf",
+  "frame": "iconic"
+ },
+ "no_no_powder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/no_no_powder/no_no_powder.swf",
+  "frame": "iconic"
+ },
+ "note": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/note/note.swf",
+  "frame": "iconic"
+ },
+ "npc_batterfly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/batterfly/npc_batterfly.swf",
+  "frame": 1
+ },
+ "npc_crafty_bot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/craftybot/npc_crafty_bot.swf",
+  "frame": 1
+ },
+ "npc_cubimal_batterfly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_batterfly/npc_cubimal_batterfly.swf",
+  "frame": 1
+ },
+ "npc_cubimal_bureaucrat": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_bureaucrat/npc_cubimal_bureaucrat.swf",
+  "frame": 1
+ },
+ "npc_cubimal_butler": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_butler/npc_cubimal_butler.swf",
+  "frame": 1
+ },
+ "npc_cubimal_butterfly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_butterfly/npc_cubimal_butterfly.swf",
+  "frame": 1
+ },
+ "npc_cubimal_cactus": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_cactus/npc_cubimal_cactus.swf",
+  "frame": 1
+ },
+ "npc_cubimal_chick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_chick/npc_cubimal_chick.swf",
+  "frame": 1
+ },
+ "npc_cubimal_crab": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_crab/npc_cubimal_crab.swf",
+  "frame": 1
+ },
+ "npc_cubimal_craftybot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_craftybot/npc_cubimal_craftybot.swf",
+  "frame": 1
+ },
+ "npc_cubimal_deimaginator": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_deimaginator/npc_cubimal_deimaginator.swf",
+  "frame": 1
+ },
+ "npc_cubimal_dustbunny": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_dustbunny/npc_cubimal_dustbunny.swf",
+  "frame": 1
+ },
+ "npc_cubimal_emobear": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_emobear/npc_cubimal_emobear.swf",
+  "frame": 1
+ },
+ "npc_cubimal_firebogstreetspirit": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_firebogstreetspirit/npc_cubimal_firebogstreetspirit.swf",
+  "frame": 1
+ },
+ "npc_cubimal_firefly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_firefly/npc_cubimal_firefly.swf",
+  "frame": 1
+ },
+ "npc_cubimal_fox": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_fox/npc_cubimal_fox.swf",
+  "frame": 1
+ },
+ "npc_cubimal_foxranger": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_foxranger/npc_cubimal_foxranger.swf",
+  "frame": 1
+ },
+ "npc_cubimal_frog": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_frog/npc_cubimal_frog.swf",
+  "frame": 1
+ },
+ "npc_cubimal_gardeningtoolsvendor": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_gardeningtoolsvendor/npc_cubimal_gardeningtoolsvendor.swf",
+  "frame": 1
+ },
+ "npc_cubimal_gnome": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_gnome/npc_cubimal_gnome.swf",
+  "frame": 1
+ },
+ "npc_cubimal_greeterbot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_greeterbot/npc_cubimal_greeterbot.swf",
+  "frame": 1
+ },
+ "npc_cubimal_groddlestreetspirit": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_groddlestreetspirit/npc_cubimal_groddlestreetspirit.swf",
+  "frame": 1
+ },
+ "npc_cubimal_gwendolyn": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_gwendolyn/npc_cubimal_gwendolyn.swf",
+  "frame": 1
+ },
+ "npc_cubimal_helga": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_helga/npc_cubimal_helga.swf",
+  "frame": 1
+ },
+ "npc_cubimal_hellbartender": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_hellbartender/npc_cubimal_hellbartender.swf",
+  "frame": 1
+ },
+ "npc_cubimal_ilmenskiejones": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_ilmenskiejones/npc_cubimal_ilmenskiejones.swf",
+  "frame": 1
+ },
+ "npc_cubimal_juju": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_juju/npc_cubimal_juju.swf",
+  "frame": 1
+ },
+ "npc_cubimal_magicrock": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_magicrock/npc_cubimal_magicrock.swf",
+  "frame": 1
+ },
+ "npc_cubimal_maintenancebot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_maintenancebot/npc_cubimal_maintenancebot.swf",
+  "frame": 1
+ },
+ "npc_cubimal_mealvendor": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_mealvendor/npc_cubimal_mealvendor.swf",
+  "frame": 1
+ },
+ "npc_cubimal_phantom": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_phantom/npc_cubimal_phantom.swf",
+  "frame": 1
+ },
+ "npc_cubimal_piggy": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_piggy/npc_cubimal_piggy.swf",
+  "frame": 1
+ },
+ "npc_cubimal_rook": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_rook/npc_cubimal_rook.swf",
+  "frame": 1
+ },
+ "npc_cubimal_rube": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_rube/npc_cubimal_rube.swf",
+  "frame": 1
+ },
+ "npc_cubimal_scionofpurple": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_scionofpurple/npc_cubimal_scionofpurple.swf",
+  "frame": 1
+ },
+ "npc_cubimal_senorfunpickle": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_senorfunpickle/npc_cubimal_senorfunpickle.swf",
+  "frame": 1
+ },
+ "npc_cubimal_sloth": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_sloth/npc_cubimal_sloth.swf",
+  "frame": 1
+ },
+ "npc_cubimal_smuggler": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_smuggler/npc_cubimal_smuggler.swf",
+  "frame": 1
+ },
+ "npc_cubimal_snoconevendor": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_snoconevendor/npc_cubimal_snoconevendor.swf",
+  "frame": 1
+ },
+ "npc_cubimal_squid": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_squid/npc_cubimal_squid.swf",
+  "frame": 1
+ },
+ "npc_cubimal_toolvendor": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_toolvendor/npc_cubimal_toolvendor.swf",
+  "frame": 1
+ },
+ "npc_cubimal_trisor": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_trisor/npc_cubimal_trisor.swf",
+  "frame": 1
+ },
+ "npc_cubimal_unclefriendly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_unclefriendly/npc_cubimal_unclefriendly.swf",
+  "frame": 1
+ },
+ "npc_cubimal_uraliastreetspirit": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_uraliastreetspirit/npc_cubimal_uraliastreetspirit.swf",
+  "frame": 1
+ },
+ "npc_cubimal_yeti": {
+  "swf": "~/Documents/glitch-audit/glitch-items/cubimals/npc_cubimal_yeti/npc_cubimal_yeti.swf",
+  "frame": 1
+ },
+ "npc_garden_gnome": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/npc/npc_garden_gnome/npc_garden_gnome.swf",
+  "frame": 1
+ },
+ "npc_rube": {
+  "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/rube/npc_rube.swf",
+  "frame": 1
+ },
+ "nutmeg": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/nutmeg/nutmeg.swf",
+  "frame": "iconic"
+ },
+ "oats": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/oats/oats.swf",
+  "frame": "iconic"
+ },
+ "oaty_cake": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/oaty_cake/oaty_cake.swf",
+  "frame": "iconic"
+ },
+ "obvious_panini": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/obvious_panini/obvious_panini.swf",
+  "frame": "iconic"
+ },
+ "oily_dressing": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/oily_dressing/oily_dressing.swf",
+  "frame": "iconic"
+ },
+ "older_spice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/older_spice/older_spice.swf",
+  "frame": "iconic"
+ },
+ "olive_oil": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/olive_oil/olive_oil.swf",
+  "frame": "iconic"
+ },
+ "onion": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/onion/onion.swf",
+  "frame": "iconic"
+ },
+ "onion_rings": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/onion_rings/onion_rings.swf",
+  "frame": "iconic"
+ },
+ "onion_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/onion_sauce/onion_sauce.swf",
+  "frame": "iconic"
+ },
+ "orange": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/orange/orange.swf",
+  "frame": "iconic"
+ },
+ "orange_juice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/orange_juice/orange_juice.swf",
+  "frame": "iconic"
+ },
+ "ore_grinder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/ore_grinder/ore_grinder.swf",
+  "frame": "iconic"
+ },
+ "pad_tii": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pad_tii/pad_tii.swf",
+  "frame": "iconic"
+ },
+ "paper": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/paper/paper.swf",
+  "frame": "iconic"
+ },
+ "papl_upside_down_pizza": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/papl_upside_down_pizza/papl_upside_down_pizza.swf",
+  "frame": "iconic"
+ },
+ "paradise_ticket_cloud_rings": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/paradise_ticket/paradise_ticket_cloud_rings/paradise_ticket_cloud_rings.swf",
+  "frame": "iconic"
+ },
+ "paradise_ticket_radial_heights": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/paradise_ticket/paradise_ticket_radial_heights/paradise_ticket_radial_heights.swf",
+  "frame": "iconic"
+ },
+ "paradise_ticket_slip_n_slide": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/paradise_ticket/paradise_ticket_slip_n_slide/paradise_ticket_slip_n_slide.swf",
+  "frame": "iconic"
+ },
+ "paradise_ticket_starlit_night": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/paradise_ticket/paradise_ticket_starlit_night/paradise_ticket_starlit_night.swf",
+  "frame": "iconic"
+ },
+ "parsnip": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/parsnip/parsnip.swf",
+  "frame": "iconic"
+ },
+ "party_pack_aquarius": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_aquarius/party_pack_aquarius.swf",
+  "frame": "iconic"
+ },
+ "party_pack_double_rainbow": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_double_rainbow/party_pack_double_rainbow.swf",
+  "frame": "iconic"
+ },
+ "party_pack_mazzala_gala": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_mazzala_gala/party_pack_mazzala_gala.swf",
+  "frame": "iconic"
+ },
+ "party_pack_nylon_phool": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_nylon_phool/party_pack_nylon_phool.swf",
+  "frame": "iconic"
+ },
+ "party_pack_pitchen_lilliputt": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_pitchen_lilliputt/party_pack_pitchen_lilliputt.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_aquarius": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack_aquarius/party_pack_taster_aquarius/party_pack_taster_aquarius.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_double_rainbow": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack_double_rainbow/party_pack_taster_double_rainbow/party_pack_taster_double_rainbow.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_mazzala_gala": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack_mazzala_gala/party_pack_taster_mazzala_gala/party_pack_taster_mazzala_gala.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_nylon_phool": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack_nylon_phool/party_pack_taster_nylon_phool/party_pack_taster_nylon_phool.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_pitchen_lilliputt": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack_pitchen_lilliputt/party_pack_taster_pitchen_lilliputt/party_pack_taster_pitchen_lilliputt.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_toxic_moon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack_toxic_moon/party_pack_taster_toxic_moon/party_pack_taster_toxic_moon.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_val_holla": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack_val_holla/party_pack_taster_val_holla/party_pack_taster_val_holla.swf",
+  "frame": "iconic"
+ },
+ "party_pack_taster_winter_wingding": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_taster_winter_wingding/party_pack_taster_winter_wingding.swf",
+  "frame": "iconic"
+ },
+ "party_pack_toxic_moon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_toxic_moon/party_pack_toxic_moon.swf",
+  "frame": "iconic"
+ },
+ "party_pack_val_holla": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_val_holla/party_pack_val_holla.swf",
+  "frame": "iconic"
+ },
+ "party_pack_winter_wingding": {
+  "swf": "~/Documents/glitch-audit/glitch-items/party_packs/party_pack/party_pack_winter_wingding/party_pack_winter_wingding.swf",
+  "frame": "iconic"
+ },
+ "peat": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/peat/peat.swf",
+  "frame": "iconic"
+ },
+ "pepitas": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pepitas/pepitas.swf",
+  "frame": "iconic"
+ },
+ "petrified_rock_large": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/petrified_rock_base/petrified_rock_large/petrified_rock_large.swf",
+  "frame": "iconic"
+ },
+ "petrified_rock_medium": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/petrified_rock_base/petrified_rock_medium/petrified_rock_medium.swf",
+  "frame": "iconic"
+ },
+ "petrified_rock_small": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/petrified_rock_base/petrified_rock_small/petrified_rock_small.swf",
+  "frame": "iconic"
+ },
+ "phantom_glitch": {
+  "swf": "~/Documents/glitch-audit/glitch-items/quest_items/phantom_glitch/phantom_glitch.swf",
+  "frame": 1
+ },
+ "pi": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pi/pi.swf",
+  "frame": "iconic"
+ },
+ "pick": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/pick/pick.swf",
+  "frame": "iconic"
+ },
+ "pickle": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pickle/pickle.swf",
+  "frame": "iconic"
+ },
+ "pig_bait": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/pig_bait/pig_bait.swf",
+  "frame": "iconic"
+ },
+ "piggy_egg": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/piggy_egg/piggy_egg.swf",
+  "frame": "iconic"
+ },
+ "piggy_feeder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/piggy_feeder/piggy_feeder.swf",
+  "frame": "iconic"
+ },
+ "piglet": {
+  "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/piglet/piglet.swf",
+  "frame": 1
+ },
+ "pinch_of_salt": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/pinch_of_salt/pinch_of_salt.swf",
+  "frame": "iconic"
+ },
+ "pineapple": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pineapple/pineapple.swf",
+  "frame": "iconic"
+ },
+ "plain_bubble": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/plain_bubble/plain_bubble.swf",
+  "frame": "iconic"
+ },
+ "plain_crystal": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/plain_crystal/plain_crystal.swf",
+  "frame": "iconic"
+ },
+ "plain_metal": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/plain_metal/plain_metal.swf",
+  "frame": "iconic"
+ },
+ "plain_noodles": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/plain_noodles/plain_noodles.swf",
+  "frame": "iconic"
+ },
+ "plank": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/plank/plank.swf",
+  "frame": "iconic"
+ },
+ "play_cube": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/play_cube/play_cube.swf",
+  "frame": 1
+ },
+ "plop": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/plop/plop.swf",
+  "frame": 1
+ },
+ "plum": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/plum/plum.swf",
+  "frame": "iconic"
+ },
+ "potato": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/potato/potato.swf",
+  "frame": "iconic"
+ },
+ "potato_patty": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/potato_patty/potato_patty.swf",
+  "frame": "iconic"
+ },
+ "potcorn": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/potcorn/potcorn.swf",
+  "frame": "iconic"
+ },
+ "potians_feast": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/potians_feast/potians_feast.swf",
+  "frame": "iconic"
+ },
+ "potion_amorous_philtre": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_amorous_philtre/potion_amorous_philtre.swf",
+  "frame": "iconic"
+ },
+ "potion_ancestral_spirits": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_ancestral_spirits/potion_ancestral_spirits.swf",
+  "frame": "iconic"
+ },
+ "potion_animal_youth": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_animal_youth/potion_animal_youth.swf",
+  "frame": "iconic"
+ },
+ "potion_avatar_large": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_avatar_large/potion_avatar_large.swf",
+  "frame": "iconic"
+ },
+ "potion_avatar_small": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_avatar_small/potion_avatar_small.swf",
+  "frame": "iconic"
+ },
+ "potion_charades": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_charades/potion_charades.swf",
+  "frame": "iconic"
+ },
+ "potion_chris": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_chris/potion_chris.swf",
+  "frame": "iconic"
+ },
+ "potion_elixir_of_avarice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_elixir_of_avarice/potion_elixir_of_avarice.swf",
+  "frame": "iconic"
+ },
+ "potion_favor": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_favor/potion_favor.swf",
+  "frame": "iconic"
+ },
+ "potion_garden_clear": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_garden_clear/potion_garden_clear.swf",
+  "frame": "iconic"
+ },
+ "potion_garden_fertilize": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_garden_fertilize/potion_garden_fertilize.swf",
+  "frame": "iconic"
+ },
+ "potion_garden_harvest": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_garden_harvest/potion_garden_harvest.swf",
+  "frame": "iconic"
+ },
+ "potion_garden_plant": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_garden_plant/potion_garden_plant.swf",
+  "frame": "iconic"
+ },
+ "potion_garden_water": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_garden_water/potion_garden_water.swf",
+  "frame": "iconic"
+ },
+ "potion_keycutter_tonic": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_keycutter_tonic/potion_keycutter_tonic.swf",
+  "frame": "iconic"
+ },
+ "potion_rainbow_juice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_rainbow_juice/potion_rainbow_juice.swf",
+  "frame": "iconic"
+ },
+ "potion_rook_balm": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_rook_balm/potion_rook_balm.swf",
+  "frame": "iconic"
+ },
+ "potion_trantsformation_fluid": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_trantsformation_fluid/potion_trantsformation_fluid.swf",
+  "frame": "iconic"
+ },
+ "potion_tree_poison": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_tree_poison/potion_tree_poison.swf",
+  "frame": "iconic"
+ },
+ "potion_tree_poison_antidote": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_tree_poison_antidote/potion_tree_poison_antidote.swf",
+  "frame": "iconic"
+ },
+ "potoxin": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/potoxin/potoxin.swf",
+  "frame": 1
+ },
+ "pottine": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pottine/pottine.swf",
+  "frame": "iconic"
+ },
+ "powder_of_mild_fecundity": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/powder_of_mild_fecundity/powder_of_mild_fecundity.swf",
+  "frame": 1
+ },
+ "powder_of_startling_fecundity": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/powder_of_startling_fecundity/powder_of_startling_fecundity.swf",
+  "frame": 1
+ },
+ "precious_potato_salad": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/precious_potato_salad/precious_potato_salad.swf",
+  "frame": "iconic"
+ },
+ "proper_rice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/proper_rice/proper_rice.swf",
+  "frame": "iconic"
+ },
+ "pumpkin": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pumpkin/pumpkin.swf",
+  "frame": "iconic"
+ },
+ "pumpkin_ale": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/pumpkin_ale/pumpkin_ale.swf",
+  "frame": "iconic"
+ },
+ "pumpkin_carved_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_carved_1/pumpkin_carved_1.swf",
+  "frame": 1
+ },
+ "pumpkin_carved_2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_carved_2/pumpkin_carved_2.swf",
+  "frame": 1
+ },
+ "pumpkin_carved_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_carved_3/pumpkin_carved_3.swf",
+  "frame": 1
+ },
+ "pumpkin_carved_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_carved_4/pumpkin_carved_4.swf",
+  "frame": 1
+ },
+ "pumpkin_carved_5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_carved_5/pumpkin_carved_5.swf",
+  "frame": 1
+ },
+ "pumpkin_lit_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_lit_1/pumpkin_lit_1.swf",
+  "frame": 1
+ },
+ "pumpkin_lit_2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_lit_2/pumpkin_lit_2.swf",
+  "frame": 1
+ },
+ "pumpkin_lit_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_lit_3/pumpkin_lit_3.swf",
+  "frame": 1
+ },
+ "pumpkin_lit_4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_lit_4/pumpkin_lit_4.swf",
+  "frame": 1
+ },
+ "pumpkin_lit_5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/carved_pumpkins/pumpkin_lit_5/pumpkin_lit_5.swf",
+  "frame": 1
+ },
+ "pumpkin_pie": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/pumpkin_pie/pumpkin_pie.swf",
+  "frame": "iconic"
+ },
+ "pungent_sunrise": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/pungent_sunrise/pungent_sunrise.swf",
+  "frame": "iconic"
+ },
+ "quill": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/quill/quill.swf",
+  "frame": "iconic"
+ },
+ "race_ticket": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/race_ticket/race_ticket.swf",
+  "frame": "iconic"
+ },
+ "random_kindness": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/random_kindness/random_kindness.swf",
+  "frame": "iconic"
+ },
+ "red": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/red/red.swf",
+  "frame": "iconic"
+ },
+ "rice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/rice/rice.swf",
+  "frame": "iconic"
+ },
+ "rich_tagine": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/rich_tagine/rich_tagine.swf",
+  "frame": "iconic"
+ },
+ "rock_beryl_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/rock_beryl/rock_beryl_1/rock_beryl_1.swf",
+  "frame": "iconic"
+ },
+ "rock_dullite_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/rock_dullite/rock_dullite_1/rock_dullite_1.swf",
+  "frame": "iconic"
+ },
+ "rock_metal_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/rock_metal/rock_metal_1/rock_metal_1.swf",
+  "frame": "iconic"
+ },
+ "rock_sparkly_1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/rock_sparkly/rock_sparkly_1/rock_sparkly_1.swf",
+  "frame": "iconic"
+ },
+ "rookswort": {
+  "swf": "~/Documents/glitch-audit/glitch-items/herbs/rookswort/rookswort.swf",
+  "frame": "iconic"
+ },
+ "roux": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/roux/roux.swf",
+  "frame": "iconic"
+ },
+ "rubemycin": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/rubemycin/rubemycin.swf",
+  "frame": 1
+ },
+ "rubeweed": {
+  "swf": "~/Documents/glitch-audit/glitch-items/herbs/rubeweed/rubeweed.swf",
+  "frame": "iconic"
+ },
+ "salmon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/salmon/salmon.swf",
+  "frame": "iconic"
+ },
+ "salmon_jaella": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/salmon_jaella/salmon_jaella.swf",
+  "frame": "iconic"
+ },
+ "sammich": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sammich/sammich.swf",
+  "frame": "iconic"
+ },
+ "saucepan": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/saucepan/saucepan.swf",
+  "frame": "iconic"
+ },
+ "saucepan_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/saucepan/saucepan.swf",
+  "frame": "broken_iconic"
+ },
+ "savory_smoothie": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/savory_smoothie/savory_smoothie.swf",
+  "frame": "iconic"
+ },
+ "scraper": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/scraper/scraper.swf",
+  "frame": "iconic"
+ },
+ "scraper_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/scraper/scraper.swf",
+  "frame": "broken_iconic"
+ },
+ "scrumptious_frittata": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/scrumptious_frittata/scrumptious_frittata.swf",
+  "frame": "iconic"
+ },
+ "secret_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/secret_sauce/secret_sauce.swf",
+  "frame": "iconic"
+ },
+ "seed_broccoli": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_broccoli/seed_broccoli.swf",
+  "frame": "iconic"
+ },
+ "seed_cabbage": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_cabbage/seed_cabbage.swf",
+  "frame": "iconic"
+ },
+ "seed_carrot": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_carrot/seed_carrot.swf",
+  "frame": "iconic"
+ },
+ "seed_corn": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_corn/seed_corn.swf",
+  "frame": "iconic"
+ },
+ "seed_cucumber": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_cucumber/seed_cucumber.swf",
+  "frame": "iconic"
+ },
+ "seed_onion": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_onion/seed_onion.swf",
+  "frame": "iconic"
+ },
+ "seed_parsnip": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_parsnip/seed_parsnip.swf",
+  "frame": "iconic"
+ },
+ "seed_potato": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_potato/seed_potato.swf",
+  "frame": "iconic"
+ },
+ "seed_pumpkin": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_pumpkin/seed_pumpkin.swf",
+  "frame": "iconic"
+ },
+ "seed_rice": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_rice/seed_rice.swf",
+  "frame": "iconic"
+ },
+ "seed_spinach": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_spinach/seed_spinach.swf",
+  "frame": "iconic"
+ },
+ "seed_tomato": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_tomato/seed_tomato.swf",
+  "frame": "iconic"
+ },
+ "seed_zucchini": {
+  "swf": "~/Documents/glitch-audit/glitch-items/seeds/seed_zucchini/seed_zucchini.swf",
+  "frame": "iconic"
+ },
+ "sesame_oil": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sesame_oil/sesame_oil.swf",
+  "frame": "iconic"
+ },
+ "shovel": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/shovel/shovel.swf",
+  "frame": "iconic"
+ },
+ "shovel_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/shovel/shovel.swf",
+  "frame": "broken_iconic"
+ },
+ "silvertongue": {
+  "swf": "~/Documents/glitch-audit/glitch-items/herbs/silvertongue/silvertongue.swf",
+  "frame": "iconic"
+ },
+ "simple_bbq": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/simple_bbq/simple_bbq.swf",
+  "frame": "iconic"
+ },
+ "simple_slaw": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/simple_slaw/simple_slaw.swf",
+  "frame": "iconic"
+ },
+ "slow_gin_fizz": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/slow_gin_fizz/slow_gin_fizz.swf",
+  "frame": "iconic"
+ },
+ "small_worthless": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/small_worthless/small_worthless.swf",
+  "frame": "iconic"
+ },
+ "smelter": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/smelter/smelter.swf",
+  "frame": 1
+ },
+ "snack_pack": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/snack_pack/snack_pack.swf",
+  "frame": "iconic"
+ },
+ "snail": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/snail/snail.swf",
+  "frame": "iconic"
+ },
+ "sneezing_powder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/sneezing_powder/sneezing_powder.swf",
+  "frame": 1
+ },
+ "sno_cone_blue": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sno_cone_blue/sno_cone_blue.swf",
+  "frame": "iconic"
+ },
+ "sno_cone_green": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sno_cone_green/sno_cone_green.swf",
+  "frame": "iconic"
+ },
+ "sno_cone_orange": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sno_cone_orange/sno_cone_orange.swf",
+  "frame": "iconic"
+ },
+ "sno_cone_purple": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sno_cone_purple/sno_cone_purple.swf",
+  "frame": "iconic"
+ },
+ "sno_cone_rainbow": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sno_cone_rainbow/sno_cone_rainbow.swf",
+  "frame": "iconic"
+ },
+ "sno_cone_red": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sno_cone_red/sno_cone_red.swf",
+  "frame": "iconic"
+ },
+ "sparkle_powder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/sparkle_powder/sparkle_powder.swf",
+  "frame": 1
+ },
+ "sparkly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/sparkly/sparkly.swf",
+  "frame": "iconic"
+ },
+ "spice_mill": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/spice_mill/spice_mill.swf",
+  "frame": "iconic"
+ },
+ "spicy_grog": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/spicy_grog/spicy_grog.swf",
+  "frame": "iconic"
+ },
+ "spicy_quesadilla": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/spicy_quesadilla/spicy_quesadilla.swf",
+  "frame": "iconic"
+ },
+ "spinach": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/spinach/spinach.swf",
+  "frame": "iconic"
+ },
+ "spinach_salad": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/spinach_salad/spinach_salad.swf",
+  "frame": "iconic"
+ },
+ "spindle": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/spindle/spindle.swf",
+  "frame": "iconic"
+ },
+ "spindle_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/spindle/spindle.swf",
+  "frame": "broken_iconic"
+ },
+ "splendid_spindle": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/spindle/splendid_spindle/splendid_spindle.swf",
+  "frame": "iconic"
+ },
+ "splendid_spindle_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/spindle/splendid_spindle/splendid_spindle.swf",
+  "frame": "broken_iconic"
+ },
+ "spriggase": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/spriggase/spriggase.swf",
+  "frame": 1
+ },
+ "still": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/still/still.swf",
+  "frame": 1
+ },
+ "stock_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/stock_sauce/stock_sauce.swf",
+  "frame": "iconic"
+ },
+ "strawberry": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/strawberry/strawberry.swf",
+  "frame": "iconic"
+ },
+ "string": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/string/string.swf",
+  "frame": "iconic"
+ },
+ "super_scraper": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/scraper/super_scraper/super_scraper.swf",
+  "frame": "iconic"
+ },
+ "super_scraper_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/scraper/super_scraper/super_scraper.swf",
+  "frame": "broken_iconic"
+ },
+ "super_veggie_kebabs": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/super_veggie_kebabs/super_veggie_kebabs.swf",
+  "frame": "iconic"
+ },
+ "swank_zucchini_loaf": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/swank_zucchini_loaf/swank_zucchini_loaf.swf",
+  "frame": "iconic"
+ },
+ "sweet_n_sour_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/sweet_n_sour_sauce/sweet_n_sour_sauce.swf",
+  "frame": "iconic"
+ },
+ "swf_2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/swf_2/swf_2.swf",
+  "frame": 1
+ },
+ "swf_3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/swf_3/swf_3.swf",
+  "frame": 1
+ },
+ "swing_batter": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/swing_batter/swing_batter.swf",
+  "frame": "iconic"
+ },
+ "tangy_noodles": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/tangy_noodles/tangy_noodles.swf",
+  "frame": "iconic"
+ },
+ "tangy_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/tangy_sauce/tangy_sauce.swf",
+  "frame": "iconic"
+ },
+ "tasty_pasta": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/tasty_pasta/tasty_pasta.swf",
+  "frame": "iconic"
+ },
+ "teleportation_script": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/note/teleportation_script/teleportation_script.swf",
+  "frame": "iconic"
+ },
+ "teleportation_script_imbued": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/teleportation_script/teleportation_script_imbued/teleportation_script_imbued.swf",
+  "frame": "iconic"
+ },
+ "test_tube": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/test_tube/test_tube.swf",
+  "frame": "iconic"
+ },
+ "thread": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/thread/thread.swf",
+  "frame": "iconic"
+ },
+ "tiite": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/tiite/tiite.swf",
+  "frame": 1
+ },
+ "tin": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/tin/tin.swf",
+  "frame": "iconic"
+ },
+ "tincturing_kit": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/tincturing_kit/tincturing_kit.swf",
+  "frame": "iconic"
+ },
+ "tincturing_kit_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/tincturing_kit/tincturing_kit.swf",
+  "frame": "broken_iconic"
+ },
+ "tinkertool": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/tinkertool/tinkertool.swf",
+  "frame": "iconic"
+ },
+ "tinkertool_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/tinkertool/tinkertool.swf",
+  "frame": "broken_iconic"
+ },
+ "tiny_bubble": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/tiny_bubble/tiny_bubble.swf",
+  "frame": "iconic"
+ },
+ "tomato": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/tomato/tomato.swf",
+  "frame": "iconic"
+ },
+ "tooberry_shake": {
+  "swf": "~/Documents/glitch-audit/glitch-items/drink/tooberry_shake/tooberry_shake.swf",
+  "frame": "iconic"
+ },
+ "tortilla": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/tortilla/tortilla.swf",
+  "frame": "iconic"
+ },
+ "trophy_egghunt": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_egghunt/trophy_egghunt.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_dirt": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_dirt/trophy_street_creator_dirt.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_dirt_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_dirt_piece1/trophy_street_creator_dirt_piece1.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_dirt_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_dirt_piece2/trophy_street_creator_dirt_piece2.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_dirt_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_dirt_piece3/trophy_street_creator_dirt_piece3.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_dirt_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_dirt_piece4/trophy_street_creator_dirt_piece4.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_dirt_piece5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_dirt_piece5/trophy_street_creator_dirt_piece5.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_earth": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_earth/trophy_street_creator_earth.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_earth_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_earth_piece1/trophy_street_creator_earth_piece1.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_earth_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_earth_piece2/trophy_street_creator_earth_piece2.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_earth_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_earth_piece3/trophy_street_creator_earth_piece3.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_earth_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_earth_piece4/trophy_street_creator_earth_piece4.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_earth_piece5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_earth_piece5/trophy_street_creator_earth_piece5.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_rock": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_rock/trophy_street_creator_rock.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_rock_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_rock_piece1/trophy_street_creator_rock_piece1.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_rock_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_rock_piece2/trophy_street_creator_rock_piece2.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_rock_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_rock_piece3/trophy_street_creator_rock_piece3.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_rock_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_rock_piece4/trophy_street_creator_rock_piece4.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_rock_piece5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_rock_piece5/trophy_street_creator_rock_piece5.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_wood": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_wood/trophy_street_creator_wood.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_wood_piece1": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_wood_piece1/trophy_street_creator_wood_piece1.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_wood_piece2": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_wood_piece2/trophy_street_creator_wood_piece2.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_wood_piece3": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_wood_piece3/trophy_street_creator_wood_piece3.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_wood_piece4": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_wood_piece4/trophy_street_creator_wood_piece4.swf",
+  "frame": 1
+ },
+ "trophy_street_creator_wood_piece5": {
+  "swf": "~/Documents/glitch-audit/glitch-items/trophies/trophy_street_creator_wood_piece5/trophy_street_creator_wood_piece5.swf",
+  "frame": 1
+ },
+ "trump_rub": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/trump_rub/trump_rub.swf",
+  "frame": "iconic"
+ },
+ "turmeric": {
+  "swf": "~/Documents/glitch-audit/glitch-items/spice/turmeric/turmeric.swf",
+  "frame": "iconic"
+ },
+ "upgrade_card_instant_resurrection": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/upgrade_card_instant_resurrection/upgrade_card_instant_resurrection.swf",
+  "frame": "iconic"
+ },
+ "upgrade_card_reshuffle": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/upgrade_card_reshuffle/upgrade_card_reshuffle.swf",
+  "frame": "iconic"
+ },
+ "urfu": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/urfu/urfu.swf",
+  "frame": "iconic"
+ },
+ "vegmageddon": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/vegmageddon/vegmageddon.swf",
+  "frame": "iconic"
+ },
+ "waffles": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/waffles/waffles.swf",
+  "frame": "iconic"
+ },
+ "wall_segment": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/wall_segment/wall_segment.swf",
+  "frame": "iconic"
+ },
+ "watering_can": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/watering_can/watering_can.swf",
+  "frame": 1
+ },
+ "watering_can_broken": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/watering_can/watering_can.swf",
+  "frame": "broken_iconic"
+ },
+ "wavy_gravy": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/wavy_gravy/wavy_gravy.swf",
+  "frame": "iconic"
+ },
+ "white_gas": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/white_gas/white_gas.swf",
+  "frame": "iconic"
+ },
+ "whortleberry": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/whortleberry/whortleberry.swf",
+  "frame": "iconic"
+ },
+ "whortleberry_jelly": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/whortleberry_jelly/whortleberry_jelly.swf",
+  "frame": "iconic"
+ },
+ "wicked_bolognese_sauce": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/wicked_bolognese_sauce/wicked_bolognese_sauce.swf",
+  "frame": "iconic"
+ },
+ "wine_of_the_dead": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/wine_of_the_dead/wine_of_the_dead.swf",
+  "frame": "iconic"
+ },
+ "wood_post": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/wood_post/wood_post.swf",
+  "frame": "iconic"
+ },
+ "woodworker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/woodworker/woodworker.swf",
+  "frame": "iconic"
+ },
+ "woodworker_chassis": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/woodworker_chassis/woodworker_chassis.swf",
+  "frame": 1
+ },
+ "woodworker_fuser": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/woodworker_fuser/woodworker_fuser.swf",
+  "frame": 1
+ },
+ "yellow_crumb_flower": {
+  "swf": "~/Documents/glitch-audit/glitch-items/herbs/yellow_crumb_flower/yellow_crumb_flower.swf",
+  "frame": "iconic"
+ },
+ "your_papers": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/your_papers/your_papers.swf",
+  "frame": "iconic"
+ },
+ "yummy_gruel": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/yummy_gruel/yummy_gruel.swf",
+  "frame": "iconic"
+ },
+ "zillene": {
+  "swf": "~/Documents/glitch-audit/glitch-items/compounds/zillene/zillene.swf",
+  "frame": 1
+ },
+ "zucchini": {
+  "swf": "~/Documents/glitch-audit/glitch-items/food/zucchini/zucchini.swf",
+  "frame": "iconic"
+ }
+}
