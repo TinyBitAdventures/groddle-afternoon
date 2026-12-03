@@ -389,6 +389,39 @@ export function parseLocationEvents(xml) {
   return out;
 }
 
+/**
+ * #927 (R18): the decos a location keeps hidden (L*.xml dynamic.hidden_decos, deco id -> when hidden).
+ * inc_events.js 199-204 hid each one again for every player_enter and player_reconnect, before the
+ * street's own player_enter script ran, so an arriving player saw them hidden until an event showed
+ * them (deco_show takes one off the list, deco_hide puts one on, 300-311). An instance's snapshot
+ * (is_instance) holds one player's leftover run, not what a new instance started with, so it gives none.
+ */
+export function parseHiddenDecos(xml) {
+  const text = String(xml || '');
+  if (/<bool id="is_instance">true<\/bool>/.test(text)) return [];
+  const body = objectBodyById(text, 'hidden_decos');
+  if (body == null) return [];
+  return [...body.matchAll(/<(?:int|dbl|str) id="([^"]+)">/g)].map((m) => m[1]);
+}
+
+/**
+ * #927: mark the location's hidden decos hidden before the street is drawn (the arrival re-hide,
+ * inc_events.js 199-204). Mutates the street; answers how many decos it marked.
+ */
+export function applyHiddenDecos(street) {
+  const ids = new Set(Array.isArray(street?.hiddenDecos) ? street.hiddenDecos : []);
+  if (!ids.size) return 0;
+  let n = 0;
+  for (const layer of street.layers || []) {
+    for (const deco of layer.decos || []) {
+      if (!deco?.id || !ids.has(deco.id)) continue;
+      if (!deco.hidden) n += 1;
+      deco.hidden = true;
+    }
+  }
+  return n;
+}
+
 /** Every event reachable from `roots` through `event` actions and VOG next_event. */
 export function reachableEvents(events, roots) {
   const seen = new Set();

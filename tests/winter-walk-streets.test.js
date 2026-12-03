@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=a9a05f9d';
-import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=48938c8f';
+import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=539d444b';
 import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=cc026e62';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../public/js/winter-walk.js?v=faad1d46';
 import {
@@ -45,7 +45,7 @@ import {
   winterStreetEcology,
 } from '../public/js/winter-walk-streets.js?v=c921bf92';
 import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=3d6715f2';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=39abefe9';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=6ff171c5';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=af87f39f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

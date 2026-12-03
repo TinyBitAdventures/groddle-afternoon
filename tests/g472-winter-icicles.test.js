@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=39abefe9';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=6ff171c5';
 import {
   ICICLE_CHIME,
   ICICLE_CHIME_VERB,

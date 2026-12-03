@@ -27,7 +27,7 @@
 import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW } from '../street-model.js?v=a9a05f9d';
 import { stepAvatar, avatarGround, steerX, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=af87f39f';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=0192e447';
-import { physicsMultipliers } from '../location-events.js?v=48938c8f';
+import { physicsMultipliers } from '../location-events.js?v=539d444b';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 
 export const STAND_STEP = 8;

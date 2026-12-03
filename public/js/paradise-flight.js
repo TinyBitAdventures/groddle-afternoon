@@ -3,7 +3,7 @@
 import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=eb5c7fd9';
 import { qrazyRewardForLevel, quoinPay, quoinTouches } from './quoins.js?v=93f196b0';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
-import { RADIAL_ARRIVAL_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from './radial-heights.js?v=90fcc768';
+import { RADIAL_ARRIVAL_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from './radial-heights.js?v=c20a177e';
 import { avatarHeadReach, barriersScreen, blockBarrierCrossing, headCeiling, isStandable, platformYAt, platformsScreen } from './street-model.js?v=a9a05f9d';
 
 /**

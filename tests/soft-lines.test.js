@@ -23,7 +23,7 @@ import {
 } from '../public/js/street-model.js?v=a9a05f9d';
 import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=c655652b';
 import { landingY } from '../public/js/walk-surface.js?v=ba5ef893';
-import { OWNED_STREETS } from '../public/js/location-events.js?v=48938c8f';
+import { OWNED_STREETS } from '../public/js/location-events.js?v=539d444b';
 
 const spike = join(import.meta.dirname, '..');
 const streetsDir = join(spike, 'public/assets/streets');

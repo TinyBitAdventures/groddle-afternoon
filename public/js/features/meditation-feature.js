@@ -71,7 +71,7 @@ import {
 
 import { energyMax, forceMetabolic, gainMetabolic, loseEnergy, loseMood, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { levitationCards } from '../imagination-effects.js?v=70169933';
-import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=48938c8f';
+import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=539d444b';
 import { sourceFromUrl } from '../textures.js?v=8d7a8f4e';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { rainbowSound, showRainbow } from '../overlays.js?v=6917182e';

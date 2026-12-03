@@ -18,7 +18,7 @@ import {
   radialStarEvents,
   radialStarNumbers,
   radialTick,
-} from '../public/js/radial-heights.js?v=90fcc768';
+} from '../public/js/radial-heights.js?v=c20a177e';
 import {
   PARADISE_COURSES,
   RADIAL_HEIGHTS_STAR_ART,
@@ -26,8 +26,8 @@ import {
   collectParadisePickup,
   createParadiseRun,
   paradiseSourcePoints,
-} from '../public/js/paradise-flight.js?v=8dbfc192';
-import { parseEventCode } from '../public/js/location-events.js?v=48938c8f';
+} from '../public/js/paradise-flight.js?v=e55192d2';
+import { parseEventCode } from '../public/js/location-events.js?v=539d444b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const data = JSON.parse(readFileSync(join(ROOT, 'assets/streets/GHFQOLEIHN63P27.json'), 'utf8'));

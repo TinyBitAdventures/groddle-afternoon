@@ -21,8 +21,8 @@
  *   (1 while the heart's lock is set), streetToyAt (id:x,y,w,h of each hit box in world space, x, y its middle).
  */
 
-import { BROADCAST_DISTANCE, createNoteState, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=09630452';
-import { locationEventsApi } from './location-events-feature.js?v=65f2806b';
+import { BROADCAST_DISTANCE, createNoteState, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=3afdb031';
+import { locationEventsApi } from './location-events-feature.js?v=06a4c153';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { TOY_CLICK, catchUpDangles, catchUpLotha, createToyTracker, toyEvents, toyMessageFor } from '../street-toys-mp.js?v=9eca3893';
 
@@ -235,6 +235,8 @@ export const streetToysFeature = {
     // The server's word may have come while the street loaded.
     server = def ? tracker.stateFor(tsid) : null;
     if (def) {
+      // #927: the street's saved flags that go with its hidden decos (Icicle Dangles' lights out).
+      for (const flag of def.flags || []) locationEventsApi.setFlag(flag, true);
       spawn(engine, street);
       if (engine.param?.('streettoys') === 'play') demo = { at: Date.now() + 2500, queue: def.toys.map((t) => t.id) };
     }

@@ -107,7 +107,7 @@ describe('Austin 2026-12-01: a street whose 2012 file names no quoin has none', 
     for (const [tsid, row] of Object.entries(ecology.streets)) {
       if (row.interior || row.exact || row.empty || row.archivedQuoins !== 0 || QUOIN_SPOTS[tsid] || !index.streets[tsid]) continue;
       // A Party Space's template is laid out from its party's own row (party-spaces.js partyEcologyEntry).
-      if ((await import('../public/js/party-spaces.js?v=91ce15c5')).isPartyStreet(tsid)) continue;
+      if ((await import('../public/js/party-spaces.js?v=d5aca8a6')).isPartyStreet(tsid)) continue;
       assert.equal(shipped[tsid], undefined, tsid);
       none += 1;
     }

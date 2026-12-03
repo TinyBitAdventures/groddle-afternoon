@@ -35,7 +35,7 @@ import { cpus } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { GAME_DIR } from '../repos.mjs';
-import { reachStreet, streetBuff, STAND_STEP } from '../../public/js/builder/reach-graph.js?v=39abefe9';
+import { reachStreet, streetBuff, STAND_STEP } from '../../public/js/builder/reach-graph.js?v=6ff171c5';
 
 /** Jump multiplier for the reach run: the best triple jump (movement.js rawTripleJumpMultiplier 1.8). */
 export const UNREACHED_JUMP = 1.8;

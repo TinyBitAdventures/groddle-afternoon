@@ -17,9 +17,9 @@ import {
   streetToysFor,
   toyDecoId,
   toyHitBox,
-} from '../public/js/street-toys.js?v=09630452';
+} from '../public/js/street-toys.js?v=3afdb031';
 import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=b6a55ff0';
-import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=48938c8f';
+import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=539d444b';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=8bbe5a04';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

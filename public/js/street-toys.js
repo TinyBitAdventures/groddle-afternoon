@@ -60,12 +60,16 @@ export const STREET_TOYS = Object.freeze({
     name: 'Icicle Dangles',
     // Not reachable by road until the road to ice opens (G645); built because its places come from its own decos.
     hide: Object.freeze([]),
+    // #927: the location kept lights 2 and 3 out (LHF70EIUS0D3RDM.xml hidden_decos, hidden on arrival by
+    // location-events-feature) and its flags with them (the same file's flags: light2_on, light3_on, which
+    // the _off scripts set). Solo they start set too, so the first click on a light that is out lights it.
+    flags: Object.freeze(['light2_on', 'light3_on']),
     toys: Object.freeze([1, 2, 3].map((n, i) => Object.freeze({
       id: `icicle_light_${n}`,
       deco: Object.freeze({ id: ['light_spot_2_groddle1_1352325189104', 'light_spot_2_groddle1_1352325189092', 'light_spot_2_groddle1_1352325189082'][i] }),
       hit: 'whole',
       events: Object.freeze([`shroom_light_${n}_on`, `shroom_light_${n}_off`]),
-      why: `No footage: shroom_light_${n}_on and _off fade light_spot_2_groddle1 deco ${n} in and out (500 ms, 700 ms lockout) and are a toggle when one click broadcasts both, so the broadcaster stood on that light. The template draws the lights lit, so the first click puts one out.`,
+      why: `No footage: shroom_light_${n}_on and _off fade light_spot_2_groddle1 deco ${n} in and out (500 ms, 700 ms lockout) and are a toggle when one click broadcasts both, so the broadcaster stood on that light. The location kept light 1 lit and lights 2 and 3 out (#927), so a click puts a lit one out and lights one that is out.`,
     }))),
   }),
 });

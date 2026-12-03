@@ -16,7 +16,7 @@ import {
   runPartyScrapingVerb,
 } from '../public/js/resource-nodes.js?v=c7367a68';
 import { createToolConditionState } from '../public/js/tools.js?v=566a4559';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=a2e39012';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=e2559575';
 import { partyScrapingFeature as feature } from '../public/js/features/party-scraping-feature.js?v=373005e6';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');

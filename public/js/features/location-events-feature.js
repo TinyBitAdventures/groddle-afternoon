@@ -17,6 +17,9 @@
  *   recovered, VOG text, activity lines, quest flags, and teleports
  *   (travelGate first). Stateful puzzle code, item spawns, client UI calls,
  *   god-only debug teleports and inverted gravity stay unsupported.
+ * - Hidden decos (#927): the location's hidden_decos (`street.hiddenDecos`)
+ *   start hidden on every street, before the arrival scripts run, as Glitch
+ *   hid them again for each arriving player (inc_events.js 199-204).
  * - Streets other systems own (party spaces, Paradise, A Summer's Day, The
  *   Greedy Street Spirit, Winter Walk), transient instances, feature scenes
  *   and homes are left alone, unless a trigger feature's instance hook claims
@@ -46,6 +49,7 @@
 
 import {
   NORMAL_PHYSICS,
+  applyHiddenDecos,
   applyPhysicsAdjustments,
   arrivalEvents,
   createEventRuntime,
@@ -58,9 +62,9 @@ import {
   recoverableToggles,
   runLocationEvent,
   streetOwner,
-} from '../location-events.js?v=48938c8f';
+} from '../location-events.js?v=539d444b';
 import { JUMP_SPEED } from '../avatar-step.js?v=af87f39f';
-import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=c9c290e0';
+import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=f95404d4';
 
 export const LOCATION_EVENTS_FEATURE_ID = 'location-events';
 const DATA_MS = 250;
@@ -586,6 +590,17 @@ export const locationEventsFeature = {
   init(engine) {
     const want = demoTarget(engine);
     if (want) engine.setData(want.kind === 'physics' ? 'physicsDemo' : 'eventDemo', 'idle');
+  },
+
+  /**
+   * #927 (R18): the location's hidden decos start hidden on every street, as Glitch hid them again for
+   * each arriving player (inc_events.js 199-204) before its player_enter script ran (which runs after,
+   * in onStreetEnter, so a script that shows one still shows it).
+   */
+  prepareStreet(street, engine) {
+    const n = applyHiddenDecos(street);
+    engine?.setData?.('eventHiddenDecos', Array.isArray(street?.hiddenDecos) ? street.hiddenDecos.length : 0);
+    return n;
   },
 
   onStreetEnter(street, engine) {

@@ -15,6 +15,9 @@
  *                bottom-centre (x, y, w, h) with onEnter/onExit event names.
  *   deco ids     every deco an event shows or hides gets its XML `id`, so
  *                street-render's decoViews can find it.
+ *   hiddenDecos  the location's hidden_decos (L*.xml dynamic, not an instance's
+ *                snapshot) that the street has, by id: location-events-feature
+ *                hides them on arrival, as inc_events.js 199-204 did (#927).
  *
  * Source: tinyspeck/glitch-locations G*.xml + L*.xml (CC0). Edits
  * assets/streets/*.json in place; safe to re-run (after build-street-layers.mjs
@@ -40,6 +43,7 @@ import {
   eventDecoIds,
   eventStats,
   objectBodyById,
+  parseHiddenDecos,
   parseLocationEvents,
   parseStreetPhysics,
   physicsDelta,
@@ -133,6 +137,8 @@ const totals = {
   ctebObjrefs: 0,
   decoIdsTagged: 0,
   decoIdsMissing: 0,
+  hiddenDecoStreets: 0,
+  hiddenDecos: 0,
   teleports: 0,
   teleportsImported: 0,
   soundsWithUrl: 0,
@@ -150,10 +156,17 @@ for (const [tsid, { file, street }] of streets) {
   delete street.physics;
   delete street.events;
   delete street.eventBoxes;
+  delete street.hiddenDecos;
   const setting = gXml ? parseStreetPhysics(gXml) : null;
   const events = lXml ? parseLocationEvents(lXml) : {};
+  const hidden = parseHiddenDecos(lXml);
   const ctebCount = (lXml.match(/label="Collision-triggered Event Box"/g) || []).length;
-  if (!setting && !Object.keys(events).length) continue;
+  if (!setting && !Object.keys(events).length && !hidden.length) {
+    // Nothing this builder writes here: leave the street as it is, but for a hiddenDecos list an older
+    // run wrote, which comes off below (the other fields go back as they were).
+    if (!('hiddenDecos' in original)) continue;
+    for (const key of ['physics', 'events', 'eventBoxes']) if (key in original) street[key] = original[key];
+  }
 
   for (const actions of Object.values(events)) {
     for (const act of actions) {
@@ -203,8 +216,11 @@ for (const [tsid, { file, street }] of streets) {
         }
       }
     }
-    // Tag the decos events show/hide with their XML ids.
-    const wanted = eventDecoIds(built.events);
+  }
+  {
+    // Tag the decos events show/hide, and the location's hidden decos (#927), with their XML ids.
+    const wanted = eventDecoIds(built.events || {});
+    for (const id of hidden) wanted.add(id);
     if (wanted.size && gXml) {
       const byId = xmlDecos(gXml);
       // Report 136: twins can share a sprite and a spot (Blooian's discs, one flipped): only z tells
@@ -221,6 +237,15 @@ for (const [tsid, { file, street }] of streets) {
           totals.decoIdsMissing += 1;
         }
       }
+    }
+    // #927: the hidden decos the street still has (a deco deleted from the street since is skipped).
+    const have = new Set();
+    for (const layer of street.layers || []) for (const d of layer.decos || []) if (d.id) have.add(d.id);
+    const kept = hidden.filter((id) => have.has(id));
+    if (kept.length) {
+      street.hiddenDecos = kept;
+      totals.hiddenDecoStreets += 1;
+      totals.hiddenDecos += kept.length;
     }
   }
   if (built.eventBoxes) {

@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as SM from '../public/js/symphonious-maximus.js?v=3c61f67b';
-import { inEventBox, runLocationEvent, createEventRuntime, sharedSoundEvents } from '../public/js/location-events.js?v=48938c8f';
+import { inEventBox, runLocationEvent, createEventRuntime, sharedSoundEvents } from '../public/js/location-events.js?v=539d444b';
 
 /** A stand-in PIXI for js/textures.js (sprites are made, never drawn), as tests/symphonious-drums.test.js. */
 function stub() {
