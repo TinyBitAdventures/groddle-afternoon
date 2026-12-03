@@ -40,7 +40,7 @@ const read = (page) => page.evaluate(() => {
     shown: Boolean(el && !el.hidden),
     w: Math.round(r?.width || 0),
     words: text ? getComputedStyle(text).display !== 'none' : false,
-    chip: document.querySelector('canvas')?.dataset.routeGpsChip || '',
+    chip: document.querySelector('canvas[aria-label="Groddle game world"]')?.dataset.routeGpsChip || '',
   };
 });
 

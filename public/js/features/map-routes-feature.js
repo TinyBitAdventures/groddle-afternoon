@@ -880,6 +880,23 @@ function gpsIsChip() {
   return gps.el.classList.contains('is-chip') && getComputedStyle(words).display === 'none';
 }
 
+/**
+ * #955: the arrow's words and the canvas data follow whether the chip shows (it can change after the
+ * card is drawn: the phone layout settles at boot, the phone turns). Runs with each draw and in onTick.
+ */
+let lastChip = null;
+function syncGpsChip(engine, force = false) {
+  if (!gps?.el?.isConnected || gps.el.hidden) return;
+  const chip = gpsIsChip();
+  if (!force && chip === lastChip) return;
+  lastChip = chip;
+  const tips = gps.tips || { tip: gps.arrow.title, chipTip: gps.arrow.title };
+  gps.arrow.title = chip ? tips.chipTip : tips.tip;
+  gps.arrow.setAttribute('aria-label', chip ? tips.chipTip : tips.tip);
+  gps.el.dataset.chip = chip ? 'on' : '';
+  engine?.setData?.('routeGpsChip', chip ? '1' : '0');
+}
+
 /** #955: the chip's tap: the whole card, until the next street or route. */
 function openGpsCard(engine) {
   gpsOpen = true;
@@ -923,11 +940,8 @@ function renderGps(engine, step) {
   const tip = text.arrived ? 'Close the route' : 'Walk to the next signpost';
   // #955: the chip's arrow names the card it opens (the words are there for a computer's chip-less card).
   const chipTip = text.arrived ? 'You have arrived. Show the route' : `Show the route ${String(text.to).replace(/^To:\s*/, 'to ')}`;
-  const chip = gpsIsChip();
-  g.arrow.title = chip ? chipTip : tip;
-  g.arrow.setAttribute('aria-label', chip ? chipTip : tip);
-  g.el.dataset.chip = chip ? 'on' : '';
-  engine?.setData?.('routeGpsChip', chip ? '1' : '0');
+  g.tips = { tip, chipTip };
+  syncGpsChip(engine, true);
   g.angle = null;
 }
 
@@ -1113,8 +1127,8 @@ function publish(engine, step = currentStep(engine)) {
   engine.setData('routeActive', r ? '1' : '0');
   engine.setData('routeDest', r ? r.destination : '');
   engine.setData('routeTo', r ? label(r.destination) : '');
-  // #955: 1 while the card shows as its chip (an upright phone, not yet tapped open).
-  engine.setData('routeGpsChip', r && gpsIsChip() ? '1' : '0');
+  // #955: 1 while the card shows as its chip (an upright phone, not yet tapped open; syncGpsChip keeps it).
+  if (!r) engine.setData('routeGpsChip', '0');
   engine.setData('routeNext', step.next ? step.say || label(step.next) : '');
   engine.setData('routeStatus', step.status);
   engine.setData('routePath', r?.path ? r.path.map(label).join('>') : '');
@@ -1615,6 +1629,7 @@ export const mapRoutesFeature = {
       checkGate(engine);
       aimSign(engine);
       pointArrow(engine);
+      syncGpsChip(engine);
     }
     autoplay(engine, now);
   },
