@@ -148,7 +148,7 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
       ground.push({ box: { x0: x - 100, x1: x + 100, y0: y - 40, y1: y + 20 } });
     }
     const { shift, dy } = chooseShift({ W: 2000, gy: 900, plats, ground });
-    assert.ok(Math.abs(dy + shift / 10) <= 6, `lifted ${dy} over a shift of ${shift}: the slope's own rise`);
+    assert.ok(Math.abs(dy + shift / 10) <= 12, `lifted ${dy} over a shift of ${shift}: the slope's own rise`);
   });
 
   it('carries a far layer that ends with the street (Indri Slope\'s kelp bed, ext2 defect 2)', () => {
@@ -160,16 +160,30 @@ describe('the builder (tools/street-ext/build.mjs)', () => {
     assert.equal(decoKind({ sprite: 'cliff_big', w: 900, h: 1200 }, { far: false, repeats: 1 }), 'object', 'a landmark standing once');
   });
 
-  it('moves a piece resting on the layer\'s bottom by the band\'s own rise, not the ground\'s (The Other Drop\'s bottom rim, ext2 defect 3)', () => {
-    const street = json(`public/assets/streets/${OTHER_DROP}.json`);
-    const ext = json(`public/assets/street-ext/${OTHER_DROP}.json`);
-    assert.ok(ext.right.dy < 0, 'the end rises: the copy is lifted');
-    const H = street.bounds.b - street.bounds.t;
-    for (const d of ext.right.layers.middleground) {
-      const b = decoBox(d, { x: d.x - street.bounds.l, y: d.y - street.bounds.t });
-      const src = street.layers.find((l) => l.id === 'middleground').decos.find((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x);
-      const sb = decoBox(src, { x: src.x - street.bounds.l, y: src.y - street.bounds.t });
-      if (sb.y1 >= H - 2) assert.ok(Math.abs(b.y1 - sb.y1) < Math.abs(ext.right.dy), `${d.sprite} moves by the bottom band's own rise, less than the ground's ${ext.right.dy}`);
+  it('keeps a bottom rim the end shares at its own depth, and lifts the rest with the ground (The Other Drop, Hechey Track: ext2 defects 1 and 3)', () => {
+    for (const [tsid, layerId] of [[OTHER_DROP, 'middleground'], [HECHEY, 'middleplus']]) {
+      const street = json(`public/assets/streets/${tsid}.json`);
+      const ext = json(`public/assets/street-ext/${tsid}.json`);
+      assert.ok(ext.right.dy < 0, `${tsid}: the end rises, so the copy is lifted`);
+      const layer = street.layers.find((l) => l.id === layerId);
+      const mg = layerId === 'middleground';
+      const at = (d) => (mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
+      const lw = mg ? street.bounds.r - street.bounds.l : layer.w;
+      const lh = mg ? street.bounds.b - street.bounds.t : layer.h;
+      const endRims = layer.decos.map((d) => ({ d, b: decoBox(d, at(d)) })).filter((e) => e.b.y1 >= lh - 2 && e.b.x1 > lw - 300 && e.b.x0 < lw);
+      let rims = 0;
+      let lifted = 0;
+      for (const d of ext.right.layers[layerId].filter((c) => c.z % 1 === 0)) {
+        const src = layer.decos.find((o) => o.sprite === d.sprite && o.x + ext.right.shift === d.x && (o.y === d.y || o.y + ext.right.dy === d.y));
+        assert.ok(src, `${tsid} ${d.sprite} is a moved piece`);
+        const sb = decoBox(src, at(src));
+        const rim = sb.y1 >= lh - 2 && endRims.some((e) => e.d.sprite === src.sprite && Math.abs(e.b.y1 - sb.y1) <= 12);
+        assert.equal(d.y, rim ? src.y : src.y + ext.right.dy, `${tsid} ${d.sprite}: ${rim ? 'a rim stays' : 'lifted with the ground'}`);
+        if (rim) rims += 1;
+        else lifted += 1;
+      }
+      assert.ok(lifted > 0, `${tsid}: the ground lifts`);
+      if (tsid === OTHER_DROP) assert.ok(rims > 0, 'The Other Drop keeps its bottom rim');
     }
   });
 

@@ -5,7 +5,7 @@
  * Tiny Speck decos, written once as data (public/assets/street-ext/<tsid>.json; format in
  * public/js/street-ext.js). Ours (inventions.json street-extensions): Glitch never drew past an end.
  *
- * What it places (builder 2, lane ext2 after Austin's phase-1 review), per layer that ends at the
+ * What it places (builders 2 and 3, lane ext2 after Austin's phase-1 review), per layer that ends at the
  * street's end (the middleground, the layers the street's size, the front layers; far layers
  * narrower than the street slide over the reachable width instead, street-render
  * parallaxSlideWidth, and get nothing):
@@ -13,7 +13,9 @@
  *   `shift` px on, in the arrangement, z order, turns and flips Tiny Speck gave them, so the ground,
  *   its strata, the grass lip, a far wood or a kelp bed carry on as drawn (phase 1 carried rows one
  *   piece at a time, which left level steps, seams and gaps). One shift for the street, chosen
- *   where the window's walk line and ground art agree with the end's and the fewest objects stood.
+ *   where the window's walk line and ground art agree with the end's, its silhouette over the walk
+ *   line looks most like the end's (no mound standing just past a level end), and the fewest
+ *   objects stood.
  * - Lifted by the walk line's rise (`dy`) on a sloping end; the layer's bottom band by its own rise,
  *   with the window's earth copied again between them (EARTH FILL).
  * - Never copied: things (OBJECT_NAME), trees on a walking layer (a far wood repeats), a landmark
@@ -45,7 +47,7 @@ const OUT = join(ROOT, 'public', STREET_EXT_DIR);
 const HAND = join(ROOT, 'tools/street-ext/hand');
 
 /** The builder's own version: bump it when the placement rules change (every file rebuilds). */
-export const BUILDER_VERSION = 2;
+export const BUILDER_VERSION = 3;
 
 /** How far in from a layer's end its pieces are read for repeats and landmarks (its own px). */
 export const READ_WINDOW = 1400;
@@ -189,19 +191,35 @@ export function groundTopAt(pieces, x0, x1, walkAt, band = GROUND_BAND) {
   return tops[Math.floor((tops.length - 1) / 2)];
 }
 
+/** SILHOUETTE: how much of the end (px) a window's look is matched over, and the most the art's top counts over the walk line. */
+export const SILHOUETTE_W = 300;
+export const SILHOUETTE_CAP = 400;
+
 /**
  * PURE: how far on the end window is copied, and how much it is lifted. The copy is moved by the
- * walk line's rise from the window's start (W - shift) to the end, so the ground carries on at the
- * end's own height and slope (no level step where a sloping end meets its copy). The ground art's
- * own top (groundTopAt) says the same where the art follows the walk line; a shift where the two
- * disagree (Hechey Track's layered dirt, a cliff wall behind) is avoided. Of the shifts from
+ * ground art's own rise (groundTopAt) from the window's start (W - shift) to the end, so the ground
+ * carries on at the end's own height and slope (no level step where a sloping end meets its copy);
+ * by the walk line's where the art has no top there. Hechey Track's layered dirt does not follow
+ * its walk line: lifted by the walk line's rise, a mound stood just past its level end. Of the shifts from
  * MIN_SHIFT to MAX_SHIFT (within the street), the one with the least lift and disagreement, the
  * least of the street's objects in the window (they leave holes where they stood), and the shortest.
  */
-export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach = STREET_EXT_W }) {
+export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach = STREET_EXT_W, silhouette = [] }) {
   const walkAt = (x) => walkYAt(plats, x, gy);
   const endWalk = walkAt(W - 2) ?? gy;
   const endTop = groundTopAt(ground, W - 160, W, walkAt);
+  // SILHOUETTE: the art's top over the walk line, every 20 px over the last SILHOUETTE_W px.
+  const profile = (x0) => {
+    const out = [];
+    for (let x = x0; x <= x0 + SILHOUETTE_W; x += 20) {
+      const wy = walkAt(x);
+      let top = Infinity;
+      for (const p of silhouette) if (p.box.x0 <= x && p.box.x1 >= x && p.box.y1 >= (wy ?? gy) - 40) top = Math.min(top, p.box.y0);
+      out.push(wy === null || !Number.isFinite(top) ? null : Math.max(-SILHOUETTE_CAP, top - wy));
+    }
+    return out;
+  };
+  const endShape = profile(W - SILHOUETTE_W);
   let best = null;
   for (let P = MIN_SHIFT; P <= MAX_SHIFT && P <= W; P += SHIFT_STEP) {
     const w = walkAt(W - P);
@@ -212,13 +230,25 @@ export function chooseShift({ W, gy, plats = [], ground = [], holes = [], reach 
     const b = a + reach;
     let hole = 0;
     for (const h of holes) hole += Math.max(0, Math.min(b, h.x1) - Math.max(a, h.x0));
-    const dy = (walkDy + artDy) / 2;
-    const cost = (w === null ? 120 : 0) + Math.abs(walkDy - artDy) * 2 + Math.abs(dy) * 0.6 + hole * 0.12 + (P - MIN_SHIFT) * 0.05;
+    // The art is what shows past the end (nobody walks there): its own rise, the walk line's where it has none.
+    const dy = top === null ? walkDy : artDy;
+    const shape = profile(W - P - SILHOUETTE_W);
+    let diff = 0;
+    let n = 0;
+    shape.forEach((v, i) => {
+      if (v === null || endShape[i] === null) return;
+      diff += Math.abs(v - endShape[i]);
+      n += 1;
+    });
+    const look = n ? diff / n : 60;
+    const cost = (w === null ? 120 : 0) + Math.abs(walkDy - artDy) * 0.5 + Math.abs(dy) * 0.8 + look * 2 + hole * 0.12 + (P - MIN_SHIFT) * 0.05;
     if (!best || cost < best.cost - 1e-9) best = { shift: P, dy: Math.round(Math.max(-200, Math.min(200, dy))), walkDy: Math.round(walkDy), artDy: Math.round(artDy), cost };
   }
   return best || { shift: Math.min(MIN_SHIFT, W), dy: 0, cost: 0 };
 }
 
+/** RIM: how close (px) a bottom piece's foot must sit to the end's own to stay at its height. */
+export const RIM_NEAR = 12;
 /** LEDGE: a piece whose top is within this of a platform stands on it. */
 export const LEDGE_NEAR = 50;
 /** LEDGE: a platform this far off the walk line is a ledge of its own. */
@@ -326,7 +356,8 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   const mgPlan = plans.find((p) => p.mg);
   const holes = (mgPlan?.all || []).filter((p) => p.kind === 'object' && p.box.y1 > gy - 300 && p.box.y0 < gy + 40).map((p) => p.box);
   const ground = (mgPlan?.all || []).filter((p) => p.kind === 'carry' && isGroundShape(p.deco));
-  const { shift, dy } = chooseShift({ W, gy, plats, ground, holes, reach: extW });
+  const silhouette = (mgPlan?.all || []).filter((p) => p.kind === 'carry');
+  const { shift, dy } = chooseShift({ W, gy, plats, ground, holes, reach: extW, silhouette });
   for (const { layer, mg, lw, lh, reach, all } of plans) {
     // A layer wider than the street slides faster: its window is as much wider.
     const P = Math.min(lw, Math.max(Math.round((shift * reach) / extW), reach + 120));
@@ -339,13 +370,8 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     const fill = [];
     // The walk line's platforms are in street px: a layer the street's size shares them.
     const onWalkLayer = Math.abs(lw - W) <= 1;
-    // BOTTOM BAND: the top of the pieces resting on the layer's bottom at the end and in the window.
-    const bottom = all.filter((p) => p.kind === 'carry' && p.box.y1 >= lh - 2);
-    const bandTop = (x0, x1) => groundTopAt(bottom, x0, x1, () => lh + 4, lh + 8);
-    const endBand = bandTop(lw - 200, lw);
-    const winBand = bandTop(lw - P, lw - P + 200);
-    let dyBand = endBand === null || winBand === null ? dy : endBand - winBand;
-    dyBand = Math.round(dy < 0 ? Math.max(dy, Math.min(0, dyBand)) : Math.min(dy, Math.max(0, dyBand)));
+    // RIM: the pieces resting on the layer's bottom at the end (a cave's bottom rim runs level along it).
+    const endRims = all.filter((p) => p.box.y1 >= lh - 2 && p.box.x1 > lw - 300 && p.box.x0 < lw);
     for (const p of all) {
       if (p.kind !== 'carry') continue;
       const x = p.at.x + P;
@@ -355,16 +381,16 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
       // LEDGE: a ground piece on a platform of its own, off the walk line (a ledge, a step), never
       // carried: past the end it would stand as a ledge nobody can walk on (Torpan Cleft's moss).
       if (onWalkLayer && isGroundShape(p.deco) && isLedge(plats, p.box, gy, mg ? 0 : H - lh)) continue;
-      // BOTTOM BAND: a piece resting on the layer's bottom (a cave's bottom rim, the deepest strata)
-      // moves by the band's own rise from the window to the end, not the ground's: lifted with the
-      // ground, The Other Drop's bottom rim stood in its snow as a pit.
-      const onBottom = p.box.y1 >= lh - 2;
-      decos.push({ p, x, y: p.at.y + (onBottom ? dyBand : dy), z: Number(p.deco.z) || 0 });
-      // EARTH FILL: where the ground lifts more than the band, the window's own earth (pieces under
-      // its walk line) is copied again at the band's lift, under everything, so no gap opens between.
-      if (!onBottom && dy !== dyBand && onWalkLayer) {
+      // RIM: a piece resting on the layer's bottom where the end has the same piece at the same depth
+      // stays there (The Other Drop's bottom rim, lifted with its snow, stood in it as a pit); the
+      // rest lifts with the ground (Hechey Track's strata under its grass).
+      const rim = dy !== 0 && p.box.y1 >= lh - 2 && endRims.some((e) => e.deco.sprite === p.deco.sprite && Math.abs(e.box.y1 - p.box.y1) <= RIM_NEAR);
+      decos.push({ p, x, y: rim ? p.at.y : p.at.y + dy, z: Number(p.deco.z) || 0 });
+      // EARTH FILL: lifted, the window's earth (pieces under its walk line) leaves a gap above what
+      // stayed: it is copied again at its own height, under everything.
+      if (!rim && dy < 0 && onWalkLayer) {
         const walk = walkYAt(plats, p.at.x, gy);
-        if (walk !== null && p.box.y0 + (mg ? 0 : H - lh) >= walk - 30) fill.push({ p, x, y: p.at.y + dyBand, z: Number(p.deco.z) || 0, under: true });
+        if (walk !== null && p.box.y0 + (mg ? 0 : H - lh) >= walk - 30) fill.push({ p, x, y: p.at.y, z: Number(p.deco.z) || 0, under: true });
       }
     }
     // Under every carried piece, in the street's own order among themselves.
