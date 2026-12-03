@@ -908,8 +908,10 @@ async function main() {
     writeFileSync(join(WORK, 'dry-results.json'), `${JSON.stringify(results, null, 1)}\n`);
     return;
   }
+  // Only this manifest's rows: another manifest running beside this one may be rewriting its own files.
+  const own = new Set(manifest.jobs.flatMap((j) => (j.sheets || []).map((sh) => sh.path)));
   for (const [path, r] of Object.entries(results)) {
-    if (r.status !== 'ok') continue;
+    if (r.status !== 'ok' || !own.has(path)) continue;
     const files = outputFiles(r);
     if (!files.length || files.some((f) => !f || !existsSync(join(PUBLIC, f)))) delete results[path];
   }
