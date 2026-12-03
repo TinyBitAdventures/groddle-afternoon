@@ -10,16 +10,18 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 
-import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen } from '../public/js/group-hall-lot.js?v=1edeff77';
-import { FEATURES } from '../public/js/features/index.js?v=5c47c49f';
+import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
+import { FEATURES } from '../public/js/features/index.js?v=8656d33b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { groupHallStreetFeature, hallLevelOf } from '../public/js/features/group-hall-street-feature.js?v=47c9bd85';
-import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=562035ce';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=3201a230';
+import { groupHallStreetFeature, hallLevelOf } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
+import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=9c712c19';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, HAS_PHP } from './php.js';
@@ -58,9 +60,11 @@ describe('the group hall work is off by default (HALL_FEATURES)', () => {
     assert.equal(page(''), false);
     assert.equal(page('?autostart=1&halls=1'), true);
     for (const p of ['hallleveldemo=1', 'hallsocialdemo=room', 'hallbooksdemo=bookcase', 'machineroomdemo=fuelmaker']) assert.equal(page(`?${p}`), true, p);
-    assert.equal(page(`?streetdemo=${HALL_692}`), true);
-    assert.equal(page('?streetdemo=GHALLROOM00692'), true);
-    assert.equal(page('?streetdemo=GLI32N0F1UD114O'), false, 'a lot street is no hall');
+    // A streetdemo alone never does: Archimedes Acres's hall street was a v0.90.0 QA route too.
+    assert.equal(page(`?streetdemo=${HALL_692}`), false);
+    assert.equal(page(`?streetdemo=${HALL_697}`), false);
+    assert.equal(page('?streetdemo=GHALLROOM00692'), false);
+    assert.equal(page(`?streetdemo=${HALL_697}&halls=1`), true);
     assert.equal(page('?halls=0&hallsocialdemo=room'), false);
     assert.equal(page('?halls=1', { GRODDLE_MODE: 'multiplayer' }), false, 'never online');
   });
@@ -105,6 +109,20 @@ describe('the group hall work is off by default (HALL_FEATURES)', () => {
     assert.equal(commandHelpLines().some((l) => l.startsWith('/hall')), false);
   });
 
+  it('a solo streetdemo to Doon Way\'s hall street or a hall\'s room is refused unless &halls=1', () => {
+    for (const tsid of [HALL_697, 'GHALLROOM00692', 'GHALLROOM00697']) assert.equal(hallHeldStreet(tsid), true, tsid);
+    assert.equal(hallHeldStreet(HALL_692), false, 'Archimedes Acres\'s hall street stays a QA route');
+    const game = readFileSync(join(root, 'public/game.js'), 'utf8');
+    assert.match(game, /const streetDemoRefused = Boolean\(streetDemoAsked && hallHeldStreet\(streetDemoAsked\)\);/);
+    assert.match(game, /: streetDemoRefused \? null : streetDemoAsked;/);
+    setHallFeatures(hallFeaturesFromPage({ location: { search: `?streetdemo=${HALL_697}&halls=1` } }));
+    try {
+      assert.equal(hallHeldStreet(HALL_697), false, '&halls=1 lets it through');
+    } finally {
+      setHallFeatures(false);
+    }
+  });
+
   it('the encyclopedia has no page for Doon Way\'s hall street or a hall\'s room', () => {
     assert.equal(hallHeldStreet(HALL_697), true);
     assert.equal(hallHeldStreet('GHALLROOM00692'), true);
@@ -124,6 +142,95 @@ describe('the group hall work is off by default (HALL_FEATURES)', () => {
     for (const subject of held.subjects) assert.equal(texts.has(subject.replace(/^\S+ (NEW|IMPROVE|FIX): /u, '')), false, `history.json lists: ${subject}`);
     const recent = new Set(JSON.parse(readFileSync(join(root, 'public/restoration/data.json'), 'utf8')).git.recent.map((c) => c.text));
     for (const subject of held.subjects) assert.equal(recent.has(subject.replace(/^\S+ (NEW|IMPROVE|FIX): /u, '')), false, `the restoration page's recent changes list: ${subject}`);
+  });
+});
+
+/** Live v0.90.0 (the release before the hall work): what Archimedes Acres's hall street showed then. */
+const LIVE_090 = '673e055a6c3';
+const HAS_LIVE_090 = spawnSync('git', ['-C', root, 'cat-file', '-e', `${LIVE_090}^{commit}`]).status === 0;
+
+/** The documented solo QA route onto Archimedes Acres's hall street (features/group-hall-street-feature.js). */
+const HALL_692_ROUTE = `?autostart=1&questoffer=off&streetdemo=${HALL_692}&streetx=2600&streety=745`;
+
+/** A solo page on `search` standing on `tsid`, for the feature host's street hooks. */
+function soloPage(search, tsid) {
+  const q = new URLSearchParams(search);
+  return { mode: 'solo', streetTsid: tsid, started: false, param: (k) => q.get(k), query: () => undefined, setData() {}, streetExists: () => true };
+}
+
+/**
+ * What a street is drawn and interacted with (the feature host's street hooks, as game.js runs them on
+ * a load): its ground, ladders, doors, signposts, boxes and every layer's decos after prepareStreet,
+ * the ecology it spawns and the planner groups the features ask for. A feature that throws on the
+ * bare test engine counts as its throw, on both sides alike.
+ */
+function streetAsDrawn(features, street, engine) {
+  const tried = (fn) => {
+    try {
+      return fn();
+    } catch (err) {
+      return `throws: ${err.message}`;
+    }
+  };
+  for (const f of features) if (typeof f.prepareStreet === 'function') tried(() => f.prepareStreet(street, engine));
+  const ecology = features.map((f) => (typeof f.ecologyOverride === 'function' ? tried(() => f.ecologyOverride(street, engine)) : null)).find((x) => x != null) ?? null;
+  const groups = features.flatMap((f) => {
+    if (typeof f.placementGroups !== 'function') return [];
+    const rows = tried(() => f.placementGroups({}, street, engine));
+    return Array.isArray(rows) ? rows.map((g) => `${f.id}:${g?.key}:${g?.count}`) : typeof rows === 'string' ? [`${f.id}:${rows}`] : [];
+  });
+  const pick = (k) => JSON.stringify(street[k] ?? null);
+  return {
+    label: street.label,
+    ground: ['platforms', 'ladders', 'walls', 'barriers', 'boxes', 'eventBoxes'].map(pick),
+    doors: street.doors || [],
+    signposts: pick('signposts'),
+    decos: (street.layers || []).map((l) => `${l.name}: ${JSON.stringify(l.decos || [])}`),
+    ecology: ecology && { counts: ecology.counts, quoins: ecology.quoins },
+    groups,
+  };
+}
+
+describe('Archimedes Acres\'s hall street with the switch off is live v0.90.0\'s', { skip: !HAS_LIVE_090 && `no ${LIVE_090} in this clone` }, () => {
+  it('its doors, decos, ground, ecology and planned objects match v0.90.0, and the hut has nothing to click', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hall-off-090-'));
+    try {
+      const run = spawnSync('sh', ['-c', `git -C "$1" archive ${LIVE_090} public/js public/assets/content public/assets/streets/${HALL_692}.json public/content.js | tar -x -C "$2"`, 'sh', root, dir], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      const old = await import(pathToFileURL(join(dir, 'public/js/features/index.js')).href);
+      const street090 = JSON.parse(readFileSync(join(dir, 'public/assets/streets', `${HALL_692}.json`), 'utf8'));
+      const street = () => json(`assets/streets/${HALL_692}.json`);
+      for (const search of ['?autostart=1', HALL_692_ROUTE]) {
+        // The page's own switch, as js/group-hall-lot.js reads it at boot.
+        setHallFeatures(hallFeaturesFromPage({ location: { search } }));
+        try {
+          const expected = streetAsDrawn(old.FEATURES, structuredClone(street090), soloPage(search, HALL_692));
+          const now = streetAsDrawn(FEATURES, street(), soloPage(search, HALL_692));
+          assert.deepEqual(now.doors, expected.doors, `${search}: the doors (v0.90.0 had none)`);
+          assert.deepEqual(now.decos, expected.decos, `${search}: every layer's decos`);
+          assert.deepEqual(now.ground, expected.ground, `${search}: the ground, ladders and boxes`);
+          assert.deepEqual(now.signposts, expected.signposts, `${search}: the signposts`);
+          assert.equal(now.label, expected.label, search);
+          assert.deepEqual(now.ecology, expected.ecology, `${search}: what grows and lives there`);
+          assert.deepEqual(now.groups, expected.groups, `${search}: the objects the features place`);
+          assert.equal(hallFeatures(), false, `${search}: the hall work stays off`);
+          // The hut: no door, box or signpost to click inside it.
+          const hut = street090.layers.find((l) => l.name === 'middleground').decos.find((d) => d.id === 'deco_group_hall_hut');
+          assert.ok(hut, 'v0.90.0 drew the hut');
+          const prepared = street();
+          for (const f of FEATURES) if (typeof f.prepareStreet === 'function') try { f.prepareStreet(prepared, soloPage(search, HALL_692)); } catch { /* as above */ }
+          const sx = prepared.bounds ? -prepared.bounds.l : 0;
+          const inHut = (x) => Math.abs(x - (hut.x + sx)) < hut.w / 2;
+          assert.deepEqual([...(prepared.doors || []), ...(prepared.boxes || [])].filter((d) => inHut(d.x)).map((d) => d.id), [], `${search}: nothing to click on the hut`);
+          const doors = FEATURES.find((f) => f.id === 'doors');
+          assert.deepEqual((prepared.doors || []).flatMap((door) => doors.verbsFor({ door, featureId: 'doors' }, soloPage(search, HALL_692))), [], `${search}: the hut has no verbs`);
+        } finally {
+          setHallFeatures(false);
+        }
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

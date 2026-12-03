@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4cf785f6';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5c47c49f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8656d33b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -716,7 +716,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=68533948';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=be0b6483';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=de2b8254';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeCountCap, makeCountFits, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a9123960';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -789,7 +789,7 @@ import {
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=bd3d3032';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=c715c551';
+import { bootHouseFile } from './js/house-file-loader.js?v=723b7bc0';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -810,6 +810,7 @@ import {
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=0192e447';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=eda6db9b';
 import { tripStartSpot } from './js/trip-save.js?v=4c1c95a4';
+import { hallHeldStreet } from './js/group-hall-lot.js?v=6105c82c';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1182,7 +1183,7 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=e80e105a';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=f86ebaaf';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=65017532';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c9f';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
@@ -1219,13 +1220,13 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=2898b5b1';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=5887d5f0';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=3d7398ab';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=29bd7c90';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=bec67033';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=32f5f25e';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=545d25cc';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -37481,11 +37482,14 @@ async function main() {
   const stootDemoTsid = bootParams.has('stootdemo')
     ? resolveIndexTsid(STOOT_MEMORIAL_STREET_ID)
     : null;
+  // While the group hall work is held back (js/group-hall-lot.js HALL_FEATURES) a streetdemo to one of
+  // its places (Doon Way's hall street, a hall's room) is refused, and the page starts as it would
+  // without one; &halls=1 opens them for QA.
+  const streetDemoAsked = bootParams.has('streetdemo') ? resolveIndexTsid(bootParams.get('streetdemo')) : null;
+  const streetDemoRefused = Boolean(streetDemoAsked && hallHeldStreet(streetDemoAsked));
   const streetDemoTsid = draftStart?.tsid
     ? draftStart.tsid
-    : bootParams.has('streetdemo')
-      ? resolveIndexTsid(bootParams.get('streetdemo'))
-      : null;
+    : streetDemoRefused ? null : streetDemoAsked;
   const followDemoTsid = bootParams.has('followdemo')
     ? resolveIndexTsid(LAST_FEAT_STREET_IDS[0])
     : null;
@@ -37702,6 +37706,7 @@ async function main() {
     // in your apartment, a house and an apartment yours).
     if (bootParams.get('homewindow') === '1' && homeState.owned) setTimeout(() => openHomePanel(), 1500);
     if (streetDemoTsid && app?.canvas) app.canvas.dataset.streetDemo = streetDemoTsid;
+    if (streetDemoRefused && app?.canvas) app.canvas.dataset.streetDemoRefused = streetDemoAsked;
     if (stootDemoTsid) {
       inv[GAMESHOW_TICKET_ID] = Math.max(1, inv[GAMESHOW_TICKET_ID] || 0);
       if (app?.canvas) app.canvas.dataset.stootDemo = '1';

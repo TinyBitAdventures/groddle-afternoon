@@ -136,14 +136,13 @@ export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name
  * members' machine room, the upgrades and the growing building, the hall room and its decorating,
  * cabinet and members' shop, Go to my hall and /hall, the open house, the Officer role, Bind into a
  * Book, the Bookcase or the charter wall appear. The realtime server (hall_features.go) and the site
- * (src/HallFeatures.php) keep their own switch, off too. Solo QA only turns it on: &halls=1, a hall
- * demo route (HALL_QA_PARAMS) or a streetdemo to a hall's street or room (&halls=0 keeps it off);
- * never on the online page. Tests turn it on with setHallFeatures(true).
+ * (src/HallFeatures.php) keep their own switch, off too. Solo QA only turns it on: &halls=1 or a hall
+ * demo route (HALL_QA_PARAMS) (&halls=0 keeps it off); never on the online page. A streetdemo alone
+ * never does: Archimedes Acres's hall street was a QA route in v0.90.0 too, and it shows that street
+ * as v0.90.0 did; a streetdemo to Doon Way's hall street or a hall's room is refused while it is off
+ * (game.js, hallHeldStreet). Tests turn it on with setHallFeatures(true).
  */
 export const HALL_QA_PARAMS = Object.freeze(['hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo']);
-
-/** A hall's street or one of its rooms, for a streetdemo (the hall work's places). */
-const HALL_QA_STREET = /^(GA51318ODPB2UF7|GA947SLPDPB22IF|G?HALLROOM\d+|HALLCLUB_\d+)$/i;
 
 /** Whether this page starts with the hall work on: solo QA only. */
 export function hallFeaturesFromPage(scope = globalThis) {
@@ -152,8 +151,7 @@ export function hallFeaturesFromPage(scope = globalThis) {
     const q = new URLSearchParams(scope?.location?.search || '');
     if (q.get('halls') === '0') return false;
     if (q.get('halls') === '1') return true;
-    if (HALL_QA_PARAMS.some((k) => q.has(k))) return true;
-    return HALL_QA_STREET.test(String(q.get('streetdemo') || ''));
+    return HALL_QA_PARAMS.some((k) => q.has(k));
   } catch {
     return false;
   }

@@ -29,17 +29,19 @@
  *   up, and the room refuses everyone.
  *
  * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745
- * (&hallleveldemo=1 the Community Garden built, =2 the Mining Area too);
- * the room: &streetdemo=GHALLROOM00692 (&machineroomdemo=fuelmaker&machineroomautoplay=1 runs a job).
+ * shows it as v0.90.0 did; add &halls=1 for the hall work (&hallleveldemo=1 the Community Garden
+ * built, =2 the Mining Area too); the room: &streetdemo=GHALLROOM00692&halls=1
+ * (&machineroomdemo=fuelmaker&machineroomautoplay=1 runs a job). Doon Way's street (GA947SLPDPB22IF)
+ * and the rooms refuse a streetdemo without &halls=1.
  * Canvas data: groupHall (the job id on a hall street or in its room, else ''), groupHallRoom (the job
  * id in a hall's room, else ''), groupHallLast (entered:<job> | room:<job> | refused:<why> | out:<job> |
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=b2ab1db5';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=d75b2e57';
-import { hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=1edeff77';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=b5eb451e';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=56149591';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=f301381e';
+import { hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=6105c82c';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=62f2318d';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
