@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-02"
  },
  "git": {
-  "commits": 4944,
+  "commits": 4949,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2918,11 +2918,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "Things unpacked from a Moving Box land on the floor you can see"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "No unread mail line in your apartment's Home window"
    }
   ]
  },
