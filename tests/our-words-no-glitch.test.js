@@ -26,7 +26,7 @@ import {
   refreshBoardPins,
 } from '../public/js/street-furniture.js?v=7ed58f75';
 import { UNNAMED_PLAYER, playerNameOr } from '../public/js/player-names.js?v=f9b78094';
-import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=4f83acfc';
+import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=2ca24a0c';
 import { BUDDY_TEXT, normalizeList } from '../public/js/buddies.js?v=1f136f8a';
 import { youLine } from '../public/js/feats-mp.js?v=f4399061';
 import { fillName } from '../public/js/foxes.js?v=3749fa19';

@@ -116,8 +116,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=bd58d
 import { getPlot, tickGarden } from '../garden.js?v=ef0175a8';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=993d463c';
-import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=66b1b80e';
+import { butlerApi } from './butler-feature.js?v=21fc38d4';
+import { homesFeature, visitorHomeScene, visitorHomeState } from './homes-feature.js?v=1b67396f';
 import { visitRadio } from '../vine-radio.js?v=7ff1f95f';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { homeMusicFile } from '../homes.js?v=c0d7f9fd';
@@ -190,10 +190,11 @@ import {
   forgetInside,
   INSIDE_APARTMENT,
   insideProof,
+  lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=b527a39a';
+} from '../neighbours-mp.js?v=c66d993b';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=a4a001e2';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=e7c4409d';
 import { takeDragged } from '../drag-stack.js?v=3169736e';
 import { worldPoint } from './world-drop-feature.js?v=3ae21b36';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=b3889473';
@@ -372,6 +373,12 @@ function createSession(engine, client) {
       visit.view.pass = view.pass;
       visit.view.passTtl = view.passTtl;
       sendPass();
+    },
+    // #934: the pass held, sent again, brings a fresh let-in proof while I am still let in (home_pass_ok "inside").
+    onResend: (owner) => {
+      if (visit?.owner !== owner || !visit.view?.pass || client.state !== 'online') return false;
+      sendPass();
+      return true;
     },
     onGone: (owner, err) => {
       if (visit?.owner !== owner) return;
@@ -611,6 +618,9 @@ function createSession(engine, client) {
 
   let homeReading = false;
   let homeAgain = false;
+  /** #934: the owner whose home is read again once a fresh let-in proof comes (refreshHome kept the house), and whether to build it again. */
+  let insideOwed = 0;
+  let owedRebuild = false;
 
   /**
    * home_refresh "home" (features/home-live-feature.js, homes_street.go): the owner's home is read
@@ -634,6 +644,19 @@ function createSession(engine, client) {
       scanGardens(Date.now());
       const view = normalizeHomeView(await account.home(owner, visitProof(owner), visit?.via || ''));
       if (!view || visit?.owner !== owner || !readVisitScene(engine.streetTsid)) return false;
+      // #934 (R31): a read without the house I was shown (no live let-in proof went with it) never swaps a
+      // furnished house for a bare one: only home_out takes the inside away. With the proof run out, the
+      // pass goes again for a fresh one and the read is made again when it comes.
+      if (lostInside(visit.view, view)) {
+        if (!visitProof(owner)) {
+          insideOwed = owner;
+          owedRebuild = owedRebuild || rebuild;
+          sendPass();
+        }
+        liveLast = 'kept';
+        publish();
+        return false;
+      }
       const same = !rebuild && visitSceneKey(view) === visitSceneKey(visit.view);
       visit.view = view;
       visit.key = visit.key || view.key === true;
@@ -1748,6 +1771,13 @@ function createSession(engine, client) {
     if (msg.insideApt) rememberInside(msg.owner, msg.insideApt);
     if (!visit || Number(msg.owner) !== visit.owner) return;
     passes.accepted();
+    // #934: the read refreshHome held back goes again with the fresh proof.
+    if (insideOwed === visit.owner && (msg.inside || msg.insideApt)) {
+      const again = owedRebuild;
+      insideOwed = 0;
+      owedRebuild = false;
+      refreshHome({ rebuild: again });
+    }
     visit.key = visit.key || msg.key === true;
     visit.aptKey = visit.aptKey || msg.aptKey === true;
     if (needRejoin && client.wanted && engine.player) {

@@ -330,6 +330,12 @@ export function sharedHomeStreet({ visit = null, me = 0, inHome = false, room = 
 
 /** R31 (#522): a visit pass is renewed this long before it runs out (half its life when that is shorter). */
 export const VISIT_PASS_EARLY_MS = 5 * 60 * 1000;
+/**
+ * #934 (R31): a let-in proof (homes.go homeInLife, ten minutes) is asked for again this long before it
+ * runs out. The realtime server hands a fresh one with every pass it takes while you are still let in
+ * (home_pass_ok "inside"), so the pass held is sent again: no read of the site.
+ */
+export const INSIDE_PROOF_EARLY_MS = 2 * 60 * 1000;
 /** The least time between two asks to the site for a fresh pass. */
 export const VISIT_PASS_RETRY_MS = 15 * 1000;
 /** Asks in a row the server never took before the visit gives up (VISIT_TEXT passLost). */
@@ -393,17 +399,25 @@ export function rememberInside(owner, proof, now = Date.now()) {
   return true;
 }
 
-/** The let-in proof held for owner now, or ''. */
+/**
+ * The let-in proof held for owner now, or ''. A proof that ran out is kept (never used) until a fresh
+ * one replaces it or forgetInside, so the visit pass keeper still knows to ask for a new one (#934).
+ */
 export function insideProof(owner, now = Date.now(), place = INSIDE_HOUSE) {
   const id = positiveId(owner);
-  const k = `${id}:${place === INSIDE_APARTMENT ? INSIDE_APARTMENT : INSIDE_HOUSE}`;
-  const p = id ? insideProofs.get(k) : null;
-  if (!p) return '';
-  if (p.until <= now) {
-    insideProofs.delete(k);
-    return '';
-  }
-  return p.token;
+  const p = id ? insideProofs.get(`${id}:${place === INSIDE_APARTMENT ? INSIDE_APARTMENT : INSIDE_HOUSE}`) : null;
+  return p && p.until > now ? p.token : '';
+}
+
+/**
+ * #934 (R31): when the soonest of owner's let-in proofs runs out (ms), or 0 with none held. One that
+ * already ran out still counts: it is the one the keeper must replace.
+ */
+export function insideProofUntil(owner) {
+  const id = positiveId(owner);
+  if (!id) return 0;
+  const untils = [INSIDE_HOUSE, INSIDE_APARTMENT].map((at) => insideProofs.get(`${id}:${at}`)?.until || 0).filter((u) => u > 0);
+  return untils.length ? Math.min(...untils) : 0;
 }
 
 /** Forgets owner's let-in proofs, both places (walked out, or the owner went offline). */
@@ -413,14 +427,27 @@ export function forgetInside(owner) {
   insideProofs.delete(`${id}:${INSIDE_APARTMENT}`);
 }
 
+/**
+ * #934 (R31): whether a fresh read of a home (normalizeHomeView) lost a place the shown one had: the house
+ * (`inside`) or the apartment (`insideApartment`). Only being walked out (home_out) takes those away; a read
+ * without a live let-in proof must not.
+ */
+export function lostInside(shown, read) {
+  return Boolean((shown?.inside === true && read?.inside !== true) || (shown?.insideApartment === true && read?.insideApartment !== true));
+}
+
 /** `in=<proof>` for a site query, joined with `sep` ('?' or '&'), or ''. */
 export function insideQuery(owner, sep = '?', now = Date.now()) {
   const token = insideProof(owner, now);
   return token ? `${sep}in=${encodeURIComponent(token)}` : '';
 }
 
-export function createVisitPassKeeper({ fetchView, onView, onGone = () => {}, onLost = () => {}, now = () => Date.now() } = {}) {
+export function createVisitPassKeeper({ fetchView, onView, onResend = () => false, onGone = () => {}, onLost = () => {}, now = () => Date.now() } = {}) {
   let owner = 0;
+  // #934: the let-in proof the pass was last sent again for (its end), the sends for it, and when.
+  let proofFor = 0;
+  let proofTries = 0;
+  let proofAt = -Infinity;
   let at = 0;
   let ttlMs = 0;
   let triedAt = -Infinity;
@@ -463,6 +490,27 @@ export function createVisitPassKeeper({ fetchView, onView, onGone = () => {}, on
     }
   }
 
+  /**
+   * #934 (R31): a let-in proof about to run out (or run out) gets a fresh one while the visitor is
+   * still let in: the pass sent again (onResend; the server answers home_pass_ok "inside"), else a new
+   * pass from the site, whose sending does the same. Each proof is asked for at most VISIT_PASS_TRIES
+   * times, VISIT_PASS_RETRY_MS apart: a server that no longer lets you in sends none, and nothing is asked
+   * after that.
+   */
+  function askProof() {
+    const until = insideProofUntil(owner);
+    if (!until || now() < until - INSIDE_PROOF_EARLY_MS) return;
+    if (until !== proofFor) {
+      proofFor = until;
+      proofTries = 0;
+      proofAt = -Infinity;
+    }
+    if (proofTries >= VISIT_PASS_TRIES || now() - proofAt < VISIT_PASS_RETRY_MS) return;
+    proofTries += 1;
+    proofAt = now();
+    if (!onResend(owner)) renew();
+  }
+
   return {
     /** A visit begins with the pass in its view. */
     start(id, view) {
@@ -484,9 +532,11 @@ export function createVisitPassKeeper({ fetchView, onView, onGone = () => {}, on
     get fresh() { return fresh(); },
     get lost() { return lost; },
     renew,
-    /** Every frame of a visit: renew before the pass runs out. */
+    /** Every frame of a visit: renew before the pass runs out, and the let-in proof before it does (#934). */
     tick() {
-      if (owner && ttlMs > 0 && !fresh()) renew();
+      if (!owner) return;
+      if (ttlMs > 0 && !fresh()) renew();
+      else askProof();
     },
     /** The server took a pass (home_pass_ok). */
     accepted() {
