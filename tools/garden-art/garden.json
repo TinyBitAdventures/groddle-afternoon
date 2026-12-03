@@ -14,12 +14,12 @@
    "w": 231,
    "h": 59,
    "cells": 1,
-   "sha256": "ddeac0a4ba73f1eb790d5164714f780ed396d8900870944ed8eacf97a13f4200",
-   "sha256_3": "5265184a2b9232fab8da5249fcb3be867d012b0123841ef9625355949be6c205",
-   "score": 0.9826,
-   "minFrame": 0.9826,
+   "sha256": "03efa9ca718b733e7761a89e45793da86b81a21806ed4ae633c0a54769cd4503",
+   "sha256_3": "2eff65da5ef938f3741d55041bafa7eeb5333cf23db296820c2e4b89c9338151",
+   "score": 0.9985,
+   "minFrame": 0.9985,
    "frameScores": [
-    0.9826
+    0.9985
    ]
   },
   "assets/sprites/garden/garden_bed_polcrop_2_2.webp": {
@@ -27,12 +27,12 @@
    "w": 296,
    "h": 75,
    "cells": 1,
-   "sha256": "50f98c6920efb62ac1d28828f73d674ebc19c80ed36b56c6ab2bba3cf58e73bc",
-   "sha256_3": "7fdc670f805a39dd32851161350f105e9a34a9902972c07ea3a23c502e79097f",
-   "score": 0.9681,
-   "minFrame": 0.9681,
+   "sha256": "6565e962be22aacde0b6ab01ead63a976424813ca275ce7dddb9b4950df36200",
+   "sha256_3": "a481d284fa0d9c0c989db7fb6a64a10ae47a3e73a157b2159c6c1f5c09f27f7b",
+   "score": 0.9974,
+   "minFrame": 0.9974,
    "frameScores": [
-    0.9681
+    0.9974
    ]
   },
   "assets/sprites/garden/garden_bed_polcrop_2_4.webp": {
@@ -40,12 +40,12 @@
    "w": 458,
    "h": 74,
    "cells": 1,
-   "sha256": "2e544d72118c910d4e643ef6921b72aaac10b1c69c25cc9fa3e7cadb571c3f14",
-   "sha256_3": "d1a806660fa90bbb79d0a5b3b3a6f7a42a22233122e85424764bd88f79be16c7",
-   "score": 0.9721,
-   "minFrame": 0.9721,
+   "sha256": "9c49f9a5a01135ad5983f0e181cc0dae35612152e028d658ac3b5717d3372495",
+   "sha256_3": "9e398ee656aa926bbb66f829d3e70149e4dd9437d27c7f16cb40531568fd570e",
+   "score": 0.9977,
+   "minFrame": 0.9977,
    "frameScores": [
-    0.9721
+    0.9977
    ]
   },
   "assets/sprites/garden/garden_bed_polcrop_3_5.webp": {
@@ -53,12 +53,12 @@
    "w": 587,
    "h": 93,
    "cells": 1,
-   "sha256": "acfd453a892696b0ea51275d3fc0cbe90a622bcaec21c04808cc835f19b64cac",
-   "sha256_3": "432c6fefae16a08b4622618da4a92d87f67667aad82315bbb7946104cb3dcd13",
-   "score": 0.9732,
-   "minFrame": 0.9732,
+   "sha256": "f91af79ad060468ef58f9a43b19665bbbfda5bc89a7d6b51469335ee9a5b4387",
+   "sha256_3": "dd088f9ad22422d91f8b8f6624ac9b5db04f639d14974f316b2080f8b8f49230",
+   "score": 0.9981,
+   "minFrame": 0.9981,
    "frameScores": [
-    0.9732
+    0.9981
    ]
   },
   "assets/sprites/garden/garden_bed_polgroddle_1_3.webp": {
@@ -66,12 +66,12 @@
    "w": 319,
    "h": 56,
    "cells": 1,
-   "sha256": "6ad5c9df9d680ea570147c92823b9dea59f7fe5fd4e0cb7e076c5511898d97f9",
-   "sha256_3": "1d398ccd1629208114633e785764b376d7017975e84ca420b2d688108ad34171",
-   "score": 0.9563,
-   "minFrame": 0.9563,
+   "sha256": "bdeb128f5f596bf31f433019c0c77c5502bdccdbe86fc279edfab19f049922f0",
+   "sha256_3": "28e49869ff2ff08c5e40d33a25541af84d4c9af9fb7dcf3115d738dbc23483eb",
+   "score": 0.9961,
+   "minFrame": 0.9961,
    "frameScores": [
-    0.9563
+    0.9961
    ]
   },
   "assets/sprites/garden/garden_bed_polgroddle_2_2.webp": {
@@ -79,12 +79,12 @@
    "w": 271,
    "h": 70,
    "cells": 1,
-   "sha256": "47a4df3ae7d6454d8259656c4e3b36e57c6044b509b233aa33554bc3223d1aa6",
-   "sha256_3": "03ce2ac1fd480d9e263374cf366f22a6cbdc6d7056013e8df9c42193695d6ea8",
-   "score": 0.9654,
-   "minFrame": 0.9654,
+   "sha256": "7016cc9f6e495286fe115ca741be54ca5e88c66adf4fbec80f55b633fa69b1af",
+   "sha256_3": "fa7d88e597634f4f06b59e22e6b269eee0040b5d2a400a7f85907fe76380b247",
+   "score": 0.9966,
+   "minFrame": 0.9966,
    "frameScores": [
-    0.9654
+    0.9966
    ]
   },
   "assets/sprites/garden/garden_bed_polherb_2_2.webp": {
@@ -92,12 +92,12 @@
    "w": 296,
    "h": 80,
    "cells": 1,
-   "sha256": "feef66222951d3d54026c769dd8baaa0e32d0e9ea36827f92b871f5745e640c1",
-   "sha256_3": "a68d306760dcfc5e241398ea06ee3fca1b56ccf642602eab16fcdd16f964a7b1",
-   "score": 0.9505,
-   "minFrame": 0.9505,
+   "sha256": "7885e2d450b011082fca23614c949ddbe3c95fbd17dff03ec689a0e803cd78d3",
+   "sha256_3": "02ea88906197bb872540ad33386269a6d5f40739e6c8408e0f24b457326360ef",
+   "score": 0.997,
+   "minFrame": 0.997,
    "frameScores": [
-    0.9505
+    0.997
    ]
   },
   "assets/sprites/garden/garden_bed_polherb_2_4.webp": {
@@ -105,12 +105,12 @@
    "w": 464,
    "h": 82,
    "cells": 1,
-   "sha256": "ffef422f1ef1e6fef1cf248415f1e0597ca6bcec977508b080251a3cac75bee0",
-   "sha256_3": "9d8ca6ebc7f1d410114cbb01e3e1507486a8908ab7e6d37561f1477ec29c7bcb",
-   "score": 0.9527,
-   "minFrame": 0.9527,
+   "sha256": "7b76557af920144208222c03d14c5351d5aecf65587c60e3a551dad3c4fd66d9",
+   "sha256_3": "743ceed7b28a48a39ce3ddda0886c36420e9d41dc981d82da096475bd4b19ea0",
+   "score": 0.9969,
+   "minFrame": 0.9969,
    "frameScores": [
-    0.9527
+    0.9969
    ]
   },
   "assets/sprites/garden/garden_bed_polherb_3_5.webp": {
@@ -118,12 +118,12 @@
    "w": 583,
    "h": 99,
    "cells": 1,
-   "sha256": "6206af8594e33012d06e40aa9abd559d08c79baaecaef46806a0bde26f7efb7e",
-   "sha256_3": "89607ff128c3c9b22b3861504faa89afc31d113931b87bcbcd5443a85a657029",
-   "score": 0.9553,
-   "minFrame": 0.9553,
+   "sha256": "69dc300758344c2aff8caf3ccf91fceca71c2f0e922d896398da4083b19e88b7",
+   "sha256_3": "b26341eee189a705ffd251f2fc0d0926cff7cb41518bf885e33c5bb00cc6c6b7",
+   "score": 0.9976,
+   "minFrame": 0.9976,
    "frameScores": [
-    0.9553
+    0.9976
    ]
   },
   "assets/sprites/garden/garden_bed_shimla_1_1.webp": {
@@ -131,12 +131,12 @@
    "w": 103,
    "h": 44,
    "cells": 1,
-   "sha256": "dca0df74a360cbb69bce6c94e3df1af34ebf571c7587cbfc5aab3cd9d08c4912",
-   "sha256_3": "fba2b863ca1f46326d7fb5ea37c7e0108734e4445c0f956204585813bfdb9c9c",
-   "score": 0.9698,
-   "minFrame": 0.9698,
+   "sha256": "59df5956c2c8a13c2fe5523c60d1aa716fdef6855f824cba1082114795cde953",
+   "sha256_3": "169c0081433aa30f836c7760d3fe03d567cac001baae313581631e33661e1c4e",
+   "score": 0.9932,
+   "minFrame": 0.9932,
    "frameScores": [
-    0.9698
+    0.9932
    ]
   },
   "assets/sprites/garden/garden_bed_shimla_2_1.webp": {
@@ -144,12 +144,12 @@
    "w": 156,
    "h": 63,
    "cells": 1,
-   "sha256": "0ec3351ddf4f2a2fec4640202682ad068a3adc2b091bc9bef0955ade01e80f23",
-   "sha256_3": "9703ba6c232ab8e31dd994629b06ceabdc91b8ab4ceec2369a58d024f9429a10",
-   "score": 0.9734,
-   "minFrame": 0.9734,
+   "sha256": "ad7791841256218f3825f167c42cd82d6a94d802e1a7e51375fede13ef895b39",
+   "sha256_3": "7c8b274e51bcab466867d4d4b3cf3d09ceffa99c697e3bc23280d05aa7be17cf",
+   "score": 0.9949,
+   "minFrame": 0.9949,
    "frameScores": [
-    0.9734
+    0.9949
    ]
   },
   "assets/sprites/garden/garden_bed_shimla_3_1.webp": {
@@ -157,12 +157,12 @@
    "w": 192,
    "h": 81,
    "cells": 1,
-   "sha256": "84da0efebc2162efee38163b20423c1cad3ddcd357472bac79bfb6569bb68f2a",
-   "sha256_3": "aafc35b7b02a49fedbf395d9104af45bf45778bccb6024ac60ac1d2fb3cc2174",
-   "score": 0.9751,
-   "minFrame": 0.9751,
+   "sha256": "3abd29600c514bb651df610d4103b454f3381e7c9a2d1c2981d3f17271e42c8a",
+   "sha256_3": "0fbd4d613de725a750c358b6c9e4359a941e2723599d32862eeea122272e07d8",
+   "score": 0.9958,
+   "minFrame": 0.9958,
    "frameScores": [
-    0.9751
+    0.9958
    ]
   },
   "assets/sprites/garden/garden_bed_strip_1_1.webp": {
@@ -170,12 +170,12 @@
    "w": 94,
    "h": 31,
    "cells": 1,
-   "sha256": "c327bb8660745815301f85dcb1a6edf463939959e96194c88526b4f35be6fb7b",
-   "sha256_3": "d80f2384d175ec45f4be01a6439224060cb2bef125f3235f7ea3f39e9c16579a",
-   "score": 0.9824,
-   "minFrame": 0.9824,
+   "sha256": "7ff385746807c9e186cae82e215f954b6b360af5c9330642505ccb825c27b7bb",
+   "sha256_3": "3d5850153a088d661a6552e7e4bb6e29cb4aabe3f8746f9d30b0c4879046562e",
+   "score": 0.9972,
+   "minFrame": 0.9972,
    "frameScores": [
-    0.9824
+    0.9972
    ]
   },
   "assets/sprites/garden/garden_bed_strip_2_1.webp": {
@@ -183,12 +183,12 @@
    "w": 147,
    "h": 50,
    "cells": 1,
-   "sha256": "02e658f5d5e0d1fbbc88a4b54e1e9ad8977b03107e42d7e469623af80d582973",
-   "sha256_3": "a9003eea2b5489fe40a3533d9c05a9e0df6b78a6871f9a85566f6e65928d7d6b",
-   "score": 0.9832,
-   "minFrame": 0.9832,
+   "sha256": "c63027b993c8e213247923daa8daf3d5dea51da809897dd7c95dd0b93d9dd2cd",
+   "sha256_3": "8bfd4f18b0daa60b1127a0703b479f7fce4aede7b49b0a12623e812610d109e1",
+   "score": 0.9976,
+   "minFrame": 0.9976,
    "frameScores": [
-    0.9832
+    0.9976
    ]
   },
   "assets/sprites/garden/garden_bed_strip_3_1.webp": {
@@ -196,12 +196,12 @@
    "w": 183,
    "h": 68,
    "cells": 1,
-   "sha256": "bbfe82c4a493f2e2bd8298346a862f6d4c55690067d5b6a248a14bc84f7784f1",
-   "sha256_3": "9a6c3028b42a9cce869c9c18b9f76473a5182260336e6fe495fe6cee1ca50def",
-   "score": 0.9841,
-   "minFrame": 0.9841,
+   "sha256": "639a5540d64c8138692d13bcee0d453ee81a8dc145f41dd27ed2e34e39b58660",
+   "sha256_3": "9c95c4a44fdf2700d857d177880d61a8109e1e474c2ecb195e1fa17128637c4a",
+   "score": 0.998,
+   "minFrame": 0.998,
    "frameScores": [
-    0.9841
+    0.998
    ]
   },
   "assets/sprites/garden/garden_bed_strip_4_1.webp": {
@@ -209,12 +209,12 @@
    "w": 230,
    "h": 88,
    "cells": 1,
-   "sha256": "153d5eefae9b4b82287a1d8ad7fb7078a98c6ab20d3658bc78826e971033fd04",
-   "sha256_3": "dbce1dde4e1ae14fb631b7558e8fba8b39f72d65fc539c2699978a3b64d9a7c6",
-   "score": 0.9834,
-   "minFrame": 0.9834,
+   "sha256": "cdb8608836b86744081b3d37f510dab2159c02b918e3a5da96a98dfa36d9205b",
+   "sha256_3": "3a14388a4901b9694150d7105435a10c89a463475aec25f904a6767557628c6a",
+   "score": 0.998,
+   "minFrame": 0.998,
    "frameScores": [
-    0.9834
+    0.998
    ]
   },
   "assets/sprites/garden/garden_crops.webp": {
@@ -222,36 +222,36 @@
    "w": 499,
    "h": 271,
    "cells": 25,
-   "sha256": "ed61218023faafb9f53396148705218eb2615f7eff513a003a12fb45213ad4d1",
-   "sha256_3": "1ec1f8add9677f4dea702af0164c13fffd306aa478b05b4bf46e7832c63779bc",
-   "score": 0.9401,
-   "minFrame": 0.8921,
+   "sha256": "5a40960db675fe0c593260782cfebe210399183b36df63a668f284a6e640d2a0",
+   "sha256_3": "d45c1c5f74ee2c1eb5ce773d5db0844ad1296f7c7e40c2c27afdedcdb012c04a",
+   "score": 0.9893,
+   "minFrame": 0.9774,
    "frameScores": [
-    0.954,
-    0.9658,
-    0.9658,
-    0.9531,
-    0.9515,
-    0.8921,
-    0.9523,
-    0.9679,
-    0.916,
-    0.9221,
-    0.9549,
-    0.9377,
-    0.953,
-    0.909,
-    0.9301,
-    0.9435,
-    0.9489,
-    0.9,
-    0.9012,
-    0.9473,
-    0.9454,
-    0.9572,
-    0.9591,
-    0.915,
-    0.9605
+    0.995,
+    0.9962,
+    0.9926,
+    0.9874,
+    0.9928,
+    0.9774,
+    0.9819,
+    0.9968,
+    0.9829,
+    0.989,
+    0.9887,
+    0.9887,
+    0.9924,
+    0.984,
+    0.9909,
+    0.9866,
+    0.9838,
+    0.9845,
+    0.9904,
+    0.9932,
+    0.9939,
+    0.9931,
+    0.9887,
+    0.9905,
+    0.9921
    ]
   },
   "assets/sprites/garden/garden_plots.webp": {
@@ -259,23 +259,23 @@
    "w": 480,
    "h": 71,
    "cells": 12,
-   "sha256": "7232e307cf494581de9bf3ff8c8629611a5c8b530a0f0d8245eaa416cbe36927",
-   "sha256_3": "0954fc54343a3ffd7ab68260c1b188362d707009ca1db32dff007db1f908e471",
-   "score": 0.928,
-   "minFrame": 0.8633,
+   "sha256": "8cf10f992867ba15b45f7615f4b740757a2dd54376b65730e4c328bee18cff2b",
+   "sha256_3": "483af1a83010f2ae8ed8617d7def84960eb2a49d1ea732a3d29c588005d99ac5",
+   "score": 0.9867,
+   "minFrame": 0.9795,
    "frameScores": [
-    0.9435,
-    0.94,
-    0.969,
-    0.872,
-    0.9179,
-    0.9323,
-    0.8907,
-    0.9373,
-    0.951,
-    0.9671,
-    0.8633,
-    0.9523
+    0.9909,
+    0.9952,
+    0.9804,
+    0.9808,
+    0.9825,
+    0.9891,
+    0.9823,
+    0.9867,
+    0.9898,
+    0.987,
+    0.9795,
+    0.9965
    ]
   }
  },

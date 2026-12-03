@@ -18,7 +18,7 @@ export const PROTO_DEPLETED_ART = Object.freeze({
   proto_crop_garden_medium: ["proto_crop_garden_medium.webp",162.17,57.85,325,58],
   proto_crop_garden_large: ["proto_crop_garden_large.webp",205.25,77.95,411,78],
   proto_herb_garden_small: ["proto_herb_garden_small.webp",107.25,62.2,215,63],
-  proto_herb_garden_medium: ["proto_herb_garden_medium.webp",161.92,65.1,324,65],
+  proto_herb_garden_medium: ["proto_herb_garden_medium.webp",161.92,65.1,324,66],
   proto_herb_garden_large: ["proto_herb_garden_large.webp",203.95,81.65,408,82],
   proto_barnacle_pod: ["proto_barnacle_pod.webp",88.13,139.65,174,140],
   proto_jellisac_mound: ["proto_jellisac_mound.webp",130.25,112,261,115],
