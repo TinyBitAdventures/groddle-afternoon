@@ -793,7 +793,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { loadStreetExt } from './js/street-ext.js?v=9735032b';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=10955733';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=3e542d3d';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=9b380087';

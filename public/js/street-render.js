@@ -31,6 +31,8 @@ import { extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=973503
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */
 const EXT_CLIP_FAR = 20000;
+/** STREET EXTENSIONS (BACKSTOP): the soft edge under the ground line (px), clear at the line, solid below. */
+const EXT_BACKSTOP_SOFT = 64;
 /**
  * Street names for a deco whose art ships under its SWF's own name. The old
  * grass_texture3 and house_back_medium_05 PNGs (Children of Ur exports, no SWF
@@ -4004,17 +4006,46 @@ function attachExtBackstop(PIXI, root, street, ext, W, sourceH) {
   const step = (Number(ext.right.w) || STREET_EXT_W) / (line.length - 1);
   const far = 4096;
   const bottom = sourceH + 4000;
-  const g = new PIXI.Graphics();
-  const pts = [W - 2, bottom, W - 2, line[0]];
-  line.forEach((y, i) => pts.push(W + i * step, y));
-  pts.push(W + (line.length - 1) * step + far, line[line.length - 1], W + (line.length - 1) * step + far, bottom);
-  g.poly(pts).fill(0xffffff);
-  g.label = 'street-ext-backstop';
-  g.zIndex = -1050;
-  g.eventMode = 'none';
+  // Solid from EXT_BACKSTOP_SOFT under the line; over that a soft edge, clear at the line, so where the
+  // copies leave a wide area bare the fill reads as the ground's shade, not a slab with a hard top.
+  const view = new PIXI.Container();
+  view.label = 'street-ext-backstop';
+  view.zIndex = -1050;
+  view.eventMode = 'none';
+  const solid = new PIXI.Graphics();
+  const soft = EXT_BACKSTOP_SOFT;
+  const pts = [W - 2, bottom, W - 2, line[0] + soft];
+  line.forEach((y, i) => pts.push(W + i * step, y + soft));
+  pts.push(W + (line.length - 1) * step + far, line[line.length - 1] + soft, W + (line.length - 1) * step + far, bottom);
+  solid.poly(pts).fill(0xffffff);
+  view.addChild(solid);
+  let edgeTexture = null;
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 64;
+    const c2 = canvas.getContext('2d');
+    const ramp = c2.createLinearGradient(0, 0, 0, 64);
+    ramp.addColorStop(0, 'rgba(255,255,255,0)');
+    ramp.addColorStop(1, 'rgba(255,255,255,1)');
+    c2.fillStyle = ramp;
+    c2.fillRect(0, 0, 1, 64);
+    edgeTexture = PIXI.Texture.from(canvas);
+    for (let i = 0; i < line.length; i++) {
+      const spr = new PIXI.Sprite(edgeTexture);
+      spr.x = W + i * step - (i ? 0 : 2);
+      spr.y = line[i];
+      spr.width = i === line.length - 1 ? far : step + 1;
+      spr.height = soft;
+      view.addChild(spr);
+    }
+    view.once('destroyed', () => edgeTexture.destroy(true));
+  }
+  const g = view;
   const bottomHex = parseInt(String(street.gradient?.bottom || '').replace(/^(#|0x)/i, ''), 16);
   const paint = (c) => {
-    if (!g.destroyed && Number.isFinite(c)) g.tint = c;
+    if (g.destroyed || !Number.isFinite(c)) return;
+    for (const k of g.children) k.tint = c;
   };
   paint(skirtFadeColour(Number.NaN, Number.isFinite(bottomHex) ? bottomHex : null, 0x6b5a3c));
   paint(root.groundSkirt?.average ?? root.groundSkirt?.colour);
