@@ -436,7 +436,7 @@ describe('MAPZOOM: the buttons take the clearest corner', () => {
   });
 
   it('game.js places them once the map has its size; both skins move them', () => {
-    assert.match(read('public/game.js'), /mapZoom\?\.placeControls\(\);\n  fitMapExtras\(card\);\n  if \(!mapFitObserver\)/);
+    assert.match(read('public/game.js'), /mapZoom\?\.placeControls\(\);\n  fitMapExtras\(card\);\n  fitMapPlaces\(card\);\n  if \(!mapFitObserver\)/);
     assert.match(read('public/style.css'), /\.map-zoom-ctl\[data-corner\^="t"\] \{ top: var\(--sp-3\); bottom: auto; \}\n\.map-zoom-ctl\[data-corner\$="l"\] \{ left: var\(--sp-3\); right: auto; \}/);
     assert.match(read('public/css/classic.css'), /#map-panel \.map-zoom-ctl\[data-corner\$="l"\] \{ left: calc\(8 \* var\(--cu\)\); right: auto; \}/);
   });
