@@ -778,6 +778,9 @@ async function main() {
   if (manifest.results) RESULTS = join(HERE, manifest.results);
   if (manifest.module) MODULE = join(PUBLIC, manifest.module);
   const results = existsSync(RESULTS) ? JSON.parse(readFileSync(RESULTS, 'utf8')) : {};
+  // What this run started from: at the end only the rows it changed go back into the file as it is
+  // then, so manifests can run side by side (another run may have written its own rows meanwhile).
+  const before = JSON.parse(JSON.stringify(results));
   if (CHECK) {
     process.exitCode = checkManifest(manifest, results) ? 0 : 1;
     return;
@@ -910,8 +913,14 @@ async function main() {
     const files = outputFiles(r);
     if (!files.length || files.some((f) => !f || !existsSync(join(PUBLIC, f)))) delete results[path];
   }
-  writeFileSync(RESULTS, `${JSON.stringify(results, null, 1)}\n`);
-  writeFileSync(MODULE, generatedModule(manifest, results));
+  const merged = existsSync(RESULTS) ? JSON.parse(readFileSync(RESULTS, 'utf8')) : {};
+  for (const key of new Set([...Object.keys(before), ...Object.keys(results)])) {
+    if (JSON.stringify(before[key]) === JSON.stringify(results[key])) continue;
+    if (results[key] === undefined) delete merged[key];
+    else merged[key] = results[key];
+  }
+  writeFileSync(RESULTS, `${JSON.stringify(merged, null, 1)}\n`);
+  writeFileSync(MODULE, generatedModule(manifest, merged));
 }
 
 /** The 1x file's pixel size from a PNG or WebP header (no ImageMagick: --check runs anywhere). */
