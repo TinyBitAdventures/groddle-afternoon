@@ -333,21 +333,26 @@ describe('the Settings sheet on a phone (WebKit)', { skip: !chromium && 'no play
           await page.waitForSelector('#settings-shade:not([hidden])');
         };
         const tabsHeight = () => page.evaluate(() => document.querySelector('#settings-window .settings-tabs').getBoundingClientRect().height);
+        // A new item's discovery card (#item-info, over the sheet) can come up late under load and take a tap (as bag-packing, def53d75964).
+        const shutLateCard = () => page.evaluate(() => document.querySelector('#item-info:not([hidden]) [data-item-info-close]')?.click());
         await openSettings();
         const edge = await page.evaluate(() => { const r = document.getElementById('settings-window').getBoundingClientRect(); return { left: r.left, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight }; });
         assert.equal(edge.left, 0, 'from the left edge');
         assert.ok(Math.abs(edge.right - edge.w) < 0.5, `to the right edge (${edge.right} of ${edge.w})`);
         for (const tab of ['display', 'sound', 'controls', 'account']) {
+          await shutLateCard();
           await page.locator(`[data-settings-tab="${tab}"]`).tap({ timeout: 5000 });
           assert.ok(await tabsHeight() >= 30, `${tab}: the tabs keep their height (${await tabsHeight()})`);
         }
         // Settings reopens on the tab it was on (Sound was the one that hid the tabs): the others are a tap away.
+        await shutLateCard();
         await page.locator('[data-settings-tab="sound"]').tap();
         await page.locator('#settings-window .settings-done').tap();
         await page.waitForSelector('#settings-shade', { state: 'hidden' });
         await openSettings();
         assert.equal(await page.locator('[data-settings-tab="sound"]').getAttribute('aria-selected'), 'true');
         for (const tab of ['controls', 'account', 'display']) {
+          await shutLateCard();
           await page.locator(`[data-settings-tab="${tab}"]`).tap({ timeout: 5000 });
           assert.equal(await page.locator(`[data-settings-tab="${tab}"]`).getAttribute('aria-selected'), 'true', `${tab} after a reopen`);
         }
