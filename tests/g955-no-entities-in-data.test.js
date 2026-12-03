@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { decodeEntities, htmlToText } from '../public/js/html-text.js?v=6bbf4d1f';
 import { dataText, strayEntity } from '../tools/data-text.mjs';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
-import { ROOK_RESPONSES, rookResponse } from '../public/js/rook-attack.js?v=18ceb3b4';
+import { ROOK_RESPONSES, rookResponse } from '../public/js/rook-attack.js?v=674f2ad0';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');

@@ -28,7 +28,7 @@
  */
 
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=6917182e';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0d540c7';
 import { displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=f0eb8648';
 
 export const QUEST_VERB_PREFIX = 'questverb_';

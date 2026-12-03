@@ -13,8 +13,8 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FakeEl, FakeText } from './social-fake-dom.js';
-import { offerDefaultCount, strikeDamageFor } from '../public/js/rook-attack.js?v=18ceb3b4';
-import { strikeDamage as mpStrikeDamage } from '../public/js/rook-mp.js?v=444b6acb';
+import { offerDefaultCount, strikeDamageFor } from '../public/js/rook-attack.js?v=674f2ad0';
+import { strikeDamage as mpStrikeDamage } from '../public/js/rook-mp.js?v=3a6ed480';
 import { donationValueFor } from '../public/js/shrines.js?v=342ed6fd';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');

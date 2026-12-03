@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATION_MARK, markHasMenu, stationMarks, tipFor } from '../public/js/ui/street-minimap.js?v=ab98d3d6';
 import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=6b4cc8ff';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=06eee795';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=3b841a42';
 import { STATIONS } from '../public/js/subway.js?v=3072975b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

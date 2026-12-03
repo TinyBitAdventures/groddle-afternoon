@@ -39,7 +39,7 @@
  */
 
 import { displayTopOf } from '../overlay-art.js?v=f0eb8648';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=6917182e';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0d540c7';
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -53,7 +53,7 @@ import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husba
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=8d7a8f4e';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=744c6b88';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=df35eca4';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,

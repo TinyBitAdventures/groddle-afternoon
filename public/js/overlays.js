@@ -116,8 +116,9 @@ export const OVERLAY_USES = Object.freeze({
   // G382 items/include/shrines.js showPrimeOverlay 750-783: on the shrine's top (at_top, delta_y 0), clickable,
   // "Click to prime this shrine for attack." 30 px over it; a click primes and dismisses it.
   click_to_prime: { type: 'itemstack', wh: 0, durationMs: 0, dx: 0, dy: 0, loop: true, txt: 'Click to prime this shrine for attack.', txtDy: -30, src: 'items/include/shrines.js 750-783' },
-  // G382 items/include/shrines.js 795-817 (click_to_donate on the shrine's top) and 907-924.
-  click_to_donate: { type: 'itemstack', wh: 0, durationMs: 0, dx: 0, dy: 0, loop: true, src: 'items/include/shrines.js 795-817' },
+  // G382 items/include/shrines.js showDonateOverlay 795-817 (click_to_donate on the shrine's top, at_top, delta_y 0) and
+  // 907-924. #926: clickable (click_verb 'donate_to', dismiss_on_click), "Click to donate to this shrine." 30 px over it.
+  click_to_donate: { type: 'itemstack', wh: 0, durationMs: 0, dx: 0, dy: 0, loop: true, txt: 'Click to donate to this shrine.', txtDy: -30, src: 'items/include/shrines.js 795-817' },
   shrine_power_up: { type: 'itemstack', wh: 0, durationMs: 10000, dx: -40, dy: 10, delayMs: 1000, state: 'charge', src: 'items/include/shrines.js 907-924' },
   // G390 locations/inc_rook.js 416-451 sendGlowMsg: at the avatar's feet for the rest of the 15 s orb window.
   avatar_power_up: { type: 'pc', wh: 0, durationMs: 15000, dx: 0, dy: 0, state: 'charge', src: 'locations/inc_rook.js 432-451' },

@@ -142,8 +142,14 @@ export const WORLD_DROP_RULES = Object.freeze([
   },
   {
     // npc_shrine_*.js donate_to drop_ok_code: no bags, emblems or machines (a primed shrine takes its own emblem).
-    id: 'donate', classes: (c) => /^npc_shrine_/.test(c), verbs: ['donate_to'], use: 'donate',
-    accepts: (s, ctx) => !ctx?.isBag?.(s) && !ctx?.hasTag?.(s, 'emblem') && !ctx?.hasTag?.(s, 'machine') && !/^emblem_/.test(s),
+    // #926: during a Rook attack the shrine's donate is Strike the Rook (rook-attack-feature verbOverride), and a
+    // dragged stack is an offering through it ("Or, drag item to shrine"): ctx.rookOffer answers which stacks.
+    id: 'donate', classes: (c) => /^npc_shrine_/.test(c), verbs: ['donate_to', 'rook_strike'], use: 'donate',
+    accepts: (s, ctx) => {
+      const rook = ctx?.rookOffer?.(s);
+      if (rook === true || rook === false) return rook;
+      return !ctx?.isBag?.(s) && !ctx?.hasTag?.(s, 'emblem') && !ctx?.hasTag?.(s, 'machine') && !/^emblem_/.test(s);
+    },
     tip: 'Donate {$stack_name} to {$item_name}', src: 'npc_shrine_*.js verbs.donate_to',
   },
 ]);

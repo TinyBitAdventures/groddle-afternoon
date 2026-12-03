@@ -4,8 +4,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnimalState } from '../public/js/animals.js?v=1b62267c';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=27a93c73';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=f7cc2e04';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=50b2ce37';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=c9bec982';
 
 const TSID = 'GLI2HVHUM4F16B0'; // Pasha's Place, Groddle Forest: where Austin met it
 

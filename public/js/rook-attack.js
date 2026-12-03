@@ -159,6 +159,9 @@ export const ROOK_TEXT = Object.freeze({
   primeNotStunned: 'You must stun the Rook using your Focusing Orb before it is vulnerable to shrine attacks.',
   donateBlocked: 'Interference from the Rook is blocking donations.',
   strikeNeedsPrime: 'This shrine must be primed in order to attack the Rook.',
+  // #926: the offering chooser left open when a prime ran out, and a dragged stack the shrine won't take.
+  offerWaiting: 'The shrine is no longer primed. Prime it again to strike with an offering.',
+  offerRefused: "The shrine can't take that as an offering.",
   strikeHit: (damage, xp) => `You struck back against the Rook, causing ${damage} damage. You got ${xp} iMG.`,
   primeDone: (xp, damage) => `You have finished priming the shrine for attack.${xp ? ` You got ${xp} iMG for the ${damage} damage dealt to the Rook.` : ''}`,
   defeatHelp: (xp) => `You helped defeat the Rook. You got ${xp} iMG for your contributions.`,

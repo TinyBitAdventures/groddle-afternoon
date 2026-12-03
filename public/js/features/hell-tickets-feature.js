@@ -41,7 +41,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
-import { OVERLAY_USES, playWindowOverlay } from '../overlays.js?v=6917182e';
+import { OVERLAY_USES, playWindowOverlay } from '../overlays.js?v=c0d540c7';
 import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers.js?v=74f84869';
 import { getQuestCatalog } from '../content-catalogs.js?v=b4cdcc48';
 import { parseQuestConversation } from '../quests.js?v=4ad34914';

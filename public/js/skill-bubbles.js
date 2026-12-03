@@ -35,7 +35,7 @@
  * items' art is Tiny Speck's own tool_animation sheets, already shipped for the actor.
  */
 
-import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=6917182e';
+import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=c0d540c7';
 import { loadTexture, textureFromUrl } from './textures.js?v=8d7a8f4e';
 import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
 import { playItemOverlay } from './item-overlay.js?v=61c4dc6d';

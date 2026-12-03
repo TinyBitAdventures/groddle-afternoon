@@ -26,7 +26,7 @@
 
 import { pluralize } from '../words.js?v=274023af';
 import { crowdScaleX } from '../avatar-anims.js?v=fb921bf4';
-import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=6917182e';
+import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=c0d540c7';
 import {
   CROWNS_ID,
   CROWNS_LADDERS,
@@ -60,7 +60,7 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=ab22a079';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=8db9293b';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=e0029930';
 import { wallsScreen } from '../street-model.js?v=a9a05f9d';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';

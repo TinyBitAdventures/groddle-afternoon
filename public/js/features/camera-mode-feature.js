@@ -69,7 +69,7 @@
  */
 
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from '../overlays.js?v=6917182e';
+import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from '../overlays.js?v=c0d540c7';
 import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
 import { anchorBottomCentre } from '../sprite-feet.js?v=46171094';

@@ -10,9 +10,9 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { KINDNESS_AMOUNT, PLAYER_VERBS, RANDOM_KINDNESS, VERB_TEXT, kindnessStat, doerSide } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { OVERLAY_USES } from '../public/js/overlays.js?v=6917182e';
+import { OVERLAY_USES } from '../public/js/overlays.js?v=c0d540c7';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=566a4559';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=9cfaa7ac';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=ef3f745c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

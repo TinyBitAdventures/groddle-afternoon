@@ -56,7 +56,7 @@ import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=1
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=1d62b128';
 import { playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
-import { showRainbow, rainbowSound } from '../overlays.js?v=6917182e';
+import { showRainbow, rainbowSound } from '../overlays.js?v=c0d540c7';
 import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=2c76ccb6';
 import {
   BEAR,

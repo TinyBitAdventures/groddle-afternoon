@@ -123,7 +123,7 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
 import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=61c4dc6d';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=fcd18855';
-import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=6917182e';
+import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=c0d540c7';
 import {
   POWDER_MP,
   POWDER_MP_TEXT,

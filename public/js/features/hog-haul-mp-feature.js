@@ -34,7 +34,7 @@ import {
 } from '../hog-haul-mp.js?v=67f873fe';
 import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=a5135532';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { playCountdownArt } from '../overlays.js?v=6917182e';
+import { playCountdownArt } from '../overlays.js?v=c0d540c7';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { standOnFeet } from '../sprite-feet.js?v=46171094';
 

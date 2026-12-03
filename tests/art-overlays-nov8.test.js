@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox } from '../public/js/overlays.js?v=6917182e';
+import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox } from '../public/js/overlays.js?v=c0d540c7';
 import { OVERLAYS, expandMotionObjects } from '../tools/overlays/build.mjs';
 import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
 import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=6ad38d92';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
-import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=8afe1c03';
+import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=dae1f2ec';
 import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=d906f154';
 import {
   GAME_TELEPORTER_DECO,
@@ -22,7 +22,7 @@ import {
   gameTeleporterFeature,
   payForCrowns,
   teleporterPoint,
-} from '../public/js/features/game-teleporter-feature.js?v=815266c7';
+} from '../public/js/features/game-teleporter-feature.js?v=792c3e85';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -114,7 +114,9 @@ describe('G382 click_to_prime (shrines.js showPrimeOverlay 750-783)', () => {
   it('the Rook feature shows it while stunned and unprimed, and a click primes', () => {
     const f = read('js/features/rook-attack-feature.js');
     assert.match(f, /function primePromptWanted\(engine\) \{\s+const a = here\(engine\);\s+if \(!a \|\| !canStrike\(a\)\) return null;/);
-    assert.match(f, /hit\.on\('pointerdown', \(ev\) => \{[\s\S]{0,260}hidePrimePrompt\(\);\s+prime\(engine, shrine\);/);
+    // The arrow's hit area is shared with click_to_donate (#926, shrinePrompt); its press primes.
+    assert.match(f, /hit\.on\('pointerdown', \(ev\) => \{[\s\S]{0,140}onPress\(\);/);
+    assert.match(f, /primePrompt = shrinePrompt\(engine, shrine, 'click_to_prime', \(\) => \{[\s\S]{0,120}hidePrimePrompt\(\);\s+prime\(engine, shrine\);/);
     assert.match(f, /updatePrimeFx\(engine\);\s+updatePrimePrompt\(engine\);/);
     // Online it needs Piety I unless you are alone (showPrimeOverlay 751-753).
     assert.match(f, /if \(!mpAlone\(\) && !engine\.learnedSkills\?\.includes\(MP_ROOK\.primeSkill\)\) return null;/);

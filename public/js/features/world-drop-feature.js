@@ -23,7 +23,7 @@ import { ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { listAnimalFeedOptions } from '../animals.js?v=1b62267c';
 import { isBagClass } from '../pack-slots.js?v=eece6ee3';
-import { dropFor, dropTip } from '../world-drop.js?v=65a15d7d';
+import { dropFor, dropTip } from '../world-drop.js?v=1e5a6cfc';
 import { canUseTool } from '../tools.js?v=566a4559';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { registerDropTarget } from '../drop-targets.js?v=d5325567';
@@ -82,6 +82,11 @@ function ctxFor(engine, target, copy = null) {
     feastTakes: (cls) => engine.query?.('feastTakes', target, cls, engine) === true,
     // Lane partsback: the part a placed stand or machine takes next (features/home-machines-feature.js).
     partFits: (cls) => engine.query?.('machinePartFits', target, cls, engine) === true,
+    // #926: during a Rook attack, the offerings a shrine takes (features/rook-attack-feature.js); null otherwise.
+    rookOffer: (cls) => {
+      const r = engine.query?.('rookOfferTakes', target, cls, engine);
+      return r === true || r === false ? r : null;
+    },
   };
 }
 
@@ -148,6 +153,8 @@ export function runDrop(engine, over, cls, copy = null, ds = null) {
   // What the verb uses up comes off the dragged stack when it does (a class with copies: its own pick).
   else markDragged(engine, ds, ds?.count || 1);
   if (drop.rule.use === 'pick') return engine.requestVerb?.(target, verb, { run: () => engine.openPicker?.(target, verb, cls) });
+  // #926: dropped on a shrine during a Rook attack, the stack is an offering: Strike the Rook's chooser on it.
+  if (drop.rule.use === 'donate' && verb.id === 'rook_strike') return engine.requestVerb?.(target, verb, { run: () => engine.query?.('rookStrikeWith', target, cls, engine) });
   if (drop.rule.use === 'donate') return engine.requestVerb?.(target, verb, { run: () => engine.openShrineDonate?.(target, cls, { copy: ds?.pick ? ds.pick.copy : null }) });
   return engine.requestVerb?.(target, verb);
 }

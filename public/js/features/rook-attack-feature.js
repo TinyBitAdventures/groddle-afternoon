@@ -103,12 +103,12 @@ import {
   strikeBeamFor,
   strikeDamageFor,
   useBalmPoint,
-} from '../rook-attack.js?v=18ceb3b4';
+} from '../rook-attack.js?v=674f2ad0';
 import { shrinePrimeBonus } from '../imagination-effects.js?v=70169933';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=f0eb8648';
-import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=6917182e';
+import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=c0d540c7';
 import { touchSources, uploadStats } from '../upload-pump.js?v=d79e2717';
 import {
   MP_ROOK,
@@ -124,7 +124,7 @@ import {
   strikeDamage as mpStrikeDamage,
   syncKeys,
   syncObjs,
-} from '../rook-mp.js?v=444b6acb';
+} from '../rook-mp.js?v=3a6ed480';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=2c76ccb6';
 import { migrateClassValue } from '../tools.js?v=566a4559';
@@ -1775,7 +1775,8 @@ function endPrime(engine, announce = true) {
   if (primed.ring && !primed.ring.destroyed) primed.ring.destroy();
   for (const h of primed.art || []) h.stop();
   primed = null;
-  closeOfferPanel();
+  // #926: an open offering chooser stays while the Rook can still be struck (updateOfferPanel).
+  if (!announce) closeOfferPanel();
   if (!announce) return;
   const xp = total ? grant(engine, { xp: Math.round(total / 2) }) : 0;
   engine.pushActivity(ROOK_TEXT.primeDone(xp, total));
@@ -1796,8 +1797,15 @@ function primeBonusFor(engine) {
   return shrinePrimeBonus(engine.pc?.imaginationUpgrades || []);
 }
 
-function offerOptions(engine, giantId) {
-  if (mp) return mpOfferOptions(engine, giantId);
+/** The 24 best offerings, plus `keep` (a dragged stack, #926) when it is an offering but not among them. */
+function topOfferings(sorted, keep = '') {
+  const top = sorted.slice(0, 24);
+  const kept = keep && !top.some((o) => o.classTsid === keep) ? sorted.find((o) => o.classTsid === keep) : null;
+  return kept ? [kept, ...top] : top;
+}
+
+function offerOptions(engine, giantId, keep = '') {
+  if (mp) return mpOfferOptions(engine, giantId, keep);
   const inv = engine.inv;
   const out = [];
   for (const [classTsid, n] of Object.entries(inv)) {
@@ -1819,7 +1827,7 @@ function offerOptions(engine, giantId) {
       damageFor,
     });
   }
-  return out.sort((a, b) => b.all - a.all).slice(0, 24);
+  return topOfferings(out.sort((a, b) => b.all - a.all), keep);
 }
 
 function strike(engine, target, classTsid, count) {
@@ -1873,6 +1881,10 @@ function offerCountLine(o, n) {
 
 /** Give `n` of an offering: the row's 1 and All and the How many chooser all end here. */
 function giveOffering(engine, target, o, n) {
+  if (offerPanel?.dataset.waiting === 'true') {
+    engine.toast(ROOK_TEXT.strikeNeedsPrime, 2000);
+    return false;
+  }
   closeOfferPanel();
   return strike(engine, target, o.classTsid, Math.max(1, Math.min(o.count, Math.floor(Number(n)) || 1)));
 }
@@ -1884,7 +1896,7 @@ function giveOffering(engine, target, o, n) {
  * (glitch-client InteractionMenuController.as 1338-1343, getCountChoices 1724-1765). The damage is
  * the count's (items/include/shrines.js 1007, 1034).
  */
-function openOfferPanel(engine, target) {
+function openOfferPanel(engine, target, { item = '' } = {}) {
   closeOfferPanel();
   if (typeof document === 'undefined') return;
   const gate = strikeGate(engine, target);
@@ -1893,7 +1905,7 @@ function openOfferPanel(engine, target) {
     return;
   }
   const giantId = target.state?.giantId || '';
-  const options = offerOptions(engine, giantId);
+  const options = offerOptions(engine, giantId, item);
   const host = document.getElementById('verb-menu')?.parentElement || document.body;
   const wrap = document.createElement('div');
   wrap.className = 'verb-menu rook-offer-panel';
@@ -1907,6 +1919,7 @@ function openOfferPanel(engine, target) {
         <button type="button" class="verb-menu-x" aria-label="Close">×</button>
       </div>
       <div class="verb-menu-sub" style="padding:0 0.85rem">A primed shrine turns an offering into a beam of holy vengeance.</div>
+      <div class="verb-menu-sub rook-offer-wait" style="padding:0.35rem 0.85rem 0;font-weight:700" role="status" hidden>${ROOK_TEXT.offerWaiting}</div>
       <ul class="rook-offer-list" style="list-style:none;margin:0;padding:0.5rem 0.85rem 0.85rem;display:grid;gap:0.35rem;max-height:320px;overflow:auto"></ul>
     </div>`;
   const list = wrap.querySelector('.rook-offer-list');
@@ -1972,6 +1985,7 @@ function openOfferPanel(engine, target) {
     pop.querySelector('.count-pop-title').textContent = `Strike with how many ${plural}?`;
     row.after(pop);
     chooser = { pop, o, n, row };
+    if (offerPanel?.dataset.waiting === 'true' || wrap.dataset.waiting === 'true') for (const b of pop.querySelectorAll('[data-rook-count-give], [data-rook-count-one]')) b.disabled = true;
     row.querySelector('[data-rook-some]')?.setAttribute('aria-expanded', 'true');
     syncCount();
     // MPANELS (js/ui/count-chooser.js): − / + / Max, the number field (Enter gives what was typed, Esc
@@ -2050,7 +2064,41 @@ function openOfferPanel(engine, target) {
   });
   host.appendChild(wrap);
   offerPanel = wrap;
-  requestAnimationFrame(() => wrap.querySelector('button.verb-choice')?.focus());
+  offerPanel.rookTarget = target;
+  engine.setData('rookOfferPanel', 'open');
+  // #926: a stack dragged onto the shrine (world-drop.js donate) opens on that stack: its How many, as
+  // donate_to's requires_target_item_count asked for the dropped stack's count.
+  const picked = item ? options.find((o) => o.classTsid === item) : null;
+  const pickedRow = picked ? list.querySelector(`[data-rook-offer="${CSS.escape(picked.classTsid)}"]`) : null;
+  if (picked && pickedRow && picked.count > 2) {
+    openCount(picked, pickedRow);
+    return;
+  }
+  if (item && !picked) engine.toast(ROOK_TEXT.offerRefused, 2200);
+  requestAnimationFrame(() => (pickedRow?.querySelector('button.verb-choice') || wrap.querySelector('button.verb-choice'))?.focus());
+}
+
+/**
+ * #926: the offering chooser stays open through a prime's end while an offering can still count: the Rook is still
+ * stunned, so the shrine can be primed again (by anyone online, or by you). Until it is, its gives wait under a line
+ * saying so; once the Rook can't be struck (it recovered, left or fell), the chooser closes.
+ */
+function updateOfferPanel(engine) {
+  if (!offerPanel) return;
+  const a = here(engine);
+  const target = offerPanel.rookTarget;
+  if (!a || !canStrike(a) || !target || target.sprite?.destroyed) {
+    closeOfferPanel();
+    engine.setData('rookOfferPanel', 'closed');
+    return;
+  }
+  const waiting = !(mp ? Boolean(a.primed) : primed?.target === target);
+  if (offerPanel.dataset.waiting === String(waiting)) return;
+  offerPanel.dataset.waiting = String(waiting);
+  const note = offerPanel.querySelector('.rook-offer-wait');
+  if (note) note.hidden = !waiting;
+  for (const b of offerPanel.querySelectorAll('[data-rook-give], [data-rook-count-give], [data-rook-count-one]')) b.disabled = waiting;
+  engine.setData('rookOfferPanel', waiting ? 'waiting' : 'open');
 }
 
 /**
@@ -2094,50 +2142,124 @@ function updatePrimePrompt(engine) {
   }
   if (primePrompt?.target !== shrine) {
     hidePrimePrompt();
-    const { PIXI } = engine;
-    const spr = shrine.sprite;
-    const use = OVERLAY_USES.click_to_prime;
-    const point = () => ({ x: spr.x + use.dx, y: displayTopOf(spr) + use.dy });
-    const handle = playOverlay(PIXI, 'click_to_prime', { layer: engine.fxLayer, at: point, durationMs: use.durationMs, loop: use.loop });
-    // The arrow is the click target (the stage, 115 x 138, standing on the shrine's top).
-    const hit = new PIXI.Graphics().rect(-57, -138, 114, 138).fill({ color: 0xffffff, alpha: 0.001 });
-    hit.eventMode = 'static';
-    hit.cursor = 'pointer';
-    hit.zIndex = 100001;
-    hit.label = 'rook:click_to_prime';
-    const tip = new PIXI.Container();
-    const words = new PIXI.Text({ text: use.txt, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x2a2a2a } });
-    anchorBottomCentre(words, 'text');
-    const pad = 6;
-    const box = new PIXI.Graphics().roundRect(-words.width / 2 - pad, -words.height - pad * 2, words.width + pad * 2, words.height + pad * 2, 5).fill({ color: 0xfffbe8, alpha: 0.96 }).stroke({ width: 1, color: 0x8c7b4f, alpha: 0.9 });
-    words.y = -pad;
-    tip.addChild(box, words);
-    tip.visible = false;
-    tip.eventMode = 'none';
-    tip.zIndex = 100002;
-    hit.on('pointerover', () => { tip.visible = true; });
-    hit.on('pointerout', () => { tip.visible = false; });
-    // On the press, before game.js's own canvas pointerdown (Pixi's listener was added first): the
-    // click is the prompt's, not a click on the shrine under it (no verb menu opens).
-    hit.on('pointerdown', (ev) => {
-      ev?.stopPropagation?.();
-      ev?.nativeEvent?.stopImmediatePropagation?.();
+    primePrompt = shrinePrompt(engine, shrine, 'click_to_prime', () => {
       engine.setData('rookPrimePrompt', 'clicked');
       hidePrimePrompt();
       prime(engine, shrine);
     });
-    engine.fxLayer.addChild(hit, tip);
-    primePrompt = { target: shrine, handle, hit, tip, point };
     engine.setData('rookPrimePrompt', 'shown');
   }
-  const p = primePrompt.point();
-  primePrompt.hit.x = p.x;
-  primePrompt.hit.y = p.y;
-  primePrompt.tip.x = p.x;
-  primePrompt.tip.y = p.y + OVERLAY_USES.click_to_prime.txtDy;
+  const p = placeShrinePrompt(primePrompt, 'click_to_prime');
   engine.setData('rookPrimePromptAt', `${Math.round(p.x)},${Math.round(p.y)}`);
   // QA: &rookprimetip=1 holds the hover tip up for screenshots.
   if (engine.param?.('rookprimetip') === '1') primePrompt.tip.visible = true;
+}
+
+/**
+ * A clickable arrow overlay on a shrine's top (click_to_prime, click_to_donate: AbstractAnnouncementOverlay.as with
+ * mouse.is_clickable): the overlay, its hit area (the stage, 115 x 138, standing on the shrine's top), and its hover
+ * tip. `onPress` runs on the press, before game.js's own canvas pointerdown (Pixi's listener was added first): the
+ * click is the arrow's, not a click on the shrine under it (no verb menu opens).
+ */
+function shrinePrompt(engine, shrine, key, onPress) {
+  const { PIXI } = engine;
+  const spr = shrine.sprite;
+  const use = OVERLAY_USES[key];
+  const point = () => ({ x: spr.x + use.dx, y: displayTopOf(spr) + use.dy });
+  const handle = playOverlay(PIXI, key, { layer: engine.fxLayer, at: point, durationMs: use.durationMs, loop: use.loop });
+  const hit = new PIXI.Graphics().rect(-57, -138, 114, 138).fill({ color: 0xffffff, alpha: 0.001 });
+  hit.eventMode = 'static';
+  hit.cursor = 'pointer';
+  hit.zIndex = 100001;
+  hit.label = `rook:${key}`;
+  const tip = new PIXI.Container();
+  const words = new PIXI.Text({ text: use.txt, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x2a2a2a } });
+  anchorBottomCentre(words, 'text');
+  const pad = 6;
+  const box = new PIXI.Graphics().roundRect(-words.width / 2 - pad, -words.height - pad * 2, words.width + pad * 2, words.height + pad * 2, 5).fill({ color: 0xfffbe8, alpha: 0.96 }).stroke({ width: 1, color: 0x8c7b4f, alpha: 0.9 });
+  words.y = -pad;
+  tip.addChild(box, words);
+  tip.visible = false;
+  tip.eventMode = 'none';
+  tip.zIndex = 100002;
+  hit.on('pointerover', () => { tip.visible = true; });
+  hit.on('pointerout', () => { tip.visible = false; });
+  hit.on('pointerdown', (ev) => {
+    ev?.stopPropagation?.();
+    ev?.nativeEvent?.stopImmediatePropagation?.();
+    onPress();
+  });
+  engine.fxLayer.addChild(hit, tip);
+  return { target: shrine, handle, hit, tip, point };
+}
+
+/** Keeps a shrinePrompt's hit area and tip on the shrine's top; returns the point. */
+function placeShrinePrompt(prompt, key) {
+  const p = prompt.point();
+  prompt.hit.x = p.x;
+  prompt.hit.y = p.y;
+  prompt.tip.x = p.x;
+  prompt.tip.y = p.y + OVERLAY_USES[key].txtDy;
+  return p;
+}
+
+/**
+ * #926 items/include/shrines.js showDonateOverlay 795-817: while a shrine is primed, click_to_donate sits on its top
+ * for everyone but the player who primed it (apiSendAnnouncementX(annc, this.priming_pc), primeStart 909-920; the
+ * primer is held by the locking shrine_power_up). It is clickable (click_verb 'donate_to', dismiss_on_click): one
+ * click opens the offering chooser, walking into reach first as the verb menu's Strike does. It comes back 3 s after
+ * an offering (shrineAttack 967, resumeDonateOverlay) and when the chooser closes. Solo the player primes and strikes
+ * both (ROOK_SOLO), so the arrow is theirs.
+ */
+let donatePrompt = null; // { target, handle, hit, tip, point }
+let donateRestUntil = 0;
+
+function donatePromptWanted(engine) {
+  const shrine = primed?.target;
+  if (!shrine?.sprite || shrine.sprite.destroyed) return null;
+  if (mp && primed.by != null && primed.by === mpMyId()) return null;
+  if (offerPanel) return null;
+  const t = now();
+  if (t < donateRestUntil || t < (mp ? mp.strikeAt || 0 : primed.strikeAt || 0)) return null;
+  return shrine;
+}
+
+function hideDonatePrompt() {
+  if (!donatePrompt) return;
+  donatePrompt.handle?.stop();
+  for (const v of [donatePrompt.hit, donatePrompt.tip]) if (v && !v.destroyed) v.destroy();
+  donatePrompt = null;
+}
+
+/** The click on click_to_donate: the shrine's own Strike the Rook verb (its reason when it can't), then the chooser. */
+function donateClicked(engine, shrine) {
+  engine.setData('rookDonatePrompt', 'clicked');
+  hideDonatePrompt();
+  donateRestUntil = now() + 1500;
+  const verb = shrineVerbs(engine, shrine, here(engine)).find((v) => v.id === 'rook_strike');
+  if (!verb?.enabled) {
+    engine.toast(verb?.reason || ROOK_TEXT.strikeNeedsPrime, 2200);
+    return;
+  }
+  if (typeof engine.requestVerb === 'function') engine.requestVerb(shrine, verb, { run: () => openOfferPanel(engine, shrine) });
+  else openOfferPanel(engine, shrine);
+}
+
+function updateDonatePrompt(engine) {
+  const shrine = donatePromptWanted(engine);
+  if (!shrine) {
+    if (donatePrompt) engine.setData('rookDonatePrompt', 'hidden');
+    hideDonatePrompt();
+    return;
+  }
+  if (donatePrompt?.target !== shrine) {
+    hideDonatePrompt();
+    donatePrompt = shrinePrompt(engine, shrine, 'click_to_donate', () => donateClicked(engine, shrine));
+    engine.setData('rookDonatePrompt', 'shown');
+  }
+  const p = placeShrinePrompt(donatePrompt, 'click_to_donate');
+  engine.setData('rookDonatePromptAt', `${Math.round(p.x)},${Math.round(p.y)}`);
+  if (engine.param?.('rookprimetip') === '1') donatePrompt.tip.visible = true;
 }
 
 function updatePrimeFx(engine) {
@@ -2148,9 +2270,8 @@ function updatePrimeFx(engine) {
   }
   const spr = primed.target.sprite;
   if (!spr || spr.destroyed) return;
-  // G382 shrines.js 795-817, 907-924: shrine_power_up at the shrine (x - 40, y + 10, 1 s late)
-  // and click_to_donate on its top while it is primed (the source shows that one to the others;
-  // solo, the primer strikes).
+  // G382 shrines.js 907-924: shrine_power_up at the shrine (x - 40, y + 10, 1 s late) while it is primed.
+  // click_to_donate on its top is the donate prompt (updateDonatePrompt, #926).
   if (!primed.art) {
     const pu = OVERLAY_USES.shrine_power_up;
     primed.art = [
@@ -2160,11 +2281,6 @@ function updatePrimeFx(engine) {
         durationMs: Math.max(1000, primed.until - now()),
         delayMs: pu.delayMs,
         state: pu.state,
-      }),
-      playOverlay(engine.PIXI, 'click_to_donate', {
-        layer: engine.fxLayer,
-        at: () => ({ x: spr.x, y: displayTopOf(spr) }),
-        durationMs: 0,
       }),
     ];
   }
@@ -2452,7 +2568,8 @@ function mpSyncPrimed(engine) {
       if (primed.ring && !primed.ring.destroyed) primed.ring.destroy();
       for (const h of primed.art || []) h.stop();
       primed = null;
-      closeOfferPanel();
+      // #926: not closeOfferPanel(): the chooser stays while the Rook is still stunned and the shrine can
+      // be primed again (updateOfferPanel), so a choice under way is not lost at the prime's end.
     }
     return;
   }
@@ -2954,7 +3071,7 @@ function mpStrikeGate(engine, target) {
 }
 
 /** The shrine's offering grid in multiplayer: what the server takes, at its own damage (no solo crowd). */
-function mpOfferOptions(engine, giantId) {
+function mpOfferOptions(engine, giantId, keep = '') {
   const out = [];
   // The primer's Shrine On card is the server's to add (rook.go strikeDamage), so the grid shows the base damage.
   const bonus = 0;
@@ -2973,7 +3090,7 @@ function mpOfferOptions(engine, giantId) {
     if (all <= 0) continue;
     out.push({ classTsid, label: meta.label || classTsid, icon: meta.icon, count: Math.min(n, MP_OFFER_MAX), emblem, one, all, damageFor });
   }
-  return out.sort((x, y) => y.all - x.all).slice(0, 24);
+  return topOfferings(out.sort((x, y) => y.all - x.all), keep);
 }
 
 function mpStrike(engine, target, classTsid, count) {
@@ -3231,6 +3348,7 @@ export const rookAttackFeature = {
     if (mp) mpLeaveStreet(engine);
     endPrime(engine, false);
     hidePrimePrompt();
+    hideDonatePrompt();
     closeOfferPanel();
     for (const row of tracked.values()) if (row.halo && !row.halo.destroyed) row.halo.destroy();
     tracked = new Map();
@@ -3322,6 +3440,8 @@ export const rookAttackFeature = {
     if (mp) mpDrawOrbs(engine);
     updatePrimeFx(engine);
     updatePrimePrompt(engine);
+    updateDonatePrompt(engine);
+    updateOfferPanel(engine);
     if (t < shakeUntil) {
       const k = (shakeUntil - t) / 1100;
       engine.nudgeCamera?.((Math.random() - 0.5) * 14 * k, (Math.random() - 0.5) * 10 * k);
@@ -3398,6 +3518,24 @@ export const rookAttackFeature = {
       if (a && rookPresent(a) && a.phase !== 'dead') return shrineVerbs(engine, target, a);
     }
     return null;
+  },
+
+  /**
+   * #926 world-drop.js donate rule: during an attack, whether a stack dragged onto this shrine is an offering it
+   * takes (npc_shrine_*.js donate_to drop_ok_code: a primed shrine also takes its own Giant's emblem), else null
+   * when no attack is over the shrine (its ordinary donate rule applies).
+   */
+  rookOfferTakes(target, classTsid, engine) {
+    if (!String(target?.classId || '').startsWith('npc_shrine_')) return null;
+    const a = here(engine);
+    if (!a || !rookPresent(a) || a.phase === 'dead') return null;
+    return offerOptions(engine, target.state?.giantId || '', classTsid).some((o) => o.classTsid === classTsid);
+  },
+
+  /** #926: a stack dropped on the shrine during an attack ("Or, drag item to shrine"): the chooser on that stack. */
+  rookStrikeWith(target, classTsid, engine) {
+    openOfferPanel(engine, target, { item: classTsid });
+    return true;
   },
 
   /** Whether the Rook has this street thing rooked now (true, else null): a rooked Heli Kitty is not startled (npc_kitty_chicken.js onPlayerCollision 1207-1210). */
