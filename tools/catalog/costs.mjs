@@ -72,6 +72,8 @@ export const NOT_SELLABLE = Object.freeze({
   'js/features/homes-feature.js': ['furniture_house_radio'],
   // #773: the Greeter Badge (a bag since greeterk), never sold (greeters.js BADGE).
   'js/features/greeters-feature.js': ['bag_greeter_badge'],
+  // hallbooks1203: a Book bound from notes (ours), never sold (js/books.js BOOK_ITEM).
+  'js/books.js': ['book'],
 });
 /** How many `sellable: false` flags each file in NOT_SELLABLE carries (one entry may cover a loop). */
 export const NOT_SELLABLE_FLAGS = Object.freeze({ 'js/quest-rooms/catalog.js': 6, 'js/animal-husbandry.js': 2, 'js/features/small-items-feature.js': 2, 'js/features/imagination-feature.js': 2, 'js/features/swf-feature.js': 2, 'js/quest-rooms/juju-camp.js': 3 });

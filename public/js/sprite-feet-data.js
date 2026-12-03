@@ -1310,6 +1310,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/icons/blockmaker.webp": [134,125,67,121],
   "assets/sprites/icons/blockmaker_plates.webp": [74,56,37,55],
   "assets/sprites/icons/blue_bubble.webp": [38,38,19,37],
+  "assets/sprites/icons/book.webp": [48,24,24,23],
   "assets/sprites/icons/broccoli.webp": [31,33,15.5,32],
   "assets/sprites/icons/bubble_tea.webp": [18,46,9,45],
   "assets/sprites/icons/bubble_tuner.webp": [39,36,19.5,35],

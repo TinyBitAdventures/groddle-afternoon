@@ -84,7 +84,8 @@ function replanIfBuiltUp(engine) {
   if (engine.busy?.() || globalThis.document?.querySelector?.('#award-screen:not([hidden])')) return;
   planned = null;
   last = `built:${job}`;
-  engine.enter?.(engine.streetTsid, { spawnX: engine.player.x, spawnY: engine.player.y, useTransition: false, quiet: true });
+  // R46: the trip's answer is the caller's (a failed load says so itself).
+  return engine.enter?.(engine.streetTsid, { spawnX: engine.player.x, spawnY: engine.player.y, useTransition: false, quiet: true });
 }
 
 /** The game's view of whether you may go into hall `job` (js/group-hall-street.js hallEntry). */
