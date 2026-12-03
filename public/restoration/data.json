@@ -2801,9 +2801,24 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5005,
+  "commits": 5010,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "A Places hint that wraps on a phone reads from the left"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "Every region's Completist badge lists its streets with ticks"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "new",
+    "text": "The Map's Places list is a checklist for secret hunters"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2908,24 +2923,9 @@
     "date": "2026-12-03",
     "kind": "fix",
     "text": "Changing Looks no longer shows you leaving and coming back"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Giving one of two written notes gives that note and keeps the other"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A note given on through the Give window keeps its real writer"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "The loading card's street picture shows the sky at the hour you arrive"
    }
   ]
  },
- "tests": 1849,
+ "tests": 1851,
  "generatedAt": "2026-12-03"
 }
