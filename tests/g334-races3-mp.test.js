@@ -18,7 +18,7 @@ import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/conten
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { pendingQuestOffers } from '../public/js/quest-offers.js?v=74f84869';
 import { MP_RACE_QUESTS, MULTIPLAYER_QUESTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=bd5fe88d';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=9573908d';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { HELL_LOCATION } from '../public/js/hell.js?v=e2ae83c7';
 import { HOG_MP_COURSE } from '../public/js/hog-haul-mp.js?v=67f873fe';

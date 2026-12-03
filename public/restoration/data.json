@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 4976,
+  "commits": 4981,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Lotha Harte's Wood Tree no longer stands in the heart"
+   },
    {
     "date": "2026-12-03",
     "kind": "fix",
@@ -2813,6 +2818,16 @@
     "date": "2026-12-03",
     "kind": "fix",
     "text": "Meditation Station taken again no longer completes from the last run's practice"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "A house you were let into keeps its furniture for the whole visit"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Changing Looks no longer shows you leaving and coming back"
    },
    {
     "date": "2026-12-02",
@@ -2883,24 +2898,9 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "A note given on keeps its real writer, not the one handing it over"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "The Faded Heart's memory shows at a random spot in sight, over the scenery"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "The reopened tower floors fade to black past their ends, as their basements do"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "A trophy let go over a trophy case says how the case works"
    }
   ]
  },
- "tests": 1834,
+ "tests": 1837,
  "generatedAt": "2026-12-03"
 }
