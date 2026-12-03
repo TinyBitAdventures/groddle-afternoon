@@ -4566,7 +4566,7 @@
     -1,
     -1
    ],
-   "pixels": "6f77375dfe7a812920813b4fa7030d9306eca4542f555fb0b517382117584b7b",
+   "pixels": "f6c8bd46ed62ac91fcae06dc90c66983c4d206b714175895c74d77ad9801800f",
    "render": {
     "stage": [
      52.8,
@@ -4769,7 +4769,7 @@
     -1,
     -1
    ],
-   "pixels": "cdf7f02b4c235c56659f196b485dad1f66d3f9e62c071ef7ab94404f2be1aec1",
+   "pixels": "d65556ffd8da1c29913dd199d552d95af6d7d9d3d5c458de02450770dc24f936",
    "render": {
     "stage": [
      52.7,
@@ -4972,7 +4972,7 @@
     -1,
     -1
    ],
-   "pixels": "3aa465a1879670afb9aaae5222ff7b5c072881245e848cb3c2df15837a9e2fe5",
+   "pixels": "9c262e52b1799fe18a384b4c5a5cbca874db32aad9b66fdc88b26f4767f738e4",
    "render": {
     "stage": [
      52.85,
@@ -4995,7 +4995,7 @@
     "art3x": [
      58,
      1,
-     239,
+     240,
      315
     ],
     "swf": "alchemy/potion_alphabet_sauce/potion_alphabet_sauce.swf",

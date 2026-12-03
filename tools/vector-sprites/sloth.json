@@ -21,7 +21,7 @@
      "path": "assets/sprites/sloth/sloth_hidden.webp",
      "label": "hidden",
      "fw": 164,
-     "fh": 123,
+     "fh": 124,
      "cols": 1,
      "frames": 1,
      "step": 2
@@ -30,7 +30,7 @@
      "path": "assets/sprites/sloth/sloth_peek.webp",
      "label": "peek",
      "fw": 164,
-     "fh": 123,
+     "fh": 124,
      "cols": 4,
      "frames": 26,
      "step": 2
@@ -111,7 +111,7 @@
      "path": "assets/sprites/sloth/sloth_peekSpit.webp",
      "label": "peekSpit",
      "fw": 164,
-     "fh": 87,
+     "fh": 88,
      "cols": 3,
      "frames": 18,
      "step": 2
@@ -184,8 +184,8 @@
      "path": "assets/sprites/sloth/sloth_eat_paw.webp",
      "label": "eat",
      "fw": 51,
-     "fh": 58,
-     "cols": 5,
+     "fh": 57,
+     "cols": 4,
      "frames": 18,
      "step": 2
     },
@@ -234,16 +234,16 @@
     {
      "path": "assets/sprites/sloth/sloth_eat_rod1.webp",
      "label": "eat",
-     "fw": 54,
+     "fw": 55,
      "fh": 19,
-     "cols": 3,
+     "cols": 2,
      "frames": 18,
      "step": 2
     },
     {
      "path": "assets/sprites/sloth/sloth_spit_rod1.webp",
      "label": "spit",
-     "fw": 62,
+     "fw": 64,
      "fh": 34,
      "cols": 3,
      "frames": 22,
@@ -288,8 +288,8 @@
     {
      "path": "assets/sprites/sloth/sloth_eat_rod2.webp",
      "label": "eat",
-     "fw": 50,
-     "fh": 18,
+     "fw": 51,
+     "fh": 19,
      "cols": 3,
      "frames": 18,
      "step": 2
@@ -297,9 +297,9 @@
     {
      "path": "assets/sprites/sloth/sloth_spit_rod2.webp",
      "label": "spit",
-     "fw": 59,
+     "fw": 60,
      "fh": 33,
-     "cols": 4,
+     "cols": 3,
      "frames": 22,
      "step": 2
     }
@@ -342,7 +342,7 @@
     {
      "path": "assets/sprites/sloth/sloth_eat_rod3.webp",
      "label": "eat",
-     "fw": 45,
+     "fw": 46,
      "fh": 18,
      "cols": 3,
      "frames": 18,
@@ -351,8 +351,8 @@
     {
      "path": "assets/sprites/sloth/sloth_spit_rod3.webp",
      "label": "spit",
-     "fw": 55,
-     "fh": 30,
+     "fw": 56,
+     "fh": 31,
      "cols": 3,
      "frames": 22,
      "step": 2
@@ -396,7 +396,7 @@
     {
      "path": "assets/sprites/sloth/sloth_eat_rod4.webp",
      "label": "eat",
-     "fw": 40,
+     "fw": 41,
      "fh": 17,
      "cols": 3,
      "frames": 18,
@@ -405,9 +405,9 @@
     {
      "path": "assets/sprites/sloth/sloth_spit_rod4.webp",
      "label": "spit",
-     "fw": 50,
+     "fw": 51,
      "fh": 28,
-     "cols": 4,
+     "cols": 3,
      "frames": 22,
      "step": 2
     }
@@ -450,7 +450,7 @@
     {
      "path": "assets/sprites/sloth/sloth_eat_rod5.webp",
      "label": "eat",
-     "fw": 31,
+     "fw": 32,
      "fh": 15,
      "cols": 3,
      "frames": 18,
@@ -459,9 +459,9 @@
     {
      "path": "assets/sprites/sloth/sloth_spit_rod5.webp",
      "label": "spit",
-     "fw": 43,
+     "fw": 44,
      "fh": 24,
-     "cols": 4,
+     "cols": 3,
      "frames": 22,
      "step": 2
     }
@@ -504,7 +504,7 @@
     {
      "path": "assets/sprites/sloth/sloth_eat_rod6.webp",
      "label": "eat",
-     "fw": 24,
+     "fw": 25,
      "fh": 14,
      "cols": 3,
      "frames": 18,
@@ -513,9 +513,9 @@
     {
      "path": "assets/sprites/sloth/sloth_spit_rod6.webp",
      "label": "spit",
-     "fw": 37,
+     "fw": 38,
      "fh": 21,
-     "cols": 4,
+     "cols": 3,
      "frames": 22,
      "step": 2
     }
@@ -558,16 +558,16 @@
     {
      "path": "assets/sprites/sloth/sloth_eat_rod7.webp",
      "label": "eat",
-     "fw": 20,
+     "fw": 21,
      "fh": 14,
-     "cols": 4,
+     "cols": 3,
      "frames": 18,
      "step": 2
     },
     {
      "path": "assets/sprites/sloth/sloth_spit_rod7.webp",
      "label": "spit",
-     "fw": 33,
+     "fw": 34,
      "fh": 20,
      "cols": 4,
      "frames": 22,
