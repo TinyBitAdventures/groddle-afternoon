@@ -250,6 +250,13 @@ const REQUIREMENT_COUNTS = {
 // (js/teleportation.js has no token path), so text that promises more teleports with tokens drops
 // that clause, as the rows above reword Glitch text about places the remake lacks.
 const TEXT_OVERRIDES = {
+  // Meditation Station departs from Glitch's own text on purpose (Austin 2026-12-02, card meditext): its
+  // card and offer asked for one street on 11 game days, but the quest's one requirement (r470,
+  // meditation_time 60) counts 60 seconds of meditating anywhere, and the old words misled a player (#856).
+  meditativearts_meditation_station: [
+    ['Visit the same street at least once every 6 game days and meditate for 60 seconds. Do so on 11 game days.', 'Meditate for 60 seconds, anywhere you like.'],
+    ['but pick one and meditate there for the next 11 game days and then we’ll talk <b>real</b> enlightenment.', 'and any of them will do. Meditate for 60 seconds, wherever you like, and then we’ll talk <b>real</b> enlightenment.'],
+  ],
   teleportation_rescue_pig: [
     ['whenever the mood takes you - well, a few times a day for free, and more with tokens - just open the map', 'whenever the mood takes you, just open the map'],
   ],

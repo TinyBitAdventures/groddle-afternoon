@@ -103,7 +103,9 @@ describe("#856: Meditation Station is Glitch's 60 seconds of meditation anywhere
       [['r470', 'counter', 'meditation_time', 60, 'Meditate for 60 seconds']]);
     const gsjs = read('../glitch-GameServerJS/quests/meditativearts_meditation_station.js');
     assert.match(gsjs, /"name"\t\t: "meditation_time",\n\t\t"num"\t\t: 60,/);
-    assert.ok(gsjs.includes(`var desc = "${def.desc}";`), "the card keeps Glitch's own desc");
+    // calls1203 (Austin 2026-12-02, card meditext): the card says what the quest checks, not Glitch's "11 game days".
+    assert.match(gsjs, /var desc = "Visit the same street at least once every 6 game days/);
+    assert.equal(def.desc, 'Meditate for 60 seconds, anywhere you like.');
     assert.doesNotMatch(read('build-quests.mjs'), /meditation_station_days/, 'no override of the source requirement');
   });
 

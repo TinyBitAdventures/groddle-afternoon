@@ -29431,8 +29431,8 @@
  "meditativearts_meditation_station": {
   "classTsid": "meditativearts_meditation_station",
   "title": "Meditation Station",
-  "desc": "Visit the same street at least once every 6 game days and meditate for 60 seconds. Do so on 11 game days.",
-  "offer": "Ah, the virtues of meditation know no bounds. <split butt_txt=\"Indeed!\">But y’know, meditation without practice is kind of, like, spacing out every now and then. I mean it's nice, but... <split butt_txt=\"Not sure if I follow.\">You know that favorite spot of yours? <split butt_txt=\"Which one?\">Well yeah, of course there’s a few, but pick one and meditate there for the next 11 game days and then we’ll talk <b>real</b> enlightenment. <split butt_txt=\"Aye.\">",
+  "desc": "Meditate for 60 seconds, anywhere you like.",
+  "offer": "Ah, the virtues of meditation know no bounds. <split butt_txt=\"Indeed!\">But y’know, meditation without practice is kind of, like, spacing out every now and then. I mean it's nice, but... <split butt_txt=\"Not sure if I follow.\">You know that favorite spot of yours? <split butt_txt=\"Which one?\">Well yeah, of course there’s a few, and any of them will do. Meditate for 60 seconds, wherever you like, and then we’ll talk <b>real</b> enlightenment. <split butt_txt=\"Aye.\">",
   "completion": "How ya feeling, chum? <split butt_txt=\"Ohmmmmmmmmmmm\">Well, there you go. The best part is that you can keep finding new places to practice and the rewards are just the same. <split butt_txt=\"Nice!\">Here’s some stuff for you. Not that you need it - you transcendent being, you. <split butt_txt=\"Thanks anyway.\">",
   "requirements": [
    {
