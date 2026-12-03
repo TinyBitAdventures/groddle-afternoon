@@ -8,11 +8,23 @@
  *
  * rasteriseSvgs([{ svg, png }]) writes each SVG at its own width/height.
  * Usage: node tools/vector-sprites/svg-raster.mjs <in.svg> <out.png> [...]
+ *
+ * Seams (issue #3): Skia anti-aliases each path on its own, so where two shapes meet the backdrop
+ * shows through in a hairline of partial alpha, as with FFDec's plain PNG renderer. Each SVG is
+ * drawn at SVG_SUPERSAMPLE times its size (tools/ffdec.json svgSupersample, at most 16384 px a
+ * side) and box-averaged back (ImageMagick, alpha-weighted), which thins those seams to a trace.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { SVG_SUPERSAMPLE } from '../ffdec.mjs';
 
-export async function rasteriseSvgs(jobs) {
+/** PURE: the factor a w x h SVG is drawn at: k, lowered so no side passes Chromium's 16384 px canvas. */
+export function supersampleFor(w, h, k = SVG_SUPERSAMPLE, max = 16384) {
+  return Math.max(1, Math.min(k, Math.floor(max / Math.max(1, w, h))));
+}
+
+export async function rasteriseSvgs(jobs, { supersample = SVG_SUPERSAMPLE } = {}) {
   if (!jobs.length) return;
   const { chromium } = await import('playwright');
   const args = ['--force-color-profile=srgb'];
@@ -23,24 +35,26 @@ export async function rasteriseSvgs(jobs) {
     await page.setContent('<!doctype html><body></body>');
     for (const { svg, png } of jobs) {
       const text = readFileSync(svg, 'utf8');
-      const dataUrl = await page.evaluate(async (src) => {
+      const { dataUrl, w, h, k } = await page.evaluate(async ([src, want]) => {
         const url = URL.createObjectURL(new Blob([src], { type: 'image/svg+xml' }));
         try {
           const img = new Image();
           img.src = url;
           await img.decode();
-          const w = img.naturalWidth;
-          const h = img.naturalHeight;
+          const w = Math.max(1, img.naturalWidth);
+          const h = Math.max(1, img.naturalHeight);
+          const k = Math.max(1, Math.min(want, Math.floor(16384 / Math.max(w, h))));
           const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, w);
-          canvas.height = Math.max(1, h);
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          return canvas.toDataURL('image/png');
+          canvas.width = w * k;
+          canvas.height = h * k;
+          canvas.getContext('2d').drawImage(img, 0, 0, w * k, h * k);
+          return { dataUrl: canvas.toDataURL('image/png'), w, h, k };
         } finally {
           URL.revokeObjectURL(url);
         }
-      }, text);
+      }, [text, supersample]);
       writeFileSync(png, Buffer.from(dataUrl.split(',')[1], 'base64'));
+      if (k > 1) execFileSync('magick', [png, '-filter', 'Box', '-resize', `${w}x${h}!`, png]);
     }
   } finally {
     await browser.close();

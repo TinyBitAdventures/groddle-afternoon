@@ -28,13 +28,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import os from 'node:os';
 import { readSwf, displayListAt } from './swf.mjs';
 import { flattenSprite } from './rig.mjs';
 import { nestedMaskSprites } from './masks.mjs';
-import { FFDEC, JAVA } from '../vector-sprites/swf-labels.mjs';
+import { ffdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { CORE_FRAMES } from '../../public/js/avatar-anims.js?v=fb921bf4';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -86,8 +85,8 @@ function ffdecFrames(file, units) {
   const need = units.filter((u) => !existsSync(join(dir, 'png', `DefineSprite_${u}`)) && !readdirSafe(join(dir, 'png')).some((d) => d.startsWith(`DefineSprite_${u}_`)));
   if (need.length) {
     mkdirSync(dir, { recursive: true });
-    execFileSync(JAVA, ['-jar', FFDEC, '-zoom', String(ZOOM), '-selectid', need.join(','), '-format', 'sprite:png', '-export', 'sprite', join(dir, 'png'), file], { stdio: 'ignore' });
-    execFileSync(JAVA, ['-jar', FFDEC, '-selectid', need.join(','), '-select', '1', '-format', 'sprite:svg', '-export', 'sprite', join(dir, 'svg'), file], { stdio: 'ignore' });
+    ffdec(['-zoom', String(ZOOM), '-selectid', need.join(','), '-format', 'sprite:png', '-export', 'sprite', join(dir, 'png'), file], { stdio: 'ignore' });
+    ffdec(['-selectid', need.join(','), '-select', '1', '-format', 'sprite:svg', '-export', 'sprite', join(dir, 'svg'), file], { stdio: 'ignore' });
   }
   const out = new Map();
   for (const u of units) {

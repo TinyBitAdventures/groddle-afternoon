@@ -14,7 +14,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { configArgs, ffdecArgs, ffdecArgv, FFDEC_CONFIG, renderSetting, settingTag } from '../tools/ffdec.mjs';
+import { configArgs, ffdecArgs, ffdecArgv, FFDEC_CONFIG, renderSetting, settingTag, svgSupersample } from '../tools/ffdec.mjs';
+import { supersampleFor } from '../tools/vector-sprites/svg-raster.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = join(ROOT, 'tools');
@@ -98,5 +99,24 @@ describe('issue #3: one FFDec render setting, MSAA on', () => {
     }
     assert.deepEqual(own, []);
     assert.ok(users >= 30, `${users} tools use the FFDec helper`);
+  });
+});
+
+describe('issue #3: art drawn from the SVG export is supersampled', () => {
+  // Skia anti-aliases each path on its own, so a house part rasterised once from FFDec's SVG export
+  // has the same seams (a chimney measured share 0.46 at 1x, 0.07 drawn 4x and box-averaged back).
+  it('ffdec.json draws SVG art at 4x and box-averages it back; GRODDLE_SVG_SUPERSAMPLE overrides it', () => {
+    assert.equal(FFDEC_CONFIG.svgSupersample, 4);
+    assert.equal(svgSupersample({}), 4);
+    assert.equal(svgSupersample({ GRODDLE_SVG_SUPERSAMPLE: '1' }), 1);
+    assert.equal(svgSupersample({ GRODDLE_SVG_SUPERSAMPLE: '2' }), 2);
+    assert.throws(() => svgSupersample({ GRODDLE_SVG_SUPERSAMPLE: '0' }));
+    assert.equal(svgSupersample({}, { svgSupersample: undefined }), 1);
+  });
+
+  it('a big SVG is drawn no bigger than Chromium\'s 16384 px canvas', () => {
+    assert.equal(supersampleFor(283, 493, 4), 4);
+    assert.equal(supersampleFor(5000, 1000, 4), 3);
+    assert.equal(supersampleFor(9000, 100, 4), 1);
   });
 });

@@ -14,6 +14,8 @@
  *   GRODDLE_FFDEC_MSAA        4 (default), 8, ... or 0 / off for the old renderer
  *   GRODDLE_FFDEC_SUPERSAMPLE k: render at k x the zoom and shrink every PNG the run wrote by k
  *                             (Lanczos). For reference renders in trials, never for shipped art.
+ *   GRODDLE_SVG_SUPERSAMPLE   k for art drawn from FFDec's SVG export in Chromium
+ *                             (vector-sprites/svg-raster.mjs; default svgSupersample in ffdec.json).
  *   GRODDLE_FFDEC             the jar, else tools/ffdec/ffdec.jar beside the repo, else
  *                             ~/Documents/glitch-audit/tools/ffdec/ffdec.jar
  *   GRODDLE_JAVA              the Java (tools/java.mjs)
@@ -81,7 +83,16 @@ export function ffdecArgv(args, { heap = null, setting = renderSetting(), jar = 
   return ['-Djava.awt.headless=true', ...(heap ? [`-Xmx${heap}`] : []), '-jar', jar, ...ffdecArgs(args, setting)];
 }
 
+/** PURE: how many times its size art from FFDec's SVG export is rasterised before it is box-averaged back. */
+export function svgSupersample(env = process.env, config = FFDEC_CONFIG) {
+  const raw = String(env?.GRODDLE_SVG_SUPERSAMPLE ?? '').trim();
+  const k = raw ? Number(raw) : Number(config.svgSupersample ?? 1);
+  if (!Number.isInteger(k) || k < 1) throw new Error(`GRODDLE_SVG_SUPERSAMPLE=${raw}: a whole number, 1 or more`);
+  return k;
+}
+
 export const SETTING = renderSetting();
+export const SVG_SUPERSAMPLE = svgSupersample();
 export const FFDEC = findFfdec();
 export const FFDEC_TAG = settingTag(SETTING);
 

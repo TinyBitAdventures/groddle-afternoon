@@ -1,6 +1,6 @@
 """Render 3x pack icons from tinyspeck/glitch-items SWFs (CC0) for a plan.
 
-    python3 -I tools/icon-hires/hires.py tools/icon-hires/plan.json WORKDIR [--write] [id ...]
+    python3 -I tools/icon-hires/hires.py tools/icon-hires/plan.json WORKDIR [--write] [--reseed] [id ...]
     python3 -I tools/icon-hires/hires.py --list      # regenerate js/icon-hires.js
 
 A plan maps icon ids to their vector source (paths may start with ~):
@@ -28,7 +28,9 @@ Items with no 1x icon yet (register G174) name where it comes from:
   longest side is at most SEED_MAX, on a tight canvas like the OGA icons; the
   3x file is exactly three times it. `ref` (optional) is an OGA PNG of the same
   state to check the render against (both shrunk to the 1x size).
-Both write the 1x file only when the 3x render is accepted.
+Both write the 1x file only when the 3x render is accepted. Once a seed's 1x is shipped it is the
+icon the next render is checked against and kept byte for byte; --reseed cuts it again from the new
+render on the same canvas and trim box (issue #3: 1x icons cut from FFDec's plain renderer).
 
 Each SWF is rewritten with a stage three times the size (furniture registers at
 its bottom centre, lamps hang above the stage, so a plain frame export clips
@@ -159,7 +161,7 @@ def export(jobs, work, tag):
     return found
 
 
-def run(plan_path, work, write, only):
+def run(plan_path, work, write, only, reseed=False):
     plan = json.load(open(plan_path))
     if only:
         plan = {i: p for i, p in plan.items() if i in only}
@@ -251,7 +253,15 @@ def run(plan_path, work, write, only):
                         '-define', 'png:compression-level=9', '-strip', tmp], check=True)
         webp_lossless.encode(tmp, dst)
         dst1 = os.path.join(out, f'{i}.webp')
-        if not one:
+        if one and reseed and p.get('seed'):
+            # --reseed: a seed's shipped 1x was cut from an earlier render; cut it again from this one,
+            # on the same canvas and trim box, so nothing that lays it out moves.
+            subprocess.run(['magick', src, *(['-flop'] if flop else []), '-trim', '+repage', '-filter', 'Lanczos',
+                            '-resize', f'{ow}x{oh}!', '-background', 'none', '-gravity', 'NorthWest',
+                            '-extent', f'{w}x{h}-{ox}-{oy}', '-define', 'png:compression-level=9', '-strip', tmp], check=True)
+            webp_lossless.encode(tmp, dst1)
+            rep['reseeded'] = True
+        elif not one:
             subprocess.run(['magick', src, *(['-flop'] if flop else []), '-trim', '+repage', '-filter', 'Lanczos',
                             '-resize', f'{ow}x{oh}!', '-define', 'png:compression-level=9', '-strip', tmp], check=True)
             webp_lossless.encode(tmp, dst1)
@@ -374,5 +384,5 @@ if __name__ == '__main__':
         rest = [a for a in args[3:] if a != '--write']
         moment(args[1], args[2], '--write' in args[3:], set(rest))
     else:
-        rest = [a for a in args[2:] if a != '--write']
-        run(args[0], args[1], '--write' in args[2:], set(rest))
+        rest = [a for a in args[2:] if a not in ('--write', '--reseed')]
+        run(args[0], args[1], '--write' in args[2:], set(rest), '--reseed' in args[2:])

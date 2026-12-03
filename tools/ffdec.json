@@ -1,4 +1,6 @@
 {
-  "about": "The one FFDec render setting for every art tool (tools/ffdec.mjs for Node, tools/ffdec.py for Python, both read this file). msaaGrid: FFDec's MSAA export renderer (useMsaaForExport, msaaGridForExport) is on with this grid; 0 is FFDec's plain renderer, whose seams between shapes leave rims of partial alpha (issue #3). GRODDLE_FFDEC_MSAA overrides it for one run.",
-  "msaaGrid": 4
+ "about": "The one FFDec render setting for every art tool (tools/ffdec.mjs for Node, tools/ffdec.py for Python, both read this file). msaaGrid: FFDec's MSAA export renderer (useMsaaForExport, msaaGridForExport) is on with this grid; 0 is FFDec's plain renderer, whose seams between shapes leave rims of partial alpha (issue #3). GRODDLE_FFDEC_MSAA overrides it for one run.",
+ "msaaGrid": 4,
+ "svgSupersampleAbout": "Art the tools draw from FFDec's SVG export in Chromium (vector-sprites/svg-raster.mjs, for blend modes: houses, the Tower, harvestables) has the same seams, since Skia anti-aliases each path on its own. It is drawn at this many times its size and box-averaged back (4 measured a chimney's seam share 0.46 -> 0.07). GRODDLE_SVG_SUPERSAMPLE overrides it for one run; 1 is the old single pass.",
+ "svgSupersample": 4
 }

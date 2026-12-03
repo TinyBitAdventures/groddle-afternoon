@@ -110,7 +110,7 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { swfSprites } from './swf-labels.mjs';
-import { FFDEC_TAG, ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
+import { FFDEC_TAG, SVG_SUPERSAMPLE, ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { swapParts, symbolClasses } from './swf-parts.mjs';
 import { recordState } from './swf-record.mjs';
 import { freezeState } from './swf-state.mjs';
@@ -290,7 +290,7 @@ const scoreOf = ({ ea, ec, m }) => (m === 0 ? 1 : 1 - (ea / m + ec / (3 * m)) / 
 
 async function exportSprite(swf, id, zoom = 3, renderer = 'png', range = null) {
   // FFDEC_TAG: a render made under another FFDec setting (tools/ffdec.json) is not reused.
-  const dir = join(WORK, `${basename(swf, '.swf')}_${id}${zoom === 3 ? '' : `_z${zoom}`}${renderer === 'svg' ? '_svg' : ''}${range ? `_f${range[0]}-${range[1]}` : ''}_${FFDEC_TAG}`);
+  const dir = join(WORK, `${basename(swf, '.swf')}_${id}${zoom === 3 ? '' : `_z${zoom}`}${renderer === 'svg' ? `_svg${SVG_SUPERSAMPLE > 1 ? `x${SVG_SUPERSAMPLE}` : ''}` : ''}${range ? `_f${range[0]}-${range[1]}` : ''}_${FFDEC_TAG}`);
   const done = join(dir, '.done');
   // Sprite 0 is the root timeline (FFDec frame export, stage colour left out).
   const find = (d) => (id === 0 ? (existsSync(join(d, 'root')) ? 'root' : null) : readdirSync(d).find((n) => n === `DefineSprite_${id}` || n.startsWith(`DefineSprite_${id}_`)));
