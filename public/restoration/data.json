@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 4973,
+  "commits": 4976,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The Offered tab lists every waiting quest again, and any one can be picked"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Meditation Station taken again no longer completes from the last run's practice"
+   },
    {
     "date": "2026-12-02",
     "kind": "fix",
@@ -2888,21 +2898,6 @@
     "date": "2026-12-02",
     "kind": "fix",
     "text": "A trophy let go over a trophy case says how the case works"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "fix",
-    "text": "Removing a worn-out cultivated thing gives back its materials"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "new",
-    "text": "The Toy Vendor sells the Wrappable Gift Box online"
-   },
-   {
-    "date": "2026-12-02",
-    "kind": "improve",
-    "text": "Feeding a Sloth logs the Snails it gives"
    }
   ]
  },
