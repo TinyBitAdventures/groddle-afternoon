@@ -1,5 +1,7 @@
 /**
- * New quests one at a time, as 2012 (Austin 2026-11-30, card quests, part 1; was #300 / G699).
+ * New quests one at a time, as 2012 (Austin 2026-11-30, card quests, part 1; was #300 / G699), with the
+ * waiting offers listed in the Offered tab again (#932, Austin 2026-12-03: G712 kept that list; each has
+ * Show me, which opens that offer's card; tests/r932-offered-lists-waiting.test.js).
  *
  * The Magic Rock's offers that wait unanswered (G225) are a count and "Show me one", not a list:
  * glitch-client QuestsDialog.as updateCountToast 241-252 says "You have N new quests" with "Show me
@@ -21,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b4cdcc48';
 import { createQuestState } from '../public/js/quests.js?v=4ad34914';
 import { listDeclinedOffers, markOffered, offerCanWait, putOffOffer, waitingOffers } from '../public/js/quest-offers.js?v=74f84869';
-import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=1ffb99ad';
+import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=bd5fe88d';
 import { questCardTab } from '../public/js/ui/quest-sheet.js?v=a390fd09';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
@@ -100,12 +102,13 @@ function withDocument(fn) {
 const ordinary = (n) => Object.values(getQuestCatalog()).filter((d) => !d.isEmergency && (d.requirements || []).length).slice(0, n);
 
 describe('new quests one at a time: a count and "Show me one", as 2012', () => {
-  it('waiting offers are not cards in the log; the count says how many', () => {
+  it('waiting offers are listed in the Offered tab (#932); the count says how many', () => {
     const e = engine();
     ordinary(5).forEach((d, i) => markOffered(e.questState, d.classTsid, 1000 + i));
     assert.equal(waitingOffers(e.questState).filter((r) => !r.emergency).length, 5);
     const cards = withDocument(() => questOffersFeature.questLogCards(e));
-    assert.equal(cards.length, 0, 'QuestListUI.as 155-156: not in the log until accepted');
+    assert.equal(cards.length, 5, '#932: every waiting offer can be picked');
+    for (const c of cards) assert.equal(questCardTab(c), 'offered');
     assert.deepEqual(questCountToast(5), { count: 5, text: 'You have 5 new quests', button: 'Show me one' });
     assert.deepEqual(questCountToast(1), { count: 1, text: 'You have 1 new quest', button: 'Show me' });
   });
@@ -149,10 +152,9 @@ describe('new quests one at a time: a count and "Show me one", as 2012', () => {
     assert.equal(withDocument(() => showWaitingOffer(e)), false);
   });
 
-  it('the log asks only for the put-off cards; the toast button opens one offer', () => {
+  it('the log asks for the waiting and put-off cards; the toast button opens one offer', () => {
     const feature = readFileSync(join(PUBLIC, 'js/features/quest-offers-feature.js'), 'utf8');
-    assert.match(feature, /return putOffCards\(engine\);/);
-    assert.doesNotMatch(feature, /waitingOfferCards/);
+    assert.match(feature, /return \[\.\.\.waitingOfferCards\(engine\), \.\.\.putOffCards\(engine\)\];/);
     assert.match(feature, /addEventListener\('click', \(\) => showWaitingOffer\(engine\)\)/);
   });
 });

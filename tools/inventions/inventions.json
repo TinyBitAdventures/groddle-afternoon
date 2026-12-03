@@ -9693,6 +9693,28 @@
     "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
    ],
    "noCompare": "Tiny Speck's sign_blank_wide_g1 deco as it is, with the group's name lettered on it"
+  },
+  {
+   "id": "offered-tab-lists-waiting-offers",
+   "title": "The Quests sheet's Offered tab lists every waiting Magic Rock offer, each with Show me to open its card",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/quest-offers-feature.js",
+     "symbol": "waitingOfferCards, showWaitingOffer"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "questLogCardSpot"
+    }
+   ],
+   "why": "Glitch's Quests dialog kept an unaccepted offer out of the list (QuestListUI.as 155-156) and showed only the count with Show me, which opened the oldest offer (QuestsDialog.as 222-252). With dozens waiting, an oldest offer that cannot wait (no Not right now) stood in front of all the others (#932). Ours: every waiting offer is listed oldest first, and its Show me opens that offer's card; Show me one still opens the oldest.",
+   "ruling": "Austin 2026-12-03 (#932): list waiting offers in the Offered tab again, as his 2026-11-13 call G712 kept (#300, G699), reversed by card quests part 1 on 2026-11-30; any waiting offer can be picked from the list, new offers keep the card flow",
+   "rows": [
+    "G699",
+    "G712"
+   ]
   }
  ]
 }

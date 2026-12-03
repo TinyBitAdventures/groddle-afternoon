@@ -117,7 +117,7 @@ import {
 } from '../quest-offers.js?v=74f84869';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
-import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=a6f0aea9';
+import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=4ad34914';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
@@ -408,6 +408,60 @@ export function putOffCards(engine) {
 }
 
 /**
+ * #932 (Austin 2026-12-03, G712 again): the Offered tab lists every offer waiting unanswered (G225,
+ * the Magic Rock's "You have N new quests"), oldest first, so any one can be picked: its Show me opens
+ * that offer's card (Accept, and "Not right now" when it can wait). "Show me one" still opens the
+ * oldest, and new offers still come as a card. Card quests part 1 (b05b04c7407, 2026-11-30) had left
+ * them out as 2012 did (QuestListUI.as 155-156, QuestsDialog.as 222-252): with only the count, an
+ * oldest offer that cannot wait stood in front of all the others. Emergencies pop on the street and
+ * are not listed.
+ */
+export function waitingOfferCards(engine) {
+  if (typeof document === 'undefined') return [];
+  const qs = engine.questState;
+  const declined = ensureQuestOfferState(qs).declined || {};
+  const rows = waitingOffers(qs).filter((row) => !row.emergency && !declined[row.classTsid]);
+  return rows.map(({ classTsid, def }) => {
+    const offer = questOfferCard(classTsid);
+    const card = document.createElement('div');
+    card.className = 'q-card q-put-off q-waiting';
+    card.dataset.questPutOff = classTsid;
+    card.dataset.questWaiting = classTsid;
+    const title = document.createElement('div');
+    title.className = 'q-title';
+    title.textContent = def.title;
+    const state = document.createElement('div');
+    state.className = 'q-req';
+    state.textContent = 'New. Not accepted yet.';
+    card.append(title, state);
+    for (const r of def.requirements || []) {
+      const row = document.createElement('div');
+      row.className = 'q-req';
+      renderQuestText(row, questRequirementText(r.desc, 0, r.num));
+      card.appendChild(row);
+    }
+    if (offer?.moveNote) {
+      const note = document.createElement('div');
+      note.className = 'q-req';
+      note.textContent = offer.moveNote;
+      card.appendChild(note);
+    }
+    const show = document.createElement('button');
+    show.type = 'button';
+    show.className = 'content-action-btn';
+    show.dataset.questShow = classTsid;
+    show.textContent = 'Show me';
+    show.disabled = offerOpen;
+    show.addEventListener('click', () => {
+      if (offerOpen || engine.questDialogueOpen?.()) return;
+      showWaitingOffer(engine, { classTsid });
+    });
+    card.appendChild(show);
+    return card;
+  });
+}
+
+/**
  * G255: the Try button on an accepted quest's log card (QuestElementUI.as
  * setTryButton 224-264): only startable quests this module handed out
  * (offers.managed; story quests draw their own Enter buttons). Started: "Try
@@ -543,9 +597,10 @@ function openOffer(engine, card, { inLog = false } = {}) {
  * "Show me" (QuestsDialog.as onToastStarted 222-238): the oldest waiting
  * offer opens inside the Quests dialog. `openPanel` opens the dialog first (QA).
  */
-export function showWaitingOffer(engine, { openPanel = false } = {}) {
+export function showWaitingOffer(engine, { openPanel = false, classTsid = '' } = {}) {
   if (offerOpen) return false;
-  const row = waitingOffers(engine.questState).find((r) => !r.emergency);
+  // #932: the Offered tab's Show me opens the offer picked; the count's "Show me one" the oldest.
+  const row = waitingOffers(engine.questState).find((r) => !r.emergency && (!classTsid || r.classTsid === classTsid));
   const card = row ? questOfferCard(row.classTsid) : null;
   if (!card) return false;
   if (openPanel && typeof document !== 'undefined' && document.getElementById('quest-panel')?.hidden) {
@@ -698,13 +753,11 @@ export const questOffersFeature = {
   id: 'quest-offers',
 
   /**
-   * G229: game.js quest log asks for the put-off quests' cards. Offers left waiting are not drawn
-   * (Austin 2026-11-30, one at a time as 2012): QuestListUI.as 155-156 leaves an unaccepted quest out
-   * of the log, and the count's "Show me one" (QuestsDialog.as 222-252) opens them one by one. #300
-   * had drawn every waiting offer here as a card.
+   * G229: game.js quest log asks for the Offered tab's cards: the offers waiting unanswered first
+   * (#932, each with Show me), then the quests put off with "Not right now".
    */
   questLogCards(engine) {
-    return putOffCards(engine);
+    return [...waitingOfferCards(engine), ...putOffCards(engine)];
   },
 
   /** G255: game.js asks for each active quest card's extra buttons (the Try button). */

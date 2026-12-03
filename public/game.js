@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4cf785f6';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e69a865e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a6d4b124';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -31651,7 +31651,13 @@ function questLogCardSpot(modal) {
   const base = modal.getBoundingClientRect();
   const p = panel.getBoundingClientRect();
   const l = list.getBoundingClientRect();
-  return { x: p.left - base.left + 10, y: l.top - base.top + 10 };
+  // #932: the list's top as shown. Classic scrolls the panel, not the list, so after picking an offer
+  // further down (Show me) the list's top had gone above the window and the card with it.
+  let top = l.top;
+  for (let el = list.parentElement; el && panel.contains(el); el = el.parentElement) {
+    if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) top = Math.max(top, el.getBoundingClientRect().top);
+  }
+  return { x: p.left - base.left + 10, y: top - base.top + 10 };
 }
 
 /**

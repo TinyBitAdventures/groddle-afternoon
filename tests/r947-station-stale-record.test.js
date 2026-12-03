@@ -12,7 +12,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import * as station from '../public/js/meditation-station.js';
+import * as station from '../public/js/meditation-station.js?v=0fa61e10';
 
 const QUEST = 'meditativearts_meditation_station';
 const runOf = (days) => ({ active: { [QUEST]: { progress: { meditation_station_days: days }, startedAt: Date.now() } } });

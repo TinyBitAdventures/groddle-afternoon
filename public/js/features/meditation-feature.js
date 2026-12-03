@@ -43,7 +43,7 @@
 
 import { addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { legacyStationPending } from '../meditation-station.js?v=a6f0aea9';
+import { legacyStationPending } from '../meditation-station.js?v=0fa61e10';
 import {
   FOCUS_POCUS_FLAG,
   FOCUS_POCUS_NEED,
