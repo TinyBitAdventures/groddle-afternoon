@@ -106,7 +106,7 @@ import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=e5311552
 import { streetToysFeature } from './street-toys-feature.js?v=4f331ec6'; FEATURES.push(streetToysFeature);
 import { koulatoJarsFeature } from './koulato-jars-feature.js?v=c7d327f5'; FEATURES.push(koulatoJarsFeature);
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
-import { streetRewardsFeature } from './street-rewards-feature.js?v=fa305860'; FEATURES.push(streetRewardsFeature);
+import { streetRewardsFeature } from './street-rewards-feature.js?v=d8774cd7'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=3d6715f2'; FEATURES.push(rebuiltRoomsFeature);
 import { quarterFeature } from './quarter-feature.js?v=901d64c1'; FEATURES.push(quarterFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=edc8e518'; FEATURES.push(deadEndsFeature);

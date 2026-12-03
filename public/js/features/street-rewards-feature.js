@@ -14,7 +14,7 @@
  *
  * QA: &unnudemo=1 puts 80 Broccoli in the pack on Unnu Slight (once a load; add
  * &streetdemo=GIFUNGIBHQ1243A&streetx=700&streety=1300 to go there); &unnuautoplay=1 then sets the
- * avatar down in the mouth. Canvas data: rewardStreet, rewardBox (x,y,w,h), rewardLast
+ * avatar down in the mouth and logs its steps (js/autoplay-log.js: place, trade, paid; canvas unnuAutoplay). Canvas data: rewardStreet, rewardBox (x,y,w,h), rewardLast
  * (traded | short:<n> | paid:<class>:<n> | dropped:<class>:<n>), rewardPending.
  */
 
@@ -28,6 +28,7 @@ import {
   streetRewardFor,
 } from '../street-rewards.js?v=7fed7a86';
 import { locationEventsApi } from './location-events-feature.js?v=06a4c153';
+import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 
 export const STREET_REWARDS_FEATURE_ID = 'street-rewards';
 
@@ -35,13 +36,14 @@ let def = null;
 let street = null;
 let inside = false;
 let pending = [];
-let demo = { seeded: false, placed: false };
+let demo = { seeded: false, placed: false, log: null, done: false };
 
 function publish(engine, last) {
   engine.setData?.('rewardStreet', def ? def.name : '');
   engine.setData?.('rewardBox', def ? `${def.box.x},${def.box.y},${def.box.w},${def.box.h}` : '');
   engine.setData?.('rewardPending', pending.length);
   if (last) engine.setData?.('rewardLast', last);
+  demoLog(engine, last);
 }
 
 /** Pay one owed gift: into the pack as far as it has room, the rest at the player's feet (destroy_remainder false). */
@@ -98,6 +100,24 @@ function demoStep(engine) {
     engine.player.y = def.box.y - def.box.h / 2;
     engine.player.vx = 0;
     engine.player.vy = 0;
+    demo.log = autoplayLog(['place', 'trade', 'paid']);
+    demo.log.step('place', inRewardBox(def.box, engine.player.x, engine.player.y));
+    engine.setData?.('unnuAutoplay', 'placed');
+  }
+}
+
+/** The autoplay's later steps, each logged once the game's own state shows it: the trade, then the Ruby paid. */
+function demoLog(engine, last) {
+  const log = demo.log;
+  if (!log || demo.done || !last) return;
+  if (last === 'traded' && !log.count('trade')) log.step('trade', true);
+  else if (last.startsWith('short:')) {
+    demo.done = true;
+    engine.setData?.('unnuAutoplay', log.finish(`no-trade:${last}`));
+  } else if (/^(paid|dropped):/.test(last) && log.count('trade')) {
+    log.step('paid', true);
+    demo.done = true;
+    engine.setData?.('unnuAutoplay', log.finish('paid'));
   }
 }
 
