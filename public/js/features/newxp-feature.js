@@ -3908,6 +3908,27 @@ async function skipTutorial(engine) {
   engine.toast('Welcome to Ur. The tutorial is skipped.', 3000);
 }
 
+/**
+ * The tutorial's first move once the game starts: a chosen stage (the start card, ?newxp, a new
+ * character) or a saved one resumed. Runs once, from onTick, or earlier from startScene (#925).
+ */
+function firstStart(engine) {
+  if (resumeChecked) return;
+  resumeChecked = true;
+  pauseAway(engine);
+  reconcileReplay(engine);
+  if (pendingStage) {
+    const stage = pendingStage;
+    pendingStage = null;
+    startTutorial(engine, stage);
+  } else if (shouldResume(save, { fresh: engine.param('fresh') != null, resetgame: engine.param('resetgame') != null })) {
+    // Training scenes restart at the top (reset()); the island resumes in place; the Cloud
+    // Level, once its chain is pulled, on the cloud the player reached (cloudsResume).
+    cloudsResumeAt = cloudsResume(save);
+    beginStage(engine, save.stage);
+  }
+}
+
 function startTutorial(engine, stage = 'clouds') {
   save = startNewxp(save, stage);
   if (stage !== 'clouds' && !save.skill && STAGES.indexOf(stage) > STAGES.indexOf('house')) save.skill = firstSkill(engine.param('newxpskill'))?.id || 'animalkinship_1';
@@ -4292,24 +4313,25 @@ export const newxpFeature = {
     return null;
   },
 
+  /**
+   * #925 (R6): game.js beginGame asks this before the start card goes. A start that goes into one of
+   * the tutorial's scenes (a new character's Cloud Level, or a reload in a training level) builds that
+   * scene now, so the street loaded under the card (Hechey Track) is never on screen and nothing of
+   * it carries into the scene. Glitch sent a new player straight to newxp_intro (players/player.js
+   * onCreate 1239, goToNewNewStartingLevel 1542-1570). True when the scene is up.
+   */
+  startScene(engine) {
+    if (resumeChecked || engine.started) return null;
+    const resume = shouldResume(save, { fresh: engine.param('fresh') != null, resetgame: engine.param('resetgame') != null });
+    const stage = pendingStage || (resume ? save.stage : '');
+    if (!SCENE_STAGES.includes(stage)) return null;
+    firstStart(engine);
+    return inTutorialScene(engine) ? true : null;
+  },
+
   onTick(dtMs, now, engine) {
     if (!engine.started) return;
-    if (!resumeChecked) {
-      resumeChecked = true;
-      pauseAway(engine);
-      reconcileReplay(engine);
-      if (pendingStage) {
-        const stage = pendingStage;
-        pendingStage = null;
-        startTutorial(engine, stage);
-      } else if (shouldResume(save, { fresh: engine.param('fresh') != null, resetgame: engine.param('resetgame') != null })) {
-        // Training scenes restart at the top (reset()); the island resumes in place; the Cloud
-        // Level, once its chain is pulled, on the cloud the player reached (cloudsResume).
-        cloudsResumeAt = cloudsResume(save);
-        if (SCENE_STAGES.includes(save.stage) || ['house', 'skill'].includes(save.stage)) beginStage(engine, save.stage);
-        else beginStage(engine, save.stage);
-      }
-    }
+    if (!resumeChecked) firstStart(engine);
     // G401: once a street is settled (no card, panel or transition up), a player stranded on the exit street is moved on.
     if (save.exit && engine.streetTsid !== strandChecked && now >= strandRetryAt && !islandBusy && !engine.busy?.()) {
       strandChecked = engine.streetTsid;

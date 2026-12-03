@@ -36,7 +36,7 @@ import { questInstancesFeature } from './quest-instances-feature.js?v=04918b77';
 import { partySpacesFeature } from './party-spaces-feature.js?v=ee0fe37c';
 import { seasonsFeature } from './seasons-feature.js?v=2e7cf6f4';
 import { cameraModeFeature } from './camera-mode-feature.js?v=13f6c364';
-import { newxpFeature } from './newxp-feature.js?v=775d94a4';
+import { newxpFeature } from './newxp-feature.js?v=75c0cfde';
 import { streetMinimapFeature } from './street-minimap-feature.js?v=6b4cc8ff';
 
 export { questFlagsFeature };
@@ -88,7 +88,7 @@ import { treeDeathFeature } from './tree-death-feature.js?v=ce9800da'; FEATURES.
 import { enchantedForestFeature } from './enchanted-forest-feature.js?v=1f5ecfe6'; FEATURES.push(enchantedForestFeature);
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=c951e087'; FEATURES.push(jujuBanditsFeature);
 import { craftybotFeature } from './craftybot-feature.js?v=7dfd58af'; FEATURES.push(craftybotFeature);
-import { moodDecayFeature } from './mood-decay-feature.js?v=c450b49b'; FEATURES.push(moodDecayFeature);
+import { moodDecayFeature } from './mood-decay-feature.js?v=76bbbc63'; FEATURES.push(moodDecayFeature);
 import { animalMoodFeature } from './animal-mood-feature.js?v=53d993a5'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=7177dad7'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=4dfd7449'; FEATURES.push(mailCourierFeature);
@@ -149,7 +149,7 @@ import { familiarDialogFeature } from './familiar-dialog-feature.js?v=91eb3421';
 import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=c84390d8'; FEATURES.push(spiritLonelinessFeature);
 import { funpickleFeature } from './funpickle-feature.js?v=532b1f18'; FEATURES.push(funpickleFeature);
 import { qurazyFeature } from './qurazy-feature.js?v=c3cc10f7'; FEATURES.push(qurazyFeature);
-import { energyDecayFeature } from './energy-decay-feature.js?v=649e6729'; FEATURES.push(energyDecayFeature);
+import { energyDecayFeature } from './energy-decay-feature.js?v=99c0d206'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=2bb7a77c'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=3436ced8'; FEATURES.push(sharedQuoinsFeature);
 import { tradeFeature } from './trade-feature.js?v=6174db53'; FEATURES.push(tradeFeature);

@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f5875c17';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1cbe5fa1';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=670a7d4f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=9c67721b';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -39291,6 +39291,9 @@ async function main() {
         String(groundDemo).split(',').filter(Boolean).slice(0, 16).forEach((part, i) => {
           const [cls, n] = part.split(':');
           const count = Math.max(1, Math.floor(Number(n)) || 1);
+    // #925 (R6): a start into the tutorial's scenes builds the scene before the card goes, so the
+    // street loaded under the card is never shown (newxp-feature startScene).
+    features.query('startScene', engine);
           if (!ITEM_CATALOG[cls]) return;
           const res = engine.dropWorldStack(cls, count, player.x + 90 + i * 70, player.y - 20);
           const art = res?.ok ? worldArtFor(cls, count, ITEM_CATALOG[cls]?.icon) : null;
