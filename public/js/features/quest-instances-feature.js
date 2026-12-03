@@ -211,7 +211,7 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=5179e41d'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=54097640'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=efa0351e'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=d2138efa'),

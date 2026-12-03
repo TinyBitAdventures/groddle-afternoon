@@ -12,17 +12,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  NARROW_FRAME_COLOUR,
   STREET_EXT_FORMAT,
   STREET_EXT_W,
   extDecosFor,
   extFadeSpan,
   extLayerWidth,
-  narrowFrameRect,
   usableStreetExt,
-} from '../public/js/street-ext.js?v=a49808a6';
+} from '../public/js/street-ext.js?v=9735032b';
 import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, isLedge, joinLift, layerJoinLift } from '../tools/street-ext/build.mjs';
-import { edgeMirrorGroundY } from '../public/js/street-render.js?v=9b0f751c';
+import { edgeMirrorGroundY } from '../public/js/street-render.js?v=9e36aae8';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(import.meta.dirname, '..');
@@ -287,27 +285,10 @@ describe('drawing it (street-render buildStreetView)', () => {
   });
 });
 
-describe('the narrow frame (game.js syncNarrowFrame)', () => {
-  it('paints Glitch\'s page colour beside a street narrower than the view, the street\'s corners rounded', () => {
-    assert.equal(NARROW_FRAME_COLOUR, 0xe6ecee, 'LayoutModel.as bg_color');
-    const r = narrowFrameRect({ worldW: 1000, viewW: 1418, camY: 200, viewH: 700, cssPerWorld: 2 });
-    assert.deepEqual(r.hole, { x: 0, y: 200, w: 1000, h: 700, r: 3 });
-    assert.ok(r.outer.x < -209 && r.outer.x + r.outer.w > 1209, 'covers both gaps');
-    assert.equal(narrowFrameRect({ worldW: 1000, viewW: 1000, camY: 0, viewH: 700 }), null, 'a street that fills the view has none');
-    assert.equal(narrowFrameRect({ worldW: 6000, viewW: 1680, camY: 0, viewH: 700 }), null);
-  });
-
-  it('is drawn over the street and its avatars, for street views only', () => {
-    const src = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(src, /world\.addChild\(bgLayer, entityLayer, streetFrontLayer, atmosphere, narrowFrame, fxLayer\)/);
-    assert.match(src, /bgLayer\?\.narrowFrameOk/);
-  });
-});
-
 /** buildStreetView over the fake Pixi tests/missing-decos-gap.test.js uses (no GPU: no filters, fade or mirrors). */
 async function buildFake(tsid, streetExt) {
   globalThis.PIXI = fakePixi();
-  const { buildStreetView } = await import('../public/js/street-render.js?v=9b0f751c');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=9e36aae8');
   const raw = json(`public/assets/streets/${tsid}.json`);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };
   return { view: buildStreetView(s, globalThis.PIXI, { available: manifest, streetExt }) };

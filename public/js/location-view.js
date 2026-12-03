@@ -288,8 +288,8 @@ export function stageFor(args = {}) {
     return dockedStage(free, { width: W, height: H, packReserve: pack, sceneDrop });
   }
   if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop });
-  if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH });
-  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, groundFit });
+  if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH, fillNarrow: args.fillNarrow });
+  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, groundFit, fillNarrow: args.fillNarrow });
 }
 
 /**
@@ -306,7 +306,7 @@ export function stageFor(args = {}) {
  * max_vp_w = Math.min(max_vp_w, layer.w)): the game asks for no borders now (game.js stageArgs), so
  * such a street magnifies just enough to fill the window; every other street keeps the zoom's scale.
  */
-function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitMinShare = 0, groundFit }) {
+function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitMinShare = 0, groundFit, fillNarrow = false }) {
   if (pinned > 0 || !(W > 0) || !(H > 0)) {
     const viewW = LOCATION_VIEW_W;
     const viewH = locationViewHeightFor({ forced: pinned > 0 ? pinned : NaN, sceneHeight });
@@ -335,13 +335,19 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   // further, so the player stays a size you can see (Austin 2026-11-22: cap it); a tall house's top
   // may then run off a short screen.
   if (fit > 0) scale = Math.max(Math.min(scale, Math.max(H / (fit + pack), border ? 0 : W / sw)), scale * Math.min(1, Math.max(0, finite(fitMinShare, 0))));
+  // NARROW STREETS (Austin 2026-12-03, "zoom in like Glitch"): a street whose narrowest layer is
+  // narrower than the view magnifies until it fills it, at every zoom level and past the floors.
+  const narrow = fillNarrow ? narrowFillScale(W, sceneWidth) : 0;
+  const filled = narrow > scale;
+  if (filled) scale = narrow;
   const fullW = Math.round(W / scale);
   const bordered = border && fullW > Math.round(sw);
   const viewW = bordered ? Math.round(sw) : fullW;
   const room = Math.floor(H / scale + 1e-6) - pack;
   // A scene a few px shorter than the floors leave shows its ground skirt (the camera frames it);
-  // only a portrait window, where the width floor wins, is held (VIEW_HOLD_H).
-  const viewH = Math.max(VIEW_FLOOR_H, Math.min(room, VIEW_HOLD_H));
+  // only a portrait window, where the width floor wins, is held (VIEW_HOLD_H). A filled narrow
+  // street's view is the room the window leaves, under the floor if need be (the 2012 viewport kept no floor).
+  const viewH = filled ? Math.max(1, Math.min(room, VIEW_HOLD_H)) : Math.max(VIEW_FLOOR_H, Math.min(room, VIEW_HOLD_H));
   const held = viewH < room;
   return {
     scale,
@@ -353,6 +359,24 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
     pinned: false,
     ...(bordered ? { bordered: true } : {}),
   };
+}
+
+/**
+ * PURE (NARROW STREETS, Austin 2026-12-03: narrow rooms zoom in like Glitch, replacing the grey
+ * frame): the least scale (CSS px per world px) at which a street's narrowest layer (`sceneWidth`,
+ * sceneViewWidthCap: the street and every layer) fills a window `width` CSS px wide; 0 when no
+ * width. Glitch: min_loc_vp_scale = max(min_zoom, loc_vp_h / smallestLayerH, loc_vp_w /
+ * smallestLayerW), every zoom clamped to it (TSMainView.as resizeToStage 1267-1270,
+ * TSFrontController.as setViewportScale 3233), so its view never grew past the narrowest layer.
+ * The height half is the scene rule already in computerStage (H / sceneHeight, floored at
+ * VIEW_FLOOR_H). Glitch also capped every scale at max_zoom (FlashVarModel.as 138: 1, its viewport
+ * at most 1000 x 600); the remake's views reach 1680 world px, so the narrowest layer (960 px,
+ * Semsan Simile's far layer) asks at most 1.75 times its usual scale and is not capped.
+ */
+export function narrowFillScale(width, sceneWidth) {
+  const W = finite(width);
+  const sw = finite(sceneWidth);
+  return W > 0 && sw > 0 ? W / sw : 0;
 }
 
 /** G880: the band's colour over a scene with no dark colour of its own (the narrow street's border, style.css --c-grey-29). */
@@ -679,11 +703,11 @@ export const LANDSCAPE_PHONE_FIT_MIN_SHARE = 0.7;
  * the screen leaves over the pack reserve) and the camera scrolls the street up and down, as it
  * does upright. Fewer world px are drawn, never bigger textures.
  */
-export function landscapePhoneStage({ width, height, packReserve = MIN_PACK_HEIGHT, sceneWidth, sceneHeight, zoom = 0, closeup = 0, fitViewH } = {}) {
+export function landscapePhoneStage({ width, height, packReserve = MIN_PACK_HEIGHT, sceneWidth, sceneHeight, zoom = 0, closeup = 0, fitViewH, fillNarrow = false } = {}) {
   const W = finite(width);
   const H = finite(height);
   const pack = finite(packReserve, MIN_PACK_HEIGHT);
-  const base = computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: NaN, zoom, fitViewH, fitMinShare: LANDSCAPE_PHONE_FIT_MIN_SHARE });
+  const base = computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: NaN, zoom, fitViewH, fitMinShare: LANDSCAPE_PHONE_FIT_MIN_SHARE, fillNarrow });
   const c = Math.min(1, Math.max(0, finite(closeup, 0)));
   const top = Math.max(W, H) / (VIEW_FLOOR_H + pack);
   if (!(c > 0) || !(top > base.scale) || !(W > 0) || !(H > 0)) return { ...base, phone: true, landscape: true };

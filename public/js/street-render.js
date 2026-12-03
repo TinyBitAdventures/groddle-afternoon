@@ -26,7 +26,7 @@ import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 import { buildDoorSprite } from './door-view.js?v=55f3b018';
 import { visibleDoors } from './doors.js?v=c5d2fa14';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
-import { extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=a49808a6';
+import { extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=9735032b';
 
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */
@@ -4404,8 +4404,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
     attachEdgeMirrors(PIXI, opts.renderer, root, layerContainers, W, sourceH, opts.edgeMirror.insetShare || 0, ground, { extLayers: streetExt ? true : null });
   }
   // STREET EXTENSIONS: the extension's far end fades into the street's sky and ground colours.
-  /** NARROW FRAME (game.js syncNarrowFrame): a street view the page colour may frame. */
-  root.narrowFrameOk = Boolean(opts.narrowFrame);
+  /** NARROW STREETS (game.js stageArgs fillNarrow): a street view, which fills the window with its narrowest layer. */
+  root.streetView = Boolean(opts.streetView);
   root.streetExt = streetExt
     ? { tsid: streetExt.tsid || street.tsid, made: streetExt.made || '', drawn: extDrawn, flags: streetExt.right.flags || [], fade: attachExtFade(PIXI, front, street, streetExt, W, sourceH, root.groundSkirt?.colour), backstop: attachExtBackstop(PIXI, root, street, streetExt, W, sourceH) }
     : null;

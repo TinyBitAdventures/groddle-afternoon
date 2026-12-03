@@ -23,8 +23,8 @@
  * (QA). `backstop`: the ground's top past the end every w / (n - 1) px from the end (street y);
  * street-render fills under it, behind every layer, in the ground's colour.
  *
- * The 21 streets narrower than some views are FRAMED where they sit centred (Austin: like Glitch's
- * grey page margins, not extended): narrowFrameRect below, drawn by game.js.
+ * The streets narrower than some views are not extended at their ends there: they magnify to fill
+ * the window (Austin 2026-12-03, as Glitch: js/location-view.js computerStage fillNarrow).
  */
 
 /** The data's shape; a file of another version is ignored (the street keeps its old edge). */
@@ -121,27 +121,4 @@ export async function loadStreetExt(street, fetchImpl = globalThis.fetch) {
   } catch {
     return null;
   }
-}
-
-/** Glitch's page colour round the location view (LayoutModel.as bg_color). */
-export const NARROW_FRAME_COLOUR = 0xe6ecee;
-/** The location view's rounded corners, in screen px (LayoutModel.as loc_vp_elipse_radius 6, TSMainView.as 1303). */
-export const NARROW_FRAME_RADIUS_CSS = 6;
-
-/**
- * PURE (the 21 narrow streets, Austin 2026-12-02: framed like Glitch's grey page margins): where the
- * page colour stands when a street narrower than the view sits centred (game.js
- * cameraTargetForPlayer). Glitch kept its location view at most 1000 px and painted its page colour
- * in the gutters either side (TSMainView.as resizeToStage 1228-1263), with the view's corners
- * rounded. In world px: the hole is the street's width over the whole canvas height from the camera
- * down, corners rounded by NARROW_FRAME_RADIUS_CSS screen px; null when the street fills the view.
- */
-export function narrowFrameRect({ worldW, viewW, camY, viewH, cssPerWorld = 1, pad = 4096 }) {
-  const W = Number(worldW) || 0;
-  const vw = Number(viewW) || 0;
-  if (!(W > 0) || !(vw > W + 0.5)) return null;
-  const y = Number(camY) || 0;
-  const h = Math.max(1, Number(viewH) || 0);
-  const r = NARROW_FRAME_RADIUS_CSS / Math.max(0.05, Number(cssPerWorld) || 1);
-  return { outer: { x: -pad, y: y - pad, w: W + 2 * pad, h: h + 2 * pad }, hole: { x: 0, y, w: W, h, r } };
 }

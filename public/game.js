@@ -792,8 +792,8 @@ import {
   ensureStreetIndex,
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
-import { loadStreetExt, narrowFrameRect, NARROW_FRAME_COLOUR } from './js/street-ext.js?v=a49808a6';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=353ce656';
+import { loadStreetExt } from './js/street-ext.js?v=9735032b';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=10955733';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=9b380087';
@@ -902,7 +902,7 @@ import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution }
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
 import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=5efac5f3';
-import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageRoomBeside } from './js/location-view.js?v=2b31ff03';
+import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageRoomBeside } from './js/location-view.js?v=9dc098ec';
 import {
   levelInfoForXp,
   reconcilePlayerProgression,
@@ -933,7 +933,7 @@ import {
 import { momentMoreText } from './js/ui/moment-card.js?v=31e1f21d';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
-import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=50196c73';
+import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=602f8c9d';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
@@ -942,7 +942,7 @@ import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=ab98d3d6';
-import './js/classic/classic-zoom.js?v=b398e252';
+import './js/classic/classic-zoom.js?v=f2e15b84';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
@@ -1199,7 +1199,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=33010c
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=0f82b5c4';
+import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=b99d51d5';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1763,35 +1763,6 @@ function parallaxSnap() {
 }
 /** Holds the street's layers above the middleground (street-render frontView), over entityLayer. */
 let streetFrontLayer = null;
-/** NARROW FRAME: the page colour either side of a street narrower than the view (syncNarrowFrame). */
-let narrowFrame = null;
-/** The frame as last drawn (syncNarrowFrame redraws only when it moves). */
-let narrowFrameKey = '';
-
-/**
- * NARROW FRAME (Austin 2026-12-02, the 21 narrow streets: "FRAMED like Glitch's grey page margins,
- * not extended"): while a street narrower than the view sits centred (cameraTargetForPlayer), the
- * page colour Glitch painted round its location view (LayoutModel.as bg_color 0xe6ecee) fills the
- * view either side of it, the street's corners rounded as Glitch's view was (loc_vp_elipse_radius),
- * so nothing past either end shows. Over the street and its avatars, under speech and effects.
- * Street views only (bgLayer.narrowFrameOk); scenes and homes draw their own walls.
- */
-function syncNarrowFrame() {
-  if (!narrowFrame || narrowFrame.destroyed) return;
-  const css = app?.canvas?.getBoundingClientRect?.().width || 0;
-  const rect = bgLayer?.narrowFrameOk && !bgLayer.destroyed
-    ? narrowFrameRect({ worldW: WORLD_W, viewW: VIEW_W, camY: -world.y, viewH: VIEW_H, cssPerWorld: css > 0 ? css / VIEW_W : 1 })
-    : null;
-  const key = rect ? `${Math.round(rect.hole.y)}|${rect.hole.w}|${rect.hole.h}|${rect.hole.r.toFixed(2)}` : '';
-  if (key === narrowFrameKey) return;
-  narrowFrameKey = key;
-  narrowFrame.clear();
-  narrowFrame.visible = Boolean(rect);
-  if (!rect) return;
-  const { outer, hole } = rect;
-  narrowFrame.rect(outer.x, outer.y, outer.w, outer.h).fill(NARROW_FRAME_COLOUR);
-  narrowFrame.roundRect(hole.x, hole.y, hole.w, hole.h, hole.r).cut();
-}
 /** The Dametime atmosphere (updateDametimeChrome): a multiply wash between the street and fxLayer. */
 let atmosphere = null;
 let hoveredSignBoard = null;
@@ -2626,6 +2597,10 @@ function stageArgs() {
     height: room.height,
     packReserve: PACK_VIEW_RESERVE,
     sceneWidth: sceneViewWidthCap(bgLayer, WORLD_W),
+    // NARROW STREETS (Austin 2026-12-03: "zoom in like Glitch"): a street view whose narrowest layer is
+    // narrower than the window's view magnifies until that layer fills it, past the 408 px floor
+    // (TSMainView.as 1269, min_loc_vp_scale); homes and quest rooms keep their own rule.
+    fillNarrow: Boolean(bgLayer?.streetView),
     // NARROW STREETS (#580): a street narrower than the window's view magnifies just enough to fill
     // it (no `sceneBorders`), as Glitch's view never grew past the street's narrowest layer
     // (TSMainView.as 514); #337's plain borders at the sides read as black bars on a street you can pan.
@@ -3246,7 +3221,9 @@ function cameraTargetForPlayer(playerX, velocityX = 0) {
   const left = sceneCameraLeft();
   // A scene narrower than the view (only where the 408 px floor holds the scale) sits centred.
   const spare = VIEW_W - (WORLD_W - left);
-  if (spare > 0) return left - Math.round(spare / 2);
+  // NARROW STREETS: a street the stage filled (its width is the view's, within a px) stays where it
+  // is: the drawer's reserve never slides it off centre or past its end (the drawer floats over it).
+  if (spare > -1) return left - Math.round(Math.max(0, spare) / 2);
   return left + cameraTargetX(playerX - left, velocityX, WORLD_W - left, VIEW_W, 4.4, cameraRightInset);
 }
 
@@ -29505,8 +29482,8 @@ async function enterStreet(tsid, opts = {}) {
     edgeMirror: { insetShare: () => (modernUi() && !cameraRailFloats ? CAMERA_RESERVE_SHARE : 0) },
     // STREET EXTENSIONS: drawn in place of the right end's mirrored strips, fading out at their far end.
     streetExt,
-    // NARROW FRAME: framed by the page colour while narrower than the view (syncNarrowFrame).
-    narrowFrame: true,
+    // NARROW STREETS (Austin 2026-12-03, as Glitch): a street view fills the window with its narrowest layer.
+    streetView: true,
     // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
     signWords: !features.query('printsSignWords', data),
     // G663 (lite mode): a deco drawn within its usual file's texels never takes a big sharp copy.
@@ -37337,12 +37314,7 @@ async function main() {
   atmosphere.blendMode = 'multiply';
   atmosphere.alpha = 0;
   atmosphere.visible = false;
-  // NARROW FRAME (js/street-ext.js narrowFrameRect): Glitch's page colour beside a street narrower than the view.
-  narrowFrame = new PIXI.Graphics();
-  narrowFrame.label = 'narrow-frame';
-  narrowFrame.eventMode = 'none';
-  narrowFrame.visible = false;
-  world.addChild(bgLayer, entityLayer, streetFrontLayer, atmosphere, narrowFrame, fxLayer);
+  world.addChild(bgLayer, entityLayer, streetFrontLayer, atmosphere, fxLayer);
   app.stage.addChild(world);
 
   player = makePlayer();
@@ -39712,8 +39684,6 @@ async function main() {
     endShade: () => bgLayer?.endShade || null,
     /** STREET EXTENSIONS QA: the street's stored extension as drawn (street-render streetExt), or null. */
     streetExt: () => (bgLayer?.streetExt ? { ...bgLayer.streetExt } : null),
-    /** NARROW FRAME QA: whether the page colour frames a narrow street now (syncNarrowFrame). */
-    narrowFrame: () => ({ shown: Boolean(narrowFrame?.visible), key: narrowFrameKey }),
     /** RECOLOUR QA (#284): the street's recoloured deco copies (street-render recolourStats): entries, baked, GPU MB. */
     recolourStats: () => bgLayer?.recolourStats?.() || null,
     /** BLUR DENSITY QA: the street's blurred layers (street-render blurTileStats): box, bake density, tiles, GPU MB. */
@@ -40461,7 +40431,6 @@ async function main() {
     syncStreetFront();
     bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
     bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
-    syncNarrowFrame();
     // SKY FILL: the band over a short street follows its sky at the camera's top edge.
     syncStageSky();
   };

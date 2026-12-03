@@ -64,13 +64,15 @@ describe('G582: the camera reserves the Social drawer over the world', () => {
 
   it('the ground skirt runs on past the right end, mirrored about it', () => {
     const render = read('public/js/street-render.js');
-    assert.match(render, /function buildGroundSkirt\([^)]*rightPad = 0\)/);
+    assert.match(render, /function buildGroundSkirt\([^)]*rightPad = 0(, extGrounds = \[\])?\)/);
     // Whole texels ending on the end (edgeMirrorTexels' rule): a rounded-down texture left a gap there.
     assert.match(render, /const padW = wholeTexels\(pad, res\) \/ res;/);
     // The band's last padW px, rendered once, laid on in pieces (js/wide-quads.js, the flicker fix),
     // each flipped about the end: texel u (world W - padW + u) lands at W + padW - u.
-    assert.match(render, /renderer\.render\(\{ container: shell, target: rt, transform: new PIXI\.Matrix\(1, 0, 0, 1, -\(W - padW\), -top\), clear: true \}\);\n\s*textures\.push\(rt\);\n\s*const pieces = quadPieceViews\(PIXI, rt, views\);/);
-    assert.match(render, /spr\.scale\.x = -1;\n\s*spr\.x = W \+ padW - piece\.dx;/);
+    // STREET EXTENSIONS (lane ext2): a street with stored art past its end skirts that art as it stands (unflipped).
+    assert.match(render, /renderer\.render\(\{ container: shell, target: rt, transform: new PIXI\.Matrix\(1, 0, 0, 1, onExt \? -W : -\(W - padW\), -top\), clear: true \}\);/);
+    assert.match(render, /textures\.push\(rt\);\n\s*const pieces = quadPieceViews\(PIXI, rt, views\);/);
+    assert.match(render, /spr\.scale\.x = onExt \? 1 : -1;\n\s*spr\.x = onExt \? W \+ piece\.dx : W \+ padW - piece\.dx;/);
     assert.match(render, /function quadPieceViews\(PIXI, texture, views\) \{\n\s*const spans = quadSpans\(0, texture\.width, texture\.height\);/);
     for (const [W, padW, band] of [[6000, 900, 56], [3000, 899.6551724137931, 12]]) {
       const pieces = quadSpans(0, padW, band);

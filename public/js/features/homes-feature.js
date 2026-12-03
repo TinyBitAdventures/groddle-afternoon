@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack, lastCopyPoints, receiveToolCopies } from '../tools.js?v=566a4559';
-import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=2b31ff03';
+import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=9dc098ec';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=eece6ee3';

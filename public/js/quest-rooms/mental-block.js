@@ -51,7 +51,7 @@
 
 import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=7fbbaf71';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { deco } from './kit.js?v=5f2ab4aa';
+import { deco } from './kit.js?v=0141eb4b';
 
 const ROOM_ID = 'mental_block';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;
