@@ -197,11 +197,13 @@ export function stackHoverLabel({ count = 1, label, plural = '' } = {}) {
  * @param {{ name: string, count?: number, label?: string, plural?: string, selling?: boolean, price?: string }} box
  *   price: the price already written (js/price.js priceText).
  */
-export function sdbHoverLabel({ name, count = 0, label = '', plural = '', selling = false, price = '' } = {}) {
+export function sdbHoverLabel({ name, count = 0, label = '', plural = '', selling = false, price = '', notForSale = false } = {}) {
   const n = Math.floor(Number(count) || 0);
   if (!label || n < 1) return name;
   const many = plural || `${label}s`;
   if (selling && price) return `${many} selling for ${price} (${n} remaining)`;
+  // calls1203: the owner's box holding what may not trade (G1353) says so.
+  if (notForSale) return `${n} ${n === 1 ? label : many} (in a ${name}, not for sale)`;
   return `${n} ${n === 1 ? label : many} (in a ${name})`;
 }
 

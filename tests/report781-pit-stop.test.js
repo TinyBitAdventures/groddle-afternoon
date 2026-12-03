@@ -26,14 +26,14 @@ import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=a390fd09';
 import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=f86ebaaf';
-import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=6913ec4e';
+import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=be0b6483';
 import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=3d960214';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=52a93934';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=84840e51';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8434db2f';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=811a7d23';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=c7649316';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=566a4559';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

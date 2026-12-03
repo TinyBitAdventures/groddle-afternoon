@@ -81,6 +81,8 @@ try {
     $out['stockBefore'] = LedgerBoxes::stockOf($db, OWNER, Neighbours::state($db, OWNER), 4, TWIG);
     // G1353: what a visitor's house view lists for sale, and Find Sellers for the Twig.
     $out['shown'] = LedgerBoxes::shown($db, OWNER, Neighbours::state($db, OWNER));
+    // calls1203: the owner's own list (GET homes/boxes) says the Twig box is not for sale.
+    $out['mine'] = array_map(static fn (array $b): array => array_intersect_key($b, array_flip(['uid', 'class', 'selling', 'untradeable'])), LedgerBoxes::mine($db, OWNER)['boxes']);
     try {
         $out['sellersTwig'] = BoxSellers::find($db, BUYER, TWIG);
     } catch (Throwable $e) {

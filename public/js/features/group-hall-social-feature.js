@@ -35,11 +35,11 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=18817316';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=3d146f55';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=46171094';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=566a4559';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=c67eeb50';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=4d693678';
 import { stackMaxOf } from '../pack-slots.js?v=eece6ee3';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=84e73e21';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
@@ -69,7 +69,7 @@ import {
   shopBoxVerbs,
   shopBoxXs,
 } from '../group-hall-social.js?v=f5d318a1';
-import { hallRoomScene } from './homes-feature.js?v=8434db2f';
+import { hallRoomScene } from './homes-feature.js?v=c7649316';
 import { drawTowerExit } from './home-tower-feature.js?v=3532325e';
 import { enterHall } from './group-hall-street-feature.js?v=47c9bd85';
 

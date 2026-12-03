@@ -53,6 +53,7 @@
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=93c2fa98';
 import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=aa75b6fd';
+import { canBeTraded } from './tradeable.js?v=d0a29cb4';
 
 /**
  * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four and the
@@ -110,6 +111,9 @@ export const STORAGE_TEXT = Object.freeze({
   purchase: 'purchase',
   purchaseTip: 'Buy some of it', // :595
   notForSale: 'Items not for sale!', // :595
+  // calls1203 (Austin 2026-12-02, card sdbuntrade): the owner's box holding what may not trade (G1353).
+  untradeable: 'Not for sale',
+  untradeableWhy: (plural) => `Not for sale: ${plural} can't be traded.`,
   collect: 'collect currants',
   collectTip: 'Receive the money collected', // :813
   collectTipN: (n) => `Receive the money collected: ${n.toLocaleString('en-US')} ${n === 1 ? 'currant' : 'currants'}`, // :815-821
@@ -447,9 +451,18 @@ export function cabinetMove(slots, from, to, max = Infinity) {
 
 // —— The Storage Display Box ——
 
-/** isSelling 1072-1074: something in it, selling, and a price. */
+/**
+ * isSelling 1072-1074: something in it, selling, and a price. And something that may trade: a box
+ * filled before untradeable items were kept out (the Greeter Twig, G1353) sells nothing, the site
+ * lists it to nobody (LedgerBoxes::shown, ::mine), and its owner sees it as not for sale (calls1203).
+ */
 export function sdbSelling(box) {
-  return sdbSells(box?.classTsid ?? SDB_CLASS) && Boolean(box?.display?.count > 0 && box.selling === true && whole(box.price) > 0);
+  return sdbSells(box?.classTsid ?? SDB_CLASS) && Boolean(box?.display?.count > 0 && box.selling === true && whole(box.price) > 0) && !sdbUntradeable(box);
+}
+
+/** calls1203: a box holding a class that may never go to another player (js/tradeable.js), so not for sale. */
+export function sdbUntradeable(box) {
+  return Boolean(box?.display?.count > 0 && box.display.classTsid && !canBeTraded(box.display.classTsid));
 }
 
 /** set_selling_price's answer (onInputBoxResponse 1081-1106): the first 7 characters' digits; null when none. */
@@ -470,6 +483,7 @@ export function setSdbPrice(box, price, { forSale = false } = {}) {
   if (forSale) return { ok: false, reason: 'for_sale', msg: STORAGE_TEXT.forSale };
   if (!box.display?.count) return { ok: false, reason: 'empty', msg: STORAGE_TEXT.noLongerSelling };
   const p = Math.floor(Number(price));
+  if (p > 0 && sdbUntradeable(box)) return { ok: false, reason: 'untradeable', msg: STORAGE_TEXT.untradeableWhy(box.display.plural || box.display.classTsid) };
   if (!Number.isFinite(p) || p < 0 || p > SDB_PRICE_MAX) return { ok: false, reason: 'price', msg: STORAGE_TEXT.priceHelp };
   if (p > 0) {
     box.price = p;
@@ -609,7 +623,9 @@ export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has 
   const out = [];
   const full = Boolean(box?.display?.count > 0);
   const selling = sdbSelling(box);
-  if (full && !forSale && !selling) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip));
+  // calls1203: what may not trade is shown as not for sale, the pricer off with the reason.
+  if (full && !forSale && sdbUntradeable(box)) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip, false, T.untradeableWhy(box.display.plural || box.display.classTsid)));
+  else if (full && !forSale && !selling) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip));
   if (!forSale && selling) out.push(v('sdb_stop', T.stopSelling, T.stopSellingTip));
   if (!forSale && selling) out.push(v('sdb_edit_price', T.editSelling, T.editSellingTip));
   if (full) out.push(v('sdb_remove', T.remove, T.removeTip));
