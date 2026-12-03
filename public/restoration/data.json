@@ -2801,9 +2801,19 @@
   "deployed": "2026-12-03"
  },
  "git": {
-  "commits": 5010,
+  "commits": 5013,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The loading card shows a street's sky, not a broken picture, until its picture loads"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The Homes page's lots show their owners' real houses (the site's house data)"
+   },
    {
     "date": "2026-12-03",
     "kind": "improve",
@@ -2913,19 +2923,9 @@
     "date": "2026-12-03",
     "kind": "fix",
     "text": "Meditation Station taken again no longer completes from the last run's practice"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "A house you were let into keeps its furniture for the whole visit"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Changing Looks no longer shows you leaving and coming back"
    }
   ]
  },
- "tests": 1851,
+ "tests": 1852,
  "generatedAt": "2026-12-03"
 }
