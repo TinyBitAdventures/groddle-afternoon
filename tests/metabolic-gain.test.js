@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { metabolicGain, setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
 import { applyRewards, createQuestState } from '../public/js/quests.js?v=e1f57301';
 import { collectQuoin, createQuoinState, creditQuoinStat } from '../public/js/quoins.js?v=93f196b0';
-import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=e2ae83c7';
+import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=e64460bc';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=753b94b5';
 
 const here = dirname(fileURLToPath(import.meta.url));

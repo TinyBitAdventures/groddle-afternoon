@@ -61,7 +61,7 @@ import {
   HELL_GORE_WARNING,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=e2ae83c7';
+} from '../hell.js?v=e64460bc';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -471,7 +471,8 @@ export const hellFeature = {
         !holeDropping
       ) {
         holeDropping = true;
-        engine.enter(hole.destinationTsid, { bypassFeatureGates: true });
+        // #965: the far left, falling onto the walkway, as the footage shows (js/hell.js hellHole.spawnX/Y).
+        engine.enter(hole.destinationTsid, { bypassFeatureGates: true, spawnX: hole.spawnX, spawnY: hole.spawnY });
       }
       if (engine.param('hellautoplay') === '1' && now - autoplayAt > 450 && grapeTargets.length) {
         autoplayAt = now;

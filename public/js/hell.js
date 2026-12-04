@@ -262,6 +262,17 @@ export const HELL_LOCATION = Object.freeze({
     destinationSourceTsid: 'LA5PV4T79OE2AOA',
     destinationTsid: 'GA5PV4T79OE2AOA',
     destinationLabel: 'Mahatam Audarika',
+    /**
+     * #965: where the fall lands, in Mahatam Audarika's screen px (bounds l -2500, t -800). The
+     * teleporter's own target point was never archived; Glitch footage (videos ewcUTXSRVyU 1:45-1:52,
+     * KFjgqf9hTIM 1:39-1:50) shows the player dropping in at the street's far left, near the top, onto
+     * the walkway (source x -2150, its floor about y -321), the Dhuma Maya signpost far off to the
+     * right. Without it the trip took the street's default arrival, beside that signpost.
+     */
+    spawnSourceX: -2150,
+    spawnSourceY: -640,
+    spawnX: -2150 + 2500,
+    spawnY: -640 + 800,
     questFlag: 'jump_hell_hole',
   }),
 });

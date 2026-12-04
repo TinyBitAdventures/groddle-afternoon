@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REVIVED_TRANT, createPlot, reviveDeadTree, tickPlot } from '../public/js/patches.js?v=d969838c';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=1db97cf5';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=cce0f0cb';
 import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=936daf65';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=d4778ab8';
 import { INSTANCES as GWENDOLYN_INSTANCES, ROOM_ID as GWENDOLYN_ROOM } from '../public/js/quest-rooms/gwendolyn.js?v=a1afe849';
