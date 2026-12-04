@@ -24,6 +24,8 @@ export const JOB_ASK_TEXT = Object.freeze({
   getIt: 'Where to get it',
   /** `where`: js/site-pages.js sitePageWhere (over the game in the Home Screen app, else in a new tab). */
   getItTip: (where = SITE_PAGE_WHERE.tab) => `Opens its Encyclopedia page ${where}`,
+  // Chat 12-04: the phase on the board, linked to its own class page (ours, inventions project-phase-ency).
+  phasePage: 'This phase in the Encyclopedia',
   noSkillNearStart: 'no skill needed this close to the start',
   // G802: after the skill's name when you have not learned it.
   notLearned: "you don't know it yet",
@@ -137,6 +139,17 @@ export function itemAskWords(r, itemLabel = (cls) => String(cls)) {
   const n = (x) => Number(x).toLocaleString('en-US');
   if (r.done || left === 0) return `Done! ${n(need)} ${itemLabel(r.classId, need)}`;
   return `We need ${n(left)} more ${itemLabel(r.classId, left)}`;
+}
+
+/**
+ * Chat 12-04 (players on Kikal Kalzo; Austin approved the link 12-04): a board names its phase in
+ * its own words ("Gas!"), and the same words stand for phases asking other amounts, so a search
+ * could land on the wrong page. The board links the page of the class this phase really uses
+ * (tools/encyclopedia/feats.mjs, one page per phase class). PURE: that page's subject, or null.
+ */
+export function phasePageSubject(phase) {
+  const id = String(phase?.classTsid || '');
+  return id ? { section: 'feats', id } : null;
 }
 
 /** PURE: the Encyclopedia subject for an item ask still open, or null (js/encyclopedia-links.js subjects). */

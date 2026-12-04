@@ -175,7 +175,7 @@ import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, fe
 import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=c91e7ab8';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
-import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=6f9c24ff';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=00b5449f';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=965ea78c';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
@@ -1720,6 +1720,7 @@ const PANEL_CSS = `
 .sj-options button.is-chosen{background:var(--c-cream-96c);border-color:var(--c-gold-79);box-shadow:0 0 0 2px color-mix(in srgb, var(--c-gold-79) 35%, transparent)}
 .sj-options button span{display:block;font-weight:400;color:var(--c-sand-51b);font-size:var(--fs-xs);margin-top:var(--sp-1)}
 .sj-rule{margin:0 0 .45rem;font-size:var(--fs-sm);color:var(--c-sand-39)}
+.sj-phase-ency{margin:-.2rem 0 .45rem;font-size:var(--fs-sm)}
 .sj-req a.sj-get{display:inline-block;font-size:var(--fs-sm);color:var(--c-blue-51);text-decoration:underline}
 .sj-status{margin:var(--sp-4) 0 0;font-size:var(--fs-sm);color:var(--c-sand-51b)}
 .sj-others{margin:.55rem 0 0;padding:.45rem 0 0;border-top:1px dashed var(--c-sand-86);font-size:var(--fs-sm);color:var(--c-sand-51b)}
@@ -1755,7 +1756,7 @@ const PANEL_CSS = `
 .sj-board ol{margin:.15rem 0 0;padding-left:var(--sp-9)}
 .sj-board li.is-me,.sj-board p.is-me{font-weight:700;color:var(--c-umber-41)}
 .sj-board p{margin:.15rem 0 0}
-@media (max-width:480px){.sj-options{grid-template-columns:1fr}.sj-req{grid-template-columns:28px 1fr}.sj-req .sj-acts{grid-column:1/-1}}
+@media (max-width:480px){.sj-phase-ency a{display:inline-block;padding:.3rem 0}.sj-options{grid-template-columns:1fr}.sj-req{grid-template-columns:28px 1fr}.sj-req .sj-acts{grid-column:1/-1}}
 `;
 
 function ensurePanel() {
@@ -1777,6 +1778,7 @@ function ensurePanel() {
     <div class="sj-options" data-sj-options hidden></div>
     <div class="sj-hall" data-sj-hall hidden></div>
     <div class="sj-phase"><span data-sj-phase></span><div class="sj-bar"><i data-sj-bar></i></div><small class="sj-perc" data-sj-perc></small></div>
+    <p class="sj-phase-ency" data-sj-phase-ency hidden></p>
     <p class="sj-rule" data-sj-rule hidden></p>
     <ul class="sj-reqs" data-sj-reqs></ul>
     <p class="sj-note" data-sj-note role="alert" hidden></p>
@@ -1924,16 +1926,18 @@ function el(tag, attrs = {}, text = '') {
  * once and draws the board again when it lands.
  */
 let askIndexAsked = false;
-function askGetLink(engine, subject) {
+function boardEncyLink(engine, subject, className) {
   if (!subject || typeof engine?.encyclopediaLink !== 'function') return null;
-  const a = engine.encyclopediaLink(subject, 'sj-get');
-  if (!a) {
-    if (!engine.encyclopediaReady && !askIndexAsked && typeof engine.encyclopediaLoad === 'function') {
-      askIndexAsked = true;
-      Promise.resolve(engine.encyclopediaLoad()).then(() => renderPanel(engine), () => {});
-    }
-    return null;
+  const a = engine.encyclopediaLink(subject, className);
+  if (!a && !engine.encyclopediaReady && !askIndexAsked && typeof engine.encyclopediaLoad === 'function') {
+    askIndexAsked = true;
+    Promise.resolve(engine.encyclopediaLoad()).then(() => renderPanel(engine), () => {});
   }
+  return a || null;
+}
+function askGetLink(engine, subject) {
+  const a = boardEncyLink(engine, subject, 'sj-get');
+  if (!a) return null;
   a.href = itemGetHref(a.href);
   a.textContent = JOB_ASK_TEXT.getIt;
   a.title = JOB_ASK_TEXT.getItTip(sitePageWhere(a.href));
@@ -2001,6 +2005,17 @@ function renderPanel(engine) {
   // JobDialog.as updateProgress 655-661 and quest.js 1012: by base cost, "N.N% complete".
   const perc = status.status === 'done' ? 1 : jobPerc(reqs);
   q('[data-sj-phase]').textContent = `Phase ${Math.min(job.phases.length, status.phase + 1)} of ${job.phases.length}: ${phaseTitle(job, pcx.phase, def)}`;
+  // Chat 12-04 (ours, inventions project-phase-ency): the page of the class this phase really uses;
+  // the board's words for it can stand for other phases with other amounts.
+  const phaseEncy = q('[data-sj-phase-ency]');
+  const phaseLink = boardEncyLink(engine, phasePageSubject(pcx.phase), 'sj-phase-link');
+  if (phaseLink) {
+    phaseLink.textContent = JOB_ASK_TEXT.phasePage;
+    phaseLink.title = JOB_ASK_TEXT.getItTip(sitePageWhere(phaseLink.href));
+    phaseLink.dataset.sjPhaseClass = pcx.phase.classTsid;
+  }
+  phaseEncy.replaceChildren(...(phaseLink ? [phaseLink] : []));
+  phaseEncy.hidden = !phaseLink;
   q('[data-sj-bar]').style.width = `${Math.round(perc * 1000) / 10}%`;
   q('[data-sj-perc]').textContent = percentCompleteText(perc);
 

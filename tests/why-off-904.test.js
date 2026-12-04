@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { JOB_ASK_TEXT, askOffReason } from '../public/js/street-job-asks.js?v=6f9c24ff';
+import { JOB_ASK_TEXT, askOffReason } from '../public/js/street-job-asks.js?v=00b5449f';
 import { markOff, markWhyRow, WHY_OFF, WHY_ROW } from '../public/js/ui/why-off.js?v=98613a13';
 
 const root = join(import.meta.dirname, '..');

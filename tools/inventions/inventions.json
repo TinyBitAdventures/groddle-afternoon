@@ -10206,6 +10206,26 @@
    "noCompare": "Tiny Speck's own vendor art, placed; nothing new drawn.",
    "ruling": "Austin 2026-12-04 (decision page 12-04, #949): \"Let's just have them spawn at a consistent spot, maybe this same one but tied to something else to make it feel random, like only around during Glitch's night time.\"",
    "rows": []
+  },
+  {
+   "id": "project-phase-ency",
+   "title": "A street project's window links its phase to that phase's Encyclopedia page",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "renderPanel (sj-phase-ency), boardEncyLink"
+    },
+    {
+     "file": "public/js/street-job-asks.js",
+     "symbol": "phasePageSubject, JOB_ASK_TEXT.phasePage"
+    }
+   ],
+   "why": "Glitch's job window (glitch-client port/JobDialog.as, view/ui/jobs/*) named the phase in the job's own words and linked nowhere. A board names each phase per street (\"Gas!\"), and one name stands for up to 14 phase classes asking different amounts, so players searching the Encyclopedia for the board's word landed on another phase's page. Ours: under the phase line, \"This phase in the Encyclopedia\" opens the page of the class that phase really uses (the encyclopedia's one page per phase class), Modern and Classic alike.",
+   "ruling": "Austin 2026-12-04, via the lead (chat report 12-04, players on Kikal Kalzo's project): yes to the in-game link on the street project board.",
+   "noCompare": "A line of words in a window; Glitch's job window had no such link to show.",
+   "rows": []
   }
  ]
 }

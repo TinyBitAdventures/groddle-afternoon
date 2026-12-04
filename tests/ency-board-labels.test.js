@@ -10,16 +10,22 @@
  *  - those names are in search.json (`b`), so a board name finds every phase it can mean, each hit
  *    showing that name's regions and streets so a player picks the one their street asks;
  *  - the mine_* pages are named for both their regions (Pollokoo and Callopee);
- *  - each street's page links each of its project phases to that phase's own page.
+ *  - each street's page links each of its project phases to that phase's own page;
+ *  - (Austin approved, 12-04) the board itself links its phase to the page of the class it uses.
  * Fails on main 7666e2dde42 (trace: scratchpad trace/ency-labels).
  *
  * Run: node --test tests/ency-board-labels.test.js
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { phaseName, soloNeed } from '../public/js/street-jobs.js?v=acc392c3';
+import { createEncyclopedia } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
+import { JOB_ASK_TEXT, phasePageSubject } from '../public/js/street-job-asks.js?v=00b5449f';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=6c9cbbc9';
+import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=b6639d60';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -118,5 +124,76 @@ describe('chat 12-04: the board\'s phase names in the encyclopedia', () => {
     const { hits } = search(index, 'Finish the Job');
     const top = hits.slice(0, byLabel.get('Finish the Job').size);
     assert.ok(top.every((h) => h.e.s === 'feats'), top.map((h) => `${h.e.s}:${h.e.id}`).join(', '));
+  });
+});
+
+describe('chat 12-04: the project board links its phase to that phase\'s own page', () => {
+  const KIKAL = '703';
+  let engine;
+  const saved = {};
+  before(async () => {
+    for (const k of ['document', 'window', 'fetch', 'PIXI']) saved[k] = globalThis[k];
+    globalThis.window = { addEventListener() {}, removeEventListener() {} };
+    globalThis.document = { baseURI: 'https://groddle.localhost/play/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+    globalThis.PIXI = fakePixi;
+    globalThis.fetch = async (url) => {
+      const rel = String(url).split('?')[0].replace(/^\//, '');
+      try {
+        return { ok: true, status: 200, json: async () => JSON.parse(readFileSync(join(pub, rel), 'utf8')) };
+      } catch {
+        return { ok: false, status: 404, json: async () => null };
+      }
+    };
+    // The game's own Encyclopedia (game.js encyclopedia = createEncyclopedia), on the built index.
+    const ency = createEncyclopedia({ fetchJson: async () => data, resolve: (h) => `https://groddle.localhost/${h}` });
+    await ency.load();
+    const board = c.jobs[KIKAL].connecting[0];
+    engine = {
+      mode: 'solo', PIXI: fakePixi, entityLayer: new Display(), fxLayer: new Display(),
+      streetTsid: board, street: { tsid: board }, player: { x: 500, y: 800 },
+      interactables: [], inv: {}, pc: { level: 1, energy: 100, mood: 100, currants: 0 }, learnedSkills: [], unlockedAchievements: [],
+      param: () => null, placement: () => [], toolState: createToolConditionState(), query: () => null, register: (t) => t,
+      say() {}, setData() {}, toast() {}, prompt() {}, pushActivity() {}, floatText() {}, updateHud() {}, refreshPack() {}, playSound() {},
+      award() {}, save() {}, achievement() {}, grantAchievement() {},
+      encyclopediaReady: true,
+      encyclopediaLink: (subject, className = '') => ency.link(globalThis.document, subject, className),
+    };
+    streetJobsFeature.init(engine);
+    streetJobsFeature.restore({}, engine);
+    await projectApi.ready();
+  });
+  after(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete globalThis[k];
+      else globalThis[k] = v;
+    }
+  });
+
+  const phaseLink = () => globalThis.document.body.all().find((n) => n.dataset?.sjPhaseClass);
+
+  for (const mode of ['solo', 'multiplayer']) {
+    it(`${mode}: phase 1 "Compounds!" and phase 2 "Gas!" each open their own class's page`, () => {
+      engine.mode = mode;
+      streetJobsFeature.restore({}, engine);
+      projectApi.open(engine, KIKAL);
+      let a = phaseLink();
+      assert.ok(a, 'the phase has its link');
+      assert.equal(a.textContent, JOB_ASK_TEXT.phasePage);
+      assert.equal(a.href, 'https://groddle.localhost/encyclopedia/feats/job_street_mine_11/');
+      const { state } = streetJobsFeature._state();
+      state.jobs[KIKAL] = { phase: 1, got: {}, mine: {}, startedAt: 1 };
+      projectApi.open(engine, KIKAL);
+      a = phaseLink();
+      assert.equal(a.dataset.sjPhaseClass, 'job_street_mine_2');
+      assert.equal(a.href, 'https://groddle.localhost/encyclopedia/feats/job_street_mine_2/');
+      assert.notEqual(asks('job_street_mine_2'), asks('job_street_baq_2'));
+    });
+  }
+
+  it('every street and upgrade phase has a page to link, and nothing else is linked', () => {
+    const pages = new Set(data.entries.filter((e) => e.s === 'feats').map((e) => e.id));
+    const missing = Object.values(c.jobs).flatMap((j) => j.phases).map((p) => p.classTsid).filter((id) => !pages.has(phasePageSubject({ classTsid: id }).id));
+    assert.deepEqual([...new Set(missing)], []);
+    assert.equal(phasePageSubject({}), null);
   });
 });

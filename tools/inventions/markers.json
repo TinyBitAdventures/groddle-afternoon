@@ -847,11 +847,13 @@
   "public/js/features/street-jobs-feature.js": {
     "invented: * #833 follow-up (ours, inventions project-ask-make): an item ask's Make: this": "project-ask-make",
     "invented: // #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
+    "invented: // Chat 12-04 (ours, inventions project-phase-ency): the page of the class this": "project-phase-ency",
     "no-source: a gem ask still open (the remake's own line; no source).": "gem-hints",
     "ours: * #833 follow-up (ours, inventions project-ask-make): an item ask's": "project-ask-make",
     "ours: * Ours (Austin 2026-11-19, after #520): online, a": "street-spirit-rest-countdown",
     "ours: // #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is": "group-hall-upgrades",
+    "ours: // Chat 12-04 (ours, inventions project-phase-ency): the page of the": "project-phase-ency",
     "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",
@@ -1849,6 +1851,10 @@
   },
   "public/js/street-graph.js": {
     "ours: the search met first, blind to the stops. Ours:": "subway-ride-cost"
+  },
+  "public/js/street-job-asks.js": {
+    "invented: the board, linked to its own class page (ours, inventions": "project-phase-ency",
+    "ours: on the board, linked to its own class page (ours, inventions": "project-phase-ency"
   },
   "public/js/street-jobs-mp.js": {
     "ours: 'Its street will open in a later update.', // ours": "group-hall-owned",
