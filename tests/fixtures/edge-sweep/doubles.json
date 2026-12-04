@@ -1,0 +1,32 @@
+{
+ "groddle-ladder-qhd": {
+  "tsid": "GM4115NJ46G8M",
+  "label": "Groddle Ladder",
+  "screen": "qhd-original",
+  "endX": 170,
+  "groundY": 1154,
+  "width": 340,
+  "height": 1310,
+  "recordedDoubles": 13
+ },
+ "gnvec8-fhd": {
+  "tsid": "GNVEC8L1DDT2F20",
+  "label": "Kobah Habitat",
+  "screen": "fhd-wide",
+  "endX": 170,
+  "groundY": 850,
+  "width": 340,
+  "height": 950,
+  "recordedDoubles": 13
+ },
+ "greedy-theatre-fhd": {
+  "tsid": "GNVD57N9ERF3TNH",
+  "label": "The Greedy Street Spirit",
+  "screen": "fhd-wide",
+  "endX": 170,
+  "groundY": 844,
+  "width": 340,
+  "height": 950,
+  "recordedDoubles": 33
+ }
+}

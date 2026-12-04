@@ -289,8 +289,11 @@ try {
               avoidX0: toX(W - 90),
               avoidX1: toX(W + 30),
             };
-            const score = scoreEdge(data, geo);
             const ext = window.groddleQA.streetExt?.() || null;
+            // DOUBLES OVER GROUND (score.mjs): with an extension drawn, doubles count above the walk line only.
+            geo.ext = Boolean(ext?.drawn);
+            geo.groundY = toY(groundY);
+            const score = scoreEdge(data, geo);
             const frame = null;
             return { score, camX: f.camX, viewW: f.viewW, endCss: geo.endX / dpr, strips: right.map((s) => `${s.layer}:${s.mode}${s.slice ? ':slice' : ''}`), past: geo.endX < geo.stripX1 - 40, ext: ext ? { drawn: ext.drawn, made: ext.made, flags: ext.flags } : null, framed: Boolean(frame?.shown) };
           }, { png, skyPng, W: at.W, groundY: at.y + 20, src: scoreSrc });

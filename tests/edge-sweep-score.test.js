@@ -6,7 +6,9 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { FOREIGN_MIN, edgeDefects, endClipX, foreignShare, knownFor, scoreEdge } from '../tools/edge-sweep/score.mjs';
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, endClipX, foreignShare, knownFor, scoreEdge } from '../tools/edge-sweep/score.mjs';
 
 /** A test picture: `paint(x, y)` gives [r, g, b] per pixel. */
 function picture(width, height, paint) {
@@ -122,4 +124,105 @@ describe('foreign: colours past the end the street never had (Gregarious Towers,
     assert.equal(endClipX({ endCss: 1000 }, 1000), 0, 'an end at the view\'s edge: the whole view');
     assert.equal(endClipX({ endCss: 1500 }, 1920), Math.round(1920 * 0.45));
   });
+});
+
+/** An 8-bit greyscale PNG (tests/fixtures/edge-sweep) as RGBA, grey in each channel (the doubles check reads light only). */
+function greyPng(path) {
+  const buf = readFileSync(path);
+  let pos = 8;
+  let width = 0;
+  let height = 0;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const type = buf.toString('ascii', pos + 4, pos + 8);
+    const body = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') {
+      width = body.readUInt32BE(0);
+      height = body.readUInt32BE(4);
+      assert.equal(body[8], 8, 'bit depth 8');
+      assert.equal(body[9], 0, 'greyscale');
+    } else if (type === 'IDAT') idat.push(body);
+    pos += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const px = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (width + 1)];
+    for (let x = 0; x < width; x++) {
+      const v = raw[y * (width + 1) + 1 + x];
+      const a = x > 0 ? px[y * width + x - 1] : 0;
+      const b = y > 0 ? px[(y - 1) * width + x] : 0;
+      const c = x > 0 && y > 0 ? px[(y - 1) * width + x - 1] : 0;
+      const p = a + b - c;
+      const pa = Math.abs(p - a);
+      const pb = Math.abs(p - b);
+      const pc = Math.abs(p - c);
+      const pred = [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f];
+      px[y * width + x] = (v + pred) & 255;
+    }
+  }
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < px.length; i++) data.set([px[i], px[i], px[i], 255], i * 4);
+  return { data, width, height };
+}
+
+describe('doubles over ground (Austin 2026-12-04): past an extension, only above the walk line', () => {
+  const W = 400;
+  const H = 300;
+  /** Busy art above the walk line (no mirror match past the end), level strata below it (they match their mirror). */
+  const art = picture(W, H, (x, y) => (y < 200 ? [60 + ((x * 13 + y * 7) % 90), 90 + ((x * 31 + y * 3) % 60), 40] : [100 + 40 * Math.sin(y / 3), 70 + 30 * Math.sin(y / 5), 40]));
+  const geo = { endX: 200, stripX1: 399, y0: 0, y1: H };
+  it('counts level ground carried on below the walk line as doubles without an extension, not with one', () => {
+    const plain = scoreEdge(art, geo);
+    assert.ok(plain.doubles >= 3, `strata match their mirror (${plain.doubles})`);
+    const ext = scoreEdge(art, { ...geo, ext: true, groundY: 200 });
+    assert.equal(ext.doubles, 0);
+    assert.equal(ext.overGround, true);
+    assert.equal(scoreEdge(art, { ...geo, ext: false, groundY: 200 }).doubles, plain.doubles, 'no extension drawn: every block counts');
+  });
+  it('still counts a thing standing twice above the walk line', () => {
+    const twice = picture(W, H, (x, y) => {
+      const m = x >= 200 ? 400 - x : x;
+      return y < 200 ? [60 + ((m * 13 + y * 7) % 90), 90 + ((m * 31 + y * 3) % 60), 40] : [90, 70, 40];
+    });
+    assert.ok(scoreEdge(twice, { ...geo, ext: true, groundY: 200 }).doubles >= 3);
+  });
+  // The call sheet's examples (lane ext3, 2026-12-04): the sweep's end pictures, grey, cropped round the end.
+  const fx = JSON.parse(readFileSync(new URL('./fixtures/edge-sweep/doubles.json', import.meta.url), 'utf8'));
+  for (const [name, f] of Object.entries(fx)) {
+    it(`${f.label} at ${f.screen}: ${name === 'greedy-theatre-fhd' ? 'still doubles (its curtain stands twice above the walk line)' : 'ground below the walk line no longer counts'}`, () => {
+      const img = greyPng(new URL(`./fixtures/edge-sweep/${name}.png`, import.meta.url));
+      const g = { endX: f.endX, stripX1: f.width - 1, y0: 0, y1: f.height };
+      const all = scoreEdge(img, g);
+      const over = scoreEdge(img, { ...g, ext: true, groundY: f.groundY });
+      assert.ok(all.doubles >= 3, `without the rule: ${all.doubles} doubles`);
+      if (name === 'greedy-theatre-fhd') assert.ok(over.doubles >= 3, `over the walk line: ${over.doubles}`);
+      else assert.ok(over.doubles < 3, `over the walk line: ${over.doubles}`);
+    });
+  }
+});
+
+describe('small steps at a clean end (Austin 2026-12-04): 8 to 15 px is no seam', () => {
+  const base = { rows: 650, streaks: 0, flat: 0, seam: 12, step: 12, steps: 1, doubles: 0, bare: 0 };
+  it('accepts a step of 8 to STEP_OK_MAX px with no hard edge run and nothing else wrong', () => {
+    assert.equal(STEP_OK_MAX, 15);
+    for (const step of [8, 12, 15]) assert.deepEqual(edgeDefects({ ...base, step }), []);
+  });
+  it('still a seam: a bigger step, a hard edge run, or the end wrong another way', () => {
+    assert.deepEqual(edgeDefects({ ...base, step: 16 }), ['seam']);
+    assert.deepEqual(edgeDefects({ ...base, seam: 60 }), ['seam']);
+    assert.deepEqual(edgeDefects({ ...base, doubles: 4 }), ['seam', 'doubles']);
+    assert.deepEqual(edgeDefects({ ...base, bare: 30 }), ['seam', 'bare']);
+  });
+  // The call sheet's examples (the sweep's scores of their ends after the extension).
+  const examples = [
+    ['Chueo Vegae fhd-wide', { rows: 475, streaks: 0, flat: 0, seam: 10, step: 13, steps: 1, doubles: 0, bare: 21 }, []],
+    ['Chettia Churns austin', { rows: 650, streaks: 0, flat: 0, seam: 6, step: 9, steps: 2, doubles: 0, bare: 6 }, []],
+    ['Oktyabrya austin', { rows: 650, streaks: 0, flat: 0, seam: 12, step: 12, steps: 1, doubles: 0, bare: 0 }, []],
+    ['Kazaka Boviss austin', { rows: 650, streaks: 0, flat: 0, seam: 42, step: 12, steps: 2, doubles: 0, bare: 0 }, []],
+    ['Kattil Natron austin', { rows: 650, streaks: 0, flat: 0, seam: 16, step: 12, steps: 1, doubles: 0, bare: 7 }, []],
+    ['Mira Mesh austin (doubles too: not clean)', { rows: 650, streaks: 0, flat: 7, seam: 12, step: 13, steps: 1, doubles: 4, bare: 0 }, ['seam', 'doubles']],
+  ];
+  for (const [name, score, want] of examples) it(name, () => assert.deepEqual(edgeDefects(score), want));
 });

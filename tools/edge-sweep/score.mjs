@@ -13,7 +13,10 @@
  *     the end matching only when moved up or down (a lip or soil band dropping at the join, Hechey
  *     Track's 20-25 px at 1920, main's review 2026-12-03): the largest such shift in device px;
  *   - doubles: picture blocks past the end, above the ground band, matching the art just inside
- *     mirrored about the end or shifted by the strip's width (a tree standing twice);
+ *     mirrored about the end or shifted by the strip's width (a tree standing twice). With a street
+ *     extension drawn (`geo.ext`), only blocks above the walk line (`geo.groundY`) count (Austin
+ *     2026-12-04: ground, strata and water edges carried on level below it match their own mirror
+ *     by nature; `out.overGround` marks a score counted this way);
  *   - bare (street extensions, phase 2): rows past the end that are the street's plain sky (the
  *     same pixels as a shot of the sky gradient alone, `geo.sky`) where the street just inside has
  *     art in most of the row: the far layers and the extension left the gradient showing.
@@ -192,7 +195,12 @@ export function scoreEdge(img, geo) {
   }
   // Doubles: 24 px blocks past the end above `doublesY1`, against the end mirrored and shifted.
   const B = 24;
-  const dY1 = Math.min(y1, Math.round(Number.isFinite(geo.doublesY1) ? geo.doublesY1 : y1));
+  let dY1 = Math.min(y1, Math.round(Number.isFinite(geo.doublesY1) ? geo.doublesY1 : y1));
+  // DOUBLES OVER GROUND (Austin 2026-12-04): past an extension's end, only above the walk line.
+  if (geo.ext && Number.isFinite(geo.groundY)) {
+    dY1 = Math.min(dY1, Math.round(geo.groundY));
+    out.overGround = true;
+  }
   const shift = Math.round(geo.shift || 0);
   const block = (bx, by) => {
     const v = [];
@@ -237,14 +245,23 @@ export function scoreEdge(img, geo) {
   return out;
 }
 
+/**
+ * SMALL STEP (Austin 2026-12-04): a step at the join of 8 to STEP_OK_MAX device px, with no hard edge
+ * run (seam under 60) and nothing else wrong at that end, reads right in the pictures (the copied
+ * ground a few px off the end's): no seam.
+ */
+export const STEP_OK_MAX = 15;
+
 /** The defect classes a score shows, by the sweep's thresholds (rows are 2 device px). */
 export function edgeDefects(s) {
   if (!s || !(s.rows > 0)) return [];
   const found = [];
   if (s.streaks >= 12) found.push('streaks');
   if (s.flat >= 24) found.push('flat');
-  // A step at the join (s.step device px in s.steps windows) is a seam too.
-  if (s.seam >= 60 || (s.steps >= 1 && s.step >= 8)) found.push('seam');
+  const otherwise = s.streaks >= 12 || s.flat >= 24 || s.doubles >= 3 || s.bare >= 24;
+  const smallStep = s.seam < 60 && s.step <= STEP_OK_MAX && !otherwise;
+  // A step at the join (s.step device px in s.steps windows) is a seam too, unless a small one at a clean end.
+  if (s.seam >= 60 || (s.steps >= 1 && s.step >= 8 && !smallStep)) found.push('seam');
   if (s.doubles >= 3) found.push('doubles');
   if (s.bare >= 24) found.push('bare');
   return found;
