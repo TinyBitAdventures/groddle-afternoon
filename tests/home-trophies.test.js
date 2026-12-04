@@ -26,21 +26,21 @@ import {
   renderOrder,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=3ac9520e';
+} from '../public/js/home-decor.js?v=cf92f87d';
 import { cabinetRefusal } from '../public/js/home-storage.js?v=a3b286f6';
-import { canSellClass } from '../public/js/home-street-mp.js?v=35d20221';
+import { canSellClass } from '../public/js/home-street-mp.js?v=3fbe09f5';
 import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=4995ef90';
 import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=60575d2a';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=831d28e1';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=e3cada8f';
-import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=65706668';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8156a8bd';
+import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=8a1908d5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=307b9042';
 import { planStreetTrophies } from '../public/js/street-jobs.js?v=acc392c3';
 import { planEggTrophy } from '../public/js/seasons.js?v=fe887220';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=5d04460e';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2f8c1fbd';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=4335b72a';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=8f407dc8';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=c15cd5d3';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GS = join(here, '../../glitch-GameServerJS');

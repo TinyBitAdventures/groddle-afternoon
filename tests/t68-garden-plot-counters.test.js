@@ -11,9 +11,9 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=2f8c1fbd';
-import { createQuestState } from '../public/js/quests.js?v=e489974f';
-import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=aecf7ee7';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=99b139ce';
+import { createQuestState } from '../public/js/quests.js?v=7667f985';
+import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=e83bc905';
 import { createGarden, listPlotKeys } from '../public/js/garden.js?v=5dc9b224';
 import { runVerb } from '../public/content.js?v=c3f11ae7';
 

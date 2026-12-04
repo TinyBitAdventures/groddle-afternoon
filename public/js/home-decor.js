@@ -47,7 +47,7 @@
  */
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=28e0e831';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=33e5185c';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=7e21b4b7';
 import {
   FURNITURE_CATALOG,
   FURNITURE_STARTER_KIT,

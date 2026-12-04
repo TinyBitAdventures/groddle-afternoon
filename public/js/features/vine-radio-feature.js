@@ -35,8 +35,8 @@ import { standOnFeet } from '../sprite-feet.js?v=84ad991e';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=fe0f3ed4';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=8156a8bd';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=946456d1';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=307b9042';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -53,8 +53,9 @@ import {
   radioOwned,
   radioPlaylist,
   radioSubtitle,
+  radioBlocks,
   radioUnlocks,
-} from '../vine-radio.js?v=7dcd6274';
+} from '../vine-radio.js?v=2332f989';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import {
   HOUSE_RADIO_ART,
@@ -67,7 +68,7 @@ import {
   houseRadioPick,
   houseRadioRowState,
   visitHouseRadio,
-} from '../house-radio.js?v=33e5185c';
+} from '../house-radio.js?v=7e21b4b7';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
@@ -131,8 +132,17 @@ function config() {
   return getAmbientMusicConfig();
 }
 
-function ownedBlocks(engine) {
-  return musicblocksInPack(engine?.inv || {}).map((b) => b.classTsid);
+/**
+ * #998: the tunes on the radio: every musicblock played or heard played for you (heardAt) stays for
+ * good, one carried counts too, and `kept` (a saved medley) never loses a tune.
+ */
+function ownedBlocks(engine, kept = []) {
+  return radioBlocks({
+    order: Object.keys(MUSICBLOCK_CATALOG),
+    heardAt: engine?.musicblockHeard?.() || {},
+    carried: musicblocksInPack(engine?.inv || {}).map((b) => b.classTsid),
+    kept,
+  });
 }
 
 const blockAudio = (classTsid) => MUSICBLOCK_CATALOG[classTsid]?.audio || '';
@@ -196,7 +206,7 @@ function playlistFor(engine, here) {
   }
   if (!here.state.on || !here.state.pick) return null;
   if (isVisitor(here) && visitOptedOut(engine)) return null;
-  const blocks = isOwner(here) ? ownedBlocks(engine) : here.state.blocks || [];
+  const blocks = isOwner(here) ? ownedBlocks(engine, here.state.blocks) : here.state.blocks || [];
   return radioPlaylist(here.state.pick, { config: config(), blocks, blockAudio });
 }
 
@@ -205,7 +215,7 @@ function radioList(engine, here) {
   if (!here) return null;
   if (isOwner(here) && preview && preview.until > now()) return radioPlaylist(preview.pick, { config: config(), blocks: ownedBlocks(engine), blockAudio });
   if (!here.state.on || !here.state.pick) return null;
-  const blocks = isOwner(here) ? ownedBlocks(engine) : here.state.blocks || [];
+  const blocks = isOwner(here) ? ownedBlocks(engine, here.state.blocks) : here.state.blocks || [];
   return radioPlaylist(here.state.pick, { config: config(), blocks, blockAudio });
 }
 
@@ -459,13 +469,13 @@ function sync(engine, force = false) {
     radio.sprite.x = here.x;
   }
   if (sheet && !sheet.hidden && (sheetMode === 'house' ? here?.mode !== 'house' : here?.mode !== 'own')) closeSheet(engine);
-  // The owner's medley follows the blocks in the pack, saved so a visitor hears the same tunes.
+  // The owner's medley, saved so a visitor hears the same tunes: it only grows (#998, heard once unlocks).
   if (here?.mode === 'own' && here.state.pick === 'blocks') {
-    const blocks = ownedBlocks(engine);
+    const blocks = ownedBlocks(engine, here.state.blocks);
     if (blocks.join(',') !== (here.state.blocks || []).join(',')) engine.query?.('homeRadioSet', { ...here.state, blocks }, engine);
   }
   if (here?.mode === 'house' && here.house.pick === 'blocks') {
-    const blocks = ownedBlocks(engine);
+    const blocks = ownedBlocks(engine, here.house.blocks);
     if (blocks.join(',') !== (here.house.blocks || []).join(',')) engine.query?.('homeHouseRadioSet', { blocks }, engine);
   }
   // The street music is the radio's (or the street's own again).
@@ -985,12 +995,12 @@ function renderSheet(engine) {
       }
     } else {
       const n = u.blocks.length;
-      box.append(row(engine, { pick: 'blocks', name: RADIO_TEXT.medley, sub: n ? `A medley of the ${n} ${n === 1 ? 'tune' : 'tunes'} you own, each once` : RADIO_TEXT.noBlocks, open: n > 0 }));
+      box.append(row(engine, { pick: 'blocks', name: RADIO_TEXT.medley, sub: n ? `A medley of the ${n} ${n === 1 ? 'tune' : 'tunes'} you have heard, each once` : RADIO_TEXT.noBlocks, open: n > 0 }));
       const grid = el('div', { class: 'vr-blocks', dataset: { vrBlocks: '' } });
       const owned = new Set(u.blocks);
       for (const def of Object.values(MUSICBLOCK_CATALOG)) {
         const has = owned.has(def.classTsid);
-        const tile = el('span', { class: `vr-block${has ? '' : ' vr-locked'}`, title: has ? def.label : `${def.label}: not in your pack`, dataset: { vrBlock: def.classTsid } });
+        const tile = el('span', { class: `vr-block${has ? '' : ' vr-locked'}`, title: has ? def.label : `${def.label}: not heard yet`, dataset: { vrBlock: def.classTsid } });
         tile.append(el('img', { src: def.icon, alt: '', width: 36, height: 36 }), el('span', {}, String(def.label || '').replace(/^Musicblock /, '')));
         grid.append(tile);
       }
@@ -1222,4 +1232,5 @@ export const radioFeature = {
   _openSheet: (engine) => openSheet(engine),
   _applyPick: (engine, pick) => applyPick(engine, pick),
   _verb: (engine, id) => runRadioVerb(engine, id),
+  _sync: (engine) => sync(engine, true),
 };

@@ -21,7 +21,8 @@
  *   (radioTuneGoal), still more than one game day's worth, as 10 for 8 was.
  * - What unlocks: a region by visiting it (the hubs_visited counter, js/exploration.js); a theme track
  *   by hearing it where the game plays it, and the ones the game never plays come with the radio;
- *   musicblocks by owning them, played as a medley of the owned tunes, each once with a short gap.
+ *   a musicblock once you have played it or heard it played for you (#998, radioBlocks), or while you
+ *   carry it, played as a medley of those tunes, each once with a short gap.
  * - Street only: it plays on its owner's home street; the house and the Tower floors keep the home's
  *   own music (js/homes.js homeMusicFile), unless the house has a House Radio (#782, js/house-radio.js),
  *   which plays the same as this radio by default on every house floor and in the back yard.
@@ -80,7 +81,7 @@ export const RADIO_TEXT = Object.freeze({
   listen: 'Listen',
   listening: 'Listening',
   medley: 'Play my musicblocks',
-  noBlocks: 'Carry a musicblock to add its tune.',
+  noBlocks: 'Play a musicblock, or hear one played for you, to add its tune.',
   placed: 'You put your Vine Radio out on your street.',
   putAway: 'Put away',
   putAwayTitle: 'Take it off your street. It keeps its music for when you put it out again.',
@@ -193,7 +194,8 @@ export function heardTrackId(config, url) {
 /**
  * The saved choice (cult.radio): `on` (playing, or stopped by its owner), `pick` (what it plays:
  * '' street style music, 'region:<hubId>', 'track:<id>', 'blocks'), and `blocks` (the medley's tunes,
- * the owner's musicblocks when last looked, so a visitor hears the same). Anything unknown is ''.
+ * the owner's musicblocks when last looked, so a visitor hears the same; it only grows, #998). Anything
+ * unknown is ''.
  */
 export function normalizeRadioState(seed = {}) {
   const src = seed && typeof seed === 'object' ? seed : {};
@@ -220,7 +222,7 @@ export function radioPlaying(state) {
 
 /**
  * What the owner may pick now. `hubs` the regions visited (hub ids), `heard` the theme track ids
- * heard where the game plays them, `blocks` the musicblock classes owned.
+ * heard where the game plays them, `blocks` the musicblock classes heard or carried (radioBlocks).
  */
 export function radioUnlocks({ config, hubs = [], heard = [], blocks = [] } = {}) {
   const visited = new Set([...hubs].map(String));
@@ -228,6 +230,18 @@ export function radioUnlocks({ config, hubs = [], heard = [], blocks = [] } = {}
   const regions = RADIO_REGIONS.map((r) => ({ ...r, open: visited.has(r.hubId), tracks: (config?.themes?.[r.theme]?.tracks || []).length }));
   const tracks = radioThemeTracks(config).map((t) => ({ ...t, open: !t.played || heardSet.has(t.id), withRadio: !t.played }));
   return { regions, tracks, blocks: [...blocks] };
+}
+
+/**
+ * #998 (Austin 2026-12-04, "Heard once unlocks"): the musicblocks on the radio, in catalog order
+ * (`order`). Every block you have played or heard played for you (`heardAt`, js/musicblocks.js and
+ * js/player-verbs-mp.js hearMusicblock, as Glitch's pc.musicblocks_heard) stays on for good, like a
+ * region visited or a theme track heard; one you carry counts too; `kept` (the saved medley) is never
+ * dropped, so a visitor never loses a tune.
+ */
+export function radioBlocks({ order = [], heardAt = {}, carried = [], kept = [] } = {}) {
+  const have = new Set([...Object.keys(heardAt && typeof heardAt === 'object' ? heardAt : {}), ...carried, ...kept]);
+  return order.filter((b) => have.has(b));
 }
 
 /** Can the owner pick this? */

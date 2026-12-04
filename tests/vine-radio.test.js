@@ -7,7 +7,7 @@
  * 2. Its size: 10 tunes for the 8 crabs, scaled to the crabs players can reach on the open world (5).
  * 3. Placing and moving it in Cultivate, as the Mail Dispatcher.
  * 4. The unlock rules: regions by visiting, theme tracks by hearing them where the game plays them
- *    (the rest come with the radio), musicblocks by owning them (a medley); region names from the data.
+ *    (the rest come with the radio), musicblocks once heard or while carried (a medley, #998); region names from the data.
  * 5. Street only: the house and the Tower keep the home's own music.
  * 6. Louder near it, with a floor.
  * 7. Visitors hear the owner's choice and can opt out for their visit.
@@ -41,7 +41,7 @@ import {
   radioUnlocks,
   visitRadio,
   withOursQuests,
-} from '../public/js/vine-radio.js?v=7dcd6274';
+} from '../public/js/vine-radio.js?v=2332f989';
 import { CRAB_STREETS } from '../public/js/crabs.js?v=fc909efb';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=868d91ec';
 import { getAmbientMusicConfig, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
@@ -50,9 +50,9 @@ import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=2f8c1fbd';
-import { createQuestState } from '../public/js/quests.js?v=e489974f';
-import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=aecf7ee7';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=99b139ce';
+import { createQuestState } from '../public/js/quests.js?v=7667f985';
+import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=e83bc905';
 import {
   createCultivationState,
   fixtureRx,
@@ -63,10 +63,10 @@ import {
   putOutRadio,
   radioState,
   setRadioState,
-} from '../public/js/home-cultivation.js?v=9dc8d310';
-import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=b06bb83a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=8156a8bd';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=c3db85b3';
+} from '../public/js/home-cultivation.js?v=634cb1e6';
+import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=de830437';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=307b9042';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=116c1ae8';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { page } from './social-fake-dom.js';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
