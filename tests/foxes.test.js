@@ -35,13 +35,12 @@ import { createToolConditionState, getToolCondition } from '../public/js/tools.j
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
 import {
-  inReach,
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=d09993f6';
+} from '../public/js/features/foxes-feature.js?v=ec085d1b';
 import { wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=d09993f6';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=ec085d1b';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
@@ -384,10 +383,6 @@ describe('preserve population', () => {
     assert.equal(noteFoxHub(slice, '93').tourist, true);
   });
 
-  it('only brushes foxes in reach', () => {
-    assert.equal(inReach({ x: 100, y: 300 }, { x: 390, y: 300 }), true);
-    assert.equal(inReach({ x: 100, y: 300 }, { x: 420, y: 300 }), false);
-  });
 });
 
 describe('fox feature registers cleanly', () => {

@@ -120,7 +120,7 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('fox bait and brushes drop anywhere but a Preserve', async () => {
-    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=d09993f6');
+    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=ec085d1b');
     // No street loaded: not a Preserve.
     assert.equal(foxesFeature.packDropBlockReason('fox_bait'), null);
     assert.equal(foxesFeature.packDropBlockReason('fox_brush'), null);

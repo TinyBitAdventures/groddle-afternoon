@@ -99,8 +99,6 @@ export const FOX_FEATURE_ID = 'foxes';
 const FOX_SCALE = 0.95;
 const RANGER_SCALE = 1.3;
 const BAIT_SCALE = 0.9;
-const REACH_X = 300;
-const REACH_Y = 220;
 /** npc_fox and npc_fox_ranger are foreground items, fox_bait a normal one (item-bands.js). */
 const Z = Object.freeze({ ranger: itemZ(FOX_RANGER_ID, 3), bait: itemZ('fox_bait', 1), fox: itemZ(FOX_ID, 4) });
 
@@ -178,10 +176,6 @@ export function entranceScreenX(street, worldW) {
   const sp = Array.isArray(street?.signposts) ? street.signposts[0] : null;
   if (sp && street?.bounds) return worldToScreen(street, sp.x, sp.y).x;
   return Math.min(200, worldW / 2);
-}
-
-export function inReach(fox, player) {
-  return Math.abs(fox.x - player.x) <= REACH_X && Math.abs(fox.y - player.y) <= REACH_Y;
 }
 
 // ---------------------------------------------------------------------------
@@ -743,17 +737,15 @@ function mpOverCapacity() {
 // Brushing
 // ---------------------------------------------------------------------------
 
-function performBrush(engine, entity, { ignoreReach = false } = {}) {
+/**
+ * #989: no reach rule. Glitch skipped its 300 px verb range and the drop-target radius for npc_fox
+ * alone (main.js doVerb 2939, getDroppableItemstacks 5368), so a fox at the farthest bait an ignite
+ * lays (-400..+600 px) is brushed from where you stand, solo and online (foxes.go brush has none).
+ */
+function performBrush(engine, entity) {
   const player = engine.player;
   if (!entity || !foxes.includes(entity) || !player) return null;
   const nowMs = Date.now();
-  if (!ignoreReach && !inReach(entity.fox, player) && countItem(engine.inv, FOX_BRUSH_ID) > 0 && licensed(engine)) {
-    engine.pushActivity(FOX_TEXT.cantReach);
-    brushFx(engine, player.x + (entity.fox.x < player.x ? -40 : 40), player.y - 30, 'miss');
-    lastBrush = 'out_of_reach';
-    publish(engine, true);
-    return { ok: false, reason: 'out_of_reach' };
-  }
   // G1306: the server's fox (it counts everyone's brushes and sends it off) is not brushed on this
   // page's own rules while the street is not live.
   if (mp && entity.serverId && sharedOffline(mp.client)) {
@@ -1202,7 +1194,7 @@ function scheduleAutoplay(engine) {
   if (mode === '1') {
     [1500, 3600, 5700].forEach((delay) => {
       autoplayTimers.push(setTimeout(() => {
-        if (foxes[0]) performBrush(engine, foxes[0], { ignoreReach: true });
+        if (foxes[0]) performBrush(engine, foxes[0]);
       }, delay));
     });
   }
