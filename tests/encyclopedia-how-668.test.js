@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
 import { GUIDES, HOW_PATH, checkGuides, guideTexts, hrefOf, linksIn } from '../tools/encyclopedia/guides.mjs';
-import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=fc694f9e';
+import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=b6639d60';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');

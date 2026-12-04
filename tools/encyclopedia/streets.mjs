@@ -125,6 +125,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
     boards[job.street] = (job.connecting || []).map(G);
   }
   const way = waysFromStart({ graph, free, shut, boards, start: home });
+  // Chat 12-04: a project's phases as its board names them (js/street-jobs.js phaseName), each with its class's page.
+  const phasesOf = (job) => (job.phases || []).map((p) => ({ label: sj.phaseName(job, p, jobs.classes?.[p.classTsid]), cls: p.classTsid }));
 
   // Stores: catalog_stores.js store_id -> store key; the vendors that stand on a street of their own.
   const storeKeyOfId = new Map(stores.STORE_CATALOG.map((s) => [s.storeId, s.key]));
@@ -209,8 +211,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
         sealed, sealedIn,
         oneWay: Object.entries(cut).map(([from, to]) => ({ from, to })),
         station, surface,
-        project: project ? { title: project.title, desc: project.desc, boards: (project.connecting || []).map(G), closed: shut.has(g), builtFromStart: Boolean(project.builtFromStart) } : null,
-        offers: offers.map((j) => ({ kind: j.kind, title: j.title, desc: j.desc, target: j.kind === 'street' ? j.street : null })),
+        project: project ? { title: project.title, desc: project.desc, boards: (project.connecting || []).map(G), closed: shut.has(g), builtFromStart: Boolean(project.builtFromStart), phases: phasesOf(project) } : null,
+        offers: offers.map((j) => ({ kind: j.kind, title: j.title, desc: j.desc, target: j.kind === 'street' ? j.street : null, phases: j.kind === 'upgrade' ? phasesOf(j) : [] })),
         upgrade: upgrade ? { name: upgrade.current?.name || '', desc: upgrade.current?.desc || '', options: (upgrade.options || []).map((o) => ({ name: o.name, desc: o.desc })) } : null,
         reach: w ? { projects: w.projects, first: w.first } : null,
         music: musicOf.get(g) || null,
@@ -323,6 +325,9 @@ function pictures(e, p) {
   return out.length ? `<div class="st-figs">${out.join('')}</div>` : '';
 }
 
+/** The sub-heading of a street's project phases (search-facts.mjs SKIP_LABELS: a board name finds the phase pages, not every street using it). */
+export const PROJECT_PHASES = 'Its project phases';
+
 /** What the street's status means (our words). */
 const STREET_STATUS = {
   source: 'This street is in the remake, built from Tiny Speck’s own file for it.',
@@ -430,7 +435,16 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   }
   const offers = st.offers.filter((o) => o.kind === 'street' && o.target).map((o) => streetChip(o.target, P, d));
   const upgradeOffer = st.offers.find((o) => o.kind === 'upgrade');
-  const remake = `<div class="cat-remake-body"><p class="cat-status-text">${esc(STREET_STATUS[e.status] || STREET_STATUS.source)}</p><ul class="cat-list">${rm.map((x) => `<li>${x}</li>`).join('')}</ul>${offers.length ? `${sub('Projects offered here', `<p class="ency-lead-small">This street’s project board builds the road${offers.length > 1 ? 's' : ''} to:</p>${P.chips(offers)}`)}` : ''}${upgradeOffer && st.upgrade?.options.length ? sub('Upgrades', `<p class="ency-lead-small">${esc(upgradeOffer.title)}: ${andList(st.upgrade.options.map((o) => `<strong>${esc(o.name)}</strong>`))}.</p>`) : ''}</div>`;
+  // Chat 12-04: each phase links its own page, the one with the amounts this street's board asks for
+  // (plain links, as the lists above: on 690 pages).
+  const phaseLinks = (list) => list.map((x, i) => {
+    const text = `${list.length > 1 ? `${fmt(i + 1)}. ` : ''}${esc(x.label)}`;
+    return info(`feats:${x.cls}`) ? `<a href="../../feats/${esc(x.cls)}/">${text}</a>` : text;
+  }).join(', ');
+  const phaseParts = [];
+  if (st.project?.phases.length) phaseParts.push(`<p class="st-lists-here">As the project board names ${st.project.phases.length > 1 ? 'them' : 'it'}, each with what it asks for: ${phaseLinks(st.project.phases)}</p>`);
+  if (upgradeOffer?.phases.length) phaseParts.push(`<p class="st-lists-here">Its upgrade, with what it asks for: ${phaseLinks(upgradeOffer.phases)}</p>`);
+  const remake = `<div class="cat-remake-body"><p class="cat-status-text">${esc(STREET_STATUS[e.status] || STREET_STATUS.source)}</p><ul class="cat-list">${rm.map((x) => `<li>${x}</li>`).join('')}</ul>${offers.length ? `${sub('Projects offered here', `<p class="ency-lead-small">This street’s project board builds the road${offers.length > 1 ? 's' : ''} to:</p>${P.chips(offers)}`)}` : ''}${upgradeOffer && st.upgrade?.options.length ? sub('Upgrades', `<p class="ency-lead-small">${esc(upgradeOffer.title)}: ${andList(st.upgrade.options.map((o) => `<strong>${esc(o.name)}</strong>`))}.</p>`) : ''}${phaseParts.length ? sub(PROJECT_PHASES, phaseParts.join('')) : ''}</div>`;
 
   return `${kit.entryHead(e, P, { subline: esc(`Street in ${place.name}`) })}
   <main>

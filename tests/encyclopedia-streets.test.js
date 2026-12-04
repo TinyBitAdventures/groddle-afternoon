@@ -156,7 +156,8 @@ describe('encyclopedia streets', () => {
     const avg = total / streets().length;
     // #749 on the card: the loading strip is drawn over its day sky (a small SVG, about 200 bytes more).
     assert.ok(avg < 11500, `average street page ${Math.round(avg)} bytes`);
-    assert.ok(total < 16e6, `street pages ${total} bytes`);
+    // Chat 12-04: each street's project phases, linked to their pages (about 270 bytes on 690 pages).
+    assert.ok(total < 16.3e6, `street pages ${total} bytes`);
     assert.ok(statSync(join(pub, 'encyclopedia/streets/index.html')).size < 200e3);
   });
 });

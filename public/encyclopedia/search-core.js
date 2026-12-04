@@ -10,6 +10,10 @@
  *    berry), so a plural finds the singular and back.
  *  - Every query word must match somewhere in the entry: its name (inside a word, as before),
  *    its id, group and section (inside a word), or a fact (the start of a word).
+ *  - A street project phase carries its names on the project board `b` (one a line; chat 12-04:
+ *    the board says "Gas!" where the page is named for its class), which count as name words.
+ *    When the query is one of them, the hit shows that name's line from the page (its regions and
+ *    streets), so a player picks the phase their street asks for.
  *  - Ranking: a word found in the name beats one in the id, group or section, which beats one
  *    in a fact; ties put the "Streets with…" lists first, then names that start with the query.
  *  - One typo (a letter missing, extra, changed or two swapped) is allowed in words of five
@@ -78,6 +82,7 @@ export function createIndex(entries, sections = []) {
   entries.forEach((e, i) => {
     for (const w of words(e.n)) note(index, w, i, FIELD.name);
     for (const w of words(e.k || '')) note(index, w, i, FIELD.name);
+    for (const w of words(e.b || '')) note(index, w, i, FIELD.name);
     for (const w of words(`${String(e.id).replace(/[_-]/g, ' ')} ${e.g || ''} ${label[e.s] || ''}`)) note(index, w, i, FIELD.meta);
   });
   return index;
@@ -168,7 +173,8 @@ export function search(index, query, { section = '' } = {}) {
     const e = index.entries[i];
     const name = words(e.n);
     const inName = ws.every((w) => name.some((t) => matchHow(w, t, fuzzy)));
-    const why = inName ? '' : bestFact(index.facts[i], ws, fuzzy);
+    const board = boardLabel(e, ws, fuzzy, query);
+    const why = board ? boardFact(index.facts[i], board) : inName ? '' : bestFact(index.facts[i], ws, fuzzy);
     const phrase = holdsPhrase(name, ws, fuzzy) || (why && holdsPhrase(words(why), ws, fuzzy)) ? 0 : 1;
     const strong = index.strong?.[i];
     const guide = strong && ws.every((w) => strong.some((t) => inFact(w, t, fuzzy))) ? 0 : 1;
@@ -177,6 +183,29 @@ export function search(index, query, { section = '' } = {}) {
   hits.sort((a, b) => a.guide - b.guide || a.phrase - b.phrase || a.score - b.score || a.list - b.list || a.why.length - b.why.length
     || a.starts - b.starts || a.e.n.length - b.e.n.length || a.e.n.localeCompare(b.e.n));
   return { hits: hits.map(({ e, i, score, why }) => ({ e, i, score, why })), fuzzy };
+}
+
+/**
+ * The entry's board name (`b`) that holds every query word, or ''. Several can ("Lay the Foundation"
+ * and "Lay a Foundation", "Plant & Certify" and "Plant and Certify"): the one typed as is first, then
+ * the same once folded, then one holding the query as a phrase, then the shortest.
+ */
+export function boardLabel(e, ws, fuzzy = false, query = '') {
+  let best = '';
+  let bestRank = null;
+  const q = String(query).trim();
+  for (const label of String(e.b || '').split('\n')) {
+    const ts = words(label);
+    if (!label || !ws.every((w) => ts.some((t) => inFact(w, t, fuzzy)))) continue;
+    const rank = [label === q ? 0 : fold(label) === fold(q) ? 1 : holdsPhrase(ts, ws, fuzzy) ? 2 : 3, label.length];
+    if (!bestRank || rank[0] < bestRank[0] || (rank[0] === bestRank[0] && rank[1] < bestRank[1])) { best = label; bestRank = rank; }
+  }
+  return best;
+}
+
+/** The page's line for a board name ("Gas!: Pollokoo: …"), or the name itself until the facts arrive. */
+export function boardFact(lines, label) {
+  return (lines || []).find((l) => l.startsWith(`${label}: `)) || label;
 }
 
 /** Does fact word `t` hold query word `w` (its start, or one typo off when fuzzy)? */

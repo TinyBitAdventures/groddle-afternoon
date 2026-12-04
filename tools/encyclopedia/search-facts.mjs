@@ -16,6 +16,10 @@ export const SKIP_LABELS = new Set([
   // Every street that has it: each of those street pages says so, and the lists (street-lists.mjs) gather them.
   'Where to find it', 'Where to find one', 'Streets', 'Who and what lives here', 'Trees, rocks and more', 'More places',
   'In the encyclopedia', 'Linked to this quest', 'Comes next', 'Other streets with these',
+  // Chat 12-04: a street's project phases by their board names (streets.mjs PROJECT_PHASES): the phase pages carry those names.
+  'Its project phases',
+  // A phase's streets by region: its "On the project board" band names the same streets, by board name.
+  'Where it is offered',
   // Conversation, not facts.
   'When it is offered', 'When you finish', 'When you learn it',
   'How long it takes',

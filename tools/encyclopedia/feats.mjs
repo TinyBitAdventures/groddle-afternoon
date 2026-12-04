@@ -25,9 +25,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_WEEK_DAYS, GAME_WEEK_MS, REWARD_ITEM, SOLO_FEATS } from '../../public/js/solo-feats.js?v=60dae717';
 import { CIGAR_PLACES, LARGE_PLACES, MP_BONUS, MP_GOAL_SCALE, MP_ORDER, MP_REWARD, MP_SUPER, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES, mpGoals } from '../../public/js/feats-mp.js?v=f4399061';
-import { CONTRIBUTION_BADGES, SOLO_DIVISOR, soloNeed } from '../../public/js/street-jobs.js?v=acc392c3';
+import { CONTRIBUTION_BADGES, SOLO_DIVISOR, phaseName, soloNeed } from '../../public/js/street-jobs.js?v=acc392c3';
 import { SOLO_CURVE } from '../../public/js/street-jobs-solo.js?v=965ea78c';
-import { esc, fmt, tsHtml } from './parts.mjs';
+import { andList, esc, fmt, tsHtml } from './parts.mjs';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 
@@ -67,10 +67,18 @@ function projectName(id, def) {
   if (/^job_standard1_for_new_groddle_meadow_streets$/.test(id)) return { name: 'New Groddle Meadow street', group: GROUP_WHOLE };
   if (/_for_street_upgrades$/.test(id)) return { name: 'Upgrade a street to level 3', group: GROUP_UPGRADE };
   if (/^job_tower_/.test(id)) return { name: `Jethimadh Tower: ${def.title}`, group: GROUP_TOWER };
-  if (/^job_street_mine_/.test(id)) return { name: `${def.title.replace(/ - pollo$/, '')} (Pollokoo)`, group: GROUP_THEMED };
+  // Chat 12-04: the mine phases build streets in Callopee as well as Pollokoo (street-jobs.json, 38 and 40 jobs).
+  if (/^job_street_mine_/.test(id)) return { name: `${def.title.replace(/ - pollo$/, '')} (Pollokoo and Callopee)`, group: GROUP_THEMED };
   if (/^job_street_baq_/.test(id)) return { name: def.title, group: GROUP_THEMED };
   if (/^job_group_/.test(id)) return { name: `${def.title.replace(/_Group$/, '')} (group hall)`, group: GROUP_HALL };
   return { name: def.title, group: GROUP_PHASES };
+}
+
+/** A phase's names on the project board, most used first: [[label, uses]]. */
+function boardLabels(uses) {
+  const by = new Map();
+  for (const u of uses) if (u.label) by.set(u.label, [...(by.get(u.label) || []), u]);
+  return [...by].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
 }
 
 /** Tiny Speck's project text with its placeholders filled for a reader who has not picked a street. */
@@ -110,18 +118,21 @@ function add({ add: addEntry, entries, items }) {
   /* Street projects: every playable phase class, then the group halls' own. */
   const catalog = JSON.parse(readFileSync(join(PUB, 'assets', 'content', 'street-jobs.json'), 'utf8'));
   const placeOf = new Map([...entries.values()].filter((x) => x.section === 'places').flatMap((x) => x.streets.map((st) => [st.tsid, x.key])));
-  const usesOf = (jobs) => {
+  // Each use keeps the phase's name on the project board (js/street-jobs.js phaseName, the board's
+  // own words): a board names a phase per street ("Gas!"), not by its class's title (chat 12-04).
+  const usesOf = (jobs, classesOf) => {
     const out = {};
     for (const job of Object.values(jobs || {})) {
       job.phases.forEach((p, i) => {
         const place = placeOf.get(lTsid(job.street)) || null;
-        (out[p.classTsid] ||= []).push({ street: job.label, tsid: lTsid(job.street), place, hub: job.hub, kind: job.kind, phase: i + 1, of: job.phases.length });
+        const label = phaseName(job, p, classesOf(p.classTsid));
+        (out[p.classTsid] ||= []).push({ street: job.label, tsid: lTsid(job.street), place, hub: job.hub, kind: job.kind, phase: i + 1, of: job.phases.length, label });
       });
     }
     return out;
   };
-  const uses = usesOf(catalog.jobs);
-  const hallUses = usesOf(catalog.halls?.jobs);
+  const uses = usesOf(catalog.jobs, (id) => catalog.classes[id]);
+  const hallUses = usesOf(catalog.halls?.jobs, (id) => catalog.halls?.classes?.[id] || catalog.classes[id]);
   const classes = [
     ...Object.entries(catalog.classes).filter(([id, def]) => !def.excluded && uses[id]).map(([id, def]) => [id, def, false]),
     ...Object.entries(catalog.halls?.classes || {}).filter(([id]) => !catalog.classes[id] || catalog.classes[id].excluded).map(([id, def]) => [id, def, true]),
@@ -134,13 +145,26 @@ function add({ add: addEntry, entries, items }) {
     if (list.length < 2) continue;
     list.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true })).forEach((x, i) => { x.name = `${x.name} (${String.fromCharCode(65 + i)})`; x.twins = list.length; });
   }
+  // Which phase classes each board name stands for, street and hall boards apart.
+  const classesNamed = (byClass) => {
+    const out = new Map();
+    for (const [id, list] of Object.entries(byClass)) for (const u of list) if (u.label) out.set(u.label, new Set([...(out.get(u.label) || []), id]));
+    return out;
+  };
+  const boardNames = { street: classesNamed(uses), hall: classesNamed(hallUses) };
   for (const x of named) {
     const def = x.def;
+    const used = (x.hall ? hallUses : uses)[x.id] || [];
     const e = addEntry('feats', x.id, {
       name: x.name, status: x.hall ? 'multiplayer' : 'source', register: '', group: x.group,
       icon: items.get(def.requirements.find((r) => r.type === 'item')?.classId)?.icon || items.get('street_spirit')?.icon || null,
       desc: projectText(def.desc).replace(/<[^>]+>/g, ''),
-      project: { def, hall: x.hall, twins: x.twins || 0, uses: (x.hall ? hallUses : uses)[x.id] || [], drops: catalog.drops },
+      project: {
+        def, hall: x.hall, twins: x.twins || 0, uses: used, drops: catalog.drops,
+        sameName: Object.fromEntries(boardLabels(used).map(([l]) => [l, [...boardNames[x.hall ? 'hall' : 'street'].get(l)].filter((k) => k !== x.id).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))]).filter(([, l]) => l.length)),
+      },
+      // The board's names for it, most used first: search.json `b`, so searching a board's words finds every phase they name.
+      board: boardLabels(used).map(([label]) => label),
     });
     if (!e) continue;
     for (const r of def.requirements) {
@@ -216,9 +240,9 @@ ${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-
   </main>`;
 }
 
-function projectPage(e, P, { info, uniqBy, kit }) {
+function projectPage(e, P, { info, uniqBy, d, kit }) {
   const { band, sub, paras, entryHead } = kit;
-  const { def, hall, uses, twins, drops } = e.project;
+  const { def, hall, uses, twins, drops, sameName } = e.project;
   const name = (key, fallback) => info(key)?.name || fallback;
 
   // What it needs: buckets in order, each bucket's groups in order (a bucket's next group opens once its group before is done).
@@ -268,6 +292,28 @@ function projectPage(e, P, { info, uniqBy, kit }) {
     : kind === 'upgrades' ? `Part of the project that upgrades ${plural(streets, 'street')}. It is offered on the street it upgrades.`
       : `Part of the project that builds ${plural(streets, 'street')}. A Street Spirit on a street next door offers it, and the number after a street is this phase’s place among the project’s phases.`;
 
+  // Chat 12-04: the board names a phase per street ("Gas!"), and one name can stand for several
+  // phases asking different amounts, so the page lists the names it goes by and the streets of each.
+  const streetLink = (u) => {
+    const k = d?.streetKeyOf?.(u.tsid);
+    return k ? `<a href="${P.href(k)}">${esc(u.street)}</a>` : u.place ? `<a href="${P.href(u.place)}#${esc(u.tsid)}">${esc(u.street)}</a>` : esc(u.street);
+  };
+  const boardRows = boardLabels(uses).map(([label, list]) => {
+    const regions = new Map();
+    for (const u of uniqBy(list, (x) => x.tsid)) regions.set(u.place || `hub:${u.hub}`, [...(regions.get(u.place || `hub:${u.hub}`) || []), u]);
+    const where = [...regions].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+      .map(([key, l]) => `${esc(info(key)?.name || l[0].hub)}: ${andList(l.sort((a, b) => a.street.localeCompare(b.street)).map(streetLink))}.`);
+    return `<div><dt>${esc(label)}</dt><dd>${where.join(' ')}</dd></div>`;
+  });
+  // The other phases a name stands for, linked (muted, so their names stay out of this page's search facts).
+  const alsoNames = boardLabels(uses).map(([label]) => {
+    const others = (sameName[label] || []).filter((k) => info(`feats:${k}`)).map((k) => `<a href="${P.href(`feats:${k}`)}">${esc(info(`feats:${k}`).name)}</a>`);
+    return others.length ? `<p class="cat-muted">“${esc(label)}” also names ${others.length === 1 ? 'another phase' : `${fmt(others.length)} other phases`}, asking for other things: ${andList(others)}.</p>` : '';
+  }).join('');
+  const boardLead = boardRows.length > 1
+    ? 'Each street project names its phases in its own words, so this phase goes by these names on the project board. Find your street under the name the board showed you.'
+    : `The ${hall ? 'group hall’s ' : ''}project board calls this phase:`;
+
   const badges = CONTRIBUTION_BADGES.map(([id]) => `achievements:${id}`).filter((k) => info(k)).map((k) => P.tile(k));
   const twinNote = twins ? ` One of ${fmt(twins)} phases with this name, each asking for different things.` : '';
   const remake = hall
@@ -279,6 +325,7 @@ function projectPage(e, P, { info, uniqBy, kit }) {
   ].filter(Boolean).join('\n        ');
   return `${entryHead(e, P, { subline: esc(hall ? 'Group hall project · multiplayer' : e.group === GROUP_WHOLE || e.group === GROUP_UPGRADE ? 'Street project' : 'Street project phase') })}
   <main>
+${band('board-h', 'On the project board', boardRows.length ? `<dl class="cat-verbs">${boardRows.join('')}</dl>${alsoNames}` : '', { lead: boardLead })}
 ${band('needs-h', 'What it needs', `<ol class="ency-steps">${steps.join('\n          ')}</ol>`, { lead: 'The remake’s amounts, online and on your own far from the start. Work is done with any tool from its list, one go at a time; some steps open only once the steps before them are done.' })}
 ${band('rewards-h', 'Rewards', rewards, { alt: true })}
 ${band('where-h', 'Where it is offered', `<p class="ency-lead-small">${esc(whereLead)}</p>\n        ${regionHtml}`)}

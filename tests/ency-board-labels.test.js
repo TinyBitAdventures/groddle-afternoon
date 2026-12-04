@@ -1,0 +1,122 @@
+/**
+ * Chat 12-04 (players on Kikal Kalzo's street project): the encyclopedia's job pages were "not totally
+ * correct". Every page was right for its own class, but a project board names each phase by its
+ * per-street label ("Gas!", js/street-jobs.js phaseName) and the encyclopedia named its pages by the
+ * class title, so searching the board's word "Gas" landed on job_street_baq_2 (Baqala's amounts) when
+ * Kikal Kalzo's board asks job_street_mine_2 (about double). 91 board names stand for 2 to 14 classes
+ * each. Now (tools/encyclopedia/feats.mjs, public/encyclopedia/search-core.js, streets.mjs):
+ *  - each phase page lists the board names it goes by and the streets using each, and the other
+ *    phases a name also stands for;
+ *  - those names are in search.json (`b`), so a board name finds every phase it can mean, each hit
+ *    showing that name's regions and streets so a player picks the one their street asks;
+ *  - the mine_* pages are named for both their regions (Pollokoo and Callopee);
+ *  - each street's page links each of its project phases to that phase's own page.
+ * Fails on main 7666e2dde42 (trace: scratchpad trace/ency-labels).
+ *
+ * Run: node --test tests/ency-board-labels.test.js
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { phaseName, soloNeed } from '../public/js/street-jobs.js?v=acc392c3';
+import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=b6639d60';
+
+const pub = join(import.meta.dirname, '..', 'public');
+const dir = join(pub, 'encyclopedia');
+const read = (rel) => readFileSync(join(dir, rel), 'utf8');
+const c = JSON.parse(readFileSync(join(pub, 'assets/content/street-jobs.json'), 'utf8'));
+const data = JSON.parse(read('search.json'));
+const index = createIndex(data.entries, data.sections);
+for (const [s, path] of Object.entries(data.facts || {})) addFacts(index, s, JSON.parse(read(path)));
+const asks = (k) => c.classes[k].requirements.map((r) => `${r.classId || r.type}:${soloNeed(r.num)}`).join(',');
+
+/** Board name -> class -> the jobs (street and upgrade) that show that class under that name. */
+const byLabel = new Map();
+for (const job of Object.values(c.jobs)) {
+  if (job.kind !== 'street' && job.kind !== 'upgrade') continue;
+  for (const p of job.phases) {
+    const l = phaseName(job, p, c.classes[p.classTsid]);
+    if (!byLabel.has(l)) byLabel.set(l, new Map());
+    const m = byLabel.get(l);
+    m.set(p.classTsid, [...(m.get(p.classTsid) || []), job]);
+  }
+}
+
+describe('chat 12-04: the board\'s phase names in the encyclopedia', () => {
+  it('Kikal Kalzo phase 2: searching the board\'s word offers the page that asks what the board asks, named by its streets', () => {
+    const job = c.jobs['703'];
+    const ph = job.phases[1];
+    const board = phaseName(job, ph, c.classes[ph.classTsid]);
+    assert.equal(board, 'Gas!');
+    assert.notEqual(asks('job_street_mine_2'), asks('job_street_baq_2'), 'the two Gas phases ask different amounts');
+    for (const q of [board, 'Gas', 'gas kikal kalzo']) {
+      const { hits } = search(index, q, { section: 'feats' });
+      const hit = hits.find((h) => h.e.id === ph.classTsid);
+      assert.ok(hit, `"${q}" offers ${ph.classTsid}: ${hits.map((h) => h.e.id).join(', ')}`);
+      assert.match(hit.why, /Pollokoo: .*Kikal Kalzo/, `"${q}": ${hit.why}`);
+    }
+    // The other Gas offers itself with its own regions, so a Pollokoo player can tell them apart.
+    const baq = search(index, 'Gas', { section: 'feats' }).hits.find((h) => h.e.id === 'job_street_baq_2');
+    assert.ok(baq && /^Gas!: /.test(baq.why) && /Baqala/.test(baq.why) && !/Pollokoo/.test(baq.why), baq?.why);
+    // Only the two Gas phases come first: another phase's page names "Gas" only as a link, not a fact.
+    assert.deepEqual(search(index, 'Gas', { section: 'feats' }).hits.slice(0, 2).map((h) => h.e.id).sort(), ['job_street_baq_2', 'job_street_mine_2']);
+    // The page itself names the board's word and the street, and links the other Gas phase.
+    const html = read('feats/job_street_mine_2/index.html');
+    assert.match(html, /<dt>Gas!<\/dt><dd>Pollokoo: [^]*?Kikal Kalzo/);
+    assert.match(html, /“Gas!” also names another phase, asking for other things: <a href="[./]*encyclopedia\/feats\/job_street_baq_2\/">Gas<\/a>/);
+  });
+
+  it('every board name offers every phase class it stands for, each with that name\'s line', () => {
+    const missing = [];
+    for (const [label, classes] of byLabel) {
+      const { hits } = search(index, label, { section: 'feats' });
+      for (const [cls, jobs] of classes) {
+        const hit = hits.find((h) => h.e.id === cls);
+        if (!hit) { missing.push(`${label}: ${cls} not offered`); continue; }
+        if (!hit.why.startsWith(`${label}: `)) { missing.push(`${label}: ${cls} why "${hit.why}"`); continue; }
+        // The line names the region of the streets it is on (the first one at least: lines are cut at 320).
+        if (!hit.why.includes(jobs[0].hub) && !hit.why.endsWith('…')) missing.push(`${label}: ${cls} no ${jobs[0].hub} in "${hit.why}"`);
+      }
+    }
+    assert.deepEqual(missing, []);
+    assert.ok([...byLabel.values()].filter((m) => m.size > 1).length >= 90, 'the shared names are still there to find');
+  });
+
+  it('names the mine phases for both their regions', () => {
+    const mine = data.entries.filter((e) => e.s === 'feats' && /^job_street_mine_/.test(e.id));
+    assert.equal(mine.length, 11);
+    for (const e of mine) assert.match(e.n, / \(Pollokoo and Callopee\)$/, e.id);
+    const hubs = new Set(Object.values(c.jobs).filter((j) => j.phases.some((p) => /^job_street_mine_/.test(p.classTsid))).map((j) => j.hub));
+    assert.deepEqual([...hubs].sort(), ['Callopee', 'Pollokoo']);
+  });
+
+  it('links each street\'s project phases to their own pages', () => {
+    const kikal = read('streets/kikal-kalzo/index.html');
+    assert.match(kikal, /href="\.\.\/\.\.\/feats\/job_street_mine_11\/">1\. Compounds!<\/a>, <a href="\.\.\/\.\.\/feats\/job_street_mine_2\/">2\. Gas!<\/a>/);
+    // Every street page with a project: one link per phase, in order, to that phase's class.
+    let pages = 0;
+    const wrong = [];
+    for (const e of data.entries.filter((x) => x.s === 'streets' && x.t)) {
+      const job = Object.values(c.jobs).find((j) => j.kind === 'street' && j.street === e.t);
+      if (!job) continue;
+      const file = join(dir, 'streets', e.id, 'index.html');
+      if (!existsSync(file)) continue;
+      const html = readFileSync(file, 'utf8');
+      const block = /<h3>Its project phases<\/h3>([^]*?)<\/div>/.exec(html)?.[1] || '';
+      const linked = [...block.matchAll(/href="\.\.\/\.\.\/feats\/([^/]+)\/"/g)].map((m) => m[1]);
+      for (const id of linked) assert.ok(existsSync(join(dir, 'feats', id, 'index.html')), `${e.id}: ${id}`);
+      const want = job.phases.map((p) => p.classTsid);
+      if (linked.slice(0, want.length).join() !== want.join()) wrong.push(`${e.id}: ${linked.join()} vs ${want.join()}`);
+      pages += 1;
+    }
+    assert.deepEqual(wrong, []);
+    assert.ok(pages > 600, `${pages} street pages with a project`);
+  });
+
+  it('keeps the board names out of the street pages\' facts (a name finds the phases, not hundreds of streets)', () => {
+    const { hits } = search(index, 'Finish the Job');
+    const top = hits.slice(0, byLabel.get('Finish the Job').size);
+    assert.ok(top.every((h) => h.e.s === 'feats'), top.map((h) => `${h.e.s}:${h.e.id}`).join(', '));
+  });
+});

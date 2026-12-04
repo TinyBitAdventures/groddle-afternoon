@@ -18,7 +18,7 @@ import { gzipSync } from 'node:zlib';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
 import { pageFacts, listWords, dropBoilerplate } from '../tools/encyclopedia/search-facts.mjs';
-import { addFacts, createIndex, fold, oneEdit, search, snippet, stem, words } from '../public/encyclopedia/search-core.js?v=fc694f9e';
+import { addFacts, createIndex, fold, oneEdit, search, snippet, stem, words } from '../public/encyclopedia/search-core.js?v=b6639d60';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const dir = join(pub, 'encyclopedia');

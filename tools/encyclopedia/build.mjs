@@ -311,7 +311,8 @@ export async function buildEncyclopedia(data = null) {
     ...(await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(root, '..', 'glitch-GameServerJS', 'items', `${id}.js`)) }))
       .map((n) => ({ s: 'items', id: n.id, n: n.name, st: NEW_STATUS, ic: picture(`assets/sprites/icons/${n.id}.webp`)?.src || '', h: pathOf(`item:${n.id}`) })),
     // #842: a street's page names its street (t), so the game's Map opens it by tsid (js/encyclopedia-links.js).
-    ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}) })),
+    // Chat 12-04: a project phase carries its names on the project board (b, feats.mjs), so the board's words find it.
+    ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
     ...lists.map(listEntry),
   ];
