@@ -20,9 +20,9 @@
  */
 import { validateZone } from './validate.js?v=58ee2ff7';
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { DECO_TWINS } from '../street-render.js?v=b18103c9';
+import { DECO_TWINS } from '../street-render.js?v=af4e49b5';
 import { ANIM_DECOS } from '../deco-anim-list.js?v=e5f4d34a';
-import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
+import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
 import { setStreetEcologyCatalog } from '../street-ecology.js?v=c655652b';
 
 /** Where the game's files are, from this module's own URL (js/builder/ -> the game root). */

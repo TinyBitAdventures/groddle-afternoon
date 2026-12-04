@@ -250,13 +250,13 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=f0eb8648';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
 import { fadeInNewNear } from '../poof-fade.js?v=a905d7f4';
-import { projectApi } from './street-jobs-feature.js?v=991c940d';
+import { projectApi } from './street-jobs-feature.js?v=20ff77a9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=4f3287a1';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=09f0b4c2';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=0362d34d';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=df7c5255';
-import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=33010c9f';
-import { SHARP_DECOS } from '../deco-sharp-list.js?v=a78b67b7';
+import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=0243761b';
+import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=08c3b583';
 import { patchesFeature, plotStill } from './patches-feature.js?v=ffd46da5';
 import { depthZ } from '../item-bands.js?v=66a98f62';
@@ -282,7 +282,7 @@ import {
 } from '../home-styles.js?v=ec5d2f69';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=0acb9489';
-import { oneArmSignpost } from '../street-render.js?v=b18103c9';
+import { oneArmSignpost } from '../street-render.js?v=af4e49b5';
 import { ROCK_CATALOG } from '../mining.js?v=1ab954a2';
 import {
   HOUSE_SIGN,

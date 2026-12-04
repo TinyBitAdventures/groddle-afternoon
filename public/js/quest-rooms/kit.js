@@ -11,7 +11,7 @@
 
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { quoinTouches } from '../quoins.js?v=93f196b0';
-import { sharpRoomDeco } from '../deco-hires.js?v=33010c9f';
+import { sharpRoomDeco } from '../deco-hires.js?v=0243761b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { VIEW_FLOOR_H } from '../location-view.js?v=9dc098ec';
 

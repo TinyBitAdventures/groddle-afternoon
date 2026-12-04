@@ -2801,9 +2801,49 @@
   "deployed": "2026-12-04"
  },
  "git": {
-  "commits": 5120,
+  "commits": 5132,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "The shrine powder and Fertilidust icons show a fresh, full jar as Glitch did"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "fix",
+    "text": "Re-rendered animated decos keep the street cap their strips were cut at"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The Firebog Counter has smooth edges and stands where it did"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The Inner Mind's four tall crystals have smooth edges with no hairlines"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "The Beaker, Metalmaker, Crystallizer and three powder jars have smooth sharp icons in the state their small icons show"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "House wallpaper, floors and ceilings have smooth edges"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Animated street decorations, door locks and For Sale signs have smooth edges"
+   },
+   {
+    "date": "2026-12-03",
+    "kind": "improve",
+    "text": "Street decorations have smooth edges"
+   },
    {
     "date": "2026-12-03",
     "kind": "improve",
@@ -2883,49 +2923,9 @@
     "date": "2026-12-03",
     "kind": "fix",
     "text": "Streets carry on past their right end without steps, slits or stubs"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "new",
-    "text": "Streets carry on past their right end in their own art, and narrow streets sit framed"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Gaare Grims' puzzle lights hover as Light, and no hover shows a raw class id"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Every tool's batch shows one timed bar in the Make window"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The tutorial's home and practice streets hide Cultivate, Change Style and the pack's search too"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "The route chip's words and canvas data follow the phone layout as it settles"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Notices keep off the pack's item menu on a phone, and a plain notice lets taps through"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "On an upright phone the route card is a small arrow chip until tapped"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "new",
-    "text": "Gaare Grims' five lights play five notes, and the right order shows a hidden spirit"
    }
   ]
  },
- "tests": 1874,
+ "tests": 1875,
  "generatedAt": "2026-12-03"
 }
