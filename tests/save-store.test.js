@@ -1086,6 +1086,7 @@ describe('every save read and write goes through the store', () => {
   // js/classic/ui-mode.js keeps the interface (Modern or Classic) and its window size, a device preference;
   // js/world-zoom.js keeps the world zoom (Wide to Original), a device preference;
   // js/night-tint.js keeps whether the world darkens with the game clock, a device preference;
+  // js/need-bubbles.js keeps whether a computer shows the nearest animals' and trees' needs without pointing (#963), a device preference;
   // js/ui/street-minimap.js keeps whether the street map shows (G370), a device preference;
   // js/phone/companion.js is the phone page, not the game: it keeps a touch tablet's choice to open the game (groddle-play-device) and sets the one-load Play the game flag (sessionStorage groddle-play-once);
   // js/builder/editor.js is the level builder in the console, not the game: it keeps its panels, cameras and clipboard on this device.
@@ -1098,7 +1099,7 @@ describe('every save read and write goes through the store', () => {
   // js/whats-new.js remembers the newest version this browser loaded and when (#745, groddle-whats-new-seen), for the
   // loading card before any save is loaded (a multiplayer save is not there yet), a device record, never a save.
   // js/shared-patches.js reads one QA flag (groddle.qa.sharedPatches, G564) that turns the dark shared Patches on in this browser, never a save.
-  const ALLOWED = new Set(['js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js']);
+  const ALLOWED = new Set(['js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];
