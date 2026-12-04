@@ -89,9 +89,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=55efbdf8';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=3c5eed82';
 import { saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=5bece20b';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=60a08a25';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=ffd46da5';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=46b604b6';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=b0321b64';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=e4c31fed';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -114,18 +114,18 @@ import {
   visitorRewardDelta,
   visitorRewardSnapshot,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=5aede62e';
+} from '../yard-verbs-mp.js?v=880b2592';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=cd17267b';
+import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=8874509f';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0a543499';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=1ab954a2';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=0b42a934';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { rockReady } from '../street-objects.js?v=fc904fff';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=0b6fc50a';
+import { rockReady } from '../street-objects.js?v=6cf0a37f';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=2bb73bac';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

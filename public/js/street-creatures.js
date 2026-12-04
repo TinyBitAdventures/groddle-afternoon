@@ -44,7 +44,8 @@
  *
  * What is shared besides the path: a Chicken's egg and who owns it (incubatingEgg, with incubBy
  * when it is someone else's, so only the owner's game hatches it), how many times anyone squeezed,
- * massaged or milked it today (sharedSqueezes, sharedMassages, sharedMilks, for the label), and a
+ * massaged or milked it today (sharedSqueezes, sharedMassages, sharedMilks; the label counts others'
+ * squeezes and milks, but only your own massage, #963), and a
  * Batterfly's food counter (foodCounter). Each player's daily uses stay in their save, as in solo;
  * the server keeps its own count of them too and refuses past the limit.
  */
@@ -1124,7 +1125,9 @@ export function sharedCreatureLabel(classId, state = {}) {
   if (classId === 'npc_butterfly') {
     const milked = Math.max(count(state.milkUsesToday), count(state.sharedMilks));
     if (milked) return `Milked ${milked}× today · resting in higher planes`;
-    const massaged = Math.max(count(state.massageUsesToday), count(state.sharedMassages));
+    // #963: only your own massages make it ready for you to milk (npc_butterfly.js 734-743 keeps one
+    // massage per player, this.massagers[pc.tsid]); someone else's leaves it at "massage first".
+    const massaged = count(state.massageUsesToday);
     return massaged ? `Massaged ${massaged}× today · ready for milking` : '';
   }
   return '';
