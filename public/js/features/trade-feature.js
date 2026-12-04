@@ -1197,8 +1197,19 @@ export const tradeFeature = {
     return [{ id: 'trade_add', label: 'Add to trade', enabled: !reason, reason, tooltip: 'Put this in the trade window' }];
   },
 
-  runPackVerb(classTsid, verbId) {
+  runPackVerb(classTsid, verbId, engine, opts = {}) {
     if (verbId !== 'trade_add' || !session?.open) return false;
+    // #975: a copy's own card offers that copy (its street, its words, its wear), as a drag of its slot
+    // does (#515); Glitch traded the itemstack chosen (inc_trading.js trading_add_item 364 takes its tsid).
+    const copy = opts?.copy;
+    if (copy != null && engine?.toolState) {
+      const at = engine.query?.('packFocused', classTsid, engine);
+      const ds = draggedStack(engine, { from: 'pack', cls: classTsid, count: at?.count || 1, copy, container: at?.container, index: at?.index });
+      if (ds?.pick) {
+        session.addFromPack(classTsid, undefined, { ds });
+        return true;
+      }
+    }
     session.addFromPack(classTsid);
     return true;
   },

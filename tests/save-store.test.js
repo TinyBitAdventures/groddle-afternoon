@@ -37,7 +37,7 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
 import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=55893d79';
 import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=e8c97c7f';
-import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=f792ad54';
+import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=1b8a8dd9';
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=b5f5e659';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=9eb82267';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=92b9428a';

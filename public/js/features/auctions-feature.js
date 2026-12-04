@@ -465,7 +465,7 @@ function createSession(engine) {
     tab = id;
     if (sw.tab !== id) sw.show(id);
     if (id === 'browse') search();
-    if (id === 'post' && opts.c) choose(opts.c);
+    if (id === 'post' && opts.c) choose(opts.c, opts.copy != null ? copyPick(opts.c, opts.copy) : null);
     render();
   }
 
@@ -735,6 +735,18 @@ function createSession(engine) {
   /** The stack a pick sells from: the class's, or (R18) only the copies chosen. */
   function pickStack(s, p) {
     return s && p && Array.isArray(p.copies) ? { ...s, have: Math.min(s.have, p.copies.length) } : s;
+  }
+
+  /**
+   * #975: the pick holding copy `copy` of class `c` (a pack card's own copy: game.js passes it), as the
+   * picker's rows carry it, or null when the copies do not differ. Glitch auctioned the itemstack the
+   * player chose (inc_auctions.js 780 auctions_start takes its tsid).
+   */
+  function copyPick(c, copy) {
+    const k = Number(copy);
+    if (!Number.isInteger(k) || !engine.toolState) return null;
+    const p = (copyPicks(engine.toolState, c) || []).find((x) => x.copies.includes(k));
+    return p ? { ...p, c } : null;
   }
 
   async function choose(c, chosen = null) {
@@ -1093,10 +1105,11 @@ export const auctionsFeature = {
     return find ? { label: find.label, tooltip: find.tooltip } : null;
   },
 
-  runPackVerb(classTsid, verbId) {
+  runPackVerb(classTsid, verbId, engine, opts = {}) {
     if (!session) return false;
     if (verbId === 'auctions_find') return session.openWindow({ tab: 'browse', c: String(classTsid) });
-    if (verbId === 'auctions_sell') return session.openWindow({ tab: 'post', c: String(classTsid) });
+    // #975: a copy's own card sells that copy (its street, its words, its wear), not the class's first.
+    if (verbId === 'auctions_sell') return session.openWindow({ tab: 'post', c: String(classTsid), copy: opts?.copy ?? null });
     return false;
   },
 
