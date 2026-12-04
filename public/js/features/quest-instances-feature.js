@@ -218,7 +218,7 @@ const ROOM_MODULES = {
   kids_room: () => import('../quest-rooms/kids-room.js?v=7def693b'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=f346897d'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=e3742840'),
-  juju_camp: () => import('../quest-rooms/juju-camp.js?v=b1f4c377'),
+  juju_camp: () => import('../quest-rooms/juju-camp.js?v=cdccd582'),
   picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=2991547e'),
   radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=ae6994ed'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=65df3714'),
@@ -407,11 +407,31 @@ function settleRetries(engine) {
       delete save.retry[id];
       moved = true;
     } else if (activeQuest(engine, id) && sourceRemoves(id)) {
-      removeQuest(engine, id);
+      // Carry That Weight: the room's own rule first (onLeave's keepQuest, for a run lost to a reload);
+      // its module is asked once it has loaded (the retry stamp holds the quest meanwhile).
+      const roomId = QUEST_ROOMS[id];
+      if (roomId && ROOM_MODULES[roomId] && !loaded.has(roomId)) {
+        loadRoom(roomId);
+        continue;
+      }
+      if (loaded.get(roomId)?.keepsQuestOnReload?.(id, save.memory) === true) {
+        keepInterrupted(id);
+      } else {
+        removeQuest(engine, id);
+      }
       moved = true;
     }
   }
   if (moved) engine.save?.();
+}
+
+/** A run lost to a reload that its room keeps: as after leaving it kept (started, no failure, no retry). */
+function keepInterrupted(questId) {
+  delete save.retry[questId];
+  const mem = (save.memory[questId] ||= {});
+  delete mem.failedAt;
+  delete mem.interrupted;
+  mem.started ||= Date.now();
 }
 
 /**

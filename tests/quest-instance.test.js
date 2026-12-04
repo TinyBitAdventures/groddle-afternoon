@@ -421,6 +421,14 @@ describe('G99: the retry prompt names whoever offered the quest', () => {
  * source (inc_quests.js failQuest 420-471, QuestElementUI.as setTryButton 224-231, main.js
  * doQuestBegin 6019-6031 -> restartQuest 291-309 -> quest.js onRestart 79-100); no giver prompt.
  */
+/** A few ticks while the rooms' modules load (settleRetries asks a room's keep rule once it has loaded). */
+async function settleRooms(feature, engine) {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 15));
+    feature.onTick(16, Date.now(), engine);
+  }
+}
+
 describe('G311: a failed room quest is Try again in the quest log', () => {
   before(async () => {
     await loadContentCatalogsFromDir(join(root, 'public/assets/content'));
@@ -441,7 +449,7 @@ describe('G311: a failed room quest is Try again in the quest log', () => {
   };
 
   it('a run lost to a reload marks a startable quest failed, not a retry prompt', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=56b654b5');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=dee08b3d');
     const { ensureQuestOfferState } = await import('../public/js/quest-offers.js?v=aae7080e');
     assert.equal(getQuestCatalog().mental_block?.needsStart, true);
     assert.notEqual(getQuestCatalog().help_juju_bandits?.needsStart, true, 'no onStarted in GSJS');
@@ -449,6 +457,8 @@ describe('G311: a failed room quest is Try again in the quest log', () => {
     assert.ok(questInstancesFeature._state().save.retry.mental_block, 'restore keeps the old retry stamp');
     const engine = fakeEngine({ mental_block: { progress: {} }, help_juju_bandits: { progress: {} } }, { mental_block: 1, help_juju_bandits: 1 });
     questInstancesFeature.onTick(16, Date.now(), engine);
+    // The juju camp's own keep rule is asked once its module has loaded (no hint given here: removed).
+    await settleRooms(questInstancesFeature, engine);
     const offers = ensureQuestOfferState(engine.questState);
     assert.ok(offers.failed.mental_block, 'the log shows Try again');
     assert.equal(questInstancesFeature._state().save.retry.mental_block, undefined);
@@ -457,6 +467,42 @@ describe('G311: a failed room quest is Try again in the quest log', () => {
     assert.equal(offers.failed.help_juju_bandits, undefined);
     assert.equal(engine.questState.active.help_juju_bandits, undefined);
     assert.equal(offers.managed.help_juju_bandits, undefined);
+  });
+
+  // Carry That Weight: help_juju_bandits.js onExitLocation 383-394 fails the quest only while
+  // !current_hint; a reload in the camp after Grandma's first hint keeps it, as leaving does
+  // (juju-camp.js onLeave, keepsQuestOnReload), so the trowel digs and the hint reads.
+  it('a reload in the juju camp after the first hint keeps the quest, as leaving would', async () => {
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=dee08b3d');
+    const { ensureQuestOfferState } = await import('../public/js/quest-offers.js?v=aae7080e');
+    const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=cdccd582');
+    questInstancesFeature.restore({
+      questId: 'help_juju_bandits',
+      roomId: 'juju_camp',
+      returnTo: { tsid: 'GIFNNHRBJG52QS0', x: 100, y: 600 },
+      memory: { [HUNT_KEY]: { hub: 'choru', location: 'chester_way', used: ['choru'], hint: 1, color: 'red' } },
+      retry: {},
+    });
+    const engine = fakeEngine({ help_juju_bandits: { progress: { solve_clue: 0 } } }, { help_juju_bandits: 1 });
+    questInstancesFeature.onTick(16, Date.now(), engine);
+    await settleRooms(questInstancesFeature, engine);
+    const offers = ensureQuestOfferState(engine.questState);
+    assert.ok(engine.questState.active.help_juju_bandits, 'the quest stays in the log');
+    assert.ok(offers.managed.help_juju_bandits);
+    assert.equal(offers.failed.help_juju_bandits, undefined);
+    const st = questInstancesFeature._state().save;
+    assert.equal(st.retry.help_juju_bandits, undefined, 'no Try again prompt');
+    assert.ok(st.memory.help_juju_bandits.started, 'held as started, so the camp is not entered again on its own');
+    assert.equal(st.memory.help_juju_bandits.failedAt, undefined);
+  });
+
+  it('a reload in the juju camp before the first hint still takes it out (G313)', async () => {
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=dee08b3d');
+    questInstancesFeature.restore({ questId: 'help_juju_bandits', roomId: 'juju_camp', returnTo: { tsid: 'GIFNNHRBJG52QS0', x: 100, y: 600 }, memory: {}, retry: {} });
+    const engine = fakeEngine({ help_juju_bandits: { progress: {} } }, { help_juju_bandits: 1 });
+    questInstancesFeature.onTick(16, Date.now(), engine);
+    await settleRooms(questInstancesFeature, engine);
+    assert.equal(engine.questState.active.help_juju_bandits, undefined);
   });
 
   it('a failed quest is not re-entered until Try again clears the mark; leaving says where to look', () => {
@@ -505,13 +551,14 @@ describe('G313: failed room quests the source removes', () => {
   });
 
   it('a reload removes a source-removed quest and its offers, and keeps the prompt for the three', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=56b654b5');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=dee08b3d');
     const { questStatus } = await import('../public/js/quest-offers.js?v=aae7080e');
     const t = Date.now() - 60_000;
     questInstancesFeature.restore({ memory: {}, retry: { tower_quest: t, le_miserable_part_2: t, smuggle_the_smuggler_part2: t } });
     const active = { tower_quest: { progress: {} }, le_miserable_part_2: { progress: {} }, smuggle_the_smuggler_part2: { progress: {} } };
     const engine = fakeEngine(active, { tower_quest: 1, le_miserable_part_2: 1, smuggle_the_smuggler_part2: 1 }, { offered: { tower_quest: 5 }, declined: {}, failed: {}, repeats: {}, timers: {}, distinct: {}, queue: ['tower_quest'] });
     questInstancesFeature.onTick(16, Date.now(), engine);
+    await settleRooms(questInstancesFeature, engine);
     const retry = questInstancesFeature._state().save.retry;
     assert.equal(retry.tower_quest, undefined);
     assert.equal(questStatus(engine.questState, 'tower_quest'), 'none', 'Gwendolyn can offer it again');
@@ -533,7 +580,7 @@ describe('G313: failed room quests the source removes', () => {
   });
 
   it('has no map card', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=56b654b5');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=dee08b3d');
     assert.equal(questInstancesFeature.mapCards, undefined);
     const src = readFileSync(join(root, 'public/js/features/quest-instances-feature.js'), 'utf8');
     assert.doesNotMatch(src, /Unfinished quest places/);
@@ -554,7 +601,7 @@ describe('#107: a choice dialog can be dismissed', () => {
   const src = readFileSync(join(root, 'public/js/features/quest-instances-feature.js'), 'utf8');
 
   it('Escape and a click outside make the cancel choice (ChoicesDialog.as _escKeyHandler: cancel_value first)', async () => {
-    const { cancelChoice } = await import('../public/js/features/quest-instances-feature.js?v=56b654b5');
+    const { cancelChoice } = await import('../public/js/features/quest-instances-feature.js?v=dee08b3d');
     const memories = [{ label: 'Four Letter Words', value: 'letter_block_2' }, { label: 'Hog Haul', value: 'hogtie_piggies' }, { label: 'Never mind', value: '', cancel: true }];
     assert.equal(cancelChoice(memories), '');
     assert.equal(cancelChoice([{ label: 'Stay', value: 'stay', cancel: true }, { label: 'Leave', value: 'leave' }]), 'stay');
@@ -610,7 +657,7 @@ describe('G1120: quest room memory survives a reload', () => {
   });
 
   it('writes through the feature, saves, reloads and reads the same row', async () => {
-    const { questInstancesFeature: f } = await import('../public/js/features/quest-instances-feature.js?v=56b654b5');
+    const { questInstancesFeature: f } = await import('../public/js/features/quest-instances-feature.js?v=dee08b3d');
     f.restore({});
     for (const [room, keys] of Object.entries(ROOM_KEYS)) {
       for (const key of keys) f._roomMemory(room, key).mark = `${room}/${key}`;
@@ -619,7 +666,7 @@ describe('G1120: quest room memory survives a reload', () => {
     for (const [room, keys] of Object.entries(ROOM_KEYS)) {
       for (const key of keys) assert.equal(f._roomMemory(room, key).mark, `${room}/${key}`, `${room} ${key}`);
     }
-    const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=b1f4c377');
+    const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=cdccd582');
     assert.equal(HUNT_KEY, 'room:juju_camp:hunt');
     assert.equal(f._state().save.memory[HUNT_KEY].mark, 'juju_camp/hunt', 'the world hooks read the room row');
   });

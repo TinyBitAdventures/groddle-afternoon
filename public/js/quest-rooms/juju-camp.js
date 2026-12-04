@@ -815,6 +815,15 @@ export const room = {
     return { text, stats: [['clues', `${Math.max(0, (h.hint || 0) - 1)}/${CLUES}`]] };
   },
 
+  /**
+   * A reload in the camp (the run lost with the page): kept, as leaving is, once Grandma has handed
+   * over the first hint (help_juju_bandits.js onExitLocation 383-394 fails it only while
+   * !current_hint). quest-instances-feature settleRetries asks this before taking the quest out.
+   */
+  keepsQuestOnReload(questId, memory) {
+    return questId === Q1 && Number(memory?.[HUNT_KEY]?.hint) > 0;
+  },
+
   onLeave(ctx, outcome) {
     const kid = ctx.data.kid;
     if (kid) kidEscape(ctx);
