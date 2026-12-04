@@ -7,6 +7,8 @@
     root: s && s.src ? new URL('../', s.src).href : '',
     epoch: '5630c2d6',
     files: {
+      "assets/audio/sfx/RUBE_APPEARS.mp3": "2b92106a",
+      "assets/content/sound-keys.json": "7ac005b6",
       "play/whats-new-all.json": "15401c15",
       "play/whats-new.json": "074f8a83",
     },

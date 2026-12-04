@@ -69,7 +69,7 @@ import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=1d62b128';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=a7b9a756';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=a0c4d50f';
 import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
 import {
   BABY_ANIMALS,
@@ -127,16 +127,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=a4d6524b';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=196e3626';
+} from '../animal-husbandry.js?v=57d91561';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=d1d54eab';
 import { flightGroundFor } from '../street-ecology.js?v=c655652b';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=b2f055ef';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=93a675e7';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=cd17267b';
+import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=eeea45bb';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0a543499';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';

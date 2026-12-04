@@ -60,7 +60,7 @@ import { signArmWidth } from '../street-render.js?v=b18103c9';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=a1501c2e';
 import { listRecipesProducing } from '../making.js?v=7ff860c8';
-import { GIANTS } from '../shrines.js?v=9856ffc1';
+import { GIANTS } from '../shrines.js?v=798a364e';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { teleportationFeature } from './teleportation-feature.js?v=d08e549a';
 import {
@@ -161,7 +161,7 @@ import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_T
 import { hallLevel } from '../group-hall-upgrades.js?v=62f2318d';
 import { hallStreetOf } from '../group-hall-street.js?v=56149591';
 import { enterHall, enterVerb } from './group-hall-street-feature.js?v=58ff941e';
-import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=a9008432';
+import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b38a407c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=ddb0a365';
 import { TELEPORTERS } from '../hidden-floors.js?v=63a51118';

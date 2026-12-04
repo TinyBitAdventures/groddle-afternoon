@@ -56,14 +56,14 @@ import {
   removeSkillPackageOverride,
   skillPackageDetails,
 } from '../skill-packages.js?v=bfb87281';
-import { husbandryPack } from '../animal-husbandry.js?v=a4d6524b';
+import { husbandryPack } from '../animal-husbandry.js?v=57d91561';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
 import { meditationFeature } from './meditation-feature.js?v=cbc6e3f2';
 import { teleportationFeature } from './teleportation-feature.js?v=d08e549a';
-import { rookAttackFeature } from './rook-attack-feature.js?v=94f6f540';
-import { rubeFeature } from './rube-feature.js?v=94887b6f';
-import { smugglingFeature } from './smuggling-feature.js?v=fce1c2f6';
+import { rookAttackFeature } from './rook-attack-feature.js?v=063f4a41';
+import { rubeFeature } from './rube-feature.js?v=915255be';
+import { smugglingFeature } from './smuggling-feature.js?v=5683f97f';
 import { hellFeature } from './hell-feature.js?v=e1d70b64';
 import { isPooped } from '../hell.js?v=e2ae83c7';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';

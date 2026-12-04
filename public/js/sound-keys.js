@@ -4,7 +4,7 @@
  * 513 with a recovered file. Full catalog: assets/content/sound-keys.json.
  */
 
-export const SOUND_KEY_COUNTS = Object.freeze({"keys":665,"original":629,"music":209,"remake":33,"recoveredWayback":38,"mirrored":1,"downloadsBestFit":27,"archiveorgSfx":213,"soundsZip":231,"overlayFla":3,"withFile":513,"aliases":87,"playable":600,"dead":3,"live":662});
+export const SOUND_KEY_COUNTS = Object.freeze({"keys":665,"original":629,"music":209,"remake":33,"recoveredWayback":38,"mirrored":1,"downloadsBestFit":26,"archiveorgSfx":213,"soundsZip":232,"overlayFla":3,"withFile":513,"aliases":87,"playable":600,"dead":3,"live":662});
 
 /** Key → recovered audio file (relative to public/). */
 export const SOUND_FILES = Object.freeze({
@@ -415,7 +415,7 @@ export const SOUND_FILES = Object.freeze({
   "ROOK_HALL_VO_4": "assets/audio/sfx/ROOK_HALL_VO_4.mp3",
   "ROOK_HALL_VO_5": "assets/audio/sfx/ROOK_HALL_VO_5.mp3",
   "ROOK_HALL_VO_6": "assets/audio/sfx/ROOK_HALL_VO_6.mp3",
-  "RUBE_APPEARS": "assets/audio/ambient/The_Rube_Song_1290596637.mp3",
+  "RUBE_APPEARS": "assets/audio/sfx/RUBE_APPEARS.mp3",
   "SALMON_CATCH": "assets/audio/sfx/SALMON_CATCH.mp3",
   "SALMON_RELEASE": "assets/audio/sfx/SALMON_RELEASE.mp3",
   "SAUCEPAN": "assets/audio/sfx/SAUCEPAN.mp3",

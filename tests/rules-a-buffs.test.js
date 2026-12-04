@@ -8,8 +8,8 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { loadContentCatalogsFromDir, getBuffCatalog } from '../public/js/content-catalogs.js?v=a1501c2e';
-import { applyBuff, createBuffState, resumeBuffsAfterAway, tickBuffs } from '../public/js/buffs.js?v=62f57bf0';
-import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=e327db06';
+import { applyBuff, createBuffState, resumeBuffsAfterAway, tickBuffs } from '../public/js/buffs.js?v=b47010b7';
+import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=2989b1cc';
 
 const MIN = 60_000;
 

@@ -8,9 +8,9 @@
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
-  "downloadsBestFit": 27,
+  "downloadsBestFit": 26,
   "archiveorgSfx": 213,
-  "soundsZip": 231,
+  "soundsZip": 232,
   "overlayFla": 3,
   "withFile": 513,
   "aliases": 87,
@@ -8703,9 +8703,15 @@
     "gsjs:inc_data_sounds.js (music_map)"
    ],
    "url": "http://c2.glitch.bz/sounds/2011-10/1317492698-X_yappi_youpi.mp3",
-   "file": "assets/audio/ambient/The_Rube_Song_1290596637.mp3",
-   "origin": "downloads-best-fit",
-   "fit": "The Rube Song = ringtone \"The Rube (yappi youpi)\" = music_map X_yappi_youpi"
+   "file": "assets/audio/sfx/RUBE_APPEARS.mp3",
+   "origin": "sounds-zip",
+   "why": "inc_data_sounds.js:172 music_map RUBE_APPEARS = c2.glitch.bz/sounds/2011-10/1317492698-X_yappi_youpi.mp3, played by npc_rube.js:645-651 setTarget as he comes. Before, the Rube came to the downloads page's The_Rube_Song_1290596637.mp3, the 2010 upload of the same recording (g312-provenance.md: env 0.988); this is the server's own 2011 key file (player-memories audit M158).",
+   "zipFile": "1317492698-X_yappi_youpi.mp3",
+   "zipMd5": "9c0f860815c3d726a6a8a03e57f4c3a2",
+   "zipMatch": "music_map",
+   "levelDb": 4.9,
+   "shippedMd5": "5c98dfa1c6dc051173eb40652856d052",
+   "levelWhy": "Fit to the sounds around it, as report #966's files were (Austin 2026-12-03): the 2011 file is 4.9 dB quieter than the 2010 upload players have heard him come to. Static gain only, re-encoded libmp3lame VBR q2: integrated -23.2 to -18.3 LUFS (target -18.3, The_Rube_Song_1290596637.mp3), true peak -5.5 to -0.5 dBTP. No longer byte for byte the server file (md5 is the source's, shippedMd5 the levelled one's)."
   },
   "SALMON_CATCH": {
    "category": "animal",
