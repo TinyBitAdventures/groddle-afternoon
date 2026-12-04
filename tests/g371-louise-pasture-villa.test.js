@@ -33,8 +33,8 @@ import {
   louiseVillaStreet,
   villaLayerX,
   villaLayerY,
-} from '../public/js/louise-pasture-villa.js?v=01066f39';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=9c91bcc3';
+} from '../public/js/louise-pasture-villa.js?v=1d123f74';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=466374e7';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -140,7 +140,7 @@ describe('Louise Pasture Villa: the doors', () => {
     const d = door(pasture, LOUISE_PASTURE_DOOR);
     assert.deepEqual([d.sprite, d.w, d.h, d.is_locked, d.key_id], ['door_asset_abandoned_apt_1', 120, 179, false, 0]);
     assert.equal(d.x + pasture.bounds.l, LOUISE_PASTURE_ENTRY.x);
-    assert.ok(floorAt(pasture, d.x + pasture.bounds.l, d.y + pasture.bounds.t), 'the door stands on the floor');
+    assert.ok(floorAt(pasture, d.x + pasture.bounds.l, d.y + pasture.bounds.t + LOUISE_PASTURE_ENTRY.lift), "the door stands on the house's step, over the floor");
     assert.equal(d.connect.street, LOUISE_VILLA_TSID);
     assert.deepEqual([d.connect.x, d.connect.y], [LOUISE_VILLA_ARRIVE.x, LOUISE_VILLA_ARRIVE.y]);
     const tower = street('GLI32G3NUTD100I').doors.find((x) => x.connect?.street === LOUISE_VILLA_TEMPLATE_TSID);
@@ -200,6 +200,33 @@ describe('Louise Pasture Villa: the doors', () => {
     const signFoot = arrivalInTarget(pasture, sign.x, -130);
     assert.ok(signFoot.snapped && Math.abs(sign.y - (signFoot.y + pasture.bounds.t) - LOUISE_PASTURE_ENTRY.sign.sink) <= 1);
     assert.ok(sign.z > Math.max(...mg.decos.filter((x) => x !== sign).map((x) => x.z)));
+  });
+
+  it("the house stands on the walk line as on the five tower streets, not hanging below it (seen on live 2026-12-04)", () => {
+    // The walk line's world y at x: the lowest line within 80 px under `near`.
+    const walkY = (s, x, near) => {
+      let best = null;
+      for (const p of s.platforms) {
+        const y = platformYAt(p, x, 0);
+        if (y != null && y > near - 80 && (best === null || y > best)) best = y;
+      }
+      return best;
+    };
+    const measure = (s) => {
+      const base = s.layers.find((l) => l.name === 'middleground').decos.find((x) => x.sprite === 'abandoned_apt_base_1');
+      const d = s.doors.find((x) => x.sprite === 'door_asset_abandoned_apt_1' && Math.abs(x.x + s.bounds.l - base.x) < 60);
+      const dx = d.x + s.bounds.l;
+      const dy = d.y + s.bounds.t;
+      const walk = walkY(s, dx, dy);
+      return { houseOver: walk - base.y, doorOver: walk - dy };
+    };
+    const towers = ['GLI32G3NUTD100I', 'GA9A9CGB9F824PK', 'GHV2SQS7ENA25BL', 'GHV36AG0LO2208L', 'GA9I4JIPBE92B8M'].map((t) => measure(street(t)));
+    const lifts = towers.map((m) => Math.round(m.doorOver)).sort((a, b) => a - b);
+    assert.equal(LOUISE_PASTURE_ENTRY.lift, lifts[2], "the towers' median door lift");
+    for (const m of towers) assert.ok(m.houseOver >= -2 && m.doorOver >= 15, JSON.stringify(m));
+    const m = measure(pasture);
+    assert.ok(m.houseOver >= 1 && m.houseOver <= 26, `the villa's foot is ${Math.round(m.houseOver)} px over the walk line (towers: 1-26)`);
+    assert.ok(m.doorOver >= 20 && m.doorOver <= 46, `the villa's door foot is ${Math.round(m.doorOver)} px over the walk line (towers: 20-46)`);
   });
 
   it("the sources: GSJS lists the villa in hub 58, and Louise Pasture's sources name it", { skip: (!existsSync(gsjs) || !existsSync(locations)) && 'GSJS or the street dump not beside this worktree' }, () => {

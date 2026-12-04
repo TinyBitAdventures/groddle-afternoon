@@ -88,7 +88,7 @@ import {
   louisePastureHouseSpan,
   louiseVillaIndexEntry,
   louiseVillaStreet,
-} from '../public/js/louise-pasture-villa.js?v=01066f39';
+} from '../public/js/louise-pasture-villa.js?v=1d123f74';
 import {
   INTERROGATION_ARRIVE,
   INTERROGATION_TSID,

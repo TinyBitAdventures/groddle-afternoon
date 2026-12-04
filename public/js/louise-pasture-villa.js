@@ -82,8 +82,14 @@ export const LOUISE_PASTURE_TSID = 'GLIFIG7BP8G1MU9';
 export const LOUISE_PASTURE_SOURCE_TSID = 'LLIFIG7BP8G1MU9';
 export const LOUISE_PASTURE_DOOR = 'door_louise_pasture_villa';
 export const LOUISE_PASTURE_SIGN_ID = 'deco_louise_pasture_villa_sign';
-/** The way in on Louise Pasture: world x, and the floor it stands on (platform _pl1286403109760, 642..913). */
-export const LOUISE_PASTURE_ENTRY = Object.freeze({ x: 880, door: { w: 120, h: 179, sprite: 'door_asset_abandoned_apt_1' }, sign: { dx: 380, w: 279, h: 144, sink: 8 } });
+/**
+ * The way in on Louise Pasture: world x, and the floor it stands on (platform _pl1286403109760, 642..913).
+ * `lift`: the door's foot stands that far over the walk line, on the house's own step, as on the five
+ * tower streets (20-46 px, median 29: Sabudana Drama 30, Hauki Seeks 29, Egret Taun 27, Hakusan Heaps 20,
+ * Gregarious Grange 46), so the house's foot sits 10 px over the walk line and players walk on the grass
+ * in front of it (seen on live 2026-12-04: before, the walk line ran 19 px up its wall).
+ */
+export const LOUISE_PASTURE_ENTRY = Object.freeze({ x: 880, lift: 29, door: { w: 120, h: 179, sprite: 'door_asset_abandoned_apt_1' }, sign: { dx: 380, w: 279, h: 144, sink: 8 } });
 /**
  * The apartment house round the way in (bldg_ext_apt.swf), placed from the door as the five tower
  * streets place it: base dx/dy from the door's foot, the extension's dx/dy from the base's foot.
@@ -237,7 +243,7 @@ export function louisePastureEntry(pasture, ground, { villaArrive = null, z = 0,
   const door = {
     id: LOUISE_PASTURE_DOOR,
     x: Math.round(E.x - l),
-    y: Math.round(ground - t),
+    y: Math.round(ground - E.lift - t),
     w: E.door.w,
     h: E.door.h,
     sprite: E.door.sprite,
@@ -256,7 +262,7 @@ export function louisePastureEntry(pasture, ground, { villaArrive = null, z = 0,
     },
   };
   const baseX = E.x + H.base.dx;
-  const baseY = ground + H.base.dy;
+  const baseY = ground - E.lift + H.base.dy;
   const house = [
     deco(H.base.sprite, baseX, baseY, H.base.w, H.base.h, houseZ, { id: H.base.id }),
     deco(H.extension.sprite, baseX + H.extension.dx, baseY + H.extension.dy, H.extension.w, H.extension.h, houseZ + 1, { id: H.extension.id }),

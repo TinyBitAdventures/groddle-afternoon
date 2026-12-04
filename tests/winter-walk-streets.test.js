@@ -44,7 +44,7 @@ import {
   isWinterStreetTsid,
   winterStreetEcology,
 } from '../public/js/winter-walk-streets.js?v=c921bf92';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=9c91bcc3';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=466374e7';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=6ff171c5';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=af87f39f';
 
