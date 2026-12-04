@@ -2,23 +2,23 @@
  "decos": {
   "door_asset_apartment_pol": {
    "forsale": "door_asset_apartment_pol__forsale@1.5x.webp",
-   "forsale_bytes": 87028,
+   "forsale_bytes": 24204,
    "forsale_lossless": false,
-   "forsale_sha": "df6b83c91670a743",
+   "forsale_sha": "89e19b56037d946f",
    "nosign_sha": "80c4316a799a8fa5",
    "offset": [
     0,
     0
    ],
-   "plain_sha": "34806303a3bac4e0",
-   "rest_diff": 1.615,
+   "plain_sha": "64ec01c447149166",
+   "rest_diff": 1.463,
    "sign_box": [
     75,
     197,
     221,
     324
    ],
-   "sign_diff": 27.99,
+   "sign_diff": 27.49,
    "size2": [
     281,
     390
@@ -28,23 +28,23 @@
   },
   "door_asset_house_large_01": {
    "forsale": "door_asset_house_large_01__forsale.webp",
-   "forsale_bytes": 63694,
+   "forsale_bytes": 62940,
    "forsale_lossless": false,
-   "forsale_sha": "3a581fd509fa6491",
+   "forsale_sha": "74bf3db1422eeeab",
    "nosign_sha": "881d4b23443b9640",
    "offset": [
     0,
     0
    ],
    "plain_sha": "266c017e9ab024ad",
-   "rest_diff": 0.773,
+   "rest_diff": 0.999,
    "sign_box": [
     0,
     443,
     213,
     666
    ],
-   "sign_diff": 61.34,
+   "sign_diff": 61.42,
    "size2": [
     830,
     668
@@ -80,23 +80,23 @@
   },
   "door_asset_house_large_03": {
    "forsale": "door_asset_house_large_03__forsale@1.5x.webp",
-   "forsale_bytes": 107558,
+   "forsale_bytes": 106310,
    "forsale_lossless": false,
-   "forsale_sha": "241aca331da8a496",
+   "forsale_sha": "cda057d245fa7af5",
    "nosign_sha": "fd929807eefd5e80",
    "offset": [
     0,
     0
    ],
    "plain_sha": "32538237efc668b3",
-   "rest_diff": 1.259,
+   "rest_diff": 1.325,
    "sign_box": [
     0,
     442,
     213,
     666
    ],
-   "sign_diff": 47.62,
+   "sign_diff": 47.65,
    "size2": [
     786,
     686
@@ -158,23 +158,23 @@
   },
   "door_asset_house_medium_01": {
    "forsale": "door_asset_house_medium_01__forsale@1.5x.webp",
-   "forsale_bytes": 91728,
+   "forsale_bytes": 90404,
    "forsale_lossless": false,
-   "forsale_sha": "bc241a96b6268a10",
+   "forsale_sha": "c7364123fdf286e1",
    "nosign_sha": "a98f7184308d2774",
    "offset": [
     0,
     0
    ],
    "plain_sha": "45150b9a04255149",
-   "rest_diff": 1.217,
+   "rest_diff": 1.345,
    "sign_box": [
     0,
     361,
     213,
     584
    ],
-   "sign_diff": 53.41,
+   "sign_diff": 53.42,
    "size2": [
     764,
     586
@@ -314,23 +314,23 @@
   },
   "door_asset_house_small_02": {
    "forsale": "door_asset_house_small_02__forsale@1.5x.webp",
-   "forsale_bytes": 68404,
+   "forsale_bytes": 66806,
    "forsale_lossless": false,
-   "forsale_sha": "feb6d7601a7d82b1",
+   "forsale_sha": "2a11e3a7930fca02",
    "nosign_sha": "bccae5b84ad12194",
    "offset": [
     0,
     0
    ],
    "plain_sha": "96de2756322d9b26",
-   "rest_diff": 1.169,
+   "rest_diff": 1.33,
    "sign_box": [
     0,
     276,
     213,
     500
    ],
-   "sign_diff": 51.92,
+   "sign_diff": 51.9,
    "size2": [
     678,
     502

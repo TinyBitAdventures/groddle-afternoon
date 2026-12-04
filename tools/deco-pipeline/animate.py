@@ -78,6 +78,7 @@ MIN_3X = 1.2        # a 3x strip under 1.2 times the 2x one's density is not mad
 NEED_TEXELS_2X = 2.0  # texels per world px the 2x strip needs where a deco is magnified (it draws up to HIRES_DECO_SCALE 2.25)
 MAGNIFIED = 1.55    # need (times the still's size) past which a deco is drawn magnified: past its 3x, with rounding slack
 MAX_ZOOM = 16       # FFDec render zoom for a magnified deco's strips
+KEEP_RECTS = False  # --keep-rects (process_pinned)
 STREET_BYTES = 80 << 20  # decoded 2x strips one street holds, recoloured copies included
 MAX_SIDE = 4096     # atlas side (every WebGL 2 GPU)
 PAD = 2             # transparent px between packed frames
@@ -520,10 +521,12 @@ def frame_images(render_dir, period, stage, zoom, size, drawn_dir=None):
         yield build.stage_resample(ren, stage, zoom, size)
 
 
-def make_strip(render_dir, period, stage, zoom, size, scale, seq_from=None, drawn_dir=None):
+def make_strip(render_dir, period, stage, zoom, size, scale, seq_from=None, drawn_dir=None, pin=None):
     """Unique trimmed frames of one strip at `scale` x `size` -> (frames, seq, px size). Identical
     frames are stored once; `seq_from` (the 2x strip's sequence) makes a 3x strip store the same
-    frames, so both strips share one sequence."""
+    frames, so both strips share one sequence. `pin` ({'seq', 'rects'} of the strip already
+    shipped, --keep-rects) cuts every frame on its old trim box instead of its own, so the
+    frames keep their place and size on the deco's canvas."""
     px = (max(1, round(size[0] * scale)), max(1, round(size[1] * scale)))
     uniq, seq, frames = {}, [], []
     for i, img in enumerate(frame_images(render_dir, period, stage, zoom, px, drawn_dir)):
@@ -532,6 +535,9 @@ def make_strip(render_dir, period, stage, zoom, size, scale, seq_from=None, draw
             continue
         a = np.asarray(img)
         b = trim_box(a)
+        if pin is not None:
+            old = pin['rects'][pin['seq'][i]]
+            b = None if old[2] == 0 else (old[4], old[5], old[4] + old[2], old[5] + old[3])
         if b is None:
             key = 'empty'
             crop = None
@@ -540,6 +546,8 @@ def make_strip(render_dir, period, stage, zoom, size, scale, seq_from=None, draw
             key = hashlib.sha1(crop.tobytes() + struct.pack('<4i', *b)).hexdigest()
         if seq_from is not None:
             key = seq_from[i]
+        if pin is not None:
+            key = ('pin', pin['seq'][i])
         if key not in uniq:
             uniq[key] = len(frames)
             frames.append((b, crop))
@@ -551,9 +559,10 @@ def strip_bytes(frames):
     return sum((b[2] - b[0]) * (b[3] - b[1]) * 4 for b, _ in frames if b)
 
 
-def write_strip(frames, px, dst, tmp):
+def write_strip(frames, px, dst, tmp, pin=None):
     sizes = [((b[2] - b[0]) if b else 1, (b[3] - b[1]) if b else 1) for b, _ in frames]
-    packed = pack(sizes)
+    # --keep-rects: the old atlas layout as it was (same frames, same boxes, same places).
+    packed = (pin['w'], pin['h'], [(r[0], r[1]) for r in pin['rects']]) if pin else pack(sizes)
     if packed is None:
         return None
     width, height, at = packed
@@ -770,6 +779,14 @@ def process(r, render_dir, zoom, work, drawn_dir=None):
     seq2 = None
     tmp = os.path.join(work, 'enc')
     s2, s3 = r['targets'] if magnified(r) else strip_scales(r['need'], None)
+    old = None
+    if KEEP_RECTS and os.path.exists(os.path.join(OUT, n + '.json')):
+        old = json.load(open(os.path.join(OUT, n + '.json')))
+        if len(old.get('seq') or []) != r['frames']:
+            raise SystemExit(f'{n}: --keep-rects, but the shipped strip has {len(old.get("seq") or [])} frames, not {r["frames"]}')
+    if old is not None:
+        # --keep-rects: the strips the deco shipped, each at its old resolution, frames on their old boxes.
+        return process_pinned(r, render_dir, zoom, work, drawn_dir, old)
     for density in (1, 1.5) if (s3 if magnified(r) else r['hires']) else (1,):
         budget = MAX_BYTES if density == 1 else MAX_BYTES_3X
         # The 3x strip only goes as far as the need, and only where it is clearly sharper.
@@ -813,6 +830,36 @@ def process(r, render_dir, zoom, work, drawn_dir=None):
         'strips': [{'density': s['density'], 'file': s['file'], 'res': s['res'], 'w': s['w'], 'h': s['h'], 'rects': s['rects']}
                    for s in strips],
     }
+    with open(os.path.join(OUT, n + '.json'), 'w') as f:
+        f.write(json.dumps(data, separators=(',', ':')) + '\n')
+    r['json_sha'] = build.sha(os.path.join(OUT, n + '.json'))[:16]
+
+
+def process_pinned(r, render_dir, zoom, work, drawn_dir, old):
+    """process() for --keep-rects: every strip the deco shipped is rendered again at its old
+    resolution and cut on its old frame boxes into its old atlas layout, so its file, size, frame
+    rects and sequence stay as they were and only the pixels change (issue #3, lane smooth2)."""
+    n = r['name']
+    size2 = old['size']
+    tmp = os.path.join(work, 'enc')
+    strips = []
+    for s in old['strips']:
+        pin = {'seq': old['seq'], 'rects': s['rects'], 'w': s['w'], 'h': s['h']}
+        frames, seq, px = make_strip(render_dir, r['frames'], r['stage'], zoom, size2, s['res'], None, drawn_dir, pin)
+        if len(frames) != len(s['rects']) or round(px[0] / size2[0], 5) != s['res']:
+            raise SystemExit(f"{n}: --keep-rects gave {len(frames)} frames at res {round(px[0] / size2[0], 5)}, not {len(s['rects'])} at {s['res']}")
+        dst = os.path.join(OUT, s['file'])
+        res = write_strip(frames, px, dst, tmp, pin)
+        res.update(density=s['density'], file=s['file'], res=s['res'], sha=build.sha(dst)[:16])
+        strips.append(res)
+        if s['density'] == 1:
+            r['unique'] = len(frames)
+            r['area1'] = round(res['decoded'] / (px[0] / size2[0]) ** 2)
+    r['strips'] = [{k: v for k, v in s.items() if k != 'rects'} for s in strips]
+    r['copies_by_street'] = r.pop('copies', {})
+    data = dict(old)
+    data['strips'] = [{'density': s['density'], 'file': s['file'], 'res': s['res'], 'w': s['w'], 'h': s['h'], 'rects': s['rects']}
+                      for s in strips]
     with open(os.path.join(OUT, n + '.json'), 'w') as f:
         f.write(json.dumps(data, separators=(',', ':')) + '\n')
     r['json_sha'] = build.sha(os.path.join(OUT, n + '.json'))[:16]
@@ -884,9 +931,13 @@ def main():
     ap.add_argument('--write-js', action='store_true')
     ap.add_argument('--work')
     ap.add_argument('--only')
+    ap.add_argument('--keep-rects', action='store_true',
+                    help='render again into the shipped strips: same resolution, frame boxes and atlas layout (issue #3)')
     ap.add_argument('--batch', type=int, default=4)
     ap.add_argument('--max-load', type=float, default=40)
     args = ap.parse_args()
+    global KEEP_RECTS
+    KEEP_RECTS = args.keep_rects
     if args.check:
         sys.exit(cmd_check(args))
     if args.list:

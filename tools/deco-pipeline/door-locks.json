@@ -2,10 +2,10 @@
  "decos": {
   "door_asset_apartment_door_lock": {
    "1": {
-    "bytes": 81886,
-    "err": 3.12,
+    "bytes": 44010,
+    "err": 3.06,
     "lossless": false,
-    "sha": "5beb9f51bc3ba5ad",
+    "sha": "1e44829d92bb7136",
     "size": [
      489,
      579
@@ -13,10 +13,10 @@
     "swf_sha": "7442f5cd4dec3d5a"
    },
    "2": {
-    "bytes": 81526,
-    "err": 3.1,
+    "bytes": 43376,
+    "err": 3.02,
     "lossless": false,
-    "sha": "1b585cf8301ec8a7",
+    "sha": "70b79f1ef88c8418",
     "size": [
      489,
      579
@@ -24,10 +24,10 @@
     "swf_sha": "7442f5cd4dec3d5a"
    },
    "3": {
-    "bytes": 81098,
-    "err": 3.15,
+    "bytes": 43296,
+    "err": 3.06,
     "lossless": false,
-    "sha": "9924b6c312a1585d",
+    "sha": "8a81fc3a9d9d945e",
     "size": [
      489,
      579
@@ -35,10 +35,10 @@
     "swf_sha": "7442f5cd4dec3d5a"
    },
    "4": {
-    "bytes": 81854,
-    "err": 3.11,
+    "bytes": 43902,
+    "err": 3.07,
     "lossless": false,
-    "sha": "29020a9fcbabc4e6",
+    "sha": "046a59b855ca9137",
     "size": [
      489,
      579
@@ -46,10 +46,10 @@
     "swf_sha": "7442f5cd4dec3d5a"
    },
    "5": {
-    "bytes": 81814,
-    "err": 3.09,
+    "bytes": 43626,
+    "err": 3.07,
     "lossless": false,
-    "sha": "66c43ab46ca36bc1",
+    "sha": "89bbf3c6836fa9a7",
     "size": [
      489,
      579
@@ -59,10 +59,10 @@
   },
   "door_asset_heights_door_lock": {
    "0": {
-    "bytes": 105196,
-    "err": 2.44,
+    "bytes": 39974,
+    "err": 2.42,
     "lossless": false,
-    "sha": "30026b4352c1f7c0",
+    "sha": "877ec7024d1002a2",
     "size": [
      549,
      525
@@ -70,10 +70,10 @@
     "swf_sha": "1a888c6af145903a"
    },
    "1": {
-    "bytes": 97010,
+    "bytes": 43414,
     "err": 3.05,
     "lossless": false,
-    "sha": "3eae4f11d285ccc0",
+    "sha": "a8dd63176b28b157",
     "size": [
      549,
      525
@@ -81,10 +81,10 @@
     "swf_sha": "1a888c6af145903a"
    },
    "10": {
-    "bytes": 96918,
+    "bytes": 43072,
     "err": 3.05,
     "lossless": false,
-    "sha": "ffffd9b0a05e67a5",
+    "sha": "0ba2d6d1ba4f8c9c",
     "size": [
      549,
      525
@@ -92,10 +92,10 @@
     "swf_sha": "1a888c6af145903a"
    },
    "2": {
-    "bytes": 96484,
+    "bytes": 42620,
     "err": 2.94,
     "lossless": false,
-    "sha": "12e9f56849e11a91",
+    "sha": "4c3004b49966f091",
     "size": [
      549,
      525
@@ -103,10 +103,10 @@
     "swf_sha": "1a888c6af145903a"
    },
    "5": {
-    "bytes": 96714,
+    "bytes": 43128,
     "err": 3.07,
     "lossless": false,
-    "sha": "d8a76922e2d80343",
+    "sha": "1ba30518d2e85c7d",
     "size": [
      549,
      525
@@ -114,10 +114,10 @@
     "swf_sha": "1a888c6af145903a"
    },
    "8": {
-    "bytes": 96442,
-    "err": 2.93,
+    "bytes": 42812,
+    "err": 2.92,
     "lossless": false,
-    "sha": "fc321b31cfa7bc98",
+    "sha": "d97644e630e3e313",
     "size": [
      549,
      525
