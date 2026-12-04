@@ -321,6 +321,36 @@ export function cameraHoldFeetY(prev, { playerY, onGround = true, climbing = fal
 }
 
 /**
+ * #946 (Austin's pick 2026-12-04, "pin"): the camera's height on a street that holds still
+ * (cameraHoldsStillY). Glitch pinned it: CameraMan.as 449-452 bound the camera's centre to the
+ * location and LocationRenderer.as 1146-1150 clamped the view to the street when the street was no
+ * taller than the view, so walking over a rise or a dip moved nothing up or down. The remake's phone
+ * shows less than its view (the top bar over the canvas's top, G928; the stick, Act, Jump and the pack
+ * row over its bottom, G1229), so the pin is the highest camera (the view's top at the street's top,
+ * over it by `topSlack`) that keeps the feet on the street's deepest floor (`pinFeetY`) over the
+ * controls: one height for the whole street. The camera follows the floor stood on (`feetY`,
+ * cameraHoldFeetY) only where the feet would otherwise go under the controls, or the head
+ * (`headroom` over the feet) under the top bar. `feetMax`: the lowest the feet may stand on screen
+ * (world px from the view's top; 0 or none: no such floor). Never past the camera's own bottom
+ * (`worldHeight` less the view). PURE.
+ */
+export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSlack = 0, feetMax = 0, headroom = 0 } = {}) {
+  const view = Math.max(1, finite(viewHeight, 1));
+  const world = Math.max(view, finite(worldHeight, view));
+  const slack = Math.max(0, finite(topSlack));
+  const top = slack > 0 ? -slack : 0;
+  const bottom = Math.max(top, world - view);
+  const limit = finite(feetMax);
+  const feet = finite(feetY);
+  let y = limit > 0 && Number.isFinite(Number(pinFeetY)) ? Math.max(top, Number(pinFeetY) - limit) : top;
+  // The head under the top bar: up as far as it needs (only where the top bar covers the canvas).
+  if (slack > 0) y = Math.min(y, feet - slack - Math.max(0, finite(headroom)));
+  // The feet under the controls win: down as far as they need (G1229).
+  if (limit > 0) y = Math.max(y, feet - limit);
+  return clamp(y, top, bottom);
+}
+
+/**
  * Report #808: under a house's upper floor, Glitch's view (max_vp_h 600, the avatar at y_cam_offset 150:
  * its feet 450 px under the view's top, CameraMan.as 121-138, 285) showed the floor above at a plain
  * jump's peak; the remake's shorter view (408 px in Modern at 1440x727) did not. The house was one tall

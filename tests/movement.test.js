@@ -25,7 +25,7 @@ import {
   yCamOffsetAnchor,
   cameraBottomSlack,
   cameraWorldHeightForGround,
-} from '../public/js/movement.js?v=d801e24c';
+} from '../public/js/movement.js?v=5b4a95fa';
 import { streetHeight, platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { MIN_VP_H, MAX_VP_H, VIEW_CEIL_H, VIEW_FLOOR_H, locationViewHeightFor } from '../public/js/location-view.js?v=9dc098ec';
 
@@ -317,8 +317,8 @@ test('cameraTargetY: a top slack lets the camera rise above the street top by th
   assert.equal(cameraTargetY(20, 1_000, 1_000, 0.75, -40), 0, 'a negative slack is none');
   const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');
   // #808: the bound is cameraTopLimit, the slack plus what the scene draws above its top (a house's floor above).
-  // #946: on a street no taller than the view it frames the floor last stood on (cameraHoldY).
-  assert.match(game, /const topLimit = cameraTopLimit\(\);\n[\s\S]{0,900}?let targetY = cameraTargetY\(\(holdStill \? cameraHoldY : player\.y\) \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, topLimit\);/);
+  // #946: on a street no taller than the view the camera is pinned (cameraPinnedY, the same top bound).
+  assert.match(game, /const topLimit = cameraTopLimit\(\);\n[\s\S]{0,1400}?let targetY = pinned\n\s*\? cameraPinnedY\(\{[^}]*topSlack: topLimit[^}]*\}\)\n\s*: cameraTargetY\(\(holdStill \? cameraHoldY : player\.y\) \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, topLimit\);/);
   assert.match(game, /function cameraTopLimit\(\) \{[^}]*return cameraTopSlack\(\) \+ /);
   const slack = game.slice(game.indexOf('function cameraTopSlack()'), game.indexOf('function measureTopHudCss()'));
   assert.match(slack, /if \(!TOUCH_PHONE \|\| !modernUi\(\) \|\| PINNED_VIEW_H > 0/, 'a phone in Modern only');
