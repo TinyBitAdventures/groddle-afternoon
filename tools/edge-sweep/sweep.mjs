@@ -18,7 +18,9 @@
  *   --screen=<preset> (STREET EXTENSIONS, the plan's gate at four screens): austin (1000 x 650 at
  *       DPR 2, Wide, the default), fhd-wide (1920 x 950, Wide), qhd-original (2560 x 1310,
  *       Original), phone (874 x 402 sideways at DPR 3, the phone layout); each with the Social drawer
- *       open. --streets-file=<file> reads the street list (commas or lines). --port=<n> serves on it.
+ *       open. rail (v0.94, #993 and #940: both showed only with the drawer folded to its rail, which
+ *       leaves ~41 world px past the end): 1912 x 914 at DPR 1.7, Wide, the drawer as the rail.
+ *       --streets-file=<file> reads the street list (commas or lines). --port=<n> serves on it.
  *
  * Serves this checkout's public/ (tools/qa/serve.mjs), or --game=<checkout> (a before run on another
  * commit). Never the live site.
@@ -120,6 +122,8 @@ export const SCREENS = {
     viewport: { width: 874, height: 402 }, deviceScaleFactor: 3, zoom: 0, isMobile: true, hasTouch: true,
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
   },
+  // The Social drawer folded to its rail (#993's 1912 x 914 screen; #940 at 1687 x 967 has the same reserve).
+  rail: { viewport: { width: 1912, height: 914 }, deviceScaleFactor: 1.7, zoom: 0, drawer: 'rail' },
 };
 const screen = SCREENS[args.screen || 'austin'];
 if (!screen) throw new Error(`unknown --screen ${args.screen}: ${Object.keys(SCREENS).join(', ')}`);
@@ -147,11 +151,11 @@ try {
     const chrome = await openBrowser({ label: 'edge sweep', waitMs: 3_600_000 });
     const t0 = Date.now();
     try {
-      const { zoom, ...ctxOpts } = screen;
+      const { zoom, drawer = 'open', ...ctxOpts } = screen;
       const ctx = await chrome.browser.newContext(ctxOpts);
-      await ctx.addInitScript((z) => {
+      await ctx.addInitScript(([z, drawer]) => {
         try {
-          localStorage.setItem('groddle-social-drawer', 'open');
+          localStorage.setItem('groddle-social-drawer', drawer);
           localStorage.setItem('groddle.zoom', String(z));
           localStorage.setItem('groddle-play-device', 'qa-game');
         } catch { /* private */ }
@@ -207,7 +211,7 @@ try {
           walk(app.stage);
           return true;
         };
-      }, zoom);
+      }, [zoom, drawer]);
       const tab = await ctx.newPage();
       let first = true;
       while (todo.length && Date.now() - t0 < batchMs) {
