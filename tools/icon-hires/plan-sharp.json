@@ -890,8 +890,8 @@
  },
  "extremely_hallowed_shrine_powder": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/extremely_hallowed_shrine_powder/extremely_hallowed_shrine_powder.swf",
-  "frame": 95,
-  "note": "issue #3 (smooth2): frame 95 (scene '1', one charge left) is the state the 1x icon shows; frame 1 is the full jar"
+  "frame": 91,
+  "note": "issue #3 (smooth2): frame 91 (scene '5') is a fresh powder's full jar: GSJS starts it at 5 charges and its state is its charges (powder_base updateState); closest to Tiny Speck's x1_5 cell. The 1x is cut from the same render on its old canvas"
  },
  "face_smelter": {
   "swf": "~/Documents/glitch-audit/glitch-items/drink/face_smelter/face_smelter.swf",
@@ -903,8 +903,8 @@
  },
  "fairly_hallowed_shrine_powder": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/fairly_hallowed_shrine_powder/fairly_hallowed_shrine_powder.swf",
-  "frame": 95,
-  "note": "issue #3 (smooth2): frame 95 (scene '1', one charge left) is the state the 1x icon shows; frame 1 is the full jar"
+  "frame": 91,
+  "note": "issue #3 (smooth2): frame 91 (scene '5') is a fresh powder's full jar: GSJS starts it at 5 charges and its state is its charges (powder_base updateState); closest to Tiny Speck's x1_5 cell. The 1x is cut from the same render on its old canvas"
  },
  "fancy_pick": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/pick/fancy_pick/fancy_pick.swf",
@@ -912,8 +912,8 @@
  },
  "fertilidust": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/fertilidust/fertilidust.swf",
-  "frame": 95,
-  "note": "issue #3 (smooth2): frame 95 (scene '1', one charge left) is the state the 1x icon shows; frame 1 is the full jar"
+  "frame": 91,
+  "note": "issue #3 (smooth2): frame 91 (scene '5') is a fresh powder's full jar: GSJS starts it at 5 charges and its state is its charges (powder_base updateState); closest to Tiny Speck's x1_5 cell. The 1x is cut from the same render on its old canvas"
  },
  "fertilidust_lite": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/fertilidust_lite/fertilidust_lite.swf",
