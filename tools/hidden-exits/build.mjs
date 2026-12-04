@@ -19,6 +19,13 @@ const xmlRoot = join(root, '..', 'streets', 'mnt', 'stos', 'location_data');
 const streetsDir = join(root, 'public', 'assets', 'streets');
 const out = join(root, 'public', 'js', 'hidden-exits.js');
 
+/**
+ * Streets left out on purpose. Shim Shiri (GA9BT2I0ILD340S): its five tube posts sit under the
+ * dinosaurs' tails, and the way in is the light-beam puzzle (puzzles-feature); a chip would give it
+ * away. Austin 2026-12-04 (#973): leave Shim Shiri out.
+ */
+export const EXCLUDED = Object.freeze({ GA9BT2I0ILD340S: 'Shim Shiri: keeps its light-beam puzzle hidden' });
+
 /** The signpost ids a location XML marks invisible. */
 export function invisiblePosts(xml) {
   const start = xml.indexOf('<object id="signposts">');
@@ -73,6 +80,7 @@ export function build() {
     const xml = readFileSync(join(xmlRoot, file), 'utf8');
     if (!xml.includes('<int id="invisible">1</int>')) continue;
     const tsid = file.slice(0, -4);
+    if (EXCLUDED[tsid]) continue;
     const json = join(streetsDir, `${tsid}.json`);
     if (!existsSync(json)) continue;
     const street = JSON.parse(readFileSync(json, 'utf8'));

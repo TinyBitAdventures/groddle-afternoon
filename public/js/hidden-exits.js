@@ -3,7 +3,6 @@
 // covers: where they work, game.js shows a hint chip naming the way out.
 export const HIDDEN_EXITS = Object.freeze({
   GA931BPTNLD3E35: Object.freeze(["signpost_1","signpost_2"]), // Glutton Greens
-  GA9BT2I0ILD340S: Object.freeze(["signpost_2","signpost_3","signpost_6","signpost_4","signpost_5"]), // Shim Shiri
   GA9TCL1H7LD37DC: Object.freeze(["signpost_1","signpost_2"]), // Bilicious Blues
   GA9TKSRJ7LD3SGK: Object.freeze(["signpost_2","signpost_1"]), // Duodenal Browns
   GA9U27HN7LD3FVE: Object.freeze(["signpost_1","signpost_2"]), // Greyving Grays

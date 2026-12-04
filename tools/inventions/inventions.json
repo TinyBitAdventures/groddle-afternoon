@@ -10087,7 +10087,7 @@
   },
   {
    "id": "hidden-exit-hint-chip",
-   "title": "A hint chip at the hidden exits of the gut streets, Shim Shiri and The Great Hole to Ix, naming where they lead",
+   "title": "A hint chip at the hidden exits of the gut streets and The Great Hole to Ix, naming where they lead",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -10104,7 +10104,7 @@
     }
    ],
    "why": "Glitch drew no post for these signposts (location XML invisible 1) and showed no hint; in the remake the post and the avatar stand behind the front wall, so players could not find the way out (#973). Where the post works, the chip says Enter and where it leads.",
-   "ruling": "Austin 2026-12-04 (#973): show a hint chip where a hidden exit works, only on streets whose exit post is hidden behind a front layer, found from data",
+   "ruling": "Austin 2026-12-04 (#973): show a hint chip where a hidden exit works, only on streets whose exit post is hidden behind a front layer, found from data; Shim Shiri left out so its light-beam puzzle stays hidden",
    "noCompare": "a hint chip in the game's own interface, no art",
    "rows": []
   }

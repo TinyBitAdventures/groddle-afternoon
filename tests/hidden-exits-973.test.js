@@ -10,8 +10,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import { HIDDEN_EXITS, isHiddenExit } from '../public/js/hidden-exits.js?v=766338cc';
-import { hiddenExitHint } from '../public/js/hidden-exit-hint.js?v=849bd8dd';
+import { HIDDEN_EXITS, isHiddenExit } from '../public/js/hidden-exits.js?v=3f7caa78';
+import { hiddenExitHint } from '../public/js/hidden-exit-hint.js?v=9d646a57';
 
 const ROOT = join(import.meta.dirname, '..');
 const XML = join(ROOT, '..', 'streets', 'mnt', 'stos', 'location_data');
@@ -30,6 +30,14 @@ describe('#973 hidden exits', () => {
       assert.deepEqual([...(HIDDEN_EXITS[tsid] || [])].sort(), ['signpost_1', 'signpost_2'], label);
     }
     assert.equal(isHiddenExit('GIF16GDJ89724E3', 'signpost_1'), false, 'a street with its posts in sight');
+    assert.deepEqual([...(HIDDEN_EXITS.GLI2VDR4JRD1AEG || [])], ['signpost_2'], 'The Great Hole to Ix: Groddle Ladder');
+  });
+
+  it('Shim Shiri gets no chip: its tube posts keep the light-beam puzzle hidden (Austin 2026-12-04)', () => {
+    assert.equal(HIDDEN_EXITS.GA9BT2I0ILD340S, undefined);
+    for (const id of ['signpost_2', 'signpost_3', 'signpost_4', 'signpost_5', 'signpost_6']) {
+      assert.equal(hiddenExitHint('GA9BT2I0ILD340S', id, ['Yellow Yawning']), null, id);
+    }
   });
 
   it('the chip names the way out', () => {
