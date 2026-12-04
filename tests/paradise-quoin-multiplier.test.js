@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { quoinPay, createQuoinState } from '../public/js/quoins.js?v=93f196b0';
+import { quoinPay, createQuoinState } from '../public/js/quoins.js?v=d7c4e3ec';
 import {
   PARADISE_COURSES,
   collectParadisePickup,
@@ -17,7 +17,7 @@ import {
   finishParadiseRun,
   paradiseTicketCost,
   passParadiseRing,
-} from '../public/js/paradise-flight.js?v=e55192d2';
+} from '../public/js/paradise-flight.js?v=6f443e18';
 import { recordedBenefit } from '../public/js/paradise-courses.js?v=eb5c7fd9';
 import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=5c9798c3';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=e311b45c';

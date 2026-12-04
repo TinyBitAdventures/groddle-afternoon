@@ -306,6 +306,8 @@ export function mysteryClassFor(className, kind) {
     const tier = STREET_QUOIN_CLASSES[id].indexOf(className);
     if (tier >= 0) return STREET_QUOIN_CLASSES[kind][tier];
   }
+  // A Baqala mystery spot pays by that kind's Baqala class (REGION_QUOIN_CLASSES).
+  if (MYSTERY_QUOIN_KINDS.some((id) => BAQALA_QUOIN_CLASSES[id] === className)) return BAQALA_QUOIN_CLASSES[kind];
   return '';
 }
 
@@ -602,12 +604,63 @@ export function partyQuoinType(streetTsid, index, typeId) {
 }
 
 /**
- * The class a street's natural quoin `index` of `typeId` is ('' for qurazy: it never respawns); stable per spot.
- * On a Party Space's street (`party`) it is the kind's party class.
+ * Region quoins (Austin's pick 2026-12-04): the two region classes items/quoin.js defines, laid by whole region,
+ * since which street had which class was never saved (G227).
+ * - Baqala (hub 86): 'random baqala *' (quoin.js 509-554, "Coins for Baqala, added 6/22 by Mart"): 6 to 17
+ *   (favor 1 to 4) every 10 minutes, for every kind and tier there. A mystery spot carries the iMG one.
+ * - The June 2012 quoin platforming hubs Roobrik (126) and Balzare (128) (quoin.js 556-573, "Coins for Quoin
+ *   Platforming Hubs, added 6/18/2012 by Stewart"): 'quoin hub fast currants' 1 to 3 every 40 s and
+ *   'quoin hub fast iMG' every 60 s. Both maps are dated 2012-06-15 (inc_data_maps_prod.js 1071, 1099) and their
+ *   streets were built that June with about 31 quoins each, the densest in the archive.
  */
-export function streetQuoinClass(streetTsid, index, typeId, { party = false } = {}) {
+const BAQALA_QUOIN_CLASSES = Object.freeze({
+  xp: 'random baqala xp',
+  mood: 'random baqala mood',
+  energy: 'random baqala energy',
+  currants: 'random baqala currants',
+  favor: 'random baqala favor',
+  time: 'random baqala time',
+  mystery: 'random baqala xp',
+});
+const QUOIN_HUB_FAST_CLASSES = Object.freeze({
+  xp: 'quoin hub fast iMG',
+  currants: 'quoin hub fast currants',
+});
+export const REGION_QUOIN_CLASSES = Object.freeze({
+  86: BAQALA_QUOIN_CLASSES,
+  126: QUOIN_HUB_FAST_CLASSES,
+  128: QUOIN_HUB_FAST_CLASSES,
+});
+/** The region classes a mystery spot can carry (build-realtime-quoins.mjs mysteryTable lists them). */
+export const REGION_MYSTERY_CLASSES = Object.freeze([BAQALA_QUOIN_CLASSES.mystery]);
+
+function regionClasses(hubId) {
+  if (hubId == null || hubId === '') return null;
+  return REGION_QUOIN_CLASSES[String(hubId)] || null;
+}
+
+/**
+ * The kind a street's planned quoin `index` is in its region: a quoin hub has only its two classes' kinds
+ * (iMG and currants), so a spot planned as another kind is one of the two, stable per spot (the G869 rule
+ * for Party Spaces). Qurazy spots stay. Everywhere else the kind is unchanged.
+ */
+export function regionQuoinType(streetTsid, index, typeId, hubId) {
+  const region = regionClasses(hubId);
+  if (!region || typeId === 'qurazy' || region[typeId]) return typeId;
+  const kinds = Object.keys(region).filter((k) => k !== 'mystery');
+  return kinds[stableHash(`${streetTsid}#${index}#region`) % kinds.length];
+}
+
+/**
+ * The class a street's natural quoin `index` of `typeId` is ('' for qurazy: it never respawns); stable per spot.
+ * On a Party Space's street (`party`) it is the kind's party class; in a region with its own classes
+ * (`hubId`, REGION_QUOIN_CLASSES) it is the region's class of that kind.
+ */
+export function streetQuoinClass(streetTsid, index, typeId, { party = false, hubId = '' } = {}) {
   if (party) return PARTY_QUOIN_CLASSES[partyQuoinType(streetTsid, index, typeId)];
   if (typeId === 'qurazy') return '';
+  const region = regionClasses(hubId);
+  if (region?.[typeId]) return region[typeId];
   const [small, big] = STREET_QUOIN_CLASSES[typeId] || STREET_QUOIN_CLASSES.xp;
   return (stableHash(`${streetTsid}#${index}`) % 10000) / 10000 < STREET_BIG_QUOIN_CHANCE ? big : small;
 }

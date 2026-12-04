@@ -17,8 +17,8 @@ import {
   quoinRespawnMs,
   releaseQuoinRespawns,
   streetQuoinClass,
-} from '../public/js/quoins.js?v=93f196b0';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=a25aa17b';
+} from '../public/js/quoins.js?v=d7c4e3ec';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=bfd14b05';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -113,8 +113,8 @@ describe('street quoin classes', () => {
     }
     assert.equal(streetQuoinClass(MOON, 4, 'currants'), streetQuoinClass(MOON, 4, 'currants', { party: false }), 'an ordinary street is unchanged');
     const game = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/game.js'), 'utf8');
-    assert.match(game, /planStreetQuoins\(currentStreetTsid, count\)\.map\(\(t, i\) => \(party \? partyQuoinType\(currentStreetTsid, i, t\) : t\)\)/);
-    assert.match(game, /streetQuoinClass\(currentStreetTsid, index, typeId, \{ party: isPartyStreet\(currentStreetTsid\) \}\)/);
+    assert.match(game, /planStreetQuoins\(currentStreetTsid, count\)\.map\(\(t, i\) => \(party \? partyQuoinType\(currentStreetTsid, i, t\) : regionQuoinType\(currentStreetTsid, i, t, hubId\)\)\)/);
+    assert.match(game, /streetQuoinClass\(currentStreetTsid, index, typeId, \{ party: isPartyStreet\(currentStreetTsid\), hubId: currentStreet\?\.hubId \}\)/);
   });
 
   it('is stable per street spot; about 5% are the big class (G257, purple_emperor.js 58-75)', () => {

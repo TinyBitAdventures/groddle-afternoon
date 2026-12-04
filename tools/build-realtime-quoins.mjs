@@ -45,13 +45,15 @@ import {
   MYSTERY_QUOIN_KINDS,
   QUOIN_CLASSES,
   QUOIN_TYPES,
+  REGION_MYSTERY_CLASSES,
   STREET_QUOIN_CLASSES,
   mysteryClassFor,
   partyQuoinType,
+  regionQuoinType,
   planStreetQuoins,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=93f196b0';
+} from '../public/js/quoins.js?v=d7c4e3ec';
 import { isPartyStreet, partyEcologyEntry, partySpaceForStreet } from '../public/js/party-spaces.js?v=d5aca8a6';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 
@@ -113,11 +115,13 @@ export function streetQuoinLayout(data, { starter = false, ecology = streetEcolo
   const types = planStreetQuoins(data.tsid, points.length);
   // G869: a Party Space's quoins are the party classes (game.js naturalQuoinPlan does the same).
   const party = isPartyStreet(data.tsid);
+  // Region quoins (2026-12-04): Baqala's and the quoin hubs' own classes (game.js naturalQuoinPlan, naturalQuoinClass).
+  const hubId = data.hubId ?? STREET_INDEX.streets?.[data.tsid]?.hubId ?? '';
   return points.map((spot, i) => {
-    const planned = QUOIN_TYPES[spot.type] ? spot.type : types[i] || 'xp';
+    const planned = QUOIN_TYPES[spot.type] ? spot.type : regionQuoinType(data.tsid, i, types[i] || 'xp', hubId);
     const type = party ? partyQuoinType(data.tsid, i, planned) : planned;
     const y = spot.exactY === true ? spot.y : spot.y - 58 - (i % 3) * 34;
-    return [Math.round(spot.x * 10) / 10, Math.round(y * 10) / 10, type, streetQuoinClass(data.tsid, i, type, { party })];
+    return [Math.round(spot.x * 10) / 10, Math.round(y * 10) / 10, type, streetQuoinClass(data.tsid, i, type, { party, hubId })];
   });
 }
 
@@ -153,6 +157,10 @@ export function mysteryTable() {
     for (const name of STREET_QUOIN_CLASSES[kind]) {
       classes[name] = Object.fromEntries(MYSTERY_QUOIN_KINDS.map((k) => [k, mysteryClassFor(name, k)]));
     }
+  }
+  // A Baqala mystery spot carries its region's iMG class and pays by the kind's Baqala class.
+  for (const name of REGION_MYSTERY_CLASSES) {
+    classes[name] = Object.fromEntries(MYSTERY_QUOIN_KINDS.map((k) => [k, mysteryClassFor(name, k)]));
   }
   return { kinds: [...MYSTERY_QUOIN_KINDS], classes };
 }

@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a0b28622';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7d438e53';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7143b4cd';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=f80a8688';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -154,7 +154,7 @@ import {
 } from './js/legalize-it.js?v=ae477349';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=0bef68f7';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=a3c00561';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=c1b46a9e';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -228,7 +228,7 @@ import {
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from './js/summers-day.js?v=7dfff9cf';
+} from './js/summers-day.js?v=43a24cfc';
 import {
   ROOK_AVATAR_HIT,
   ROOK_CRUSHERS,
@@ -424,7 +424,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=e55192d2';
+} from './js/paradise-flight.js?v=6f443e18';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -595,7 +595,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=a25aa17b';
+} from './js/player-save.js?v=bfd14b05';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -1110,6 +1110,7 @@ import {
   resetQuoinDay,
   streetQuoinClass,
   partyQuoinType,
+  regionQuoinType,
   quoinRespawnMs,
   noteQuoinRespawn,
   releaseQuoinRespawns,
@@ -1118,7 +1119,7 @@ import {
   creditQuoinStat,
   creditMetabolicReward,
   streetQuoinPoints,
-} from './js/quoins.js?v=93f196b0';
+} from './js/quoins.js?v=d7c4e3ec';
 import { isPartyStreet } from './js/party-spaces.js?v=d5aca8a6'; // G869: a Party Space's quoins are the party classes
 import { greedyReplayEvents, heldPlaceHold, heldPlaceKind, shiftHeldClock } from './js/party-held-places.js?v=23e86d0b'; // G911
 import {
@@ -1237,9 +1238,9 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=dfb3a85c';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
-import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
+import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=394ec112';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -18504,7 +18505,9 @@ let naturalQuoins = { tsid: '', points: [], plan: [] };
 function naturalQuoinPlan(count, points = []) {
   // G869: a Party Space's quoins come in the party classes' four kinds (items/quoin.js 623-650).
   const party = isPartyStreet(currentStreetTsid);
-  const plan = planStreetQuoins(currentStreetTsid, count).map((t, i) => (party ? partyQuoinType(currentStreetTsid, i, t) : t));
+  // Region quoins (2026-12-04): a quoin hub's spots are its two classes' kinds (quoins.js regionQuoinType).
+  const hubId = currentStreet?.hubId;
+  const plan = planStreetQuoins(currentStreetTsid, count).map((t, i) => (party ? partyQuoinType(currentStreetTsid, i, t) : regionQuoinType(currentStreetTsid, i, t, hubId)));
   // A room that sets its own quoins (a feature's quoinSpots) names each one's type.
   points.forEach((spot, i) => {
     if (QUOIN_TYPES[spot?.type]) plan[i] = spot.type;
@@ -18524,7 +18527,7 @@ function naturalQuoinClass(index, typeId) {
   if (index === 0 && forced) return forced;
   const own = naturalQuoins.points[index]?.quoinClass;
   if (own && quoinClassType(own) === typeId) return own;
-  return streetQuoinClass(currentStreetTsid, index, typeId, { party: isPartyStreet(currentStreetTsid) });
+  return streetQuoinClass(currentStreetTsid, index, typeId, { party: isPartyStreet(currentStreetTsid), hubId: currentStreet?.hubId });
 }
 
 function spawnNaturalQuoin(i) {

@@ -39,7 +39,7 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a
 import { avatarHitBox, behindFloor, boxesTouch } from '../public/js/reach.js?v=4a16bf56';
 import { verbRange } from '../public/js/walk-over.js?v=2e13eecb';
 import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=6ff171c5';
-import { QUOIN_REACH_MOVES, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=93f196b0';
+import { QUOIN_REACH_MOVES, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=d7c4e3ec';
 import { rockShapeSheet } from '../public/js/mining.js?v=4b23301a';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=a0f4449d';
 import {

@@ -10107,6 +10107,28 @@
    "ruling": "Austin 2026-12-04 (#973): show a hint chip where a hidden exit works, only on streets whose exit post is hidden behind a front layer, found from data; Shim Shiri left out so its light-beam puzzle stays hidden",
    "noCompare": "a hint chip in the game's own interface, no art",
    "rows": []
+  },
+  {
+   "id": "region-quoin-classes",
+   "title": "Baqala's and the quoin hubs' (Roobrik, Balzare) own quoin classes, laid by whole region",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quoins.js",
+     "symbol": "REGION_QUOIN_CLASSES"
+    },
+    {
+     "file": "public/js/quoins.js",
+     "symbol": "regionQuoinType"
+    }
+   ],
+   "why": "items/quoin.js defines 'random baqala *' (509-554, added 6/22 by Mart) and 'quoin hub fast *' (556-573, \"Coins for Quoin Platforming Hubs\", added 6/18/2012 by Stewart), but which placed quoin had which class was never saved (G227). Ours: every Baqala (hub 86) quoin is its kind's Baqala class; in Roobrik (126) and Balzare (128), whose maps are dated 2012-06-15 and whose streets were built that June with about 31 quoins each (the densest in the archive, mostly iMG and currants in players' snaps), every iMG and currants quoin is the quoin hub class and a planned spot of another kind becomes iMG or currants, stable per spot (as Party Spaces, G869). Haoma, Kloro, Jal and Samudra (Aug to Nov 2012, as dense) are left as they were.",
+   "noCompare": "A rule for amounts and timers, not a picture.",
+   "ruling": "Austin 2026-12-04 (decision page 12-04, region quoins \"both\")",
+   "rows": [
+    "G227"
+   ]
   }
  ]
 }
