@@ -105,6 +105,29 @@ export async function loadUses(root) {
     gen.set(id, lines);
   }
 
+  // #960: the trophy cases (js/old-house-storage.js, js/trophy-case-styles.js): where, what they show, their styles.
+  const cases = await J('trophy-case-styles.js');
+  for (const id of cases.TROPHY_CASE_CLASSES) {
+    const styles = upg.listUpgrades({ classTsid: id }, 'base').filter((r) => r.id !== '0');
+    const free = styles.filter((r) => !r.credits).length;
+    gen.set(id, [
+      PLACE.wall,
+      'Open it to put up to 5 of your trophies on show; everyone who visits sees them. Take them down before you pick it up.',
+      `Change its style to one of the ${styles.length} other trophy cases: ${free} ${free === 1 ? 'is' : 'are'} free and the rest cost currants. The trophies stay on it.`,
+      `A home shows ${cases.MAX_CASES_PER_HOME} trophy cases at most.`,
+    ]);
+  }
+
+  // G683: the 2011 cabinets and the old Storage Display Box (js/old-house-storage.js OLD_STORAGE_DECOR).
+  const old = await J('old-house-storage.js');
+  for (const [id, def] of Object.entries(old.OLD_STORAGE_DECOR)) {
+    if (gen.has(id) || old.isTrophyCaseClass(id)) continue;
+    const lines = [PLACE[def.slot === 'wall' ? 'wall' : 'floor']];
+    if (storage.isCabinetClass(id)) lines.push(`Open it to store things in its ${storage.cabinetDef(id).capacity} slots, one stack to a slot; it won't take contraband, Elements, furniture or trophies, and must be empty before you pick it up.`);
+    if (old.isOldSdbClass(id)) lines.push('Deposit one kind of item in it to show it off on your wall, as many as you like.');
+    gen.set(id, lines);
+  }
+
   // Cultivation prototypes: where, what it costs, what it grows into, how long it lasts.
   for (const [id, d] of Object.entries(cat.CULTIVATION_CLASSES)) {
     const grow = (GROWS[id] || GROWS[d.kind])?.(d, cult);

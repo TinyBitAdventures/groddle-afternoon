@@ -98,7 +98,7 @@ import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
 import { tradeTable } from './build-realtime-trade.mjs';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
-import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=96051428';
+import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=f5e5271e';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';

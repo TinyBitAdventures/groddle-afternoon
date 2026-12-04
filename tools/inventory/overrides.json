@@ -2054,5 +2054,45 @@
     "status": "excluded",
     "reason": "the marker the group hall lot draws on the street (js/group-hall-lot.js), talked to in place, never held: not a catalog item (it was excluded until the 2026-11-12 inventory rebuild)",
     "register": "G174"
+  },
+  "item:bag_trophycase_crap": {
+    "status": "source",
+    "reason": "how: Comes with a character's first apartment, and any trophy case can take this look with Change Style in Decorate, free (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
+  },
+  "item:bag_trophycase_ok": {
+    "status": "source",
+    "reason": "how: Comes with a character's first Marylpole Mount Quarter lot, and any trophy case can take this look with Change Style in Decorate, free (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
+  },
+  "item:bag_trophycase_nice": {
+    "status": "source",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, for 10,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
+  },
+  "item:bag_trophycase_bottletree": {
+    "status": "source",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, for 15,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
+  },
+  "item:bag_trophycase_heights": {
+    "status": "source",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, for 15,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
+  },
+  "item:bag_trophycase_treehouse": {
+    "status": "source",
+    "reason": "how: Comes with a character's first Mien Evoke Quarter lot, and any trophy case can take this look with Change Style in Decorate, for 15,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
+  },
+  "item:bag_trophycase_fancy": {
+    "status": "source",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, for 25,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
+  },
+  "item:bag_trophycase_alakol": {
+    "status": "source",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, for 25,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "register": "G683"
   }
 }

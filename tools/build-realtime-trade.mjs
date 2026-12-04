@@ -73,7 +73,7 @@ import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
 import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=50dd6409';
 import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=77831ddc';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=25502ddd';
-import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=96051428';
+import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=f5e5271e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

@@ -13,8 +13,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { COLLECTION_TROPHIES } from '../../public/js/collection-trophies.js?v=e45565a7';
+
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 const mod = (name) => import(join(PUB, 'js', name));
+
+/** Badge names (assets/content/achievements.json, the GSJS achievement files' names). */
+const BADGES = JSON.parse(readFileSync(join(PUB, 'assets', 'content', 'achievements.json'), 'utf8'));
 
 /** About 1 in n, for a chance of 1/n. */
 const oneIn = (chance) => `about 1 in ${Math.round(1 / chance)}`;
@@ -121,6 +126,14 @@ const HANDOUTS = [
     mark: "has(ctx.learned, 'teleportation_4')",
     text: (h) => `Written where you stand, on ${h.name('paper')} with a working ${h.name('quill')}, once you know ${h.skill('teleportation_4')} and ${h.skill('penmanship_1')}: it takes you back there.`,
   },
+  // A collection badge's trophy (achievements/collection_*.js onComplete; js/collection-trophies.js): it goes
+  // to furniture storage when the badge is earned (js/home-trophies.js giveTrophy).
+  ...Object.entries(COLLECTION_TROPHIES).map(([badge, { trophy }]) => ({
+    items: [trophy],
+    site: 'js/features/collection-trophies-feature.js',
+    mark: 'giveTrophy(engine, plan.trophy, 1)',
+    text: () => `Given when you earn the badge “${String(BADGES[badge]?.name || badge).trim()}”: it waits with your furniture.`,
+  })),
 ];
 
 /**

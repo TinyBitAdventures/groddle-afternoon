@@ -88,11 +88,12 @@ import {
   surfaceHeight,
   textureConfig,
   wallSlots,
-} from './home-decor.js?v=c417d920';
-import { cleanUpgradeId } from './furniture-upgrades.js?v=56d966ad';
-import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=2c3c7372';
+} from './home-decor.js?v=7946ad97';
+import { cleanUpgradeId } from './furniture-upgrades.js?v=60575d2a';
+import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=67eabd10';
 import { MACHINE_LABELS } from './machine-rooms.js?v=3a13f8e1';
 import { stackMaxOf } from './pack-slots.js?v=eece6ee3';
+import { caseCapRefusal } from './trophy-case-styles.js?v=f5e5271e';
 
 export const HOUSE_FILE_FORMAT = 'groddle-house';
 export const HOUSE_FILE_VERSION = 1;
@@ -507,6 +508,7 @@ export function buildHouse(house) {
   const stacks = [];
   const machines = [];
   let craftybot = null;
+  const built = [];
   const decors = house.floors.map((f, fi) => {
     const slots = wallSlots({ layout: 'house', wallSegments: house.segments });
     const state = normalizeHomeDecorState({ layout: 'house', starterKit: true, wallSegments: house.segments });
@@ -517,6 +519,9 @@ export function buildHouse(house) {
     if (f.ceiling) state.ceiling = f.ceiling;
     const byRef = new Map();
     const place = (p) => {
+      // #960: four trophy cases a home, as Decorate allows (js/trophy-case-styles.js).
+      const cap = caseCapRefusal([...built, state], p.classTsid);
+      if (cap) return problems.push({ level: 'error', where: `floors[${fi}]`, msg: `${p.classTsid} could not be placed: ${cap}` }) && null;
       state.storage[p.classTsid] = (state.storage[p.classTsid] || 0) + 1;
       const opts = { facingRight: p.facingRight !== false, from: 'storage' };
       if (p.upgradeId) {
@@ -588,6 +593,7 @@ export function buildHouse(house) {
       row.door = placed.find(([, item]) => item === row)?.[0]?.door;
       if (!row.door) delete row.door;
     });
+    built.push(state);
     return state;
   });
   // The Doors between floors: floor N's up Door leads to floor N+1's down Door.

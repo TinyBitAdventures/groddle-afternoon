@@ -46,16 +46,16 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=c417d920';
-import { pieceLabel } from '../furniture-upgrades.js?v=56d966ad';
+import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=7946ad97';
+import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=eece6ee3';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=6f92e87e';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=9462c882';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ec30739d';
-import { homesFeature } from './homes-feature.js?v=1cb0ba60';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=d28e1507';
+import { homesFeature } from './homes-feature.js?v=ab4605ad';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -88,7 +88,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayCopies,
-} from '../home-storage.js?v=2c3c7372';
+} from '../home-storage.js?v=67eabd10';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -100,7 +100,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=e3ba6aec';
+} from '../old-house-storage.js?v=a260b572';
 import {
   closeStorageWindow,
   openCabinetWindow,

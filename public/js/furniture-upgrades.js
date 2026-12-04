@@ -40,7 +40,7 @@
  */
 
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=a70454b0';
-import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=96051428';
+import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=f5e5271e';
 
 /**
  * The catalog's upgrades and the trophy cases' styles (#960, ours: js/trophy-case-styles.js), so a

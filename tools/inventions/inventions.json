@@ -8612,10 +8612,10 @@
   },
   {
    "id": "trophy-case-recipe",
-   "title": "A made Trophy Case: a Construction Tool recipe (Engineering I, Furnituremaking II; 1 Metal Bar, 2 Metal Rods, 8 Boards, 12 Snails; 165 energy, 37 iMG, 3 s, wear 2, up to 5), drawn as the Ok case, tradeable and sold at auction, base cost 1,350; at most four trophy cases stand in one home",
+   "title": "A made Trophy Case: a Construction Tool recipe (Engineering I, Furnituremaking II; 1 Metal Bar, 2 Metal Rods, 8 Boards, 12 Snails; 165 energy, 37 iMG, 3 s, wear 2, up to 10), drawn as the Ok case, tradeable and sold at auction, base cost 1,350; at most four trophy cases stand in one home",
    "kind": "content",
    "status": "kept",
-   "ruling": "Austin 2026-12-04 (report #960): the Trophy Case Styles mockup (claude.ai artifact Y5kBSmxB2gTcPZSUS7Uz1V) is the ruling, \"I love it. Let's go with your recommendations and implement it\"",
+   "ruling": "Austin 2026-12-04 (report #960): the Trophy Case Styles mockup (claude.ai artifact Y5kBSmxB2gTcPZSUS7Uz1V) is the ruling, \"I love it. Let's go with your recommendations and implement it\"; main 2026-12-04: up to 10 at once as Glitch's Shelf and Wall Cabinet, 165 energy kept (Furnituremaking II players are past the starting tank)",
    "where": [
     {
      "file": "public/js/trophy-case-styles.js",
@@ -8644,9 +8644,13 @@
     {
      "file": "tools/build-auctions.mjs",
      "symbol": "auctionTable"
+    },
+    {
+     "file": "public/js/house-file.js",
+     "symbol": "buildHouse"
     }
    ],
-   "why": "Glitch never sold or made an extra case: one came with each house (base_cost 0, no_trade). The remake has 19 trophies and a case shows 5, so players asked for more (#960). Ours: the recipe, between Tiny Speck's Shelf (265: 2 Rods, 6 Boards, 12 Snails; 150 energy, 30 iMG) and Wall Cabinet (264: 1 Metal Bar, 2 Rods, 10 Boards, 12 Snails; 180 energy, 44 iMG), its batch of 5 (the neighbours take 10), the Wall Cabinet's base cost, its name and words, its Ok look, that it trades while the claim's case stays no_trade, and the cap of four cases a home, the claim's included (4 x 5 = 20 slots). A fifth may wait in storage or be sold.",
+   "why": "Glitch never sold or made an extra case: one came with each house (base_cost 0, no_trade). The remake has 19 trophies and a case shows 5, so players asked for more (#960). Ours: the recipe, between Tiny Speck's Shelf (265: 2 Rods, 6 Boards, 12 Snails; 150 energy, 30 iMG) and Wall Cabinet (264: 1 Metal Bar, 2 Rods, 10 Boards, 12 Snails; 180 energy, 44 iMG), the Wall Cabinet's base cost, its name and words, its Ok look, that it trades while the claim's case stays no_trade, and the cap of four cases a home, the claim's included (4 x 5 = 20 slots). A fifth may wait in storage or be sold.",
    "rows": [
     "G683"
    ],

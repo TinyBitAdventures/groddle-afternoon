@@ -96,7 +96,7 @@ export function caseLookOf(cls, upgradeId = '') {
  * The Construction Tool recipe (ours), shaped as Tiny Speck's neighbours (items/catalog_recipes.js 264
  * Wall Cabinet: 1 Metal Bar, 2 Metal Rods, 10 Boards, 12 Snails, 180 energy, 44 iMG; 265 Shelf: 2 Metal
  * Rods, 6 Boards, 12 Snails, 150 energy, 30 iMG; both Engineering I and Furnituremaking II, 3 s, tool
- * wear 2): between the two. Up to 5 at once (the mockup; the two neighbours take 10).
+ * wear 2): between the two. Up to 10 at once, as the two neighbours (Austin 2026-12-04; the mockup said 5).
  */
 export const TROPHY_CASE_RECIPE = Object.freeze({
   id: 'trophy_case',
@@ -116,7 +116,7 @@ export const TROPHY_CASE_RECIPE = Object.freeze({
   skills: Object.freeze(['engineering_1', 'furnituremaking_2']),
   achievements: Object.freeze([]),
   toolWear: 2,
-  taskLimit: 5,
+  taskLimit: 10,
   learnt: 1,
   source: "ours (#960, inventions trophy-case-recipe): shaped as Tiny Speck's Wall Cabinet (264) and Shelf (265) recipes",
 });
