@@ -7,7 +7,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -63,6 +63,29 @@ describe('deco art audit', () => {
       assert.equal(sha, f.sha256, `${name} is no longer the audited render`);
       assert.ok(f.cause && f.swf, name);
     }
+  });
+
+  it('counts door art as placed (#986): every deco a visible street door draws is a placed row', () => {
+    // The audit once counted only street-layer decos, so Jethimadh Tower's lock doors read as
+    // "no street places it" and kept their lock-only PNG (audit.py placements, `places`).
+    const rows = new Map(report.decos.map((r) => [r.name, r]));
+    const streets = join(root, 'public/assets/streets');
+    const unplaced = new Set();
+    for (const f of readdirSync(streets).filter((n) => /^G.*\.json$/.test(n))) {
+      for (const d of JSON.parse(readFileSync(join(streets, f), 'utf8')).doors || []) {
+        const r = d.sprite && !d.hidden && !d.src ? rows.get(d.sprite) : null;
+        if (r && !(r.placed > 0)) unplaced.add(d.sprite);
+      }
+    }
+    assert.deepEqual([...unplaced], []);
+  });
+
+  it('keeps no deco on the grounds that nothing places it while a street does', () => {
+    const rows = new Map(report.decos.map((r) => [r.name, r]));
+    const wrong = Object.entries(verdicts.kept)
+      .filter(([name, v]) => /no street places it/i.test(v.reason) && rows.get(name)?.placed > 0)
+      .map(([name]) => name);
+    assert.deepEqual(wrong, []);
   });
 
   it('fixed decos now match their SWF', () => {

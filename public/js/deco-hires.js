@@ -25,7 +25,7 @@
  * decoUrl loads it where the renderer's MAX_TEXTURE_SIZE is below the 2x file; every other GPU
  * draws the 2x file as before.
  */
-import { HIRES_DECOS, HIRES_DECOS_BIG } from './deco-hires-list.js?v=0588fb4d';
+import { HIRES_DECOS, HIRES_DECOS_BIG } from './deco-hires-list.js?v=a1b7f3b8';
 import { NEW_DECOS, NEW_DECOS_HIRES } from './deco-new-list.js?v=1647d194';
 
 /** A published zone's new art (gz_ decos, js/deco-new-list.js): drawn like library decos. */

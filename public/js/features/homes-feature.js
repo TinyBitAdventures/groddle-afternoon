@@ -251,12 +251,12 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=f0eb8648';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { fadeInNewNear } from '../poof-fade.js?v=a905d7f4';
-import { projectApi } from './street-jobs-feature.js?v=b4f77366';
+import { projectApi } from './street-jobs-feature.js?v=be68ad98';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f35c4716';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=46fa3716';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=e562ae2a';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=0c0d2191';
-import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=40f01705';
+import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=cf534fd7';
 import { patchesFeature, plotStill } from './patches-feature.js?v=cadafb89';
@@ -283,7 +283,7 @@ import {
 } from '../home-styles.js?v=ec5d2f69';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=0acb9489';
-import { oneArmSignpost } from '../street-render.js?v=194db9cc';
+import { oneArmSignpost } from '../street-render.js?v=35aae05d';
 import { ROCK_CATALOG } from '../mining.js?v=4b23301a';
 import {
   HOUSE_SIGN,

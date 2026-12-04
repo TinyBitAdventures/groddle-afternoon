@@ -209,7 +209,12 @@ def cmd_check(_args):
     pairs = placed_pairs()
     for deco, keys in pairs.items():
         for k in keys:
-            if str(k) not in (plan['decos'].get(deco) or {}) and deco not in plan['skipped'] and f'{deco}#{k}' not in plan['skipped']:
+            # A skipped door draws the plain deco: every keyhole at once, or (#986, Jethimadh Tower's
+            # lock02) a lock-only PNG with no door. Placed lock doors must all have their key's file.
+            why = plan['skipped'].get(deco) or plan['skipped'].get(f'{deco}#{k}')
+            if why:
+                bad.append(f'{deco} key {k}: placed but skipped ({why})')
+            elif str(k) not in (plan['decos'].get(deco) or {}):
                 bad.append(f'{deco} key {k}: placed but not built (run --work)')
     for deco, rows in plan['decos'].items():
         for k, r in rows.items():

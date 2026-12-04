@@ -896,6 +896,30 @@
    "street": "code-placed only",
    "placed": 0
   },
+  "door_asset_jethimadh_tower_interior_lock02": {
+   "swf": "bundle:firebog.swf#door_asset_jethimadh_tower_interior_lock02",
+   "size": [
+    462,
+    514
+   ],
+   "sha256": "0a731581948b092479be203bb2f51da2ee668125230fffa1ac2fdbbb7d9ebd66",
+   "cause": "lock-only export: the Children of Ur PNG kept the padlock layer and lost the door that frame 1 draws around it (#986)",
+   "renderer": "ffdec raster",
+   "street": "GIF1Q3IQM7122SP Corridor Two",
+   "placed": 6
+  },
+  "door_asset_jethimadh_tower_interior_lock_fix2": {
+   "swf": "bundle:firebog.swf#door_asset_jethimadh_tower_interior_lock_fix2",
+   "size": [
+    462,
+    514
+   ],
+   "sha256": "0a731581948b092479be203bb2f51da2ee668125230fffa1ac2fdbbb7d9ebd66",
+   "cause": "lock-only export: the Children of Ur PNG kept the padlock layer and lost the door that frame 1 draws around it (#986)",
+   "renderer": "ffdec raster",
+   "street": "GDOE67MFL6E2FBR Mazza'la Gala",
+   "placed": 1
+  },
   "fence_wood1": {
    "swf": "bundle:newxp.swf#fence_wood1",
    "size": [
@@ -2413,14 +2437,6 @@
   "cave_large_rock_2": {
    "verdict": "ambiguous",
    "reason": "same rock; the PNG frame differs from the SWF stage and street placements match neither aspect; race-courses.js draws it at natural size, so the framing is left as is"
-  },
-  "door_asset_jethimadh_tower_interior_lock02": {
-   "verdict": "ambiguous",
-   "reason": "the PNG is only the lock; frame 1 of the 50-frame SWF also draws the door. No street places it and no code references it, so it is left as is"
-  },
-  "door_asset_jethimadh_tower_interior_lock_fix2": {
-   "verdict": "ambiguous",
-   "reason": "the PNG is only the lock; frame 1 of the 50-frame SWF also draws the door. No street places it and no code references it, so it is left as is"
   },
   "flitterbug_limbo1": {
    "verdict": "fine",

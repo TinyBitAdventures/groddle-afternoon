@@ -67,16 +67,16 @@ import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=de83
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=194db9cc';
-import { addQuarterArm } from './quarter-feature.js?v=9fce3b37';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=35aae05d';
+import { addQuarterArm } from './quarter-feature.js?v=56d42138';
 import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=1fa2b2a3';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=38a0e383';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=054159fa';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=46fa3716';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=bf967d91';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=e562ae2a';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=f35c4716';
-import { projectApi } from './street-jobs-feature.js?v=b4f77366';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=d410da62';
+import { projectApi } from './street-jobs-feature.js?v=be68ad98';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7d3740c6';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,

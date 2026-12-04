@@ -19,6 +19,7 @@ Scores (on a copy of both images fitted inside 256 px):
 Usage (python3.11 has numpy + Pillow on this machine; run with -I):
   python3.11 -I tools/deco-audit/audit.py audit  --work <scratch dir> [--only a,b] [--batch 150]
   python3.11 -I tools/deco-audit/audit.py rescore --work <scratch dir> [--only a,b]   (no FFDec; after a fix)
+  python3.11 -I tools/deco-audit/audit.py places    (placement columns only, from the streets' layers and doors)
   python3.11 -I tools/deco-audit/audit.py sheet  --work <scratch dir> --out <png> [--top 60] [--names a,b]
   python3.11 -I tools/deco-audit/audit.py render --work <scratch dir> --names a,b [--write]
 
@@ -129,8 +130,9 @@ def swf_frames(path):
 
 
 def placements(index=None):
-    """sprite -> {count, streets, example {tsid, label, x, y, w, h}, bundles {bundle: placements}}.
-    A placement's bundle is the first SWF in its street's swf_file list that embeds the class."""
+    """sprite -> {count, streets, example {tsid, label, x, y, w, h}, bundles {bundle: placements}}, over
+    every street layer deco and every visible street door's art. A placement's bundle is the first SWF
+    in its street's swf_file list that embeds the class."""
     idx = json.load(open(os.path.join(STREETS, 'index.json')))
     index = index or bundle_index()
     out = {}
@@ -140,21 +142,24 @@ def placements(index=None):
             continue
         street = json.load(open(path))
         loads = [x.strip() for x in str(street.get('swf_file') or '').split(',') if x.strip()]
-        for layer in street.get('layers') or []:
-            for d in layer.get('decos') or []:
-                sp = d.get('sprite')
-                # A deco naming its own file (src: the subway's subway1.swf art, js/subway.js) is not the library's.
-                if not sp or d.get('src'):
-                    continue
-                e = out.setdefault(sp, {'count': 0, 'streets': set(), 'example': None, 'sizes': collections.Counter(),
-                                        'bundles': collections.Counter()})
-                e['count'] += 1
-                e['bundles'][next((b for b in loads if sp in index.get(b, {})), None)] += 1
-                e['streets'].add(tsid)
-                e['sizes'][(d.get('w'), d.get('h'))] += 1
-                if e['example'] is None or (layer.get('name') == 'middleground' and e['example']['layer'] != 'middleground'):
-                    e['example'] = {'tsid': tsid, 'label': meta.get('label'), 'layer': layer.get('name'),
-                                    'x': d.get('x'), 'y': d.get('y'), 'w': d.get('w'), 'h': d.get('h')}
+        # Door art counts as placed (#986): a street's doors draw their deco too (js/door-view.js),
+        # so a door deco whose PNG lost layers is as visible as any layer deco.
+        drawn = [(layer.get('name'), d) for layer in street.get('layers') or [] for d in layer.get('decos') or []]
+        drawn += [('door', d) for d in street.get('doors') or [] if not d.get('hidden')]
+        for layer_name, d in drawn:
+            sp = d.get('sprite')
+            # A deco naming its own file (src: the subway's subway1.swf art, js/subway.js) is not the library's.
+            if not sp or d.get('src'):
+                continue
+            e = out.setdefault(sp, {'count': 0, 'streets': set(), 'example': None, 'sizes': collections.Counter(),
+                                    'bundles': collections.Counter()})
+            e['count'] += 1
+            e['bundles'][next((b for b in loads if sp in index.get(b, {})), None)] += 1
+            e['streets'].add(tsid)
+            e['sizes'][(d.get('w'), d.get('h'))] += 1
+            if e['example'] is None or (layer_name == 'middleground' and e['example']['layer'] != 'middleground'):
+                e['example'] = {'tsid': tsid, 'label': meta.get('label'), 'layer': layer_name,
+                                'x': d.get('x'), 'y': d.get('y'), 'w': d.get('w'), 'h': d.get('h')}
     for e in out.values():
         e['streets'] = len(e['streets'])
         e['size'] = list(e['sizes'].most_common(1)[0][0])
@@ -440,6 +445,24 @@ def cmd_rescore(args):
     write_report(state)
 
 
+def cmd_places(_args):
+    """Refresh report.json's placement columns (placed, streets, example, bundles) from the streets as
+    they are now, keeping every score: no FFDec, no work dir. Run after street doors or layers change."""
+    report = json.load(open(REPORT))
+    place = placements()
+    for r in report['decos']:
+        p = place.get(r['name'])
+        r['placed'] = p['count'] if p else 0
+        r['streets'] = p['streets'] if p else 0
+        r['example'] = p['example'] if p else None
+        if p:
+            r['bundles'] = p['bundles']
+        else:
+            r.pop('bundles', None)
+    dump_report(report)
+    print('report placements refreshed:', sum(1 for r in report['decos'] if r['placed']), 'placed decos')
+
+
 def cmd_sheet(args):
     rep = json.load(open(REPORT))
     rows = [r for r in rep['decos'] if r['status'] == 'scored']
@@ -547,6 +570,7 @@ def main():
     r.add_argument('--use', choices=('raster', 'svg'), default='svg')
     w = sub.add_parser('report'); w.add_argument('--work', required=True)
     q = sub.add_parser('rescore'); q.add_argument('--work', required=True); q.add_argument('--only')
+    sub.add_parser('places')
     args = ap.parse_args()
     if args.cmd == 'audit':
         cmd_audit(args)
@@ -556,6 +580,8 @@ def main():
         cmd_render(args)
     elif args.cmd == 'rescore':
         cmd_rescore(args)
+    elif args.cmd == 'places':
+        cmd_places(args)
     elif args.cmd == 'report':
         write_report(json.load(open(os.path.join(args.work, 'scores.json'))))
 

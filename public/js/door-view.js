@@ -12,7 +12,7 @@
  */
 import { drawnDoorStyle } from './doors.js?v=b91097e9';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=8d7a8f4e';
-import { doorLockArt } from './door-lock-art.js?v=e656851c';
+import { doorLockArt } from './door-lock-art.js?v=b16c096a';
 import { doorSaleArt } from './door-sign-art.js?v=deae4984';
 import { anchorBottomCentre } from './sprite-feet.js?v=84ad991e';
 

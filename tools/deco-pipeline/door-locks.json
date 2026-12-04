@@ -125,6 +125,87 @@
     "swf_sha": "1a888c6af145903a"
    }
   },
+  "door_asset_jethimadh_tower_interior_lock02": {
+   "1": {
+    "bytes": 36122,
+    "err": 1.97,
+    "lossless": false,
+    "sha": "b7fc05d8303abd9f",
+    "size": [
+     693,
+     771
+    ],
+    "swf_sha": "7f5d88968e5b9ef7"
+   },
+   "2": {
+    "bytes": 35860,
+    "err": 1.94,
+    "lossless": false,
+    "sha": "1e697d421191bd48",
+    "size": [
+     693,
+     771
+    ],
+    "swf_sha": "7f5d88968e5b9ef7"
+   },
+   "3": {
+    "bytes": 35512,
+    "err": 1.97,
+    "lossless": false,
+    "sha": "d97763b9cb7e17cf",
+    "size": [
+     693,
+     771
+    ],
+    "swf_sha": "7f5d88968e5b9ef7"
+   },
+   "4": {
+    "bytes": 36252,
+    "err": 1.96,
+    "lossless": false,
+    "sha": "5d5b9fc94e552dd2",
+    "size": [
+     693,
+     771
+    ],
+    "swf_sha": "7f5d88968e5b9ef7"
+   },
+   "5": {
+    "bytes": 35934,
+    "err": 1.96,
+    "lossless": false,
+    "sha": "4c73557f786d8e87",
+    "size": [
+     693,
+     771
+    ],
+    "swf_sha": "7f5d88968e5b9ef7"
+   },
+   "6": {
+    "bytes": 36338,
+    "err": 1.97,
+    "lossless": false,
+    "sha": "358526a0121041cb",
+    "size": [
+     693,
+     771
+    ],
+    "swf_sha": "7f5d88968e5b9ef7"
+   }
+  },
+  "door_asset_jethimadh_tower_interior_lock_fix2": {
+   "11": {
+    "bytes": 35348,
+    "err": 1.98,
+    "lossless": false,
+    "sha": "69f73baebf397210",
+    "size": [
+     693,
+     771
+    ],
+    "swf_sha": "72e43bbbb9ee4560"
+   }
+  },
   "door_asset_wooden_door_lock": {
    "0": {
     "bytes": 14480,
@@ -264,9 +345,6 @@
    }
   }
  },
- "skipped": {
-  "door_asset_jethimadh_tower_interior_lock02": "no SWF render in plan.json (deco kept as its PNG)",
-  "door_asset_jethimadh_tower_interior_lock_fix2": "no SWF render in plan.json (deco kept as its PNG)"
- },
+ "skipped": {},
  "version": 1
 }

@@ -14,9 +14,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND, HOME_TRIP_REFUSED, ISLAND_STEPS, homeTripOpen } from '../public/js/newxp.js?v=2db15225';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=3d555d79';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ea2113dd';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=17bbbead';
+import { FEATURES } from '../public/js/features/index.js?v=1244a798';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

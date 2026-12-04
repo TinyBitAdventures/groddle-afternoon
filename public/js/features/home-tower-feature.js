@@ -118,7 +118,7 @@ import {
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
-import { wantsHiresDecos } from '../deco-hires.js?v=40f01705';
+import { wantsHiresDecos } from '../deco-hires.js?v=b9523765';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
