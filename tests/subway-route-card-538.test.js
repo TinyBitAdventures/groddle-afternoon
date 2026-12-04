@@ -12,10 +12,10 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gpsText, legStep, planRoute, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=ddb0a365';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=76d630c8';
+import { gpsText, legStep, planRoute, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=45194a78';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=acc392c3';
 import { CAR_TSID, STATIONS, SUBWAY_LINE, findStation, stationByTsid } from '../public/js/subway.js?v=0bef68f7';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=d8ca46c0';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=7d07490c';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 

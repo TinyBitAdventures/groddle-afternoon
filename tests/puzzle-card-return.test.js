@@ -18,7 +18,7 @@ import {
   cardReturn,
   normalizePuzzleData,
   normalizePuzzleSave,
-} from '../public/js/puzzle-triggers.js?v=221b67a9';
+} from '../public/js/puzzle-triggers.js?v=9d6ebd6e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = JSON.parse(readFileSync(join(root, 'public/assets/content/puzzle-triggers.json'), 'utf8'));

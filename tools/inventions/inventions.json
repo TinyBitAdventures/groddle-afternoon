@@ -556,6 +556,28 @@
    ]
   },
   {
+   "id": "basement-puzzle-doors",
+   "title": "The tower basements and the Underground Puzzles: where their random doors land, and four colour levels whose exit leads to a random basement",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/doors.js",
+     "symbol": "TELEPORT_MARKERS"
+    },
+    {
+     "file": "public/assets/content/puzzle-triggers.json"
+    },
+    {
+     "file": "public/js/puzzle-triggers.js",
+     "symbol": "exitDestinations"
+    }
+   ],
+   "why": "Glitch sent a random-destination door (the five basements' locked doors, keys 1-5, and Purplysa's, Fernucopia's and Amberlyza's exits) to the target's Teleport Marker (main.js doStartDoorMove 1158); each of those twelve streets lists one, but objrefs carry no x/y. Ours: a puzzle street lands at its level start (the Map card's spot), a basement where its lobby's stairs door sets you down. Orangian's, Griinolyza's, Piryan's and Blooian's exit doors lead to themselves at x 0, y 0 in the location XML (in Glitch, the middle of the level); ours gives them the same five basements as the other three (exit.destinations, destinationsWhy).",
+   "ruling": "Austin 2026-12-04 (decision page, report #959): restore the basements' locked doors as in Glitch, every puzzle exit leading to a random tower basement; the four self-leading exits being ours is for his review",
+   "rows": []
+  },
+  {
    "id": "buddy-list-extras",
    "title": "What the Buddies tab adds to Glitch's buddy list",
    "kind": "UI",

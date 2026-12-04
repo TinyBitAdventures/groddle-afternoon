@@ -158,8 +158,9 @@ export async function loadUses(root) {
   for (const f of readdirSync(streetsDir).filter((x) => /^G[A-Z0-9]+\.json$/.test(x)).sort()) {
     const street = JSON.parse(readFileSync(join(streetsDir, f), 'utf8'));
     for (const door of doors.visibleDoors(street)) {
-      if (!door.key_id || !doors.doorDestination(door, { current: street.tsid, rng: () => 0 })) continue;
-      const to = door.connect?.label || 'somewhere else';
+      if (!door.key_id || !doors.doorDestination(door, { rng: () => 0 })) continue;
+      // #959: a random-destination door (a tower basement's) shows Glitch's own words for it.
+      const to = door.destinations?.length ? doors.DOOR_TEXT.unknown : door.connect?.label || 'somewhere else';
       const text = `from ${street.label}${street.hubName ? ` (${street.hubName})` : ''} to ${to}`;
       if (!doorsByKey.has(door.key_id)) doorsByKey.set(door.key_id, []);
       if (!doorsByKey.get(door.key_id).includes(text)) doorsByKey.get(door.key_id).push(text);

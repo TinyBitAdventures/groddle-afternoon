@@ -191,6 +191,25 @@ export function showExitDoor(street, def) {
   return true;
 }
 
+/**
+ * A colour level's exit door with no `destinations` of its own gets the five tower basements
+ * (`exit.destinations`, location tsids, with `destinationsWhy`), so every level's exit leads to a
+ * random basement as Purplysa's, Fernucopia's and Amberlyza's do in Tiny Speck's data (report #959).
+ * Mutates the street before it is built (doors keep the shape build-street-navigation.mjs writes:
+ * { tsid, street }); returns how many doors were given them.
+ */
+export function exitDestinations(street, def) {
+  const list = def?.exit?.door === true && Array.isArray(def.exit.destinations) ? def.exit.destinations : null;
+  if (!list?.length) return 0;
+  let n = 0;
+  for (const door of street?.doors || []) {
+    if (!door || door.destinations?.length) continue;
+    door.destinations = list.map((tsid) => ({ tsid, street: String(tsid).startsWith('L') ? `G${String(tsid).slice(1)}` : String(tsid) }));
+    n += 1;
+  }
+  return n;
+}
+
 /** Completion reward: the first finish only; later runs are for fun. */
 export function completionReward(def, save, tsid) {
   const count = num(save?.completed?.[tsid]);
@@ -213,7 +232,7 @@ export function rewardBits(r) {
 /**
  * The Map card's way back (register G618, report #162; Austin 2026-11-10: "Leaving Piano Party
  * after arriving by the card returns you to where you were, like the colour streets. Walking in
- * stays as it is."). The colour streets send a player back from their exit door. Piano Party is
+ * stays as it is."). The colour streets' exit doors lead to a tower basement (#959). Piano Party is
  * a real street the player stays on after the moon (exit.stay), in a hub far from anywhere, so
  * the card remembers which puzzle street it sent the player to (returnTo.card) and the name of
  * the street it took them from (returnTo.name), and on such a street the Map's card offers the
@@ -221,11 +240,14 @@ export function rewardBits(r) {
  * The card and its words are the remake's own (the original had no Map card).
  */
 /**
- * G887: the seven colour levels. In the source they were a quest instance, never a street of Ur:
- * Color Unblocking (quests/puzzle_level_color_blockage.js onStarted questInstanceLocation
- * 'color_unblocking', preserve_links) put you in, its exit door ended it, and leaving
- * (onExitLocation instances_exit) or logging out (players/player.js onLogout 333-338) put you back
- * where you came in. Each one's only door leads to itself, so nothing on them is a road to Ur.
+ * G887: the seven colour levels (Underground Puzzles, hub 125). In the source each was a place of
+ * one's own (instance_me underground_puzzle_<name>, instance_max_members 1, no_teleportation):
+ * a tower basement's locked door (keys 1-5, a random pick of the seven) made you an instance of
+ * one (main.js doStartMove 1329-1360), and its exit door took you to a random tower basement
+ * (Purplysa's, Fernucopia's and Amberlyza's `destinations`; the other four's door leads to itself
+ * in the data and is given the same five basements, puzzle-triggers.json `exit.destinations`,
+ * report #959). Color Unblocking (quests/puzzle_level_color_blockage.js) ran a separate instance.
+ * The way out is a random door at the end of the puzzle, so none counts as a road to Ur.
  */
 export const COLOUR_LEVEL_STREETS = Object.freeze([
   'GHVCKEPHO403BN5', // Orangian

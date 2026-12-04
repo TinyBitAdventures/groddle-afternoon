@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=221b67a9';
+import { normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=9d6ebd6e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
@@ -72,7 +72,7 @@ describe('Light Beam in Shim Shiri (puzzles-feature)', () => {
     globalThis.PIXI = { Sprite, Container: Display, Graphics: Display, Texture, ImageSource, Rectangle: class {} };
     globalThis.Image = class { set src(v) { this._s = v; } decode() { return Promise.resolve(); } };
     globalThis.fetch = async () => ({ json: async () => raw });
-    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=97e4d64d'));
+    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=fcf6e57d'));
     ({ locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=09b987ce'));
   });
 

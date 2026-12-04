@@ -22,7 +22,7 @@
  */
 
 import { addItem } from '../inventory.js?v=3be7988a';
-import { DOOR_KEYS, doorKeyClass } from '../doors.js?v=c5d2fa14';
+import { DOOR_KEYS, doorKeyClass } from '../doors.js?v=b91097e9';
 import {
   KEY_RESPAWN_MS,
   KEY_SPAWNS,

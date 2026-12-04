@@ -49,7 +49,7 @@ import { streetIsRookable } from '../public/js/rook-attack.js?v=674f2ad0';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
 import { winterStreetEcology } from '../public/js/winter-walk-streets.js?v=c921bf92';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=76d630c8';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=acc392c3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

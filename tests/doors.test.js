@@ -28,7 +28,7 @@ import {
   keyDropDue,
   normalizeDoorState,
   visibleDoors,
-} from '../public/js/doors.js?v=c5d2fa14';
+} from '../public/js/doors.js?v=b91097e9';
 import {
   barriersScreen,
   blockBarrierCrossing,
@@ -277,13 +277,21 @@ describe('door rules', () => {
     assert.deepEqual(doorDestination(locked), { street: 'GDOHDJ84BST2UI2', label: 'Oppidan Avenue', arrive: { x: 268, y: 836 } });
     const random = { destinations: [{ tsid: 'LA', street: 'GA' }, { tsid: 'LB', street: null }, { tsid: 'LC', street: 'GC' }] };
     assert.equal(doorDestination(random, { rng: () => 0.99 }).street, 'GC');
-    assert.equal(doorDestination(random, { current: 'GA', rng: () => 0 }).street, 'GC');
+    assert.equal(doorDestination(random, { rng: () => 0 }).street, 'GA');
+    assert.equal(doorDestination(random, { rng: () => 0 }).label, 'An Unknown Destination');
+    assert.equal(doorDestination(random, { rng: () => 0 }).arrive, null, 'no Teleport Marker stand-in for a made-up street');
+    // main.js doStartDoorMove 1150-1153: up to ten picks to miss pc.last_random_destination.
+    const rolls = [0, 0, 0.99];
+    assert.equal(doorDestination(random, { last: 'GA', rng: () => rolls.shift() }).street, 'GC');
+    assert.equal(doorDestination({ destinations: [{ tsid: 'LA', street: 'GA' }] }, { last: 'GA' }).street, 'GA', 'the only one left');
+    assert.equal(doorDestination({ destinations: [{ tsid: 'LB', street: null }], connect: locked.connect }), null, 'never its connect (#959)');
     assert.equal(doorDestination({ connect: { tsid: 'LGONE', label: 'Room 8', street: null } }), null);
   });
 
   it('names the destination, owner and key', () => {
     assert.equal(doorTooltip({ connect: { label: 'Apt 3' }, owner_label: 'Bumbishfish' }), 'Apt 3 · Owned by Bumbishfish');
     assert.equal(doorTooltip({ connect: { label: 'Bumbishfish’s House' }, owner_label: 'Bumbishfish' }), 'Bumbishfish’s House');
+    assert.equal(doorTooltip({ connect: { label: 'Gregarious Towers' }, destinations: [{ tsid: 'LA', street: 'GA' }] }), 'An Unknown Destination');
     assert.equal(doorSubtitle(locked), 'Locked: needs a Yellow-Teal Square Key');
     assert.equal(doorSubtitle(locked, { hasKey: () => true }), 'Unlock with a Yellow-Teal Square Key');
   });

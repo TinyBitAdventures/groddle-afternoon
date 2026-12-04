@@ -415,6 +415,7 @@
   "public/js/doors.js": {
     "our-design: * 7-10 and 12 by our own design (js/resource-nodes.js dust_trap_rare_keys,": "dust-trap-rare-keys",
     "ours: * 7-10 and 12 by our own design (js/resource-nodes.js": "dust-trap-rare-keys",
+    "ours: but objrefs carry no x/y, so each spot is ours, screen space like a door's": "basement-puzzle-doors",
     "stand-in: A plain drawn stand-in for a door deco with no recovered art: tone from": "drawn-door-stand-ins"
   },
   "public/js/drops-mp.js": {
@@ -527,7 +528,8 @@
     "no-source: or a reload keeps it. Not here: sloth taunts (no source:": "ours-cubimal-race"
   },
   "public/js/features/doors-feature.js": {
-    "remake-own: key icon floats over a locked door any more (a remake addition;": "key-icon-over-doors"
+    "remake-own: key icon floats over a locked door any more (a remake addition;": "key-icon-over-doors",
+    "stand-in: * did and lands on our stand-in for its lost Teleport": "basement-puzzle-doors"
   },
   "public/js/features/familiar-dialog-feature.js": {
     "ours: How often a panel held by a screen looks again (ours: the client shows it as the screen's tween": "ours-familiar-dialog"

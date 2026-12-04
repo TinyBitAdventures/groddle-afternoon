@@ -3,9 +3,14 @@
  * build-street-navigation.mjs (`street.doors`, screen space, bottom-centre).
  *
  * Sources (glitch-GameServerJS, CC0):
- * - main.js doStartDoorMove: no connect -> "This door is not working!";
- *   `destinations` doors pick a random street; arrival is the door's own
- *   connect x/y (not the matching return door).
+ * - main.js doStartDoorMove 1133-1185: a door with `destinations` picks one at random (choose_one,
+ *   up to 10 tries to miss pc.last_random_destination) before its `connect` is ever read, and
+ *   arrives at the target's Teleport Marker (geo_get_teleport_point); any other door arrives at
+ *   its own connect x/y (not the matching return door); no connect -> "This door is not working!".
+ *   locations/location.js 2414-2422 labels a `destinations` door "An Unknown Destination".
+ *   The five tower basements' locked doors (keys 1-5) lead to the seven Underground Puzzles
+ *   streets, and Purplysa's, Fernucopia's and Amberlyza's exits back to the five basements
+ *   (report #959).
  * - locations/inc_locked_doors.js: a door is locked when requires_level or
  *   key_id is set; level first, then the key; entering consumes one key
  *   (apiConsume(1)) every time, and the door stays locked.
@@ -28,6 +33,8 @@ export const DOOR_TEXT = Object.freeze({
   needKey: 'You need the correct key to unlock this door.',
   needLevel: (level) => `You must be level ${level} or higher to pass through this door.`,
   foundKey: 'You found a door key!',
+  /** locations/location.js 2420: the label a `destinations` door shows. */
+  unknown: 'An Unknown Destination',
 });
 
 /** items/door_key_N.js name_single and description. */
@@ -73,45 +80,60 @@ export function visibleDoors(street) {
 }
 
 /**
- * A door whose connect point was never set: the location XML's x 0, y 0 (report #794's class scan).
- * Glitch moved you to exactly that point (main.js doStartDoorMove, no default), the target street's
- * bottom centre, under its floor: the three tower basements' second door up (Hauki Seeks Manor,
- * Gregarious Towers, Egret Taun Towers) left you 98-102 px under the lobby floor between its end
- * walls, higher than a new character's 69 px jump.
+ * Where a `destinations` door lands: the target's Teleport Marker (inc_geo.js geo_get_teleport_point,
+ * used by main.js doStartDoorMove 1158). Every one of these streets lists one (L*.xml objref "Teleport
+ * Marker"), but objrefs carry no x/y, so each spot is ours, screen space like a door's arrive:
+ * - the five tower basements: where the lobby's stairs door sets you down (that door's connect,
+ *   e.g. Gregarious Towers door 1 -> 1695, 512), beside the basement's stairs back up;
+ * - the seven Underground Puzzles streets: the level's start (assets/content/puzzle-triggers.json
+ *   `start`, where the Map card sets you down), at the left end, the far side from each exit door.
  */
-export function doorPointUnset(door) {
-  const c = door?.connect;
-  return Boolean(c) && Number(c.x) === 0 && Number(c.y) === 0;
-}
+export const TELEPORT_MARKERS = Object.freeze({
+  GA9EBPF8M2031HB: Object.freeze({ x: 1691, y: 496 }), // Hauki Seeks Manor Basement
+  GDONEDVHC4030KF: Object.freeze({ x: 1695, y: 512 }), // Gregarious Towers Basement
+  GHV6HOCAH203RMF: Object.freeze({ x: 1699, y: 501 }), // Hakusan Heaps Towers Basement
+  GHVEI9NVJ203LRO: Object.freeze({ x: 1679, y: 496 }), // Egret Taun Towers Basement
+  GIF84CCRN203N7P: Object.freeze({ x: 1711, y: 510 }), // Sabudana Drama Towers Basement
+  GHVCKEPHO403BN5: Object.freeze({ x: 100, y: 829 }), // Orangian
+  GHVOD0F3T403694: Object.freeze({ x: 140, y: 388 }), // Griinolyza
+  GHVP6H0KT403N8A: Object.freeze({ x: 120, y: 712 }), // Piryan
+  GHVP7QOKT403F5Q: Object.freeze({ x: 150, y: 421 }), // Purplysa
+  GHVP8TCLT40336S: Object.freeze({ x: 60, y: 434 }), // Blooian
+  GHVQMS17V813FN7: Object.freeze({ x: 150, y: 835 }), // Fernucopia
+  GHVDKQ2O6S23LVJ: Object.freeze({ x: 120, y: 414 }), // Amberlyza
+});
+
+/** main.js doStartDoorMove 1150-1153: how many picks it takes to miss the last random destination. */
+export const RANDOM_DOOR_TRIES = 10;
 
 /**
- * Where a door leads, among imported streets. A door whose point was never set (doorPointUnset)
- * arrives where a sibling door to the same street does, when the street has one with its point set.
+ * Where a door leads, among imported streets. A `destinations` door picks one of its imported
+ * streets at random, as Glitch did before it ever looked at the door's connect (report #959), and
+ * avoids `last` (pc.last_random_destination) when another pick is left in its ten tries.
  * @param {object} door
- * @param {{ current?: string, rng?: () => number, siblings?: object[] }} [opts] siblings: the street's doors
+ * @param {{ rng?: () => number, last?: string }} [opts]
  * @returns {{ street: string, label: string, arrive: {x:number,y:number}|null, random?: boolean }|null}
  */
-export function doorDestination(door, { current = '', rng = Math.random, siblings = [] } = {}) {
-  if (door?.connect?.street) {
-    let arrive = door.connect.arrive || null;
-    if (doorPointUnset(door)) {
-      const twin = (siblings || []).find((d) => d && d !== door && d.connect?.street === door.connect.street && d.connect.arrive && !doorPointUnset(d));
-      if (twin) arrive = twin.connect.arrive;
-    }
-    return { street: door.connect.street, label: door.connect.label || door.connect.street, arrive };
+export function doorDestination(door, { rng = Math.random, last = '' } = {}) {
+  const list = door?.destinations;
+  if (Array.isArray(list) && list.length) {
+    const options = list.filter((d) => d?.street);
+    if (!options.length) return null;
+    const one = () => options[Math.min(options.length - 1, Math.floor(rng() * options.length))];
+    let pick = one();
+    for (let tries = 1; pick.street === last && tries < RANDOM_DOOR_TRIES; tries += 1) pick = one();
+    const marker = TELEPORT_MARKERS[pick.street];
+    return { street: pick.street, label: DOOR_TEXT.unknown, arrive: marker ? { x: marker.x, y: marker.y } : null, random: true };
   }
-  const options = (door?.destinations || []).filter((d) => d.street && d.street !== current);
-  if (options.length) {
-    const pick = options[Math.min(options.length - 1, Math.floor(rng() * options.length))];
-    // geo_get_teleport_point used the target's Teleport Marker, which is lost.
-    return { street: pick.street, label: '', arrive: null, random: true };
+  if (door?.connect?.street) {
+    return { street: door.connect.street, label: door.connect.label || door.connect.street, arrive: door.connect.arrive || null };
   }
   return null;
 }
 
 /** Hover / verb tooltip: the destination label, plus the owner like the client tip. */
 export function doorTooltip(door) {
-  const label = door?.connect?.label || (door?.destinations?.length ? 'Somewhere else' : 'A door');
+  const label = door?.destinations?.length ? DOOR_TEXT.unknown : door?.connect?.label || 'A door';
   const owner = door?.owner_label;
   return owner && !label.includes(owner) ? `${label} · Owned by ${owner}` : label;
 }
@@ -183,6 +205,8 @@ export function normalizeDoorState(raw = {}) {
     keyDropDay: typeof raw?.keyDropDay === 'string' ? raw.keyDropDay : '',
     entered: Number.isFinite(raw?.entered) ? Math.max(0, Math.floor(raw.entered)) : 0,
     keysUsed: Number.isFinite(raw?.keysUsed) ? Math.max(0, Math.floor(raw.keysUsed)) : 0,
+    // pc.last_random_destination (main.js doStartDoorMove 1157).
+    lastRandom: typeof raw?.lastRandom === 'string' ? raw.lastRandom : '',
   };
 }
 

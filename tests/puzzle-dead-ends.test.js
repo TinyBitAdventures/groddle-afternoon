@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=dc74ba84';
-import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=221b67a9';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=1026f587';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=97e4d64d';
+import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=bf487a0a';
+import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=9d6ebd6e';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=ddfd7907';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=fcf6e57d';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,8 +78,8 @@ describe('which puzzle streets have no road out (js/puzzle-triggers.js)', () => 
   it('the colour levels are the ones that end at their own exit door', () => {
     const doors = Object.entries(puzzles).filter(([, def]) => def.exit?.door).map(([t]) => t).sort();
     assert.deepEqual([...COLOUR_LEVEL_STREETS].sort(), doors);
-    // Their door is the level's Exit (puzzles-feature verbOverride), never a trip: six lead to
-    // themselves, and Fernucopia's (to Jutuan Central) is not in the Map's roads either.
+    // Their door is the level's Exit (puzzles-feature verbOverride): it pays the finish, then goes
+    // through the door to a random tower basement (#959). A random door is no road on the Map.
     const src = read('public/js/features/puzzles-feature.js');
     assert.match(src, /if \(!run\?\.def\?\.exit\?\.door \|\| target\?\.classId !== 'street_door'\) return null;/);
   });
@@ -145,7 +145,7 @@ describe('the way out is never a dead end (features/quest-instances-feature.js)'
 
   it("the puzzle card's way back and the exit door ask the same rule (features/puzzles-feature.js)", () => {
     const src = read('public/js/features/puzzles-feature.js');
-    const done = src.slice(src.indexOf('function complete(engine) {'), src.indexOf('/* Map card'));
+    const done = src.slice(src.indexOf('function complete(engine'), src.indexOf('/* Map card'));
     assert.match(done, /const back = noExit\(tsid\) \? wayOut\(engine, tsid\) : save\.returnTo;/);
     const out = src.slice(src.indexOf('function wayOut('), src.indexOf('function rememberReturn('));
     assert.match(out, /!deadEnd\(engine, r\.tsid\)/);

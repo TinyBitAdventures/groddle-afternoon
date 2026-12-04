@@ -29,7 +29,15 @@
     }
    ],
    "exit": {
-    "door": true
+    "door": true,
+    "destinations": [
+     "LHVEI9NVJ203LRO",
+     "LHV6HOCAH203RMF",
+     "LA9EBPF8M2031HB",
+     "LIF84CCRN203N7P",
+     "LDONEDVHC4030KF"
+    ],
+    "destinationsWhy": "Ours (report #959): Griinolyza's exit door leads to Griinolyza itself at x 0, y 0 in the location XML, so in Glitch it set you down in the middle of the level, with no destinations. Purplysa's, Fernucopia's and Amberlyza's exits list the five tower basements (their door `destinations`, main.js doStartDoorMove 1143-1170 picks one at random), so this level's door is given the same five, in the same order, and its exit leads to a random basement like theirs."
    },
    "reward": {
     "xp": 250,
@@ -1259,7 +1267,15 @@
     "y": 434
    },
    "exit": {
-    "door": true
+    "door": true,
+    "destinations": [
+     "LHVEI9NVJ203LRO",
+     "LHV6HOCAH203RMF",
+     "LA9EBPF8M2031HB",
+     "LIF84CCRN203N7P",
+     "LDONEDVHC4030KF"
+    ],
+    "destinationsWhy": "Ours (report #959): Blooian's exit door leads to Blooian itself at x 0, y 0 in the location XML, so in Glitch it set you down in the middle of the level, with no destinations. Purplysa's, Fernucopia's and Amberlyza's exits list the five tower basements (their door `destinations`, main.js doStartDoorMove 1143-1170 picks one at random), so this level's door is given the same five, in the same order, and its exit leads to a random basement like theirs."
    },
    "reward": {
     "xp": 250,
@@ -1592,7 +1608,7 @@
    "strict": true,
    "start": {
     "x": 150,
-    "y": 838
+    "y": 835
    },
    "exit": {
     "door": true
@@ -1902,7 +1918,15 @@
     "y": 712
    },
    "exit": {
-    "door": true
+    "door": true,
+    "destinations": [
+     "LHVEI9NVJ203LRO",
+     "LHV6HOCAH203RMF",
+     "LA9EBPF8M2031HB",
+     "LIF84CCRN203N7P",
+     "LDONEDVHC4030KF"
+    ],
+    "destinationsWhy": "Ours (report #959): Piryan's exit door leads to Piryan itself at x 0, y 0 in the location XML, so in Glitch it set you down in the middle of the level, with no destinations. Purplysa's, Fernucopia's and Amberlyza's exits list the five tower basements (their door `destinations`, main.js doStartDoorMove 1143-1170 picks one at random), so this level's door is given the same five, in the same order, and its exit leads to a random basement like theirs."
    },
    "reward": {
     "xp": 250,
@@ -2272,7 +2296,15 @@
     "y": 829
    },
    "exit": {
-    "door": true
+    "door": true,
+    "destinations": [
+     "LHVEI9NVJ203LRO",
+     "LHV6HOCAH203RMF",
+     "LA9EBPF8M2031HB",
+     "LIF84CCRN203N7P",
+     "LDONEDVHC4030KF"
+    ],
+    "destinationsWhy": "Ours (report #959): Orangian's exit door leads to Orangian itself at x 0, y 0 in the location XML, so in Glitch it set you down in the middle of the level, with no destinations. Purplysa's, Fernucopia's and Amberlyza's exits list the five tower basements (their door `destinations`, main.js doStartDoorMove 1143-1170 picks one at random), so this level's door is given the same five, in the same order, and its exit leads to a random basement like theirs."
    },
    "reward": {
     "xp": 250,

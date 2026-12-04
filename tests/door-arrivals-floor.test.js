@@ -1,14 +1,18 @@
 // Report #794: leaving Jethimadh Tower by the Stairs' EXIT door stood you at the street door's own
 // point on Tower St West, 91 px under the tower steps with no floor below, so players fell into the
 // gutter. Every door and signpost arrival must have a floor at or below it, as the game computes it
-// (a door whose point was never set takes its sibling's arrival: js/doors.js doorDestination).
+// (js/doors.js doorDestination: a random-destination door lands on its target's Teleport Marker stand-in,
+// js/doors.js TELEPORT_MARKERS, and never reads its connect, #959).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platformYBelow } from '../public/js/location-navigation.js?v=e9221d85';
-import { doorDestination } from '../public/js/doors.js?v=c5d2fa14';
+import { doorDestination } from '../public/js/doors.js?v=b91097e9';
+import { exitDestinations } from '../public/js/puzzle-triggers.js?v=9d6ebd6e';
+
+const puzzles = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'content', 'puzzle-triggers.json'), 'utf8')).streets;
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'streets');
 const cache = new Map();
@@ -34,12 +38,6 @@ const KNOWN = Object.freeze({
   'GDOGBH4BG1E2BM0 signpost_1 -> GDOGBH4BG1E2BM0': 'party exit signpost, rewritten to the way back',
   'GDOGNQICG1E2PNI signpost_1 -> GDOGNQICG1E2PNI': 'party exit signpost, rewritten to the way back',
   'GDOOS17UPNJ2HT7 signpost_1 -> GDOOS17UPNJ2HT7': 'party exit signpost, rewritten to the way back',
-  // Colour levels and Fernucopia: the exit door's only verb is the puzzle's Exit, which finishes the
-  // level and sends you back where you came from (features/puzzles-feature.js verbOverride).
-  'GHVCKEPHO403BN5 door_1337969545952 -> GHVCKEPHO403BN5': 'puzzle exit door, its verb is the puzzle Exit',
-  'GHVP6H0KT403N8A door_1338404570871 -> GHVP6H0KT403N8A': 'puzzle exit door, its verb is the puzzle Exit',
-  'GHVP8TCLT40336S door_1337968417437 -> GHVP8TCLT40336S': 'puzzle exit door, its verb is the puzzle Exit',
-  'GHVQMS17V813FN7 door_1339027623525 -> GTJ8GSQV1IV1FBE': 'puzzle exit door, its verb is the puzzle Exit',
   // A hidden connect: the client never drew it or offered it (js/doors.js visibleDoors, checkDoorEntry).
   'GCR18H2DTFS17FB door_1300743182545 -> GCR18H2DTFS17FB': 'hidden door, never offered',
   // The gut's foot: arriving in its bottom 550 px reverses gravity (puzzle-triggers.json arrival
@@ -58,9 +56,19 @@ function arrivals() {
     if (!f.endsWith('.json') || f === 'index.json') continue;
     const src = load(f.slice(0, -5));
     if (!src) continue;
+    // The doors as the puzzles feature prepares them (#959: every colour level's exit is random).
+    if (puzzles[src.tsid]) exitDestinations(src, puzzles[src.tsid]);
     for (const door of src.doors || []) {
+      if (door.destinations?.length) {
+        // Every pick it can make (doorDestination with each roll).
+        door.destinations.forEach((_, i, all) => {
+          const dest = doorDestination(door, { rng: () => (i + 0.5) / all.length });
+          if (dest?.arrive) rows.push({ key: `${src.tsid} ${door.id} -> ${dest.street}`, street: dest.street, arrive: dest.arrive });
+        });
+        continue;
+      }
       if (!door.connect?.street) continue;
-      const dest = doorDestination(door, { current: src.tsid, siblings: src.doors });
+      const dest = doorDestination(door);
       if (dest?.arrive) rows.push({ key: `${src.tsid} ${door.id} -> ${dest.street}`, street: dest.street, arrive: dest.arrive });
     }
     for (const post of src.signposts || []) {
@@ -91,16 +99,14 @@ test('#794 the Stairs exit stands you on the tower steps on Tower St West', () =
   assert.ok(Math.abs(floor - wy) <= 1, `arrives ${Math.round(floor - wy)} px above the steps`);
 });
 
-test('#794 a basement door whose point was never set arrives as its sibling does', () => {
+test('#959: a basement locked door never reads its connect (#794 misread it as a broken way to the lobby)', () => {
   for (const tsid of ['GA9EBPF8M2031HB', 'GDONEDVHC4030KF', 'GHVEI9NVJ203LRO']) {
     const basement = load(tsid);
-    const [unset, set] = [
-      basement.doors.find((d) => d.connect.x === 0 && d.connect.y === 0),
-      basement.doors.find((d) => d.connect.x !== 0 || d.connect.y !== 0),
-    ];
-    const dest = doorDestination(unset, { current: tsid, siblings: basement.doors });
-    assert.deepEqual(dest.arrive, set.connect.arrive, `${basement.label}: the unset door arrives at the other door's spot`);
-    assert.equal(doorDestination(unset, { current: tsid }).arrive, unset.connect.arrive, 'without siblings, as archived');
+    const unset = basement.doors.find((d) => d.connect.x === 0 && d.connect.y === 0);
+    assert.ok(unset.key_id && unset.destinations.length === 7, basement.label);
+    const dest = doorDestination(unset, { rng: () => 0 });
+    assert.notEqual(dest.street, unset.connect.street, `${basement.label}: not the lobby`);
+    assert.ok(hasFloor({ street: dest.street, arrive: dest.arrive }), `${basement.label}: lands on a floor`);
   }
 });
 

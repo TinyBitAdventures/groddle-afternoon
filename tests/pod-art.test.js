@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
-import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=390fb1fa';
-import { homeNodes } from '../public/js/yard-stock-mp.js?v=e2006878';
+import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=7dc6a7cc';
+import { homeNodes } from '../public/js/yard-stock-mp.js?v=2477b150';
 import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=d19adaf7';
 import { stageFoot, swfStage } from '../tools/swf-stage.mjs';
 

@@ -16,8 +16,11 @@
  * route (collected through the normal quoin economy and daily limit), pit
  * recovery to the last ledge passed, the exit door as the finish line (first
  * finish pays the colour-level reward), and a Map card to reach the levels.
- * The colour levels' exit door returns the player to where the card took them
- * from. Piano Party has no door and is a real street far from anywhere, so
+ * The colour levels' exit door pays the first finish, then takes the player
+ * through it to a random tower basement, as Glitch's did (report #959;
+ * features/doors-feature.js doorEnter; js/doors.js doorDestination), however
+ * they came in (a basement's locked door or the card). Piano Party has no
+ * door and is a real street far from anywhere, so
  * after a card arrival (and only then) the card shows "Back to <street>"
  * there, which does the same; its two signposts still lead on, and leaving by
  * one forgets the return (register G618; rules in js/puzzle-triggers.js).
@@ -89,9 +92,10 @@ import {
   quoinsInReach,
   respawnPoint,
   rewardBits,
+  exitDestinations,
   showExitDoor,
   stepTriggers,
-} from '../puzzle-triggers.js?v=221b67a9';
+} from '../puzzle-triggers.js?v=9d6ebd6e';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { partySpaceForStreet } from '../party-spaces.js?v=d5aca8a6';
@@ -150,6 +154,8 @@ function patchStreet(street) {
   if (def.events) street.events = { ...(street.events || {}), ...def.events };
   // Amberlyza's exit door is switched off in the source data (report #184): the finish needs it.
   showExitDoor(street, def);
+  // #959: the four exits whose door leads to its own level lead to a random basement too.
+  exitDestinations(street, def);
   // No floor past a line's end under a wall (js/avatar-step.js avatarGround; `lineEndsAtWallsWhy`).
   if (def.lineEndsAtWalls) street.lineEndsAtWalls = true;
   // Geometry a street's own events still name but the archive lost (`platforms`, source
@@ -779,7 +785,7 @@ function payout(engine, r) {
   return { ...r, energy, mood };
 }
 
-function complete(engine) {
+function complete(engine, { door = null } = {}) {
   if (!run || run.complete) return;
   run.complete = true;
   const tsid = run.tsid;
@@ -803,6 +809,14 @@ function complete(engine) {
   engine.updateHud();
   engine.save();
   if (run.def.exit?.stay) return;
+  // #959: a colour level's exit door is a door: through it to a random tower basement.
+  if (door?.door?.destinations?.length) {
+    save.returnTo = null;
+    setTimeout(() => {
+      if (engine.query?.('doorEnter', door, engine) !== true && run?.def?.start) place(engine, run.def.start.x, run.def.start.y);
+    }, 1200);
+    return;
+  }
   // G887: a level with no road out goes back where you came in, never onto another dead end (the
   // card taken from a quest room's street sent Orangian's door there), else the safe way out.
   const back = noExit(tsid) ? wayOut(engine, tsid) : save.returnTo;
@@ -1138,7 +1152,9 @@ function demoStep(engine, now) {
       if (!run.complete && step.tries < 40) demo.queue.unshift(step);
       engine.setData('puzzleDemo', run.complete ? 'exit' : `waiting:${def.exit.flag}`);
     } else {
-      complete(engine);
+      // #959: through the level's own exit door, as a player's Exit does.
+      const door = def.exit?.door ? (engine.interactables || []).find((t) => t?.classId === 'street_door' && t.door) : null;
+      complete(engine, { door });
       engine.setData('puzzleDemo', 'exit');
     }
   }
@@ -1258,8 +1274,17 @@ export const puzzlesFeature = {
 
   runVerbOverride(target, verbId, engine) {
     if (verbId !== 'puzzle_exit') return null;
-    complete(engine);
+    complete(engine, { door: target });
     return true;
+  },
+
+  /**
+   * #959: a tower basement's locked door picked this colour level: a run starts there, as the
+   * card's does (no dead-end EXIT sign while it is in progress, G888). Others may hear it too.
+   */
+  doorTrip(tsid) {
+    if (COLOUR_LEVEL_STREETS.includes(key(tsid))) cardTrip = key(tsid);
+    return null;
   },
 
   /** G904: the party teleporter's depart (see departForParty); the street itself is the way back. */

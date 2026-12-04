@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=a9a05f9d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c5d2fa14';
+import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=b91097e9';
 import {
   HOUSE_GROUND_ART,
   LOUISE_PASTURE_DOOR,

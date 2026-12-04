@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FRAME_DT_CAP, assertStreetGeometry, platformYAt, resolveGround } from '../public/js/street-model.js?v=a9a05f9d';
-import { insideBottomRect } from '../public/js/doors.js?v=c5d2fa14';
+import { insideBottomRect } from '../public/js/doors.js?v=b91097e9';
 import {
   GREETERBOT,
   HALL_TSID,
@@ -31,8 +31,8 @@ import {
   midTowerRoomByTsid,
   midTowerRoomStreet,
 } from '../public/js/tower-mid-rooms.js?v=a79baf7a';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=4b497171';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=4b86b11d';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=04284f3c';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=02c57e4c';
 import { populationForStreet } from '../public/js/street-ecology.js?v=c655652b';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=6ff171c5';
 

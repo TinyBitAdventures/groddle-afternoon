@@ -25,7 +25,7 @@ import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.
 import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=3a13f8e1';
 import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=42475531';
 import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
-import { doorDestination } from '../public/js/doors.js?v=c5d2fa14';
+import { doorDestination } from '../public/js/doors.js?v=b91097e9';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';

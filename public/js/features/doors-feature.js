@@ -12,9 +12,14 @@
  * - Enter: the source door-move checks (destination, level, key). A failed
  *   check is spoken by the door, like the client's talking-door bubble.
  *   Locked doors use up one matching Door Key each time (inc_locked_doors.js).
- *   Arrival is the door's own connect x/y in the target street; random-
- *   destination doors (`destinations`) arrive at the street's usual spot
- *   because their Teleport Markers were lost.
+ *   Arrival is the door's own connect x/y in the target street; a random-
+ *   destination door (`destinations`: the tower basements' locked doors and
+ *   the Underground Puzzles exits, report #959) picks one of them as Glitch
+ *   did and lands on our stand-in for its lost Teleport Marker
+ *   (js/doors.js TELEPORT_MARKERS). Before that trip the street it picked is
+ *   told (engine.query 'doorTrip'), so the puzzles feature knows a level run
+ *   began there. Another feature can send the player through a door with
+ *   engine.query('doorEnter', target, engine) (the colour levels' Exit).
  * - Every move asks the host travelGate first (Hell, Pooped) and stays shut
  *   inside transient instances and feature scenes, which keep their exits.
  * - Corridor One's key_drop box gives one Yellow-Purple Triangle Key per game
@@ -29,7 +34,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { loadDecoManifest } from '../street-render.js?v=865a6ce3';
+import { loadDecoManifest } from '../street-render.js?v=055cdfe7';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,
@@ -44,8 +49,8 @@ import {
   keyDropDue,
   normalizeDoorState,
   visibleDoors,
-} from '../doors.js?v=c5d2fa14';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=55f3b018';
+} from '../doors.js?v=b91097e9';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=0dc04da6';
 import { anchorBottomCentre } from '../sprite-feet.js?v=31ea7347';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -147,7 +152,7 @@ function refuse(engine, target, code, msg) {
 function enterDoor(engine, target) {
   const door = target?.door;
   if (!door || pending) return true;
-  const dest = doorDestination(door, { current: engine.streetTsid, siblings: engine.street?.doors });
+  const dest = doorDestination(door, { last: state.lastRandom });
   // Same-street doors only move the avatar, so they keep working inside a
   // feature instance (Mazza'la Gala's five rooms in a party space).
   const sameStreet = dest?.street && dest.street === engine.streetTsid;
@@ -179,6 +184,11 @@ async function finishEnter(engine) {
   pending = null;
   const from = engine.streetTsid;
   const arrive = dest.arrive;
+  if (dest.random) {
+    // main.js doStartDoorMove 1157: pc.last_random_destination, kept for the next random door.
+    state.lastRandom = dest.street;
+    engine.query?.('doorTrip', dest.street, engine);
+  }
   if (dest.street === engine.streetTsid) {
     if (arrive && engine.player) {
       engine.player.x = arrive.x;
@@ -382,5 +392,12 @@ export const doorsFeature = {
   runVerb(target, verbId, engine) {
     if (verbId !== 'enter') return false;
     return enterDoor(engine, target);
+  },
+
+  /** Through one of this street's doors for another feature (the colour levels' Exit, #959). */
+  doorEnter(target, engine) {
+    if (!target?.door || target.featureId !== DOORS_FEATURE_ID) return null;
+    enterDoor(engine, target);
+    return true;
   },
 };
