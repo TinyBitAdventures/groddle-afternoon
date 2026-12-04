@@ -31195,6 +31195,11 @@ function focusMapOn(canvas, tsid) {
  */
 let mapFitObserver = null;
 let mapFitBusy = false;
+/** #982: the panel, frame and card sizes the last Map fit left (mapFitState). */
+let mapFitLeft = '';
+function mapFitState(panel, card, svgEl) {
+  return [panel?.clientWidth, panel?.clientHeight, svgEl?.dataset.frame || svgEl?.getAttribute('viewBox') || '', card?.offsetWidth, card?.offsetHeight].join('|');
+}
 /**
  * #895 follow-up: where each line of Places buttons ends, from the top of the open list (px), so its
  * scroll box can stop under a whole line instead of halfway through one.
@@ -31259,6 +31264,29 @@ function mapHeadOver(head) {
   return over;
 }
 
+/** How many lines a heading's words take (distinct line tops of its text). */
+function textLineCount(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+}
+
+/**
+ * #895, #982: the Map's view buttons show words only while the head holds them on one line: nothing runs
+ * past the card and the region's name stays on one line; otherwise icons, as on a phone. `icons` already
+ * chosen stays (one fit only narrows the head). Sets data-map-head-tight and returns whether icons are on.
+ */
+function chooseMapHeadIcons(card, head, icons = false) {
+  if (!head) { card.dataset.mapHeadTight = '0'; return false; }
+  if (!icons) {
+    card.dataset.mapHeadTight = '0';
+    const title = head.querySelector(':scope > h2');
+    icons = mapHeadOver(head) > 1 || Boolean(title?.getClientRects().length && textLineCount(title) > 1);
+  }
+  card.dataset.mapHeadTight = icons ? '1' : '0';
+  return icons;
+}
+
 function fitMapCanvas(panel = document.getElementById('map-panel')) {
   const card = panel?.querySelector('.map-card');
   const canvas = panel?.querySelector('.map-canvas');
@@ -31280,11 +31308,18 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
     // again at the map's own width (MAPFRAME: the card hugs the map, so no plain bands beside it), which
     // can wrap a line, until it holds.
     // #939: an open Places list (js/map-places.js) opens over the map, so only its line counts here.
+    // #982: the head chooses icons or words at each trial width before it is measured (it used to be
+    // measured with the last fit's choice, which then flipped and refitted the card every frame); once
+    // icons are chosen they stay for this fit, so the passes only ever narrow the head.
+    let headIcons = false;
+    const head = card.querySelector(':scope > .map-head');
+    card.style.removeProperty('--map-card-min');
     let trialW = availW;
     for (let pass = 0; pass < 5; pass++) {
       card.style.setProperty('--map-card-w', `${Math.floor(trialW)}px`);
       card.dataset.mapFit = 'measure';
       card.dataset.mapCompact = '0';
+      headIcons = chooseMapHeadIcons(card, head, headIcons);
       const chromeW = card.offsetWidth - canvas.offsetWidth;
       const chromeH = card.offsetHeight - canvas.offsetHeight;
       card.dataset.mapCompact = '1';
@@ -31307,12 +31342,9 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
       return null;
     }
     // #895: a head wider than the card (the view buttons' words, the region box) keeps its buttons as
-    // icons, as on a phone; if it is still too wide, the card is never narrower than the head.
-    card.style.removeProperty('--map-card-min');
-    card.dataset.mapHeadTight = '0';
-    const head = card.querySelector(':scope > .map-head');
-    if (head && mapHeadOver(head) > 1) {
-      card.dataset.mapHeadTight = '1';
+    // icons, as on a phone (chosen in the passes above); if it is still too wide, the card is never
+    // narrower than the head.
+    if (head) {
       const over = mapHeadOver(head);
       if (over > 1) card.style.setProperty('--map-card-min', `${Math.ceil(card.offsetWidth + over)}px`);
     }
@@ -31336,7 +31368,10 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
-        if (isMapOpen()) fitMapCanvas(panel);
+        if (!isMapOpen()) return;
+        // #982: only when the window, the region or the card's own contents changed, never for the sizes the last fit set.
+        if (mapFitState(panel, panel.querySelector('.map-card'), panel.querySelector('.map-canvas svg')) === mapFitLeft) return;
+        fitMapCanvas(panel);
       });
     };
     globalThis.addEventListener?.('resize', again);
@@ -31346,6 +31381,8 @@ function fitMapCanvas(panel = document.getElementById('map-panel')) {
       mapFitObserver.observe(card);
     } else mapFitObserver = true;
   }
+  // #982: what this fit left, for the observer above.
+  mapFitLeft = mapFitState(panel, card, svgEl);
   return fit;
 }
 
