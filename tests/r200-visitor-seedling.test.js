@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GROWN_TREE_LABELS, SOIL_TIMERS, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=d3c48c0f';
-import { allowedVerbs, applyYardAct, growIfReady, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=f0f1e506';
+import { allowedVerbs, applyYardAct, growIfReady, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=3e658db3';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { HAS_PHP, PHP } from './php.js';
@@ -198,7 +198,7 @@ describe('a visit draws the tree a pet grows, and a refresh rebuilds one', () =>
       worldW: 3000,
     };
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=73b4b0a7');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=11596f86');
       yardVerbsMpFeature.onTick(16, 1, engine);
       for (let i = 0; i < 20 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
       const yardSession = globalThis.groddleYard;
@@ -213,6 +213,10 @@ describe('a visit draws the tree a pet grows, and a refresh rebuilds one', () =>
       // The third pet grows patch:0: the Patch art and target go, the tree comes, as on arrival.
       const before = visit.plots.get('patch:0');
       assert.equal(yardVerbsMpFeature.runVerb(before.target, 'pet'), true);
+      // yard1205: the pet asks the site first and lands on its yes.
+      const ask = sent.filter((m) => m.t === 'home_yard').at(-1);
+      assert.equal(before.sprite.destroyed, false, 'nothing lands before the site\'s yes');
+      handlers['msg:home_yard_done']({ req: ask.req, owner: 7, status: 'settled', act: { kind: 'plot', target: 'patch:0', verb: 'pet', took: 0 }, added: 0 });
       assert.equal(before.sprite.destroyed, true, 'the bare Patch sprite is gone');
       assert.equal(registered.has(before.target), false, 'the Seedling target is gone');
       const tree = visit.trees.get('patch:0');

@@ -15,16 +15,24 @@
  *   game's own pet, water, harvest, nibble, massage, milk and squeeze run on
  *   a copy carrying the visitor's own uses today. What only an owner may do
  *   (set free, remove, poison, trantsform, name, capture) is left off.
- * - Each act that landed goes to the realtime server (home_yard), which
- *   checks the visitor is on HOME_<owner> and asks the site; the site checks
- *   the act against the owner's stored things and the visitor's daily
- *   limits, keeps it for the owner, adds the source's amount to the owner's
- *   Magic Rock pool (HomePool) and writes the items it can count as a ledger
- *   receipt for the visitor. A refusal puts the copy back as the site has it.
- *   The visitor's own rewards (energy, mood, iMG, items, tool wear) are their
- *   own game's, as with any verb; a refused act's are taken back (R31, #522:
- *   the items it gave, its mood and iMG, the energy it cost), and a refusal
- *   as "away" puts the visitor back on the street (neighboursRejoin) unsaid.
+ * - Each of those verbs asks first (yard1205; Glitch ran them on the server,
+ *   which refused before anything was paid: include/trants.js 28
+ *   performPetting `if (this.pettings) return false;`, 117 performWatering,
+ *   patch.js verbs.tend / dig, patch_seedling.js onPetted): the visitor's own
+ *   side refuses locally first (energy, a can or a hoe, today's uses, the
+ *   tree's own word on the copy), the page draws the verb's success roll, a
+ *   missed roll runs here alone, and anything else goes to the realtime
+ *   server (home_yard), which checks the visitor is on HOME_<owner> and asks
+ *   the site; the site checks the act against the owner's stored things and
+ *   the visitor's daily limits, keeps it for the owner, adds the source's
+ *   amount to the owner's Magic Rock pool (HomePool) and writes the items it
+ *   can count as a ledger receipt for the visitor. Only on its yes does the
+ *   game's own verb run on the copy, with that roll, and pay the visitor
+ *   (energy, mood, iMG, items, tool wear, quest and achievement counters).
+ *   A refusal pays nothing and puts the copy back as the site has it; one as
+ *   "away" puts the visitor back on the street (neighboursRejoin) unsaid.
+ *   (R31, #522 ran the verb first and took back what it paid on a refusal,
+ *   but its counters stayed: a refused Pet counted trees_petted every time.)
  * - The owner's game applies the acts to its own home (the patches and
  *   husbandry slots of RH_HOME_EXT): at once when the server tells it
  *   (home_yard_acted), else on load and on coming home (GET homes/yard), and
@@ -83,7 +91,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=d3c48c0f';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { woodTreeStatusLabel } from '../woodcutting.js?v=528f6fef';
+import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=528f6fef';
 import { animalStatusLabel } from '../animals.js?v=d5baaf8c';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=634cb1e6';
@@ -111,12 +119,9 @@ import {
   treeActs,
   treeSnapshot,
   turnVisitorTreeDay,
-  undoVisitorReward,
   visitorAnimalState,
-  visitorRewardDelta,
-  visitorRewardSnapshot,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=f0f1e506';
+} from '../yard-verbs-mp.js?v=3e658db3';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=9d765994';
@@ -126,7 +131,10 @@ import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=4b23301a';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=a0f4449d';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { rockReady } from '../street-objects.js?v=52e7cf45';
+import { rockReady, treeReady } from '../street-objects.js?v=52e7cf45';
+import { quoteTrantCare } from '../trant-care.js?v=3990004c';
+import { quoteAnimalKinship } from '../animal-kinship.js?v=a507dfe1';
+import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
 import { resourceNodesFeature } from './resource-nodes-feature.js?v=587ffa1f';
 import {
   ROCK_RESPAWN_MS,
@@ -203,9 +211,7 @@ function createSession(engine, client) {
   let visit = null;
   let loading = '';
   let req = 0;
-  const sent = new Map(); // req -> { owner, kind, id, verb, reward }
-  /** R31 (#522): a tree's or animal's verb running now: what the visitor held before it ({ key, before }). */
-  let verbBefore = null;
+  const sent = new Map(); // req -> { owner, kind, id, verb, stock | plant | yard | plot }
   let sentOk = 0;
   let applied = keepApplied(savedApplied, []);
   let appliedCount = 0;
@@ -764,75 +770,136 @@ function createSession(engine, client) {
 
   // —— Sending acts ——
 
-  /** R31 (#522): the visitor's pack and stats now (yard-verbs-mp visitorRewardSnapshot). */
-  const held = () => visitorRewardSnapshot(engine.inv, engine.pc);
-
-  /** A refused act's local reward goes back (the owner's yard never got the act). */
-  function undoReward(ask) {
-    if (!ask?.reward) return;
-    undoVisitorReward(engine.inv, engine.pc, ask.reward, { remove: removeItem });
-    ask.reward = null;
-    engine.refreshPack?.();
-    engine.save?.();
-  }
-
-  function send(kind, id, verb, reward = null) {
+  function send(kind, id, verb) {
     if (!visit) return;
     if (client.state !== 'online') {
       notice(offlineLine(client));
-      // R31 (#522): never sent, so never kept.
-      undoReward({ reward });
       refreshVisit();
       return;
     }
     req += 1;
-    sent.set(req, { owner: visit.owner, kind, id, verb, reward });
+    sent.set(req, { owner: visit.owner, kind, id, verb });
     client.send('home_yard', { req, owner: visit.owner, kind, id: wireId(id), verb });
     last = `sent:${kind}:${id}:${verb}`;
     publish();
   }
 
   /**
-   * A tree's or animal's copy changed under the game's own verbs: what changed goes to the server.
-   * R31 (#522): what the verb just run gave (beforeVerb) goes with its first act, so a refusal can
-   * take it back.
+   * A tree's or animal's copy changed by something other than a verb the site said yes to: what
+   * changed goes to the server. The verbs themselves ask first (askYard) and mark their copy as sent.
    */
   function scan() {
-    const mark = verbBefore;
-    verbBefore = null;
     if (!visit) return;
-    const credit = mark ? { key: mark.key, reward: visitorRewardDelta(mark.before, held()) } : null;
-    let reward = credit?.reward || null;
-    const carry = (key) => {
-      if (!reward || credit.key !== key) return null;
-      const r = reward;
-      reward = null;
-      return r;
-    };
     for (const tr of visit.trees.values()) {
       const now = treeSnapshot(tr.state);
-      for (const verb of treeActs(tr.snap, now)) send('tree', tr.key, verb, carry(`tree:${tr.key}`));
+      for (const verb of treeActs(tr.snap, now)) send('tree', tr.key, verb);
       tr.snap = now;
     }
     for (const a of visit.animals.values()) {
       const now = animalUses(a.classId, a.state);
-      for (const verb of animalActs(a.snap, now)) send('animal', a.id, verb, carry(`animal:${a.id}`));
+      for (const verb of animalActs(a.snap, now)) send('animal', a.id, verb);
       a.snap = now;
     }
   }
 
+  // —— A visitor's tree, animal and Patch verbs ask first ——
+
+  /** The verb the site said yes to, running now on its copy ({ target, verbId, roll }). */
+  let yardGrant = null;
+
+  /** A verb's first draw, its success roll (js/buffs.js buffedRandom: Max Luck draws 0). */
+  function drawRoll() {
+    return engine.activeBuffIds?.().includes('max_luck') ? 0 : Math.random();
+  }
+
   /**
-   * R31 (#522): a visitor's tree or animal verb is about to run on the copy (runVerbOverride, just
-   * before game.js runs it): what the visitor holds now, and once the verb has run (a microtask,
-   * after the synchronous verb) what it gave goes out with its act.
+   * The visitor's own side of a tree's or animal's verb, as the game's verb checks it (js/trant-care.js
+   * quoteTrantCare, js/trants.js canHarvestTrant through street-objects treeReady, js/woodcutting.js
+   * quoteWoodTreeHarvest, js/animal-kinship.js quoteAnimalKinship, a Piggy not in the mood): { ok, rate },
+   * rate the success roll's percent (100: none to miss).
    */
-  function beforeVerb(v) {
-    if (!visit || (v?.kind !== 'tree' && v?.kind !== 'animal')) return;
-    const mark = { key: `${v.kind}:${v.id}`, before: held() };
-    verbBefore = mark;
-    queueMicrotask(() => {
-      if (verbBefore === mark) scan();
-    });
+  function yardVerbQuote(target, base) {
+    const s = target.state;
+    const classId = target.classId;
+    const ctx = { pc: engine.pc, inv: engine.inv, tools: engine.toolState, learned: engine.learnedSkills || [], upgrades: engine.pc?.imaginationUpgrades || [] };
+    if (target.yardVisit.kind === 'tree') {
+      if (base === 'pet' || base === 'water') {
+        const q = quoteTrantCare(s, classId, base, ctx);
+        return { ok: q.ok === true, rate: Number(q.profile?.successRate ?? 100) };
+      }
+      if (base !== 'harvest') return { ok: false };
+      // A trant's fruit is the site's call (it may know of more than the copy shows); my harvests today are mine.
+      const ok = classId === 'wood_tree' ? quoteWoodTreeHarvest(s, engine.inv, engine.pc, engine.toolState).ok === true : treeReady(s, classId, 'harvest', ctx);
+      return { ok, rate: 100 };
+    }
+    const q = quoteAnimalKinship(s, classId, base, ctx);
+    if (q.ok !== true || (classId === 'npc_piggy' && base === 'nibble' && piggyNibbleRefusal(s))) return { ok: false };
+    return { ok: true, rate: Number(q.profile?.successRate ?? 100) };
+  }
+
+  /** An ask for this thing is still waiting on the site. */
+  function asking(kind, id) {
+    for (const a of sent.values()) if ((a.yard || a.plot) && a.kind === kind && a.id === id) return true;
+    return false;
+  }
+
+  /**
+   * game.js executeVerb, after the verb's swing played: a tree's or animal's verb on a visit asks the
+   * site first (true: asked, or refused for now), null when the game's own verb runs now (a talk, a
+   * refusal of my own side, a missed success roll, or the site's yes landing).
+   */
+  function askYard(target, verbId) {
+    const v = target?.yardVisit;
+    if (!visit || !v || (v.kind !== 'tree' && v.kind !== 'animal')) return null;
+    if (yardGrant && yardGrant.target === target && yardGrant.verbId === verbId) return null;
+    const e = v.kind === 'tree' ? visit.trees.get(v.id) : visit.animals.get(v.id);
+    if (!e || e.target !== target) return null;
+    if (v.kind === 'tree') turnTreeDay(e);
+    const base = String(verbId || '').split(':')[0];
+    const quote = yardVerbQuote(target, base);
+    if (!quote.ok) return null;
+    const roll = drawRoll();
+    if (quote.rate < 100 && roll * 100 >= quote.rate) {
+      // A missed roll is the visitor's alone (finishSkillPackage: no cost, nothing on the thing): it runs here.
+      const miss = { target, verbId, roll };
+      yardGrant = miss;
+      queueMicrotask(() => {
+        if (yardGrant === miss) yardGrant = null;
+      });
+      return null;
+    }
+    if (client.state !== 'online') {
+      notice(offlineLine(client));
+      return true;
+    }
+    if (asking(v.kind, v.id)) {
+      notice(STOCK_TEXT_BUSY, 1600);
+      return true;
+    }
+    req += 1;
+    sent.set(req, { owner: visit.owner, kind: v.kind, id: v.id, verb: base, yard: true, target, verbId, roll, at: Date.now() });
+    client.send('home_yard', { req, owner: visit.owner, kind: v.kind, id: wireId(v.id), verb: base });
+    last = `sent:${v.kind}:${v.id}:${base}`;
+    publish();
+    return true;
+  }
+
+  /** The site said yes: the game's own verb runs on the copy, with the roll drawn before asking, and pays. */
+  function runYardGranted(ask, msg) {
+    if (!visit || Number(msg.owner) !== visit.owner) return;
+    const e = ask.kind === 'tree' ? visit.trees.get(ask.id) : visit.animals.get(ask.id);
+    if (!e || e.target !== ask.target) return;
+    const took = Math.max(0, Math.floor(Number(msg.act?.took) || 0));
+    // The fruit the site picked from: never a refusal here for a copy that showed less.
+    if (ask.kind === 'tree' && ask.verb === 'harvest' && e.classId !== 'wood_tree' && took > 0) e.state.fruitCount = Math.max(Number(e.state.fruitCount) || 0, took);
+    yardGrant = { target: e.target, verbId: ask.verbId, roll: ask.roll };
+    try {
+      engine.executeVerb?.(e.target, ask.verbId, { animated: true });
+    } finally {
+      yardGrant = null;
+    }
+    // The site has it already: the copy's marks and uses are not sent again.
+    e.snap = ask.kind === 'tree' ? treeSnapshot(e.state) : animalUses(e.classId, e.state);
   }
 
   // —— A Patch's verbs on a visit (js/patches.js, as features/patches-feature.js runs them) ——
@@ -866,12 +933,50 @@ function createSession(engine, client) {
       .map((v) => ({ id: v.id, label: v.label, enabled: v.enabled, tooltip: v.tooltip, reason: v.reason, energy: v.energy || 0, durationMs: v.enabled ? v.durationMs || 0 : 0 }));
   }
 
+  /** A deep copy for a trial run (null when it cannot be copied). */
+  function trialCopy(v) {
+    try {
+      return v == null ? v : JSON.parse(JSON.stringify(v));
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * A Patch's tend, dig or Seedling pet asks the site first (yard1205). It runs first on copies of the
+   * Patch, pack and stats with the page's draws: a refusal of my own side or a missed tend roll
+   * (patch.js 727-733) runs here alone with those draws; anything else is asked, and on the site's
+   * yes runs with the same draws and pays.
+   */
   function runVerb(target, verbId) {
     const e = plotOf(target);
     if (!e) return false;
     if (String(verbId).startsWith('plant:')) return askPlant(e, verbId);
-    const before = held();
-    const result = performPlotVerb(e.plot, verbId, plotCtx());
+    const draws = [];
+    const trial = { plot: trialCopy(e.plot), inv: trialCopy(engine.inv), pc: trialCopy(engine.pc), toolState: trialCopy(engine.toolState) };
+    const copied = Object.values(trial).every((v) => v !== undefined);
+    const probe = copied ? performPlotVerb(trial.plot, verbId, { ...plotCtx(), ...trial, rng: () => { const r = drawRoll(); draws.push(r); return r; } }) : { ok: true };
+    if (!probe.ok) return landPlot(e, verbId, draws);
+    if (client.state !== 'online') {
+      notice(offlineLine(client));
+      return true;
+    }
+    if (asking('plot', e.key)) {
+      notice(STOCK_TEXT_BUSY, 1600);
+      return true;
+    }
+    req += 1;
+    sent.set(req, { owner: visit.owner, kind: 'plot', id: e.key, verb: verbId, plot: true, verbId, draws, at: Date.now() });
+    client.send('home_yard', { req, owner: visit.owner, kind: 'plot', id: wireId(e.key), verb: verbId });
+    last = `sent:plot:${e.key}:${verbId}`;
+    publish();
+    return true;
+  }
+
+  /** A Patch verb runs on the copy with the draws it was decided on (the site's yes, or my own refusal). */
+  function landPlot(e, verbId, draws = []) {
+    let i = 0;
+    const result = performPlotVerb(e.plot, verbId, { ...plotCtx(), rng: () => (i < draws.length ? draws[i++] : drawRoll()) });
     const x = e.sprite?.x ?? 0;
     const y = e.sprite?.y ?? groundY();
     if (!result.ok) {
@@ -896,7 +1001,6 @@ function createSession(engine, client) {
     if (e.plot.stage === 'tree') redrawPatch(e, e.plot);
     else redrawPlot(e);
     engine.save?.();
-    send('plot', e.key, verbId, visitorRewardDelta(before, held()));
     return true;
   }
 
@@ -994,16 +1098,24 @@ function createSession(engine, client) {
     if (msg.status === 'settled') {
       sentOk += 1;
       last = `ok:${ask?.kind}:${ask?.id}:${ask?.verb}:${Number(msg.added) || 0}`;
+      // yard1205: the verb asked first runs now, and pays; the site's word on the copy follows.
+      if (ask?.yard) runYardGranted(ask, msg);
+      else if (ask?.plot && visit && Number(msg.owner) === visit.owner) {
+        const pe = visit.plots.get(ask.id);
+        if (pe) landPlot(pe, ask.verbId, ask.draws);
+      }
       const e = visit && ask ? (visit.plots.get(ask.id) || visit.trees.get(ask.id) || visit.animals.get(ask.id)) : null;
-      if (e?.sprite && Number(msg.added) > 0) engine.floatText?.(e.sprite.x, e.sprite.y - 120, T.pool(Number(msg.added)), 0xb388ff);
+      if (e?.sprite && !e.sprite.destroyed && Number(msg.added) > 0) engine.floatText?.(e.sprite.x, e.sprite.y - 120, T.pool(Number(msg.added)), 0xb388ff);
     } else {
       last = `no:${ask?.kind}:${ask?.id}:${ask?.verb}:${msg.why || ''}`;
-      // R31 (#522): the owner's yard never got it, so the visitor keeps nothing of it.
-      undoReward(ask);
-      // "away": the server has the visitor off this street (a pass run out): back on it, no line,
-      // as the act can be done again in a moment; any other refusal says why.
+      // The verb never ran, so nothing was paid. "away": the server has the visitor off this street (a
+      // pass run out): back on it, no line, as the act can be done again in a moment; any other refusal
+      // says why, with the source's refusal sound.
       if (msg.why === 'away' && engine.query?.('neighboursRejoin', Number(msg.owner) || ask?.owner, engine)) engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
-      else notice(msg.text || T.failed);
+      else {
+        notice(msg.text || T.failed);
+        if (ask?.yard || ask?.plot) engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+      }
       refreshVisit();
     }
     publish();
@@ -1176,7 +1288,7 @@ function createSession(engine, client) {
   function tickStock() {
     const wall = Date.now();
     for (const [r, a] of sent) {
-      if ((a.stock || a.plant) && wall - a.at > ASK_MS) {
+      if ((a.stock || a.plant || a.yard || a.plot) && wall - a.at > ASK_MS) {
         sent.delete(r);
         notice(T.failed, 2400);
       }
@@ -1229,6 +1341,9 @@ function createSession(engine, client) {
     get visit() { return visit; },
     askStock,
     grantFor(target, verbId) {
+      // yard1205: a tree's or animal's verb the site said yes to (or my own missed roll): its roll, and
+      // `yard` (a Wood Tree's care counts on the copy as it lands, game.js woodCareShared).
+      if (yardGrant && yardGrant.target === target && yardGrant.verbId === verbId) return { roll: yardGrant.roll, yard: true };
       return grant && grant.target === target && grant.verbId === verbId ? { chunks: grant.chunks, help: grant.help || undefined } : null;
     },
     get applied() { return applied; },
@@ -1245,7 +1360,7 @@ function createSession(engine, client) {
     },
     verbsFor,
     runVerb,
-    beforeVerb,
+    askYard,
     tick(dtMs, now) {
       const tsid = engine.streetTsid;
       const scene = readVisitScene(tsid);
@@ -1367,8 +1482,8 @@ export const yardVerbsMpFeature = {
     // MPVISIT: a swing or a harvest asks the site first (null: the local rules answer, a talk_to or a refusal).
     if (v.kind === 'rock' || v.kind === 'node') return session.askStock(target, verbId);
     if (allowedVerbs(v.kind, target.classId).includes(String(verbId).split(':')[0])) {
-      session.beforeVerb(v);
-      return null;
+      // yard1205: pet, water, harvest, nibble, massage, milk and squeeze ask the site first.
+      return session.askYard(target, verbId);
     }
     engine?.toast?.(T.notYours(session.visit.name), 2400);
     return true;

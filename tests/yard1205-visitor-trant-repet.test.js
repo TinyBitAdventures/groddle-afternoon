@@ -23,10 +23,10 @@
  * Run: node --test tests/yard1205-visitor-trant-repet.test.js
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=f0f1e506';
+import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=3e658db3';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { quoteTrantCare } from '../public/js/trant-care.js?v=3990004c';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -110,5 +110,158 @@ describe('a Wood Tree copy keeps my own 5-minute clocks', () => {
     assert.deepEqual(out, { 'petat:patch:0': 1700000000000, 'waterat:b:patch:1': 1700000001000 });
     const back = php(`echo json_encode(Y::placeKeyed(Y::careMine(['water:b:patch:1' => 1700000001000]), 'yard'));`);
     assert.deepEqual(back, { 'waterat:patch:1': 1700000001000 }, 'the back yard\'s, bare');
+  });
+});
+
+/** A stand-in PIXI for the visit's drawing (tests/r200-visitor-seedling.test.js). */
+function fakePixi() {
+  class Base {
+    constructor() {
+      this.destroyed = false;
+      this.scale = { set() {} };
+      this.anchor = { set() {} };
+      this.children = [];
+    }
+    destroy() { this.destroyed = true; }
+    on() { return this; }
+    once() { return this; }
+    off() { return this; }
+    emit() { return true; }
+    addChild(c) { this.children.push(c); return c; }
+  }
+  class Texture extends Base {
+    constructor(o = {}) { super(); this.source = o.source; this.height = 210; }
+  }
+  Texture.EMPTY = new Texture();
+  class ImageSource extends Base { resize() { return true; } update() {} }
+  class Sprite extends Base { constructor(tex) { super(); this.texture = tex; this.x = 0; this.y = 0; } }
+  class AnimatedSprite extends Sprite { play() {} gotoAndPlay() {} gotoAndStop() {} }
+  class Rectangle { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } }
+  return { Texture, ImageSource, Sprite, AnimatedSprite, Container: Base, Rectangle };
+}
+
+describe('a visit\'s tree, animal and Patch verbs ask first and pay only on the site\'s yes', () => {
+  const saved = { fetch: globalThis.fetch, document: globalThis.document, random: Math.random };
+  after(() => {
+    globalThis.fetch = saved.fetch;
+    if (saved.document === undefined) delete globalThis.document;
+    else globalThis.document = saved.document;
+    Math.random = saved.random;
+    delete globalThis.groddleYard;
+  });
+
+  it('Pet, Water and Tend: an ask, nothing run or counted; a refusal pays nothing; a yes runs once and counts once', async () => {
+    globalThis.PIXI = fakePixi();
+    globalThis.Image = class { set src(v) { this._src = v; } };
+    globalThis.document = { baseURI: 'http://groddle.test/', createElement: () => ({ getContext() {} }) };
+    const t = Date.now();
+    const spice = { stage: 'tree', since: t, dueAt: 0, tree: { classId: 'trant_spice', grownAt: t - GAME_DAY_MS, resetAt: t, state: { classTsid: 'trant_spice', maturity: 10, health: 7, fruitCount: 9, harvestsToday: 0, petted: false, watered: false } } };
+    const patch = { classTsid: 'patch', kind: 'patch', stage: 'dirty', since: t - 60 * MIN, dueAt: 0 };
+    const yard = { owner: 7, name: 'Sunny', patches: [{ key: 'patch:0', rx: 100, plot: spice }, { key: 'patch:1', rx: 300, plot: patch }], animals: [], mine: {} };
+    globalThis.fetch = async (url) => {
+      const body = /homes\/7\/yard/.test(String(url)) ? yard : /homes\/yard/.test(String(url)) ? { acts: [] } : {};
+      return { ok: true, status: 200, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(body)), text: async () => '' };
+    };
+    const sent = [];
+    const handlers = {};
+    const client = { state: 'online', me: { id: 9 }, on: (ev, fn) => { handlers[ev] = fn; }, send: (type, m) => sent.push({ t: type, ...m }) };
+    const counted = [];
+    const toasts = [];
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=11596f86');
+    const engine = {
+      mode: 'multiplayer',
+      started: true,
+      streetTsid: 'MPH_7',
+      PIXI: globalThis.PIXI,
+      entityLayer: { addChild() {} },
+      register: (target) => target,
+      unregister() {},
+      query: (k) => (k === 'realtimeClient' ? client : null),
+      setData() {},
+      toast: (line) => toasts.push(line),
+      pushActivity() {},
+      floatText() {},
+      playSound() {},
+      refreshPack() {},
+      achievement: (counter, n) => counted.push(`${counter}=${n}`),
+      save() {},
+      activeBuffIds: () => [],
+      homeContext: () => ({ inHome: false }),
+      inv: { hoe: 1 },
+      pc: { energy: 500, mood: 50, xp: 0 },
+      toolState: null,
+      learnedSkills: [],
+      worldW: 3000,
+      // game.js executeVerb, cut down: the overrides first, then the verb on the copy with the grant's roll.
+      executeVerb(target, verbId) {
+        if (yardVerbsMpFeature.runVerbOverride(target, verbId, engine) === true) return;
+        const grant = yardVerbsMpFeature.sharedVerbGrant(target, verbId);
+        counted.push(`ran:${verbId}:${grant?.yard ? 'yard' : '-'}:${grant?.roll}`);
+        target.state[verbId === 'pet' ? 'petted' : 'watered'] = true;
+        counted.push('trees_petted=1');
+      },
+    };
+    yardVerbsMpFeature.onTick(16, 1, engine);
+    for (let i = 0; i < 40 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
+    const visit = globalThis.groddleYard.visit;
+    assert.ok(visit, 'the visit is drawn');
+    const tree = visit.trees.get('patch:0');
+    const asks = () => sent.filter((m) => m.t === 'home_yard');
+
+    // Pet: asked; nothing ran, nothing counted.
+    Math.random = () => 0.2;
+    assert.equal(yardVerbsMpFeature.runVerbOverride(tree.target, 'pet', engine), true);
+    assert.deepEqual(asks().map((m) => `${m.kind}:${m.id}:${m.verb}`), ['tree:patch:0:pet']);
+    assert.deepEqual(counted, []);
+    assert.equal(tree.state.petted, false);
+    // A second Pet while the first waits: no second ask.
+    assert.equal(yardVerbsMpFeature.runVerbOverride(tree.target, 'pet', engine), true);
+    assert.equal(asks().length, 1);
+
+    // The site refuses (someone else's pet landed first): nothing ran, nothing to take back.
+    handlers['msg:home_yard_done']({ req: asks()[0].req, owner: 7, status: 'refused', why: 'tended', text: "I don't want to be petted!" });
+    assert.deepEqual(counted, [], 'no counter for a refused pet');
+    assert.ok(toasts.includes("I don't want to be petted!"));
+
+    // Asked again, the site says yes: the verb runs once with the roll drawn before asking, and counts once.
+    yardVerbsMpFeature.runVerbOverride(tree.target, 'pet', engine);
+    handlers['msg:home_yard_done']({ req: asks()[1].req, owner: 7, status: 'settled', act: { kind: 'tree', target: 'patch:0', verb: 'pet', took: 0 }, added: 3 });
+    assert.deepEqual(counted, ['ran:pet:yard:0.2', 'trees_petted=1']);
+    // The site has it: the copy's mark is not sent again.
+    yardVerbsMpFeature.onTick(16, 10_000, engine);
+    assert.equal(asks().length, 2, 'no second act from the scan');
+
+    // Another visitor's water: my pet stays on my copy.
+    handlers['msg:home_yard_acted']({ owner: 7, from: { id: 11, name: 'Bo' }, act: { id: 'yd-00000000000000aa', kind: 'tree', target: 'patch:0', verb: 'water', took: 0, at: Date.now() } });
+    assert.deepEqual([tree.state.petted, tree.state.watered], [true, true]);
+    // Pet now: refused here, never asked.
+    assert.equal(yardVerbsMpFeature.runVerbOverride(tree.target, 'pet', engine), null, 'the game\'s own refusal runs');
+    assert.equal(asks().length, 2);
+
+    // A missed success roll (no Light Green Thumb: 60%) is mine alone: it runs here, nothing is asked.
+    tree.state.petted = false;
+    Math.random = () => 0.9;
+    assert.equal(yardVerbsMpFeature.runVerbOverride(tree.target, 'pet', engine), null);
+    assert.deepEqual(yardVerbsMpFeature.sharedVerbGrant(tree.target, 'pet'), { roll: 0.9, yard: true });
+    assert.equal(asks().length, 2);
+    await Promise.resolve();
+    assert.equal(yardVerbsMpFeature.sharedVerbGrant(tree.target, 'pet'), null, 'held for that one run');
+
+    // Tend a weedy Patch: asked first; the copy and the counters wait for the yes.
+    Math.random = () => 0.1;
+    const pe = visit.plots.get('patch:1');
+    assert.equal(yardVerbsMpFeature.runVerb(pe.target, 'tend'), true);
+    const tend = asks().at(-1);
+    assert.equal(`${tend.kind}:${tend.id}:${tend.verb}`, 'plot:patch:1:tend');
+    assert.equal(pe.plot.stage, 'dirty');
+    assert.equal(counted.filter((c) => c.startsWith('patches:')).length, 0);
+    handlers['msg:home_yard_done']({ req: tend.req, owner: 7, status: 'refused', why: 'stage', text: 'Nope, no tending needed.' });
+    assert.equal(pe.plot.stage, 'dirty');
+    assert.equal(counted.filter((c) => c.startsWith('patches:')).length, 0, 'a refused tend counts nothing');
+    yardVerbsMpFeature.runVerb(pe.target, 'tend');
+    handlers['msg:home_yard_done']({ req: asks().at(-1).req, owner: 7, status: 'settled', act: { kind: 'plot', target: 'patch:1', verb: 'tend', took: 0 }, added: 3 });
+    assert.equal(pe.plot.stage, 'clean');
+    assert.deepEqual(counted.filter((c) => c.startsWith('patches:')), ['patches:tended=1']);
+    assert.equal(engine.pc.energy < 500, true, 'paid on the yes');
   });
 });

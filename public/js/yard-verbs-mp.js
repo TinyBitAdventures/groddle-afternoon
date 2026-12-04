@@ -50,7 +50,6 @@ import { STICK_ANIMAL } from './yard-wander.js?v=9d765994';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=194c54a6';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=634cb1e6';
-import { forceMetabolic } from './metabolics.js?v=48f784bf';
 import { HOME_LIMITS } from './homes-catalog.js?v=021ff424';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';
@@ -349,66 +348,6 @@ export function animalActs(before, after) {
     for (let i = before[verb] || 0; i < after[verb]; i += 1) out.push(verb);
   }
   return out;
-}
-
-/** R31 (#522): the visitor's own stats a yard verb moves, put back when the server refuses the act. */
-export const VISITOR_REWARD_STATS = Object.freeze(['energy', 'mood', 'imagination', 'xp']);
-
-/** What the visitor holds before (or after) a yard verb: the pack's counts and VISITOR_REWARD_STATS. */
-export function visitorRewardSnapshot(inv = {}, pc = {}) {
-  const items = {};
-  for (const [c, n] of Object.entries(inv || {})) if (Number.isFinite(n) && n > 0) items[c] = n;
-  const stats = {};
-  for (const k of VISITOR_REWARD_STATS) stats[k] = Number(pc?.[k]) || 0;
-  return { items, stats, level: Number(pc?.level) || 0 };
-}
-
-/**
- * What one verb gave the visitor (after minus before): items gained, and each stat's change
- * (energy spent is negative). XP is left out when the verb raised a level (that level stays).
- * Null when it changed nothing.
- */
-export function visitorRewardDelta(before, after) {
-  if (!before || !after) return null;
-  const items = {};
-  for (const [c, n] of Object.entries(after.items)) {
-    const d = n - (before.items[c] || 0);
-    if (d > 0) items[c] = d;
-  }
-  const stats = {};
-  for (const k of VISITOR_REWARD_STATS) {
-    if (k === 'xp' && after.level !== before.level) continue;
-    const d = after.stats[k] - before.stats[k];
-    if (d) stats[k] = d;
-  }
-  return Object.keys(items).length || Object.keys(stats).length ? { items, stats } : null;
-}
-
-/**
- * R31 (#522): a yard verb the server refused is undone on the visitor's side: the items it gave
- * leave the pack (as many as are still there), the mood and iMG it gave go, the energy it cost
- * comes back. Glitch ran the verb on the server, so a refused one never gave anything. Tool wear
- * and the day's counters stay (the verb was tried). Returns the items taken back.
- */
-export function undoVisitorReward(inv, pc, delta, { remove } = {}) {
-  const taken = {};
-  if (!delta) return taken;
-  for (const [c, d] of Object.entries(delta.items || {})) {
-    const n = Math.min(d, Number(inv?.[c]) || 0);
-    if (n <= 0) continue;
-    if (remove) remove(inv, c, n);
-    else inv[c] -= n;
-    taken[c] = n;
-  }
-  const back = (k) => Math.max(0, (Number(pc?.[k]) || 0) - (Number(delta.stats?.[k]) || 0));
-  if (pc) {
-    // G970: energy and mood through the stat API; a correction past both doors (the verb's own change taken back).
-    if (delta.stats?.energy) forceMetabolic(pc, 'energy', back('energy'));
-    if (delta.stats?.mood) forceMetabolic(pc, 'mood', back('mood'));
-    if (delta.stats?.imagination) pc.imagination = back('imagination');
-    if (delta.stats?.xp) pc.xp = back('xp');
-  }
-  return taken;
 }
 
 /** The waiting acts the site sends the owner (GET homes/yard), checked. */

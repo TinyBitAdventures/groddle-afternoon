@@ -8,8 +8,8 @@
  * refusal of it, and the server kept the visitor on their last street (hub.go joinLocked), so
  * every yard verb was refused (home_yard.go "away") while the game kept its local result.
  * Now the game fetches a fresh pass (the visit's own site route) before the old one runs out and
- * whenever the server refuses one, then rejoins; a yard verb the server refuses is undone on the
- * visitor's side. Glitch had no pass and ran the verbs on the server (trant_egg.js 462-600).
+ * whenever the server refuses one, then rejoins; a yard verb asks the site first and runs only on
+ * its yes (yard1205). Glitch had no pass and ran the verbs on the server (trant_egg.js 462-600).
  *
  * Run: node --test tests/r31-visit-pass.test.js
  */
@@ -26,7 +26,6 @@ import {
   normalizeHomeView,
   visitPassTtl,
 } from '../public/js/neighbours-mp.js?v=38a0e383';
-import { undoVisitorReward, visitorRewardDelta, visitorRewardSnapshot } from '../public/js/yard-verbs-mp.js?v=f0f1e506';
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=901d50df';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -267,43 +266,16 @@ describe('R31: the visit feature renews and rejoins (features/neighbours-mp-feat
   });
 });
 
-describe('R31: a refused yard verb keeps nothing (js/yard-verbs-mp.js, features/yard-verbs-mp-feature.js)', () => {
-  it('takes back what the verb gave and gives back the energy it cost', () => {
-    const inv = { cherry: 2, hoe: 1 };
-    const pc = { energy: 100, mood: 50, imagination: 10, xp: 10, level: 3 };
-    const before = visitorRewardSnapshot(inv, pc);
-    // A harvest: 3 Cherries, 4 energy, 2 mood, 1 iMG.
-    inv.cherry += 3;
-    pc.energy -= 4;
-    pc.mood += 2;
-    pc.imagination += 1;
-    pc.xp += 1;
-    const delta = visitorRewardDelta(before, visitorRewardSnapshot(inv, pc));
-    assert.deepEqual(delta, { items: { cherry: 3 }, stats: { energy: -4, mood: 2, imagination: 1, xp: 1 } });
-    inv.cherry -= 1; // one eaten since
-    assert.deepEqual(undoVisitorReward(inv, pc, delta), { cherry: 3 });
-    assert.deepEqual(inv, { cherry: 1, hoe: 1 });
-    assert.deepEqual(pc, { energy: 100, mood: 50, imagination: 10, xp: 10, level: 3 });
-  });
-
-  it('a verb that changed nothing has nothing to undo; a level it raised keeps its XP', () => {
-    const pc = { energy: 5, mood: 5, imagination: 0, xp: 99, level: 1 };
-    assert.equal(visitorRewardDelta(visitorRewardSnapshot({}, pc), visitorRewardSnapshot({}, pc)), null);
-    const before = visitorRewardSnapshot({}, pc);
-    const after = visitorRewardSnapshot({}, { ...pc, xp: 101, imagination: 2, level: 2 });
-    assert.deepEqual(visitorRewardDelta(before, after), { items: {}, stats: { imagination: 2 } });
-  });
-
-  it('the feature notes what each tree, animal and Patch verb gave and undoes it on a refusal', () => {
+describe('R31: a refused yard verb keeps nothing (features/yard-verbs-mp-feature.js)', () => {
+  // yard1205: R31 ran the verb first and took back what it paid, but not its quest and achievement
+  // counters; the verbs now ask first (tests/yard1205-visitor-trant-repet.test.js), as Glitch's ran on its server.
+  it('a tree, animal or Patch verb asks the site first, so a refusal has nothing to take back', () => {
     const src = read('public/js/features/yard-verbs-mp-feature.js');
     const override = src.slice(src.indexOf('  runVerbOverride(target, verbId, engine) {'), src.indexOf('  sharedVerbGrant('));
-    assert.match(override, /session\.beforeVerb\(v\);\s*return null;/, 'a tree or animal verb notes what the visitor held first');
-    assert.match(src, /send\('plot', e\.key, verbId, visitorRewardDelta\(before, held\(\)\)\)/, 'a Patch verb carries what it gave');
-    assert.match(src, /send\('tree', tr\.key, verb, carry\(`tree:\$\{tr\.key\}`\)\)/);
-    assert.match(src, /send\('animal', a\.id, verb, carry\(`animal:\$\{a\.id\}`\)\)/);
+    assert.match(override, /return session\.askYard\(target, verbId\);/);
+    assert.doesNotMatch(src, /undoReward|visitorRewardDelta|beforeVerb/);
     const done = src.slice(src.indexOf("client.on('msg:home_yard_done'"), src.indexOf("client.on('msg:home_yard_acted'"));
     const refused = done.slice(done.lastIndexOf('} else {'));
-    assert.ok(refused.indexOf('undoReward(ask)') >= 0 && refused.indexOf('undoReward(ask)') < refused.indexOf('notice('), 'undone first');
     assert.match(refused, /msg\.why === 'away' && engine\.query\?\.\('neighboursRejoin'/, '"away" rejoins instead of the server\'s line');
   });
 });

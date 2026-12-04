@@ -22,7 +22,7 @@ import {
 } from '../public/js/woodcutting.js?v=528f6fef';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { applyWoodState } from '../public/js/street-objects.js?v=52e7cf45';
-import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=f0f1e506';
+import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=3e658db3';
 import { fertilizeTree } from '../public/js/powders.js?v=adab7c2b';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -119,7 +119,8 @@ describe('saves from the daily model migrate without blocking', () => {
 
   it('a growth step counts as it lands, with heal_trant and maxed for every home', () => {
     const game = read('public/game.js');
-    assert.match(game, /woodCareShared: Boolean\(sharedGrant\) && target\.classId === 'wood_tree'/);
+    // A visited home's tree (yard-verbs-mp's yes, `yard`) counts the care on the visitor's copy (yard1205).
+    assert.match(game, /woodCareShared: Boolean\(sharedGrant\) && !sharedGrant\.yard && target\.classId === 'wood_tree'/);
     assert.match(game, /result\.trantCare\?\.woodCare === 'grew' \|\| sharedMatured/);
     assert.doesNotMatch(game, /GAME_MODE !== 'multiplayer'\s*&& noteWoodCare/);
     assert.doesNotMatch(read('public/js/patches.js'), /export function noteWoodTreeCare/);

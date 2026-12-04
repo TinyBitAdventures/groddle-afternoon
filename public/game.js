@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=57be6e35';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=67bdafc8';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=217c41ee';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=f80a8688';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -12158,8 +12158,9 @@ function runVerbFinish(target, verbId) {
     sharedChunks: sharedGrant?.chunks,
     sharedGarden: Boolean(sharedGrant?.garden),
     // A Wood Tree's pet or water the server granted (a street tree, a shared Patch tree): it
-    // counts the care for everyone, this page keeps only the player's own clock.
-    woodCareShared: Boolean(sharedGrant) && target.classId === 'wood_tree',
+    // counts the care for everyone, this page keeps only the player's own clock. A visited home's
+    // tree (the site's yes, `yard`) counts it on the visitor's copy, as the owner's game will.
+    woodCareShared: Boolean(sharedGrant) && !sharedGrant.yard && target.classId === 'wood_tree',
     // inc_skill_packages.js 540: Luck of the Rube lifts a package's drop chance by 1.25.
     rubeweed: engine.activeBuffIds().includes('rubeweed'),
     rng: () => {
