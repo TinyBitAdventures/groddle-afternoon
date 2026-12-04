@@ -22,7 +22,8 @@
  * QA: &radiodemo=owned (own it without the quest), out (and stand it out on your home street),
  * play:<pick> (and play that: region:<hub>, track:<id>, blocks), visit (a visitor's view: another
  * player's home street, built from a made-up save, with its radio playing Alakol), sheet (open Choose
- * music when the radio is there). &radiotab=regions|themes|blocks picks the sheet's tab.
+ * music when the radio is there). &radiotab=regions|themes|blocks picks the sheet's tab. &radioheard=
+ * <musicblock,...> marks those musicblocks heard (#998).
  * Canvas: radio ('own'|'visit'|''), radioPlaying (the playlist key or ''), radioLabel, radioNear
  * (0..1), radioX, radioOptOut, radioSheet (the tab, '' when closed), radioPick (the sheet's selection),
  * radioPreview, radioHubs, radioHeard, radioLast.
@@ -1039,6 +1040,9 @@ function demo(engine) {
     if (engine.query?.('homeRadioPutOut', engine)?.ok !== true) return;
     last = 'demo:out';
   }
+  // #998: &radioheard=<musicblock,...> marks those blocks heard (as a play would), so the medley has them.
+  const heardAt = engine.musicblockHeard?.();
+  for (const b of param(engine, 'radioheard').split(',')) if (heardAt && MUSICBLOCK_CATALOG[b] && heardAt[b] == null) heardAt[b] = Date.now();
   const pick = mode.startsWith('play:') ? cleanPick(mode.slice(5)) : '';
   if (pick) {
     if (pick.startsWith('region:')) memory.hubs = [...new Set([...memory.hubs, pick.slice(7)])];
