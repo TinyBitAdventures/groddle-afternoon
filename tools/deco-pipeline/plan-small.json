@@ -61,68 +61,68 @@
     4350,
     2188
    ],
-   "src_sha": "4d48d280f6c50569",
+   "src_sha": "27214c633380e1c8",
    "res": 0.937,
    "size": [
     4076,
     2050
    ],
    "size_error": 0.1665,
-   "bytes": 199620,
+   "bytes": 201950,
    "lossless": false,
    "err": 0.0,
-   "sha": "7b252be5a8bbeb5e"
+   "sha": "cb763a2bc441f295"
   },
   "blur_landscape_piece_02": {
    "size2": [
     5004,
     1920
    ],
-   "src_sha": "56bdc80f2aea1949",
+   "src_sha": "cd6a36ae1cc5ae79",
    "res": 0.8,
    "size": [
     4003,
     1536
    ],
    "size_error": 0.25,
-   "bytes": 185042,
+   "bytes": 180476,
    "lossless": false,
    "err": 0.0,
-   "sha": "1cca14a761beeb4a"
+   "sha": "c15ecfdc8b70b30d"
   },
   "bureaucratic_hall_bg": {
    "size2": [
     4425,
     1400
    ],
-   "src_sha": "bf6eb4ef560973c5",
+   "src_sha": "01189b744f2bd6f6",
    "res": 0.925,
    "size": [
     4093,
     1295
    ],
    "size_error": 0.1351,
-   "bytes": 276852,
+   "bytes": 86262,
    "lossless": false,
-   "err": 1.04,
-   "sha": "71e13dc37ac5e847"
+   "err": 0.97,
+   "sha": "f75672798eb5be20"
   },
   "cityscape_asset_01": {
    "size2": [
     4972,
     1780
    ],
-   "src_sha": "d9bf26f2c090c07e",
+   "src_sha": "c9371dad3f955ef2",
    "res": 0.823,
    "size": [
     4092,
     1465
    ],
    "size_error": 0.0729,
-   "bytes": 88288,
+   "bytes": 51728,
    "lossless": false,
-   "err": 0.26,
-   "sha": "468720d4284db02e"
+   "err": 0.22,
+   "sha": "f5f8f0a57fd0cd7a"
   },
   "cityscape_asset_02": {
    "size2": [
@@ -231,17 +231,17 @@
     4316,
     2192
    ],
-   "src_sha": "64694c573f89f405",
+   "src_sha": "1a6b128932871606",
    "res": 0.949,
    "size": [
     4096,
     2080
    ],
    "size_error": 0.2192,
-   "bytes": 209234,
+   "bytes": 203382,
    "lossless": false,
    "err": 0.0,
-   "sha": "6d007be7cf33cef9"
+   "sha": "98122e4433a45b05"
   },
   "organs_wall_black2": {
    "size2": [

@@ -679,7 +679,9 @@ def process(work, d, render_png, plan_row_extra):
     if d['size3']:
         img3 = stage_resample(ren, d['stage'], z, d['size3'])
         d['gain'] = gain_3x(img3, img2)
-        if d['gain'] < SETTINGS['min_gain']:
+        # A deco that shipped a 3x file keeps it (issue #3, lane smooth2: the MSAA re-render has no
+        # seams, so some 3x renders "add" less over the 2x file than the seamed ones did).
+        if d['gain'] < SETTINGS['min_gain'] and not d.get('_had3'):
             d['no_hires'] = f"flat: 3x adds {d['gain']} over the 2x file upscaled"
             d['size3'] = None
         else:
@@ -739,6 +741,8 @@ def cmd_build(args):
             if n in OVERLAY_AS_NORMAL:
                 d['overlay'] = OVERLAY_AS_NORMAL[n]
         old = plan['decos'].get(n) or {}
+        if old.get('hires'):
+            d['_had3'] = True  # keeps its 3x file (process): a re-render never drops a file a street loads
         d['src_sha'] = src_sha[:16]
         d['src_bytes'] = os.path.getsize(src_png(n))
         d['swf_sha'] = swf_sha
@@ -760,6 +764,7 @@ def cmd_build(args):
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for d in pool.map(lambda d: emit_png(work, d), todo_png):
             d.pop('_swf_path', None)
+            d.pop('_had3', None)
             d.pop('_mask_path', None)
             plan['decos'][d['name']] = d
     if todo_png:
@@ -797,6 +802,7 @@ def cmd_build(args):
             with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
                 for d in pool.map(one, batch):
                     d.pop('_swf_path', None)
+                    d.pop('_had3', None)
                     d.pop('_mask_path', None)
                     plan['decos'][d['name']] = d
             for p in tmp:

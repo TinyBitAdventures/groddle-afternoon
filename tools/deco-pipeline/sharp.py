@@ -397,7 +397,15 @@ SEALED_OUTLINE = {
     'platform_icy_1b_al1', 'subway_platform_1', 'tree_background_tile_01a_et1',
     'treehouse_trunk_base', 'ug_wall_heights', 'wall_1', 'wallpaper_tree_short_1',
     'wallpaper_tree_short_2',
+    # Issue #3 (lane smooth2, 2026-12-03): the same after FFDec's MSAA re-render took the seams away.
+    'corey3_mountain_cut2', 'groddle_mountain_cut3', 'groddle_mountains_cutout', 'mountains_cutout',
 }
+
+# Front-layer decos whose sharp copy (a vector SVG) counted by an edge score that came from FFDec's
+# seams: the MSAA re-render (issue #3, lane smooth2, 2026-12-03) took the seams away and with them
+# the score, though the copy still draws their magnified front placements crisper than the 3x file.
+# Their near placements keep counting as hard.
+KEEP_SHARP = {'ug_exface1', 'ug_exface2'}
 
 
 def measure(plan, old=None):
@@ -453,7 +461,7 @@ def measure(plan, old=None):
         top = max([p['ratio'] for p in (ps if sealed else near + home)] or [0])
 
         def hard(gain=1.0, far=False):
-            if edge * gain >= S['edge_min']:
+            if edge * gain >= S['edge_min'] or (sp in KEEP_SHARP and not far):
                 return True
             return (sealed or not far) and top >= S['outline_ratio'] and outline * gain >= S['edge_min']
         counted = [p for p in other if hard(p['gain'], far=True)]
