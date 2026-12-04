@@ -39,7 +39,7 @@ import {
   findSmallWorthless,
 } from '../public/js/de-embiggenify.js?v=e4e87b16';
 import { jumpApex, NORMAL_BUFF } from '../public/js/avatar-step.js?v=af87f39f';
-import { SOURCE_PHYSICS, triggerHit } from '../public/js/puzzle-triggers.js?v=9d6ebd6e';
+import { SOURCE_PHYSICS, triggerHit } from '../public/js/puzzle-triggers.js?v=03a37b81';
 import { barriersScreen, blockBarrierCrossing } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

@@ -71,7 +71,7 @@
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
 import { butlerApi } from './butler-feature.js?v=594077c8';
 import { hellFeature } from './hell-feature.js?v=91734a5a';
-import { locationEventsApi } from './location-events-feature.js?v=09b987ce';
+import { locationEventsApi } from './location-events-feature.js?v=49e4b899';
 import { towerApi } from './home-tower-feature.js?v=c4136459';
 import { platformYAt, platformsScreen } from '../street-model.js?v=a9a05f9d';
 import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=86fa23ab';

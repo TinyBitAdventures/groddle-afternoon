@@ -3246,7 +3246,8 @@
        "arrive": {
         "x": 1687,
         "y": 2283
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
@@ -3276,7 +3277,8 @@
        "arrive": {
         "x": 1903,
         "y": 0
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
@@ -3297,24 +3299,24 @@
      }
     ]
    },
-   "eventsWhy": "The source scripts are code the remake cannot run (player_enter picks a direction from pc.y and sets pc.startedAT; should_tp_top/bottom teleport only for the matching start; invert_phys is addCTPCPhysics({gravity:-1})). Repaired as flags: the arrival region fires gut_from_bottom (gravity x-1) or gut_from_top, and each end teleports only the traveller who started at the other end, with the source destinations.",
+   "eventsWhy": "The source scripts are code the remake cannot run (player_enter: pc.y > 0 sets pc.startedAT = 'bottom' and addCTPCPhysics({gravity:-1}), else 'top' and gravity 1; should_tp_top/bottom teleport only for the matching start). Repaired as flags: the arrival region fires gut_from_bottom (gravity x-1) or gut_from_top, worked out again on every arrival as player_enter was, and each end teleports only the traveller who started at the other end, with the source destinations (LA9TCL1H7LD37DC.xml). The ends are roads: a street still under construction refuses them with its post's words (via signpost).",
    "arrival": [
     {
      "x0": 0,
      "x1": 1000,
-     "y0": 4000,
+     "y0": 2000,
      "y1": 6300,
      "events": [
       "gut_from_bottom"
      ],
-     "why": "player_enter: pc.y > 0 (world) = the lower two thirds; the Shim Shiri blue beam lands at (500, 5900), its signpost at (520, 5860).",
+     "why": "player_enter: pc.y > 0 (world) = screen y > 2000, the lower two thirds (#997: it read 4000, the lower third); the Shim Shiri blue beam lands at (500, 5900), its signpost at (520, 5860).",
      "toast": "Inside the gut, press Space to flip which way is down."
     },
     {
      "x0": 0,
      "x1": 1000,
      "y0": -300,
-     "y1": 4000,
+     "y1": 2000,
      "events": [
       "gut_from_top"
      ]
@@ -3330,7 +3332,8 @@
      "onEnter": [
       "gut_top"
      ],
-     "why": "The tube's cap above its last wall lines (plats 2575/2581 end at y≈470), under the Cinnabar Chibe signpost (500, 35): should_tp_top -> Cinnabar Chibe (437, -120)."
+     "why": "The tube's cap above its last wall lines (plats 2575/2581 end at y≈470), under the Cinnabar Chibe signpost (500, 35): should_tp_top -> Cinnabar Chibe (437, -120).",
+     "armOnLeave": true
     },
     {
      "id": "tube_bottom",
@@ -3341,7 +3344,8 @@
      "onEnter": [
       "gut_bottom"
      ],
-     "why": "The tube's floor (plat 5102, y 5994): should_tp_bottom -> Shim Shiri (-1097, -1000), dropping in above its blue beam."
+     "why": "The tube's floor (plat 5102, y 5994): should_tp_bottom -> Shim Shiri (-1097, -1000), dropping in above its blue beam.",
+     "armOnLeave": true
     }
    ],
    "quoins": [
@@ -3395,10 +3399,6 @@
     ],
     "gut_top": [
      {
-      "type": "flag_not_exit",
-      "flag": "from_bottom"
-     },
-     {
       "type": "flag_clear",
       "flag": "from_bottom"
      },
@@ -3419,15 +3419,12 @@
        "arrive": {
         "x": 2703,
         "y": 856
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
     "gut_bottom": [
-     {
-      "type": "flag_not_exit",
-      "flag": "from_top"
-     },
      {
       "type": "flag_clear",
       "flag": "from_top"
@@ -3449,7 +3446,8 @@
        "arrive": {
         "x": 2761,
         "y": 0
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
@@ -3470,17 +3468,17 @@
      }
     ]
    },
-   "eventsWhy": "The source scripts are code the remake cannot run (player_enter picks a direction from pc.y and sets pc.startedAT; should_tp_top/bottom teleport only for the matching start; invert_phys is addCTPCPhysics({gravity:-1})). Repaired as flags: the arrival region fires gut_from_bottom (gravity x-1) or gut_from_top, and each end teleports only the traveller who started at the other end, with the source destinations.",
+   "eventsWhy": "The source scripts are code the remake cannot run (player_enter: pc.y > -550 and pc.x < -850 sets pc.startedAT = 'bottom' and addCTPCPhysics({gravity:-1}); invert_phys/reset_phys set startedAT and gravity). The arrival region at the narrow left shaft's foot fires gut_from_bottom (gravity x-1) as player_enter did. Each end teleports whoever reaches it, as the source's should_tp_top did and should_tp_bottom does with its startedAT check commented out (LA9U27HN7LD3FVE.xml); the end a traveller is set down in waits until they have left it (armOnLeave, #997). The ends are roads: Buna Belt still under construction refuses the mouth with its post's words (via signpost).",
    "arrival": [
     {
      "x0": 0,
-     "x1": 3000,
+     "x1": 650,
      "y0": 3450,
      "y1": 4200,
      "events": [
       "gut_from_bottom"
      ],
-     "why": "player_enter: pc.y > -550 (the bottom 550 px). The grey beam lands at the foot of the narrow left shaft (320, 3900); the Shim Shiri signpost at the foot of the winding gut (2680, 3933).",
+     "why": "player_enter: pc.y > -550 and pc.x < -850 (world) = screen y > 3450, x < 650 (#997: it read the whole width, so a reload at the winding gut's foot turned the traveller over). The grey beam lands at the foot of the narrow left shaft (320, 3900); the Shim Shiri signpost at the foot of the winding gut (2680, 3933).",
      "toast": "Inside the gut, press Space to flip which way is down."
     },
     {
@@ -3503,7 +3501,8 @@
      "onEnter": [
       "gut_top"
      ],
-     "why": "The top-left chamber where the winding gut and the shaft-and-pear both end, under the Buna Belt signpost (19, 458) and the hanging drop: should_tp_top -> Buna Belt (-297, -147)."
+     "why": "The top-left chamber where the winding gut and the shaft-and-pear both end, under the Buna Belt signpost (19, 458) and the hanging drop: should_tp_top -> Buna Belt (-297, -147).",
+     "armOnLeave": true
     },
     {
      "id": "tube_bottom",
@@ -3514,7 +3513,8 @@
      "onEnter": [
       "gut_bottom"
      ],
-     "why": "Foot of the winding gut by the Shim Shiri signpost (2810, 4093). Its source should_tp_bottom was commented out; kept for travellers who came down from the top."
+     "why": "Foot of the winding gut by the Shim Shiri signpost (2810, 4093). Its source should_tp_bottom was commented out; kept for travellers who came down from the top.",
+     "armOnLeave": true
     }
    ],
    "quoins": [
@@ -3574,10 +3574,6 @@
     ],
     "gut_top": [
      {
-      "type": "flag_not_exit",
-      "flag": "from_bottom"
-     },
-     {
       "type": "flag_clear",
       "flag": "from_bottom"
      },
@@ -3598,15 +3594,12 @@
        "arrive": {
         "x": 3575,
         "y": 777
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
     "gut_bottom": [
-     {
-      "type": "flag_not_exit",
-      "flag": "from_top"
-     },
      {
       "type": "flag_clear",
       "flag": "from_top"
@@ -3628,7 +3621,8 @@
        "arrive": {
         "x": 3447,
         "y": 0
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
@@ -3649,7 +3643,7 @@
      }
     ]
    },
-   "eventsWhy": "The source scripts are code the remake cannot run (player_enter picks a direction from pc.y and sets pc.startedAT; should_tp_top/bottom teleport only for the matching start; invert_phys is addCTPCPhysics({gravity:-1})). Repaired as flags: the arrival region fires gut_from_bottom (gravity x-1) or gut_from_top, and each end teleports only the traveller who started at the other end, with the source destinations.",
+   "eventsWhy": "The source scripts are code the remake cannot run (player_enter is commented out; invert_phys sets pc.startedAT = 'bottom' and addCTPCPhysics({gravity:-1}); should_tp_top/bottom teleport). The arrival region at the shaft's foot fires gut_from_bottom (gravity x-1) as invert_phys did. Each end teleports whoever reaches it, as the source's should_tp_top/should_tp_bottom did (no startedAT check, LA931BPTNLD3E35.xml); the end a traveller is set down in waits until they have left it (armOnLeave, #997). The ends are roads: a street still under construction refuses them with its post's words (via signpost).",
    "arrival": [
     {
      "x0": 2300,
@@ -3682,7 +3676,8 @@
      "onEnter": [
       "gut_top"
      ],
-     "why": "Top-left end of the zigzag gut by the hanging drop and the Teobocci Shasha signpost (-14, 396): should_tp_top -> Teobocci Shasha (575, -226)."
+     "why": "Top-left end of the zigzag gut by the hanging drop and the Teobocci Shasha signpost (-14, 396): should_tp_top -> Teobocci Shasha (575, -226).",
+     "armOnLeave": true
     },
     {
      "id": "tube_bottom",
@@ -3693,7 +3688,8 @@
      "onEnter": [
       "gut_bottom"
      ],
-     "why": "Foot of the narrow shaft (x≈1850) the zigzag drains into: should_tp_bottom -> Shim Shiri (447, -1000)."
+     "why": "Foot of the narrow shaft (x≈1850) the zigzag drains into: should_tp_bottom -> Shim Shiri (447, -1000).",
+     "armOnLeave": true
     }
    ],
    "quoins": [
@@ -3922,10 +3918,6 @@
     ],
     "gut_top": [
      {
-      "type": "flag_not_exit",
-      "flag": "from_bottom"
-     },
-     {
       "type": "flag_clear",
       "flag": "from_bottom"
      },
@@ -3946,15 +3938,12 @@
        "arrive": {
         "x": 1060,
         "y": 2318
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
     "gut_bottom": [
-     {
-      "type": "flag_not_exit",
-      "flag": "from_top"
-     },
      {
       "type": "flag_clear",
       "flag": "from_top"
@@ -3976,7 +3965,8 @@
        "arrive": {
         "x": 4359,
         "y": 0
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
@@ -4013,24 +4003,24 @@
      }
     ]
    },
-   "eventsWhy": "The source scripts are code the remake cannot run (player_enter picks a direction from pc.y and pc.x and calls check_b; check_b sets pc.startedAT and addCTPCPhysics({gravity:-1}); should_tp_top/bottom teleport). Repaired as flags: the arrival region fires gut_from_bottom (gravity x-1) or gut_from_top, and each end teleports only the traveller who started at the other end, with the source destinations. The street's 14 Collision-triggered Event Boxes (LA9UCEFP7LD3523.xml objrefs) fired invert_phys (addCTPCPhysics({gravity:-1})), reset_phys (addCTPCPhysics({gravity:1})), check_a and the two ends; where they stood was not archived. The bend boxes below put invert_phys and reset_phys back at the bends of the way up from Shim Shiri, read from the street's lines (register G839, report #390), each firing only for a traveller going that way (`from`). Space still flips gravity (gut_invert = gravity x-1, gut_normal = reset), and so do Up and Down, remake fallbacks the original did not have.",
+   "eventsWhy": "The source scripts are code the remake cannot run (player_enter picks a direction from pc.y and pc.x and calls check_b; check_b sets pc.startedAT and addCTPCPhysics({gravity:-1}); should_tp_top/bottom teleport). The arrival region fires gut_from_bottom (gravity x-1) as check_b did. Each end teleports whoever reaches it, as the source's should_tp_top/should_tp_bottom did (no startedAT check, LA9UCEFP7LD3523.xml); the end a traveller is set down in waits until they have left it (armOnLeave, #997), and the mouth fires only for one rising into it from below (`from`), so a traveller from Indulcet Fames falling past it is not sent back. The ends are roads: a street still under construction refuses them with its post's words (via signpost). The street's 14 Collision-triggered Event Boxes (LA9UCEFP7LD3523.xml objrefs) fired invert_phys (addCTPCPhysics({gravity:-1})), reset_phys (addCTPCPhysics({gravity:1})), check_a and the two ends; where they stood was not archived. The bend boxes below put invert_phys and reset_phys back at the bends of the way up from Shim Shiri, read from the street's lines (register G839, report #390), each firing only for a traveller going that way (`from`). Space still flips gravity (gut_invert = gravity x-1, gut_normal = reset), and so do Up and Down, remake fallbacks the original did not have.",
    "arrival": [
     {
-     "x0": 3700,
+     "x0": 3730,
      "x1": 4000,
-     "y0": 2300,
+     "y0": 2650,
      "y1": 3100,
      "events": [
       "gut_from_bottom"
      ],
      "toast": "The gut turns you over at its bends. Space flips which way is down too.",
-     "why": "Foot of the wide right shaft: the orange beam lands at (3843, 2850), the Shim Shiri signpost at (3850, 2997). check_a's own test was pc.x > 1730 world (screen 3730) and pc.y > -350."
+     "why": "Foot of the wide right shaft: the orange beam lands at (3843, 2850), the Shim Shiri signpost at (3850, 2997). player_enter's own test: pc.x > 1730 and pc.y > -350 (world) = screen x > 3730, y > 2650."
     },
     {
      "x0": 0,
      "x1": 4000,
      "y0": -300,
-     "y1": 2300,
+     "y1": 2650,
      "events": [
       "gut_from_top"
      ]
@@ -4046,7 +4036,9 @@
      "onEnter": [
       "gut_top"
      ],
-     "why": "Top-left end of the serpentine under the hanging drop, by the Indulcet Fames signpost (471, 44): should_tp_top -> Indulcet Fames (60, -85)."
+     "why": "Top-left end of the serpentine under the hanging drop, by the Indulcet Fames signpost (471, 44): should_tp_top -> Indulcet Fames (60, -85). The way up from Shim Shiri rises into it head first up the last tube (x 547-830); the door from Indulcet Fames sets a traveller down at (286, 0), above it, to fall down the first tube, so it fires only for one coming in across its foot (from bottom, #997).",
+     "armOnLeave": true,
+     "from": "bottom"
     },
     {
      "id": "tube_bottom",
@@ -4057,7 +4049,8 @@
      "onEnter": [
       "gut_bottom"
      ],
-     "why": "Foot of the narrow shaft (x≈3420-3600) the inner loop drains into: should_tp_bottom -> Shim Shiri (1359, -1000)."
+     "why": "Foot of the narrow shaft (x≈3420-3600) the inner loop drains into: should_tp_bottom -> Shim Shiri (1359, -1000).",
+     "armOnLeave": true
     },
     {
      "id": "bend_top_right",
@@ -4171,12 +4164,12 @@
     ],
     "gut_top": [
      {
-      "type": "flag_not_exit",
+      "type": "flag_clear",
       "flag": "from_bottom"
      },
      {
-      "type": "flag_clear",
-      "flag": "from_bottom"
+      "type": "flag_set",
+      "flag": "from_top"
      },
      {
       "type": "physics_reset",
@@ -4195,18 +4188,19 @@
        "arrive": {
         "x": 3354,
         "y": 799
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
     "gut_bottom": [
      {
-      "type": "flag_not_exit",
+      "type": "flag_clear",
       "flag": "from_top"
      },
      {
-      "type": "flag_clear",
-      "flag": "from_top"
+      "type": "flag_set",
+      "flag": "from_bottom"
      },
      {
       "type": "physics_reset",
@@ -4225,7 +4219,8 @@
        "arrive": {
         "x": 5273,
         "y": 0
-       }
+       },
+       "via": "signpost"
       }
      }
     ],
@@ -4294,40 +4289,54 @@
      }
     ]
    },
-   "eventsWhy": "The source scripts are code the remake cannot run (player_enter picks a direction from pc.y and sets pc.startedAT; should_tp_top/bottom teleport only for the matching start; invert_phys is addCTPCPhysics({gravity:-1})). Repaired as flags: the arrival region fires gut_from_bottom (gravity x-1) or gut_from_top, and each end teleports only the traveller who started at the other end, with the source destinations. The bends' boxes fire the source's own four flip scripts, repaired the same way: invert_phys_bottom / reset_phys_bottom act only for a traveller who came in at the bottom (pc.startedAT == 'bottom'), invert_phys_top / reset_phys_top only for one who came in at the top. Where each bend box stood is read from footage OJ8hhmn7h14 10:18-11:08 (register G679; each trigger's why). Space still flips gravity (gut_invert = gravity x-1, gut_normal = reset), a remake fallback the original did not have.",
+   "eventsWhy": "The source scripts are code the remake cannot run (player_enter is commented out; the start_bottom and set_top boxes set pc.startedAT, start_bottom with addCTPCPhysics({gravity:-1}); invert_phys is addCTPCPhysics({gravity:-1})). Repaired as flags: the arrival region at the heart fires gut_from_bottom (gravity x-1), the one at the mouth gut_from_top, and the flag is kept over a reload as pc.startedAT was (keepFlags). Each end teleports whoever reaches it, as should_tp_top and should_tp_bottom did (no startedAT check, LA9TKSRJ7LD3SGK.xml 85-101); the end a traveller is set down in waits until they have left it (armOnLeave, #997). Each end then counts its traveller as one starting there (set_top, start_bottom), so one the mouth turns back (Tambra Tiss still under construction refuses it with its post's words: via signpost) has the bends turn them over on the way back to the heart. The bends' boxes fire the source's own four flip scripts, repaired the same way: invert_phys_bottom / reset_phys_bottom act only for a traveller who came in at the bottom (pc.startedAT == 'bottom'), invert_phys_top / reset_phys_top only for one who came in at the top. Where each bend box stood is read from footage OJ8hhmn7h14 10:18-11:08 (register G679; each trigger's why). Space still flips gravity (gut_invert = gravity x-1, gut_normal = reset), a remake fallback the original did not have.",
    "arrival": [
     {
-     "x0": 1200,
-     "x1": 2400,
-     "y0": 1150,
-     "y1": 2400,
+     "x0": 1661,
+     "x1": 2195,
+     "y0": 1900,
+     "y1": 2190,
      "events": [
       "gut_from_bottom"
      ],
      "toast": "The gut turns you over at its bends. Space flips which way is down too.",
-     "why": "The heart of the square spiral, where the brown beam (1920, 2080) and the Shim Shiri signpost (2031, 2247) both land; its source start_bottom check was pc.y > -2670 world on the way in."
+     "why": "start_bottom: the heart pocket between its walls (x 1661-2195) under the shaft, where the brown beam lands (1920, 2080) and its floor (plat_1351638699099, y 2171) runs. #997: it reached the whole inner square (x 1200-2400, y 1150-2400), so a traveller from the mouth reloading in the inner right tube became one from the heart."
     },
     {
      "x0": 0,
-     "x1": 3000,
+     "x1": 700,
      "y0": -300,
-     "y1": 1150,
+     "y1": 620,
      "events": [
       "gut_from_top"
-     ]
+     ],
+     "why": "set_top: the mouth, where the door from Tambra Tiss sets a traveller down (388, 543), above the ceilings of the passages under it. #997: it reached the whole upper half (y -300 to 1150), so a traveller from the heart reloading there became one from the mouth and the mouth let them through no more."
     }
    ],
    "triggers": [
     {
      "id": "tube_top",
-     "x": 220,
-     "y": 700,
-     "w": 440,
-     "h": 560,
+     "x": 150,
+     "y": 624,
+     "w": 300,
+     "h": 600,
      "onEnter": [
       "gut_top"
      ],
-     "why": "The spiral's outer mouth at the top left by the Tambra Tiss signpost (-97, 405): should_tp_top -> Tambra Tiss (354, -205)."
+     "armOnLeave": true,
+     "why": "should_tp_top -> Tambra Tiss (354, -205): the mouth's end on the outer top passage's floor (plat_1351636021423, x 14-336), left of where the door from Tambra Tiss sets a traveller down (388, 543), as far as the Tambra Tiss signpost (-97, 405) that Glitch drew no post for. Its foot stays above the ceiling of the outer left side under it (plat_1352422951191). #997: it covered the arrival spot, so it was kept shut by a flag instead."
+    },
+    {
+     "id": "tube_bottom",
+     "x": 1928,
+     "y": 2176,
+     "w": 534,
+     "h": 90,
+     "onEnter": [
+      "gut_bottom"
+     ],
+     "armOnLeave": true,
+     "why": "should_tp_bottom -> Shim Shiri (2273, -1000), the end #997 found missing (gut_bottom had no box): the heart's floor (plat_1351638699099, x 1661-2195, y 2171) between its walls, where a traveller from the mouth drops down the shaft. The Shim Shiri signpost (2031, 2247) Glitch drew no post for stands 76 px under that floor, out of reach. Its top (y 2086) stays under where the brown beam sets a traveller down (2080), and one set down in it waits until they have left it (armOnLeave)."
     },
     {
      "id": "bend_inner_top",
@@ -4444,7 +4453,12 @@
      "type": "xp",
      "amount": 3
     }
-   ]
+   ],
+   "keepFlags": [
+    "from_bottom",
+    "from_top"
+   ],
+   "keepFlagsWhy": "#997: the flip scripts ask pc.startedAT, which Glitch kept on the player from the start box to the exit (start_bottom and set_top set it, should_tp_top and should_tp_bottom delete it, LA9TKSRJ7LD3SGK.xml 25-150). A reload off the two arrival regions keeps the end the traveller came in at (puzzles-feature keepFlags, the save's startedAt)."
   },
   "GUV270LMU8A3UCB": {
    "name": "Daksina Tom",

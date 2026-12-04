@@ -11,7 +11,7 @@
       "assets/content/deco-catalog.json": "829182c1",
       "assets/content/loading-images.json": "5f59a414",
       "assets/content/making-items.json": "f531bc5b",
-      "assets/content/puzzle-triggers.json": "ce4b99d9",
+      "assets/content/puzzle-triggers.json": "46d4b393",
       "assets/content/recipes.json": "1df3d8e3",
       "assets/content/signpost-graph.json": "d01c65c3",
       "assets/content/sound-keys.json": "7ac005b6",

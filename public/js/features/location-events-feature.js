@@ -179,7 +179,9 @@ function teleport(engine, step) {
     }
     return true;
   }
-  const gate = engine.travelGate(step.street);
+  // #997: a teleport that stands for a road (a gut's mouth and heart, `via: 'signpost'`) is refused
+  // where that road's post is, with the post's words (a street still under construction).
+  const gate = engine.travelGate(step.street, step.via ? { via: step.via } : undefined);
   if (gate && gate.ok === false) {
     if (gate.msg) engine.toast(gate.msg);
     return false;

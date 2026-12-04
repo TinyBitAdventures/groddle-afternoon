@@ -17,7 +17,10 @@
  *   exit: { door: true } | { x, y, w, h } // completion; `show` (a door id, with `showWhy`) puts
  *                                         // back an exit door the source data has switched off
  *   reward: { xp, energy, mood, currants, favor: [{ giant, points }], source },
- *   triggers: [{ id, x, y, w, h, onEnter: [], onExit: [], body, once, from, art, why }],
+ *   triggers: [{ id, x, y, w, h, onEnter: [], onExit: [], body, once, from, armOnLeave, art, why }],
+ *                                         // armOnLeave: a box the avatar stands in when the run
+ *                                         // starts fires only once it has left and come back in
+ *   keepFlags: ['from_bottom'],           // flags the player keeps over a reload (pc.startedAT)
  *   quoins: [{ x, y, type, amount }],
  *   physics: { gravity, ... }             // whole-street multipliers (gut tubes)
  * }
@@ -52,6 +55,7 @@ export function normalizeTrigger(raw, index = 0) {
     onExit: list(raw?.onExit),
     body: raw?.body === true,
     once: raw?.once === true,
+    armOnLeave: raw?.armOnLeave === true,
   };
 }
 
@@ -320,7 +324,10 @@ export function cardReturn(returnTo, def, tsid) {
   return returnTo;
 }
 
-/** Saved slice: { completed: { tsid: n }, best: { tsid: ms }, returnTo: { tsid, x, y, card?, name? }, held? (G904) }. */
+/**
+ * Saved slice: { completed: { tsid: n }, best: { tsid: ms }, returnTo: { tsid, x, y, card?, name? }, held? (G904),
+ * startedAt? (#997: { tsid, flags }, a street's keepFlags as they stood, the gut's pc.startedAT) }.
+ */
 export function normalizePuzzleSave(seed) {
   const out = { completed: {}, best: {}, returnTo: null };
   if (!seed || typeof seed !== 'object') return out;
@@ -334,7 +341,21 @@ export function normalizePuzzleSave(seed) {
   }
   const held = normalizeHeldPuzzle(seed.held);
   if (held) out.held = held;
+  const started = normalizeStartedAt(seed.startedAt);
+  if (started) out.startedAt = started;
   return out;
+}
+
+/**
+ * #997: which end of a gut a player came in at, kept over a reload. Glitch kept it on the player
+ * (pc.startedAT, set by the street's start boxes, read by its flip scripts, deleted by its exits:
+ * LA9TKSRJ7LD3SGK.xml start_bottom, set_top, invert_phys_bottom, should_tp_top); the remake keeps
+ * the street's `keepFlags` that were set: { tsid, flags }, or null.
+ */
+export function normalizeStartedAt(src) {
+  if (!src || typeof src !== 'object' || !/^[GL][A-Z0-9]+$/.test(String(src.tsid || ''))) return null;
+  const flags = [...new Set((Array.isArray(src.flags) ? src.flags : []).map(String).filter((f) => /^[\w:]{1,40}$/.test(f)))].slice(0, 8);
+  return flags.length ? { tsid: String(src.tsid), flags } : null;
 }
 
 /**

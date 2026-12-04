@@ -16,7 +16,7 @@ import {
   showExitDoor,
   stepTriggers,
   triggerHit,
-} from '../public/js/puzzle-triggers.js?v=9d6ebd6e';
+} from '../public/js/puzzle-triggers.js?v=03a37b81';
 import {
   createEventRuntime,
   dueEventTimers,
@@ -198,7 +198,7 @@ describe('location-events trigger API', () => {
   });
 
   test('without a strict hook, a platform only lost boxes switch back stays walkable', async () => {
-    const { locationEventsFeature, locationEventsApi } = await import('../public/js/features/location-events-feature.js?v=09b987ce');
+    const { locationEventsFeature, locationEventsApi } = await import('../public/js/features/location-events-feature.js?v=49e4b899');
     const street = make();
     const engine = fakeEngine(street);
     locationEventsFeature.onStreetEnter(street, engine);
@@ -208,7 +208,7 @@ describe('location-events trigger API', () => {
   });
 
   test('a strict hook runs the scripts as written and restart re-applies them', async () => {
-    const { locationEventsFeature, locationEventsApi } = await import('../public/js/features/location-events-feature.js?v=09b987ce');
+    const { locationEventsFeature, locationEventsApi } = await import('../public/js/features/location-events-feature.js?v=49e4b899');
     let strict = false;
     locationEventsApi.register({ strict: (s) => strict && s.tsid === 'GTESTPUZZLE0001' });
     const street = make();
@@ -240,14 +240,16 @@ describe('gut tubes', () => {
       const tp = fx.find((e) => e.type === 'teleport');
       assert.ok(tp?.street && tp.arrive, `${def.name}: top teleport resolves`);
       assert.deepEqual(rt.physics, {}, `${def.name}: gravity resets on the way out`);
-      const again = runLocationEvent(rt, def.events, 'gut_top', { now: 0, target: true });
-      assert.ok(!again.some((e) => e.type === 'teleport'), `${def.name}: only a bottom starter rides out the top`);
+      // #997: only Bilicious Blues' source ends ask pc.startedAT; the other four teleport whoever reaches them.
+      const again = runLocationEvent(createEventRuntime(), def.events, 'gut_top', { now: 0, target: true });
+      assert.equal(again.some((e) => e.type === 'teleport'), tsid !== 'GA9TCL1H7LD37DC', `${def.name}: who rides out the top`);
+      assert.equal(tp.via, 'signpost', `${def.name}: the mouth is a road`);
       assert.ok(street(tsid));
     }
   });
 
   test('a phone flips with its Jump button, and the toasts name it (Greyving Grays chat "stuck", 2026-11-13)', async () => {
-    const { puzzleToast } = await import('../public/js/features/puzzles-feature.js?v=4d4febdb');
+    const { puzzleToast } = await import('../public/js/features/puzzles-feature.js?v=adafe600');
     const src = readFileSync(join(root, 'public/js/features/puzzles-feature.js'), 'utf8');
     // The phone has no Space key: its Jump button sends TOUCH_JUMP_EVENT (game.js installTouchControls).
     assert.match(src, /window\.addEventListener\(TOUCH_JUMP_EVENT, \(\) => flipGravity\(engine\)\);/);

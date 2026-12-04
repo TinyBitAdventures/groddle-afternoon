@@ -128,7 +128,7 @@ import {
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=4e31764e';
 import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=f37a25ba';
 import * as kit from '../quest-rooms/kit.js?v=e6997b1c';
-import { locationEventsApi } from './location-events-feature.js?v=09b987ce';
+import { locationEventsApi } from './location-events-feature.js?v=49e4b899';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -151,7 +151,7 @@ import { placeDialogueBySpeaker } from '../speaker-card.js?v=586e66f6';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import { sourceFromUrl } from '../textures.js?v=8d7a8f4e';
 import { FIRST_SKILLS } from '../newxp.js?v=2db15225';
-import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=9d6ebd6e';
+import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=03a37b81';
 import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=af87f39f';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 

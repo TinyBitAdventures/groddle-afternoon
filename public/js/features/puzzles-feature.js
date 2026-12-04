@@ -72,7 +72,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=09b987ce';
+import { locationEventsApi } from './location-events-feature.js?v=49e4b899';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import {
@@ -95,7 +95,8 @@ import {
   exitDestinations,
   showExitDoor,
   stepTriggers,
-} from '../puzzle-triggers.js?v=9d6ebd6e';
+  triggerHit,
+} from '../puzzle-triggers.js?v=03a37b81';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { partySpaceForStreet } from '../party-spaces.js?v=d5aca8a6';
@@ -673,6 +674,30 @@ export function puzzleToast(text, phone = isPhoneDevice()) {
   return phone ? String(text || '').replace(/\bpress Space\b/g, 'tap Jump').replace(/\bSpace\b/g, 'Jump') : text;
 }
 
+/**
+ * #997: the flags a street keeps over a reload (`keepFlags`). Duodenal Browns' flip scripts ask
+ * pc.startedAT, which Glitch kept on the player from the start box to the exit
+ * (LA9TKSRJ7LD3SGK.xml start_bottom/set_top set it, should_tp_top/should_tp_bottom delete it); a
+ * reload used to work it out again from where the avatar stood, so a traveller from the heart who
+ * reloaded in the upper half became one from the mouth.
+ */
+function keepFlags(engine) {
+  const names = run?.def?.keepFlags;
+  if (!Array.isArray(names) || !names.length) return;
+  const on = names.filter((n) => locationEventsApi.flag(n));
+  const had = save.startedAt?.tsid === run.tsid ? save.startedAt.flags : [];
+  if (on.length === had.length && on.every((n) => had.includes(n))) return;
+  if (on.length) save.startedAt = { tsid: run.tsid, flags: on };
+  else delete save.startedAt;
+  engine.save?.();
+}
+
+function restoreKeptFlags() {
+  const names = run?.def?.keepFlags;
+  if (!Array.isArray(names) || save.startedAt?.tsid !== run.tsid) return;
+  for (const f of save.startedAt.flags) if (names.includes(f)) locationEventsApi.setFlag(f, true);
+}
+
 function stepRun(engine) {
   const p = engine.player;
   if (!p || !run) return;
@@ -682,16 +707,27 @@ function stepRun(engine) {
   stepRearm(engine, p);
   if (!run.arrivalChecked) {
     run.arrivalChecked = true;
+    // #997: a gut's end box the avatar arrives in (a reload on it, or data that came after the
+    // avatar landed) waits until the avatar has left it: Glitch's ends stood past where a
+    // traveller is set down, so arriving never sent anyone straight back.
+    for (const t of run.def.triggers) {
+      if (t.armOnLeave && !t.verb && triggerHit(t, p.x, p.y, height)) run.inside.add(t.id);
+    }
     // Where the avatar arrived decides which way the street runs (the gut
-    // tubes' player_enter checked pc.y): fire that region's events once.
+    // tubes' player_enter checked pc.y, Duodenal Browns' start boxes): fire that region's events once.
+    let arrived = false;
     for (const rule of run.def.arrival || []) {
       if (p.x >= rule.x0 && p.x <= rule.x1 && p.y >= rule.y0 && p.y <= rule.y1) {
         fireAll(engine, rule.events || [], 'arrival');
         if (rule.toast) engine.toast(puzzleToast(rule.toast));
+        arrived = true;
         break;
       }
     }
+    // #997: elsewhere (a reload mid-gut) the end you came in at is the one you kept (pc.startedAT).
+    if (!arrived) restoreKeptFlags();
   }
+  keepFlags(engine);
   const now = locationEventsApi.clock();
   const prev = run.prevX == null || run.prevY == null ? null : { x: run.prevX, y: run.prevY };
   for (const edge of stepTriggers(run.def.triggers.filter((t) => !t.verb), run.inside, run.spent, p.x, p.y, height, prev)) {
@@ -1195,6 +1231,8 @@ export const puzzlesFeature = {
     // into the space comes before the space sets its instance hold).
     if (save.held && save.held.tsid !== key(tsid) && !partySpaceForStreet(tsid)) save.held = null;
     if (instanceHeld && instanceHeld.tsid !== key(tsid) && !partySpaceForStreet(tsid)) instanceHeld = null;
+    // #997: the end you came in at is kept for that street alone; off it, it is done with.
+    if (save.startedAt && save.startedAt.tsid !== key(tsid)) delete save.startedAt;
     // G888: arrived by the Map card (or a ?puzzledemo= run): the level is in progress, no exit sign.
     const viaCard = cardTrip === key(tsid) || key(engine.param?.('puzzledemo')) === key(tsid);
     cardTrip = '';
