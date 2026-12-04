@@ -22,9 +22,10 @@ describe('#908: people met only inside a quest say where', () => {
 
   it('the quest-room scan finds them from the code', () => {
     const found = roomOnlyPeople(root, people, quests);
-    for (const id of ['npc_juju_grandma', 'npc_maintenance_bot', 'npc_myopic_frog', 'npc_rare_item_vendor']) assert.ok(found[id], id);
+    for (const id of ['npc_juju_grandma', 'npc_maintenance_bot', 'npc_myopic_frog']) assert.ok(found[id], id);
     assert.deepEqual(found.npc_maintenance_bot.quests, ['Le Misérable', "We're Off to See the Lizard"]);
     assert.equal(found.npc_rube, undefined, 'the Rube also roams the world');
+    assert.equal(found.npc_rare_item_vendor, undefined, 'the Extremely Rare Items Vendor also stands on Haqiq Cedony at night (world1204)');
     assert.equal(found.npc_bureaucrat, undefined, 'the Bureaucrat also stands on world streets');
   });
 
