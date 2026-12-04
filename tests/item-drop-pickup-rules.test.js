@@ -100,13 +100,13 @@ describe('every Glitch drop and pickup rule has an answer in the remake (R64)', 
 
 describe('the drop refusals this lane added (R64), as game.js asks them (packDropBlockReason)', () => {
   it('Hog-tied Piggy: Release is its way down (hogtied_piggy.js verbs.drop {state: null})', async () => {
-    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=f3f55c53');
+    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=5b479adc');
     assert.equal(animalHusbandryFeature.packDropBlockReason('hogtied_piggy'), 'Use Release to set the Piggy down.');
     assert.equal(animalHusbandryFeature.packDropBlockReason('piglet'), null);
   });
 
   it('carved and lit pumpkins go down by Place; a plain one drops', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=82aa3c32');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=738942e6');
     for (const cls of ['pumpkin_carved_1', 'pumpkin_carved_5', 'pumpkin_lit_1', 'pumpkin_lit_5']) {
       assert.equal(seasonsFeature.packDropBlockReason(cls), 'Use Place to set the pumpkin down.', cls);
     }
@@ -114,13 +114,13 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('Note Pole: Place is its way down (note_pole.js canDrop {ok: 0})', async () => {
-    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=e9a42d92');
+    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=d75b7157');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note_pole'), 'Use Place to set the Note Pole down.');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note'), null);
   });
 
   it('fox bait and brushes drop anywhere but a Preserve', async () => {
-    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=ec085d1b');
+    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=f2769c80');
     // No street loaded: not a Preserve.
     assert.equal(foxesFeature.packDropBlockReason('fox_bait'), null);
     assert.equal(foxesFeature.packDropBlockReason('fox_brush'), null);

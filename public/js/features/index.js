@@ -5,38 +5,38 @@
  */
 
 import { questFlagsFeature } from './quest-flags-feature.js?v=17c6ef48';
-import { hellFeature } from './hell-feature.js?v=91734a5a';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=cf534fd7';
+import { hellFeature } from './hell-feature.js?v=db1f824d';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=587ffa1f';
 import { questOffersFeature } from './quest-offers-feature.js?v=b37cf193';
-import { meditationFeature } from './meditation-feature.js?v=764c132a';
+import { meditationFeature } from './meditation-feature.js?v=a1f4ec26';
 import { teleportationFeature } from './teleportation-feature.js?v=f15443b7';
-import { racesFeature } from './races-feature.js?v=7439a088';
-import { mayhemFeature } from './mayhem-feature.js?v=fbaf4707';
-import { crownsFeature } from './crowns-feature.js?v=39ee016e';
+import { racesFeature } from './races-feature.js?v=2845e18b';
+import { mayhemFeature } from './mayhem-feature.js?v=a25cda46';
+import { crownsFeature } from './crowns-feature.js?v=a8e9cc9a';
 import { patchesFeature } from './patches-feature.js?v=cadafb89';
-import { foxesFeature } from './foxes-feature.js?v=ec085d1b';
+import { foxesFeature } from './foxes-feature.js?v=f2769c80';
 import { heliKittiesFeature } from './heli-kitties-feature.js?v=a88fab4b';
-import { homesFeature } from './homes-feature.js?v=bf967d91';
-import { rookAttackFeature } from './rook-attack-feature.js?v=7c904fb7';
-import { streetFurnitureFeature } from './street-furniture-feature.js?v=7d3740c6';
+import { homesFeature } from './homes-feature.js?v=bf9fbd63';
+import { rookAttackFeature } from './rook-attack-feature.js?v=4be9ba35';
+import { streetFurnitureFeature } from './street-furniture-feature.js?v=8e8ba7ba';
 import { doorsFeature } from './doors-feature.js?v=fe4f6244';
 import { locationEventsFeature } from './location-events-feature.js?v=49e4b899';
 import { puzzlesFeature } from './puzzles-feature.js?v=adafe600';
 import { puzzleScenesFeature } from './puzzle-scenes-feature.js?v=491b5b94';
 import { streetJobsFeature } from './street-jobs-feature.js?v=be68ad98';
-import { imaginationFeature } from './imagination-feature.js?v=40b37a2b';
+import { imaginationFeature } from './imagination-feature.js?v=b5dc093a';
 import { supplyFeature } from './supply-feature.js?v=17286690';
-import { giantIconsFeature } from './giant-icons-feature.js?v=cca7eba4';
-import { rubeFeature } from './rube-feature.js?v=c4635e93';
+import { giantIconsFeature } from './giant-icons-feature.js?v=51696d4c';
+import { rubeFeature } from './rube-feature.js?v=3f1991a5';
 import { unlearningFeature } from './unlearning-feature.js?v=35109e99';
 import { dropsFeature } from './drops-feature.js?v=e79fcece';
-import { masterGardenFeature } from './master-garden-feature.js?v=d1f4ecc7';
-import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=f3f55c53';
-import { questInstancesFeature } from './quest-instances-feature.js?v=51273328';
+import { masterGardenFeature } from './master-garden-feature.js?v=2280703c';
+import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=5b479adc';
+import { questInstancesFeature } from './quest-instances-feature.js?v=3117a551';
 import { partySpacesFeature } from './party-spaces-feature.js?v=066efc53';
-import { seasonsFeature } from './seasons-feature.js?v=82aa3c32';
-import { cameraModeFeature } from './camera-mode-feature.js?v=09f46f13';
-import { newxpFeature } from './newxp-feature.js?v=ea2113dd';
+import { seasonsFeature } from './seasons-feature.js?v=738942e6';
+import { cameraModeFeature } from './camera-mode-feature.js?v=2c82441d';
+import { newxpFeature } from './newxp-feature.js?v=8e3a3348';
 import { streetMinimapFeature } from './street-minimap-feature.js?v=df01a09f';
 
 export { questFlagsFeature };
@@ -77,125 +77,125 @@ export const FEATURES = [
   newxpFeature,
   streetMinimapFeature,
 ];
-import { smugglingFeature } from './smuggling-feature.js?v=b0c65429'; FEATURES.push(smugglingFeature);
-import { homeTowerFeature } from './home-tower-feature.js?v=e562ae2a'; FEATURES.push(homeTowerFeature);
-import { secretSpotsFeature } from './secret-spots-feature.js?v=251386cb'; FEATURES.push(secretSpotsFeature);
+import { smugglingFeature } from './smuggling-feature.js?v=b4fc7f11'; FEATURES.push(smugglingFeature);
+import { homeTowerFeature } from './home-tower-feature.js?v=72802dfd'; FEATURES.push(homeTowerFeature);
+import { secretSpotsFeature } from './secret-spots-feature.js?v=075eea73'; FEATURES.push(secretSpotsFeature);
 import { musicblocksFeature } from './musicblocks-feature.js?v=ecc09926'; FEATURES.push(musicblocksFeature);
 import { shrineHintFeature } from './shrine-hint-feature.js?v=d602d9fc'; FEATURES.push(shrineHintFeature);
 import { towerRoomsFeature } from './tower-rooms-feature.js?v=9ba3b9eb'; FEATURES.push(towerRoomsFeature);
 import { midTowerFeature } from './mid-tower-feature.js?v=8e687036'; FEATURES.push(midTowerFeature);
-import { treeDeathFeature } from './tree-death-feature.js?v=306a317e'; FEATURES.push(treeDeathFeature);
+import { treeDeathFeature } from './tree-death-feature.js?v=d3e2b0cb'; FEATURES.push(treeDeathFeature);
 import { enchantedForestFeature } from './enchanted-forest-feature.js?v=e61e876c'; FEATURES.push(enchantedForestFeature);
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=b03e5d03'; FEATURES.push(jujuBanditsFeature);
-import { craftybotFeature } from './craftybot-feature.js?v=820973ac'; FEATURES.push(craftybotFeature);
-import { moodDecayFeature } from './mood-decay-feature.js?v=de287397'; FEATURES.push(moodDecayFeature);
-import { animalMoodFeature } from './animal-mood-feature.js?v=beb50505'; FEATURES.push(animalMoodFeature);
-import { butlerFeature } from './butler-feature.js?v=50dff4a4'; FEATURES.push(butlerFeature);
-import { mailCourierFeature } from './mail-courier-feature.js?v=24505317'; FEATURES.push(mailCourierFeature);
+import { craftybotFeature } from './craftybot-feature.js?v=42a33698'; FEATURES.push(craftybotFeature);
+import { moodDecayFeature } from './mood-decay-feature.js?v=71a01f1d'; FEATURES.push(moodDecayFeature);
+import { animalMoodFeature } from './animal-mood-feature.js?v=920ad084'; FEATURES.push(animalMoodFeature);
+import { butlerFeature } from './butler-feature.js?v=18d392a4'; FEATURES.push(butlerFeature);
+import { mailCourierFeature } from './mail-courier-feature.js?v=e8de4310'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=833fbf73'; FEATURES.push(pouchFeature);
 import { bagsFeature } from './bags-feature.js?v=4847edb2'; FEATURES.push(bagsFeature);
-import { hiSignsFeature } from './hi-signs-feature.js?v=9ee9ae52'; FEATURES.push(hiSignsFeature);
+import { hiSignsFeature } from './hi-signs-feature.js?v=f3f87d6a'; FEATURES.push(hiSignsFeature);
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=6227b73e'; FEATURES.push(gwendolynRoom23Feature);
-import { cubimalRaceFeature } from './cubimal-race-feature.js?v=c3b31cb3'; FEATURES.push(cubimalRaceFeature);
+import { cubimalRaceFeature } from './cubimal-race-feature.js?v=5b320979'; FEATURES.push(cubimalRaceFeature);
 import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=5ce5df18'; FEATURES.push(symphoniousMaximusFeature);
 import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=e13060bf'; FEATURES.push(hiddenFloorsFeature);
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
 import { randomHolesFeature } from './random-holes-feature.js?v=15891cc3'; FEATURES.push(randomHolesFeature);
 import { physicsChangersFeature } from './physics-changers-feature.js?v=2cb9ce2f'; FEATURES.push(physicsChangersFeature);
 import { vicarsPeakFeature } from './vicars-peak-feature.js?v=cb444319'; FEATURES.push(vicarsPeakFeature);
-import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=e5311552'; FEATURES.push(thornfadLettersFeature);
+import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=e4ded676'; FEATURES.push(thornfadLettersFeature);
 import { streetToysFeature } from './street-toys-feature.js?v=d394a342'; FEATURES.push(streetToysFeature);
 import { koulatoJarsFeature } from './koulato-jars-feature.js?v=2376e32b'; FEATURES.push(koulatoJarsFeature);
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
 import { streetRewardsFeature } from './street-rewards-feature.js?v=c4e81638'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=f1933396'; FEATURES.push(rebuiltRoomsFeature);
-import { quarterFeature } from './quarter-feature.js?v=56d42138'; FEATURES.push(quarterFeature);
+import { quarterFeature } from './quarter-feature.js?v=1b8281e6'; FEATURES.push(quarterFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=39d77eb9'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=b0590a75'; FEATURES.push(interrogationRoomFeature);
 import { towerFloorsFeature } from './tower-floors-feature.js?v=ba45bf10'; FEATURES.push(towerFloorsFeature);
-import { subwayFeature } from './subway-feature.js?v=fe546b9b'; FEATURES.push(subwayFeature);
+import { subwayFeature } from './subway-feature.js?v=02401827'; FEATURES.push(subwayFeature);
 import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=5b249983'; FEATURES.push(vendorNpcsFeature);
-import { powdersFeature } from './powders-feature.js?v=428e3672'; FEATURES.push(powdersFeature);
-import { itemVerbsFeature } from './item-verbs-feature.js?v=af2a2f36'; FEATURES.push(itemVerbsFeature);
-import { artifactsFeature } from './artifacts-feature.js?v=fab5b35a'; FEATURES.push(artifactsFeature);
+import { powdersFeature } from './powders-feature.js?v=7acb3a39'; FEATURES.push(powdersFeature);
+import { itemVerbsFeature } from './item-verbs-feature.js?v=3b95745e'; FEATURES.push(itemVerbsFeature);
+import { artifactsFeature } from './artifacts-feature.js?v=2e0c3082'; FEATURES.push(artifactsFeature);
 import { doorDrinkFeature } from './door-drink-feature.js?v=f0211ba4'; FEATURES.push(doorDrinkFeature);
-import { buffTriggersFeature } from './buff-triggers-feature.js?v=8bef43b5'; FEATURES.push(buffTriggersFeature);
+import { buffTriggersFeature } from './buff-triggers-feature.js?v=a4e9d38f'; FEATURES.push(buffTriggersFeature);
 import { snoConesFeature } from './sno-cones-feature.js?v=96b67f1e'; FEATURES.push(snoConesFeature);
-import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=a56aabfb'; FEATURES.push(bureaucraticHallsFeature);
-import { potionsFeature } from './potions-feature.js?v=66f64a85'; FEATURES.push(potionsFeature);
-import { purpleJourneyFeature } from './purple-journey-feature.js?v=7c66b763'; FEATURES.push(purpleJourneyFeature);
-import { smallItemsFeature } from './small-items-feature.js?v=b765cc06'; FEATURES.push(smallItemsFeature);
+import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=ae656c7f'; FEATURES.push(bureaucraticHallsFeature);
+import { potionsFeature } from './potions-feature.js?v=e84b6fa9'; FEATURES.push(potionsFeature);
+import { purpleJourneyFeature } from './purple-journey-feature.js?v=65a9af76'; FEATURES.push(purpleJourneyFeature);
+import { smallItemsFeature } from './small-items-feature.js?v=294f7596'; FEATURES.push(smallItemsFeature);
 import { crabsFeature } from './crabs-feature.js?v=def6b40c'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
-import { radioFeature } from './vine-radio-feature.js?v=b33d3a18'; FEATURES.push(radioFeature);
+import { radioFeature } from './vine-radio-feature.js?v=84c75f11'; FEATURES.push(radioFeature);
 import { fireDragonFeature } from './fire-dragon-feature.js?v=9387c471'; FEATURES.push(fireDragonFeature);
 import { hellBarFeature } from './hell-bar-feature.js?v=2eaf8608'; FEATURES.push(hellBarFeature);
 import { machineRoomsFeature } from './machine-rooms-feature.js?v=154e688a'; FEATURES.push(machineRoomsFeature);
 import { gardenGuanoFeature } from './garden-guano-feature.js?v=a0878f5d'; FEATURES.push(gardenGuanoFeature);
 import { worldDropFeature } from './world-drop-feature.js?v=64541d2d'; FEATURES.push(worldDropFeature);
-import { gardenNoticesFeature } from './garden-notices-feature.js?v=80babea5'; FEATURES.push(gardenNoticesFeature);
+import { gardenNoticesFeature } from './garden-notices-feature.js?v=4ed1cb83'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=62b96f01'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=990d0463'; FEATURES.push(slashCommandsFeature);
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=1f6ccd79'; FEATURES.push(hellTicketsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=fb6974e8'; FEATURES.push(slashCommandsFeature);
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=eb005d8b'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=4aab44d3'; FEATURES.push(narakaDrinksFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=3cc9cdee'; FEATURES.push(packTreeVerbsFeature);
 import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=d21fdd39'; FEATURES.push(packToolVerbsFeature);
-import { streetSpiritsFeature } from './street-spirits-feature.js?v=41ac67a7'; FEATURES.push(streetSpiritsFeature);
-import { mapRoutesFeature } from './map-routes-feature.js?v=057ac707'; FEATURES.push(mapRoutesFeature);
-import { swfFeature } from './swf-feature.js?v=142cf04f'; FEATURES.push(swfFeature);
+import { streetSpiritsFeature } from './street-spirits-feature.js?v=c3e48302'; FEATURES.push(streetSpiritsFeature);
+import { mapRoutesFeature } from './map-routes-feature.js?v=5a9c5730'; FEATURES.push(mapRoutesFeature);
+import { swfFeature } from './swf-feature.js?v=f085d446'; FEATURES.push(swfFeature);
 import { machineArtFeature } from './machine-art-feature.js?v=6dc2d8d2'; FEATURES.push(machineArtFeature);
 import { conversationsFeature } from './conversations-feature.js?v=e92665c5'; FEATURES.push(conversationsFeature);
 import { quoinShardsFeature } from './quoin-shards-feature.js?v=918b751e'; FEATURES.push(quoinShardsFeature);
 import { helpMineFeature } from './help-mine-feature.js?v=b59153c5'; FEATURES.push(helpMineFeature);
 import { familiarDialogFeature } from './familiar-dialog-feature.js?v=91eb3421'; FEATURES.push(familiarDialogFeature);
-import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=706d8fc4'; FEATURES.push(spiritLonelinessFeature);
-import { funpickleFeature } from './funpickle-feature.js?v=549f02d9'; FEATURES.push(funpickleFeature);
-import { qurazyFeature } from './qurazy-feature.js?v=254537b1'; FEATURES.push(qurazyFeature);
-import { energyDecayFeature } from './energy-decay-feature.js?v=fcfd73de'; FEATURES.push(energyDecayFeature);
+import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=4972f5fe'; FEATURES.push(spiritLonelinessFeature);
+import { funpickleFeature } from './funpickle-feature.js?v=64916279'; FEATURES.push(funpickleFeature);
+import { qurazyFeature } from './qurazy-feature.js?v=0f2f5457'; FEATURES.push(qurazyFeature);
+import { energyDecayFeature } from './energy-decay-feature.js?v=ca4e78e1'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=2bb7a77c'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=433be102'; FEATURES.push(sharedQuoinsFeature);
-import { tradeFeature } from './trade-feature.js?v=d8281eed'; FEATURES.push(tradeFeature);
+import { tradeFeature } from './trade-feature.js?v=a60a1c40'; FEATURES.push(tradeFeature);
 import { ledgerFeature } from './ledger-feature.js?v=2843bce4'; FEATURES.push(ledgerFeature);
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=75d1d7e9'; FEATURES.push(vendorFinderFeature);
 import { buddiesFeature } from './buddies-feature.js?v=1de922e9'; FEATURES.push(buddiesFeature);
 import { profilesFeature } from './profiles-feature.js?v=1abd624e'; FEATURES.push(profilesFeature);
-import { neighboursMpFeature } from './neighbours-mp-feature.js?v=77479c43'; FEATURES.push(neighboursMpFeature);
+import { neighboursMpFeature } from './neighbours-mp-feature.js?v=901d50df'; FEATURES.push(neighboursMpFeature);
 import { questsMpFeature } from './quests-mp-feature.js?v=a1e5a880'; FEATURES.push(questsMpFeature);
 import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=ff7b2252'; FEATURES.push(peatQuestMpFeature);
 import { groupsFeature } from './groups-feature.js?v=4cdaedf8'; FEATURES.push(groupsFeature);
-import { giftsFeature } from './gifts-feature.js?v=16deb956'; FEATURES.push(giftsFeature);
-import { auctionsFeature } from './auctions-feature.js?v=a3177634'; FEATURES.push(auctionsFeature);
+import { giftsFeature } from './gifts-feature.js?v=3de89986'; FEATURES.push(giftsFeature);
+import { auctionsFeature } from './auctions-feature.js?v=2eb02ab3'; FEATURES.push(auctionsFeature);
 import { playerMailFeature } from './player-mail-feature.js?v=290abd4b'; FEATURES.push(playerMailFeature);
 import { followMpFeature } from './follow-mp-feature.js?v=4c1e1bce'; FEATURES.push(followMpFeature);
 import { summonMpFeature } from './summon-mp-feature.js?v=699dffed'; FEATURES.push(summonMpFeature);
-import { greetersFeature } from './greeters-feature.js?v=42e95323'; FEATURES.push(greetersFeature);
-import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=8a01461e'; FEATURES.push(hogHaulMpFeature);
+import { greetersFeature } from './greeters-feature.js?v=c25b2df3'; FEATURES.push(greetersFeature);
+import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=6c31541b'; FEATURES.push(hogHaulMpFeature);
 import { dropsMpFeature } from './drops-mp-feature.js?v=fd9add28'; FEATURES.push(dropsMpFeature);
-import { gravesMpFeature } from './graves-mp-feature.js?v=b4ad5f9c'; FEATURES.push(gravesMpFeature);
+import { gravesMpFeature } from './graves-mp-feature.js?v=2f76b3cf'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=35920ecd'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=83c21710'; FEATURES.push(spiceStacksFeature);
-import { boardsMpFeature } from './boards-mp-feature.js?v=77dc0a32'; FEATURES.push(boardsMpFeature);
+import { boardsMpFeature } from './boards-mp-feature.js?v=914a2763'; FEATURES.push(boardsMpFeature);
 import { bugReportFeature } from './bug-report-feature.js?v=a28b38ca'; FEATURES.push(bugReportFeature);
-import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=de061bf8'; FEATURES.push(playerVerbsMpFeature);
+import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=3c146a93'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=098f90a0'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=e9a42d92'; FEATURES.push(homeStreetMpFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=d75b7157'; FEATURES.push(homeStreetMpFeature);
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=c3d214ce'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
-import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=d0b67bf4'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=e213f656'; FEATURES.push(homeMachinesFeature);
-import { homeStorageFeature } from './home-storage-feature.js?v=bc55697a'; FEATURES.push(homeStorageFeature);
-import { snapFrameFeature } from './snap-frame-feature.js?v=d1a3f593'; FEATURES.push(snapFrameFeature);
-import { trophyInfoFeature } from './trophy-info-feature.js?v=e74949b1'; FEATURES.push(trophyInfoFeature);
+import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=d2dc35c1'; FEATURES.push(yardVerbsMpFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=38a5634a'; FEATURES.push(homeMachinesFeature);
+import { homeStorageFeature } from './home-storage-feature.js?v=574624c5'; FEATURES.push(homeStorageFeature);
+import { snapFrameFeature } from './snap-frame-feature.js?v=679f0941'; FEATURES.push(snapFrameFeature);
+import { trophyInfoFeature } from './trophy-info-feature.js?v=295aea6c'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=a8914786'; FEATURES.push(homeLiveFeature);
 import { findSellersFeature } from './find-sellers-feature.js?v=995f2306'; FEATURES.push(findSellersFeature);
-import { questVerbsFeature } from './quest-verbs-feature.js?v=dae1f2ec'; FEATURES.push(questVerbsFeature);
-import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=d5620f7d'; FEATURES.push(itemVerbsMoreFeature);
+import { questVerbsFeature } from './quest-verbs-feature.js?v=8d3b8436'; FEATURES.push(questVerbsFeature);
+import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=97fd9315'; FEATURES.push(itemVerbsMoreFeature);
 import { yourLooksFeature } from './your-looks-feature.js?v=69433b99'; FEATURES.push(yourLooksFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=9f717765'; FEATURES.push(zoneEffectsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=c0345ec4'; FEATURES.push(updateReadyFeature);
-import { butlerImFeature } from './butler-im-feature.js?v=555c52de'; FEATURES.push(butlerImFeature);
+import { butlerImFeature } from './butler-im-feature.js?v=6069cca9'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=9fbd48d9'; FEATURES.push(playerImFeature);
 import { chatReactionsFeature } from './chat-reactions-feature.js?v=0750c712'; FEATURES.push(chatReactionsFeature);
 import { chatThreadsFeature } from './chat-threads-feature.js?v=0c1ccf73'; FEATURES.push(chatThreadsFeature);
@@ -204,16 +204,16 @@ import { communityMpFeature } from './community-mp-feature.js?v=9a6e4af4'; FEATU
 import { questPlateFeature } from './quest-plate-feature.js?v=40759c57'; FEATURES.push(questPlateFeature);
 import { aggressiveHoeingFeature } from './aggressive-hoeing-feature.js?v=09606363'; FEATURES.push(aggressiveHoeingFeature);
 import { partyScrapingFeature } from './party-scraping-feature.js?v=1f277048'; FEATURES.push(partyScrapingFeature);
-import { gardenGnomeFeature } from './garden-gnome-feature.js?v=c1693809'; FEATURES.push(gardenGnomeFeature);
+import { gardenGnomeFeature } from './garden-gnome-feature.js?v=ac0e19b5'; FEATURES.push(gardenGnomeFeature);
 import { collectionTrophiesFeature } from './collection-trophies-feature.js?v=8f407dc8'; FEATURES.push(collectionTrophiesFeature);
 import { recipeMemoryFeature } from './recipe-memory-feature.js?v=66ea03ee'; FEATURES.push(recipeMemoryFeature);
 import { compoundDiscoveryFeature } from './compound-discovery-feature.js?v=c63f801a'; FEATURES.push(compoundDiscoveryFeature);
 import { sharedGardensFeature } from './shared-gardens-feature.js?v=7230616c'; FEATURES.push(sharedGardensFeature);
 import { sharedPatchesFeature } from './shared-patches-feature.js?v=e1aa096a'; FEATURES.push(sharedPatchesFeature);
-import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=60a15525'; FEATURES.push(cubimalBattleFeature);
+import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=0c60c2b1'; FEATURES.push(cubimalBattleFeature);
 import { chatPurgeFeature } from './chat-purge-feature.js?v=cb6c250d'; FEATURES.push(chatPurgeFeature);
 import { streetFixesFeature } from './street-fixes-feature.js?v=06e9f5a2'; FEATURES.push(streetFixesFeature);
-import { skillBubblesFeature } from './skill-bubbles-feature.js?v=cf17f932'; FEATURES.push(skillBubblesFeature);
+import { skillBubblesFeature } from './skill-bubbles-feature.js?v=11f027ff'; FEATURES.push(skillBubblesFeature);
 // G947 (M3): crews on a home street (help mine, help dig); answers help-mine-feature's queries there.
 import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=5dea4ad3'; FEATURES.push(homeCrewMpFeature);
 // TODAYCARD: the start card's Today panel and nudge for a returning player (asks solo-feats for startCardFeat).
@@ -223,13 +223,13 @@ import { groupHallStreetFeature } from './group-hall-street-feature.js?v=58ff941
 // Austin 2026-12-02: the hall work stays off for players until released (js/group-hall-lot.js HALL_FEATURES).
 import { hallGatedFeature } from '../group-hall-lot.js?v=6105c82c';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
-import { groupHallSocialFeature } from './group-hall-social-feature.js?v=2753e932'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
+import { groupHallSocialFeature } from './group-hall-social-feature.js?v=8166ea3c'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
-import { hallBooksFeature } from './hall-books-feature.js?v=b18f692b'; FEATURES.push(hallGatedFeature(hallBooksFeature));
+import { hallBooksFeature } from './hall-books-feature.js?v=c2058543'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=6713dc8a'; FEATURES.push(communityMapFeature);
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.
-import { movingBoxFeature } from './moving-box-feature.js?v=97e6f80b'; FEATURES.push(movingBoxFeature);
+import { movingBoxFeature } from './moving-box-feature.js?v=0aa2411e'; FEATURES.push(movingBoxFeature);
 // Links to items and places in chat (Create Link for Chat: the pack card, the Map's street menu).
 import { chatGameLinksFeature } from './chat-game-links-feature.js?v=338601f5'; FEATURES.push(chatGameLinksFeature);
 // The Giant's Gut lets you out with a BURP (location.js 289-299).
@@ -237,7 +237,7 @@ import { gutBurpFeature } from './gut-burp-feature.js?v=b1c2944a'; FEATURES.push
 // The New Day screen's look back at yesterday (inc_daily_history.js): the day's record, kept in the save.
 import { dailyHistoryFeature } from './daily-history-feature.js?v=1ae77bdf'; FEATURES.push(dailyHistoryFeature);
 // Tend-verb bubbles (AIVManager.as): Feed, Pet, Water... over the animal or tree the mouse is on.
-import { tendBubblesFeature } from './tend-bubbles-feature.js?v=deeaf7d1'; FEATURES.push(tendBubblesFeature);
+import { tendBubblesFeature } from './tend-bubbles-feature.js?v=f303d57f'; FEATURES.push(tendBubblesFeature);
 // #854: Jump off the balcony of an apartment, onto its tower's street (ours).
 import { balconyJumpFeature } from './balcony-jump-feature.js?v=cfae37d7'; FEATURES.push(balconyJumpFeature);
 // R64: Glitch's pickup rules for notes on a greeting street, the Cup of Water, the Faded Heart and the Conch.
@@ -246,8 +246,8 @@ import { groundRulesFeature } from './ground-rules-feature.js?v=aefb2711'; FEATU
 import { itemDiscoveryFeature } from './item-discovery-feature.js?v=6df5deca'; FEATURES.push(itemDiscoveryFeature);
 // The screen rooks of a Rook attack: rooks scratch and peck the screen, the damage heals (RookManager.as; asks rook-attack for rookScreenState).
 import { rookScratchFeature } from './rook-scratch-feature.js?v=9d894a0d'; FEATURES.push(rookScratchFeature);
-import { chickenScareFeature } from './chicken-scare-feature.js?v=9526f124'; FEATURES.push(chickenScareFeature);
-import { gameTeleporterFeature } from './game-teleporter-feature.js?v=faa6f98f'; FEATURES.push(gameTeleporterFeature);
+import { chickenScareFeature } from './chicken-scare-feature.js?v=c84c9ea7'; FEATURES.push(chickenScareFeature);
+import { gameTeleporterFeature } from './game-teleporter-feature.js?v=6c7dbb24'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=5d50c6a6'; FEATURES.push(potLuckFeature);
@@ -256,12 +256,12 @@ import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=2aa9af59'; FE
 import { feastDayFeature } from './feast-day-feature.js?v=a71ebe35'; FEATURES.push(feastDayFeature);
 import { calendarFeature } from './calendar-feature.js?v=bb385b34'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
-import { newUrFeature } from './new-ur-feature.js?v=d03db674'; FEATURES.push(newUrFeature);
+import { newUrFeature } from './new-ur-feature.js?v=bd8da749'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=fa543380'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=72b6a591'; FEATURES.push(meteorShowerFeature);
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
 import { rareVendorFeature } from './rare-vendor-feature.js?v=9bbef8a9'; FEATURES.push(rareVendorFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=63e6fec7'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=529527af'; FEATURES.push(realtimeFeature);
+import { realtimeFeature } from './realtime-feature.js?v=c7338cb4'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=0ff22812'; FEATURES.push(accountBackupFeature);

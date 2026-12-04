@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { actionLoopFor } from '../public/js/sound-moments.js?v=3c397ba9';
-import { sfxFor } from '../public/js/features/resource-nodes-feature.js?v=cf534fd7';
+import { sfxFor } from '../public/js/features/resource-nodes-feature.js?v=587ffa1f';
 
 describe('#310 scraping sounds from the start', () => {
   it('the Scraper sound loops for the whole scrape of a barnacle or an ice knob', () => {

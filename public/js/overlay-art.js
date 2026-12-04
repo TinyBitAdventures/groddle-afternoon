@@ -260,6 +260,17 @@ export function loadVectorFrames(key) {
  * true once it has played, false when the art could not load, null when a
  * street change cancelled it (cancelAllOverlays), loading or playing.
  */
+/**
+ * The 2D context an SVG overlay frame is drawn into: a CPU-backed one (willReadFrequently). Drawing these
+ * frames on a GPU canvas took Chrome's GPU process down on Intel's Mesa driver (Vulkan and GL ANGLE, a
+ * 1660 x 891 window, the Qurazy banner on a fresh street): "SharedContextState context lost via Skia",
+ * the GPU process restarting every 2 s, and the game's WebGL context lost for good (Chrome gives up
+ * restoring it), the world white. A CPU canvas draws the same frames (0.4 ms a draw either way).
+ */
+function frameContext(canvas) {
+  return canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
+}
+
 export async function playVectorOverlay(root, key, { rect, x = 0.5, y = 0.5, topY = null, scale = 1, durationMs = 2000, fade = OVERLAY_FADE, loop = true, className = 'overlay-art' } = {}) {
   if (!root || !rect || typeof document === 'undefined') return false;
   const epoch = overlayEpoch;
@@ -289,7 +300,7 @@ export async function playVectorOverlay(root, key, { rect, x = 0.5, y = 0.5, top
   let cancelled = false;
   const live = { cancel() { cancelled = true; canvas.remove(); } };
   liveOverlays.add(live);
-  const ctx = canvas.getContext('2d');
+  const ctx = frameContext(canvas);
   // top_y (InWindowAnnouncementOverlay.as 286-295): the stage's top edge at that fraction, not its centre.
   const cy = topY == null ? rect.height * y : rect.height * topY + (meta.stage[1] * scale) / 2;
   const at = overlayPlacement(meta, rect.width * x, cy, scale);
@@ -589,7 +600,7 @@ export function vectorCellTexture(PIXI, art, cell, t = cellClock()) {
     if (!oldest) return null;
     const [k, c] = oldest;
     art.cells.delete(k);
-    const ctx = c.canvas.getContext('2d');
+    const ctx = frameContext(c.canvas);
     ctx.clearRect(0, 0, art.w, art.h);
     ctx.drawImage(img, 0, 0, art.w, art.h);
     c.texture.source.update?.();
@@ -600,7 +611,7 @@ export function vectorCellTexture(PIXI, art, cell, t = cellClock()) {
   const canvas = doc.createElement('canvas');
   canvas.width = art.w;
   canvas.height = art.h;
-  const ctx = canvas.getContext('2d');
+  const ctx = frameContext(canvas);
   if (!ctx) return null;
   ctx.drawImage(img, 0, 0, art.w, art.h);
   const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear' });
@@ -623,7 +634,7 @@ export function vectorTexture(PIXI, art) {
   const canvas = doc.createElement('canvas');
   canvas.width = art.w;
   canvas.height = art.h;
-  const ctx = canvas.getContext('2d');
+  const ctx = frameContext(canvas);
   if (!ctx) return null;
   const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear' });
   const texture = new PIXI.Texture({ source });

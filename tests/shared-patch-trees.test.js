@@ -30,9 +30,9 @@ import {
 } from '../public/js/shared-patches.js?v=7c84ebf3';
 import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=e1aa096a';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=cadafb89';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=306a317e';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=66f64a85';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=428e3672';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=d3e2b0cb';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=e84b6fa9';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=7acb3a39';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=63e6fec7';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=674f2ad0';
 import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=3a6ed480';
