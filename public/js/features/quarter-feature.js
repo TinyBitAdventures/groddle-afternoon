@@ -54,15 +54,15 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=8d7a8f4e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=7964eb53';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=7e17d03c';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=9632e26b';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=c1b65c39';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=99021f60';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b119df86';
 import { homeStreetLayout } from '../home-cultivation.js?v=ad73d150';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=66d4e32c';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=412ffd6f';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=d9ebf289';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';
 import {
   LOT_LOOK_PLAIN,
@@ -155,6 +155,16 @@ export function lotHouse(spot) {
     ? { chassis: h.chassis, config: h.config && typeof h.config === 'object' ? h.config : {}, facingRight: h.facingRight === true }
     : null;
   return { sprite: spot?.sprite || '', house };
+}
+
+/**
+ * PURE (Austin 2026-12-04): a claimed lot showing its own house (the plain look) is mirrored when its
+ * owner turned it round on their home street (Flip: the home's house's facingRight, the site's row
+ * `house` online, the home's solo). It turns about its middle, so its number, name sign and visit spot
+ * (all centred on the lot or set by its symmetric footprint) stay as they are. A lot for sale never turns.
+ */
+export function lotMirrored(row) {
+  return Boolean(row && normalizeLotLook(row).look === LOT_LOOK_PLAIN && row.house?.facingRight === true);
 }
 
 /** PURE: the house a lot draws: the owner's (default) or, plain or for sale, the lot's own (lotHouse). */
@@ -336,10 +346,13 @@ function lotView(engine, at) {
     const tex = textureFromUrl(lotArt(spot, row));
     art = new PIXI.Sprite(tex);
     anchorBottomCentre(art, 'deco');
+    const mirror = lotMirrored(row);
     const fit = () => {
       if (art.destroyed) return;
       art.width = spot.w;
       art.height = spot.h;
+      // Turned round on its owner's home street (Flip): the lot's house turns too, about its middle.
+      art.scale.x = Math.abs(art.scale.x) * (mirror ? -1 : 1);
     };
     fit();
     if (!isLoaded(tex.source)) onLoaded(tex.source, fit);

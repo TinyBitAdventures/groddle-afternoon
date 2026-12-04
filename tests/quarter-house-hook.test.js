@@ -31,13 +31,13 @@ import {
   lotHouse,
   normalizeHouse,
   shownHouse,
-} from '../public/js/home-house.js?v=7e17d03c';
-import { createHomeState, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=835180ec';
+} from '../public/js/home-house.js?v=c1b65c39';
+import { createHomeState, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=dd2b42f9';
 import { lotHouseOf } from '../public/js/quarter.js?v=1fa2b2a3';
-import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=c6e5b85b';
-import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=9632e26b';
-import { quarterFeature, quarterHouseCard, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0f42bdf4';
-import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=a1744536';
+import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=d10cd309';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=99021f60';
+import { lotMirrored, quarterFeature, quarterHouseCard, _resetQuarter } from '../public/js/features/quarter-feature.js?v=60af4d90';
+import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=5430ef73';
 import { homeStreetLayout } from '../public/js/home-cultivation.js?v=ad73d150';
 import { signpostX } from '../public/js/home-street-fixtures.js?v=e0d3e493';
 import { Display, fakePixi } from './fake-scene.js';
@@ -253,5 +253,53 @@ describe('visitors see the same house, from the site\'s claims (neighbours-mp.js
     assert.equal(visitorHomeState(own).house.chassis, 'frog');
     const forged = normalizeHomeView({ owner: { id: 7, name: 'Ada' }, home: { owned: true, style: 'meadow', house: { chassis: 'lot', config: { sprite: 'door_asset_alakol_2' } } } });
     assert.equal(visitorHomeState(forged).house.chassis, 'cottage', 'a save naming a lot house shows none');
+  });
+});
+
+describe('Flip turns the lot\'s house round, on the home street and on the lot (Austin 2026-12-04)', () => {
+  const sprites = [1, 2, 3, 4, 5].map((i) => `door_asset_alakol_${i}`).concat(['door_asset_house_large_01', 'door_asset_house_medium_03', 'door_asset_house_small_01']);
+
+  it('its facing is the home house\'s (saved with it), and the art and its door are mirrored', () => {
+    const home = { chassis: 'frog', config: {}, facingRight: true };
+    const h = shownHouse(home, { street: II, lot: 1151, sprite: 'door_asset_alakol_2' });
+    assert.equal(h.facingRight, true);
+    for (const sprite of sprites) {
+      const plain = houseLot(LOT_HOUSE_CHASSIS, { sprite }, false);
+      const turned = houseLot(LOT_HOUSE_CHASSIS, { sprite }, true);
+      assert.equal(composeHouse(LOT_HOUSE_CHASSIS, { sprite }, true)[0].scaleX, -1, sprite);
+      assert.equal(composeHouse(LOT_HOUSE_CHASSIS, { sprite }, false)[0].scaleX, 1, sprite);
+      assert.equal(turned.door.x, -plain.door.x, `${sprite}: its door goes to the other side`);
+      assert.ok(turned.door.x1 >= turned.bounds.l && turned.door.x2 <= turned.bounds.r, `${sprite}: the doorway inside it`);
+      assert.deepEqual(turned.bounds, plain.bounds, `${sprite}: the same footprint, so the Mailbox and signpost stay clear`);
+      assert.equal(turned.sign, plain.sign);
+    }
+    assert.equal(housePicture(lotHouse('door_asset_alakol_2', true)).pieces[0].flip, true, 'its picture in the places window turns too');
+  });
+
+  it('the lot turns with it only while it shows its own house; its number, sign and visit spot stay centred', () => {
+    const owner = { owner: { id: 7, name: 'Ada' }, look: 'plain', house: { chassis: 'frog', config: {}, facingRight: true } };
+    assert.equal(lotMirrored(owner), true);
+    assert.equal(lotMirrored({ ...owner, house: { ...owner.house, facingRight: false } }), false);
+    assert.equal(lotMirrored({ ...owner, look: 'own' }), false, 'own look: the owner\'s chassis, turned by its own facing');
+    assert.equal(lotMirrored(null), false, 'for sale: never turned');
+    const block = street(II);
+    for (const l of block.quarter.lots) assert.ok(Number.isFinite(l.x), 'the visit spot is the lot\'s middle');
+  });
+
+  it('the window: Flip works with the lot\'s house; Randomize greyed with its reason; the line says so', () => {
+    const house = normalizeHouse({ chassis: 'frog' });
+    const m = housePickerModel(house, { sprite: 'door_asset_alakol_2', name: 'Alakol House', label: '1151 Isalan Interval Quarter', on: true });
+    assert.equal(m.flip, true);
+    assert.equal(m.random, false);
+    assert.match(m.randomTip, /Randomize changes a house's parts, and the Alakol House's can't be changed/);
+    assert.match(m.note, /parts can't be changed\. You can still turn it around/);
+    assert.doesNotMatch(m.note, /turned around/);
+    const off = housePickerModel(house, null);
+    assert.equal(off.flip, true);
+    assert.equal(off.random, true);
+    const src = readFileSync(join(root, 'public/js/ui/house-picker.js'), 'utf8');
+    assert.match(src, /random\.disabled = true;\s*random\.setAttribute\('aria-disabled', 'true'\);\s*random\.title = model\.randomTip;/);
+    assert.match(src, /\.hp-special button:disabled\{opacity:\.45;cursor:not-allowed\}/);
+    assert.doesNotMatch(src, /flip\.disabled = true/, 'Flip is never switched off');
   });
 });

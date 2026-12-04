@@ -251,7 +251,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=f0eb8648';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { fadeInNewNear } from '../poof-fade.js?v=a905d7f4';
-import { projectApi } from './street-jobs-feature.js?v=94b72e75';
+import { projectApi } from './street-jobs-feature.js?v=ff13319e';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f35c4716';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=0a62f592';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -302,7 +302,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7f1dae9f';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=2ecb9fe2';
 import { pickFront } from '../pick.js?v=6f9bc02a';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=5b4a95fa';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=fa471b55';
@@ -347,13 +347,13 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=31ea7347';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
-import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=7e17d03c';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c6e5b85b';
+import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=c1b65c39';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=d10cd309';
 import { YARD_WALL_DX } from '../yard-wander.js?v=2fe21efc';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=aff98b5a';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=412ffd6f';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=d9ebf289';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -2109,7 +2109,7 @@ export const HOUSE_STYLE_KEYS = HOUSE_STYLE_IDS;
 /** A normalized house from a house, chassis id or old home style. */
 export function houseOf(house = 'cottage') {
   // A Quarter lot's house (home-house.js isLotHouse), shown while the owner's lot has the plain look.
-  if (isLotHouse(house)) return lotHouse(house.config.sprite);
+  if (isLotHouse(house)) return lotHouse(house.config.sprite, house.facingRight);
   if (house && typeof house === 'object') return normalizeHouse(house);
   const id = HOUSE_FROM_HOME_STYLE[house] || house;
   return normalizeHouse({ chassis: id, facingRight: false });
@@ -2916,6 +2916,8 @@ export function houseContainer(PIXI, house) {
         if (spr.destroyed) return;
         spr.width = op.w * Math.abs(op.scaleX);
         spr.height = op.h * Math.abs(op.scaleY);
+        // Turned round (Flip): mirrored, whatever the width setter kept.
+        spr.scale.x = Math.abs(spr.scale.x) * (op.scaleX < 0 ? -1 : 1);
       };
       fit();
       if (!isLoaded(tex.source)) onLoaded(tex.source, fit);

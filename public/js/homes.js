@@ -18,7 +18,7 @@
  * their home (`owned` is read as before).
  */
 
-import { isLotHouse, normalizeHouse } from './home-house.js?v=7e17d03c';
+import { isLotHouse, normalizeHouse } from './home-house.js?v=c1b65c39';
 import { blockOf, lotHouseOf } from './quarter.js?v=1fa2b2a3';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 

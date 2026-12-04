@@ -27,10 +27,10 @@ import {
   validateHouseFile,
 } from '../public/js/house-file.js?v=3f05f0eb';
 import { applyHouse, bootHouseFile, houseFileRequest } from '../public/js/house-file-loader.js?v=e9a54a95';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=9632e26b';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=920f4a07';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=29051887';
-import { createHomeState, imagineHome } from '../public/js/homes.js?v=835180ec';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=99021f60';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=48d4c104';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=ff8f8777';
+import { createHomeState, imagineHome } from '../public/js/homes.js?v=dd2b42f9';
 import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=32ca72f6';
 
 const root = join(import.meta.dirname, '..', 'public');

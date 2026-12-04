@@ -28,7 +28,7 @@ import {
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../home-house.js?v=7e17d03c';
+} from '../home-house.js?v=c1b65c39';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 
 export const HOUSE_PICKER_TEXT = Object.freeze({
@@ -41,7 +41,8 @@ export const HOUSE_PICKER_TEXT = Object.freeze({
   note: 'Every house and every part is free here. In the original most houses cost credits.',
   // Austin 2026-12-04: your Quarter lot's own house as a style (ours).
   lotTip: (label) => `Your lot's own house, ${label}. It shows on the lot and on your home street.`,
-  lotParts: (name) => `The ${name} is your lot's own house, so its parts can't be changed or turned around. Pick another style to change them.`,
+  lotParts: (name) => `The ${name} is your lot's own house, so its parts can't be changed. You can still turn it around, here and on your lot.`,
+  lotRandom: (name) => `Randomize changes a house's parts, and the ${name}'s can't be changed.`,
 });
 
 /**
@@ -57,7 +58,11 @@ export function housePickerModel(house, lot = null) {
     lotOn,
     pressed: lotOn ? '' : house.chassis,
     rows: lotOn ? [] : houseConfigRows(house.chassis),
+    // Flip turns the lot's house too (its facing is the home's house's); Randomize changes parts, which it has none of.
     tools: !lotOn,
+    flip: true,
+    random: !lotOn,
+    randomTip: lotOn ? HOUSE_PICKER_TEXT.lotRandom(lot.name) : '',
     kicker: lotOn ? lot.name : houseLabel(house),
     note: lotOn ? HOUSE_PICKER_TEXT.lotParts(lot.name) : '',
   };
@@ -103,6 +108,8 @@ const CSS = `
 .house-picker .hp-special button{display:inline-flex;align-items:center;gap:var(--sp-2)}
 .house-picker .hp-special button>i{display:block;background:var(--hp-icon) center/contain no-repeat;opacity:.4}
 .house-picker .hp-special button:hover>i,.house-picker .hp-special button:focus-visible>i{background-image:var(--hp-icon-hover);opacity:1}
+.house-picker .hp-special button:disabled{opacity:.45;cursor:not-allowed}
+.house-picker .hp-special button:disabled>i{background-image:var(--hp-icon);opacity:.4}
 .house-picker [data-hp-flip]>i{width:20px;height:16px}
 .house-picker [data-hp-random]>i{width:18px;height:14px}
 .house-picker .hp-note{margin:0;font-size:var(--fs-sm);color:var(--text-muted)}
@@ -312,11 +319,13 @@ function render() {
   const random = iconButton(HOUSE_PICKER_TEXT.random, { hpRandom: '1' }, CHASSIS_ICONS.chassis_randomize, CHASSIS_ICONS.chassis_randomize_hover, '');
   random.addEventListener('click', () => change({ ...house, config: randomHouseConfig(house.chassis) }, 'random'));
   tools.append(flip, random);
-  if (!model.tools) {
-    flip.disabled = true;
+  if (!model.random) {
+    // Greyed and not clickable, with the reason (Austin: never a control that looks live but does nothing).
     random.disabled = true;
-    body.append(el('p', { class: 'hp-note hp-lot-note', dataset: { hpLotNote: '1' } }, model.note));
+    random.setAttribute('aria-disabled', 'true');
+    random.title = model.randomTip;
   }
+  if (!model.tools) body.append(el('p', { class: 'hp-note hp-lot-note', dataset: { hpLotNote: '1' } }, model.note));
   body.append(tools, el('p', { class: 'hp-note' }, HOUSE_PICKER_TEXT.note));
   syncDock();
 }

@@ -99,9 +99,13 @@ export function isLotHouse(house) {
   return house?.chassis === LOT_HOUSE_CHASSIS && isLotHouseSprite(house?.config?.sprite);
 }
 
-/** A lot's house for its deco sprite (lotHouseArt), or null for a sprite no block lays. */
-export function lotHouse(sprite) {
-  return isLotHouseSprite(sprite) ? { chassis: LOT_HOUSE_CHASSIS, config: { sprite }, facingRight: false } : null;
+/**
+ * A lot's house for its deco sprite (lotHouseArt), or null for a sprite no block lays. `facingRight`
+ * true turns it round (Flip, Austin 2026-12-04): its art mirrored. It follows the home's house's facing
+ * (homes.js `house.facingRight`), so Flip turns both and visitors see it as the save keeps it.
+ */
+export function lotHouse(sprite, facingRight = false) {
+  return isLotHouseSprite(sprite) ? { chassis: LOT_HOUSE_CHASSIS, config: { sprite }, facingRight: facingRight === true } : null;
 }
 
 /**
@@ -109,7 +113,8 @@ export function lotHouse(sprite) {
  * { street, lot, sprite }: homes.js normalizeLotHouse), else the home's own house.
  */
 export function shownHouse(house, lot = null, homeStyle = 'meadow') {
-  return lotHouse(lot?.sprite) || normalizeHouse(house, homeStyle);
+  const h = normalizeHouse(house, homeStyle);
+  return lotHouse(lot?.sprite, h.facingRight) || h;
 }
 
 /**
@@ -210,10 +215,10 @@ export function flipHouse(house) {
  */
 export function composeHouse(id, config = null, facingRight = HOUSE_FACING_RIGHT) {
   if (id === LOT_HOUSE_CHASSIS) {
-    // A lot's house: its deco, foot at its bottom middle, as the block draws it (no mirror: its art faces one way).
+    // A lot's house: its deco, foot at its bottom middle, as the block draws it; turned round (Flip) it is mirrored.
     const art = lotHouseArt(config?.sprite);
     if (!art) return [];
-    return [{ part: 'lot', file: '', url: art.url, img: art.img, anchorX: 0.5, anchorY: 1, w: art.w, h: art.h, x: 0, y: 0, scaleX: 1, scaleY: 1, depth: 0 }];
+    return [{ part: 'lot', file: '', url: art.url, img: art.img, anchorX: 0.5, anchorY: 1, w: art.w, h: art.h, x: 0, y: 0, scaleX: facingRight === true ? -1 : 1, scaleY: 1, depth: 0 }];
   }
   const style = styleId(id);
   const a = HOUSE_ART[style];
@@ -275,7 +280,7 @@ export function houseBounds(ops) {
  * mirrored). Scale it by one factor to draw it at any size.
  */
 export function housePicture(house, homeStyle = 'meadow') {
-  const h = isLotHouse(house) ? lotHouse(house.config.sprite) : normalizeHouse(house, homeStyle);
+  const h = isLotHouse(house) ? lotHouse(house.config.sprite, house.facingRight) : normalizeHouse(house, homeStyle);
   const ops = composeHouse(h.chassis, h.config, h.facingRight);
   const b = houseBounds(ops);
   const pieces = ops.map((op) => {
@@ -304,7 +309,8 @@ export function houseLot(id, config = null, facingRight = HOUSE_FACING_RIGHT) {
     const bounds = houseBounds(composeHouse(id, config, facingRight));
     if (!art) return { bounds, door: { x1: -HOUSE_DOORWAY_MIN / 2, x2: HOUSE_DOORWAY_MIN / 2, x: 0, top: -150 }, sign: Math.round(bounds.l - 20) };
     const half = HOUSE_DOORWAY_MIN / 2;
-    const door = { x1: Math.round(Math.max(bounds.l, art.door.x - half)), x2: Math.round(Math.min(bounds.r, art.door.x + half)), x: art.door.x, top: art.door.top };
+    const dx = facingRight === true ? -art.door.x : art.door.x;
+    const door = { x1: Math.round(Math.max(bounds.l, dx - half)), x2: Math.round(Math.min(bounds.r, dx + half)), x: dx, top: art.door.top };
     return { bounds, door, sign: Math.round(bounds.l - 20) };
   }
   const ops = composeHouse(id, config, facingRight);
