@@ -22,12 +22,15 @@
  *   commented out in LocationRenderer.as 1201-1227: for each class, the nearest stack on screen with
  *   a bubble shows it (js/tend-status.js nearestTendPerClass), and a tap on the pill does the verb.
  *   Same art, same hiding. The mouse keeps the 2012 rule.
+ * - Need bubbles nearby (#963, Austin's pick 2026-12-04, Settings, off by default, js/need-bubbles.js):
+ *   a computer can take the 2011 rule too. The nearest of each kind shows its bubble, and the thing
+ *   under the mouse takes its kind's place (has_mouse_focus won there), so pointing works as before.
  *
- * QA: &tendtouch=1|0 forces the touch or the mouse rule;
+ * QA: &tendtouch=1|0 forces the touch or the mouse rule; &tendnear=1|0 forces Need bubbles nearby;
  * &tenddemo=tree|piggy|butterfly|chicken holds the bubble over the nearest one as if pointed at,
  * &tendstate=thirsty|hungry|urgent|tended sets its state first, &tendopen=1 holds the pill open.
  * Canvas data: tendBubble (<class>:<verb>:red|plain of the first, or empty), tendBubbles (all shown,
- * comma separated), tendMode (mouse|touch), tendBubbleAt (x,y of the point),
+ * comma separated), tendMode (mouse|touch|nearby), tendBubbleAt (x,y of the point),
  * tendBubbleOpen, tendBubbleHidden (why none: off, speaking, focus, rooked, drawn, hover, none).
  */
 
@@ -39,6 +42,7 @@ import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=194c54a6';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
 import { highestAnimalKinshipRank } from '../animal-kinship.js?v=2be21b78';
+import { needBubblesOn } from '../need-bubbles.js?v=d619367f';
 import { isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
 import {
   LIVING_TRANTS,
@@ -89,6 +93,24 @@ function touchMode(engine) {
     hoverNone = Boolean(globalThis.matchMedia?.('(hover: none)')?.matches);
   } catch { /* no media queries */ }
   return touchTendMode({ phone: isPhoneDevice(), hoverNone, forced: engine.param?.('tendtouch') || '' });
+}
+
+/** #963: Need bubbles nearby on a computer (the setting, or &tendnear=1|0 for QA). */
+function nearbyMode(engine) {
+  const forced = engine.param?.('tendnear') || '';
+  if (forced === '1') return true;
+  if (forced === '0') return false;
+  return needBubblesOn();
+}
+
+/**
+ * #963 (PURE): the bubbles a computer shows with Need bubbles nearby: the nearest of each kind
+ * (`near`, nearestTendPerClass), the thing under the mouse (`hover`) taking its kind's place
+ * (LocationRenderer.as 1201-1227: the stack with mouse focus won its class's slot).
+ */
+export function nearbyWithHover(near = [], hover = null) {
+  if (!hover) return [...near];
+  return [hover, ...near.filter((t) => t !== hover && t?.classId !== hover.classId)];
 }
 
 /**
@@ -402,7 +424,8 @@ export const tendBubblesFeature = {
     if (!engine.fxLayer || !engine.PIXI) return;
     const t = nowMs();
     const touch = touchMode(engine);
-    const mode = touch ? 'touch' : 'mouse';
+    const nearby = !touch && nearbyMode(engine);
+    const mode = touch ? 'touch' : nearby ? 'nearby' : 'mouse';
     let wanted = [];
     const qa = demoTarget(engine);
     if (qa) wanted = [qa];
@@ -418,7 +441,8 @@ export const tendBubblesFeature = {
         hoverAt = t;
       } else if (hoverFor && t - hoverAt < LINGER_MS) target = hoverFor;
       hoverFor = target && !target.sprite?.destroyed ? target : null;
-      if (hoverFor) wanted = [hoverFor];
+      if (nearby) wanted = nearbyWithHover(touchTargets(engine, t), hoverFor);
+      else if (hoverFor) wanted = [hoverFor];
     }
     const want = new Set(wanted);
     for (const [target, e] of shown) {
@@ -428,7 +452,7 @@ export const tendBubblesFeature = {
       }
     }
     if (!wanted.length) {
-      publish(engine, [], touch ? 'none' : 'hover', mode);
+      publish(engine, [], touch || nearby ? 'none' : 'hover', mode);
       return;
     }
     const visible = [];

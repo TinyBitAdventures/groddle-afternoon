@@ -29,7 +29,7 @@ import {
   statusLine,
 } from '../public/js/projects-tracker.js?v=69732ecf';
 import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=b7a550fb';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=b99d51d5';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=74d1a998';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=29bd7c90';
 

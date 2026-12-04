@@ -4389,8 +4389,11 @@
 }
 /* The route card (GpsUI, a child of the map in the client) stacks under the map. */
 :root[data-ui="classic"] #game-root .route-gps { top: calc(var(--minimap-h, 0px) + 10 * var(--cu)); }
-/* Preferences: the Street map switch in its own well under Night tint. */
-:root[data-ui="classic"] .prefs-window .prefs-choice.prefs-street-map {
+/* Preferences: the Street map switch in its own well under Night tint; Need bubbles nearby (#963) and
+   the background sound switch in wells of their own under it. */
+:root[data-ui="classic"] .prefs-window .prefs-choice.prefs-street-map,
+:root[data-ui="classic"] .prefs-window .prefs-choice.prefs-need-bubbles,
+:root[data-ui="classic"] .prefs-window .prefs-choice.prefs-background-sound {
   margin: 0;
   padding: var(--sp-5) var(--sp-10);
   background: var(--c-classic-well);

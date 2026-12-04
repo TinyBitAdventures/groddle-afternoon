@@ -16,6 +16,7 @@
  */
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=602f8c9d';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=6d594de2';
+import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=d619367f';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
 import { STREET_MAP_LABEL } from './street-minimap.js?v=ab98d3d6';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
@@ -37,6 +38,7 @@ export const SETTINGS_TABS = Object.freeze([
 export const SETTINGS_HINTS = Object.freeze({
   interface: 'Classic is the 2012 look.',
   nightTint: 'Darker at dusk and night.',
+  needBubbles: 'What the nearest animals and trees need, without pointing.',
   streetMap: 'A small map in the corner. Shift+M.',
   zoomKeys: 'The - = and 0 keys zoom the world.',
   packing: Object.freeze({ tight: 'Empty slots move to the end.', fixed: 'Things stay where you put them, as in 2012.' }),
@@ -224,6 +226,12 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-night-tint', NIGHT_TINT_LABEL, opts.nightTint);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: NIGHT_TINT_LABEL, hint: SETTINGS_HINTS.nightTint, control: s.input, data: { nightTintControl: 'settings' } }));
+    }
+    // #963: the 2011 rule on a computer (a phone already shows them nearby): js/need-bubbles.js.
+    if (!phone) {
+      const s = switchInput(doc, 'settings-need-bubbles', NEED_BUBBLES_LABEL, opts.needBubbles || needBubbles);
+      draws.push(s.draw);
+      box.append(settingRow(doc, { title: NEED_BUBBLES_LABEL, hint: SETTINGS_HINTS.needBubbles, control: s.input, data: { needBubblesControl: 'settings' } }));
     }
     if (opts.streetMap && !phone) {
       const s = switchInput(doc, 'settings-street-map', STREET_MAP_LABEL, opts.streetMap);
