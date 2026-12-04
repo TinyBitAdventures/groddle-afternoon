@@ -2346,22 +2346,22 @@
   "deadKeys": 3,
   "withFile": 513,
   "playable": 600,
-  "soundsZip": 231,
+  "soundsZip": 232,
   "archiveorgSfx": 213,
   "recoveredWayback": 38,
-  "downloadsBestFit": 27,
+  "downloadsBestFit": 26,
   "otherFiles": 4,
   "aliases": 87,
   "ambientTracks": 34,
-  "musicTracks": 201
+  "musicTracks": 202
  },
  "recipes": {
-  "imported": 328,
+  "imported": 329,
   "skipped": 18
  },
  "icons": {
-  "items": 1093,
-  "sharp": 1090
+  "items": 1094,
+  "sharp": 1091
  },
  "imagination": {
   "total": 275,
@@ -2805,127 +2805,127 @@
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "The Rube comes to the server's own yappi youpi"
+   },
+   {
+    "date": "2026-12-04",
     "kind": "fix",
-    "text": "The shrine powder and Fertilidust icons show a fresh, full jar as Glitch did"
+    "text": "Flip turns your Quarter lot's house round, and Randomize shows it can't change it"
    },
    {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Re-rendered animated decos keep the street cap their strips were cut at"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The Firebog Counter has smooth edges and stands where it did"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The Inner Mind's four tall crystals have smooth edges with no hairlines"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The Beaker, Metalmaker, Crystallizer and three powder jars have smooth sharp icons in the state their small icons show"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "House wallpaper, floors and ceilings have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Animated street decorations, door locks and For Sale signs have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Street decorations have smooth edges"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Contribute ledger arithmetic knows late-starting and ended costs"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "The new butterfly and cloud sounds sit at the game's level; quoin shards and the quest log close keep theirs"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Gaare Grims' five puzzle lights play Glitch's own notes, not synth bells"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Butterfly massage and milking, the Imagination clouds and big quoin shares play Glitch's own sounds"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "A street load never waits more than 2 s on its extension"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "A street's hidden decos never carry on past its end"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "No outdoor sky past the end of a room, and no colours a street never had"
-   },
-   {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "kind": "new",
-    "text": "The 174 busiest streets that passed the edge check carry on past their right end"
+    "text": "Your Quarter lot's own house can be your home street's house too, picked as a style in Customize your house"
    },
    {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "kind": "new",
-    "text": "Only street extensions that passed the edge check ship"
+    "text": "A lot claimed on Isalan Interval Quarter starts with the block's own Alakol house"
    },
    {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Past a street's end no crystal or big mushroom stands twice"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Past a street's end the ground's backing fades in under its top"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "improve",
-    "text": "Narrow rooms zoom in to fill the window, as in Glitch"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "The ground meets its copy at a street's end without a step"
-   },
-   {
-    "date": "2026-12-03",
-    "kind": "fix",
-    "text": "Past a street's end the ground follows its own art, not its walk line"
-   },
-   {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "kind": "new",
-    "text": "Every street carries on past its right end in its own art"
+    "text": "Isalan Interval Quarter in Alakol: a QUARTER signpost on Isalan Interval leads to its 1100 block of seven Alakol house lots"
    },
    {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
+    "kind": "new",
+    "text": "Tiny Speck's five Alakol houses, drawn from their own art with and without the For Sale sign"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "new",
+    "text": "Reaching level 60 shows Glitch's own level-up screen, with preview links"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "new",
+    "text": "The Extremely Rare Items Vendor stands on Haqiq Cedony at night"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "Baqala and the quoin hubs Roobrik and Balzare have their own quoins"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "Shim Shiri's tube posts get no hidden-exit chip"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "new",
+    "text": "A hint chip names the hidden way out of the gut streets"
+   },
+   {
+    "date": "2026-12-04",
     "kind": "fix",
-    "text": "Streets carry on past their right end without steps, slits or stubs"
+    "text": "Magic Sort sorts every bag at once and moves strays to free room"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Tools wear out most worn first, and a worn tool takes its last use and breaks"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Crafty-bot at home finds what lies inside bags"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "The Make window says \"You can make 20 at a time\" when the per-make limit sets the count"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Petting or watering a tree while carrying Tree Poison no longer plays the poison pour"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Favor panel holds still on a phone instead of jumping left and right"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Map window holds one size instead of growing and shrinking on two-word regions"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Report pictures show the top bar's icons again"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Make window redraws when Smelt It, Dealt It starts or ends"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Carry That Weight stays in your log after a reload in the Juju hideout"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Sell at auction sells the copy whose card you clicked"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Light Green Thumb practice trees stand on their green bases"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "Trophy Cases make up to 10 at once, and the old cases' pages say how to get them"
    }
   ]
  },
- "tests": 1875,
+ "tests": 1909,
  "generatedAt": "2026-12-03"
 }
