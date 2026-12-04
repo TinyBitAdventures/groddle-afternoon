@@ -21,7 +21,7 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a
 import {
   ecologyForStreet, frontDecoCovers, hiddenBehindFront, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=65c7379a';
+} from '../public/js/street-ecology.js?v=a5a21638';
 import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=da17b02c';
 import { STONE_SPOTS } from '../public/js/stone-spots-data.js?v=3373caf6';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';

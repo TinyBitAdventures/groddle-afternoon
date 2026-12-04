@@ -23,8 +23,8 @@ import {
 } from '../public/js/chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt, packedRect } from '../public/js/packed-sheets.js?v=2ae9f0b4';
-import { CHICKEN_PAUSE, chickenPlan, chickenSeed, chickenWalkAt } from '../public/js/street-creatures.js?v=49d4ca59';
-import { yardPlan, yardWanderAt, followYardPath } from '../public/js/yard-wander.js?v=26a3e9e8';
+import { CHICKEN_PAUSE, chickenPlan, chickenSeed, chickenWalkAt } from '../public/js/street-creatures.js?v=0fe6fa57';
+import { yardPlan, yardWanderAt, followYardPath } from '../public/js/yard-wander.js?v=2fe21efc';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

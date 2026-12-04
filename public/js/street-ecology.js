@@ -443,6 +443,23 @@ export function rockSpawnPlan(population, points = [], tsid = '') {
 }
 
 /**
+ * #971: the trees of a skill-quest practice street stand where its quest script expects them, rows as
+ * TREE_SPOTS ([x, y, class, stage], the trunk's foot in street px). Lift Your Light Green Thumb
+ * (skillquest_lgt_v2.js eventScriptHitBox 59-80, eventScriptEventFired 114-140): box trant1 is the
+ * Fruit Tree you water, trant2 the Bean Tree you pet, trant3 the Bubble Tree you pet, water and
+ * harvest, each on its green base (greenbase_01a_newxpblack); x is the box's centre, y the walk line
+ * there. The location file only counts the three, so the planner had put the Fruit Tree by the arrival,
+ * the Bubble Tree in trant1's box and the Bean Tree past the EXIT. Hand-kept.
+ */
+const QUEST_TREE_SPOTS = Object.freeze({
+  GUVCT29PSU53G9V: Object.freeze([
+    Object.freeze([946, 878, 'trant_fruit', 10]),
+    Object.freeze([1733, 867, 'trant_bean', 10]),
+    Object.freeze([2502, 872, 'trant_bubble', 10]),
+  ]),
+});
+
+/**
  * Trees (the placements audit, 2026-11-12): Glitch set its trants by hand (trant_fruit.js etc.
  * obey_physics false) and the planner put 27% of the ones on snapped streets at a height where the
  * street had none, low on the floors (their height rank against the street's floor spots: median
@@ -456,7 +473,8 @@ export function rockSpawnPlan(population, points = [], tsid = '') {
 export function measuredTreeSpots(tsid) {
   for (const alias of streetEcologyAliases(tsid)) {
     // #633 (G1182): a street no snap covers takes the trants its 2011-2012 pictures show (node-picture-spots-data.js).
-    const rows = TREE_SPOTS[alias] || TREE_PICTURE_SPOTS[alias];
+    // #971: a practice street takes the trees its quest script names (QUEST_TREE_SPOTS).
+    const rows = QUEST_TREE_SPOTS[alias] || TREE_SPOTS[alias] || TREE_PICTURE_SPOTS[alias];
     if (rows?.length) {
       return rows
         .filter((row) => Number.isFinite(row?.[0]) && Number.isFinite(row?.[1]))

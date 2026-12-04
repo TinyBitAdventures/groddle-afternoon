@@ -12,10 +12,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=a7199306';
-import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=6032d418';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ca92d643';
-import { GENTLE_ISLAND } from '../public/js/newxp.js?v=25502ddd';
+import { FEATURES } from '../public/js/features/index.js?v=3e1ef387';
+import { newxpFeature, __newxpTest } from '../public/js/features/newxp-feature.js?v=15ffb0db';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=84612448';
+import { GENTLE_ISLAND } from '../public/js/newxp.js?v=2db15225';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const savedNewxp = __newxpTest.save;

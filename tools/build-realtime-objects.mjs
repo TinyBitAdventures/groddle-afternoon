@@ -92,7 +92,7 @@ import {
   rockSpawnPlan,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=65c7379a';
+} from '../public/js/street-ecology.js?v=a5a21638';
 import { ROCK_CATALOG } from '../public/js/mining.js?v=184da317';
 import { MEGA_ROCK_CHANCE, MEGA_ROCK_CHUNKS } from '../public/js/imagination-effects.js?v=0731ad34';
 import { ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
@@ -102,16 +102,16 @@ import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=40f7ac07';
 import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=60b379b1';
 import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=2be21b78';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=b7e5c182';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=dff25122';
-import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=1e07559f';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=4e15cbd0';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=e9a03879';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=e78eaa4c';
+import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=0bab68f7';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=40d4168e';
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
 import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=da17b02c';
-import { INCUBATION } from '../public/js/animal-husbandry.js?v=4bd0030f';
-import { SHARED_NODE_CLASSES, freshTreePlan } from '../public/js/street-objects.js?v=24e1e591';
-import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=49d4ca59';
+import { INCUBATION } from '../public/js/animal-husbandry.js?v=d2f203c4';
+import { SHARED_NODE_CLASSES, freshTreePlan } from '../public/js/street-objects.js?v=178db7e7';
+import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=0fe6fa57';
 import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js/crabs.js?v=90d5112f';
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';

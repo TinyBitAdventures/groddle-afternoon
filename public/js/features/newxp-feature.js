@@ -86,6 +86,9 @@ import {
   PRACTICE_ARRIVAL,
   PRACTICE_TOOLS,
   practiceToolToPlace,
+  LGT_PRACTICE_TSID,
+  lgtTrantEvents,
+  lgtTrantVerbRefusal,
   QUOIN_BENEFITS,
   SCENE_STAGES,
   SCENE_TSIDS,
@@ -142,7 +145,7 @@ import {
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=25502ddd';
+} from '../newxp.js?v=2db15225';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -151,8 +154,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=4e31764e';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=416b1265';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f1aad16b';
+import { assignQuest, completeQuest } from '../quests.js?v=cba55ca1';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=aae7080e';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -163,16 +166,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=78c34daa';
-import { getQuestCatalog } from '../content-catalogs.js?v=a1501c2e';
+} from '../newxp-replay.js?v=88ff0bdf';
+import { getQuestCatalog } from '../content-catalogs.js?v=9d41e22e';
 import { locationEventsApi } from './location-events-feature.js?v=09b987ce';
 import * as kit from '../quest-rooms/kit.js?v=a171f11a';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
 import { upgradeSource } from '../sprite-hires.js?v=0cc4be82';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=f0eb8648';
-import { HOME_MACHINE } from '../home-ticket.js?v=17663d45';
-import { createAnimalState } from '../animals.js?v=f2042324';
+import { HOME_MACHINE } from '../home-ticket.js?v=28baccfa';
+import { createAnimalState } from '../animals.js?v=0b93bb55';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -4655,6 +4658,17 @@ export const newxpFeature = {
     }
     giveEgg(engine);
     return true;
+  },
+
+  /** #971: the Light Green Thumb practice street's step gating (newxp.js lgtTrantVerbRefusal). */
+  decorateVerbs(target, verbs, engine) {
+    if (engine?.streetTsid !== LGT_PRACTICE_TSID || target?.featureId) return null;
+    if (target?.classId !== 'trant_fruit' && target?.classId !== 'trant_bean') return null;
+    const events = lgtTrantEvents(engine.interactables || []);
+    return verbs.map((v) => {
+      const reason = v.enabled === false ? null : lgtTrantVerbRefusal(target.classId, v.id, events);
+      return reason ? { ...v, enabled: false, reason } : v;
+    });
   },
 
   verbsFor(target) {

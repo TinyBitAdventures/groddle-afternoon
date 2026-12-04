@@ -122,6 +122,34 @@ export const FIRST_SKILLS = Object.freeze([
   { id: 'light_green_thumb_1', quest: 'lightgreenthumb_1', choice: 'skill_lightgreenthumb', name: 'Light Green Thumb', art: 'lightgreenthumb', street: 'GUVCT29PSU53G9V', finishBox: 'quest:flag:finish_lightgreenthumb', practice: 'Light Green Thumb? Let’s practice!', reply: 'Aiight' },
 ]);
 /**
+ * #971: Lift Your Light Green Thumb's step gating (skillquest_lgt_v2.js trantVerbAvailable 227-240):
+ * the Fruit Tree offers only Water (and Talk to) until a tree there has been watered, the Bean Tree
+ * only Pet until one has been petted. The location kept the two flags for the visit
+ * (eventScriptEventFired 114-140: watering the Fruit or the Bubble Tree sets `watered`, petting the
+ * Bean or the Bubble Tree sets `petted`); here they are read off the trees' own care flags, so a
+ * reload keeps them.
+ */
+export const LGT_PRACTICE_TSID = 'GUVCT29PSU53G9V';
+const LGT_GATES = Object.freeze({
+  trant_fruit: Object.freeze({ verb: 'water', flag: 'watered', reason: 'Water it first.' }),
+  trant_bean: Object.freeze({ verb: 'pet', flag: 'petted', reason: 'Pet it first.' }),
+});
+const LGT_FLAG_TREES = Object.freeze({ watered: ['trant_fruit', 'trant_bubble'], petted: ['trant_bean', 'trant_bubble'] });
+
+/** PURE: the visit's two flags from the street's trees ([{ classId, state }]). */
+export function lgtTrantEvents(trees = []) {
+  const has = (flag) => trees.some((t) => LGT_FLAG_TREES[flag].includes(t?.classId) && Boolean(t?.state?.[flag]));
+  return { watered: has('watered'), petted: has('petted') };
+}
+
+/** PURE: the refusal for a tree's verb on the practice street, or null (talk_to is always open). */
+export function lgtTrantVerbRefusal(classId, verbId, events = {}) {
+  const gate = LGT_GATES[classId];
+  if (!gate || verbId === 'talk_to' || verbId === gate.verb || events[gate.flag]) return null;
+  return gate.reason;
+}
+
+/**
  * The practice tool waiting on each skill's street (skillquest_ak.js reset 99-100, location_targets 24;
  * the can's spot is the remake's), and the event that hides its sign when it is taken (items_added:
  * skillquest_ak.js 105-107, skillquest_lgt_v2.js 144-147).
