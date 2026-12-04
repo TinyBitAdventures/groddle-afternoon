@@ -8,7 +8,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHomeState, imagineHome, beginHomeVisit, homeFromApartment, apartmentReturn } from '../public/js/homes.js?v=dd2b42f9';
+import { createHomeState, imagineHome, beginHomeVisit, homeFromApartment, apartmentReturn } from '../public/js/homes.js?v=2a04296c';
 import { findCurrentStreet, homeDoorMapSpot, pickMapSpot, towerMapStreet } from '../public/js/map-graph.js?v=bf926107';
 import { TOWERS, TOWER_FLOORS } from '../public/js/tower-floors.js?v=df91afd0';
 

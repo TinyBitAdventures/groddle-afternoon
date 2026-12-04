@@ -16,6 +16,7 @@
  * number plate y 59-99, the handle from x 107).
  */
 import { mailboxLine, normalizeLotLook, LOT_MAILBOX } from './quarter-lot-look.js?v=523f586b';
+import { STAFF_PLAQUE, ownerIsStaff } from './staff-plaque.js?v=e13e4017';
 
 /** The plaque in the door deco's stage px: its middle, its widest, its height; the words' size. */
 export const NAME_PLATE = Object.freeze({
@@ -30,16 +31,24 @@ export const NAME_PLATE = Object.freeze({
   padX: 5,
   fill: 0xfff6dc,
   stroke: 0x3a2a18,
+  /** Two lines (a name over Staff, js/staff-plaque.js): the board this much taller, still within the For Sale plaque's 40. */
+  twoLines: 1.55,
   /** The plaque: dark wood with a brass rim, the hall's own browns. */
   board: 0x3b2716,
   rim: 0xc9a46a,
 });
 
-/** PURE: the words on an owned door's plaque: its owner's name, cut as the Quarter sign cuts it; '' for none (unowned, or hidden). */
+/**
+ * PURE: the words on an owned door's plaque: its owner's name, cut as the Quarter sign cuts it, and under it
+ * Staff on an administrator's door (the site's `owner.staff`, js/staff-plaque.js), a hidden name or not;
+ * lines joined with a newline; '' for none (unowned, or hidden and not staff).
+ */
 export function apartmentPlateWords(row) {
-  if (!row?.owner?.name) return '';
-  if (!normalizeLotLook(row).showName) return '';
-  return mailboxLine(String(row.owner.name), LOT_MAILBOX.lineMax);
+  if (!row?.owner) return '';
+  const lines = [];
+  if (row.owner.name && normalizeLotLook(row).showName) lines.push(mailboxLine(String(row.owner.name), LOT_MAILBOX.lineMax));
+  if (ownerIsStaff(row)) lines.push(STAFF_PLAQUE.word);
+  return lines.join('\n');
 }
 
 /**

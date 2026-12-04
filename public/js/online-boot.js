@@ -27,7 +27,7 @@
  * game (js/features/account-backup-feature.js) saves and comes back here.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=5baee954';
+import { createMinnAccountCore } from './minn-account-core.js?v=a0910610';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=683e1475';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=6f416e71';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
@@ -382,6 +382,7 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
     writer,
     // G567: an administrator's game draws Delete line on channel lines (groups-feature); the site's route checks again.
     ...(session.admin === true ? { admin: true } : {}),
+    ...(session.staffPlaque === true ? { staffPlaque: true } : {}),
   };
 }
 

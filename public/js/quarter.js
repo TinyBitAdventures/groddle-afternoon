@@ -551,7 +551,10 @@ export function normalizeLots(rows, lots = QUARTER_ALL_LOTS) {
     const name = hidden ? '' : typeof row.owner.name === 'string' && row.owner.name ? row.owner.name.slice(0, 32) : 'Someone';
     const house = row.house && typeof row.house === 'object' && typeof row.house.chassis === 'string' ? row.house : null;
     const style = typeof row.style === 'string' ? row.style : 'meadow';
-    out.set(lot, { owner: hidden ? { id, name, hidden } : { id, name }, house, style });
+    // The Staff plaque (js/staff-plaque.js): the site marks an administrator's house, a hidden name or not.
+    const owner = hidden ? { id, name, hidden } : { id, name };
+    if (row.owner.staff === true) owner.staff = true;
+    out.set(lot, { owner, house, style });
   }
   return out;
 }

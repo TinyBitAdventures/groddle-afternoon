@@ -110,7 +110,7 @@
  * multiplayer.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=7964eb53';
+import { createMinnAccount } from '../minn-account.js?v=966b4f5e';
 import { runStreetTransition } from '../screen-fx.js?v=ac94655e';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
@@ -119,12 +119,12 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=634cb
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=7de35d36';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=5d081582';
+import { butlerApi } from './butler-feature.js?v=5333d386';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=0a4e1f3f';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
-import { homeMusicFile } from '../homes.js?v=dd2b42f9';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=d9ebf289';
+import { homeMusicFile } from '../homes.js?v=2a04296c';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=7299111c';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=523f586b';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
@@ -195,9 +195,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=26df5297';
+} from '../neighbours-mp.js?v=d7b2a6ed';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=050b8fd1';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=c3cfcc48';
 import { takeDragged } from '../drag-stack.js?v=93483eba';
 import { worldPoint } from './world-drop-feature.js?v=64541d2d';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f35c4716';

@@ -14,7 +14,7 @@
  * balconyJumpTo ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1)
  * stands you on the ledge's outer end and steps you off it.
  */
-import { APARTMENT, apartmentLedgeY } from '../apartment.js?v=d9ebf289';
+import { APARTMENT, apartmentLedgeY } from '../apartment.js?v=7299111c';
 import {
   BALCONY_JUMP_FEATURE_ID,
   BALCONY_JUMP_TEXT,
@@ -23,7 +23,7 @@ import {
   jumpLanding,
   towerOfFloor,
   towerStreetExit,
-} from '../balcony-jump.js?v=b8bd92f5';
+} from '../balcony-jump.js?v=187a8406';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */

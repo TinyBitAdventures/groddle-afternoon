@@ -251,7 +251,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=08ca2c02';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { fadeInNewNear } from '../poof-fade.js?v=c31b0a71';
-import { projectApi } from './street-jobs-feature.js?v=f5937eea';
+import { projectApi } from './street-jobs-feature.js?v=ce43d5d2';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f35c4716';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=72802dfd';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -302,7 +302,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=2ecb9fe2';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=33db391c';
 import { pickFront } from '../pick.js?v=6f9bc02a';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=880d972a';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a955fd98';
@@ -348,12 +348,13 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=c1b65c39';
+import { ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=e13e4017';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=d10cd309';
 import { YARD_WALL_DX } from '../yard-wander.js?v=9d765994';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=502d9b86';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=d9ebf289';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=7299111c';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -2902,9 +2903,11 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
  * G796: the house's pieces (composeHouse) in a container whose origin is its foot. Each piece is
  * a 1x file (tools/house-art); js/sprite-hires.js loads its 3x twin on dense screens.
  */
-export function houseContainer(PIXI, house) {
+export function houseContainer(PIXI, house, { staff = false } = {}) {
   const box = new PIXI.Container();
+  let lot = null;
   for (const op of composeHouse(house.chassis, house.config, house.facingRight)) {
+    if (op.part === 'lot') lot = op;
     // A lot's house is its deco (op.url: js/deco-hires.js picks the file); a chassis piece a house-art file.
     const tex = textureFromUrl(op.url || `${HOUSE_ART_DIR}${op.file}`);
     const spr = new PIXI.Sprite(tex);
@@ -2927,10 +2930,18 @@ export function houseContainer(PIXI, house) {
     spr.houseLayer = op.part || 'band';
     box.addChild(spr);
   }
+  // The Staff plaque (js/staff-plaque.js): an administrator's Quarter lot house (a deco with a plaque) says Staff on it.
+  const at = staff && lot ? staffPlaqueAt(house.config?.sprite, lot.w, lot.h, lot.scaleX < 0) : null;
+  if (at) {
+    const plaque = staffPlaqueView(PIXI, at);
+    plaque.houseLayer = 'staff';
+    box.addChild(plaque);
+    box.staffPlaque = plaque;
+  }
   return box;
 }
 
-function streetBackground(engine, styleKey, houseStyle = 'cottage') {
+function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = false } = {}) {
   const { PIXI } = engine;
   const style = streetLook(styleKey);
   const seed = style.seed || styleKey;
@@ -2955,7 +2966,7 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage') {
 
   // G796: the house, its foot on the lot's middle (the chassis on the street's door).
   const h = houseOf(houseStyle);
-  const house = houseContainer(PIXI, h);
+  const house = houseContainer(PIXI, h, { staff });
   house.x = layout.houseX;
   house.y = STREET_GROUND_Y;
   house.zIndex = -20;
@@ -9394,6 +9405,8 @@ export function visitorHomeState(view = {}) {
     // Austin 2026-12-04: the owner's Quarter lot's house while their lot has the plain look (the site's
     // `lotHouse`, read from its own claims and the block's street JSON: neighbours-mp.js normalizeHomeView).
     house: shownHouse(view?.home?.house, view?.home?.lotHouse, style),
+    // The Staff plaque: the site marks an administrator owner (Neighbours visit `owner.staff`, js/staff-plaque.js).
+    staff: view?.owner?.staff === true,
     tower,
     towerDecor: (Array.isArray(slice.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
@@ -9804,7 +9817,8 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
     });
   }
   return withOwnersHome(v, () => {
-    const background = streetBackground(shim, shownStreetStyle(shim), v.house);
+    // The Staff plaque: the site marked the owner (Neighbours visit `owner.staff`, js/staff-plaque.js).
+    const background = streetBackground(shim, shownStreetStyle(shim), v.house, { staff: v.staff === true });
     const layout = homeStreetLayout(v.cult);
     const st = v.cult;
     return {
@@ -10837,7 +10851,8 @@ function homeScene(room, engine) {
   qaHouse(engine);
   // G796: the house as it stands (a save from before it moves to its style's original).
   // Austin 2026-12-04: your Quarter lot's house while the lot has the plain look (shownOwnHouse).
-  const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house ? shownOwnHouse(engine) : style);
+  // The Staff plaque (js/staff-plaque.js): online, the site says your own houses say Staff (groddle/v1/me).
+  const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house ? shownOwnHouse(engine) : style, { staff: ownStaffPlaque(engine) });
   const layout = homeStreetLayout(cult);
   const streetSettled = settleHomeStreetSave(engine, background.platformsScreen);
   return {

@@ -32,12 +32,12 @@ import {
   normalizeHouse,
   shownHouse,
 } from '../public/js/home-house.js?v=c1b65c39';
-import { createHomeState, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=dd2b42f9';
-import { lotHouseOf } from '../public/js/quarter.js?v=1fa2b2a3';
+import { createHomeState, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=2a04296c';
+import { lotHouseOf } from '../public/js/quarter.js?v=b1724c55';
 import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=d10cd309';
-import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=5d081582';
-import { lotMirrored, quarterFeature, quarterHouseCard, _resetQuarter } from '../public/js/features/quarter-feature.js?v=87f37ad4';
-import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=26df5297';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=0a4e1f3f';
+import { lotMirrored, quarterFeature, quarterHouseCard, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de08ad7d';
+import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=d7b2a6ed';
 import { homeStreetLayout } from '../public/js/home-cultivation.js?v=634cb1e6';
 import { signpostX } from '../public/js/home-street-fixtures.js?v=de830437';
 import { Display, fakePixi } from './fake-scene.js';

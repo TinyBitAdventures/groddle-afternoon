@@ -52,18 +52,19 @@ import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
 import { lotHouseName } from '../lot-houses.js?v=bf241b96';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=8d7a8f4e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { createMinnAccount } from '../minn-account.js?v=7964eb53';
+import { createMinnAccount } from '../minn-account.js?v=966b4f5e';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=c1b65c39';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=5d081582';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=0a4e1f3f';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=35aae05d';
 import { homeStreetLayout } from '../home-cultivation.js?v=634cb1e6';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=4de90fef';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=d9ebf289';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=7299111c';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=b18538c5';
+import { STAFF_PLAQUE, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=e13e4017';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -112,7 +113,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=1fa2b2a3';
+} from '../quarter.js?v=b1724c55';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -277,7 +278,7 @@ function soloLots(engine) {
 function clearViews(engine) {
   for (const v of views) {
     if (v.target) engine.unregister(v.target);
-    for (const child of [v.art, v.plate, v.sign]) {
+    for (const child of [v.art, v.plate, v.sign, v.staff]) {
       if (!child) continue;
       if (child.parent) child.parent.removeChild(child);
       if (!child.destroyed) child.destroy({ children: true });
@@ -370,11 +371,19 @@ function lotView(engine, at) {
   plate.x = plateX;
   plate.y = plateY;
   engine.entityLayer.addChild(plate);
+  // The Staff plaque (js/staff-plaque.js): an administrator's lot showing its own house says Staff on its
+  // plaque, where Glitch's showNumber put a number; one showing a chassis house (no plaque) says it on its mailbox.
+  const staffAt = ownerIsStaff(row) && !own.house ? staffPlaqueAt(spot.sprite, spot.w, spot.h, lotMirrored(row)) : null;
+  const staff = staffAt ? staffPlaqueView(PIXI, { ...staffAt, x: spot.x + staffAt.x, y: spot.y + staffAt.y }) : null;
+  if (staff) {
+    staff.zIndex = PLATE_Z;
+    engine.entityLayer.addChild(staff);
+  }
   // #807: the name sign, for a claimed lot with words to show.
-  const words = mailboxWords(row);
+  const words = [...mailboxWords(row), ...(ownerIsStaff(row) && own.house ? [STAFF_PLAQUE.word] : [])];
   const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
   if (sign) engine.entityLayer.addChild(sign);
-  const view = { spot: at, row, art, plate, sign, target: null };
+  const view = { spot: at, row, art, plate, sign, staff, staffWhere: staff ? 'plaque' : ownerIsStaff(row) && sign ? 'sign' : '', target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
   view.target = engine.register({
     classId: 'quarter_lot',
@@ -422,7 +431,7 @@ function apartmentView(engine, at) {
   const words = apartmentPlateWords(row);
   const plate = words ? namePlate(PIXI, words, apartmentPlateBox(at, B)) : null;
   if (plate) engine.entityLayer.addChild(plate);
-  const view = { spot: at, row, art: hit, plate, target: null };
+  const view = { spot: at, row, art: hit, plate, staffWhere: ownerIsStaff(row) && plate ? 'door' : '', target: null };
   view.target = engine.register({
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
@@ -446,22 +455,29 @@ function namePlate(PIXI, words, box) {
   plate.aptNamePlate = true;
   plate.words = words;
   plate.eventMode = 'none';
+  // Two lines (the name over Staff, js/staff-plaque.js): a taller board, each line as the one-line plate's.
+  const lines = String(words).split('\n').length;
+  const h = Math.round(box.h * (lines > 1 ? P.twoLines : 1));
   const text = new PIXI.Text({ text: words, style: {
     fontFamily: WORLD_FONT_FAMILY,
     fontSize: P.fontSize,
     fontWeight: '700',
     fill: P.fill,
     stroke: { color: P.stroke, width: 3 },
+    align: 'center',
+    lineHeight: Math.round(P.fontSize * 1.05),
   } });
   text.resolution = 3;
   text.anchor.set(0.5, 0.5);
   text.eventMode = 'none';
   const room = box.maxW - P.padX * 2;
   const tw = Number(text.width) || 0;
-  if (tw > room) text.scale.set(room / tw);
-  const w = Math.min(box.maxW, Math.max(box.h * 1.6, Math.min(tw, room) + P.padX * 2));
+  const th = Number(text.height) || 0;
+  const k = Math.min(tw > room ? room / tw : 1, th > h - 2 && th > 0 ? (h - 2) / th : 1);
+  if (k < 1) text.scale.set(k);
+  const w = Math.min(box.maxW, Math.max(h * 1.6, Math.min(tw, room) + P.padX * 2));
   const board = new PIXI.Graphics();
-  board.roundRect(-w / 2, -box.h / 2, w, box.h, 3).fill(P.board).stroke({ color: P.rim, width: 1.5 });
+  board.roundRect(-w / 2, -h / 2, w, h, 3).fill(P.board).stroke({ color: P.rim, width: 1.5 });
   plate.addChild(board, text);
   plate.x = box.x;
   plate.y = box.y;
@@ -541,6 +557,8 @@ function draw(engine) {
     // #854 QA: the plaques as drawn, "<lot>:<words>" (canvas data quarterPlates).
     engine.setData?.('quarterPlates', views.filter((v) => v.plate).map((v) => `${v.spot.lot}:${v.plate.words}`).join(','));
   }
+  // QA: where an administrator's house says Staff, "<lot>:plaque|sign|door" (canvas data quarterStaff; js/staff-plaque.js).
+  engine.setData?.('quarterStaff', views.filter((v) => v.staffWhere).map((v) => `${v.spot.lot}:${v.staffWhere}`).join(','));
   publish(engine);
 }
 

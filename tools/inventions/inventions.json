@@ -9344,6 +9344,38 @@
    ]
   },
   {
+   "id": "staff-house-plaque",
+   "title": "An administrator's house says Staff on the blank plaque beside its door, for everyone who sees it online (the Quarter houses' own plaque, the Quarter lot's name mailbox for a chassis house, the apartment door's name plaque); the administrator can turn it off",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/staff-plaque.js",
+     "symbol": "STAFF_PLAQUE, staffPlaqueAt, staffPlaqueView, ownerIsStaff, ownStaffPlaque"
+    },
+    {
+     "file": "public/js/house-plaque-art.js",
+     "symbol": "HOUSE_PLAQUES (tools/deco-pipeline/house-plaques.py)"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "lotView (staffPlaqueView, the mailbox's Staff line), apartmentView, namePlate (two lines)"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "houseContainer ({ staff }), streetBackground, visitorHomeState staff"
+    },
+    {
+     "file": "public/js/apartment-name-plate.js",
+     "symbol": "apartmentPlateWords"
+    }
+   ],
+   "why": "Glitch had no staff mark on a house. Its Quarter houses (pol_ext_meadow, pol_ext_alakol) each carry a `plate` beside the door where the deco's own showNumber put the house's number (DoorView.as 233-235); the remake leaves it blank. Ours: on an administrator's house the plate reads Staff, in that number's row (frame1's digit_y and plate paddings, read from each deco's SWF) and the digits' own dark ink, in the world font, on a lot showing its own house and on the home street that shows it; a lot showing a chassis house (no plaque) says it on its name mailbox, and an apartment door on its name plaque under the name. Online only; the site alone decides who is an administrator (Team, as everywhere), on by default and switched in the console's Players menu (an administrator's row only; a player is refused). A chassis house on its own home street has no plaque and says nothing. The site's side: groddle-afternoon-site src/StaffPlaque.php (of, change, mark) and console/console.js staffPlaqueLabel.",
+   "ruling": "Austin 2026-12-04: \"an administrator feature where I can put a label on the front of my house that says 'Staff'\"; he chose the house plaque, his choice to show it, default on",
+   "noCompare": "Drawn in the game on Tiny Speck's own blank plaque (the house decos' plate) in the world lettering; no new picture.",
+   "rows": []
+  },
+  {
    "id": "apartment-balcony-jump",
    "title": "Off the balcony, a small secret: jump onto the balcony's ledge, walk off its end and fall to the tower's street",
    "kind": "behaviour",

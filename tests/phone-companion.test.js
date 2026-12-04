@@ -17,8 +17,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { createMinnAccount } from '../public/js/minn-account.js?v=7964eb53';
-import { REPORT_PICTURE } from '../public/js/reports.js?v=3c805cc4';
+import { createMinnAccount } from '../public/js/minn-account.js?v=966b4f5e';
+import { REPORT_PICTURE } from '../public/js/reports.js?v=563c7e0f';
 import {
   DEVICE_KEY,
   PHONE_TEXT,
@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=7f3dd2f4';
+} from '../public/js/phone/companion-data.js?v=4b350386';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -255,7 +255,7 @@ describe('play/phone/ (the companion page)', () => {
   it('loads the account\'s core only, and every call its pages make is in the core', async () => {
     assert.ok(graph.includes('js/minn-account-core.js'), graph.join(' '));
     assert.ok(!graph.includes('js/minn-account.js'), 'the game-only calls stay out of the phone');
-    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=5baee954');
+    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=a0910610');
     const core = createMinnAccountCore({ baseUri: 'https://groddle.localhost/', fetch: async () => ({}) });
     const used = new Set();
     // #636: the Account tab's module and the Change name form it mounts call the core too.
@@ -277,10 +277,12 @@ describe('play/phone/ (the companion page)', () => {
   // thread that has an address, so it is not counted.
   // 282 KB from 280 (2026-11-28, #782): js/mailbox.js refuses the House Radio, through the small js/house-radio-rule.js
   // every trade path shares (about 1.1 KB; the page stood 108 bytes under 280).
-  it('stays small: everything it loads before a panel opens is under 282 KB', () => {
+  // 283 KB from 282 (2026-12-04, the Staff plaque): js/minn-account-core.js keeps /me's staffPlaque in the session
+  // (64 bytes; the page stood 20 bytes under 282).
+  it('stays small: everything it loads before a panel opens is under 283 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 282 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 283 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {

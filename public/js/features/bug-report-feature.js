@@ -82,9 +82,9 @@
  * window.groddleBugReport.open('list'|'new'), .openTicket(id), .refresh() in multiplayer.
  */
 
-import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=3c805cc4';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=f0a6ff7b';
-import { PICTURE_TEXT } from '../report-pictures.js?v=fe05b74d';
+import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=563c7e0f';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=26e41de0';
+import { PICTURE_TEXT } from '../report-pictures.js?v=b41b7931';
 import { canvasTransparent } from '../render-probe.js?v=519c86ef';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=8d7a8f4e';

@@ -1811,6 +1811,10 @@
   "public/js/sprite-feet.js": {
     "guess: * `anchor.set(0.5, 1)` (or a hand-guessed 0.9x foot) anywhere in the": "not-an-invention"
   },
+  "public/js/staff-plaque.js": {
+    "invented: * house that says 'Staff'\"; ours, inventions staff-house-plaque). An administrator's house": "staff-house-plaque",
+    "ours: * house that says 'Staff'\"; ours, inventions staff-house-plaque). An": "staff-house-plaque"
+  },
   "public/js/start-backdrop.js": {
     "remake-own: * The card is the remake's own (no client equivalent). At boot the street is": "ours-start-backdrop"
   },
@@ -2312,6 +2316,9 @@
   },
   "tools/builder/zones.mjs": {
     "no-source: * the `arrive` of an arm it has no source for) puts the edits back last.": "not-an-invention"
+  },
+  "tools/deco-pipeline/house-plaques.py": {
+    "invented: house plaque (js/staff-plaque.js; ours, inventions": "staff-house-plaque"
   },
   "tools/deco-pipeline/recover.py": {
     "no-source: print('no source:', ', '.join(r['name'] for r in": "not-an-invention",

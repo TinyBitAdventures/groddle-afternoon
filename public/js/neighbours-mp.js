@@ -30,8 +30,8 @@ import { normalizeVisitGnomes } from './garden-gnome.js?v=f76ee839';
 import { normalizeVisitIcons } from './giant-icons.js?v=bbb5dd55';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=b1d24c0d';
 import { housePlace, isHousePlace } from './home-floors.js?v=b1b68988';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=d9ebf289';
-import { blockOf, lotHouseOf } from './quarter.js?v=1fa2b2a3';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=7299111c';
+import { blockOf, lotHouseOf } from './quarter.js?v=b1724c55';
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';
@@ -591,7 +591,8 @@ export function normalizeHomeView(answer) {
   if (!owner || (!name && !hidden) || answer?.home?.owned !== true) return null;
   const style = ['meadow', 'firebog', 'uralia'].includes(answer.home.style) ? answer.home.style : 'meadow';
   return {
-    owner: hidden ? { id: owner, name, hidden } : { id: owner, name },
+    // The Staff plaque (js/staff-plaque.js): the site marks an administrator owner, a hidden name or not.
+    owner: { ...(hidden ? { id: owner, name, hidden } : { id: owner, name }), ...(answer.owner.staff === true ? { staff: true } : {}) },
     // #682 (G796): the owner's house as their save holds it (Neighbours::homeHouse), checked for shape
     // here and normalized against the art by visitorHomeState; without it a visitor saw the house the
     // owner's region style moved to. Glitch drew the owner's own chassis config (inc_homes.js 2478-2501).
