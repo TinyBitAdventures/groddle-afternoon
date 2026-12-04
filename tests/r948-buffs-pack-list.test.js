@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, listBuffItemsInPack } from '../public/js/buffs.js?v=fd4c2bcf';
+import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, listBuffItemsInPack } from '../public/js/buffs.js?v=1f39155e';
 import { CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from '../public/js/buff-triggers.js?v=c9d5d1d3';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9d41e22e';
 

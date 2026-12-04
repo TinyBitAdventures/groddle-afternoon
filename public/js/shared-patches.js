@@ -44,11 +44,11 @@
  *   landed first reads CLEARED_FIRST_LINE.
  */
 
-import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, resolveSoilPackage, resolveTendPackage, seedlingTimings } from './patches.js?v=e94d02d0';
+import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, resolveSoilPackage, resolveTendPackage, seedlingTimings } from './patches.js?v=d3c48c0f';
 import { TRANT_META, fruitCapacityAt } from './trants.js?v=cf0fe1a3';
 import { ensureWoodTreeState, quoteWoodTreeHarvest } from './woodcutting.js?v=528f6fef';
 import { POISON_DURATION_MS } from './tree-poison.js?v=909e3004';
-import { treeReady, treeSkill } from './street-objects.js?v=5ddc5ad4';
+import { treeReady, treeSkill } from './street-objects.js?v=e492c009';
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=3990004c';
 
 /** The release switch: on since game v0.24.0 (G564; false = dark, shared Patches off for everyone but the QA flag below). */

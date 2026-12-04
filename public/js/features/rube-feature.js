@@ -2,9 +2,9 @@
  * The Rube (js/rube.js) as a feature module.
  *
  * On each street entry he may appear (0.5%, Rubeweed and a long dry spell
- * double it, Rube Radar makes it 1%) to the RUBE_APPEARS cue (here The Rube
- * Song, the published track; the source cue file X_yappi_youpi.mp3 is not
- * recovered), spawns in, walks to you and calls out. Talk to him for his
+ * double it, Rube Radar makes it 1%) to the RUBE_APPEARS cue (the server's
+ * own X_yappi_youpi.mp3, levelled to the published Rube Song it replaced),
+ * spawns in, walks to you and calls out. Talk to him for his
  * offer: "Sounds great!" trades, "What else do you have?" re-deals (five
  * offers at most), "No thanks." sends him off. He fades out 4.3 s after the
  * deal ends, or as soon as you leave the street. Two trades a game day, none
@@ -51,9 +51,11 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
 import { pcLabel } from '../pc-label.js?v=d54da634';
+import { SOUND_FILES } from '../sound-keys.js?v=cb435740';
 
 export const RUBE_FEATURE_ID = 'rube';
-const SONG = 'assets/audio/ambient/The_Rube_Song_1290596637.mp3';
+/** RUBE_APPEARS: the server's own 1317492698-X_yappi_youpi.mp3 (tools/sound/sounds-zip-map.json). */
+const SONG = SOUND_FILES.RUBE_APPEARS;
 const ART = 'assets/sprites/rube/';
 const CELL = { w: 108, h: 154 };
 /** Sheet grids measured from the OGA npc_rube PNGs (108x154 cells). */
@@ -248,7 +250,7 @@ function spawnRube(engine, { summoned = false, near = false } = {}) {
   state.visits += 1;
   last = RUBE_TEXT.arrived;
   engine.pushActivity?.(RUBE_TEXT.arrived);
-  // RUBE_APPEARS (X_yappi_youpi.mp3) is not recovered; The Rube Song plays over the ducked BGM.
+  // RUBE_APPEARS (npc_rube.js:651, X_yappi_youpi.mp3) plays over the ducked BGM.
   Promise.resolve(engine.playCue?.(SONG, { volume: 0.55 })).then((stop) => {
     if (rube) rube.stopSong = stop;
     else if (typeof stop === 'function') stop();

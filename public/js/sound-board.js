@@ -15,7 +15,7 @@
  * wherever the key is played, the sound test included, and ships untouched.
  */
 
-import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=732e5ad1';
+import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=cb435740';
 import { playSynthRecipe, recipeForKey } from './synth-sfx.js?v=912481b8';
 import { legacySoundKey } from './sound-moments.js?v=3c397ba9';
 
