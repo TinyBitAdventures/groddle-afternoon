@@ -557,8 +557,9 @@ function createSession(engine) {
       r.root.y = at.y;
       // #349: speech bubbles keep off where a jumping player stood (game.js speechAvoidBoxes).
       r.target.airborne = SPEECH_AIRBORNE.has(at.anim);
-      // #758: a cloud they touched scales their Glitch for everyone (potions-feature remoteAvatarScale).
-      const k = Number(engine.query?.('remoteAvatarScale', r.id)) || 1;
+      // #758: a cloud they touched scales their Glitch for everyone (potions-feature remoteAvatarScale);
+      // #992: so does a region physics changer they stand in (physics-changers-feature).
+      const k = Number(engine.query?.('remoteAvatarScale', r.id, at)) || 1;
       r.body.scale.set(crowdScaleX(k, at.dir, true), k);
       const standing = at.anim === 'stand' || /^idle\d$/.test(at.anim);
       applyAnim(r, r.emote && wall < r.emoteUntil && standing ? r.emote : at.anim);

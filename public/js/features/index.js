@@ -101,6 +101,7 @@ import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=5c
 import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=e13060bf'; FEATURES.push(hiddenFloorsFeature);
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
 import { randomHolesFeature } from './random-holes-feature.js?v=15891cc3'; FEATURES.push(randomHolesFeature);
+import { physicsChangersFeature } from './physics-changers-feature.js?v=2cb9ce2f'; FEATURES.push(physicsChangersFeature);
 import { vicarsPeakFeature } from './vicars-peak-feature.js?v=cb444319'; FEATURES.push(vicarsPeakFeature);
 import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=e5311552'; FEATURES.push(thornfadLettersFeature);
 import { streetToysFeature } from './street-toys-feature.js?v=d394a342'; FEATURES.push(streetToysFeature);
@@ -182,7 +183,7 @@ import { homeStreetMpFeature } from './home-street-mp-feature.js?v=e9a42d92'; FE
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=c3d214ce'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=d0b67bf4'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=63e73a6f'; FEATURES.push(homeMachinesFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=e213f656'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=bc55697a'; FEATURES.push(homeStorageFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=d1a3f593'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=e74949b1'; FEATURES.push(trophyInfoFeature);
@@ -262,5 +263,5 @@ import { meteorShowerFeature } from './meteor-shower-feature.js?v=72b6a591'; FEA
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
 import { rareVendorFeature } from './rare-vendor-feature.js?v=9bbef8a9'; FEATURES.push(rareVendorFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=63e6fec7'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=304be33c'; FEATURES.push(realtimeFeature);
+import { realtimeFeature } from './realtime-feature.js?v=529527af'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=0ff22812'; FEATURES.push(accountBackupFeature);
