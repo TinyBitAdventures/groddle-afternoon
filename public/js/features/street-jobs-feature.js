@@ -53,16 +53,16 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=3be7988a';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=6f92e87e';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4fd24b95';
 import { ecologyForStreet } from '../street-ecology.js?v=a5a21638';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { signArmWidth } from '../street-render.js?v=055cdfe7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=9d41e22e';
-import { listRecipesProducing } from '../making.js?v=ff29cf57';
+import { listRecipesProducing } from '../making.js?v=4c92a4b1';
 import { GIANTS } from '../shrines.js?v=c5a0988e';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=cbe952b5';
+import { teleportationFeature } from './teleportation-feature.js?v=ec1a34fb';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -122,7 +122,7 @@ import {
 } from '../street-jobs.js?v=acc392c3';
 import { gateTerms } from '../subway.js?v=0bef68f7';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=1d00d0db';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=a4d7a926';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=4e31764e';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
 import { openWorld } from '../open-roads.js?v=ddf27898';

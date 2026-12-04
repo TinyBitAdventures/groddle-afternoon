@@ -23,7 +23,7 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { ensureItem } from '../public/js/inventory.js?v=3be7988a';
 import { feedPiggyStack, guanoForFoodCounter } from '../public/js/animal-husbandry.js?v=d2f203c4';
-import { feedAnimal, pickerMaxCount } from '../public/js/animals.js?v=0b93bb55';
+import { feedAnimal, pickerMaxCount } from '../public/js/animals.js?v=c8b646d5';
 
 // What the game's item catalog says of Allspice (all_spice.js: stackmax 250, base_cost 3).
 ensureItem('all_spice', { label: 'Allspice', namePlural: 'Allspices', baseCost: 3, stackMax: 250, tags: ['food'] });

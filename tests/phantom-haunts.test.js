@@ -30,9 +30,9 @@ import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJob
 import { routeGraph } from '../public/js/map-routes.js?v=45194a78';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { placeIndex, questHold, questStoryNeeds } from '../public/js/quest-reach.js?v=1d00d0db';
+import { placeIndex, questHold, questStoryNeeds } from '../public/js/quest-reach.js?v=a4d7a926';
 import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=4e31764e';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=fed18ee5';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=98235d6d';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');

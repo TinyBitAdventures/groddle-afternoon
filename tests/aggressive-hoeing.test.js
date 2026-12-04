@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden, gardenActionProfile, getPlot, runAggressiveHoeingVerb } from '../public/js/garden.js?v=4efcf028';
-import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=1fe5d977';
-import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=6f92e87e';
+import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden, gardenActionProfile, getPlot, runAggressiveHoeingVerb } from '../public/js/garden.js?v=5dc9b224';
+import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=e94d02d0';
+import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=4fd24b95';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { getVerbsFor, runVerb } from '../public/content.js?v=b773d3db';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=d8dafa9f';
-import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=b7fbfea5';
+import { getVerbsFor, runVerb } from '../public/content.js?v=ca283b27';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=a25aa17b';
+import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=09606363';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');
 const CARD = 'hoeing_more_img_more_wear';
@@ -87,17 +87,14 @@ describe('the setting on garden plots', () => {
     return { pc, inv: createInventory({ hoe: 1 }), tools, learned: [], skills: { learned: [] }, imaginationUpgrades: pc.imaginationUpgrades };
   };
 
-  it('a Hoe at 2/50 is refused at once while aggressive and clears once switched off', () => {
+  it('a Hoe at 2/50 clears once while aggressive and breaks (#972: the last use is free)', () => {
     const pc = withCard();
     const target = dirtyPlot();
     const c = ctx(pc);
-    assert.equal(getVerbsFor(target, c).find((v) => v.id === 'clear').durationMs, 0, 'the menu knows it will refuse');
-    assert.equal(runVerb(target, 'clear', c).ok, false);
-    assert.equal(target.state.plot.state, 'dirty');
-    runAggressiveHoeingVerb(pc, 'aggressive_hoeing_off');
-    assert.notEqual(getVerbsFor(target, c).find((v) => v.id === 'clear').durationMs, 0, 'the menu follows the setting');
+    assert.notEqual(getVerbsFor(target, c).find((v) => v.id === 'clear').durationMs, 0, 'the menu knows it will clear');
     assert.equal(runVerb(target, 'clear', c).ok, true);
     assert.equal(target.state.plot.state, 'clean');
+    assert.equal(getToolCondition(c.tools, 'hoe').remaining, 0, 'and the Hoe broke');
   });
 
   it('clearing while switched off wears the Hoe and pays as without the card', () => {
@@ -137,7 +134,8 @@ describe('the setting on patches', () => {
     const need = resolveTendPackage(ctxFor(pc, 1).skills, [CARD]);
     const wear = need.tool_wear * need.wearMultiplier;
     const row = (p, n) => plotVerbs(plot, ctxFor(p, n)).find((v) => v.id === 'tend');
-    assert.equal(row(pc, wear - 1).enabled, false, 'aggressive needs the whole wear');
+    assert.equal(row(pc, wear - 1).enabled, true, '#972: aggressive takes the last of the wear and breaks it');
+    assert.equal(row(pc, 0).enabled, false, 'a broken Hoe does not');
     assert.equal(row({ ...pc, aggressiveOff: true }, need.tool_wear).enabled, true);
   });
 });

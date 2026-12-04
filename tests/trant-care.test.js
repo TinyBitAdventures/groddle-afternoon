@@ -11,7 +11,7 @@ import {
   resolveTrantCarePackage,
   quoteTrantCare,
   performTrantCare,
-} from '../public/js/trant-care.js?v=40f7ac07';
+} from '../public/js/trant-care.js?v=3990004c';
 import {
   createTrantState,
   livingTrantPlanForStreet,
@@ -23,8 +23,8 @@ import {
   createToolConditionState,
   getToolCondition,
   setToolRemaining,
-} from '../public/js/tools.js?v=6f92e87e';
-import { getVerbsFor, runVerb } from '../public/content.js?v=b773d3db';
+} from '../public/js/tools.js?v=4fd24b95';
+import { getVerbsFor, runVerb } from '../public/content.js?v=ca283b27';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
@@ -85,7 +85,7 @@ test.describe('official Light Green Thumb care packages', () => {
     const missing = context({ inv: {} });
     assert.equal(quoteTrantCare(state, 'trant_fruit', 'water', missing).reason, 'tool_missing');
     const broken = context();
-    setToolRemaining(broken.tools, 'watering_can', 1);
+    setToolRemaining(broken.tools, 'watering_can', 0);
     const before = structuredClone(broken);
     assert.equal(quoteTrantCare(state, 'trant_fruit', 'water', broken).reason, 'tool_broken');
     assert.deepEqual(broken, before);

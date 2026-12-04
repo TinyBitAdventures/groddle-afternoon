@@ -26,10 +26,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { INTERIOR } from '../home-decor.js?v=7946ad97';
+import { INTERIOR } from '../home-decor.js?v=a9ca9265';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
-import { homesFeature } from './homes-feature.js?v=6f5f5ab0';
+import { homesFeature } from './homes-feature.js?v=6bc767c9';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,

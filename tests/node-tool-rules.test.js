@@ -11,14 +11,14 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=e7849450';
-import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=6f92e87e';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=a0f4449d';
+import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=4fd24b95';
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';
 import { CHOICE_MS, chooseTool, clearToolChoice, peekToolChoice, takeToolChoice } from '../public/js/tool-choice.js?v=e0dcb60e';
 import { PACK_TOOL_TEXT, nodesFor, packToolButtons, packToolCondition, planPackToolVerb } from '../public/js/pack-tool-verbs.js?v=479afbd9';
-import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=e9a03879';
+import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=2e23bf7d';
 import { CREW_NODES, CREW_VERBS, HELP_SCRAPE_LABEL, helpScrapeMessage } from '../public/js/help-dig.js?v=7a854b00';
-import { nodePerks } from '../public/js/street-objects.js?v=178db7e7';
+import { nodePerks } from '../public/js/street-objects.js?v=5ddc5ad4';
 
 const NOW = 1_700_000_000_000;
 const ctx = (extra = {}) => ({ now: NOW, dayKey: 'd1', rng: () => 0.5, ...extra });
@@ -76,23 +76,22 @@ describe('a node finds its tool as the source handlers did', () => {
     assert.equal(r.toolUsed, 'shovel');
   });
 
-  it('a worn shovel says its own line; a broken one is no shovel', () => {
+  it('#972: a worn shovel takes its last dig and breaks; a broken one is no shovel', () => {
     const { inv, tools } = kit({ shovel: 1 });
     setToolRemaining(tools, 'shovel', 1);
-    const peat = harvestResourceNode(createResourceNode('peat_1'), inv, { energy: 50 }, ctx({ toolState: tools }));
-    assert.equal(peat.message, 'Your Shovel is too worn out. Try repairing it or replacing it.');
     const dirt = harvestResourceNode(createResourceNode('dirt_pile'), inv, { energy: 50 }, ctx({ toolState: tools }));
-    assert.equal(dirt.message, "Your shovel doesn't have enough wear remaining.");
-    setToolRemaining(tools, 'shovel', 0);
+    assert.equal(dirt.ok, true, dirt.message);
+    assert.equal(toolCopies(tools, 'shovel')[0].remaining, 0);
     const broken = harvestResourceNode(createResourceNode('peat_1'), inv, { energy: 50 }, ctx({ toolState: tools }));
     assert.equal(broken.message, "You'll need a working shovel first.");
   });
 
-  it('a worn scraper at an Ice Nubbin (ice_knob.js 378-379, no dash)', () => {
+  it('#972: a worn scraper at an Ice Nubbin scrapes once and breaks (Glitch refused, ice_knob.js 378-379)', () => {
     const { inv, tools } = kit({ scraper: 1 });
     setToolRemaining(tools, 'scraper', 1);
     const r = harvestResourceNode(createResourceNode('ice_knob'), inv, { energy: 50 }, ctx({ toolState: tools }));
-    assert.equal(r.message, "Nope! You need to fix your scraper up first. It's almost busted!");
+    assert.equal(r.ok, true, r.message);
+    assert.equal(toolCopies(tools, 'scraper')[0].remaining, 0);
   });
 
   it('a Dirt Pile asks for the shovel before the dirt (dirt_pile.js 103-114)', () => {

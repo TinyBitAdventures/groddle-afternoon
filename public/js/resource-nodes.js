@@ -74,7 +74,7 @@ import {
   ensureItem,
   ITEM_CATALOG,
 } from './inventory.js?v=3be7988a';
-import { TOOL_CONDITION_CATALOG, canUseTool, toolCopies, useToolCondition } from './tools.js?v=6f92e87e';
+import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=4fd24b95';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
@@ -1234,19 +1234,20 @@ function dailyLimitFor(def, verbId, ctx = {}) {
 /** peat_1.js 345-351, dirt_pile.js 211-212: a shovel is the first working Shovel or Ace of Spades in pack order (findFirst). */
 const PACK_ORDER_TOOLS = Object.freeze(new Set(['shovel', 'ace_of_spades']));
 
-/** The first unit of `cls` with a point left (isWorking), or -1; null when the class keeps no wear. */
+/** The unit of `cls` a verb takes: the most worn with a point left (#972, tools.js toolCopyInUse), or -1; null when the class keeps no wear. */
 function firstWorkingCopy(toolState, cls) {
   const d = TOOL_CONDITION_CATALOG[cls];
   if (!d || d.contents || d.charges) return null;
-  return toolCopies(toolState, cls).findIndex((c) => !c.broken && c.remaining >= 1);
+  return toolCopyInUse(toolState, cls);
 }
 
 /**
  * The tool a node's verb uses, as the source's handlers find it: a stack the player named
  * (ctx.tool / ctx.toolCopy: a drag or the tool's own pack verb, msg.target_itemstack_tsid), else
- * the first working one (Super Scraper before Scraper: mortar_barnacle.js 91-101, ice_knob.js
- * 93-97; a Shovel or Ace of Spades in pack order, ctx.toolOrder). The skill package then checks
- * that this one can take the wear (inc_skill_packages.js 166-170): { worn } when it can't.
+ * the first working class (Super Scraper before Scraper: mortar_barnacle.js 91-101, ice_knob.js
+ * 93-97; a Shovel or Ace of Spades in pack order, ctx.toolOrder) and its most worn working copy
+ * (#972, Austin: Glitch took the first copy that could take the wear and refused a worn one,
+ * inc_skill_packages.js 166-170). A copy short of the wear still does it and breaks.
  */
 function findTool(verb, inv, toolState, wear, ctx = {}) {
   const owned = verb.tools.filter((id) => countItem(inv, id) >= 1);
@@ -1255,7 +1256,8 @@ function findTool(verb, inv, toolState, wear, ctx = {}) {
   const named = ctx.tool && verb.tools.includes(ctx.tool) && countItem(inv, ctx.tool) >= 1 ? ctx.tool : null;
   if (named) units = [{ cls: named, copy: Number.isInteger(ctx.toolCopy) ? ctx.toolCopy : null }];
   else if (verb.tools.every((id) => PACK_ORDER_TOOLS.has(id)) && Array.isArray(ctx.toolOrder) && ctx.toolOrder.some((u) => owned.includes(u?.cls))) {
-    units = ctx.toolOrder.filter((u) => owned.includes(u?.cls)).map((u) => ({ cls: u.cls, copy: Number.isInteger(u.copy) ? u.copy : null }));
+    // The class first in pack order; its copy is the most worn working one (#972), not the first.
+    units = [...new Set(ctx.toolOrder.filter((u) => owned.includes(u?.cls)).map((u) => u.cls))].map((cls) => ({ cls, copy: null }));
   } else units = owned.map((cls) => ({ cls, copy: null }));
   if (!toolState) return { tool: units[0].cls, copy: units[0].copy, owned: true };
   for (const u of units) {

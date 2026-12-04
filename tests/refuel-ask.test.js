@@ -14,12 +14,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=3a13f8e1';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=5deda045';
-import { refuelMachine } from '../public/js/machines.js?v=7198bc0b';
+import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=258b000d';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=d1dc043f';
+import { refuelMachine } from '../public/js/machines.js?v=17f9b9ce';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=6f92e87e';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=fc3b9ef2';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=4fd24b95';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=7c252d1d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

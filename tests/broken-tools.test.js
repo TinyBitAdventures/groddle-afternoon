@@ -11,11 +11,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=b773d3db';
+import { getVerbsFor, runVerb } from '../public/content.js?v=ca283b27';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=184da317';
-import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=4efcf028';
-import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=6f92e87e';
+import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=4b23301a';
+import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=5dc9b224';
+import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=4fd24b95';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=49a2fe42';
 
 const root = join(import.meta.dirname, '..');
@@ -98,11 +98,11 @@ describe('report 121: an action the plot will refuse never plays', () => {
   const ctx = (tools, known, upgrades = [], energy = 500) => ({ pc: { energy, mood: 100 }, inv: createInventory({ hoe: 1, watering_can: 1, seed_carrot: 1 }), tools, learned: known, skills: { learned: known }, imaginationUpgrades: upgrades });
   const clearVerb = (tools, known, upgrades) => getVerbsFor(plotAt('dirty'), ctx(tools, known, upgrades)).find((v) => v.id === 'clear');
 
-  it('a Hoe at 2/50 with the card takes no time to refuse, by Croppery rank', () => {
+  it('#972: a Hoe at 2/50 with the card still clears (the last use is free), by Croppery rank', () => {
     for (const known of [[], ['croppery_1'], ['croppery_1', 'croppery_2'], ['croppery_1', 'croppery_2', 'croppery_3']]) {
       const need = gardenActionProfile('default', 'clear', known, [CARD]).toolWear;
       assert.ok(need > 2, `wear ${need}`);
-      assert.equal(clearVerb(worn('hoe', 2), known, [CARD]).durationMs, 0, known.join());
+      assert.notEqual(clearVerb(worn('hoe', 2), known, [CARD]).durationMs, 0, known.join());
       assert.notEqual(clearVerb(worn('hoe', need), known, [CARD]).durationMs, 0, `enough at ${need}`);
     }
   });
@@ -123,18 +123,14 @@ describe('report 121: an action the plot will refuse never plays', () => {
     assert.notEqual(getVerbsFor(plotAt('dirty'), c).find((v) => v.id === 'clear').durationMs, 0);
   });
 
-  it('the refusal keeps the talkback, says why plainly, and changes nothing', () => {
+  it('#972: a Hoe short of the wear clears and breaks rather than refusing', () => {
     const t = plotAt('dirty');
-    const c = ctx(worn('hoe', 2), ['croppery_1'], [CARD]);
+    const tools = worn('hoe', 2);
+    const c = ctx(tools, ['croppery_1'], [CARD]);
     const r = runVerb(t, 'clear', c);
-    assert.equal(r.ok, false);
-    assert.equal(t.state.plot.state, 'dirty');
-    assert.equal(c.pc.energy, 500, 'the package never started');
-    assert.equal(r.speech.failed, true);
-    assert.match(r.speech.text, /hoe/i, 'broken_hoe talkback');
-    assert.equal(r.msgs[0], 'This Hoe needs 3 condition for that and only has 2. Repair it with a Tinkertool.');
-    assert.equal(r.toastWithSpeech, true);
-    assert.ok(!r.anim && !r.gardenChanged, 'no success feedback');
+    assert.equal(r.ok, true, String(r.msgs));
+    assert.equal(t.state.plot.state, 'clean');
+    assert.equal(tools.condition.hoe.copies[0], 0, 'the Hoe broke');
   });
 
   it('a really broken tool keeps the source\'s line, with the talkback alone', () => {
@@ -209,23 +205,23 @@ describe('G553: the rock menu uses the real wear of a swing', () => {
     }
   });
 
-  it('Mining I and II: a Pick at condition 1 refuses at once with the source\'s line, no swing to watch', () => {
+  it('#972 Mining I and II: a Pick at condition 1 takes its last swing and breaks', () => {
     for (const rank of ['mining_1', 'mining_2']) {
       const inv = createInventory({ pick: 1 });
       const tools = worn('pick', 1);
       const v = mineVerb(inv, tools, [rank]);
       assert.equal(v.enabled, true);
-      assert.equal(v.durationMs, 0);
+      assert.ok(v.durationMs > 0);
       const r = swingOf(inv, tools, [rank]);
-      assert.equal(r.ok, false);
-      assert.deepEqual(r.msgs, ['Your pick does not have enough uses left.']);
+      assert.equal(r.ok, true, String(r.msgs));
+      assert.equal(tools.condition.pick.copies[0], 0);
     }
   });
 
-  it('a Fancy Pick too worn beside a Pick that can take it: the Pick swings', () => {
+  it('#972 a worn Fancy Pick beside a Pick: the Fancy Pick (found first) takes its last swing', () => {
     const tools = worn('fancy_pick', 1);
     const inv = createInventory({ pick: 1, fancy_pick: 1 });
-    assert.equal(findWorkingPick(inv, tools, miningToolWear(['mining_1'])), 'pick');
+    assert.equal(findWorkingPick(inv, tools, miningToolWear(['mining_1'])), 'fancy_pick');
     assert.ok(mineVerb(inv, tools, ['mining_1']).durationMs > 0);
   });
 

@@ -42,7 +42,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { OVERLAY_USES, playWindowOverlay } from '../overlays.js?v=c0d540c7';
-import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers.js?v=aae7080e';
+import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers.js?v=a64c12b9';
 import { getQuestCatalog } from '../content-catalogs.js?v=9d41e22e';
 import { parseQuestConversation } from '../quests.js?v=cba55ca1';
 import { HELL_LOCATION, HELL_QUESTS, isInHell, isInHellOne } from '../hell.js?v=e64460bc';

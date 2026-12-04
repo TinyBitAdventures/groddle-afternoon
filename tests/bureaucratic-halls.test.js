@@ -16,8 +16,8 @@ import {
   HALL_LEAVE_VERB,
   bureaucraticHallsFeature,
   hallSceneTsid,
-} from '../public/js/features/bureaucratic-halls-feature.js?v=1b585136';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=fc3b9ef2';
+} from '../public/js/features/bureaucratic-halls-feature.js?v=10f94177';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=7c252d1d';
 import { LEGALIZE_HALL_TSID, LEGALIZE_SHARED_HALL } from '../public/js/legalize-it.js?v=ae477349';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

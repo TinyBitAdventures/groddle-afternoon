@@ -30,18 +30,18 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../public/js/foxes.js?v=a8b58eb2';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=6f92e87e';
+} from '../public/js/foxes.js?v=0fb17ccd';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=4fd24b95';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9d41e22e';
 import {
   inReach,
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=3c482e78';
+} from '../public/js/features/foxes-feature.js?v=f5cfc7bc';
 import { wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=3c482e78';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=f5cfc7bc';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
@@ -157,8 +157,8 @@ describe('brushing a fox', () => {
     ctx = brushCtx({ lastBrushMs: 99000 });
     assert.equal(brushFox(ctx).msg, FOX_TEXT.tooFast);
     ctx = brushCtx();
-    ctx.toolState.condition.fox_brush = { remaining: 1, broken: false, uses: 99, repairs: 0 };
-    assert.equal(brushFox(ctx).msg, FOX_TEXT.brushWorn);
+    ctx.toolState.condition.fox_brush = { remaining: 0, broken: true, uses: 100, repairs: 0 };
+    assert.equal(brushFox(ctx).msg, FOX_TEXT.brushWorn, 'a broken brush (#972: a worn one takes its last brush)');
     ctx = brushCtx({ pc: { energy: 5, mood: 0, xp: 0 } });
     assert.equal(brushFox(ctx).msg, FOX_TEXT.tooTired);
     assert.equal(ctx.pc.energy, 5);

@@ -31,7 +31,7 @@
  * each box as one bag_gift_box and what is inside (LedgerMath::holdings).
  */
 
-import { cleanCopyTag } from './tools.js?v=6f92e87e';
+import { cleanCopyTag } from './tools.js?v=4fd24b95';
 import { noteArrivedWords } from './copy-tags.js?v=93c2fa98';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 

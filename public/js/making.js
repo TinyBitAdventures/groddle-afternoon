@@ -18,7 +18,7 @@ import {
   ensureItem,
   registerItemUse,
 } from './inventory.js?v=3be7988a';
-import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, useToolCondition } from './tools.js?v=6f92e87e';
+import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, toolCopyInUse, useToolCondition } from './tools.js?v=4fd24b95';
 import { getSkillPackageOverride, highestSkillLevel, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import {
   adjustedTaskLimit,
@@ -407,8 +407,8 @@ function recipeToolWears(recipe) {
 /**
  * #884 (root R5): how many of a recipe the tool can make now, counting no further than `cap`.
  * The one answer the Make panel's Max and the refusals share, the way #675 capped Max by fuel.
- * - A spin, smelt or crush takes its whole wear from one copy (#507): the most units whose wear
- *   one copy can take.
+ * - A spin, smelt or crush takes its whole wear from one copy (#507), the one in use (the most
+ *   worn working copy, #972): the most units whose wear, but for the last unit's, it has left.
  * - Every make, unit by unit as craftRecipe runs it: each unit needs a working copy (canCraft)
  *   and wears the copy it takes (half-wear cards carry their fractions, scaledToolWear), so a
  *   second copy of the tool carries on where the first breaks.
@@ -430,9 +430,14 @@ export function toolRunsLeft(inv, recipe, opts = {}, cap = Infinity) {
   if (isVerbBatchRecipe(recipe)) {
     const tool = recipeToolChosen(inv, recipe, opts, base);
     const mult = toolWearMultiplier(tool, upgrades);
+    // #972: the copy in use (the most worn working one) takes the batch; every unit but the last
+    // must fit in what it has left, and the last may take more and break it.
+    const copy = toolCopyInUse(opts.toolState, tool);
     const fits = (n) => {
-      const total = Math.floor(base * batchWearUnits(recipe, n) * mult + 1e-9);
-      return total <= 0 || canUseTool(opts.toolState, tool, total).ok;
+      if (n <= 0) return true;
+      if (Math.floor(base * batchWearUnits(recipe, n) * mult + 1e-9) <= 0) return true;
+      const before = Math.floor(base * batchWearUnits(recipe, n - 1) * mult + 1e-9);
+      return copy >= 0 && canUseTool(opts.toolState, tool, before + 1, { exact: true, copy }).ok;
     };
     let lo = 0;
     let hi = limit;

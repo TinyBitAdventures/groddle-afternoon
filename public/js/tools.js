@@ -367,18 +367,48 @@ function heldCount(state, classTsid) {
   return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
 }
 
-/** The copy in use: the first that can take `wear` (findFirst isWorking), else the first. */
-function inUseIndex(copies, wear = 1) {
+/**
+ * #972 (Austin's ruling 2026-12-04; Glitch took the first copy that could take the whole wear,
+ * findFirst isWorking(wear), and refused a copy short of it): a tool that wears is used most worn
+ * first. The copy a verb takes when the player names none is the most worn copy with any wear left
+ * (the first of equals in pack order), and a use that costs more than that copy has left still
+ * happens and breaks it (canUseTool, useToolCondition). Fuel tanks, charges and contents keep
+ * Glitch's rule: those run out, they don't break.
+ */
+export function wearsMostWornFirst(classTsid) {
+  const def = typeof classTsid === 'string' ? TOOL_CONDITION_CATALOG[classTsid] : classTsid;
+  return Boolean(def && !def.contents && !def.charges && !def.fuel);
+}
+
+/** The copy in use: a wear tool's most worn working copy (#972); else the first that can take `wear` (findFirst isWorking); else the first. */
+function inUseIndex(copies, wear = 1, def = null) {
+  if (wearsMostWornFirst(def)) {
+    let at = -1;
+    for (let i = 0; i < copies.length; i += 1) {
+      if (copies[i] > 0 && (at < 0 || copies[i] < copies[at])) at = i;
+    }
+    return at >= 0 ? at : 0;
+  }
   const cost = points(wear);
   const at = copies.findIndex((r) => r >= cost);
   return at >= 0 ? at : 0;
+}
+
+/** #972: the copy of a wear tool a verb takes when the player names none (its place in pack order), or -1 when every copy is broken. */
+export function toolCopyInUse(state, classTsid) {
+  const def = TOOL_CONDITION_CATALOG[classTsid];
+  if (!def) return -1;
+  const row = ensureToolCondition(state, classTsid);
+  if (!row?.copies.length) return -1;
+  const at = inUseIndex(row.copies, 1, def);
+  return row.copies[at] > 0 || def.contents ? at : -1;
 }
 
 /** Repeat the copy in use on the row (older readers, and break events). */
 function settleRow(row, def) {
   alignTags(row, def);
   const copies = row.copies;
-  const r = copies.length ? copies[def.contents ? 0 : inUseIndex(copies)] : newPoints(def);
+  const r = copies.length ? copies[def.contents ? 0 : inUseIndex(copies, 1, def)] : newPoints(def);
   row.remaining = r;
   row.broken = !def.contents && r <= 0;
   return row;
@@ -464,15 +494,16 @@ export function toolCopies(state, classTsid) {
   return row.copies.map((r) => ({ remaining: r, capacity: def.capacity, percent: def.capacity ? r / def.capacity : 1, broken: !def.contents && r <= 0 }));
 }
 
-function copyIndexFor(row, opts, wear = 1) {
+function copyIndexFor(row, opts, wear = 1, def = null) {
   const n = Number(opts?.copy);
   if (Number.isInteger(n) && n >= 0 && n < row.copies.length) return n;
-  return inUseIndex(row.copies, wear);
+  return inUseIndex(row.copies, wear, def);
 }
 
 /**
  * One tool's condition: the copy `opts.copy` (its place in pack order), else
- * the one a verb would use now (the first that can take `opts.wear`, 1 by default).
+ * the one a verb would use now (a wear tool's most worn working copy, #972; else the first that
+ * can take `opts.wear`, 1 by default; `opts.exact`: the first that can take all of it).
  */
 export function getToolCondition(state, classTsid, opts = {}) {
   const def = TOOL_CONDITION_CATALOG[classTsid];
@@ -490,7 +521,7 @@ export function getToolCondition(state, classTsid, opts = {}) {
     };
   }
   const row = ensureToolCondition(state, classTsid);
-  const copy = row?.copies.length ? copyIndexFor(row, opts, opts?.wear) : -1;
+  const copy = row?.copies.length ? copyIndexFor(row, opts, opts?.wear, opts?.exact ? null : def) : -1;
   const remaining = copy >= 0 ? Math.max(0, Math.min(def.capacity, Number(row.copies[copy]) || 0)) : newPoints(def);
   return {
     classTsid,
@@ -512,13 +543,18 @@ export function getToolCondition(state, classTsid, opts = {}) {
   };
 }
 
-/** Whether a copy can take `wear`: the first working one (findFirst isWorking), or `opts.copy`. */
+/**
+ * Whether a copy can take `wear`: the copy in use (inUseIndex), or `opts.copy`. A wear tool with
+ * any wear left can (#972: the last use is free and breaks it), unless `opts.exact` asks whether
+ * one copy holds all of it (a spin, smelt or crush batch, #507).
+ */
 export function canUseTool(state, classTsid, wear = 1, opts = {}) {
   const condition = getToolCondition(state, classTsid, { ...opts, wear });
   // Contents (a jar's Fireflies) never wear: a jar is always usable as a jar.
   if (!condition.tracked || condition.contents) return { ok: true, condition, wear: 0 };
   const cost = points(wear);
-  if (condition.broken || condition.remaining < cost) {
+  const freeLast = !opts?.exact && wearsMostWornFirst(classTsid);
+  if (condition.broken || (!freeLast && condition.remaining < cost)) {
     return {
       ok: false,
       reason: 'broken_tool',
@@ -847,7 +883,7 @@ export function tinkertoolRefusal() {
 /**
  * The Tinkertool that does a repair: a Tinkertool repairs itself (pick.js repair handler 302-306:
  * `tinkertool = this`, even a broken one, with Tinkering III), any other tool takes the first
- * working Tinkertool in pack order (findFirst isWorking, 297-299).
+ * working Tinkertool in pack order (findFirst isWorking, 297-299; here the most worn working one, #972).
  * Returns { self, copy, points } or null when there is none.
  */
 export function repairingTinkertool(state, classTsid, quote = null, opts = {}) {
@@ -862,9 +898,9 @@ export function repairingTinkertool(state, classTsid, quote = null, opts = {}) {
     return { self: true, copy: c.copy, points: c.remaining };
   }
   if (!state || (state.inv && heldCount(state, 'tinkertool') < 1)) return null;
-  const copies = toolCopies(state, 'tinkertool');
-  const at = copies.findIndex((c) => c.remaining >= 1);
-  return at >= 0 ? { self: false, copy: at, points: copies[at].remaining } : null;
+  // #972: the most worn working Tinkertool (Glitch: the first working one in pack order).
+  const at = toolCopyInUse(state, 'tinkertool');
+  return at >= 0 ? { self: false, copy: at, points: toolCopies(state, 'tinkertool')[at].remaining } : null;
 }
 
 /**
@@ -1126,7 +1162,7 @@ export function setToolRemaining(state, classTsid, remaining, opts = {}) {
   if (!def) return null;
   const row = ensureToolCondition(state, classTsid);
   if (!row.copies.length) return getToolCondition(state, classTsid);
-  const at = copyIndexFor(row, opts);
+  const at = copyIndexFor(row, opts, 1, def);
   row.copies[at] = clampPoints(def, remaining);
   settleRow(row, def);
   return getToolCondition(state, classTsid, { copy: at });

@@ -3,8 +3,8 @@
  * carry two pack verbs with the Hoe Down card, one at a time (hoe.js 70-126, high_class_hoe.js
  * 48-126). The setting is pc.aggressiveOff in the save; js/garden.js and js/patches.js read it.
  */
-import { GARDEN_HOEING_UPGRADE, aggressiveHoeingVerb, gardenActionProfile, runAggressiveHoeingVerb } from '../garden.js?v=4efcf028';
-import { HOE_TOOLS } from '../tools.js?v=6f92e87e';
+import { GARDEN_HOEING_UPGRADE, aggressiveHoeingVerb, gardenActionProfile, runAggressiveHoeingVerb } from '../garden.js?v=5dc9b224';
+import { HOE_TOOLS } from '../tools.js?v=4fd24b95';
 
 /**
  * The mode line on a Hoe's pack card and slot (#503): Glitch showed the mode only through which verb
