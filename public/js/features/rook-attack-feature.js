@@ -60,7 +60,7 @@
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { donationValueFor } from '../shrines.js?v=891b0289';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
@@ -128,7 +128,7 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=ae266fa6';
 import { migrateClassValue } from '../tools.js?v=6f92e87e';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=0e99b2b8';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=067d3c96';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';

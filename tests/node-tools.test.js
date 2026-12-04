@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { MINE_STAND_X, NODE_TOOLS, NODE_TOOL_DELTAS, mineStandX, nodeToolOverlay, nodeToolSheet } from '../public/js/node-tools.js?v=47a93d54';
 import { miningProfile } from '../public/js/mining.js?v=184da317';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
-import { packedCell, packedFrameAt } from '../public/js/packed-sheets.js?v=648312a9';
+import { packedCell, packedFrameAt } from '../public/js/packed-sheets.js?v=2ae9f0b4';
 import { RESOURCE_NODE_CATALOG } from '../public/js/resource-nodes.js?v=e7849450';
 import { imageSize } from '../tools/image-size.mjs';
 

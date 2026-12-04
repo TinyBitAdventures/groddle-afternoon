@@ -64,7 +64,7 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
@@ -133,14 +133,14 @@ import { flightGroundFor } from '../street-ecology.js?v=65c7379a';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=5d86b833';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=53c5d37e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=26a3e9e8';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=0a543499';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=7cd63165';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
-import { createPackedLoader } from '../packed-sheets.js?v=648312a9';
+import { createPackedLoader } from '../packed-sheets.js?v=2ae9f0b4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 

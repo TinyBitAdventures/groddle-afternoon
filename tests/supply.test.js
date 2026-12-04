@@ -29,7 +29,7 @@ import { VENDOR_PROFILES } from '../public/js/vendor.js?v=3b893272';
 import { SEED_CATALOG } from '../public/js/garden.js?v=4efcf028';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { supplyReport } from '../tools/supply-report.mjs';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=f8e66aa9';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=fc3b9ef2';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const ENGINEER = ['engineering_1'];

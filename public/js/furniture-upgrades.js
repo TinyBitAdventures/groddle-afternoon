@@ -39,9 +39,14 @@
  *   recovered frame.
  */
 
-import { FURNITURE_UPGRADES } from './furniture-upgrades-data.js?v=a70454b0';
+import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=a70454b0';
+import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=96051428';
 
-export { FURNITURE_UPGRADES };
+/**
+ * The catalog's upgrades and the trophy cases' styles (#960, ours: js/trophy-case-styles.js), so a
+ * trophy case changes its style through the same picker, prices and history as any furniture.
+ */
+export const FURNITURE_UPGRADES = Object.freeze({ ...CATALOG_UPGRADES, ...TROPHY_CASE_UPGRADES });
 
 export const UPGRADE_TEXT = Object.freeze({
   verbUpgrade: 'Upgrade',

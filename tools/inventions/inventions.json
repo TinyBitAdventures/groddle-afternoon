@@ -8586,6 +8586,81 @@
    ]
   },
   {
+   "id": "trophy-case-styles",
+   "title": "Change Style for a trophy case: the eight 2011 cases are its styles, by their GSJS names; Crap and Ok free, Nice 10,000, Bottletree, Stone and Treehouse 15,000, Fancy and Elegant 25,000 currants (the Shelf styles' credits at 1,000 a credit); a case's own look always free",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-04 (report #960): the Trophy Case Styles mockup (claude.ai artifact Y5kBSmxB2gTcPZSUS7Uz1V) is the ruling, \"I love it. Let's go with your recommendations and implement it\"",
+   "where": [
+    {
+     "file": "public/js/trophy-case-styles.js",
+     "symbol": "TROPHY_CASE_STYLES, TROPHY_CASE_UPGRADES"
+    },
+    {
+     "file": "public/js/furniture-upgrades.js",
+     "symbol": "FURNITURE_UPGRADES"
+    },
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "verbsFor"
+    }
+   ],
+   "why": "Glitch's trophy case matched its house because it came with the house (locations/inc_upgrades.js 397, 645), and a case never changed its style; the remake's lot decides which case a character gets (js/old-house-storage.js HOUSE_FURNISHINGS), so restyling answers \"match our room decor\" (#960). Ours: that a case has styles at all, which looks are styles, and every price (Glitch never priced one). It uses the furniture picker's rules as they are: a style bought once is owned for good, and Bonus Furniture Upgrade can hand out a paid one. The trophies stay put: every style shows the same 5 slots.",
+   "rows": [
+    "G683"
+   ]
+  },
+  {
+   "id": "trophy-case-recipe",
+   "title": "A made Trophy Case: a Construction Tool recipe (Engineering I, Furnituremaking II; 1 Metal Bar, 2 Metal Rods, 8 Boards, 12 Snails; 165 energy, 37 iMG, 3 s, wear 2, up to 5), drawn as the Ok case, tradeable and sold at auction, base cost 1,350; at most four trophy cases stand in one home",
+   "kind": "content",
+   "status": "kept",
+   "ruling": "Austin 2026-12-04 (report #960): the Trophy Case Styles mockup (claude.ai artifact Y5kBSmxB2gTcPZSUS7Uz1V) is the ruling, \"I love it. Let's go with your recommendations and implement it\"",
+   "where": [
+    {
+     "file": "public/js/trophy-case-styles.js",
+     "symbol": "MADE_CASE_ITEM, TROPHY_CASE_RECIPE, MAX_CASES_PER_HOME, caseCapRefusal"
+    },
+    {
+     "file": "build-recipes.mjs",
+     "symbol": "buildCatalog"
+    },
+    {
+     "file": "public/js/old-house-storage.js",
+     "symbol": "OLD_STORAGE_DECOR"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "placeAtPointer"
+    },
+    {
+     "file": "tools/build-realtime-trade.mjs",
+     "symbol": "tradeTable"
+    },
+    {
+     "file": "tools/build-economy.mjs",
+     "symbol": "unitValue"
+    },
+    {
+     "file": "tools/build-auctions.mjs",
+     "symbol": "auctionTable"
+    }
+   ],
+   "why": "Glitch never sold or made an extra case: one came with each house (base_cost 0, no_trade). The remake has 19 trophies and a case shows 5, so players asked for more (#960). Ours: the recipe, between Tiny Speck's Shelf (265: 2 Rods, 6 Boards, 12 Snails; 150 energy, 30 iMG) and Wall Cabinet (264: 1 Metal Bar, 2 Rods, 10 Boards, 12 Snails; 180 energy, 44 iMG), its batch of 5 (the neighbours take 10), the Wall Cabinet's base cost, its name and words, its Ok look, that it trades while the claim's case stays no_trade, and the cap of four cases a home, the claim's included (4 x 5 = 20 slots). A fifth may wait in storage or be sold.",
+   "rows": [
+    "G683"
+   ],
+   "items": [
+    {
+     "id": "bag_trophycase_made",
+     "def": "public/js/trophy-case-styles.js#MADE_CASE_ITEM",
+     "recipe": "public/js/trophy-case-styles.js#TROPHY_CASE_RECIPE",
+     "basedOn": "bag_trophycase_ok",
+     "styles": "public/js/trophy-case-styles.js#TROPHY_CASE_STYLES"
+    }
+   ]
+  },
+  {
    "id": "old-sdb-art",
    "title": "The old Storage Display Box (bag_sdb) drawn with the Storage Display Box's frame, named Old Storage Display Box",
    "kind": "visual",

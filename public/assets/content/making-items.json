@@ -230,6 +230,19 @@
       "isTool": false,
       "source": "items/bag_furniture_wallcabinet.js"
     },
+    "bag_trophycase_made": {
+      "label": "Trophy Case",
+      "namePlural": "Trophy Cases",
+      "desc": "A wall case that shows off 5 trophies. It starts out plain, and Change Style dresses it as any of the old trophy cases. Unlike the case a home comes with, this one can be traded.",
+      "baseCost": 1350,
+      "stackMax": 1,
+      "tags": [
+        "no_rube",
+        "furniture"
+      ],
+      "isTool": false,
+      "source": "ours (#960): js/trophy-case-styles.js MADE_CASE_ITEM"
+    },
     "banana": {
       "label": "Banana",
       "namePlural": "Bananas",

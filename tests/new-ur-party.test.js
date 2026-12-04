@@ -38,7 +38,7 @@ import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/
 import { COSTUME_SHEETS, SHEET_COSTUMES, CHICKEN_SHEETS, costumeFrame } from '../public/js/pot-luck.js?v=e704c060';
 import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=ff29cf57';
 import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=dcf762ed';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=e80e105a';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=49a2fe42';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

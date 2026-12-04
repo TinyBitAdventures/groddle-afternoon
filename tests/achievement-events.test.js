@@ -26,8 +26,8 @@ import {
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=e7849450';
 import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=1fe5d977';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=60b379b1';
-import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=92f957f0';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=f8e66aa9';
+import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=b7e5c182';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=fc3b9ef2';
 import { createToolConditionState } from '../public/js/tools.js?v=6f92e87e';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=6e3155cd';

@@ -98,6 +98,7 @@ import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
 import { tradeTable } from './build-realtime-trade.mjs';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
+import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=96051428';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
@@ -193,7 +194,8 @@ const CATALOGS = new Set([
 
 export function unitValue(classTsid) {
   // G982: a designed item (no GSJS file) has its base cost in its own table (js/pot-luck.js, js/pot-luck-feast.js).
-  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : 0)) || 0;
+  // #960: the made Trophy Case (ours, js/trophy-case-styles.js) the same way.
+  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : 0)) || 0;
   return base > 0 ? Math.max(1, Math.round(base * BEST_HAGGLE)) : FALLBACK_VALUE;
 }
 

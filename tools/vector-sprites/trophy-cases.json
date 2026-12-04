@@ -1,0 +1,142 @@
+{
+ "about": "#960 (lane trophy1204, 2026-12-04): the eight 2011 trophy cases (js/old-house-storage.js, styles in js/trophy-case-styles.js) drawn in a room at 2-3 backing px per world px: each case's own CC0 SWF in glitch-items (furniture/bag_trophycase_<style>), root timeline frame 1 on a padded stage, placed against its OGA x1 frame as the 2012 base pieces in stills.json are. Run: node tools/vector-sprites/build.mjs --manifest tools/vector-sprites/trophy-cases.json",
+ "firstDraw": true,
+ "jobs": [
+  {
+   "name": "bag_trophycase_crap",
+   "swf": "furniture/bag_trophycase_crap/bag_trophycase_crap.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_crap.webp",
+     "fw": 287,
+     "fh": 59,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_trophycase_ok",
+   "swf": "furniture/bag_trophycase_ok/bag_trophycase_ok.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_ok.webp",
+     "fw": 283,
+     "fh": 34,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_trophycase_nice",
+   "swf": "furniture/bag_trophycase_nice/bag_trophycase_nice.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_nice.webp",
+     "fw": 282,
+     "fh": 50,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_trophycase_fancy",
+   "swf": "furniture/bag_trophycase_fancy/bag_trophycase_fancy.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_fancy.webp",
+     "fw": 284,
+     "fh": 48,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_trophycase_alakol",
+   "swf": "furniture/bag_trophycase_alakol/bag_trophycase_alakol.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_alakol.webp",
+     "fw": 282,
+     "fh": 30,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_trophycase_bottletree",
+   "swf": "furniture/bag_trophycase_bottletree/bag_trophycase_bottletree.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_bottletree.webp",
+     "fw": 285,
+     "fh": 48,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_trophycase_heights",
+   "swf": "furniture/bag_trophycase_heights/bag_trophycase_heights.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_heights.webp",
+     "fw": 316,
+     "fh": 46,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  },
+  {
+   "name": "bag_trophycase_treehouse",
+   "swf": "furniture/bag_trophycase_treehouse/bag_trophycase_treehouse.swf",
+   "sprite": 0,
+   "padStage": 1,
+   "sheets": [
+    {
+     "path": "assets/sprites/furniture/bag_trophycase_treehouse.webp",
+     "fw": 303,
+     "fh": 82,
+     "cols": 1,
+     "frames": 1,
+     "swfStart": 1,
+     "swfCount": 1
+    }
+   ]
+  }
+ ]
+}

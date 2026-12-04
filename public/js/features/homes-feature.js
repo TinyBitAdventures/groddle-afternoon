@@ -167,13 +167,14 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=37ef0e3a';
+} from '../home-decor.js?v=c417d920';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
-import { TROPHY_CASE_HINT, grantFurnishings, trophyCaseUnderDrop } from '../old-house-storage.js?v=c2b775b7';
+import { TROPHY_CASE_HINT, grantFurnishings, trophyCaseUnderDrop } from '../old-house-storage.js?v=e3ba6aec';
+import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=96051428';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=8d18ed33';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=56d966ad';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=80c8984b';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=f8369d1d';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=39a49f81';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -248,17 +249,17 @@ import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=7ff1f95f';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioPlaced, normalizeHouseRadio } from '../house-radio.js?v=d30ab1ee';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=f0eb8648';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=e5dfd262';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { fadeInNewNear } from '../poof-fade.js?v=a905d7f4';
-import { projectApi } from './street-jobs-feature.js?v=e88d29af';
+import { projectApi } from './street-jobs-feature.js?v=ea29bae2';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f35c4716';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=011cd96c';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=8ddb9206';
+import { renderHomeLocation } from '../home-shot-render.js?v=f5626187';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=0243761b';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=92f957f0';
-import { patchesFeature, plotStill } from './patches-feature.js?v=5352ca80';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b7e5c182';
+import { patchesFeature, plotStill } from './patches-feature.js?v=dff25122';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=1fe5d977';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -308,7 +309,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=2914decf';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=080e8f2e';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=2c3c7372';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -340,7 +341,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=633e9e52';
+} from '../home-floors.js?v=d7c00ff2';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=31ea7347';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -349,7 +350,7 @@ import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=0f84c694';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=3ffc214d';
 import { YARD_WALL_DX } from '../yard-wander.js?v=26a3e9e8';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=12270a26';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=9d20d55b';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=2c8870c3';
@@ -714,6 +715,11 @@ let floors = createFloorsState();
  * furniture storage the house's (as a Tower floor's). Null until then.
  */
 let aptDecor = null;
+
+/** Every room of the home: the house's floors, the Tower's and the apartment's (#960 counts cases across them). */
+function homeRooms() {
+  return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : [])];
+}
 /**
  * Your apartment's balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what grows
  * in its bed, made the first time (the template's 2 x 2 garden), kept with the apartment in the save.
@@ -5561,6 +5567,8 @@ function bonusFurnitureUpgrade(engine, recipeKey) {
  * =card (own the three cards and run a Construction Tool Chair through the
  * bonus roll; add &furnuproll=0), =craft (card I, Furnituremaking I, a
  * Construction Tool and a Chair's inputs, for a real craft in the Make panel),
+ * =casecraft (#960: a Trophy Case's makings, three trophies, 30,000 currants and the Ok case with two
+ * trophies on the wall; the Make panel, Change Style and the case's Open window are driven by hand),
  * =buy (FURNSELL: choose the Chair's cheapest paid style and buy it; add
  * &furnupcurrants=N to set the purse first), =short (the same with 10
  * currants: the button stays off with "You need more currants").
@@ -5580,6 +5588,36 @@ function runFurnUpAutoplay(engine, how) {
       engine.refreshPack?.();
       engine.updateHud?.();
       say('craft:ready');
+      return;
+    }
+    if (how === 'casecraft') {
+      // #960 QA: a Trophy Case's makings (Engineering I, Furnituremaking II, a Construction Tool and one
+      // case's inputs: js/trophy-case-styles.js TROPHY_CASE_RECIPE), three trophies in storage, currants
+      // for a paid style, and the claim's Ok Trophy Case on the wall with two trophies on show.
+      engine.grantSkill?.('engineering_1');
+      engine.grantSkill?.('furnituremaking_1');
+      engine.grantSkill?.('furnituremaking_2');
+      for (const [cls, n] of [['construction_tool', 1], ['metal_post', 1], ['metal_rod', 2], ['board', 8], ['snail', 12]]) engine.inv[cls] = Math.max(n, Number(engine.inv[cls]) || 0);
+      // The recipe takes 165 energy: a tank the size a maker with Engineering I and Furnituremaking II has.
+      engine.pc.energyMax = Math.max(Number(engine.pc.energyMax) || 0, 400);
+      topUpMetabolic(engine.pc, 'energy', 300);
+      engine.pc.currants = Math.max(Number(engine.pc.currants) || 0, 30000);
+      for (const cls of ['trophy_fruit', 'trophy_gem', 'trophy_spice']) decor.storage[cls] = Math.max(1, Number(decor.storage[cls]) || 0);
+      if (!decor.placed.some((row) => row.classTsid === 'bag_trophycase_ok')) {
+        decor.storage.bag_trophycase_ok = (Number(decor.storage.bag_trophycase_ok) || 0) + 1;
+        const res = placeFurniture(decor, engine.inv, 'bag_trophycase_ok', { x: 520 }, { from: 'storage' });
+        if (res.ok) {
+          res.item.trophies = ['trophy_fruit', 'trophy_gem', null, null, null];
+          decor.storage.trophy_fruit -= 1;
+          decor.storage.trophy_gem -= 1;
+        }
+      }
+      engine.refreshPack?.();
+      engine.updateHud?.();
+      renderFurniture(engine);
+      setTimeout(() => engine.refreshHomeScene?.(), 0);
+      engine.save();
+      say('casecraft:ready');
       return;
     }
     if (how === 'card') {
@@ -6441,6 +6479,8 @@ function placeAtPointer(engine, at) {
     let result;
     const isDoor = placing.classTsid === DOOR_CLASS;
     const doorCheck = isDoor && !placing.moveId ? doorPlaceCheck(floors, { floor: houseFloorHere() ?? 0, tower: inTower() }) : { ok: true };
+    // #960: at most four trophy cases stand in one home (js/trophy-case-styles.js MAX_CASES_PER_HOME).
+    const capMsg = caseCapRefusal(homeRooms(), placing.classTsid, { moving: Boolean(placing.moveId) });
     // #919: a trophy let go over a trophy case stays where it was, and says how the case works.
     const onCase = trophyCaseUnderDrop(placing.classTsid, at, furnitureSize(placing.classTsid, placing.upgradeId).h, renderOrder(decor).reverse(), furnitureBounds);
     if (onCase) {
@@ -6448,6 +6488,8 @@ function placeAtPointer(engine, at) {
       engine.setData('homeTrophyCaseHint', String(onCase.id));
     } else if (!doorCheck.ok) {
       result = { ok: false, reason: doorCheck.reason, msg: doorCheck.msg };
+    } else if (capMsg) {
+      result = { ok: false, reason: 'case_cap', msg: capMsg };
     } else if (placing.moveId) {
       const was = placedItem(decor, placing.moveId);
       const fromX = was?.x;
@@ -11306,7 +11348,8 @@ export const homesFeature = {
       const home = engine.homeContext?.() || {};
       return [pourButton(pourConditions({ canCultivate: home.inHome && home.owned, target: pourTargetHere(engine) }))];
     }
-    if (!FURNITURE_CATALOG[classTsid]) return [];
+    // #960: a made Trophy Case is furniture from the pack too (js/trophy-case-styles.js).
+    if (!FURNITURE_CATALOG[classTsid] && classTsid !== MADE_CASE) return [];
     const inside = scene?.room === 'interior' && !scene.construction;
     return [{
       id: 'place_furniture',
@@ -11325,7 +11368,7 @@ export const homesFeature = {
       else confirmPour(engine, row);
       return true;
     }
-    if (verbId !== 'place_furniture' || !FURNITURE_CATALOG[classTsid] || scene?.room !== 'interior' || scene.construction) return false;
+    if (verbId !== 'place_furniture' || !(FURNITURE_CATALOG[classTsid] || classTsid === MADE_CASE) || scene?.room !== 'interior' || scene.construction) return false;
     if (mode !== 'decorate') setMode(engine, 'decorate');
     beginPlacing(engine, classTsid, 'pack');
     return true;

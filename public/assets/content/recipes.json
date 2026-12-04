@@ -11847,5 +11847,47 @@
     ],
     "toolWear": 1,
     "source": "splendid_spindle.js spin (7 Fiber per Thread) + catalog_skill_packages.js spinning fiber_arts_1"
+  },
+  "bag_trophycase_made": {
+    "id": "trophy_case",
+    "name": "Trophy Case",
+    "tool": "construction_tool",
+    "energyCost": 165,
+    "xpReward": 37,
+    "waitMs": 3000,
+    "inputs": [
+      {
+        "classTsid": "metal_post",
+        "qty": 1
+      },
+      {
+        "classTsid": "metal_rod",
+        "qty": 2
+      },
+      {
+        "classTsid": "board",
+        "qty": 8
+      },
+      {
+        "classTsid": "snail",
+        "qty": 12
+      }
+    ],
+    "outputs": [
+      {
+        "classTsid": "bag_trophycase_made",
+        "qty": 1
+      }
+    ],
+    "skill": "engineering_1",
+    "skills": [
+      "engineering_1",
+      "furnituremaking_2"
+    ],
+    "achievements": [],
+    "toolWear": 2,
+    "taskLimit": 5,
+    "learnt": 1,
+    "source": "ours (#960, inventions trophy-case-recipe): shaped as Tiny Speck's Wall Cabinet (264) and Shelf (265) recipes"
   }
 }

@@ -121,7 +121,7 @@ import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=2b446e74';
 import { hellFeature } from './hell-feature.js?v=3ff15cee';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
-import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=75b93544';
+import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=5e01b671';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=fcd18855';
 import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=c0d540c7';
 import {

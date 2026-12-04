@@ -51,6 +51,7 @@ import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRI
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=28e0e831';
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=021ff424';
 import { wholeStack } from './whole-stack.js?v=e5533b3b';
+import { MADE_CASE, MADE_CASE_ITEM, caseBaseLook } from './trophy-case-styles.js?v=96051428';
 
 export { OLD_CABINETS, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID, MOVING_BOX };
 
@@ -90,7 +91,8 @@ export const OLD_CABINET_DEFS = Object.freeze(Object.fromEntries(Object.entries(
 // —— Trophy cases ——
 
 export function isTrophyCaseClass(cls) {
-  return Object.prototype.hasOwnProperty.call(OLD_TROPHY_CASES, String(cls || ''));
+  const c = String(cls || '');
+  return c === MADE_CASE || Object.prototype.hasOwnProperty.call(OLD_TROPHY_CASES, c);
 }
 
 /**
@@ -122,7 +124,7 @@ export function isOldSdbClass(cls) {
 
 /** The slots a case shows (classProps width x height: 5). */
 export function caseSlots(cls) {
-  const d = OLD_TROPHY_CASES[cls];
+  const d = OLD_TROPHY_CASES[caseBaseLook(cls)];
   return d ? d.cols * d.rows : 0;
 }
 
@@ -226,6 +228,20 @@ export const OLD_STORAGE_DECOR = Object.freeze({
     noTrade: true,
     source: `items/${cls}.js`,
   })])),
+  // #960 (ours, js/trophy-case-styles.js): the made case, drawn as the Ok Trophy Case until restyled; it trades.
+  [MADE_CASE]: Object.freeze({
+    classTsid: MADE_CASE,
+    label: MADE_CASE_ITEM.label,
+    desc: MADE_CASE_ITEM.desc,
+    baseCost: MADE_CASE_ITEM.baseCost,
+    placementSet: Object.freeze(['wall']),
+    slot: 'wall',
+    tabletop: false,
+    canFlip: false,
+    art: Object.freeze({ ...OLD_TROPHY_CASES[caseBaseLook(MADE_CASE)].art }),
+    noTrade: false,
+    source: 'ours (#960): js/trophy-case-styles.js MADE_CASE_ITEM; art items/bag_trophycase_ok.js',
+  }),
   ...Object.fromEntries(Object.entries(OLD_CABINETS).map(([cls, d]) => [cls, Object.freeze({
     classTsid: cls,
     label: d.label,

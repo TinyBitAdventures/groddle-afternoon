@@ -94,7 +94,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=a1501c2e';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { createSheetLoader } from '../sprite-sheets.js?v=e5dfd262';
+import { createSheetLoader } from '../sprite-sheets.js?v=0497a3e3';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,
@@ -104,7 +104,7 @@ import {
   machineFrame,
   machineSheetDef,
   roomMachineState,
-} from '../machine-art.js?v=3d960214';
+} from '../machine-art.js?v=02863960';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
 

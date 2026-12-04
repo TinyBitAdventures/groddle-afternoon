@@ -17,7 +17,7 @@ import { CRAB_TUNES_COUNTER, RADIO_ART, RADIO_QUEST, RADIO_QUEST_ID, RADIO_QUEST
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=416b1265';
 import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=f1aad16b';
-import { rewardChips } from '../public/js/ui/moment-card.js?v=31e1f21d';
+import { rewardChips } from '../public/js/ui/moment-card.js?v=d90356d3';
 import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=a390fd09';
 
 const ROOT = join(import.meta.dirname, '..');

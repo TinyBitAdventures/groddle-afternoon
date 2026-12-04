@@ -9,6 +9,9 @@
     "stand-in: // needs real other players (no local-companion stand-in": "ours-quests",
     "stand-in: is lost and the file has no conditions; the stand-in is the remake's": "ours-quests"
   },
+  "build-recipes.mjs": {
+    "ours: // #960 (ours): the made Trophy Case": "trophy-case-recipe"
+  },
   "build-sound-keys.mjs": {
     "ours: The key names are ours; the files are the server's own": "symphonious-star-notes",
     "ours: no sound for milking, so the key name is ours.": "butterfly-milk-sound",
@@ -910,6 +913,7 @@
     "remake-own: * The remake's own rule (desk FUNPICKLE): from level": "funpickle-tuning"
   },
   "public/js/furniture-upgrades.js": {
+    "ours: upgrades and the trophy cases' styles (#960, ours: js/trophy-case-styles.js), so": "trophy-case-styles",
     "reimagined: * reimagined: the source sold credits for money and never": "ours-furniture-upgrades"
   },
   "public/js/game-of-crowns.js": {
@@ -1348,6 +1352,7 @@
     "ours: 'Take the trophies out of the case first.', // ours: the case never left a house in": "old-house-furnishings",
     "ours: 'That trophy is not in your storage.', // ours": "old-house-furnishings",
     "ours: 'The case is full. Take one down first.', // ours: canContain just": "old-house-furnishings",
+    "ours: // #960 (ours, js/trophy-case-styles.js): the made case, drawn": "trophy-case-recipe",
     "ours: 1 ? 'thing' : 'things'} set out around it.`, // ours (buildVerbMessage": "old-house-furnishings",
     "ours: Furniture tab when you Decorate your house.`, // ours": "old-house-furnishings",
     "ours: desc: `It shows ${caseSlots(cls)} trophies.`, // ours: the files have no": "old-house-furnishings",
@@ -1935,6 +1940,17 @@
     "ours: players read, from the source (file:line) or ours where it had none.": "ours-trade",
     "ours: settling: 'Finishing the trade...', // ours (G335: the site's ledger is moving both": "remake-copy"
   },
+  "public/js/trophy-case-styles.js": {
+    "glitch-had-none: The made trophy case's class (ours: Glitch had no made case).": "trophy-case-recipe",
+    "invented: * Ours (inventions trophy-case-styles,": "trophy-case-recipe",
+    "invented: source: \"ours (#960, inventions trophy-case-recipe): shaped as Tiny Speck's Wall": "trophy-case-recipe",
+    "ours: * Ours (inventions trophy-case-styles,": "trophy-case-recipe",
+    "ours: * The Construction Tool recipe (ours), shaped as Tiny Speck's neighbours": "trophy-case-recipe",
+    "ours: * The made case as an item (ours). Base cost the Wall Cabinet's": "trophy-case-recipe",
+    "ours: * upgrade id the piece saves (ours: numbers past the catalog's,": "trophy-case-recipe",
+    "ours: The made trophy case's class (ours: Glitch had no made case).": "trophy-case-recipe",
+    "ours: in one home at most, the claim's included (ours, the mockup's cap).": "trophy-case-recipe"
+  },
   "public/js/ui/chat-input.js": {
     "ours: * start and \"…\". OUR OWN number, not the": "ours-chat-input"
   },
@@ -2183,9 +2199,13 @@
     "reimagined: Reimagined achievement badge art for catalog rows with no": "badge-art-reimagined",
     "reimagined: console.log(`generated: ${targets.length} reimagined badges (official kept:": "badge-art-reimagined"
   },
+  "tools/build-auctions.mjs": {
+    "ours: // #960: the made Trophy Case (ours, no GSJS file) carries its own tags": "trophy-case-recipe"
+  },
   "tools/build-economy.mjs": {
     "ours: * CAPPED_ROLLS a day (ours) times the most one roll of any table": "ours-tools-build-economy",
     "ours: * takes FALLBACK_VALUE (ours): rare, and never free to": "ours-tools-build-economy",
+    "ours: // #960: the made Trophy Case (ours, js/trophy-case-styles.js) the same": "trophy-case-recipe",
     "ours: Ours (G905): the least unit value of a rare find that": "ours-tools-build-economy",
     "ours: Ours: the rolls a day a capped class's cap allows": "ours-tools-build-economy",
     "ours: Ours: the unit value of a tradeable class with no": "ours-tools-build-economy"
@@ -2229,6 +2249,7 @@
     "remake-own: * - the remake's own ride times (subway.js rideTiming): 20 s between": "ours-tools-build-realtime-subway"
   },
   "tools/build-realtime-trade.mjs": {
+    "ours: // #960 (ours): a made Trophy Case trades like any furniture;": "trophy-case-recipe",
     "ours: // G1195: Happy New Ur's pieces (ours) stay out of trades: the keepsake is a keepsake;": "new-ur-party",
     "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing"
   },

@@ -16,8 +16,8 @@ import { quoteTrantCare } from '../public/js/trant-care.js?v=40f7ac07';
 import { harvestWoodTree, noteWoodCare, quoteWoodTreeHarvest, WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=60b379b1';
 import { growStreetTrant, maturityCycleMs } from '../public/js/patches.js?v=1fe5d977';
 import { createToolConditionState } from '../public/js/tools.js?v=6f92e87e';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=5352ca80';
-import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=faaf8310';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=dff25122';
+import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=aa4988ee';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 setTrantTables(JSON.parse(fs.readFileSync(path.join(root, 'public/assets/content/trants.json'), 'utf8')));

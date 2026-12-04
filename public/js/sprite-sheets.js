@@ -1,4 +1,4 @@
-import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=f1632931';
+import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=0cc4be82';
 import { touchSources } from './upload-pump.js?v=d79e2717';
 import { frameTexture, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=8d7a8f4e';
 

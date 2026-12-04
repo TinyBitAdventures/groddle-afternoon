@@ -36,11 +36,11 @@ import {
   packMovingBox,
   privateTrophies,
   unpackSpots,
-} from '../public/js/old-house-storage.js?v=c2b775b7';
-import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=080e8f2e';
-import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=37ef0e3a';
+} from '../public/js/old-house-storage.js?v=e3ba6aec';
+import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=2c3c7372';
+import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=c417d920';
 import { QUARTERS } from '../public/js/quarter.js?v=a0819652';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e3e1d047';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=10c59eb7';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -370,6 +370,10 @@ describe('Homesteader on a first claim (achievements/homesteader.js), with the h
   });
 
   it('the decor rows say where each piece came from', () => {
-    for (const [cls, def] of Object.entries(OLD_STORAGE_DECOR)) assert.match(def.source, new RegExp(`items/${cls}\\.js`), cls);
+    for (const [cls, def] of Object.entries(OLD_STORAGE_DECOR)) {
+      // #960: the made Trophy Case is ours (js/trophy-case-styles.js), drawn as the Ok case.
+      if (cls === 'bag_trophycase_made') assert.match(def.source, /^ours \(#960\).*items\/bag_trophycase_ok\.js/, cls);
+      else assert.match(def.source, new RegExp(`items/${cls}\\.js`), cls);
+    }
   });
 });

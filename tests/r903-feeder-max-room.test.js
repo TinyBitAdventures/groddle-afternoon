@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { pickerMaxCount, pickerTakesCount } from '../public/js/animals.js?v=f2042324';
 import { depositFeeder, REMOTE_MACHINES } from '../public/js/animal-husbandry.js?v=4bd0030f';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=b994d255';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=4e15cbd0';
 
 // game.js pickMax: the feature's answer, else all you hold.
 const pickMax = (target, cls, inv, engine) =>

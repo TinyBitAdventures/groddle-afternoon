@@ -1363,6 +1363,10 @@ function newItemPage(n, ctx) {
   const use = remake.uses[n.id]?.use;
   const based = n.basedOn ? `<h3>Drawn from</h3>
           ${P.tiles([P.tile(`item:${n.basedOn}`, { sub: 'Tiny Speck’s item, whose picture it shares' })])}` : '';
+  // #960: the looks Change Style gives it, each Tiny Speck's own piece, with its price.
+  const styles = n.styles?.length ? `<h3>Styles</h3>
+          <p>Change Style in Decorate dresses it as any of these. A style bought once stays yours.</p>
+          ${P.tiles(n.styles.map((s) => P.tile(`item:${s.cls}`, { sub: s.currants ? `${fmt(s.currants)} currants` : 'Free' })))}` : '';
   const mates = ctx.newItems.filter((o) => o.entry === n.entry && o.id !== n.id);
   const i = ctx.newItems.indexOf(n);
   const prev = ctx.newItems[i - 1];
@@ -1408,7 +1412,7 @@ function newItemPage(n, ctx) {
         <h2 id="remake-h">In the remake</h2>
         <div class="cat-remake-body">
           <h3>How to get it</h3>
-${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `          ${recipe}\n` : ''}${ways.length ? `          <ul class="cat-list">\n            ${ways.map((w) => `<li>${w}</li>`).join('\n            ')}\n          </ul>\n` : ''}${based ? `          ${based}\n` : ''}${mates.length ? `          <h3>Goes with it</h3>\n          ${P.tiles(mates.map((m) => newTile(P, m)))}\n` : ''}        </div>
+${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `          ${recipe}\n` : ''}${ways.length ? `          <ul class="cat-list">\n            ${ways.map((w) => `<li>${w}</li>`).join('\n            ')}\n          </ul>\n` : ''}${based ? `          ${based}\n` : ''}${styles ? `          ${styles}\n` : ''}${mates.length ? `          <h3>Goes with it</h3>\n          ${P.tiles(mates.map((m) => newTile(P, m)))}\n` : ''}        </div>
       </div>
     </section>
 

@@ -8,7 +8,9 @@
  *     "recipe": "<file>#<SYMBOL>",                             a recipe that makes it (optional)
  *     "quest": "<file>#<SYMBOL>",                              a quest that gives it (optional)
  *     "how": "<our words>", "price": "<file>#<SYMBOL>",         a way no game table says ({price} filled in)
- *     "basedOn": "<GSJS class>" }                              the Tiny Speck item it is drawn from
+ *     "basedOn": "<GSJS class>",                               the Tiny Speck item it is drawn from
+ *     "styles": "<file>#<SYMBOL>" }                            the looks Change Style gives it (#960:
+ *                                                              [{ cls, credits }], priced as js/furniture-upgrades.js styleCurrants)
  *
  * The other ways are read from the game: the vendors' seasonal stock (js/seasons.js SEASONAL_STOCK)
  * and the season's own sources (seasonalSources). Nothing here lists the items themselves.
@@ -69,6 +71,8 @@ export async function loadNewItems(root, { isGsjsItem = () => false } = {}) {
       const recipe = row.recipe ? await pointer(root, row.recipe) : null;
       const quest = row.quest ? await pointer(root, row.quest) : null;
       const price = row.price ? await pointer(root, row.price) : null;
+      const styles = row.styles ? await pointer(root, row.styles) : null;
+      const upgrades = styles ? await import(pathToFileURL(join(root, 'public', 'js', 'furniture-upgrades.js')).href) : null;
       out.push({
         id: row.id,
         entry: entry.id,
@@ -83,6 +87,7 @@ export async function loadNewItems(root, { isGsjsItem = () => false } = {}) {
         quest,
         how: row.how ? String(row.how).replace('{price}', Number(price).toLocaleString('en-US')) : '',
         basedOn: row.basedOn || '',
+        styles: (styles || []).map((s) => ({ cls: String(s.cls), currants: upgrades.styleCurrants(s.credits) })),
         sold,
         sources,
       });

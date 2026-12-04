@@ -968,6 +968,7 @@
 {"s":"items","id":"furniture_house_radio","n":"House Radio","st":"new_remake","ic":"assets/sprites/icons/furniture_house_radio.webp","h":"encyclopedia/items/furniture_house_radio/"},
 {"s":"items","id":"pots_cornucopia","n":"Pot’s Cornucopia","st":"new_remake","ic":"assets/sprites/icons/pots_cornucopia.webp","h":"encyclopedia/items/pots_cornucopia/"},
 {"s":"items","id":"rooster_plume","n":"Rooster Plume","st":"new_remake","ic":"assets/sprites/icons/rooster_plume.webp","h":"encyclopedia/items/rooster_plume/"},
+{"s":"items","id":"bag_trophycase_made","n":"Trophy Case","st":"new_remake","ic":"assets/sprites/icons/bag_trophycase_made.webp","h":"encyclopedia/items/bag_trophycase_made/"},
 {"s":"items","id":"turkey_tailfan","n":"Turkey Tailfan","st":"new_remake","ic":"assets/sprites/icons/turkey_tailfan.webp","h":"encyclopedia/items/turkey_tailfan/"},
 {"s":"quests","id":"alchemy_make_compounds","n":"Test Tube Basics","g":"Skill quests","st":"source","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/alchemy_make_compounds/"},
 {"s":"quests","id":"alchemy_make_metal_ingots","n":"Rub Eleven Out","g":"Skill quests","st":"source","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/alchemy_make_metal_ingots/"},

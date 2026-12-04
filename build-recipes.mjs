@@ -27,6 +27,7 @@ import vm from 'node:vm';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MADE_CASE, MADE_CASE_ITEM, TROPHY_CASE_RECIPE } from './public/js/trophy-case-styles.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const GSJS =
@@ -543,6 +544,8 @@ export function buildCatalog(gsjs = GSJS) {
   // Splice in the verb-driven mining recipes after the catalog rows.
   const catalog = { ...out };
   for (const [key, row] of Object.entries(VERB_RECIPES)) catalog[key] = row;
+  // #960 (ours): the made Trophy Case (js/trophy-case-styles.js), a Construction Tool recipe.
+  catalog[MADE_CASE] = JSON.parse(JSON.stringify(TROPHY_CASE_RECIPE));
 
   // Items: every recipe input/output + every included tool.
   const itemIds = new Set(INCLUDED_TOOLS);
@@ -552,6 +555,10 @@ export function buildCatalog(gsjs = GSJS) {
   const items = {};
   const missingSource = [];
   for (const classTsid of [...itemIds].sort()) {
+    if (classTsid === MADE_CASE) {
+      items[classTsid] = { ...JSON.parse(JSON.stringify(MADE_CASE_ITEM)), isTool: false, source: 'ours (#960): js/trophy-case-styles.js MADE_CASE_ITEM' };
+      continue;
+    }
     const row = loadItem(classTsid, gsjs);
     if (!row) {
       missingSource.push(classTsid);

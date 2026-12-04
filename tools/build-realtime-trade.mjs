@@ -73,6 +73,7 @@ import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
 import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=50dd6409';
 import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=77831ddc';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=25502ddd';
+import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=96051428';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');
@@ -143,6 +144,9 @@ export function tradeTable(gsjs = GSJS) {
   // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's Cornucopia is a trophy, no_trade.
   tradeable[STUFFING] = { max: Math.max(1, Math.min(SLOT_MAX, STUFFING_ITEM.stackMax)), name: STUFFING_ITEM.label, plural: STUFFING_ITEM.namePlural, food: true, sates: STUFFING_ITEM.baseCost >= PIGGY_SATES_COST, cost: STUFFING_ITEM.baseCost };
   untradeable[KEEPSAKE] = 'no_trade';
+  // #960 (ours): a made Trophy Case trades like any furniture; the case a claim gives (bag_trophycase_*,
+  // tagged no_trade in GSJS and never in the pack) does not.
+  tradeable[MADE_CASE] = { max: Math.max(1, Math.min(SLOT_MAX, MADE_CASE_ITEM.stackMax)), name: MADE_CASE_ITEM.label, plural: MADE_CASE_ITEM.namePlural };
   // G1195: Happy New Ur's pieces (ours) stay out of trades: the keepsake is a keepsake; the poppers and Bubbly
   // would need the site's economy table to know them first (tools/build-economy.mjs reads the tradeable ones).
   for (const id of Object.keys(NEW_UR_ITEMS)) untradeable[id] = 'no_trade';
