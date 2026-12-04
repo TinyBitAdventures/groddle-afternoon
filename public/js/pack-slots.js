@@ -1436,12 +1436,19 @@ export function canMagicSort(box) {
 }
 
 /**
- * Magic Sort on one bag (verbs.magic_sort 438-445, apiInventoryMagicSort): the
- * stacks the bag is for come into it from the pack and the other bags (not out
- * of a bag that is itself sorted for them, nor a limited one); when it is full,
- * one it is not for swaps places with the one coming in; then what it is not
- * for goes to another bag that is for it when one has room. Counts never change.
- * Returns { ok, prefs, moved } or { ok: false, reason }.
+ * Magic Sort (verbs.magic_sort 438-445, apiInventoryMagicSort), offered on a sorted bag (#976):
+ * as the card says, it "swaps items around across all your bags so that the distribution of
+ * items most closely matches your bags' specializations" (inc_data_imagination.js 5706), so one
+ * click sorts every sorted bag, the one clicked first, then the others in pack order (Glitch's
+ * Java body is lost; the card's words are the rule).
+ * - Pull: the stacks a bag is for come into it from the pack and the other bags (not out of a bag
+ *   that is itself for them, nor a limited one), topping up its own stacks of the class first;
+ *   when it is full, one it is not for swaps places with the one coming in.
+ * - Push: what a bag is not for goes where addItemStack would put it with Internal Sortitude
+ *   (bag.js 129-146): a bag sorted for it, then the pack, then a bag not sorted, topping up a
+ *   partial stack of its class where it lands before it takes a free slot. A stack with nowhere
+ *   to go stays. Counts never change, and nothing goes to the magic rock.
+ * Returns { ok, prefs, moved, trace } or { ok: false, reason }.
  */
 export function magicSort(inv, prefs, key, opts = {}) {
   const layout = layoutPack(inv, prefs, opts);
@@ -1449,101 +1456,121 @@ export function magicSort(inv, prefs, key, opts = {}) {
   if (!box) return { ok: false, reason: 'missing', prefs: layout.prefs };
   if (!canMagicSort(box)) return { ok: false, reason: BAG_SORT_COPY.magic.unsorted, prefs: layout.prefs };
   const next = JSON.parse(JSON.stringify(layout.prefs));
-  const keyOf = (container) => (container === layout.pack ? 'pack' : container.key);
   const boxes = Object.values(layout.bags);
-  const accepts = (container, cls) => {
-    if (container === layout.pack) return packAccepts(cls);
-    const def = BAG_DEFS[container.cls];
-    if (!bagAccepts(def, cls, opts)) return false;
-    if (def.onePerClass && (next.place[container.key] || []).includes(cls)) return false;
+  const placeOf = (k) => (next.place[k] ||= []);
+  const nOf = (k) => (next.n[k] ||= placeOf(k).map(() => 0));
+  const capOf = (k) => (k === 'pack' ? layout.pack.capacity : layout.bags[k]?.capacity || 0);
+  const accepts = (k, cls) => {
+    if (k === 'pack') return packAccepts(cls);
+    const b = layout.bags[k];
+    const def = b && BAG_DEFS[b.cls];
+    if (!def || !bagAccepts(def, cls, opts)) return false;
+    if (def.onePerClass && placeOf(k).includes(cls)) return false;
     return true;
   };
-  const here = () => next.place[box.key];
-  const hereN = () => next.n[box.key];
   // Where each stack started ("key#index"), moved with it: a tool's wear rides with its unit (unitOrder).
   const ids = Object.fromEntries(Object.entries(next.place).map(([k, list]) => [k, list.map((_, i) => `${k}#${i}`)]));
-  const hereId = () => ids[box.key];
+  const idsOf = (k) => (ids[k] ||= []);
   let moved = 0;
-  // Sources in slot order: the pack's stacks, then each other bag's where it sits.
-  const sources = [];
-  layout.pack.slots.forEach((s, i) => {
-    if (s.kind === 'bag') {
-      const other = layout.bags[s.key];
-      if (!other || other.key === box.key || other.limited) return;
-      other.slots.forEach((t) => { if (t.kind === 'stack' && !boxIsFor(other, t.cls, opts)) sources.push({ container: other, cls: t.cls }); });
-    } else if (s.kind === 'stack') {
-      sources.push({ container: layout.pack, cls: s.cls });
-    }
-  });
   // A stack that leaves a container leaves its slot empty (#786), and its trace with it.
-  const takeOut = (srcKey, at) => {
-    vacate(next, srcKey, at);
-    return ids[srcKey].splice(at, 1, null)[0];
+  const takeOut = (k, at) => {
+    vacate(next, k, at);
+    return idsOf(k).splice(at, 1, null)[0];
   };
-  // Into a bag's first empty slot (items/bag.js firstEmptySlot 37-50), its trace with it.
-  const putIn = (key, cls, n, id) => {
-    const idx = firstEmptyEntry(next.place[key] ||= []);
-    setEntry(next, key, idx, cls, n);
-    const trace = (ids[key] ||= []);
+  // Into a container's first empty slot (items/bag.js firstEmptySlot 37-50), its trace with it.
+  const putIn = (k, cls, n, id) => {
+    const idx = firstEmptyEntry(placeOf(k));
+    setEntry(next, k, idx, cls, n);
+    const trace = idsOf(k);
     while (trace.length < idx) trace.push(null);
     trace[idx] = id;
   };
-  for (const src of sources) {
-    if (!boxIsFor(box, src.cls, opts)) continue;
-    const srcKey = keyOf(src.container);
-    const list = next.place[srcKey];
-    const nums = next.n[srcKey];
-    const at = list.indexOf(src.cls);
-    if (at < 0) continue;
-    let count = nums[at];
-    // Top up the bag's own stacks of the class first (bag.js:191-206).
-    const max = stackMaxOf(src.cls, opts.catalog);
-    here().forEach((c, i) => {
-      if (count <= 0 || c !== src.cls) return;
-      const add = Math.min(count, Math.max(0, max - hereN()[i]));
-      hereN()[i] += add;
+  // Top up a container's stacks of the class (bag.js:191-206); returns what is left of `count`.
+  const topUp = (k, cls, count) => {
+    const max = stackMaxOf(cls, opts.catalog);
+    placeOf(k).forEach((c, i) => {
+      if (count <= 0 || c !== cls) return;
+      const add = Math.min(count, Math.max(0, max - (nOf(k)[i] || 0)));
+      nOf(k)[i] += add;
       count -= add;
     });
+    return count;
+  };
+  // Move stack `at` of container `from` into `to` (top up, then a free slot): true when all of it went.
+  const moveStack = (from, at, to) => {
+    const cls = placeOf(from)[at];
+    let count = topUp(to, cls, nOf(from)[at] || 0);
+    if (count > 0 && entriesUsed(placeOf(to)) < capOf(to) && accepts(to, cls)) {
+      const id = takeOut(from, at);
+      putIn(to, cls, count, id);
+      return true;
+    }
     if (count <= 0) {
-      takeOut(srcKey, at);
+      takeOut(from, at);
+      return true;
+    }
+    nOf(from)[at] = count;
+    return false;
+  };
+  const sortedBags = [box, ...boxes.filter((b) => b.key !== box.key && canMagicSort(b))];
+
+  const pull = (bag) => {
+    const here = () => placeOf(bag.key);
+    // Sources in slot order: the pack's stacks, then each other bag's where it sits.
+    const sources = [];
+    placeOf('pack').forEach((e) => {
+      if (!e) return;
+      if (e.startsWith('@')) {
+        const other = layout.bags[e.slice(1)];
+        if (!other || other.key === bag.key || other.limited) return;
+        placeOf(other.key).forEach((c) => { if (c && !boxIsFor(other, c, opts)) sources.push({ k: other.key, cls: c }); });
+      } else sources.push({ k: 'pack', cls: e });
+    });
+    for (const src of sources) {
+      if (!boxIsFor(bag, src.cls, opts)) continue;
+      const at = placeOf(src.k).indexOf(src.cls);
+      if (at < 0) continue;
+      if (moveStack(src.k, at, bag.key)) {
+        moved += 1;
+        continue;
+      }
+      if (bag.onePerClass && here().includes(src.cls)) continue;
+      // Full: swap out the first stack it is not for, when the source's place can hold it.
+      const out = here().findIndex((c) => c && !boxIsFor(bag, c, opts) && (src.k === 'pack' ? packAccepts(c) : bagAccepts(BAG_DEFS[layout.bags[src.k].cls], c, opts)));
+      if (out < 0) continue;
+      const [outCls] = here().splice(out, 1, src.cls);
+      const [outN] = nOf(bag.key).splice(out, 1, nOf(src.k)[at]);
+      const [outId] = idsOf(bag.key).splice(out, 1, idsOf(src.k)[at]);
+      placeOf(src.k).splice(at, 1, outCls);
+      nOf(src.k).splice(at, 1, outN);
+      idsOf(src.k).splice(at, 1, outId);
       moved += 1;
-      continue;
     }
-    if (box.onePerClass && here().includes(src.cls)) {
-      nums[at] = count;
-      continue;
+  };
+
+  const push = (bag) => {
+    // bag.js 129-146: bags sorted for the stack, then (the pack and) bags not sorted.
+    const homes = (cls) => [
+      ...boxes.filter((b) => b.key !== bag.key && !b.limited && boxIsFor(b, cls, opts)).map((b) => b.key),
+      'pack',
+      ...boxes.filter((b) => b.key !== bag.key && !b.limited && !canMagicSort(b)).map((b) => b.key),
+    ];
+    for (let i = placeOf(bag.key).length - 1; i >= 0; i -= 1) {
+      const cls = placeOf(bag.key)[i];
+      if (!cls || boxIsFor(bag, cls, opts)) continue;
+      for (const to of homes(cls)) {
+        if (to !== 'pack' && !bagAccepts(BAG_DEFS[layout.bags[to].cls], cls, opts)) continue;
+        if (to === 'pack' && !packAccepts(cls)) continue;
+        if (moveStack(bag.key, i, to)) {
+          moved += 1;
+          break;
+        }
+      }
     }
-    if (entriesUsed(here()) < box.capacity) {
-      const id = takeOut(srcKey, at);
-      putIn(box.key, src.cls, count, id);
-      moved += 1;
-      continue;
-    }
-    // Full: swap out the first stack it is not for, when the source's place can hold it.
-    const out = here().findIndex((c) => c && !boxIsFor(box, c, opts) && (src.container === layout.pack ? packAccepts(c) : bagAccepts(BAG_DEFS[src.container.cls], c, opts)));
-    if (out < 0) {
-      nums[at] = count;
-      continue;
-    }
-    const [outCls] = here().splice(out, 1, src.cls);
-    const [outN] = hereN().splice(out, 1, count);
-    const [outId] = hereId().splice(out, 1, ids[srcKey][at]);
-    list.splice(at, 1, outCls);
-    nums.splice(at, 1, outN);
-    ids[srcKey].splice(at, 1, outId);
-    moved += 1;
-  }
-  // What the bag is not for: to another bag that is for it, with room.
-  for (let i = here().length - 1; i >= 0; i -= 1) {
-    const cls = here()[i];
-    if (!cls || boxIsFor(box, cls, opts)) continue;
-    const dest = boxes.find((b) => b.key !== box.key && boxIsFor(b, cls, opts) && entriesUsed(next.place[b.key]) < b.capacity && accepts(b, cls));
-    if (!dest) continue;
-    const n = hereN()[i];
-    const id = takeOut(box.key, i);
-    putIn(dest.key, cls, n, id);
-    moved += 1;
-  }
+  };
+
+  for (const bag of sortedBags) pull(bag);
+  for (const bag of sortedBags) push(bag);
   const after = layoutPack(inv, next, opts);
   if (overflowOf(after) > overflowOf(layout)) return { ok: true, prefs: layout.prefs, moved: 0, trace: null };
   return { ok: true, prefs: after.prefs, moved, trace: ids };

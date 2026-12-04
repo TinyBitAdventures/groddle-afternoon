@@ -29,10 +29,10 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=2c8870c3');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=6bc767c9');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=81b02f47');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=cfe8e2b0');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=d334f23e');
 const { normalizeMovingBox, unpackSpots } = await import('../public/js/old-house-storage.js?v=a260b572');
-const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=ca4dedcf');
+const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=32ca72f6');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

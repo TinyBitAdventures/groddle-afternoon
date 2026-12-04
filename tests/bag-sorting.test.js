@@ -29,10 +29,10 @@ import {
   specializeBag,
   stackUp,
   unitOrder,
-} from '../public/js/pack-slots.js?v=eece6ee3';
+} from '../public/js/pack-slots.js?v=831d28e1';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=18d9ee34';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=4847edb2';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=99997003';
 
@@ -213,7 +213,8 @@ describe('Magic Sort (verbs.magic_sort 417-447)', () => {
     // Put the tin in the other bag first: it comes out of there too.
     const moved = magicSort(inv, sorted, 'b1', OPTS);
     assert.equal(moved.ok, true);
-    assert.equal(moved.moved, 3);
+    // #976: one click sorts every sorted bag, so the Red Toolbox gathers the pick too.
+    assert.equal(moved.moved, 4);
     const L = layoutPack(inv, moved.prefs, OPTS);
     assert.deepEqual(L.bags.b1.slots.map((s) => `${s.cls}:${s.count}`), ['tin:10', 'plain_metal:5', 'beryl:40']);
     assert.ok(!L.pack.slots.some((s) => ['tin', 'plain_metal', 'beryl'].includes(s.cls)));
@@ -236,8 +237,10 @@ describe('Magic Sort (verbs.magic_sort 417-447)', () => {
     const res = magicSort(inv, start.prefs, 'b1', OPTS);
     const L = layoutPack(inv, res.prefs, OPTS);
     assert.ok(L.bags.b1.slots.some((s) => s.cls === 'beryl'));
-    assert.equal(L.bags.b1.slots.length, 10);
     assert.ok(L.pack.slots.some((s) => s.cls === 'cherry'));
+    // #976: and what it is not for then goes to the pack's free slots, so only the beryl stays.
+    assert.deepEqual(L.bags.b1.slots.filter((s) => s.kind === 'stack').map((s) => s.cls), ['beryl']);
+    for (const c of ten) assert.ok(L.pack.slots.some((s) => s.cls === c), c);
   });
 
   it('its trace lets a tool keep its wear (unitOrder)', () => {
