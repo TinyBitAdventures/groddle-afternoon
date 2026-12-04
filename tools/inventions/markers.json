@@ -372,6 +372,7 @@
   "public/js/craftybot.js": {
     "glitch-had-none: // #753 (ours, Austin 2026-11-27): Glitch never said when the queue was done; one feed line when": "craftybot-queue-done-line",
     "glitch-had-none: down it reads the house, in the pack the pack); Glitch never said": "craftybot-looks-where-line",
+    "invented: already divides. Our fix of Glitch's bug (tools/inventions/inventions.json).": "craftybot-planner-per-parent",
     "ours: * #753 (ours): the job panel's line saying where the bot": "craftybot-looks-where-line",
     "ours: * across reloads. Ours: the step it was in runs again a second later": "craftybot-unstall",
     "ours: // #753 (ours): the last job of the queue just finished: one": "craftybot-queue-done-line",

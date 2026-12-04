@@ -459,24 +459,32 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
   const ingredientClass = [];
   const ingredientCount = [];
   let maxCraftable = !spec.ingredients ? 0 : count;
+  // #964: a nested spec's ingredient counts are for the whole spec (craftytasking.js 194 builds each
+  // ingredient for spec.count), so one of spec takes ing.count / spec.count. Glitch's 1199-1200 multiplied
+  // by ing.count again (Plain Crystal asked 7 barnacles a talc, 49 a crystal, and waited for ever); its own
+  // ingredient_count (1237) already divides. Our fix of Glitch's bug (tools/inventions/inventions.json).
+  const perOne = (ing) => ing.count / (spec.count || 1);
   for (const ing of spec.ingredients || []) {
-    const made = sequenceStep(world, ing, ing.count * count, false, seq, sourceList, external, holder);
-    maxCraftable = Math.min(maxCraftable, Math.floor(made / ing.count));
+    const made = sequenceStep(world, ing, Math.ceil(perOne(ing) * count - 1e-9), false, seq, sourceList, external, holder);
+    maxCraftable = Math.min(maxCraftable, Math.floor(made / perOne(ing) + 1e-9));
   }
   if (external[spec.class_tsid]) maxCraftable += external[spec.class_tsid];
 
   let toolClass = '';
   if (spec.tool?.class_tsid && spec.tool.class_tsid !== 'self') {
-    for (const t of spec.tool.class_tsid.split('|')) {
+    // #964: "Grinder or Grand Ol' Grinder": the first alternative the source holds does the job.
+    // Glitch's loop (craftytasking.js 1210-1230) zeroed the count on a missing first choice and never
+    // undid it, so a job stalled while the Grand Ol' Grinder sat on the floor (our fix, as above).
+    const alts = spec.tool.class_tsid.split('|').map((t) => ({ t, n: world.count(t, { toolWear: spec.tool.tool_wear }) }));
+    const found = alts.find((a) => a.n > 0);
+    if (!found) maxCraftable = 0;
+    for (const { t, n } of found ? [found] : alts) {
       toolClass = t;
-      const toolCount = world.count(t, { toolWear: spec.tool.tool_wear });
-      if (toolCount < 1) maxCraftable = 0;
       seq.push({
         type: 'fetch_tool',
         can_step: maxCraftable > 0,
-        data: { class_id: t, tool_wear: spec.tool.tool_wear, source_count: toolCount, count: 1 },
+        data: { class_id: t, tool_wear: spec.tool.tool_wear, source_count: n, count: 1 },
       });
-      if (toolCount > 0) break;
     }
   }
 
@@ -501,8 +509,8 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
       ingredientCount.push(maxCraftable * (ing.count / spec.count));
       for (const step of seq) {
         if (step.type === 'fetch_ingredient' && step.data.class_id === ing.class_tsid) {
-          sourceList[ing.class_tsid] -= maxCraftable * ing.count;
-          step.data.count = Math.min(step.data.count, maxCraftable * ing.count);
+          sourceList[ing.class_tsid] -= maxCraftable * perOne(ing);
+          step.data.count = Math.min(step.data.count, Math.ceil(maxCraftable * perOne(ing) - 1e-9));
           step.can_step = true;
         }
       }

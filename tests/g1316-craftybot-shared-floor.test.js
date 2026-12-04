@@ -35,8 +35,8 @@ import {
   setJobTotal,
   setPaused,
   queueSetActive,
-} from '../public/js/craftybot.js?v=8b3144af';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=c3b20398';
+} from '../public/js/craftybot.js?v=88b80b60';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=8061d0bc';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=f626145e';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d2fd3c61';
 
@@ -220,7 +220,7 @@ describe('the rules: a fetch the server answers later', () => {
   });
 
   it('a Fuel Cell on the shared floor: Add More walks there and the cell fills the tank when it comes', async () => {
-    const { autoRefuel } = await import('../public/js/craftybot.js?v=8b3144af');
+    const { autoRefuel } = await import('../public/js/craftybot.js?v=88b80b60');
     const stacks = [{ id: 'f', cls: 'fuel_cell', count: 2, x: 230, shared: true }];
     const asks = [];
     const world = sharedWorld(stacks, asks);

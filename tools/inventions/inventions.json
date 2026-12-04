@@ -9950,6 +9950,21 @@
    "why": "Report #966 (a player's archive of Glitch's sound CDN; Austin: wire in any that are missing or using a fill). GSJS announces no sound for milking (npc_butterfly.js:736 runs ak_butterfly_milk with no tool, and the butterfly_milk overlay FLA holds no sound), but the server held Milk_a_Butterfly_1.1, uploaded on 2012-03-29 with its other animal takes (Massage_Butterfly_2.1, Nibble_Piggy_1.1, Pet_Piggy_1.2, Harvest_2.1); the sounds XML that tied files to keys is lost. Ours: the key name, and playing it when a milk finishes. Before, milking played BUTTERFLY_SING, the Sing to sound (also ours).",
    "noCompare": "a sound behaviour: nothing to draw beside an original",
    "rows": []
+  },
+  {
+   "id": "craftybot-planner-per-parent",
+   "title": "The Crafty Bot's planner counts a sub-ingredient per one of its parent, and a \"Grinder or Grand Ol' Grinder\" job runs with either",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "sequenceStep (perOne, tool alternatives)"
+    }
+   ],
+   "why": "A fix to Glitch's own bug, not an addition. craftytasking_build_sequence_step (utils/craftytasking.js 1199-1200) asked each ingredient for ing.count * count, but a nested spec's counts are already for the whole spec (194: spec.count = req_count), so a sub-sub-ingredient was multiplied twice: a Plain Crystal asked 7 barnacles a talc, 49 a crystal, and the bot stalled at Waiting saying barnacles were missing while it held them (#964). Its own ingredient_count (1237) already divided by spec.count. The sibling: the tool loop (1213-1229) zeroed the count on a missing first choice and never undid it, so a job naming the Grinder or the Grand Ol' Grinder never ran with only the Grand Ol' Grinder. Ours: one of a spec takes ing.count / spec.count, and the first tool alternative held does the job (only it is fetched).",
+   "ruling": "Austin 2026-12-04 (calls, craftyplanner): fix both, recorded as a fix to Glitch's own bug",
+   "rows": []
   }
  ]
 }
