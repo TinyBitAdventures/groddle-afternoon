@@ -8098,9 +8098,10 @@ function typingIn(panelId) {
  */
 function refreshPackPanels() {
   const stamp = packStamp(inv, pc, toolState);
-  if (isMakeOpen() && packPanelStamps.make !== stamp && !activeCraftSession && !typingIn('make-panel')) {
+  const makeStamp = makePanelStamp(stamp);
+  if (isMakeOpen() && packPanelStamps.make !== makeStamp && !activeCraftSession && !typingIn('make-panel')) {
     // A finished pane keeps what the batch said; only the footer's energy follows (eating at 2 energy).
-    if (document.getElementById('make-result')?.hidden === false) refreshMakeResult(stamp);
+    if (document.getElementById('make-result')?.hidden === false) refreshMakeResult(makeStamp);
     else renderMakePanel();
   }
   if (isVendorOpen() && packPanelStamps.vendor !== stamp && !typingIn('vendor-panel')) renderVendorList();
@@ -34061,6 +34062,15 @@ const FREE_UNIT_NOTES = Object.freeze({
   smelt_it_dealt_it: 'Smelt It, Dealt It: some smelts are free. They are counted when you smelt.',
 });
 
+/**
+ * The Make window's stamp (refreshPackPanels): the pack's, and which free-unit buffs run, so the count,
+ * the price and the note are drawn again when Smelt It, Dealt It or Flaming Grinder starts or ends
+ * with the window open (the Face Smelter trace, 2026-12-04: the count stayed uncapped after it ended).
+ */
+function makePanelStamp(stamp = packStamp(inv, pc, toolState)) {
+  return `${stamp}|${Object.keys(FREE_UNIT_NOTES).filter((buff) => engine.hasBuff?.(buff)).join(',')}`;
+}
+
 /** The Make window's footer on a recipe and its finished pane: "Uses 3 energy · energy now 2". */
 function makeEnergyLine(key) {
   return `Uses ${shownEnergyEach(RECIPE_CATALOG[key])} energy · energy now ${Math.floor(pc.energy)}`;
@@ -34463,7 +34473,7 @@ function renderMakePanel() {
     renderMakeProgressStage(activeCraftSession);
     return;
   }
-  packPanelStamps.make = packStamp(inv, pc, toolState);
+  packPanelStamps.make = makePanelStamp();
   ensureMakingItems();
   // Recipe browser path — hide progress/result overlays
   clearMakeFeedback();

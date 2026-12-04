@@ -120,10 +120,13 @@ describe('panels redraw when the pack changes', () => {
     assert.match(fn, /const stamp = packStamp\(inv, pc, toolState\);/);
   });
   it('each panel keeps the stamp it was drawn with', () => {
-    for (const [name, key] of [['renderMakePanel', 'make'], ['renderVendorList', 'vendor'], ['renderShrinePanel', 'shrine']]) {
+    for (const [name, key] of [['renderVendorList', 'vendor'], ['renderShrinePanel', 'shrine']]) {
       const body = game.slice(game.indexOf(`function ${name}()`), game.indexOf(`function ${name}()`) + 1200);
       assert.match(body, new RegExp(`packPanelStamps\\.${key} = packStamp\\(inv, pc, toolState\\)`), name);
     }
+    // Make's stamp is the pack's and the free-unit buffs running (tests/make-buff-redraw.test.js).
+    const make = game.slice(game.indexOf('function renderMakePanel()'), game.indexOf('function renderMakePanel()') + 1200);
+    assert.match(make, /packPanelStamps\.make = makePanelStamp\(\)/);
   });
   it('the street project panel redraws its rows on packChanged', () => {
     const src = read('js/features/street-jobs-feature.js');

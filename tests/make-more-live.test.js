@@ -64,7 +64,7 @@ describe('Make more follows the same energy rule as Make (inc_making.js: refused
 describe('the finished pane follows energy, the pack and tool wear (refreshPackPanels)', () => {
   it('a stamp change over the finished pane redraws its footer, never the result text', () => {
     const fn = fnSrc('refreshPackPanels');
-    assert.match(fn, /refreshMakeResult\(stamp\)/);
+    assert.match(fn, /refreshMakeResult\(makeStamp\)/);
     const live = fnSrc('refreshMakeResult');
     assert.match(live, /makeEnergyLine\(key\)/);
     assert.match(live, /packPanelStamps\.make = stamp/);
