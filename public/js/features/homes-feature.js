@@ -5632,9 +5632,9 @@ function runFurnUpAutoplay(engine, how) {
       engine.grantSkill?.('furnituremaking_1');
       engine.grantSkill?.('furnituremaking_2');
       for (const [cls, n] of [['construction_tool', 1], ['metal_post', 1], ['metal_rod', 2], ['board', 8], ['snail', 12]]) engine.inv[cls] = Math.max(n, Number(engine.inv[cls]) || 0);
-      // The recipe takes 165 energy: a tank the size a maker with Engineering I and Furnituremaking II has.
-      engine.pc.energyMax = Math.max(Number(engine.pc.energyMax) || 0, 400);
-      topUpMetabolic(engine.pc, 'energy', 300);
+      // The recipe takes 165 energy: topped up past the tank, as the other QA kits do (G965: only the
+      // Energy Tank cards write the tank).
+      topUpMetabolic(engine.pc, 'energy', 300, { overTank: true });
       engine.pc.currants = Math.max(Number(engine.pc.currants) || 0, 30000);
       for (const cls of ['trophy_fruit', 'trophy_gem', 'trophy_spice']) decor.storage[cls] = Math.max(1, Number(decor.storage[cls]) || 0);
       if (!decor.placed.some((row) => row.classTsid === 'bag_trophycase_ok')) {
