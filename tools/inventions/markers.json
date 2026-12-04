@@ -633,6 +633,7 @@
     "remake-own: * Where a card jump under x1 counts as x1: the remake's own layouts, built for the": "ours-imagination"
   },
   "public/js/features/index.js": {
+    "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
@@ -671,6 +672,10 @@
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
     "remake-own: * leaves the pack stays counted: the remake's own rule (Glitch wanted all five held at": "collection-count-on-arrival"
+  },
+  "public/js/features/naraka-drinks-feature.js": {
+    "invented: rule are js/naraka-drinks.js (ours from footage, inventions": "naraka-ledge-drinks",
+    "ours: * the respawn rule are js/naraka-drinks.js (ours from footage, inventions": "naraka-ledge-drinks"
   },
   "public/js/features/neighbours-mp-feature.js": {
     "ours: // Ours: a gift from before that the site could not take": "ours-neighbours",
@@ -1265,6 +1270,10 @@
   },
   "public/js/name-colours.js": {
     "ours: * Ours (Austin 2026-11-26, #709): one fixed colour per": "name-colours-per-player"
+  },
+  "public/js/naraka-drinks.js": {
+    "invented: * Ours, from that footage (inventions": "naraka-ledge-drinks",
+    "ours: * Ours, from that footage (inventions": "naraka-ledge-drinks"
   },
   "public/js/nav-graph.js": {
     "stand-in: * js/game-of-crowns.js, #836). Game of Crowns' stand-in players run it": "solo-stand-ins",

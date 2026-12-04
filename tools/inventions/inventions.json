@@ -9987,6 +9987,24 @@
    "why": "A fix to Glitch's own bug, not an addition. craftytasking_build_sequence_step (utils/craftytasking.js 1199-1200) asked each ingredient for ing.count * count, but a nested spec's counts are already for the whole spec (194: spec.count = req_count), so a sub-sub-ingredient was multiplied twice: a Plain Crystal asked 7 barnacles a talc, 49 a crystal, and the bot stalled at Waiting saying barnacles were missing while it held them (#964). Its own ingredient_count (1237) already divided by spec.count. The sibling: the tool loop (1213-1229) zeroed the count on a missing first choice and never undid it, so a job naming the Grinder or the Grand Ol' Grinder never ran with only the Grand Ol' Grinder. Ours: one of a spec takes ing.count / spec.count, and the first tool alternative held does the job (only it is fetched).",
    "ruling": "Austin 2026-12-04 (calls, craftyplanner): fix both, recorded as a fix to Glitch's own bug",
    "rows": []
+  },
+  {
+   "id": "naraka-ledge-drinks",
+   "title": "A Spicy Grog on Panka Surazu's high mound and an Earthshaker on a high ledge in Mada Tamaha, picked up from the floor below and back on the next trip into Naraka (ours from footage)",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/naraka-drinks.js",
+     "symbol": "NARAKA_DRINKS"
+    },
+    {
+     "file": "public/js/features/naraka-drinks-feature.js"
+    }
+   ],
+   "why": "Footage shows them: the Grog on Panka Surazu's mound in KFjgqf9hTIM 527-536 s (tooltip Pick up the Spicy Grog, taken from below) and 1qsoo4vYM74 222-231 s (same spot), the Earthshaker on a Mada Tamaha ledge in KFjgqf9hTIM 381-386 s. Naraka's spawner objrefs kept no class, position or interval (items/spawner.js 24-31). Ours: the spots (read from each frame's minimap dot and landmarks: Grog x -995 on plat_1334183250667, Earthshaker x -1240 on plat_1330398275537), one drink a spot, and the respawn: back on the player's next trip into Naraka, as the grapes are, per player like the grapes. From Glitch: pick up within 800 px (verbs.pickup proximity_override) and no Wine of the Dead.",
+   "ruling": "Austin 2026-12-04 (report #965): place the drinks the footage shows on Naraka's high ledges, with no Wine of the Dead requirement",
+   "rows": []
   }
  ]
 }

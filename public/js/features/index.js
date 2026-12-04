@@ -107,7 +107,7 @@ import { streetToysFeature } from './street-toys-feature.js?v=1bc9af06'; FEATURE
 import { koulatoJarsFeature } from './koulato-jars-feature.js?v=531bf2ba'; FEATURES.push(koulatoJarsFeature);
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
 import { streetRewardsFeature } from './street-rewards-feature.js?v=71b224b7'; FEATURES.push(streetRewardsFeature);
-import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=9c91bcc3'; FEATURES.push(rebuiltRoomsFeature);
+import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=466374e7'; FEATURES.push(rebuiltRoomsFeature);
 import { quarterFeature } from './quarter-feature.js?v=e3e1d047'; FEATURES.push(quarterFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=5c099ea9'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=2095d83b'; FEATURES.push(interrogationRoomFeature);
@@ -136,6 +136,8 @@ import { gardenNoticesFeature } from './garden-notices-feature.js?v=cde88fbc'; F
 import { soloFeatsFeature } from './solo-feats-feature.js?v=812b69f9'; FEATURES.push(soloFeatsFeature);
 import { slashCommandsFeature } from './slash-commands-feature.js?v=1257ba93'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=c6e9fbbd'; FEATURES.push(hellTicketsFeature);
+// Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
+import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=626cbe76'; FEATURES.push(narakaDrinksFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=77fc2b2f'; FEATURES.push(packTreeVerbsFeature);
 import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=5598094a'; FEATURES.push(packToolVerbsFeature);
 import { streetSpiritsFeature } from './street-spirits-feature.js?v=d324205c'; FEATURES.push(streetSpiritsFeature);
