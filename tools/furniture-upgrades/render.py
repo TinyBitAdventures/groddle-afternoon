@@ -49,7 +49,9 @@ rendered, for art whose look the client picks at runtime: a Door style places
 door_up and its config shows door_down or door_up_job instead (G1137,
 items/furniture_door.js getDefaultUpgradeConfig). Keys sharing a `group` are
 rendered in one batch and cropped to the union of their art, so a Door keeps
-its place when its role changes.
+its place when its role changes. `box` ([w, h, x, y] at ZOOM) crops a key at that box instead of its
+own trim: the Firebog Counter keeps the canvas and foot of its earlier render (its MSAA render trims
+one row taller and would stand 1 px lower, lifting the Gentle Island drinks counter off its drinks).
 """
 import hashlib, json, os, shutil, subprocess, sys, tempfile
 
@@ -138,7 +140,9 @@ def crops(batch, plan, out_dir, names):
     for key in batch:
         png = os.path.join(out_dir, names[key], '1.png')
         if os.path.exists(png):
-            boxes[key] = trim_box(png)
+            # `box` (w, h, x, y at ZOOM) pins a key's crop to the art's old trim, so its size, foot and
+            # centre stay put when a renderer draws a soft edge pixel more (issue #3, lane smooth2).
+            boxes[key] = tuple(plan[key]['box']) if plan[key].get('box') else trim_box(png)
     union = {}
     for key, (w, h, x, y) in boxes.items():
         group = plan[key].get('group')

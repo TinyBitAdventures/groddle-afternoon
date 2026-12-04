@@ -55,6 +55,14 @@ const PLAN = join(here, 'plan.json');
 const ART = join(here, 'art.json');
 const ART_DIR = 'assets/sprites/furniture/upgrades';
 
+/**
+ * Keys rendered on a fixed crop (render.py `box`, [w, h, x, y] at zoom 3) instead of their own trim:
+ * the Firebog Counter's MSAA render (issue #3, lane smooth2) trims one row taller, which would stand it
+ * 1 px lower and lift the Gentle Island drinks counter off the drinks GSJS places over it
+ * (tests/g892-*.test.js); its box is the earlier render's trim, so size, foot and centre stay put.
+ */
+export const PINNED_BOXES = Object.freeze({ 'furniture_counter/408': [676, 230, 721, 316] });
+
 /** G1137: a Door style's art per role (getDefaultUpgradeConfig door_<direction>[_job]); '' is row.art. */
 export const DOOR_ROLES = Object.freeze({ '': 'door_up_job', up: 'door_up', down: 'door_down' });
 
@@ -196,7 +204,7 @@ export async function build() {
       const key = `${cls}/${id}`;
       const swf = swfs.get(swfName(u.swf));
       const door = cls === 'furniture_door';
-      if (swf && !door) plan[key] = { swf: swf.replace(process.env.HOME, '~') };
+      if (swf && !door) plan[key] = { swf: swf.replace(process.env.HOME, '~'), ...(PINNED_BOXES[key] ? { box: PINNED_BOXES[key] } : {}) };
       if (swf && door) {
         for (const [role, part] of Object.entries(DOOR_ROLES)) {
           plan[role ? `${key}_${role}` : key] = { swf: swf.replace(process.env.HOME, '~'), group: key, ...(part === 'door_up' ? {} : { parts: { door_up: part } }) };

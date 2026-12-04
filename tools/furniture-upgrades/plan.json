@@ -687,7 +687,13 @@
   "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_counter/furniture_counter_icy_blue_counter.swf"
  },
  "furniture_counter/408": {
-  "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_counter/furniture_counter_firebog_counter.swf"
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_counter/furniture_counter_firebog_counter.swf",
+  "box": [
+   676,
+   230,
+   721,
+   316
+  ]
  },
  "furniture_counter/477": {
   "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_counter/furniture_counter_slimy_in_blue_counter.swf"
